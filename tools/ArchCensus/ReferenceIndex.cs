@@ -303,6 +303,12 @@ internal sealed partial class ReferenceIndex
                 case InterpolatedStringTextSyntax text:
                     Emitted(text.TextToken.ValueText);
                     break;
+                case TypeOfExpressionSyntax typeOf when emitter && model.GetTypeInfo(typeOf.Type).Type is INamedTypeSymbol attribute && IsAttribute(attribute):
+                    // An attribute a code generator names by typeof is one it APPLIES, spelling the type through Type.FullName
+                    // (RepositoryAttributeRenderer.CSharp; kb/Work PB6295): the constructor the emitted text calls is reached
+                    // through that name, which no string literal holds.
+                    Emitted(attribute.Name);
+                    break;
             }
 
             if (node is InvocationExpressionSyntax invocation)
@@ -357,6 +363,19 @@ internal sealed partial class ReferenceIndex
             {
                 RecordDeconstruction(nested, at);
             }
+        }
+
+        private static bool IsAttribute(INamedTypeSymbol type)
+        {
+            for (INamedTypeSymbol? t = type.BaseType; t is not null; t = t.BaseType)
+            {
+                if (t.ToDisplayString() == "System.Attribute")
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void Emitted(string text)

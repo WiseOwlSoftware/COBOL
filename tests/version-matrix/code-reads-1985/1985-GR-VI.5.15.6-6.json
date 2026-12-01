@@ -1,0 +1,69 @@
+{
+ "rule-id": "1985-GR-VI.5.15.6-6",
+ "rule-digest": "917bf712e875",
+ "read": {
+  "pin": "cb3e88b601cd3caff60b9138e5f0499ad3312040",
+  "slice": "1985-finish-pb6263-fieldinit",
+  "sources": {
+   "reader": "067f944f1c5626762281c19a53454aa64caa8dbbc4624784275d70febcf219c1",
+   "refuter": "632269d882b7c64566e23120b777ed3b781277ca6a6cf1d9ea7e8837a2e91161"
+  },
+  "imported": {
+   "reader": "daaf1cf1f55d22b35be482ad9dc949da4695f3ae6590f3b461a68f6ae6e5b2b0",
+   "refuter": "6ec3790b44af61249f4220b87bd2c6e20ee4a2063688f9a1077ed81df20372db"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VI.5.15.6-6",
+  "verdict": "CONFORMS",
+  "requirement": "At 85 a format 1 VALUE in an entry that contains an OCCURS clause, or is subordinate to one at any depth, assigns the value to every occurrence of the item.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#FieldInit; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#ElementInit; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#InitializerFrom; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#ImageInitOf; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#OccurrenceRunsOf",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#NumericEditedValueSeed",
+    "switches": "DialectLevel >= 2023 for figurative ZERO on a numeric-edited item (zero-fill below 2023, per §1985:VI.5.15.4 GR1c)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "Re-read at the branch head after PB6279 moved FieldInit/ElementInit into FieldInitializer. Grep of FieldInitializer.cs, ImageInitializer.cs, GroupImageCodec.cs, BitImageCodec.cs, GroupValueSlicer.cs, OccurrenceRunEmit.cs and PhysicalModel.cs for Edition|CobolVersion|DialectLevel|ConstructRegistry|IsAtLeast|DialectBehavior: none. The image composer reads VALUE clauses through ValueInitializer.ElementaryValueSeed, whose one DialectLevel arm (NumericEditedValueSeed) is numeric-edited ZERO only.",
+  "behaviour-differs-by-edition": "no for replication",
+  "witnesses-cover": "part: pb577 G91/G92 cover the record-struct lane; i6 adds the image lane (each table under a REDEFINES alias): subordinate VALUEs, a group VALUE on an OCCURS group, three nested OCCURS, signed separate, numeric-edited and ALL literal elements",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_b4c2565d-c5e-9/probes/i6.cob",
+    "printed": "R1 [Q7Q7Q7]; R2 [PQPQPQ] R6B(3)=Q; R3 [WWWWWWWWWWWW] L3(2 3 2)=W; R4 [-012-012-012  1.50  1.50****]; C5(3)=0042",
+    "expected": "every occurrence carries the VALUE (GR6), through ImageInitOf's occurrence runs for the aliased groups; the same output the read at pin f579f54a3a recorded"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_b4c2565d-c5e-9/probes/rf1.cob",
+    "printed": "G1 [WW04-WW04-WW04-WW04-] C1(2 2 2)=W D1(2 1 1)=04-; G2 [MNMNMN] H2(3)=N",
+    "expected": "the record-struct lane (no REDEFINES): a VALUE three OCCURS levels deep on every occurrence, and a group VALUE on an OCCURS 3 group repeated in each occurrence's area (GR6 with GR3)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.5.15.6 GR6",
+    "check": "OK  §1985:VI.5.15.6 GR6  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR6"
+   }
+  ],
+  "notes": "Record-struct lane: FieldInitializer.FieldInit builds a fixed table as OccurrenceRunEmit.Array over TableValueRuns.Of, which with no format 2 VALUE in the subtree is one run over every occurrence, each element from FieldInitializer.ElementInit (a group through ComposedInit, whose group VALUE is GroupValueSlicer.AreaInit, a leaf through ValueInitializer.InitializerFor/InitializerFrom), and the recursion through InitOf repeats nested tables. Image lane: ImageInitializer.ImageInitOf composes an OCCURS entry once per occurrence run (OccurrenceRunsOf). No edition arm on either path. PB6279 moved FieldInit and ElementInit out of ValueInitializer unchanged.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "i6 and rf1 (G1, G2): same output",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VI.5.15.6-6",
+  "refutation": "UPHELD",
+  "classes": "d",
+  "evidence": "Code read independently at the branch head (cb3e88b601): TableValueRuns.Of with no format 2 VALUE in the subtree answers one run over 1..n, so FieldInitializer.FieldInit repeats ElementInit's one element for every occurrence; no edition arm in FieldInitializer, OccurrenceRunEmit or GroupValueSlicer (grep DialectLevel|Edition|CobolVersion|IsAtLeast: none). rf2.cob at --std 85 on the record-struct lane: B1 VALUE ALL \"AB\" under OCCURS 3 gave B1(3)=ABAB, C1 VALUE 3 gave C1(3)=3 and 88 C1-THREE(2) true, D1 COMP SYNC VALUE -21 gave D1(1)=-0021. Combined with the reader's rf1 (three nested levels, a group VALUE on an OCCURS group) and i6 (the image lane), every format 1 VALUE reached every occurrence. The same at --std 2023. Cite: OK  §1985:VI.5.15.6 GR6  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR6",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

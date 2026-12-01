@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ ONE SOURCE OF REPOSITORY ANSWERS (DESIGN-external-repository §8.0): the compilation group
@@ -41,7 +41,7 @@ internal interface IRepositoryProvider
 internal abstract record RepositoryOrigin
 {
     /// <summary>True when the element the answer names is a DEFINITION this compilation group compiles, so the program
-    /// or function a CALL through it activates is the one whose formals the bind checked (§2023:14.9.4.4 GR3 d) can find no
+    /// or function a CALL through it activates is the one whose formals the bind checked (§2023:14.9.4.4 GR3d) can find no
     /// difference at run time; §2023:4.2's <c>CalleeCompiledHere</c>). False for a prototype definition (its program is
     /// compiled elsewhere, GR10 b) / GR11 b)) and for a repository entry (c)).</summary>
     public abstract bool IsDefinitionCompiledHere { get; }
@@ -84,7 +84,7 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Metadata
     private readonly IReadOnlyList<IRepositoryProvider> _providers = [group, external];
     private readonly HashSet<object> _reported = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The group's provider, for what only the group holds (<see cref="GroupRepositoryProvider.FunctionsAt"/>).</summary>
+    /// <summary>The group's provider, for what only the group holds (<see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>).</summary>
     public GroupRepositoryProvider Group { get; } = group;
 
     /// <summary>The external repository's provider, for the entries §2023:9.2's check compares against.</summary>

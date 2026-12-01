@@ -3,7 +3,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -120,7 +120,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.Equal("r.cob(1,18)", m.Slice(12, 2).LocateAt(0).ToString());   // a slice begun mid-line is rebased
     }
 
-    [Fact] // kb/Work PB3031: written text counts a CHARACTER POSITION per character (ISO §2023:6.1 1) a)), not a UTF-16 unit
+    [Fact] // kb/Work PB3031: written text counts a CHARACTER POSITION per character (ISO §2023:6.1 GR1a), not a UTF-16 unit
     public void OriginWriter_WrittenTextWithSupplementaryCharacters_CountsOnePositionPerCharacter()
     {
         string wide = "\U0001000D\U0001000E";
@@ -186,7 +186,7 @@ public sealed class SourceLineMapTests : IDisposable
             "000500 01 A PIC X(20) VALUE \"abc\n" +
             "000600-    \"def\".\n" +
             "000700 01 B PIC X.\n";
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped(src, null, "p.cob");
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "p.cob");
         var lines = m.Text.Split('\n');
         int bIndex = Array.FindIndex(lines, l => l.Contains("01 B PIC X"));
         Assert.True(bIndex >= 0, m.Text);
@@ -209,7 +209,7 @@ public sealed class SourceLineMapTests : IDisposable
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         var main = MappedText.Identity("01 A PIC X.\nCOPY three.\n01 B PIC X.\n", "t.cob");
         var m = ConditionalCompilationProcessor.ProcessWithCopyMapped(main, copy,
-            WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));
         var lines = m.Text.Split('\n');
         int b = Array.FindIndex(lines, l => l.Contains("01 B PIC X"));
@@ -231,7 +231,7 @@ public sealed class SourceLineMapTests : IDisposable
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         var m = ConditionalCompilationProcessor.ProcessWithCopyMapped(
             MappedText.Identity("01 A PIC X.\nREPLACE ==A== BY ==B==.\n01 C PIC X.\n01 A PIC X.\n", "t.cob"),
-            copy, WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            copy, WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         var lines = m.Text.Split('\n');
         Assert.DoesNotContain(lines, l => l.Contains("REPLACE"));
         int c = Array.FindIndex(lines, l => l.Contains("01 C PIC X"));

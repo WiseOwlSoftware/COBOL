@@ -1,0 +1,69 @@
+{
+ "rule-id": "1985-GR-X.5.4.4-3",
+ "rule-digest": "3c621f2c069f",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
+  "sources": {
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+  },
+  "imported": {
+   "reader": "348ff957bd3d7496c0d219f34f9b2a83a33e56c6e8a0371f0cae94e9b3ed084f",
+   "refuter": "b49c636f348008857ddeb1fcd6ab422f625be2fbdde6978ad47063cdf9a113b4"
+  }
+ },
+ "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-X.5.4.4-3",
+  "verdict": "CONFORMS",
+  "requirement": "EXIT PROGRAM in a called INITIAL program returns to the caller and also acts as a CANCEL of that program: its open internal files are implicitly closed without USE procedures, its contained programs are cancelled, external files are untouched, and the next call finds it in the initial state.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitFlowGlobalExit",
+    "switches": "EC-FLOW-GLOBAL-EXIT raise, emitted only where ec.EnabledHere is true (2002/2014); nothing at 85 or 2023",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|DialectBehavior in ProgramTable.EndInitialActivation and Activate (none; CancelContained passes a constant true) and CallEmitter.EmitExitProgram",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f02_09 and pb5847 cover a sequential file closed by an INITIAL exit; not exercised: contained programs' files and data, external files of the INITIAL program",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/int2.cob",
+    "printed": "INITF opens H, writes H1, exits without CLOSE: main reads M H H1 / M H EF; second CALL INITF: I OPEN 00; its contained NI: NI OPEN 00 CT 1 again",
+    "expected": "implicit close (data written), contained programs cancelled, initial state next time"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext1.cob",
+    "printed": "INITSUB (INITIAL) writes the EXTERNAL file and exits: MAIN WRITE AFTER INITIAL EXIT 00 and the records continue",
+    "expected": "the external connector is not closed by the implicit CANCEL"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.4.4 GR3",
+    "check": "OK  §1985:X.5.4.4 GR3  the text is in GR3: \"is equivalent also to executing a CANCEL statement referencing that program\""
+   }
+  ],
+  "notes": "EXIT PROGRAM returns from Call; Activate's finally runs EndInitialActivation for an INITIAL node, which calls the emitted CloseFiles (EmitImplicitClose, no USE hook) and CancelContained and drops the instance with CalledSinceCancel cleared, so a later explicit CANCEL is a no-op."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.5.4.4-3",
+  "refutation": "UPHELD",
+  "classes": "e",
+  "evidence": "ini3-001: an EXIT PROGRAM in a called INITIAL program, including one executed inside its USE procedure after a READ at end (INI USE 10), returned and cancelled it. Its file was closed (the next OPEN OUTPUT got 00; the main read I1 EOF) and its contained CC was reset. The separately compiled KSUB it calls was correctly not cancelled (1 2 3). cite: OK §1985:X.5.4.4 GR3 \"is equivalent also to executing a CANCEL statement referencing that program\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

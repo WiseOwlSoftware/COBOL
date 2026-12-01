@@ -56,9 +56,21 @@ script's tests live in `<root>/selftests/<path>/<name>/` as `case_` functions, `
 first step and its refusal is `=== SELF-TESTS: RED — layout: … ===`, and `python scripts/self_tests.py --only <case file>`
 runs one by hand, DESIGN-orchestrator-loop.md §16.2, kb/Work PB5428) and
 fetches the per-worktree GnuCOBOL corpus when absent, then takes a GATE SLOT (`scripts/gate_slot.py`: at most N gates
-build or test at once, repository-wide — `gate-slot: waiting, k ahead` is the cap working), builds the solution and runs
-the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test --no-build` host each at once (Server GC,
+build or test at once, repository-wide — `gate-slot: waiting, k ahead` is the cap working), builds the solution, runs
+the PREFLIGHT and then the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test --no-build` host each at once (Server GC,
 kb/Work PB2526), each population then checked by name against its `--list-tests` (`scripts/test_population.py check`).
+
+- ⭐ **THE PREFLIGHT** (owner 2026-11-16, kb/Work PB5872; DESIGN-test-build-ci.md §3.14.15): after the build, inside the
+  slot, the gate runs the test classes `scripts/build_targets.json` declares as a target's `preflight` (a red one means a
+  derived or pinned file is stale: the Characterization snapshots, the runtime ABI pin, the binder-member readers, the
+  documented facts, the architecture edges, the oracle's enrolment), one host per declaring assembly, at once. A red one
+  ends the gate `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: <assembly> <case> … the whole population did NOT run … ===`:
+  re-bless the file (or fix the code) and gate again. A green one prints `PREFLIGHT GREEN: n case(s) of k class(es) in s`
+  in the verdict line, and the population runs less its cases, the population check reading both trx files (a case in
+  both is RAN TWICE). What is declared is chosen by a measurement of the gate records, with the numbers in the file; the
+  BUILD TARGETS audit refuses a class no source declares, no weight measures or the budget does not hold. A re-gate of an
+  unchanged key after a preflight red carries its passes and retries only its red case. CI's merge group has no preflight:
+  it runs every target.
 
 - ⭐ **THE POPULATION IS THE SELECTION** (owner decision 1 of PB4323, 2026-10-31; kb/Work PB4328). There is no plan, no
   tier, no impact map and no leg 2: the gate runs every case and is done on `=== BUILD-LOCAL GATE: GREEN — Conformance
@@ -76,7 +88,12 @@ kb/Work PB2526), each population then checked by name against its `--list-tests`
   (`conformance-suite`, kb/Work PB5231): the gate generates them first (traced), keys Conformance on their OUTPUT DIGEST and
   hands the directory to its host (`WISEOWL_COBOL_GATE_SUITE`). So a records-only change re-runs Unit, and Conformance only
   when the generated suite changed; a docs, kb or tooling-lane change re-runs none (`GREEN — EVERY TARGET
-  UP TO DATE …`). The landing (`python scripts/orchestrator/enqueue.py land <branch>`, kb/Work
+  UP TO DATE …`). A pass is keyed to its TARGET'S inputs (`keys_end`, kb/Work PB4333): a commit to a path no target reads,
+  made while a gate runs, leaves every pass it measures standing. When Conformance runs, THE PROGRAM DIFFERENTIAL
+  (`scripts/gate_differential.py`, kb/Work PB4333, design section 3.14.13) carries each suite case whose program bytes,
+  diagnostics, entry and named files equal those of a case that passed on this host at the same harness key (the runtime,
+  the harness and every other `everything`-class input unchanged): the line says `Conformance N carried as byte-identical to
+  passed cases at harness key …`, and every other case runs. The landing (`python scripts/orchestrator/enqueue.py land <branch>`, kb/Work
   PB3023, MANDATORY-PRACTICES L1, L2) reads this record; CI's merge group is the first run of the merged tree, of Linux
   and of Release (PB4323 §2023:5.1).
 - **The cap is ONE shared setting, 3 by default** (owner 2026-10-10 10:20 PDT, kb/Work PB2514: "Cap 3 permanently"):
@@ -103,8 +120,12 @@ a shared file included (kb/Work PB4331), and the landing lane classifies every r
 (INFRA and RUNNER re-queued once, MERGE and GENUINE to a finisher, kb/Work PB4271). A gate of the worktree that
 runs when the landing would write it is exit 12, GATE BUSY, whatever record exists (kb/Work PB4204).
 
-⛔ **THE RULE (owner 2026-10-31, CLAUDE.md "Testing", replacing the CI invariant of 2026-10-04): every case the merge
-group runs on Windows already ran green at the pushed head, on this host, under the same `toolchain.env`.** The merge
+⛔ **THE RULE (owner 2026-10-31, replacing the CI invariant of 2026-10-04; this skill states it since CLAUDE.md was trimmed,
+kb/Work PB6052): every case the merge group runs on Windows already ran green at the pushed head, on this host, under the
+same `toolchain.env`, or is byte-identical in every input to a case that ran green on this host** (the program
+differential, kb/Work PB4333, `scripts/gate_differential.py`). It asks that each case ran green at that tree, not that all
+ran in one run (kb/Work PB5099). CI and every local host run the same tool versions, the latest releases, from the one
+manifest `toolchain.env`. The merge
 group is the FIRST run of (a) the merged tree, (b) Linux, (c) Release with a cold compile cache, (d) the Windows tooling
 self-tests on a tooling change and (e) GitHub's runners; a red there is one of those five, a flake or infrastructure,
 never an untested case. A red of class (b), (c) or (e) is also a finding against the pipeline's record of that class,
@@ -124,7 +145,7 @@ filed with its rate (`kb/Work/PB1957`); a flake is a kb/Work defect fixed at its
   PB4332), so a test keyed on host ACL or file-lock semantics can be green here and red there. Read the
   verdict for the commit you pushed:
   `gh run list --branch main --commit <sha> --json databaseId,status,conclusion,displayTitle`, then
-  `gh run view <id> --log-failed` on a red. `scripts/session-probe.ps1` prints the latest run's conclusion at
+  `gh run view <id> --log-failed` on a red. `scripts/session_probe.py` prints the latest run's conclusion at
   session start, so a red main is never inferred from silence (`kb/Work/PB796`).
 - ⛔ **AND IT IS NO LONGER OPTIONAL TO READ IT: `ci-gate` IS A REQUIRED STATUS CHECK ON `main`.** `ci-gate` is the
   workflow's terminal job — `if: always()`, `needs:` every other job, PASS only when each is `success` or
@@ -161,12 +182,19 @@ re-run). Here, additionally:
   after a verdict command is therefore not refused (kb/Work PB5234: 1 true refusal of 127, and that one the landing
   refuses itself).
 - `scripts/build-local.{ps1,sh}` prints ONE `=== BUILD-LOCAL GATE: ` verdict line — `GREEN`, `RED`, `BUILD
-  FAILED`, `BUSY` (exit 3: another gate holds
+  FAILED`, `HUNG` (exit 1: the hang watchdog killed a test host that made no progress over its weights' window and named
+  the test its stacks show, `<run>/<host>.hang-stacks.txt`; no green, and a member is blamed only when a gate holding
+  it hangs or reds again, whatever code the stacks name: DESIGN-test-build-ci.md §3.14.16, kb/Work PB6487), `BUSY` (exit 3: another gate holds
   this worktree's gate lock; nothing ran and nothing is red: wait for it, then re-run) or `NOT RUN [<cause>]` (exit
   2: it measured nothing; the cause's class is `gate_verdict.NOT_RUN_CAUSES`' — ENVIRONMENT `[settings]`
   `[interpreter]` `[toolchain]` `[toolchain-unread]` is no defect of yours (`[toolchain-unread]`: a tool's version
   command did not answer, could not start or answered no version; install nothing, and file a recurrence against
-  kb/Work PB5616 with its record), BRANCH `[driver]` `[population]` is code your tree carries: fix it) —
+  kb/Work PB5616 with its record), BRANCH `[driver]` `[population]` is code your tree carries: fix it;
+  `[host-exhausted]`, ENVIRONMENT, kb/Work PB5697: every red was this host running out of commit or memory, the line
+  names the resource and the UNJUDGED cases (`<run>/unjudged.txt`): they are neither passed nor your defect, so do not
+  hunt them; check `python scripts/gate_slot.py status` (its `commit admission` line), then gate again, which runs only
+  what this gate did not pass. A `RED` line that also says `HOST EXHAUSTED` has a test red besides: fix that one, the
+  unjudged cases are not it) —
   block on that line, never on the exit code. The run directory it names holds
   every host's full log and trx (`Conformance.trx`, `Unit.trx`, `Characterization.trx`), each listing, the first-classes
   file and `verdict.json` (timings, first red, slot, per-assembly wall and effective concurrency).

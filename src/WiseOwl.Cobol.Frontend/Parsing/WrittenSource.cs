@@ -6,22 +6,32 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// concatenates tokens with no separators (<c>LINAGE-COUNTEROFLPF</c>, <c>FUNCTIONSQRT(4)</c>), which is unreadable
 /// in a diagnostic about the spelling itself. It lives in the FRONTEND because a frontend rule
 /// (<c>ArithmeticFormationRules</c>, run by the compile-time directive evaluator before any compiler pass exists)
-/// quotes source too; the compiler's <c>DataBinder.WrittenText</c> — the name its binders call (kb/Work PB399,
-/// PB983) — delegates here, so there is one definition.</summary>
+/// quotes source too, and every binder of the compiler quotes source back at the programmer through it (kb/Work PB399,
+/// PB983, PB5979), so there is one definition. <c>MessageOperandTextDriftTests</c> refuses a message built from <c>GetText()</c>.</summary>
 public static class WrittenSource
 {
     /// <summary>The source extent of <paramref name="ctx"/> as written. A node continued across source lines keeps
     /// ONE space per separator run, and a node with no complete source extent (an error-recovered one) falls back
-    /// to its token text rather than throwing inside a diagnostic.</summary>
+    /// to its token text rather than throwing inside a diagnostic.
+    /// <para>A COMMENT-ENTRY PARAGRAPH (<see cref="CommentEntryParagraph.Is"/>) is quoted by its header alone, <c>AUTHOR.</c>:
+    /// the logical text holds the header and an implied terminating period the reference-format conversion writes for the
+    /// discarded entry (<c>AUTHOR. .</c>, LogicalLineConverter.ConvertCommentEntryCandidate), so the extent after the
+    /// header's own period is not what the programmer wrote (kb/Work PB6009).</para></summary>
     public static string Of(Antlr4.Runtime.ParserRuleContext ctx)
     {
         if (ctx.Start is not { StartIndex: >= 0 } start || ctx.Stop is not { } stop || stop.StopIndex < start.StartIndex
             || start.InputStream is null)
             return ctx.GetText();
+        if (CommentEntryParagraph.HeaderPeriod(ctx) is { StopIndex: >= 0 } headerPeriod && headerPeriod.StopIndex >= start.StartIndex)
+            stop = headerPeriod;
         string raw = start.InputStream.GetText(new Antlr4.Runtime.Misc.Interval(start.StartIndex, stop.StopIndex));
         return raw.AsSpan().IndexOfAny('\r', '\n') < 0 ? raw
             : System.Text.RegularExpressions.Regex.Replace(raw, @"\s*[\r\n]\s*", " ");
     }
+
+    /// <summary><see cref="Of(Antlr4.Runtime.ParserRuleContext)"/> of an optional node: <paramref name="absent"/> when the program wrote none
+    /// (<c>x?.GetText() ?? "identifier-1"</c> in a message, kb/Work PB5979).</summary>
+    public static string Of(Antlr4.Runtime.ParserRuleContext? ctx, string absent) => ctx is null ? absent : Of(ctx);
 
     /// <summary>The source extent of <paramref name="token"/> as written, or its text where it has none (a synthesized
     /// token). <see cref="Antlr4.Runtime.IToken.Text"/> is NOT what the programmer wrote after a <c>&gt;&gt;COBOL-WORDS</c>

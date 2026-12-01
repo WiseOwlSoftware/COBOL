@@ -82,7 +82,7 @@ carries a recommendation; §3 records each answer as a `docs/CONFORMANCE.md` det
    makes the phrase a second spelling of its own absence. Under (a) a waiting message is received; otherwise identifier-1
    is spaces and the statement is successful. `arithmetic-expression-1 SECONDS` waits at most that long, evaluated once
    by the CONTINUE statement's rule (`CobolTiming`: whole seconds, at most `CobolTiming.MaxSeconds`). A negative value is
-   zero, a poll, and EC-CONTINUE-LESS-THAN-ZERO is set to exist when its checking is enabled, as §2023:14.9.9.4 GR1 b) does for
+   zero, a poll, and EC-CONTINUE-LESS-THAN-ZERO is set to exist when its checking is enabled, as §2023:14.9.9.4 GR1b does for
    the CONTINUE statement ("If checking for FC-CONTINUE-LESS-THAN-ZERO is enabled, the EC-CONTINUE-LESS-THAN-ZERO
    exception condition is set to exist"); it is nonfatal and leaves the RECEIVE successful. The alternative sets no
    condition, since GR2 does not invoke the CONTINUE statement's rules.
@@ -179,12 +179,12 @@ of different machines do not (§5.1).
 | §2023:8.5.2.9 | "An elementary data item explicitly described as usage message-tag item" | `PicCategory.MessageTag` (§4.2) |
 | §2023:13.18.60.4 GR9 | "The class and category of a message-tag data item are message-tag"; the implementor specifies the alignment, representation and "the number of bytes contained in the data item" | the slot rule (§4.2); DOC-A.1-212 |
 | §2023:13.18.60.3 SR4, SR14, SR21 | not in a CONSTANT RECORD; "may be specified only for an elementary data item at level 1 or an elementary data item subordinate to a type declaration that includes the STRONG phrase"; "If MESSAGE-TAG is specified, no other usage clauses shall be specified in the data description entry" | SR4 and SR14 are screened today through `ItemCategory.Sr4PhraseOf` and `Sr14PhraseOf`, whose MESSAGE-TAG arms exist; SR21 is COBOL2158 (`MessageTagUsageExclusive`, `DataBinder`) and stays |
-| §2023:8.4.3.10.1; §2023:8.4.3.10.3 SR1 b); §2023:8.4.3.10.4 GR4 | "NULL is a predefined address of class pointer or a predefined content of class message-tag"; "it may be used only as a sending operand in an INITIALIZE or a SET statement or in a message-tag relation condition"; "The null content is an implementor-defined value that is guaranteed not to represent a message server or message requestor" | `MessageTag.Null` (§4.2) |
-| §2023:8.8.4.2.1 item 9, §2023:8.8.4.2.3 SR5 | "Two operands of class message-tag"; "Identifier-3 and identifier-4 shall reference data items of class message-tag, object, or pointer, and shall be of the same category" | relation Format 3 gains the message-tag arm |
+| §2023:8.4.3.10.1; §2023:8.4.3.10.3 SR1b; §2023:8.4.3.10.4 GR4 | "NULL is a predefined address of class pointer or a predefined content of class message-tag"; "it may be used only as a sending operand in an INITIALIZE or a SET statement or in a message-tag relation condition"; "The null content is an implementor-defined value that is guaranteed not to represent a message server or message requestor" | `MessageTag.Null` (§4.2) |
+| §2023:8.8.4.2.1 GR9, §2023:8.8.4.2.3 SR5 | "Two operands of class message-tag"; "Identifier-3 and identifier-4 shall reference data items of class message-tag, object, or pointer, and shall be of the same category" | relation Format 3 gains the message-tag arm |
 | §2023:8.8.4.2.3 SR4; §2023:8.8.4.2.12 | "Strongly-typed group items that contain elementary items of class boolean, message-tag, object, or pointer, may be compared only for equality or inequality"; "each elementary item of the first operand is compared with the corresponding elementary item of the second operand" | `StatementValidation.ContainsNonOrderableLeaf` sees `CobolClass.MessageTag` (COBOL1535); `StrongGroupComparison` lowers a message-tag leaf pair to the Format 3 relation, so two groups whose tags name different parties compare unequal |
 | §2023:8.8.4.2.14 | "The operands are equal if they reference the same message requestor or message server of the same name or one is NULL and the other is NULL" | `MessageTag.SameParty`: two server tags of one server name, two requestor tags of one requestor run unit, two NULLs. A tag's message number does not take part. |
 | §2023:14.9.39 Format 17 | SR35 "Data-name-4 and data-name-5 shall be message-tag data items"; GR40, GR41 | Q1 |
-| FMT-14.9.20.2; §2023:14.9.20.3 SR1, SR3, SR4; §2023:14.9.20.4 GR4, GR5, GR6 | the MESSAGE-TAG category-name; SR3 "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified"; SR4 "a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid"; GR5 c) 1. a. "Either the category of the elementary data item is data-pointer, message-tag, object-reference, or program-pointer"; GR6 "Message-tag \| Predefined content NULL" | `InitializeBinder` binds each form through its existing arms: VALUE and the default to `InitializeSetNull`, `REPLACING MESSAGE-TAG DATA BY tag2` to `InitializeSetFrom` after `SetBinder.ScreenImplicitSet`, SR3 and SR4 through COBOL1982 and COBOL1983. `InitializeEmitter` writes both through `PlaceRenderer`, so the emitter needs no arm; the "no elementary item can reach this test" remark on `QualifiesCategorically` goes. Witnessed in §7.1 |
+| FMT-14.9.20.2; §2023:14.9.20.3 SR1, SR3, SR4; §2023:14.9.20.4 GR4, GR5, GR6 | the MESSAGE-TAG category-name; SR3 "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified"; SR4 "a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid"; GR5 c) 1. a. "Either the category of the elementary data item is data-pointer, message-tag, object-reference, or program-pointer"; GR6 "Message-tag \| Predefined content NULL" | `InitializeBinder` binds each form through its existing arms: VALUE and the default to `InitializeSetNull`, `REPLACING MESSAGE-TAG DATA BY tag2` to `InitializeSetFrom` after `SetPointerBinder.ScreenImplicitSet`, SR3 and SR4 through COBOL1982 and COBOL1983. `InitializeEmitter` writes both through `PlaceRenderer`, so the emitter needs no arm; the "no elementary item can reach this test" remark on `QualifiesCategorically` goes. Witnessed in §7.1 |
 | §2023:13.18.63.4 GR4 | "data items of class message-tag, class object, and class pointer are initialized to null" | the field's default is `MessageTag.Null` |
 | §2023:14.2.2 SR2; §2023:14.9.23.3 SR15; §2023:14.9.4.3 SR22 | "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer"; INVOKE: "identifier-5 shall be of class message-tag, numeric, object or pointer"; CALL: "identifier-4 shall be of class numeric, object, or pointer" | a BY VALUE formal and an INVOKE BY VALUE argument copy the struct; a CALL BY VALUE message-tag argument is refused by `CallBinder`'s SR22 screen once `CobolClass.MessageTag` exists (§4.2); BY REFERENCE passes the slot |
 | §2023:14.8.2.3.2 | "If neither the formal parameter nor the argument is of class message-tag, object, or pointer, the conformance rules are the following"; the pointer rule "shall be of class pointer and the corresponding items shall be of the same category" | message-tag is named only to exclude it from the length rules, so the pointer rule is applied to it: a message-tag argument for a formal of another class, or the reverse, is refused where a prototype makes it checkable and is EC-PROGRAM-ARG-MISMATCH at run time otherwise. An implementor choice, D-MCS-ARG (§3) |
@@ -194,7 +194,7 @@ The other class restrictions that name message-tag form one family, which exclud
 object and pointer (a paraphrase; each rule words it its own way): §2023:8.8.4.4.3 SR1, §2023:13.16.3 SR8, SR10 and SR24 e), §2023:13.18.38.3 SR8, §2023:13.18.44.3 SR12 and SR14,
 §2023:13.18.45.3 SR8, §2023:13.18.60.3 SR11, §2023:13.18.63.3 SR9, §2023:14.7.6 GR4, §2023:14.9.1.3 SR1 and SR3 ("Identifier-2 shall not reference
 a data item of class alphabetic, boolean, index, message-tag, object, or pointer"), §2023:14.9.11.3 SR1, §2023:14.9.13.3 SR4 and SR7,
-§2023:14.9.24.3, §2023:14.9.25.3 SR1, §2023:14.9.40.3, §2023:15.19.3 rule 7, §2023:15.59.3, §2023:15.63.3, §2023:15.71.3 and §2023:15.72.3 rule 1, the alignment
+§2023:14.9.24.3, §2023:14.9.25.3 SR1, §2023:14.9.40.3, §2023:15.19.3 AR7, §2023:15.59.3, §2023:15.63.3, §2023:15.71.3 and §2023:15.72.3 AR1, the alignment
 rules §2023:8.5.1.6.1 and §2023:8.5.1.6.5, and §2023:13.18.42.4's implicit property methods. They are written today through
 `ItemCategory.IsIndexMessageTagObjectOrPointer`, `IsBooleanMessageTagObjectOrPointer` and `IsMessageTag`, or through the
 class lattice (`IntrinsicArgumentRules.ClassOfItem`), which answers for the new category (§4.2), so each fires as soon as
@@ -204,7 +204,7 @@ clauses are refused by name, so no message tag reaches them.
 
 ### 2.4 Run-unit end and the exception conditions
 
-§2023:14.6.11 item 7: "If the run unit has an active message or messages to which it has not replied, an implicit SEND
+§2023:14.6.11 GR7: "If the run unit has an active message or messages to which it has not replied, an implicit SEND
 statement of the form 'SEND TO data-name FROM temp RAISING EXCEPTION EC-MCS-NORMAL-TERMINATION' is executed for each such
 message", where "temp is a temporary data item that is the size of the receiving data item in the associated RECEIVE
 statement for that message-tag". §2023:14.6.12 executes the same SEND with EC-MCS-ABNORMAL-TERMINATION after the abnormal
@@ -379,7 +379,7 @@ items, RECEIVE's integer item) and COBOL6266 `MessagingMessageArea` (screen 5). 
 communication facility's operands and its rule texts, so its message does not fit and it is not reused. The one
 operand-class helper (`MessagingBinder.RefuseOperandClass`) quotes the rule; the third allocated code is unused.
 
-**SET Format 17** stops being refused: `SetBinder.BindMessageTagSet` builds a `BoundSetMessageTag` (receiver, sender or
+**SET Format 17** stops being refused: `SetPointerBinder.BindMessageTagSet` builds a `BoundSetMessageTag` (receiver, sender or
 NULL) by Q1; `SetFormatSelection`'s F17 row stays as it is. **Relation Format 3** gains the message-tag arm in
 `RelationComparability` and the condition binder: equality and inequality only, same category, NULL admitted (§2023:8.4.3.10.3
 SR1 b); `StrongGroupComparison` reaches the arm for a message-tag leaf with no change of its own (§2.3). **INITIALIZE**
@@ -424,7 +424,7 @@ outcome back through the ordinary channels:
   `DataItem.CurrentExtentMessageImageCapable`), and the same `Resolved` follows over its `AsLeaves` vector, a dynamic table's occurrences included.
   An area that holds an OCCURS DYNAMIC table has no allocated maximum (§2023:8.5.1.9.1), so its RECEIVE capacity is `AsyncMessaging.UnboundedCapacity`, and after the store
   the program states the size the area took (`AsyncMessaging.Received`, the length of its current-extent image: the store recreated its tables to the message, each raised
-  to its FROM minimum, §2023:14.6.9.2), which the run unit's end answers an unanswered message with (§2023:14.6.11 7)). An identifier-1
+  to its FROM minimum, §2023:14.6.9.2), which the run unit's end answers an unanswered message with (§2023:14.6.11 GR7). An identifier-1
   that is a single elementary message tag is its 8 token positions (`RecordAreaImage`'s slot-carried arm), so GR1's "shall not be zero" holds; its content, the tag,
   travels as the message's one slot, and a RECEIVE into an elementary tag (capacity 8) is the first 8 positions of the message decoded and resolved as a group's tag is
   (`AsyncMessaging.TagOf(image, slots)`): the sender's tag when they hold its token, NULL when they are eight X"00".
@@ -456,7 +456,7 @@ A statement's raisable names are one structure, `EcBinder.DeclaredRaisableNames`
 **Correction (PB4744): one mechanism, the profile, for every EC-MCS name.** The fixed names were to follow `CheckingFlags`' five declarations (a field, the engine property, its forwarder, the
 `EcEmitter` gate row, a one-line raise helper). The message control system names the condition at run time for all of them, and a requestor's RECEIVE raises a name a server chose, so each statement carries its checking profile
 (`IProfiledStatement`, below) and `AsyncMessaging` asks `profile.Enabled(name)` for every name before `ExceptionState.Set(name, fatal)`; the site then runs the selection over the raised name (`EcEmitter.EmitSelection`, the shape of the GOBACK ... RAISING pickup), the
-ON EXCEPTION phrase taking the condition ahead of it (§2023:14.6.13.1.3 1)). Forty lines of flags, forwarders and gate rows that would each read the same profile are not written, and `EcRaiseSiteRegistryDriftTests` counts a reference to an `ExceptionCatalog` constant outside the catalog as the raise site.
+ON EXCEPTION phrase taking the condition ahead of it (§2023:14.6.13.1.3 GR1). Forty lines of flags, forwarders and gate rows that would each read the same profile are not written, and `EcRaiseSiteRegistryDriftTests` counts a reference to an `ExceptionCatalog` constant outside the catalog as the raise site.
 
 A forwarded name (Q6) is not fixed: the server chooses it, and the requestor learns it at run time, so no flag and no
 declaration can name it. All three nodes therefore carry the profile an activating statement carries
@@ -477,7 +477,7 @@ requires a raise site for each, so these retire in the slice that adds the raise
 |---|---|
 | COBOL1578 `McsFacilityUnsupported` | `DiagnosticCatalog`, `StatementBinder` arms, `EcNameResolution` |
 | COBOL1943 `MessageTagUsageUnsupported` | `PictureAnalyzer.ParseUsage` |
-| COBOL2205 `McsMessageTagSetUnsupported` | `SetBinder.BindMessageTagSet` |
+| COBOL2205 `McsMessageTagSetUnsupported` | `SetPointerBinder.BindMessageTagSet` |
 | `PicInfo.MessageTagRecovery`, the written-usage arm of `ItemCategory.IsMessageTag` | Binding/Model |
 | `DeclinedFacilityBinder`'s SEND and RECEIVE members | Binding/Procedure/Verbs |
 | `derived-verdicts.mcs-only`, `DerivedVerdictDriftTests.NoAsynchronousMessagingConditionedRow_Diverges` and `TheMcsSelector_IsStillSharp` | `tests/version-matrix/inventory-schema.json`; each slice narrows the selector to the rows still declined, and S4 deletes it |
@@ -716,15 +716,25 @@ or if no more bytes are available because the peer socket performed a graceful s
 process's sockets so its peer reads end-of-stream or a reset is unverified from documentation, for Windows AF_UNIX above
 all, and S0 decides it first. Exactly once, as programs see it, follows from `ACK` preceding the server's return.
 
+**A read the OS leaves pending (kb/Work PB6486).** The end can reach the socket and not the read waiting on it. Under a full
+Unit host's load a requestor's receive on Windows AF_UNIX stayed `STATUS_PENDING` for good after its server was killed, while
+`Poll` reported the socket readable with nothing available (its peer gone), so no `LinkLost` was posted and a RECEIVE with no
+CONTINUE AFTER waited for ever. So a statement's wait is bounded by `MessagingPeer.RearmInterval` (one second, on the wake's own
+wait, since it is no COBOL deadline): each interval that passes with nothing taken calls `SocketTransport.RearmReads`, which
+cancels every link's pending read (`PeerLink.Rearm`), and the pump issues the same read again into the same buffer. A read
+that did not complete transferred nothing, so no byte of a frame is lost (`McsFrame.ReadAsync` takes the pump's read as a
+function and keeps what it has filled); a stream that has ended answers the read issued again with its end at once, and a live
+one waits as before. The cost is one cancelled and reissued read per link per second of a waiting statement.
+
 ### 5.6 Run-unit end
 
 `RunUnit.Terminate` calls `Messaging?.End(EndedAbnormally)` in its `finally`, so a failed close cannot skip it. On an
 abnormal ending it runs after `Files.EndTransactions(abnormal: true)`, since after the rollback "the runtime system
 attempts to perform the operations of normal termination as specified in 14.6.11" (§2023:14.6.12); on a normal one, after
-`Files.CloseAll` and the static-storage reset (§2023:14.6.11 item 7). It writes, for each `Active` entry,
+`Files.CloseAll` and the static-storage reset (§2023:14.6.11 GR7). It writes, for each `Active` entry,
 `REPLY` with EC-MCS-NORMAL-TERMINATION or EC-MCS-ABNORMAL-TERMINATION and spaces of the recorded size, because "temp is a
 temporary data item that is the size of the receiving data item in the associated RECEIVE statement for that message-tag"
-(§2023:14.6.11 item 7) that no statement set. It then closes links and listeners, its pending bell among them, and deletes
+(§2023:14.6.11 GR7) that no statement set. It then closes links and listeners, its pending bell among them, and deletes
 their socket files, in that order. A run unit killed without `End` reaches its partners as `LinkEnded`, and the
 refusal rule of §5.4.1 deletes the files it left.
 

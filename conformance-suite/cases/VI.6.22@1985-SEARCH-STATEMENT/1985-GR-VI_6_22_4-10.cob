@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.22.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.22.4 GR10 (THE SEARCH STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -22,6 +21,8 @@
        01  K PIC 9 VALUE 0.
        01  N PIC 9 VALUE 0.
        01  FLAG PIC X VALUE "Y".
+       01  K-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCD" TO TBL.
@@ -36,7 +37,9 @@
                AT END DISPLAY "S2 AT END"
                WHEN ELT (IX) = "Z" DISPLAY "S2 Z"
                WHEN ELT (IX) = "C" SET N TO IX
-                                   DISPLAY "S2 C " K " " N
+                                   MOVE K TO K-E
+                                   MOVE N TO N-E
+                                   DISPLAY "S2 C " K-E " " N-E
            END-SEARCH.
            SET IX TO 2.
            SEARCH ELT

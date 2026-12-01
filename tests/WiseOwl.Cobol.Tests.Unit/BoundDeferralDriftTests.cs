@@ -2,8 +2,10 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -69,8 +71,10 @@ public sealed class BoundDeferralDriftTests
     }
 
     /// <summary>The refusal cannot be constructed around its diagnostic: no public or internal constructor, and
-    /// <see cref="BoundRejected.Report"/> (a descriptor) and <see cref="BoundRejected.Reported"/> (a callee
-    /// reported; the statement funnel verifies it — kb/Work PB1029) are the only factories.</summary>
+    /// <see cref="BoundRejected.Report"/> (a descriptor), <see cref="BoundRejected.Reported"/> (a callee
+    /// reported; the statement funnel verifies it — kb/Work PB1029) and <see cref="BoundRejected.OnRefusedClause"/> (a file
+    /// control entry clause the statement rests on was refused where it is written; the compile-wide backstop verifies an error
+    /// exists — kb/Work PB6041) are the only factories.</summary>
     [Fact]
     public void BoundRejected_IsObtainableOnlyThroughReport()
     {
@@ -78,7 +82,7 @@ public sealed class BoundDeferralDriftTests
         Assert.All(ctors, c => Assert.True(c.IsPrivate, $"{c} is not private"));
         var factories = typeof(BoundRejected).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
             .Where(m => m.ReturnType == typeof(BoundRejected)).Select(m => m.Name).ToList();
-        Assert.Equal(["Report", "Reported"], factories.Order(StringComparer.Ordinal));
+        Assert.Equal(["OnRefusedClause", "Report", "Reported"], factories.Order(StringComparer.Ordinal));
     }
 
     private const string Head = """
@@ -119,7 +123,7 @@ MAIN.
         "COBOL2269", "SEARCH NOT AT END")]
     [InlineData("E", "ENTRY \"PB909ENTRY\".", "COBOL2269", "ENTRY")]
     [InlineData("F", "OPEN OUTPUT IX-FILE. WRITE IX-REC AFTER ADVANCING 1 LINE.", "COBOL1720", "SR3")]
-    [InlineData("G", "SORT TROW ASCENDING KEY TCELL.", "COBOL1757", "SR14 e")]
+    [InlineData("G", "SORT TROW ASCENDING KEY TCELL.", "COBOL1757", "SR14e")]
     public void IllegalShape_IsARefusal_NeverADeferral(string id, string stmt, string code, string text)
     {
         var (ok, errors, warnings) = Compile(string.Format(Head, id) + "    " + stmt + "\nSKIPPER.\n    STOP RUN.\n");
@@ -261,7 +265,7 @@ SKIPPER.
             string src = Path.Combine(dir, "pb909.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "pb909.dll"), DialectLevel: 2023, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "pb909.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             return (r.Success, r.Errors, r.Warnings);
         }
         finally { ScratchDirectory.Remove(dir); }

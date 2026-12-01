@@ -30,7 +30,7 @@
       *> Unparenthesized + runs left to right (§2023:8.8.1.2 GR3). Every
       *> store truncates (§2023:14.7.4.3 GR2: no ROUNDED = TRUNCATION).
       *> The composite-of-operands cap of 31 digits is a NATIVE rule
-      *> (§2023:14.7.7 GR2), so these 35-digit composites are legal only
+      *> (§2023:14.7.7 SR2), so these 35-digit composites are legal only
       *> because standard-decimal arithmetic is in effect.
       *>
       *> TO-1  ADD X Z Y TO R1 (R1 = 0): initial evaluation
@@ -53,7 +53,7 @@
       *>       arithmetic would truncate 10**30 + 4.9996 to ...0004.
       *>       The pair Q (0.55 + 2.2 = 2.75 -> PIC 9V9 2.7) is exact
       *>       in both modes; SRC's S has no DST partner and DST's T
-      *>       none in SRC, so T keeps 9 (§2023:14.7.6 rule 1).
+      *>       none in SRC, so T keeps 9 (§2023:14.7.6 GR1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB228ASD.
        OPTIONS.

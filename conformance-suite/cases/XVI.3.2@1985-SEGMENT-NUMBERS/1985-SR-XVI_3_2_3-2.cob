@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XVI.3.2.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XVI.3.2.3 SR2 (SEGMENT-NUMBERS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

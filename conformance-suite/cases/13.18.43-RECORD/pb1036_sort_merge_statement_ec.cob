@@ -27,7 +27,7 @@
       *> MERGE or SORT statement, then the rules for those statements apply" -- the
       *> declarative runs and the statement is terminated; the run unit continues
       *> (docs/CONFORMANCE.md 3, D-SMA), so D-V completes NORMALLY and still returns.
-      *> ONLY AT 2023: item 2) is new in 2023 (kb/Work PB5612, VCR row 7.80); the
+      *> ONLY AT 2023: item 2) is new in 2023 (kb/Work PB5612, VCR row 7.133); the
       *> 2014 and 2002 fatal-exception procedures run the declarative and then
       *> terminate the run unit, so this program is a 2023 witness and the
       *> per-edition goldens are pb5612_*_by_edition.
@@ -57,11 +57,12 @@
       *>                               EC-FLOW-RELEASE is not enabled, 3 is in range.
       *>   RS=EC-SORT-MERGE-RELEASE    F: VLEN 9 is outside 2 TO 5.
       *>   F
-      *>   G MAS=00                    G: the MERGE terminated in C left its USING file
-      *>                               M-A open, so the program's CLOSE succeeds
-      *>                               (CONFORMANCE 3, the implicit-transfer
-      *>                               determination (d): a terminated statement
-      *>                               performs none of its remaining implicit CLOSEs).
+      *>   IO=EC-I-O-LOGIC-ERROR       G: the MERGE terminated in C closed its USING
+      *>   G MAS=42                    file M-A (14.9.24.4 GR6 "all files associated
+      *>                               with the MERGE statement are closed"; GR7c had
+      *>                               deferred that CLOSE past the output procedure),
+      *>                               so the program's CLOSE of a connector not in an
+      *>                               open mode is unsuccessful, '42' (14.9.6.4 GR1).
       *>   IO=EC-I-O-PERMANENT-ERROR   H: the implicit OPEN of the missing file '35'.
       *>   H US=35
       >>TURN EC-SORT-MERGE EC-I-O CHECKING ON
@@ -122,6 +123,7 @@
            USE AFTER EXCEPTION CONDITION EC-I-O.
        D-IO-P.
            DISPLAY "IO=" FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -163,7 +165,7 @@
            MOVE 9 TO VLEN.
            RELEASE VF-REC.
            DISPLAY "F".
-      *> G -- the MERGE of C was terminated: its USING file M-A is still open.
+      *> G -- the MERGE of C was terminated by GR6: its USING file M-A is closed.
            CLOSE M-A.
            DISPLAY "G MAS=" MAS.
       *> H -- EC-I-O on the implicit OPEN of a USING file.

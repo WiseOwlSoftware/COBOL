@@ -7,14 +7,18 @@
       *> kb/Work PB1173 — A FILE SORT KEY THAT IS A GROUP HOLDING AN OCCURS DEPENDING TABLE IS REFUSED.
       *>   cite.py --check 14.9.40.3 "A key data item shall not be a variable-length group, an occurs-depending-on
       *>     data item, a dynamic-length elementary item or an item subordinate to a dynamic-capacity table."
-      *>     -> OK §2023:14.9.40.3 6) d)
-      *>   cite.py --check 13.18.38.4 "is an occurs-depending group item" -> OK §2023:13.18.38.4 8)
+      *>     -> OK §2023:14.9.40.3 SR6d
+      *>   cite.py --check 13.18.38.4 "is an occurs-depending group item" -> OK §2023:13.18.38.4 GR8
       *> KODO has an entry subordinate to it that specifies DEPENDING, so it is an occurs-depending group item and its
       *> length varies with CNT; SR6 e) takes "the same byte positions" as the key in every record, which no varying
       *> window can be. The statement used to compile clean.
       *> kb/Work PB2512 - the USING and GIVING records are sized to the SD record (its largest record, or its
       *> variable-length range), so the program breaks no rule of the record-size family (SORT SR5, SR11; MERGE
       *> SR3, SR12) and the key rule is the ONE reason it is refused.
+      *> EVERY EDITION'S OWN TEXT FORBIDS THE KEY (docs/conformance/3/D-SKE.md, kb/Work PB5321), so it is refused at 85, 2002,
+      *> 2014 and 2023: §1985:XI.4.4.3 SR4c "The data items identified by key data-names must not be group items that
+      *> contain variable occurrence data items" (the --std 85 refusal quotes it) and §2002:14.8.36.2 SR6d "shall not be
+      *> variable-length data items".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1173FO.
        ENVIRONMENT DIVISION.

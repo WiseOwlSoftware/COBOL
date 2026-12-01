@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -130,6 +130,16 @@ internal enum SetDirections
 /// <see cref="SelectForTo"/> is that arm; <see cref="Select"/> stays the receiving-list-only answer.</para></summary>
 internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host)
 {
+    /// <summary>The receiving data references of a SET format, in source order — every one a data reference once
+    /// <c>SetBinder.RefuseNonReceivable</c> has passed the statement.</summary>
+    internal static Core.DataReferenceContext[] Receivers(Core.SetReceivingIdentifierContext[] receivers) =>
+        Array.ConvertAll(receivers, r => r.dataReference());
+
+    /// <summary>The receiving data references of a <c>setToStatement</c> that spells no ADDRESS phrase (the Format-7
+    /// statements that do go to <c>PtrBinder.BindSetAddress</c> with their receivers whole).</summary>
+    internal static Core.DataReferenceContext[] Receivers(Core.SetToReceiverContext[] receivers) =>
+        Array.ConvertAll(receivers, r => r.dataReference());
+
     /// <summary>One table row: the receiving brace as printed, plus the syntax rule that governs the operands it
     /// admits. <see cref="Mask"/> is <see cref="Admits"/> as a bit per
     /// <see cref="SetOperandKind"/>, computed once at class initialization: selection runs at every SET
@@ -164,11 +174,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// <param name="Rule">The syntax or general rule that governs the operands it admits.</param>
     private readonly record struct RowAt1985(string Brace, string Rule);
 
-    /// <summary>The 1985 standard governs this compilation: §1985:VI.6.23.2's four formats, not §2023:14.9.39.2's seventeen.</summary>
-    private bool Is1985 => ctx.Edition.Edition.Year < 2002;
-
     /// <summary>The clause that prints the SET formats in the governing edition.</summary>
-    private string FormatsClause => Is1985 ? "ISO §1985:VI.6.23.2" : "ISO §2023:14.9.39.2";
+    private string FormatsClause => ctx.Edition.Edition.Cite("§1985:VI.6.23.2", "ISO §2023:14.9.39.2");
 
     /// <summary>The row's format exists in the compiled edition: <see cref="Row.IntroducedIn"/> is the first edition
     /// whose general-format list prints it (kb/Work PB4954).</summary>
@@ -187,11 +194,11 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// wording.</summary>
     private string BraceOf(Row row) =>
         !InEdition(row) ? $"{row.Brace} (a format first printed in COBOL-{row.IntroducedIn}, absent from this edition)"
-        : Is1985 && row.At1985 is { } r ? r.Brace : row.Brace;
+        : row.At1985 is { } r ? ctx.Edition.Edition.Cite(r.Brace, row.Brace) : row.Brace;
 
     /// <summary>The row's governing rule in the governing edition's words (a row the edition lacks keeps the 2023
     /// rule, which <see cref="BraceOf"/> has already labelled).</summary>
-    private string RuleOf(Row row) => Is1985 && InEdition(row) && row.At1985 is { } r ? r.Rule : row.Rule;
+    private string RuleOf(Row row) => InEdition(row) && row.At1985 is { } r ? ctx.Edition.Edition.Cite(r.Rule, row.Rule) : row.Rule;
 
     /// <summary>The kinds as a bit set — one bit per <see cref="SetOperandKind"/> member.</summary>
     private static uint Bits(IEnumerable<SetOperandKind> kinds)
@@ -234,7 +241,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         new(SetFormat.F2,  SetDirections.UpDown, [SetOperandKind.IndexName],        [], "ISO §2023:14.9.39.2 Format 2 / §2023:14.9.39.4 GR4",
             "Format 2's receiving operand is index-name-3, an index-name of an INDEXED BY phrase", 85,
             new("Format 2's receiving operand is index-name-3, an index-name of an INDEXED BY phrase",
-                "ISO §1985:VI.6.23.2 Format 2 / §1985:VI.6.23.4 GR4")),
+                "§1985:VI.6.23.2 Format 2 / §1985:VI.6.23.4 GR4")),
         // ⛔ LAST, AND DELIBERATELY WIDE. Format 1's brace is `{ index-name-1 | identifier-1 } …`: the BRACE
         // admits any identifier and SR1 ("a data item of class index or an integer data item") is a CATEGORY
         // screen over it, not a selection question. That screen is its own open item (kb/Work PB212); putting it
@@ -246,7 +253,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
             "ISO §2023:14.9.39.3 SR1",
             "Format 1's receiving operand is index-name-1 or identifier-1, a data item of class index or an integer data item", 85,
             new("Format 1's receiving operand is index-name-1 or identifier-1, an index data item or an elementary item described as an integer",
-                "ISO §1985:VI.6.23.3 SR2")),
+                "§1985:VI.6.23.3 SR2")),
     ];
 
     /// <summary>The rows, for the drift test that pins the table unambiguous.</summary>
@@ -261,7 +268,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
 
     /// <summary>What ONE receiving operand is (§2023:14.9.39.2's receiving braces, in the order that makes each
     /// answer decidable): the CAPACITY register first — it is implicitly defined at the OCCURS entry and is not
-    /// a storage name (§2023:13.18.38 GR15) — then an index-name, which is not a data item at all (§2023:13.18.38.3 SR7),
+    /// a storage name (§2023:13.18.38.4 GR15) — then an index-name, which is not a data item at all (§2023:13.18.38.3 SR7),
     /// then the item's own description.
     /// <para>⛔ PURE. The probe is the R30 non-diagnosing form: a name that identifies nothing answers
     /// <see cref="SetOperandKind.Unclassified"/> and the committing resolution the selected format performs
@@ -281,7 +288,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         // such receiver by its own rule (§2023:8.4.3.7.3 SR1 / §2023:8.4.3.8.3 SR2, the receiving chokepoint's form table)
         // before a format is selected. EXCEPTION-OBJECT is the one spelled as an ordinary word.
         if (ctx.Refs.IsExceptionObjectRegister(dref)) return SetOperandKind.ObjectReference;          // §2023:8.4.3.6.3 SR2
-        if (ctx.Refs.CapacityRegisterFor(dref) is not null) return SetOperandKind.CapacityRegister;   // SR29
+        if (ctx.Refs.CapacityRegisterFor(dref, report: false) is not null) return SetOperandKind.CapacityRegister;   // SR29
         if (host.Expr.IndexFieldOf(dref) is not null) return SetOperandKind.IndexName;                // §2023:13.18.38.3 SR7
         if (ctx.Refs.Probe(dref) is not { } sniff) return SetOperandKind.Unclassified;
         return KindOfItem(sniff.Item, sniff.OperandCategory);
@@ -310,7 +317,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// <summary>What a SET SENDER is, as the sending braces distinguish operands (kb/Work PB1399 + PB1929). A data
     /// reference is classified like a receiver; a function-identifier or inline invocation by the data item it
     /// references — its returned temporary when it has one (a user function's RETURNING item, an invocation's
-    /// result), and class INDEX for an index intrinsic (§2023:15.2 item 6), which has no item but is of class index just
+    /// result), and class INDEX for an index intrinsic (§2023:15.2 GR6), which has no item but is of class index just
     /// as an index data item is. Anything else — a numeric or character intrinsic's computed value, a literal, an
     /// expression — is <see cref="SetOperandKind.Unclassified"/>: it names no carrier format's sending brace, and
     /// the format that takes it refuses it by its own rule.</summary>
@@ -400,7 +407,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// statement nobody wrote. With one helper the naming is what a new arm reaches for, which is what makes
     /// the next SET diagnostic name its receivers without anyone remembering to.</para></summary>
     public static string Written(IReadOnlyList<Core.DataReferenceContext> receivers) =>
-        string.Join(' ', receivers.Select(r => $"'{DataBinder.WrittenText(r)}'"));
+        string.Join(' ', receivers.Select(r => $"'{WrittenSource.Of(r)}'"));
 
     /// <summary>COBOL2112 — the residual arm §2023:14.9.39.2 needs and did not have: NO printed general format's
     /// receiving brace admits these operands, so the statement is refused rather than executed as Format 1/2
@@ -412,7 +419,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     {
         string written = Written(receivers);
         string what = string.Join("; ", receivers
-            .Select((r, i) => $"'{DataBinder.WrittenText(r)}' is {Describe(kinds[i])}")
+            .Select((r, i) => $"'{WrittenSource.Of(r)}' is {Describe(kinds[i])}")
             .Distinct());
         // Only the formats the compiled edition prints are named (kb/Work PB4954): a row introduced later is absent.
         string braces = string.Join("; ", Formats
@@ -436,7 +443,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         {
             if (kinds[i] == SetOperandKind.Unclassified || row.Admits.Contains(kinds[i])) continue;
             ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
-                $"SET '{DataBinder.WrittenText(receivers[i])}': {BraceOf(row)}, and '{DataBinder.WrittenText(receivers[i])}' is "
+                $"SET '{WrittenSource.Of(receivers[i])}': {BraceOf(row)}, and '{WrittenSource.Of(receivers[i])}' is "
                 + $"{Describe(kinds[i])} ({RuleOf(row)})");
             return true;
         }

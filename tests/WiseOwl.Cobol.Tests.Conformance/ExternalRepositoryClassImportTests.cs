@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -102,7 +103,7 @@ public sealed class ExternalRepositoryClassImportTests
     {
         Directory.CreateDirectory(dir);
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
-        return CompiledProgramCache.Compile(new CompilerDriver.Options(src, Path.Combine(dir, name + ".dll"), DialectLevel: 2014,
+        return CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), Path.Combine(dir, name + ".dll"),
             SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: repositories, ReferencePaths: references));
     }
 
@@ -163,6 +164,24 @@ public sealed class ExternalRepositoryClassImportTests
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P2104C.dll"), dir);
             Assert.True(exit == 0, stderr);
             Assert.Equal("BALANCE 0025", stdout);   // the override adds its RATE (5) to the 20 deposited, then calls the imported base's DEPOSIT
+        });
+    }
+
+    [Fact]   // DESIGN-external-repository §4.5: a module's namespace is its assembly's name, which may spell a C# keyword: every reference the backend writes
+             // to a type of that module (a base class, its factory, a typed object reference, an INVOKE's receiver) must escape it, so
+             // the chain compiles and runs whatever the assemblies are called; the net kb/Work PB6338's move of that spelling rides on.
+    public void AClassChainOfAssembliesNamedLikeKeywords_IsImportedInheritedAndInvoked()
+    {
+        WithDirectory("class-keyword", dir =>
+        {
+            Assert.True(Compile(dir, "class", Base("LEDGER", "P2104-Ledger")).Success);
+            var sub = Compile(dir, "struct", Savings);
+            Assert.True(sub.Success, Codes(sub));
+            var r = Compile(dir, "P2104C", Client("CLASS SAV AS \"P2104-Savings\"", "SAV"));
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P2104C.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("BALANCE 0025", stdout);
         });
     }
 

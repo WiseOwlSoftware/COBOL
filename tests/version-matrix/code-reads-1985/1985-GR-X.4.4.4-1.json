@@ -1,0 +1,81 @@
+{
+ "rule-id": "1985-GR-X.4.4.4-1",
+ "rule-digest": "f82a2b23a019",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa03",
+  "sources": {
+   "reader": "b332fdaf7bb85bf07d63ace43dd0910be749f3bd6ed1468f72ccfa46eb3e8b7a",
+   "refuter": "21657d04a8cd61ea099221e595bdddddc95bdfb8e923f6cd80e4e9196ea8fd97"
+  },
+  "imported": {
+   "reader": "6faf25df23aa56b4c67b0f9d5a0612a9690d2a2101dc793ebd11214511c2114e",
+   "refuter": "ccfbc0e2929c6abb719c0c5f31cee12ae7187ae5a790d9565e622f17d212e030"
+  }
+ },
+ "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-X.4.4.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "When an RD contains GLOBAL, that report's LINE-COUNTER and PAGE-COUNTER are global names: a directly or indirectly contained program may reference them (qualified by the report-name, or unqualified when one report is visible at the nearest declaring level), and without GLOBAL a contained program cannot reference them.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf; src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs#NearestInScope; src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#InheritContainerReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf",
+    "switches": "only the cited rule text (Edition.Cite / CiteRule picks the §1985 or §2023 locator); the resolution is the same",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "read CounterResolver.ReportOf and ReportScope; grep for Has(|Dialect|CobolVersion in both: the only edition read on this path is citation text (the LINAGE-COUNTER twin LinageFileOf has a pre-2014 arm; LINE- and PAGE-COUNTER have none).",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witnesses at the edition",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdglob.cob",
+    "printed": "LC=0000000003 PC=0000000001 / LC OF R=0000000003 / PC=0000000005; report line 005",
+    "expected": "contained B references the GLOBAL report's counters unqualified and qualified, and ADD alters the container's PAGE-COUNTER"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdnoglob.cob",
+    "printed": "COBOL2729 LINE-COUNTER / PAGE-COUNTER referenced, but the program has no report description entry; LINE-COUNTER OF 'R': 'R' names no report this program can reference",
+    "expected": "without GLOBAL the counters are not global: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdnest.cob",
+    "printed": "PC=0000000001 PC-R=0000000007",
+    "expected": "B's own report answers an unqualified counter (the object B describes); PAGE-COUNTER OF R reaches A's global report"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdglob.cob",
+    "printed": "ADD 4 TO PAGE-COUNTER from 1 gives 5",
+    "expected": "procedure statements may alter PAGE-COUNTER (XIII.3.5.5 rule 6)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.4.4.4 GR1",
+    "check": "OK  §1985:X.4.4.4 GR1  (4.4.4 General Rules)  the text is in GR1"
+   }
+  ],
+  "notes": "The report's counters ride on the inherited ReportModel (ReportScope.Inherit with its depth); ReportOf picks among the nearest reports. DISPLAY shows the counters with 10 digits, an implementor choice under 'capable of representing a range of values from 1 through 999999'."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.4.4.4-1",
+  "refutation": "UPHELD",
+  "classes": "b,c,f",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r1.cob, r2.cob: A has two GLOBAL RDs and B none: unqualified LINE-COUNTER and PAGE-COUNTER in B refused COBOL2729 (two global counters visible). E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r3.cob: LINE-COUNTER OF RA and PAGE-COUNTER IN RB in B resolve (1, 1). E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r4.cob: GLOBAL RA reached from C, indirectly contained at depth 2: unqualified LINE-COUNTER is A's (2); after GENERATE DLA from C, LINE-COUNTER OF RA = 3; the report file has 3 lines. E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r5.cob: MOVE 5 TO LINE-COUNTER and ADD 1 TO LINE-COUNTER OF RA in C refused COBOL2197 (cite.py 'OK  §1985:XIII.3.5.6 SR2': 'only the report writer control system can change the content of LINE-COUNTER'): the global LINE-COUNTER keeps its restriction. E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r7.cob: outer GLOBAL RA, middle B with non-global RB, inner C: B's unqualified LINE-COUNTER is B's own (1), C's is RA's (2): a non-global RB is not visible to C. Reading noted: with B's own RD and A's GLOBAL RD, the compiler takes B's unqualified LINE-COUNTER as B's. §1985:IV.4.3.8.1 SRL2.9 counts the RDs 'specified in the source program' (B specifies one), which supports that; §1985:XIII.3.5.6 SR3 'If more than one LINE-COUNTER exists in a program' could be read to count the inherited one and refuse. That is the qualification rule's verdict, not GR1's, and the rule that counts RDs favours the compiler. cite.py: 'OK  §1985:X.4.4.4 GR1'; 'OK  §1985:IV.4.3.8.1 SRL2.9 (4.3.8.1 Qualification)'; 'OK  §1985:XIII.3.5.6 ... it lies in SR3'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

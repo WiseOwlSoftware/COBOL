@@ -1,10 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
-using WiseOwl.Cobol;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -35,6 +38,52 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         Assert.Equal(16 - 8, deep - shallow);   // one more list per added nesting level — linear, not doubling
     }
 
+    /// <summary>kb/Work PB6263: a chain of nested VARIABLE-LENGTH groups (each holds the next, the innermost a
+    /// <c>PIC X DYNAMIC LENGTH</c> leaf, §2023:8.5.1.10) is classified once per group. Unmemoized, the classification of a
+    /// nested member asked the nested group's own twice per level (its fixed width and its component count), so one call
+    /// at depth D classified 2^(D+1)-1 groups and a 23-level chain took 93 s to compile. The count, never the clock.</summary>
+    [Fact]
+    public void DeeplyNestedVariableLengthGroup_ClassificationIsLinearInDepth()
+    {
+        int shallow = VarPartsBuildsAt(8), deep = VarPartsBuildsAt(16);
+
+        // depth d declares d groups (G1 … Gd), each a variable-length group the codec classifies once.
+        Assert.True(deep <= 16, $"depth 16 classified {deep} variable-length groups; the memo allows at most 16 — "
+            + "GroupImageCodec.VarParts recomputes nested groups again (kb/Work PB6263)");
+        Assert.Equal(16 - 8, deep - shallow);   // one more classification per added nesting level — linear, not doubling
+    }
+
+    /// <summary>Compile a chain of <paramref name="depth"/> nested variable-length groups and return how many groups the
+    /// image codec classified.</summary>
+    private int VarPartsBuildsAt(int depth)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("IDENTIFICATION DIVISION.");
+        sb.AppendLine($"PROGRAM-ID. VDEEP{depth}.");
+        sb.AppendLine("DATA DIVISION.");
+        sb.AppendLine("WORKING-STORAGE SECTION.");
+        sb.AppendLine("01 G1.");
+        for (int i = 2; i <= depth; i++) sb.AppendLine($"{i:00} G{i}.");
+        sb.AppendLine($"{depth + 1:00} LF PIC X DYNAMIC LENGTH.");
+        sb.AppendLine("PROCEDURE DIVISION.");
+        sb.AppendLine("MAIN. MOVE \"ABC\" TO LF DISPLAY G1. STOP RUN.");
+
+        string srcPath = Path.Combine(TempDir, $"vdeep{depth}.cob");
+        File.WriteAllText(srcPath, sb.ToString());
+
+        var codecs = new List<GroupImageCodec>();
+        GroupImageCodec.Observer.Value = codecs.Add;   // AsyncLocal: only this test's own compilation reports here
+        try
+        {
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"vdeep{depth}.dll"), SourceFormat: TestSourceFormat.Inline));
+            Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Errors)}");
+        }
+        finally { GroupImageCodec.Observer.Value = null; }
+
+        Assert.Single(codecs);   // one program, one DATA DIVISION codec
+        return codecs[0].VarPartsBuilds;
+    }
+
     /// <summary>Compile the CCVS shape (a leaf AND a subgroup at every level) at <paramref name="depth"/> and return
     /// how many physical-field lists the DATA DIVISION emitter built.</summary>
     private int ListBuildsAt(int depth)
@@ -61,7 +110,7 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         PhysicalModel.Observer.Value = models.Add;   // AsyncLocal: only this test's own compilation reports here
         try
         {
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, Path.Combine(TempDir, $"deep{depth}.dll"), SourceFormat: InitialReferenceFormat.Auto));
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"deep{depth}.dll"), SourceFormat: TestSourceFormat.Inline));
             Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Errors)}");
         }
         finally { PhysicalModel.Observer.Value = null; }

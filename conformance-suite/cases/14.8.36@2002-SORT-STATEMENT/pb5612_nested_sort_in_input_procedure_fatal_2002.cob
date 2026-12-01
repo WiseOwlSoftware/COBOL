@@ -5,10 +5,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB5612 (VCR row 7.80). §2002:14.8.36.3 GR9 (cite.py --check): "If the range of the input procedure
+      *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.36.3 GR9 (cite.py --check): "If the range of the input procedure
       *> causes the execution of any MERGE, RETURN, or format 1 SORT statements, the EC-SORT-MERGE-ACTIVE exception
       *> condition is set to exist". EC-SORT-MERGE-ACTIVE is Fatal (Table 14), checking is on and no USE procedure
-      *> applies: §2002:14.5.12.1.2 4) (cite.py --check): "If checking for the exception condition is enabled,
+      *> applies: §2002:14.5.12.1.2 item 4 (cite.py --check): "If checking for the exception condition is enabled,
       *> execution of the run unit is terminated abnormally". GR9 leaves the SORT's results undefined, not the fatal
       *> procedure. Expected: "BEFORE-INNER", then the run unit ends at the inner SORT (stderr and exit status are not
       *> compared): "AFTER-INNER", "O=B" and "AFTER-OUTER" are never displayed.

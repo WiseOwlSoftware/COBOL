@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.5.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.5.4 GR4 (THE REWRITE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -34,6 +33,7 @@
        01  WS-GROUP.
            05  WS-G1 PIC 99 VALUE 45.
            05  WS-G2 PIC X(2) VALUE "XY".
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-CREATE.
            OPEN OUTPUT SQ-FILE.
@@ -58,7 +58,8 @@
            DISPLAY "REWRITE 2 STATUS " SQ-STATUS " FROM " WS-LONG.
            READ SQ-FILE AT END DISPLAY "UNEXPECTED AT END".
            REWRITE SQ-NUM FROM WS-NUM.
-           DISPLAY "REWRITE 3 STATUS " SQ-STATUS " FROM " WS-NUM.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "REWRITE 3 STATUS " SQ-STATUS " FROM " WS-NUM-E.
            READ SQ-FILE AT END DISPLAY "UNEXPECTED AT END".
            REWRITE SQ-JUST FROM WS-SHORT.
            DISPLAY "REWRITE 4 STATUS " SQ-STATUS " FROM " WS-SHORT.

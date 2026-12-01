@@ -52,8 +52,8 @@ or an edit in progress, and its dispatch, when the ledger records one, is read t
 else whose edits meet this landing's is named in a warning and never stops it (first ready lands, kb/Work PB4452).
 
 Fix lane against fix lane is never stopped: fix-lane implementers share files by design, and the merge queue merges
-them (at worst through a conflict finisher, MANDATORY-PRACTICES L12). The partition's domain is the campaign's code roots (model_rules.json `campaign`: src, tests, scripts,
-.github, docs, minus exclude_dir) and only CODE files there (its extensions but .md): a document both sides edit is a
+them (at worst through a conflict finisher, MANDATORY-PRACTICES L12). The partition's domain is the campaign's code roots (model_rules.json `campaign.src`, among them
+conformance-suite for its harness since kb/Work PB6567, minus exclude_dir) and only CODE files there (its extensions but .md): a document both sides edit is a
 text merge the rebase resolves, and kb/Work and DEVLOG/ are every landing's bookkeeping.
 
 Usage:

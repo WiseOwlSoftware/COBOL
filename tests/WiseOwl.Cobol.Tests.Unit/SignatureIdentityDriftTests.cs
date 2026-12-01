@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -44,7 +44,7 @@ public sealed class SignatureIdentityDriftTests
         {
             try
             {
-                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format);
+                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, conformanceChecking: c.ConformanceChecking);
                 foreach (var u in comp.Units.Where(u => u.IsPrototype && u.Parent is null))
                 {
                     var signature = SignatureOf(u);

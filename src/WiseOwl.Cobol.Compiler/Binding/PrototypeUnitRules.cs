@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -31,10 +32,20 @@ using Core = CobolParserCore;
 internal static class PrototypeUnitRules
 {
     /// <summary>§2023:10.6.2 SR4 a)–f) over the four parts a prototype may carry. <paramref name="what"/> names the
-    /// prototype in the message (<c>PROGRAM-ID 'P' IS PROTOTYPE</c>, <c>interface 'I', method 'M'</c>).</summary>
+    /// prototype in the message (<c>PROGRAM-ID 'P' IS PROTOTYPE</c>, <c>interface 'I', method 'M'</c>).
+    /// <para>⛔ ONE DIAGNOSTIC PER MISPLACED PART OF A METHOD PROTOTYPE (kb/Work PB6239). A method prototype is a method
+    /// definition (§2023:9.3.7: "Method definitions within an interface definition define method prototypes"), so the
+    /// method-definition placement tables screen it as they screen every method (<c>OoDataBinder.BindMethodData</c>):
+    /// <see cref="OoEnvironmentRules"/> refuses its CONFIGURATION SECTION (§2023:12.3.3 SR2) and INPUT-OUTPUT SECTION
+    /// (§2023:12.4.3 SR1), and <see cref="OoDefinitionRules"/> its FILE, WORKING-STORAGE, REPORT and SCREEN sections
+    /// (§2023:13.4.3 / §2023:13.5.3 / §2023:13.8.3 / §2023:13.9.3 SR1). For a <paramref name="methodPrototype"/> this screen
+    /// asks only the restrictions no method rule covers: a) the ARITHMETIC clause, e) the LOCAL-STORAGE SECTION (a method
+    /// definition's own section, refused in a prototype by SR4 e) alone) and f) the procedure body. b) and c) restrict
+    /// paragraphs of a section the method rule refuses whole, and d) and the rest of e) are that rule's own sections, so
+    /// asking them here too drew two errors for one section.</para></summary>
     internal static void ScreenBody(string what, Core.OptionsParagraphContext? options,
         Core.EnvironmentDivisionContext? environment, Core.DataDivisionContext? data,
-        Core.ProcedureDivisionContext? procedure, EditionContext edition)
+        Core.ProcedureDivisionContext? procedure, bool methodPrototype, EditionContext edition)
     {
         void Refuse(ParserRuleContext at, string rule, string requirement)
         {
@@ -48,7 +59,7 @@ internal static class PrototypeUnitRules
             if (clause.arithmeticClause() is { } arithmetic)
                 Refuse(arithmetic, "a)", "a prototype's identification division shall not contain an ARITHMETIC clause");
 
-        if (environment?.configurationSection() is { } configuration)
+        if (!methodPrototype && environment?.configurationSection() is { } configuration)
             foreach (var paragraph in configuration.configurationParagraph())
             {
                 // b) "The environment division shall not contain an object-computer paragraph."
@@ -57,23 +68,26 @@ internal static class PrototypeUnitRules
                         + "OBJECT-COMPUTER paragraph");
                 // c) "The only clauses that may be specified in the SPECIAL-NAMES paragraph are the ALPHABET
                 //    clause, the CURRENCY clause, the DECIMAL-POINT clause, the LOCALE clause, and the
-                //    SYMBOLIC-CHARACTERS clause." An unrecognized clause is refused BY NAME elsewhere
+                //    SYMBOLIC-CHARACTERS clause." (§2023:10.6.2 SR4c; §2014:10.6.2 SR4c and §2002:10.5.2 SR5c list
+                //    only the LOCALE, CURRENCY and DECIMAL-POINT clauses: DialectBehavior.PrototypeSpecialNamesAdmitAlphabetAndSymbolic.)
+                //    An unrecognized clause is refused BY NAME elsewhere
                 //    (ClosedFormatPass, COBOL1970), so it is not reported twice here.
                 foreach (var entry in paragraph.specialNamesParagraph()?.specialNameEntry() ?? [])
-                    if (!AdmittedInPrototype(entry))
-                        Refuse(entry, "c)", "the only clauses a prototype's SPECIAL-NAMES paragraph may specify "
-                            + "are ALPHABET, CURRENCY, DECIMAL-POINT, LOCALE and SYMBOLIC CHARACTERS");
+                    if (!AdmittedInPrototype(entry, edition))
+                        Refuse(entry, "c)", "the only clauses a prototype's SPECIAL-NAMES paragraph may specify are CURRENCY, "
+                            + "DECIMAL-POINT and LOCALE, and from COBOL-2023 ALPHABET and SYMBOLIC CHARACTERS");
             }
         // d) "The environment division shall not contain an input-output section."
-        if (environment?.inputOutputSection() is { } io)
+        if (!methodPrototype && environment?.inputOutputSection() is { } io)
             Refuse(io, "d)", "a prototype's environment division shall not contain an INPUT-OUTPUT SECTION");
 
         // e) "The data division may contain only a linkage section."
         if (data is not null)
-            foreach (ParserRuleContext? section in (ParserRuleContext?[])[data.fileSection(),
-                         data.workingStorageSection(), data.localStorageSection(), data.reportSection(),
-                         data.screenSection()])
-                if (section is not null)
+            foreach (var (section, kind) in ((ParserRuleContext?, OoDataSection)[])[(data.fileSection(), OoDataSection.File),
+                         (data.workingStorageSection(), OoDataSection.WorkingStorage),
+                         (data.localStorageSection(), OoDataSection.LocalStorage), (data.reportSection(), OoDataSection.Report),
+                         (data.screenSection(), OoDataSection.Screen)])
+                if (section is not null && !(methodPrototype && OoDefinitionRules.RefusedBy(OoDefinition.Method, kind) is not null))
                     Refuse(section, "e)", "a prototype's data division may contain only a LINKAGE SECTION");
 
         // f) "The procedure division shall contain only a procedure division header."
@@ -84,10 +98,14 @@ internal static class PrototypeUnitRules
                 + "header — no declaratives, sections, paragraphs or statements");
     }
 
-    private static bool AdmittedInPrototype(Core.SpecialNameEntryContext e) =>
-        e.alphabetClause() is not null || e.currencySignClause() is not null || e.decimalPointClause() is not null
-        || e.localeClause() is not null || e.symbolicCharactersClause() is not null
-        || e.unrecognizedClause() is not null;
+    private static bool AlphabetAndSymbolicAdmitted(EditionContext edition) =>
+        DialectBehaviors.IsActive(DialectBehavior.PrototypeSpecialNamesAdmitAlphabetAndSymbolic, edition.DialectLevel);
+
+    private static bool AdmittedInPrototype(Core.SpecialNameEntryContext e, EditionContext edition) =>
+        e.currencySignClause() is not null || e.decimalPointClause() is not null || e.localeClause() is not null
+        || e.unrecognizedClause() is not null
+        || (AlphabetAndSymbolicAdmitted(edition)
+            && (e.alphabetClause() is not null || e.symbolicCharactersClause() is not null));
 
     /// <summary>§2023:10.6.2 SR1: "Within a compilation group, function-prototypes and program-prototypes shall precede
     /// all other types of source units." Walked over the group's children in source order, so a class or

@@ -16,11 +16,17 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `implementor-defined.json` | The Annex A.1 items whose values the standard enumerates, and those values |
 | `harness/generate.py` | The one reader of the test headers: refuses a malformed test (and a malformed adapter, profile or baseline), writes the suites, reports completeness |
 | `harness/run.py` | The harness: runs the suites against a compiler through its adapter and reports a verdict per test |
+| `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
+| `harness/obligations.py` | The 1985 (and each held edition's) catalog rows by what witnesses them: a cleared test, an uncleared accepted test, a refusal only, or none; `--repair-headers` names an omitted row in its test's header |
+| `harness/measurements.py` | Records a second compiler's verdicts over the tests an edition's catalog rows name, with each failure's bucket and cause, and counts what is still unrecorded or unclassified; a run of some tests re-measures only those and keeps the rest |
+| `harness/crosswalk.py` | The NIST-85 crosswalk: each CCVS85 unit (a paragraph-name test or an expected flag) and its mechanical map to the 1985 catalog's rows through NIST's own ANSI references, written to `tests/nist/crosswalk/<program>.json` (`--build` keeps every adjudicated entry verbatim and reports one the program no longer supports); `--check` audits the files, and `unmet(85)` is the status line's NIST term |
+| `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader |
 | `harness/normalization-fixture.json` | The output normalization's one fixture, which both runners' normalizations are held to |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, how a diagnostic's line is read, file-name limits, crash codes |
 | `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>.json` | A compiler's recorded verdicts, against which a run reports its changes |
+| `measurements/<compiler>.json` | A compiler's verdicts over every test an edition's catalog rows name (cleared or not), each failure with its bucket and cause |
 | `suites/` | Build output, never committed: `suites/<edition>/manifest.json`, `suites/wiseowl/manifest.json`, `completeness.json` |
 | `results/` | Build output, never committed: `results/<compiler>/results.json` and `junit.xml` |
 
@@ -68,14 +74,31 @@ the tests pin.
 - **The expectation.** An accepted test's `<id>.out` is its exact standard output, compared through
   `CutRunner.Normalize` / `run.py`'s `normalize()` (LF, per-line trailing-space trim, no trailing newline); a test that
   only proves translation ends in `STOP RUN` with an empty `.out`.
+- **A standard input and an output file.** A test is run with its standard input closed (end of input) and judged on its
+  standard output alone, so a rule that needs data from the input device, or whose effect shows only after the run unit
+  has ended (STOP RUN's implicit CLOSE), declares what it needs in its header. `stdin: <file>` names a file beside the
+  test (LF line ends only) that the program's run is fed; the generator refuses a test that names a rule of the transfer
+  of data from the input device (an ACCEPT statement's general rule about its device), executes an ACCEPT reading
+  standard input and declares no `stdin`, since it would pin the end-of-input determination (kb/Work PB5755).
+  `output-file: {name: <file the program writes in its run directory>, expected: <file beside the test holding its
+  content>}` is compared with the same normalization as the standard output once the process has ended, in addition to
+  the standard output; a missing file, a differing file and an absent expected file are three distinct FAILs that name
+  the file (kb/Work PB5765). Both name files of the test's own folder (a bare name, never a path, never a `.out`), each
+  file plays one part (`files`, `stdin`, `expected`), and only an accepted test declares them.
 - **A program WiseOwl must refuse** names no `accept` edition and has a file `wiseowl/diagnostics/<id>.json`,
   `{"refuse-at": [<editions>], "expect": "<code or message substring>"}`: the editions WiseOwl refuses it at and what it reports.
   A refusal is a file of its own, so two landings that each add one never edit the same file (kb/Work PB4147).
   `ConformanceSuiteTestsBase.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic` compiles it at each and requires the
   front end or the binder to refuse it with that text. A clause pass (design §6 step 2) turns such a test into a
   flagged test with a control.
+- **A program WiseOwl compiles and warns of** has the same file with `warn-at` in place of `refuse-at`, or beside it:
+  `{"warn-at": [<editions>], "expect": "<code or message substring>"}`. Each edition is one the test is accepted or flagged at, and
+  none is also in `refuse-at`. The generator carries it as `warns` on the test's own entry of the wiseowl manifest, and
+  `SuiteTest_IsNoWorseThanItsVerdictAllows` requires the compile to succeed and to report that text as a warning, beside the
+  test's own verdict (an accepted test's output, a flagged test's diagnostic at its marked line). A flagged test whose only
+  WiseOwl behaviour is a warning needs this file and no refusal (kb/Work PB5461).
 - **A WiseOwl compile option** a WiseOwl test needs is its file `wiseowl/options/<id>.json`, `{"<option>": "<value>"}` (`sign-encoding`:
-  `ibm` · `ascii`; `numeric-display`: `decimal` · `digits`; `flag-extensions`: `on` · `off`; `repository-update`: `on` · `off`); the generator refuses one for a test of `cases/`. A build step (`wiseowl/options/<id>.<step file>.json`) may also name `std`, an edition (`85` · `2002` · `2014` · `2023`): the edition that unit compiles at, where the test's source and every other unit compile at the edition the test runs at (a program of an older edition called through a newer one's prototype); a whole test never names it.
+  `ibm` · `ascii`; `numeric-display`: `decimal` · `digits`; `flag-extensions`: `on` · `off`; `repository-update`: `on` · `off`; `conformance-checking`: `on` · `off`; `listing`: `on` · `off`, the text listing written beside the program's assembly as `<id>.lst` in its run directory, where the program may read it, kb/Work PB5926); the generator refuses one for a test of `cases/`. A build step (`wiseowl/options/<id>.<step file>.json`) may also name `std`, an edition (`85` · `2002` · `2014` · `2023`): the edition that unit compiles at, where the test's source and every other unit compile at the edition the test runs at (a program of an older edition called through a newer one's prototype); a whole test never names it.
 - **Migrated tests.** The programs of the former `tests/conformance/` corpus (design §6 step 1, kb/Work PB3177)
   carry `portable: unverified`, are accepted at the edition their old directory named, and wait for their clause
   pass; one no inventory row cited is in `cases/_unassigned/`.
@@ -87,6 +110,13 @@ python conformance-suite/harness/generate.py            # refuse, or write suite
 python conformance-suite/harness/generate.py --out DIR  # the manifests only, written to DIR instead of suites/ (DIR new, empty or a previous run's output); --report adds the completeness report
 python conformance-suite/harness/generate.py --check    # the refusals only, writing nothing
 python conformance-suite/harness/generate.py --self-test
+```
+
+```
+python conformance-suite/harness/suite_status.py --edition 85    # how far the 85 suite is from complete, term by term
+python conformance-suite/harness/obligations.py                  # the 85 catalog's rows by witness kind
+python conformance-suite/harness/crosswalk.py --check            # the NIST-85 crosswalk files against the programs and the catalog
+python conformance-suite/harness/measurements.py record --compiler gnucobol --edition 85 --version "<cobc --version line>" results.json
 ```
 
 `--check` is an audit of WiseOwl COBOL's local gate and of its CI, so a malformed test, adapter, profile or baseline
@@ -105,7 +135,7 @@ python conformance-suite/harness/run.py --self-test
 ```
 
 `--editions 85,2014` and `--test <id>` narrow a run, `--jobs`, `--hang-guard` and `--keep` tune it. Each test runs in
-its own fresh working directory with its declared files and stdin closed. Its verdict is **PASS**, **FAIL** (the
+its own fresh working directory with its declared files and stdin closed (or fed the file its `stdin` declares). Its verdict is **PASS**, **FAIL** (the
 output differs, an accepted test did not translate or run, or no diagnostic was reported at a flagged test's marked
 line), **NOT APPLICABLE** (the profile lacks the edition, a required module or element, or the test uses a word the
 compiler reserves beyond the standard; or a flagged test's control did not compile) or **NO VERDICT** (the compiler

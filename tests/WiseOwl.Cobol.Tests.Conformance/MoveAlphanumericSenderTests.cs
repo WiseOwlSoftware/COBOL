@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ISO §2023:14.9.25.4 GR6 d) — AN ALPHANUMERIC OR NATIONAL SENDING OPERAND MOVING TO A NUMERIC OR NUMERIC-EDITED
+/// ISO §2023:14.9.25.4 GR6d — AN ALPHANUMERIC OR NATIONAL SENDING OPERAND MOVING TO A NUMERIC OR NUMERIC-EDITED
 /// RECEIVER. GR6 d) 3 makes it "an unsigned integer of category numeric" whose SIZE the standard caps at the
 /// rightmost 31 character positions (sub-rule a for a data item, sub-rule c for a literal); GR6 d) 1's closing
 /// sentence sets EC-DATA-INCOMPATIBLE when its content "would result in a false value in a numeric class
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// sweep below, which is what proves the rule is not accidentally gated — the standard states it identically at
 /// all four editions, and the wrap it replaced was measured at all four.</para>
 ///
-/// <para>The RAISE half can only live here: EC-DATA-INCOMPATIBLE is fatal (§2023:14.6.13.1.1 Table 13), so the run
+/// <para>The RAISE half can only live here: EC-DATA-INCOMPATIBLE is fatal (§2023:14.6.13.1.6 Table 13), so the run
 /// unit terminates abnormally and no <c>.out</c> file can record it. Its positive control — checking ON, all-digit
 /// content, nothing raised — is 2002/pb426_alnum_sender_data_incompatible, so the raise is never pinned by a test
 /// that has only ever seen the failing case.</para>
@@ -132,7 +132,7 @@ public sealed class MoveAlphanumericSenderTests
             """,
             "000001234\n     1234");
 
-    // §2023:14.9.48.4 GR11 c) transfers UNSTRING's examined characters "according to the rules for the MOVE
+    // §2023:14.9.48.4 GR11c transfers UNSTRING's examined characters "according to the rules for the MOVE
     // statement", so the window reaches the UNSTRING receiver dispatch too. (Only the plain-numeric arm is
     // reachable: §2023:14.9.48.3 SR4 screens a numeric-edited INTO receiver out before emit.)
     [Fact]
@@ -150,7 +150,7 @@ public sealed class MoveAlphanumericSenderTests
 
     // ⛔ THE SIBLING THE SPLIT PROTECTS. A numeric item's own character image (here a group-aliased
     // PIC S9(31) SIGN TRAILING SEPARATE leaf, whose image IS 32 characters) is decoded by the storage-form
-    // bridges — CobolTable.Occ, CobolString.RefModPosition, INSPECT's re-store — and its size is fixed by its
+    // bridges — CobolPosition<PositionUse.Subscript>.Read, CobolPosition<PositionUse.RefMod>.Read, INSPECT's re-store — and its size is fixed by its
     // own PICTURE, so GR6 d) 3 asks nothing of it and CobolNum.DigitMagnitude, not FromAlphanumeric, is what
     // those bridges call. This pins the whole 31-digit magnitude through the INSPECT re-store.
     [Fact]
@@ -205,7 +205,7 @@ public sealed class MoveAlphanumericSenderTests
             01 R9  PIC 9(9).
             """, "    MOVE QLO TO R9\n    DISPLAY R9");
 
-    // The UNSTRING channel raises for the same reason it windows — §2023:14.9.48.4 GR11 c).
+    // The UNSTRING channel raises for the same reason it windows — §2023:14.9.48.4 GR11c.
     [Fact]
     public void UnstringIntoANumericReceiver_RaisesOnNonNumericContent()
         => AssertFatalIncompatible("PB844UNS",

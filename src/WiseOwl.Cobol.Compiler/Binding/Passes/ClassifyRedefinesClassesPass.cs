@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The ClassifyRedefinesClasses pass: row 14 of the per-unit resolve pipeline (SignResolved to RedefinesClassified).
@@ -77,11 +77,12 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // occurs-depending table") is COBOL0855's, whose population is WIDER (an ODO table anywhere in
         // either definition, not merely on data-name-2's own entry) and which already rejects every entry
         // this arm would also match. One rule, four sentences, two disjoint screens.
-        if (target.IsTable && target.OccursSpec?.DependingName is null)
+        if (target.IsTable && target.OccursSpec?.DependingOperand is null)
             binder.Edition.Error(DiagnosticCatalog.RedefinesTargetOccurs,
                 $"'{item.CobolName ?? item.ClrName}' REDEFINES '{target.CobolName ?? target.ClrName}', "
                 + "whose data description entry contains an OCCURS clause: the data description entry for "
-                + "data-name-2 shall not contain an OCCURS clause (ISO §2023:13.18.44.3 SR5) — data-name-2 may be "
+                + "data-name-2 shall not contain an OCCURS clause ("
+                + binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR5", "§2023:13.18.44.3 SR5") + ") — data-name-2 may be "
                 + "SUBORDINATE to an item that has one, but shall not carry one itself");
     }
 
@@ -125,14 +126,15 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
 
         // ONE shared area per overlay nest (ISO §2023:13.18.44 — a REDEFINES nested under another class's member
         // shares THAT storage): a class whose ANCHOR lies inside another class's subtree — its ancestor chain
-        // crosses a redefining member or another class's anchor (NC252A's `RDEF8 REDEFINES RDF8` under the view
+        // crosses a redefining member (a written clause or the file section's implicit redefinition of a second or
+        // later record, kb/Work PB5729) or another class's anchor (NC252A's `RDEF8 REDEFINES RDF8` under the view
         // `REDEF11 REDEFINES REDEF10`) — DISSOLVES into the outer class. The outer subtree walk below assigns
         // every nested item its window over the one backing (an inner redefiner starts at its target's
         // already-assigned offset), so a dissolved class needs no members of its own; keeping it would let its
         // later walk re-claim the subtree and emit a backing inside a suppressed view struct (CS0103).
         foreach (var (anchor, cls) in byAnchor.ToList())
             for (var a = anchor.Parent; a is not null; a = a.Parent)
-                if (a.RedefinesTargetName is not null || (byAnchor.ContainsKey(a) && !ReferenceEquals(byAnchor[a], cls)))
+                if (a.RedefinesTarget is not null || (byAnchor.ContainsKey(a) && !ReferenceEquals(byAnchor[a], cls)))
                 {
                     byAnchor.Remove(anchor);
                     break;
@@ -193,7 +195,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 {
                     tier = RedefinesTier.Rejected;
                     reject = $"REDEFINES over '{occTarget.CobolName ?? occTarget.ClrName}', whose data "
-                        + "description entry contains an OCCURS clause (ISO §2023:13.18.44.3 SR5)";
+                        + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR5", "§2023:13.18.44.3 SR5")})";
                 }
             // The SR12/SR14 TIER verdict for a retained class (the DIAGNOSTIC fired per written entry in the
             // grouping loop above, before dissolution — no second diagnostic here): the class rejects with
@@ -260,7 +262,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // a NATIONAL member, whose §2023:13.18.60.4 GR8 size is two bytes per position under D-N1, and a
             // character-position maximum would under-size the shared backing by half of it.
             // ONE verdict application (P5.11d).
-            cls.Classify(tier, cls.Members.Max(m => m.ByteWidth * (m.Occurs ?? 1)), reject);
+            cls.Classify(tier, cls.Members.Max(RecordLayout.OccupiedBytes), reject);
             // Each top-level member overlays the area from its start (a REDEFINES begins at the target's first
             // position, SR10); a subordinate accumulates its window offset within the member. Subordinates of any
             // member are themselves views (suppressed field, SR9).
@@ -269,7 +271,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // A Tier-B (string-canonical) numeric-DISPLAY view reads/writes its window through the character pipeline
             // (CobolNum.ParseDisplay / FormatDisplay) — the same image path used for whole-group numeric leaves.
             if (cls.Tier == RedefinesTier.StringCanonical)
-                foreach (var leaf in cls.Members.SelectMany(DataBinder.LeavesOf))
+                foreach (var leaf in cls.Members.SelectMany(DataItem.LeavesOf))
                 {
                     if (leaf.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display })
                         binder.State.ImageForcedItems.Add(leaf);   // the collected image fact (a Ptr-FORCED StringCanonical class deliberately never records — its display leaves stay TierBWindow)
@@ -357,7 +359,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     private static RedefinesTier ComputeTier(RedefinesClass cls, out string? reject)
     {
         reject = null;
-        var leaves = cls.Members.SelectMany(DataBinder.LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
 
         // ⛔ THE TIER-C ARM IS GONE (the Step D arm-1 dissolution — DESIGN-data-model §2.3; kb/Work PB164's
         // LAST codegen half): every NUMERIC leaf kind carries a pinned byte form (NumericByteForm — waves

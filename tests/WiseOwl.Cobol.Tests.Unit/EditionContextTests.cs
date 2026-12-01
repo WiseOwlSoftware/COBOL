@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -107,7 +108,7 @@ public sealed class EditionContextTests
             foreach (bool permissive in new[] { false, true })
             {
                 var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                    src, Path.Combine(dir, "clean.dll"), Permissive: permissive, SourceFormat: InitialReferenceFormat.Auto));
+                    src, EditionInfo.Latest with { Permissive = permissive }, Path.Combine(dir, "clean.dll"), SourceFormat: TestSourceFormat.Inline));
                 Assert.True(r.Success, string.Join("\n", r.Errors));
                 Assert.NotNull(r.Warnings);
                 Assert.Empty(r.Warnings);

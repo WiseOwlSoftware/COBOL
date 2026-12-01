@@ -5,7 +5,7 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -85,7 +85,7 @@ public sealed class ParagraphPeriodDriftTests : WiseOwlCobolTestBase
             Assert.True(dot is not null && dot.ReturnType == typeof(ITerminalNode[]),
                 $"{type.Name}: the paragraph rule must spell its separator periods itself (a DOT() accessor returning "
                 + "every period), not inside an entry rule");
-            Assert.True(row.Clause.Length > 0 && row.Subject.Length > 0 && row.Printed.Length > 0, $"{type.Name}: row incomplete");
+            Assert.True(row.Printed.Length > 0, $"{type.Name}: row incomplete");
             Assert.True(typeof(CobolParserCore).GetNestedTypes().Contains(type), $"{type.Name}: not a generated context");
         }
     }

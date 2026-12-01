@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>
 /// ⛔ THE ONE PLACE REPOSITORY ATTRIBUTE SYNTAX IS WRITTEN (DESIGN-external-repository §3.9, §6.2, §12; kb/Work PB2100): the
@@ -77,7 +78,8 @@ internal static class RepositoryAttributeRenderer
         named.Flag(nameof(CobolRepositoryAttribute.HasSignatures), hasSignatures);
         if (units.Count > 0)
             named.Texts(nameof(CobolRepositoryAttribute.Units), units.Select(u => RepositoryIndex.EncodeUnit(u.Kind, u.ExternalizedName, u.Word)));
-        return Application<CobolRepositoryAttribute>(named, CobolRepositoryAttribute.CurrentSchemaVersion, RuntimeAbi.Version.ToString(), RuntimeAbi.CallAbi);
+        return Application(typeof(CobolRepositoryAttribute), named, (nameof(CobolRepositoryAttribute.SchemaVersion), CobolRepositoryAttribute.CurrentSchemaVersion),
+            (nameof(CobolRepositoryAttribute.RuntimeVersion), RuntimeAbi.Version.ToString()), (nameof(CobolRepositoryAttribute.CallAbi), RuntimeAbi.CallAbi));
     }
 
     /// <summary>A unit's <c>[CobolUnit(kind, name, externalizedName)]</c> (§2023:6.2), written on its host-entry class, its class's
@@ -126,7 +128,8 @@ internal static class RepositoryAttributeRenderer
                 named.Flag(nameof(CobolUnitAttribute.ExpansionOwnAssembly), x.OwnAssembly);
             }
         }
-        return Application<CobolUnitAttribute>(named, Defined(kind), name, externalizedName);
+        return Application(typeof(CobolUnitAttribute), named, (nameof(CobolUnitAttribute.Kind), Defined(kind)), (nameof(CobolUnitAttribute.Name), name),
+            (nameof(CobolUnitAttribute.ExternalizedName), externalizedName));
     }
 
     /// <summary>A skeleton's <c>[CobolSkeleton(source, …)]</c> (§2023:6.2, §2023:10.5), written on the <c>public static class</c> that carries
@@ -140,7 +143,8 @@ internal static class RepositoryAttributeRenderer
     {
         var named = new Arguments();
         if (signatures) named.Text(nameof(CobolUnitAttribute.EntryConvention), RepositoryRecord.CobolEntryConvention);
-        return $"[{CSharp(Application<CobolUnitAttribute>(named, Defined(skeleton.Kind), skeleton.Name, skeleton.ExternalizedName))}]";
+        return $"[{CSharp(Application(typeof(CobolUnitAttribute), named, (nameof(CobolUnitAttribute.Kind), Defined(skeleton.Kind)),
+            (nameof(CobolUnitAttribute.Name), skeleton.Name), (nameof(CobolUnitAttribute.ExternalizedName), skeleton.ExternalizedName)))}]";
     }
 
     /// <summary>A skeleton's <c>[CobolSkeleton]</c> as values (<see cref="SkeletonRecord"/>'s first layer).</summary>
@@ -160,7 +164,7 @@ internal static class RepositoryAttributeRenderer
         named.Text(nameof(CobolSkeletonAttribute.CobolWordsMap), s.State.CobolWordsMap);
         named.Text(nameof(CobolSkeletonAttribute.DirectiveFolds), s.State.DirectiveFolds);
         named.Text(nameof(CobolSkeletonAttribute.CompilationVariables), s.State.CompilationVariables);
-        return Application<CobolSkeletonAttribute>(named, s.Source);
+        return Application(typeof(CobolSkeletonAttribute), named, (nameof(CobolSkeletonAttribute.Source), s.Source));
     }
 
     /// <summary>A method's <c>[CobolMethod(name, externalizedName, …)]</c> (§2023:6.2), written before the CLR method that
@@ -184,7 +188,8 @@ internal static class RepositoryAttributeRenderer
             named.Texts(nameof(CobolMethodAttribute.RaisingIdentity), m.Raising.Select(t => t.Identity));
             named.Flags(nameof(CobolMethodAttribute.RaisingFactory), m.Raising.Select(t => t.Factory));
         }
-        return Application<CobolMethodAttribute>(named, m.Name, m.ExternalizedName);
+        return Application(typeof(CobolMethodAttribute), named, (nameof(CobolMethodAttribute.Name), m.Name),
+            (nameof(CobolMethodAttribute.ExternalizedName), m.ExternalizedName));
     }
 
     /// <summary>The <c>[CobolProperty(name, externalizedName, …)]</c> of each property of one half (§2023:6.2): the object's on
@@ -199,7 +204,8 @@ internal static class RepositoryAttributeRenderer
             var named = new Arguments();
             named.Flag(nameof(CobolPropertyAttribute.Get), p.Get);
             named.Flag(nameof(CobolPropertyAttribute.Set), p.Set);
-            return Application<CobolPropertyAttribute>(named, p.Name, p.ExternalizedName);
+            return Application(typeof(CobolPropertyAttribute), named, (nameof(CobolPropertyAttribute.Name), p.Name),
+                (nameof(CobolPropertyAttribute.ExternalizedName), p.ExternalizedName));
         });
 
     /// <summary>The record's own tables, as the attributes of the unit's host-entry class, in the order of §2023:6.5: every type
@@ -214,27 +220,31 @@ internal static class RepositoryAttributeRenderer
     {
         foreach (var (declaration, index) in record.TypeDeclarations.Select((d, i) => (d, i)))
             foreach (var (entry, ordinal, parent) in Preorder(declaration))
-                yield return Application<CobolTypeDeclarationAttribute>(Description(entry), index, ordinal, parent);
+                yield return Application(typeof(CobolTypeDeclarationAttribute), Description(entry), (nameof(CobolTypeDeclarationAttribute.Declaration), index),
+                    (nameof(CobolDescriptionFieldsAttribute.Ordinal), ordinal), (nameof(CobolDescriptionFieldsAttribute.Parent), parent));
         foreach (var s in record.DynamicLengthStructures)
         {
             var named = new Arguments();
             named.Kind(nameof(CobolStructureAttribute.Prefix), s.Prefix);
             named.Flag(nameof(CobolStructureAttribute.Delimited), s.Delimited);
             named.Text(nameof(CobolStructureAttribute.PhysicalStructureName), s.PhysicalStructureName);
-            yield return Application<CobolStructureAttribute>(named, s.Index, s.Name);
+            yield return Application(typeof(CobolStructureAttribute), named, (nameof(CobolStructureAttribute.Index), s.Index),
+                (nameof(CobolStructureAttribute.Name), s.Name));
         }
         foreach (var p in record.ReferencedPrototypes)
         {
-            yield return Application<CobolPrototypeAttribute>(new Arguments(), p.Index, Defined(p.Kind), p.ExternalizedName);
+            yield return Application(typeof(CobolPrototypeAttribute), new Arguments(), (nameof(CobolPrototypeAttribute.Index), p.Index),
+                (nameof(CobolPrototypeAttribute.Kind), Defined(p.Kind)), (nameof(CobolPrototypeAttribute.ExternalizedName), p.ExternalizedName));
             foreach (var f in p.Formals)
             {
-                yield return Application<CobolPrototypeFormalAttribute>(FormalArguments(f), p.Index, f.Position, f.Name);
+                yield return Application(typeof(CobolPrototypeFormalAttribute), FormalArguments(f), (nameof(CobolPrototypeFormalAttribute.Prototype), p.Index),
+                    (nameof(CobolFormalFieldsAttribute.Position), f.Position), (nameof(CobolFormalFieldsAttribute.Name), f.Name));
                 foreach (var (entry, ordinal, parent) in Preorder(f.Description))
-                    yield return Application<CobolPrototypeDescriptionAttribute>(Description(entry), p.Index, f.Position, ordinal, parent);
+                    yield return PrototypeDescription(entry, p.Index, f.Position, ordinal, parent);
             }
             if (p.Returning is { } returning)
                 foreach (var (entry, ordinal, parent) in Preorder(returning))
-                    yield return Application<CobolPrototypeDescriptionAttribute>(Description(entry), p.Index, CobolPrototypeDescriptionAttribute.ReturningItem, ordinal, parent);
+                    yield return PrototypeDescription(entry, p.Index, CobolPrototypeDescriptionAttribute.ReturningItem, ordinal, parent);
         }
     }
 
@@ -244,8 +254,9 @@ internal static class RepositoryAttributeRenderer
 
     /// <summary>One formal's parameter attributes as values (<see cref="FormalRecord"/>'s first layer).</summary>
     internal static IEnumerable<AttributeApplication> FormalAttributes(FormalRecord formal) =>
-        Preorder(formal.Description).Select(e => Application<CobolDescriptionAttribute>(Description(e.Entry), e.Ordinal, e.Parent))
-            .Prepend(Application<CobolFormalAttribute>(FormalArguments(formal), formal.Position, formal.Name));
+        Preorder(formal.Description).Select(e => DescriptionAttribute(e.Entry, e.Ordinal, e.Parent))
+            .Prepend(Application(typeof(CobolFormalAttribute), FormalArguments(formal), (nameof(CobolFormalFieldsAttribute.Position), formal.Position),
+                (nameof(CobolFormalFieldsAttribute.Name), formal.Name)));
 
     /// <summary>The return value's attribute list (<c>[return: CobolReturning, CobolDescription…]</c>), written before the
     /// <c>Call</c> method: the RETURNING item's description tree (§2023:6.2 "Anchoring").</summary>
@@ -254,8 +265,21 @@ internal static class RepositoryAttributeRenderer
 
     /// <summary>The return value's attributes as values (<see cref="ReturningRecord"/>'s first layer).</summary>
     internal static IEnumerable<AttributeApplication> ReturningAttributes(DescriptionRecord returning) =>
-        Preorder(returning).Select(e => Application<CobolDescriptionAttribute>(Description(e.Entry), e.Ordinal, e.Parent))
-            .Prepend(Application<CobolReturningAttribute>(new Arguments()));
+        Preorder(returning).Select(e => DescriptionAttribute(e.Entry, e.Ordinal, e.Parent))
+            .Prepend(Application(typeof(CobolReturningAttribute), new Arguments()));
+
+    /// <summary>One entry of a formal's or the returning item's description tree (<see cref="CobolDescriptionAttribute"/>).</summary>
+    private static AttributeApplication DescriptionAttribute(DescriptionRecord entry, int ordinal, int parent) =>
+        Application(typeof(CobolDescriptionAttribute), Description(entry), (nameof(CobolDescriptionFieldsAttribute.Ordinal), ordinal),
+            (nameof(CobolDescriptionFieldsAttribute.Parent), parent));
+
+    /// <summary>One entry of a referenced prototype's formal's or returning item's description tree
+    /// (<see cref="CobolPrototypeDescriptionAttribute"/>; <paramref name="formal"/> is the formal's position, or
+    /// <see cref="CobolPrototypeDescriptionAttribute.ReturningItem"/>).</summary>
+    private static AttributeApplication PrototypeDescription(DescriptionRecord entry, int prototype, int formal, int ordinal, int parent) =>
+        Application(typeof(CobolPrototypeDescriptionAttribute), Description(entry), (nameof(CobolPrototypeDescriptionAttribute.Prototype), prototype),
+            (nameof(CobolPrototypeDescriptionAttribute.Formal), formal), (nameof(CobolDescriptionFieldsAttribute.Ordinal), ordinal),
+            (nameof(CobolDescriptionFieldsAttribute.Parent), parent));
 
     /// <summary>The version of this compiler, as a record states it. The compiler and the runtime ship from one package
     /// version (<c>Directory.Build.props</c>), so it is the compiler assembly's own, never the runtime's.</summary>
@@ -381,10 +405,12 @@ internal static class RepositoryAttributeRenderer
         return a;
     }
 
-    /// <summary>One attribute as values: its type, its constructor arguments (<paramref name="positional"/>), then its
-    /// <paramref name="named"/> arguments in the order written.</summary>
-    private static AttributeApplication Application<T>(Arguments named, params object[] positional) where T : System.Attribute =>
-        new(typeof(T), positional, named.Written);
+    /// <summary>One attribute as values: its type, its constructor arguments, then its <paramref name="named"/> arguments in the
+    /// order written. Each constructor argument (<paramref name="positional"/>) is named by the property its parameter initializes
+    /// and placed by <see cref="SchemaConstructor.Arguments"/>, which refuses a value of another type, a missing or a doubled
+    /// one (kb/Work PB6295): the constructor states the positional half of the schema once.</summary>
+    private static AttributeApplication Application(Type attribute, Arguments named, params (string Property, object Value)[] positional) =>
+        new(attribute, SchemaConstructor.Of(attribute).Arguments(positional), named.Written);
 
     /// <summary>⛔ THE ONE C# SPELLING OF AN ATTRIBUTE APPLICATION: its <c>global::</c>-qualified type, then its constructor
     /// and named arguments, each value spelled by <see cref="Value"/>.</summary>

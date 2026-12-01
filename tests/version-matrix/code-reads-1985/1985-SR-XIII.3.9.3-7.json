@@ -1,0 +1,116 @@
+{
+ "rule-id": "1985-SR-XIII.3.9.3-7",
+ "rule-digest": "7b35eabbe9a9",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa03",
+  "sources": {
+   "reader": "b332fdaf7bb85bf07d63ace43dd0910be749f3bd6ed1468f72ccfa46eb3e8b7a",
+   "refuter": "21657d04a8cd61ea099221e595bdddddc95bdfb8e923f6cd80e4e9196ea8fd97"
+  },
+  "imported": {
+   "reader": "0a8524ab94487a40da526bede6c8193478ae1331edddfbcc98a95cd12a123b34",
+   "refuter": "909df736f373952b2e093939715e4acf3dec99df374dcdfd1c77634102adbf30"
+  }
+ },
+ "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-SR-XIII.3.9.3-7",
+  "verdict": "CONFORMS",
+  "requirement": "A format 2 (group, levels 02-48) report group entry may omit data-name-1; when present it may be used only as a qualifier of a sum counter reference (in the Procedure Division or a SUM or SOURCE operand), and every other reference (a procedure operand, a MOVE target, GENERATE, USE BEFORE REPORTING, SUM UPON, a SOURCE operand) must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#EntryDataNameRule1985; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#SumCountersNamed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused",
+    "switches": "Edition.Cite picks the 1985 per-format rule text (EntryDataNameRule1985: SR5, SR7, SR10d) vs §2023:13.8.6.2.3 and §2023:13.15.3 SR7; the refusal itself is the same",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#SumCounterOperand85",
+    "switches": "dialectLevel < 2002: a sum counter named by another data division clause is a data-name at COBOL-85; not on this rule's refusal path",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the same references are admitted and refused at --std 85 and --std 2023 (sr7disp at 2023 gives the same COBOL5092 citing §2023:13.8.6.2.3); only the cited rule differs",
+  "witnesses-cover": "part: no witnesses at the edition",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7pos.cob",
+    "printed": "TOT OF LG=0014 TOT OF LG OF R=+0014 / TOT OF CFF=+0114 TOT=+0114; report line '0114     END'",
+    "expected": "the format 2 data-name qualifies the sum counter in DISPLAY, MOVE and ADD"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7disp.cob",
+    "printed": "COBOL5092 'LG' names the report group description entry 'LG' of report 'R' ... §1985:XIII.3.9.3 SR7",
+    "expected": "direct reference refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7move.cob",
+    "printed": "COBOL5092 'LG OF R' ... §1985:XIII.3.9.3 SR7",
+    "expected": "MOVE target refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7gen.cob",
+    "printed": "COBOL1757 GENERATE LG: 'LG' names neither a detail report group nor a report description entry",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7upon.cob",
+    "printed": "COBOL2046 the UPON operand 'LG' does not name a report group",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7src.cob",
+    "printed": "COBOL2144 SOURCE 'LG' names the report section item 'LG', which is neither a report counter nor a sum counter",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7use.cob",
+    "printed": "COBOL0897 USE BEFORE REPORTING 'LG' does not name a report group (ISO §2023:14.9.49.3 SR9)",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7q.cob",
+    "printed": "TOT1=+0007 TOT2=+0007; report 0007/0007/0014/0014",
+    "expected": "format 2 names LG1 and LG2 tell two same-named counters apart in the procedure division, in a SUM operand (rolling forward) and in a SOURCE operand"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sr7qamb.cob",
+    "printed": "COBOL2145 'TOT': the reference is ambiguous - 2 entries establish a sum counter named 'TOT'",
+    "expected": "unqualified counter with two homonyms refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.9.3 SR7",
+    "check": "OK  §1985:XIII.3.9.3 SR7  (3.9.3 Syntax Rules)  the text is in SR7"
+   }
+  ],
+  "notes": "Every non-qualifier use of a format 2 data-name probed is refused and every qualifier use resolves. Aside (not this rule's verdict): the USE BEFORE REPORTING refusal (UseStatementBinder.cs) cites ISO §2023:14.9.49.3 SR9 at --std 85, a wrong-edition citation of the kind kb/Work PB4950 tracks."
+ },
+ "refuter": {
+  "rule-id": "1985-SR-XIII.3.9.3-7",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Base E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/t0.cob: CF FINAL with format 2 05 LG holding sum counter TOT and non-sum X (report 0014 / 0007). Uses of LG other than as a qualifier, each refused: IF LG = SPACES (t4, COBOL5092 SR7), INITIALIZE LG (t5, COBOL5092 SR7), FUNCTION LENGTH(LG) (t7, COBOL5092 SR7), CONTROL IS FINAL LG (t8, COBOL1699 §1985:XIII.3.7.3 SR1), RESET ON LG (t9, COBOL0899), SUM LG (t10, COBOL2730), SOURCE LG (t11, COBOL2144), USE FOR DEBUGGING ON LG (t13, COBOL5092 SR7), LINE-COUNTER OF LG (t2, COBOL2729). LG qualifying a non-sum entry, X OF LG (t1), refused COBOL5092 citing SR10d. LG qualifying the sum counter is admitted: MOVE TOT OF LG TO W prints 0014 (t3), SOURCE TOT OF LG prints 0014 in the report (t12), USE FOR DEBUGGING ON TOT OF LG compiles (t14). cite.py: 'OK  §1985:XIII.3.9.3 SR7 (3.9.3 Syntax Rules) the text is in SR7'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,0 +1,126 @@
+{
+ "rule-id": "1989-AR-A.2.23.3-1",
+ "rule-digest": "e291d783a8ff",
+ "read": {
+  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
+  "slice": "1985-226",
+  "sources": {
+   "reader": "3ea24128ece6257870afbb626f5a12a2062043a2fe62843bdf80fee9defc9a2d",
+   "refuter": "72e4a837b9f57d04b8ca2ef0ee37583050ad98fdb6ed32b939ff82a827a9f3a7"
+  },
+  "imported": {
+   "reader": "a434d4aea582ff92a15cf51ff517873c923ee10e0db06b9d6af097f869861df5",
+   "refuter": "77e9f417e128ad9563c69caf630bc4704e664288b7c1659aad245ebc4497defa"
+  }
+ },
+ "reader": {
+  "rule-id": "1989-AR-A.2.23.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 with the 1989 Intrinsic Function amendment (as amended in 1993), when FUNCTION MAX has more than one argument every argument (identifier, literal, arithmetic expression, function, table ALL reference) must be of one class of the three 1985 classes (numeric, alphanumeric, alphabetic), with alphabetic and alphanumeric arguments allowed to mix; numeric-edited and group items count as class alphanumeric (§1985:IV.4.3.3) and a numeric argument beside an alphanumeric or alphabetic one is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossBlock; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#TableTwoClass; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPic",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+    "switches": "sig.IntroducedIn > ctx.Edition.DialectLevel: MAX's catalog row has IntroducedIn 85, so the function is available at --std 85",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+    "switches": "ArgPredicate.AppliesAt(edition year) for MAX's tail predicate NotStrongGroup (Since 85, unreachable at 1985 which has no TYPE clause); the cross-class rule itself is asked unconditionally",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "Read CheckArgumentClasses, the MAX row of IntrinsicArgumentRules.Verified (Uniform 'p' + CrossArgRule.AllSameClass), CrossViolation, CrossBlock and the class readers ClassOf1/ClassOfPlace/ClassOfItem/ClassOfPic; grep for DialectLevel / Edition in IntrinsicArgumentRules.cs finds none on the class or cross path.",
+  "behaviour-differs-by-edition": "no for this rule: the same intersection screen runs at every edition; later editions add classes (national, boolean, index arguments) that a 1985 program cannot declare.",
+  "witnesses-cover": "part: g85_f33_02 exercises the rule's legal mixing; the refusal of numeric with alphanumeric/alphabetic/numeric-edited/ref-modified/function arguments and the group-as-alphanumeric reading are not exercised.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max1legal.cob",
+    "printed": "A/X ABD; A/LIT ABC; NE/X ABD; G/X ZZ; N +0007.00; EXPR +0014.00; ALL +0009.00; RM/X 6; FN/X abc; FN/N +0007.00; ONE +0007.00",
+    "expected": "legal: alphabetic with alphanumeric item and literal, numeric-edited and group (class alphanumeric) with alphanumeric, numeric items/literals/expressions/table ALL/integer function, ref-modified numeric (class alphanumeric) with alphanumeric literal, alphanumeric function with literal; values are the maximum per A.2.23.4"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max2numlit.cob",
+    "printed": "error COBOL1627: FUNCTION MAX argument-2 is of class alphanumeric, which cannot agree with the earlier arguments (MAX(1 \"A\"))",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max3numne.cob",
+    "printed": "error COBOL1627: argument-2 is of class alphanumeric (MAX(numeric, numeric-edited))",
+    "expected": "refused: numeric-edited is class alphanumeric at 1985"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max4alpnum.cob",
+    "printed": "error COBOL1627: argument-2 is of class numeric (MAX(alphabetic, numeric))",
+    "expected": "refused: the exception is alphabetic with alphanumeric only"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max5xnum3.cob",
+    "printed": "error COBOL1627: argument-3 is of class numeric (MAX(WX WA WN2))",
+    "expected": "refused"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max6numrm.cob",
+    "printed": "error COBOL1627: argument-2 is of class alphanumeric (MAX(WN2 WN2(1:2)))",
+    "expected": "refused: a reference-modified item is class alphanumeric"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max7fnmix.cob",
+    "printed": "error COBOL1627: argument-2 is of class numeric (MAX(CURRENT-DATE WN2))",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max8exprx.cob",
+    "printed": "error COBOL1627: argument-2 is of class numeric (MAX(WX WN2 + 1))",
+    "expected": "refused: an arithmetic expression is numeric"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max9idx.cob",
+    "printed": "error COBOL6979: the index data item 'WIX' is an intrinsic function argument (ISO §1985:VI.5.14.3 SR5)",
+    "expected": "refused at 1985 (an index data item may not be an argument)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/max10zero.cob",
+    "printed": "EXIT 0 (MAX(ZERO WN2))",
+    "expected": "no AR1 violation: ZERO takes the numeric class beside a numeric argument"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.23.3 AR1",
+    "check": "OK  §1989:A.2.23.3 AR1  (2.23.3 Arguments)  the text is in AR1"
+   },
+   {
+    "cite": "§1985:IV.4.3.3",
+    "check": "OK  §1985:IV.4.3.3  (4.3.3 Concept of Classes of Data)  the text is in the clause"
+   }
+  ],
+  "notes": "Conforms. The cross screen projects numeric-edited to class alphanumeric and merges alphabetic with alphanumeric, which matches §1985:IV.4.3.3's three classes plus the 1993 exception. Message text at --std 85 cites §2023:15.59.3 r2 rather than the 1989 rule. Whether a figurative constant is an admissible MAX argument at all is A.1's question, not this rule's.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1989-AR-A.2.23.3-1",
+  "refutation": "UPHELD",
+  "classes": "a,b,c,d",
+  "evidence": "m1legal.cob at --std 85, EXIT 0: MAX(alphabetic, numeric-edited) 'ABC'; MAX(alphabetic, group) 'ABC'; MAX(alphanumeric-edited PIC XBX, alphabetic, literal) 'ZZ'; MAX(alphanumeric table ALL, alphabetic) 'CC'; MAX(P-scaled, COMP signed, SIGN LEADING SEPARATE) +0300.00; MAX(LENGTH function, numeric) +0003.00; MAX(CHAR function, alphabetic) 'ABC' (all values the maximum by A.2.23.4). Refused COBOL1627: m2aenum.cob MAX(alphanumeric-edited, numeric); m3tabnum.cob MAX(numeric, alphanumeric-table ALL); m4chrnum.cob MAX(numeric, CHAR function). m5nat.cob MAX(WX, N\"AB\") refused (COBOL0900 national literal requires COBOL-2002, plus COBOL1627). cite.py: 'OK  §1989:A.2.23.3 AR1  (2.23.3 Arguments)  the text is in AR1'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

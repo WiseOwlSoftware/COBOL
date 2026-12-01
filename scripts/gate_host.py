@@ -5,6 +5,7 @@ gate slot, the audit processes, the build, the listings, the test hosts and thei
 from __future__ import annotations
 
 import concurrent.futures
+import locale
 import os
 import re
 import shutil
@@ -28,22 +29,23 @@ import buildgraph  # noqa: E402  — THE targets, their keys and the one store o
 from gate_slot import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run (kb/Work PB4007)
 import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one (kb/Work PB5098)
+import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG (kb/Work PB6487)
 from test_population import GATED_ASSEMBLIES, list_population, scrubbed_env  # noqa: E402
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 from coord import NEVER_WORK  # noqa: E402  — THE paths that are never work, so never part of a measured tree
 import queue_facts  # noqa: E402  — THE one reader of GitHub's facts: a merge-queue bounce's reds (kb/Work PB3644)
-from gate_audits import AUDITS, AUDIT_PREREQUISITES, BUILT_SELF_TESTS, CHANGE_SCOPED, SELF_TESTS_REUSE, TOOLING_ONLY  # noqa: E402
+from gate_audits import AUDITS, AUDIT_PREREQUISITES, BASE_SCOPED, BUILT_SELF_TESTS, CHANGE_SCOPED, SELF_TESTS_REUSE, TOOLING_ONLY  # noqa: E402
 
 
 #: ⛔ THE ONE ORDERING CHANNEL TO A TEST HOST (kb/Work PB4328): the path of a file of test class names, one per line, that
-#: the host's orderer runs FIRST (tests/_shared/GateLegs.cs `GateOrderer.FirstVariable`, the same name). It orders, it
+#: the host's orderer runs FIRST (tests/_shared/Gate/GateOrderer.cs `GateOrderer.FirstVariable`, the same name). It orders, it
 #: never selects: a class it names that the assembly lacks is ignored, every other class still runs, and the population
 #: check proves both. Its prefix is a scrubbed one (test_population.is_scrubbed), so only this gate hands it to a host.
 FIRST_CLASSES = "WISEOWL_COBOL_GATE_FIRST"
 
 
 #: ⛔ THE ONE RETRY CHANNEL TO A TEST HOST (kb/Work PB5099): the path of a file of test display names, one per line, that
-#: the host runs INSTEAD of its whole population (tests/_shared/GateLegs.cs `GateOnly`, the same name). Only a re-gate of a
+#: the host runs INSTEAD of its whole population (tests/_shared/Gate/GateOnly.cs `GateOnly`, the same name). Only a re-gate of a
 #: tree an earlier run of this worktree already measured sets it (`PassCarry.carry`), for the cases that run did not pass; the
 #: population check then composes the passes it carried (test_population.py `check`'s `carried`), so a case neither
 #: carried nor run is still a named NEVER RAN. Its prefix is a scrubbed one, so only this gate hands it to a host.
@@ -64,11 +66,22 @@ GATE_CONFIGURATION = "Debug"
 LOCK_NAME = "cobol-gate.lock"
 
 
+#: The committed test weights (scripts/shard_weights.py writes them): what each host's hang window is read from
+#: (`gate_watchdog.window_for`, kb/Work PB6487).
+WEIGHTS = Path("tests/_shared/test-weights.json")
+#: What samples a hung host's stacks (kb/Work PB6487; how PB6486 was found): one `report` per member of its tree.
+STACK_TOOL = "dotnet-stack"
+#: How long one stack sample may take: a diagnostic of a tree already judged HUNG, never the judgement itself.
+STACK_SAMPLE_S = 120
+
+
 #: ⛔ THE WORK THAT RUNS BESIDE THE GATE'S CRITICAL PATH (`Gate._beside`, kb/Work PB2880, PB4326), each joined once before
 #: the verdict: the audits, which read only the tree, beside the build and the test hosts; and, when the change touches tooling,
 #: the post-build self-tests, which read the built assemblies, beside the test hosts. A step that needs nothing the critical
 #: path is still making belongs here, not in a serial valley ahead of it.
-BESIDE = ("audits", "post_build_self_tests")
+BESIDE = ("audits", "post_build_self_tests", "differential_capture")
+#: The oracle's host project (kb/Work PB4333): its built `digests` verb is the program differential's capture.
+ORACLE_HOST = "tests/WiseOwl.Cobol.ArchOracle/"
 
 
 Spawn = Callable[..., dict]
@@ -143,6 +156,8 @@ class Host:
         #: The test hosts this gate runs (`run_host`), registered so a RED audit can stop them (`stop_hosts`, kb/Work
         #: PB4326): the audits run beside the hosts, not ahead of them.
         self.hosts_live = _Live()
+        #: The hosts the hang watchdog found HUNG (`watched`, kb/Work PB6487), by file stem: each one's `gate_watchdog.Hang`.
+        self.hangs: dict[str, gate_watchdog.Hang] = {}
 
     def stop_hosts(self) -> int:
         """Stop every test host running now, process trees and all, and every one that starts from now on; returns how many
@@ -161,6 +176,12 @@ class Host:
         """A slot of the GATE pool: the builds and test hosts the cap rations. `abandon` is polled while the gate queues:
         true withdraws its ticket and raises `QueueAbandoned` (kb/Work PB5322)."""
         return GateSlots.for_repo(self.repo).acquire(label, say=say, abandon=abandon)
+
+    def peak_commit(self) -> int | None:
+        """The peak commit of this gate's slot-held tree so far, in bytes (process_job.bound_peak_bytes, kb/Work PB5697):
+        the build and every test host, what the commit admission's threshold is measured from. None when no slot bound
+        a job (POSIX, or no slot taken)."""
+        return process_job.bound_peak_bytes()
 
     def record_growth(self, run: Path, tests_s: float, conformance: int) -> None:
         """Keep this GREEN code-lane gate's test phase where the growth trigger reads it (scripts/gate_growth.py, kb/Work
@@ -213,6 +234,62 @@ class Host:
         if refused is not None:
             refused.update({asm: by_name[t.name] for asm, t in graph.by_assembly().items() if t.name in by_name})
         return {asm: got[t.name] for asm, t in graph.by_assembly().items() if t.name in got}
+
+    def tree_entries(self, tree: str) -> list[tuple[bytes, str]]:
+        """Every `git ls-tree -r` entry of the measured `tree` (`buildgraph.tree_entries`)."""
+        return buildgraph.tree_entries(self.repo, tree)
+
+    def oracle_digests(self, out: Path, spawn: Spawn, handed: dict[str, str], only: Path | None = None) -> Path:
+        """THE PROGRAM DIFFERENTIAL'S CAPTURE (kb/Work PB4333; scripts/gate_differential.py): the built oracle host's
+        `digests` verb over this build, in the environment a test host has (`scrubbed_env`), handed the suite the
+        Conformance host is handed, with the compiled-program cache off (the capture observes the compiler); `only`: a
+        file of the oracle ids to compile (one a line), else every compile. Returns `out`; raises OSError naming the
+        failure."""
+        found = sorted((self.repo / ORACLE_HOST).glob(f"bin/{GATE_CONFIGURATION}/*/WiseOwl.Cobol.ArchOracle.dll"))
+        if len(found) != 1:
+            raise OSError(f"expected one built WiseOwl.Cobol.ArchOracle.dll under {ORACLE_HOST}bin/{GATE_CONFIGURATION}, "
+                          f"found {len(found)}")
+        env = {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **handed, "WISEOWL_COBOL_COMPILE_CACHE": "off"}
+        # ⛔ IN THE TEST HOST'S WORKING DIRECTORY (kb/Work PB4333 F2): the default library searches the working directory
+        # first (CopyProcessor), and VSTest starts the Conformance test host in its assembly's output directory, so the
+        # capture compiles from there too, and its absent probes there are checked again at every reuse.
+        with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
+            with process_job.ProcessJob.start(["dotnet", str(found[0]), "digests", "--out", str(out),
+                                               *(["--only", str(only)] if only is not None else [])],
+                                              cwd=self.test_output_dir("Conformance"),
+                                              stdout=fh, stderr=subprocess.STDOUT, **spawn(env=env)) as p:
+                rc = p.wait()
+            fh.seek(0)
+            tail = fh.read()[-600:]
+        if rc != 0 or not out.is_file():
+            raise OSError(f"`WiseOwl.Cobol.ArchOracle digests` exited {rc}: {tail.strip()}")
+        return out
+
+    def test_output_dir(self, asm: str) -> Path:
+        """The directory of `asm`'s BUILT test assembly (`<project>/bin/<GATE_CONFIGURATION>/<tfm>/<project name>.dll`):
+        the working directory its test host runs in, measured 2026-11-16 by a probe test that wrote
+        `Environment.CurrentDirectory` during a run (kb/Work PB4333 R2-1: `tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/net11.0`).
+        Raises OSError unless exactly one such assembly is built."""
+        project = self.repo / GATED_ASSEMBLIES[asm]
+        found = sorted(project.glob(f"bin/{GATE_CONFIGURATION}/*/{project.name}.dll"))
+        if len(found) != 1:
+            raise OSError(f"expected one built {project.name}.dll under {project}/bin/{GATE_CONFIGURATION}, found {len(found)}")
+        return found[0].parent
+    def portable_exists(self, path: str) -> bool:
+        """Whether a path the capture wrote portably (`<repo>/…` is this worktree's root) exists now."""
+        return (self.repo / path[len("<repo>/"):] if path.startswith("<repo>/") else Path(path)).exists()
+
+    def run_facts(self) -> str:
+        """WHAT A CARRIED CASE'S RUN READS THAT NO FILE OF THE TREE STATES (kb/Work PB4333 F3), for the differential's
+        harness key: the .NET runtimes installed (a compiled program's runtimeconfig rolls forward to the newest 11.0
+        patch, so a runtime update changes what every program runs on) and this process's locale. The product's
+        environment variables are not among them: `product_clear_env` clears them from every test host."""
+        try:
+            runtimes = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, text=True, encoding="utf-8",
+                                      errors="replace", timeout=60).stdout
+        except (OSError, subprocess.SubprocessError) as e:
+            raise OSError(f"`dotnet --list-runtimes` could not be read ({e})") from None
+        return f"runtimes\n{runtimes.strip()}\nlocale {locale.getlocale()}"
 
     def generate(self, tree: str, facets: dict[str, str],
                  stable: Callable[[], bool]) -> dict[str, buildgraph.Generation]:
@@ -371,11 +448,14 @@ class Host:
     @staticmethod
     def gate_form(name: str, cmd: list[str], change: tuple[str, str] | None) -> list[str]:
         """An audit's command as THE GATE runs it: the self-tests reuse recorded PASSes (SELF_TESTS_REUSE), and a
-        CHANGE_SCOPED audit reads only the `change` (base, measured tree) when the gate knows one."""
+        CHANGE_SCOPED audit reads only the `change` (base, measured tree) when the gate knows one, and a BASE_SCOPED one
+        judges the committed change from its base."""
         if name == "SELF-TESTS":
             return [*cmd, SELF_TESTS_REUSE]
         if name in CHANGE_SCOPED and change is not None:
             return [*cmd, "--base", change[0], "--tree", change[1]]
+        if name in BASE_SCOPED and change is not None:
+            return [*cmd, "--base", change[0]]
         return cmd
 
     def audits(self, spawn: Spawn, say: Callable[[str], None], tooling: bool,
@@ -449,22 +529,95 @@ class Host:
             return "build-local: ci bounce: none (no branch is checked out)"
         return "build-local: " + queue_facts.fetch_bounce_results(branch, self.repo / CI_BOUNCE_RESULTS, self.gh).line
 
-    def run_host(self, asm: str, run: Path, env: dict[str, str], spawn: Spawn) -> int:
-        """One assembly's whole population: `dotnet test --no-build` with a trx logger, its trx and its whole output in `run`
-        (the run directory, `TestResults/build-local/<run>`, gate_runs.RUN_ROOT), `<asm>.trx` and `<asm>.log`.
-        The host is registered in `hosts_live` while it runs as the root of a ProcessJob, so `stop_hosts` ends its
-        whole tree, orphans included (kb/Work PB4326, PB5098); a host that starts after the stop is killed at once and
-        exits non-zero."""
+    def preflight(self) -> dict[str, tuple[str, ...]]:
+        """THE GATE'S PREFLIGHT (kb/Work PB5872; scripts/build_targets.json, `buildgraph.Graph.preflight`): each test
+        assembly's declared classes, by assembly."""
+        return self.graph().preflight()
+
+    def run_host(self, asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,
+                 say: Callable[[str], None]) -> int:
+        """One assembly's host: `dotnet test --no-build` with a trx logger, its trx and its whole output in `run` (the run
+        directory, `TestResults/build-local/<run>`, gate_runs.RUN_ROOT), `<name>.trx` and `<name>.log`, `name` being the
+        assembly's own for its population host and `preflight-<asm>` for its preflight host (kb/Work PB5872), under the
+        hang watchdog (`watched`, kb/Work PB6487)."""
         cmd = ["dotnet", "test", str(self.repo / GATED_ASSEMBLIES[asm]), "--no-build", "--results-directory",
-               str(run), "--logger", f"trx;LogFileName={asm}.trx"]
-        with open(run / f"{asm}.log", "wb") as fh:
+               str(run), "--logger", f"trx;LogFileName={name}.trx"]
+        return self.watched(cmd, asm, run, env, spawn, name, say)
+
+    def watched(self, cmd: list[str], asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,
+                say: Callable[[str], None]) -> int:
+        """Run the test host `cmd`, its output in `<run>/<name>.log`, and answer its exit code. The host is registered in
+        `hosts_live` while it runs as the root of a ProcessJob, so `stop_hosts` ends its whole tree, orphans included
+        (kb/Work PB4326, PB5098); a host that starts after the stop is killed at once and exits non-zero.
+        ⛔ THE HANG WATCHDOG (kb/Work PB6487; scripts/gate_watchdog.py) waits on it: a tree idle over its assembly's window
+        (`hang_window`) has its stacks sampled into `<run>/<name>.hang-stacks.txt` (`sample_stacks`), is recorded in `hangs`
+        with the tests and code its stacks name, and is killed; its exit code is then the kill's. A window the weights cannot
+        give leaves the host unwatched, said."""
+        try:
+            window = self.hang_window(asm)
+        except ValueError as e:
+            window = None
+            say(f"build-local: ⚠ {name}: no hang window ({e}); this host is not watched (kb/Work PB6487)")
+        progress = [run / f"{name}.log", run / f"{name}.trx"] + (
+            [Path(env["WISEOWL_COBOL_HARNESS_LOG"])] if env.get("WISEOWL_COBOL_HARNESS_LOG") else [])
+        with open(run / f"{name}.log", "wb") as fh:
             with process_job.ProcessJob.start(cmd, cwd=self.repo, stdout=fh, stderr=subprocess.STDOUT,
                                               **spawn(env=env)) as p:
                 self.hosts_live.add(p)
                 try:
+                    if window is None:
+                        return p.wait()
+                    dog = gate_watchdog.Watchdog(window, poll_s=self.watchdog_poll_s())
+                    rc = dog.wait(p.popen.poll, p.cpu_seconds, progress, say)
+                    if rc is not None:
+                        return rc
+                    hang = gate_watchdog.Hang(name, window.seconds, window.why, dog.idle_s, dog.cpu_s, p.alive())
+                    stacks = run / f"{name}.hang-stacks.txt"
+                    text, hang.sampled = self.sample_stacks(hang.pids, stacks)
+                    hang.stacks = stacks.name if stacks.is_file() else ""
+                    hang.tests, hang.modules = gate_watchdog.named_tests(text), gate_watchdog.stack_modules(text)
+                    hang.paths = gate_watchdog.module_paths(hang.modules, self.repo)
+                    self.hangs[name] = hang
+                    say(f"build-local: ⛔ {hang.said()}; its tree is killed (kb/Work PB6487)")
+                    p.kill()
                     return p.wait()
                 finally:
                     self.hosts_live.discard(p)
+
+    def hang_window(self, asm: str) -> gate_watchdog.Window:
+        """The idle window of `asm`'s host, from the committed weights (`gate_watchdog.window_for`)."""
+        return gate_watchdog.window_for(asm, self.repo / WEIGHTS)
+
+    def watchdog_poll_s(self) -> float:
+        """How often the watchdog reads a host (the self-test's planted host polls faster)."""
+        return gate_watchdog.POLL_S
+
+    def sample_stacks(self, pids: list[int], out: Path) -> tuple[str, str]:
+        """Each pid's managed stacks (`dotnet-stack report -p <pid>`), written to `out`: (the stacks found, "" or why there
+        are none). A member that is no .NET process answers an error, kept in the file beside the others; a sample that
+        does not end in STACK_SAMPLE_S is stopped and named, since the tree is killed whatever it shows."""
+        tool = shutil.which(STACK_TOOL)
+        if tool is None:
+            return "", f"{STACK_TOOL} is not on PATH (`dotnet tool install -g {STACK_TOOL}`)"
+        parts: list[str] = []
+        for pid in pids:
+            with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
+                try:
+                    with process_job.ProcessJob.start([tool, "report", "-p", str(pid)], stdout=fh,
+                                                      stderr=subprocess.STDOUT) as sample:
+                        try:
+                            sample.wait(STACK_SAMPLE_S)
+                        except subprocess.TimeoutExpired:
+                            parts.append(f"=== pid {pid}: {STACK_TOOL} did not answer in {STACK_SAMPLE_S} s ===")
+                            continue
+                except OSError as e:   # the sample could not start or be stopped: said in the file, the hang still stands
+                    parts.append(f"=== pid {pid}: {STACK_TOOL} failed ({type(e).__name__}: {e}) ===")
+                    continue
+                fh.seek(0)
+                parts.append(f"=== pid {pid} ===\n{fh.read()}")
+        text = "\n".join(parts)
+        out.write_text(text, encoding="utf-8", newline="\n")
+        return text, "" if "Thread (" in text else f"{STACK_TOOL} found no managed thread in pids {pids}"
 
 
 def host_env(first: Path | None, observations: Path, only: Path | None = None,
@@ -475,20 +628,24 @@ def host_env(first: Path | None, observations: Path, only: Path | None = None,
     (ONLY_CASES) when this host runs only the cases an earlier run of the tree did not pass. `handed`: each generated
     target the host's target depends on, its variable naming the output directory the gate generated and keyed the target
     on (kb/Work PB5231; `Generations.handed`), so the host runs exactly that suite. The test harness's observation
-    log (every retry and non-observation of a child process, tests/_shared/ProcessObservation.cs) goes to `observations`
+    log (every retry and non-observation of a child process, tests/_shared/ProcessObserver.cs) goes to `observations`
     in the run directory, one per host, so a non-observation is read beside the host's own log instead of in one temp
     file every gate on the host appends to (kb/Work PB3108)."""
     order = {FIRST_CLASSES: str(first)} if first is not None else {}
     retry = {ONLY_CASES: str(only)} if only is not None else {}
-    return {**scrubbed_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **order, **retry, **(handed or {}),
+    return {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **order, **retry, **(handed or {}),
             "WISEOWL_COBOL_HARNESS_LOG": str(observations)}
 
 
-@dataclass
-class HostRun:
-    """One assembly's host: its exit code, whether its report was red, its seconds and when it finished."""
-    asm: str
-    rc: int
-    red: bool
-    wall_s: float
-    finished_s: float  # since the hosts started
+#: THE PRODUCT'S OWN ENVIRONMENT VARIABLES (kb/Work PB4333 F3): what the compiler, the runtime and the CLI read
+#: (WISEOWL_COBOL_SORT_MEMORY, _KEYCHECK, _CLOCK, COBOL_COLLATION_DIR, COBOL_CLDR_DIR, …, and the compiled-program cache's
+#: switch). A test that needs one sets it itself; the operator's shell never reaches a test host or the capture.
+PRODUCT_PREFIXES = ("COBOL", "WISEOWL_COBOL_")
+
+
+def product_clear_env() -> dict[str, str]:
+    """THE ONE ENVIRONMENT every test host and the program differential's capture start from (kb/Work PB4333 F3): the
+    scrubbed environment (`scrubbed_env`) less every product variable (PRODUCT_PREFIXES), so a pass, whole or per case,
+    never stands for a run under an environment its key does not name. The gate adds its own channels after it."""
+    return {k: v for k, v in scrubbed_env().items() if not k.upper().startswith(PRODUCT_PREFIXES)}
+

@@ -39,7 +39,32 @@ public sealed class CollationTailoringTests
         Assert.Null(TailoringRules.ForLocale("de"));                            // no file → the root order
         Assert.Null(TailoringRules.ForLocale("xx-YY"));
         Assert.Null(TailoringRules.ForLocale(null));
-        Assert.Equal(["es-MX", "es"], TailoringRules.Candidates("es_MX"));
+        Assert.Equal(["es-MX", "es-419", "es"], TailoringRules.Candidates("es_MX"));   // the CLDR chain (PB6137)
+        Assert.Equal(["nb", "no"], TailoringRules.Candidates("nb"));
+        Assert.Equal(["sr-Latn-RS", "sr-Latn", "sr"], TailoringRules.Candidates("sr_latn_rs"));
+        Assert.Empty(TailoringRules.Candidates("und-u-co-search"));
+    }
+
+    [Fact]
+    public void ForLocale_SiteFileOfACldrParentApplies()   // kb/Work PB6137: nb -> no, es-MX -> es-419
+    {
+        string dir = ScratchDirectory.Create("tailor-chain-");
+        string? saved = Environment.GetEnvironmentVariable(TailoringRules.EnvDirectory);
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "no.tailor"), "@locale no\n");
+            File.WriteAllText(Path.Combine(dir, "es-419.tailor"), "@locale es-419\n");
+            Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, dir);
+            Assert.Equal("no", TailoringRules.ForLocale("nb")!.Locale);
+            Assert.Equal("es-419", TailoringRules.ForLocale("es-MX")!.Locale);   // before the shipped es.tailor
+            Assert.Equal("es-419", TailoringRules.ForLocale("es-419")!.Locale);
+            Assert.Equal("es-ES", TailoringRules.ForLocale("es-ES")!.Locale);    // es-ES has no es-419 parent
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, saved);
+            ScratchDirectory.Remove(dir);
+        }
     }
 
     [Fact]
@@ -131,11 +156,11 @@ public sealed class CollationTailoringTests
         Assert.Equal("17.0.0", rules.UcaVersion);
         Assert.Equal("zz", rules.Locale);
         Assert.Equal("zz", rules.Name);
-        Assert.Equal(5, rules.Entries.Count);
+        Assert.Equal(5, rules.Entries.Length);
         Assert.Equal(new CollationElement(0x25718, 0x20, 0x02), rules.Find(0x00F1)!.Elements.Single());
         // Tertiary 0008 is an uppercase weight: the case bit follows the DUCET rule the generator applies (CollationElement.IsUpperTertiary).
         Assert.Equal(new CollationElement(0x25718, 0x20, 0x08, IsVariable: true, Case: ElementCase.Upper), rules.Find(0x00D1)!.Elements.Single());
-        Assert.Equal([0x006E, 0x0303], rules.Find(0x006E, 0x0303)!.CodePoints);
+        Assert.Equal<int>([0x006E, 0x0303], rules.Find(0x006E, 0x0303)!.CodePoints);
         Assert.Equal(3, rules.Find(0x00E6)!.Elements.Length);
         Assert.Equal(0x011F, rules.Find(0x00E6)!.Elements[1].Secondary);
         Assert.Equal(new CollationElement(0x23EC0, 0x20, 0x8, Case: ElementCase.Upper), rules.Find(0x41)!.Elements.Single());
@@ -269,5 +294,22 @@ public sealed class CollationTailoringTests
         Assert.False(CollationEngine.TryGetOrderingTable("", out _));
         Assert.True(CollationEngine.IsDefaultOrderingTableName("ISO 14651_2020_TABLE1"));
         Assert.False(CollationEngine.IsDefaultOrderingTableName("ISO 14651_2016_TABLE1"));
+    }
+
+    /// <summary>The default ordering table has a name in each edition's own text (kb/Work PB5720): §2002:15.69.2 AR4
+    /// 'ISO14651_2002_TABLE1', §2014:15.79.2 AR5 'ISO14651_2010_TABLE1' (its SPECIAL-NAMES NOTE 'ISO_14651_2010_TABLE1'), §2023:15.85.3
+    /// AR5 'ISO 14651_2020_TABLE1' — and each resolves to the one derived root table.</summary>
+    [Theory]
+    [InlineData("ISO14651_2002_TABLE1")]
+    [InlineData("iso14651_2002_table1")]
+    [InlineData("ISO14651_2010_TABLE1")]
+    [InlineData("ISO_14651_2010_TABLE1")]
+    [InlineData("ISO 14651_2020_TABLE1")]
+    [InlineData("ISO_14651_2020_TABLE1")]
+    public void OrderingTableNames_EveryEditionsDefaultTableNameResolvesToTheRootTable(string name)
+    {
+        Assert.True(CollationEngine.IsDefaultOrderingTableName(name));
+        Assert.True(CollationEngine.TryGetOrderingTable(name, out var table));
+        Assert.Same(CollationTable.Root, table);
     }
 }

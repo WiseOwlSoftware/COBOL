@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>⛔ THE ONE bind-time reading of a table's CURRENT number of occurrences as an <see cref="AllCount"/> — ISO
 /// §2023:14.6.9.1's three-way equivalence: "If another operand of the operation is a fixed capacity table, that table shall
@@ -22,7 +22,7 @@ internal static class OccurrenceCounts
     /// cannot be modelled — a dynamic table with no path, or an unresolvable data-name-1.</summary>
     public static AllCount? Current(DataItem table, AccessPath? tablePath, PlaceBuilder places) =>
         table.IsDynamicTable ? (tablePath is null ? null : Capacity(table, tablePath))
-        : table.OccursSpec is { DependingName: not null, Depending: { } dep } odo
+        : table.OccursSpec is { DependingOperand: not null, Depending: { } dep } odo
             ? (places.ResolveItem(dep) is { } depPlace
                 ? new AllCount.Odo(depPlace, odo.Min, table.Occurs ?? odo.Max) : null)
         : table.Occurs is { } n ? new AllCount.Fixed(n)

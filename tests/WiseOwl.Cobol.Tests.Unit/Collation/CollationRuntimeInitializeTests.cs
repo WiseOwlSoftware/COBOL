@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Runtime.Collation;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
 using Xunit;
 
@@ -30,7 +30,7 @@ public sealed class CollationRuntimeInitializeTests
 
     /// <summary>
     /// Sets the whole one-shot state (default configuration, host flag, last warm-up, then the latch) as ONE step under the
-    /// runtime's own <c>s_initLock</c>. Run units built by tests of other collections (<c>new RunUnit()</c> calls
+    /// runtime's own <c>s_initLock</c>. Run units activated by tests of other collections (every activation boundary calls
     /// <see cref="CollationRuntime.Initialize"/>) run in parallel with this class; were the reset a series of bare field
     /// writes, such a call could win the latch BETWEEN them and the test would then overwrite the configuration that
     /// winner computed (review R1-1). Held under the lock, a foreign winner either finishes before the reset or starts

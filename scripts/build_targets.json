@@ -13,16 +13,17 @@
       ".gitattributes": "the checkout's bytes of every file a test reads",
       "toolchain.env": "the tool versions (also the toolchain facet)",
       "WiseOwl.Cobol.sln": "the solution the gate builds",
-      "tests/Directory.Build.props": "the test-tree props: links tests/_shared/*.cs and the weights into every test project",
+      "tests/Directory.Build.props": "the test-tree props: links tests/_shared/**/*.cs and the weights into every test project",
       "tests/_shared/": "linked into every test project (TestRepo, SuiteManifest, the gate framework, the weights)",
       "scripts/gen-vault-reference.ps1": "the Cli project's Exec step",
+      "scripts/csharp_modifiers.json": "scripts/gen-vault-reference.ps1 (the Cli project's Exec step): the C# type modifiers its declaration pattern is built from",
       "scripts/gen-grammar-diagrams.ps1": "the Cli project's Exec step",
       "tools/rr/": "scripts/gen-grammar-diagrams.ps1 (the Cli project's Exec step)"
     },
     "judged": {
       "tests/_shared/TrackedTree.cs|new ProcessStartInfo(\"git\", \"ls-files -z\") { WorkingDirectory = TestRepo.Root });": "`git ls-files` at the root reads the index, never a file: the names it returns reach a caller only through TrackedTree.Files(scope), and the audit records every Under prefix of every declared TreeScope as a read of its directory in the declaring source (a prefix without `/` at the top is a bare root there, refused in a narrow target); TrackedTreeScopeDriftTests holds every TrackedTree.Files call to a declared scope",
       "tests/_shared/PythonInstrument.cs|var psi = new ProcessStartInfo(Interpreter.Value) { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of every Python script a test runs through PythonInstrument.Run (the repository root), never a read: each caller names its own script, and that script is the caller's own read, judged at its call: SuiteManifest's generate.py at the conformance-suite hand-off site (unit, conformance), ConformanceSuiteRunnerDriftTests' harness/run.py (declared by conformance), and RepoDrift's six (every population input); what a script reads is the dynamic proof's to see",
-      "tests/_shared/GateLegAudit.cs|var offenders = RootCarrying(cases.Select(c => (c.DisplayName, (object[]?)c.TestMethodArguments)), HostRoot);": "arm (5): the root AS TEXT, matched against discovered case names (RootCarrying compares strings, opens nothing)",
+      "tests/_shared/Gate/GateLegAudit.cs|var offenders = RootCarrying(cases.Select(c => (c.DisplayName, (object[]?)c.TestMethodArguments)), HostRoot);": "arm (5): the root AS TEXT, matched against discovered case names (RootCarrying compares strings, opens nothing)",
       "tests/_shared/TestRepo.cs|public static string Configuration { get; } = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;": "TestRepo, the one locator: this build's configuration, the name of the test host's output directory",
       "tests/_shared/TestRepo.cs|public static string TargetFramework { get; } = new DirectoryInfo(AppContext.BaseDirectory).Name;": "TestRepo, the one locator: this build's target framework, the name of the test host's output directory",
       "tests/_shared/TestRepo.cs|for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)": "TestRepo.Locate, the one locator of the repository root, walking up from the test host to WiseOwl.Cobol.sln",
@@ -31,6 +32,11 @@
       "tests/_shared/HostLoad.cs|string[] fields = File.ReadAllText(\"/proc/loadavg\").Split(' ', StringSplitOptions.RemoveEmptyEntries);": "the Linux kernel's load counters (/proc), outside the repository: a host observation, no input",
       "tests/_shared/HostLoad.cs|using var reader = new StreamReader(\"/proc/stat\");": "the Linux kernel's CPU counters (/proc), outside the repository: a host observation, no input"
     }
+  },
+  "preflight": {
+    "about": "THE GATE'S PREFLIGHT (kb/Work PB5872; scripts/gate_legs.py `Legs.preflight`; DESIGN-test-build-ci.md section 3.14.15): the test classes, declared per test target as its `preflight` (class -> why), whose red means a DERIVED OR PINNED FILE IS STALE (a snapshot, a pin, a measured file the code must equal) and which run in seconds. In a code-lane gate they run after the build and before the whole population, one host per assembly; a red one ends the gate RED at once, its verdict line saying PREFLIGHT and naming the case, and the whole population does not run. On a green preflight the population runs as before, less the cases the preflight ran: no case runs twice (the population check reads both trx files, and a case in both is RAN TWICE). The BUILD TARGETS audit (`python scripts/buildgraph.py check`, `preflight_findings`) holds the declaration to the budget below: every declared class is declared in its project's sources and MEASURED in the committed weights file (each class's median merge-group seconds), no class weighs more than `class_weight_s`, and the classes weigh no more than `total_weight_s` together, so a class that takes minutes cannot be declared.",
+    "measurement": "Chosen 2026-11-16 from this host's gate records (every worktree's TestResults/build-local/*/verdict.json and the trx beside it: 166 records, 53 full-lane RED, 28 with an audit red, 26 with a test red), ranked by how often a class was a run's ONLY red class and by its own seconds there. Admitted (only-red runs / runs red at all, median local seconds): Characterization whole (EmittedCSharpSnapshotTests 2/2, 6.6 s; DiagnosticSnapshotTests, GateLegDriftTests, RuntimeApiGuardTests and SmokeTests 0/0, 3.7 s together: the 37-case target, which then starts no population host); Unit Architecture.BinderMemberReadersDriftTests 2/5, 2.1 s, RuntimeAbiPinDriftTests 1/2, 0.4 s, DocumentedFactsDriftTests 0/5, 0.1 s; RepoDrift ArchitectureEdgesDriftTests 1/3, 11.1 s, Architecture.BackendContractDriftTests 1/1, 1.1 s; Conformance ArchOracleDriftTests 2/3, 0.8 s. Left out: SpecTraceabilityInventoryDriftTests (1/3, 36.2 s; weight 16.9, over the class budget); ConformanceSuiteTests_P14, SortMergeDifferentialTests and BothRunnersVerdictDriftTests_P3 (a behaviour red, 19 to 570 s); the source-shape drift tests red once beside others (RecordAreaUse, CobolSpace, StageOwnedDirectiveOperand, LiteralAliasResolution, BoundDeferral: no derived file); DialectBehaviorRegistryDriftTests (never red).",
+    "budget": {"weights": "tests/_shared/test-weights.json", "class_weight_s": 10.0, "total_weight_s": 15.0}
   },
   "targets": {
     "conformance-suite": {
@@ -45,7 +51,7 @@
       "facets": ["toolchain"],
       "inputs": {
         "conformance-suite/": "the generator and the modules it imports (harness/generate.py, config.py, cobol_source.py), every test's header and expected outputs (cases/, wiseowl/cases/), WiseOwl's refusals and compile options (wiseowl/diagnostics/, wiseowl/options/), the adapters, profiles and baselines it checks, and implementor-defined.json (traced)",
-        "tests/version-matrix/": "the traceability inventory of every held edition (inventory/, inventory-1985/, inventory-2002/), inventory-schema.json, the construct catalogue (constructs/), reserved-words.json, annex-a2-undefined.json and conformance-register.json (traced), and the files the schema names; the evidence records beside them (derivation-refutations/, lineage-screen-labels-<year>.json, the read records lineage-reads-<year>/ of kb/Work PB5597) are under the same entry, read by the gate's audits, not by the generator",
+        "tests/version-matrix/": "the traceability inventory of every held edition (inventory/, inventory-1985/, inventory-2002/), inventory-schema.json, the construct catalogue (constructs/), reserved-words.json, annex-a2-undefined.json and conformance-register.json (traced), and the files the schema names; the evidence records beside them (derivation-refutations/, lineage-screen-labels-<year>.json, the read records lineage-reads-<year>/ of kb/Work PB5597, the code reads code-reads-<year>/ of kb/Work PB5759) are under the same entry, read by the gate's audits, not by the generator",
         "docs/rearchitecture/spec-rule-catalog.json": "the inventory view (scripts/spec/inventory_view.py; traced)",
         "docs/rearchitecture/spec-rule-catalog-1985.json": "the inventory view of 1985 (traced)",
         "docs/rearchitecture/spec-rule-catalog-2002.json": "the inventory view of 2002 (scripts/spec/inventory_view.py, every held edition generate.py joins; traced, kb/Work PB5256)",
@@ -70,6 +76,8 @@
         "conformance-suite/harness/generate.py|Reader.read_tree|folder.is_dir()": "each entry the traced listing of a tree under conformance-suite/ returned",
         "conformance-suite/harness/generate.py|Reader._read_folder|f.is_dir()": "each entry the traced listing of a clause folder under conformance-suite/ returned (both calls)",
         "conformance-suite/harness/generate.py|Reader._read_folder|(folder / name).is_file()": "a test's declared file, in its clause folder under conformance-suite/",
+        "conformance-suite/harness/generate.py|Reader._check_run_files|path.is_file()": "a test's declared standard input (`stdin`), in its clause folder under conformance-suite/",
+        "conformance-suite/harness/generate.py|Reader._check_run_files|(folder / case.output_file[1]).is_file()": "a test's declared output file's expected content (`output-file`), in its clause folder under conformance-suite/",
         "conformance-suite/harness/generate.py|load_sidecars|directory.is_dir()": "DIAGNOSTICS_DIR and OPTIONS_DIR: conformance-suite/wiseowl/diagnostics and conformance-suite/wiseowl/options",
         "conformance-suite/harness/generate.py|load_sidecars|f.is_file()": "each entry the traced listing of those two directories returned",
         "conformance-suite/harness/generate.py|load_implementor_defined|path.is_file()": "IMPLEMENTOR_DEFINED_PATH: conformance-suite/implementor-defined.json",
@@ -77,6 +85,7 @@
         "conformance-suite/harness/generate.py|removed_corpus_files|f.is_file()": "each path the traced walk of tests/conformance/ returned",
         "conformance-suite/harness/config.py|load_adapter|hook_path.is_file()": "a hook beside its adapter: conformance-suite/adapters/",
         "conformance-suite/harness/config.py|load_baseline|path.is_file()": "check_tree's conformance-suite/baselines/<compiler>.json",
+        "conformance-suite/harness/measurements.py|load|path.is_file()": "check_tree's conformance-suite/measurements/<compiler>.json (root is SUITE)",
         "conformance-suite/harness/config.py|check_tree|(root / 'profiles' / f'{adapter.profile}.json').is_file()": "conformance-suite/profiles/<profile>.json (root is SUITE)",
         "scripts/live_tools.py|tracked|(root / p).is_file()": "not on the --out path: tracked() serves standard_streams' --check and scratch_repo's audit; the generator calls only standard_streams.ensure_utf8",
         "scripts/scratch_repo.py|remove_tree|os.path.lexists(path)": "reached only from the self-tests that import scratch_repo: a scratch directory, never a repository path",
@@ -98,6 +107,9 @@
       "kind": "test",
       "assembly": "Conformance",
       "project": "tests/WiseOwl.Cobol.Tests.Conformance/",
+      "preflight": {
+        "WiseOwl.Cobol.Tests.Conformance.ArchOracleDriftTests": "the oracle's enrolment of every partitioned row source (ArchOracle.Sources): a run's only red twice, found 463 s and 659 s into the test phase"
+      },
       "depends": ["conformance-suite"],
       "inputs": {
         "@build": "the compiler, the runtime and the CLI it builds and runs",
@@ -111,6 +123,46 @@
         "scripts/guard*.sh": "CorpusManifestTests lists and reads them",
         "tests/doc-facts/": "DocFacts (tests/_shared), used by DynamicLengthTests and StopGobackExitCodeTests (found by the BUILD TARGETS audit)"
       },
+      "differential": {
+        "about": "THE PROGRAM DIFFERENTIAL'S CLASSIFICATION (kb/Work PB4333; scripts/gate_differential.py; DESIGN-test-build-ci.md section 3.14.13). Every input above is classed here by its own pattern, and a narrower pattern may class a part of one (the longest pattern a path lies under wins); buildgraph.load_targets refuses an input with no class, so the BUILD TARGETS audit is the drift test. `program`: its effect on a carried case is that case's emitted program bytes and diagnostics, which the oracle's digests name. `case`: its effect is a file a case names (its manifest entry names its source, data and expected output, each in the case's digest). `everything`: any other effect, so the paths of this class, the facets, the suite manifest's non-case content and `inputs` below make the HARNESS KEY, and a case is carried only from passes recorded at the same harness key. In doubt, `everything`.",
+        "classes": {
+          "src/": ["program", "the compiler (front end, binder, back end, editions, its source generator and the CLI): a carried case is one compiled in process, so the compiler reaches it only through what it emits, its assembly and runtime configuration (the program digest) and its diagnostics (the diagnostics digest)"],
+          "src/WiseOwl.Cobol.Runtime/": ["everything", "the runtime every program runs on and the copy deployed beside it, which the program digest leaves out"],
+          "Directory.Build.props": ["everything", "the build of the compiler, the runtime and the harness"],
+          "Directory.Packages.props": ["everything", "the package versions, Roslyn's among them (the C# to assembly step)"],
+          "global.json": ["everything", "the SDK the harness and the runtime are built with"],
+          "nuget.config": ["everything", "the package sources"],
+          "nuget-feed/": ["everything", "the ANTLR runtime package"],
+          ".gitattributes": ["everything", "the bytes of every file a test reads"],
+          "toolchain.env": ["everything", "the tool versions (also the toolchain facet)"],
+          "WiseOwl.Cobol.sln": ["everything", "the solution the gate builds"],
+          "tests/Directory.Build.props": ["everything", "the test-tree props"],
+          "tests/_shared/": ["everything", "the shared harness: SuiteManifest, TestRepo, ScratchDirectory, the process observer"],
+          "scripts/gen-vault-reference.ps1": ["everything", "the Cli project's Exec step (a build input)"],
+          "scripts/csharp_modifiers.json": ["everything", "read by scripts/gen-vault-reference.ps1, the Cli project's Exec step (a build input)"],
+          "scripts/gen-grammar-diagrams.ps1": ["everything", "the Cli project's Exec step (a build input)"],
+          "tools/rr/": ["everything", "a build input of the Cli project"],
+          "tests/WiseOwl.Cobol.Tests.Conformance/": ["everything", "the harness itself: the theories, ConformanceSuiteRunner, CutRunner, the oracle's code"],
+          "conformance-suite/": ["everything", "the adapters, profiles, baselines, implementor-defined values and harness/run.py, which every case's verdict reads"],
+          "conformance-suite/cases/": ["case", "the tests' folders: a file there reaches a case as a file its manifest entry names (staged byte for byte, so in its digest) or as library text its compile reads (so in its program digest)"],
+          "conformance-suite/wiseowl/cases/": ["case", "WiseOwl's own tests' folders, as conformance-suite/cases/"],
+          "conformance-suite/wiseowl/diagnostics/": ["case", "a refusal's sidecar, which the generator folds into its manifest entry (in its digest)"],
+          "conformance-suite/wiseowl/options/": ["case", "a test's WiseOwl compile options, which the generator folds into its manifest entry (in its digest)"],
+          "tests/nist/": ["everything", "the NIST corpus: no NIST case is carried yet"],
+          "tests/differential/": ["everything", "the differential goldens"],
+          "tests/version-matrix/constructs/": ["everything", "the construct catalogue: no matrix case is carried yet"],
+          "scripts/standard_streams.py": ["everything", "imported by harness/run.py"],
+          "scripts/live_tools.py": ["everything", "imported by scripts/standard_streams.py"],
+          "scripts/guard*.sh": ["everything", "CorpusManifestTests reads them"],
+          "tests/doc-facts/": ["everything", "DocFacts"]
+        },
+        "inputs": {
+          "tests/WiseOwl.Cobol.ArchOracle/": "the host the digests are captured in (WiseOwl.Cobol.ArchOracle `digests`)",
+          "scripts/gate_differential.py": "the selection: the case digest, the harness key and the store of passed cases",
+          "scripts/buildgraph.py": "this classification's reader (Differential, the harness key's entries)",
+          "scripts/build_targets.json": "this classification"
+        }
+      },
       "exclude": {
         "@inert": "no test reads it (the inert lane's watch)",
         "@tooling-lane": "no compiler test or build reads it (the watch and the INERT LANE audit)",
@@ -121,6 +173,8 @@
         "tests/WiseOwl.Cobol.Tests.Conformance/CorpusManifestTests.cs|scripts/": "TestRepo.Scripts(script) over the literal arrays of guard scripts it names (guard-fast.sh, guard-run-group.sh, guard-nist-audit.sh): each matches scripts/guard*.sh",
         "tests/WiseOwl.Cobol.Tests.Conformance/ArchOracle.cs|foreach (var (root, token) in new[] { (scratch, \"<scratch>\"), (TestRepo.Root, \"<repo>\") })": "ArchOracle.Portable: the root AS TEXT, replaced by `<repo>` in captured diagnostics and emitted C#; nothing is read through it",
         "tests/WiseOwl.Cobol.Tests.Conformance/ArchOracleDriftTests.cs|string[] machineSpecific = [TestRepo.Root, Path.GetTempPath()];": "the root AS TEXT: the drift test asserts no observation contains it; nothing is read through it",
+        "tests/WiseOwl.Cobol.Tests.Conformance/ParseOracleDriftTests.cs|string[] machineSpecific = [TestRepo.Root, Path.GetTempPath()];": "the root AS TEXT: the parse-kind drift test asserts no observation contains it; nothing is read through it",
+        "tests/WiseOwl.Cobol.Tests.Conformance/ArchOracleDriftTests.cs|Assert.All([.. first.Absent ?? [], .. copied.Absent ?? []], p => Assert.DoesNotContain(TestRepo.Root, p, StringComparison.OrdinalIgnoreCase));": "the root AS TEXT: the drift test asserts no recorded absent probe spells it (they are written portably); nothing is read through it",
         "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCache.cs|sb.Append(\"cwd \").Append(Environment.CurrentDirectory).Append('\\n');": "the working directory as TEXT in a cache entry's key material; nothing is read",
         "tests/WiseOwl.Cobol.Tests.Conformance/NonCobolElement.cs|.Append(MetadataReference.CreateFromFile(typeof(WiseOwl.Cobol.Runtime.ProgramRegistry).Assembly.Location))": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCacheDriftTests.cs|src/prog.cob": "a path inside the test's own scratch directory (its Write helper writes relative to it), not a repository path",
@@ -131,14 +185,20 @@
       "kind": "test",
       "assembly": "Unit",
       "project": "tests/WiseOwl.Cobol.Tests.Unit/",
+      "preflight": {
+        "WiseOwl.Cobol.Tests.Unit.RuntimeAbiPinDriftTests": "the runtime ABI pin (src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin): red when a shipped Runtime member moves and the pin was not bumped (kb/Work PB5858 run 1)",
+        "WiseOwl.Cobol.Tests.Unit.Architecture.BinderMemberReadersDriftTests": "the measured binder-member readers file (Architecture/binder-member-readers.json): a run's only red twice, red in five runs",
+        "WiseOwl.Cobol.Tests.Unit.DocumentedFactsDriftTests": "the documented compiler facts (tests/doc-facts/compiler-facts.json): red in five runs",
+        "WiseOwl.Cobol.Tests.Unit.Listing.ListingJsonSchemaDriftTests": "the generated JSON listing schema, src/WiseOwl.Cobol.Listing/Json/listing-v1.schema.json: red when the model changes and the schema was not regenerated (kb/Work PB5925 lead 2026-11-18-schema-drift-preflight, declared by kb/Work PB5951)"
+      },
       "depends": ["conformance-suite"],
       "inputs": {
         "@build": "the compiler, the runtime and the CLI it tests, and the sources its sweeps read (src/)",
         "tests/WiseOwl.Cobol.Tests.Unit/": "its own sources, project and data (Architecture/binder-member-readers.json, Store/, TestData/)",
         "specs/ISO_COBOL_2023.md": "the ORACLE the compiler's tables are derived from and checked against (SpecClauseText and ~40 table drift tests: Table12StatementNameDriftTests, PictureTable10DriftTests, ...)",
-        "specs/ISO_COBOL_2002.md": "the 2002 text a table's edition column is checked against (RecordClauseRuleDriftTests.EveryRowSince2002_IsInThe2002ClauseAndNotInThe1985RecordClause, kb/Work PB5196)",
-        "specs/ISO_COBOL_2014.md": "the 2014 text its compiler-directive word table is checked against (CompilerDirectiveWordsDriftTests.Table_IsEqualToTheSpecTable, kb/Work PB5599)",
-        "specs/ANSI_COBOL_1985.md": "the 1985 text a table's edition column is checked against (RecordClauseRuleDriftTests.EveryRowSince2002_IsInThe2002ClauseAndNotInThe1985RecordClause, kb/Work PB5196)",
+        "specs/ISO_COBOL_2002.md": "the 2002 text a table's edition column is checked against (RecordClauseRuleDriftTests.EveryRowSince2002_IsInThe2002ClauseAndNotInThe1985RecordClause, kb/Work PB5196; EcRaiseSiteDriftTests.EarlierEditions_NumberTheRulesAsCobol2023Does, kb/Work PB6175)",
+        "specs/ISO_COBOL_2014.md": "the 2014 text its compiler-directive word table is checked against (CompilerDirectiveWordsDriftTests.Table_IsEqualToTheSpecTable, kb/Work PB5599; EcRaiseSiteDriftTests.EarlierEditions_NumberTheRulesAsCobol2023Does, kb/Work PB6175)",
+        "specs/ANSI_COBOL_1985.md": "the 1985 text a table's edition column is checked against (RecordClauseRuleDriftTests.EveryRowSince2002_IsInThe2002ClauseAndNotInThe1985RecordClause, kb/Work PB5196; EcRaiseSiteDriftTests.EarlierEditions_NumberTheRulesAsCobol2023Does, kb/Work PB6175)",
         "data/unicode/": "the pinned UCD and CLDR tables the runtime's generated tables come from (CollationTableTests, CldrCollationSettingsTests, GraphemeBreakerTests)",
         "docs/rearchitecture/spec-rule-catalog.json": "the standard's rules as the catalog extracts them (EcRaiseSiteDriftTests)",
         "tests/version-matrix/reserved-words.json": "CobolWordsDriftTests, ReservedWordsDriftTests, InitializeLaneDriftTests, ...",
@@ -161,7 +221,12 @@
       "judged": {
         "tests/WiseOwl.Cobol.Tests.Unit/GateLegDriftTests.cs|\"host\" => GateLegAudit.HostRoot,": "arm (5)'s witness on this host: the root AS TEXT, planted into display names the audit must flag; nothing is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|var walk = TypeReferenceWalk.Read([Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Compiler.dll\")],": "the compiler assembly this test host was built with (src/, which @build covers), beside the host",
+        "tests/WiseOwl.Cobol.Tests.Unit/Listing/BackendDiagnosticPlacementTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
+        "tests/WiseOwl.Cobol.Tests.Unit/Listing/CodeWriterTests.cs|[Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
+        "tests/WiseOwl.Cobol.Tests.Unit/Listing/IlDisassemblerTests.cs|var pe = new PEReader(File.OpenRead(typeof(IlDisassemblerTests).Assembly.Location));": "the test assembly itself, whose metadata names the method token the test decodes: a build output, no repository file",
+        "tests/WiseOwl.Cobol.Tests.Unit/Listing/ListingJsonSchemaDriftTests.cs|string path = Path.ChangeExtension(typeof(ListingDocument).Assembly.Location, \".xml\");": "the XML documentation file the Listing project builds beside its assembly (src/, which @build covers), copied beside the test host: a build output, no repository file",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|string written = Path.Combine(AppContext.BaseDirectory, \"binder-member-readers.measured.json\");": "WRITES the measured readers into the test host's build output for a person to diff; nothing is read",
+        "tests/WiseOwl.Cobol.Tests.Unit/Listing/NameTableOwnershipDriftTests.cs|private static readonly string MeasuredFile = Path.Combine(AppContext.BaseDirectory, \"name-table-ownership.measured.txt\");": "WRITES the measured name-table findings into the test host's build output for a person to read; nothing is read",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/CsNameReservationDriftTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/ImportedTypeNameDriftTests.cs|.Append(MetadataReference.CreateFromFile(typeof(ICobolProgram).Assembly.Location));": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
@@ -182,6 +247,10 @@
       "kind": "test",
       "assembly": "RepoDrift",
       "project": "tests/WiseOwl.Cobol.Tests.RepoDrift/",
+      "preflight": {
+        "WiseOwl.Cobol.Tests.RepoDrift.ArchitectureEdgesDriftTests": "the architecture-edges pin (docs/rearchitecture/architecture-edges.json): a run's only red once, red in three runs",
+        "WiseOwl.Cobol.Tests.RepoDrift.Architecture.BackendContractDriftTests": "the backend contract the edges file pins beside it: a run's only red once"
+      },
       "inputs": {
         "@population-inputs": "the repository's drift tests bind the documents' data files, the records, the scripts a compiler test runs, the CI files, every test source and the NAMES of every tracked file (tests/_shared/TrackedTree.cs, NulByteDriftTests' whole-tree sweep) to each other and to the compiler: every population input (lane_classification.Classification.is_population_input); it reads the traceability inventory itself (TraceabilityInventory, SpecTraceabilityInventoryDriftTests, RegistryShapeDriftTests) and never the generated suite, so it depends on no generated target"
       },
@@ -194,6 +263,13 @@
       "kind": "test",
       "assembly": "Characterization",
       "project": "tests/WiseOwl.Cobol.Tests.Characterization/",
+      "preflight": {
+        "WiseOwl.Cobol.Tests.Characterization.EmittedCSharpSnapshotTests": "the emitted-C# snapshots (its Snapshots/ directory): red when a compiler change moves an emitted program and the snapshot was not re-blessed; a run's only red twice in the records",
+        "WiseOwl.Cobol.Tests.Characterization.DiagnosticSnapshotTests": "the diagnostic snapshots beside them, the same kind of pinned file",
+        "WiseOwl.Cobol.Tests.Characterization.GateLegDriftTests": "the rest of the 37-case target (weight 0.0), so the target's population host never starts",
+        "WiseOwl.Cobol.Tests.Characterization.RuntimeApiGuardTests": "the rest of the 37-case target (weight 0.0), so the target's population host never starts",
+        "WiseOwl.Cobol.Tests.Characterization.SmokeTests": "the rest of the 37-case target (weight 0.0), so the target's population host never starts"
+      },
       "inputs": {
         "@build": "the compiler and runtime it drives",
         "tests/WiseOwl.Cobol.Tests.Characterization/": "its own sources, project and snapshots (CharacterizationCorpus SnapshotDir)",

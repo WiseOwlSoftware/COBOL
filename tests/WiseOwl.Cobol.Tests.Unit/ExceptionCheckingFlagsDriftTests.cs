@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -49,7 +50,7 @@ public sealed class ExceptionCheckingFlagsDriftTests
     [Fact]   // PUSH ALL clears every flag and returns the prior state; POP ALL restores every flag exactly.
     public void PushAllCheckingOff_ClearsEveryFlag_AndPopRestoresThem()
     {
-        var engine = new ExceptionEngine();
+        var engine = new ExceptionEngine(new ModuleStack());
         var props = EngineCheckingFlags();
 
         foreach (var p in props) p.SetValue(engine, true);
@@ -68,7 +69,7 @@ public sealed class ExceptionCheckingFlagsDriftTests
     [Fact]   // A flag set to false before PUSH ALL stays false after POP ALL — POP restores, it does not enable.
     public void RestoreChecking_RestoresFalseFlagsAsFalse()
     {
-        var engine = new ExceptionEngine { BoundRefModChecking = true, ArgumentFunctionChecking = false };
+        var engine = new ExceptionEngine(new ModuleStack()) { BoundRefModChecking = true, ArgumentFunctionChecking = false };
         var saved = engine.PushAllCheckingOff();
         engine.RestoreChecking(saved);
         Assert.True(engine.BoundRefModChecking);
@@ -77,13 +78,13 @@ public sealed class ExceptionCheckingFlagsDriftTests
 
     /// <summary>kb/Work PB2745 — the AMBIENT STATEMENT CONTEXT has the flags' scope because it is part of the same value:
     /// a checking baseline (an activation, a USE procedure, a PERFORMed range) starts with no context, so a raise there
-    /// answers §2023:15.32.3 r1's spaces rather than the activating statement's name, and the restore brings the activating
-    /// statement's context back. ISO §2023:15.32.3 r2 (cite.py OK): "the name of the statement that caused the exception
+    /// answers §2023:15.32.3 RV1's spaces rather than the activating statement's name, and the restore brings the activating
+    /// statement's context back. ISO §2023:15.32.3 RV2 (cite.py OK): "the name of the statement that caused the exception
     /// condition to be raised".</summary>
     [Fact]
     public void PushAllCheckingOff_ClearsTheStatementContext_AndRestoreBringsItBack()
     {
-        var engine = new ExceptionEngine();
+        var engine = new ExceptionEngine(new ModuleStack());
         engine.EnterStatement("CALL", "P; ; 8", ["EC-BOUND-SUBSCRIPT"]);
         var saved = engine.PushAllCheckingOff();
         engine.Set("EC-BOUND-SUBSCRIPT", fatal: false);

@@ -2,9 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -43,7 +43,7 @@ public sealed class UsageDeclarationPlacementDriftTests
             + "restructured without updating its drift test. Re-derive the rule before re-shaping the test.");
 
     // ⛔ THE TWO PHRASE READERS LIVE ON ItemCategory (kb/Work PB391), not on DataBinder: SR4's population is
-    // also §2023:14.7.6 rule 4's CLASS exclusion and §2023:13.16.3 SR24 e)'s, and CorrespondingBinder — the third asker —
+    // also §2023:14.7.6 GR4's CLASS exclusion and §2023:13.16.3 SR24e's, and CorrespondingBinder — the third asker —
     // is outside DataBinder. They are public there, so these are direct calls rather than reflection.
     private static string? Sr14PhraseOf(Usage? u) => ItemCategory.Sr14PhraseOf(u);
     private static string? Sr4PhraseOf(Usage? u) => ItemCategory.Sr4PhraseOf(u);

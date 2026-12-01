@@ -1,0 +1,10 @@
+DELETE    3 [THREE   ]
+DELETE STATUS 00
+EXTEND STATUS 00
+WRITE NEW-A AT    3
+WRITE NEW-B AT    4
+REC    1 [ONE     ]
+REC    2 [TWO     ]
+REC    3 [NEW-A   ]
+REC    4 [NEW-B   ]
+END

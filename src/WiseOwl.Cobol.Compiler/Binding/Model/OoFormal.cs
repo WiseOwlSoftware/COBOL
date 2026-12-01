@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One resolved USING formal: the LINKAGE item, the 0-based positional slot, the emitted C# parameter name
 /// (the argument's carrier), and whether the
 /// procedure division header specifies the OPTIONAL phrase for it (ISO §2023:14.2.1 general format; §2023:14.2.3 GR3 — what §2023:14.9.23.3 SR18 and
-/// §2023:14.8.2.1 read, and what §2023:9.3.8.2.3 rule 8 compares between a method and its prototype). <paramref name="ByValue"/>
+/// §2023:14.8.2.1 read, and what §2023:9.3.8.2.3 GR8 compares between a method and its prototype). <paramref name="ByValue"/>
 /// is the passing mode of the formal — the BY VALUE phrase specified or implied for it (§2023:14.2.1; §2023:14.2.3 GR4: "Both the
 /// BY REFERENCE and the BY VALUE phrases are transitive"), what §2023:14.9.23.3 SR5 and §2023:14.9.23.4 GR6 select the argument's
-/// mode by and what §2023:9.3.8.2.3 rule 1 compares ("consistent BY REFERENCE and BY VALUE specifications"). A BY VALUE
+/// mode by and what §2023:9.3.8.2.3 GR1 compares ("consistent BY REFERENCE and BY VALUE specifications"). A BY VALUE
 /// formal crosses the method ABI exactly as a BY REFERENCE one does — the carrier, the area and the omitted flag —
 /// but the activator hands it a DETACHED cell and no area (never its own storage) and the method never copies it back
 /// (§2023:14.2.3 GR10), so the mode is a fact of the binding, not a second C# signature.
@@ -33,7 +33,7 @@ public sealed record OoFormal(DataItem Item, int Position, string ParamName, boo
     /// <summary>The CLR name of the per-activation data-address pointer an AREA formal's class is described over
     /// (<see cref="IsArea"/>): a member of the class, re-seeded at each activation of the method to the argument's area,
     /// Uid-keyed as the program arm's carrier member is.</summary>
-    public string AreaPointerClrName => $"__lnk{Item.Uid}";
+    public string AreaPointerClrName => FormalCarrier.AreaPointerName(Item);
 
     /// <summary>The C# name of the formal's AREA parameter (<c>CellPointer?</c>): the cell area its argument occupies,
     /// or null — positional, outside every COBOL-word family, like <see cref="OmittedFlag"/>.</summary>
@@ -42,7 +42,7 @@ public sealed record OoFormal(DataItem Item, int Position, string ParamName, boo
     /// <summary>True for an AREA formal: its class was claimed onto a cell whose implicit data-address pointer IS
     /// <see cref="AreaPointerClrName"/> (<c>PtrBindBasedAndAddressablesPass</c>), so the binder and the emitter
     /// cannot disagree about which formals are areas.</summary>
-    public bool IsArea => !CarrierResident && Item.Class?.BasedPointerField == AreaPointerClrName;
+    public bool IsArea => FormalCarrier.IsAreaFormal(Item, CarrierResident);
 
     /// <summary>The C# name of the formal's omitted-presence parameter — the METHOD arm of the one presence fact
     /// (<see cref="OmittedProbe.MethodFlag"/>; kb/Work PB757). EVERY formal carries one, not only an OPTIONAL

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.14.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.14.4 GR8 (THE USAGE CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -23,6 +22,7 @@
            05  ID2 USAGE IS INDEX.
            05  F2 PIC X VALUE "B".
        01  N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            SET IX TO 3.
@@ -31,6 +31,7 @@
            SET IX TO 1.
            SET IX TO ID2.
            SET N TO IX.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            DISPLAY F2.
            STOP RUN.

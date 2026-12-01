@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckStrongTypeDeclarations pass: row 15 of the per-unit resolve pipeline (RedefinesClassified to StrongTypeChecked).
@@ -26,7 +26,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
     /// <summary>The STRONG type-declaration use restrictions that need the RESOLVED REDEFINES/RENAMES graph
     /// (ISO §2023:13.18.57.3): <b>SR4</b> — a strongly-typed item shall not be redefined in whole or in part; <b>SR3</b> —
     /// nor renamed in whole or in part. Both → COBOL1532. (SR6, the level-1/strong-parent placement rule, is
-    /// checked at clone time in <see cref="DataBinder.ExpandType"/>.) An INTERNAL redefine — a REDEFINES that is part of the same
+    /// checked at clone time in <see cref="TypeExpansion.ExpandType"/>.) An INTERNAL redefine — a REDEFINES that is part of the same
     /// strong subtree, cloned in from the type template — is NOT flagged HERE (its subject and target share a strong
     /// root), because it is §2023:13.18.44.3 SR14's and <c>Sr12Sr14Violation</c> reports it once, as COBOL1697
     /// (kb/Work PB1282); only an EXTERNAL redefinition of a strong item is §2023:13.18.57.3 SR4's.

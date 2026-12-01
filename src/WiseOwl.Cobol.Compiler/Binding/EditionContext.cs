@@ -3,18 +3,21 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
+using Diagnostic = WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic;
+using DiagnosticSeverity = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity;
+using WarningSuppression = WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression;
 using WiseOwl.Cobol.Runtime;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The per-compilation EDITION context — the bind-side half of the four-compilers-in-one mission. As of
 /// rearchitecture PHASE 02 this is a thin ADAPTER over the two things it always really was: an immutable
 /// <see cref="Editions.EditionInfo"/> value (the SINGLE source of the targeted ISO edition — 85 / 2002 / 2014 /
-/// 2023, the CLI's <c>--std</c> — and the strict/permissive <c>--permissive</c> axis) plus a stringly-typed
-/// diagnostic sink (the <see cref="Diagnostics"/> / <see cref="Warnings"/> channels). Splitting the two ends the
+/// 2023, the CLI's <c>--std</c> — and the strict/permissive <c>--permissive</c> axis) plus the bind's diagnostic sink, which keeps each
+/// diagnostic as a record (<see cref="Records"/>) and renders the <see cref="Diagnostics"/> / <see cref="Warnings"/> channels from them. Splitting the two ends the
 /// triple-sourcing of <c>DialectLevel</c> (P5) and lets the ONE <see cref="Editions.ConstructRegistry.Check"/>
 /// funnel — now living BELOW the frontend in <c>WiseOwl.Cobol.Editions</c> — report here through
 /// <see cref="IDiagnosticSink"/> without the frontend and the compiler each re-encoding the severity policy.
@@ -37,10 +40,9 @@ namespace WiseOwl.Cobol.Binding;
 public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink
 {
     /// <summary>The immutable edition value — the SINGLE source of the dialect year + the permissive axis (P5).
-    /// Constructed with the non-validating record ctor to preserve the historical tolerance of any
-    /// <paramref name="dialectLevel"/>; NEW code that needs the {85,2002,2014,2023} guard uses
-    /// <see cref="Editions.EditionInfo.Of(int, bool)"/>.</summary>
-    public EditionInfo Edition { get; } = new(dialectLevel, permissive);
+    /// Built by <see cref="Editions.EditionInfo.Of(int, bool)"/>, so a <paramref name="dialectLevel"/> outside
+    /// <see cref="Editions.EditionInfo.All"/> is refused here, where the context is made (kb/Work PB6082).</summary>
+    public EditionInfo Edition { get; } = EditionInfo.Of(dialectLevel, permissive);
 
     /// <summary>This context AS the structured report channel handed to
     /// <see cref="Editions.ConstructRegistry.Check"/> (it bridges to the legacy string channels via
@@ -49,6 +51,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>The targeted ISO edition year (85 / 2002 / 2014 / 2023) — delegated to <see cref="Edition"/>.</summary>
     public int DialectLevel => Edition.Year;
+
 
     /// <summary>Whether a data-name-n clause operand may be written subscripted — delegated to <see cref="Edition"/>
     /// (<see cref="EditionInfo.SubscriptedClauseOperands"/>; kb/Work PB5602).</summary>
@@ -59,20 +62,35 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// Introduction gating (a construct NEWER than the edition, 0900) is an error on BOTH axes.</summary>
     public bool Permissive => Edition.Permissive;
 
-    /// <summary>Bind-time rejection diagnostics. Any entry fails the compilation (CompilerDriver → BindError).</summary>
-    public List<string> Diagnostics { get; } = [];
+    /// <summary>⛔ THE BIND'S DIAGNOSTICS AS RECORDS (DESIGN-listing.md section 6.3), errors and warnings in the order they were
+    /// reported: each the front end's <see cref="Diagnostic"/> (code, severity, message and the physical location the cursor
+    /// names, which keeps the resultant line it was located from). <see cref="Diagnostics"/> and <see cref="Warnings"/> are
+    /// views of them rendered by the one <see cref="Diagnostic.Render"/>, and the source listing places each by its location.
+    /// <see cref="Error(string, string)"/> and <see cref="Warning(string, string)"/> are the only writers.</summary>
+    public IReadOnlyList<Diagnostic> Records => _records;
+
+    private readonly List<Diagnostic> _records = [];
+    private int _errorCount;
+
+    /// <summary>Bind-time rejection diagnostics, rendered (a view of <see cref="Records"/>). Any entry fails the compilation
+    /// (CompilerDriver → BindError).</summary>
+    public IReadOnlyList<string> Diagnostics => Rendered(DiagnosticSeverity.Error);
 
     /// <summary>Non-failing edition diagnostics (obsolete/archaic flags; removed constructs under
-    /// <see cref="Permissive"/>). Printed to stderr by the CLI, carried on <see cref="CompilerDriver.Result"/>;
-    /// never fails a compile. <see cref="Warning"/> is the only writer.</summary>
-    public List<string> Warnings { get; } = [];
+    /// <see cref="Permissive"/>), rendered (a view of <see cref="Records"/>). Printed to stderr by the CLI, carried on
+    /// <see cref="CompilerDriver.Result"/>; never fails a compile. <see cref="Warning"/> is the only writer.</summary>
+    public IReadOnlyList<string> Warnings => Rendered(DiagnosticSeverity.Warning);
+
+    private string[] Rendered(DiagnosticSeverity severity) =>
+        [.. _records.Where(d => d.Severity == severity).Select(d => d.ToString())];
 
     /// <summary>True when any failing diagnostic has been recorded (the CompilerDriver fail-fast gate).</summary>
-    public bool HasErrors => Diagnostics.Count > 0;
+    public bool HasErrors => _errorCount > 0;
 
     /// <summary>The fixed-point digit capacity of the targeted edition: 18 at COBOL-85, 31 at 2002+ (ISO
     /// §2023:8.3.3.3.2 fixed-point literals 1–31 digits; the §2023:14.7 composite-of-operands rules; PICTURE digit
     /// positions) — delegated to <see cref="Edition"/>.</summary>
+    [EditionDerived]
     public int MaxDigits => Edition.MaxDigits;
 
     // ── The diagnostic cursor and the source-line map (kb/Work PB82) ──────────────────────────────────────────
@@ -136,6 +154,25 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// (<see cref="ClientWrittenTokens"/>).</summary>
     public ClientWrittenTokens ClientWritten { get; init; } = ClientWrittenTokens.FlaggedOnly;
 
+    /// <summary>The compilation's listing reads the finished symbol table (docs/rearchitecture/DESIGN-listing.md sections 6.6 and
+    /// 9): the bind finishes it (<c>BinderDriver.Symbols</c>) only then, so a compilation without a listing of the symbol table's
+    /// sections does no symbol-table work. An OUTPUT selection: it decides what the build writes, never what a source means.</summary>
+    public bool RecordsSymbols { get; init; }
+
+    /// <summary>The finished symbol table holds every declared name, not only the program entries (docs/rearchitecture/DESIGN-listing.md
+    /// section 9): only the data map reads them, so the program map alone finishes the program entries and no more.</summary>
+    public bool RecordsNames { get; init; }
+
+    /// <summary>The symbol table records every reference the program wrote, its OCCURRENCES (docs/rearchitecture/DESIGN-listing.md
+    /// sections 6.7.1 and 9): only the cross-reference and the lines' name uses read them, so a compilation whose listing does not ask
+    /// for the cross-reference records none and allocates nothing for them.</summary>
+    public bool RecordsReferences { get; init; }
+
+    /// <summary>The statement funnel also checks, for every statement, that each store position its operands hold pairs with an occurrence
+    /// (<c>EntryStore.VerifyPairing</c>): the completeness oracle's check, walking each statement's fields, so no compilation
+    /// but the oracle's asks it.</summary>
+    internal bool VerifiesStorePairing { get; init; }
+
     /// <summary>The compilation's §2023:4.2.10 warning mechanism is ON — the CLI's <c>--flag-extensions</c> (kb/Work
     /// PB1525): "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
     /// compile time to indicate use of a nonstandard extension in a compilation group". Orthogonal to
@@ -143,6 +180,17 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// permissive), and read by <see cref="Extension"/> alone. Off by default, so an unflagged compile emits nothing
     /// new.</summary>
     public bool FlagExtensions { get; set; }
+
+    /// <summary>The warnings this compilation does not record (<c>--suppress</c>; <see cref="WarningSuppression"/>, kb/Work PB2652), asked
+    /// by <see cref="AddWarningOnce"/>, the one way a warning is kept. An error is never muted.</summary>
+    public WarningSuppression Suppression { get; init; } = WarningSuppression.None;
+
+    /// <summary>⛔ THE §2023:4.2.2 CONFORMANCE-CHECKING SUBOPTION (<c>--conformance-checking on|off</c>; kb/Work PB6127): "This warning
+    /// mechanism shall provide a suboption for selection or suppression of checking for violations of the set of conformance rules
+    /// specified in 14.8.2, Parameters and 14.8.3, Returning items, and in 9.3.8.2.3, Conformance between interfaces." When false the
+    /// binder asks none of those rules (<c>ParameterConformance</c>, <c>OoConformance</c>): the activation is bound as for any
+    /// callee and the standard defines no result for a nonconforming one (docs/INTERPROGRAM_DESIGN.md D9). On by default.</summary>
+    public bool ConformanceChecking { get; init; } = true;
 
     /// <summary>The <see cref="IDiagnosticSink.Cursor"/> — REAL here (the interface default is a no-op).</summary>
     public DiagnosticCursor Cursor { get; set; }
@@ -156,22 +204,21 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// physically holds it — the main source or a copybook).</summary>
     public int SourceLineOf(int resultantLine) => OriginOf(resultantLine).Line;
 
-    /// <summary>The <c>file(line,col): </c> prefix for the current cursor — rendered by <see cref="SourceLocation"/>
-    /// itself (the ONE format source; the parse-layer diagnostics print the same object), or empty when no cursor
-    /// is set — a diagnostic about the compilation unit as a whole.</summary>
-    private string Prefix() =>
-        Cursor.IsSet ? LocationOf(Cursor.Line, Cursor.Column) + ": " : "";
-
-    /// <summary>⛔ THE ONE RENDERING OF A DIAGNOSTIC LINE, for the current cursor. A diagnostic about the text of a skeleton read from the
-    /// repository (<see cref="DiagnosticRegion.IsRepositoryText"/>) is positioned at the EXPANDS entry and names the expansion after the
-    /// message, exactly as the report of an expansion's own compilation is (<c>ExpansionAssemblies.AtTheEntry</c>), because the positions of
-    /// its tokens are places in a text this compilation never read as a file (kb/Work PB4469, PB4483).</summary>
-    private string Render(string severity, string code, string message) =>
+    /// <summary>⛔ THE ONE RECORD OF A DIAGNOSTIC, for the current cursor (DESIGN-listing.md section 6.3): at the location the cursor
+    /// names (<see cref="LocationOf"/>, which keeps its resultant line), or none when no cursor is set — a diagnostic about the
+    /// compilation unit as a whole. A diagnostic about the text of a skeleton read from the repository
+    /// (<see cref="DiagnosticRegion.IsRepositoryText"/>) is located at the EXPANDS entry and names the expansion after the message,
+    /// exactly as the report of an expansion's own compilation is (<c>ExpansionAssemblies.AtTheEntry</c>), because the positions of
+    /// its tokens are places in a text this compilation never read as a file (kb/Work PB4469, PB4483). Its line is
+    /// <see cref="Diagnostic.Render"/>'s. <paramref name="flag"/> is the edition flag the diagnostic is, when it is one
+    /// (<see cref="Diagnostic.Flag"/>; DESIGN-listing.md section 6.11).</summary>
+    private Diagnostic Record(DiagnosticSeverity severity, string code, string message, EditionFlag? flag = null) =>
         Cursor.Region is { IsRepositoryText: true } region
-            ? $"{LocationOf(region.ReportedAt.Line, region.ReportedAt.Column)}: {severity} {code}: {message} {DiagnosticRegion.InTheExpansion(region.Name)}"
-            : $"{Prefix()}{severity} {code}: {message}";
+            ? new Diagnostic(code, severity, $"{message} {DiagnosticRegion.InTheExpansion(region.Name)}",
+                LocationOf(region.ReportedAt.Line, region.ReportedAt.Column), default) { Flag = flag }
+            : new Diagnostic(code, severity, message, Cursor.IsSet ? LocationOf(Cursor.Line, Cursor.Column) : null, default) { Flag = flag };
 
-    /// <summary>What makes two reports of <paramref name="line"/> one fact (<see cref="AddOnce"/>). The rendered line, except for the text of
+    /// <summary>What makes two reports of <paramref name="line"/> one fact. The rendered line, except for the text of
     /// a skeleton read from the repository: every diagnostic of it renders at the EXPANDS entry, so two distinct places of the text that raise
     /// the same words render alike, and the place in the text (the token's own column in the recorded text, which is one line) keeps them two
     /// (kb/Work PB4483) — as the expansion's own compilation, which reads the text at its own positions, reports them.</summary>
@@ -185,10 +232,57 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         LineMap?.Locate(resultantLine, column, SourceFile) ?? new SourceOrigin(SourceFile, resultantLine).ToLocation(column);
 
     /// <summary>Record an edition-gating error (fails the compile).</summary>
-    public void Error(string code, string message)
+    public void Error(string code, string message) => Error(code, message, null);
+
+    /// <summary><see cref="Error(string, string)"/> for an error that is an edition flag (<see cref="Report"/>).</summary>
+    private void Error(string code, string message, EditionFlag? flag) =>
+        AddError(Record(DiagnosticSeverity.Error, code, message, flag));
+
+    /// <summary>Count the error <paramref name="record"/> (<see cref="ErrorsRecorded"/>) and keep it: into the open <see cref="Gather"/>, or
+    /// once (<see cref="RecordErrorOnce"/>).</summary>
+    private void AddError(Diagnostic record)
     {
         ErrorsRecorded++;
-        AddOnce(Diagnostics, Render("error", code, message));
+        if (_muted == 0 && _gathered is { } gathered) gathered.Add(record);
+        else RecordErrorOnce(record);
+    }
+
+    /// <summary>Keep an error record once (the rule <see cref="_reported"/> keeps), unless a <see cref="Muted"/> scope is open.</summary>
+    private void RecordErrorOnce(Diagnostic record)
+    {
+        if (_muted == 0 && _reported.Add(KeyOf(record.ToString())))
+        {
+            _records.Add(record);
+            _errorCount++;
+        }
+    }
+
+    /// <summary>The records the innermost open <see cref="Gather"/> holds back, or null when none is open.</summary>
+    private List<Diagnostic>? _gathered;
+
+    /// <summary>⛔ ONE CLAUSE, ONE FINDING (kb/Work PB942). Run <paramref name="screen"/> and HOLD BACK the errors and warnings it
+    /// reports, so a caller that screens several operands of ONE clause of a general format can report the clause's findings
+    /// rather than one per operand it walked: a level-88 <c>literal-2 THROUGH literal-3</c> is one value specification of the
+    /// format (§2023:13.18.63.2 Format 3, §1985:VI.5.15.2 Format 2; its connective is §2023:13.18.63.3 SR28 and
+    /// §1985:VI.5.15.3 SR1), so the same rule broken by both of its endpoints is one diagnostic that names both. Every held record reaches the log only through <see cref="Report"/>.
+    /// <see cref="ErrorsRecorded"/> still counts each call, as it does under <see cref="Muted"/>.</summary>
+    internal IReadOnlyList<Diagnostic> Gather(Action screen)
+    {
+        var saved = _gathered;
+        List<Diagnostic> mine = [];
+        _gathered = mine;
+        try { screen(); }
+        finally { _gathered = saved; }
+        return mine;
+    }
+
+    /// <summary>Report a record a <see cref="Gather"/> held back (or a merge of several), by the rules a direct report keeps:
+    /// once per rendered line, nothing under <see cref="Muted"/>, and into an enclosing <see cref="Gather"/> when one is open.</summary>
+    internal void Report(Diagnostic record)
+    {
+        if (_muted == 0 && _gathered is { } gathered) gathered.Add(record);
+        else if (record.IsError) RecordErrorOnce(record);
+        else AddWarningOnce(record);
     }
 
     // ── ⛔ THE REFUSAL LEDGER (kb/Work PB1029) ─────────────────────────────────────────────────────────────────
@@ -319,31 +413,29 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// same position with the same words. A diagnostic that DOES depend on the actual parameters differs in its
     /// text and is kept for each expansion — which is exactly the per-expansion report a user needs. The position is
     /// the one <see cref="KeyOf"/> names, which for the text of a skeleton read from the repository is the place in
-    /// that text, not the EXPANDS entry every such diagnostic is printed at (kb/Work PB4483).</summary>
-    private void AddOnce(List<string> into, string line)
-    {
-        if (_muted == 0 && _reported.Add(KeyOf(line))) into.Add(line);
-    }
+    /// that text, not the EXPANDS entry every such diagnostic is printed at (kb/Work PB4483). <see cref="Error(string, string)"/>
+    /// and <see cref="AddWarningOnce"/> apply it, each to its record's rendered line.</summary>
     private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
-    /// <summary>Record a warning line once (<see cref="AddOnce"/>'s rule), remembering the ones the text of a skeleton read from the
-    /// repository raised, by region, so <see cref="WithdrawWarningsOf"/> can withdraw them. Such a line is that region's alone: it is
-    /// printed at the region's EXPANDS entry with the expansion's name (<see cref="Render"/>), which no other text's line is.</summary>
-    private void AddWarningOnce(string line)
+    /// <summary>Record a warning once (the rule <see cref="_reported"/> keeps), remembering the ones the text of a skeleton read from
+    /// the repository raised, by region, so <see cref="WithdrawWarningsOf"/> can withdraw them. Such a warning is that region's alone:
+    /// it is located at the region's EXPANDS entry with the expansion's name (<see cref="Record"/>), which no other text's is.</summary>
+    private void AddWarningOnce(Diagnostic record)
     {
-        if (_muted != 0) return;
-        string key = KeyOf(line);
+        if (_muted != 0 || Suppression.Mutes(record)) return;
+        if (_gathered is { } gathered) { gathered.Add(record); return; }
+        string key = KeyOf(record.ToString());
         if (!_reported.Add(key)) return;
-        Warnings.Add(line);
+        _records.Add(record);
         if (Cursor.Region is { IsRepositoryText: true } region)
         {
             if (!_regionWarnings.TryGetValue(region, out var raised)) _regionWarnings[region] = raised = [];
-            raised.Add((key, line));
+            raised.Add((key, record));
         }
     }
 
-    /// <summary>The warnings each region of repository text raised (<see cref="AddWarningOnce"/>), as their once-key and line.</summary>
-    private readonly Dictionary<DiagnosticRegion, List<(string Key, string Line)>> _regionWarnings = [];
+    /// <summary>The warnings each region of repository text raised (<see cref="AddWarningOnce"/>), as their once-key and record.</summary>
+    private readonly Dictionary<DiagnosticRegion, List<(string Key, Diagnostic Record)>> _regionWarnings = [];
 
     /// <summary>⛔ THE GROUP DOES NOT ANSWER FOR AN EXPANSION'S TEXT WHEN ANOTHER COMPILATION DOES (kb/Work PB4469, PB4483). Withdraw the
     /// warnings raised while binding and screening the text of <paramref name="region"/>, an expansion of a skeleton read from the
@@ -357,9 +449,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public void WithdrawWarningsOf(DiagnosticRegion region)
     {
         if (!_regionWarnings.Remove(region, out var raised)) return;
-        foreach (var (key, line) in raised)
+        foreach (var (key, record) in raised)
         {
-            Warnings.Remove(line);
+            _records.RemoveAt(_records.FindIndex(r => ReferenceEquals(r, record)));
             _reported.Remove(key);
         }
     }
@@ -397,11 +489,17 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// to the former bare-code call — while binding the site to a stable, documented, suppressible identity
     /// (<see cref="DiagnosticDescriptor.Id"/>). All P2-catalogued descriptors reachable here are error-severity;
     /// warning-severity descriptors route through <see cref="Warning"/> at their own sites.</summary>
-    public void Error(DiagnosticDescriptor descriptor, string message) => Error(descriptor.Code, message);
+    public void Error(DiagnosticDescriptor descriptor, string message) =>
+        AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor });
 
     /// <summary>Record a non-failing edition diagnostic (the 0903 obsolete/archaic flags; removed constructs
     /// under <see cref="Permissive"/> via <see cref="Removed"/>).</summary>
-    public void Warning(string code, string message) => AddWarningOnce(Render("warning", code, message));
+    public void Warning(string code, string message) => AddWarningOnce(Record(DiagnosticSeverity.Warning, code, message));
+
+    /// <summary><see cref="Warning(string, string)"/> for a warning that is an edition flag (<see cref="Report"/>,
+    /// <see cref="Extension(NonstandardExtension, string)"/>).</summary>
+    private void Warning(string code, string message, EditionFlag flag) =>
+        AddWarningOnce(Record(DiagnosticSeverity.Warning, code, message, flag));
 
     /// <summary>The <see cref="Warning"/> twin of the descriptor-keyed <see cref="Error(DiagnosticDescriptor,string)"/>.
     /// ⛔ ITS ABSENCE WAS A DEFECT, not a gap: a descriptor-carrying site that wanted a warning had no descriptor
@@ -410,7 +508,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// COBOL1628 (PB6) — both documented under codes they never printed. Warning and Error must offer the
     /// SAME shape, or the asymmetry writes the bug for the next caller.
     /// <see cref="DiagnosticEmitFormDriftTests"/> keeps it from returning.</summary>
-    public void Warning(DiagnosticDescriptor descriptor, string message) => Warning(descriptor.Code, message);
+    public void Warning(DiagnosticDescriptor descriptor, string message) =>
+        AddWarningOnce(Record(DiagnosticSeverity.Warning, descriptor.Code, message) with { Descriptor = descriptor });
 
     /// <summary>⛔ THE ONE SEAM FOR A NONSTANDARD EXTENSION IN USE (ISO §2023:4.2.10; kb/Work PB1525) — every binder
     /// site that ACCEPTS a construct ISO does not define names it through here, with the register row's id
@@ -433,9 +532,10 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
                 $"nonstandard extension '{row.Id}' is not an accepted, syntactically distinguishable construct, so "
                 + "no binder site may flag it (ISO §2023:4.2.10: the warning mechanism flags only those)");
         if (!FlagExtensions) return;
-        Warning(DiagnosticCatalog.NonstandardExtensionUsed, $"{seen} is a nonstandard extension — {row.Display}; "
-            + $"from {row.Origin}. ISO/IEC 1989 does not define it (§2023:4.2.10). Standard form: {row.Standard} "
-            + "(docs/CONFORMANCE.md §3.2)");
+        Warning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
+            + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989")} does not define it "
+            + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10")}). Standard form: {row.Standard} "
+            + "(docs/CONFORMANCE.md §3.2)", EditionFlag.Of(row, DialectLevel));
     }
 
     /// <summary>THE severity seam for removed-construct gating (P2.1): a construct the targeted edition REMOVED
@@ -443,7 +543,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <see cref="Permissive"/>. Every removed/reserved-word emit site routes its severity decision through
     /// here — never a local strictness test.</summary>
     // NOTE (the OVERRIDE/FINAL wave, DEVLOG 605): this seam now also carries DOCUMENTED-DIALECT-LENIENCY
-    // gating (e.g. §2023:11.7 SR4a redefinition-without-OVERRIDE, 0837 — error strict, warning + the pre-wave
+    // gating (e.g. §2023:11.7.3 SR4a redefinition-without-OVERRIDE, 0837 — error strict, warning + the pre-wave
     // name-match inference under --permissive), not only removed-construct gating: ONE policy seam, never a
     // parallel Lenient() method or a local Permissive test (feedback_one_mechanism_per_job).
     public void Removed(string code, string message)
@@ -503,9 +603,11 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// descriptor's severity itself.</para></summary>
     public void Declined(DiagnosticDescriptor descriptor, string? seen = null)
     {
-        string message = seen is null ? descriptor.Title : $"{seen}: {descriptor.Title}";
-        if (Refuses(descriptor)) Error(descriptor.Code, message);
-        else Warning(descriptor.Code, message);
+        // The descriptor's words in the edition in force: at 85 its 1985 ground when it has one (kb/Work PB4950, PB5875).
+        string title = Edition.Cite(descriptor.Title1985 ?? descriptor.Title, descriptor.Title);
+        string message = seen is null ? title : $"{seen}: {title}";
+        if (Refuses(descriptor)) Error(descriptor, message);
+        else Warning(descriptor, message);
     }
 
     /// <summary>⛔ THE ONE REFUSE RULE for a declined element, under THIS compile's options: an
@@ -524,10 +626,12 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// back onto the legacy string channels with byte-identical text — an <see cref="EditionSeverity.Error"/>
     /// goes to <see cref="Error"/> (fails the compile), a <see cref="EditionSeverity.Warning"/> to
     /// <see cref="Warning"/>. This is how the layer-neutral <see cref="Editions.ConstructRegistry.Check"/>
-    /// produces exactly the diagnostics the old direct <c>edition.Error/Removed/Warning</c> calls did.</summary>
+    /// produces exactly the diagnostics the old direct <c>edition.Error/Removed/Warning</c> calls did, each carrying the edition
+    /// flag the verdict made (<see cref="EditionDiagnostic.Flag"/>; DESIGN-listing.md section 6.11).</summary>
     public void Report(in EditionDiagnostic d)
     {
-        if (d.Severity == EditionSeverity.Error) Error(d.Code, d.Message);
+        if (d.Severity == EditionSeverity.Error) Error(d.Code, d.Message, d.Flag);
+        else if (d.Flag is { } flag) Warning(d.Code, d.Message, flag);
         else Warning(d.Code, d.Message);
     }
 
@@ -546,16 +650,18 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         if (digits < 1)
         {
             Error(DiagnosticCatalog.DigitCapacityUnder1, $"{what} has {digits} digit positions; the number of digit "
-                + "positions of a numeric or fixed-point numeric-edited item shall range from 1 through 31 "
-                + "(ISO §2023:13.18.40.3 SR14)");
+                + "positions of a numeric or fixed-point numeric-edited item shall range from 1 through "
+                + Edition.Cite("18 (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", "31 (ISO §2023:13.18.40.3 SR14)"));
             return;
         }
         if (Edition.DigitCapacityExcess(digits) is not { } excess) return;
         if (excess == DiagnosticCatalog.DigitCapacityOver31)
-            Error(excess, $"{what} has {digits} digit positions; ISO/IEC 1989 limits a numeric item to 31 "
-                + "digit positions (ISO §2023:13.18.40.3 SR14)");
+            Error(excess, $"{what} has {digits} digit positions; " + Edition.Cite(
+                "ANSI X3.23-1985 limits a numeric item to 18 digit positions (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)",
+                "ISO/IEC 1989 limits a numeric item to 31 digit positions (ISO §2023:13.18.40.3 SR14)"));
         else
             Error(excess, $"{what} has {digits} digit positions; COBOL-85 limits fixed-point items and "
-                + $"literals to 18 digits — 19–31 digits require --std 2002 or later (targeting COBOL-{DialectLevel})");
+                + $"literals to 18 digits — 19–31 digits require --std 2002 or later (targeting COBOL-{DialectLevel})"
+                + Edition.Cite("; the number of digit positions a PICTURE character-string describes must range from 1 to 18 inclusive (§1985:VI.5.9.4 GR3a; §1985:VI.5.9.4 GR6a.1)", ""));
     }
 }

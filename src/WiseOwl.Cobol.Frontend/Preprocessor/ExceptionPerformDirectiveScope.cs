@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
@@ -19,7 +18,7 @@ using Core = CobolParserCore;
 /// <see cref="DirectiveResults.WithStackOps"/>); the reference-format normalizer's SOURCE FORMAT
 /// (<see cref="ImplicitFormatOps"/>, keyed to the physical lines of the file each op was written in); and the
 /// conditional-compilation driver's compilation-variable table and frontend-inline FLAG options
-/// (<see cref="ConditionalCompilationProcessor"/>'s implicit-op program, keyed to its directive encounters by
+/// (<see cref="ConditionalCompilationProcessor"/>'s implicit-op program, keyed to its state encounters by
 /// <see cref="ConditionalCompilationResult.KeyImplicitOps"/>). Only the parse tree can place the ops, so the front end
 /// collects them after the parse and — when a DEFINE, FLAG or SOURCE FORMAT written inside a bracket would change what
 /// a later directive or line sees — re-runs the stages that hold the state with them (kb/Work PB1066;
@@ -55,6 +54,33 @@ public static class ExceptionPerformDirectiveScope
         // very token that ends the outer imperative-statement-1 — a token-index key put the outer PUSH first, so the
         // stack paired the inner POP with the outer PUSH and dropped the pair (kb/Work PB1066).
         return [.. collector.Ops.OrderBy(o => o.Key).Select(o => o.Op)];
+    }
+
+    /// <summary>⛔ THE ONE PAIRING of §2023:14.9.28.4 GR14's implicit ops (kb/Work PB6441): each POP of
+    /// <paramref name="ops"/> — a list <see cref="ImplicitOps"/> returned, or a subsequence of it made of whole pairs —
+    /// with the PUSH it closes, as index pairs in the order the POPs stand. The ops nest (every exception-checking PERFORM
+    /// contributes a PUSH then a POP, in boundary order), so a stack pairs them; an op without its partner is a broken
+    /// invariant of this class, never source text, and throws. Every consumer — the reference format's placement
+    /// (<see cref="ImplicitFormatOps.Place"/>) and boundaries (<see cref="LogicalLineConverter"/>), the conditional-
+    /// compilation driver's keying (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>) — pairs through here and
+    /// supplies only which pairs it keeps, so the format restore and the directive-state restore agree on every bracket.</summary>
+    public static IReadOnlyList<(int Push, int Pop)> Pairs(IReadOnlyList<DirectiveStackOp> ops)
+    {
+        if (ops.Count == 0) return [];
+        var pairs = new List<(int Push, int Pop)>(ops.Count / 2);
+        var open = new Stack<int>();
+        for (int i = 0; i < ops.Count; i++)
+        {
+            if (ops[i].Kind == DirectiveStackKind.Push) { open.Push(i); continue; }
+            if (open.Count == 0)
+                throw new InvalidOperationException(
+                    "§2023:14.9.28.4 GR14 implicit POP ALL without its PUSH ALL — ExceptionPerformDirectiveScope emits them in pairs");
+            pairs.Add((open.Pop(), i));
+        }
+        if (open.Count > 0)
+            throw new InvalidOperationException(
+                "§2023:14.9.28.4 GR14 implicit PUSH ALL without its POP ALL — ExceptionPerformDirectiveScope emits them in pairs");
+        return pairs;
     }
 
     private sealed class Collector(Func<Core.PerformStatementContext, int>? locateEndPerform) : CobolParserCoreBaseVisitor<object?>

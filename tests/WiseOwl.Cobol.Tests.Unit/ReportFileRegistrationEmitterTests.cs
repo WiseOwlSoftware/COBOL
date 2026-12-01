@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -20,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// records — the control, which must NOT take the report registration), so that a record-less FD that falls back to the
 /// record arm, or a record FD that takes the report arm, fails here even if no golden crosses it.
 /// <para>The conformance witness of the same behavior is <c>pb1880_report_file_open_extend</c> (OPEN EXTEND of a report
-/// file answers '00', §2023:9.1.13.2 item 1).</para>
+/// file answers '00', §2023:9.1.13.2 GR1).</para>
 /// </summary>
 public sealed class ReportFileRegistrationEmitterTests
 {
@@ -32,7 +33,7 @@ public sealed class ReportFileRegistrationEmitterTests
             string src = Path.Combine(dir, "p.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "p.dll"), DialectLevel: 2023, CheckOnly: false, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Errors));
             Assert.NotNull(r.GeneratedCsPath);
             return File.ReadAllText(r.GeneratedCsPath!);

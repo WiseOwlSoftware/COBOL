@@ -5,8 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB5612, VCR row 7.80 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
-      *> 2023 -- §2023:14.6.13.1.3 2) (cite.py --check): "If the executed statement is a MERGE or SORT
+      *> kb/Work PB5612, VCR row 7.133 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
+      *> 2023 -- §2023:14.6.13.1.3 GR2 (cite.py --check): "If the executed statement is a MERGE or SORT
       *> statement, then the rules for those statements apply."  The verb's rule here says the statement
       *> terminates, so after the declarative the run unit CONTINUES after the statement.
       *> 2014 and 2002 have no item for a MERGE or SORT statement, so the statement is not a special case.
@@ -19,7 +19,7 @@
       *> ON and no declarative applies.
       *> 2023: item 2) hands the condition to the SORT, which terminates; the run unit continues, so
       *>       "AFTER BN-ST=30" is displayed.
-      *> 2014 and 2002: no applicable declarative, so §2014:14.6.12.1.2 4) and §2002:14.5.12.1.2 4) (cite.py
+      *> 2014 and 2002: no applicable declarative, so §2014:14.6.12.1.2 item 4 and §2002:14.5.12.1.2 item 4 (cite.py
       *>       --check): "If checking for the exception condition is enabled, execution of the run unit is
       *>       terminated abnormally" -- nothing is displayed.
       >>TURN EC-I-O CHECKING ON

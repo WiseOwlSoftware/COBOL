@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// EVALUATE were the two that did not implement it, each re-running the source EXPRESSION at every use.</para>
 ///
 /// <para>A value-varying sender is what MEASURES the cardinality, and <c>FUNCTION RANDOM</c> is the one the
-/// standard makes reproducible: §2023:15.75.3 r3 — "If a subsequent reference specifies argument-1, a new sequence of
-/// pseudo-random numbers is started" — and §2023:15.75.4 r2 — "For a given seed value on a given implementation, the
+/// standard makes reproducible: §2023:15.75.3 AR3 — "If a subsequent reference specifies argument-1, a new sequence of
+/// pseudo-random numbers is started" — and §2023:15.75.4 RV2 — "For a given seed value on a given implementation, the
 /// sequence of pseudo-random numbers will always be the same". So every assertion below compares a RE-SEEDED run
 /// against a control and never against a particular pseudo-random value: the tests pin the RULE, not this
 /// implementation's sequence.</para>
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public sealed class SendingValueOnceDriftTests
 {
     /// <summary>Every verb that takes ONE sending operand and MORE THAN ONE receiving operand, written so that
-    /// re-evaluating the sender gives the receivers different values. §2023:15.75.4 r1 puts every RANDOM value in
+    /// re-evaluating the sender gives the receivers different values. §2023:15.75.4 RV1 puts every RANDOM value in
     /// [0, 1), so two receivers of one evaluation are equal and two evaluations are (with probability 1 for this
     /// generator) not.</summary>
     [Theory]
@@ -131,17 +131,6 @@ public sealed class SendingValueOnceDriftTests
         Assert.Equal("BRANCH=SAME\nCOUNT=ONE", stdout.Replace("\r\n", "\n").TrimEnd('\n'));
     }
 
-    /// <summary>⛔ THE INTERMEDIATE MUST HOLD THE SENDER'S LENGTH, NOT A PADDED APPROXIMATION OF IT.
-    /// §2023:14.9.25.4 GR1's equivalence is a RESULT equivalence, so the one-receiver and many-receiver forms of the
-    /// same MOVE have to agree — and a JUSTIFIED receiver is what MEASURES that, because §2023:13.18.32.4 GR1 aligns
-    /// the sending data at the rightmost character position and space-fills on the LEFT, which makes the sender's
-    /// length observable where a left-justified receiver hides it. The sender that can get it wrong is one whose
-    /// length is decided at run time: §2023:15.4's temporary for a character-category function is carried by a
-    /// dynamic-length item, "treated as a fixed-length data item whose length is the dynamic-length elementary
-    /// item's current length" (§2023:8.5.1.10.4). <c>FUNCTION TRIM</c> is the shortest sender with that property.
-    /// <para>This test is the net under the residue named on GR-14.9.25.4-1: an earlier revision of kb/Work
-    /// PB394 froze an OCCURS DEPENDING group sender at its MAXIMUM extent, and a JUSTIFIED receiver is exactly
-    /// where that showed up.</para></summary>
     /// <summary>kb/Work PB1007 — §2023:14.9.25.4 GR1's equivalence is only an equivalence if the intermediate MOVES AS the
     /// sender: `MOVE a TO temp / MOVE temp TO b` must store what `MOVE a TO b` stores, for EVERY receiver category.
     /// The §2023:15.4 temporary of an INTEGER function held the value exactly but moved as its 30-digit implementor
@@ -154,7 +143,7 @@ public sealed class SendingValueOnceDriftTests
     [InlineData("SVF02", "FUNCTION INTEGER-PART(-12.5)")]     // §2023:15.49 — a negative integer: GR6 a) drops the sign
     [InlineData("SVF03", "FUNCTION ORD(\"A\")")]               // §2023:15.70 — an integer from a character argument
     [InlineData("SVF04", "FUNCTION MOD(-7 3)")]               // §2023:15.64 — 2
-    [InlineData("SVF05", "FUNCTION MAX(3 7)")]                // §2023:15.59 — integer when every argument is (§2023:15.2 item 5)
+    [InlineData("SVF05", "FUNCTION MAX(3 7)")]                // §2023:15.59 — integer when every argument is (§2023:15.2 GR5)
     public void MaterializedIntegerFunction_MovesAsTheFunctionDoes(string pid, string fn)
     {
         string src = $"""
@@ -255,6 +244,17 @@ public sealed class SendingValueOnceDriftTests
         Assert.Equal(lines[0], lines[1]);
     }
 
+    /// <summary>⛔ THE INTERMEDIATE MUST HOLD THE SENDER'S LENGTH, NOT A PADDED APPROXIMATION OF IT.
+    /// §2023:14.9.25.4 GR1's equivalence is a RESULT equivalence, so the one-receiver and many-receiver forms of the
+    /// same MOVE have to agree — and a JUSTIFIED receiver is what MEASURES that, because §2023:13.18.32.4 GR1 aligns
+    /// the sending data at the rightmost character position and space-fills on the LEFT, which makes the sender's
+    /// length observable where a left-justified receiver hides it. The sender that can get it wrong is one whose
+    /// length is decided at run time: §2023:15.4's temporary for a character-category function is carried by a
+    /// dynamic-length item, "treated as a fixed-length data item whose length is the dynamic-length elementary
+    /// item's current length" (§2023:8.5.1.10.4). <c>FUNCTION TRIM</c> is the shortest sender with that property.
+    /// <para>This test is the net under the residue named on GR-14.9.25.4-1: an earlier revision of kb/Work
+    /// PB394 froze an OCCURS DEPENDING group sender at its MAXIMUM extent, and a JUSTIFIED receiver is exactly
+    /// where that showed up.</para></summary>
     [Fact]
     public void RunTimeLengthSender_KeepsItsLength_UnderAJustifiedReceiver()
     {
@@ -286,7 +286,7 @@ public sealed class SendingValueOnceDriftTests
     /// (kb/Work PB886). §2023:14.9.25.4 GR1's equivalence is a RESULT equivalence — <c>MOVE a (b) TO temp / MOVE temp
     /// TO b</c> owes what <c>MOVE a (b) TO b</c> owes — so the one-receiver form (no intermediate) and the
     /// two-receiver form (an intermediate) must agree for EVERY usage a reference-modified sender can have. The
-    /// capacity is counted in §2023:8.4.3.3.4 GR5 a)'s positions ("If the usage of identifier-1 is bit, positions used
+    /// capacity is counted in §2023:8.4.3.3.4 GR5a)'s positions ("If the usage of identifier-1 is bit, positions used
     /// in evaluation are bit positions; otherwise … character positions"), which is what
     /// <c>RefModPlace.PositionCount</c> answers; sizing it by the item's CHARACTER OCCUPANCY instead truncated a
     /// boolean slice to one position (<c>MOVE BE(1:4) TO B1 B2</c> gave <c>1000</c>) and a dynamic-length slice
@@ -340,7 +340,7 @@ public sealed class SendingValueOnceDriftTests
     /// operands", and "the evaluation of the length of identifier-1 or identifier-2 may be affected by the
     /// DEPENDING ON phrase of the OCCURS clause". The DISCRIMINATING shape is the one where data-name-1 is
     /// itself a receiving operand, because only then does the extent CHANGE between the two stores: with N = 3
-    /// the sender is §2023:13.18.38.4 GR8 a)'s three positions "125", the first store leaves N = 1 (a group sender
+    /// the sender is §2023:13.18.38.4 GR8a)'s three positions "125", the first store leaves N = 1 (a group sender
     /// makes this GR4's alphanumeric-to-alphanumeric move into a one-character receiving area), and the second
     /// store still owes three positions. Re-reading the length gives "1" (kb/Work PB394's residue).</summary>
     [Fact]

@@ -1,0 +1,77 @@
+{
+ "rule-id": "1989-RV-A.2.24.4-1",
+ "rule-digest": "124c59cf7d9d",
+ "read": {
+  "pin": "d77571151bfc10ec6bd98abded49dce0af3aa121",
+  "slice": "1985-248",
+  "sources": {
+   "reader": "13575cc1dc18e7200f5aaef3437816fa490024f525b89815d551d8d1384372ab",
+   "refuter": "4a04a818b47cb6d8dbbd16c99317b77ed2918e597b6a15b3b66f127effd6bbc9"
+  },
+  "imported": {
+   "reader": "625188bf210cfa3aa8f546eae061a30e1bde75b0483048ff06b2bbf66b30b90e",
+   "refuter": "cfd0bcae0126630ccf4b90ccc43f5ea527ece621be42d9ffe9a6d2fc9cc88864"
+  }
+ },
+ "reader": {
+  "rule-id": "1989-RV-A.2.24.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 FUNCTION MEAN must return the arithmetic mean of its argument series, where the series includes each table element an ALL subscript implies (an OCCURS DEPENDING ON table up to its current count, §1989:A.2.2) and any mix of literals, items, expressions and nested functions.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#SdidiQuotientFunctions; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#MeanExact; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#MeanDec",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+    "switches": "the IntroducedIn / RemovedIn window; MEAN's row carries 85",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#RoundsStandardArgument",
+    "switches": "takes the edition year, but only INTEGER's argument rounding under ARITHMETIC IS STANDARD depends on it; MEAN keeps all digits and 1985 has no ARITHMETIC clause, so the edition arm is not on this path",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|CobolVersion|DialectBehavior|ConstructRegistry|.Year over FunctionValueLane.cs, IntrinsicCarrierRules.cs, IntrinsicRenderer.cs, IntrinsicCatalog.cs; the MeanExact / MeanDec choice in IntrinsicRenderer is keyed on num.StandardDecimal (the arithmetic mode), not the edition.",
+  "behaviour-differs-by-edition": "no: mean.cob printed the same 16 lines at --std 85 and --std 2023.",
+  "witnesses-cover": "part: g85_bf40_02 covers a mean value. Not exercised by it at 85: an OCCURS DEPENDING ON table with ALL at two different counts, two ALL subscripts, negatives, scaled items, 18-digit operands, nested function arguments, a repeating quotient, and MEAN in a relation; the probes cover them.",
+  "probes": [
+   {
+    "class": "a,d,f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-248/mean.cob",
+    "printed": "M1 2.5; M2 1.333333333333; M3 -1.5; M4 (1.25 2.50) 1.875; M5 7; M6 TE(ALL) at ODO count 3 = 3.0; M7 count 5 = 0.0; M8 (TE(ALL) at count 1, 4) 2.5; M9 T2E(ALL ALL) 4; M10 T2E(2 ALL) 6; M11 999999999999999998; M12 999999999999999999; M13 0; M14 2.166666666666; M15 EQ; M16 1.666666666666",
+    "expected": "the arithmetic mean of each series: 2.5, 4/3, -1.5, 1.875, 7, 9/3, 0/5, 5/2, 24/6, 18/3, (2*10^18-4)/2, 10^18-1, 0, 6.5/3, MEAN(1 2) = 1.5 true, 5/3"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.24.4 RV1",
+    "check": "OK  §1989:A.2.24.4 RV1  (2.24.4 Returned Values)  the text is in RV1"
+   },
+   {
+    "cite": "§1989:A.2.24.3 AR1",
+    "check": "OK  §1989:A.2.24.3 AR1  (2.24.3 Arguments)  the text is in AR1"
+   }
+  ],
+  "notes": "MEAN is evaluated as the exact sum divided by the count (MeanExact in native arithmetic, MeanDec under a standard mode), so 18-digit operands do not overflow and a repeating quotient is truncated only by the receiver. The ODO table contributes its current count of elements.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "identical output",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1989-RV-A.2.24.4-1",
+  "refutation": "DOUBTFUL",
+  "classes": "a,d,f",
+  "evidence": "Probes at --std 85: rmean.cob (rmean-002) exact on all-fixed-point lists: MEAN(99999999999999999 .000000000000000001)=49999999999999999.5, MEAN(.000000000000000003 .000000000000000001)=.000000000000000002, 9PP item 150, VP9 item .025, COMP-3 -0.5, TE(ALL K) 3.85, TE OF TR(ALL ALL) with 0 -> 2.0428 (14.3/7), ROUNDED 5/3 1.6667, ZERO arg 1.5. BUT X8 MEAN(TE(K ALL) TE(1 1) FUNCTION SQRT(4)) printed 2.1599, not 2.16; rmix.cob isolates it: Y1 MEAN(-4.4 5.5 6.6 1.1 2)=2.1600, Y2 MEAN(-4.4 5.5 6.6 1.1 FUNCTION SQRT(4))=2.1599, while rsqrt.cob shows SQRT(4) is exactly 2.00000000000000 and 8.8 + SQRT(4) = 10.8000; same at --std 2023. Cause read in code: CobolIntrinsics.ExactValue.cs#MeanExact calls TryBinary64Body, which evaluates the WHOLE mean in binary64 (MeanReal) once any argument is binary64 (an approximate function such as SQRT), so the exact decimals -4.4..1.1 are converted to doubles and the sum is 10.799999999999999; the reader's note 'the sum is exact before the one division' misses this arm. This is documented as an implementor determination (docs/conformance/7/DOC-A.1-92b.md). Cites: OK §1989:A.2.24.4 RV2 'the sum of the argument-1 series divided by the number of occurrences referenced by argument-1'; OK §1985:IV.4.3.4 'Each implementor will indicate the techniques used in evaluating integer and numeric functions'; §1989:A.2.40.4 RV1 (SQRT is an approximation; cite.py corrected my A.2.41.4 to A.2.40.4). READING: the verdict holds only if §1985:IV.4.3.4's technique latitude (and SQRT being an approximation) licenses evaluating MEAN over EXACT decimal arguments in binary64 when one argument is approximate; against it, RV2 defines the value as sum/count of the argument values, and the compiler's own native expression 8.8 + SQRT(4) stays exact. If the latitude does not stretch that far, the verdict is wrong-answer (truncation to 2.1599), cause (b) same at every edition.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "The doubt is rejected: §1985:IV.4.3.4 leaves the techniques used in evaluating integer and numeric functions to the implementor, and the register entry DOC-A.1-92b indicates this one (binary64 once any argument is floating-point or an approximation); the entry gains its 1985 sentence.",
+  "ref": "kb/Work/PB5683/2026-11-17-rulings-code-reads-batch-21.md"
+ }
+}

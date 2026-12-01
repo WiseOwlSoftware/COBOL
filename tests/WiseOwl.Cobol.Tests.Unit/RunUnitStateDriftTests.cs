@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><see cref="RunUnit"/> is "the single owner of all run-unit-lifetime state (ISO §2023:14.6.1)", replacing five
 /// process-global stores — and FUNCTION RANDOM's sequence was a SIXTH the consolidation missed:
 /// <c>private static Random _random</c> on <c>CobolIntrinsics</c>, whose own doc-comment said "ONE current
-/// pseudo-random sequence per run unit". §2023:15.75.3 r4 scopes the implementor seed to "the first reference to this
+/// pseudo-random sequence per run unit". §2023:15.75.3 AR4 scopes the implementor seed to "the first reference to this
 /// function in the run unit", so a second run unit in one .NET process (the <see cref="RunUnit.Run"/> /
 /// <see cref="RunUnit.Begin"/> host shape) must NOT continue the first's sequence — and it did.</para>
 /// <para>kb/Work PB1069 is the same defect on the INSTANCE side: the emitted driver's run-unit start reset a
@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class RunUnitStateDriftTests
 {
     /// <summary>The note's witness. It needs no knowledge of the implementor seed: it is an INEQUALITY against a
-    /// value §2023:15.75.4 r2 makes deterministic (draw 4 of the seed-7 sequence).</summary>
+    /// value §2023:15.75.4 RV2 makes deterministic (draw 4 of the seed-7 sequence).</summary>
     [Fact]
     public void Random_DoesNotContinueAcrossARunUnitReset()
     {
@@ -50,7 +50,7 @@ public sealed class RunUnitStateDriftTests
     }
 
     /// <summary>The same through the host lifecycle boundary: a fresh <see cref="RunUnit.Run"/> scope begins its
-    /// own sequence, while INSIDE one run unit §2023:15.75.3 r5 continues the current sequence and r3 restarts it.</summary>
+    /// own sequence, while INSIDE one run unit §2023:15.75.3 AR5 continues the current sequence and r3 restarts it.</summary>
     [Fact]
     public void Random_IsScopedToTheRunUnit_AndContinuesWithinIt()
     {
@@ -67,7 +67,7 @@ public sealed class RunUnitStateDriftTests
         var reference = new Random(7);
         Assert.Equal(reference.NextDouble(), first[0]);
         Assert.Equal(reference.NextDouble(), first[1]);     // r5: the NEXT number of the current sequence
-        Assert.Equal(first[0], first[2]);                   // r3 + §2023:15.75.4 r2: same seed, same sequence
+        Assert.Equal(first[0], first[2]);                   // r3 + §2023:15.75.4 RV2: same seed, same sequence
         Assert.NotEqual(new Random(7).Skip(2), secondRunUnit);
     }
 
@@ -84,7 +84,7 @@ public sealed class RunUnitStateDriftTests
         RunUnit.Run(ru =>
         {
             first = ru;
-            ru.Switches.Set("SWITCH-1", true);             // §2023:12.3.7 GR4 NOTE 1 — run-unit scope
+            ru.Switches.Set("SWITCH-1", true);             // §2023:12.3.7.4 GR4 NOTE 1 — run-unit scope
             int hostExitCode = Environment.ExitCode;
             ru.ExitStatus = 7;                            // a STOP RUN WITH STATUS 7
             ru.Clock = fixedClock;                        // host configuration: carried over
@@ -95,9 +95,14 @@ public sealed class RunUnitStateDriftTests
             Assert.Equal(hostExitCode, Environment.ExitCode);   // a run unit's status is its own: the HOST's exit code is untouched (kb/Work PB3163)
         });
 
-        var hostBacking = RunUnit.HostConfiguration.Select(p => $"<{p}>k__BackingField").ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(RunUnit.HostConfiguration.Count, hostBacking.Count(n =>
-            typeof(RunUnit).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic) is not null));
+        // A host-configuration member's storage is its auto-property's backing field, or, for a member computed on first
+        // use (DebugMode reads WISEOWL_COBOL_DEBUG then, kb/Work PB4997), the private field `_<camelName>` its accessors
+        // keep. Each member has exactly one of the two.
+        var hostBacking = RunUnit.HostConfiguration
+            .Select(p => new[] { $"<{p}>k__BackingField", $"_{char.ToLowerInvariant(p[0])}{p[1..]}" }
+                .Single(n => typeof(RunUnit).GetField(n, BindingFlags.Instance | BindingFlags.NonPublic) is not null))
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Equal(RunUnit.HostConfiguration.Count, hostBacking.Count);
         var stale = new List<string>();
         foreach (FieldInfo f in typeof(RunUnit).GetFields(BindingFlags.Instance | BindingFlags.Public
                                                            | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
@@ -160,13 +165,16 @@ public sealed class RunUnitStateDriftTests
     {
         ["WiseOwl.Cobol.Runtime.IO.StandardStreams::_applied"] =
             "the console encoding is a property of the PROCESS's standard streams, applied once",
-        ["WiseOwl.Cobol.Runtime.Collation.CollationRuntime::s_initialized"] =
+        ["WiseOwl.Cobol.Runtime.CollationRuntime::s_initialized"] =
             "idempotence latch for the process-wide collation subsystem initialization",
-        ["WiseOwl.Cobol.Runtime.Collation.CollationRuntime::s_hostConfigured"] =
+        ["WiseOwl.Cobol.Runtime.CollationRuntime::s_hostConfigured"] =
             "records that the HOST configured the process-wide collation caches",
-        ["WiseOwl.Cobol.Runtime.Collation.CollationRuntime::s_lastWarmup"] =
+        ["WiseOwl.Cobol.Runtime.CollationRuntime::s_lastWarmup"] =
             "diagnostic status of the process-wide collation warm-up",
-        ["WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache::s_defaultConfig"] =
+        ["WiseOwl.Cobol.Runtime.Collation.CollationEngine::s_generation"] =
+            "the generation of the process-wide locale caches, moved by ClearLocaleCache so a resolution held across uses "
+            + "(a named IS LOCALE sequence's) is resolved again; it names a cache state, never a run unit's (kb/Work PB2763)",
+        ["WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache::<DefaultConfig>k__BackingField"] =
             "process-wide cache sizing for collation keys derived from immutable collators",
         ["WiseOwl.Cobol.Runtime.CobolTable+Scratch`1::s_cell"] =
             "the out-of-range reference scratch cell: [ThreadStatic] (one per thread, so concurrent run units never "
@@ -229,11 +237,13 @@ public sealed class RunUnitStateDriftTests
         ["WiseOwl.Cobol.Runtime.Collation.Cldr.CldrTailoringBuilder::s_baseRoots"] =
             "memo of a base table's distinct weights per level, keyed weakly by the (immutable) CollationTable: derived data every locale build shares (kb/Work PB107)",
         ["WiseOwl.Cobol.Runtime.Collation.CollationEngine::s_locales"] =
-            "memo of resolved locale collations, keyed by locale name: derived from immutable CLDR data",
+            "memo of resolved locale collations, keyed by the canonical locale tag (LocaleTag): derived from immutable CLDR data",
         ["WiseOwl.Cobol.Runtime.Collation.CollationEngine::s_collators"] =
             "memo of collators, keyed by (table, options): derived from immutable inputs",
-        ["WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager::s_infos"] =
-            "memo of locale facts, keyed by locale name: derived from immutable platform data",
+        ["WiseOwl.Cobol.Runtime.Collation.CollationEngine::s_orderingLevels"] =
+            "memo of STANDARD-COMPARE's shifted collators, keyed by (table, level): derived from immutable inputs (kb/Work PB2763)",
+        ["WiseOwl.Cobol.Runtime.Collation.CollationEngine::s_orderingTables"] =
+            "memo of ORDER TABLE literal resolutions, keyed by the literal: derived from the locale data, forgotten with s_locales by ClearLocaleCache (kb/Work PB2763)",
         ["WiseOwl.Cobol.Runtime.Globalization.LocaleFacts::s_cache"] =
             "memo of locale facts, keyed by locale name: derived from immutable platform data",
         ["WiseOwl.Cobol.Runtime.LocaleCollation::s_orders"] =
@@ -244,8 +254,8 @@ public sealed class RunUnitStateDriftTests
             "memo of monetary facts, keyed by the (immutable) LocaleFacts object",
         ["WiseOwl.Cobol.Runtime.Globalization.TimeFacts::s_cache"] =
             "memo of LC_TIME facts, keyed by the (immutable) LocaleFacts object",
-        ["WiseOwl.Cobol.Runtime.CobolIntrinsics::s_orderingCollators"] =
-            "memo of collators for FUNCTION ORDERING, keyed by (table, level): derived from immutable inputs",
+        ["WiseOwl.Cobol.Runtime.CobolDate::Formats"] =
+            "memo of parsed §2023:15.3 date/time formats, keyed by the format literal (§2023:15.40.3 AR1): derived from the string alone, bounded (kb/Work PB2637)",
         ["WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile::Cache"] =
             "memo of checking profiles, keyed by the profile's immutable name",
         ["WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog::Table"] =

@@ -1,0 +1,104 @@
+{
+ "rule-id": "1985-GR-VI.6.4.2-1",
+ "rule-digest": "7dd411cfab11",
+ "read": {
+  "pin": "6c1434a8b64f6ab98c130d2f7a7b49909bc50f7e",
+  "slice": "w20262147a-pb2628",
+  "sources": {
+   "reader": "f97c085da7f3a4cc6c7afeb3b4efe7dd75304e2efa60427de0e6524eb825917e",
+   "refuter": "271823367b8c1a3d66fa1f9fa8c6a4d5fb037205c67f48ca305ea1a8f555a90f"
+  },
+  "imported": {
+   "reader": "656a64fa2b33e954a8cc6647a90d60bcf1775cad51c09f9c857bbc1e22ddbcf8",
+   "refuter": "9e3d625ad4a69e1551add6231ce019d65cb4cdda94d1f7a7b76b4f02e39a9935"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VI.6.4.2-1",
+  "verdict": "CONFORMS",
+  "requirement": "When an exponentiation in an arithmetic expression violates §1985:VI.6.2.3 GR5 (a zero base with an exponent not greater than zero, or a negative base whose power has no real result), the arithmetic operation ends and a size error condition exists: with ON SIZE ERROR every affected resultant keeps its prior value and the phrase runs (NOT ON SIZE ERROR ignored); without the phrase the resultants are undefined and control goes to the end of the statement, the program continuing; a negative base with a real result (odd root) is no violation, and of two real results the positive one is returned (GR5b).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindPower; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#Binary64; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolExact.cs#PowReal",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindPower",
+    "switches": "DialectBehavior.NegativeBaseRequiresIntegerExponent (from 2002): at 85 a negative base with a non-integer exponent is a size error only when no real result exists (BoundPower realRoots = true); from 2002 any non-integer exponent of a negative base is EC-SIZE-EXPONENTIATION",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal (from 2002): at 85 an unphrased size error is caught, the resultant left unchanged and the program continues; from 2002 it is the fatal EC-SIZE-EXPONENTIATION",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep NegativeBaseRequiresIntegerExponent|UnphrasedSizeErrorIsFatal|SIZE-EXPONENTIATION over the compiler and runtime; the zero-base screen (CobolPower.ScreenRule6) and the phrase handling with ON SIZE ERROR are the same at every edition.",
+  "behaviour-differs-by-edition": "yes: (-8) ** 0.2 is the real root -1.5157 with NOT ON SIZE ERROR at 85 and a size error at 2023; COMPUTE X = 0 ** 0 with no phrase continues at 85 and terminates the run unit with EC-SIZE-EXPONENTIATION (fatal) at 2023.",
+  "witnesses-cover": "part: g85_f04_03 covers 0 ** 0, 0 ** -2, -4 ** 0.5, a legal control and a violation inside a larger expression with the phrase; not exercised: several resultants, the unphrased statement continuing, NOT ON SIZE ERROR ignored without the phrase, odd-root negative bases (GR5b/GR5c real results) and the violation inside a relation condition.",
+  "probes": [
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-194/src/ex1.cob",
+    "printed": "--std 85: T1 SE X=7 / T2 SE X=7 / T3 SE X=7 Y=7 / T4 SE X=7 / T5 SE X=7 / T6 NOSE 2.0000 / T7 NOSE 0.0000 / T8 NOSE 0.0625 / T9 NOSE -1.5157 / T10 END / T11 END",
+    "expected": "0**0, Z**-1, (-4)**0.5 (two resultants), (0**0)*0 and 1+(-4)**1.5 each a size error with every resultant unchanged; 4**0.5 = 2 (positive root, GR5b); 0**2 = 0; (-4)**-2 = 0.0625; (-8)**0.2 = -1.5157 (a real fifth root exists, GR5c); without the phrase NOT ON SIZE ERROR is ignored and execution continues"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-194/src/ex1.cob",
+    "printed": "--std 2023: T9 SE (X unchanged); T11 abnormal run-unit termination: EC-SIZE-EXPONENTIATION (fatal): exponentiation: a zero base requires an exponent greater than zero (ISO §2023:8.8.1.2 GR6a)",
+    "expected": "the later edition's arm, showing the 85 arm is distinct"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-194/src/ex3.cob",
+    "printed": "U1 NOSE 4.0000 / U2 NOSE -2.0000 / U3 SE X unchanged / U4 SE R18 unchanged",
+    "expected": "(-32)**0.4 = 4, (-32)**0.2 = -2 (real results), (-32)**0.25 no real result: size error; an 18-digit square overflowing is a size error (GR3, the control)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-194/src/ex2.cob",
+    "printed": "C1 FALSE / C2 FALSE / END",
+    "expected": "a violation inside a relation condition causes a size error (no phrase to run); the 1985 text gives the condition no value, and the program continues"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-194/src/g85_f04_03.cob",
+    "printed": "EXPECT: MATCH (g85_f04_03.out; stdout equal to it line for line at the pin, runs/g85_f04_03-002)",
+    "expected": "the witness's derived output"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.4.2 GR1",
+    "check": "OK  §1985:VI.6.4.2 GR1  (6.4.2 The ON SIZE ERROR Phrase)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:VI.6.2.3 GR5a",
+    "check": "OK  §1985:VI.6.2.3 GR5a  (║6.2.3 Formation and Evaluation Rules║)  the text is in GR5a"
+   },
+   {
+    "cite": "§1985:VI.6.2.3 GR5b",
+    "check": "OK  §1985:VI.6.2.3 GR5b  (║6.2.3 Formation and Evaluation Rules║)  the text is in GR5b"
+   },
+   {
+    "cite": "§1985:VI.6.2.3 GR5c",
+    "check": "OK  §1985:VI.6.2.3 GR5c  (║6.2.3 Formation and Evaluation Rules║)  the text is in GR5c"
+   }
+  ],
+  "notes": "Two edition arms serve this rule at 85 and both match the 1985 text: BindPower keeps real roots of negative bases (GR5c), and EmitArith catches an unphrased size error and continues instead of raising the fatal 2002+ exception condition. With the phrase, every resultant of the statement stays unchanged and NOT ON SIZE ERROR is skipped, as GR1 and the phrase rules require. Re-read (wave 20262147 group A, kb/Work PB2628): the zero-base screen and the binary64 power moved unchanged from CobolIntrinsics (RealArgs.cs) into the value library as CobolPower.ScreenRule6 and CobolPower.Binary64; every stored probe re-run at the pin prints what it printed at the first read.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VI.6.4.2-1",
+  "refutation": "UPHELD",
+  "classes": "c,f",
+  "evidence": "Re-ran at the pin (--std 85, runs under E:/COBOL-coord/scratch/w20262147a/runs) the first refuter's probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-194/src/re1.cob: V1 SE X=+00007.0000 / V2 SE X=+00007.0000 / V3 2.0000 / V4 0.0000 / V5 -19.6830 / V6 CONTINUED / V7 END, each what it printed at the first read; and the reader's ex1/ex2/ex3 (T1-T11, C1-C2, U1-U4 unchanged) and the witness g85_f04_03 (stdout equals its .out). CobolPower.ScreenRule6 is the body that stood in CobolIntrinsics.CheckPowRule6 with the same two legs (a zero base with an exponent not greater than zero; a negative base with a non-integer exponent, which at 85 is never asked: CobolPower.Binary64(double, CobolExact) asks it only for a non-negative base). cite.py: OK §1985:VI.6.4.2 GR1; OK §1985:VI.6.2.3 GR5a; OK §1985:VI.6.2.3 GR5c.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

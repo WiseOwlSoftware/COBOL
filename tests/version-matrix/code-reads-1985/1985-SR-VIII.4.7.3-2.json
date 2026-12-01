@@ -1,0 +1,74 @@
+{
+ "rule-id": "1985-SR-VIII.4.7.3-2",
+ "rule-digest": "7fd21581dbe8",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa02",
+  "sources": {
+   "reader": "d1b87a2ec94b32605d1f1b0d12dbe16b83e51ccee444af97016bc3d1a2840801",
+   "refuter": "5a9d2dde935b8c6bf9b46e1c5bcde10c1a4f687c0a179731f9e276e70a33343c"
+  },
+  "imported": {
+   "reader": "5caeda0dfa4fbf9363ee426d745b319aa089acaff6bae26f1b38aca5c8d4ab0e",
+   "refuter": "9fd00595ee71bafe97e13ec8ead986a4d4db1e8196e675afb699773416bbb98f"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VIII.4.7.3-2",
+  "verdict": "CONFORMS",
+  "requirement": "In the relative-file START statement the KEY phrase's data-name-1 may be written qualified, it is resolved by the normal qualification rules, and the identified item is then judged against SR4 (it must be the RELATIVE KEY item).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#startKeyPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveSending; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartRule",
+    "switches": "the cited rule designator (§1985:VIII.4.7.3 for a relative file at 85)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartKeyShapeRule",
+    "switches": "the subscript-rule wording of the shape screen",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the slice lists no witnesses; probes cover a qualified key that positions the file and qualified keys naming the wrong or no item",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/rel1.cob",
+    "printed": "EEEE 0005 0009 (exit 0)",
+    "expected": "START RFL KEY IS NOT LESS THAN RK OF G2 with RK OF G2 = 4 positions on record 5"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/rel3.cob",
+    "printed": "COBOL0862 on KEY IS = RK OF G1 (not the RELATIVE KEY item); COBOL1639 on unqualified RK (2 declarations) and on RK OF G3 (not under the given qualifier)",
+    "expected": "qualified references resolved first, then SR4 judges the identified item"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VIII.4.7.3 SR2",
+    "check": "OK  §1985:VIII.4.7.3 SR2  the text is in SR2: \"Data-name-1 may be qualified\""
+   }
+  ],
+  "notes": "START's KEY operand is a procedure-division reference resolved by ResolveSending through the one qualification walk; BindStart compares the denoted item with the RELATIVE KEY item. RecordKeyNameOf answers None at 85 (no SOURCE-form keys).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VIII.4.7.3-2",
+  "refutation": "UPHELD",
+  "classes": "b,e",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa02: rk1 START RFL KEY IS NOT LESS THAN RK OF SREC OF SF2 (file-name outermost qualifier, a sibling file with the same record-name and key name) positions on record 7 and READ NEXT returns it; rk2 START KEY = RK OF SREC IN SF3 (qualified onto the wrong item) -> COBOL0862 (§1985:VIII.4.7.3 SR4), RK OF SREC -> COBOL1639 ambiguity. cite.py: OK §1985:VIII.4.7.3 SR2 'Data-name-1 may be qualified'; OK §1985:VIII.4.7.3 SR4 'must be the data item specified in the RELATIVE KEY phrase'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

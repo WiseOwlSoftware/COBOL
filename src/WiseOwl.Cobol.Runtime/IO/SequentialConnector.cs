@@ -36,11 +36,11 @@ public sealed partial class SequentialConnector : FileConnector
         /// delimiter — clears to here).</summary>
         Fresh,
         /// <summary>A presentation has written a line and no travel has ended it, and the device stands AFTER
-        /// that line's text — an AFTER write's record, which §2023:14.9.51.4 GR25 f) presents AFTER its advance, or a
+        /// that line's text — an AFTER write's record, which §2023:14.9.51.4 GR25f presents AFTER its advance, or a
         /// BEFORE write's whose amount was zero (before its return). CLOSE terminates exactly such a line.</summary>
         Open,
         /// <summary>An open line whose device stands at its START: returned there by a bare carriage return
-        /// (<see cref="WriteTravel"/>'s overprint, §2023:14.9.51.4 GR25 c)), or presented with no characters at all (a
+        /// (<see cref="WriteTravel"/>'s overprint, §2023:14.9.51.4 GR25c)), or presented with no characters at all (a
         /// blank line). The next presentation is at the same vertical position with nothing left to return over.</summary>
         Returned,
     }
@@ -66,7 +66,7 @@ public sealed partial class SequentialConnector : FileConnector
     // kb/Work PB1053), -1 when it carried none. The table sits immediately before _lastReadBlockStart, so an in-place
     // REWRITE can replace it with the record's new table — or void it — without changing the frame's size.
     private int _lastReadTableCount = -1;
-    // §2023:14.9.30 GR15 / NOTE 3: the unread tail of an over-length LINE-SEQUENTIAL record — the file position indicator
+    // §2023:14.9.30.4 GR15 / NOTE 3: the unread tail of an over-length LINE-SEQUENTIAL record — the file position indicator
     // "next unread character in the record". The next READ returns this (chunked to the record width) before reading a
     // new physical line, so a program using the GR15 multi-read pattern sees the whole logical line, not silent loss.
     private string? _lineRemainder;
@@ -77,11 +77,14 @@ public sealed partial class SequentialConnector : FileConnector
     private long _lineByteOffset;
     private long _lastLineStart = -1;
     private int _lastLineBytes;
+    // The CHARACTER POSITIONS of the last-read line's record, the whole line however much of it the READ delivered: the size
+    // §1985:VII.4.5.4 GR10 compares a REWRITE against on a line-framed file before 2023 (RewriteFramedRecord, kb/Work PB5915).
+    private int _lastLineCharacters;
     private bool _lastReadLinePartial;
 
     // ── Record-lock identity (ISO §2023:9.1.16 on sequential organization) ────────────────────────────────────────
     // A sequential record's lock identity is its 1-based ORDINAL position in the physical file — two connectors
-    // reading the same physical file agree on ordinals, and the successor relationship (§2023:14.9.51 GR17) makes the
+    // reading the same physical file agree on ordinals, and the successor relationship (§2023:14.9.51.4 GR17) makes the
     // ordinal stable. Reads count from OPEN (INPUT/I-O always position at the start).
     // ⛔ WRITES DO NOT COUNT FROM ANYWHERE ON THIS CONNECTOR (kb/Work PB739). The ordinal of a released record
     // is a property of the PHYSICAL FILE — §2023:14.9.51.4 GR19 says the records added by two sharing connectors
@@ -115,16 +118,19 @@ public sealed partial class SequentialConnector : FileConnector
     /// specified", so both directions target ordinal 1; rule c) — after a successful READ, the record whose
     /// number is greater than the indicator for NEXT and less than it for PREVIOUS. 0 means no such record exists
     /// (the beginning of the file), which rule e) makes the at-end condition.
-    /// <para>⛔ <c>_readOrdinal == 0</c> IS rule b's antecedent ONLY WHILE START HAS NO SEQUENTIAL ARM. The rule
-    /// says "established by a prior successful OPEN <b>or START</b> statement", and §2023:14.9.41.3 SR2 does admit a
-    /// START on a sequential-organization file ("If the organization of the file referenced by file-name-1 is
-    /// sequential, either the FIRST or the LAST phrase shall be specified"). <c>KeyedIoBinder.BindStart</c>
-    /// declines that form LOUDLY today (<c>BoundUnsupported</c>, "a later slice"), so OPEN and READ are the only
-    /// two ways this connector's indicator is ever set. Whoever lands START FIRST/LAST here shall revisit THIS
-    /// method: a START-established indicator is INCLUSIVE, so rule b would then have to select the started-at
-    /// record itself in either direction rather than ordinal 1.</para></summary>
+    /// <para>Rule b's indicator is established "by a prior successful OPEN <b>or START</b> statement", and
+    /// §2023:14.9.41.3 SR2 admits START FIRST/LAST on a sequential-organization file (<see cref="StartFirstLast"/>), so
+    /// the indicator has two inclusive sources: an OPEN leaves <c>_readOrdinal == 0</c> (the first record), and a
+    /// START leaves <see cref="_startEstablished"/> set with <c>_readOrdinal</c> one below the record it selected.
+    /// Either way the next READ delivers the selected record itself in either direction (kb/Work PB6527); only a
+    /// READ-established indicator moves by one record in the statement's direction.</para></summary>
     internal long TargetReadOrdinal(bool previous) =>
-        !MovesBackward(previous) || _readOrdinal == 0 ? _readOrdinal + 1 : _readOrdinal - 1;
+        !MovesBackward(previous) || _readOrdinal == 0 || _startEstablished ? _readOrdinal + 1 : _readOrdinal - 1;
+
+    /// <summary>The file position indicator was established by a successful START (§2023:14.9.30.4 GR21 b): set by
+    /// <see cref="StartFirstLastRecord"/> after its reposition, cleared by every reposition (<see cref="SeekToRecord"/>),
+    /// by every OPEN and by the READ that consumes it, so it describes only the indicator the START itself left.</summary>
+    private bool _startEstablished;
 
     /// <summary>⛔ THE ONE CONVERSION of a READ statement's direction phrase into this connector's physical
     /// direction of travel — §2023:14.9.30.4 GR19's read kind XOR the COBOL-85 REVERSED phrase's standing reversal
@@ -220,7 +226,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// <para>⛔ A CONNECTOR WHOSE FILE LOCK ADMITS NO OTHER CONNECTOR AT ALL — <c>SHARING WITH NO OTHER</c>, Table
     /// 19 refuses every opener — fills its input-output areas and flushes at CLOSE as it always did: nothing can
     /// observe the record, and a flush per record is a syscall per record for an answer nobody reads. A
-    /// <c>SHARING WITH READ ONLY</c> writer is NOT that connector (kb/Work PB1587): §2023:9.1.15 2) admits the INPUT
+    /// <c>SHARING WITH READ ONLY</c> writer is NOT that connector (kb/Work PB1587): §2023:9.1.15 GR2 admits the INPUT
     /// connector beside it, whose READ selects <i>"the first existing record in the physical file"</i> (§2023:14.9.30.4
     /// GR21), and GR12's record was released to the operating environment at the WRITE, so it is in the physical
     /// file before the statement returns. Until PB1587 only the ALL OTHER writer flushed, and the reader met AT END
@@ -233,7 +239,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// admits a writing sibling beside (kb/Work PB322) — and a connector that is the only writer mints it. The ORDINAL is the §2023:9.1.16 record-lock identity, and a connector
     /// that cannot SET record locks has none to identify (kb/Work PB3372, <c>FileRegistry.RecordLocksSetUnder</c>): a
     /// SHARING clause or an OPEN SHARING phrase without a LOCK MODE clause sets none (§2023:12.4.5.9.4 GR1 a), b) 1.), and
-    /// GR3 voids the LOCK MODE clause under SHARING WITH NO OTHER. §2023:12.4.5.9.4 GR1 b) 2. leaves the no-clause case to the implementor (<i>"the type of record locking for that opening … is
+    /// GR3 voids the LOCK MODE clause under SHARING WITH NO OTHER. §2023:12.4.5.9.4 GR1b.2) leaves the no-clause case to the implementor (<i>"the type of record locking for that opening … is
     /// defined by the implementor … or specify that the default is no record locking"</i>) and this compiler's
     /// determination is no record locking (<see cref="FileLockMode.None"/>) — so the ordinal is minted only
     /// where the physical file's shared state exists to mint it from. Gating the flush on the ordinal's
@@ -253,7 +259,6 @@ public sealed partial class SequentialConnector : FileConnector
     /// and an ordinal of a print line is no record identity in either arm.</para></summary>
     private void ReleaseRecord()
     {
-        ThrowDeferredReleaseFault();
         bool anotherWriter = FileLockPosture.AdmitsAnotherWriter(HostShare);
         bool released = OtherConnectorsMayShare;   // a READER or a writer may be open beside this one
         if (released)
@@ -267,30 +272,6 @@ public sealed partial class SequentialConnector : FileConnector
         _writeOrdinal = anotherWriter && released && FileLock!.CanRead
             ? PhysicalOrdinalOfRelease((SharedAppendStream)_writer!.BaseStream)   // §2023:9.1.16 identity, off the medium
             : ++shared.ReleasedOrdinal;                                           // …or the only writer's mint
-    }
-
-    /// <summary>A host refusal met by <see cref="ReleaseBufferedRecords"/>, held for the statement that owns the bytes.</summary>
-    private IOException? _deferredReleaseFault;
-
-    /// <inheritdoc/>
-    internal override void ReleaseBufferedRecords()
-    {
-        if (_writer is null || _deferredReleaseFault is not null) return;
-        try
-        {
-            _writer.Flush();   // GR12 - the records already WRITTEN are released before the sibling's OPEN reads the medium
-            NoteRelease();
-        }
-        catch (IOException refused) { _deferredReleaseFault = refused; }
-    }
-
-    /// <summary>Report the refusal <see cref="ReleaseBufferedRecords"/> held, once, at the writer's own next release or
-    /// CLOSE, through the catch shape those statements already have (<see cref="WriteRecord"/>).</summary>
-    private void ThrowDeferredReleaseFault()
-    {
-        if (_deferredReleaseFault is not { } fault) return;
-        _deferredReleaseFault = null;
-        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(fault);
     }
 
     /// <summary>The records counted so far of the physical file a sharing writer appends to: the ones that START
@@ -320,9 +301,9 @@ public sealed partial class SequentialConnector : FileConnector
     /// because the standard writes it once for each in the same words: §2023:14.9.51.4 GR12, <i>"The successful
     /// execution of a WRITE statement releases a logical record to the operating environment"</i>, and
     /// §2023:14.9.35.4 GR4, <i>"The successful execution of the REWRITE statement releases a logical record to the
-    /// operating environment"</i>. §2023:9.1.15 3) makes the concurrency legal — <i>"The sharing with all other mode
+    /// operating environment"</i>. §2023:9.1.15 GR3 makes the concurrency legal — <i>"The sharing with all other mode
     /// allows concurrent access to a physical file through other file connectors specifying input, I-O, or
-    /// extend mode"</i> — and §2023:14.9.30.4 GR21 c)/d) say what the sibling's next READ owes: the record selected
+    /// extend mode"</i> — and §2023:14.9.30.4 GR21c and GR21d say what the sibling's next READ owes: the record selected
     /// is <i>"the first existing record in the physical file whose relative key number is greater than the file
     /// position indicator"</i>, and THAT record <i>"is made available in the record area"</i>. A reader serving
     /// characters buffered before this release would make available a record the physical file no longer holds.
@@ -352,13 +333,9 @@ public sealed partial class SequentialConnector : FileConnector
     /// <para>An over-length LINE SEQUENTIAL record's unread remainder (§2023:14.9.30.4 GR15 / NOTE 3) is untouched
     /// on purpose: it is part of a record ALREADY made available, and <c>_lineByteOffset</c> is already past
     /// its physical line, so re-anchoring neither loses it nor re-reads it.</para>
-    /// <para>⛔ A TRUNCATING SIBLING ANNOUNCES ITSELF LIKE A RELEASE. From COBOL-2002 none arises: every cell of
-    /// Table 19's two OUTPUT request rows is <i>Unsuccessful open</i> (§2023:14.9.27.4; §2023:9.1.13.9 1) e) — <i>"An attempt
-    /// is made to open a physical file in the output mode and the physical file is currently open by another file
-    /// connector"</i>), so nothing may truncate this file while this connector holds it open. At COBOL-85 the file
-    /// sharing facility is not in effect, so that OPEN OUTPUT is admitted and truncates (<see cref="OpenCore"/> bumps
-    /// the generation through <see cref="NoteRelease"/>): the next READ re-anchors and finds the file as it stands,
-    /// which holds no record (§2023:14.9.30.4 GR21).</para>
+    /// <para>No sibling of the run unit truncates this file while this connector holds it open: from COBOL-2002 every cell of
+    /// Table 19's two OUTPUT request rows is <i>Unsuccessful open</i> (§2023:14.9.27.4; §2023:9.1.13.9 GR1e), and at COBOL-85 an
+    /// OPEN of a physical file another connector holds open answers '41' (§1985:VII.1.3.5, kb/Work PB6161).</para>
     /// <para>⛔ ACROSS RUN UNITS THERE IS NO GENERATION TO COMPARE, SO A READER THAT MAY MEET ANOTHER RUN UNIT'S
     /// WRITER RE-ANCHORS AT EVERY FRAME (kb/Work PB2692). The release generation is one run unit's memory; a
     /// writer in another run unit releases records this run unit never hears of, and its REWRITE of a record
@@ -371,8 +348,8 @@ public sealed partial class SequentialConnector : FileConnector
     private void EnsureReaderCoherent()
     {
         if (Physical is not { } physical) return;
-        // At COBOL-85 no other run unit is owed (OtherConnectorsMayShare): a sibling connector of this run unit announces
-        // its releases through the generation, and that is all this reader compares.
+        // At COBOL-85 no other run unit is owed (OtherConnectorsMayShare) and no sibling connector of this run unit can be open
+        // on the file beside this one (§1985:VII.1.3.5's '41', kb/Work PB6161), so the generation is all this reader compares.
         bool anotherRunUnitMayWrite = SharingFacilityInEffect && FileLockPosture.AdmitsAnotherWriter(HostShare);
         if (!anotherRunUnitMayWrite && physical.ReleaseGeneration == _coherentAt) return;
         _coherentAt = physical.ReleaseGeneration;
@@ -384,14 +361,14 @@ public sealed partial class SequentialConnector : FileConnector
     /// <summary>⛔ THE ONE SPELLING OF THIS CONNECTOR'S READ HANDLE — the INPUT and I-O arms of
     /// <see cref="OpenCore"/> are the same stream, and a second
     /// spelling would be a second answer to its encoding, its access and its <see cref="FileOptions"/>. The I-O
-    /// arm asks for <see cref="FileAccess.ReadWrite"/> because §2023:14.9.35 GR3's REWRITE writes through this
+    /// arm asks for <see cref="FileAccess.ReadWrite"/> because §2023:14.9.35.4 GR3's REWRITE writes through this
     /// reader's <c>BaseStream</c>, and takes NO <see cref="FileOptions.SequentialScan"/> for the same reason: it
     /// seeks, and the sequential-access hint asks the host to evict what a seek comes back for.
     /// It carries <see cref="FileConnector.HostShare"/>, the posture the registry derived immediately before the
     /// OPEN body ran. The reader's buffer IS the connector's input-output areas (ISO §2023:12.4.5.14.3 GR1;
     /// <see cref="HostFile.InputOutputAreaBuffer"/>) — the handle beneath it holds none (kb/Work PB643).
     /// <para>⛔ THE CHANNEL IS ALWAYS LATIN-1, ONE CHAR PER MEDIUM BYTE, and the reader NEVER sniffs a byte-order
-    /// mark (kb/Work PB2757). A record's bytes are the record (§2023:14.9.30.4 GR13 c) makes "the record" available;
+    /// mark (kb/Work PB2757). A record's bytes are the record (§2023:14.9.30.4 GR13c) makes "the record" available;
     /// §2023:9.1.7.2 leaves a record sequential record's extent to what the implementor adds to the medium, and a
     /// fixed-length file adds nothing), so a first record whose bytes happen to be X'FFFE', X'FEFF' or X'EFBBBF' —
     /// a PIC S9(4) COMP holding -2 is X'FFFE' — is data, never an encoding switch. Detection would re-decode the whole
@@ -548,7 +525,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// access, so the operating environment refused — and, being outside <c>FileConnector.Open</c>'s try, the
     /// refusal escaped the run unit as an unhandled <c>IOException</c> rather than as an I-O status. Both halves
     /// are addressed here: the measurement happens where no second handle exists, and it happens INSIDE the
-    /// OPEN body, where §2023:14.9.27.4 GR25's <i>"the file is not affected"</i> and §2023:9.1.13.6 item 1's '30' are the
+    /// OPEN body, where §2023:14.9.27.4 GR25's <i>"the file is not affected"</i> and §2023:9.1.13.6 GR1's '30' are the
     /// only outcomes an unreadable file can have. GR19 permits the earlier point because an <c>OPEN EXTEND</c>
     /// writes nothing: the record count at the writer's creation and at the OPEN's completion are the same
     /// number.</para>
@@ -607,11 +584,11 @@ public sealed partial class SequentialConnector : FileConnector
 
     // A varying file's records are length-framed on disk (the ONE RecordFraming 4-byte little-endian length
     // prefix per record — the same framing the keyed connectors' store uses; the physical format is
-    // implementor-defined, §2023:13.18.43 GR2, and only self-consistency matters since producer and consumer run on
+    // implementor-defined, §2023:13.18.43.4 GR2, and only self-consistency matters since producer and consumer run on
     // this connector). WRITE/REWRITE outside the VaryMin/VaryMax bounds is the GR14 '44'; a record-sequential
-    // REWRITE must also match the replaced record's size (§2023:14.9.35 GR16).
+    // REWRITE must also match the replaced record's size (§2023:14.9.35.4 GR16).
 
-    // ── LINAGE logical-page state (ISO §2023:13.18.34 / §2023:14.9.51 GR25 g), GR26–28) ────────────────────────────────
+    // ── LINAGE logical-page state (ISO §2023:13.18.34 / §2023:14.9.51.4 GR25g, GR26–28) ────────────────────────────────
     // ⛔ THE LINAGE FEATURE IS A PHYSICAL PAGE LAYOUT, NOT ONLY A COUNTER (kb/Work PB523). §2023:13.18.34.4 GR1:
     // "The logical page size is the sum of the values referenced by each phrase except the FOOTING phrase" —
     // so the logical page IS top margin + page body + bottom margin (GR4: integer-3 "specifies the number of
@@ -619,7 +596,7 @@ public sealed partial class SequentialConnector : FileConnector
     // is contiguous to the next with no additional spacing provided" — lays those pages end to end on the
     // medium. GR8 forbids spacing ADDITIONAL to the logical page; it does not delete the margins the page is
     // defined to CONTAIN. Reading GR8 as "counter-only" left GR4 and GR5 with no content at all and made GR1's
-    // "sum ... except the FOOTING phrase" a sum of one term, and it made §2023:14.9.51.4 GR25 g) / GR26 a) — "the
+    // "sum ... except the FOOTING phrase" a sum of one term, and it made §2023:14.9.51.4 GR25g / GR26 a) — "the
     // device is repositioned to the first line that may be written on the next logical page" — a plain one-line
     // advance or a bare form feed.
     //
@@ -633,7 +610,7 @@ public sealed partial class SequentialConnector : FileConnector
     // ONE thing every presentation and every advance does first (<see cref="EmitTopMarginIfPending"/>).
     // ⛔ THE OPERAND VALUES ARRIVE WITH THE STATEMENT (a LinagePage?, null = the file has no LINAGE clause), and
     // ONE argument serves both operand forms — a literal operand renders a constant, a data-name operand renders
-    // the EXECUTING element's field read (§2023:13.18.34 GR6a/GR6b). What the connector keeps is the page MODEL most
+    // the EXECUTING element's field read (§2023:13.18.34.4 GR6a/GR6b). What the connector keeps is the page MODEL most
     // recently determined, because GR6 says "the value applies to the next logical page"; it keeps no source, or
     // a shared connector would answer with whichever element/activation installed one last (kb/Work PB673).
     private int _pageBody;      // page size — the writable page-body line count (GR2)
@@ -642,7 +619,7 @@ public sealed partial class SequentialConnector : FileConnector
     private int _top, _bottom;  // top/bottom margins (GR4/GR5) — lines OF the logical page (GR1), never written on
 
     /// <summary>⛔ "THIS CONNECTOR HAS A LIVE LOGICAL PAGE", written down ONCE. A page model exists only between
-    /// an OPEN OUTPUT that established it (§2023:13.18.34.4 GR6 b) 1 and GR7 d) name that mode and no other) and the
+    /// an OPEN OUTPUT that established it (§2023:13.18.34.4 GR6b 1 and GR7 d) name that mode and no other) and the
     /// CLOSE that ends it (<see cref="EndLinagePage"/>), and GR6's value rules make the page size positive, so a
     /// zero body IS the absence of a page. Every arm that has to choose between the logical page and the plain
     /// print stream asks HERE — <see cref="Position"/> and <see cref="Present"/> — rather than each spelling the
@@ -664,20 +641,20 @@ public sealed partial class SequentialConnector : FileConnector
     private bool _topMarginPending;
 
     /// <summary>The LINAGE-COUNTER register (ISO §2023:8.4.3.14): the line number at which the device is positioned
-    /// within the current page body (§2023:13.18.34 GR7). Only this connector (the I-O control system) modifies it (GR7b).</summary>
+    /// within the current page body (§2023:13.18.34.4 GR7). Only this connector (the I-O control system) modifies it (GR7b).</summary>
     public long LinageCounter { get; private set; }
 
-    /// <summary>The end-of-page condition of the most recent WRITE (ISO §2023:14.9.51 GR26): page overflow (GR26a) or
+    /// <summary>The end-of-page condition of the most recent WRITE (ISO §2023:14.9.51.4 GR26): page overflow (GR26a) or
     /// printing/spacing within the footing area (GR26b). Reset at the start of every counter-advancing write.</summary>
     public bool EndOfPage => _endOfPage is not null;
 
-    /// <summary>⛔ WHICH end-of-page condition, as the exception-name §2023:14.9.51.4 GR27 a) sets to exist for it —
+    /// <summary>⛔ WHICH end-of-page condition, as the exception-name §2023:14.9.51.4 GR27a sets to exist for it —
     /// <i>"If the end-of-page condition was caused by the action in General rule 26a, the EC-I-O-EOP-OVERFLOW
     /// exception condition is set to exist. If the end-of-page condition was caused by the action in General rule
     /// 26b, the EC-I-O-EOP exception condition is set to exist."</i> The two arms are told apart HERE, where
     /// <see cref="PositionOnLogicalPage"/> decides them, so the name cannot be re-derived from a counter later and
     /// disagree; <see cref="WriteSucceeded"/> reports it beside the SUCCESSFUL status GR27 prescribes ("the WRITE
-    /// statement is successful"), exactly as §2023:13.18.34.4 GR6 b) 2's EC-I-O-LINAGE rides its status (kb/Work
+    /// statement is successful"), exactly as §2023:13.18.34.4 GR6b 2's EC-I-O-LINAGE rides its status (kb/Work
     /// PB854 — both names were catalogued with no mask bit and no raise site, so neither ever existed).</summary>
     private string? _endOfPage;
 
@@ -688,7 +665,7 @@ public sealed partial class SequentialConnector : FileConnector
         ? SetIoCondition(FileStatusCode.Success, ec)
         : Status = FileStatusCode.Success;
 
-    /// <summary>⛔ THE §2023:13.18.34.4 GR6 b) 2 LATCH — <i>"the LINAGE-COUNTER is set to 0 and remains at that value
+    /// <summary>⛔ THE §2023:13.18.34.4 GR6b 2 LATCH — <i>"the LINAGE-COUNTER is set to 0 and remains at that value
     /// until the file is closed; and all subsequent WRITE statements referencing the file cause the
     /// EC-I-O-LINAGE exception condition to continue to exist until the file is closed"</i>. Set by
     /// <see cref="EvaluateLinage"/> when the operand values do not conform to GR6 b)'s two value rules, cleared
@@ -700,14 +677,14 @@ public sealed partial class SequentialConnector : FileConnector
     /// outcome GR6 b) 2's last clause forbids.</para></summary>
     private bool _linagePageBroken;
 
-    /// <summary>ISO §2023:13.18.34 GR6 b) 1 — establish the logical page model <i>"at the completion of an OPEN
+    /// <summary>ISO §2023:13.18.34.4 GR6b 1 — establish the logical page model <i>"at the completion of an OPEN
     /// statement with the OUTPUT phrase"</i>, plus GR7 d)'s counter reset. Called by the registry after a
     /// SUCCESSFUL OPEN OUTPUT, with the page the EXECUTING element's own LINAGE clause evaluates to. Returns the
-    /// §2023:9.1.13.11 LINAGE value-rule status when §2023:13.18.34.4 GR6 b)'s value rules are violated at the completion of the open,
+    /// §2023:9.1.13.11 LINAGE value-rule status when §2023:13.18.34.4 GR6b's value rules are violated at the completion of the open,
     /// and <see langword="null"/> when they hold — <b>null, not '00'</b>, because the OPEN's own successful
     /// status is not always '00' ('05' for an absent OPTIONAL file, '07' for a phrase on a non-reel medium) and
     /// this evaluation has nothing to say about it.
-    /// <para>⚠ A violation here does NOT un-open the connector: GR6 b) 2 pins the counter at 0 <i>"until the file
+    /// <para>⚠ From <see cref="DialectBehavior.LinageViolatingOpenLeavesFileOpen"/>'s edition (2002) a violation here does NOT un-open the connector: GR6 b) 2 pins the counter at 0 <i>"until the file
     /// is closed"</i> and makes <i>"all subsequent WRITE statements referencing the file"</i> re-raise, both of
     /// which presuppose an open file connector. What the OPEN reports is an unsuccessful I-O status (so the
     /// standard I-O exception processing of §2023:9.1.12 / §2023:14.9.49.4 GR6 sees it); what it leaves behind is an open
@@ -724,7 +701,7 @@ public sealed partial class SequentialConnector : FileConnector
     }
 
     /// <summary>⛔ THE END OF THE LINAGE PAGE REGIME — the page model does NOT outlive the open mode that
-    /// established it. §2023:13.18.34.4 GR6 b) 1 determines the values "at the completion of an OPEN statement with
+    /// established it. §2023:13.18.34.4 GR6b 1 determines the values "at the completion of an OPEN statement with
     /// the OUTPUT phrase" and GR7 d) sets the counter there; no rule establishes one for any other open mode.
     /// Without this reset a connector CLOSEd after OPEN OUTPUT and reopened in ANY other mode kept the closed
     /// file's page size, margins and counter and laid the old page's geometry over the new open — a stale model
@@ -743,8 +720,8 @@ public sealed partial class SequentialConnector : FileConnector
     /// OUTPUT completion, during a WRITE ADVANCING PAGE, and during a page-overflow WRITE — <i>"the value applies
     /// to the next logical page"</i>), and APPLY GR6 b)'s two value rules. Returns whether the values conform.
     /// <list type="number">
-    /// <item>§2023:13.18.34.4 GR6 b) 1 — <i>"The page size shall be greater than zero."</i></item>
-    /// <item>§2023:13.18.34.4 GR6 b) 2 — <i>"The footing start shall be greater than zero and not greater than the
+    /// <item>§2023:13.18.34.4 GR6b 1 — <i>"The page size shall be greater than zero."</i></item>
+    /// <item>§2023:13.18.34.4 GR6b 2 — <i>"The footing start shall be greater than zero and not greater than the
     ///   page size."</i> ⛔ APPLIED EXACTLY WHEN THE FOOTING PHRASE IS SPECIFIED (kb/Work PB525): there is a
     ///   footing start to validate only when there is a FOOTING phrase, and GR1 — <i>"If the FOOTING phrase is
     ///   not specified, no end-of-page condition independent of the page overflow condition exists"</i> — is the
@@ -766,7 +743,7 @@ public sealed partial class SequentialConnector : FileConnector
     private bool EvaluateLinage(LinagePage page)
     {
         var (body, footing, top, bottom) = page;
-        if (body <= 0 || (footing is { } f && (f <= 0 || f > body)))
+        if (!LinageValuesConform(page))
         {
             // GR6 b) 2's continuation, in the order the sentence writes it.
             LinageCounter = 0;
@@ -778,7 +755,27 @@ public sealed partial class SequentialConnector : FileConnector
         return true;
     }
 
-    /// <summary>The I-O status of an operation stopped by the §2023:13.18.34.4 GR6 b) 2 LINAGE value-rule violation —
+    /// <summary>⛔ THE ONE STATEMENT OF GR6 b)'s TWO VALUE RULES — §2023:13.18.34.4 GR6b 1 "The page size shall be greater than
+    /// zero" and GR6 b) 2 "The footing start shall be greater than zero and not greater than the page size" (§2002:13.16.32.3 GR6;
+    /// §1985:VII.3.7.4 GR2 "The value must be greater than zero" and GR3 "The value must be greater than zero and not greater than integer-1"). The footing rule applies exactly when the FOOTING phrase is
+    /// specified (kb/Work PB525), so it tests the null-ness of <see cref="LinagePage.Footing"/>, never its value. Asked by
+    /// <see cref="EvaluateLinage"/> at a page transition and by <see cref="RefuseOpenForLinage"/> before an OPEN.</summary>
+    private static bool LinageValuesConform(LinagePage page) =>
+        page.Body > 0 && (page.Footing is not { } f || f > 0 && f <= page.Body);
+
+    /// <summary>⛔ THE OPEN AN EDITION BEFORE <see cref="DialectBehavior.LinageViolatingOpenLeavesFileOpen"/>'s REFUSES (kb/Work PB5845).
+    /// §1985:VII.4.3.4 GR1: "The successful execution of an OPEN statement determines the availability of the file
+    /// and results in the file being in an open mode", and the status '90' this implementation gives a LINAGE value-rule violation
+    /// is an implementor-defined condition of §1985:VII.1.3.5 GR5 — an UNSUCCESSFUL statement — so at <c>--std 85</c> the file
+    /// is not in an open mode afterwards: a WRITE is §1985:VII.1.3.5 GRL2.4 g)'s '48', a CLOSE its '42', and the connector is
+    /// left exactly as an OPEN refused for any other reason leaves it. The registry asks this BEFORE the connector's OPEN body, so
+    /// nothing is opened, created or truncated (§1985:VII.4.3.4 GR1: no availability is determined) and there is nothing to undo.
+    /// Returns the OPEN's status ('90', with EC-I-O-LINAGE named) or <see langword="null"/> when the values conform. From 2002
+    /// the OPEN succeeds into the broken page <see cref="BeginLinagePage"/> describes and this is not asked.</summary>
+    internal string? RefuseOpenForLinage(LinagePage page) =>
+        LinageValuesConform(page) ? null : LinageViolationStatus();
+
+    /// <summary>The I-O status of an operation stopped by the §2023:13.18.34.4 GR6b 2 LINAGE value-rule violation —
     /// set with the exception-name that rule NAMES, so §2023:9.1.13.1's status→EC correspondence (which has no entry
     /// for EC-I-O-LINAGE) does not answer in its place. See <see cref="FileStatusCode.LinageValueViolation"/> for
     /// the determination behind the value and <see cref="FileConnector.IoConditionName"/> for why the name
@@ -796,14 +793,14 @@ public sealed partial class SequentialConnector : FileConnector
 
     /// <summary>
     /// ⛔ THE ONE PLACE A WRITE MOVES THE DEVICE ON A LOGICAL PAGE — the physical travel AND the
-    /// LINAGE-COUNTER, decided together because they are one rule: §2023:14.9.51.4 GR26 a) says what the counter
+    /// LINAGE-COUNTER, decided together because they are one rule: §2023:14.9.51.4 GR26a says what the counter
     /// does and where the device goes in the SAME sentence. <paramref name="lines"/> &lt; 0 = ADVANCING PAGE.
     /// Rules:
     /// <list type="bullet">
-    /// <item>⛔ ADVANCING PAGE IS A PAGE OVERFLOW (kb/Work PB578). §2023:13.18.34.4 GR7 c) 1 resets the counter to one
+    /// <item>⛔ ADVANCING PAGE IS A PAGE OVERFLOW (kb/Work PB578). §2023:13.18.34.4 GR7c 1 resets the counter to one
     ///   and says how: <i>"During the resetting of LINAGE-COUNTER to the value one, the value of LINAGE-COUNTER
     ///   is implicitly incremented to exceed the value specified by integer-1 or the data item referenced by
-    ///   data-name-1"</i> — the counter passes the page size, which is §2023:14.9.51.4 GR26 a)'s trigger (<i>"This
+    ///   data-name-1"</i> — the counter passes the page size, which is §2023:14.9.51.4 GR26a)'s trigger (<i>"This
     ///   occurs when the associated LINAGE-COUNTER is equal to or exceeds the page size"</i>), and GR27 a) names
     ///   the condition EC-I-O-EOP-OVERFLOW. So ADVANCING PAGE takes the overflow arm below and has no arm of its
     ///   own: one transition (GR25 g)'s destination IS GR26 a)'s, <i>"the first line that may be written on the
@@ -815,14 +812,14 @@ public sealed partial class SequentialConnector : FileConnector
     ///   form-feed arm and it is the NO-LINAGE case.</item>
     /// <item>ADVANCING n travels n lines and adds n (GR7c2/GR25a); a plain WRITE travels 1 and adds 1 (GR7c3 —
     ///   the caller passes 1). n = 0 is GR25 c)'s "no repositioning".</item>
-    /// <item>Counter past the page body ⇒ page overflow (§2023:14.9.51 GR26a): the device is <i>"repositioned to the
+    /// <item>Counter past the page body ⇒ page overflow (§2023:14.9.51.4 GR26a): the device is <i>"repositioned to the
     ///   first line that may be written on the next logical page"</i> — over the rest of THIS page's body, its
     ///   bottom margin and the next page's top margin, all of which are lines of the logical pages GR1 defines
     ///   and GR8 lays contiguously — and counter := 1 (GR7c4 — never a modulo carry), overflow end-of-page.</item>
     /// <item>Else, FOOTING specified and counter at/past the footing start ⇒ footing end-of-page (GR26b).</item>
     /// <item>⚖ <b>counter == page body IS AN ADJUDICATED BOUNDARY — do not "correct" either comparison to match
     ///   GR26's printed words.</b> Arm a) as printed fires at counter ≥ page size and arm b) is clamped to
-    ///   counter &lt; page size; at counter == page size those cannot both hold with §2023:13.18.34 GR2 (all
+    ///   counter &lt; page size; at counter == page size those cannot both hold with §2023:13.18.34.4 GR2 (all
     ///   page-size lines "may be written or spaced"), GR3 (the footing area is [footing, page size]
     ///   INCLUSIVE) or GR26's own lead sentence (the lines "do not fit within the current page body"). Under
     ///   the printed arm a) the line NUMBERED page size could never receive a record — an N-line body would
@@ -834,7 +831,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// <item>GR6b2/3: at the two page transitions — AFTER the overflow decision was made against the OLD page
     ///   body AND after all positioning on the current page (GR6 b) 2's own words: <i>"This occurs before the
     ///   device is positioned and after all positioning on the current page"</i>) — re-evaluate the operand
-    ///   values; they apply to the NEXT logical page (§2023:13.18.34 GR6). <see cref="BeginNextLogicalPage"/> is
+    ///   values; they apply to the NEXT logical page (§2023:13.18.34.4 GR6). <see cref="BeginNextLogicalPage"/> is
     ///   split along exactly that sentence.</item>
     /// </list>
     /// The AT END-OF-PAGE branch observes the POST-advance counter (SQ201M's footing lines print the triggering
@@ -847,14 +844,14 @@ public sealed partial class SequentialConnector : FileConnector
         // The device is on the page body only once this page's top margin is behind it (GR4); every travel and
         // every presentation materializes it first, so the two call sites agree by construction.
         EmitTopMarginIfPending();
-        // ADVANCING PAGE (lines < 0) is the page-overflow arm, not one of its own: §2023:13.18.34.4 GR7 c) 1 increments
+        // ADVANCING PAGE (lines < 0) is the page-overflow arm, not one of its own: §2023:13.18.34.4 GR7c 1 increments
         // the counter "to exceed the value specified by integer-1" while resetting it (kb/Work PB578), which is
         // GR26 a)'s trigger, and GR25 g)'s destination is GR26 a)'s. Otherwise ADVANCING n (n >= 0) or plain
         // WRITE (n = 1): the counter is incremented (GR7c2/c3) and the device travels the same n lines (GR25 a);
         // n = 0 is GR25 c)'s "no repositioning ... is performed").
         if (lines < 0 || LinageCounter + lines > _pageBody)
         {
-            // Page overflow (§2023:14.9.51 GR26a): the line does not fit in the page body — the device repositions
+            // Page overflow (§2023:14.9.51.4 GR26a): the line does not fit in the page body — the device repositions
             // to the first writable line of the succeeding page and the counter resets to 1 (GR7c4, and GR7c1
             // for ADVANCING PAGE) — never GR25 h)'s form feed, which is the arm for a file with NO LINAGE clause.
             // ⚖ STRICT `>`, NOT `>=` — the adjudicated boundary (docs/CONFORMANCE.md §4, kb/Work PB686). GR26a
@@ -862,33 +859,33 @@ public sealed partial class SequentialConnector : FileConnector
             // the LAST body line onto the next page and make that line unwritable forever, against §2023:13.18.34
             // GR2. The doc comment above carries the full derivation and the survey.
             if (!BeginNextLogicalPage(page)) return false;   // GR6 b) 2 / b) 3's re-evaluation broke the page
-            _endOfPage = Exceptions.ExceptionCatalog.IoEopOverflow;   // §2023:14.9.51.4 GR27 a) — caused by GR26 a)
+            _endOfPage = Exceptions.ExceptionCatalog.IoEopOverflow;   // §2023:14.9.51.4 GR27a — caused by GR26 a)
             return true;
         }
         WriteTravel(lines);
         LinageCounter += lines;
         if (_footing is { } footingStart && LinageCounter >= footingStart)
         {
-            // Footing-area end-of-page (§2023:14.9.51 GR26b): FOOTING is specified and this WRITE prints or spaces
+            // Footing-area end-of-page (§2023:14.9.51.4 GR26b): FOOTING is specified and this WRITE prints or spaces
             // within the footing area (counter at/past the footing start, still within the page body).
             // ⚖ NO UPPER CLAMP — the adjudicated boundary (docs/CONFORMANCE.md §4, kb/Work PB686). GR26b as
             // printed adds "and is less than the page size"; honouring that clamp would exclude the page-size
-            // line, which §2023:13.18.34 GR3 places INSIDE the footing area ("between the footing start and the
+            // line, which §2023:13.18.34.4 GR3 places INSIDE the footing area ("between the footing start and the
             // page size, inclusive"). The overflow arm above already took every counter past the body, so
             // reaching here means counter ≤ page body and the clamp has nothing left to exclude but GR3's own
             // last line. IBM Enterprise COBOL documents the footing condition with no upper clamp likewise.
             // ⛔ The test is on the PHRASE'S PRESENCE, not on a positive value (kb/Work PB525): a specified
             // footing start is in (0, page size] by GR6 b) 2, which EvaluateLinage has already enforced, so a
             // `_footing > 0` guard here would be re-deciding presence from a value — the sentinel collision.
-            _endOfPage = Exceptions.ExceptionCatalog.IoEop;   // §2023:14.9.51.4 GR27 a) — caused by GR26 b)
+            _endOfPage = Exceptions.ExceptionCatalog.IoEop;   // §2023:14.9.51.4 GR27a — caused by GR26 b)
         }
         return true;
     }
 
-    /// <summary>⛔ THE ONE PAGE TRANSITION, shared by §2023:14.9.51.4 GR25 g)'s ADVANCING PAGE and GR26 a)'s page
+    /// <summary>⛔ THE ONE PAGE TRANSITION, shared by §2023:14.9.51.4 GR25g's ADVANCING PAGE and GR26 a)'s page
     /// overflow because the standard writes the SAME destination for both — <i>"the first line that may be
     /// written on the next logical page"</i>. The travel is derived from the LOGICAL PAGE, never from the
-    /// WRITE's own line count, and it is split in three along §2023:13.18.34.4 GR6 b)'s own sentence
+    /// WRITE's own line count, and it is split in three along §2023:13.18.34.4 GR6b's own sentence
     /// (<i>"before the device is positioned and after all positioning on the current page"</i>):
     /// <list type="number">
     /// <item>all remaining positioning on the CURRENT page — its unwritten body lines plus its bottom margin
@@ -900,8 +897,8 @@ public sealed partial class SequentialConnector : FileConnector
     ///   line 1 with the NEW top margin still to be materialized, which is the same state OPEN OUTPUT leaves
     ///   (<see cref="BeginLinagePage"/>). The two page starts are therefore ONE state, not two.</item>
     /// </list>
-    /// The counter is reset here and nowhere else for a transition (§2023:13.18.34 GR7 c) 1 and c) 4).</summary>
-    /// <returns><see langword="false"/> when step 2's re-evaluation found values that violate §2023:13.18.34.4 GR6 b)
+    /// The counter is reset here and nowhere else for a transition (§2023:13.18.34.4 GR7c 1 and c) 4).</summary>
+    /// <returns><see langword="false"/> when step 2's re-evaluation found values that violate §2023:13.18.34.4 GR6b
     /// — step 3 does NOT happen (there is no next logical page to step onto), the counter is 0 rather than 1, and
     /// the caller abandons the rest of the WRITE. Step 1 has already happened, and correctly so: GR6 b) 2/3 place
     /// the re-evaluation <i>"after all positioning on the current page"</i>, and that positioning belonged to the
@@ -936,7 +933,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// no <see cref="HasLogicalPage"/> is a LINAGE FD opened in a mode that establishes no page — §2023:13.18.34.4
     /// GR6 b) 1 and GR7 d) name OPEN OUTPUT alone — and it too takes the plain stream.</summary>
     /// <returns><see langword="false"/> when the travel crossed a page boundary whose re-evaluated LINAGE values
-    /// violate §2023:13.18.34.4 GR6 b) — the caller shall then abandon the rest of the WRITE (GR6 b) 2: <i>"it
+    /// violate §2023:13.18.34.4 GR6b — the caller shall then abandon the rest of the WRITE (GR6 b) 2: <i>"it
     /// continues with the statement following the WRITE statement"</i>).</returns>
     private bool Position(int lines, LinagePage? page)
     {
@@ -949,7 +946,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// when this is the first thing written on the page (§2023:13.18.34.4 GR4). ⛔ EVERY record that reaches a
     /// LINAGE file's medium goes through here (a line sequential one too: its write is the same
     /// <see cref="WriteAdvancingRecord"/>), so a page's margin cannot be skipped by adding a write arm.
-    /// <para>⛔ A PRESENTATION ONTO AN OPEN LINE IS AN OVERPRINT (kb/Work PB1840). §2023:14.9.51.4 GR25 e) presents a
+    /// <para>⛔ A PRESENTATION ONTO AN OPEN LINE IS AN OVERPRINT (kb/Work PB1840). §2023:14.9.51.4 GR25e presents a
     /// BEFORE write's line <i>"before the representation of the printed page is advanced"</i>, so when an earlier
     /// write left its line open (an AFTER write's record, a plain WRITE's, a BEFORE ADVANCING 0's) no advance lies
     /// between the two and the new line is at the SAME vertical position as the open one, exactly as GR25 c)'s
@@ -967,6 +964,10 @@ public sealed partial class SequentialConnector : FileConnector
     private void Present(string text, LinagePage? page, bool national, bool framed = false, RecordExtents? extents = null)
     {
         if (page is not null && HasLogicalPage) EmitTopMarginIfPending();
+        // ⛔ BEFORE 2023 A LINE-FRAMED RECORD IS PRESENTED AS ITS OWN LINE, AND NOTHING ELSE (kb/Work PB5984): the delimiter
+        // is the record's frame (LineDelimiterOnlyFrames), so the record and its delimiter are written whole, never an
+        // overprint return before it nor an open line a later travel or the CLOSE would end.
+        if (LineDelimiterOnlyFrames) { EmitRecordLine(text, national); return; }
         if (text.Length > 0 || framed)
         {
             if (_device == DeviceLine.Open) _writer!.Write('\r');   // GR25 e)/c): the same vertical position, from column 1
@@ -1016,6 +1017,23 @@ public sealed partial class SequentialConnector : FileConnector
     /// <inheritdoc/>
     protected override bool LineSequential => _lineSequential;
 
+    /// <summary>⛔ THE ONE ANSWER TO "DOES THIS LINE-FRAMED FILE FOLLOW THE LINE SEQUENTIAL FILE'S RULES?" (kb/Work PB5903):
+    /// true for a line sequential connector of a COBOL-2023 compilation, where a WRITE drops the record's trailing
+    /// spaces (§2023:14.9.51.4 GR21) and a READ pads a short line and continues a long one at the next READ
+    /// (§2023:14.9.30.4 GR15); false for one of an earlier edition, whose file the line delimiter only frames
+    /// (§1985:VII.2.8.4 GR1, <see cref="DialectBehavior.LineSequentialFileRules"/>). Both line arms ask it.</summary>
+    private bool LineSequentialFileRules =>
+        _lineSequential && DialectBehaviors.IsActive(DialectBehavior.LineSequentialFileRules, Edition);
+
+    /// <summary>⛔ THE OTHER SIDE OF <see cref="LineSequentialFileRules"/>: a line-framed connector of an edition before
+    /// 2023, whose file is a sequential file the line delimiter only frames (§1985:VII.2.8.4 GR1, "Any method used will not
+    /// be reflected in the record area or the record size used within the program"). Its records keep their size on every
+    /// write arm (kb/Work PB5903, PB5914), its REWRITE is the sequential size rule (§1985:VII.4.5.4 GR10, kb/Work PB5915),
+    /// and the delimiter is the record boundary alone, so the vertical positioning of an ADVANCING phrase or a LINAGE page
+    /// has no image on its medium (kb/Work PB5984; <c>docs/conformance/7/DOC-A.1-150.md</c>): every record the WRITE
+    /// statements release is one line, in WRITE order (§1985:VII.2.6.3 GR2, §1985:VII.4.7.4 GR12).</summary>
+    private bool LineDelimiterOnlyFrames => _lineSequential && !LineSequentialFileRules;
+
     /// <summary>The line end of a RECORD SEQUENTIAL print stream that has neither a LINAGE clause nor a report
     /// description: a record sequential file written with an ADVANCING phrase. A line feed on every host
     /// (<see cref="SelectLineEnd"/> carries the determination).</summary>
@@ -1053,6 +1071,20 @@ public sealed partial class SequentialConnector : FileConnector
     /// reclassifies the last two LINE SEQUENTIAL (<c>parser.y</c>), so §2023:14.9.51.4 GR21's trailing-space strip applies
     /// to all three, as on a plain line sequential file.</summary>
     private bool IsRecordPrintStream => !_lineSequential && _recordDescribed && !HasLinageClause;
+
+    /// <summary>⛔ A RECORD SEQUENTIAL PRINT FILE IS NOT READ BACK (kb/Work PB5815; <c>docs/CONFORMANCE.md</c> DOC-A.1-146 (c′)): a
+    /// RECORD SEQUENTIAL file whose description has a LINAGE clause, or that a WRITE with the ADVANCING phrase of the program
+    /// names (<see cref="AdvancingDeclared"/>, executed or not: kb/Work PB5201), carries its print controls between its records
+    /// and, under a LINAGE clause, records less their trailing spaces. Nothing on the medium marks where one record ends and a
+    /// control begins, so a READ cannot return the records as they were placed (§1985:VII.2.6.3 GR2, "a record is identified by
+    /// a predecessor-successor relationship established when the record is placed into the file"). The file therefore does
+    /// not support read operations, and OPEN INPUT and OPEN I-O of it are '37' (<see cref="FileConnector.SupportsReadOperations"/>).
+    /// A LINE SEQUENTIAL file is not one: each line IS a record (§2023:9.1.7.2). Another file description that names the same
+    /// physical file with neither is not a print file, and reads its bytes as §2023:9.1.13.2 items 3, 5 and 7 allow.</summary>
+    private bool IsRecordSequentialPrintFile => !_lineSequential && (AdvancingDeclared || HasLinageClause);
+
+    /// <inheritdoc/>
+    private protected override bool SupportsReadOperations => !IsRecordSequentialPrintFile;
 
     /// <summary>This connector's ONE line end for the current open (<see cref="SelectLineEnd"/>).</summary>
     private string _lineEnd;
@@ -1116,9 +1148,9 @@ public sealed partial class SequentialConnector : FileConnector
     private static bool IsKeyedStore(string path) =>
         Store.MetaPage.Describes(path, out _) is Store.StoreFormat.Described or Store.StoreFormat.Damaged or Store.StoreFormat.Message;
 
-    /// <summary>§2023:14.9.6.4 GR2 a) — <i>"A file whose input or output medium is such that the concepts of rewind
+    /// <summary>§2023:14.9.6.4 GR2a — <i>"A file whose input or output medium is such that the concepts of rewind
     /// and units have no meaning."</i> A sequential connector holds one <see cref="FileConnector.HostPath"/> on
-    /// mass storage; there is no reel, unit or volume behind it. FORCED, not chosen: §2023:9.1.13.2 item 6 defines
+    /// mass storage; there is no reel, unit or volume behind it. FORCED, not chosen: §2023:9.1.13.2 GR6 defines
     /// the '07' this connector reports for the NO REWIND and REEL/UNIT phrases as the status of a CLOSE that
     /// <i>"references a physical file on a non-reel/unit medium"</i>, and Table 14 prints symbol g only in the
     /// Non-unit column (kb/Work PB235; documented at `docs/CONFORMANCE.md` §7, A.1 item 24).</summary>
@@ -1132,7 +1164,6 @@ public sealed partial class SequentialConnector : FileConnector
     protected override string OpenCore(FileOpenMode mode, FilePresence presence)
     {
         _printControl = false;
-        _deferredReleaseFault = null;   // a refusal held for the previous OPEN's writer ended with that OPEN
         _device = DeviceLine.Fresh;
         _lineEnd = SelectLineEnd();   // the registry told HasLinageClause before this OPEN's body ran
         _lastReadBlockStart = -1;
@@ -1142,8 +1173,10 @@ public sealed partial class SequentialConnector : FileConnector
         _lineByteOffset = 0;
         _lastLineStart = -1;
         _lastLineBytes = 0;
+        _lastLineCharacters = 0;
         _lastReadLinePartial = false;
         _readOrdinal = 0;
+        _startEstablished = false;
         // ⛔ CLEARED BY EVERY OPEN, so a COBOL-85 REVERSED opening cannot outlive itself: the phrase belongs to
         // the OPEN statement that wrote it, and ReversedPhraseEffect re-establishes it AFTER this body runs
         // (kb/Work PB668). Without this, `OPEN INPUT F REVERSED. CLOSE F. OPEN INPUT F.` read backward.
@@ -1209,15 +1242,9 @@ public sealed partial class SequentialConnector : FileConnector
                     // at 0. §2023:14.9.51.4 GR17 is the sequential-organization rule for it: "The successor
                     // relationship of a sequential file is established by the order of execution of WRITE
                     // statements when the physical file is created" — a creation starts the relationship over,
-                    // so the first record released is ordinal 1. (§2023:9.1.15 item 3 does not admit output as a
+                    // so the first record released is ordinal 1. (§2023:9.1.15 GR3 does not admit output as a
                     // concurrent mode, so no other connector is numbering against this file at the time.)
                     if (SharedPhysical is { } outShared) outShared.ReleasedOrdinal = 0;
-                    // …and the truncation is a change to the medium that every sibling reader's read-ahead must hear of
-                    // (§2023:14.9.30.4 GR21 c: the record selected is an existing record in the physical file). Table 19
-                    // refuses an OUTPUT against an open sibling, so none exists from 2002; at COBOL-85 nothing is
-                    // refused (FileSharingFacility), a reader may hold records that this file no longer holds, and the
-                    // generation is the one channel a sibling of this run unit listens on (EnsureReaderCoherent).
-                    NoteRelease();
                     break;
 
                 case FileOpenMode.Extend:
@@ -1252,15 +1279,15 @@ public sealed partial class SequentialConnector : FileConnector
                     break;
 
                 case FileOpenMode.IO:
-                    // I-O permits both READ and REWRITE on the one open connector (ISO §2023:14.9.35 GR3 — REWRITE
+                    // I-O permits both READ and REWRITE on the one open connector (ISO §2023:14.9.35.4 GR3 — REWRITE
                     // requires open mode I-O; its format-1 contract replaces the record retrieved by the last
                     // successful READ in place), so the underlying stream must open ReadWrite — Rewrite's
                     // seek-and-write path writes through the reader's BaseStream. An absent non-optional file
                     // is 35; an optional one is created (05).
-                    // §2023:14.9.27 GR17: an ABSENT OPTIONAL file opened I-O is CREATED (as if OPEN OUTPUT then CLOSE),
+                    // §2023:14.9.27.4 GR17: an ABSENT OPTIONAL file opened I-O is CREATED (as if OPEN OUTPUT then CLOSE),
                     // then opened I-O like an existing file — so it always ends with a ReadWrite _reader and the FPI is
-                    // effectively 1 (GR14). A first READ then finds no record → AtEnd '10' (§2023:14.9.30 GR21 rule e + GR24),
-                    // NOT '47' (which is only for a connector not open in input/I-O, §2023:9.1.13.7 item 7). OPEN still
+                    // effectively 1 (GR14). A first READ then finds no record → AtEnd '10' (§2023:14.9.30.4 GR21 rule e + GR24),
+                    // NOT '47' (which is only for a connector not open in input/I-O, §2023:9.1.13.7 GR7). OPEN still
                     // returns '05'. No OptionalAbsent needed — the file now physically exists (empty).
                     if (!exists && !IsOptional) return FileStatusCode.FileNotFound;
                     // create empty, then close — an auxiliary handle, not the connector's stream
@@ -1273,7 +1300,7 @@ public sealed partial class SequentialConnector : FileConnector
                     if (!exists && IsOptional) return FileStatusCode.OptionalFileNotFound;
                     break;
             }
-            // ISO §2023:13.18.34 GR6 b) 1 reads the operand values "at the COMPLETION of an OPEN statement with the
+            // ISO §2023:13.18.34.4 GR6b 1 reads the operand values "at the COMPLETION of an OPEN statement with the
             // OUTPUT phrase", so the page model is established by the registry's OPEN dispatch once this body has
             // succeeded (FileRegistry.SharedOpenAttempt → BeginLinagePage) — with the page the EXECUTING element's
             // LINAGE clause evaluates to, which is why it cannot be read from connector state here (PB673).
@@ -1337,10 +1364,12 @@ public sealed partial class SequentialConnector : FileConnector
     /// §2023:9.1.13.2) and RECORD IS VARYING (each record carries its own length prefix, so a mismatch is detected
     /// per record — §2023:14.9.30.4 GR14). Excluded too: a REPORT FILE, which has no record description to disagree
     /// with — its <see cref="FileConnector.RecordWidth"/> is the widest RD's line width and its bytes are print lines with their
-    /// terminators and spacing (<see cref="_recordDescribed"/>, kb/Work PB677).</summary>
+    /// terminators and spacing (<see cref="_recordDescribed"/>, kb/Work PB677). Excluded last: a RECORD SEQUENTIAL PRINT FILE
+    /// (<see cref="IsRecordSequentialPrintFile"/>), whose print controls between its records make its length no multiple of the
+    /// record by construction; only EXTEND reaches the question for one, INPUT and I-O being '37' (kb/Work PB5815).</summary>
     private void NoticeIfLayoutDisagrees()
     {
-        if (_lineSequential || IsVarying || !_recordDescribed) return;
+        if (_lineSequential || IsVarying || !_recordDescribed || IsRecordSequentialPrintFile) return;
         try
         {
             // No existence test at all — not FileInfo.Exists (which swallows an access error into "no file"
@@ -1355,7 +1384,7 @@ public sealed partial class SequentialConnector : FileConnector
     }
 
     /// <summary>The sequential CLOSE body (ISO §2023:14.9.6). A print stream whose last line is still unterminated —
-    /// an AFTER write's record, presented after its advance (§2023:14.9.51.4 GR25 f)) — is ended with one line
+    /// an AFTER write's record, presented after its advance (§2023:14.9.51.4 GR25f) — is ended with one line
     /// terminator; a stream whose last travel already ended the line (a BEFORE write, GR25 e)) gets none
     /// (<see cref="_device"/>, kb/Work PB864). The report writer's lines are AFTER-placed and reach this same
     /// CLOSE. The not-open guard lives on <see cref="FileConnector.Close"/>.</summary>
@@ -1366,8 +1395,7 @@ public sealed partial class SequentialConnector : FileConnector
             // An unterminated line — an AFTER write's record — is ended here; a line some travel already ended
             // gets nothing (kb/Work PB864).
             if (_device != DeviceLine.Fresh) { _writer?.Write(_lineEnd); _device = DeviceLine.Fresh; }
-            ThrowDeferredReleaseFault();
-            _writer?.Flush();   // the records land before the bytes that guard them are given back; a refusal maps to '30' (§2023:9.1.13.6 item 1)
+            _writer?.Flush();   // the records land before the bytes that guard them are given back; a refusal maps to '30' (§2023:9.1.13.6 GR1)
         }
         finally
         {
@@ -1386,7 +1414,7 @@ public sealed partial class SequentialConnector : FileConnector
                 try
                 {
                     _reader?.Dispose();
-                    _writer?.Dispose();   // a flush failure here maps to '30' on FileConnector.Close (§2023:9.1.13.6 item 1)
+                    _writer?.Dispose();   // a flush failure here maps to '30' on FileConnector.Close (§2023:9.1.13.6 GR1)
                 }
                 finally
                 {
@@ -1404,7 +1432,7 @@ public sealed partial class SequentialConnector : FileConnector
 
     /// <summary>⛔ THE ONE LINE-CHARACTER-SET TEST of a record area, shared by every direction so READ and WRITE
     /// can never disagree about what a line sequential character is (kb/Work PB329): §2023:14.9.30.4 GR16 answers it
-    /// with '09' on a successful READ, §2023:14.9.51.4 GR23 and §2023:14.9.35.4 GR17 d) with '71' on an unsuccessful
+    /// with '09' on a successful READ, §2023:14.9.51.4 GR23 and §2023:14.9.35.4 GR17d with '71' on an unsuccessful
     /// WRITE / REWRITE. False for a record sequential file — all three rules are organization-scoped ("for a
     /// line sequential file"), and a record sequential record is plain bytes that must round-trip byte-exact.
     /// The set and its Annex A.1 item 115 derivation live in <see cref="LineSequentialCharacterSet"/>.
@@ -1471,9 +1499,9 @@ public sealed partial class SequentialConnector : FileConnector
     }
 
     /// <summary>The I-O status of a record the <see cref="Format"/> could not translate: 45 when no record description entry is
-    /// selected (§2023:9.1.13.7 item 5), the status of a character the file's coded character set has no code for
+    /// selected (§2023:9.1.13.7 GR5), the status of a character the file's coded character set has no code for
     /// (§2023:14.9.51.4 GR23 for a line sequential file, §2023:9.1.13.11 for the others — the whole-record CODE-SET's own
-    /// answers), and the permanent error (§2023:9.1.13.6 item 1) for an item whose value has no external text or whose external
+    /// answers), and the permanent error (§2023:9.1.13.6 GR1) for an item whose value has no external text or whose external
     /// text is no value.</summary>
     private string RefusalStatus(RecordFormat.Failure failure) => failure switch
     {
@@ -1486,7 +1514,7 @@ public sealed partial class SequentialConnector : FileConnector
 
     /// <summary>Plain <c>WRITE record</c> (ISO §2023:14.9.51): line-sequential writes the trimmed image as a line;
     /// record-sequential writes a fixed-width block; a VARYING file writes a length-framed record of
-    /// <paramref name="length"/> bytes (the DEPENDING item's content, §2023:13.18.43 GR13a) or the image's own length
+    /// <paramref name="length"/> bytes (the DEPENDING item's content, §2023:13.18.43.4 GR13a) or the image's own length
     /// (GR13b/c), failing with '44' outside the declared bounds (GR14). Valid only when open OUTPUT/EXTEND
     /// (else 48).</summary>
     /// <param name="extents">The record's EXTENT TABLE when a variable-length group record is written
@@ -1510,69 +1538,86 @@ public sealed partial class SequentialConnector : FileConnector
     /// through <see cref="FileConnector.Close"/>'s own catch.</summary>
     private string WriteRecord(string image, int length, LinagePage? page, RecordExtents? extents, bool national)
     {
-        _endOfPage = null;   // an end-of-page condition is the CURRENT write's or none (§2023:14.9.51.4 GR27)
-        if (PermanentErrorReplay() is { } stuck) return Status = stuck;   // §2023:9.1.13.1 — a permanent error in effect (kb/Work PB1541)
-        if (!IsOpen || _writer is null && !_fileRemoved) return Status = FileStatusCode.WriteNotOpenForOutput;   // a file a ROLLBACK removed is created again (JournalAppend)
-        if (Mode is not (FileOpenMode.Output or FileOpenMode.Extend)) return Status = FileStatusCode.WriteNotOpenForOutput;
-        // §2023:13.18.34.4 GR6 b) 2 — "all subsequent WRITE statements referencing the file cause the EC-I-O-LINAGE
-        // exception condition to continue to exist until the file is closed". Ahead of everything, because the
-        // statement is not executed at all: nothing reaches the medium, nothing is released (GR12), the counter
-        // stays 0. Both WRITE entries carry it; since kb/Work PB1027 every plain WRITE on a LINAGE file (line
-        // sequential too) is rerouted below to WriteAdvancingRecord, which asks it again, so this one only keeps
-        // the latch ahead of the reroute's own bookkeeping.
-        if (_linagePageBroken) return LinageViolationStatus();
         // ⛔ A WRITE WITHOUT AN ADVANCING PHRASE ON A FILE THAT SUPPORTS VERTICAL POSITIONING IS AN EXPLICIT
         // `AFTER ADVANCING 1 LINE`, IN EVERY STATE OF THE DEVICE (kb/Work PB1027). §2023:14.9.51.4 GR25: "If the
         // ADVANCING phrase is not used, automatic advancing shall be provided by the implementor to act as if the
         // user has specified AFTER ADVANCING 1 LINE" — the placement is AFTER's (GR25 f), the counter step is
-        // one (§2023:13.18.34.4 GR7 c) 3), and no implementor choice exists, so the statement takes the SAME path the
-        // spelled-out phrase takes. It used to take BEFORE's placement whenever no line was open (the record
-        // first, its line end after), which put the record on the wrong line of a LINAGE page, welded a plain
-        // WRITE after a BEFORE write onto no blank line, and travelled twice around a line sequential file's
-        // AFTER write. A line sequential file takes the same path (it used to have a third, hand-placed arm).
+        // one (§2023:13.18.34.4 GR7c.3), and no implementor choice exists, so the statement takes the SAME path the
+        // spelled-out phrase takes, admission included (AdmitWrite). It used to take BEFORE's placement whenever no
+        // line was open (the record first, its line end after), which put the record on the wrong line of a LINAGE
+        // page, welded a plain WRITE after a BEFORE write onto no blank line, and travelled twice around a line
+        // sequential file's AFTER write. A line sequential file takes the same path (it used to have a third,
+        // hand-placed arm).
         if (SupportsVerticalPositioning(page))
             return WriteAdvancingRecord(image, length, 1, before: false, page, national, extents);
-        if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
-        // ⛔ GR14's size rule is stated BEFORE GR23, and the record's content ('91') is no general rule at all, so
-        // '44' is tested first (DOC-A.1-104; kb/Work PB2751, the sequential sibling of the keyed reorder): a record
-        // both too short and holding a character outside the set is a size violation.
-        int len = WrittenLength(image, length);
-        if (OutsideVaryingBounds(len)) return Status = FileStatusCode.RecordSizeViolation;   // '44' §2023:14.9.51.4 GR14
-        // §2023:14.9.51.4 GR23: "For a line sequential file, if the record area contains one or more characters that
-        // are not in the implementor-defined character set defined for a line sequential file, the execution of
-        // the WRITE statement is unsuccessful and the I-O status in the write file connector is set to '71'."
-        // Ahead of every shape branch because the rule is organization-scoped, not shape-scoped, and ahead of
-        // any stream traffic because §2023:9.1.13.10 item 1 requires the record area (and the medium) to be left
-        // unchanged. This arm did not exist before kb/Work PB329 — only REWRITE's GR17 d) twin did.
-        if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;
-        // Owner decision kb/Work R47 (Annex A.1 item 31): a record holding a character with no byte image in the
-        // file coded character set is REFUSED, never written as '?' — the record sequential twin of the '71'
-        // above, which already covers a line sequential file (its character set excludes the same characters).
-        // Asked of what the WRITE TRANSFERS: a varying record's positions past its length never reach the medium.
-        if (!_lineSequential && RecordHasCharacterWithoutByteImage(image.AsSpan(0, Math.Min(image.Length, len))))
-            return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' §2023:9.1.13.11 (DOC-A.1-110)
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
-        if (JournalAppend(out var appendStep) is { } held) return Status = held;   // '51': another transaction holds the end (2.2.2.3); R3 written
+        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep) is { } refused) return refused;
         using var releaseStep = appendStep;   // an uncovered sharing writer's entry mutex, held through the release (UncoveredChangeGuard)
         // A LINE SEQUENTIAL record goes out as its characters alone: a line is plain text (§2023:12.4.5.10.3 GR2), so
         // `extents` has nowhere to live and is deliberately not consulted by either line arm below — the READ splits
         // the line by the take step (docs/CONFORMANCE.md §3 D-FRA (x); kb/Work PB1563).
-        if (IsVarying)
+        if (_lineSequential)
+            // §2023:14.9.51.4 GR21 drops a line sequential record's trailing spaces; before 2023 the line delimiter only
+            // frames the record, which keeps its size (§1985:VII.2.8.4 GR1; LineSequentialFileRules, kb/Work PB5903).
+            EmitRecordLine(LineSequentialFileRules
+                ? TrimRecordEnd(IsVarying ? FitRecord(image, len, national) : image, national)
+                : FitRecord(image, len, national), national);
+        else if (IsVarying)
         {
-            if (_lineSequential) EmitRecordLine(TrimRecordEnd(FitRecord(image, len, national), national), national);
-            else
-            {
-                // The table describes the image the group composed; a record sent at another length (GR13 a) is
-                // not that image, so it goes without one rather than with a table that would misdescribe it.
-                string record = FitRecord(image, len, national);
-                EmitFrameHead(len, Framed(record, image, extents).Extents);
-                EmitRecord(record, national);
-            }
+            // The table describes the image the group composed; a record sent at another length (GR13 a) is
+            // not that image, so it goes without one rather than with a table that would misdescribe it.
+            string record = FitRecord(image, len, national);
+            EmitFrameHead(len, Framed(record, image, extents).Extents);
+            EmitRecord(record, national);
         }
-        else if (_lineSequential) EmitRecordLine(TrimRecordEnd(image, national), national);
         else EmitRecord(Fit(image), national);
         ReleaseRecord();   // §2023:14.9.51.4 GR12 — released to the operating environment, and numbered there
         return WriteSucceeded();
+    }
+
+    /// <summary>⛔ THE ONE ADMISSION OF A SEQUENTIAL WRITE (kb/Work PB6528), asked by both write arms — the plain record
+    /// (<see cref="WriteRecord"/>) and the print-control line (<see cref="WriteAdvancingRecord"/>), which a print or LINAGE
+    /// file's plain WRITE is rerouted to before it is admitted. The checks run in one order, which is itself spec-visible:
+    /// the statement-level refusals first, then the record's translation and its length, the size rule ahead of the content
+    /// rules, and the lock request last (kb/Work PB2848). Every refusal has set <see cref="FileConnector.Status"/> and is
+    /// returned; <see langword="null"/> admits the record at <paramref name="len"/> bytes, with
+    /// <paramref name="releaseStep"/> the journal's append step the caller holds through the release.</summary>
+    private string? AdmitWrite(ref string image, ref int length, ref bool national, ref RecordExtents? extents, out int len,
+        out IDisposable? releaseStep)
+    {
+        len = 0;
+        releaseStep = null;
+        _endOfPage = null;   // an end-of-page condition is the CURRENT write's or none (§2023:14.9.51.4 GR27)
+        if (PermanentErrorReplay() is { } stuck) return Status = stuck;   // §2023:9.1.13.1 — a permanent error in effect (kb/Work PB1541)
+        if (!IsOpen || _writer is null && !FileRemovedByRollback) return Status = FileStatusCode.WriteNotOpenForOutput;   // a file a ROLLBACK removed is created again (JournalAppend)
+        if (Mode is not (FileOpenMode.Output or FileOpenMode.Extend)) return Status = FileStatusCode.WriteNotOpenForOutput;
+        // §2023:13.18.34.4 GR6b 2 — "all subsequent WRITE statements referencing the file cause the EC-I-O-LINAGE
+        // exception condition to continue to exist until the file is closed". Ahead of every record check, because the
+        // statement is not executed at all: nothing reaches the medium, nothing is released (GR12), the counter stays 0.
+        if (_linagePageBroken) return LinageViolationStatus();
+        if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
+        // The ONE length decision (kb/Work PB1190): what the '91' test asks of, GR14's bound, and the characters presented
+        // are all the record at §2023:13.18.43.4 GR13's length. ⛔ GR14's size rule is stated BEFORE GR23, and the record's
+        // content ('91') is no general rule at all, so '44' is tested first (DOC-A.1-104; kb/Work PB2751): a record both
+        // too short and holding a character outside the set is a size violation.
+        len = WrittenLength(image, length);
+        if (OutsideVaryingBounds(len)) return Status = FileStatusCode.RecordSizeViolation;   // '44' §2023:14.9.51.4 GR14/GR15
+        // §2023:14.9.51.4 GR23: "For a line sequential file, if the record area contains one or more characters that
+        // are not in the implementor-defined character set defined for a line sequential file, the execution of
+        // the WRITE statement is unsuccessful and the I-O status in the write file connector is set to '71'."
+        // A property of the FILE, so it binds every entry point a WRITE reaches, tested on the raw record area ahead
+        // of any stream traffic: §2023:9.1.13.10 GR1 requires the record area (and the medium) to be left unchanged
+        // (kb/Work PB329).
+        if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;
+        // Owner decision kb/Work R47 (Annex A.1 item 31): a record holding a character with no byte image in the file
+        // coded character set is REFUSED, never written as '?' — the record sequential twin of the '71' above. Asked of
+        // what the WRITE TRANSFERS: a varying record's positions past its length never reach the medium. On the print
+        // arm this is also the report writer's line (Annex A.1 item 159): ⛔ a print line is the file coded character
+        // set like any other record, so there is NO print-specific character map (kb/Work PB690; DOC-A.1-159 / DOC-A.1-31).
+        if (!_lineSequential && RecordHasCharacterWithoutByteImage(image.AsSpan(0, Math.Min(image.Length, len))))
+            return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' §2023:9.1.13.11 (DOC-A.1-110)
+        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
+        // '51': another transaction holds the end (2.2.2.3; 2.2.2.10: the print stream is covered); R3 written
+        return JournalAppend(out releaseStep) is { } held ? Status = held : null;
     }
 
     /// <summary>⛔ DOES THIS FILE SUPPORT VERTICAL POSITIONING — the question §2023:14.9.51.4 GR25 asks before it says
@@ -1616,7 +1661,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// item referenced by identifier-1, or the record referenced by record-name-1 … shall not be larger than the
     /// largest or smaller than the smallest number of bytes allowed by the RECORD IS VARYING clause … If this
     /// rule is violated, the execution of the WRITE statement is unsuccessful and the I-O status of the write file
-    /// connector is set to '44'"</i> (§2023:9.1.13.7 item 4 a); §2023:13.18.43.4 GR14 a)). GR15 then says the write does
+    /// connector is set to '44'"</i> (§2023:9.1.13.7 item 4 a); §2023:13.18.43.4 GR14a). GR15 then says the write does
     /// not take place, so every write arm asks it before anything reaches the medium.</summary>
     private bool OutsideVaryingBounds(int len) => IsVarying && (len < VaryMin || len > VaryMax);
 
@@ -1642,31 +1687,7 @@ public sealed partial class SequentialConnector : FileConnector
     private string WriteAdvancingRecord(string image, int length, int lines, bool before, LinagePage? page, bool national,
         RecordExtents? extents)
     {
-        _endOfPage = null;   // an end-of-page condition is the CURRENT write's or none (§2023:14.9.51.4 GR27)
-        if (PermanentErrorReplay() is { } stuck) return Status = stuck;   // §2023:9.1.13.1 — a permanent error in effect (kb/Work PB1541)
-        if (!IsOpen || _writer is null && !_fileRemoved) return Status = FileStatusCode.WriteNotOpenForOutput;   // a file a ROLLBACK removed is created again (JournalAppend)
-        if (Mode is not (FileOpenMode.Output or FileOpenMode.Extend)) return Status = FileStatusCode.WriteNotOpenForOutput;
-        if (_linagePageBroken) return LinageViolationStatus();   // §2023:13.18.34.4 GR6 b) 2's latch — see Write()
-        if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
-        // The ONE length decision (kb/Work PB1190): what the '91' test asks of, GR14's bound, and the characters
-        // presented are all the record at §2023:13.18.43.4 GR13's length — the plain arm's rule, now this arm's too.
-        // GR14's '44' first, as on the plain arm (DOC-A.1-104; kb/Work PB2751).
-        int len = WrittenLength(image, length);
-        if (OutsideVaryingBounds(len)) return Status = FileStatusCode.RecordSizeViolation;   // '44' §2023:14.9.51.4 GR14/GR15
-        // §2023:14.9.51.4 GR23 again — the SECOND WRITE ARM. GR23 is a property of the FILE, so it binds every entry
-        // point a WRITE statement can reach on a line sequential connector, not just the plain-record one; it is
-        // tested on the raw record area.
-        if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;
-        // Owner decision kb/Work R47 again, on the PRINT arm — the two-arm dispatch this connector has been bitten
-        // by before. This is also the report writer's line (Annex A.1 item 159: '91' in the report file's
-        // connector). ⛔ A print line is the file coded character set like any other record: one byte per column,
-        // U+0000–U+00FF the byte of the same value, so there is NO print-specific character map: one that wrote a
-        // character above U+007F as '?' would be a second, silent answer to the question this refusal answers
-        // (kb/Work PB690; DOC-A.1-159 / DOC-A.1-31).
-        if (!_lineSequential && RecordHasCharacterWithoutByteImage(image.AsSpan(0, Math.Min(image.Length, len))))
-            return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' §2023:9.1.13.11 (DOC-A.1-110)
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53' — as WriteRecord (kb/Work PB2848)
-        if (JournalAppend(out var appendStep) is { } held) return Status = held;   // as WriteRecord (2.2.2.3, 2.2.2.10: the print stream is covered)
+        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep) is { } refused) return refused;
         using var releaseStep = appendStep;   // as WriteRecord
         _printControl = true;
         // ⛔ THE RECORD'S FORM ON THE MEDIUM, by the stream's shape (kb/Work PB2509; docs/CONFORMANCE.md DOC-A.1-146 (c′)).
@@ -1678,14 +1699,20 @@ public sealed partial class SequentialConnector : FileConnector
         // text (GnuCOBOL reclassifies the last two line sequential): the record less its trailing spaces, unframed.
         bool recordStream = IsRecordPrintStream;
         bool framed = recordStream && IsVarying;
-        string record = recordStream || IsVarying ? FitRecord(image, len, national) : image;
-        string text = recordStream ? record : TrimRecordEnd(record, national);
+        // ⛔ A LINE-FRAMED FILE OF AN EDITION BEFORE 2023 KEEPS THE RECORD AT ITS SIZE ON THIS ARM TOO (kb/Work PB5914):
+        // the line delimiter only frames it (§1985:VII.2.8.4 GR1), so the plain arm's rule (WriteRecord, kb/Work PB5903)
+        // binds the ADVANCING write of the same file; §2023:14.9.51.4 GR21's strip is the 2023 line sequential rule.
+        // The positioning itself has no image on that file's medium (LineDelimiterOnlyFrames; kb/Work PB5984): Present writes
+        // the record and its delimiter, and Position moves LINAGE-COUNTER and writes nothing.
+        bool lineDelimiterOnlyFrames = LineDelimiterOnlyFrames;
+        string record = recordStream || lineDelimiterOnlyFrames || IsVarying ? FitRecord(image, len, national) : image;
+        string text = recordStream || lineDelimiterOnlyFrames ? record : TrimRecordEnd(record, national);
         RecordExtents? frameExtents = framed ? Framed(record, image, extents).Extents : null;   // as WriteRecord's frame
         // §2023:14.9.51.4 GR25 e)/f) — the ONE advance, placed before or after the presentation by the statement's
         // own word. On a LINAGE file both halves travel the LOGICAL page (GR25 g), GR26 a)); on any other print
         // file they are the plain stream. The pair is written once, and the page-awareness lives inside
         // Present/Position, so a future arm cannot get the placement right and the geometry wrong.
-        // ⛔ A §2023:13.18.34.4 GR6 b) VIOLATION AT THE PAGE TRANSITION ABANDONS THE REST OF THE STATEMENT — GR6 b) 2:
+        // ⛔ A §2023:13.18.34.4 GR6b VIOLATION AT THE PAGE TRANSITION ABANDONS THE REST OF THE STATEMENT — GR6 b) 2:
         // "it continues with the statement following the WRITE statement". So an AFTER write never presents its
         // record (the positioning is what failed), and a BEFORE write keeps the line it had already presented on
         // the page whose values were still valid (GR25 e) puts the presentation first) but does not RELEASE it:
@@ -1702,7 +1729,7 @@ public sealed partial class SequentialConnector : FileConnector
         ReleaseRecord();
         // The LINAGE counter advanced with the device, inside Position() above — one decision, not two — so an
         // AT END-OF-PAGE branch reads the POST-advance counter of the triggering write whichever side of the
-        // presentation the advance fell on (§2023:13.18.34 GR7c; SQ201M's footing lines print line 45).
+        // presentation the advance fell on (§2023:13.18.34.4 GR7c; SQ201M's footing lines print line 45).
         return WriteSucceeded();   // §2023:14.9.51.4 GR27 — "the WRITE statement is successful", with GR27 a)'s name
     }
 
@@ -1710,7 +1737,7 @@ public sealed partial class SequentialConnector : FileConnector
     // ⛔ `WriteBeforeAndAfter` LIVED HERE AND IS GONE (kb/Work PB712). It was the THIRD write arm, taking a
     // BEFORE amount AND an AFTER amount and advancing — and counting LINAGE — twice, because the grammar spelled
     // the ADVANCING phrase twice. §2023:14.9.51.2 Format 1 prints ONE `ADVANCING` operand (the choice indicators
-    // enclose only the words BEFORE and AFTER) and §2023:14.9.51.4 GR25 a) advances the page "the number of lines
+    // enclose only the words BEFORE and AFTER) and §2023:14.9.51.4 GR25a advances the page "the number of lines
     // equal to that value" — one advance, whose PLACEMENT GR25 e)/f) decide. The combined COBOL-2023 form is
     // therefore `WriteAdvancing(…, before: true, …)`, and the end-of-page condition the second
     // `AdvanceLinageCounter` call used to erase (PB686's observation) cannot arise: there is one call.
@@ -1743,11 +1770,19 @@ public sealed partial class SequentialConnector : FileConnector
     }
 
     /// <summary>The print stream's own advance: <paramref name="lines"/> lines, or a form feed for ADVANCING
-    /// PAGE. ⛔ The form feed is §2023:14.9.51.4 GR25 h) — <i>"If PAGE is specified and the LINAGE clause is NOT
+    /// PAGE. ⛔ The form feed is §2023:14.9.51.4 GR25h — <i>"If PAGE is specified and the LINAGE clause is NOT
     /// specified"</i> — so this arm is reached only for a file with no logical page; a LINAGE file's ADVANCING
     /// PAGE is GR25 g) and goes through <see cref="BeginNextLogicalPage"/>.</summary>
     private void Advance(int lines)
     {
+        // ⛔ THE TRAVEL HAS NO IMAGE ON A LINE-FRAMED FILE BEFORE 2023 (LineDelimiterOnlyFrames; kb/Work PB5984): its delimiter
+        // is the record boundary and nothing else, so a line end, a form feed or an overprint return written for the
+        // positioning would be read back as a record of its own or inside one (§1985:VII.2.6.3 GR2). ADVANCING positions
+        // "on a representation of a printed page" (§1985:VII.4.7.4 GR16), a phrase "dependent upon a device capable of
+        // vertical positioning" (§1985:C.3, its item 19), which this file is not; LINAGE-COUNTER and the end-of-page conditions,
+        // the logical page's (PositionOnLogicalPage), still follow the travel. AdvanceLines asks the same for every margin
+        // and page fill; WriteTravel's overprint return needs no test, since Present never leaves such a file's line open.
+        if (LineDelimiterOnlyFrames) return;
         if (lines < 0) { _writer!.Write('\f'); _device = DeviceLine.Fresh; return; }   // ADVANCING PAGE — GR25 h), the NO-LINAGE arm
         WriteTravel(lines);
     }
@@ -1755,7 +1790,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// <summary>⛔ THE TRAVEL OF ONE WRITE'S ADVANCING AMOUNT — <see cref="Advance"/> and
     /// <see cref="PositionOnLogicalPage"/> are the two places a statement's own amount reaches the device (a margin
     /// or a page fill is computed, never stated, and calls <see cref="AdvanceLines"/> directly, where a zero
-    /// must stay nothing). §2023:14.9.51.4 GR25 c) (cite.py --check OK §2023:14.9.51.4 25) c)): <i>"If integer-1 or the
+    /// must stay nothing). §2023:14.9.51.4 GR25c (cite.py --check OK §2023:14.9.51.4 GR25c): <i>"If integer-1 or the
     /// value of the data item referenced by identifier-2 is zero, no repositioning of the representation of the
     /// printed page is performed"</i> — the next line is presented at the SAME vertical position: an OVERPRINT.
     /// The standard leaves the device representation to the implementor, so rule 1's precedence decides and
@@ -1783,6 +1818,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// line reaches the medium, so a margin line, a page-fill line and an ADVANCING line are the same byte.</summary>
     private void AdvanceLines(int lines)
     {
+        if (LineDelimiterOnlyFrames) return;   // the travel has no image on this medium (see Advance; kb/Work PB5984)
         for (int i = 0; i < lines; i++) _writer!.Write(_lineEnd);
         if (lines > 0) _device = DeviceLine.Fresh;   // the travel ended the line the device stood on
     }
@@ -1806,12 +1842,12 @@ public sealed partial class SequentialConnector : FileConnector
     /// <summary>⛔ THE READ-SIDE MEDIUM BOUNDARY'S ONE CATCH SHAPE (kb/Work PB1512) — the twin of the write side's
     /// (<see cref="WriteRecord"/>'s summary, kb/Work PB1192), written at each public entry point that reads the
     /// medium — <see cref="Read"/> and <see cref="StartFirstLast"/> — and nowhere below them. A host failure while
-    /// the record is being fetched (a region another process has locked, a device error) is §2023:9.1.13.6 item 1's
+    /// the record is being fetched (a region another process has locked, a device error) is §2023:9.1.13.6 GR1's
     /// permanent error: <i>"I-O status = 30. A permanent error exists and no further information is available
     /// concerning the input-output operation."</i> Before this, the <see cref="IOException"/> escaped the
     /// statement and killed the run unit, while the OPEN, CLOSE, WRITE and REWRITE arms of the same connector
     /// already answered with a status. The READ is unsuccessful, so §2023:14.9.30.4 GR18 sets the file position
-    /// indicator to "no valid record position" (the next sequential READ is then '46', §2023:9.1.13.7 item 6); the
+    /// indicator to "no valid record position" (the next sequential READ is then '46', §2023:9.1.13.7 GR6); the
     /// status reaches the §2023:9.1.13.1 exception path (USE procedures, the Annex A.1 item 103 action) like any
     /// other '30'. It is also the terminal of the one '30' a READ decides without an exception — a PREVIOUS
     /// read on a stream that cannot be positioned (§2023:14.9.30.4 GR20) — so that arm invalidates the same way.</summary>
@@ -1848,16 +1884,18 @@ public sealed partial class SequentialConnector : FileConnector
             // else (the same posture the non-seekable REWRITE arm below takes).
             if (!SeekToOrdinal(target)) return ReadFailed();   // '30'
         }
+        _startEstablished = false;   // this READ consumes a START-established indicator (GR21 b), in either direction
 
-        // §2023:14.9.30 GR14 (READ) / §2023:9.1.13.2 item 3: a RECORD-sequential physical record whose length is outside the file's
-        // min/max record size is a SUCCESSFUL read with status '04' (the record is still delivered). Line-sequential
-        // is excluded — its short/long conditions are '06'/'09', never '04'.
+        // §2023:14.9.30.4 GR14 (READ) / §2023:9.1.13.2 GR3: a RECORD-sequential physical record whose length is outside the file's
+        // min/max record size is a SUCCESSFUL read with status '04' (the record is still delivered). A 2023 line
+        // sequential file is excluded — its long line is '06', its short one no conflict — and a line-framed file of an
+        // earlier edition is not (LineSequentialFileRules, kb/Work PB5903).
         bool shortLong = false;
         bool lineTooLong = false;
         bool lineBadChar = false;
         if (_lineSequential)
         {
-            // §2023:14.9.30 GR15: an over-length line-sequential record is truncated on the right to the record width, the
+            // §2023:14.9.30.4 GR15: an over-length line-sequential record is truncated on the right to the record width, the
             // READ is SUCCESSFUL with I-O status '06', and the file position indicator references the next unread
             // character IN THE RECORD (NOTE 3) — a subsequent READ continues the remainder up to the line delimiter.
             // _lineRemainder models that FPI: service a pending remainder before reading a new physical line.
@@ -1867,41 +1905,57 @@ public sealed partial class SequentialConnector : FileConnector
             {
                 line = _lineRemainder;
                 _lineRemainder = null;
-                _lastReadLinePartial = true;   // a served remainder is only PART of its physical line (§2023:14.9.35 GR17a)
+                _lastReadLinePartial = true;   // a served remainder is only PART of its physical line (§2023:14.9.35.4 GR17a)
             }
             else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
             else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is the maximum size the RECORD DESCRIPTIONS specify (GR15's own words), which is the
             // record area's width except for a variable-length record (MaxRecordSize — kb/Work PB981).
-            if (line.Length > MaxRecordSize)
+            bool truncated = line.Length > MaxRecordSize;
+            if (truncated)
             {
-                _lineRemainder = line[MaxRecordSize..];
                 NoteRecordRead(line[..MaxRecordSize], null);   // a line carries no extent table
                 image = Fit(CurrentRecord);
-                lineTooLong = true;
             }
             else { NoteRecordRead(line, null); image = Fit(line); }   // §2023:14.9.30.4 GR15 fill — national-aware (kb/Work PB327)
-            // §2023:14.9.30.4 GR16: "If the execution of the READ statement is successful but the record area
-            // contains one or more characters not in the implementor-defined character set for a line
-            // sequential file, the I-O status in the read file connector is set to '09'" (§2023:9.1.13.2 item 7).
-            // ⛔ Tested on the DELIVERED record area, which is what GR16 names — so a character in the unread
-            // remainder of an over-length line belongs to the READ that DELIVERS it, not to this one. GR16 is
-            // stated after GR15 and asks only that the read be successful, so it also lands on a truncated
-            // ('06') read; the status arbitration below follows that order (kb/Work PB329).
-            // ⛔ The delivered record area of a variable-length group is the WHOLE contiguous line (D-FRA (x)), not
-            // just its RecordWidth fixed run, so the set is asked of the delivered line at its own width: a control
-            // character in a dynamic member past the fixed run is '09', as the WRITE's GR23 and the REWRITE's GR17 d)
-            // answer '71' for it (kb/Work PB1563 review R1-1). For every other record the delivered line is at most
-            // RecordWidth wide, so the fitted image is the same subject as before.
-            string delivered = lineTooLong ? CurrentRecord : line;
-            lineBadChar = RecordAreaOutsideLineCharacterSet(Format is not null ? onMedium ?? "" : delivered.Length > RecordWidth ? delivered : image, NationalRecordArea && Format is null);
+            if (!LineSequentialFileRules)
+            {
+                // ⛔ BEFORE 2023 THE LINE IS ONLY THE RECORD'S FRAME (LineSequentialFileRules, kb/Work PB5903): the record read
+                // is the line, and §1985:VII.4.4.4 GR13 (§2002:14.8.29.3 GR13, §2014:14.9.29.3 GR14) makes a record shorter
+                // than the minimum or longer than the maximum size a record length conflict — "the record is truncated on
+                // the right to the maximum size", the READ successful with '04' — and the next READ reads the next record,
+                // so no remainder is kept. The line sequential character set (GR16's '09') is a 2023 line sequential rule.
+                shortLong = RecordLengthConflicts(line.Length);
+            }
+            else
+            {
+                if (truncated)
+                {
+                    _lineRemainder = line[MaxRecordSize..];
+                    lineTooLong = true;
+                }
+                // §2023:14.9.30.4 GR16: "If the execution of the READ statement is successful but the record area
+                // contains one or more characters not in the implementor-defined character set for a line
+                // sequential file, the I-O status in the read file connector is set to '09'" (§2023:9.1.13.2 GR7).
+                // ⛔ Tested on the DELIVERED record area, which is what GR16 names — so a character in the unread
+                // remainder of an over-length line belongs to the READ that DELIVERS it, not to this one. GR16 is
+                // stated after GR15 and asks only that the read be successful, so it also lands on a truncated
+                // ('06') read; the status arbitration below follows that order (kb/Work PB329).
+                // ⛔ The delivered record area of a variable-length group is the WHOLE contiguous line (D-FRA (x)), not
+                // just its RecordWidth fixed run, so the set is asked of the delivered line at its own width: a control
+                // character in a dynamic member past the fixed run is '09', as the WRITE's GR23 and the REWRITE's GR17 d)
+                // answer '71' for it (kb/Work PB1563 review R1-1). For every other record the delivered line is at most
+                // RecordWidth wide, so the fitted image is the same subject as before.
+                string delivered = lineTooLong ? CurrentRecord : line;
+                lineBadChar = RecordAreaOutsideLineCharacterSet(Format is not null ? onMedium ?? "" : delivered.Length > RecordWidth ? delivered : image, NationalRecordArea && Format is null);
+            }
         }
         else if (NextFrame(out _, out RecordExtents? extents) is { } physicalRecord)
         {
             string data = InternalRecord(physicalRecord);   // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3)
             NoteRecordRead(data, extents);
             image = Fit(data);   // §2023:14.9.30.4 GR14/GR15 fill — national-aware (kb/Work PB327)
-            // A VARYING record outside the file's min/max is §2023:14.9.30.4 GR14's '04' (§2023:9.1.13.2 item 3): its
+            // A VARYING record outside the file's min/max is §2023:14.9.30.4 GR14's '04' (§2023:9.1.13.2 GR3): its
             // length is the frame's length word. A FIXED-length record sequential file carries no length at all
             // — §2023:9.1.7.2 makes a record sequential record's length "determined by any information the implementor
             // may add to the record on the physical storage medium", and this format adds none (docs/CONFORMANCE.md
@@ -1937,7 +1991,7 @@ public sealed partial class SequentialConnector : FileConnector
         long start;
         if (IsVarying)
         {
-            // A target past the last frame is NOT a positioning failure — it is §2023:14.9.30.4 GR21 e), "no record
+            // A target past the last frame is NOT a positioning failure — it is §2023:14.9.30.4 GR21e, "no record
             // is found that satisfies the above rules", and the read body reports it as the ordinary at-end
             // once positioned at the end of data. (Reachable: a PREVIOUS on a freshly opened EMPTY varying
             // file targets ordinal 1 by rule b and there is no ordinal 1.) The fixed-width branch below gets
@@ -1987,10 +2041,11 @@ public sealed partial class SequentialConnector : FileConnector
             int bom = frameStart == 0 && MediumEncoding is MediumEncoding.Utf8
                       && line.StartsWith(LineSequentialEncoding.Bom, StringComparison.Ordinal)
                 ? LineSequentialEncoding.Bom.Length : 0;
-            _lastLineStart = frameStart + bom;                    // byte anchor of the record (§2023:14.9.35 GR17 REWRITE)
+            _lastLineStart = frameStart + bom;                    // byte anchor of the record (§2023:14.9.35.4 GR17 REWRITE)
             _lineByteOffset += line.Length + delimBytes;          // the channel is one char per BYTE (past data + delimiter)
             _lastLineBytes = line.Length - bom;                   // the BYTES the record being replaced occupies
             string record = FromMedium(bom == 0 ? line : line[bom..]);
+            _lastLineCharacters = record.Length;                  // the record being replaced, in character positions (GR10 before 2023)
             // An over-length read transfers only part (GR17a) — measured in the record area's units, as the READ's
             // own truncation is (§2023:14.9.30.4 GR15; a UTF-8 line's characters, not its bytes), and against the SAME
             // bound: "the maximum size specified by the record description entries" (MaxRecordSize), which is wider
@@ -2022,13 +2077,30 @@ public sealed partial class SequentialConnector : FileConnector
             _frameIndex?.Observe(frameStart, _readOffset);   // the backward-READ index grows with the forward walk, free
             return FromMedium(channel.Payload!);
         }
-        var buf = new char[RecordWidth];
-        int n = FillChars(buf);
+        char[] buf = FrameChars(RecordWidth);
+        int n = FillChars(buf.AsSpan(0, RecordWidth));
         if (n == 0) return null;
         _lastReadBlockStart = _reader!.BaseStream.CanSeek ? _readOffset : -1;
         _readOffset += n;
         return FromMedium(new string(buf, 0, n));
     }
+
+    /// <summary>The connector's one reused frame buffer, at least <paramref name="length"/> characters (kb/Work PB6530): a
+    /// fixed-width block and a varying frame's payload are read into it and leave it as the one string the record image
+    /// needs, so a READ allocates no record-sized scratch array. Every use copies out before it returns, so no caller
+    /// holds it across another.</summary>
+    private char[] FrameChars(int length)
+    {
+        if (_frameChars is null || _frameChars.Length < length) _frameChars = new char[Math.Max(length, RecordWidth)];
+        return _frameChars;
+    }
+
+    /// <summary>The storage <see cref="FrameChars"/> reuses.</summary>
+    private char[]? _frameChars;
+
+    /// <summary>The one line builder <see cref="ReadPhysicalLine"/> reuses (kb/Work PB6530): each line leaves it as its own
+    /// string before the next is read.</summary>
+    private StringBuilder? _lineBuilder;
 
     /// <summary>Fill <paramref name="buf"/> exactly (or to end-of-stream), returning the characters read:
     /// StreamReader.Read may return fewer than requested at an internal buffer boundary, which is not
@@ -2063,7 +2135,7 @@ public sealed partial class SequentialConnector : FileConnector
 
         public bool Fill(Span<byte> into)
         {
-            Span<char> chars = into.Length <= 16 ? stackalloc char[16] : new char[into.Length];
+            Span<char> chars = into.Length <= 16 ? stackalloc char[16] : connector.FrameChars(into.Length);
             chars = chars[..into.Length];
             if (connector.FillChars(chars) < chars.Length) return false;
             Encoding.Latin1.GetBytes(chars, into);
@@ -2073,9 +2145,9 @@ public sealed partial class SequentialConnector : FileConnector
 
         public bool TakePayload(int length)
         {
-            var buf = new char[length];
-            if (connector.FillChars(buf) < length) return false;
-            Payload = new string(buf);
+            char[] buf = connector.FrameChars(length);
+            if (connector.FillChars(buf.AsSpan(0, length)) < length) return false;
+            Payload = new string(buf, 0, length);
             _taken += length;
             return true;
         }
@@ -2101,7 +2173,8 @@ public sealed partial class SequentialConnector : FileConnector
         delimBytes = 0;
         int ci = _reader!.Read();
         if (ci < 0) return null;                                    // EOF, no data
-        var sb = new StringBuilder();
+        var sb = _lineBuilder ??= new StringBuilder();
+        sb.Clear();
         while (true)
         {
             char c = (char)ci;
@@ -2134,7 +2207,7 @@ public sealed partial class SequentialConnector : FileConnector
     }
 
     /// <summary>The body of <see cref="Rewrite"/>, inside its medium-boundary catch: the all-organization
-    /// preconditions, the §2023:13.18.43.4 GR14 a) bounds of a variable-length file, and then ONE dispatch on the
+    /// preconditions, the §2023:13.18.43.4 GR14a bounds of a variable-length file, and then ONE dispatch on the
     /// organization, because that is the axis §2023:14.9.35.4 states its size rules on — GR16 under "For a record
     /// sequential file", GR17 under "For a line sequential file".
     /// <para>⛔ THE SIZE RULE WAS KEYED ON THE WRONG AXIS (kb/Work PB1168). It read <c>IsVarying &amp;&amp; len !=
@@ -2153,10 +2226,36 @@ public sealed partial class SequentialConnector : FileConnector
         // §2023:13.18.43.4 GR13 — the number of bytes in the record: data-name-1's content (a), else the bytes in the
         // record (b/c), which the compiler passes for a fixed-length file. −1 is the image's own length.
         int len = length >= 0 ? length : IsVarying ? image.Length : RecordWidth;
-        // §2023:13.18.43.4 GR14 a) / §2023:9.1.13.7 item 4 a) — a record outside the RECORD IS VARYING bounds, whatever
+        // §2023:13.18.43.4 GR14a / §2023:9.1.13.7 item 4 a) — a record outside the RECORD IS VARYING bounds, whatever
         // the organization.
         if (IsVarying && (len < VaryMin || len > VaryMax)) return Status = FileStatusCode.RecordSizeViolation;
-        return _lineSequential ? RewriteLine(image, len, national) : RewriteRecordSequential(image, len, extents, national);
+        // ⛔ BEFORE 2023 A LINE-FRAMED FILE IS A SEQUENTIAL FILE (LineDelimiterOnlyFrames, kb/Work PB5915): §2023:14.9.35.4 GR17
+        // is the line sequential file's rule, and the earlier editions' REWRITE has the sequential size rule alone.
+        return !_lineSequential ? RewriteRecordSequential(image, len, extents, national)
+            : LineDelimiterOnlyFrames ? RewriteFramedRecord(image, len, national)
+            : RewriteLine(image, len, national);
+    }
+
+    /// <summary>The REWRITE of a line-framed file of an edition before 2023 (<see cref="LineDelimiterOnlyFrames"/>), whose
+    /// delimiter only frames a sequential file's record (§1985:VII.2.8.4 GR1), so the sequential REWRITE's size rule binds it
+    /// with no exception for the delimiter method: §1985:VII.4.5.4 GR10, <i>"If the number of character positions specified in
+    /// the record referenced by record-name-1 is not equal to the number of character positions in the record being replaced,
+    /// the execution of the REWRITE statement is unsuccessful, the updating operation does not take place"</i>, with the I-O
+    /// status '44' (§1985:VII.1.3.5, a boundary violation: "the record is not the same size as the record being replaced").
+    /// The record being replaced is the WHOLE line the READ took (<see cref="_lastLineCharacters"/>), so the REWRITE after a
+    /// READ that truncated a longer line ('04', §1985:VII.4.4.4 GR13) is '44' by this rule and not by 2023's GR17 a). A
+    /// record of the same character positions whose characters take another number of bytes on the medium
+    /// (<c>docs/conformance/7/DOC-A.1-115.md</c>) cannot replace the line in place either, and is '44' too: on the medium it
+    /// is not the same size. The line character set's refusal stays where the WRITE has it (<see cref="WriteRecord"/>'s
+    /// '71', an implementor-defined unsuccessful status before 2023, <c>docs/conformance/7/DOC-A.1-150.md</c>).</summary>
+    private string RewriteFramedRecord(string image, int len, bool national)
+    {
+        if (InPlaceStream(_lastLineStart) is not { } stream) return NotRewritableInPlace();
+        if (len != _lastLineCharacters) return Status = FileStatusCode.RecordSizeViolation;   // '44' §1985:VII.4.5.4 GR10
+        string record = FitRecord(image, len, national);
+        if (MediumLength(record, national) != _lastLineBytes) return Status = FileStatusCode.RecordSizeViolation;   // '44': not the same size on the medium
+        if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;
+        return OverwriteInPlace(stream, _lastLineStart, record, national);   // '00': the record replaced, its size and its delimiter unchanged
     }
 
     /// <summary>§2023:14.9.35.4 GR16 — <i>"For a record sequential file, if the number of bytes in the data item
@@ -2172,12 +2271,10 @@ public sealed partial class SequentialConnector : FileConnector
         // The bytes of the record being replaced are the PHYSICAL record's (CurrentRecord), not LastReadLength, which a READ of a record
         // longer than the RECORD VARYING maximum caps at the maximum (the delivered length, kb/Work PB5480).
         if (len != CurrentRecord.Length) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR16
-        if (_lastReadBlockStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
-            return NotRewritableInPlace();
+        if (InPlaceStream(_lastReadBlockStart) is not { } stream) return NotRewritableInPlace();
         string record = FitRecord(image, len, national);
         if (RecordHasCharacterWithoutByteImage(record))
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' — the WRITE's rule (R47)
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
         if (_lastReadTableCount < 0) return OverwriteInPlace(stream, _lastReadBlockStart, record, national);
         RecordExtents? replacing = Framed(record, image, extents).Extents;
         RecordExtents kept = replacing is not null && replacing.Count == _lastReadTableCount
@@ -2200,8 +2297,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// length, so the physical byte span and the delimiter's position are unchanged.</para></summary>
     private string RewriteLine(string image, int len, bool national)
     {
-        if (_lastLineStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
-            return NotRewritableInPlace();
+        if (InPlaceStream(_lastLineStart) is not { } stream) return NotRewritableInPlace();
         if (_lastReadLinePartial) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR17 a)
         // b) and c) compare BYTES — the record's bytes ON THE MEDIUM against the bytes of the record it replaces in
         // place (DOC-A.1-115): under a one-byte encoding that is its length; a UTF-8 character may take two to four.
@@ -2213,23 +2309,29 @@ public sealed partial class SequentialConnector : FileConnector
         // GR17 d) routes through the SHARED set (kb/Work PB329): a REWRITE and a WRITE of the identical record
         // area reach the identical verdict (Annex A.1 item 115).
         if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;   // '71' GR17 d)
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
         // c) space-fills to the replaced record's byte length: one space per missing byte — the space is one byte in
         // every encoding, and a NATIONAL area's space is a two-char pair in the image but one UTF-8 byte on the medium.
-        int perByte = MediumEncoding is MediumEncoding.Utf8 && national ? CobolBits.BytesPerNational : 1;
+        int perByte = MediumEncoding is MediumEncoding.Utf8 && national ? NationalImage.BytesPerNational : 1;
         return OverwriteInPlace(stream, _lastLineStart, FitRecord(record, len + ((_lastLineBytes - bytes) * perByte), national), national);   // '00' GR17 c)
     }
 
     /// <summary>A REWRITE whose record cannot be overwritten in place — a stream that cannot seek or write, or no
-    /// record anchor — reports §2023:9.1.13.6 item 1's permanent error, so the program's FILE STATUS and declarative
+    /// record anchor — reports §2023:9.1.13.6 GR1's permanent error, so the program's FILE STATUS and declarative
     /// path observe it (never a silent no-op).</summary>
     private string NotRewritableInPlace() => Status = FileStatusCode.PermanentError;
+
+    /// <summary>The I-O reader's base stream when the record at <paramref name="anchor"/> can be overwritten in place — a
+    /// record anchor exists and the stream can seek and write — else <see langword="null"/>, which every REWRITE arm answers
+    /// with <see cref="NotRewritableInPlace"/> (kb/Work PB6528: the one guard the three arms ask, each at its own point in
+    /// its rule's order).</summary>
+    private Stream? InPlaceStream(long anchor) =>
+        anchor >= 0 && _reader is { BaseStream: { CanSeek: true, CanWrite: true } stream } ? stream : null;
 
     /// <summary>⛔ THE ONE IN-PLACE OVERWRITE — the record-sequential and the line-sequential REWRITE arms
     /// differ in the rules that VALIDATE the replacement (§2023:14.9.35.4 GR16/GR20 versus GR17 a)–d)) and not at
     /// all in what they then do to the physical file, so the release itself is written once (kb/Work PB753;
     /// it used to be two copies and only one of them could have been given the announcement below).
-    /// <para>The write goes through the I-O reader's own base stream (§2023:14.9.35 GR3 — a REWRITE replaces the
+    /// <para>The write goes through the I-O reader's own base stream (§2023:14.9.35.4 GR3 — a REWRITE replaces the
     /// record the last READ retrieved, through the one connector) and is FLUSHED, because §2023:14.9.35.4 GR4 says
     /// <i>"The successful execution of the REWRITE statement releases a logical record to the operating
     /// environment"</i>: the '00' this returns is a promise that the record is IN the physical file, not that
@@ -2247,6 +2349,8 @@ public sealed partial class SequentialConnector : FileConnector
     /// converted to the file's coded character set.</summary>
     private string OverwriteInPlace(Stream stream, long anchor, ReadOnlySpan<byte> framing, string content, bool national)
     {
+        // Every REWRITE arm's validation has run; the lock request is the last check (kb/Work PB2848), asked here once.
+        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53'
         // ⛔ The REWRITE arm's §2023:13.18.13.4 GR6 b boundary, for the same reason EmitRecord is the WRITE arm's:
         // `content` is the record's data in the NATIVE character set, and what goes on the medium is the file's
         // coded character set. Being the ONE in-place overwrite makes this the one place either arm converts.
@@ -2277,8 +2381,8 @@ public sealed partial class SequentialConnector : FileConnector
     /// <item>GR21 — the LAST twin, positioning at <i>"the record number of the last existing logical
     /// record"</i>.</item>
     /// </list>
-    /// GR1's open mode is §2023:9.1.13.7 item 7's '47' (<i>"a READ or START statement … not open in the input or I-O
-    /// mode"</i>); GR5's absent OPTIONAL file and both GR20/GR21 failure arms are §2023:9.1.13.5 item 3's '23', whose
+    /// GR1's open mode is §2023:9.1.13.7 GR7's '47' (<i>"a READ or START statement … not open in the input or I-O
+    /// mode"</i>); GR5's absent OPTIONAL file and both GR20/GR21 failure arms are §2023:9.1.13.5 GR3's '23', whose
     /// clause d) — <i>"a START statement is attempted on a sequential file that has no records or that does not
     /// support the ability to position at the specified record"</i> — is written for exactly this connector.
     /// <para>⛔ AN IMPLEMENTATION THAT CANNOT SEEK STILL OWES AN ANSWER, NEVER AN ABORT: that is the shape of
@@ -2290,7 +2394,7 @@ public sealed partial class SequentialConnector : FileConnector
         // The read-side medium boundary (ReadFailed): the scan below reads the medium. An unsuccessful START
         // invalidates the file position indicator (§2023:14.9.41.4 GR7), exactly as ReadFailed does for a READ.
         try { return StartFirstLastRecord(last); }
-        catch (IOException) { return Unsuccessful(FileStatusCode.PermanentError); }   // '30' §2023:9.1.13.6 item 1
+        catch (IOException) { return Unsuccessful(FileStatusCode.PermanentError); }   // '30' §2023:9.1.13.6 GR1
     }
 
     /// <summary>The body of <see cref="StartFirstLast"/>, inside its medium-boundary catch.</summary>
@@ -2317,6 +2421,7 @@ public sealed partial class SequentialConnector : FileConnector
         }
         if (foundStart < 0) { SeekToRecord(0, 0); return StartFail(); }   // no records exist — GR20/GR21
         SeekToRecord(foundStart, foundOrdinal - 1);
+        _startEstablished = true;   // §2023:14.9.30.4 GR21 b: the next READ, NEXT or PREVIOUS, delivers record foundOrdinal
         return StartPositioned();   // a successful START is a reposition: §2023:14.9.30.4 GR21's '46' poison clears
     }
 
@@ -2327,7 +2432,7 @@ public sealed partial class SequentialConnector : FileConnector
 
     /// <summary>Reposition the reader at <paramref name="byteOffset"/>, which shall be the START of a record,
     /// and reset every piece of derived read state so the next <see cref="Read"/> behaves as if the file had
-    /// been read up to that point: the logical offsets (both framings), the §2023:14.9.30 GR15 unread remainder, the
+    /// been read up to that point: the logical offsets (both framings), the §2023:14.9.30.4 GR15 unread remainder, the
     /// REWRITE byte anchors (a START is not a READ, so §2023:14.9.35's "record being replaced" no longer exists),
     /// the §2023:9.1.16 record ordinal, which becomes <paramref name="ordinalBefore"/> so the next record read is
     /// numbered correctly, and the physical file's release generation the emptied buffer now agrees with
@@ -2345,10 +2450,9 @@ public sealed partial class SequentialConnector : FileConnector
         _lastReadTableCount = -1;
         _lastLineStart = -1;
         _lastLineBytes = 0;
+        _lastLineCharacters = 0;
         _lastReadLinePartial = false;
         _readOrdinal = ordinalBefore;
+        _startEstablished = false;
     }
-
-    /// <summary>The AT END condition (ISO §2023:14.9.30): true only at end-of-file (status 10).</summary>
-    public bool AtEnd => Status == FileStatusCode.AtEnd;
 }

@@ -1,0 +1,140 @@
+{
+ "rule-id": "1985-FMT-XIII.3.7.2",
+ "rule-digest": "0d0b9edaab03",
+ "read": {
+  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
+  "slice": "1985-225",
+  "sources": {
+   "reader": "5a9a5081fd98f525724d661279d2eefc611f7634416a183f7004cb7a2c189f36",
+   "refuter": "d8c799eb0c8c8aa76f708fc95b9beea607641c8906d73f75946ee5ec0e314af0"
+  },
+  "imported": {
+   "reader": "77e67782d6fc58ffcd8a45d7176c94f7aa88da985adc522e719673c06440bb32",
+   "refuter": "7113d28b345bcc99f3e0a447bdb1e9a30b6c697ed0785bcf145b3d56621f0b39"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-FMT-XIII.3.7.2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 the compiler must accept {CONTROL IS | CONTROLS ARE} followed by either {data-name-1}... or FINAL [data-name-1]... (FINAL once and first; data-name-1 possibly qualified but, per the 1985 definition of data-name, never subscripted or reference-modified), and build the hierarchy FINAL > first data-name > ... > last data-name.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportControlClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ControlOperandRef; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenControlItemsDistinct; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateCobol85ControlName",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ControlOperandRef",
+    "switches": "EditionInfo.SubscriptedClauseOperands (Year == 2002): a subscripted operand is admitted only at 2002",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateCobol85ControlName",
+    "switches": "construct report-control-reference-modification-2002: a ref-modified control operand refused below 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses",
+    "switches": "DialectLevel >= 2002: written-reference uniqueness (2023 SR6); at 85 ScreenControlItemsDistinct asks the 1985 SR2 resolved-item test instead",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
+    "switches": "ControlOperandMayBeIndexDataItem (Year < 2002) passed to ControlOperandShapeViolation",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: reference modification of data-name-1 is refused at 85 (COBOL0900) and admitted from 2002; an index data item is admitted at 85; 85 tests distinct items, 2002+ distinct written references",
+  "witnesses-cover": "part: the witnesses cover FINAL-first and an index data item; CONTROLS ARE with qualified operands, the refusal of FINAL after a data-name or twice, the subscripted and ref-modified operands and the wrong IS/ARE pairing are not exercised",
+  "probes": [
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl1.cob",
+    "printed": "report: AAAA 11 / AAAA 11 / CF-Y / AAAA 22 / CF-Y / CF-X / BBAA 22 / CF-Y / CF-X / CF-F",
+    "expected": "CONTROLS ARE FINAL CX OF GRP CY: minor break on CY gives CF-Y, major break on CX gives CF-Y then CF-X, TERMINATE gives CF-Y, CF-X, CF-F"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl2.cob",
+    "printed": "same lines without CF-F",
+    "expected": "CONTROL CX IN GRP CY (no FINAL) accepted, same hierarchy"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl3.cob",
+    "printed": "four detail lines then CF-F",
+    "expected": "CONTROL IS FINAL alone accepted"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl4.cob",
+    "printed": "COBOL2421 FINAL is written after the data-name 'CX OF GRP'",
+    "expected": "refused: FINAL [data-name-1]... puts FINAL first"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl5.cob",
+    "printed": "COBOL2421 FINAL is written more than once",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl6.cob",
+    "printed": "COBOL1699 CONTROL operand 'WS-E (2)' is subscripted",
+    "expected": "refused: data-name may not be subscripted (§1985:III.2)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl7.cob",
+    "printed": "COBOL0900 a reference-modified control name requires COBOL-2002",
+    "expected": "refused: data-name may not be reference-modified (§1985:III.2)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl8.cob",
+    "printed": "COBOL5506 unexpected 'ARE'",
+    "expected": "refused: CONTROL pairs with IS only"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl9.cob",
+    "printed": "COBOL5506 unexpected 'IS'",
+    "expected": "refused: CONTROLS pairs with ARE only"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/ctl10.cob",
+    "printed": "COBOL1699 ... must identify a different data item (ISO §1985:XIII.3.7.3 SR2)",
+    "expected": "refused (SR2)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.7.2",
+    "check": "OK  §1985:XIII.3.7.2  (3.7.2 General Format)  the text is in the clause [quote: CONTROLS ARE FINAL data-name-1]"
+   },
+   {
+    "cite": "§1985:XIII.3.7.4 GR1",
+    "check": "OK  §1985:XIII.3.7.4 GR1  (3.7.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:III.2",
+    "check": "OK  §1985:III.2  (2. DEFINITIONS)  the text is in the clause [quote: must not be reference-modified, subscripted, or qualified unless specifically permitted]"
+   }
+  ],
+  "notes": "The grammar admits (FINAL | dataReference)+ and the binder refuses FINAL out of place (COBOL2421); the 1985 data-name definition is honoured by the subscript refusal and the version pass's ref-mod gate. Several messages cite 2023 clause numbers at --std 85, but each refusal is the one the 1985 text requires.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-FMT-XIII.3.7.2",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Probes at --std 85: cc1 CONTROLS FINAL, GRP, WN, WI (ARE omitted, a group, a signed scaled numeric and an index data item, comma separators) accepted, report AAAA 11 / AAAA 22 / CF-F; cc2 CONTROL FINAL (IS omitted) accepted, same. Refusals: cb1 CONTROL IS with no operand (COBOL0001), cb2 literal operand (COBOL5506), cb3 condition-name (COBOL0899 does not resolve to a data item), cb4 report-name, cb5 LINE-COUNTER, cb6 file-name (COBOL0899 each), cb7 FINAL after a data-name and repeated (COBOL2421), cb8 the clause written twice (COBOL2423). The reader's probes already covered subscript, ref-mod, IS/ARE pairing. The messages cite §2023 clause numbers at --std 85 (text blemish, same as the reader noted). cite.py: OK §1985:XIII.3.7.2 [CONTROLS ARE FINAL data-name-1]; OK §1985:XIII.3.7.3 SR1 [Data-name-1 may be qualified].",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

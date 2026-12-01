@@ -27,7 +27,7 @@ leads, the records and the ledger.
    `land_lane.py tick` ONCE (step 3's tick, taking the survey the review lane reads). Then run `python
    scripts/orchestrator/review_lane.py tick` ONCE (the same deterministic lane: it starts exactly what a supervisor tick
    would; on a survey older than `land_lane.SURVEY_MAX_AGE_MIN` it starts nothing and says so) and read `status` again. A CLEAN stamp makes the row WAITING TO LAND for step
-   3; a FINDINGS stamp makes it a DECISION row whose finisher the next wave plans (plan_wave.py). Never fix a finding
+   3; a FINDINGS stamp makes it a DECISION row whose finisher the review lane starts at once (review_lane.py, kb/Work PB6578), or the next wave plans (plan_wave.py) for the capped round. Never fix a finding
    here. By hold: reviewers that ended with no verdict at one head (STALLED at the ceiling, killed, a stalled model),
    or a findings file torn other than by a cut-off append: dispatch ONE read-only `cobol-reviewer` yourself (Agent
    tool, model opus) whose prompt gives the branch, its worktree, its tip, its report, the findings file (the
@@ -36,7 +36,10 @@ leads, the records and the ledger.
    replaced by one `-`; a torn one is mended first, by the remedy the hold names), the reviewer's own scratch directory (the findings file's name without `.jsonl`, `<coord>/scratch/review-<branch>/`: it creates it and keeps every probe and log it writes outside the worktree there, never in the session scratchpad, MANDATORY-PRACTICES P16), the reviewer label `enqueue-review-<branch>-r1`, the round, both stop files, and says: follow "The branch
    form" of `.claude/skills/review/SKILL.md`; a conflict finisher that ended with the head unchanged: read its report
    (`review_lane.py status` names its log), and either re-arm the branch (step 3, a stop resolved with no commit) or
-   send a finisher (step 4). Then `python scripts/orchestrator/review_lane.py collect <branch> ...` (until you collect, the
+   send a finisher (step 4); review FINDINGS finishers that ended twice with the head unchanged (the HOLD line says
+   "handed back"): dispatch nothing, since the next wave's planner plans that branch's finisher with the findings file the
+   HOLD line names (`prune_worktrees.findings_handed_back`, kb/Work PB6578); read the two finishers' reports (`status` names their logs)
+   and file what blocked them. Then `python scripts/orchestrator/review_lane.py collect <branch> ...` (until you collect, the
    lane starts no review of a held branch, so your reviewer is the only one of its round, even in the lane's own file once
    the operator has mended it, kb/Work PB4049). A branch whose
    lane attempt stopped `UNREVIEWED` (exit 11) reads STOPPED, not WAITING FOR REVIEW, so the lane does not review it:
@@ -56,7 +59,7 @@ leads, the records and the ledger.
      the PR has merged (`gh pr view <n> --json state,mergedAt`); until then it reads ENQUEUED (in the queue) or NOT
      QUEUED (not yet in it). The lane's QUEUE WATCH (kb/Work PB3527) follows it in: its line says the watch's state;
      past the grace it re-runs a stuck check, then closes, reopens and re-queues the pull request, then sends the
-     operator a mailbox question and stops (`ALERTED`) — never a finisher's, and nothing to do here but name an
+     running account's lane a mailbox question (kb/Work PB6094) and stops (`ALERTED`) — never a finisher's, and nothing to do here but name an
      ALERTED one in the handoff. Its leads go to step 5 and its record to step 6b.
    - `STOPPED`: `CONFLICT` (exit 4, bringing main in: the review lane already started its finisher and collected the
      attempt, kb/Work PB3608; read it in `review_lane.py status`, step 2), `UNTESTED` (exit 14: no recorded GREEN local gate covers the tip, kb/Work PB3612; a finisher gates it), `MERGE NOT COMPLETED, BRANCH-CARRIED` (exit 5:
@@ -76,12 +79,13 @@ leads, the records and the ledger.
      nothing is red, kb/Work PB3527, PB3662; or exit 13: another
      `land` of the branch holds the worktree's land lock, nothing ran and nothing is red, kb/Work PB3310; or exit 15,
      `PREDECESSOR QUEUED`: the branch merged a predecessor whose pull request is still open and carries its stamped DEVLOG
-     entry beside its own, nothing queued and nothing red, kb/Work PB3145) and
+     entry beside its own, nothing queued and nothing red, kb/Work PB3145; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
+     kb/Work PB6357) and
      `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 15 once no
-     open pull request owns a DEVLOG entry the branch carries).
+     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits).
      Nothing to do here.
    - `HALT` (exit 8, `QUEUE NOT ACTIVE`): the lane starts no landing until the operator runs `land_lane.py clear-halt`
-     once `ruleset.py check` reports ACTIVE; it already named it in the operator's mailbox. Land nothing another way:
+     once `ruleset.py check` reports ACTIVE; it already named it in the running account's mailbox (kb/Work PB6094). Land nothing another way:
      name it in the handoff.
    When steps 4 and 5 have handled them, `python scripts/orchestrator/land_lane.py collect <branch> ...` for every
    STOPPED and DONE branch this unit handled, so the next choice of unit does not count them again (next_unit.py rule
@@ -124,11 +128,12 @@ leads, the records and the ledger.
    finisher knows it (`landing_measure.py record --pr <n> --bounces <k> --bounce-causes
    cluster-defect|load-timing|conflict|infrastructure`).
 7. Render the ledger in the same turn: `python scripts/spec/gen_ledger.py --out '{COORD}\ledger.html'` (every figure on it
-   is computed; its trend series, `{COORD}\ledger-trend.json`, gains a point when GAP or the register's series moved, and
-   the checkout stays clean: kb/Work PB2426). You cannot PUBLISH it (a headless
+   is computed, per edition, from `edition_status.py`: kb/Work PB5994; the render writes only the page, so the checkout
+   stays clean). You cannot PUBLISH it (a headless
    session has no Artifact tool): the supervisor announces the owed publish after you end, and the attended session
    publishes `{COORD}\ledger.html` to the owner's artifact. Do not look for a way around that.
-8. Write the handoff (`landed`; the branches still pending, an ENQUEUED one with its PR number; `next_unit` null unless
+8. Write the handoff (`landed` is an object, `commits`, `gap_before`, `gap_after` and `devlog_entry`, and is omitted when
+   nothing landed; the branches still pending, an ENQUEUED one with its PR number; `next_unit` null unless
    you know better). ⛔ NEVER name `enqueue` as `next_unit` to wait for a pull request to merge, for the lane to land a
    branch, or for a review to finish (kb/Work PB4180): the landing lane and the review lane own all of that beside every
    unit, so an enqueue unit spent waiting is a whole Opus session that produces nothing while the waves and campaigns

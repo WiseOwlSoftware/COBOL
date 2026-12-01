@@ -1,0 +1,95 @@
+{
+ "rule-id": "1985-GR-IV.4.3.8.4.4-5",
+ "rule-digest": "be587a19be81",
+ "read": {
+  "pin": "6450516b5e6a2ed7b831a834d06b3e578d759c6b",
+  "slice": "1985-245",
+  "sources": {
+   "reader": "f0212a8cf5971d2ef5b9d0ec64dfecc6248e7d9ba1caf7c4f8af1a6a61f639bc",
+   "refuter": "86e402484d178ca7f6b2e4663730e3d9d688c365aee89683a16116d007aa470e"
+  },
+  "imported": {
+   "reader": "df046b25db7d8588884dfcbf7b862ace339b086fc73acd04611c56b3e52d5a38",
+   "refuter": "d01f05be2b3e865dfd871ef838173a0043e2394897093f3de19ebc9fa049e323"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-IV.4.3.8.4.4-5",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 a reference-modified operand is an elementary item without JUSTIFIED; a reference-modified function is class and category alphanumeric; a reference-modified data-name keeps the class and category of data-name-1 (alphabetic stays alphabetic, a group becomes an elementary alphanumeric) except that numeric, numeric edited and alphanumeric edited become alphanumeric, which governs MOVE (no editing, no decimal alignment, no justification, the Table of category bars), comparison (nonnumeric) and class tests.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#Category; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Kind; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ReceivingCategory; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#IsGroupPlace; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#IsStringVisitor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand",
+    "switches": "ClassConditionModel.RulesAt(DialectLevel): the 1985 class-condition operand rule set (NUMERIC not over an alphabetic item, COBOL6917) instead of the 2002+ set; the alphabetic fact it reads is the edition-agnostic MoveTable16.SenderPosition rider, so a refmod alphabetic slice is refused",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep -n -E 'Edition|CobolVersion|Std|Dialect|Construct' over Place.cs, MoveClassifier.cs, MoveTable16.cs, OperandText.cs found no edition test: the GR5 category reader RefModPlace.CategoryOf, the MOVE classifier and the comparison text predicate are one code for every edition; the only edition arm on the path is the class-condition rule set.",
+  "behaviour-differs-by-edition": "no: the category rewrite is the same at 85 and 2023 for every 1985 category (2023 adds national/boolean arms 1985 has no items for); probe rm5pos printed identical lines at --std 85 and --std 2023. Only the class-condition operand bars differ by edition (a separate rule).",
+  "witnesses-cover": "part: the witnesses exercise numeric refmod compared as characters and the NUMERIC test on an alphabetic slice; not exercised by them: JUSTIFIED dropped on a refmod receiver, numeric-edited and alphanumeric-edited receivers (no editing), group refmod as an elementary item, the MOVE category bars over an alphabetic slice, function refmod as alphanumeric (probed here).",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rm5pos.cob",
+    "printed": "J=[AB   ] JFULL=[   AB] NE=[12345 ] N3=[7  ] N3Z=[000] AE=[ABCD ] SN=[-005] G=[ABCD] N3ALPHA F ABALPHA T NECMP T NECMP0 F AB=[005  ] N2=[12] FN=[BCD  ] FNALPHA T FNNUM T (identical at --std 2023)",
+    "expected": "GR5: no JUSTIFIED (AB left), numeric/numeric-edited/alphanumeric-edited slices alphanumeric (no editing, integer moved as characters left-justified, ZERO as alphanumeric 000), sign separate position counted (GR1), function slice alphanumeric"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rm5neg1.cob",
+    "printed": "error COBOL0819: MOVE TO AB: a numeric or numeric-edited sending operand does not move to an alphabetic receiver",
+    "expected": "AB (1:3) is alphabetic (GR5); §1985:VI.6.19.4 GR3b bars a numeric data item moved to an alphabetic item"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rm5neg2.cob",
+    "printed": "error COBOL0819: an alphabetic sending operand does not move to a numeric or numeric-edited receiver",
+    "expected": "§1985:VI.6.19.4 GR3a bars an alphabetic item moved to a numeric item; the slice is alphabetic"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rm5neg3.cob",
+    "printed": "error COBOL0819: a noninteger numeric sending operand does not move to an alphabetic, alphanumeric or alphanumeric-edited receiver",
+    "expected": "N3 (1:3) is alphanumeric (GR5); §1985:VI.6.19.4 GR3c bars a noninteger literal to it"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb5881-refmod-alphabetic-numeric-test-85.cob",
+    "printed": "error COBOL6917: the NUMERIC class condition over 'AB' (§1985:VI.6.3.1.2)",
+    "expected": "refused: the slice is alphabetic"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.4.4 GR5",
+    "check": "OK  §1985:IV.4.3.8.4.4 GR5  (4.3.8.4.4 General Rules)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:VI.6.19.4 GR3",
+    "check": "OK  §1985:VI.6.19.4 GR3  (6.19.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:VI.6.19.4 GR3c",
+    "check": "OK  §1985:VI.6.19.4 GR3c  (6.19.4 General Rules)  the text is in GR3c"
+   }
+  ],
+  "notes": "RefModPlace.CategoryOf rewrites numeric and numeric-edited to alphanumeric and preserves every other category; alphanumeric edited has no PicCategory of its own and loses its edit mask through Table16Operand.Of(Place), and the alphabetic rider survives, which is exactly GR5's exception list. The refmod receiver is never a group and carries no JUSTIFIED (store through the slice place). Every probe matched the text.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-IV.4.3.8.4.4-5",
+  "refutation": "UPHELD",
+  "classes": "b,c,d,f",
+  "evidence": "Attacked the alphanumeric class of numeric, edited and group slices where a numeric operand is required, all at --std 85: E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-245/src/rf_add.cob (ADD N3(1:2)) COBOL0844; rf_compute.cob COBOL0844; rf_sign.cob (N3(1:3) POSITIVE) COBOL0844; rf_subscript.cob (TE(N3(3:1))) COBOL0844; rf_giving.cob (GIVING N3(1:3)) COBOL1675; rf_tally.cob (INSPECT TALLYING N3(1:3)) COBOL0847 citing §1985:IV.4.3.8.4.4 GR5; rf_goto.cob (GO TO DEPENDING ON N3(3:1)) COBOL2324; rf_nonint_group.cob (MOVE 1.5 TO G(1:3), a group slice is elementary alphanumeric) COBOL0819. Positive: rf_pos.cob printed N5=[00123] (group slice moved as elementary alphanumeric to numeric, not as a group move), CMP F, CMP2 F, CMP3 F (N3(1:3)=007 against N5=00007 compared nonnumerically), G(1:5) NUMERIC accepted over a group holding a signed item; rf_pos2.cob printed NE=[00007 ] (no editing), AJ=[AB   ] (A(5) JUSTIFIED RIGHT slice left-justified), ST4=[-] (trailing separate sign counted, GR1), SC=[12   ] (99PP slice), NV=[125  ] and NVN=[00125] (9V99 slice: no decimal alignment). Every result is what GR5 requires. cite: OK  §1985:IV.4.3.8.4.4 GR5  (4.3.8.4.4 General Rules)  the text is in GR5; OK  §1985:IV.4.3.3  (4.3.3 Concept of Classes of Data)  the text is in the clause.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -35,12 +35,12 @@ fileSection
     ;
 
 fileDescriptionEntry
-    : FD fileName fileDescriptionClauses? DOT dataDescriptionEntry*
+    : FD refFileName1=fileName fileDescriptionClauses? DOT dataDescriptionEntry*
     ;
 
 // SD entry — per §2023:13.4.6.3, only RECORD clause is permitted (not BLOCK, CODE-SET, etc.)
 sortMergeDescriptionEntry
-    : SD fileName sortMergeDescriptionClauses? DOT dataDescriptionEntry*
+    : SD refFileName1=fileName sortMergeDescriptionClauses? DOT dataDescriptionEntry*
     ;
 
 sortMergeDescriptionClauses
@@ -87,7 +87,8 @@ fileDescriptionClause
     | labelRecordsClause
     | dataRecordsClause
     | valueOfClause
-    | fileGlobalExternalClause
+    | externalClause   // §2023:13.4.5.2 prints `[ IS EXTERNAL [ AS literal-1 ] ]` and `[ IS GLOBAL ]` as two brackets:
+    | globalClause     // the ONE clause rules each, shared with the data description entry (kb/Work PB2724)
     | linageClause
     | reportClause
     | unrecognizedDataClause   // ⛔ LAST — refused BY NAME by ClosedFormatPass (COBOL1970)
@@ -109,26 +110,12 @@ formatClause
 
 // REPORT(S) clause (§2023:13.18.46): names the report(s) produced on this file by the Report Writer.
 reportClause
-    : (REPORT IS? | REPORTS ARE?) reportName+
-    ;
-
-// IS GLOBAL / IS EXTERNAL on an FD (§2023:13.18.27/§2023:13.18.22): GLOBAL makes the file-name and
-// record visible to contained programs; EXTERNAL shares the file across the run unit.
-// Parsed here; GLOBAL visibility is handled by nested-program name resolution.
-// ⛔ THE TWO ARMS ARE NOT SYMMETRIC, and writing them as one `(GLOBAL | EXTERNAL)` hid it (kb/Work PB511):
-// the file-description Formats 1/2/3 (§2023:13.4.5.2, rendered) print `[ IS EXTERNAL [ AS literal-1 ] ]` and
-// `[ IS GLOBAL ]` — the AS phrase rides EXTERNAL ONLY, because §2023:13.18.22.4 GR5 makes literal-1 the name of
-// the FILE CONNECTOR that is externalized to the operating environment and the GLOBAL clause (§2023:13.18.27)
-// has no such phrase at all. This is the FD arm of the one EXTERNAL clause; its data-description twin is
-// externalClause below, and both take the SHARED externalizedNamePhrase (PB303's one gate, one screen).
-fileGlobalExternalClause
-    : IS? GLOBAL
-    | IS? EXTERNAL externalizedNamePhrase?
+    : (REPORT IS? | REPORTS ARE?) refReportName1=reportName+
     ;
 
 // BLOCK CONTAINS clause (§2023:13.18.10)
 blockContainsClause
-    : BLOCK CONTAINS? integerOperand (TO integerOperand)? (CHARACTERS | RECORDS)?
+    : BLOCK CONTAINS? refIntegerOperand1=integerOperand (TO refIntegerOperand2=integerOperand)? (CHARACTERS | RECORDS)?
     ;
 
 // RECORD clause (§2023:13.18.43) — fixed-length, variable-length, or VARYING forms.
@@ -144,8 +131,8 @@ blockContainsClause
 // context-sensitive word outside its format "is treated as a user-defined word"), so `01 BYTES PIC X.`
 // stays legal COBOL-85 — the gate is on the CLAUSE, never on the word.
 recordClause
-    : RECORD CONTAINS? integerOperand (TO integerOperand)? (CHARACTERS | BYTES)?
-    | RECORD IS? VARYING IN? SIZE? (FROM? integerOperand)? (TO integerOperand)? (CHARACTERS | BYTES)? (DEPENDING ON? dataReference)?
+    : RECORD CONTAINS? refIntegerOperand1=integerOperand (TO refIntegerOperand2=integerOperand)? (CHARACTERS | BYTES)?
+    | RECORD IS? VARYING IN? SIZE? (FROM? refIntegerOperand3=integerOperand)? (TO refIntegerOperand4=integerOperand)? (CHARACTERS | BYTES)? (DEPENDING ON? refDataReference1=dataReference)?
     ;
 
 // CODE-SET clause (§2023:13.18.13.2 — the 2002 two-class format; kb/Work PB110): IS alphabet-name-1
@@ -153,7 +140,7 @@ recordClause
 // carries choice indicators, §2023:5.2.6.4; the binder enforces each class at most once). The '85 one-name form is
 // the first alternative's degenerate case.
 codeSetClause
-    : CODE_SET IS? cobolWord cobolWord?
+    : CODE_SET IS? refCobolWord1=cobolWord refCobolWord2=cobolWord?
     | CODE_SET codeSetForPhrase+
     ;
 
@@ -167,7 +154,7 @@ codeSetClause
 // ⚠ The COBOL-2002 gate keys on the SUBRULE (VersionConformancePass.VisitCodeSetClause reads
 // `ctx.codeSetForPhrase().Length`), never on `ctx.FOR()` — relaxing the word cannot switch the gate off.
 codeSetForPhrase
-    : FOR? (ALPHANUMERIC | NATIONAL) IS? cobolWord
+    : FOR? (ALPHANUMERIC | NATIONAL) IS? refCobolWord1=cobolWord
     ;
 
 // LABEL RECORDS clause — §1985:VII.3.6.2, verbatim: LABEL {RECORD IS | RECORDS ARE} {STANDARD | OMITTED}. An obsolete
@@ -182,7 +169,7 @@ labelRecordsClause
 // an obsolete COBOL-85 element, deleted from COBOL-2002 (COBOL0873). §1985:VII.3.5.3 SR1, each data-name-1 the name of
 // an 01 record description of the entry, is FileControlBinder.ScreenDataRecords (COBOL6849, kb/Work PB5070).
 dataRecordsClause
-    : DATA (RECORD IS? | RECORDS ARE?) cobolWord+
+    : DATA (RECORD IS? | RECORDS ARE?) refCobolWord1=cobolWord+
     ;
 
 // VALUE OF clause — §1985:VII.3.9.2: VALUE OF {implementor-name-1 IS {data-name-1 | literal-1}} …, an obsolete COBOL-85
@@ -192,31 +179,31 @@ dataRecordsClause
 // implementation does not check (any word is admitted: docs/CONFORMANCE.md 3.7); data-name-1's syntax rules
 // (§1985:VII.3.9.3 SR1, SR2) are FileControlBinder.CaptureValueOf and ResolveValueOfDataNames (COBOL6849).
 valueOfClause
-    : VALUE OF valueOfEntry+
+    : VALUE OF nnValueOfEntry1=valueOfEntry+
     ;
 
 valueOfEntry
-    : cobolWord IS? (literal | dataReference)
+    : nnCobolWord1=cobolWord IS? (literal | refDataReference1=dataReference)
     ;
 
 // LINAGE clause (ISO §2023:13.18.34) — page-based printing for sequential files
 linageClause
-    : LINAGE IS? (dataReference | integerLiteral) LINES?
+    : LINAGE IS? (refDataReference1=dataReference | integerLiteral) LINES?
       linageFootingPhrase?
       linageLinesAtTopPhrase?
       linageLinesAtBottomPhrase?
     ;
 
 linageFootingPhrase
-    : WITH? FOOTING AT? (dataReference | integerLiteral)
+    : WITH? FOOTING AT? (refDataReference1=dataReference | integerLiteral)
     ;
 
 linageLinesAtTopPhrase
-    : LINES? AT? TOP (dataReference | integerLiteral)
+    : LINES? AT? TOP (refDataReference1=dataReference | integerLiteral)
     ;
 
 linageLinesAtBottomPhrase
-    : LINES? AT? BOTTOM (dataReference | integerLiteral)
+    : LINES? AT? BOTTOM (refDataReference1=dataReference | integerLiteral)
     ;
 
 // ==========================================
@@ -256,7 +243,7 @@ linkageSection
 // (NATIONAL at COBOL-85) is still a name. The report group description entry asks the same predicate of its own clause
 // list (CobolReportWriter.g4 reportGroupEntry, kb/Work PB4889).
 dataDescriptionEntry
-    : levelNumber ({entryNameHere(RULE_dataDescriptionBody)}? dataName)? dataDescriptionBody DOT
+    : levelNumber ({entryNameHere(RULE_dataDescriptionBody)}? defDataName1=dataName)? dataDescriptionBody DOT
     ;
 
 levelNumber
@@ -267,8 +254,8 @@ dataName
     // The trailing action records the declared name for keywordContinuesHere() (kb/Work PB805/PB655): a word
     // §2023:8.9 leaves free at this edition that the program DECLARES is a user word in every operand list; one it
     // does not declare keeps its keyword reading. Actions never run during prediction.
-    : ( cobolWord
-    | FILLER
+    : ( nameCobolWord1=cobolWord
+    | nnFiller1=FILLER
     // kb/Work PB137/PB655: a reservation-gated word is never a cobolWord (so operand lists cannot absorb the
     // bare facility verbs), but a DECLARATION naming one must still PARSE — where §2023:8.9 reserves it so the
     // funnel's targeted COBOL0901 can NAME the word instead of a generic parse error (the user-word-commit
@@ -281,9 +268,9 @@ dataName
     // ⛔ noHeaderWrittenHere (kb/Work PB4706): the gated word before SECTION or DIVISION writes a header, and no format
     // follows a data-name with either, so `01` with its period forgotten, then `LOCAL-STORAGE SECTION.`, stops at the
     // word as the missing period rather than naming an entry after it.
-    // ⛔ NO PROCEDURE ALTERNATIVE (kb/Work PB4706): §2023:8.9 reserves PROCEDURE at every edition, so §2023:8.3.2.1 1) keeps it out of
+    // ⛔ NO PROCEDURE ALTERNATIVE (kb/Work PB4706): §2023:8.9 reserves PROCEDURE at every edition, so §2023:8.3.2.1 SR1 keeps it out of
     // this slot. NC205A names no item PROCEDURE: its `77 PROCEDURE` continues on the next line as `DIVISION`, one word.
-    | {noHeaderWrittenHere()}? reservedGatedWord
+    | {noHeaderWrittenHere()}? nameReservedGatedWord1=reservedGatedWord
       ) { declareName(TokenStream.LT(-1)); }
     ;
 
@@ -308,7 +295,7 @@ dataDescriptionBody
 // optional words are "shown in uppercase and not underlined in general formats" and "may be written to add clarity"). No alternative of constantValue begins with a word the clause list or FROM can
 // begin with (FROM and RECORD are reserved), so the bare operand stays LL-disjoint from `CONSTANT RECORD`.
 constantEntryBody
-    : CONSTANT (IS? GLOBAL)? (AS? constantValue | FROM cobolWord)
+    : CONSTANT globalClause? (AS? constantValue | FROM nnCobolWord1=cobolWord)
     ;
 
 // The constant entry as a REPORT SECTION entry (kb/Work PB1226): §2023:13.8.2's brace group
@@ -319,7 +306,7 @@ constantEntryBody
 // ONE body rule (constantEntryBody), ONE binder (ConstantEntryBinder.BindConstantEntry), ONE version gate
 // (VersionConformancePass.VisitConstantEntryBody): the report section adds a host, never a second constant form.
 constantEntry
-    : levelNumber dataName? constantEntryBody DOT
+    : levelNumber defDataName1=dataName? constantEntryBody DOT
     ;
 
 // The AS operand (§2023:13.10.2). LENGTH OF and BYTE-LENGTH OF are listed FIRST so they win over arithmeticExpression's
@@ -332,8 +319,8 @@ constantEntry
 // not underline it, kb/Work PB1225): `LENGTH W` and `BYTE-LENGTH W` are no arithmetic expression, so the omission is
 // unambiguous.
 constantValue
-    : LENGTH OF? dataReference
-    | constantByteLengthWord OF? dataReference
+    : LENGTH OF? refDataReference1=dataReference
+    | constantByteLengthWord OF? refDataReference2=dataReference
     | nonNumericLiteral
     | arithmeticExpression
     ;
@@ -421,12 +408,12 @@ alignedClause
 // OTHER leads so ANTLR's first-match cannot route it into the conditionName slot (OTHER is reserved at every
 // edition and is not cobolWord-admitted, so this is belt-and-braces, not load-bearing).
 selectWhenClause
-    : SELECT WHEN (OTHER | conditionName)
+    : SELECT WHEN (nnOther1=OTHER | refConditionName1=conditionName)
     ;
 
 // condition-name-1 of the SELECT WHEN clause (§2023:13.18.51.2) — a user-defined word, the level-88 name slot.
 conditionName
-    : cobolWord
+    : nameCobolWord1=cobolWord
     ;
 
 // GROUP-USAGE clause (COBOL-2002 §2023:13.18.29): the group item is treated as an elementary item of usage bit /
@@ -437,7 +424,7 @@ groupUsageClause
     : GROUP_USAGE IS? (BIT | NATIONAL)
     ;
 
-// EXTERNAL clause (§2023:13.18.22) — shared storage across run unit
+// PROPERTY clause (§2023:13.18.42): the data item is a property of the object, with generated GET and/or SET methods
 propertyClause
     : PROPERTY (WITH? NO (GET | SET))? (IS? FINAL)?   // §2023:13.18.42.2 :21146-21148 (WITH optional per the IS?-style tolerance)
     ;
@@ -447,7 +434,7 @@ propertyClause
 // IS is NOT underlined (an optional word, §2023:8.3.2.4.3); EXTERNAL and AS are. The data-description Format 1
 // (§2023:13.16.2) and the file-description Formats 1/2/3 (§2023:13.4.5.2) print the SAME slot as
 // `[ IS EXTERNAL [ AS literal-1 ] ]`, so the phrase belongs to BOTH surfaces — see
-// fileGlobalExternalClause above, which is this clause's other arm (kb/Work PB511).
+// fileDescriptionClause, which references THIS rule (kb/Work PB511, PB2724: the AS asymmetry a fused FD rule once hid).
 // ⚠ `AS literal-1` is the SHARED externalizedNamePhrase, never a local `AS literal` of its own: PB303's
 // landing made that rule the ONE surface and VersionConformancePass ParseArm.VisitExternalizedNamePhrase the
 // ONE COBOL-2002 introduction gate (the construct catalogue externalized-name-as-2002), so a new AS site is gated by
@@ -466,7 +453,7 @@ basedClause
 // CONSTANT RECORD clause (COBOL-2014 §2023:13.18.15) — identifies a STRUCTURED CONSTANT: the record's content is
 // its normal initial content (§2023:13.18.15.4 GR1 — as though INITIALIZE … WITH FILLER ALL TO VALUE THEN TO
 // DEFAULT), and neither the record nor any subordinate may be a receiving operand (SR2 → COBOL1548 at
-// bind). Structural SRs (§2023:13.18.15 SR1 WS/LS-only; §2023:13.16.3 SR3/SR6/SR13) bind-check in DataBinder.
+// bind). Structural SRs (§2023:13.18.15.3 SR1 WS/LS-only; §2023:13.16.3 SR3/SR6/SR13) bind-check in DataBinder.
 constantRecordClause
     : CONSTANT RECORD   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitConstantRecordClause
     ;
@@ -492,18 +479,22 @@ anyLengthClause
 // conforming source. DYNAMIC stays the required anchor and heads no other data-description clause, so the
 // relaxation adds no ambiguity; the COBOL-2014 gate keys on the CLAUSE context, not on the word.
 dynamicLengthClause
-    : DYNAMIC LENGTH? cobolWord? (LIMIT IS? integerOperand)?
+    : DYNAMIC LENGTH? refCobolWord1=cobolWord? (LIMIT IS? refIntegerOperand1=integerOperand)?
     ;
 
-// GLOBAL clause (§2023:13.18.27) — visible to contained programs
+// GLOBAL clause (§2023:13.18.27) — visible to contained programs. ⛔ THE ONE SPELLING (kb/Work PB2724): §2023:13.18.27.3 SR1's
+// entries reference this rule — the constant entry (constantEntryBody), the data description entry (dataDescriptionClause),
+// the screen description entry (screenClause), the file description entry (fileDescriptionClause) and the report
+// description entry (reportDescriptionClause) — so a reader asks the HOST rule, never a second GLOBAL spelling
+// (OoDefinitionRules.GlobalClauseSites, held equal to this rule's hosts by OoDefinitionRulesDriftTests).
 globalClause
     : IS? GLOBAL
     ;
 
-// TYPE clause (ISO §2023:13.18.57; the TYPEDEF clause it names is §2023:13.18.58): PROVISIONAL COBOL-2002 edge — the former {is2023()}? gate was
-// PROVABLY wrong (ISO-validation, DEVLOG 582: TYPEDEF has ~33 hits in the 2023 spec body yet ZERO Annex E
-// 2014→2023 change rows ⇒ it predates 2023). The 2002-vs-2014 refinement is blocked on the older standards
-// (roadmap decision 1 provisional policy; tests/version-matrix/constructs/ row type-clause-2002).
+// TYPE clause (ISO §2023:13.18.57; the TYPEDEF clause it names is §2023:13.18.58): a COBOL-2002 introduction, the edge
+// quoted from the edition texts (kb/Work PB3965): §2002:13.16.55 and §2002:F.2 item 137 introduce TYPE and TYPEDEF, and the
+// 1985 TYPE clause is the report writer's alone (§1985:XIII.3.20.1). The former {is2023()}? gate was wrong (DEVLOG 582;
+// tests/version-matrix/constructs/ row type-clause-2002).
 // ⛔ THE OPTIONAL WORD IS `TO`, NOT `IS` (kb/Work PB889). §2023:13.18.57.2 Format 1 prints `TYPE TO type-name-1` with TYPE
 // underlined and TO not (rendered PDF page 524, printed folio 494) — §2023:5.2.3 makes an un-underlined uppercase word an
 // OPTIONAL word. The rule used to read `TYPE IS? IDENTIFIER`, so the standard's own spelling `TYPE TO T` was rejected
@@ -511,12 +502,12 @@ globalClause
 // group TYPE clause, CobolReportWriter.g4), not this one's.
 // ⛔ type-name-1 IS A cobolWord, NEVER A BARE IDENTIFIER (kb/Work PB2721). A type-name is a user-defined word
 // (§2023:8.3.2.2), declared through `dataName` — which is cobolWord — so its REFERENCE slot must admit the same word set.
-// The rule used to read `TYPE TO? IDENTIFIER`, and a type-name that is a §2023:8.10 context-sensitive word (§2023:8.3.2.1 3):
+// The rule used to read `TYPE TO? IDENTIFIER`, and a type-name that is a §2023:8.10 context-sensitive word (§2023:8.3.2.1 SR3):
 // "Context-sensitive words may be used as user-defined words … in contexts other than the language construct in
 // which they are defined") was declared cleanly by `01 CAPACITY TYPEDEF …` and then refused by `TYPE CAPACITY`
 // (COBOL0001), because CAPACITY has a lexer token. UserWordSlotDriftTests holds every name slot to cobolWord.
 typeClause
-    : TYPE TO? cobolWord   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitTypeClause (rearch 14g.2)
+    : TYPE TO? refCobolWord1=cobolWord   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitTypeClause (rearch 14g.2)
     ;
 
 // TYPEDEF clause (ISO §2023:13.18.58, COBOL-2002; data-model D17) — marks this data description entry as a TYPE
@@ -531,11 +522,11 @@ typedefClause
 // EXTERNAL/GLOBAL/REDEFINES/SELECT WHEN; subordinate levels renumber). §2023:13.16.3 SR12 composes it only with
 // CONSTANT RECORD / entry-name / EXTERNAL / GLOBAL / level-number / OCCURS — enforced at bind (COBOL1555).
 // The target may be QUALIFIED (OF/IN — data-name-1 is an ordinary data-name reference) but never subscripted
-// (§2023:13.18.49 SR1 — data-name-1 shall not be subject to any OCCURS clause). LL-disjoint from every other
+// (§2023:13.18.49.3 SR1 — data-name-1 shall not be subject to any OCCURS clause). LL-disjoint from every other
 // dataDescriptionClause (unique leading token SAME; the I-O-CONTROL sameArea rule is a different context).
-// Expansion rides the ONE TYPEDEF clone machinery (DataBinder.ExpandSameAs → CloneItem; data-model D17).
+// Expansion rides the ONE TYPEDEF clone machinery (TypeExpansion.ExpandSameAs → CloneItem; data-model D17).
 sameAsClause
-    : SAME AS cobolWord ((OF | IN) cobolWord)*   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitSameAsClause (recognition; the typedefClause pattern)
+    : SAME AS refCobolWord1=cobolWord ((OF | IN) qualCobolWord1=cobolWord)*   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitSameAsClause (recognition; the typedefClause pattern)
     ;
 
 // PIC Clause — PIC/PICTURE triggers PICMODE in the lexer, which emits a single PIC_STRING token after the one
@@ -557,7 +548,7 @@ pictureClause
 // required IS this rule used to demand before locale-name-1 rejected legal source (kb/Work PB114). A superset
 // parse admits editingPhrase* alongside; format 2 has no EDITING phrase and the binder diagnoses the pairing.
 pictureLocalePhrase
-    : {pictureLocaleAhead()}? formatWord (IS? cobolWord)? SIZE IS? integerOperand   // LOCALE = formatWord (kb/Work PB764)
+    : {pictureLocaleAhead()}? formatWord (IS? refCobolWord1=cobolWord)? SIZE IS? refIntegerOperand1=integerOperand   // LOCALE = formatWord (kb/Work PB764)
     ;
 
 // EDITING character-1 { IS literal-1 | FOR { NEGATIVE/POSITIVE choice } } (ISO §2023:13.18.40.2 Format 1). `IS` is
@@ -569,7 +560,7 @@ pictureLocalePhrase
 // canonical PDF, printed page 441 — is `EDITING character-1 { IS literal-1 | FOR { … } }`: character-1 carries
 // no quotation marks and is named character-1, exactly as character-string-1 is, while literal-1/-2/-3 are named
 // as literals. SR8 types it as "any basic letter in the COBOL character set", §2023:13.18.40.4 GR14 ("Character-1 in
-// character-string-1 represents a character position") and §2023:13.18.40.5 rule 3 make it a PICTURE SYMBOL occurring
+// character-string-1 represents a character position") and §2023:13.18.40.5 GR3 make it a PICTURE SYMBOL occurring
 // in character-string-1, and SR9 — the rule that types the phrase's literals — enumerates only literal-1,
 // literal-2 and literal-3. This rule used to demand a quoted literal there, so EVERY conforming EDITING phrase
 // was a parse error and the SR8/SR10/SR11 checks were reachable only through a spelling the standard does not
@@ -585,7 +576,7 @@ pictureLocalePhrase
 // literal) and keeps its own spelling above: the two kinds are separate rules so they can never again be
 // widened or narrowed together by accident.
 editingPhrase
-    : EDITING ( cobolWord | literal ) ( IS? editingLiteral | FOR editingForPhrase )
+    : EDITING ( nnCobolWord1=cobolWord | literal ) ( IS? editingLiteral | FOR editingForPhrase )
     ;
 
 editingForPhrase
@@ -696,8 +687,8 @@ usageKeyword
     | NATIONAL
     | BIT
     | dataPointerUsage       // USAGE POINTER [[TO] type-name] (§2023:13.18.60.2; the operand makes a RESTRICTED data-pointer, GR23; TO is optional, kb/Work PB848)
-    | programPointerUsage    // USAGE PROGRAM-POINTER [[TO] prototype] (§2023:13.18.60 GR24/GR25, 2002) — introduction-gated post-bind (VersionConformancePass UsageConstructId)
-    | functionPointerUsage   // USAGE FUNCTION-POINTER [TO] prototype (§2023:13.18.60 GR26, 2014) — the operand is MANDATORY, screened in DataBinder (COBOL1958)
+    | programPointerUsage    // USAGE PROGRAM-POINTER [[TO] prototype] (§2023:13.18.60.4 GR24/GR25, 2002) — introduction-gated post-bind (VersionConformancePass UsageConstructId)
+    | functionPointerUsage   // USAGE FUNCTION-POINTER [TO] prototype (§2023:13.18.60.4 GR26, 2014) — the operand is MANDATORY, screened in DataBinder (COBOL1958)
     | objectReferenceUsage   // USAGE OBJECT REFERENCE [class] (OO/2002) — introduction-gated at BIND time (PicInfo.ParseUsage → ConstructRegistry.Check), like NATIONAL/BIT/POINTER above
     ;
 
@@ -724,7 +715,7 @@ usageKeyword
 // is COMPUTED from the generated ATN, never a hand list, and a clause added to a closed format is excluded
 // automatically. ⛔ Never the context-free FOLLOW(usageKeyword) (kb/Work PB4235): the usage clause is also a clause
 // of the screen and report group entries, and that union refused AUTO, BELL, SECURE and the other §2023:8.10 screen
-// words — user-defined words outside the screen description entry (§2023:8.3.2.1 3)) — as a data entry's type-name.
+// words — user-defined words outside the screen description entry (§2023:8.3.2.1 SR3) — as a data entry's type-name.
 // ⛔ The optional operand must stay each rule's LAST element: the predicate reads the rule's end as the slot's
 // exit (PointerUsageOperandDriftTests holds the shape). With TO written, the word IS the operand; the predicate
 // guards only the TO-less arm.
@@ -735,19 +726,19 @@ usageKeyword
 // POINTER: the operand declares a RESTRICTED data-pointer, §2023:13.18.60.4 GR23 ("If type-name-1 is specified, this
 // data item is a restricted data-pointer"); §2023:13.18.60.3 SR18 requires the SUBJECT to carry TYPEDEF (binder).
 dataPointerUsage
-    : POINTER (TO cobolWord | {pointerOperandHere()}? cobolWord)?
+    : POINTER (TO refCobolWord1=cobolWord | {pointerOperandHere()}? refCobolWord2=cobolWord)?
     ;
 
 // PROGRAM-POINTER: a program-pointer data item (GR24); the operand declares a RESTRICTED program-pointer (GR25 —
 // only NULL or a same-signature program's address); §2023:13.18.60.3 SR19 requires TYPEDEF on the subject (binder).
 programPointerUsage
-    : PROGRAM_POINTER (TO cobolWord | {pointerOperandHere()}? cobolWord)?
+    : PROGRAM_POINTER (TO refCobolWord1=cobolWord | {pointerOperandHere()}? refCobolWord2=cobolWord)?
     ;
 
 // FUNCTION-POINTER: the operand is MANDATORY (unbracketed on folio 503; GR26 takes every function-pointer's
 // signature restriction from it) — the superset `?` parses its omission so the binder can name the rule.
 functionPointerUsage
-    : FUNCTION_POINTER (TO cobolWord | {pointerOperandHere()}? cobolWord)?
+    : FUNCTION_POINTER (TO refCobolWord1=cobolWord | {pointerOperandHere()}? refCobolWord2=cobolWord)?
     ;
 
 // SIGNED / UNSIGNED — ISO §2023:13.18.60.2 prints `{ SIGNED | UNSIGNED }` after BINARY-CHAR, BINARY-SHORT, BINARY-LONG
@@ -769,11 +760,11 @@ occursClause
     // that order; `occursDynamicPhrase*` parses any sequence and the binder refuses a repeated or reordered phrase
     // (COBOL2789). The grammar audit reads the next line and reports those words as DECIDED (kb/Work PB2024):
     // audit:repeated-word CAPACITY FROM TO INITIALIZED decided-by DataBinder.NarrowToDataDivisionFormats
-    : OCCURS integerOperand (TO integerOperand)? timesKeyword?
-      (DEPENDING ON? dataReference)?
-      occursStepPhrase?
+    : OCCURS refIntegerOperand1=integerOperand (TO refIntegerOperand2=integerOperand)? timesKeyword?
+      (DEPENDING ON? refDataReference1=dataReference)?
+      nnOccursStepPhrase1=occursStepPhrase?
       occursKeyClause*
-      (INDEXED BY? indexNameList)?
+      (INDEXED BY? defIndexNameList1=indexNameList)?
     // Format 4 — a DYNAMIC-capacity table (ISO §2023:13.18.38 Format 4, COBOL-2014; D9). LL-disjoint from Format 1/2
     // on the token after OCCURS (DYNAMIC is not an integerLiteral). occursDynamicPhrase* is a SUPERSET parse: the
     // printed once-each, CAPACITY-FROM-TO-INITIALIZED order (§2023:13.18.38.2 with §2023:5.2.1) is enforced at bind time
@@ -781,7 +772,7 @@ occursClause
     // The Format 1/2 alternative above is likewise the union of Formats 1, 2 and 3; the same binder site narrows a
     // data description entry to Formats 1 and 2, and ReportSectionBinder.cs#ReportOccursOf a report group entry to
     // Format 3. Edition-gated so a pre-2014 probe upgrades to COBOL0900.
-    | OCCURS DYNAMIC occursDynamicPhrase* occursKeyClause* (INDEXED BY? indexNameList)?   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitOccursClause (rearch 14g.3)
+    | OCCURS DYNAMIC occursDynamicPhrase* occursKeyClause* (INDEXED BY? defIndexNameList2=indexNameList)?   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitOccursClause (rearch 14g.3)
     ;
 
 // The INDEXED BY phrase's index-names (§2023:13.18.38.2, every format: `[ INDEXED BY { index-name-1 } … ]`). Each is a
@@ -791,32 +782,32 @@ occursClause
 // `INDEXED BY IX OF G` compiled clean and declared an index named IXOFG (the PB1281 REDEFINES glue, unswept). A
 // qualifier or subscript is now what the general format makes it, a syntax error. The comma is the §2023:8.3.5 separator.
 indexNameList
-    : cobolWord (COMMA? cobolWord)*
+    : defCobolWord1=cobolWord (COMMA? defCobolWord2=cobolWord)*
     ;
 
 // OCCURS … STEP integer-3 — the REPORT-WRITER format's own phrase (ISO §2023:13.18.38.2 Format 3:
 // `OCCURS [ integer-1 TO ] integer-2 TIMES [ DEPENDING ON data-name-1 ] [ STEP integer-3 ]`, verified against the
 // printed general-format diagram). Without it a conforming repeating report entry died at the word STEP.
 // STEP is a §2023:8.10 CONTEXT-SENSITIVE word ("OCCURS clause"), NEVER reserved at any edition, so it gets NO lexer
-// token — a token would have to join `_dataNameTokens` to keep `STEP (1)` subscripting a user item named STEP, and
+// token — a token would have to join `DataNameTokens` to keep `STEP (1)` subscripting a user item named STEP, and
 // that set is generated from the §2023:8.9 RESERVED word table. It is therefore read as TEXT, the LOCALE / ATTRIBUTE
 // precedent (`pictureLocaleAhead`). Not edition-gated: the phrase is legal only in a report group description
 // entry, which the binder enforces (DataBinder.Odo.cs#NarrowToDataDivisionFormats refuses it in a data description
 // entry, COBOL2789; §2023:13.18.38.2 — the TO/DEPENDING/STEP shape is Format 3), and no other clause
 // can begin with a user word here, so there is no earlier-edition reading to protect.
 occursStepPhrase
-    : {occursStepAhead()}? cobolWord integerOperand
+    : {occursStepAhead()}? nnCobolWord1=cobolWord refIntegerOperand1=integerOperand
     ;
 
 occursDynamicPhrase
-    : CAPACITY IN? dataReference   // CAPACITY IN data-name-3 (the current-capacity register, §2023:13.18.38 GR15)
-    | FROM integerOperand         // integer-4 — the minimum / initial capacity (GR16)
-    | TO integerOperand           // integer-5 — the expected capacity (GR17)
+    : CAPACITY IN? defDataReference1=dataReference   // CAPACITY IN data-name-3 (the current-capacity register, §2023:13.18.38.4 GR15)
+    | FROM refIntegerOperand1=integerOperand         // integer-4 — the minimum / initial capacity (GR16)
+    | TO refIntegerOperand2=integerOperand           // integer-5 — the expected capacity (GR17)
     | INITIALIZED                 // seed new occurrences per §2023:8.5.1.9.5
     ;
 
 occursKeyClause
-    : (ASCENDING | DESCENDING) KEY? IS? dataReference+
+    : (ASCENDING | DESCENDING) KEY? IS? refDataReference1=dataReference+
     ;
 
 timesKeyword
@@ -825,12 +816,12 @@ timesKeyword
 
 // REDEFINES Clause
 redefinesClause
-    : REDEFINES dataReference
+    : REDEFINES refDataReference1=dataReference
     ;
 
 // RENAMES (Level 66)
 renamesClause
-    : RENAMES dataReference ((THRU | THROUGH) dataReference)?
+    : RENAMES refDataReference1=dataReference ((THRU | THROUGH) refDataReference2=dataReference)?
     ;
 
 // VALUE Clause — IS is optional noise word
@@ -879,7 +870,7 @@ valueClause
       // PB3751; the IN-less spelling is pinned by the pb983_range_alphabet_in_optional golden and
       // TrailingInPhraseDriftTests):
       // audit:optional-word IN decided-by DataBinder.RangeAlphabetPhraseOf
-      (IN cobolWord)?
+      (IN refCobolWord1=cobolWord)?
       valueClauseFalsePhrase?
       // Format 5 (content-validation-entry, ISO §2023:13.18.63.2) — the DECLINED A.4.14 tail
       // `[IS|ARE] {INVALID|VALID} [WHEN condition-1]`, refused by name with COBOL1708 at bind. Written as
@@ -910,16 +901,16 @@ valueClauseFalsePhrase
 // One Format-2 table phrase: a literal list, then FROM (subscript-1 …) [TO (subscript-2 …)]. The subscripts are
 // integer literals (SR19), one per OCCURS dimension (SR20/SR21) — validated at bind (COBOL1585-1590).
 // ⛔ THE SUBSCRIPTS ARE `signedIntegerLiteral`, NOT `integerLiteral` (kb/Work PB553). §2023:13.18.63.2 Format 2
-// prints these slots as `subscript-1` / `subscript-2`, NOT as `integer-n`, so §2023:5.5 1)'s unsigned-and-nonzero
+// prints these slots as `subscript-1` / `subscript-2`, NOT as `integer-n`, so §2023:5.5 SR1's unsigned-and-nonzero
 // default does not reach them; §2023:13.18.63.3 SR19 — "Subscript-1 and subscript-2 shall be integer numeric
-// literals" — routes through §2023:5.5 2) a) to §2023:8.3.3.3.2, which admits a leading sign. `FROM (+1) TO (+3)` is
+// literals" — routes through §2023:5.5 SR2a to §2023:8.3.3.3.2, which admits a leading sign. `FROM (+1) TO (+3)` is
 // therefore conforming source and used to be `error COBOL0001: unexpected '+'`. A NEGATIVE or zero subscript
 // still fails, but by §2023:8.4.2.3.4 GR2 ("The value of a subscript shall be a positive integer") through the
 // existing SR20/SR21 range screen's named COBOL1586/1587 — never as a parse error.
 valueClauseTablePhrase
     : valueClauseOperand (COMMA? valueClauseOperand)*
-      FROM LPAREN valueTableSubscript (COMMA? valueTableSubscript)* RPAREN
-      (TO LPAREN valueTableSubscript (COMMA? valueTableSubscript)* RPAREN)?
+      FROM LPAREN refValueTableSubscript1=valueTableSubscript (COMMA? refValueTableSubscript2=valueTableSubscript)* RPAREN
+      (TO LPAREN refValueTableSubscript3=valueTableSubscript (COMMA? refValueTableSubscript4=valueTableSubscript)* RPAREN)?
     ;
 
 // ⛔ subscript-1 / subscript-2 IS A LITERAL POSITION, SO AN INTEGER CONSTANT-NAME STANDS THERE (kb/Work PB780).
@@ -931,7 +922,7 @@ valueClauseTablePhrase
 // (DiagnosticCatalog.ConstantEntryRule, COBOL1547).
 valueTableSubscript
     : signedIntegerLiteral
-    | cobolWord
+    | refCobolWord1=cobolWord
     ;
 
 valueItem

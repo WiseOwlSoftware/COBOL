@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.31.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5162 - the 1989 ORD function asks for CLASS
       *> alphanumeric, which holds the numeric edited category.
@@ -30,15 +29,19 @@
        01 Z1 PIC Z.
        01 Z2 PIC *.
        01 Z3 PIC Z.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 7 TO Z1.
            MOVE 0 TO Z2.
            MOVE 0 TO Z3.
            COMPUTE N = FUNCTION ORD (Z1).
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            COMPUTE N = FUNCTION ORD (Z2).
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            COMPUTE N = FUNCTION ORD (Z3).
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.

@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -40,7 +40,7 @@ using Core = CobolParserCore;
 /// that a format specifies a literal of the class and category of constant-name-1" — and §2023:13.10.4 GR1 — "as if
 /// literal-1 or the text represented by compilation-variable-name-1 were written where constant-name-1 is written".
 /// The caller hands the screen the constant reading of its own phase (<see cref="ConstantReading"/>: the data bind's
-/// <c>DataBinder.ReadConstant</c>, or <see cref="PreBindConstants.Read"/> before it), and the constant's literal is
+/// <c>DataBinder.ReadConstant</c>, or <c>PreBindConstants.Identify</c> before it), and the constant's literal is
 /// then held to the SAME rules as a written one — its class (alphanumeric or national), the zero-length exclusion and
 /// the formation rule — so a constant-name is never a second path with rules of its own.</para>
 /// </summary>
@@ -51,13 +51,28 @@ internal static class ExternalizedName
         phrase.literal()?.GetText() ?? phrase.cobolWord().GetText();
 
     /// <summary>The value an AS phrase gives, WITHOUT diagnosing — for a reader that must know the externalized name
-    /// but is not the phrase's screen (IdentityScope, kb/Work PB974). Null for any operand <see cref="Screen"/>
+    /// but is not the phrase's screen (RepositoryScope, kb/Work PB974). Null for any operand <see cref="Screen"/>
     /// would reject, so both agree on which names exist. <paramref name="dialectLevel"/> is the edition's year, whose
     /// spelling the name is formed in (kb/Work PB2840), as the screen forms it.</summary>
-    public static string? Peek(Core.ExternalizedNamePhraseContext phrase, Func<string, ConstantReading> constants,
+    public static string? Peek(Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants,
         int dialectLevel) =>
         Screen(phrase, constants, new EditionContext(dialectLevel), DiagnosticCatalog.ExternalizedNameLiteral, "", "", "",
             LiteralEnvironment.Unscoped, rejectZeroLength: true);
+
+    /// <summary>⛔ THE ONE READING OF THE EXTERNAL CLAUSE'S <c>AS literal-1</c> (ISO §2023:13.18.22.2; kb/Work PB511, PB2724),
+    /// for both entries that host the one <c>externalClause</c> rule: the file description entry and the data description
+    /// entry. Null when the clause writes no AS phrase, or (having reported COBOL2156) when §2023:13.18.22.3 SR3 refuses
+    /// its operand — "Literal-1 shall be an alphanumeric or national literal and shall be neither a figurative constant
+    /// nor a zero-length literal." <paramref name="subject"/> is the message's source-shaped name of the entry, e.g.
+    /// <c>file 'F'</c>; the caller has positioned <paramref name="edition"/>. The default when this is null is
+    /// <c>ExternalClauseName.Of</c>'s.</summary>
+    public static string? AsLiteralOf(Core.ExternalClauseContext clause, string subject,
+        Func<Core.CobolWordContext, ConstantReading> constants, EditionContext edition, LiteralEnvironment env) =>
+        clause.externalizedNamePhrase() is { } asPhrase
+            ? Screen(asPhrase, constants, edition, DiagnosticCatalog.ExternalClauseAsLiteral,
+                $"{subject} IS EXTERNAL AS {Written(asPhrase)}", "literal-1", "ISO §2023:13.18.22.3 SR3", env,
+                rejectZeroLength: true)
+            : null;
 
     /// <summary>Screen one AS phrase's operand against its clause's syntax rule and return the externalized name it
     /// FORMS (see <see cref="Form"/>), or null (having reported) on violation.</summary>
@@ -73,7 +88,7 @@ internal static class ExternalizedName
     /// <param name="env">The literal environment a concatenation-expression literal folds in.</param>
     /// <param name="rejectZeroLength">False ONLY for §2023:11.3.3 SR1 (CLASS-ID), which omits the exclusion.</param>
     public static string? Screen(
-        Core.ExternalizedNamePhraseContext phrase, Func<string, ConstantReading> constants, EditionContext edition,
+        Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants, EditionContext edition,
         DiagnosticDescriptor code, string where, string tag, string rule, LiteralEnvironment env,
         bool rejectZeroLength = true)
     {
@@ -82,7 +97,7 @@ internal static class ExternalizedName
         ConcatFolder.Folded? operand;
         if (phrase.cobolWord() is { } word)
         {
-            var reading = constants(word.GetText());
+            var reading = constants(word);
             switch (reading.Kind)
             {
                 case ConstantReadingKind.NotAConstant:
@@ -94,7 +109,7 @@ internal static class ExternalizedName
             if (reading.Value.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
                 Reject($"{tag} is the constant-name '{word.GetText()}', which stands for a "
-                       + $"{reading.Value.Category.ToString().ToLowerInvariant()} literal; {rule} admits an "
+                       + $"{ItemCategory.CategoryName(reading.Value.Category)} literal; {rule} admits an "
                        + "alphanumeric or national literal (ISO §2023:13.10.3 SR2 admits a constant-name only where a "
                        + "literal of its class and category is specified)");
                 return null;
@@ -141,7 +156,7 @@ internal static class ExternalizedName
             var folded = ConcatFolder.Fold(ce, edition, env);
             if (folded.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
-                reject($"{tag} folds to a {folded.Category.ToString().ToLowerInvariant()} literal; {rule} "
+                reject($"{tag} folds to a {ItemCategory.CategoryName(folded.Category)} literal; {rule} "
                        + "admits an alphanumeric or national literal");
                 return null;
             }

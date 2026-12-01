@@ -19,9 +19,9 @@
 #
 # What the VM lacks that this repo needs, every one at the version toolchain.env names (kb/Work PB4007: CI and every
 # host run the same, latest versions), installed the way CI installs it (scripts/install-tool.sh's block below):
-#   * the .NET SDK — the version CI builds with (global.json's 10.0.100 and rollForward latestMinor accept it)
+#   * the .NET SDK — the version CI builds with (global.json's 11.0.100 and rollForward latestMinor accept it)
 #   * the JDK      — the Frontend's ANTLR generation (the image's own java 21 stays behind it on PATH)
-#   * pwsh         — the ANTLR generation, session-probe.ps1, fetch-gnucobol-tests.ps1
+#   * pwsh         — the ANTLR generation, fetch-gnucobol-tests.ps1
 #   * gh, jq       — the landing and orchestrator scripts
 #   * `python`     — toolchain.env's CPython through uv; every hook and doc command spells it `python`, and
 #                    scripts/python-resolve.sh accepts no other version
@@ -54,16 +54,16 @@ trap 'rm -rf "$WORK"' EXIT
 #    is cloned, so it cannot read toolchain.env or call scripts/install-tool.sh: the two blocks between the markers are
 #    copies of theirs, and toolchain.py's and toolchain_audit.py's self-tests keep each one identical. ──────────
 # >>> toolchain (kept byte-identical in toolchain.env and scripts/cloud/setup-env.sh)
-DOTNET_SDK_VERSION=10.0.404
+DOTNET_SDK_VERSION=11.0.100
 PYTHON_VERSION=3.15.2
 JDK_VERSION=27.0.1
 PWSH_VERSION=7.7.0
 GIT_LINUX_VERSION=2.56.1
-GIT_WINDOWS_VERSION=2.56.0
-GH_VERSION=2.104.0
+GIT_WINDOWS_VERSION=2.56.1
+GH_VERSION=2.106.0
 JQ_VERSION=1.8.2
-UV_VERSION=0.13.8
-SEMGREP_VERSION=1.185.0
+UV_VERSION=0.13.10
+SEMGREP_VERSION=1.187.0
 SEMGREP_PYTHON_VERSION=3.14.10
 CI_LINUX_IMAGE=ubuntu-26.04
 CI_WINDOWS_IMAGE=windows-2025-vs2026

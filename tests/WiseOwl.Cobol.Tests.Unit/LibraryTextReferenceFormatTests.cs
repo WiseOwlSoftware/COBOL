@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 
@@ -8,13 +9,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// kb/Work PB1067 — the reference format library text starts in: "The default reference format of library text is the
 /// reference format that was in effect for the COPY statement that resulted in processing of this library text"
-/// (§2023:7.3.24.3 3)), asked of the <see cref="ReferenceFormatMap"/> the §2023:6.5 walker records for the text holding the COPY.
+/// (§2023:7.3.24.3 GR3), asked of the <see cref="ReferenceFormatMap"/> the §2023:6.5 walker records for the text holding the COPY.
 /// </summary>
 public sealed class LibraryTextReferenceFormatTests
 {
     private static ReferenceFormatMap MapOf(string text, bool? initialFixed = null)
     {
-        ReferenceFormatProcessor.NormalizeToFreeFormMapped(text, gates: null, "t.cob",
+        LogicalLineConverter.NormalizeToFreeFormMapped(text, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
             initialFixed, out var formats);
         return formats;
     }

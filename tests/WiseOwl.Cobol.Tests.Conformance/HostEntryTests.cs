@@ -8,17 +8,17 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// The host harness of DESIGN-external-repository §17.1 (kb/Work PB2099): a .NET host compiled against WiseOwl COBOL
 /// modules calls their generated host entries (§2023:4.3), the .NET counterpart of a CALL statement. ISO/IEC 1989:2023
-/// §2023:14.2.3 13) (cite.py OK): "When either the activating or the activated runtime element is other than a COBOL runtime
+/// §2023:14.2.3 GR13 (cite.py OK): "When either the activating or the activated runtime element is other than a COBOL runtime
 /// element, the implementor shall specify the restrictions and mechanisms for all supported language products"; the
 /// entry is that mechanism, and its restriction — a host value is landed only when the landing loses nothing — refuses
 /// a lossy value BEFORE anything is activated.
-/// <para>Each line the host prints is derived from the standard: §2023:14.2.3 9) lands a BY CONTENT argument by "a COMPUTE
+/// <para>Each line the host prints is derived from the standard: §2023:14.2.3 GR9 lands a BY CONTENT argument by "a COMPUTE
 /// statement without the ROUNDED phrase" (cite.py OK), so 100.25 lands exactly and 1.234 into two fraction positions
-/// would lose a digit; §2023:14.2.3 8) (cite.py OK) "operates as if the formal parameter occupies the same storage area as the
+/// would lose a digit; §2023:14.2.3 GR8 (cite.py OK) "operates as if the formal parameter occupies the same storage area as the
 /// argument", so the activated program's stores reach the host's variable and one variable passed twice is one storage;
-/// §2023:14.9.4.4 11) (cite.py OK) makes an omitted OPTIONAL argument's omitted-argument condition true; WORKING-STORAGE keeps
+/// §2023:14.9.4.4 GR11 (cite.py OK) makes an omitted OPTIONAL argument's omitted-argument condition true; WORKING-STORAGE keeps
 /// its last-used state across activations in one run unit until a CANCEL (§2023:14.9.5); and a numeric content is decoded
-/// only when the class test NUMERIC (§2023:8.8.4.4.4 3) n), cite.py OK) is true of it.</para>
+/// only when the class test NUMERIC (§2023:8.8.4.4.4 GR3n, cite.py OK) is true of it.</para>
 /// <para>The non-COBOL element is real: a C# host compiled here with Roslyn against the modules and run as its own
 /// process (<see cref="NonCobolElement"/>).</para>
 /// </summary>
@@ -411,8 +411,8 @@ public sealed class HostEntryTests
     /// <summary>A host passes and receives GROUPS as published record structs (DESIGN-external-repository §4.3): each
     /// member lands exactly into the record image at the place the activated program's description gives it, or the
     /// call is refused with the member named before anything is activated; the activated program's stores come back
-    /// through the record (§2023:14.2.3 8), cite.py OK); FILLER content round-trips through <c>FromImage</c>/<c>AsImage</c>;
-    /// a record any numeric member of which fails the class test NUMERIC (§2023:8.8.4.4.4 3) n), cite.py OK) is not decoded,
+    /// through the record (§2023:14.2.3 GR8, cite.py OK); FILLER content round-trips through <c>FromImage</c>/<c>AsImage</c>;
+    /// a record any numeric member of which fails the class test NUMERIC (§2023:8.8.4.4.4 GR3n, cite.py OK) is not decoded,
     /// and the host's variable is unchanged.</summary>
     [Fact]
     public void AHost_PassesGroupsAsPublishedRecords_LandingEachMemberExactlyAndDecodingByTheValidityRule()
@@ -526,7 +526,7 @@ public sealed class HostEntryTests
 
     /// <summary>A host passes groups holding OCCURS DEPENDING ON tables (DESIGN-external-repository §4.3): a table counted
     /// by an item of the record is an array of the DEPENDING ON value's entries, "the current number of occurrences"
-    /// (ISO §2023:13.18.38.4 7), cite.py OK), so an array of another length, or a count outside the table's bounds, is refused
+    /// (ISO §2023:13.18.38.4 GR7, cite.py OK), so an array of another length, or a count outside the table's bounds, is refused
     /// before anything is activated, and the write-back decodes as many entries as the activated program's count says;
     /// a table counted by an item outside the record is its whole area; a count the activated program left outside the
     /// bounds leaves the host's variable unchanged.</summary>
@@ -676,7 +676,7 @@ public sealed class HostEntryTests
     /// returns as its first 10 characters and "abcdef" as its first 4; a store past a dynamic-capacity table's capacity
     /// creates the occurrence (§2023:8.5.1.9.3), so the tables return with 3 and 2 entries; a landing that would lose content —
     /// a string past the LIMIT, an array below the minimum capacity ("Integer-4 is the minimum capacity of the table",
-    /// §2023:13.18.38.4 16)), a null array — is refused before anything is activated.</summary>
+    /// §2023:13.18.38.4 GR16), a null array — is refused before anything is activated.</summary>
     [Fact]
     public void AHost_PassesVariableLengthGroups_AsTheCallLanesVariableLengthCarrier()
     {
@@ -748,7 +748,7 @@ public sealed class HostEntryTests
     /// elements as the CALL lane's carrier, whose components are images (CONFORMANCE.md A.1 items 57 and 63; kb/Work
     /// PB3441): the host's text lands as the item's UTF-16BE bytes and comes back decoded. Expected values, derived: the
     /// item holds two positions, so four bytes, and the group two (LK-ID) + four + two elements of four = 14
-    /// (§2023:15.14.4 rule 6); the host's U+4E2D U+6587 and the table's "de" (U+0064 U+0065) are what the activated program
+    /// (§2023:15.14.4 RV6); the host's U+4E2D U+6587 and the table's "de" (U+0064 U+0065) are what the activated program
     /// compares; it stores three positions (xyz) and a THIRD element ("lm"), which creates the occurrence (§2023:8.5.1.9.3).</summary>
     [Fact]
     public void AHost_PassesANationalVariableLengthGroup_AsItsUtf16Image()
@@ -828,7 +828,7 @@ public sealed class HostEntryTests
 
     /// <summary>A host passes a strongly-typed group whose pointer members ride managed slots (DESIGN-external-repository
     /// §2023:4.3's last host-type row): the record crosses as the CALL lane's cell area, so the activated program's formal
-    /// occupies that storage (ISO §2023:14.2.3 8), cite.py OK) — its references as well as its characters — and the pointers
+    /// occupies that storage (ISO §2023:14.2.3 GR8, cite.py OK) — its references as well as its characters — and the pointers
     /// it sets come back to the host, which can pass them in again.</summary>
     [Fact]
     public void AHost_PassesAStrongGroupWithPointers_AsTheCellAreaOfItsReferences()
@@ -952,9 +952,9 @@ public sealed class HostEntryTests
         """;
 
     /// <summary>A host passes and receives a strongly-typed group that holds BOTH a variable-length component and references
-    /// (ISO §2023:14.2.3 13): the entry restriction PB3273 once stated). The published record crosses as the CALL lane's cell area
+    /// (ISO §2023:14.2.3 GR13: the entry restriction PB3273 once stated). The published record crosses as the CALL lane's cell area
     /// (the references in their managed slots beside the dynamic-length item and the dynamic-capacity table's element
-    /// cells), and the activated program's formal is laid over it (§2023:14.2.3 8)), so its stores are the host's and the pointers
+    /// cells), and the activated program's formal is laid over it (§2023:14.2.3 GR8), so its stores are the host's and the pointers
     /// it sets come back and can be passed in again. Expected values, derived: a dynamic-length item stored past its LIMIT
     /// is "truncated on the right as necessary" (§2023:8.5.1.10.4), so "longer than ten" returns as its first 10 characters; a
     /// store into occurrence 3 of a table of capacity 2 creates the occurrence (§2023:8.5.1.9.3), whose members the store does
@@ -962,8 +962,8 @@ public sealed class HostEntryTests
     /// statement of the form INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT": TT-N zero, TT-P null), so the table
     /// returns with 3 entries and TT-N(3) is 00 — which holds only when the host's table is created by the DESCRIPTION'S
     /// factory (the host's area is built from it), never by a space-filling one; ADD 1 raises TN each call (7, 8, 9); a landing that would lose content — a string past the LIMIT, an
-    /// array below the minimum capacity ("Integer-4 is the minimum capacity of the table", §2023:13.18.38.4 16)) — is refused
-    /// before anything is activated. The RETURNING item is an area the activated program fills (§2023:14.2.3 6) NOTE 1).</summary>
+    /// array below the minimum capacity ("Integer-4 is the minimum capacity of the table", §2023:13.18.38.4 GR16) — is refused
+    /// before anything is activated. The RETURNING item is an area the activated program fills (§2023:14.2.3 GR6 NOTE 1).</summary>
     [Fact]
     public void AHost_PassesAStrongVariableLengthGroupWithReferences_AsTheCellAreaOfItsComponentsAndReferences()
     {
@@ -1084,7 +1084,7 @@ public sealed class HostEntryTests
 
     /// <summary>The cell area's nested arms round-trip (kb/Work PB3273): a subordinate group's dynamic-length item and
     /// pointer, and an element cell's nested dynamic-capacity table of pointers, cross into the activated program's formal
-    /// laid over the area (ISO §2023:14.2.3 8)) and come back. Expected values, derived: "nested" stored into a LIMIT 4 item
+    /// laid over the area (ISO §2023:14.2.3 GR8) and come back. Expected values, derived: "nested" stored into a LIMIT 4 item
     /// returns as "nest" (§2023:8.5.1.10.4, "truncated on the right as necessary"); the store into TT-TN (3, 2) creates
     /// occurrence 3 of TT (§2023:8.5.1.9.3), whose members the store does not name are initialized as INITIALIZE … TO VALUE
     /// THEN TO DEFAULT under TT's INITIALIZED phrase (§2023:8.5.1.9.5), so TT-B (3) is 77 and TT-TN (3, 1) is 5, and it creates
@@ -1250,6 +1250,208 @@ public sealed class HostEntryTests
                 "1 01010101 110011001100 10100101\n" +
                 "LENGTH LK_B\n" +
                 "FN 00001010", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>kb/Work PB6270: a published record of a GROUP-USAGE BIT group keeps the positions no member covers (FILLER)
+    /// between <c>FromImage</c> (or the entry's write-back) and <c>AsImage</c>, as the same description under USAGE DISPLAY
+    /// does (DESIGN-external-repository §4.3). ISO §2023:14.2.3 GR8 (cite.py OK) makes a BY REFERENCE formal occupy the
+    /// argument's storage, so the activated program's store of one member leaves the FILLER bits it never stored as they
+    /// were; <c>LK-A</c> is bits 1-3 and the FILLER bits 4-8 of the one storage character.</summary>
+    private const string BitGroupPrograms = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. H9BITG.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 LK-G GROUP-USAGE BIT.
+           05 LK-A PIC 1(3).
+           05 FILLER PIC 1(5).
+        PROCEDURE DIVISION USING LK-G.
+        P1.
+            DISPLAY "A " LK-A
+            MOVE B"101" TO LK-A
+            GOBACK.
+        END PROGRAM H9BITG.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. H9BITT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 WS-ONES PIC 1(8) USAGE BIT VALUE B"11111111".
+        LINKAGE SECTION.
+        01 LK-T.
+           05 LK-N PIC 9.
+           05 LK-ROWS GROUP-USAGE BIT OCCURS DYNAMIC CAPACITY IN LK-RC FROM 1.
+              10 LK-A PIC 1(3).
+              10 FILLER PIC 1(5).
+        PROCEDURE DIVISION USING LK-T.
+        P1.
+            DISPLAY "T " LK-N " " LK-A(1)
+            IF LK-N = 0
+                MOVE WS-ONES TO LK-ROWS(1)
+            END-IF
+            MOVE 1 TO LK-N
+            MOVE B"010" TO LK-A(1)
+            GOBACK.
+        END PROGRAM H9BITT.
+        """;
+
+    private const string BitGroupHost = """
+        using System;
+        using Cobol.H9PROGS;
+
+        public static class H9HostProgram
+        {
+            public static int Main()
+            {
+                string filled = ((char)0x1F).ToString();   // LK-A 000, the FILLER bits 11111
+                var g = H9BITG.LK_G_Record.FromImage(filled);
+                Console.WriteLine($"RT {(int)g.AsImage()[0]:X2} [{g.LK_A}]");
+                H9BITG.Call(ref g);
+                Console.WriteLine($"CALL {(int)g.AsImage()[0]:X2} [{g.LK_A}]");
+                H9BITG.Call(ref g);
+                Console.WriteLine($"AGAIN {(int)g.AsImage()[0]:X2} [{g.LK_A}]");
+                var fresh = new H9BITG.LK_G_Record { LK_A = "110" };
+                Console.WriteLine($"NEW {(int)fresh.AsImage()[0]:X2}");
+                var t = new H9BITT.LK_T_Record { LK_N = 0, LK_ROWS = [new() { LK_A = "000" }] };
+                H9BITT.Call(ref t);
+                Console.WriteLine($"T1 {t.LK_N} [{t.LK_ROWS[0].LK_A}] {(int)t.LK_ROWS[0].AsImage()[0]:X2}");
+                H9BITT.Call(ref t);
+                Console.WriteLine($"T2 {t.LK_N} [{t.LK_ROWS[0].LK_A}] {(int)t.LK_ROWS[0].AsImage()[0]:X2}");
+                return 0;
+            }
+        }
+        """;
+
+    [Fact]
+    public void AHost_PassesAUsageBitGroup_KeepingItsFillerBitsAcrossFromImageTheCallAndAsImage()
+    {
+        string dir = ScratchDirectory.Create("h9host");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "H9PROGS", BitGroupPrograms);
+            NonCobolElement.CompileCSharp(dir, "H9HOST", BitGroupHost, "H9PROGS", "H9PROGS");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "H9HOST.dll"), dir);
+            Assert.Equal(
+                "RT 1F [000]\n" +
+                "A 000\n" +
+                "CALL BF [101]\n" +
+                "A 101\n" +
+                "AGAIN BF [101]\n" +
+                "NEW C0\n" +
+                "T 0 000\n" +
+                "T1 1 [010] 5F\n" +
+                "T 1 010\n" +
+                "T2 1 [010] 5F", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>kb/Work PB6270 review finding R1-1: every record struct, a nested group included, publishes <c>FromImage</c>
+    /// and <c>AsImage</c>, so a nested DISPLAY group keeps its FILLER between them (DESIGN-external-repository §4.3).</summary>
+    private const string NestedFillerPrograms = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. H10NEST.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 LK-G.
+           05 LK-S.
+              10 LK-X PIC X.
+              10 FILLER PIC X.
+           05 LK-Y PIC X.
+        PROCEDURE DIVISION USING LK-G.
+        P1.
+            GOBACK.
+        END PROGRAM H10NEST.
+        """;
+
+    private const string NestedFillerHost = """
+        using System;
+        using Cobol.H10PROGS;
+
+        public static class H10HostProgram
+        {
+            public static int Main()
+            {
+                Console.WriteLine($"[{H10NEST.LK_G_Record.FromImage("ABC").AsImage()}]");
+                Console.WriteLine($"[{H10NEST.LK_G_Record.LK_S_Record.FromImage("AB").AsImage()}]");
+                Console.WriteLine($"[{H10NEST.LK_G_Record.FromImage("ABC").LK_S.AsImage()}]");
+                return 0;
+            }
+        }
+        """;
+
+    [Fact]
+    public void AHost_KeepsTheFillerOfANestedGroup_AcrossFromImageAndAsImage()
+    {
+        string dir = ScratchDirectory.Create("h10host");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "H10PROGS", NestedFillerPrograms);
+            NonCobolElement.CompileCSharp(dir, "H10HOST", NestedFillerHost, "H10PROGS", "H10PROGS");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "H10HOST.dll"), dir);
+            Assert.Equal("[ABC]\n[AB]\n[AB]", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>kb/Work PB6371: a USAGE BIT group nested in a bit record at bit 3 (mid-byte) keeps its FILLER bits between
+    /// <c>FromImage</c> and <c>AsImage</c>: its image is its own bit window, packed from bit zero (ISO §2023:8.5.1.6.3 places
+    /// bit items at the next bit position; §2023:14.2.3 GR8 has the formal occupy the argument's storage). The record is
+    /// <c>LK-P</c> at bits 1-3, then <c>LK-S</c> at bits 4-10: <c>LK-X</c> 2 bits, FILLER 3 bits, <c>LK-Y</c> 2 bits.</summary>
+    private const string MidByteBitPrograms = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. H11MID.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 LK-G GROUP-USAGE BIT.
+           05 LK-P PIC 1(3).
+           05 LK-S.
+              10 LK-X PIC 1(2).
+              10 FILLER PIC 1(3).
+              10 LK-Y PIC 1(2).
+           05 FILLER PIC 1(6).
+        PROCEDURE DIVISION USING LK-G.
+        P1.
+            GOBACK.
+        END PROGRAM H11MID.
+        """;
+
+    private const string MidByteBitHost = """
+        using System;
+        using Cobol.H11PROGS;
+
+        public static class H11HostProgram
+        {
+            public static int Main()
+            {
+                // bits: P=000 | X=11 FILLER=101 Y=00 | pad 111111  -> 0001 1101 | 0011 1111 -> 1D 3F
+                var g = H11MID.LK_G_Record.FromImage(new string(new[] { (char)0x1D, (char)0x3F }));
+                var s = g.LK_S;
+                Console.WriteLine($"S [{s.LK_X}] [{s.LK_Y}] {(int)s.AsImage()[0]:X2} {s.AsImage().Length}");
+                Console.WriteLine($"G {(int)g.AsImage()[0]:X2} {(int)g.AsImage()[1]:X2}");
+                return 0;
+            }
+        }
+        """;
+
+    [Fact]
+    public void AHost_KeepsTheFillerBitsOfAMidByteNestedBitGroup_AcrossFromImageAndAsImage()
+    {
+        string dir = ScratchDirectory.Create("h11host");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "H11PROGS", MidByteBitPrograms);
+            NonCobolElement.CompileCSharp(dir, "H11HOST", MidByteBitHost, "H11PROGS", "H11PROGS");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "H11HOST.dll"), dir);
+            // LK-S's seven bits are X=11, FILLER=101, Y=00: 1110100 packed from bit zero is 11101000 = E8, one character.
+            Assert.Equal("S [11] [00] E8 1\nG 1D 3F", stdout);
             Assert.Equal(0, exit);
             Assert.Equal("", stderr);
         }

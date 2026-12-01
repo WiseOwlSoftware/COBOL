@@ -49,7 +49,7 @@ public static class ExceptionCatalog
     /// <summary>The level-1 name (§2023:14.6.13.1.1).</summary>
     public const string EcAll = "EC-ALL";
 
-    /// <summary>ISO §2023:13.18.34.4 GR6 b) 2's exception-name — <i>"the EC-I-O-LINAGE exception condition is set to
+    /// <summary>ISO §2023:13.18.34.4 GR6b 2's exception-name — <i>"the EC-I-O-LINAGE exception condition is set to
     /// exist"</i> (Table 13: Fatal). ⛔ It is the ONE EC-I-O level-3 name a rule NAMES OUTRIGHT rather than
     /// leaving to §2023:9.1.13.1's status→EC correspondence, which has no entry for it, so the connector that detects
     /// the violation has to say the NAME (<c>FileConnector.IoConditionName</c>) and not only the status. Spelled
@@ -57,7 +57,7 @@ public static class ExceptionCatalog
     /// (<see cref="IoMaskNames"/>) must agree on it exactly.</summary>
     public const string IoLinage = "EC-I-O-LINAGE";
 
-    /// <summary>ISO §2023:14.9.51.4 GR27 a)'s two exception-names — <i>"If the end-of-page condition was caused by the
+    /// <summary>ISO §2023:14.9.51.4 GR27a's two exception-names — <i>"If the end-of-page condition was caused by the
     /// action in General rule 26a, the EC-I-O-EOP-OVERFLOW exception condition is set to exist. If the end-of-page
     /// condition was caused by the action in General rule 26b, the EC-I-O-EOP exception condition is set to
     /// exist."</i> (Table 13: both Nonfatal.) Named outright by the rule, like <see cref="IoLinage"/>, and riding a
@@ -107,36 +107,37 @@ public static class ExceptionCatalog
         var t = new Dictionary<string, EcInfo>(CobolNames.Comparer);
         t[EcAll] = new EcInfo(EcAll, 1, null, EcFatality.Hierarchy, 2002);
         foreach (string l2 in Level2Names)
-            t[l2] = new EcInfo(l2, 2, null, EcFatality.Hierarchy, l2 is "EC-CONTINUE" or "EC-MCS" or "EC-EXTERNAL" ? 2023 : 2002);
+            t[l2] = new EcInfo(l2, 2, null, EcFatality.Hierarchy, l2 is "EC-CONTINUE" or "EC-MCS" or "EC-EXTERNAL" ? 2023 : l2 is "EC-FUNCTION" ? 2014 : 2002);
 
-        // Level-3 rows — ISO §2023:14.6.13.1.6 Table 13 in table order. IntroducedIn: 2002 = the EC model's
-        // introduction edition; 2023 = the names VERSION_CHANGE_REFERENCE rows 40/61 record as new in 2023
-        // (EC-MCS-*, EC-FLOW-APPLY-COMMIT/-COMMIT/-ROLLBACK, EC-CONTINUE-*, EC-EXTERNAL-*, EC-I-O-WARNING,
-        // EC-I-O-RECORD-CONTENT). 2014 = the dynamic-capacity-table EC names (§2023:8.5.1.9 is a COBOL-2014 feature):
-        // EC-BOUND-OVERFLOW. (EC-BOUND-SET, the explicit-SET twin, is raised by CobolDynTable.SetCapacity — kb/Work
-        // PB460; its IntroducedIn is unaudited and left at the model's 2002.) The IntroducedIn is observably inert where the enabling construct is itself
-        // edition-gated (a dyn table cannot exist below 2014 to overflow), but the metadata is kept correct.
+        // Level-3 rows — ISO §2023:14.6.13.1.6 Table 13 in table order. IntroducedIn is the first edition whose own exception-name
+        // list carries the name (§2002:14.5.12.1, §2014:14.6.12.1, §2023:14.6.13.1; kb/Work PB5703): 2002 = the EC model's
+        // introduction edition; 2014 = the names §2014 lists and §2002 lacks (EC-FUNCTION and its children,
+        // the dynamic-capacity-table names EC-BOUND-OVERFLOW/-SET/-TABLE-LIMIT and EC-FLOW-SEARCH, EC-DATA-NOT-FINITE,
+        // EC-DATA-OVERFLOW, EC-OO-ARG-OMITTED); 2023 = the names §2014 lacks (EC-BOUND-FUNC-RET-VALUE, EC-FUNCTION-IMP, EC-MCS-*,
+        // EC-FLOW-APPLY-COMMIT/-COMMIT/-ROLLBACK, EC-CONTINUE-*, EC-EXTERNAL-*, EC-I-O-WARNING, EC-I-O-RECORD-CONTENT). The
+        // IntroducedIn is observably inert where the enabling construct is itself edition-gated (a dynamic-capacity table
+        // cannot exist below 2014 to overflow), but a written name is gated by it (ExceptionNameRule.Window).
         void L3(string name, EcFatality f, int introduced = 2002) =>
             t[name] = new EcInfo(name, 3, Level2OfName(name), f, introduced);
 
         L3("EC-ARGUMENT-FUNCTION", EcFatality.Fatal);
         L3("EC-ARGUMENT-IMP", EcFatality.Imp);
-        L3("EC-BOUND-FUNC-RET-VALUE", EcFatality.Nonfatal);
+        L3("EC-BOUND-FUNC-RET-VALUE", EcFatality.Nonfatal, 2023);
         L3("EC-BOUND-IMP", EcFatality.Imp);
         L3("EC-BOUND-ODO", EcFatality.Fatal);
         L3("EC-BOUND-OVERFLOW", EcFatality.Nonfatal, 2014);   // dynamic-capacity tables — §2023:8.5.1.9 (COBOL-2014)
         L3("EC-BOUND-PTR", EcFatality.Fatal);
         L3("EC-BOUND-REF-MOD", EcFatality.Fatal);
-        L3("EC-BOUND-SET", EcFatality.Nonfatal);
+        L3("EC-BOUND-SET", EcFatality.Nonfatal, 2014);
         L3("EC-BOUND-SUBSCRIPT", EcFatality.Fatal);
-        L3("EC-BOUND-TABLE-LIMIT", EcFatality.Fatal);
+        L3("EC-BOUND-TABLE-LIMIT", EcFatality.Fatal, 2014);
         L3("EC-CONTINUE-IMP", EcFatality.Imp, 2023);
         L3("EC-CONTINUE-LESS-THAN-ZERO", EcFatality.Nonfatal, 2023);
         L3("EC-DATA-CONVERSION", EcFatality.Nonfatal);
         L3("EC-DATA-IMP", EcFatality.Imp);
         L3("EC-DATA-INCOMPATIBLE", EcFatality.Fatal);
-        L3("EC-DATA-NOT-FINITE", EcFatality.Fatal);
-        L3("EC-DATA-OVERFLOW", EcFatality.Fatal);
+        L3("EC-DATA-NOT-FINITE", EcFatality.Fatal, 2014);
+        L3("EC-DATA-OVERFLOW", EcFatality.Fatal, 2014);
         L3("EC-DATA-PTR-NULL", EcFatality.Fatal);
         L3("EC-EXTERNAL-DATA-MISMATCH", EcFatality.Fatal, 2023);
         L3("EC-EXTERNAL-FILE-MISMATCH", EcFatality.Fatal, 2023);
@@ -151,13 +152,13 @@ public static class ExceptionCatalog
         L3("EC-FLOW-REPORT", EcFatality.Fatal);
         L3("EC-FLOW-RETURN", EcFatality.Fatal);
         L3("EC-FLOW-ROLLBACK", EcFatality.Fatal, 2023);
-        L3("EC-FLOW-SEARCH", EcFatality.Fatal);
+        L3("EC-FLOW-SEARCH", EcFatality.Fatal, 2014);
         L3("EC-FLOW-USE", EcFatality.Fatal);
-        L3("EC-FUNCTION-ARG-OMITTED", EcFatality.Fatal);
-        L3("EC-FUNCTION-IMP", EcFatality.Imp);
-        L3("EC-FUNCTION-NOT-FOUND", EcFatality.Fatal);
-        L3("EC-FUNCTION-PTR-INVALID", EcFatality.Fatal);
-        L3("EC-FUNCTION-PTR-NULL", EcFatality.Fatal);
+        L3("EC-FUNCTION-ARG-OMITTED", EcFatality.Fatal, 2014);
+        L3("EC-FUNCTION-IMP", EcFatality.Imp, 2023);
+        L3("EC-FUNCTION-NOT-FOUND", EcFatality.Fatal, 2014);
+        L3("EC-FUNCTION-PTR-INVALID", EcFatality.Fatal, 2014);
+        L3("EC-FUNCTION-PTR-NULL", EcFatality.Fatal, 2014);
         L3("EC-I-O-AT-END", EcFatality.Nonfatal);
         L3(IoEop, EcFatality.Nonfatal);
         L3(IoEopOverflow, EcFatality.Nonfatal);
@@ -184,7 +185,7 @@ public static class ExceptionCatalog
         L3("EC-MCS-NO-SERVER", EcFatality.Nonfatal, 2023);
         L3("EC-MCS-NORMAL-TERMINATION", EcFatality.Nonfatal, 2023);
         L3("EC-MCS-REQUESTOR-FAILED", EcFatality.Nonfatal, 2023);
-        L3("EC-OO-ARG-OMITTED", EcFatality.Fatal);
+        L3("EC-OO-ARG-OMITTED", EcFatality.Fatal, 2014);
         L3("EC-OO-CONFORMANCE", EcFatality.Fatal);
         L3("EC-OO-EXCEPTION", EcFatality.Fatal);
         L3("EC-OO-IMP", EcFatality.Imp);
@@ -318,7 +319,7 @@ public static class ExceptionCatalog
     /// EC-I-O-WARNING toggles only when named explicitly (GR4).
     /// <para>It lives in the CATALOG rather than in the compiler's <c>TurnState</c> because two folds ask it:
     /// the compile-time one (a statement whose raised name is known at bind) and the run-time one
-    /// (<see cref="EcCheckingProfile"/> — §2023:14.9.18.4 GR1 b) asks the ACTIVATING element about a name a callee
+    /// (<see cref="EcCheckingProfile"/> — §2023:14.9.18.4 GR1b) asks the ACTIVATING element about a name a callee
     /// chooses at run time). Two copies of an expansion rule is how the two answers would come to disagree
     /// (kb/Work PB408).</para></summary>
     public static bool DirectiveCovers(string directiveName, string level3)
@@ -340,7 +341,7 @@ public static class ExceptionCatalog
     /// 9→IMP; '0x' with x≠'0' → EC-I-O-WARNING; '00' (clean success) → null (no exception condition).
     /// <para>⛔ THIS IS THE DEFAULT CORRESPONDENCE, NOT THE ONLY ANSWER. It is the map §2023:9.1.13.1 prints, and it
     /// covers every condition the standard reaches THROUGH a status. A rule that NAMES its condition instead —
-    /// §2023:13.18.34.4 GR6 b) 2's EC-I-O-LINAGE is the one such EC-I-O rule — wins over it for that operation
+    /// §2023:13.18.34.4 GR6b 2's EC-I-O-LINAGE is the one such EC-I-O rule — wins over it for that operation
     /// (§2023:14.6.13.1.1: <i>"Unless otherwise specified, if more than one exception is detected during the execution
     /// of a statement, the one that is set to exist is undefined"</i> — the specific rule is the "otherwise
     /// specified"). The connector carries the named one on <c>FileConnector.IoConditionName</c> and
@@ -366,9 +367,12 @@ public static class ExceptionCatalog
 
     /// <summary>True when the I-O status value indicates a FATAL EC-I-O exception condition (ISO §2023:9.1.13.1:
     /// "any that begin with the digit 3, 4, or 7, and any that begin with the digit 9 that the implementor
-    /// defines as fatal" — this implementation defines 9x as fatal, the loud-failure doctrine).</summary>
+    /// defines as fatal"). Every 9x the runtime produces at COBOL-2002 and later ('90', '91') is fatal, the loud-failure
+    /// doctrine; the 9x values a COBOL-85 program is told for a condition 1985 does not list are fatal exactly when that
+    /// condition is (§1985:VII.1.3.5's "any that begin with the digit 9 that the implementor defines as critical";
+    /// <c>IO.IoStatus1985.IsCritical</c>, kb/Work PB5882), so a '5x' or '6x' reported as '93' to '98' stays continuable.</summary>
     public static bool IsFatalIoStatus(string status) =>
-        status.Length > 0 && status[0] is '3' or '4' or '7' or '9';
+        status.Length > 0 && (status[0] is '3' or '4' or '7' || status[0] == '9' && IO.IoStatus1985.IsCritical(status));
 
     /// <summary>The EC-I-O level-3 names a file connector can set to exist, in THE canonical mask-bit order — the
     /// compiler's per-statement enable mask (bit i = name i) and the generated <c>__IoCheckEc</c> consult this
@@ -376,9 +380,9 @@ public static class ExceptionCatalog
     /// compile-time integer baked into the generated call and decoded at run time, so a reordering would make a
     /// program's enabled names mean a different set.
     /// <para>The first nine are §2023:9.1.13.1's status-derived names (first digit → name). <c>EC-I-O-LINAGE</c> is
-    /// NOT one of them — no I-O status value corresponds to it; §2023:13.18.34.4 GR6 b) 2 names it directly — and it
+    /// NOT one of them — no I-O status value corresponds to it; §2023:13.18.34.4 GR6b 2 names it directly — and it
     /// is in the mask for the same reason the others are: a program enables checking for it by name, per file,
-    /// through <c>&gt;&gt;TURN</c>. <c>EC-I-O-EOP</c> and <c>EC-I-O-EOP-OVERFLOW</c> (§2023:14.9.51.4 GR27 a)) are the
+    /// through <c>&gt;&gt;TURN</c>. <c>EC-I-O-EOP</c> and <c>EC-I-O-EOP-OVERFLOW</c> (§2023:14.9.51.4 GR27a) are the
     /// same shape and were ABSENT until kb/Work PB854 — catalogued and never raisable, so a program enabling them
     /// got a zero mask bit and its declarative never ran. <c>TurnStateTests</c> now asserts that EVERY level-3
     /// EC-I-O row of the catalog has a bit here, so a name cannot be catalogued without one again.</para></summary>

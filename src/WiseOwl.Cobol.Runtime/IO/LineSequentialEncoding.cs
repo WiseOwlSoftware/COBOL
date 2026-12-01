@@ -53,7 +53,7 @@ public static class LineSequentialEncoding
 
     /// <summary>⛔ THE NUMBER OF MEDIUM BYTES a record image occupies — <see cref="ToChannel"/>'s length, but TOTAL:
     /// it answers for a record holding a lone surrogate, which has no UTF-8 form and so no byte image (the
-    /// character §2023:14.9.35.4 GR17 d) refuses). That is what lets REWRITE test GR17 b)'s size rule BEFORE d)'s character
+    /// character §2023:14.9.35.4 GR17d refuses). That is what lets REWRITE test GR17 b)'s size rule BEFORE d)'s character
     /// set, in the rules' own order (kb/Work PB2834): a character with no image is counted at the fewest bytes ANY
     /// image could give it, the one byte its escape stands for (<see cref="FromChannel"/>), so b) is judged only on
     /// what holds whatever image the character might be given, and a record that exceeds the replaced line even
@@ -73,7 +73,7 @@ public static class LineSequentialEncoding
     /// <summary>The CHARACTERS of a native record image: a national area's UTF-16BE pairs decoded (D-N1), an
     /// alphanumeric area as it is.</summary>
     private static string Characters(string native, bool nationalArea) =>
-        nationalArea ? CobolBits.NatReadWindow(native, 0, native.Length / CobolBits.BytesPerNational) : native;
+        nationalArea ? NationalImage.ReadWindow(native, 0, native.Length / NationalImage.BytesPerNational) : native;
 
     /// <summary>The code point at <paramref name="i"/>: a surrogate pair as its one scalar value (the index moves past
     /// the pair), a lone surrogate as its own code unit.</summary>
@@ -83,9 +83,11 @@ public static class LineSequentialEncoding
             : text[i];
 
     /// <summary>The native record image of a line just read (channel characters, one per byte, the delimiter and any
-    /// byte-order mark already removed).</summary>
+    /// byte-order mark already removed). A line of ASCII bytes alone decodes to itself, one character per byte, so it is
+    /// returned as it came (kb/Work PB6530: the common READ then pays no second record-sized copy).</summary>
     public static string FromChannel(string channel, bool nationalArea)
     {
+        if (System.Text.Ascii.IsValid(channel)) return nationalArea ? NationalImage.Bytes(channel) : channel;
         var sb = new System.Text.StringBuilder(channel.Length);
         for (int i = 0; i < channel.Length;)
         {
@@ -96,7 +98,7 @@ public static class LineSequentialEncoding
             i += n;
         }
         string text = sb.ToString();
-        return nationalArea ? CobolBits.NatBytes(text) : text;
+        return nationalArea ? NationalImage.Bytes(text) : text;
     }
 
     /// <summary>The well-formed UTF-8 sequence starting at <paramref name="at"/> (Unicode 15 Table 3-7): its length

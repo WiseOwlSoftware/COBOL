@@ -3,7 +3,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -29,12 +29,13 @@ public sealed class CobolWordsDirectiveTests
         // recognized); this stage then parses the >>COBOL-WORDS lines the driver left in the text. Running the
         // stage alone would test a path the compiler does not have.
         string text = ConditionalCompilationProcessor.Process(
-            src, WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, bag, "t.cob", std);
+            src, WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob", std);
         // Then the site stage, which records the directive sites and consumes PUSH/POP into the ops the state stages
         // replay (kb/Work PB1377) — and, after this stage has read the unit boundary with the group's own synonyms, the
         // ONE judge of §2023:7.3.10.3 SR1's placement from the row's directivePlacement data (kb/Work PB1373).
-        var (sited, sites, stackOps) = DirectiveSiteProcessor.Process(text, bag, "t.cob");
-        var (_, map, firstUnitLine) = CobolWordsDirectiveProcessor.Process(sited, bag, "t.cob", stackOps: stackOps);
+        var lines = DirectiveLines.Read(text);
+        var (sites, stackOps) = DirectiveSiteProcessor.Process(lines, bag, "t.cob");
+        var (map, firstUnitLine) = CobolWordsDirectiveProcessor.Process(lines, bag, "t.cob", stackOps: stackOps);
         DirectiveSiteProcessor.JudgeFirstUnitPlacement(sites, firstUnitLine, bag, "t.cob");
         return (map, bag);
     }
@@ -149,7 +150,7 @@ public sealed class CobolWordsDirectiveTests
 
     // ── kb/Work PB1373: the operand is read as §2023:8.3.5 separators and SR2 literals, the boundary as the group's own words ─
 
-    [Theory] // §2023:8.3.5 2) — a comma or semicolon followed by a space is a separator, usable wherever a space is.
+    [Theory] // §2023:8.3.5 SR2 — a comma or semicolon followed by a space is a separator, usable wherever a space is.
     [InlineData(">>COBOL-WORDS EQUATE \"DISPLAY\", WITH \"SHOW\"\n")]
     [InlineData(">>COBOL-WORDS EQUATE \"DISPLAY\"; WITH \"SHOW\"\n")]
     [InlineData(">>COBOL-WORDS EQUATE, \"DISPLAY\" WITH, \"SHOW\"\n")]
@@ -161,7 +162,7 @@ public sealed class CobolWordsDirectiveTests
     }
 
     [Theory] // §2023:7.3.3 SR3/SR4 — a comma or semicolon that ENDS the directive is not a space; and one glued to the
-    // next word separates nothing (§2023:8.3.5 2) needs the space after it).
+    // next word separates nothing (§2023:8.3.5 SR2 needs the space after it).
     [InlineData(">>COBOL-WORDS RESERVE \"ZQX\";\n")]
     [InlineData(">>COBOL-WORDS RESERVE \"ZQX\",\n")]
     [InlineData(">>COBOL-WORDS EQUATE \"DISPLAY\",WITH \"SHOW\"\n")]
@@ -181,7 +182,7 @@ public sealed class CobolWordsDirectiveTests
     }
 
     [Theory] // SR2 — "Each literal shall be an alphanumeric literal": no closing delimiter, or one the next character
-    // does not separate from what follows (§2023:8.3.5 5)), is no literal at all.
+    // does not separate from what follows (§2023:8.3.5 SR5), is no literal at all.
     [InlineData(">>COBOL-WORDS RESERVE \"FOO\n", "no closing quotation symbol")]
     [InlineData(">>COBOL-WORDS RESERVE 'FOO\n", "no closing quotation symbol")]
     [InlineData(">>COBOL-WORDS RESERVE \"FOO\"BAR\n", "followed by 'B'")]
@@ -193,7 +194,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.True(map.IsEmpty);
     }
 
-    [Fact] // §2023:8.3.3.2.3 3) — two contiguous quotation symbols are ONE character of the content.
+    [Fact] // §2023:8.3.3.2.3 SR3 — two contiguous quotation symbols are ONE character of the content.
     public void DoubledQuotationSymbol_IsOneCharacterOfTheLiteral()
     {
         var (_, diags) = Run(">>COBOL-WORDS RESERVE \"A\"\"B\"\n");
@@ -276,7 +277,9 @@ public sealed class CobolWordsDirectiveTests
     {
         const string src = ">>COBOL-WORDS RESERVE \"FOO\"\nIDENTIFICATION DIVISION.\n";
         var bag = new DiagnosticBag();
-        var (outText, _, _) = CobolWordsDirectiveProcessor.Process(src, bag, "t.cob");
+        var lines = DirectiveLines.Read(src);
+        CobolWordsDirectiveProcessor.Process(lines, bag, "t.cob");
+        string outText = lines.Text;
         Assert.Equal(src.Count(c => c == '\n'), outText.Count(c => c == '\n'));
         Assert.DoesNotContain("COBOL-WORDS", outText);
     }
@@ -338,8 +341,7 @@ public sealed class CobolWordsDirectiveTests
             string src = Path.Combine(dir, "cw.cob");
             File.WriteAllText(src, source);
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "cw.dll"), DialectLevel: 2023, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto,
-                Permissive: permissive));
+                src, EditionInfo.Of(2023, permissive), Path.Combine(dir, "cw.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -429,7 +431,7 @@ public sealed class CobolWordsDirectiveTests
         + $"       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 {dataName} PIC X VALUE \"C\".\n"
         + $"       PROCEDURE DIVISION.\n       {paragraph}.\n           STOP RUN.\n";
 
-    /// <summary>kb/Work PB4488 (ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 1): a synonym of a RESERVED word is that reserved word and
+    /// <summary>kb/Work PB4488 (ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 SR1): a synonym of a RESERVED word is that reserved word and
     /// no user-defined word, whether or not the lexer has a token to retype it to. The ten §2023:8.9 words the lexer carries
     /// no token for (COPY, REPLACE, LOCALE, NESTED, ANYCASE, SYSTEM-DEFAULT, USER-DEFAULT, EXCEPTION-OBJECT, COMMA, MINUS)
     /// by EQUATE, and COPY and LOCALE by SUBSTITUTE.</summary>
@@ -469,7 +471,7 @@ public sealed class CobolWordsDirectiveTests
         + $"       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 {dataItem} PIC X.\n"
         + $"       PROCEDURE DIVISION.\n       MAIN.\n           {statement}.\n           STOP RUN.\n";
 
-    /// <summary>⛔ kb/Work PB4573 (ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 1): the COBOL0901 for a synonym of a reserved word is ONE
+    /// <summary>⛔ kb/Work PB4573 (ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 SR1): the COBOL0901 for a synonym of a reserved word is ONE
     /// sentence whichever stage reports it, naming the word the source WROTE and the reserved word it stands for
     /// (<see cref="ReservedWordSet.UserWordViolationMessage"/>). The funnel's report (a synonym the lexer has no token for:
     /// LOCALE, in a data-name slot) and the parser's two (a synonym the lexer retyped to its original's token, in an operand
@@ -795,7 +797,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(errors, e => e.Contains("unexpected 'JSON'"));   // JSON is the data-name GR4 makes it
     }
 
-    /// <summary>⛔ kb/Work PB4589 (ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 rule 1): a SUBSTITUTE synonym of a reservation-gated word §2023:8.9
+    /// <summary>⛔ kb/Work PB4589 (ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 SR1): a SUBSTITUTE synonym of a reservation-gated word §2023:8.9
     /// reserves at the compile edition (RECEIVE, COBOL-2023) is that word, so it is no user-defined word; the original, which
     /// GR4 frees, is one. Only a DECLARATION is written, so the refusal is the funnel's (the parser draws none): it asked the
     /// group's overlay about the synonym's token text, the ORIGINAL's, which SUBSTITUTE had suppressed.</summary>
@@ -810,7 +812,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Contains("cw.cob(6,", refusal);   // the declaration of RCV, not the original's (line 7)
     }
 
-    /// <summary>⛔ kb/Work PB4589 (ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 rule 1): <c>--permissive</c> restores the pre-removal reading
+    /// <summary>⛔ kb/Work PB4589 (ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 SR1): <c>--permissive</c> restores the pre-removal reading
     /// of a word §2023:8.9 took away, so the gate admits the synonym as a name, and the migration mode's shape is a WARNING for
     /// it as for the word itself (COBOL0901), not silence: the admitted token is an IDENTIFIER with the original's text, and
     /// the funnel must tell the synonym from the freed original (which stays a plain name, with no diagnostic at all).</summary>

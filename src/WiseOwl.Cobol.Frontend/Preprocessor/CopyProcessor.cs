@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -20,36 +21,39 @@ public sealed class CopyProcessor(
     CompilationInputs? inputs = null,
     bool ccvsIndicators = false,   // the --nist column-7 conventions for library text too (kb/Work PB1494)
     ImplicitFormatOps? implicitFormatOps = null,   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in library text (kb/Work PB1066)
-    ReferenceFormatDiagnostics? referenceFormatGates = null,   // the compilation's ONE reference-format diagnostics, shared with the main source (kb/Work PB1640)
-    CommentEntryPins? commentEntryPins = null)   // the comment-entry candidates a previous run of the text stages proved to be program text (kb/Work PB4281)
+    ReferenceFormatDiagnostics? referenceFormatGates = null,   // the compilation's ONE reference-format diagnostics, shared with the main source (kb/Work PB1640); none builds the processor's own (PB6440)
+    CommentEntryPins? commentEntryPins = null,   // the comment-entry candidates a previous run of the text stages proved to be program text (kb/Work PB4281)
+    TextStageTrace? trace = null)   // the run's trace for the source listing, or none (DESIGN-listing.md section 4.4)
 {
+    /// <summary>The trace this run's COPY statements are recorded into (DESIGN-listing.md section 4.4):
+    /// <see cref="TextStageTrace.None"/> unless the compilation asked for a listing.</summary>
+    public TextStageTrace Trace { get; } = trace ?? TextStageTrace.None;
+
     /// <summary>The compilation's ambient-input gateway (kb/Work PB985): every copybook probe and read below goes
     /// through it, so the record names each library text the group incorporated AND each candidate that was not
     /// there. A caller that passes none (a unit test) gets a private one.</summary>
     private readonly CompilationInputs _inputs = inputs ?? new CompilationInputs();
 
-    // One COBOL0902 per compilation for the VCR-row-4 gate (COPY REPLACING non-pseudo-text, W3 — DEVLOG 598).
+    // One report per compilation for the VCR-row-4 gate (COPY REPLACING non-pseudo-text, W3 — DEVLOG 598).
     private bool _nonPseudoTextFlagged;
 
     /// <summary>The VCR-row-4 gate: non-pseudo-text COPY REPLACING operands (identifier/literal/word forms)
     /// were REMOVED by ISO 2023 (Annex E.2 item 1 bullet 4 — "Removal of support for non-pseudo-text operands
     /// in the replacing phrase of the COPY statement"). Error strict / warning permissive at ≥2023, silent
     /// below (the ==pseudo-text== form is the only 2023-conforming shape); the pre-removal substitution
-    /// semantics are preserved either way. The strict/permissive decision is the ONE
-    /// <see cref="EditionSeverityPolicy"/> (P2.9 — never a local <c>if(permissive)</c>).</summary>
+    /// semantics are preserved either way. The severity (the ONE <see cref="EditionSeverityPolicy"/>, P2.9), the code and the
+    /// edition flag are the verdict of registry row <c>copy-replacing-non-pseudo-text-removed-2023</c>
+    /// (<see cref="ConstructRegistry.VerdictAt"/>).</summary>
     private void OnNonPseudoTextOperand(MappedText mapped, int pos)
     {
-        if (dialectLevel < 2023 || _nonPseudoTextFlagged || _diagnostics is null) return;
+        if (_nonPseudoTextFlagged || _diagnostics is null
+            || ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyReplacingNonPseudoTextRemoved2023)
+                is not { } verdict) return;
         _nonPseudoTextFlagged = true;
         var loc = mapped.LocateAt(pos);   // the SOURCE position (kb/Work PB82, PB1801)
         int line = loc.Line + 1;
-        const string msg = "a non-pseudo-text COPY REPLACING operand (identifier/literal/word) was removed in "
-            + "COBOL-2023 (Annex E.2 item 1 bullet 4) — use ==pseudo-text==; first use at line ";
-        var severity = EditionSeverityPolicy.For(ConstructAvailability.Removed, EditionInfo.Of(dialectLevel, permissive));
-        if (severity == EditionSeverity.Error)
-            _diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.EditionRemovedConstruct.Code, msg + line, loc, default);
-        else
-            _diagnostics.ReportWarning(Editions.Diagnostics.DiagnosticCatalog.EditionRemovedConstruct.Code, msg + line, loc, default);
+        _diagnostics.Report(verdict, "a non-pseudo-text COPY REPLACING operand (identifier/literal/word) was removed in "
+            + "COBOL-2023 (Annex E.2 item 1 bullet 4) — use ==pseudo-text==; first use at line " + line, loc, default);
     }
     /// <summary>Maximum COPY nesting depth to prevent infinite recursion.</summary>
     private const int MaxCopyDepth = 20;
@@ -65,6 +69,12 @@ public sealed class CopyProcessor(
     // absent, nothing is reported.
     private readonly DiagnosticBag? _diagnostics = diagnostics;
 
+    /// <summary>The reference-format diagnostics library text is converted with (kb/Work PB1640): the compilation's one
+    /// instance when the caller passes it, else this processor's own, built from ITS edition — so library text is always
+    /// read under the edition the processor claims, never under a conversion without one (kb/Work PB6440).</summary>
+    private readonly ReferenceFormatDiagnostics _referenceFormatGates =
+        referenceFormatGates ?? new ReferenceFormatDiagnostics(dialectLevel, permissive, diagnostics ?? new DiagnosticBag());
+
     /// <summary>The reference format each text was read in, by file (kb/Work PB1067): the compilation group's, which
     /// the caller registers after normalizing it, and each library text's, registered as it is normalized — so a
     /// COPY statement's format is known wherever it is written.</summary>
@@ -77,7 +87,7 @@ public sealed class CopyProcessor(
 
     /// <summary>Record the reference format <paramref name="file"/> was read in — the normalizer's
     /// <see cref="ReferenceFormatMap"/> for the compilation group — so library text copied from it starts in the format
-    /// in effect for its COPY statement (§2023:7.3.24.3 3)). A text with no registered map (a caller that normalized
+    /// in effect for its COPY statement (§2023:7.3.24.3 GR3)). A text with no registered map (a caller that normalized
     /// without one) has its library text's initial format detected, as the compilation group's is.</summary>
     public void RegisterReferenceFormat(string file, ReferenceFormatMap formats) => _referenceFormats[file] = formats;
 
@@ -114,9 +124,12 @@ public sealed class CopyProcessor(
     /// replace-also-last-2002), a REPLACE that follows no separator period below 2002 (replace-anywhere-2002), and ends a
     /// statement's scope at the edition's own boundary (<see cref="EditionInfo.ReplaceScopeEndsWithSeparatelyCompiledProgram"/>);
     /// the diagnostics are reported only when <paramref name="diagnostics"/> is given (the line-map replay passes none).</para>
+    /// <para><paramref name="matched"/>, when given, is told the offset in <paramref name="mapped"/> at which each replacing
+    /// action's match begins: the source listing's record of the lines REPLACE changed (DESIGN-listing.md section 4.4).</para>
     /// </summary>
     internal static MappedText ApplyReplaceStatements(MappedText mapped, EditionInfo edition,
-        DiagnosticBag? diagnostics = null, IReadOnlyDictionary<string, ReferenceFormatMap>? formats = null)
+        DiagnosticBag? diagnostics = null, IReadOnlyDictionary<string, ReferenceFormatMap>? formats = null,
+        Action<int>? matched = null)
     {
         string text = mapped.Text;
         var w = new OriginWriter();
@@ -126,7 +139,7 @@ public sealed class CopyProcessor(
         // The scope of a REPLACE statement (kb/Work PB5277): the edition's own end — the separately compiled program
         // (§1985:XII.3.4 GR3) before 2002, the compilation group (§2002:7.1.3.3 GR5; §2023:7.2.4.4 GR5) from it. The ends are
         // offsets in the text, so the text between two REPLACE statements is applied in the pieces each scope leaves.
-        int[] scopeEnds = edition.ReplaceScopeEndsWithSeparatelyCompiledProgram ? SeparatelyCompiledProgramEnds(text) : [];
+        int[] scopeEnds = edition.ReplaceScopeEndsWithSeparatelyCompiledProgram ? SeparatelyCompiledProgramEnds(text, edition) : [];
         int nextEnd = 0;
 
         void ApplyActive(int from, int to)
@@ -136,23 +149,22 @@ public sealed class CopyProcessor(
                 if (scopeEnds[nextEnd] > from)
                 {
                     w.AppendMapped(ApplyReplacements(mapped.Slice(from, scopeEnds[nextEnd] - from), states.Active,
-                        ReplaceResultRule, edition, IsDebuggingLineAt(text, from), diagnostics, formats));
+                        ReplaceResultRule, edition, TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from)));
                     from = scopeEnds[nextEnd];
                 }
                 states.EndScope();
             }
             if (to > from)
                 w.AppendMapped(ApplyReplacements(mapped.Slice(from, to - from), states.Active, ReplaceResultRule, edition,
-                    IsDebuggingLineAt(text, from), diagnostics, formats));
+                    TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from)));
         }
 
         while (pos < text.Length)
         {
-            int replaceIdx = FindStatementKeyword(text, pos, "REPLACE", glued => diagnostics?.ReportError(
+            int replaceIdx = FindStatementKeyword(text, pos, "REPLACE", edition, glued => diagnostics?.ReportError(
                 Editions.Diagnostics.DiagnosticCatalog.TextManipulationStatementSyntax.Code,
                 "REPLACE is glued to the character-string before it (no space follows the period, comma or semicolon), "
-                + "so it forms no REPLACE statement — §2023:7.2.4.3 SR2: \"A REPLACE statement shall be preceded by a space "
-                + "except when it is the first statement in a compilation group\"", mapped.LocateAt(glued), default));
+                + "so it forms no REPLACE statement — " + ReplacePrecedingRule(edition), mapped.LocateAt(glued), default));
             if (replaceIdx < 0)
             {
                 ApplyActive(pos, text.Length);
@@ -163,19 +175,18 @@ public sealed class CopyProcessor(
 
             // The statement is parsed over text-words (§2023:7.2.4.2 general format) through its separator period — a
             // period INSIDE pseudo-text is a text-word of the operand, never the statement's end (kb/Work PB1354).
-            var statement = new StatementCursor(mapped, replaceIdx + "REPLACE".Length, diagnostics, "REPLACE", "§2023:7.2.4.2",
-                formats);
+            var statement = new StatementCursor(mapped, replaceIdx + "REPLACE".Length, diagnostics, "REPLACE",
+                edition.Cite("§1985:XII.3.2", "§2023:7.2.4.2"), formats, edition);
             // §2023:7.2.4.3 SR2: "A REPLACE statement shall be preceded by a space except when it is the first statement in
             // a compilation group" — REPLACE directly after a parenthesis, a colon, a literal or a pseudo-text delimiter.
             if (replaceIdx > 0 && !CobolSpace.IsSeparator(text[replaceIdx - 1]))
                 statement.Error(replaceIdx, $"REPLACE is not preceded by a space (it follows '{text[replaceIdx - 1]}') — "
-                    + "§2023:7.2.4.3 SR2: \"A REPLACE statement shall be preceded by a space except when it is the first "
-                    + "statement in a compilation group\"");
+                    + ReplacePrecedingRule(edition));
 
             // §1985:XII.3.3 SR1: "It must be preceded by a separator period except when it is the first statement in a
             // separately compiled program" — the rule §2002:7.1.3.2 SR1 relaxed (the constructs row replace-anywhere-2002).
             if (diagnostics is not null && !ConstructRegistry.IsAvailable(edition, Constructs.ReplaceAnywhere2002)
-                && !FollowsSeparatorPeriod(text, pos, replaceIdx))
+                && !FollowsSeparatorPeriod(text, pos, replaceIdx, edition))
                 ConstructRegistry.Check(edition, new BagSink(diagnostics, mapped.LocateAt(replaceIdx)),
                     Constructs.ReplaceAnywhere2002, "REPLACE does not follow a separator period — §1985:XII.3.3 SR1: "
                     + "\"It must be preceded by a separator period except when it is the first statement in a separately "
@@ -220,10 +231,12 @@ public sealed class CopyProcessor(
                     statement.MarkError();
                     diagnostics.ReportError(
                         Editions.Diagnostics.DiagnosticCatalog.ReplaceOperandNotPseudoText.Code,
-                        "a REPLACE statement operand is not pseudo-text — REPLACE admits ==pseudo-text== "
-                        + "(and ==partial-word== under LEADING/TRAILING) operands only, in every ISO edition "
-                        + "(§2023:7.2.4.2; §2023:7.2.4.3 SR7 bars literals as partial-words). Write ==operand== "
-                        + "(empty ==== deletes)",
+                        "a REPLACE statement operand is not pseudo-text — REPLACE admits "
+                        + edition.Cite("==pseudo-text== operands only, in every ISO edition (§1985:XII.3.2: "
+                                + "{ ==pseudo-text-1== BY ==pseudo-text-2== }). Write ==operand== (empty ==== deletes)",
+                            "==pseudo-text== (and ==partial-word== under LEADING/TRAILING) operands only, in every ISO edition "
+                                + "(§2023:7.2.4.2; §2023:7.2.4.3 SR7 bars literals as partial-words). Write ==operand== "
+                                + "(empty ==== deletes)"),
                         mapped.LocateAt(p), default);
                 });
                 states.Replacing(operands, also);
@@ -299,11 +312,11 @@ public sealed class CopyProcessor(
     /// scan (<see cref="TextWordScanner.TryNext"/>), never the text before it. <paramref name="from"/> is where the text
     /// between statements begins: the start of the text, or just past the previous REPLACE statement, which ends with its
     /// separator period — so no text-word between the two is a REPLACE that follows one.</summary>
-    private static bool FollowsSeparatorPeriod(string text, int from, int replaceIdx)
+    private static bool FollowsSeparatorPeriod(string text, int from, int replaceIdx, EditionInfo edition)
     {
         bool any = false;
         TextWord last = default;
-        for (int p = from; TextWordScanner.TryNext(text, ref p, out var word) && word.Start < replaceIdx;)
+        for (int p = from; TextWordScanner.TryNext(text, ref p, out var word, edition.HasCompilerDirectives) && word.Start < replaceIdx;)
             if (!word.IsSpaceForMatching) (any, last) = (true, word);
         return !any || last.IsSeparatorPeriod;
     }
@@ -311,10 +324,10 @@ public sealed class CopyProcessor(
     /// <summary>The offsets just past each <c>END PROGRAM name.</c> header that ends a SEPARATELY COMPILED program — one
     /// not contained in another (kb/Work PB5277) — read as text-words, so pseudo-text and literals are never
     /// mistaken for a header. A program begins at its PROGRAM-ID paragraph and the header closes the innermost one open.</summary>
-    private static int[] SeparatelyCompiledProgramEnds(string text)
+    private static int[] SeparatelyCompiledProgramEnds(string text, EditionInfo edition)
     {
         var ends = new List<int>();
-        var words = TextWordScanner.Scan(text);
+        var words = TextWordScanner.Scan(text, edition.HasCompilerDirectives);
         int open = 0;
         for (int i = 0; i < words.Count; i++)
         {
@@ -337,6 +350,10 @@ public sealed class CopyProcessor(
         return [.. ends];
     }
 
+    /// <summary>A match observer for a slice that begins at <paramref name="from"/> of the text <paramref name="matched"/>
+    /// observes: the slice's offsets shifted to that text's. Null when there is no observer (no listing).</summary>
+    private static Action<int>? Shifted(Action<int>? matched, int from) => matched is null ? null : at => matched(from + at);
+
     /// <summary>Where each line of <paramref name="text"/> lands in the text <see cref="ApplyReplaceStatements"/>
     /// makes of it: element <c>i</c> is the 0-based RESULTANT line holding input line <c>i</c> (kb/Work PB1066). A
     /// kept line maps to itself shifted by the lines REPLACE removed above it; a line REPLACE removed (a REPLACE
@@ -348,7 +365,7 @@ public sealed class CopyProcessor(
     {
         var inputOrigins = MappedText.Identity(text, "").Lines;   // origin Line = 1-based input line
         var map = new int[inputOrigins.Length];
-        if (FindStatementKeyword(text, 0, "REPLACE") < 0)
+        if (FindStatementKeyword(text, 0, "REPLACE", edition) < 0)
         {
             for (int i = 0; i < map.Length; i++) map[i] = i;
             return map;
@@ -364,7 +381,7 @@ public sealed class CopyProcessor(
     }
 
     /// <summary>COPY/REPLACE replacement scope: a whole text-word sequence, or the LEADING/TRAILING characters of
-    /// a single text-word (ISO §2023:7.2.3.4 GR 9 b / §2023:7.2.4.4 GR 8 b).</summary>
+    /// a single text-word (ISO §2023:7.2.3.4 GR 9 b / §2023:7.2.4.4 GR8b).</summary>
     private enum ReplaceKind { Whole, Leading, Trailing }
 
     /// <summary>One REPLACING-phrase operand pair of a COPY (§2023:7.2.3) or REPLACE (§2023:7.2.4) statement: pseudo-text-1 or
@@ -385,33 +402,36 @@ public sealed class CopyProcessor(
     /// <summary>The rule on the text a replacing action produces (kb/Work PB1356) — §2023:7.2.3.4 GR13 for COPY, §2023:7.2.4.4
     /// GR9 for REPLACE, which differ only in that a COPY replacing action MAY produce a REPLACE statement (REPLACE
     /// statements "shall be syntactically correct after the action of the replacing phrase of the COPY statement",
-    /// §2023:7.2.1).
-    /// <para><see cref="KeepsPseudoTextDebuggingLines"/>: whether a debugging line written inside pseudo-text-2 stays a
-    /// debugging line where the replaced text does not begin on one (kb/Work PB5382). COPY says so at every edition
-    /// (§1985:XII.2.4 GR9, §2002:7.1.2.3 GR13: "only those text-words that are specified on debugging lines where the
-    /// debugging line is within pseudo-text-2 appear on debugging lines"); COBOL-85's REPLACE gives every introduced line
-    /// the indicator of the line the replaced text begins on (§1985:XII.3.4 GR11) — see
-    /// <see cref="IntroducedText"/>.</para></summary>
+    /// §2023:7.2.1). Which lines of the produced text are debugging lines is the same for both (<see cref="IntroducedText"/>).</summary>
     private sealed record ResultRule(string Statement, bool ForbidsReplaceStatement, string Rule, string Quoted,
-        bool KeepsPseudoTextDebuggingLines);
+        string Rule1985, string Quoted1985)
+    {
+        /// <summary>The rule and its words in the edition in force: COBOL-85 states what the processed text may not contain in
+        /// XII.2.4 GR12 (COPY) and XII.3.4 GR5 (REPLACE), which name the statements and no directive, comment or blank line.</summary>
+        public (string Rule, string Quoted) In(EditionInfo edition) =>
+            (edition.Cite(Rule1985, Rule), edition.Cite(Quoted1985, Quoted));
+    }
 
     private static readonly ResultRule CopyResultRule = new("COPY", false, "§2023:7.2.3.4 GR13",
         "The replacing action of a COPY statement shall not introduce a COPY statement, a SOURCE FORMAT directive, a "
-        + "comment, or a blank line.", KeepsPseudoTextDebuggingLines: true);
+        + "comment, or a blank line.", "§1985:XII.2.4 GR12",
+        "The text produced as a result of the complete processing of a COPY statement must not contain a COPY statement.");
 
     private static readonly ResultRule ReplaceResultRule = new("REPLACE", true, "§2023:7.2.4.4 GR9",
         "The text produced as a result of processing a REPLACE statement shall not contain a COPY statement, a REPLACE "
-        + "statement, a SOURCE FORMAT directive, a comment, or a blank line.", KeepsPseudoTextDebuggingLines: false);
+        + "statement, a SOURCE FORMAT directive, a comment, or a blank line.", "§1985:XII.3.4 GR5",
+        "The text produced as a result of the processing of a REPLACE statement must contain neither a COPY statement nor a "
+        + "REPLACE statement.");
 
-    /// <summary>Whether position <paramref name="pos"/> of <paramref name="text"/> lies on a debugging line: its line
-    /// begins with <see cref="ReferenceFormatProcessor.DebugLineCarrier"/>, the form the §2023:6.5 conversion writes a
-    /// debugging line in (kb/Work PB1705).</summary>
-    private static bool IsDebuggingLineAt(string text, int pos)
-        => StartsWithCarrier(text, pos == 0 ? 0 : text.LastIndexOf('\n', pos - 1) + 1);
+    /// <summary>The rule that says where a REPLACE statement may stand, with its words, in the edition in force: §2023:7.2.4.3 SR2
+    /// ("preceded by a space") from COBOL-2002, §1985:XII.3.3 SR1 ("preceded by a separator period") at COBOL-85.</summary>
+    private static string ReplacePrecedingRule(EditionInfo edition) => edition.Cite(
+        "§1985:XII.3.3 SR1: \"It must be preceded by a separator period except when it is the first statement in a separately "
+        + "compiled program\"",
+        ReplacePrecedingRule2002);
 
-    private static bool StartsWithCarrier(string text, int at)
-        => string.CompareOrdinal(text, at, ReferenceFormatProcessor.DebugLineCarrier, 0,
-            ReferenceFormatProcessor.DebugLineCarrier.Length) == 0;
+    private const string ReplacePrecedingRule2002 =
+        "§2023:7.2.4.3 SR2: \"A REPLACE statement shall be preceded by a space except when it is the first statement in a compilation group\"";
 
     /// <summary>The text a whole replacement writes in place of the matched text (kb/Work PB5382), its lines carrying the
     /// debugging-line indicator the standard gives them. The first line of <paramref name="to"/> lands on the line the
@@ -419,24 +439,31 @@ public sealed class CopyProcessor(
     /// alone. Every further line is a line the replacement INTRODUCES: when the replaced text begins on a debugging line
     /// it is a debugging line ("the resultant text is on a debugging line", §2002:7.1.3.3 GR11; "When a text word specified
     /// in the BY phrase is introduced, it appears on a debugging line if the first library text word being replaced is
-    /// specified on a debugging line", §1985:XII.2.4 GR9), and otherwise it is what pseudo-text-2 wrote, unless
-    /// <paramref name="takesReplacedIndicator"/> makes it a source line too: COBOL-85's REPLACE, whose introduced lines take
-    /// "the same character as the line on which the text being replaced begins" (§1985:XII.3.4 GR11), and an operand that
-    /// is not pseudo-text at every edition — only debugging lines "within pseudo-text-2" stay debugging lines
-    /// (§1985:XII.2.4 GR9, §2002:7.1.2.3 GR13), so identifier-2 written over a debugging line does not (kb/Work PB5471). The text keeps
-    /// the origins <paramref name="to"/> was written at (kb/Work PB5313), which lay out the words a replacement places.</summary>
+    /// specified on a debugging line", §1985:XII.2.4 GR9), and otherwise it is what pseudo-text-2 wrote: a debugging line of
+    /// pseudo-text-2 stays a debugging line, for COPY and REPLACE alike and at every edition ("only those text words that are
+    /// specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines in the resultant
+    /// program", §1985:XII.2.4 GR9; §2002:7.1.2.3 GR13). ⚖ For COBOL-85's REPLACE the text is OPEN (kb/Work PB5887): its GR11,
+    /// "the indicator area of the introduced lines contains the same character as the line on which the text being replaced
+    /// begins" (§1985:XII.3.4 GR11), can be read to give such a line the replaced line's indicator (kb/Work PB5382's reading)
+    /// or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the additional lines a
+    /// placement creates; REPLACE's own "Debugging lines are permitted in pseudo-text" (§1985:XII.3.4 GR8) does not choose.
+    /// CLAUDE.md rule 1's precedence decides it: GnuCOBOL keeps the line a debugging line, so REPLACE takes COPY's rule here
+    /// (determination D-85-REPLACE-DEBUGGING-LINES, docs/conformance/3/). <paramref name="takesReplacedIndicator"/> makes every
+    /// line a source line for an operand that is not pseudo-text: only debugging lines "within pseudo-text-2" stay debugging
+    /// lines, so identifier-2 written over a debugging line does not (kb/Work PB5471). The text keeps the origins
+    /// <paramref name="to"/> was written at (kb/Work PB5313), which lay out the words a replacement places.</summary>
     private static MappedText IntroducedText(MappedText to, bool onDebuggingLine, bool takesReplacedIndicator)
     {
         bool decided = onDebuggingLine || takesReplacedIndicator;   // every line's indicator is the replaced line's
         string text = to.Text;
-        if (!decided || (text.IndexOf('\n') < 0 && !StartsWithCarrier(text, 0))) return to;
-        string carrier = ReferenceFormatProcessor.DebugLineCarrier;
+        if (!decided || (text.IndexOf('\n') < 0 && !TextCarrier.DebugLine.IsAt(text, 0))) return to;
+        string carrier = TextCarrier.DebugLine.Text;
         var w = new OriginWriter();
         int start = 0;
         for (bool first = true; ; first = false)
         {
             int end = text.IndexOf('\n', start);
-            int bodyStart = StartsWithCarrier(text, start) ? start + carrier.Length : start;
+            int bodyStart = TextCarrier.DebugLine.IsAt(text, start) ? start + carrier.Length : start;
             if (!first && onDebuggingLine) w.Append(carrier.AsSpan(), to.PointAt(start));
             w.AppendSlice(to, bodyStart, (end < 0 ? text.Length : end) - bodyStart);
             if (end < 0) return w.Finish();
@@ -448,23 +475,28 @@ public sealed class CopyProcessor(
     /// <summary>What <paramref name="produced"/> — text a replacing action places into the resultant text — holds that
     /// <paramref name="rule"/> forbids: a COPY statement, a REPLACE statement (REPLACE's rule only), a SOURCE FORMAT
     /// directive or a comment; null when nothing. Comments and blank lines were removed from pseudo-text before text
-    /// manipulation began — §2023:6.5 2) "If the line is a comment line or a blank line, that line is logically discarded"
+    /// manipulation began — §2023:6.5 GR2 "If the line is a comment line or a blank line, that line is logically discarded"
     /// — so a comment can arrive only as the <c>*&gt;</c> a partial-word result spells (<c>LEADING ==Q== BY ==*==</c>
     /// on <c>Q&gt;1</c>), which is asked of the TEXT: the text-word scanner skips a comment, so no word ever starts with
     /// its indicator. A blank line cannot arrive at all: an empty line inside a written pseudo-text-2 (NIST SM208A) is
     /// the line-count-preserving trace of a discarded blank line, not a blank line of the resultant text.</summary>
-    private static string? ForbiddenIn(string produced, ResultRule rule)
+    /// <remarks>⛔ The comment and SOURCE FORMAT arms are the 2002 rule's: COBOL-85 names only the COPY (and, for REPLACE, the REPLACE)
+    /// statement (§1985:XII.2.4 GR12, §1985:XII.3.4 GR5) and has neither an in-line comment nor a compiler directive, so at
+    /// COBOL-85 a "*&gt;" or "&gt;&gt;SOURCE" in replacement text is ordinary text and no rule of the edition is broken
+    /// (kb/Work PB6028).</remarks>
+    private static string? ForbiddenIn(string produced, ResultRule rule, EditionInfo edition)
     {
-        if (TextWordScanner.HoldsComment(produced)) return "a comment";
+        bool laterArms = edition.HasCompilerDirectives;   // the 2002 rule's comment and directive arms
+        if (laterArms && TextWordScanner.HoldsComment(produced, edition.HasCompilerDirectives)) return "a comment";
         int pos = 0;
         bool directiveNext = false;
-        while (TextWordScanner.TryNext(produced, ref pos, out var w))
+        while (TextWordScanner.TryNext(produced, ref pos, out var w, edition.HasCompilerDirectives))
         {
             if (w.IsWord("COPY")) return "a COPY statement";
             if (rule.ForbidsReplaceStatement && w.IsWord("REPLACE")) return "a REPLACE statement";
             var span = w.Span;
-            if (directiveNext && CobolKeywords.StartsWith(span, "SOURCE")
-                || span.StartsWith(">>") && CobolKeywords.StartsWith(span[2..].TrimStart(CobolSpace.Separators), "SOURCE"))
+            if (laterArms && (directiveNext && CobolKeywords.StartsWith(span, "SOURCE")
+                || span.StartsWith(">>") && CobolKeywords.StartsWith(span[2..].TrimStart(CobolSpace.Separators), "SOURCE")))
                 return "a SOURCE FORMAT directive";
             directiveNext = span.SequenceEqual(">>");
         }
@@ -490,9 +522,12 @@ public sealed class CopyProcessor(
     /// its own line's indicator. <paramref name="edition"/> decides whether the resultant text is laid out in fixed-form
     /// lines (<see cref="EditionInfo.ReplacedTextIsLaidOutInFixedForm"/>), which is when the COBOL-85 rules of introduced
     /// lines and continued literals apply.</para>
+    /// <para><paramref name="onMatch"/>, when given, is told the offset in <paramref name="mapped"/> at which each match begins
+    /// (the source listing's record of a changed line, DESIGN-listing.md section 4.4); a compilation without a listing passes
+    /// none.</para>
     private static MappedText ApplyReplacements(MappedText mapped, IReadOnlyList<Replacement> replacements,
         ResultRule rule, EditionInfo edition, bool firstLineIsDebugging, DiagnosticBag? diagnostics,
-        IReadOnlyDictionary<string, ReferenceFormatMap>? formats)
+        IReadOnlyDictionary<string, ReferenceFormatMap>? formats, Action<int>? onMatch = null)
     {
         bool fixedForm = edition.ReplacedTextIsLaidOutInFixedForm;
         var active = replacements.Where(r => r.From.Count > 0).ToList();   // an empty operand cannot match
@@ -502,7 +537,7 @@ public sealed class CopyProcessor(
         {
             if (diagnostics is null || !(reported ??= []).Add(operand)) return;
             diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.ReplacingResultForbidden.Code,
-                $"the replacing action of a {rule.Statement} statement produces {what} — {rule.Rule}: \"{rule.Quoted}\"",
+                $"the replacing action of a {rule.Statement} statement produces {what} — {rule.In(edition).Rule}: \"{rule.In(edition).Quoted}\"",
                 mapped.LocateAt(at), default);
         }
 
@@ -532,10 +567,10 @@ public sealed class CopyProcessor(
         string text = mapped.Text;
         // The words compared, and — apart — the compiler directive lines: each is "a single space" for matching
         // (c) 5.), so a match runs across it, but "A compiler directive line is not affected by the replacing action"
-        // (§2023:7.3.4 1)), so one lying inside a matched span is written back, on its own line, after the replacement.
+        // (§2023:7.3.4 GR1), so one lying inside a matched span is written back, on its own line, after the replacement.
         var words = new List<TextWord>();
         var directives = new List<TextWord>();
-        foreach (var t in TextWordScanner.Scan(text))
+        foreach (var t in TextWordScanner.Scan(text, edition.HasCompilerDirectives))
         {
             if (t.Kind == TextWordKind.DirectiveLine) directives.Add(t);
             else if (!t.IsSpaceForMatching) words.Add(t);
@@ -560,22 +595,23 @@ public sealed class CopyProcessor(
 
                     int matchStart = words[w].Start;
                     int matchEnd = words[w + from.Count - 1].End;
+                    onMatch?.Invoke(matchStart);
                     sb.AppendSlice(mapped, copiedUpTo, matchStart - copiedUpTo);
                     int lineStart = matchStart == 0 ? 0 : text.LastIndexOf('\n', matchStart - 1) + 1;
-                    bool onDebuggingLine = lineStart == 0 ? firstLineIsDebugging : StartsWithCarrier(text, lineStart);
+                    bool onDebuggingLine = lineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, lineStart);
                     // Only pseudo-text-2 keeps the debugging lines written inside it (§1985:XII.2.4 GR9, §2002:7.1.2.3 GR13:
                     // "only those text-words that are specified on debugging lines where the debugging line is within
                     // pseudo-text-2 appear on debugging lines"): an identifier-2 the COPY statement writes over a
                     // debugging line takes the replaced line's indicator on every line it introduces (§1985:XII.2.4 GR11;
                     // kb/Work PB5471).
                     var introducedText = IntroducedText(to, onDebuggingLine,
-                        takesReplacedIndicator: !toIsPseudoText || (fixedForm && !rule.KeepsPseudoTextDebuggingLines));
+                        takesReplacedIndicator: !toIsPseudoText);
                     string introduced = introducedText.Text;
-                    // A replacement that BEGINS on a debugging line of its own (pseudo-text-2 written with its D indicator, kept by
-                    // COPY) starts a line: the carrier makes every text word after it on the resultant line debugging text, so
+                    // A replacement that BEGINS on a debugging line of its own (pseudo-text-2 written with its D indicator, which COPY
+                    // and REPLACE keep) starts a line: the carrier makes every text word after it on the resultant line debugging text, so
                     // library text ahead of the match on the same line would be hidden with it and the program with the debugging lines
                     // "considered as comment lines" (§1985:VI.7.3) would lose words that are not on one (kb/Work PB5472).
-                    if (StartsWithCarrier(introduced, 0) && !CobolSpace.IsBlank(text.AsSpan(lineStart, matchStart - lineStart)))
+                    if (TextCarrier.DebugLine.IsAt(introduced, 0) && !CobolSpace.IsBlank(text.AsSpan(lineStart, matchStart - lineStart)))
                         sb.NewLine(mapped.PointAt(matchStart));
                     // The replacement is written here, so it stands at the position of the text it replaced (kb/Work PB1801).
                     // A word of pseudo-text-2 "begins in the same area of the resultant program as it appears in
@@ -599,15 +635,15 @@ public sealed class CopyProcessor(
                     // the introduced lines only): when the replacement ends on a line of the other kind, or a kept
                     // directive line intervenes, the rest starts a line of its own, with its own line's indicator.
                     int lastLine = introduced.LastIndexOf('\n') + 1;
-                    bool resultEndsDebugging = lastLine > 0 || StartsWithCarrier(introduced, 0)
-                        ? StartsWithCarrier(introduced, lastLine) : onDebuggingLine;
+                    bool resultEndsDebugging = lastLine > 0 || TextCarrier.DebugLine.IsAt(introduced, 0)
+                        ? TextCarrier.DebugLine.IsAt(introduced, lastLine) : onDebuggingLine;
                     int endLineStart = text.LastIndexOf('\n', matchEnd - 1) + 1;
-                    bool endLineDebugging = endLineStart == 0 ? firstLineIsDebugging : StartsWithCarrier(text, endLineStart);
+                    bool endLineDebugging = endLineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, endLineStart);
                     if (keptDirective || resultEndsDebugging != endLineDebugging)
                     {
                         sb.NewLine(mapped.PointAt(matchEnd));
                         if (endLineDebugging && matchEnd < text.Length && text[matchEnd] != '\n')
-                            sb.Append(ReferenceFormatProcessor.DebugLineCarrier.AsSpan(), mapped.PointAt(matchEnd));
+                            sb.Append(TextCarrier.DebugLine.Text.AsSpan(), mapped.PointAt(matchEnd));
                     }
                     copiedUpTo = matchEnd;
                     w += from.Count;
@@ -626,12 +662,13 @@ public sealed class CopyProcessor(
                 bool trailing = kind == ReplaceKind.Trailing && CobolNames.EndsWith(word, part);
                 if (!leading && !trailing) continue;
 
+                onMatch?.Invoke(words[w].Start);
                 sb.AppendSlice(mapped, copiedUpTo, words[w].Start - copiedUpTo);
                 var at = mapped.PointAt(words[w].Start);
                 string produced = leading ? string.Concat(to.Text.AsSpan(), word[part.Length..])
                     : string.Concat(word[..^part.Length], to.Text.AsSpan());
                 sb.Append(produced.AsSpan(), at);
-                if (ForbiddenIn(produced, rule) is { } what) Forbidden(operand, words[w].Start, what);
+                if (ForbiddenIn(produced, rule, edition) is { } what) Forbidden(operand, words[w].Start, what);
                 copiedUpTo = words[w].End;
                 w++;
                 matched = true;
@@ -646,21 +683,19 @@ public sealed class CopyProcessor(
     /// <summary>The disposition of one resolved COPY statement.</summary>
     internal enum CopyOutcome { Found, NotFound, Circular }
 
-    /// <summary>The start of the one-line comment the compiler writes in place of a COPY statement that brought in no library
-    /// text (not found, circular, unreadable, unparsable). It is the compiler's own note, not source text: U+FDD2 is a Unicode
-    /// NONCHARACTER, reserved for process-internal use and never in interchanged text (as
-    /// <see cref="ReferenceFormatProcessor.DebugLineCarrier"/>'s U+FDD0 is), so no comment a programmer writes is mistaken for
-    /// it and <see cref="TextWordScanner"/> reads the line as the single space it is: a note spelled with the plain
-    /// <c>*&gt;</c> was a floating comment the COBOL-85 gate refused as the 2002 indicator (kb/Work PB5588).</summary>
-    internal static readonly string NotePrefix = CobolSourceText.CommentIndicator + (char)0xFDD2 + "COPY ";
-
     /// <summary>The result of resolving ONE COPY statement (non-recursive): the text to splice and, when
     /// <see cref="CopyOutcome.Found"/>, the copybook's path (so the caller removes it from the include set after
     /// recursing). <see cref="Text"/> is the copybook's NormalizeCopybook+ApplyReplacements text (Found) or the
     /// comment fallback (NotFound/Circular).</summary>
     /// <param name="Mapped">The incorporated library text with its origins (the copybook's path and physical lines,
     /// after normalization and COPY … REPLACING — kb/Work PB82); null for the not-found / circular comment lines.</param>
-    internal readonly record struct OneCopyResult(CopyOutcome Outcome, string Text, string? CopybookPath, MappedText? Mapped = null);
+    /// <param name="TextName">The text-name or literal the statement names, or null when the statement could not be parsed.</param>
+    /// <param name="LibraryName">The library-name or literal of the statement's OF / IN phrase, or null.</param>
+    /// <param name="Suppress">The statement writes the SUPPRESS phrase (§2023:7.2.3.4 GR4: its library text is not listed).</param>
+    /// <param name="ReplacedLines">The physical lines of the library text where the REPLACING phrase matched; recorded only for
+    /// a compilation that produces a listing (<see cref="TextStageTrace.Records"/>), null otherwise.</param>
+    internal readonly record struct OneCopyResult(CopyOutcome Outcome, string Text, string? CopybookPath, MappedText? Mapped = null,
+        string? TextName = null, string? LibraryName = null, bool Suppress = false, IReadOnlyList<SourceOrigin>? ReplacedLines = null);
 
     /// <summary>Parse and resolve ONE COPY statement whose keyword is at <paramref name="copyIdx"/> — parse it
     /// (<see cref="ParseCopyStatement"/>, advancing <paramref name="afterCopy"/> past its separator period), find the
@@ -677,14 +712,12 @@ public sealed class CopyProcessor(
         // pseudo-text delimiter. (A COPY glued behind a period, comma or semicolon is not even a text-word of its
         // own — see FindStatementKeyword.)
         if (copyIdx > 0 && !CobolSpace.IsSeparator(text[copyIdx - 1]))
-            ReportPlacement(at, $"COPY is not preceded by a space (it follows '{text[copyIdx - 1]}') — §2023:7.2.3.3 SR2: "
-                + "\"A COPY statement shall be preceded by a space except when it is the first statement in a "
-                + "compilation group\"");
+            ReportPlacement(at, $"COPY is not preceded by a space (it follows '{text[copyIdx - 1]}') — " + CopyPrecedingRule);
 
         var statement = ParseCopyStatement(mapped, copyIdx);
         afterCopy = statement.End;
         if (statement.TextName is null)
-            return new OneCopyResult(CopyOutcome.NotFound, NotePrefix + "statement not processed — see its diagnostic", null);
+            return new OneCopyResult(CopyOutcome.NotFound, TextCarrier.CopyNote.Text + "statement not processed — see its diagnostic", null);
         // §1985:IV.4.2.2.1.1: the names written as words are user-defined words of the program; the binder asks the rule of them.
         var copyOrigin = mapped.PointAt(copyIdx).Origin;
         if (statement.TextNameIsWord) _copyNames.Add(new CopyNameUse(statement.TextName, IsLibraryName: false, copyOrigin));
@@ -694,7 +727,9 @@ public sealed class CopyProcessor(
         // §2023:7.2.3.4 GR12: "If the REPLACING phrase is not specified, the library text may contain a COPY statement that
         // does not include a REPLACING phrase" — so a COPY met INSIDE library text shall not have one (kb/Work PB1356;
         // GR10, the outer-REPLACING arm of the same rule, is checked below once the library text is read).
-        if (inLibraryText && statement.ReplacingSpecified)
+        // Not at COBOL-85, where no COPY statement may stand in library text at all (§1985:XII.2.4 GR12): the outer statement's
+        // edition gate (CopyNestedLibraryText2002, below) is that refusal, and a second one would cite a 2023 rule (kb/Work PB6028).
+        if (inLibraryText && statement.ReplacingSpecified && EditionInfo.Of(dialectLevel, permissive).Has(2002))
             _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
                 $"COPY {libraryName} REPLACING is written inside library text — ISO §2023:7.2.3.4 GR12: \"If the REPLACING "
                 + "phrase is not specified, the library text may contain a COPY statement that does not include a "
@@ -711,19 +746,19 @@ public sealed class CopyProcessor(
             // every path — never a silently omitted COPY (kb/Work PB1355).
             string named = statement.LibraryName is { } lib ? $"{libraryName} OF {lib}" : libraryName;
             Report(DiagnosticDescriptors.CBL3620, at, named, string.Join("; ", LibraryPlaces()));
-            return new OneCopyResult(CopyOutcome.NotFound, $"{NotePrefix}{named} — library text not found", null);
+            return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{named} — library text not found", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
         }
         if (!alreadyIncluded.Add(copybookPath))
         {
             // ISO §2023:7.2.3.4 GR12: "The library text being copied shall not cause the processing of a COPY statement
             // that directly or indirectly copies itself."
             Report(DiagnosticDescriptors.CBL3621, at, libraryName);
-            return new OneCopyResult(CopyOutcome.Circular, $"{NotePrefix}{libraryName} — circular include skipped", null);
+            return new OneCopyResult(CopyOutcome.Circular, $"{TextCarrier.CopyNote.Text}{libraryName} — circular include skipped", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
         }
 
         // Library text goes through the same §2023:6.5 logical conversion as the source text, starting in the format in
-        // effect for this COPY statement (§2023:7.3.24.3 3)) — its own >>SOURCE FORMAT directives switch it from there, and
-        // the COPY's text is unaffected after it (5), the revert). Then COPY … REPLACING (§2023:7.2.3.4 9)).
+        // effect for this COPY statement (§2023:7.3.24.3 GR3) — its own >>SOURCE FORMAT directives switch it from there, and
+        // the COPY's text is unaffected after it (5), the revert). Then COPY … REPLACING (§2023:7.2.3.4 GR9).
         var copyLine = copyOrigin;   // the file and physical line the COPY word stands on
         bool? copyFixed = _referenceFormats.TryGetValue(copyLine.File, out var copyFormats) ? copyFormats.LibraryTextDefaultAt(copyLine.Line) : null;
         // The library text's bytes become characters in SourceTextDecoder (A.1 items 25 and 26, kb/Work PB1397): a marked
@@ -731,20 +766,21 @@ public sealed class CopyProcessor(
         if (_inputs.ReadSourceText(copybookPath, _diagnostics) is not { } libraryText)
         {
             alreadyIncluded.Remove(copybookPath);   // nothing was included, so a later COPY of it is no circular include
-            return new OneCopyResult(CopyOutcome.NotFound, $"{NotePrefix}{libraryName} — library text malformed for its byte-order mark", null);
+            return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{libraryName} — library text malformed for its byte-order mark", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
         }
 
-        var normalizedMapped = NormalizeCopybookMapped(libraryText, copybookPath, copyFixed, standsInIdentificationDivision);
+        var edition = EditionInfo.Of(dialectLevel, permissive);
+        var normalizedMapped = NormalizeCopybookMapped(libraryText, copybookPath, copyFixed, standsInIdentificationDivision,
+            ParagraphWordAsReplaced(statement.Replacements, edition));
         string normalized = normalizedMapped.Text;
         // §2023:7.2.3.3 SR9: "The length of a text-word within pseudo-text and within library text shall be from 1 through
-        // 65,535 character positions" — the library-text half (the pseudo-text half is ScreenOperandPair's).
-        for (int scan = 0; TextWordScanner.TryNext(normalized, ref scan, out var libraryWord);)
-            if (libraryWord.Kind != TextWordKind.DirectiveLine && libraryWord.End - libraryWord.Start > MaxTextWordLength)
+        // 65,535 character positions" (§2002:7.1.2.2 SR11: 322) — the library-text half (the pseudo-text half is
+        // ScreenOperandPair's).
+        for (int scan = 0; TextWordScanner.TryNext(normalized, ref scan, out var libraryWord, edition.HasCompilerDirectives);)
+            if (libraryWord.Kind != TextWordKind.DirectiveLine && libraryWord.End - libraryWord.Start > edition.MaxTextWordLength)
             {
-                new OperandScreen(CopyOperandRules, _diagnostics, normalizedMapped).Content(libraryWord.Start,
-                    CopyOperandRules.Length, "The length of a text-word within pseudo-text and within library text",
-                    $"a text-word of {libraryWord.End - libraryWord.Start} characters is written in library text "
-                    + $"{libraryName}; the limit is 65,535");
+                new OperandScreen(CopyOperandRules, _diagnostics, normalizedMapped, edition).TextWordTooLong(libraryWord.Start,
+                    libraryWord.End - libraryWord.Start, $"library text {libraryName}");
                 break;
             }
         // §2023:7.2.3.4 GR10 (kb/Work R34): "If the REPLACING phrase is specified, the library text shall not
@@ -755,11 +791,14 @@ public sealed class CopyProcessor(
         // not). Detection uses the SAME FindStatementKeyword the expander splices by, so the report and the
         // recursion can never disagree about what counts as a COPY statement. Expansion continues after the
         // report — the diagnostic is the verdict; the splice keeps the downstream parse coherent.
-        bool libraryHoldsCopy = FindStatementKeyword(normalized, 0, "COPY") >= 0;
+        bool libraryHoldsCopy = FindStatementKeyword(normalized, 0, "COPY", edition) >= 0;
         // Before 2002 the combination is not the only violation: §1985:XII.2.4 GR12 forbids ANY COPY statement in the
         // text a COPY statement produces, so the edition's own introduction gate speaks for both arms (kb/Work PB5126),
-        // at the OUTER statement the library text belongs to.
-        var edition = EditionInfo.Of(dialectLevel, permissive);
+        // at the OUTER statement the library text belongs to. The text it judges IS the produced text in the one respect a
+        // replacing action could change: the REPLACING phrase can neither write nor remove a COPY word (ForbiddenIn;
+        // COPY is no text-word to match), but it can make a word the head of a comment-entry paragraph, whose COPY is part
+        // of the comment-entry (§1985:XII.2.3 SR10), and the conversion above read the entries of the replaced text
+        // (ParagraphWordAsReplaced; kb/Work PB5732).
         if (libraryHoldsCopy && !edition.Has(2002))
         {
             if (_diagnostics is not null)
@@ -774,10 +813,23 @@ public sealed class CopyProcessor(
                 + "shall not contain a COPY statement\"); nesting is permitted only without REPLACING "
                 + "(GR12). Flatten the copybook, or drop the REPLACING phrase.",
                 at, default);
+        // The source listing's record of the lines the REPLACING phrase changed (DESIGN-listing.md section 4.4): asked only of a
+        // trace that records, so a compilation without a listing builds no list and no observer.
+        List<SourceOrigin>? replacedLines = Trace.Records ? [] : null;
         var copybookMapped = ApplyReplacements(normalizedMapped, statement.Replacements, CopyResultRule, edition,
-            IsDebuggingLineAt(normalized, 0), _diagnostics, _referenceFormats);
-        return new OneCopyResult(CopyOutcome.Found, copybookMapped.Text, copybookPath, copybookMapped);
+            TextCarrier.DebugLine.IsLine(normalized), _diagnostics, _referenceFormats,
+            replacedLines is null ? null : at => replacedLines.Add(normalizedMapped.PointAt(at).Origin));
+        return new OneCopyResult(CopyOutcome.Found, copybookMapped.Text, copybookPath, copybookMapped, libraryName, statement.LibraryName,
+            statement.Suppress, replacedLines);
     }
+
+    /// <summary>The spelling the REPLACING phrase of a COPY statement gives a word of its library text, for the reader of that text to
+    /// ask whether the word, once replaced, heads a comment-entry paragraph (<see cref="LogicalLineConverter.NormalizeToFreeFormMapped(string, ReferenceFormatDiagnostics, string, bool?, out ReferenceFormatMap, bool, IReadOnlyList{DirectiveStackOp}?, bool?, CommentEntryPins?, int, Func{string, string}?)"/>;
+    /// kb/Work PB5732): the one replacing action of <see cref="ApplyReplacements"/> run on that word alone, reporting nothing —
+    /// the statement's own replacing action reports. Null for a COPY statement with no REPLACING phrase.</summary>
+    private static Func<string, string>? ParagraphWordAsReplaced(IReadOnlyList<Replacement> replacements, EditionInfo edition)
+        => replacements.Count == 0 ? null
+            : word => ApplyReplacements(MappedText.Identity(word, ""), replacements, CopyResultRule, edition, false, null, null).Text;
 
     /// <summary>The first library other than the default one that a COPY statement of this compilation group named and a
     /// library place holds (null while there is none), and the unqualified COPY statements met before it — each with the
@@ -822,20 +874,21 @@ public sealed class CopyProcessor(
     /// the REPLACING phrase was written (§2023:7.2.3.4 GR10 turns on that, not on how many operands parsed), its operands,
     /// and the position just past the statement's separator period.</summary>
     private readonly record struct CopyStatement(string? TextName, bool TextNameIsWord, string? LibraryName,
-        bool LibraryNameIsWord, bool ReplacingSpecified, List<Replacement> Replacements, int End);
+        bool LibraryNameIsWord, bool Suppress, bool ReplacingSpecified, List<Replacement> Replacements, int End);
 
     /// <summary>Parse the COPY statement at <paramref name="copyIdx"/> in its §2023:7.2.3.2 general-format order, over
     /// §2023:7.2.2.5 text-words: <c>COPY {text-name-1 | literal-1} [{OF | IN} {library-name-1 | literal-2}]
     /// [SUPPRESS [PRINTING]] [REPLACING operands…] .</c> — the statement ends at its separator period (§2023:7.2.3.4 GR6
     /// "beginning with the reserved word COPY and ending with the separator period, inclusive"), so a period inside
     /// pseudo-text or a literal no longer ends it. A word out of that order is COBOL2449; SUPPRESS has no effect on
-    /// the resultant text (GR4 governs only a listing, which this compiler does not produce). kb/Work PB1354. The literal forms
+    /// the resultant text (GR4 governs only the listing: the library text is not listed, DESIGN-listing.md section 4.5). kb/Work PB1354. The literal forms
     /// of the two names and the SUPPRESS phrase are COBOL-2002 introductions COBOL-85's COPY did not have, gated by
     /// <see cref="GateCopyPhrase"/> (kb/Work PB1601).</summary>
     private CopyStatement ParseCopyStatement(MappedText mapped, int copyIdx)
     {
-        var c = new StatementCursor(mapped, copyIdx + "COPY".Length, _diagnostics, "COPY", "§2023:7.2.3.2",
-            _referenceFormats);
+        var edition = EditionInfo.Of(dialectLevel, permissive);
+        var c = new StatementCursor(mapped, copyIdx + "COPY".Length, _diagnostics, "COPY",
+            edition.Cite("§1985:XII.2.2", "§2023:7.2.3.2"), _referenceFormats, edition);
 
         string? textName = ReadCopyName(mapped, c, "text-name-1 or literal-1", out bool textNameIsWord);
         string? libraryName = null;
@@ -845,9 +898,11 @@ public sealed class CopyProcessor(
             c.Advance(w);
             libraryName = ReadCopyName(mapped, c, "library-name-1 or literal-2", out libraryNameIsWord);
         }
+        bool suppress = false;
         if (c.TryPeek(out w) && w.IsWord("SUPPRESS"))
         {
             GateCopyPhrase(mapped, w.Start, Constructs.CopySuppress2002, "the COPY statement's SUPPRESS phrase");
+            suppress = true;
             c.Advance(w);
             if (c.TryPeek(out w) && w.IsWord("PRINTING")) c.Advance(w);
         }
@@ -863,17 +918,16 @@ public sealed class CopyProcessor(
                 new OperandScreen(CopyOperandRules, _diagnostics, mapped, EditionInfo.Of(dialectLevel, permissive)),
                 nonPseudoText: p => OnNonPseudoTextOperand(mapped, p),
                 nestedCopy: p => ReportPlacement(mapped.LocateAt(p), "a COPY statement is written inside the "
-                    + "REPLACING phrase of another COPY statement — §2023:7.2.3.3 SR1: \"a COPY statement shall not "
-                    + "appear within a COPY statement\""));
+                    + "REPLACING phrase of another COPY statement — " + NestedCopyRule));
         }
         if (!c.HasError && c.TryPeek(out w) && w.IsWord("COPY"))
         {
             ReportPlacement(mapped.LocateAt(w.Start), "a COPY statement begins inside another COPY statement — "
-                + "§2023:7.2.3.3 SR1: \"a COPY statement shall not appear within a COPY statement\"");
+                + NestedCopyRule);
             c.MarkError();
         }
         c.ExpectSeparatorPeriod();
-        return new CopyStatement(textName, textNameIsWord, libraryName, libraryNameIsWord, replacing, replacements, c.Pos);
+        return new CopyStatement(textName, textNameIsWord, libraryName, libraryNameIsWord, suppress, replacing, replacements, c.Pos);
     }
 
     /// <summary>⛔ THE EDITION GATE OF THE COPY STATEMENT'S OWN PHRASES — the introduction gate (COBOL0900 below the
@@ -904,7 +958,7 @@ public sealed class CopyProcessor(
         if (CobolWordRule.LengthViolation(word, dialectLevel) is { } length)
             sink.Report(new EditionDiagnostic(Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Code,
                 EditionSeverity.Error, Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Id, length, "",
-                "ISO §2023:8.3.2.1"));
+                EditionInfo.Of(dialectLevel).Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1")));
     }
 
     /// <summary>The reserved words of the COPY statement's own general format — never a text-name or library-name
@@ -942,7 +996,7 @@ public sealed class CopyProcessor(
         if (w.IsWord("COPY"))
         {
             ReportPlacement(mapped.LocateAt(w.Start), "a COPY statement begins inside another COPY statement — "
-                + "§2023:7.2.3.3 SR1: \"a COPY statement shall not appear within a COPY statement\"");
+                + NestedCopyRule);
             c.MarkError();
             return null;
         }
@@ -961,7 +1015,7 @@ public sealed class CopyProcessor(
             var literal = TextWordScanner.DecomposeLiteral(w.Value);
             name = !literal.Terminated || !literal.IsAlphanumeric ? null
                 : literal.Prefix.Length == 0 ? literal.Content
-                : WiseOwl.Cobol.Common.CobolLiteral.DecodeHexDigits(literal.Content);
+                : WiseOwl.Cobol.Frontend.Common.CobolLiteral.DecodeHexDigits(literal.Content);
             // An open literal was named as it was consumed (COBOL5563, StatementCursor.Advance): it is no literal of any
             // category, so SR5's category is not its fault.
             if (name is null && literal.Terminated)
@@ -971,8 +1025,11 @@ public sealed class CopyProcessor(
         else if (FigurativeConstantWords.Contains(w.Value))
         {
             LiteralForm(w.Start, $"the figurative constant {w.Value.ToUpperInvariant()} names no library text — "
-                + "§2023:7.2.3.3 SR4: \"A concatenation expression or figurative constant shall not be specified for "
-                + "literal-1, or literal-2\"");
+                + EditionInfo.Of(dialectLevel, permissive).Cite(
+                    "text-name-1 and library-name-1 are user-defined words (§1985:IV.4.2.2.1.1), and \"Reserved words form "
+                    + "disjoint sets with user-defined words, system-names, and function-names\" (§1985:IV.4.2.2.1 SR1a)",
+                    "§2023:7.2.3.3 SR4: \"A concatenation expression or figurative constant shall not be specified for "
+                    + "literal-1, or literal-2\""));
             if (w.IsWord("ALL") && c.TryPeek(out var allLiteral) && allLiteral.Kind == TextWordKind.Literal)
                 c.Advance(allLiteral);
             name = null;
@@ -986,8 +1043,10 @@ public sealed class CopyProcessor(
 
         if (c.TryPeek(out var amp) && amp.IsWord("&"))
         {
-            LiteralForm(amp.Start, "a concatenation expression names no library text — §2023:7.2.3.3 SR4: \"A "
-                + "concatenation expression or figurative constant shall not be specified for literal-1, or literal-2\"");
+            LiteralForm(amp.Start, "a concatenation expression names no library text — " + EditionInfo.Of(dialectLevel, permissive).Cite(
+                "§1985:XII.2.2: the COPY statement names its library text by text-name-1, a user-defined word",
+                "§2023:7.2.3.3 SR4: \"A "
+                + "concatenation expression or figurative constant shall not be specified for literal-1, or literal-2\""));
             while (c.TryPeek(out amp) && amp.IsWord("&"))
             {
                 c.Advance(amp);
@@ -1000,6 +1059,18 @@ public sealed class CopyProcessor(
         }
         return name;
     }
+
+    /// <summary>The rule that a COPY statement does not stand within a COPY statement, in the edition in force (kb/Work PB4950):
+    /// §1985:XII.2.3 SR7 at COBOL-85, §2023:7.2.3.3 SR1 from 2002.</summary>
+    private string NestedCopyRule => EditionInfo.Of(dialectLevel, permissive).Cite(
+        "§1985:XII.2.3 SR7: \"a COPY statement must not occur within a COPY statement\"",
+        "§2023:7.2.3.3 SR1: \"a COPY statement shall not appear within a COPY statement\"");
+
+    /// <summary>The rule that a COPY statement is preceded by a space, in the edition in force (kb/Work PB4950):
+    /// §1985:XII.2.3 SR2 at COBOL-85, §2023:7.2.3.3 SR2 from 2002.</summary>
+    private string CopyPrecedingRule => EditionInfo.Of(dialectLevel, permissive).Cite(
+        "§1985:XII.2.3 SR2: \"The COPY statement must be preceded by a space and terminated by the separator period\"",
+        "§2023:7.2.3.3 SR2: \"A COPY statement shall be preceded by a space except when it is the first statement in a compilation group\"");
 
     /// <summary>Report a §2023:7.2.3.3 SR1 / SR2 placement violation (COBOL2451) at a SOURCE position.</summary>
     private void ReportPlacement(SourceLocation at, string message)
@@ -1041,10 +1112,9 @@ public sealed class CopyProcessor(
         int pos = 0;
         while (pos < text.Length)
         {
-            int copyIdx = FindStatementKeyword(text, pos, "COPY", glued => ReportPlacement(mapped.LocateAt(glued),
+            int copyIdx = FindStatementKeyword(text, pos, "COPY", EditionInfo.Of(dialectLevel, permissive), glued => ReportPlacement(mapped.LocateAt(glued),
                 "COPY is glued to the character-string before it (no space follows the period, comma or semicolon), "
-                + "so it forms no COPY statement — §2023:7.2.3.3 SR2: \"A COPY statement shall be preceded by a space "
-                + "except when it is the first statement in a compilation group\""));
+                + "so it forms no COPY statement — " + CopyPrecedingRule));
             if (copyIdx < 0)
             {
                 w.AppendSlice(mapped, pos, text.Length - pos);
@@ -1055,22 +1125,35 @@ public sealed class CopyProcessor(
 
             bool? standsInIdentification = division.InIdentificationDivisionAt(text, copyIdx);
             var one = ResolveOneCopy(mapped, copyIdx, alreadyIncluded, inLibraryText: depth > 0, standsInIdentification, out int afterCopy);
+            // The source listing's record of the statement (DESIGN-listing.md section 4.4): the library text, placed by the
+            // merged driver as it renders it, lies between Begin and End, so a COPY met inside it is its child. Asked only of a
+            // trace that records: the arguments cost a LineOrigin per statement, which a compilation without a listing must not
+            // pay (DESIGN-listing.md section 9; kb/Work PB5923 review R1-3).
+            bool traced = Trace.Records && one.TextName is not null;
+            if (traced)
+                Trace.BeginInclusion(depth + 1, copyLine.Origin, mapped.PointAt(Math.Max(afterCopy - 1, copyIdx)).Origin, one.TextName!,
+                    one.LibraryName, one.CopybookPath, one.Outcome switch
+                    {
+                        CopyOutcome.Found => TextInclusionOutcome.Found,
+                        CopyOutcome.Circular => TextInclusionOutcome.Circular,
+                        _ => TextInclusionOutcome.NotFound,
+                    }, one.Suppress, one.ReplacedLines ?? []);
             if (one.Outcome == CopyOutcome.Found)
             {
                 w.NewLine(copyLine);
-                var library = new DivisionCursor(standsInIdentification);   // the library text starts where the COPY stands
+                var library = new DivisionCursor(standsInIdentification, EditionInfo.Of(dialectLevel, permissive).HasCompilerDirectives);   // the library text starts where the COPY stands
                 var processed = expandCopybook(one.Mapped!, depth + 1, w.LineCount, library);   // CC + nested COPY on the copybook
                 division.Adopt(library);                                    // and the text goes on where the library text left it
                 // §1985:XII.2.4 GR9: "each text word introduced appears on a debugging line if the COPY statement begins on
                 // a debugging line" — the library text is written as debugging lines, so DebuggingLineRewriter's one decision
                 // (kb/Work PB1705) sees it on a debugging line (kb/Work PB5214).
-                if (LineIsDebugging(mapped, copyIdx)) AppendAsDebuggingLines(w, processed, copyLine);
+                if (TextCarrier.DebugLine.HoldsLineAt(text, copyIdx)) AppendAsDebuggingLines(w, processed, copyLine);
                 else w.AppendMapped(processed);
                 w.NewLine(copyLine);
                 // The text after the statement's period stays on the kind of line the statement ends on: the remainder of a
                 // debugging line is still a debugging line.
-                if (afterCopy < text.Length && LineIsDebugging(mapped, afterCopy) && !RestOfLineBlank(text, afterCopy))
-                    w.Append(ReferenceFormatProcessor.DebugLineCarrier.AsSpan(), copyLine);
+                if (afterCopy < text.Length && TextCarrier.DebugLine.HoldsLineAt(text, afterCopy) && !RestOfLineBlank(text, afterCopy))
+                    w.Append(TextCarrier.DebugLine.Text.AsSpan(), copyLine);
                 alreadyIncluded.Remove(one.CopybookPath!);
             }
             else
@@ -1078,17 +1161,12 @@ public sealed class CopyProcessor(
                 w.Append(one.Text.AsSpan(), copyLine);
                 w.NewLine(copyLine);
             }
+            if (traced) Trace.EndInclusion();
             pos = afterCopy;
         }
         division.Finish(text);
         return w.Finish();
     }
-
-    /// <summary>Whether the logical line holding position <paramref name="pos"/> of <paramref name="mapped"/> is a debugging
-    /// line: the reference-format stage carries one as <see cref="ReferenceFormatProcessor.DebugLineCarrier"/> at its start.</summary>
-    private static bool LineIsDebugging(MappedText mapped, int pos)
-        => string.CompareOrdinal(mapped.Text, mapped.LineStart(mapped.LineIndexAt(pos)),
-            ReferenceFormatProcessor.DebugLineCarrier, 0, ReferenceFormatProcessor.DebugLineCarrier.Length) == 0;
 
     private static bool RestOfLineBlank(string text, int from)
     {
@@ -1102,14 +1180,14 @@ public sealed class CopyProcessor(
     /// text is kept as it is, and a blank line has no text word to introduce).</summary>
     private static void AppendAsDebuggingLines(OriginWriter w, MappedText library, LineOrigin at)
     {
-        string carrier = ReferenceFormatProcessor.DebugLineCarrier;
+        string carrier = TextCarrier.DebugLine.Text;
         for (int piece = 0; piece < library.Lines.Length; piece++)
         {
             int start = library.LineStart(piece);
             bool last = piece + 1 == library.Lines.Length;
             int next = last ? library.Text.Length : library.LineStart(piece + 1);
             int end = last ? next : next - 1;   // the line's text, without its newline
-            if (string.CompareOrdinal(library.Text, start, carrier, 0, carrier.Length) != 0
+            if (!TextCarrier.DebugLine.IsAt(library.Text, start)
                 && !CobolSpace.IsBlank(library.Text.AsSpan(start, end - start)))
                 w.Append(carrier.AsSpan(), at);
             w.AppendSlice(library, start, next - start);
@@ -1117,22 +1195,25 @@ public sealed class CopyProcessor(
     }
 
     /// <summary>Normalize library text to logical free form (kb/Work PB82 / PB1067) through the ONE §2023:6.5 walker the
-    /// source text uses — <see cref="ReferenceFormatProcessor.NormalizeToFreeFormMapped(string, ReferenceFormatDiagnostics?, string, bool?, out ReferenceFormatMap, bool, IReadOnlyList{DirectiveStackOp}?, bool?, CommentEntryPins?, int)"/>
-    /// — starting in <paramref name="copyFixed"/>, the format in effect for the COPY statement (§2023:7.3.24.3 3); null
+    /// source text uses — <see cref="LogicalLineConverter.NormalizeToFreeFormMapped(string, ReferenceFormatDiagnostics, string, bool?, out ReferenceFormatMap, bool, IReadOnlyList{DirectiveStackOp}?, bool?, CommentEntryPins?, int)"/>
+    /// — starting in <paramref name="copyFixed"/>, the format in effect for the COPY statement (§2023:7.3.24.3 GR3); null
     /// when that is unknown, and then detected as the compilation group's is). The text's own &gt;&gt;SOURCE FORMAT
     /// directives switch it (1), 5)); the resulting map is registered so a COPY inside this library text starts its
     /// library text in the format in effect THERE. Per line: the copybook's path and physical line.</summary>
-    private MappedText NormalizeCopybookMapped(string text, string copybookPath, bool? copyFixed, bool? inIdentificationDivision)
+    private MappedText NormalizeCopybookMapped(string text, string copybookPath, bool? copyFixed, bool? inIdentificationDivision,
+        Func<string, string>? paragraphWordAsReplaced)
     {
         // Library text is read by the same §2023:6.5 walker WITH the compilation's reference-format diagnostics (§2023:6.5: the rules
         // of logical conversion apply to lines "of source text and library text"), sited at the copybook's own file and
         // line, so a rule broken in a copybook is reported as it is in the main source (kb/Work PB1640).
-        var mapped = ReferenceFormatProcessor.NormalizeToFreeFormMapped(text, referenceFormatGates,
+        var mapped = LogicalLineConverter.NormalizeToFreeFormMapped(text, _referenceFormatGates,
             copybookPath, copyFixed, out var formats, ccvsIndicators,
             implicitOps: implicitFormatOps?.For(copybookPath),   // GR14's implicit ops written IN this library text
             startsInIdentificationDivision: inIdentificationDivision,
             pins: commentEntryPins,   // a candidate of this library text a previous run proved to be program text (kb/Work PB4281)
-            inclusion: ++_inclusions);   // … in THIS inclusion of it (kb/Work PB4487)
+            inclusion: ++_inclusions,   // … in THIS inclusion of it (kb/Work PB4487)
+            recordsDiscarded: Trace.Records,   // the comments and comment-entries it discards, for the listing (kb/Work PB5949)
+            paragraphWordAsReplaced: paragraphWordAsReplaced);
         _referenceFormats[copybookPath] = formats;
         return mapped;
     }
@@ -1150,10 +1231,10 @@ public sealed class CopyProcessor(
     /// SR2 mistake ("shall be preceded by a space"), and <paramref name="onGlued"/> is told where it is so the caller
     /// can name the rule instead of leaving the downstream parser to trip over the word.</para>
     /// </summary>
-    private static int FindStatementKeyword(string text, int startPos, string keyword, Action<int>? onGlued = null)
+    private static int FindStatementKeyword(string text, int startPos, string keyword, EditionInfo edition, Action<int>? onGlued = null)
     {
         int pos = startPos;
-        while (TextWordScanner.TryNext(text, ref pos, out var word))
+        while (TextWordScanner.TryNext(text, ref pos, out var word, edition.HasCompilerDirectives))
         {
             if (word.IsWord(keyword)) return word.Start;
             if (onGlued is not null && word.Kind == TextWordKind.CharacterString && word.Span.Length > keyword.Length
@@ -1169,17 +1250,17 @@ public sealed class CopyProcessor(
     /// the REPLACE general formats of §2023:7.2.4.2 both end with their period), and a period inside pseudo-text is a text-word of the operand and ends nothing (kb/Work PB1354), so
     /// the walk is the statements' own: the same <see cref="TextWordScanner"/> words, a statement opened by the keyword
     /// <see cref="FindStatementKeyword"/> finds, the pseudo-text delimiters toggling. The merged driver asks it of the
-    /// text before each compiler directive line (§2023:7.3.3 SR8 b): "within a source text manipulation statement",
+    /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement",
     /// kb/Work PB1384), so the question has ONE answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
     /// between a pair of pseudo-text delimiters — the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from
     /// (kb/Work PB1353).</summary>
-    internal static (string Keyword, int Start, bool InPseudoText)? OpenStatementAt(string text)
+    internal static (string Keyword, int Start, bool InPseudoText)? OpenStatementAt(string text, EditionInfo edition)
     {
         int pos = 0;
         string? keyword = null;
         int start = -1;
         bool inPseudoText = false;
-        while (TextWordScanner.TryNext(text, ref pos, out var word))
+        while (TextWordScanner.TryNext(text, ref pos, out var word, edition.HasCompilerDirectives))
         {
             if (keyword is null)
             {
@@ -1193,19 +1274,19 @@ public sealed class CopyProcessor(
     }
 
     /// <summary>Whether the blank line at <paramref name="at"/> is where logical conversion DISCARDED a
-    /// <c>&gt;&gt;SOURCE FORMAT</c> line (§2023:6.5 1): "the SOURCE FORMAT directive line is logically discarded"). That
+    /// <c>&gt;&gt;SOURCE FORMAT</c> line (§2023:6.5 GR1: "the SOURCE FORMAT directive line is logically discarded"). That
     /// stage runs before this one and leaves only the blank, so the merged driver cannot see the directive in the text
     /// it walks; it asks the registered map of the text the line was read from (kb/Work PB1353 — the directive inside a
-    /// COPY or REPLACE statement, §2023:7.3.3 SR8 b) and inside pseudo-text, §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10).</summary>
+    /// COPY or REPLACE statement, §2023:7.3.3 SR8b and inside pseudo-text, §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10).</summary>
     internal bool IsDiscardedFormatDirective(SourceOrigin at)
         => _referenceFormats.TryGetValue(at.File, out var map) && map.HoldsDirectiveAt(at.Line);
 
     /// <summary>A cursor over the text-words of ONE COPY or REPLACE statement — the parser of their general formats
     /// (§2023:7.2.3.2 / §2023:7.2.4.2) reads through it. Separator commas and semicolons "may be used anywhere the separator
-    /// space is used" (§2023:8.3.5 2)), so <see cref="TryPeek"/> steps over them. Only a statement's FIRST syntax error is
+    /// space is used" (§2023:8.3.5 SR2), so <see cref="TryPeek"/> steps over them. Only a statement's FIRST syntax error is
     /// reported; recovery (<see cref="ExpectSeparatorPeriod"/>) skips to the statement's separator period.
     /// <para>⛔ A LITERAL ITS LINE ENDS INSIDE IS NAMED WHERE IT IS CONSUMED (kb/Work PB4176). The text-word scanner makes
-    /// an open literal run to the end of its line, as the lexer does (ISO §2023:6.3.5 1) and §2023:6.4.2 let a literal stay open at
+    /// an open literal run to the end of its line, as the lexer does (ISO §2023:6.3.5 SR1) and §2023:6.4.2 let a literal stay open at
     /// a line's end only where a continuation line continues it, and the reference-format stage has joined every one that
     /// was), so a COPY or REPLACE statement holding one has lost the rest of its line: <c>COPY "ABC</c> drew COBOL2450 "not
     /// an alphanumeric literal" and then COBOL2449 at the next line's first word. Every text-word the statement consumes
@@ -1213,7 +1294,7 @@ public sealed class CopyProcessor(
     /// words the lexer's own screen uses (COBOL5563, <c>LiteralScreen.ReportUnterminated</c>), and it is the statement's
     /// first error: nothing else is reported for the text it swallowed.</para></summary>
     private sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag? diagnostics, string statement,
-        string clause, IReadOnlyDictionary<string, ReferenceFormatMap>? formats)
+        string clause, IReadOnlyDictionary<string, ReferenceFormatMap>? formats, EditionInfo edition)
     {
         public string Text { get; } = mapped.Text;
 
@@ -1233,7 +1314,7 @@ public sealed class CopyProcessor(
 
         private bool PeekFrom(int p, out TextWord word)
         {
-            while (TextWordScanner.TryNext(Text, ref p, out word))
+            while (TextWordScanner.TryNext(Text, ref p, out word, edition.HasCompilerDirectives))
                 if (!word.IsSpaceForMatching) return true;
             return false;
         }
@@ -1242,7 +1323,7 @@ public sealed class CopyProcessor(
         public bool TryTake(out TextWord word)
         {
             int p = Pos;
-            if (!TextWordScanner.TryNext(Text, ref p, out word)) return false;
+            if (!TextWordScanner.TryNext(Text, ref p, out word, edition.HasCompilerDirectives)) return false;
             Pos = p;
             ScreenLiteral(word);
             return true;
@@ -1258,7 +1339,7 @@ public sealed class CopyProcessor(
         {
             if (HasError || word.Kind != TextWordKind.Literal) return;
             int start = word.Start;
-            if (!Parsing.LiteralScreen.ReportUnterminated(word.Value,
+            if (!Parsing.LiteralScreen.ReportUnterminated(word.Value, edition,
                     (descriptor, message) => diagnostics?.ReportError(descriptor.Code, message, mapped.LocateAt(start), default)))
                 HasError = true;
         }
@@ -1303,27 +1384,36 @@ public sealed class CopyProcessor(
     /// (COPY) and §2023:7.2.4.3 (REPLACE), numbered differently — and checked by ONE screen,
     /// <see cref="ScreenOperandPair"/> (kb/Work PB1353); a row holds one statement's rule numbers.</summary>
     private sealed record OperandRules(string Statement, string Clause, int PseudoText1, int PartialWord1,
-        int PartialWord2, int Literal, int Length, int DirectiveLines, ResultRule Result);
+        int PartialWord2, int Literal, int Length, int DirectiveLines, ResultRule Result, string LengthQuote,
+        string Length2002, string LengthQuote2002, string PseudoText1Rule1985);
 
-    /// <summary>§2023:7.2.3.3 SR6, SR11, SR12, SR13, SR9, SR10.</summary>
-    private static readonly OperandRules CopyOperandRules = new("COPY", "§2023:7.2.3.3", 6, 11, 12, 13, 9, 10, CopyResultRule);
+    /// <summary>§2023:7.2.3.3 SR6, SR11, SR12, SR13, SR9, SR10; the length rule of 2002 is §2002:7.1.2.2 SR11.</summary>
+    private static readonly OperandRules CopyOperandRules = new("COPY", "§2023:7.2.3.3", 6, 11, 12, 13, 9, 10, CopyResultRule,
+        "The length of a text-word within pseudo-text and within library text shall be from 1 through 65,535 character positions",
+        "§2002:7.1.2.2 SR11",
+        "The length of a text-word within pseudo-text and within library text shall be from 1 through 322 character positions",
+        "§1985:XII.2.3 SR3");
 
-    /// <summary>§2023:7.2.4.3 SR3, SR5, SR6, SR7, SR9, SR10.</summary>
-    private static readonly OperandRules ReplaceOperandRules = new("REPLACE", "§2023:7.2.4.3", 3, 5, 6, 7, 9, 10, ReplaceResultRule);
-
-    /// <summary>The longest text-word pseudo-text (and COPY library text) may hold (§2023:7.2.3.3 SR9 / §2023:7.2.4.3 SR9).</summary>
-    private const int MaxTextWordLength = 65_535;
+    /// <summary>§2023:7.2.4.3 SR3, SR5, SR6, SR7, SR9, SR10; the length rule of 2002 is §2002:7.1.3.2 SR9.</summary>
+    private static readonly OperandRules ReplaceOperandRules = new("REPLACE", "§2023:7.2.4.3", 3, 5, 6, 7, 9, 10, ReplaceResultRule,
+        "The length of a text-word within pseudo-text shall be from 1 through 65,535 characters",
+        "§2002:7.1.3.2 SR9",
+        "The length of a text-word within pseudo-text shall be from 1 through 322 characters",
+        "§1985:XII.3.3 SR3");
 
     /// <summary>Where a REPLACING phrase reports: its statement's operand rules and the statement's diagnostics, at
     /// SOURCE origins (kb/Work PB82). One instance per statement, so the edition gate of the LEADING / TRAILING phrases
-    /// reports once per statement. <paramref name="edition"/> is null where no edition gate applies (the line-map replay
-    /// of REPLACE, and the library-text length check that only reports content).</summary>
-    private sealed class OperandScreen(OperandRules rules, DiagnosticBag? diagnostics, MappedText mapped,
-        EditionInfo? edition = null)
+    /// reports once per statement. <paramref name="edition"/> is the edition the operands are judged at: the limit of a
+    /// text-word (<see cref="EditionInfo.MaxTextWordLength"/>), what a text-word is made of
+    /// (<see cref="EditionInfo.TextWordsAreCobolCharacters"/>) and the identifier operand's subscript rule.</summary>
+    private sealed class OperandScreen(OperandRules rules, DiagnosticBag? diagnostics, MappedText mapped, EditionInfo edition)
     {
         private bool _partialWordGated;
 
         public OperandRules Rules { get; } = rules;
+
+        /// <summary>The edition the operands are read at.</summary>
+        public EditionInfo Edition => edition;
 
         /// <summary>The introduction gate of the partial-word phrases — <c>LEADING</c> / <c>TRAILING</c> partial-word-1
         /// BY partial-word-2 of §2023:7.2.3.2 and §2023:7.2.4.2 — at the edition constructs row
@@ -1331,9 +1421,9 @@ public sealed class CopyProcessor(
         /// REPLACE share the one parser of their operands, so this is the ONE place the gate is asked.</summary>
         public void PartialWord(in TextWord phrase)
         {
-            if (edition is not { } e || diagnostics is null || _partialWordGated) return;
+            if (diagnostics is null || _partialWordGated) return;
             _partialWordGated = true;
-            ConstructRegistry.Check(e, new BagSink(diagnostics, mapped.LocateAt(phrase.Start)),
+            ConstructRegistry.Check(edition, new BagSink(diagnostics, mapped.LocateAt(phrase.Start)),
                 Constructs.ReplacingPartialWord2002, $"{Rules.Statement} REPLACING {phrase.Value.ToUpperInvariant()}");
         }
 
@@ -1347,19 +1437,18 @@ public sealed class CopyProcessor(
         /// operand at any edition (COBOL1641).</summary>
         public void CopyWord(in TextWord word)
         {
-            if (edition is not { } e || diagnostics is null || Rules.Statement != "COPY"
-                || (e.Year == 2023 && !e.Permissive)) return;
+            if (diagnostics is null || Rules.Statement != "COPY" || (edition.Year == 2023 && !edition.Permissive)) return;
             bool isCopy = word.IsWord("COPY");
-            bool isDirective = e.Year >= 2002 && word.Span.Equals(">>", StringComparison.Ordinal);
-            bool isDebug = e.Year == 2002 && CobolKeywords.Same(word.Span, ">>D");
+            bool isDirective = edition.Year >= 2002 && word.Span.Equals(">>", StringComparison.Ordinal);
+            bool isDebug = edition.Year == 2002 && CobolKeywords.Same(word.Span, ">>D");
             if (!isCopy && !isDirective && !isDebug) return;
             string clause, quoted;
-            if (e.Year == 85)
+            if (edition.Year == 85)
             {
                 clause = "§1985:XII.2.3 SR6";
                 quoted = "Word-1 or word-2 may be any single COBOL word except 'COPY'";
             }
-            else if (e.Year == 2002)
+            else if (edition.Year == 2002)
             {
                 clause = "§2002:7.1.2.2 SR10";
                 quoted = "Word-1 or word-2 may be any single COBOL word except 'COPY', the compiler directive indicator, "
@@ -1377,27 +1466,121 @@ public sealed class CopyProcessor(
         }
 
         /// <summary>COBOL2572 — an operand whose content breaks one of <see cref="Rules"/>.</summary>
-        public void Content(int at, int rule, string quoted, string what)
-            => diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.ReplacingOperandContent.Code,
-                $"{Rules.Statement} statement: {what} — {Rules.Clause} SR{rule}: \"{quoted}\"",
-                mapped.LocateAt(at), default);
+        public void Content(int at, int rule, string quoted, string what, string? rule1985 = null, string? quoted1985 = null)
+            => Content(at, edition.Cite(rule1985 ?? $"{Rules.Clause} SR{rule}", $"{Rules.Clause} SR{rule}"),
+                edition.Cite(quoted1985 ?? quoted, quoted), what);
 
-        /// <summary>COBOL2573 — a pseudo-text delimiter not separated as §2023:8.3.5 6) requires.</summary>
+        private void Content(int at, string citation, string quoted, string what)
+            => diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.ReplacingOperandContent.Code,
+                $"{Rules.Statement} statement: {what} — {citation}: \"{quoted}\"", mapped.LocateAt(at), default);
+
+        /// <summary>The longest text-word the edition allows (<see cref="EditionInfo.MaxTextWordLength"/>).</summary>
+        public int MaxTextWordLength => edition.MaxTextWordLength;
+
+        /// <summary>COBOL2572 — a text-word longer than the edition allows: 65,535 character positions (§2023:7.2.3.3 SR9,
+        /// §2023:7.2.4.3 SR9), 322 at COBOL-2002 (§2002:7.1.2.2 SR11, §2002:7.1.3.2 SR9; kb/Work PB5700).
+        /// <paramref name="place"/> names where the text-word is written.</summary>
+        public void TextWordTooLong(int at, int length, string place)
+        {
+            string later = $"{Rules.Clause} SR{Rules.Length}";
+            bool copy = Rules.Statement == "COPY";
+            Content(at, edition.Cite(copy ? "§1985:XII.2.3 SR8" : "§1985:XII.3.3 SR6", later, y2002: Rules.Length2002, y2014: later),
+                edition.Cite(copy
+                        ? "The implementor must allow a length from 1 through 322 characters for a text word within pseudo-text and within library text"
+                        : "The implementor must allow a length from 1 through 322 characters for a text word within pseudo-text",
+                    Rules.LengthQuote, y2002: Rules.LengthQuote2002, y2014: Rules.LengthQuote),
+                $"a text-word of {length} characters is written in {place}; the limit is {edition.MaxTextWordLength:N0}");
+        }
+
+        /// <summary>⛔ THE CHARACTER SCREEN OF A REPLACING OPERAND, asked of EVERY operand of COPY REPLACING and of REPLACE by
+        /// <see cref="ScreenOperandPair"/> — the one place an operand's characters are judged (kb/Work PB5608), so no operand
+        /// form carries a character another form refuses. What each form is made of decides the rule:
+        /// <list type="bullet">
+        /// <item><c>==pseudo-text==</c> (and partial-word) holds TEXT-WORDS: <see cref="TextWordCharacters"/>.</item>
+        /// <item>word-1 / word-2 is a COBOL WORD — "Word-1 or word-2 may be any single COBOL word except 'COPY'"
+        /// (§1985:XII.2.3 SR6; §2002:7.1.2.2 SR10; §2014:7.2.2.2 SR10) — and identifier-1 / identifier-2 is made of COBOL
+        /// words (data-names, qualifiers, a function-name) beside its separators and subscripts, so each of their words obeys
+        /// the edition's COBOL-word character rule: at 1985 "Each character of a user-defined word is selected from the set of
+        /// characters" (§1985:IV.4.2.2.1.1), from 2002 "Each character of a COBOL word that is not a special character word
+        /// shall be selected from the set of basic letters, basic digits, extended letters, and the basic special characters
+        /// hyphen and underscore" (§2002:8.3.1.1; §2014:8.3.1.1). That rule is stricter than the text-word's below 2014 and
+        /// still holds from 2014, where a text-word takes any character of the coded set; it is the ONE rule the token walk
+        /// asks of every program word and the COPY statement of its text-name (<see cref="Parsing.WordCharacterScreen.CheckWord"/>),
+        /// asked of each word that holds a character beyond the basic letters, digits and hyphen (the token walk's own
+        /// candidates), so an arithmetic operator or a signed integer of a subscript is never taken for a word.</item>
+        /// <item>a literal is a text-word whatever its content (§1985:III.2, a text-word's item 2: "A literal including,
+        /// in the case of nonnumeric literals, the opening quotation mark and the closing quotation mark"), which no
+        /// character rule judges.</item>
+        /// </list></summary>
+        public void Characters(in Operand operand)
+        {
+            if (diagnostics is null) return;
+            foreach (var e in operand.Elements)
+            {
+                if (e.Kind != TextWordKind.CharacterString) continue;
+                if (operand.IsPseudoText)
+                    TextWordCharacters(e);
+                else if (e.Span.Contains('_') || e.Span.IndexOfAnyExceptInRange('\0', '\x7F') >= 0)
+                    Parsing.WordCharacterScreen.CheckWord(e.Value, edition, new BagSink(diagnostics, mapped.LocateAt(e.Start)));
+            }
+        }
+
+        /// <summary>COBOL2572 — a text-word made of a character outside the COBOL character repertoire, below COBOL-2014: a
+        /// text-word is "any other sequence of contiguous COBOL characters bounded by separators" (§2002:7.1.1.4 item 3; §1985:III.2 GRL4.3),
+        /// so such characters form no text-word and no operand holds one (kb/Work PB5608). From 2014 a text-word is a sequence of
+        /// characters "from the compile-time coded character set" (§2014:7.2.1.4 item 3), which the screen does not judge.</summary>
+        private void TextWordCharacters(in TextWord word)
+        {
+            if (!edition.TextWordsAreCobolCharacters) return;
+            foreach (var rune in word.Span.EnumerateRunes())
+            {
+                int codePoint = rune.Value;
+                if (!CobolCharacterRepertoire.IsOutsideRepertoire(codePoint, edition.Year)) continue;
+                Content(word.Start, edition.Cite("§1985:III.2", "§2002:7.1.1.4"),
+                    edition.Cite("Any other sequence of contiguous COBOL characters except comment lines and the word 'COPY', bounded by separators",
+                        "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'"),
+                    $"the text-word '{word.Value}' holds U+{codePoint:X4}, which is no character of the COBOL character repertoire");
+                return;
+            }
+        }
+
+        /// <summary>COBOL2572 — a subscript of a text-1 or text-2 identifier that is an arithmetic expression: "If subscripting is
+        /// specified, it shall not include any arithmetic expressions as subscripts with the exception of a single literal or identifier,
+        /// or an identifier plus or minus an integer" (§2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9; kb/Work PB5700).</summary>
+        public void Identifier(IReadOnlyList<TextWord> words)
+        {
+            if (diagnostics is null || Rules.Statement != "COPY" || !edition.ReplacingIdentifierSubscriptsRestricted) return;
+            if (ReplacingIdentifierSubscripts.FirstArithmeticSubscript(words) is not var (start, end)) return;
+            const string from2014 = "§2014:7.2.2.2 SR9";   // the restriction holds at 2002 and 2014 (ReplacingIdentifierSubscriptsRestricted)
+            Content(start, edition.Cite(from2014, from2014, y2002: "§2002:7.1.2.2 SR9", y2014: from2014),
+                "If subscripting is specified, it shall not include any arithmetic expressions as subscripts with the exception of a "
+                + "single literal or identifier, or an identifier plus or minus an integer",
+                $"the subscript '{words[0].Source[start..end].TrimSpaces()}' is an arithmetic expression");
+        }
+
+        /// <summary>COBOL2573 — a pseudo-text delimiter not separated as §2023:8.3.5 SR6 requires.</summary>
         public void Delimiter(int at, string what)
             => diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.PseudoTextDelimiterPlacement.Code,
-                $"{Rules.Statement} statement: {what} — §2023:8.3.5 6): \"An opening pseudo-text delimiter shall be "
-                + "immediately preceded by a space; a closing pseudo-text delimiter shall be immediately followed by one "
-                + "of the separators space, comma, semicolon, or period\"", mapped.LocateAt(at), default);
+                $"{Rules.Statement} statement: {what} — " + Edition.Cite(
+                    "§1985:IV.4.2.1 SR6: \"An opening pseudo-text delimiter must be immediately preceded by a space; a closing "
+                    + "pseudo-text delimiter must be immediately followed by one of the separators space, comma, semicolon, or period\"",
+                    PseudoTextDelimiterRule2002), mapped.LocateAt(at), default);
+
+        private const string PseudoTextDelimiterRule2002 =
+            "§2023:8.3.5 6): \"An opening pseudo-text delimiter shall be immediately preceded by a space; a closing pseudo-text "
+            + "delimiter shall be immediately followed by one of the separators space, comma, semicolon, or period\"";
     }
 
-    /// <summary>Screen one operand pair against its statement's content rules (kb/Work PB1353). Only a
-    /// <c>==pseudo-text==</c> operand is screened: the COPY forms that are not pseudo-text (identifier, literal, word —
-    /// COBOL-85 through 2014) are single operands the rules do not address.</summary>
+    /// <summary>Screen one operand pair against its statement's content rules (kb/Work PB1353). The characters of EVERY
+    /// operand, whatever its form, are asked of <see cref="OperandScreen.Characters"/> (kb/Work PB5608); the other content
+    /// rules address <c>==pseudo-text==</c> alone, for the COPY forms that are not pseudo-text (identifier, literal, word —
+    /// COBOL-85 through 2014) are single operands those rules do not address.</summary>
     private static void ScreenOperandPair(OperandScreen screen, in Operand from, in Operand to, ReplaceKind kind)
     {
         var r = screen.Rules;
         foreach (var operand in (ReadOnlySpan<Operand>)[from, to])
         {
+            screen.Characters(operand);
             if (!operand.IsPseudoText) continue;
             foreach (var e in operand.Elements)
             {
@@ -1405,9 +1588,8 @@ public sealed class CopyProcessor(
                     screen.Content(e.Start, r.DirectiveLines, "Compiler directive lines shall not be specified within "
                         + "pseudo-text-1, pseudo-text-2, partial-word-1, or partial-word-2",
                         "a compiler directive line is written inside a REPLACING operand");
-                else if (e.End - e.Start > MaxTextWordLength)
-                    screen.Content(e.Start, r.Length, "The length of a text-word within pseudo-text",
-                        $"a text-word of {e.End - e.Start} characters is written in pseudo-text; the limit is 65,535");
+                else if (e.End - e.Start > screen.MaxTextWordLength)
+                    screen.TextWordTooLong(e.Start, e.End - e.Start, "pseudo-text");
             }
         }
         if (kind == ReplaceKind.Whole)
@@ -1415,7 +1597,10 @@ public sealed class CopyProcessor(
             if (from.IsPseudoText && from.MatchWords.Count == 0)
                 screen.Content(from.Start, r.PseudoText1, "Pseudo-text-1 shall contain one or more text-words, at least "
                     + "one of which shall be neither a separator comma nor a separator semicolon",
-                    "pseudo-text-1 holds no text-word to match");
+                    "pseudo-text-1 holds no text-word to match",
+                    from.Elements.Count == 0 ? r.PseudoText1Rule1985 : r.Statement == "COPY" ? "§1985:XII.2.3 SR9" : "§1985:XII.3.3 SR7",
+                    from.Elements.Count == 0 ? "Pseudo-text-1 must contain one or more text words"
+                        : "Pseudo-text-1 must not consist entirely of a separator comma or a separator semicolon");
             return;
         }
         if (from.IsPseudoText && from.MatchWords.Count != 1)
@@ -1466,7 +1651,7 @@ public sealed class CopyProcessor(
             if (ReadOperand(c, screen, nonPseudoText, nestedCopy) is not { } to) return;
             ScreenOperandPair(screen, from, to, kind);
             into.Add(new Replacement(from.MatchWords, to.Written, to.IsPseudoText, kind,
-                kind == ReplaceKind.Whole ? ForbiddenIn(to.Text, screen.Rules.Result) : null,
+                kind == ReplaceKind.Whole ? ForbiddenIn(to.Text, screen.Rules.Result, screen.Edition) : null,
                 kind == ReplaceKind.Whole ? IntroducedLiterals(c, to) : null));
             any = true;
         }
@@ -1505,14 +1690,14 @@ public sealed class CopyProcessor(
     {
         public string Text => Written.Text;
 
-        /// <summary>The text-words compared (§2023:7.2.3.4 9) c) / §2023:7.2.4.4 8) c): no separator comma or semicolon and no
+        /// <summary>The text-words compared (§2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c: no separator comma or semicolon and no
         /// compiler directive line — each is a single space).</summary>
         public List<TextWord> MatchWords => Elements.FindAll(e => !e.IsSpaceForMatching);
     }
 
     /// <summary>Read one REPLACING operand (see <see cref="Operand"/>): the content of a <c>==pseudo-text==</c>
     /// (bounded by the pseudo-text-delimiter TEXT-WORDS, so an <c>==</c> inside a literal does not end it; each
-    /// delimiter's separation checked against §2023:8.3.5 6)), or — the COBOL-85 / 2002 / 2014 COPY forms (removed by ISO
+    /// delimiter's separation checked against §2023:8.3.5 SR6), or — the COBOL-85 / 2002 / 2014 COPY forms (removed by ISO
     /// 2023, Annex E.2 item 1) — a literal, or an identifier / word: a word with its OF/IN qualifiers, or a
     /// function-identifier's FUNCTION function-name, and every balanced parenthesized group after it (subscripts,
     /// arguments, a reference modifier; kb/Work PB5469). Null (and a syntax error) when no operand is there.</summary>
@@ -1608,6 +1793,7 @@ public sealed class CopyProcessor(
             }
             if (depth != 0) break;   // the text ended inside the group: the statement's own end reports it
         }
+        screen.Identifier(words);
         return new Operand(c.Slice(start, c.Pos), words, start, IsPseudoText: false);
     }
 

@@ -1,14 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Collation;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -52,22 +54,24 @@ public sealed partial class SpecialNamesBinder
     /// alphabet-name a different type of user-defined word from every name a qualifier can be, so a declared
     /// alphabet-name there is §2023:14.9.13.2's <c>IN alphabet-name-1</c> phrase and never a qualifier. A predicate, so
     /// it records no §2023:8.3.2.2 use: the caller that takes the word as an alphabet-name resolves it through
-    /// <see cref="ConfigurationNames{T}.TryUse"/> (kb/Work PB3153).</summary>
-    public bool IsAlphabetName(string name) => Cfg.Alphabets.Declares(name) || Cfg.NationalAlphabets.Declares(name);
+    /// <see cref="UseAlphabetName"/> (kb/Work PB3153).</summary>
+    public bool IsAlphabetName(string name) => _host.Symbols.Configuration.IsAlphabetName(name);
 
-    /// <summary>Take <paramref name="name"/>, written at <paramref name="site"/>, as a REFERENCE to an alphabet-name of
-    /// either class, recording the §2023:8.3.2.2 use (kb/Work PB3153) — the site that names an alphabet whose definition a
-    /// later screen or resolver reads (a COLLATING SEQUENCE phrase). False when no alphabet is named so.</summary>
-    internal bool UseAlphabetName(Antlr4.Runtime.RuleContext site, string name) =>
-        Cfg.Alphabets.TryUse(site, name, out _) || Cfg.NationalAlphabets.TryUse(site, name, out _);
+    /// <summary>Take the written word <paramref name="word"/> as a REFERENCE to an alphabet-name of either class, recording the
+    /// §2023:8.3.2.2 use (kb/Work PB3153) — the site that names an alphabet whose definition a later screen or resolver reads (a
+    /// COLLATING SEQUENCE phrase). False when no alphabet is named so.</summary>
+    internal bool UseAlphabetName(Antlr4.Runtime.ParserRuleContext word) =>
+        _host.Symbols.Identify(word, NameClasses.Alphabet, report: true) is not null
+        || _host.Symbols.Identify(word, NameClasses.NationalAlphabet, report: true) is not null;
 
     /// <summary>Is <paramref name="name"/> one of the class condition's user-defined-word alternatives — a
     /// class-name-1 or an alphabet-name-1 (ISO §2023:8.8.4.4.2)? The symbol test that separates a bare EVALUATE object
     /// naming a class from identifier-2 (kb/Work PB843).</summary>
-    public bool IsClassConditionWord(string name) => Cfg.UserClasses.Declares(name) || IsAlphabetName(name);
+    public bool IsClassConditionWord(string name) =>
+        _host.Symbols.DeclaresConfigurationName(NameClasses.ClassName, name) || IsAlphabetName(name);
 
     /// <summary>Normalize a NUMERIC literal's source text to the canonical dot-decimal form the whole emit-side
-    /// decode pipeline consumes (ISO §2023:12.3.7.4 GR14 a): under DECIMAL-POINT IS COMMA "the character written in
+    /// decode pipeline consumes (ISO §2023:12.3.7.4 GR14a): under DECIMAL-POINT IS COMMA "the character written in
     /// numeric literals to represent the decimal separator shall be the comma" — and §2023:8.3.3.3.2 admits ONLY the
     /// decimal point in a fixed-point literal, so the OTHER separator is diagnosed in each mode; the legacy's
     /// unconditional acceptance of both is a version-invariant non-conformance, not ported). The ONE literal
@@ -75,32 +79,40 @@ public sealed partial class SpecialNamesBinder
     /// call this directly.</summary>
     public string NormalizeNumericLiteral(string text)
     {
-        // The normalization ALGORITHM is the ONE shared WiseOwl.Cobol.Common.NumericLiteral.Normalize (Frontend), so the
-        // compile-time expression evaluator applies the identical §2023:12.3.7.4 GR14 a) rule; the binder retains ownership
+        // The normalization ALGORITHM is the ONE shared WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize (Frontend), so the
+        // compile-time expression evaluator applies the identical §2023:12.3.7.4 GR14a rule; the binder retains ownership
         // of the COBOL0895 diagnostic (its own channel/descriptor), routing the returned issue to it verbatim.
-        string norm = Common.NumericLiteral.Normalize(text, Cfg.DecimalPointIsComma, out var issue);
+        string norm = Frontend.Common.NumericLiteral.Normalize(text, Cfg.DecimalPointIsComma, out var issue);
         switch (issue)
         {
-            case Common.NumericSeparatorIssue.DecimalPointUnderCommaMode:
+            case Frontend.Common.NumericSeparatorIssue.DecimalPointUnderCommaMode:
                 Edition.Error(DiagnosticCatalog.NumericLiteralDecimalSeparator,
                     $"numeric literal '{text}': under DECIMAL-POINT IS COMMA the "
-                    + "decimal separator is the comma (ISO §2023:12.3.7.4 GR14a); '.' is not valid in a numeric literal");
+                    + $"decimal separator is the comma ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a", "§2002:12.2.6.3 GR14a", "§2014:12.3.6.3 GR14a")}); '.' is not valid in a numeric literal");
                 break;
-            case Common.NumericSeparatorIssue.CommaWithoutCommaMode:
+            case Frontend.Common.NumericSeparatorIssue.CommaWithoutCommaMode:
                 Edition.Error(DiagnosticCatalog.NumericLiteralDecimalSeparator,
                     $"numeric literal '{text}': a comma decimal separator requires "
-                    + "DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14a; §2023:8.3.3.3.2 admits only '.' as the decimal point)");
+                    + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a; §2023:8.3.3.3.2 admits only '.' as the decimal point", "§2002:12.2.6.3 GR14a; §2002:8.3.1.2.2.1 admits only '.' as the decimal point", "§2014:12.3.6.3 GR14a; §2014:8.3.1.2.2.1 admits only '.' as the decimal point")})");
                 break;
         }
         // §2023:8.3.3.3.3 SR2/SR3/SR4 (kb/Work PB99) — the floating-point literal's FORM, checked HERE because both the
         // expression funnel (ExpressionBinder.CheckLiteral) and the VALUE / level-88 funnel normalize through this method.
-        if (Common.NumericLiteral.IsFloatingPointForm(norm)
-            && Common.NumericLiteral.CheckFloatingPointForm(norm) is var fissue && fissue != Common.NumericLiteral.FloatingLiteralIssue.None)
+        // The digit limits are the edition's (kb/Work PB5613, PB6039): §2002:8.3.1.2.2.2, items 2-3 say 31 and three, §2014:8.3.1.2.2.2
+        // rules 2-3 and §2023:8.3.3.3.3 SR2/SR3 say 36 and four; each message cites its own edition's rule.
+        bool wideLimits = DialectBehaviors.IsActive(DialectBehavior.FloatingLiteralWideLimits, Edition.Edition.Year);
+        if (Frontend.Common.NumericLiteral.IsFloatingPointForm(norm)
+            && Frontend.Common.NumericLiteral.CheckFloatingPointForm(norm, wideLimits) is var fissue && fissue != Frontend.Common.NumericLiteral.FloatingLiteralIssue.None)
             Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': " + fissue switch
             {
-                Common.NumericLiteral.FloatingLiteralIssue.SignificandDigits => "the significand shall be from 1 to 36 digits in length (ISO §2023:8.3.3.3.3 SR2)",
-                Common.NumericLiteral.FloatingLiteralIssue.ExponentDigits => "the exponent shall have a maximum of four digits (ISO §2023:8.3.3.3.3 SR3)",
-                _ => "when all the digits of the significand are zero, all the digits of the exponent shall be zero and neither part shall have a negative sign (ISO §2023:8.3.3.3.3 SR4)",
+                Frontend.Common.NumericLiteral.FloatingLiteralIssue.SignificandDigits => $"the significand shall be from 1 to "
+                    + $"{(wideLimits ? Frontend.Common.NumericLiteral.WideSignificandDigits : Frontend.Common.NumericLiteral.NarrowSignificandDigits)} digits in length "
+                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2, item 2", "§2023:8.3.3.3.3 SR2", "§2014:8.3.1.2.2.2, item 2")})",
+                Frontend.Common.NumericLiteral.FloatingLiteralIssue.ExponentDigits => $"the exponent shall have a maximum of "
+                    + $"{Edition.Edition.CiteFrom2002("three", "four", "four")} digits "
+                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2, item 3", "§2023:8.3.3.3.3 SR3", "§2014:8.3.1.2.2.2, item 3")})",
+                _ => "when all the digits of the significand are zero, all the digits of the exponent shall be zero and neither part shall have a negative sign "
+                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2, item 4", "§2023:8.3.3.3.3 SR4", "§2014:8.3.1.2.2.2, item 4")})",
             });
         return norm;   // canonical dot-decimal; a diagnosed literal is normalized too so downstream decode stays well-formed
     }
@@ -144,7 +156,7 @@ public sealed partial class SpecialNamesBinder
                 + withdrawn.WithdrawnSyntax("the DECIMAL-POINT IS COMMA clause", "COMMA"));
         else
             Edition.Error(DiagnosticCatalog.DecimalPointFormInvalid, $"DECIMAL-POINT IS {written}: the only form is "
-                + "DECIMAL-POINT IS COMMA (ISO §2023:12.3.7)");
+                + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.2", "§2023:12.3.7.2", "§2002:12.2.6.1", "§2014:12.3.6.1")})");
     }
 
     /// <summary>Populate the switch registry from the SPECIAL-NAMES paragraph's switch-name clauses (ISO §2023:12.3.7
@@ -186,10 +198,10 @@ public sealed partial class SpecialNamesBinder
             // The paragraph's symbolic-character NAMES, read syntactically before any clause binds: the clauses are
             // order-free, so an ALPHABET clause may precede the SYMBOLIC CHARACTERS clause that declares a name it
             // writes — and §2023:12.3.7.3 SR11 must still recognize it (kb/Work PB226).
-            _paragraphSymbolicNames = sn.specialNameEntry()
+            _host.Symbols.Configuration.DeclareSymbolicCharactersAhead(sn.specialNameEntry()
                 .Select(e => e.symbolicCharactersClause()).OfType<Core.SymbolicCharactersClauseContext>()
                 .SelectMany(sc => sc.symbolicCharacterEntry()).SelectMany(e => e.cobolWord())
-                .Select(w => w.GetText()).ToHashSet(CobolNames.Comparer);
+                .Select(w => w.GetText()));
             // ⛔ DEPENDENCY ORDER, NEVER SOURCE ORDER (kb/Work PB1558). A clause that REFERENCES a name another clause
             // of this paragraph DECLARES binds after every declaring clause, whatever the source order:
             //   1. the walk below — the clauses that reference no paragraph name (LOCALE declares locale-names,
@@ -241,7 +253,7 @@ public sealed partial class SpecialNamesBinder
                 AlphabetBind(alpha);
             }
         }
-        // The PCS resolves AFTER the walk (OBJECT-COMPUTER precedes SPECIAL-NAMES in source, §2023:12.3.6 GR9); only
+        // The PCS resolves AFTER the walk (OBJECT-COMPUTER precedes SPECIAL-NAMES in source, §2023:12.3.6.4 GR9); only
         // the NAMED alphabets become the program sequences — other defined alphabets have no effect (NC219A's
         // unreferenced COLLATING-SEQ-2). A native-order alphabet leaves the sequence null (the fast path).
         if (pcsClause is not null) ResolveProgramCollating(pcsClause);
@@ -253,7 +265,7 @@ public sealed partial class SpecialNamesBinder
             using var _ = Edition.At(cur);
             SwitchBindCurrency(cur);
         }
-        Cfg.FinalizeCurrencySigns();   // §2023:12.3.7.3 r25 — the implied '$' clause, once every explicit clause is in
+        Cfg.FinalizeCurrencySigns(Edition.DialectLevel);   // §2023:12.3.7.3 SR25 / §2014:12.3.6.2 SR25 — the implied '$' clause (the default sign at 2002), once every explicit clause is in
     }
 
     /// <summary>One switch-name / feature-name / device-name entry (ISO §2023:12.3.7.2). §2023:12.3.7.3 SR8 — "<i>The implementor
@@ -269,29 +281,31 @@ public sealed partial class SpecialNamesBinder
         var e = ImplementorNameEntry.Read(sw);
         using (Edition.At(sw))   // §2023:8.3.2.2 — the entry's user-defined words, through the one funnel (kb/Work PB1083)
         {
-            if (e.Mnemonic is { } mnemonic) _host.DeclareUserWord(mnemonic, UserWordKind.MnemonicName);
+            if (e.Mnemonic is { } mnemonic) _host.Words.DeclareUserWord(mnemonic, UserWordKind.MnemonicName);
             // A switch's condition-name is referenced unqualified only (§2023:12.3.7.4 GR2), so a second declaration of one is
             // §2023:8.4.2.1's ambiguity — asked beside the funnel because ConditionName is also the level-88 type, which
             // qualification tells apart (kb/Work PB3216, UserWordKinds.DeclaredUnqualifiable).
             foreach (var condition in new[] { e.OnCondition, e.OffCondition })
                 if (condition is { } conditionName)
                 {
-                    _host.DeclareUserWord(conditionName, UserWordKind.ConditionName);
-                    _host.CheckUnqualifiableDeclaration(conditionName, UserWordKind.ConditionName);
+                    _host.Words.DeclareUserWord(conditionName, UserWordKind.ConditionName);
+                    _host.Words.CheckUnqualifiableDeclaration(conditionName, UserWordKind.ConditionName);
                 }
         }
-        if (e.Unavailable is { } why)
+        if (e.Unavailable(Edition.Edition) is { } why)
         {
             Edition.Error(DiagnosticCatalog.UnavailableImplementorName, why);
             return;
         }
-        // The mnemonic-name's row, for the one procedure-side reader (ConfigurationSlice.TryGetMnemonic): the first declaration
-        // of a spelling wins, and a container's entries come after this unit's own (ConfigurationStep).
-        if (e.Mnemonic is { } mnemonicName) Cfg.DeclareMnemonic(mnemonicName, e.Row!);
+        // The mnemonic-name's row, for the one procedure-side reader (Procedure.MnemonicRegistry, through SymbolTable.Identify): the
+        // first declaration of a spelling wins, and a container's entries come after this unit's own (SymbolTable.InheritConfigurationNames).
+        // Each declaration takes its declaring word, where its entry stands (DESIGN-listing.md section 6.7.1).
+        if (e.Mnemonic is not null) _host.Symbols.Configuration.DeclareMnemonic(sw.cobolWord()[1].Start, e.Row!);
         if (e.Row!.Kind != SystemNameKind.Switch) return;
         string switchName = e.Row.Name;
-        if (e.OnCondition is { } on) Cfg.SwitchConditions.TryAdd(on, (switchName, true));
-        if (e.OffCondition is { } off) Cfg.SwitchConditions.TryAdd(off, (switchName, false));
+        var status = sw.switchStatusPhrases();
+        if (status?.switchOnClause()?.cobolWord() is { } on) _host.Symbols.Configuration.DeclareSwitchCondition(on.Start, switchName, isOn: true);
+        if (status?.switchOffClause()?.cobolWord() is { } off) _host.Symbols.Configuration.DeclareSwitchCondition(off.Start, switchName, isOn: false);
     }
 
     /// <summary>Resolve the PROGRAM COLLATING SEQUENCE clause (ISO §2023:12.3.6): the IS form's alphabet-name-1
@@ -305,26 +319,27 @@ public sealed partial class SpecialNamesBinder
     private void ResolveProgramCollating(Core.ProgramCollatingSequenceClauseContext pcs)
     {
         using var _ = Edition.At(pcs);   // every verdict below is about this clause — report it there
-        var (alnumName, natName) = ChoiceIndicators.AlphabetPair(Edition, pcs.collatingForPhrase(),
-            f => f.NATIONAL() is not null, f => f.cobolWord().GetText(), pcs.cobolWord(),
+        var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, pcs.collatingForPhrase(),
+            f => f.NATIONAL() is not null, f => f.cobolWord(), pcs.cobolWord(),
             "PROGRAM COLLATING SEQUENCE", "12.3.6.2");
 
         // ⛔ BOTH SLOTS ASK THE ONE CLASS TEST, CollatingAlphabetFault (kb/Work PB1082): name-1 used to answer only a
         // FOR NATIONAL alphabet and leave every other word inert at every edition — an undeclared word, a data-name, a
         // class-name — so the program silently ran on the native order, while name-2's slot refused the same shapes.
-        if (alnumName is not null)
+        if (alnumWord is not null)
         {
-            if (CollatingAlphabetFault(alnumName, national: false) is { } fault)
-                Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE", alnumName,
-                    national: false, fault, "ISO §2023:12.3.6.3 SR1"));
-            else if (Cfg.Alphabets.TryUse(pcs, alnumName, out var def)) Cfg.Collating = def.IsIdentity ? null : def;
+            if (CollatingAlphabetFault(WrittenAlphabet(alnumWord), national: false) is { } fault)
+                Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE", alnumWord.GetText(),
+                    national: false, fault, Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4", "§2023:12.3.6.3 SR1", "§2002:12.2.5.2 SR1", "§2014:12.3.5.2 SR1")));
+            else if (_host.Symbols.Identify(alnumWord, NameClasses.Alphabet, report: true)?.Symbol is { } def)
+                Cfg.Collating = def.IsIdentity ? null : def;
         }
-        if (natName is not null)
+        if (natWord is not null)
         {
-            if (CollatingAlphabetFault(natName, national: true) is { } fault)
+            if (CollatingAlphabetFault(WrittenAlphabet(natWord), national: true) is { } fault)
                 Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE FOR NATIONAL",
-                    natName, national: true, fault, "ISO §2023:12.3.6.3 SR2"));
-            else if (Cfg.NationalAlphabets.TryUse(pcs, natName, out var def))
+                    natWord.GetText(), national: true, fault, Edition.Edition.CiteRuleFrom2002("§2002:12.2.5.2 SR2", "§2023:12.3.6.3 SR2", "§2014:12.3.5.2 SR2")));
+            else if (_host.Symbols.Identify(natWord, NameClasses.NationalAlphabet, report: true)?.Symbol is { } def)
                 Cfg.NationalCollating = def.IsIdentity ? null : def;   // null for NATIVE/UCS-4 — the identity fast path (D-N3)
         }
     }
@@ -335,13 +350,13 @@ public sealed partial class SpecialNamesBinder
     /// physical-structure-name-1 alternative, whose allowable names §2023:12.3.7.3 SR32 leaves to the implementor and
     /// this implementor provides NONE of (docs/CONFORMANCE.md §3 D-DL3), so that alternative is refused by name.
     /// A second declaration of one name in the same source element is refused by the declaration funnel
-    /// (<see cref="DataBinder.DeclareUserWord"/>, kb/Work PB3216): every reference to it would fail §2023:8.4.2.1's "a reference that
+    /// (<see cref="UserWordDeclarations.DeclareUserWord"/>, kb/Work PB3216): every reference to it would fail §2023:8.4.2.1's "a reference that
     /// uniquely identifies that resource". A containing element's inherited names may be re-declared (§2023:8.4.6.1).</summary>
     private void DynamicLengthStructureBind(Core.DynamicLengthStructureClauseContext dls)
     {
         if (dls.cobolWord() is not { } nameCtx || dls.dynamicLengthLayout() is not { } layout) return;   // a parse error already
         string name = nameCtx.GetText();
-        using (Edition.At(nameCtx)) _host.DeclareUserWord(name, UserWordKind.DynamicLengthStructureName);   // §2023:8.3.2.2 (kb/Work PB1083)
+        using (Edition.At(nameCtx)) _host.Words.DeclareUserWord(name, UserWordKind.DynamicLengthStructureName);   // §2023:8.3.2.2 (kb/Work PB1083)
         string where = $"DYNAMIC LENGTH STRUCTURE {name}";
         DynamicLengthStructure declared;
         if (layout.cobolWord() is { } physical)
@@ -373,9 +388,31 @@ public sealed partial class SpecialNamesBinder
         // PB3216): the first stands, so a repeat sets nothing — and an INHERITED same-named structure is still replaced
         // by this element's first (§2023:8.4.6.1), since the census counts this element's own declarations alone.
         if (_host.WordCensus.UnqualifiedDeclarations(name, UserWordKind.DynamicLengthStructureName) > 1) return;
-        Cfg.DynamicLengthStructures.Set(name, declared);   // replaces an INHERITED same-named structure (§2023:8.4.6.1)
+        _host.Symbols.Configuration.Declare(nameCtx.Start, declared);   // replaces an INHERITED same-named structure (§2023:8.4.6.1)
     }
 
+    /// <summary>
+    /// Bind the SPECIAL-NAMES <c>ORDER TABLE ordering-name-1 IS literal-9</c> clause (ISO §2023:12.3.7.2 — the last item
+    /// of the paragraph's general format; kb/Work PB101 / DESIGN-locale-facility §4.9). §2023:12.3.7.4 GR17: "When ORDER
+    /// TABLE is specified, ordering-name-1 shall reference a cultural ordering table that is identified by
+    /// literal-9 and constructed in accordance with ISO/IEC 14651:2020, Annex A. The implementor specifies the
+    /// allowable content of literal-9."
+    /// <list type="bullet">
+    ///   <item>SR10 — "Literal-4 and literal-9 shall be alphanumeric or national literals": a numeric, boolean or
+    ///   figurative operand is COBOL0898.</item>
+    ///   <item>SR11 — literal-9 "shall specify neither a symbolic-character figurative constant nor a zero-length
+    ///   literal".</item>
+    ///   <item>The clause is BRACKETED and unrepeated in the general format (unlike LOCALE / CURRENCY / CLASS,
+    ///   which carry a printed ellipsis), so a second ORDER TABLE clause — or a repeated ordering-name — is a form
+    ///   violation.</item>
+    /// </list>
+    /// <para>⚖ The ADVISORY (COBOL1662, a warning): GR17 leaves literal-9's allowable content to the
+    /// implementor, so a spelling this implementation cannot resolve is legal source with a defined RUNTIME
+    /// outcome — §2023:15.85.4 RV2 sets EC-ORDER-NOT-SUPPORTED at every reference. Rejecting it would refuse a
+    /// conforming program; saying nothing would let a program whose every STANDARD-COMPARE is inoperative compile
+    /// clean. The resolver consulted here is the SAME one the runtime uses
+    /// (<c>CollationEngine.TryGetOrderingTable</c>), so bind-time advice and run-time behaviour cannot drift.</para>
+    /// </summary>
     private void OrderTableBind(Core.OrderTableClauseContext ot)
     {
         // ONE cobolWord: ordering-name-1. The clause's own keywords ORDER and TABLE are both lexer tokens since
@@ -383,10 +420,10 @@ public sealed partial class SpecialNamesBinder
         // mistook for a user-defined word.
         if (ot.cobolWord() is not { } name1 || ot.specialNamesLiteral() is not { } operand9) return;   // a malformed shape already drew a parse error
         string name = name1.GetText();
-        _host.DeclareUserWord(name, UserWordKind.OrderingName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.OrderingName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         // literal-9, or a constant-name standing for it (§2023:13.10.3 SR2; kb/Work PB1942).
         Antlr4.Runtime.Tree.IParseTree written9 = (Antlr4.Runtime.Tree.IParseTree?)operand9.literal() ?? operand9.cobolWord();
-        string raw = operand9.literal() is { } lit ? ConcatFolder.Spelling(lit) : operand9.GetText();
+        string raw = operand9.literal() is { } lit ? ConcatFolder.Spelling(lit) : WrittenSource.Of(operand9);
         // SR10 / SR11 for literal-9 — the ONE text-literal rule the LOCALE clause's literal-4 shares.
         if (!TryClauseTextLiteral(written9, $"ORDER TABLE {name} IS {raw}", "literal-9", out string text)) return;
         // ⚠ ONE CLAUSE PER PARAGRAPH, measured off the PRINTED general format rather than inferred from GR17's
@@ -394,30 +431,30 @@ public sealed partial class SpecialNamesBinder
         // ellipsis, where the repeatable clauses beside it (CLASS, CURRENCY, LOCALE, the switch entry, SYMBOLIC
         // CHARACTERS) each print one. A second clause is therefore a form violation, and so — as a consequence
         // rather than as a second rule — is a second ordering-name.
-        if (Cfg.OrderTables.Count > 0)
+        if (_host.Symbols.Configuration.OrderingNames is { Count: > 0 } declaredOrderings)
         {
             Edition.Error(DiagnosticCatalog.OrderTableRepeated, $"ORDER TABLE {name}: the ORDER TABLE clause may be specified only once "
                 + "in a SPECIAL-NAMES paragraph — its general format brackets it without an ellipsis, unlike the "
-                + $"repeatable clauses (ISO §2023:12.3.7.2); '{Cfg.OrderTables.Names.First()}' is already declared");
+                + $"repeatable clauses ({Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.1", "§2023:12.3.7.2", "§2014:12.3.6.1")}); '{declaredOrderings.Names.First()}' is already declared");
             return;
         }
-        Cfg.OrderTables.Set(name, text);
-        // GR17's implementor half, checked against the ONE resolver the runtime uses (§2023:15.85.4 r2 owns the outcome).
+        _host.Symbols.Configuration.DeclareOrderingName(name1.Start, text);
+        // GR17's implementor half, checked against the ONE resolver the runtime uses (§2023:15.85.4 RV2 owns the outcome).
         // A site collation file that cannot be used is that resolver's typed failure, named here with its file, never
         // a crash of the compile (kb/Work PB2773).
         if (CollationEngine.TryGetOrderingTable(text, out _)) return;
         string? failure = CollationEngine.ResolveLocale(text).Failure?.Message;
         Edition.Warning(DiagnosticCatalog.OrderTableUnresolved, $"ORDER TABLE {name} IS {raw}: "
             + (failure is null
-                ? $"'{text}' does not name a cultural ordering table this implementation provides (ISO §2023:12.3.7.4 "
-                  + "GR17 leaves literal-9's allowable content to the implementor: the default table "
-                  + $"'{CollationEngine.DefaultOrderingTableName}' — case-insensitive, space and underscore "
-                  + "interchangeable — or a CLDR locale tag naming a tailored collation)"
+                ? $"'{text}' does not name a cultural ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}"
+                  + " leaves literal-9's allowable content to the implementor: the default table "
+                  + $"'{string.Join("', '", CollationEngine.DefaultOrderingTableNames)}' — the default table's name in COBOL 2002, "
+                  + "2014 and 2023 — case-insensitive, space and underscore ignored — or a CLDR locale tag naming a tailored collation)"
                 : $"the site collation data for '{text}' cannot be used ({failure}), so it names no cultural "
-                  + "ordering table this implementation provides (ISO §2023:12.3.7.4 GR17 leaves literal-9's allowable "
+                  + "ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}" + " leaves literal-9's allowable "
                   + "content to the implementor)")
             + $". Every FUNCTION STANDARD-COMPARE reference to {name} will set EC-ORDER-NOT-SUPPORTED at run time "
-            + "(§2023:15.85.4 r2)");
+            + $"({IntrinsicCitations.BareRule(Edition.Edition, "§2023:15.85.4 RV2")})");
     }
 }
 

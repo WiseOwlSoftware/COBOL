@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE "same signature" TEST over two prototypes (kb/Work PB817). The standard writes that sentence
@@ -42,7 +42,7 @@ namespace WiseOwl.Cobol.Binding;
 /// is a comparison of TEXT, with no fixed point to find: two prototypes that name each
 /// other have two signatures (their formals name two prototypes), and a pointer restricted to one does not take the
 /// address of a program of the other (§2023:14.9.39.3 SR22) — which is what keeps a call through it conforming.</para>
-/// <para><b>Every prototype has a signature.</b> A prototype that took ISO §2023:12.3.8.4 GR10 c) — "the details are taken
+/// <para><b>Every prototype has a signature.</b> A prototype that took ISO §2023:12.3.8.4 GR10c — "the details are taken
 /// from the external repository" — has the signature the repository entry records, decoded from the assembly that
 /// publishes it (<c>MetadataRepositoryProvider</c>, DESIGN-external-repository §8.2), and a specifier no provider answers is
 /// refused (REPO-1) and registers no prototype. So this comparison has no "unknown" arm: a caller that holds a NAME looks
@@ -55,6 +55,63 @@ internal static class PrototypeSignatures
     /// (<see cref="NamedRestriction(DataItem)"/>, kb/Work PB4491), never by that prototype's own signature, so the
     /// comparison never recurses.</summary>
     public static bool Same(CalleeSignature a, CalleeSignature b) => FirstDifference(a, b) is null;
+
+    /// <summary>True when two looked-up prototype signatures are both known and not <see cref="Same"/>. A side that is
+    /// null names a prototype its tables do not hold — refused where it was declared — so the pair raises no signature
+    /// fault of its own (one fault, one diagnostic). Every name-to-name signature screen of the SET, CALL and argument
+    /// binders asks this (kb/Work PB6342: it lived on <c>StatementBinder</c>, a binder <see cref="ProgramPointerStore"/>
+    /// cannot reach).</summary>
+    public static bool Differ(CalleeSignature? a, CalleeSignature? b) => a is not null && b is not null && !Same(a, b);
+
+    /// <summary>What is wrong with storing a program-pointer into another (<see cref="ProgramPointerStore"/>).</summary>
+    public enum ProgramPointerStoreFault
+    {
+        /// <summary>The store conforms.</summary>
+        None,
+        /// <summary>The receiver is restricted and the sender is not: an unrestricted program-pointer is associated with no
+        /// program-prototype, so the two cannot have the same signature (SR22; §2023:14.8.2.3.2 for the reference regime).</summary>
+        ReceiverRestricted,
+        /// <summary>The sender is restricted and the receiver is not. Only <see cref="ProgramPointerRegime.ByReference"/> asks
+        /// it: §2023:14.8.2.3.2 GR4b's "both shall be restricted"; SR22 constrains only a restricted RECEIVER.</summary>
+        SenderRestricted,
+        /// <summary>Both are restricted and their program-prototypes do not have the same signature (SR22).</summary>
+        SignaturesDiffer,
+    }
+
+    /// <summary>Which rule a program-pointer pair is held to.</summary>
+    public enum ProgramPointerRegime
+    {
+        /// <summary>A SET statement (§2023:14.9.39.3 SR22) — and so an argument passed BY CONTENT or BY VALUE, which §2023:14.8.2.3.3
+        /// GR2 conforms "as if a SET statement were performed … with the argument as the sending operand and the corresponding formal
+        /// parameter as the receiving operand".</summary>
+        Set,
+        /// <summary>An argument passed BY REFERENCE (§2023:14.8.2.3.2 GR4b: "If either is a restricted pointer, both shall be restricted
+        /// and of the same type"), which is symmetric where SET is not.</summary>
+        ByReference,
+    }
+
+    /// <summary>⛔ THE ONE §2023:14.9.39.3 SR22 VERDICT OVER A (RECEIVING, SENDING) PROGRAM-POINTER PAIR (kb/Work PB6342): "If
+    /// identifier-7 references a restricted program-pointer, identifier-8 shall be the predefined address NULL or shall reference a
+    /// program-pointer and the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature." An
+    /// UNRESTRICTED receiver meets no condition of it, so any program-pointer is stored; a restricted receiver needs a sender
+    /// associated with a program-prototype of the same signature, and an unrestricted sender is associated with none. SET Format 9
+    /// asks it of a pointer sender (<c>SetPointerBinder.PointerAssignmentReason</c>) and of a program-address-identifier sender
+    /// (<c>SetAddressBinder.BindSetProgramAddress</c>, whose §2023:8.4.3.13.4 GR3 prototype arm is restricted and whose literal-1 and
+    /// identifier-1 arms are not), and an address-identifier argument asks it for the formal and the argument
+    /// (<c>PtrBinder.AddressConformanceReason</c>) in the regime its passing mode selects. NULL is admitted by SR22 and never asked.
+    /// <para>A side is "restricted" when it carries a program-prototype name; <paramref name="receiverSignature"/> and
+    /// <paramref name="senderSignature"/> are the signatures of those prototypes, null for a side with none or whose name its tables
+    /// do not hold (refused where it was declared, so it raises no second fault: <see cref="Differ"/>). The caller
+    /// words the fault.</para></summary>
+    public static ProgramPointerStoreFault ProgramPointerStore(ProgramPointerRegime regime,
+        string? receiverPrototype, CalleeSignature? receiverSignature, string? senderPrototype, CalleeSignature? senderSignature) =>
+        (receiverPrototype, senderPrototype) switch
+        {
+            (null, null) => ProgramPointerStoreFault.None,
+            (not null, null) => ProgramPointerStoreFault.ReceiverRestricted,
+            (null, not null) => regime is ProgramPointerRegime.ByReference ? ProgramPointerStoreFault.SenderRestricted : ProgramPointerStoreFault.None,
+            _ => Differ(receiverSignature, senderSignature) ? ProgramPointerStoreFault.SignaturesDiffer : ProgramPointerStoreFault.None,
+        };
 
     /// <summary>Where two signatures first differ, in the words a diagnostic names it with (<c>the number of USING
     /// formals</c>, <c>USING formal 2</c>, <c>the RETURNING item</c>), or null when they are <see cref="Same"/>: the ONE
@@ -86,7 +143,7 @@ internal static class PrototypeSignatures
     /// <item>the item's OWN description — <see cref="OoConformance.SignatureDifference"/>, the ONE pair-mode relation
     /// (class and category, the clause identity, ANY LENGTH and the LOCALE identification, the object-reference phrases,
     /// the strong type, a variable-length group's matching information; a bit / national group is the elementary
-    /// <c>PIC 1(m)</c> / <c>N(m)</c> item §2023:13.18.29.4 GR1 b) / GR2 b) treat it as, and an alphanumeric group is never
+    /// <c>PIC 1(m)</c> / <c>N(m)</c> item §2023:13.18.29.4 GR1b / GR2 b) treat it as, and an alphanumeric group is never
     /// an elementary item; a restricted program- or function-pointer is asked its USAGE clause, the TO phrase by the
     /// prototype it names, kb/Work PB4491);</item>
     /// <item>for a TYPED restricted pointer, the type declaration its TYPE clause references (<see cref="PointerTypeOf"/>):
@@ -102,7 +159,7 @@ internal static class PrototypeSignatures
     /// (<see cref="StrongTypeModel.SameElementaryLayout"/>: each elementary item at the same relative position,
     /// of the same length, with the same eight clauses), the standard's own statement of when two group
     /// descriptions describe the same data. A bit or national group is never asked it, opposite an elementary item OR
-    /// another bit / national group: §2023:13.18.29.4 GR1 b) / GR2 b) make it the elementary <c>PIC 1(m)</c> /
+    /// another bit / national group: §2023:13.18.29.4 GR1b / GR2 b) make it the elementary <c>PIC 1(m)</c> /
     /// <c>N(m)</c> item and §2023:13.7.3 states nothing otherwise, so the first half's elementary pair is its whole
     /// description. ⛔ That is also what keeps this relation an EQUIVALENCE, which "the same signature" is (§2023:13.18.60.4
     /// GR25 bounds a restricted pointer's contents by it) and which its key, <see cref="SignatureKey"/>, relies on: were
@@ -169,7 +226,7 @@ internal static class PrototypeSignatures
     /// and §2023:8.5.3.1's equivalence the same of two type declarations' items: the standard lists the clause texts that match
     /// on meaning (currency strings, DECIMAL-POINT IS COMMA, the LOCALE phrase) and none for the TO phrase, so
     /// <c>TO P1</c> and <c>TO P2</c> are two USAGE clauses whatever the two prototypes' signatures, and a prototype whose
-    /// details come from the external repository (§2023:12.3.8.4 GR10 c)) is a name as a group one is (docs/CONFORMANCE.md D-RP1). Null for an
+    /// details come from the external repository (§2023:12.3.8.4 GR10c) is a name as a group one is (docs/CONFORMANCE.md D-RP1). Null for an
     /// unrestricted pointer and for any other item. The phrase as the entry spells it is the description's reader text
     /// (<c>ActivationDescriptions.ElementaryClauses</c>).</summary>
     public static string? NamedRestriction(DataItem pointer) =>
@@ -222,7 +279,7 @@ internal static class PrototypeSignatures
     /// (<see cref="StrongTypeModel.ElementaryLayoutKey"/>):
     /// <list type="bullet">
     /// <item>an object reference — the kind, the folded class-name or interface-name, and the FACTORY and ONLY phrases
-    /// (§2023:9.3.8.2.3 rule 2; an ACTIVE-CLASS description its FACTORY phrase alone);</item>
+    /// (§2023:9.3.8.2.3 GR2; an ACTIVE-CLASS description its FACTORY phrase alone);</item>
     /// <item>a strongly-typed group — its §2023:8.5.3.1 type identity;</item>
     /// <item>a variable-length or an alphanumeric group — its shape and length (with the layout, which settles §2023:8.5.1.12's
     /// compatibility: two identical layouts are compatible);</item>

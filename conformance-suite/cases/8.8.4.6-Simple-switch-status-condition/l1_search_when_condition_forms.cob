@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_when_condition_forms
       *> rules: [GR-8.8.4.6.3-1, SR-14.9.37.3-6, FMT-8.8.4.6.2]
-      *> accept: [2023]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -130,7 +130,7 @@
                    DISPLAY "R9=" WS-N
            END-SEARCH.
       *> §2023:8.8.4.12 abbreviated combined relation condition, subject AND
-      *> relational operator omitted (§2023:8.8.4.12.1 item 2). §2023:8.8.4.12.4:
+      *> relational operator omitted (§2023:8.8.4.12.1 SR2). §2023:8.8.4.12.4:
       *> the last stated subject and operator are inserted, so
       *> "= 9 OR 7" is (K = 9) OR (K = 7), first true at occurrence 4.
       *> The implied insertion is load-bearing here: a compiler that

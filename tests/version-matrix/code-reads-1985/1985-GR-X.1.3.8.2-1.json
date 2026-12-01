@@ -1,0 +1,104 @@
+{
+ "rule-id": "1985-GR-X.1.3.8.2-1",
+ "rule-digest": "e621188ec6e7",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa02",
+  "sources": {
+   "reader": "d1b87a2ec94b32605d1f1b0d12dbe16b83e51ccee444af97016bc3d1a2840801",
+   "refuter": "5a9d2dde935b8c6bf9b46e1c5bcde10c1a4f687c0a179731f9e276e70a33343c"
+  },
+  "imported": {
+   "reader": "4bcdd589e7770b76d47d4d389839f14735747c53d5b984dfa10df8f153ccf010",
+   "refuter": "111eb273186c447d84c52687486eeb34e610c5fb74dd7023bc56b5bd362f398c"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-X.1.3.8.2-1",
+  "verdict": "CONFORMS",
+  "requirement": "When program B, contained in A, references a condition-name, data-name, file-name, record-name or report-name, the candidate set is every name defined in B plus every GLOBAL name of A and of the programs containing A (never a non-global container name), and the normal qualification and uniqueness rules are applied over that whole set before any nearer-program choice.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#InheritGlobalItem; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#DropShadowed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#NearestDeclaringData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#NearestDeclaringConditions; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#NearerNameOfAnotherClassHides; src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#DeclaredNearerInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#HideShadowedFiles; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileQualifies; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesRivalingData",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 85 a level-88 of the same spelling and tier counts against the data items (§1985:IV.4.2.2.1.1); 2023 makes the pair a declaration error (COBOL2692) instead",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName",
+    "switches": "Constructs.QualifiedIndexName2002 gate: at 85 an index-name cannot be qualified (§1985:X.1.3.8.3), so the set of index-names is resolved unqualified",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 85 a level-88 and a data item of the same spelling in one program are both members of the set and are counted together (COBOL1639 unless qualified apart); at 2023 the pair is refused at declaration (COBOL2692). Index-names take no qualifier at 85.",
+  "witnesses-cover": "part: the slice lists no witnesses; probes cover data-names, condition-names, index-names, file-names as qualifiers, record-names and two-level containment; report-names not probed",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/sn1.cob",
+    "printed": "OUT-X INB-X INB-X / YC-OUT / YC-INB / YC-LOCAL / TM / INC OUT-X OUT-Y (exit 0)",
+    "expected": "X OF GRX reaches only the container's global X; unqualified X is B's; YC OF GRX the container's condition-name; unqualified index IX is B's; INC (contained in INB) sees OUTER's global Y, not INB's non-global Y"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/sn2.cob",
+    "printed": "COBOL1639 on Z (container non-global), on X OF NG, on W OF GRX",
+    "expected": "non-global container names are outside the set; qualifiers that reach no member of the set identify nothing"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/sn3.cob",
+    "printed": "OUTFX INBFX INBFX INB-R / OUTER SEES CHGFX",
+    "expected": "FX OF FREC OF FA (container's GLOBAL file) is the container's; FX OF FA and FX are B's (own FD FA); record-name RECW is B's; a move through the qualified reference changes the container's record"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/sn4.cob",
+    "printed": "COBOL1639: 'X' does not uniquely identify a data item - 2 declarations",
+    "expected": "two global X of program A both identified, none local: the reference is ambiguous"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/sn5.cob",
+    "printed": "R2--X R1--X LB--X (exit 0)",
+    "expected": "qualified references single out one container global each; unqualified X is B's"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/sn6.cob",
+    "printed": "R1--X / COND-LOCAL / COND-LOCAL2 (exit 0)",
+    "expected": "X OF R1 identifies the container's data item though B declares a level-88 X; unqualified X is B's condition-name"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/sn7.cob",
+    "printed": "--std 85: COBOL1639 '1 data declaration and 1 condition-name of X match' on DISPLAY X, DISPLAY X OF R2 accepted; --std 2023: COBOL2692 at the declaration",
+    "expected": "at 85 condition-names and data-names are one disjoint set (§1985:IV.4.2.2.1.1), so both objects are identified and the reference is not unique"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.1.3.8.2 GR1",
+    "check": "OK  §1985:X.1.3.8.2 GR1  the text is in GR1: \"all global names which are defined in program A and in any programs which directly or indirectly contain program A\""
+   }
+  ],
+  "notes": "DataNameCandidates applies the written qualifiers over every visible candidate (own and inherited GLOBAL) and only then keeps the nearest declaring tier (NearestDeclaringData), the order GR1 then GR3 prescribes; FileQualifies admits a hidden container GLOBAL file as a qualifier of its records. Report-names were not probed.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.1.3.8.2-1",
+  "refutation": "UPHELD",
+  "classes": "b,c,d,e",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa02, aimed at what the reader left open: rp1 (report-names, which the reader did not probe: OUTER's RD RPT IS GLOBAL; contained INB does INITIATE RPT, GENERATE DET, GENERATE DET OF RPT, TERMINATE RPT) -> runs, rp1.txt holds HELLO / WORLD; rp2 (RD RPT without GLOBAL, INB INITIATE RPT) -> COBOL1757 refused: a non-global report-name is outside the set; sc2 (OUTER references IX1 of the contained program's GLOBAL 01 IW) -> COBOL1639 not defined: a contained program's global names are not in the container's set (§1985:X.1.3.8.2 p3); sc1 (B declares a local 01 R1 without X; container's GLOBAL 01 R1 has X) -> X OF R1 and X both give OUT-X, Z OF R1 gives INB-Z, the qualification applied over the whole set; sc3 (B declares 01 FA PIC X; container's GLOBAL file FA) -> FX OF FA gives the container's record field OUTFX, a move through it is seen by OUTER (CHGFX), DISPLAY FA gives B's INBFA; sc1 index-name of a container's global table (§1985:X.1.3.8.3) SET TI TO 2 in B -> both programs see TB(TI)=BB; sc4 (SET TI OF R1) -> COBOL0900 at 85, accepted at --std 2023 (class c, the later edition's qualified index-name). cite.py: OK §1985:X.1.3.8.2 GR1 'all global names which are defined in program A and in any programs which directly or indirectly contain program A'; OK §1985:X.1.3.8.2 'A program cannot reference any condition-name, data-name, file-name, record-name, or report-name declared in any program it contains'; OK §1985:X.4.6.4 GR1 'All data-names subordinate to a global name are global names'; OK §1985:X.1.3.8.3 'Index-names cannot be qualified'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

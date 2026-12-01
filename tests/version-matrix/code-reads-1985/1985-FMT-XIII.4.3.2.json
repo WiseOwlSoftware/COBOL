@@ -1,0 +1,96 @@
+{
+ "rule-id": "1985-FMT-XIII.4.3.2",
+ "rule-digest": "990662132714",
+ "read": {
+  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
+  "slice": "1985-225",
+  "sources": {
+   "reader": "5a9a5081fd98f525724d661279d2eefc611f7634416a183f7004cb7a2c189f36",
+   "refuter": "d8c799eb0c8c8aa76f708fc95b9beea607641c8906d73f75946ee5ec0e314af0"
+  },
+  "imported": {
+   "reader": "ec17dc913c31b68033fa53d05bae844e3996d425309cebe8dd9ff586c4e6f1ef",
+   "refuter": "135465560820ff3f26cdadb97df8a1011935921cf74d831acc514459388a45ba"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-FMT-XIII.4.3.2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 GENERATE takes exactly one operand, data-name-1 (a detail report group name, optionally qualified by a report-name, never subscripted) or report-name-1, and refuses any other shape.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#generateStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
+    "switches": "DialectLevel < 2002: the report-name form also needs no more than one detail group (§1985:XIII.3.20.3 SR6); not the format shape",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
+    "switches": "DialectLevel < 2002 picks the citation text of the ambiguity message only",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the format shape is the same at every edition; only the report-name form's detail-count rule (another rule) differs",
+  "witnesses-cover": "part: the witnesses exercise GENERATE data-name and the homonym qualification; GENERATE report-name (summary), IN as the qualifier and the refusal shapes are not exercised",
+  "probes": [
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/gen1.cob",
+    "printed": "report: DET-A / DET-B / DET-A / CF-C / CF-C; declaratives ran before DET-A, DET-B, DET-A, CF-C, CF-C",
+    "expected": "GENERATE DET-A, GENERATE DET-B OF R-1, GENERATE DET-A IN R-1 present the details; GENERATE R-2 twice is summary processing (no DET-C), the CY change breaks to CF-C, TERMINATE gives CF-C again"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/gen2.cob",
+    "printed": "COBOL0307 unexpected 'DET-B'",
+    "expected": "refused: one operand"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/gen3.cob",
+    "printed": "COBOL0001 unexpected '.'",
+    "expected": "refused: operand required"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/gen4.cob",
+    "printed": "COBOL2269 unexpected '('",
+    "expected": "refused: data-name-1 is not subscripted"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/gen5.cob",
+    "printed": "COBOL1757 GENERATE R-2 OF R-1: names neither a detail report group nor a report description entry",
+    "expected": "refused: a report-name is not qualified"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.4.3.3 SR1",
+    "check": "OK  §1985:XIII.4.3.3 SR1  (4.3.3 Syntax Rules)  the text is in SR1 [quote: may be qualified by a report-name]"
+   },
+   {
+    "cite": "§1985:XIII.4.3.1",
+    "check": "OK  §1985:XIII.4.3.1: The GENERATE statement directs the report writer control system to produce a report ... [quote: directs the report writer control system to produce a report]"
+   }
+  ],
+  "notes": "The format box (GENERATE {data-name-1 | report-name-1}) has fewer than four words, so cite.py cannot check a quotation inside §1985:XIII.4.3.2 itself; the function and SR1 citations were checked. One grammar rule and one resolution funnel serve every edition.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-FMT-XIII.4.3.2",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Probes at --std 85 with a homonym detail group DET-A in two reports and a CF with a SUM counter SC: gc1 GENERATE DET-A IN R-2, GENERATE DET-A OF R-1, GENERATE R-2 (summary) accepted, report DET-C / DET-A / 002 (sum counter added on the report-name GENERATE too). Refusals: gb1 qualified group with ref-mod (COBOL2269), gb2 two qualifier levels DET-A OF R-1 OF RPT (COBOL0307), gb3 unqualified homonym (COBOL1920, cites §1985:IV.4.3.8.1), gb4 a working-storage item and gb5 a sum counter (COBOL1757), gb6 a literal (COBOL5506), gb7 report-name without CONTROL and with two details (COBOL0899 + COBOL6823, the SR2 arms). cite.py: OK §1985:XIII.4.3.3 SR1 [may be qualified by a report-name].",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

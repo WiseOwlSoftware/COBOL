@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.9.4-14]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.9.4 GR14 (THE WRITE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -42,39 +41,50 @@
        01  RK-R PIC 9(4).
        01  RK-D PIC 9(4).
        01  WS-N PIC 9(4) VALUE 0.
+       01  RK-1-E PIC X.
+       01  WS-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        SEQ-PART.
            OPEN OUTPUT SEQ-F.
            PERFORM WRITE-ONE 9 TIMES.
-           DISPLAY "C9 " FS " " RK-1.
+           MOVE RK-1 TO RK-1-E
+           DISPLAY "C9 " FS " " RK-1-E.
            MOVE "TENT" TO SQ-REC.
            MOVE "XX" TO FS.
            WRITE SQ-REC
-               INVALID KEY DISPLAY "C10 INVALID KEY " FS
-               NOT INVALID KEY DISPLAY "C10 NOT INVALID KEY " FS
+               INVALID KEY
+               DISPLAY "C10 INVALID KEY " FS
+               NOT INVALID KEY
+               DISPLAY "C10 NOT INVALID KEY " FS
            END-WRITE.
            DISPLAY "C10 REC " SQ-REC.
            CLOSE SEQ-F.
        RND-PART.
            OPEN I-O RND-F.
            MOVE 10 TO RK-R.
-           READ RND-F RECORD INVALID KEY DISPLAY "A10 INVALID KEY " FS.
+           READ RND-F RECORD INVALID KEY
+           DISPLAY "A10 INVALID KEY " FS.
            MOVE 3 TO RK-R.
            MOVE "DUPL" TO RN-REC.
            MOVE "XX" TO FS.
            WRITE RN-REC
-               INVALID KEY DISPLAY "A3 INVALID KEY " FS
-               NOT INVALID KEY DISPLAY "A3 NOT INVALID KEY " FS
+               INVALID KEY
+               DISPLAY "A3 INVALID KEY " FS
+               NOT INVALID KEY
+               DISPLAY "A3 NOT INVALID KEY " FS
            END-WRITE.
            DISPLAY "A3 REC " RN-REC.
-           READ RND-F RECORD INVALID KEY DISPLAY "A3 READ INVALID KEY".
+           READ RND-F RECORD INVALID KEY
+           DISPLAY "A3 READ INVALID KEY".
            DISPLAY "A3 READ " FS " " RN-REC.
            MOVE 10 TO RK-R.
            MOVE "NEW1" TO RN-REC.
            MOVE "XX" TO FS.
            WRITE RN-REC
-               INVALID KEY DISPLAY "A10 INVALID KEY " FS
-               NOT INVALID KEY DISPLAY "A10 NOT INVALID KEY " FS
+               INVALID KEY
+               DISPLAY "A10 INVALID KEY " FS
+               NOT INVALID KEY
+               DISPLAY "A10 NOT INVALID KEY " FS
            END-WRITE.
            CLOSE RND-F.
        DYN-PART.
@@ -83,22 +93,29 @@
            MOVE "DUP2" TO DY-REC.
            MOVE "XX" TO FS.
            WRITE DY-REC
-               INVALID KEY DISPLAY "D10 INVALID KEY " FS
-               NOT INVALID KEY DISPLAY "D10 NOT INVALID KEY " FS
+               INVALID KEY
+               DISPLAY "D10 INVALID KEY " FS
+               NOT INVALID KEY
+               DISPLAY "D10 NOT INVALID KEY " FS
            END-WRITE.
            DISPLAY "D10 REC " DY-REC.
-           READ DYN-F RECORD INVALID KEY DISPLAY "D10 READ INVALID KEY".
+           READ DYN-F RECORD INVALID KEY
+           DISPLAY "D10 READ INVALID KEY".
            DISPLAY "D10 READ " FS " " DY-REC.
            MOVE 11 TO RK-D.
            MOVE "NEW2" TO DY-REC.
            MOVE "XX" TO FS.
            WRITE DY-REC
-               INVALID KEY DISPLAY "D11 INVALID KEY " FS
-               NOT INVALID KEY DISPLAY "D11 NOT INVALID KEY " FS
+               INVALID KEY
+               DISPLAY "D11 INVALID KEY " FS
+               NOT INVALID KEY
+               DISPLAY "D11 NOT INVALID KEY " FS
            END-WRITE.
            CLOSE DYN-F.
            STOP RUN.
        WRITE-ONE.
            ADD 1 TO WS-N.
            MOVE WS-N TO SQ-REC.
-           WRITE SQ-REC INVALID KEY DISPLAY "C INVALID KEY AT " WS-N.
+           WRITE SQ-REC INVALID KEY
+           MOVE WS-N TO WS-N-E
+           DISPLAY "C INVALID KEY AT " WS-N-E.

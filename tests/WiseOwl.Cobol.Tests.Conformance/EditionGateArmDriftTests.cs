@@ -49,6 +49,11 @@ public sealed class EditionGateArmDriftTests
     // StartFirstLast2002, StartWithLength2002) are gone because none of them had an answer to fill in.
     private static readonly Dictionary<string, string> BoundArmResolvedFact = new(StringComparer.Ordinal)
     {
+        ["MergeInSortMergeProcRemoved2023"] =
+            "§2023:14.9.24.3 SR1 with Annex E.2 item 20 (review lead pb5947 R1-2: the rule now reports through its register row's verdict): a "
+            + "MERGE statement is refused only where it lies in the input or output procedure of a file SORT or the output procedure "
+            + "of another MERGE, which is the RESOLVED procedure range of that statement (its PROCEDURE IS procedure-names, bound to "
+            + "paragraphs) spanning the MERGE's own paragraph; the MERGE's tokens are the same inside and outside such a range",
         ["SetObjectReference2002"] =
             "the Format-5 RE-ROUTE: `SET a TO b` reaches OoBinder as an object-reference SET only when both "
             + "operands RESOLVE to PicCategory.ObjectReference — setToStatement is the one shape every SET … TO "
@@ -66,6 +71,12 @@ public sealed class EditionGateArmDriftTests
             + "The two SENDER spellings that DO carry keywords (the ISO §2023:8.4.3.13 ADDRESS OF PROGRAM rule and "
             + "the Micro Focus / IBM TO ENTRY extension) bind to the same node and take the SAME id from this "
             + "one arm rather than a second, parse-arm gate — the Format-8 precedent exactly (kb/Work PB549)",
+        ["MergeInSortMergeProcRemoved2023"] =
+            "§2023:14.9.24.3 SR1 (kb/Work PB5951's lead sweep; listing step pb5947's review lead R1-2): a MERGE is the removed "
+            + "construct only \"in an output procedure of another MERGE statement\" or an input or output procedure of a file SORT, "
+            + "which the MERGE's own tokens never say: only the RESOLVED procedure ranges of every SORT and MERGE of the program "
+            + "(GateSortMergeProcedures' prohibited ranges over the bound paragraphs) place its paragraph inside one. The report "
+            + "had been made by hand beside the registry; it now takes the registry's verdict and flag, which made the gate visible",
         ["CallUsingGroupAnyLevel2002"] =
             "ISO/IEC 1989:2002 Annex F.2 item 10 (kb/Work PB4305): a CALL USING operand is the 85 restriction's subject "
             + "only when the item it RESOLVES to is a group whose level-number is not 01 or 77 — `CALL \"P\" USING H` "
@@ -108,7 +119,7 @@ public sealed class EditionGateArmDriftTests
             + "picture-string (Step 14g.5)",
         ["NationalEdited2002"] =
             "PicInfo's { Category: National, EditMask: not null } — the twin of PicExternalFloat2002 above, "
-            + "and out of the same PictureConstructId function: national-edited is a shape of the ANALYSED "
+            + "and out of the same PicInfo.ConstructId member: national-edited is a shape of the ANALYSED "
             + "picture string (ISO §2023:13.18.40.4 GR10 — at least one symbol 'N' AND at least one instance of "
             + "character-1 or of B / 0 / '/'), which no token of the parse tree distinguishes from a plain "
             + "PIC N; and USAGE NATIONAL reaches the same category through TYPE / SAME AS / TYPEDEF as "
@@ -144,7 +155,9 @@ public sealed class EditionGateArmDriftTests
     // ── The static half ───────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The pass source split into (bound arm, parse arm) — the ParseArm nested class is the parse arm,
-    /// everything else is the bound arm. Brace-matched rather than line-numbered so the split cannot rot.</summary>
+    /// everything else is the bound arm, joined by the one gate the bound arm asks of the model,
+    /// <c>PicInfo.ConstructId</c> (the picture shape's construct id, which the binder's report SUM screen asks too;
+    /// kb/Work PB2421). Brace-matched rather than line-numbered so the split cannot rot.</summary>
     private static (string Bound, string Parse) Arms()
     {
         string src = File.ReadAllText(TestRepo.Src(Path.Combine(
@@ -160,7 +173,19 @@ public sealed class EditionGateArmDriftTests
             else if (src[j] == '}' && --depth == 0) break;
         }
         int end = j + 1;
-        return (src[..start] + src[end..], src[start..end]);
+        Assert.Contains("item.Pic?.ConstructId()", src[..start] + src[end..], StringComparison.Ordinal);
+        return (src[..start] + src[end..] + PictureShapeGate(), src[start..end]);
+    }
+
+    /// <summary>The body of <c>PicInfo.ConstructId</c>, from its declaration to the expression's end.</summary>
+    private static string PictureShapeGate()
+    {
+        string pic = File.ReadAllText(TestRepo.Src(Path.Combine(
+            "WiseOwl.Cobol.Compiler", "Binding", "Model", "PicInfo.cs")));
+        int at = pic.IndexOf("public string? ConstructId() =>", StringComparison.Ordinal);
+        Assert.True(at >= 0, "PicInfo no longer declares ConstructId, the picture shape's edition gate the bound arm "
+            + "asks — re-derive where the PICTURE-shape gates live before trusting either assertion.");
+        return pic[at..(pic.IndexOf(';', at) + 1)];
     }
 
     private static HashSet<string> ConstructIds(string region) =>
@@ -245,7 +270,7 @@ public sealed class EditionGateArmDriftTests
         var c = VersionMatrixCatalogue.ById[constructId];
         string mutant = BreakOperands(c.Source)!;
 
-        var (ok, diagnostics) = EditionHarness.Compile(mutant, edition);
+        var (ok, diagnostics) = EditionHarness.Compile(mutant, edition, format: c.SourceFormat);
         Assert.False(ok, $"[{constructId}] every name it references is undefined and it compiled at COBOL-{edition}");
 
         string code = VersionMatrixCatalogue.ExpectedRejection(c, edition)!;
@@ -272,7 +297,7 @@ public sealed class EditionGateArmDriftTests
         {
             string id = (string)row[0];
             var (_, diagnostics) = EditionHarness.Compile(
-                BreakOperands(VersionMatrixCatalogue.ById[id].Source)!, (int)row[1]);
+                BreakOperands(VersionMatrixCatalogue.ById[id].Source)!, (int)row[1], format: VersionMatrixCatalogue.ById[id].SourceFormat);
             (diagnostics.Any(d => d.Contains("COBOL1639", StringComparison.Ordinal)) ? reached : missed).Add(id);
         }
 

@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The KIND of subject a VALUE clause is written on. ISO §2023:13.18.63.3's syntax rules do not address one
 /// subject: they address three, and which one a clause has decides which sentences of SR4 / SR5 / SR10 bind it.
@@ -29,7 +30,7 @@ internal enum ValueSubjectKind
 }
 
 /// <summary>⛔ THE SUBJECT OF A VALUE CLAUSE, as ISO §2023:13.18.63.3 addresses it — the ONE currency
-/// <see cref="DataBinder.ScreenValueLiteral"/> and <see cref="DataBinder.ValidateValueCategory"/> take, so that
+/// <see cref="ValueLiteralScreen.ScreenValueLiteral"/> and <see cref="ValueLiteralScreen.ValidateValueCategory"/> take, so that
 /// "what size do the SR4/SR5/SR10 size sentences measure this literal against" is decided ONCE PER SUBJECT KIND,
 /// here, and never at a call site.
 ///
@@ -56,14 +57,14 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     public bool IsGroup => Kind is ValueSubjectKind.Group;
 
     /// <summary>The rule that bounds a CHARACTER literal by <see cref="SizePositions"/>, cited by the size arms of
-    /// <see cref="DataBinder.ValidateValueCategory"/>. An item's (elementary or group) is §2023:13.18.63.3 SR4. A
+    /// <see cref="ValueLiteralScreen.ValidateValueCategory"/>. An item's (elementary or group) is §2023:13.18.63.3 SR4. A
     /// condition-name is sized only below COBOL-2002 (<see cref="ForConditionName"/>), where the rule is
     /// §1985:VI.5.15.3 SR3, "Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the
     /// PICTURE clause"; SR4 of 2023 bounds only "an elementary item" and "an alphanumeric group item", so citing it on
     /// an 88 would send the reader to a rule that does not reach the entry refused (kb/Work PB5190, review R1-2).</summary>
-    public string CharacterSizeRule => Kind is ValueSubjectKind.ConditionName
+    public string CharacterSizeRule(EditionInfo edition) => Kind is ValueSubjectKind.ConditionName
         ? "§1985:VI.5.15.3 SR3, the conditional variable's PICTURE"
-        : "ISO §2023:13.18.63.3 SR4";
+        : edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR4");
 
     /// <summary>An ELEMENTARY item's VALUE clause (§2023:13.18.63 formats 1, 2 and 4). Its size is "the size indicated
     /// by an explicit PICTURE clause" (§2023:13.18.63.3 SR4/SR5/SR10 sentence 2).
@@ -105,14 +106,14 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// are the same pair over national and boolean positions). A Format-3 entry is
     /// <c>88 condition-name-1 value-clause .</c> (§2023:13.16.2) — no PICTURE clause is writable in it, so no EXPLICIT
     /// picture indicates a size — and its subject is a condition-name (§2023:13.16.4 GR3), an entry for which there is
-    /// "no true concept of level" (§2023:8.5.1.3.2 item 3), hence neither an elementary item nor a group item
+    /// "no true concept of level" (§2023:8.5.1.3.2 GR3), hence neither an elementary item nor a group item
     /// (§2023:8.5.1.3.1 defines elementary items as a record's undivided subdivisions). §2023:13.18.63.4 GR19 gives a
     /// condition-name its conditional variable's characteristics <b>implicitly</b> — which is precisely what the
     /// word "explicit" excludes — so the CLASS half of SR4/SR5 (ALL FORMATS) and of SR10 (Format 1, carried in by
     /// SR24's "Syntax rules 10 and 17 above apply") still binds, and only the SIZE half does not.</para>
     ///
     /// <para><b>And the standard says what an oversize one MEANS</b>, which a size rule would make dead text: the
-    /// condition-name condition compares "the same as those specified for relation conditions" (§2023:8.8.4.5.3 item 2),
+    /// condition-name condition compares "the same as those specified for relation conditions" (§2023:8.8.4.5.3 GR2),
     /// so a literal longer than the conditional variable simply never compares equal — a permanently-false
     /// condition; and <c>SET condition-name TO TRUE</c> places the literal "according to the rules for the VALUE
     /// clause" (§2023:14.9.39.4 GR6) → aligned per §2023:13.18.63.4 GR7 → §2023:14.6.8.5, "aligned at the leftmost character

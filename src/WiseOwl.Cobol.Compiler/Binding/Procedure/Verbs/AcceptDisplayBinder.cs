@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -49,13 +48,13 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         bool endTerm = AcceptHasTerminator(ac);
 
         // An index-NAME receiver: not an identifier at all (ISO §2023:8.4.3.1.2 — an index-name is none of the
-        // identifier formats), and §2023:13.18.38.3 r7 closes the contexts that may reference one. The context
+        // identifier formats), and §2023:13.18.38.3 SR7 closes the contexts that may reference one. The context
         // diagnostic (COBOL1637), not the §2023:8.4.2.1 UNDEFINED report the demanding resolve would produce.
         if (ac.receivingIdentifier().dataReference() is { } dref && host.Expr.IndexFieldOf(dref) is not null)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext, $"ACCEPT receiver '{DataBinder.WrittenText(dref)}' is an index-name — an "
-                + "index-name is not an identifier (ISO §2023:8.4.3.1.2) and ACCEPT is not among the contexts that "
-                + "may reference one (§2023:13.18.38.3 r7); SET a data item to it first (§2023:14.9.39)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext, $"ACCEPT receiver '{WrittenSource.Of(dref)}' is an index-name — an "
+                + $"index-name is not an identifier ({EditionInfo.Designated(ctx.Edition.Edition.NotAnIdentifier())}) and ACCEPT is not among the contexts that "
+                + $"may reference one ({ctx.Edition.Edition.Contexts()}); SET a data item to it first ({ctx.Edition.Edition.Cite("§1985:VI.6.23.1", "§2023:14.9.39")})");
         }
 
         // ⛔ THE RECEIVING CHOKEPOINT, NOT THE SENDING RESOLVER (kb/Work PB429). ACCEPT's operand is the
@@ -87,8 +86,12 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         if (excluded is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.CobolName}' is {excluded}, which "
-                + (temporal ? "the temporal format excludes (ISO §2023:14.9.1.3 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6" : "") + ")"
-                            : "the device format excludes (ISO §2023:14.9.1.3 SR1)"));
+                + (temporal ? "the temporal format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5",
+                                  "§2023:14.9.1.3 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6" : ""),
+                                  "§2002:14.8.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2002:14.8.24.2 SR2 via §2002:14.8.1.3 GR6" : ""),
+                                  "§2014:14.9.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2014:14.9.24.2 SR2 via §2014:14.9.1.3 GR6" : "")) + ")"
+                            : "the device format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5", "§2023:14.9.1.3 SR1",
+                                  "§2002:14.8.1.2 SR1", "§2014:14.9.1.2 SR1") + ")"));
         }
 
         // SR6: "Neither identifier-1 nor identifier-2 shall reference a variable-length group" (§2023:8.5.1.12 —
@@ -135,10 +138,10 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // §2023:14.9.25.3 refuses an integer sender, so the question is asked of the ONE validity chain
         // (MoveTable16.Validity — SR2, SR6–SR9, Table 16) with the ACTUAL conceptual item as sender, and framed
         // here under ACCEPT's own rule. ImplicitMovePhrase.AcceptTemporal tells BindMoveOf not to ask it twice.
-        if (MoveTable16.Validity(sender, target) is { } refusal)
+        if (MoveTable16.Validity(sender, target, MoveTable16.CitationsOf(ctx.Edition.Edition)) is { } refusal)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.CobolName}': the temporal transfer "
-                + $"stores by the MOVE rules (ISO §2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3) and this move is invalid — {refusal.Reason}");
+                + $"stores by the MOVE rules ({ctx.Edition.Edition.CiteRule("§1985:VI.6.5.4 GR6", "§2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3", "§2002:14.8.1.3 GR6 / §2002:14.8.1.2 SR3", "§2014:14.9.1.3 GR6 / §2014:14.9.1.2 SR3")}) and this move is invalid — {refusal.Reason}");
         }
         return new BoundAccept(target, kind)
         {
@@ -171,7 +174,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     private BoundStatement BindAcceptFromMnemonic(Place target, Core.CobolWordContext mnemonic)
     {
         string name = mnemonic.GetText();
-        if (MnemonicDevice(mnemonic, name, "ACCEPT FROM", "14.9.1.3", DeviceCapability.Input, "capable of input") is null)
+        if (MnemonicDevice(mnemonic, name, "ACCEPT FROM", "14.9.1.3", "§1985:VI.6.5.3 SR1", DeviceCapability.Input, "capable of input") is null)
             return BoundRejected.Reported(ctx.Edition);   // reported — not a deferral (kb/Work PB236)
         return new BoundAccept(target, AcceptKind.Device);
     }
@@ -194,9 +197,16 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     private static readonly CobolClass[] DisplayExcludedClasses =
         [CobolClass.Pointer, CobolClass.MessageTag, CobolClass.Object, CobolClass.Index];
 
-    private const string DisplayClassCite =
+    private const string DisplayClassCite2002 =
         "ISO §2023:14.9.11.3 SR1 (class message-tag/object/pointer); §2023:13.18.60.3 SR10 (an index data item may be referenced "
         + "only in SEARCH/SET, a relation condition, an intrinsic/method argument, or a USING phrase)";
+
+    /// <summary>The rule DISPLAY's operand-class screen cites: COBOL-85's index data item rule is the USAGE clause's, which has
+    /// no class message-tag, object or pointer to name.</summary>
+    private string DisplayClassCite() => ctx.Edition.Edition.Cite(
+        "§1985:VI.5.14.3 SR5 (an index data item can be referenced explicitly only in a SEARCH or SET statement, a relation "
+        + "condition, the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement)",
+        DisplayClassCite2002);
 
     /// <summary>Is this ACCEPT / DISPLAY the SCREEN format (ISO §2023:14.9.1.2 format 3 / §2023:14.9.11.2 format 2 —
     /// Annex A.4.2 items 1 and 9)? Returns the REASON it was recognized, or null for the device/temporal formats.
@@ -205,7 +215,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// statement — <c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c> — is token-identical to its device
     /// format, so it parsed and bound as one: the screen record's characters were written to standard output and
     /// device input was read into a screen record, with no diagnostic anywhere. Only the operand's DECLARATION
-    /// tells them apart, which is why <see cref="ForestSlice.ScreenNames"/> is consulted here.</para>
+    /// tells them apart, which is why the symbol table's screen-names (<see cref="DataNames.DeclaresScreenName"/>) are consulted here.</para>
     /// <para>The [NOT] ON EXCEPTION phrases are printed by the screen format alone and independently of the
     /// positioning phrase (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), so a screen-name statement holding one is the
     /// screen format with or without AT / LINE / COLUMN. The parser gives an unpositioned statement such a phrase only
@@ -222,15 +232,15 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
                 : "the AT / LINE / COLUMN positioning phrase appears only in the screen format";
         // The operand scan costs nothing in the overwhelmingly common case: no SCREEN SECTION, no names, and
         // DISPLAY is the binder's hottest statement — so the empty-set test comes before the per-operand work.
-        if (ctx.Data.State.Forest.ScreenNames.Count == 0) return null;
+        if (!ctx.Data.Symbols.DataNames.HasScreenNames) return null;
         foreach (var dref in operands)
         {
             string name = dref.cobolWord()?.GetText() ?? dref.GetText();
-            if (ctx.Data.State.Forest.ScreenNames.Contains(name))
+            if (ctx.Data.Symbols.DataNames.DeclaresScreenName(name))
                 return ConditionalPhrases.HasFamily(phrases, ConditionalPhraseFamily.Exception)
-                    ? $"'{DataBinder.WrittenText(dref)}' is declared in the SCREEN SECTION, and the ON EXCEPTION / NOT "
+                    ? $"'{WrittenSource.Of(dref)}' is declared in the SCREEN SECTION, and the ON EXCEPTION / NOT "
                       + "ON EXCEPTION phrase appears only in the screen format"
-                    : $"'{DataBinder.WrittenText(dref)}' is declared in the SCREEN SECTION, so this is the screen format "
+                    : $"'{WrittenSource.Of(dref)}' is declared in the SCREEN SECTION, so this is the screen format "
                       + "even though it is spelled exactly like the device format";
         }
         return null;
@@ -247,9 +257,9 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         Antlr4.Runtime.ParserRuleContext? operand, string format1, string screenFormat) =>
         phrases.ChildCount > 0 && ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.Exception) is { } phrase
             ? $"{verb} {ConditionalPhrases.KindOf(phrase).Words}: "
-              + (operand is null ? "the operand" : $"'{DataBinder.WrittenText(operand)}'")
+              + (operand is null ? "the operand" : $"'{WrittenSource.Of(operand)}'")
               + " is not declared in the SCREEN SECTION, "
-              + $"so this is ISO {format1}, which prints no exception phrase — only {screenFormat}, "
+              + $"so this is {EditionInfo.Designated(format1)}, which prints no exception phrase — only {screenFormat}, "
               + "prints [NOT] ON EXCEPTION — and the phrase may be syntactically associated with no statement open here "
               + "(ISO §2023:14.5.3.3)"
             : null;
@@ -289,7 +299,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             };
             if (op is null) continue;
             string text = child.GetText();
-            // DISPLAY is none of §2023:13.18.38.3 r7's five index-name contexts (kb/Work R16 — this compiled
+            // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts (kb/Work R16 — this compiled
             // clean and aborted at run time before).
             if (child is Core.DataReferenceContext && host.Expr.ScreenIndexNameOperand(op, text, "DISPLAY"))
             {
@@ -297,8 +307,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
                 continue;
             }
             // The operand-class gate (kb/Work PB148) — every operand shape, literals and intrinsic results
-            // included (FUNCTION MAX(IX1 IX2) is class index per §2023:15.2 item 6).
-            if (host.Expr.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite))
+            // included (FUNCTION MAX(IX1 IX2) is class index per §2023:15.2 GR6).
+            if (host.Expr.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite()))
             {
                 ops.Add(BoundOperandError.Refused(ctx.Edition, $"DISPLAY operand '{text}' of an excluded class"));
                 continue;
@@ -317,7 +327,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     private bool BindDisplayUpon(Core.DisplayUponContext upon)
     {
         string name = upon.cobolWord().GetText();
-        return MnemonicDevice(upon, name, "DISPLAY UPON", "14.9.11.3", DeviceCapability.Output,
+        return MnemonicDevice(upon.cobolWord(), name, "DISPLAY UPON", "14.9.11.3", "§1985:VI.6.10.3 SR1", DeviceCapability.Output,
                    "capable of receiving data") is { } device
                && device.Device.HasFlag(DeviceCapability.StandardError);
     }
@@ -328,29 +338,33 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// the ACCEPT and DISPLAY statements", and only mnemonic-name-3 is a device's), and the device shall have
     /// <paramref name="need"/> (SR7's "additional restrictions", read off the ONE table, <see cref="ImplementorNames"/>).
     /// Returns the device row, or null after reporting COBOL0817.</summary>
-    private ImplementorName? MnemonicDevice(Antlr4.Runtime.RuleContext at, string name, string verb, string sr2, DeviceCapability need,
+    private ImplementorName? MnemonicDevice(Antlr4.Runtime.ParserRuleContext at, string name, string verb, string sr2, string rule1985, DeviceCapability need,
         string capable)
     {
-        if (!ctx.Mnemonics.TryUse(at, name, out var row))
+        if (!ctx.Mnemonics.TryUse(at, out var row))
         {
             ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': not a mnemonic-name declared in SPECIAL-NAMES "
-                + $"(ISO §2023:{sr2} SR2 — mnemonic-name-1 shall be associated with an implementor device-name, "
-                + "§2023:12.3.7.2 'device-name-1 IS mnemonic-name-3')");
+                + "(" + ctx.Edition.Edition.CiteRule(
+                    $"{rule1985} — mnemonic-name-1 shall be specified in SPECIAL-NAMES and associated with a hardware device, §1985:VI.4.5.3 SR2",
+                    $"§2023:{sr2} SR2 — mnemonic-name-1 shall be associated with an implementor device-name, §2023:12.3.7.2 'device-name-1 IS mnemonic-name-3'")
+                + ")");
             return null;
         }
         if (row.Kind != SystemNameKind.Device)
         {
             ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': '{name}' is the mnemonic-name of the "
                 + $"{ImplementorNames.KindWord(row.Kind)} '{row.Name}', not of a device-name — only a device-name's "
-                + "mnemonic-name-3 may be specified in the ACCEPT and DISPLAY statements (ISO §2023:12.3.7.3 SR7; "
-                + $"§2023:{sr2} SR2)");
+                + "mnemonic-name-3 may be specified in the ACCEPT and DISPLAY statements ("
+                + ctx.Edition.Edition.CiteRule($"§1985:VI.4.5.3 SR2; {rule1985}", $"§2023:12.3.7.3 SR7; §2023:{sr2} SR2") + ")");
             return null;
         }
         if (!row.Device.HasFlag(need))
         {
-            ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': device '{row.Name}' is not {capable} (ISO §2023:{sr2} "
-                + "SR2; the available device-names and their capabilities are this implementation's §2023:12.3.7.3 SR7/SR8 "
-                + $"specification: {ImplementorNames.DescribeDevices()})");
+            ctx.Edition.Error(DiagnosticCatalog.MnemonicNameNotDevice, $"{verb} '{name}': device '{row.Name}' is not {capable} ("
+                + ctx.Edition.Edition.CiteRule($"{rule1985}; the available device-names and their capabilities are this implementation's "
+                    + "specification of the hardware devices",
+                    $"§2023:{sr2} SR2; the available device-names and their capabilities are this implementation's §2023:12.3.7.3 SR7/SR8 specification")
+                + $": {ImplementorNames.DescribeDevices()})");
             return null;
         }
         return row;

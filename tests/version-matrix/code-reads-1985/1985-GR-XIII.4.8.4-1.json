@@ -1,0 +1,68 @@
+{
+ "rule-id": "1985-GR-XIII.4.8.4-1",
+ "rule-digest": "0af3d17d273e",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe1",
+  "sources": {
+   "reader": "80ac9e85261f3ac7ea3539dd25e57b141e9381b71ae6e4723a6303113abeabac",
+   "refuter": "6619cf2b17fe7ade66410978d8c5d4988b063d511ff744493328fd78859b17ab"
+  },
+  "imported": {
+   "reader": "a31a094eb712b967fafefdbb254cd0dae703989b5ff93a71a465c8afe2470502",
+   "refuter": "70f2b813066ee932e7836205cfc04b837bdca9547bd704e62fef06f8c546f06e"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.4.8.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "At 85, an I-O exception on a report file invokes a qualifying declarative only from the separately compiled program containing the failing statement (a containing or contained program may have declaratives); a separately compiled program with no qualifying declarative runs none, even when another program of the run unit has one for the same (even EXTERNAL) file.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#ChainHasGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+    "switches": "DialectLevel >= 2002 adds the SORT GR17 ProgramReturn exit filter to the EC-free __RunUse; a 1985 group takes the plain try/finally arm. It does not change which declarative is selected",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "only the edition citation text of the duplicate-open-mode diagnostic (EditionCite §1985:VII.4.6.3 SR6 / §2023:14.9.49.3 SR7); binding of file-name, mode and GLOBAL is edition-free",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior over UseTierEmitter.cs, DispatchEmitter.cs, ProgramClassEmitter.cs (ChainHasGlobalUse, EmitRunGlobalUse), UseStatementBinder.cs, ProcedureTableBuilder.cs and the FileConnector mode views: the selection tiers are edition-invariant by a recorded determination on UseTierEmitter (kb/Work PB344); the two hits listed do not change selection",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf10_14 covers a report-file declarative of the program; the probe adds a separately compiled program's report file",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u4.cob",
+    "printed": "RWMAIN: OPEN OUTPUT report file PFL twice: RWMAIN-USE-PFL 41 (file-name tier); QF twice: RWMAIN-USE-OUTPUT 41; separately compiled SEP3 OPEN OUTPUT its report file twice: STATUS 41, no declarative",
+    "expected": "a report file's exception selects only declaratives of its own separately compiled program"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.4.8.4 GR1",
+    "check": "OK  §1985:XIII.4.8.4 GR1  (4.8.4 General Rules)  the text is in GR1"
+   }
+  ],
+  "notes": "A report file's OPEN is a sequential OPEN and reaches the same __IoCheck. u4: RWMAIN's file-name and OUTPUT procedures run for its own report files' 41; SEP3's report file 41 runs nothing.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.4.8.4-1",
+  "refutation": "UPHELD",
+  "classes": "e",
+  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q3.cob (run q3-003): contained RWI re-OPENs report file PFL -> container's GLOBAL USE ON PFL runs (41); re-OPEN of QFL -> no declarative (container's OUTPUT USE is not GLOBAL), status 41; same failure in RWO itself -> RWO-NONGLOBAL-OUTPUT. Reader's u4 covers the separately compiled SEP3. cite: OK  §1985:XIII.4.8.4 GR1.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

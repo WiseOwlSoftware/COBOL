@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -26,7 +27,7 @@ using Core = CobolParserCore;
 /// alphanumeric (the X"…" hexadecimal format included, §2023:8.3.3.2), boolean or national, a figurative constant
 /// (SR1: "a figurative constant may be specified as one or both operands"), or one of the two WORDS that stand for
 /// a literal: a constant-name (§2023:13.10.3 SR2 — "anywhere that a format specifies a literal of the class and category
-/// of constant-name-1") and a symbolic-character, which §2023:12.3.7.4 GR11 a) makes a figurative constant. The words
+/// of constant-name-1") and a symbolic-character, which §2023:12.3.7.4 GR11a makes a figurative constant. The words
 /// resolve through the fold's <see cref="LiteralEnvironment"/>.</para>
 /// <para><b>The class is a LEFT FOLD, not a vote.</b> The grammar flattens the left-recursive format to
 /// <c>operand (&amp; operand)+</c>, so <c>a &amp; b &amp; c</c> IS <c>(a &amp; b) &amp; c</c>, and §2023:8.8.3.3 GR1 is
@@ -51,9 +52,9 @@ using Core = CobolParserCore;
 /// A figurative constant inside a concatenation expression is ONE character (§2023:8.3.3.6.4 GR3a): ZERO '0',
 /// SPACE ' ', QUOTE '"', a symbolic-character the character it was defined as, and the HIGH-VALUE/LOW-VALUE
 /// characters the <see cref="LiteralEnvironment"/> of the fold names for the pair's class. NULL has no character
-/// value (§2023:8.3.3.6.3 Format 8 — a pointer figurative) and is rejected. In class boolean only ZERO folds (a boolean
+/// value (§2023:8.4.3.1 Format 8 — a pointer figurative) and is rejected. In class boolean only ZERO folds (a boolean
 /// character is 0 or 1, §2023:8.3.3.4 — SPACE/QUOTE/HIGH/LOW and a symbolic-character have no boolean value; the
-/// §2023:13.18.63 SR10 posture). §2023:8.8.3.3 GR2: the value is the concatenation of the operand values; two zero-length
+/// §2023:13.18.63.3 SR10 posture). §2023:8.8.3.3 GR2: the value is the concatenation of the operand values; two zero-length
 /// operands fold to a zero-length literal (which falls out of plain string concatenation).
 /// </remarks>
 internal static class ConcatFolder
@@ -62,7 +63,7 @@ internal static class ConcatFolder
     public readonly record struct Folded(PicCategory Category, string Value)
     {
         /// <summary>The equivalent literal as RAW source text (re-quoted, embedded delimiters doubled per
-        /// §2023:8.3.3.2.3 r3; <c>N"…"</c>/<c>B"…"</c> prefixes per class §2023:8.3.3.5/§2023:8.3.3.4) — the currency of the
+        /// §2023:8.3.3.2.3 SR3; <c>N"…"</c>/<c>B"…"</c> prefixes per class §2023:8.3.3.5/§2023:8.3.3.4) — the currency of the
         /// text-plumbed paths (DATA-division VALUE capture, ALPHABET/CLASS operands), which store raw literal
         /// text and decode at emit time.</summary>
         public string RawText => Category switch
@@ -71,7 +72,38 @@ internal static class ConcatFolder
             PicCategory.Boolean => "B\"" + Value + "\"",
             _ => "\"" + Value.Replace("\"", "\"\"") + "\"",
         };
+
+        /// <summary>The quoted literal <paramref name="literal"/> as itself folded: its class and its value.</summary>
+        public static Folded Of(QuotedLiteral literal) => new(CategoryOf(literal.Class), literal.Value);
     }
+
+    /// <summary>The category a literal of class <paramref name="cls"/> has: a literal's class and category are one
+    /// (§2023:8.3.3.2.1, §2023:8.3.3.4.1, §2023:8.3.3.5.1).</summary>
+    public static PicCategory CategoryOf(LiteralClass cls) => cls switch
+    {
+        LiteralClass.National => PicCategory.National,
+        LiteralClass.Boolean => PicCategory.Boolean,
+        _ => PicCategory.Alphanumeric,
+    };
+
+    /// <summary>The figurative <c>ALL literal-1</c> (§2023:8.3.3.6 Format 6) from the literal's RAW source text (kb/Work
+    /// PB71): the value through <see cref="CobolLiteral.Decode"/>, the category through the ONE literal-class classifier
+    /// (<see cref="CobolLiteral.ClassOf"/>) and <see cref="CategoryOf"/>. Every producer of an ALL literal from raw
+    /// text (INITIALIZE REPLACING) builds through this, so a national or boolean literal-1 keeps its category
+    /// everywhere; the raw text is already ONE literal (the VALUE reader folds a concatenated or constant-name literal-1
+    /// first, <c>DataBinder.RawValueOperandText</c>). The figurative-constant binder builds from the parse tree through
+    /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type
+    /// (kb/Work PB2419).</summary>
+    public static BoundAllLiteral AllLiteral(string rawLiteral) =>
+        new(CobolLiteral.Decode(rawLiteral))
+        {
+            Category = CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,
+        };
+
+    /// <summary>The ALL figurative over a literal-1 already folded by <see cref="FoldAllLiteral"/>: the fold's class and
+    /// decoded value as they are (a concatenated literal-1's class is the pairwise §2023:8.8.3.3 GR1 fold, never its first
+    /// operand's prefix).</summary>
+    public static BoundAllLiteral AllLiteral(Folded literal1) => new(literal1.Value) { Category = literal1.Category };
 
     /// <summary>The class of the concatenation expression (§2023:8.8.3.3 GR1, folded pairwise) — DIAGNOSTIC-FREE, for
     /// routing predicates that must classify without double-reporting (e.g. the boolean-channel discriminator
@@ -120,16 +152,12 @@ internal static class ConcatFolder
                     ReportZeroLength(Spelling(fig), report);
                 return folded;
             }
-            string token = al.GetText();
-            if (CobolLiteral.IsZeroLength(token)) ReportZeroLength(Spelling(fig), report);
-            return new Folded(CobolLiteral.ClassOf(token) switch
-            {
-                LiteralClass.National => PicCategory.National,
-                LiteralClass.Boolean => PicCategory.Boolean,
-                _ => PicCategory.Alphanumeric,   // X"…" is the alphanumeric literal's Format 2 (hexadecimal-alphanumeric, §2023:8.3.3.2.2)
-            }, CobolLiteral.Decode(token));
+            var literal1 = QuotedLiteral.Of(al.quotedLiteral());
+            if (CobolLiteral.IsZeroLength(literal1.Written)) ReportZeroLength(Spelling(fig), report);
+            return Folded.Of(literal1);
         }
-        if (fig.ALL() is null || fig.cobolWord()?.GetText() is not { } word || env.Constant(word) is not { } k) return null;
+        if (fig.ALL() is null || fig.cobolWord() is not { } written || env.Constant(written) is not { } k) return null;
+        string word = written.GetText();
         if (k.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
         {
             report?.Error(DiagnosticCatalog.AllLiteralClass, $"'ALL {word}': constant-name {word} is a numeric literal "
@@ -172,7 +200,7 @@ internal static class ConcatFolder
     /// to nothing too, and is LiteralScreen's COBOL1635, not SR2. A constant-name is its literal (§2023:13.10.4
     /// GR1); a figurative constant is one character (§2023:8.3.3.6.4 GR3a).</summary>
     private static bool IsZeroLengthOperand(Core.ConcatOperandContext op, LiteralEnvironment env) =>
-        op.cobolWord()?.GetText() is { } word ? env.Constant(word) is { } k && CobolLiteral.IsZeroLength(k.RawText)
+        op.cobolWord() is { } word ? env.Constant(word) is { } k && CobolLiteral.IsZeroLength(k.RawText)
         : op.figurativeConstant() is null && CobolLiteral.IsZeroLength(op.GetText());
 
     /// <summary>§2023:8.3.3.6.3 SR2's second sentence — literal-1 "shall be neither a figurative constant nor a zero-length
@@ -181,7 +209,19 @@ internal static class ConcatFolder
     /// constant-name is never a figurative constant (§2023:13.10.3 SR6).</summary>
     private static void ReportZeroLength(string written, EditionContext? report) =>
         report?.Error(DiagnosticCatalog.AllLiteralZeroLength, $"'{written}': the literal-1 of an ALL figurative "
-            + "shall not be a zero-length literal (ISO §2023:8.3.3.6.3 SR2)");
+            + $"shall not be a zero-length literal ({report!.Edition.CiteRule("§1985:IV.4.2.2.2.3 GR6; §1985:IV.4.2.2.2.1", "§2023:8.3.3.6.3 SR2")})");
+
+    /// <summary>Fold <paramref name="ctx"/> as <see cref="Fold"/> does, reporting nothing: the folded literal, or null when the operand
+    /// has a fault, which is its owner's to report where it is written (the pre-bind constant reader,
+    /// <c>PreBindConstants.Identify</c>: a constant entry's faults are the data bind's to report, once, at the entry). The fold
+    /// runs into a sink of its own, so a name table hands no <see cref="EditionContext"/> to a callee
+    /// (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7).</summary>
+    public static Folded? FoldOrNull(Core.ConcatenationExpressionContext ctx, LiteralEnvironment env)
+    {
+        var sink = new EditionContext(2023);
+        var folded = Fold(ctx, sink, env);
+        return sink.HasErrors ? null : folded;
+    }
 
     /// <summary>Fold <paramref name="ctx"/> to its equivalent single literal (§2023:8.8.3.3 GR2/GR3) in the literal
     /// environment <paramref name="env"/> (its HIGH-/LOW-VALUE characters and its constant-name and
@@ -285,11 +325,15 @@ internal static class ConcatFolder
     /// that is no literal, a numeric constant-name, a symbolic-character SR11 forbids here).</summary>
     private static Term Classify(Core.ConcatOperandContext op, LiteralEnvironment env, EditionContext? report)
     {
-        if (op.STRINGLIT() is { } s) return Term.Literal(PicCategory.Alphanumeric, CobolLiteral.Decode(s.GetText()), $"alphanumeric literal {s.GetText()}");
-        // X"…" is the hexadecimal FORMAT of the alphanumeric literal (§2023:8.3.3.2) — class alphanumeric.
-        if (op.HEXLIT() is { } x) return Term.Literal(PicCategory.Alphanumeric, CobolLiteral.DecodeHex(x.GetText()), $"alphanumeric (hexadecimal) literal {x.GetText()}");
-        if (op.NATLIT() is { } n) return Term.Literal(PicCategory.National, CobolLiteral.Decode(n.GetText()), $"national literal {n.GetText()}");
-        if (op.BOOLLIT() is { } b) return Term.Literal(PicCategory.Boolean, CobolLiteral.Decode(b.GetText()), $"boolean literal {b.GetText()}");
+        if (op.quotedLiteral() is { } q)
+        {
+            // X"…" is the hexadecimal FORMAT of the alphanumeric literal (§2023:8.3.3.2.1) — class alphanumeric; the message
+            // names that format apart.
+            var literal = QuotedLiteral.Of(q);
+            var cls = CategoryOf(literal.Class);
+            string format = cls is PicCategory.Alphanumeric && literal.Hexadecimal ? " (hexadecimal)" : "";
+            return Term.Literal(cls, literal.Value, $"{Name(cls)}{format} literal {literal.Written}");
+        }
         if (op.figurativeConstant() is { } fig)
         {
             // §2023:8.8.3.2 SR1 second sentence: neither operand shall be a figurative constant that begins with the
@@ -310,7 +354,7 @@ internal static class ConcatFolder
         }
         string word = op.cobolWord().GetText();
         // §2023:13.10.3 SR2: a constant-name stands for its literal — "as if [the] literal were written" (§2023:13.10.4 GR1).
-        if (env.Constant(word) is { } k)
+        if (env.Constant(op.cobolWord()) is { } k)
         {
             if (k.Category is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)
                 return Term.Literal(k.Category, k.Text, $"constant-name {word} ({Name(k.Category)} literal {k.RawText})");
@@ -318,7 +362,7 @@ internal static class ConcatFolder
                 + "concatenation-expression operand shall be of class alphanumeric, boolean, or national (ISO §2023:8.8.3.2 SR1)");
             return Term.Refusal(word);
         }
-        // §2023:12.3.7.4 GR11 a): a symbolic-character is a figurative constant — one character here (§2023:8.3.3.6.4 GR3a).
+        // §2023:12.3.7.4 GR11a: a symbolic-character is a figurative constant — one character here (§2023:8.3.3.6.4 GR3a).
         if (env.IsSymbolicCharacter(word))
         {
             if (env.RefusesSymbolicCharacters)
@@ -328,7 +372,7 @@ internal static class ConcatFolder
                     + "specify none, as a concatenation-expression operand included (ISO §2023:12.3.7.3 SR11)");
                 return Term.Refusal(word);
             }
-            if (env.SymbolicOf(op, word) is { } sym) return Term.Symbolic(sym.Value, sym.National, word);
+            if (env.SymbolicOf(op.cobolWord()) is { } sym) return Term.Symbolic(sym.Value, sym.National, word);
         }
         report?.Error(DiagnosticCatalog.ConcatOperandNotLiteral, $"'{word}' is not a literal — a concatenation-expression "
             + "operand is a literal or a figurative constant, and the only words that stand for one are a constant-name "
@@ -360,7 +404,7 @@ internal static class ConcatFolder
     private static string LeftDescribed(Core.ConcatOperandContext[] ops, Term[] terms, int i, PicCategory cls,
         bool allFigurative) =>
         i == 1 ? terms[0].Described
-        : $"the concatenation expression '{string.Join(" & ", ops.Take(i).Select(o => o.GetText()))}' of class "
+        : $"the concatenation expression '{string.Join(" & ", ops.Take(i).Select(o => WrittenSource.Of(o)))}' of class "
           + Name(cls) + (allFigurative ? " (both of its operands are figurative constants — ISO §2023:8.8.3.3 GR1b)" : "");
 
     private static string Name(PicCategory cat) => cat switch

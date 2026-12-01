@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -202,7 +204,7 @@ public sealed class FlagDirectiveTests
             string src = Path.Combine(dir, "flag.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "flag.dll"), DialectLevel: 2023, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "flag.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, string.Join("\n", r.Errors));
             return r.Warnings;
         }
@@ -350,7 +352,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1621", StringComparison.Ordinal));
     }
 
-    // ── Incr 3: FLAG-14 i REF-MOD-ZERO-LENGTH (§2023:7.3.15.4 GR4 i) — a ref-mod flagged when the >>REF-MOD-ZERO-LENGTH
+    // ── Incr 3: FLAG-14 i REF-MOD-ZERO-LENGTH (§2023:7.3.15.4 GR4i) — a ref-mod flagged when the >>REF-MOD-ZERO-LENGTH
     //    directive is UNSPECIFIED at the site AND EC-BOUND-REF-MOD checking is on. ──
 
     private static string RefModProgram(string directives) =>
@@ -385,7 +387,7 @@ public sealed class FlagDirectiveTests
 
     // ── Incr 2: the frontend-inline options (emitted in ConditionalCompilationProcessor, never reach the bound tree) ──
 
-    // c EVALUATE (§2023:7.3.15.4 GR4 c) — a >>EVALUATE directive carrying both a >>WHEN and a >>WHEN OTHER.
+    // c EVALUATE (§2023:7.3.15.4 GR4c) — a >>EVALUATE directive carrying both a >>WHEN and a >>WHEN OTHER.
     private static string EvaluateDirectiveProgram(string otherArm) =>
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FLGEV.\n       PROCEDURE DIVISION.\n       MAIN.\n" +
         "       >>DEFINE N AS 1\n       >>FLAG-14 EVALUATE ON\n       >>EVALUATE N\n       >>WHEN 1\n" +
@@ -408,7 +410,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1621", StringComparison.Ordinal));
     }
 
-    // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4 b) — a compile-time arithmetic expression with an operator.
+    // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — a compile-time arithmetic expression with an operator.
     private static string DefineArithmeticProgram(string expr) =>
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FLGB.\n       PROCEDURE DIVISION.\n       MAIN.\n" +
         "       >>FLAG-14 COMPILE-TIME-ARITHMETIC-EXPRESSIONS ON\n       >>DEFINE X AS " + expr + "\n           STOP RUN.\n";
@@ -429,7 +431,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1621", StringComparison.Ordinal));
     }
 
-    // ── Incr 1b: FLAG-14 j VALUE-EDITING (§2023:7.3.15.4 GR4 j) — numeric-edited VALUE literal without editing symbols ──
+    // ── Incr 1b: FLAG-14 j VALUE-EDITING (§2023:7.3.15.4 GR4j) — numeric-edited VALUE literal without editing symbols ──
 
     [Fact]
     public void Compile_ValueEditingOn_Flags_NumericLiteralOnNumericEdited()
@@ -464,7 +466,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1621", StringComparison.Ordinal));
     }
 
-    // ── Incr 1b: FLAG-14 k VALUE-FIG-CON-LENGTH (§2023:7.3.15.4 GR4 k) — figurative VALUE on an item with no length ──
+    // ── Incr 1b: FLAG-14 k VALUE-FIG-CON-LENGTH (§2023:7.3.15.4 GR4k) — figurative VALUE on an item with no length ──
 
     [Fact]
     public void Compile_ValueFigConLengthOn_Flags_FigurativeValueNoPictureNoUsage()
@@ -501,13 +503,13 @@ public sealed class FlagDirectiveTests
     [Fact]
     public void Compile_ValueFigConLength_NotFlagged_OnGroupItem()
     {
-        // A group's figurative VALUE is filled to the subordinates' length (§2023:13.18.63 SR13) — length is specified.
+        // A group's figurative VALUE is filled to the subordinates' length (§2023:13.18.63.3 SR13) — length is specified.
         var warnings = CompileWarnings(ValueProgram("       >>FLAG-14 VALUE-FIG-CON-LENGTH ON\n",
             "01 G VALUE SPACE.\n          05 GA PIC X."));
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1621", StringComparison.Ordinal));
     }
 
-    // ── Incr 1c: FLAG-14 m WRITE-END-OF-PAGE (§2023:7.3.15.4 GR4 m) — WRITE + file has LINAGE + no AT EOP ──
+    // ── Incr 1c: FLAG-14 m WRITE-END-OF-PAGE (§2023:7.3.15.4 GR4m) — WRITE + file has LINAGE + no AT EOP ──
 
     private static string WriteProgram(bool linage, string directive, string writeStmt) =>
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FLGWR.\n       ENVIRONMENT DIVISION.\n" +
@@ -543,7 +545,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1621", StringComparison.Ordinal));
     }
 
-    // ── Incr 1c: FLAG-02 f TERMINATE-WITH-VARYING (§2023:7.3.14.4 GR4 f) — TERMINATE of a report with a VARYING clause ──
+    // ── Incr 1c: FLAG-02 f TERMINATE-WITH-VARYING (§2023:7.3.14.4 GR4f) — TERMINATE of a report with a VARYING clause ──
 
     private static string ReportProgram(bool varying, string directive) =>
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FLGT.\n       ENVIRONMENT DIVISION.\n" +
@@ -572,7 +574,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1620", StringComparison.Ordinal));
     }
 
-    // ── Incr 3: FLAG-02 d MOVE-TO-SAME-NAME (§2023:7.3.14.4 GR4 d) — a MOVE whose sending and receiving operands are the
+    // ── Incr 3: FLAG-02 d MOVE-TO-SAME-NAME (§2023:7.3.14.4 GR4d) — a MOVE whose sending and receiving operands are the
     //    SAME data description entry, when that DDE is (1) category alphanumeric-edited, or (2) has a subordinate
     //    OCCURS…DEPENDING whose DEPENDING item is subordinate to it. ──
 
@@ -594,8 +596,8 @@ public sealed class FlagDirectiveTests
                 "       01 G1.\n          05 X PIC X(3).\n       01 G2.\n          05 X PIC X(3).\n",
                 "       >>FLAG-02 MOVE-TO-SAME-NAME ON\n", "MOVE X TO X."));
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "flag.dll"), DialectLevel: 2023, CheckOnly: true,
-                SourceFormat: InitialReferenceFormat.Auto, Permissive: true));
+                src, EditionInfo.Of(2023, true), Path.Combine(dir, "flag.dll"), CheckOnly: true,
+                SourceFormat: TestSourceFormat.Inline));
             Assert.Equal(2, r.Warnings.Count(w => w.Contains("COBOL1639", StringComparison.Ordinal)));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -644,7 +646,7 @@ public sealed class FlagDirectiveTests
     [Fact]
     public void Compile_MoveToSameName_NotFlagged_OdoDependingItemOutsideTheGroup()
     {
-        // The DEPENDING item CNT is declared OUTSIDE G (§2023:13.18.38 SR20 permits this), so it is NOT subordinate to
+        // The DEPENDING item CNT is declared OUTSIDE G (§2023:13.18.38.3 SR20 permits this), so it is NOT subordinate to
         // the moved DDE — GR4 d (2) requires the DEPENDING item be subordinate to the DDE.
         var warnings = CompileWarnings(MoveProgram(
             "       01 CNT PIC 9.\n       01 G.\n          05 T OCCURS 1 TO 5 DEPENDING ON CNT PIC X.\n",
@@ -677,6 +679,48 @@ public sealed class FlagDirectiveTests
         Assert.Equal(2, flagged.Count(w => w.Contains("RANGE-EXCEPTION-FOR-INDEX", StringComparison.Ordinal)));
     }
 
+    /// <summary>kb/Work PB5932 (listing step 6b-close review R1-1) — a FACTORY or OBJECT half declares files too, and every
+    /// file question the flag pass asks inside its methods is the method's element's: the record-name and the FILE
+    /// file-name forms of one WRITE find the one LINAGE file (§2023:7.3.15.4 GR4m), a relation on the half's FILE STATUS
+    /// item tests it (GR4 e), and a method's own open-mode USE declarative governs that method's keyed WRITE (GR4 d) and
+    /// no sibling method's. Before the fix the pass looked for files in program units only: WRITE FREC in a method, the
+    /// FILE STATUS relation and the method's declarative were all missed.</summary>
+    private const string FactoryFilesSource =
+        "       >>FLAG-14 WRITE-END-OF-PAGE ON\n" +
+        "       >>FLAG-14 I-O-STATUS-04 ON\n" +
+        "       >>FLAG-14 I-O-DECLARATIVE ON\n" +
+        "       IDENTIFICATION DIVISION.\n       CLASS-ID. FLGFF.\n" +
+        "       IDENTIFICATION DIVISION.\n       FACTORY.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n" +
+        "       FILE-CONTROL.\n           SELECT FF ASSIGN TO \"ff.dat\".\n" +
+        "           SELECT FI ASSIGN TO \"fi.dat\" ORGANIZATION IS INDEXED\n" +
+        "               ACCESS MODE IS DYNAMIC RECORD KEY IS FI-KEY FILE STATUS IS FS.\n" +
+        "       DATA DIVISION.\n       FILE SECTION.\n       FD FF LINAGE IS 10 LINES.\n       01 FREC PIC X(10).\n" +
+        "       FD FI.\n       01 FI-REC.\n          05 FI-KEY PIC X(4).\n" +
+        "       WORKING-STORAGE SECTION.\n       01 X PIC X(10).\n       01 FS PIC XX.\n" +
+        "       PROCEDURE DIVISION.\n" +
+        "       IDENTIFICATION DIVISION.\n       METHOD-ID. WRA.\n       PROCEDURE DIVISION.\n" +
+        "           WRITE FREC.\n       END METHOD WRA.\n" +
+        "       IDENTIFICATION DIVISION.\n       METHOD-ID. WRB.\n       PROCEDURE DIVISION.\n" +
+        "           WRITE FILE FF FROM X.\n       END METHOD WRB.\n" +
+        "       IDENTIFICATION DIVISION.\n       METHOD-ID. STS.\n       PROCEDURE DIVISION.\n" +
+        "           IF FS = \"04\"\n               CONTINUE\n           END-IF.\n       END METHOD STS.\n" +
+        "       IDENTIFICATION DIVISION.\n       METHOD-ID. DCL.\n       PROCEDURE DIVISION.\n" +
+        "       DECLARATIVES.\n       D-SEC SECTION.\n           USE AFTER STANDARD ERROR PROCEDURE ON I-O.\n" +
+        "       D-PARA.\n           DISPLAY \"E\".\n       END DECLARATIVES.\n" +
+        "       MAIN SECTION.\n       M.\n           WRITE FI-REC.\n       END METHOD DCL.\n" +
+        "       IDENTIFICATION DIVISION.\n       METHOD-ID. NDC.\n       PROCEDURE DIVISION.\n" +
+        "           WRITE FI-REC.\n       END METHOD NDC.\n" +
+        "       END FACTORY.\n       END CLASS FLGFF.\n";
+
+    [Fact]
+    public void Compile_MethodBody_FileQuestionsAreTheMethodElements()
+    {
+        var flagged = CompileWarnings(FactoryFilesSource).Where(w => w.Contains("COBOL1621", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, flagged.Count(w => w.Contains("WRITE-END-OF-PAGE", StringComparison.Ordinal)));   // WRA and WRB
+        Assert.Single(flagged, w => w.Contains("I-O-STATUS-04", StringComparison.Ordinal));               // STS
+        Assert.Single(flagged, w => w.Contains("I-O-DECLARATIVE", StringComparison.Ordinal));             // DCL, not NDC
+    }
+
     [Fact]
     public void Compile_MoveToSameName_NotFlagged_WhenDirectiveOff()
     {
@@ -685,7 +729,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1620", StringComparison.Ordinal));
     }
 
-    // ── Incr 3: FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4 e) — a Format-1 index-assignment (SET … TO) or
+    // ── Incr 3: FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4e) — a Format-1 index-assignment (SET … TO) or
     //    Format-2 index-arithmetic (SET … UP/DOWN BY) whose receiver is an INDEX-NAME, flagged when EC-RANGE-INDEX
     //    checking is enabled. Only index-names range-check (§2023:14.9.39.4 Format-1 GR2b copies a class-index DATA item
     //    unchanged), so a USAGE INDEX data item / plain numeric receiver is NOT flagged. ──
@@ -920,7 +964,7 @@ public sealed class FlagDirectiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1621", StringComparison.Ordinal));
     }
 
-    // ── Incr 4: FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4 b) — a >>TURN for an EC-PROGRAM-family exception in a
+    // ── Incr 4: FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b) — a >>TURN for an EC-PROGRAM-family exception in a
     //    source element that calls a function or invokes a method. ──
 
     private static string EcProgramProgram(string directive, string turn, string stmt) =>

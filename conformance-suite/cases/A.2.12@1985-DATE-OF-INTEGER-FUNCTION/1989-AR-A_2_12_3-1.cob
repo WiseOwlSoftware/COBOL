@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.12.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.12.3 AR1 (THE DATE-OF-INTEGER FUNCTION). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -15,10 +14,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9(8).
+       01  W-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE W = FUNCTION DATE-OF-INTEGER (1).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            COMPUTE W = FUNCTION DATE-OF-INTEGER (366).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            STOP RUN.

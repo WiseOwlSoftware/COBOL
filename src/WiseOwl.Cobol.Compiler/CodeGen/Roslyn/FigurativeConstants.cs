@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 /// <summary>
 /// THE figurative-constant service (P7 Step 4; DESIGN-codegen-backend §2.5 rationale #6): the ONE
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.CodeGen;
 /// (<c>EmitText.FigurativeFill</c>, <c>EmitContext.FigFill</c> ×2, <c>FieldEmitter.FillCharFor</c>,
 /// <c>ConditionRenderer.FigurativeFillChar</c>, <c>CSharpEmitter.FigurativeWordFill</c>, and the Report-Writer
 /// word map). ISO §2023:8.3.3.6: HIGH-/LOW-VALUE under a PROGRAM COLLATING SEQUENCE are the sequence's extreme
-/// CHARACTERS (GR6/GR7 + §2023:12.3.7 GR8/GR9 — character identity, not just comparison weight), natively
+/// CHARACTERS (GR6/GR7 + §2023:12.3.7.4 GR8/GR9 — character identity, not just comparison weight), natively
 /// U+FFFF/U+0000 (WiseOwl.Cobol.Runtime.NativeCollatingSequence, owner R52); category national/boolean use their OWN sequence, so the alphanumeric
 /// PCS never applies to them (the D-N3 pin). It is also THE OPERAND CLASSIFIER (<see cref="Classify"/>, kb/Work
 /// PB461): the five ALL-strip variants that once lived at the call sites (whitespace-only, whitespace-or-letter,
@@ -29,7 +29,7 @@ internal static class FigurativeConstants
     /// <see cref="CobolLiteral.Decode"/> apply to it. At most one is non-null; both null means an ordinary
     /// literal, which every caller stores or compares verbatim. <paramref name="BeginsWithAll"/> is whether the
     /// operand was WRITTEN with the word ALL — always true for Format 6, and for Formats 1–5 the optional word
-    /// the fill semantics ignore but a rule may not: §2023:8.3.3.6.3 SR1 a) admits ZERO in a numeric-restricted
+    /// the fill semantics ignore but a rule may not: §2023:8.3.3.6.3 SR1a admits ZERO in a numeric-restricted
     /// position only "without the ALL phrase" (kb/Work PB1415), so the strip must never lose it.</summary>
     public readonly record struct FigurativeOperand(char? Kind, string? AllLiteral, bool BeginsWithAll = false);
 
@@ -77,9 +77,9 @@ internal static class FigurativeConstants
 
     /// <summary>The RAW fill character for a figurative kind: the PCS extremes for H/L when a collating
     /// sequence is active and no category pin applies. National/boolean anchors never take the alphanumeric
-    /// PCS (§2023:8.3.3.6 GR6/GR7 — each category reads its OWN sequence): a NATIONAL anchor under an explicit
+    /// PCS (§2023:8.3.3.6.4 GR6/GR7 — each category reads its OWN sequence): a NATIONAL anchor under an explicit
     /// non-native NATIONAL program collating sequence (<paramref name="natCollate"/> — an <c>ALPHABET … FOR
-    /// NATIONAL</c> literal phrase, §2023:12.3.7 GR8/GR9) takes THAT sequence's extremes; otherwise the NATIVE
+    /// NATIONAL</c> literal phrase, §2023:12.3.7.4 GR8/GR9) takes THAT sequence's extremes; otherwise the NATIVE
     /// sequence's extremes, U+FFFF / U+0000 for both classes (<see cref="WiseOwl.Cobol.Runtime.NativeCollatingSequence"/>,
     /// owner decision kb/Work R52).
     /// <para>⛔ <paramref name="cat"/> IS A CHARACTER CONTEXT, NOT A PICTURE CATEGORY (kb/Work PB442): a caller

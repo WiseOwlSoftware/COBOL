@@ -87,35 +87,32 @@ public static class DirectiveSiteProcessor
             diagnostics.ReportError(DiagnosticCatalog.DirectivePlacementViolation.Code,
                 named
                     ? $">>{site.Word} {subject.DirectiveWords[0]} is written where {subject.DirectiveWords[0]} must not be specified "
-                      + $"(ISO §2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2) — \"{placement.Text}\" (ISO {placement.Citation})"
+                      + $"(ISO §2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2) — \"{placement.Text}\" ({EditionInfo.Designated(placement.Citation)})"
                     : $">>{site.Word} is written after the first compilation unit began — \"{placement.Text}\" "
-                      + $"(ISO {placement.Citation}); write it before the first IDENTIFICATION DIVISION of the compilation group",
+                      + $"({EditionInfo.Designated(placement.Citation)}); write it before the first IDENTIFICATION DIVISION of the compilation group",
                 lineMap?.Locate(site.Line, site.Column, sourcePath) ?? new SourceLocation(sourcePath, 0, site.Line - 1, site.Column), default);
         }
     }
 
-    /// <summary>Record the position-ruled directive sites on <paramref name="text"/>, record the PUSH/POP ops the
+    /// <summary>Record the position-ruled directive sites on <paramref name="lines"/>, record the PUSH/POP ops the
     /// later stages replay (<see cref="DirectiveStateStack"/>), warn for each unsuccessful named POP (§2023:7.3.20.4
     /// GR2, <c>COBOL2297</c> — here, once, because only this stage sees every PUSH/POP of the final text), and
-    /// blank the lines this stage consumes. Line-count preserving.</summary>
-    public static (string Text, IReadOnlyList<DirectiveSite> Sites, IReadOnlyList<DirectiveStackOp> StackOps) Process(
-        string text, DiagnosticBag? diagnostics = null, string sourcePath = "<source>", SourceLineMap? lineMap = null)
+    /// consume the lines this stage owns (<see cref="DirectiveLines.Consume"/>).</summary>
+    public static (IReadOnlyList<DirectiveSite> Sites, IReadOnlyList<DirectiveStackOp> StackOps) Process(
+        DirectiveLines lines, DiagnosticBag? diagnostics = null, string sourcePath = "<source>", SourceLineMap? lineMap = null)
     {
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, [], []);
-        var lines = text.Split('\n');
         List<DirectiveSite>? sites = null;
         List<DirectiveStackOp>? ops = null;
         DirectiveStateStack? pairing = null;   // carries nothing: it answers GR2's "was it saved?" and no more
-        bool blanked = false;
-        for (int i = 0; i < lines.Length; i++)
+        // The ONE compiler-directive line parse (kb/Work PB794), done once for every stage by DirectiveLines — the
+        // indicator's optional space and the trailing inline comment are its rules, not this stage's.
+        foreach (var line in lines.All)
         {
-            // The ONE compiler-directive line parse (kb/Work PB794) — the indicator's optional space and the
-            // trailing inline comment are its rules, not this stage's.
-            if (!CompilerDirectiveLine.TryParse(lines[i], out var directive)) continue;
+            var directive = line.Parsed;
             if (!PositionRuled.Contains(directive.Word) && !PlacementRuled.Contains(directive.Word)) continue;
-            bool isOp = DirectiveStackOp.TryParse(directive, i + 1, out var op);
-            var site = new DirectiveSite(i + 1, directive.Word, AllForm: isOp && op.Row is null,
-                NamedRow: isOp ? op.Row : null, Column: CompilerDirectiveLine.IndicatorIndex(lines[i]));
+            bool isOp = DirectiveStackOp.TryParse(directive, line.Line, out var op);
+            var site = new DirectiveSite(line.Line, directive.Word, AllForm: isOp && op.Row is null,
+                NamedRow: isOp ? op.Row : null, Column: line.Column);
             (sites ??= []).Add(site);
             // §2023:7.3.10.3 SR1 (COBOL-WORDS) is a rule about the TEXT, judged against the first unit's first line — which
             // only the COBOL-WORDS stage can name, because a header may be spelled with that group's own synonym — by
@@ -130,12 +127,11 @@ public static class DirectiveSiteProcessor
                         $">>POP {directive.Operand.ToUpperInvariant()} is unsuccessful: no state of that directive "
                         + "was saved by a PUSH directive that an earlier POP has not already restored, so nothing "
                         + "is restored (ISO §2023:7.3.20.4 GR2)",
-                        lineMap?.Locate(i + 1, site.Column, sourcePath) ?? new SourceLocation(sourcePath, 0, i, site.Column), default);
+                        lineMap?.Locate(line.Line, site.Column, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, site.Column), default);
             }
-            lines[i] = "";   // blank, never delete — line-count preserving (H3)
-            blanked = true;
+            lines.Consume(line);
         }
-        if (sites is null) return (text, [], []);
-        return (blanked ? string.Join('\n', lines) : text, sites, ops ?? (IReadOnlyList<DirectiveStackOp>)[]);
+        if (sites is null) return ([], []);
+        return (sites, ops ?? (IReadOnlyList<DirectiveStackOp>)[]);
     }
 }

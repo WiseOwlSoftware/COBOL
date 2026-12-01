@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.3.2.1.2-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.3.2.1.2 SR1 (Structure). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its

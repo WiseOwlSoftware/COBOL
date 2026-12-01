@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// settings (<c>[caseFirst upper]</c>, <c>[backwards 2]</c>, <c>[alternate shifted]</c>, <c>[strength n]</c>,
 /// <c>[maxVariable g]</c>, <c>[caseLevel on]</c>, <c>[numericOrdering on]</c>) and the BCP 47 <c>-u-</c> keys
 /// (<c>ks</c>, <c>ka</c>, <c>kv</c>, <c>kf</c>, <c>kc</c>, <c>kn</c>, <c>kb</c>) both resolve to this. <see cref="Default"/> is the CLDR default.
-/// <para>Not represented, because the engine does not implement it (documented in Collation/CLDR/README.md; a CLDR
+/// <para>Not represented, because the engine does not implement it (documented in Collation/Cldr/README.md; a CLDR
 /// file that asks for it is loaded with the setting reported as unsupported): <c>hiraganaQuaternary</c>.</para>
 /// </summary>
 public sealed record CollationOptions(
@@ -353,9 +353,6 @@ public sealed class Collator
     /// any decomposable character (the tie-break compares NFD forms)?</summary>
     public bool NeedsNormalization(ReadOnlySpan<char> text) =>
         Normalizer.NeedsNfd(text, Table, forIdentical: Strength == CollationStrength.Identical);
-
-    /// <summary>The NFD of <paramref name="text"/> under this collator's table data (see <see cref="Normalizer"/>).</summary>
-    public string Normalize(ReadOnlySpan<char> text) => Normalizer.ToNfd(text, Table);
 
     private int CompareLevel(ReadOnlySpan<char> a, ReadOnlySpan<char> b, int level)
     {

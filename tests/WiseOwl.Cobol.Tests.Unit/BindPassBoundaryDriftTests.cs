@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -91,7 +91,7 @@ public sealed class BindPassBoundaryDriftTests
     [Fact]
     public void AnAppend_ToAFactSetTheRunningPassDidNotDeclare_IsRefused()
     {
-        var state = new DataBindState((_, _, _) => { });
+        var state = new DataBindState();
         var none = new Pass("none", PassViews.None);
         var declares = new Pass("declares", PassViews.Appends(FactSetKind.ActivationSites));
 

@@ -46,7 +46,7 @@ The typed-native invariant holds: the only `string`-image boundaries are the dis
 | `CobolObject` (abstract) | `Control/CobolObject.cs` | 90 | OO root: universal `__CobolInvoke`, null-guard, per-object instance-file tracking. **`~CobolObject` finalizer (`:85-89`)** — the prior data-race site; now enqueue-only (see §4). `SuppressFinalize` by default, re-arm only for file-owning objects (`:68,75`) — a thoughtful fix. |
 | `CobolModule` (static) | `Control/CobolModule.cs` | 81 | `FUNCTION MODULE-NAME` stack. **The LONE `[ThreadStatic]` store (`:24`)** — inconsistent with every other (plain-static) run-unit store. |
 | `CobolPtr` (static) | `Control/CobolPtr.cs` | 107 | ADDRESS OF / BASED / SET / ALLOCATE / FREE over `ManagedPointer`+`StorageCell`. Loud-fatal on null/freed/out-of-range. Clean; stateless. |
-| `ExternalSwitches` (static) | `Control/ExternalSwitches.cs` | 49 | **Process-global `ConcurrentDictionary States` (`:22`)**, run-unit scope per §2023:12.3.7 GR4, but its `Reset()` is "test isolation only" (`:47`) — switch state leaks across in-process run units. |
+| `ExternalSwitches` (static) | `Control/ExternalSwitches.cs` | 49 | **Process-global `ConcurrentDictionary States` (`:22`)**, run-unit scope per §2023:12.3.7.4 GR4, but its `Reset()` is "test isolation only" (`:47`) — switch state leaks across in-process run units. |
 | `CobolInvokeArg` | `Control/CobolInvokeArg.cs` | 21 | Universal-dispatch arg carrier. Fine. |
 | `MethodReturn`/`StopRun`/`NotImplemented(+Exception)` | `Control/{MethodReturn,StopRun,NotImplemented}.cs` | 17/10/31 | One-purpose control signals; scattered between `Control/` and `Exceptions/`. |
 
@@ -55,7 +55,7 @@ The typed-native invariant holds: the only `string`-image boundaries are the dis
 |---|---|---|---|
 | `ExceptionCatalog` (static) | `Exceptions/ExceptionCatalog.cs` | 307 | The ONE machine form of Table 13 + the 3-level hierarchy + the I-O-status→EC bridge. **Immutable after `Build()`** — legitimately static, thread-safe, keep as-is. NAME-keyed (not enum) for the open EC-USER-*/EC-IMP-* families — correct singular-pattern call. Model exemplar. |
 | `ExceptionState` (static) | `Exceptions/ExceptionState.cs` | 209 | **The prime shared-state smell.** ALL mutable process-global: `LastName`/`LastFatal`/`LastFile`/`LastIoStatus`/`LastLocation`/`LastStatement`/`ExceptionObject`, `_propagated`/`_propagatedObject` slots, and the ambient EC gates `ArgumentFunctionChecking (:177)` / `DataConversionChecking (:199)`. No reset owner of its own. |
-| `EcFunctions` (static) | `Exceptions/EcFunctions.cs` | 49 | EXCEPTION-STATUS/LOCATION/STATEMENT/FILE backends over `ExceptionState`. Thin, fine. |
+| `EcFunctions` (static) | `Intrinsics/EcFunctions.cs` | 49 | EXCEPTION-STATUS/LOCATION/STATEMENT/FILE backends over `ExceptionState`. Thin, fine. |
 | `CobolFatalException` / `ResumeSignal` | `Exceptions/{CobolFatalException,ResumeSignal}.cs` | 19/24 | The fatal-EC + RESUME control signals. Fine. |
 
 ### Intrinsics
@@ -181,7 +181,7 @@ the CURRENT-DATE intrinsic.
    each other's sequence (breaks §2023:15.75.4 rule-2 per-process determinism NIST IF131A relies on).
 5. **`DeleteFile` can never produce status 62.** `DeleteFileSharing = "62"` is defined (`FileSupport.cs:143`) but
    `DeleteFile (IndexedFile.cs:629-653)` only checks the *named* connector's `IsOpen` for 41; it never consults the
-   `Physical` sharing registry for *another* connector holding the file open, so §2023:9.1.13.9 item 2 (62) is unreachable.
+   `Physical` sharing registry for *another* connector holding the file open, so §2023:9.1.13.9 GR2 (62) is unreachable.
    Orthogonal to the reorg, but a real spec gap.
 6. **`ExternalSwitches` state leaks across in-process run units** (`ExternalSwitches.cs:22,47`) — `SET switch TO ON`
    persists past a run-unit boundary because the only `Reset()` is documented "test isolation only."

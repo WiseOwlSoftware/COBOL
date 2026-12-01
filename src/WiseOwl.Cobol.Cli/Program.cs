@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.CommandLine;
 using System.Diagnostics;
-using WiseOwl.Cobol;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -17,9 +17,10 @@ namespace WiseOwl.Cobol.Cli;
 /// WiseOwl.Cobol.Compiler library (so it is testable without an exe).
 /// </summary>
 /// <remarks>
-/// Usage: <c>cobol &lt;source.cob&gt; [-o out.dll] [--nist [NAME]] [--std 85|2002|2014|2023] [--permissive]
+/// Usage: <c>cobol &lt;source.cob&gt; [-o out.dll] [--nist [NAME]] [--std YEAR] [--permissive]
 /// [--copy DIR] [--run] [--sign-encoding ibm|ascii] [--numeric-display decimal|digits] [--source-format fixed|free|auto] [--flag-extensions] [--repository-update on|off]
-/// [--repository DIR] [--reference FILE.dll] [--repository-check on|off]</c>. Every value option accepts BOTH <c>--opt value</c> and <c>--opt=value</c>; no
+/// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--listing [on|off]] [--listing-output BASE]
+/// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]</c>. Every value option accepts BOTH <c>--opt value</c> and <c>--opt=value</c>; no
 /// option can swallow a following flag. The generated C# is written next to the output assembly
 /// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable.
 /// </remarks>
@@ -34,11 +35,55 @@ internal static class Program
         // rule, one place: WiseOwl.Cobol.Runtime.IO.StandardStreams, which the other process entry, a compiled program's
         // Main (ProgramTable.RunModule), calls too; a host entry never does (kb/Work PB3193).
         WiseOwl.Cobol.Runtime.IO.StandardStreams.EnsureUtf8();
-        return Parse(args).Invoke();
+        return RunGuarded(args, () => Parse(args).Invoke(InvocationWithoutDefaultHandler), Console.Error);
     }
 
-    /// <summary>The name of the batch-check command, the one command line whose first word is not a source file.</summary>
+    /// <summary>System.CommandLine's own handler catches an exception an action throws, prints its text and answers 1, the status of a
+    /// generic failure: switched off, the exception reaches <see cref="RunGuarded"/>, the one handler (kb/Work PB6060).</summary>
+    internal static readonly InvocationConfiguration InvocationWithoutDefaultHandler = new() { EnableDefaultExceptionHandler = false };
+
+    /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
+    /// refusal of the C# this compiler generated. Both say the compiler is wrong, never the program: a refusal of the source is 65.</summary>
+    internal const int InternalErrorExitCode = 70;
+
+    /// <summary>⛔ THE ONE LAST LINE OF DEFENCE of every verb (kb/Work PB6060): the compile, <c>--run</c>, the listing and both batch verbs
+    /// all start from <see cref="Main"/>, and an exception a compiler pass throws used to leave it as the runtime's raw unhandled-exception
+    /// text, which a user cannot tell from a refusal of the program. This names the fault (the command line, and the pass: the innermost
+    /// compiler type on the stack) and prints the whole exception, stack included, so nothing is hidden or swallowed; the status is
+    /// <see cref="InternalErrorExitCode"/>. It is not a licence to throw: the fault is a defect of its pass. A run's own exit status passes
+    /// through unchanged, and an exception of the compiled program is its own process's, never this one's.</summary>
+    internal static int RunGuarded(IReadOnlyList<string> args, Func<int> invoke, TextWriter error)
+    {
+        try
+        {
+            return invoke();
+        }
+        catch (Exception e)
+        {
+            error.WriteLine($"internal compiler error: {FaultingPass(e)} threw {e.GetType().Name} while running `cobol {string.Join(' ', args)}`."
+                + " This is a defect in the compiler, not in the COBOL source; please report it with the source and this text.");
+            error.WriteLine(e.ToString());
+            return InternalErrorExitCode;
+        }
+    }
+
+    /// <summary>The compiler type that threw: the innermost stack frame in a <c>WiseOwl.Cobol</c> namespace (past the parallel-loop wrapper's
+    /// <see cref="AggregateException"/>), else the exception's own declaring site, else <c>the compiler</c>.</summary>
+    private static string FaultingPass(Exception e)
+    {
+        Exception innermost = e;
+        while (innermost is AggregateException { InnerExceptions: [var only] }) innermost = only;
+        string? type = new StackTrace(innermost, fNeedFileInfo: false).GetFrames()
+            .Select(f => f.GetMethod()?.DeclaringType)
+            .FirstOrDefault(t => t?.Namespace is { } ns && ns.StartsWith("WiseOwl.Cobol", StringComparison.Ordinal))?.FullName;
+        return type ?? "the compiler";
+    }
+
+    /// <summary>The name of the batch-check command, a verb whose first word is not a source file.</summary>
     internal const string CheckBatchName = "check-batch";
+
+    /// <summary>The name of the parse-reading batch command (kb/Work PB6050), the other such verb.</summary>
+    internal const string PointsBatchName = "points-batch";
 
     /// <summary>⛔ THE ONE ROUTE FROM A COMMAND LINE TO ITS PARSE (kb/Work PB4340). The compile and the batch check are
     /// two verbs, not a command and its child: <c>System.CommandLine</c> writes a parent command's arguments before
@@ -46,8 +91,12 @@ internal static class Program
     /// the compile root its help listed <c>&lt;source&gt;</c> and printed <c>cobol &lt;source&gt; check-batch
     /// &lt;manifest&gt;</c>, and <c>cobol x.cob check-batch m.tsv</c> ran the batch and ignored <c>x.cob</c>. Each verb
     /// is therefore its own command tree, and the first word chooses the tree.</summary>
-    internal static ParseResult Parse(IReadOnlyList<string> args) =>
-        args is [CheckBatchName, ..] ? BuildCheckBatchParser().Parse(args) : BuildParser().Command.Parse(args);
+    internal static ParseResult Parse(IReadOnlyList<string> args) => args switch
+    {
+        [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
+        [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
+        _ => BuildParser().Command.Parse(args),
+    };
 
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
     /// the configured <see cref="RootCommand"/> plus a pure resolver that maps a <see cref="ParseResult"/> to the
@@ -76,7 +125,7 @@ internal static class Program
         // InvalidOperationException instead of reporting a usage error.
         var stdOption = new Option<string?>("--std")
         {
-            Description = $"Target ISO edition: {string.Join(", ", StdSpellings[..^1])}, or {StdSpellings[^1]} (default: 2023, or 85 with --nist).",
+            Description = $"Target ISO edition: {string.Join(", ", StdSpellings[..^1])}, or {StdSpellings[^1]} (default: {EditionInfo.Latest.Year}, or {NistEdition} with --nist).",
             HelpName = "YEAR",
         };
         stdOption.Validators.Add(result =>
@@ -134,8 +183,8 @@ internal static class Program
                 result.AddError($"--numeric-display must be one of {string.Join(", ", NumericDisplayFormOption.OptionSpellings)} (got {v}).");
         });
 
-        // kb/Work PB1362: the reference format the source starts in. ISO §2023:7.3.24.3 2) makes FIXED form the default;
-        // free form and the structural auto-detection are the implementor-defined selection mechanism §2023:4.2.10 3)
+        // kb/Work PB1362: the reference format the source starts in. ISO §2023:7.3.24.3 GR2 makes FIXED form the default;
+        // free form and the structural auto-detection are the implementor-defined selection mechanism §2023:4.2.10 GR3
         // requires for a nonstandard behavior (docs/CONFORMANCE.md DOC-A.1-158). A >>SOURCE FORMAT directive in the
         // text switches the format whichever one it started in. An unknown value is a CLI argument error.
         var sourceFormatOption = new Option<string?>("--source-format")
@@ -160,6 +209,38 @@ internal static class Program
                 + "construct ISO/IEC 1989 does not define (ISO 4.2.10). The register is docs/CONFORMANCE.md 3.2.",
         };
 
+        // kb/Work PB2652 (owner decision D20): ISO §2023:4.2.2's warning mechanism is one "that optionally may be invoked by the user
+        // at compile time", and this is the user's choice of which of its warnings to see. A name no diagnostic answers to is a CLI
+        // argument error (WarningSuppression.Problem): a misspelling that muted nothing would pass for a warning the compiler kept.
+        var suppressOption = new Option<string[]>("--suppress")
+        {
+            Description = "Do not report a warning (repeatable): NAME is a diagnostic code (COBOL2187), a diagnostic id or a suppress "
+                + "key (recognized-not-implemented), as docs/DIAGNOSTICS.md lists them. An error is never suppressed.",
+            Arity = ArgumentArity.OneOrMore,
+            AllowMultipleArgumentsPerToken = false,   // `--suppress A --suppress B`, never grabbing the source positional
+            HelpName = "NAME",
+        };
+        suppressOption.Validators.Add(result =>
+        {
+            foreach (string v in result.GetValueOrDefault<string[]>() ?? [])
+                if (WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression.Problem(v) is { } problem)
+                    result.AddError($"--suppress: {problem}.");
+        });
+
+        // kb/Work PB6127: ISO §2023:4.2.2 — the warning mechanism "shall provide a suboption for selection or suppression of
+        // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
+        // 9.3.8.2.3, Conformance between interfaces". This is that suboption (docs/INTERPROGRAM_DESIGN.md D9):
+        // on (the default) reports each violation as the compile-time error it is; off asks none of those rules, and the standard
+        // defines no result for a nonconforming activation. An unknown value is a CLI argument error.
+        var conformanceCheckingOption = new Option<string?>("--conformance-checking")
+        {
+            Description = "Whether the compilation checks the conformance rules for parameters, returning items and interfaces "
+                + "(ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3): on (default — a violation is a compile-time error) or off (no such "
+                + "check at compile time).",
+            HelpName = string.Join("|", OnOffSpellings),
+        };
+        conformanceCheckingOption.Validators.Add(result => ValidateOnOff(result, "--conformance-checking"));
+
         // kb/Work PB2100: ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to
         // update the external repository when a compilation unit is compiled." This is that mechanism
         // (DESIGN-external-repository §9.1): on (the default) writes every published unit's signature into the module, off
@@ -175,7 +256,7 @@ internal static class Program
 
         // kb/Work PB2103: the external repository the compilation reads (DESIGN-external-repository §9.3; Annex A.1 item 66):
         // a REPOSITORY specifier the compilation group cannot answer is looked for in the --repository directories in the
-        // order given (by default the output directory), then in the --reference assemblies in order (ISO §2023:12.3.8.4 GR10 c) /
+        // order given (by default the output directory), then in the --reference assemblies in order (ISO §2023:12.3.8.4 GR10c) /
         // GR11 c)). A place that does not exist is REPO-10 (a bind diagnostic, with every other).
         var repositoryOption = new Option<string[]>("--repository")
         {
@@ -206,14 +287,89 @@ internal static class Program
         };
         repositoryCheckOption.Validators.Add(result => ValidateOnOff(result, "--repository-check"));
 
+        // kb/Work PB5923 (DESIGN-listing.md section 8): the source listing. §1985:IV.7.1 requires "an output listing of the source
+        // program in reference format" of each compiler, so it is ON by default at --std 85; the later editions leave it to the
+        // implementor (§2023:7.3.18.3 GR1), so it is produced there on request. Every value is checked here, an argument error.
+        var listingOption = new Option<string?>("--listing")
+        {
+            Description = $"Produce a source listing (BASE.lst): on (bare --listing) or off. Default: on at --std {ListingDefault(on: true)}, "
+                + $"off at {ListingDefault(on: false)}.",
+            Arity = ArgumentArity.ZeroOrOne,   // a bare `--listing` is on
+            HelpName = string.Join("|", OnOffSpellings),
+        };
+        listingOption.Validators.Add(result => ValidateOnOff(result, "--listing"));
+        var listingOutputOption = new Option<string?>("--listing-output")
+        {
+            Description = "Where the listing goes: BASE plus each format's extension; - writes the one format requested to standard "
+                + "output (default: the output assembly's path without its extension). Implies --listing on.",
+            HelpName = "BASE",
+        };
+        var listingFormatOption = new Option<string[]>("--listing-format")
+        {
+            Description = $"A listing format to write ({WiseOwl.Cobol.Listing.ListingOutput.Spellings}): text is BASE.lst, json is "
+                + "BASE.lst.json (the versioned JSON document, with its published schema), html is BASE.lst.html (the hyperlinked "
+                + "page). Repeatable; default text. Implies --listing on.",
+            Arity = ArgumentArity.OneOrMore,
+            AllowMultipleArgumentsPerToken = false,   // one format per occurrence: `--listing-format json a.cob` keeps the source
+            HelpName = WiseOwl.Cobol.Listing.ListingOutput.Spellings,
+        };
+        listingFormatOption.Validators.Add(result =>
+        {
+            foreach (string v in result.GetValueOrDefault<string[]>() ?? [])
+                if (!WiseOwl.Cobol.Listing.ListingOutput.TryParse(v, out _))
+                    result.AddError($"--listing-format must be one of {WiseOwl.Cobol.Listing.ListingOutput.Spellings.Replace('|', ',')} (got {v}).");
+        });
+        var listingSectionsOption = new Option<string?>("--listing-sections")
+        {
+            Description = $"The listing's sections, a comma list of {WiseOwl.Cobol.Listing.ListingSections.Spellings} (default "
+                + $"{WiseOwl.Cobol.Listing.ListingSections.StandardSpelling}, which is "
+                + string.Join(",", WiseOwl.Cobol.Listing.ListingSectionSet.Standard.Each().Select(WiseOwl.Cobol.Listing.ListingSections.Spelling))
+                + "). Implies --listing on.",
+            HelpName = "LIST",
+        };
+        listingSectionsOption.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<string?>() is { } list && !WiseOwl.Cobol.Listing.ListingSections.TryParse(list, out _, out string? problem))
+                result.AddError($"--listing-sections: {problem}.");
+        });
+        var listingPageLengthOption = new Option<int?>("--listing-page-length")
+        {
+            Description = $"Listing lines per page, the heading included; 0 = unpaginated (default {WiseOwl.Cobol.Listing.ListingRequest.DefaultPageLength}). Implies --listing on.",
+            HelpName = "N",
+        };
+        listingPageLengthOption.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<int?>() is { } n && WiseOwl.Cobol.Listing.ListingRequest.PageLengthProblem(n) is { } problem)
+                result.AddError($"--listing-page-length: {problem}.");
+        });
+        var listingPageWidthOption = new Option<int?>("--listing-page-width")
+        {
+            Description = $"Listing columns, {WiseOwl.Cobol.Listing.ListingRequest.MinimumPageWidth} to {WiseOwl.Cobol.Listing.ListingRequest.MaximumPageWidth} (default {WiseOwl.Cobol.Listing.ListingRequest.DefaultPageWidth}). Implies --listing on.",
+            HelpName = "N",
+        };
+        listingPageWidthOption.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<int?>() is { } n && WiseOwl.Cobol.Listing.ListingRequest.PageWidthProblem(n) is { } problem)
+                result.AddError($"--listing-page-width: {problem}.");
+        });
+
         // The batch check is a separate tree (Parse), so this description is where the compile's help names it.
         var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (the Roslyn backend). "
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
+            listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
+            listingPageWidthOption,
         };
+        // Two options together (DESIGN-listing.md section 8): a listing written to standard output is written in one format.
+        root.Validators.Add(result =>
+        {
+            if (result.GetValue(listingFormatOption) is { Length: > 0 } named
+                && WiseOwl.Cobol.Listing.ListingRequest.FormatsProblem(result.GetValue(listingOutputOption), ListingFormatsOf(named)) is { } problem)
+                result.AddError($"--listing-format: {problem}.");
+        });
 
         CliOptions Resolve(ParseResult parse)
         {
@@ -224,9 +380,12 @@ internal static class Program
             string? nistName = nistEnabled
                 ? parse.GetValue(nistOption) ?? Path.GetFileNameWithoutExtension(source)
                 : null;
-            // --std wins when given; else the NIST CCVS corpus is COBOL-85, otherwise the 2023 default (DEVLOG 519).
+            // --std wins when given; else the NIST CCVS corpus is COBOL-85, otherwise the latest edition (DEVLOG 519).
             // The validator above has already refused any other spelling, so a false here can only be the ABSENT option.
-            int std = TryParseStd(parse.GetValue(stdOption), out int stdYear) ? stdYear : nistEnabled ? 85 : 2023;
+            int std = TryParseStd(parse.GetValue(stdOption), out int stdYear) ? stdYear
+                : nistEnabled ? NistEdition : EditionInfo.Latest.Year;
+            // The composition root's one construction of the edition: validated here, carried as a value from here on (kb/Work PB2619).
+            var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption));
 
             // The validator above has already refused any unparseable value, so a false here can only be the
             // ABSENT option — the documented IBM default (kb/Work PB803).
@@ -239,14 +398,37 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
             // Likewise: on, the documented default (DESIGN-external-repository §9.2).
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
+            // Likewise: on, the documented default (kb/Work PB6127).
+            _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 
+            // The listing (DESIGN-listing.md section 8): --listing off wins; a bare --listing, --listing on, or any other listing
+            // option asks for one; otherwise the edition decides (on at 85, §1985:IV.7.1).
+            string? output = parse.GetValue(listingOutputOption);
+            int? pageLength = parse.GetValue(listingPageLengthOption), pageWidth = parse.GetValue(listingPageWidthOption);
+            bool listingNamed = parse.GetResult(listingOption) is not null;
+            string[]? formats = parse.GetValue(listingFormatOption) is { Length: > 0 } namedFormats ? namedFormats : null;
+            string? sections = parse.GetValue(listingSectionsOption);
+            bool listingOn = listingNamed ? TryParseOnOff(parse.GetValue(listingOption), out bool on) ? on : true
+                : output is not null || formats is not null || sections is not null || pageLength is not null || pageWidth is not null
+                  || edition.RequiresSourceListing;
+            // The validator above has already refused a list it cannot read, so a false here can only be the absent option.
+            var sectionSet = sections is not null && WiseOwl.Cobol.Listing.ListingSections.TryParse(sections, out var namedSections, out _)
+                ? namedSections : WiseOwl.Cobol.Listing.ListingSectionSet.Standard;
+            var listing = listingOn
+                ? new WiseOwl.Cobol.Listing.ListingRequest(output,
+                    pageLength ?? WiseOwl.Cobol.Listing.ListingRequest.DefaultPageLength,
+                    pageWidth ?? WiseOwl.Cobol.Listing.ListingRequest.DefaultPageWidth,
+                    formats is null ? WiseOwl.Cobol.Listing.ListingFormats.Text : ListingFormatsOf(formats)) { Sections = sectionSet }
+                : null;
+
             return new CliOptions(
-                source, parse.GetValue(outputOption), nistName, std,
-                parse.GetValue(copyOption) ?? [], parse.GetValue(runOption), parse.GetValue(permissiveOption),
+                source, parse.GetValue(outputOption), nistName, edition,
+                parse.GetValue(copyOption) ?? [], parse.GetValue(runOption),
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
-                repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck);
+                repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
+                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking);
         }
 
         // The root's OWN action: a bare `cobol <source>` compiles.
@@ -277,6 +459,94 @@ internal static class Program
         return root;
     }
 
+    internal static RootCommand BuildPointsBatchParser()
+    {
+        var manifestArgument = new Argument<string>("manifest")
+        {
+            Description = "A TSV file; each line `source<TAB>std<TAB>source-format` is parsed under that edition and reference format.",
+        };
+        var framesOption = new Option<string>("--frames")
+        {
+            Description = "The grammar rules (comma-separated, lower camel case) whose parse nodes are read.",
+            Required = true,
+            HelpName = "RULES",
+        };
+        var operandsOption = new Option<string>("--operands")
+        {
+            Description = "The grammar rules (comma-separated) whose contexts, inside a node, stand as one placeholder token when they hold more than one.",
+            Required = true,
+            HelpName = "RULES",
+        };
+        var flatOption = new Option<string>("--flat")
+        {
+            Description = "The frames (comma-separated) whose nodes keep every token of their operands, none standing for its context.",
+            DefaultValueFactory = _ => "",
+            HelpName = "RULES",
+        };
+        var pointsBatch = new Command(PointsBatchName, PointsBatchDescription)
+        {
+            manifestArgument, framesOption, operandsOption, flatOption,
+        };
+        pointsBatch.SetAction(parse => RunPointsBatch(parse.GetValue(manifestArgument)!, new ParseNodeReader.Selection(
+            SplitRules(parse.GetValue(framesOption)!), SplitRules(parse.GetValue(operandsOption)!), SplitRules(parse.GetValue(flatOption)!))));
+        var root = new RootCommand(PointsBatchDescription);
+        root.Subcommands.Add(pointsBatch);
+        return root;
+    }
+
+    private const string PointsBatchDescription =
+        "Parse many (source, edition) entries in one process and print, per entry, the token stream of each parse node of the "
+        + "named rules as one JSON line (the conformance suite's coverage measure, DESIGN-conformance-suite.md section 3.4).";
+
+    private static HashSet<string> SplitRules(string list) =>
+        [.. list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+
+    /// <summary>Read the parse of every entry of a TSV manifest in one warm process, in parallel, and print one JSON line per
+    /// entry in the manifest's order: <c>{"source", "std", "parsed", "nodes": [{"rule", "line", "tokens": [[text, type], ...]}]}</c>.
+    /// An entry whose std or source format is not one the compiler accepts, or whose source is missing, prints
+    /// <c>"parsed": false</c> and no nodes, never a default; the exit status is 0 whatever the entries say, the lines being the answer.</summary>
+    private static int RunPointsBatch(string manifestPath, ParseNodeReader.Selection selection)
+    {
+        if (!File.Exists(manifestPath))
+        {
+            Console.Error.WriteLine($"error: manifest not found: {manifestPath}");
+            return 66;
+        }
+        string[] entries = File.ReadAllLines(manifestPath).Where(l => l.Trim().Length > 0).ToArray();
+        var lines = new string[entries.Length];
+        Parallel.For(0, entries.Length, i => lines[i] = PointsBatchLine(entries[i], selection));
+        foreach (string line in lines) Console.Out.WriteLine(line);
+        return 0;
+    }
+
+    /// <summary>The JSON line of one points-batch manifest entry (see <see cref="RunPointsBatch"/>).</summary>
+    internal static string PointsBatchLine(string manifestLine, ParseNodeReader.Selection selection)
+    {
+        string[] f = manifestLine.Split('\t');
+        string source = f[0];
+        string std = f.Length > 1 ? f[1] : "";
+        ParseNodeReader.Reading reading = new(false, []);
+        if (TryParseStd(std, out int year) && File.Exists(source)
+            && InitialReferenceFormatOption.TryParse(f.Length > 2 && f[2].Length > 0 ? f[2] : null, out var format))
+        {
+            reading = ParseNodeReader.Read(new CompilerDriver.Options(
+                source, EditionInfo.Of(year), CopyPaths: [Path.GetDirectoryName(Path.GetFullPath(source))!],
+                SourceFormat: format), selection);
+        }
+        return System.Text.Json.JsonSerializer.Serialize(new
+        {
+            source,
+            std,
+            parsed = reading.Parsed,
+            nodes = reading.Nodes.Select(n => new
+            {
+                rule = n.Rule,
+                line = n.Line,
+                tokens = n.Tokens.Select(t => new[] { t.Text, t.Type }),
+            }),
+        });
+    }
+
     private const string CheckBatchDescription =
         "Parse + edition-validate + bind-check many (source, edition) entries in one process (no Roslyn emit).";
 
@@ -302,20 +572,20 @@ internal static class Program
     }
 
     /// <summary>The verdict line of one check-batch manifest entry, <c>source TAB std TAB PASS|FAIL</c>. An absent std field is
-    /// the 2023 default; a PRESENT field that is not an edition (<see cref="TryParseStd"/>) is a FAIL entry that compiles
-    /// nothing, never silently checked as 2023 (kb/Work PB4126).</summary>
+    /// the default edition (<see cref="EditionInfo.Latest"/>); a PRESENT field that is not an edition (<see cref="TryParseStd"/>)
+    /// is a FAIL entry that compiles nothing, never silently checked at the default (kb/Work PB4126).</summary>
     internal static string CheckBatchVerdict(string manifestLine)
     {
         string[] f = manifestLine.Split('\t');
         string source = f[0];
         bool stdGiven = f.Length > 1 && f[1].Length > 0;
-        int std = 2023;
+        int std = EditionInfo.Latest.Year;
         if (stdGiven && !TryParseStd(f[1], out std))
             return $"{source}\t{f[1]}\tFAIL";
         string? nist = f.Length > 2 && f[2].Length > 0 ? f[2] : null;
         bool permissive = f.Length > 3 && f[3] == "1";
         var r = CompilerDriver.Compile(new CompilerDriver.Options(
-            source, NistTestName: nist, DialectLevel: std, Permissive: permissive, CheckOnly: true));
+            source, EditionInfo.Of(std, permissive), NistTestName: nist, CheckOnly: true));
         return $"{source}\t{std}\t{(r.Success ? "PASS" : "FAIL")}";
     }
 
@@ -325,6 +595,18 @@ internal static class Program
     internal static readonly string[] StdSpellings = EditionInfo.All.ToArray()
         .Select(year => year.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 
+    /// <summary>The edition of the NIST CCVS corpus, <c>--nist</c>'s default <c>--std</c>: the suite is COBOL-85's.</summary>
+    internal const int NistEdition = 85;
+
+    /// <summary>The <c>--std</c> spellings at which the listing is on (or off) by default — <see cref="EditionInfo.RequiresSourceListing"/>
+    /// read over <see cref="EditionInfo.All"/>, so the help text cannot drift from the default it describes (kb/Work PB2619).</summary>
+    private static string ListingDefault(bool on)
+    {
+        string[] years = StdSpellings.Where(y => EditionInfo.Of(int.Parse(y, System.Globalization.CultureInfo.InvariantCulture))
+            .RequiresSourceListing == on).ToArray();
+        return years.Length <= 1 ? string.Concat(years) : $"{string.Join(", ", years[..^1])} and {years[^1]}";
+    }
+
     /// <summary>Parse a <c>--std</c> value (or a check-batch manifest's std field) to its edition year; an absent value answers
     /// false.</summary>
     internal static bool TryParseStd(string? value, out int year)
@@ -333,7 +615,7 @@ internal static class Program
         return value is not null && Array.IndexOf(StdSpellings, value) >= 0 && int.TryParse(value, out year);
     }
 
-    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>) accepts.</summary>
+    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>, <c>--conformance-checking</c>) accepts.</summary>
     internal static readonly string[] OnOffSpellings = ["on", "off"];
 
     /// <summary>Parse an on/off option's value (case-insensitive); an absent value is the default, on, and answers
@@ -342,6 +624,15 @@ internal static class Program
     {
         on = !string.Equals(value, "off", StringComparison.OrdinalIgnoreCase);   // not a COBOL word: a command-line option value
         return value is not null && (!on || string.Equals(value, "on", StringComparison.OrdinalIgnoreCase));   // not a COBOL word: a command-line option value
+    }
+
+    /// <summary>The formats <c>--listing-format</c> names; the option's validator has already refused any other spelling.</summary>
+    private static WiseOwl.Cobol.Listing.ListingFormats ListingFormatsOf(IEnumerable<string> spellings)
+    {
+        WiseOwl.Cobol.Listing.ListingFormats formats = 0;
+        foreach (string spelling in spellings)
+            if (WiseOwl.Cobol.Listing.ListingOutput.TryParse(spelling, out var format)) formats |= format;
+        return formats;
     }
 
     /// <summary>The validator of an on/off option named <paramref name="option"/>: any other value is an argument error.</summary>
@@ -355,11 +646,19 @@ internal static class Program
     private static int RunCompile(CliOptions options)
     {
         var result = CompilerDriver.Compile(new CompilerDriver.Options(
-            options.SourcePath, options.OutputPath, options.NistTestName, options.DialectLevel, options.CopyPaths,
-            options.Permissive, SignEncoding: options.SignEncoding, SourceFormat: options.SourceFormat,
+            options.SourcePath, options.Edition, options.OutputPath, options.NistTestName, options.CopyPaths,
+            SignEncoding: options.SignEncoding, SourceFormat: options.SourceFormat,
             FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
             RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
-            ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck));
+            ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
+            Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking));
+
+        // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
+        // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed (kb/Work PB5941)
+        // through Console.Out, the process's one standard output writer, whose encoding StandardStreams.EnsureUtf8 set from Main:
+        // UTF-8 when redirected (the bytes the format's file would hold), the console's wide characters otherwise (PB5941 review R1-1).
+        if (options.Listing is { WritesFiles: false } request && result.Listing is { } document)
+            WiseOwl.Cobol.Listing.ListingOutput.Write(request.Formats, document, request, Console.Out);
 
         // What the compilation itself transferred — the lines of its DISPLAY directives (ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
         // kb/Work PB1538) — each to the compiler stream it names, in the order the directives were met.

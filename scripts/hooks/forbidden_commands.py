@@ -14,6 +14,13 @@ fires inside subagents and Workflow agents too. Each rule below was written in a
   repository                repository, any flags: a unit never publishes another repo (owner 2026-10-05, kb/Work/PB2044:
                             the wave unit pushed the public skills repo's main with `git push -q origin HEAD:main`). Its
                             own work branch it pushes like any session (kb/Work PB5234: every one of 31 refusals was that).
+  a push that publishes a   a `git push` to THIS repository whose unpublished commits (what the push sends: its source
+  licence stamp             refs `--not --remotes=<remote>`) carry a per-copy licence stamp in a file they change, a
+                            message or an annotated tag they send: the matcher is verify_publishable's tree matcher,
+                            the scan scripts/hooks/git_pre_push.py's (kb/Work PB6136: a branch pushed OCR text carrying
+                            the stamp before its gate, and GitHub serves the commit by SHA after the force-push; PB4814
+                            took a history rewrite). Fails closed: a push after a commit-making git call on the same
+                            line, or fed by xargs, is refused, because the scan runs before the line does.
   a backslash run in a      the Bash TOOL halves every run of two or more backslashes that does not end at a double
   Bash heredoc body         quote, after this hook and before bash runs (measured 2026-11-10, kb/Work PB5234; a single
                             backslash and the PowerShell tool are byte-exact), so a quoted heredoc body that holds one
@@ -26,7 +33,20 @@ fires inside subagents and Workflow agents too. Each rule below was written in a
                             `b` in the CALLER's directory; a landing audit written that way reported a false OK into
                             the queue on 2026-10-11. Use absolute paths or `git -C <dir>`.
 
-  WSL lifecycle commands    `wsl --terminate/--shutdown/--update/--export/--import/--unregister/--install` (owner
+  a recursive delete of a   `rm -r|-rf|--recursive`, `rmdir|rd /s`, `Remove-Item -Recurse` whose target the shell expands
+  variable path             (`"$rd"`, `$R/$id`, `$(…)`, `$env:X`, `%X%`): an empty variable makes it the filesystem root,
+                            and the harness warned the owner for each one (owner 2026-11-15, kb/Work PB5764,
+                            MANDATORY-PRACTICES P17). A probe runs through `scripts/orchestrator/run_probe.py` in a new
+                            directory, so nothing needs deleting; a file that must go is removed by its literal path.
+
+  a kill by process name    `Stop-Process -Name`, `taskkill /IM`, `pkill`, `killall`, and any command line that both
+                            lists processes by name (Get-Process, ps, pgrep, pidof, tasklist, wmic, Win32_Process) and
+                            kills (Stop-Process, `.Kill()`, kill, taskkill, `xargs kill`, Terminate), in any order or pipe:
+                            a name matches every process of that image on the host, and one agent's cleanup killed
+                            another agent's gate compiles (kb/Work PB6034, MANDATORY-PRACTICES P18). Stop only what you
+                            started, by its pid.
+
+  WSL lifecycle commands   `wsl --terminate/--shutdown/--update/--export/--import/--unregister/--install` (owner
                             2026-10-04): they can end the owner's open session or burn tens of GB, so only the owner runs
                             them. Commands inside a distro (`wsl -d Ubuntu -e ...`) stay allowed. This is the guard that
                             matters most under an unattended `bypassPermissions` run, where prompts no longer protect.
@@ -232,17 +252,24 @@ def _push_urls(call, cwd: pathlib.Path) -> list[str] | None:
     return _git_out(cwd, "remote", "get-url", "--push", "--all", repo, config=config)
 
 
-def _pushes_elsewhere(call) -> bool:
-    """Whether a push publishes to a repository other than this one (or one this hook cannot determine)."""
+def _push_destinations(call) -> list[bool] | None:
+    """For each URL a push publishes to (`_push_urls`), whether it is THIS repository's origin; None when the push's
+    destination cannot be determined (an unknown directory, a redirected git, a git that does not answer)."""
     if call.cwd is None or _redirected(call):
-        return True
+        return None
     urls = _push_urls(call, _HOOK_CWD / call.cwd)
-    # this repository's own remote is asked only here, inside a unit and for a push: asked at import it cost every
-    # tool call a git process (0.070 s became 0.725 s median, kb/Work PB5234)
+    # this repository's own remote is asked only here, for a push: asked at import it cost every tool call a git
+    # process (0.070 s became 0.725 s median, kb/Work PB5234)
     this_remote = _git_out(_ROOT_DIR, "remote", "get-url", "origin")
     if urls is None or this_remote is None:
-        return True
-    return any(_repo_key(u) != _repo_key(this_remote[0]) for u in urls)
+        return None
+    return [_repo_key(u) == _repo_key(this_remote[0]) for u in urls]
+
+
+def _pushes_elsewhere(call) -> bool:
+    """Whether a push publishes to a repository other than this one (or one this hook cannot determine)."""
+    here = _push_destinations(call)
+    return here is None or not all(here)
 
 
 if os.environ.get("COBOL_COORD_DIR"):
@@ -253,6 +280,109 @@ if os.environ.get("COBOL_COORD_DIR"):
                   "`python scripts/orchestrator/enqueue.py land <branch>`; a change to ANOTHER repository (the public "
                   "skills repo, a site) is never published by a unit: hand it off as an owed push and the attended "
                   "session or the owner publishes it (kb/Work/PB2044).")
+# 2c. a push to THIS repository that would publish a per-copy licence stamp (kb/Work PB6136). The repository is public,
+# and the gate's tree check (verify_publishable.check_tree) runs after a checkpoint push, not before it: on 2026-11-23 a
+# branch pushed tesseract OCR text carrying a purchaser's name and download date, the gate went RED on it, the branch was
+# force-pushed clean, and GitHub still serves the commit by its SHA (the first incident, PB4814, took a history rewrite
+# and a GitHub Support purge). So every push whose destination is this repository's origin (`_push_destinations`: any of
+# its URLs) is scanned first, attended or in a unit: every file changed by a commit it would publish (its source refs,
+# `_push_sources`, `--not --remotes=<remote>`), read whole at that commit, those commits' messages and the annotated tags
+# it sends, through verify_publishable's tree matcher; the scan is git_pre_push.scan, the one git's own pre-push hook
+# (`.githooks/pre-push`) runs for a push made any other way. The scan runs before any step of the command line, so a push
+# that follows a git call that creates or moves commits on the same line (`_READS_ONLY`), or takes its refspecs from
+# xargs, is refused and pushed in its own command. A push whose destination cannot be determined from a directory that
+# is this repository, or whose commits git cannot read, is refused: the rule fails closed. A push elsewhere (another
+# repository, a submodule) is not judged here. Git runs only for a push, as rule 2b's does.
+
+
+def _push_sources(args: tuple[str, ...]) -> list[str] | None:
+    """What a `git push` publishes, as revisions for `git log`: each refspec's source side (`+src:dst`; a `:dst`
+    deletion publishes nothing), `--branches` for `--all`/`--branches`, `--all` for `--mirror`, `--tags` for `--tags`,
+    and HEAD for a push that names no refspec; [] for `--delete`; None when the refspecs come from stdin."""
+    positional, selectors, i = [], [], 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--delete", "-d"):
+            return []
+        if a == "--stdin":
+            return None
+        if a in ("--all", "--branches"):
+            selectors.append("--branches")
+        elif a == "--mirror":
+            selectors.append("--all")
+        elif a == "--tags":
+            selectors.append("--tags")
+        elif a == "--follow-tags":
+            selectors.append("--follow-tags")
+        elif a in _PUSH_VALUE_OPTIONS:
+            i += 1
+        elif not a.startswith("-") and ">" not in a and "<" not in a:
+            positional.append(a)
+        i += 1
+    refspecs = positional[1:]   # the first positional word is the repository (`_push_repository`)
+    sources = [s for r in refspecs if (s := r.lstrip("+").split(":", 1)[0])]
+    # `--follow-tags` adds tags to what the refs publish; it selects no ref itself, so alone it still pushes HEAD
+    return sources + selectors if refspecs or set(selectors) - {"--follow-tags"} else ["HEAD"] + selectors
+
+
+def _tracking_remote(args: tuple[str, ...]) -> str | None:
+    """The remote whose tracking refs hold what is already published: the remote the push names, `origin` for a push
+    that names none, None (every remote's) for a push to a URL or path."""
+    repo = _push_repository(args)
+    if repo is None:
+        return "origin"
+    return None if re.search(r"[:/]", repo.replace(chr(92), "/")) else repo
+
+
+#: The git subcommands that move no ref and create no commit or tag (`add` stages only, `fetch` moves only the
+#: remote-tracking refs, which can only shrink what a push sends): the only git calls a scanned push may follow on one
+#: command line. The scan runs when the hook does, BEFORE any step of the line, so a commit, merge, cherry-pick, rebase,
+#: am, revert, tag, checkout, reset, `branch -f`, `update-ref` or alias earlier on the line would change what the push
+#: publishes after it was judged (kb/Work PB6136 branch review R1-1: `git add f && git commit -m x && git push -u origin
+#: HEAD` passed a planted stamp). Anything outside this set, an alias included, is refused for such a push: it fails closed.
+_READS_ONLY = frozenset({"add", "status", "log", "diff", "show", "rev-parse", "rev-list", "ls-files", "ls-tree",
+                         "ls-remote", "cat-file", "describe", "grep", "shortlog", "blame", "fetch", "for-each-ref",
+                         "show-ref", "merge-base", "version", "help", "cherry", "range-diff", "whatchanged", "check-ignore",
+                         "check-attr"})
+_STAMP_REMEDY = ("Remove it from the file (and from any commit message), rebuild the commits that carry it (`git commit "
+                 "--amend`, or a new branch from origin/main with the clean change) so no unpushed commit holds it, and "
+                 "push again. Never quote the matched text into a command, a note or a message.")
+for _k, call in enumerate(GIT_CALLS):
+    if call.subcommand != "push":
+        continue
+    _here = _push_destinations(call)
+    if _here is None:
+        if _is_this_repo(call.cwd):
+            block("this `git push` runs in this repository, but its destination cannot be determined, so it cannot be "
+                  "scanned for a per-copy licence stamp (kb/Work PB6136; the repository is public). Push a named remote "
+                  "of this repository (`git push origin <branch>`) from a directory git can read.")
+        continue
+    if not any(_here):
+        continue
+    if any(call in shell_location.git_calls(st) and any(shell_location.program(w) == "xargs" for w in st.words)
+           for st in STEPS):
+        block("this `git push` to this repository takes its refspecs from `xargs`, which this hook cannot read, so what "
+              "it publishes cannot be scanned for a per-copy licence stamp (kb/Work PB6136). Push named refspecs.")
+    _movers = [c.subcommand or "(none)" for c in GIT_CALLS[:_k] if c.subcommand not in _READS_ONLY]
+    if _movers:
+        block(f"this `git push` to this repository follows `git {_movers[0]}` on the same command line, and the push is "
+              "scanned for a per-copy licence stamp when this hook runs, before any step of the line has run, so the "
+              "commits that step would create or move would be published unscanned (kb/Work PB6136 review R1-1). Run the "
+              "push as its own command after the others have run, so the scan reads what it publishes.")
+    import git_pre_push  # noqa: E402  (THE push-time stamp scan, kb/Work PB6136; imported only for a push)
+    _sources = _push_sources(call.args)
+    _findings = (None if _sources is None
+                 else git_pre_push.scan(_HOOK_CWD / call.cwd, _sources, _tracking_remote(call.args)))
+    if _findings is None:
+        block("this `git push` publishes to this repository, but the commits it would send cannot be read (git did not "
+              "answer, or the refspecs come from stdin), so they cannot be scanned for a per-copy licence stamp "
+              "(kb/Work PB6136; the repository is public). Push named refspecs from a directory git can read.")
+    if _findings:
+        block("this `git push` would publish a per-copy licence stamp (a purchaser's name, an order number or a "
+              "download date) to a PUBLIC repository, and GitHub serves a pushed commit by its SHA even after a "
+              "force-push (kb/Work PB6136, PB4814): " + "; ".join(_findings[:10])
+              + (f"; and {len(_findings) - 10} more" if len(_findings) > 10 else "") + ". " + _STAMP_REMEDY)
+
 # 3. a run of two or more backslashes, not ending at a double quote, inside a Bash heredoc body. Measured 2026-11-10
 # (kb/Work PB5234, its guard-measurements addendum): the Bash tool hands bash `eval '<command>'` with every such run
 # halved (`\\n` arrives as `\n`, four backslashes as two), AFTER this hook has read the command; a single
@@ -314,5 +444,194 @@ for _after in STEPS:
               "(2026-10-11: a landing audit written this way reported a false OK). Use absolute paths or `git -C <dir>` "
               "instead of `cd` (MANDATORY-PRACTICES P14(b), kb/Work PB3095); independent commands go as parallel tool "
               "calls in one turn.")
+
+# 7. a RECURSIVE DELETE whose target the shell EXPANDS at run time (owner 2026-11-15, kb/Work PB5764, MANDATORY-PRACTICES
+# P17): `rd=$R/$id; rm -rf "$rd"` is `rm -rf /` when a variable in it is empty, and the harness raised a warning to the
+# owner for every one the probing agents wrote. A target is judged by the shared model's `Step.expands` (`_scan`): a `$`
+# inside single quotes is literal, and a variable in ANOTHER command of the line is no target of this one. Each shell's
+# recursive delete: Bash `rm` with a recursive flag in any spelling (`-r`, `-R`, `-rf`, `-fr`, `--recursive`, before a
+# `--`), cmd.exe `rmdir|rd /s`, PowerShell `Remove-Item` and its aliases with `-Recurse` (any prefix of it). NOT refused:
+# a literal target, and a delete that is not recursive (`rm "$f"`, one file). The command word is the step's first, past
+# assignments and the leaders that run the rest of the words as the command (`sudo`, a `do` of a loop, `&`); a delete
+# whose target arrives through a pipe (`xargs rm -rf`, `find … -exec rm -rf {}`, `… | Remove-Item -Recurse`) names no
+# target in the line, and a recursive flag that is itself a variable (`rm $opts "$d"`) cannot be told: neither is judged.
+_LEADERS = {"sudo", "doas", "command", "builtin", "exec", "nohup", "time", "&", "!",
+            "if", "then", "else", "elif", "while", "until", "do"}
+_BASH_RECURSIVE = re.compile(r"^(?:-[A-Za-z]*[rR][A-Za-z]*|--recursive)$")
+_PS_DELETE = {"remove-item", "rm", "ri", "del", "rd", "rmdir", "erase"}
+_PS_RECURSE = re.compile(r"^-r(?:e(?:c(?:u(?:r(?:s(?:e)?)?)?)?)?)?(?::\S*)?$", re.I)
+_PS_PATH = re.compile(r"^-(?:path|literalpath|lp|pspath)(?::(.*))?$", re.I)
+_PS_VALUED = {"-filter", "-include", "-exclude", "-credential", "-stream"}   # their value is no target
+
+
+def _command_word(words: tuple[str, ...]) -> int | None:
+    """The index of the step's command word: past `NAME=value` assignments and the leaders (`_LEADERS`)."""
+    for k, w in enumerate(words):
+        if w.lower() not in _LEADERS and not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w):
+            return k
+    return None
+
+
+def _recursive_delete_targets(st, shell: str) -> list[int]:
+    """The word indexes of the targets of the step's recursive delete; [] when the step is none."""
+    w = st.words
+    k = _command_word(w)
+    if k is None:
+        return []
+    name, rest = shell_location.program(w[k]), range(k + 1, len(w))
+    if shell == shell_location.BASH and name == "rm":
+        recursive, targets, operands = False, [], False
+        for i in rest:
+            if not operands and w[i] == "--":
+                operands = True
+            elif not operands and w[i].startswith("-") and w[i] != "-":
+                recursive = recursive or bool(_BASH_RECURSIVE.match(w[i]))
+            else:
+                targets.append(i)
+        return targets if recursive else []
+    if shell == shell_location.CMD and name in ("rmdir", "rd"):
+        return [i for i in rest if not w[i].startswith("/")] if any(w[i].lower().startswith("/s") for i in rest) else []
+    if shell == shell_location.POWERSHELL and name in _PS_DELETE:
+        recursive, targets, i = False, [], k + 1
+        while i < len(w):
+            a = w[i]
+            if (m := _PS_PATH.match(a)) is not None:
+                if m.group(1) is None:
+                    targets.append(i + 1)
+                    i += 1
+                else:
+                    targets.append(i)
+            elif _PS_RECURSE.match(a):
+                recursive = recursive or not a.lower().endswith(":$false")
+            elif a.lower() in _PS_VALUED:
+                i += 1
+            elif not a.startswith("-"):
+                targets.append(i)
+            i += 1
+        return [t for t in targets if t < len(w)] if recursive else []
+    return []
+
+
+for _st in STEPS:   # every simple command, in the shell that runs it (`Step.shell`: a `cmd /c` payload is cmd.exe's)
+    _hit = [_st.words[i] for i in _recursive_delete_targets(_st, _st.shell) if _st.expands[i]]
+    if _hit:
+        block(f"a recursive delete of `{_hit[0][:60]}`, a path the shell expands at run time (`{_st.text[:60]}`): "
+              "when a variable in it is empty the target is the filesystem root, and the owner is warned for every "
+              "one (owner 2026-11-15, kb/Work PB5764, MANDATORY-PRACTICES P17). Run a probe program through "
+              "`python scripts/orchestrator/run_probe.py --root <your scratch directory, written literally> ...`, "
+              "which gives each run a NEW directory, so nothing needs deleting; a file that must go is removed by "
+              "its one literal path.")
+
+# 8. a KILL BY PROCESS NAME (owner-controller 2026-11-21, kb/Work PB6034, MANDATORY-PRACTICES P18): a name matches EVERY
+# process of that image on the host, other agents' included. `Get-Process dotnet-stack,cobol | Stop-Process -Force`, run
+# by one implementer to clean up its own sampling, killed the cobol.exe compiles of another agent's gate (exit 4294967295,
+# empty streams), and that gate read them as failed cases. A by-name kill has two halves, and the rule judges the WHOLE
+# command line, not a pipe's two neighbours (the branch review of train-1985-c, R1-1: a `Where-Object` stage between them,
+# `-Id (Get-Process cobol).Id`, `ForEach-Object { $_.Kill() }`, `kill $(pgrep cobol)` and `pgrep cobol | xargs kill` each
+# passed a rule that read only `Get-Process | Stop-Process`): a step that ENUMERATES processes by name or all of them
+# (`_enumerates`: Get-Process / gps / PowerShell's ps without -Id, Bash ps without -p, pgrep, pidof, tasklist and wmic or
+# a Win32_Process query not filtered to one ProcessId, .NET's GetProcesses / GetProcessesByName) and a step that KILLS
+# (`_kills`: Stop-Process / spps / kill, taskkill, pkill, killall, a kill run by xargs / find -exec / timeout, a `.Kill()` or
+# `.Terminate()` call, Invoke-CimMethod / Invoke-WmiMethod Terminate, Remove-CimInstance / Remove-WmiObject, wmic's
+# delete or call terminate) in one command line, in any order, pipe, substitution, loop or script block, is refused; so
+# is a step that is both at once (`_kills_by_name`: Stop-Process -Name, taskkill /IM or an image /FI, pkill, killall).
+# Allowed: a kill of a pid the agent started, with no enumeration in the line (`$p = Start-Process … -PassThru; Stop-Process
+# -Id $p.Id`, `$p.Kill()`, Bash `kill $pid`, `taskkill /PID n`), and every listing that kills nothing. A line that lists
+# by name AND kills its own pid is refused too: list in one call, kill in the next.
+_PS_STOP = {"stop-process", "spps", "kill"}
+_KILLERS = {"stop-process", "spps", "kill", "taskkill", "tskill", "pkill", "killall", "pskill"}
+_RUNS_A_COMMAND = {"xargs", "parallel", "find", "timeout", "nice", "nohup", "env", "watch"}  # a later word is the command
+_PS_GET_PROCESS = {"get-process", "gps"}
+_PS_BY_NAME = re.compile(r"^-(?:n(?:a(?:m(?:e)?)?)?|processname)(?::.*)?$", re.I)
+_PS_BY_ID = re.compile(r"^-(?:id|pid|inputobject|i(?:n(?:p(?:u(?:t(?:o(?:b(?:j(?:e(?:c(?:t)?)?)?)?)?)?)?)?)?)?)(?::.*)?$", re.I)
+_KILL_METHOD = re.compile(r"\.(?:kill|terminate)\s*\(", re.I)
+_DOTNET_ENUM = re.compile(r"::getprocesses(?:byname)?\s*\(", re.I)
+_CIM_GET = {"get-ciminstance", "gcim", "get-wmiobject", "gwmi"}
+_CIM_INVOKE = {"invoke-cimmethod", "invoke-wmimethod", "icim", "iwmi"}      # a kill with `Terminate`
+_CIM_REMOVE = {"remove-ciminstance", "remove-wmiobject", "rcim", "rwmi"}  # removing a Win32_Process ends it
+_ONE_PID = re.compile(r"\b(?:processid|handle)\s*=", re.I)
+_NAME_FILTER = re.compile(r"\b(?:name|caption|commandline|executablepath)\s*(?:=|like\b|-eq\b|-like\b|-match\b)", re.I)
+
+
+def _image_filter(args) -> bool:
+    """Whether tasklist / taskkill args select by image (`/IM x`, or a `/FI` filter that is not `PID …`)."""
+    for i, a in enumerate(args):
+        flag = a.lower().lstrip("/-")
+        if flag == "im":
+            return True
+        if flag == "fi" and i + 1 < len(args) and not args[i + 1].strip().lower().startswith("pid"):
+            return True
+    return False
+
+
+def _enumerates(st) -> bool:
+    """Whether the step lists processes by name or all of them: what a by-name kill reads its targets from."""
+    w = st.words
+    k = _command_word(w)
+    if any(_DOTNET_ENUM.search(x) for x in w):
+        return True
+    for j, x in enumerate(w):                              # anywhere in the step: `foreach ($p in Get-Process cobol)`
+        if st.shell == shell_location.POWERSHELL and (shell_location.program(x) in _PS_GET_PROCESS
+                                                       or (j == k and x.lower() == "ps")):
+            return not any(_PS_BY_ID.match(a) for a in w[j + 1:])
+    if k is None:
+        return False
+    name, args = shell_location.program(w[k]), w[k + 1:]
+    if st.shell == shell_location.BASH and name == "ps":
+        return not any(a in ("-p", "--pid", "-q", "--quick-pid") or re.match(r"^(?:-p\d|--pid=)", a) for a in args)
+    if name in ("pgrep", "pidof"):
+        return True
+    if name == "tasklist":
+        return not any(a.lower().lstrip("/-") == "fi" for a in args) or _image_filter(args)
+    text = " ".join(args)
+    if name == "wmic" and any(a.lower() == "process" for a in args) or (
+            name in _CIM_GET and re.search(r"win32_process\b", text, re.I)):
+        return not _ONE_PID.search(text) or bool(_NAME_FILTER.search(text))
+    return False
+
+
+def _kills(st) -> bool:
+    """Whether the step stops a process, by whatever it was handed."""
+    w = st.words
+    if any(_KILL_METHOD.search(x) for x in w):
+        return True
+    k = _command_word(w)
+    if k is None:
+        return False
+    name, args = shell_location.program(w[k]), w[k + 1:]
+    if name in _KILLERS or name in _CIM_REMOVE or name in _CIM_INVOKE and any(a.lower() == "terminate" for a in args):
+        return True
+    if name in _RUNS_A_COMMAND and any(shell_location.program(a) in _KILLERS for a in args):
+        return True
+    return name == "wmic" and any(a.lower() == "delete" or a.lower() == "terminate" for a in args)
+
+
+def _kills_by_name(st) -> bool:
+    """Whether the one step is both halves: a kill whose own arguments name the image."""
+    w = st.words
+    k = _command_word(w)
+    if k is None:
+        return False
+    name, args = shell_location.program(w[k]), w[k + 1:]
+    if name == "taskkill":
+        return _image_filter(args)
+    if st.shell == shell_location.BASH and name in ("pkill", "killall"):
+        return True
+    return st.shell == shell_location.POWERSHELL and name in _PS_STOP and any(_PS_BY_NAME.match(a) for a in args)
+
+
+_ENUMERATION = next((st for st in STEPS if _enumerates(st)), None)
+_KILL = next((st for st in STEPS if _kills(st)), None)
+_BY_NAME = next((st for st in STEPS if _kills_by_name(st)), None)
+if _BY_NAME is not None or (_ENUMERATION is not None and _KILL is not None):
+    _what = (f"`{_BY_NAME.text[:60]}`" if _BY_NAME is not None
+             else f"`{_KILL.text[:50]}` stops what `{_ENUMERATION.text[:50]}` lists")
+    block(f"a kill by process NAME ({_what}): a name matches every process of that image on the host, including "
+          "other agents' gates and builds (kb/Work PB6034: a `Get-Process cobol | Stop-Process` killed another gate's "
+          "compiles, MANDATORY-PRACTICES P18). A command line that lists processes by name (Get-Process, ps, pgrep, "
+          "pidof, tasklist, wmic, Win32_Process) and kills (Stop-Process, .Kill(), kill, taskkill, xargs kill, "
+          "Terminate) is refused in any order or pipe. Stop only what you started, by its pid: keep the object "
+          "`Start-Process -PassThru` returns and run `Stop-Process -Id $p.Id` (Bash: `kill $pid`); list in one call "
+          "and kill in another if you must look first.")
 
 sys.exit(0)

@@ -22,21 +22,21 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the Format-2 carrier was invisible: <c>ALL TO VALUE</c> emitted no store for a table element and
 /// <c>ALL TO VALUE THEN TO DEFAULT</c> wrote SPACES over the values the statement exists to restore. A THIRD
 /// carrier would repeat that exactly, and nothing would fail.</para>
-/// <para><b>2. The action vocabulary.</b> <c>InitializeEmitter.EmitAction</c> switches over
-/// <see cref="T:WiseOwl.Cobol.Binding.Bound.InitializeAction"/> with NO default arm — an action the binder composes
-/// and the emitter does not know is dropped WITHOUT a diagnostic, and the store the standard requires simply
-/// never happens. The vocabulary grew (PB393's loop, PB418's per-occurrence select) and will grow again.</para>
+/// <para><b>2. The action vocabulary.</b> Four hand switches over
+/// <see cref="T:WiseOwl.Cobol.Compiler.Binding.Bound.InitializeAction"/> (the emitter's, the usage pass's, the store query's and the
+/// receiver list's) each dropped an action they did not know WITHOUT a diagnostic, so the store the standard requires simply never
+/// happened. The vocabulary grew (PB393's loop, PB418's per-occurrence select, PB4512's VALUE store) and will grow again, so the
+/// steps are a <c>[BoundNode]</c> container root dispatched by the generated visitor, and no type switch over them may come back
+/// (kb/Work PB6233).</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class InitializeLaneDriftTests
 {
     private static readonly string BinderPath =
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "InitializeBinder.cs");
 
-    private static readonly string BoundPath =
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "BoundInitialize.cs");
-
-    private static readonly string EmitterPath =
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "InitializeEmitter.cs");
+    private static readonly string ReplacingBinderPath =
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ReplacingPhraseBinder.cs");
 
     /// <summary>The file's code with every comment removed — a doc comment naming a symbol is documentation, not
     /// a read of it, and this file's subjects are named in several of them.</summary>
@@ -47,7 +47,7 @@ public sealed class InitializeLaneDriftTests
         return Regex.Replace(text, @"//[^\r\n]*", "");
     }
 
-    /// <summary>ISO §2023:14.9.20.4 GR5c1b/GR5c1c and GR6a3 are answered for BOTH VALUE carriers by
+    /// <summary>ISO §2023:14.9.20.4 GR5c.1.b/GR5c1c and GR6a3 are answered for BOTH VALUE carriers by
     /// <c>DataItem.ValueAt</c>, so the INITIALIZE binder must never reach past it to a carrier property. Reading
     /// one directly is how the Format-2 carrier went unseen (kb/Work PB418 / PB499); it is also how a third one
     /// would.</summary>
@@ -57,7 +57,7 @@ public sealed class InitializeLaneDriftTests
         string code = CodeOf(BinderPath);
 
         Assert.True(code.Contains(".ValueAt(", StringComparison.Ordinal),
-            "InitializeBinder no longer calls DataItem.ValueAt — §2023:14.9.20.4 GR6a3's sending operand has to come "
+            "InitializeBinder no longer calls DataItem.ValueAt — §2023:14.9.20.4 GR6a.3's sending operand has to come "
             + "from the one carrier-agnostic reader, or a VALUE carrier it does not know about is silently lost.");
 
         // TableValuePlan is the Format-2 carrier the per-occurrence arm legitimately walks (GR5c1c needs the
@@ -67,27 +67,57 @@ public sealed class InitializeLaneDriftTests
             Assert.False(code.Contains(carrier, StringComparison.Ordinal),
                 $"InitializeBinder reads DataItem{carrier} directly. Ask DataItem.ValueAt(subscripts) instead — "
                 + "it is the ONE reader of \"what initializes this item at this occurrence\" and the reason the "
-                + "declaration lane and the INITIALIZE lane cannot disagree (§2023:14.9.20.4 GR6a3).");
+                + "declaration lane and the INITIALIZE lane cannot disagree (§2023:14.9.20.4 GR6a.3).");
     }
 
-    /// <summary>Every <c>InitializeAction</c> the bound tree declares has an arm in the emitter. The emitter's
-    /// switch has no default, so a missing arm is a store that the standard requires and the program never
-    /// performs — with a green build and a green gate.</summary>
+    /// <summary>⛔ THE EXPANSION'S STEPS ARE DISPATCHED ONLY THROUGH THE GENERATED VISITOR (kb/Work PB6233). <c>InitializeAction</c> and
+    /// <c>ValidateStep</c> are <c>[BoundNode]</c> container roots, so the generated <c>IInitializeActionVisitor</c> and
+    /// <c>IValidateStepVisitor</c> make a new step a compile error in every consumer that implements them, and each step's receivers
+    /// (<c>InitializeAction.Receivers</c>) and elements (<c>ValidateStep.Elements</c>) are abstract members every leaf overrides. A
+    /// hand-written type switch over the leaves is the shape that dropped a step in silence (four of them, kept in step by a regex
+    /// over one of them and a sentence in its failure text): this pins that none comes back anywhere in the compiler.</summary>
     [Fact]
-    public void EveryInitializeAction_HasAnEmitterArm()
+    public void NoCompilerSource_DispatchesOnAnExpansionStepByTypePattern()
     {
-        string emitter = CodeOf(EmitterPath);
-        var missing = new List<string>();
-        foreach (string action in DeclaredActions())
-            if (!Regex.IsMatch(emitter, $@"case\s+{Regex.Escape(action)}\b"))
-                missing.Add(action);
+        var leaves = ExpansionStepLeaves();
+        var pattern = StepPattern(leaves);
+        var hits = new List<string>();
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+            foreach (Match m in pattern.Matches(CodeOf(file)))
+                hits.Add($"{Path.GetFileName(file)}: {m.Value}");
 
-        Assert.True(missing.Count == 0,
-            "InitializeEmitter.EmitAction has no arm for: " + string.Join(", ", missing)
-            + ". Its switch carries no default, so the action is dropped silently and the implicit MOVE/SET "
-            + "§2023:14.9.20.4 GR4 requires never happens. Add the arm, and the matching visit in "
-            + "UsageCollectionPass.InitAct and BoundStores.InitStores.");
+        Assert.True(hits.Count == 0,
+            "a type pattern over an INITIALIZE or VALIDATE expansion step: " + string.Join("; ", hits)
+            + ". Dispatch through the generated IInitializeActionVisitor / IValidateStepVisitor (Accept), or ask the abstract "
+            + "member (InitializeAction.Receivers, ValidateStep.Elements), so a new step cannot be dropped in silence (kb/Work PB6233).");
     }
+
+    /// <summary>The scan above is only evidence if it sees the leaves and its pattern matches the shape it refuses.</summary>
+    [Fact]
+    public void TheStepScan_SeesTheLeavesAndTheShapeItRefuses()
+    {
+        var leaves = ExpansionStepLeaves();
+        foreach (string expected in new[]
+                 { "InitializeStore", "InitializeStoreValue", "InitializeLoop", "InitializeSetNull", "InitializeErrorAction",
+                   "InitializeOccurrenceSelect", "InitializeSetFrom", "ValidateElement", "ValidateLoop" })
+            Assert.Contains(expected, leaves);
+        var pattern = StepPattern(leaves);
+        Assert.Matches(pattern, "case InitializeLoop lp when InitStores(lp.Body): return true;");
+        Assert.Matches(pattern, "if (step is ValidateElement e)");
+        Assert.DoesNotMatch(pattern, "public bool Visit(InitializeLoop x)");
+    }
+
+    /// <summary>Every concrete leaf of the two expansion roots, read from the compiler assembly.</summary>
+    private static List<string> ExpansionStepLeaves() =>
+        typeof(WiseOwl.Cobol.Compiler.Binding.Bound.InitializeAction).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && (typeof(WiseOwl.Cobol.Compiler.Binding.Bound.InitializeAction).IsAssignableFrom(t)
+                                          || typeof(WiseOwl.Cobol.Compiler.Binding.Bound.ValidateStep).IsAssignableFrom(t)))
+            .Select(t => t.Name)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToList();
+
+    private static Regex StepPattern(IEnumerable<string> leaves) =>
+        new($@"\b(?:case|is)\s+(?:{string.Join("|", leaves.Select(Regex.Escape))})\b");
 
     /// <summary>⛔ AN <c>InitializeSetFrom</c> IS THE IMPLICIT SET OF §2023:14.9.20.4 GR4, SO IT IS BUILT ONLY BEHIND THE
     /// ONE SET-RULE SCREEN OF ITS RECEIVER (kb/Work PB3817). The phrase-level category check cannot see a restricted
@@ -105,34 +135,9 @@ public sealed class InitializeLaneDriftTests
         {
             string before = code[Math.Max(0, site.Index - 400)..site.Index];
             Assert.True(before.Contains("ScreenImplicitSet(", StringComparison.Ordinal),
-                "an InitializeSetFrom is constructed without SetBinder.ScreenImplicitSet in the same expression: the implicit "
+                "an InitializeSetFrom is constructed without SetPointerBinder.ScreenImplicitSet in the same expression: the implicit "
                 + "SET of §2023:14.9.20.4 GR4 must be held to its receiver's §2023:14.9.39.3 SR12/SR19/SR20/SR22 rules (kb/Work PB3817).");
         }
-    }
-
-    /// <summary>The action records declared in <c>BoundInitialize.cs</c> — read from the source rather than by
-    /// reflection so the test names the file a contributor has to edit, and so a record added but not yet
-    /// referenced anywhere still counts.</summary>
-    private static IEnumerable<string> DeclaredActions() =>
-        Regex.Matches(CodeOf(BoundPath), @"record\s+(?<name>\w+)\s*\([^)]*\)\s*:\s*InitializeAction\b")
-            .Select(m => m.Groups["name"].Value)
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-
-    /// <summary>The scan above is only evidence if it can see anything at all — a regex that matches nothing
-    /// makes the previous test a silent green (feedback_green_gates_arent_evidence).</summary>
-    [Fact]
-    public void TheActionScan_FindsTheActionsThatExist()
-    {
-        var actions = DeclaredActions().ToList();
-        Assert.True(actions.Count >= 5,
-            "the InitializeAction scan found only " + actions.Count + " record(s) in BoundInitialize.cs ("
-            + string.Join(", ", actions) + ") — the declaration shape changed and EveryInitializeAction_"
-            + "HasAnEmitterArm is no longer looking at anything.");
-        foreach (string expected in new[]
-                 { "InitializeStore", "InitializeLoop", "InitializeSetNull", "InitializeErrorAction",
-                   "InitializeOccurrenceSelect", "InitializeSetFrom" })
-            Assert.Contains(expected, actions);
     }
 
     // ── 3. THE CATEGORY-NAME SET (kb/Work PB415) ──────────────────────────────────────────────────────────────
@@ -183,11 +188,11 @@ public sealed class InitializeLaneDriftTests
 
         Assert.Equal(printed.OrderBy(x => x, StringComparer.Ordinal).ToList(), GrammarCategoryWords());
 
-        var members = Enum.GetValues<WiseOwl.Cobol.Binding.Bound.InitializeCategory>();
+        var members = Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategory>();
         Assert.Equal(printed.Length, members.Length);
         Assert.Equal(
             printed.OrderBy(x => x, StringComparer.Ordinal).ToList(),
-            members.Select(WiseOwl.Cobol.Binding.Bound.InitializeCategories.Spelling)
+            members.Select(WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.Spelling)
                 .OrderBy(x => x, StringComparer.Ordinal).ToList());
 
         // InitializeCategorySet is a bitmask over the ordinals; more than 31 members would silently drop one.
@@ -289,7 +294,7 @@ public sealed class InitializeLaneDriftTests
     /// receiving operand", so identifier-1 is subject to every receiving-operand prohibition the standard states
     /// — a growing set, already six deep in <c>ExpressionBinder.ResolveReceiving</c> (LINE-COUNTER §2023:8.4.3.15.3
     /// SR3, a constant-name §2023:13.10.4 GR1, PAGE-COUNTER, an unimplemented receiver shape, the OCCURS DYNAMIC
-    /// CAPACITY register §2023:13.18.38 SR30–32, and a CONSTANT RECORD §2023:13.18.15.3 SR2). INITIALIZE used to resolve
+    /// CAPACITY register §2023:13.18.38.3 SR30–32, and a CONSTANT RECORD §2023:13.18.15.3 SR2). INITIALIZE used to resolve
     /// identifier-1 with the plain reference resolver, which answers only "where does this live", so NONE of them
     /// was asked and a structured constant was destroyed at run time in silence. Routing is what makes the
     /// seventh prohibition free; a re-introduced direct resolve would make it a seventh copy.</summary>
@@ -318,14 +323,15 @@ public sealed class InitializeLaneDriftTests
     /// which is exactly what happened while INITIALIZE was not among <c>MoveTable16.Refusal</c>'s call sites and
     /// <c>InitializeEmitter</c> synthesised its <c>BoundMove</c> past <c>MoveBinder</c> entirely.</summary>
     [Fact]
-    public void InitializeBinder_AsksTheOneMoveValidityScreen()
+    public void TheReplacingPhraseBinder_AsksTheOneMoveValidityScreen()
     {
-        string code = CodeOf(BinderPath);
+        // The REPLACING phrase is ReplacingPhraseBinder's since kb/Work PB2344; SR4 is a rule of that phrase.
+        string code = CodeOf(ReplacingBinderPath);
         // kb/Work PB878: the WHOLE chain (SR2, SR6-SR8, SR9, SR10) through the one composite entry — never a
         // hand composition of the per-rule readers, which is how SR9 went unasked here.
         foreach (string member in new[] { "MoveTable16.Validity", "MoveTable16.SenderClassRefusal" })
             Assert.True(code.Contains(member, StringComparison.Ordinal),
-                $"InitializeBinder no longer calls {member}. ISO §2023:14.9.20.3 SR4 makes the validity of the "
+                $"ReplacingPhraseBinder no longer calls {member}. ISO §2023:14.9.20.3 SR4 makes the validity of the "
                 + "implicit MOVE a condition on the REPLACING phrase, and MoveTable16 is the ONE place that "
                 + "answers it — for MOVE, for the INVOKE argument crossing (§2023:14.8.2.3.3 rule 2d) and for this.");
     }
@@ -340,12 +346,12 @@ public sealed class InitializeLaneDriftTests
     [Fact]
     public void EveryCategoryName_IsScreenedByExactlyOneHalfOfSyntaxRule4()
     {
-        foreach (var cat in WiseOwl.Cobol.Binding.Bound.InitializeCategories.All)
+        foreach (var cat in WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.All)
         {
-            bool set = WiseOwl.Cobol.Binding.Bound.InitializeCategories.IsSetForm(cat);
-            bool move = WiseOwl.Cobol.Binding.Bound.InitializeCategories.Table16Receiver(cat) is not null;
+            bool set = WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.IsSetForm(cat);
+            bool move = WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.Table16Receiver(cat) is not null;
             Assert.True(set ^ move,
-                $"category-name {WiseOwl.Cobol.Binding.Bound.InitializeCategories.Spelling(cat)} is "
+                $"category-name {WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.Spelling(cat)} is "
                 + (set ? "BOTH a SET-form category and carries a Table-16 receiving position — two halves of "
                        + "ISO §2023:14.9.20.3 SR4 would screen the same REPLACING pair"
                        : "screened by NEITHER half of ISO §2023:14.9.20.3 SR4: it is not one of GR4's five SET-form "

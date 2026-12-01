@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5201 -- §1985:VII.4.7.4 GR16: a WRITE without the
       *> ADVANCING phrase acts as AFTER ADVANCING 1 LINE, including the
@@ -58,6 +57,7 @@
        01  WS-LINE PIC X(6) VALUE SPACES.
        01  WS-PTR PIC 99 VALUE 1.
        01  WS-LINE-NO PIC 99 VALUE 1.
+       01  WS-LINE-NO-E PIC Z9.
        PROCEDURE DIVISION.
        P-PRINT.
            OPEN OUTPUT PR-FILE.
@@ -98,7 +98,8 @@
                        STRING RD-REC DELIMITED BY SIZE INTO WS-LINE
                            WITH POINTER WS-PTR.
        P-SHOW-LINE.
-           DISPLAY "PRINT LINE " WS-LINE-NO " [" WS-LINE "]".
+           MOVE WS-LINE-NO TO WS-LINE-NO-E
+           DISPLAY "PRINT LINE " WS-LINE-NO-E " [" WS-LINE "]".
            ADD 1 TO WS-LINE-NO.
            MOVE SPACES TO WS-LINE.
            MOVE 1 TO WS-PTR.

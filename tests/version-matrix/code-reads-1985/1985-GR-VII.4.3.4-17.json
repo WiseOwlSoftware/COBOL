@@ -1,0 +1,83 @@
+{
+ "rule-id": "1985-GR-VII.4.3.4-17",
+ "rule-digest": "2dd0d296e8c9",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-239",
+  "sources": {
+   "reader": "204c971910d5f4e0cd8912654dcb31898d6ac9326064d9505c11d20a5e430ec5",
+   "refuter": "4ad490973e8fa4e395708d8252f64188831a4b7a7ae00917e7c4884df49a0e68"
+  },
+  "imported": {
+   "reader": "04f2ef5e5b5ec16f3352f159c04c1e6dfc6f6696f337bb87c9c2597de1776ca2",
+   "refuter": "befbec375a5ba6e78d81e7cab778933c709bed5cca5c1c2cac49b8b497499a71"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VII.4.3.4-17",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 an OPEN I-O of a sequential file that supports READ and REWRITE must succeed and leave the file open for both input and output, and an OPEN I-O of a file that will not support the I-O-mode operations must be unsuccessful with I-O status 37 (§1985:VII.1.3.5 d.2).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SupportsReadOperations; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SupportsReadOperations; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#IsRecordSequentialPrintFile; src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#PermitsWrite; src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#Probe; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "SharingFacilityInEffect (DialectBehavior.FileSharingFacility): Table 19 arbitration and buffer release; ClosedWithLock (CloseWithLockLocksFileConnector); LinageViolatingOpenLeavesFileOpen for OUTPUT only. None of them touches the I-O support question.",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
+    "switches": "the default sharing mode (ALL OTHER at 85, no Table 19)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",
+    "switches": "only the catch for a host sharing refusal ('30' at 85, '61' from 2002); the GR17 checks (SupportsReadOperations, PermitsWrite) are edition-independent",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition/DialectBehavior/SharingFacilityInEffect over Runtime/IO FileConnector.cs and FileRegistry.cs on the OPEN path",
+  "behaviour-differs-by-edition": "no: the GR17 status decisions are the same code at every edition; only the sharing facility around them differs",
+  "witnesses-cover": "part: g85_f19_01 covers the successful OPEN I-O with READ and REWRITE; the refusal half (a file that will not support I-O) is not exercised",
+  "probes": [
+   {
+    "class": "a,b,e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-239/src/p17a.cob",
+    "printed": "IO SA 00 / READ2 BBBB 00 / REWRITE 00 / R1 AAAA R2 ZZZZ / USE ENTERED IO PRINT 37 / IO OPTIONAL ABSENT 05 / OP AT END 10 / USE ENTERED IO ABSENT 35 / IO VA 00 VA READ 00 04 3 / VA REWRITE 00 / VA AFTER XQX",
+    "expected": "I-O open 00 with READ and REWRITE working (GR17); a print file (WRITE ADVANCING) will not support input: 37 (VII.1.3.5 d.2); optional absent created 05 then AT END; non-optional absent 35 (Table 1); RECORD VARYING/ODO record read and rewritten in I-O mode"
+   },
+   {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-239/src/p17r.cob",
+    "printed": "USE ENTERED / IO READONLY 37 / INPUT READONLY 00 / READ AAAA 00",
+    "expected": "a read-only host file will not support output operations: OPEN I-O 37, OPEN INPUT 00"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.4.3.4 GR17",
+    "check": "OK  §1985:VII.4.3.4 GR17  (4.3.4 General Rules)  the text is in GR17"
+   },
+   {
+    "cite": "§1985:VII.1.3.5",
+    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.3d.2"
+   }
+  ],
+  "notes": "The I-O support question is asked once above the organizations in FileConnector.OpenOnceEntered: SupportsReadOperations (false for a record sequential print file) and HostFile.PermitsWrite on a present file, both returning '37'. Probes show the success half (READ/REWRITE in I-O mode, including a variable-length ODO record) and both refusal causes. 1985 defines no LINE SEQUENTIAL, so the print-file arm reached at 85 is the ADVANCING/LINAGE file.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VII.4.3.4-17",
+  "refutation": "UPHELD",
+  "classes": "b,c,e",
+  "evidence": "q1a.cob (runs/q1a-001): OPEN I-O 00; a second OPEN I-O 41; READ 00, REWRITE 00, REWRITE again without READ 43, REWRITE of a changed record (alnum + S9(4) COMP) 00, WRITE in I-O mode 48 (Table 2: WRITE not permitted in I-O), READ to end 10 via USE; read back INPUT shows the rewritten record in place (2XYZ -0193). q1b.cob: OPEN I-O FA WITH NO REWIND refused (COBOL1803; the 1985 format admits NO REWIND only on INPUT/OUTPUT; its message cites §2023, a wording point). q1c.cob: a file whose only WRITE ADVANCING is never executed, written plainly, then OPEN I-O: 37, READ 47. That is the implementor's print-file classification (SequentialConnector.IsRecordSequentialPrintFile), documented in docs/conformance/7/DOC-A.1-146.md (c') with an 85 case pb5815_print_file_not_read_back_85; under §1985:VII.4.7.4 GR16 every sequential WRITE gets implicit AFTER ADVANCING 1 LINE so the standard draws no print-file line itself, but GR17 makes 'supports' a property of the file the implementor's medium decides, and 37 is the status §1985:VII.1.3.5 assigns. Not decisive against the verdict. Citations: OK §1985:VII.4.3.4 GR17 (the text is in GR17); OK §1985:VII.4.3.4 GR4 (the text is in GR4); OK §1985:VII.4.7.4 GR16 (the text is in GR16).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

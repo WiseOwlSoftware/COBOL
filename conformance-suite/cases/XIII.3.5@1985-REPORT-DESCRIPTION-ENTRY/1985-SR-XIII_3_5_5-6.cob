@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.5.5-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.5.5 SR6 (THE REPORT DESCRIPTION ENTRY). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -22,6 +21,7 @@
            REPORT IS RPT1.
        WORKING-STORAGE SECTION.
        01  WS-PC PIC 99.
+       01  WS-PC-E PIC Z9.
        REPORT SECTION.
        RD  RPT1
            PAGE LIMIT IS 60 LINES.
@@ -33,7 +33,8 @@
            INITIATE RPT1.
            MOVE 5 TO PAGE-COUNTER.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY WS-PC-E.
            TERMINATE RPT1.
            CLOSE RPT-FILE.
            STOP RUN.

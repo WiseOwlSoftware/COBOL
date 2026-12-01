@@ -1,0 +1,116 @@
+{
+ "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
+ "rule-digest": "eace164249d2",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa01",
+  "sources": {
+   "reader": "de07a23750433d28f257125d781255da5ba5b7ca24d0a21c1d99848a96e3f733",
+   "refuter": "f619386efc36e71f12f933041b54da12dfcc70a4189cf930f9f899b984a0dc93"
+  },
+  "imported": {
+   "reader": "0a5853ca12bdca4f8325045b1b0622ac98088a73884d31dc891942bba7c5ab50",
+   "refuter": "c17cd6fa4301821b1872913d59be43b99af327612c31c6469b184dc5bc3271ce"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
+  "verdict": "CONFORMS",
+  "requirement": "Every explicitly referenced nonunique user-defined name must be made unique by its written qualifiers: exactly one declaration (data items and condition-names counted together at 1985, in the procedure division and in data division clause operands such as OCCURS DEPENDING ON, KEY and RENAMES) may survive, otherwise the reference is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyEntryClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesRivalingData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataItemsRivalingCondition; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierChainMatches; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesShareTheDataNameSet",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 1985 a level-88 of the same spelling and tier counts as a rival of a data item (ConditionNamesRivalingData, DataItemsRivalingCondition), the 1985 fourth disjoint set",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ClauseOperandsTakeImplicitQualifiers",
+    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (from 2002): at 1985 an OCCURS DEPENDING/KEY or RENAMES operand is counted over the whole scope, with no implicit qualification by the groups above the subject",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+    "switches": "Edition.Cite: only the rule quoted in the COBOL1639 text; the verdict is the same code",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
+    "switches": "Edition.Cite: only the rule named in the COBOL1639 text",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry over Binding/NameTables/SymbolTable.cs, QualifierChains.cs, ProcedureNames.cs, NameResolution.cs, DataBinder.cs#UniqueOrReportAmbiguous and the three passes; EditionInfo.ConditionNamesShareTheDataNameSet traced to src/WiseOwl.Cobol.Editions/EditionInfo.cs (Year < 2002); DialectBehavior.EntryClauseImplicitQualifiers to src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs (from 2002)",
+  "behaviour-differs-by-edition": "yes: at 1985 an entry-clause operand (ODO, KEY, RENAMES) takes no implicit qualifier, so KEY IS K or RENAMES A nonunique in the program is refused at 85 and accepted at 2023; the level-88/data-item rivalry is 1985-only",
+  "witnesses-cover": "part: no witnesses; probes cover procedure-division references and the ODO/KEY/RENAMES clause operands",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qneg.cob",
+    "printed": "compile-only qneg-001 EXIT 65: COBOL1639 at each of X, X OF G1, X OF R1 OF G1 (wrong order), X OF Y (sibling), ONE-X, ONE-X OF Y OF R1, FA, FA OF F1 OF FREC, DUP (data item and level-88 of one spelling), G1",
+    "expected": "each nonunique or misqualified reference refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qpos.cob",
+    "printed": "run qpos-002 EXIT 0: UNIQ / 1 / 3 / 3 / 2 / 2 / 2 / 4 / W / W / W / C1 / NC2 / C3 / ABCGHI / W",
+    "expected": "unique names unqualified, nonunique names qualified (gaps allowed, record and file qualifiers, condition-names via the conditional variable and its groups) resolve to the item the qualifiers name"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/occneg.cob",
+    "printed": "--std 85 occneg-002 EXIT 65: COBOL1639 DEPENDING ON N (2 declarations); COBOL1639 KEY IS K (K also in another record); COBOL2353 second key E2 names the entry itself; COBOL2353 KEY OUTK outside the table; COBOL2353 K4 OF T3 not under the table",
+    "expected": "unqualified nonunique operands refused at 1985 (no implicit qualification before 2002); both halves of SR3 enforced"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/occneg.cob",
+    "printed": "--std 2023 occneg-003: KEY IS K accepted (implicit qualification); the other four errors unchanged",
+    "expected": "the later edition's implicit qualification is that edition's; 1985 must refuse KEY K"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/renpos.cob",
+    "printed": "--std 85 renpos-001 EXIT 65: COBOL1639 'RA' RENAMES 'A' and 'RAC' RENAMES 'A' (A also in R2); --std 2023 renpos-002 EXIT 0",
+    "expected": "at 1985 an unqualified RENAMES operand that is nonunique in the program is ambiguous; at 2023 the record is the implicit qualifier"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.1 SRL2.1",
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.1  (python scripts/spec/cite.py --check \"§1985:IV.4.3.8.1 SRL2.1\" \"uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference\")"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.1",
+    "check": "OK  §1985:IV.4.3.8.1  (python scripts/spec/cite.py --check \"§1985:IV.4.3.8.1\" \"uniqueness must then be established through qualification for each user-defined name explicitly referenced, except in the case of redefinition\")"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.1.1",
+    "check": "OK  §1985:IV.4.2.2.1.1  (python scripts/spec/cite.py --check \"§1985:IV.4.2.2.1.1\" \"can belong to one and only one of these disjoint sets\")"
+   }
+  ],
+  "notes": "The candidate set is counted and any count other than one is refused (COBOL1639); the 1985 arm counts level-88 rivals and takes no implicit qualifier for clause operands, both as the 1985 text reads (the only exception it grants is redefinition).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
+  "refutation": "UPHELD",
+  "classes": "b,c,e",
+  "evidence": "runs under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa01/runs, --std 85: operand classes the reader did not try, each nonunique in the program at 1985: envops (RECORD KEY, ALTERNATE RECORD KEY, FILE STATUS x2, RELATIVE KEY, RECORD VARYING DEPENDING ON, LINAGE): seven COBOL1639; sortk (SORT and MERGE KEY K over an SD item and a WS item): COBOL1639 each; rwk (RD CONTROL K, SOURCE K, SUM AMT): COBOL1639 each; okeyamb (ODO DEPENDING ON N in an FD record, N also in WS): COBOL1639; cdqneg (Q1 under two CDs unqualified, and wrongly qualified): COBOL1639; qnestneg (X OF G reaching two items, XON OF G, XON OF X): COBOL1639. cite.py: OK §1985:IV.4.3.8.1 SRL2.1 'uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ },
+ "adjudication": {
+  "verdict": "PARTIAL",
+  "reason": "SRL2.1 is enforced for level-88 versus data item but not for a SPECIAL-NAMES switch condition-name versus data item: IF SW-ON is accepted with no qualifier, and none can be written for the switch. Re-probed at the train C head.",
+  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
+ },
+ "work": "PB6497"
+}

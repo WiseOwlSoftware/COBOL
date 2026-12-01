@@ -1,0 +1,95 @@
+{
+ "rule-id": "1985-GR-XIII.3.10.8-4",
+ "rule-digest": "3e4f1e3ae005",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-234",
+  "sources": {
+   "reader": "5e0b08c073caf5306a862a48971856ff2aa3fc72e06e7a1e3f13151f9242b82e",
+   "refuter": "dd1503825093059e4b10a3dc6d1f6906a81d04e32f50a044286696e8cc2c78e9"
+  },
+  "imported": {
+   "reader": "a6d329029bb14bc63d0ae3352d27def38dc3a45115611f3aa00173496b14d5ff",
+   "refuter": "2b6cc3618779e9abf356f3cf1edd09069701cc45bb9707c3bf073731b91a81c7"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.3.10.8-4",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 the first print line of a body group (CH, DE, CF) is placed: a) A R / NP R on its absolute integer; b) R only: LINE-COUNTER >= FIRST DETAIL with no body group yet on the page -> LINE-COUNTER + 1 (the saved-next-group-integer case), >= FIRST DETAIL after a body group -> LINE-COUNTER + integer-2, < FIRST DETAIL -> the FIRST DETAIL line; c) no LINE clause -> not presented; d) unpaged -> LINE-COUNTER + integer-2.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginPresentation; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLine",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (active from 2002): at 85 a saved absolute NEXT GROUP integer is read only after a failed fit test (3a/3b/3c) instead of forcing the page advance",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (active from 2002): at 85 TERMINATE keeps the saved next group integer for the control footings it produces",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs#IsActive",
+    "switches": "answers each DialectBehavior question by the edition year baked into the report engine (ReportWriter.Edition, emitted by ReportWriterEmitter.EmitReportConstruction from DialectLevel)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "FirstLineTarget, PresentLines and PresentLine consult no edition (read whole); grep of ReportWriter.cs for Edition/DialectBehaviors finds the two saved-next-group switches above and three others (sum size error, group indicate, control values for page groups) that do not touch first-line placement.",
+  "behaviour-differs-by-edition": "yes: only on the saved-next-group path - at 85 a body group that still fits after an absolute NEXT GROUP filled the save location is presented on the current page (CF LINE PLUS 0 at LINE-COUNTER 25 -> line 25 of page 1), while 2023 forces the page advance (same probe: page 2 line 7). The 4a/4b/4c/4d placements are the same code at every edition.",
+  "witnesses-cover": "all of the rule's range at this edition (g85_bf36_02 walks 4a, the three 4b paragraphs including the saved-integer case, 4c and 4d); my probes add a PLUS 3 first line (FIRST DETAIL, not LC+3), saved+1 not saved+3, and CH/CF body groups.",
+  "probes": [
+   {
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/g85_bf36_02.cob",
+    "printed": "EXPECT: MATCH (g85_bf36_02.out) at --std 85",
+    "expected": "the witness's derivation from GR3/GR4/GR6"
+   },
+   {
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/p1gr4.cob",
+    "printed": "R-1 PH1@1; R01@5 (LC 1 < FD 5 -> FD, PLUS 3 ignored); R02@8 (5+3); S03@12 NEXT GROUP 6 -> LC 25 saved; page 2 PH2@1, R04@7 (saved 6 + 1, not 6+3), R05@10. R-2 CH H1@4 (FD), D01@5, CF F1@7, CH H2@9, D02@10, TERMINATE CF F2@12",
+    "expected": "GR4b third paragraph -> FIRST DETAIL; second paragraph -> LC + integer; first paragraph -> LC + 1 after the saved integer is moved into LINE-COUNTER (GR3b)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/p6sav.cob",
+    "printed": "85: S01@12 (LC 25, saved 6), CF LINE PLUS 0 F1@25 on page 1; 2023: F1 on page 2 line 7",
+    "expected": "85: fit test 3b (25+0 <= FOOTING 25) passes, GR4b second paragraph -> 25 + 0 = 25 on the current page"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.10.8 GR4",
+    "check": "OK  §1985:XIII.3.10.8 GR4  the text is in GR4"
+   },
+   {
+    "cite": "§1985:XIII.3.10.8 GR3",
+    "check": "OK  §1985:XIII.3.10.8 GR3  the text is in GR3"
+   },
+   {
+    "cite": "§1985:XIII.3.10.6 GR4",
+    "check": "OK  §1985:XIII.3.10.6 GR4  the text is in GR4"
+   }
+  ],
+  "notes": "FirstLineTarget's body arm (_firstBodyOnPage ? FIRST DETAIL : LINE-COUNTER + integer-2) and PlaceAfterSavedNextGroup (saved + 1, or the absolute integer after the re-applied 3a test) realize every arm of GR4. LINE-COUNTER >= FIRST DETAIL with no body group on the page arises only from the saved integer, since §1985:XIII.3.10.6 GR4 keeps a report heading's NEXT GROUP below FIRST DETAIL. Outside this slice: at --std 2023 p6sav's TERMINATE CF LINE PLUS 0 overprints the detail line (F22), not judged here.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.3.10.8-4",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Read §1985:XIII.3.10.8 rules 3-6 whole, the PAGE clause defaults (§1985:XIII.3.8.4 GR2b: FIRST DETAIL defaults to HEADING) and the region rules (SR8a/b: a report heading not on a page by itself and a page heading must end by FIRST DETAIL - 1; §1985:XIII.3.10.6 GR4a/4b: a report heading's NEXT GROUP stays below FIRST DETAIL). So the only way LINE-COUNTER reaches FIRST DETAIL with no body group on the page is the saved next group integer, and FirstLineTarget's `_firstBodyOnPage ? FIRST DETAIL : LC + integer` matches the GR4b paragraphs. Only the RWCS changes LINE-COUNTER (§1985:XIII.3.5.6 rule 2). Probes (run_probe.py --std 85): E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/r1sav.cob (run r1sav-002): DA NEXT GROUP 6 saves at line 7, then DB (PLUS 1, PLUS 14) fails 3b, page 2 holds only PH-2 and PF-2, and DB prints at 5/19 on page 3. That is 3b's second advance (6+1+14=21 > LAST DETAIL 20) and 4b's FIRST DETAIL. Unpaged R2 (4d): RH@2, CH@4 (LC 2 + 2), D2@5/6, CF@9, CH@13, D2@14, CF@17, RF@20. R3: first DE at FIRST DETAIL 8, not LC 3 + 2. Later-edition forms are refused at 85 (src/c1-c9: LINE + 2, LINE NEXT PAGE, LINE PLUS 2 ON NEXT PAGE, LINE NUMBERS ARE 6 7, WITH RESET, NEXT GROUP + 2 each COBOL0900; a nested LINE COBOL2199). cite.py: `OK  §1985:XIII.3.10.8 GR3b  ... the text is in GR3b`; `OK  §1985:XIII.3.10.8 GR4d  ... the text is in GR4d`.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses: Edition.DialectLevel < 2002 refuses a relative-only body group whose unconditional lines run past its lower limit from FIRST DETAIL (§1985:XIII.3.8.3 SR9). It is a refusal, not a 4b placement."
+  ],
+  "corrected": ""
+ }
+}

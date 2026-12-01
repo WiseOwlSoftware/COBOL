@@ -5,10 +5,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using WiseOwl.Cobol;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -17,13 +17,14 @@ using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A BY REFERENCE INVOKE ARGUMENT GETS ONE VERDICT ON THE TYPED AND THE UNIVERSAL LANE (kb/Work PB2077, decision
-/// PB3098; OO_DESIGN D6 item 6). ISO §2023:14.9.23.4 GR7 b) locates the method for EVERY INVOKE by §2023:9.3.6's match,
-/// and §2023:14.9.23.3 SR5 c) with §2023:14.8.1 asks a typed receiver's §2023:14.8.2 conformance at compile time: one relation, read
+/// PB3098; OO_DESIGN D6 item 6). ISO §2023:14.9.23.4 GR7b locates the method for EVERY INVOKE by §2023:9.3.6's match,
+/// and §2023:14.9.23.3 SR5c with §2023:14.8.1 asks a typed receiver's §2023:14.8.2 conformance at compile time: one relation, read
 /// at two times. The universal switch asks <see cref="ActivationRelations.Matches"/> and
 /// <see cref="ActivationRelations.ParameterViolation"/> at run time; the typed binder
 /// (<c>OoBinder.ByReferenceArgumentReason</c>) asks <see cref="ActivationRelations.MatchViolation"/> and the same
@@ -119,7 +120,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ActivationRelations.Matches(da, null, df, null!)
                     && ActivationRelations.ParameterViolation(da, df) is null;
-                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal) is null;
+                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal, ObjectReferenceSet.Rules2023) is null;
                 pairs++;
                 if (binder) matched++;
                 Assert.True(binder == relation,
@@ -185,8 +186,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         {
             string src = Path.Combine(dir, "pb2077.cob");
             File.WriteAllText(src, source);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, Path.Combine(dir, "pb2077.dll"),
-                DialectLevel: 2023, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "pb2077.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Errors.All(e => e.Contains("COBOL0828", StringComparison.Ordinal)),
                 "the probe program drew an error other than the verdict under test:\n" + string.Join("\n", r.Errors));
             return r.Errors;
@@ -196,7 +196,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 
     private const string Group4 = "       01 LF.\n          05 LF1 PIC X(4).";
 
-    /// <summary>PB3098's verdict table, typed column (ISO §2023:9.3.6 3 c) / 3 e), §2023:14.8.2.2 rule 1, §2023:9.3.6 4 d),
+    /// <summary>PB3098's verdict table, typed column (ISO §2023:9.3.6 3 c) / 3 e), §2023:14.8.2.2 SR1, §2023:9.3.6 4 d),
     /// §2023:14.8.2.3.2 "Additionally" d); docs/CONFORMANCE.md D-RM1).</summary>
     [Theory]
     [InlineData("       01 LF PIC X(5).", "X(1:5)", false)]           // 3 e): the slice has no PICTURE clause
@@ -251,9 +251,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         "the argument is described with PICTURE 9(6) where the formal parameter is described with PICTURE 9(4)")]
     public void ARefusal_SpellsItsClauses_NeverAnIdentityKey(string negative, string argument, string difference)
     {
-        var r = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.SuiteCase(Path.GetFileNameWithoutExtension(negative)),
-            Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB2077_" + Guid.NewGuid().ToString("N")[..8] + ".dll"),
-            DialectLevel: 2023, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+        var r = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.SuiteCase(Path.GetFileNameWithoutExtension(negative)), EditionInfo.Of(2023),
+            Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB2077_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
         var refusals = r.Errors.Where(e => e.Contains("COBOL0828", StringComparison.Ordinal)
             && e.Contains("BY REFERENCE", StringComparison.Ordinal)).ToArray();
         Assert.Contains(refusals, e => e.Contains(argument, StringComparison.Ordinal)

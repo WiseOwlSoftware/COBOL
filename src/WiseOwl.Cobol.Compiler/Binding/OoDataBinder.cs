@@ -1,20 +1,21 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>What an OO source element's data binder is bound as (<c>Oo/OoDriver.ElementBinder</c>): a CLASS unit's half — the
 /// OBJECT paragraph, the FACTORY paragraph — or an INTERFACE definition. <see cref="OwnerClassName"/> is what
-/// <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> binds to — §2023:13.18.60.4 GR22 e), the class of the object that
+/// <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> binds to — §2023:13.18.60.4 GR22e, the class of the object that
 /// invoked the containing method (kb/Work PB389) — and is null for an interface, which has no containing class.</summary>
 internal sealed record OoUnitRole(string? OwnerClassName);
 
@@ -45,12 +46,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// <summary>True when this binder binds a CLASS unit (per-binder-instance configuration, set ONCE at
     /// construction by <c>Oo/OoDriver</c> through <see cref="DataBinder.OoRole"/> — init-only, so a mid-bind mutation
     /// cannot compile): a root that is NOT method-scoped is then OBJECT data — §2023:14.9.23.3 SR 10 bans it from crossing an
-    /// INVOKE BY REFERENCE (a bare object-data argument is assumed BY CONTENT instead, §2023:14.9.23.4 GR6a2).</summary>
+    /// INVOKE BY REFERENCE (a bare object-data argument is assumed BY CONTENT instead, §2023:14.9.23.4 GR6a.2).</summary>
     public bool IsClassUnit => _role is not null;
 
     /// <summary>The COBOL name of the class this binder's entries are written in — set once by <c>Oo/OoDriver</c>
     /// for the instance and factory halves alike, null for a program/function unit and for an interface. It is what
-    /// <c>USAGE OBJECT REFERENCE ACTIVE-CLASS</c> resolves to: §2023:13.18.60.4 GR22 e) makes the referenced object
+    /// <c>USAGE OBJECT REFERENCE ACTIVE-CLASS</c> resolves to: §2023:13.18.60.4 GR22e makes the referenced object
     /// "of the same class as the object that was used to invoke the method in which this data description entry
     /// is specified", and §2023:13.18.60.3 SR16 guarantees such a containing class exists wherever the phrase is
     /// legal. kb/Work PB389.</summary>
@@ -140,12 +141,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
 
     /// <summary>Whether the method a reference is made in (<see cref="CurrentMethodScope"/>) declares <paramref name="word"/>
     /// as a data-name, a condition-name, an index-name, a CAPACITY register, a type-name or a constant-name of its own
-    /// (<see cref="DataBinder.MethodDeclares"/>) — the NEAREST tier a reference made in that method can reach, so such a declaration hides every constant-name and
-    /// symbolic-character of the spelling the class's binder holds (ISO §2023:8.4.6.2.1 3) a) "If the name is declared in
+    /// (<see cref="MethodTiers.Declares(OoMethodDataScope, string)"/>) — the NEAREST tier a reference made in that method can reach, so such a declaration hides every constant-name and
+    /// symbolic-character of the spelling the class's binder holds (ISO §2023:8.4.6.2.1 GR3a) "If the name is declared in
     /// source element B, the item in source element B is the referenced item"; §2023:8.4.6.1 "even when it is a different
     /// type of user-defined word"; kb/Work PB3154 review R1-1). Asked by the two literal-alias lookups,
-    /// <see cref="ConstantEntryBinder.FindConstant"/> and <c>SpecialNamesBinder.SymbolicOf</c>; always false outside a method.</summary>
-    internal bool ActiveMethodDeclares(string word) => CurrentMethodScope is { } method && data.MethodDeclares(method, word);
+    /// <c>SymbolTable.Identify</c>'s constant arm and <c>SpecialNamesBinder.SymbolicOf</c>; always false outside a method.</summary>
+    internal bool ActiveMethodDeclares(string word) => CurrentMethodScope is { } method && data.Symbols.MethodTiers.Declares(method, word);
 
     /// <summary>Reserve the names the C# class this binder's data is emitted into already holds, BEFORE the data
     /// division binds: its own type name <paramref name="classClrName"/> (the instance class beside the object data,
@@ -187,7 +188,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     internal ObjectRefDescriptor BindObjectRefDescriptor(
         Core.ObjectReferenceUsageContext? oru, string entryWhere, EntrySection section)
     {
-        // No phrase at all — §2023:13.18.60.4 GR22 b), the universal object reference. (Also the defensive answer for
+        // No phrase at all — §2023:13.18.60.4 GR22b), the universal object reference. (Also the defensive answer for
         // an object-reference usage acquired without its own written clause: the description it inherits already
         // carries its own descriptor, so nothing reads this arm.)
         if (oru is null) return ObjectRefDescriptor.Universal;
@@ -227,10 +228,14 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             return ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
         }
 
-        if (oru.className()?.GetText() is not { } name) return ObjectRefDescriptor.Universal;
-        return DescribeNamedReference(oru, name, factory, only: oru.ONLY() is not null,
-            $"{entryWhere}: USAGE OBJECT REFERENCE", "ISO §2023:13.18.60.2/.4",
-            DiagnosticCatalog.ObjectReferenceInterfacePhrase, "ISO §2023:13.18.60.2; §2023:13.18.60.4 GR22 c)");
+        if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
+        return DescribeNamedReference(oru, written, factory, only: oru.ONLY() is not null,
+            $"{entryWhere}: USAGE OBJECT REFERENCE",
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1; §2002:13.16.58.3 GR14", "§2023:13.18.60.2; §2023:13.18.60.4 GR22",
+                y2014: "§2014:13.18.60.1; §2014:13.18.60.3 GR21"),
+            DiagnosticCatalog.ObjectReferenceInterfacePhrase,
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1; §2002:13.16.58.3 GR14c", "§2023:13.18.60.2; §2023:13.18.60.4 GR22c",
+                y2014: "§2014:13.18.60.1; §2014:13.18.60.3 GR21c"));
     }
 
     /// <summary>⛔ THE ONE READING OF A WRITTEN <c>[FACTORY OF] class-or-interface-name [ONLY]</c> DESCRIPTION — the
@@ -240,10 +245,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// interface is refused by the asking format's own rule (<paramref name="interfacePhrase"/>). An unresolved name
     /// keeps the word written (the funnel has reported why), so every later diagnostic still says what the program
     /// wrote.</summary>
-    internal ObjectRefDescriptor DescribeNamedReference(Antlr4.Runtime.ParserRuleContext site, string name,
+    internal ObjectRefDescriptor DescribeNamedReference(Antlr4.Runtime.ParserRuleContext site, Antlr4.Runtime.ParserRuleContext written,
         bool factory, bool only, string where, string resolveRule,
         DiagnosticDescriptor interfacePhrase, string interfaceRule)
     {
+        string name = written.GetText();
+        string nameWritten = WrittenSource.Of(written);
         // A TYPED reference (spine part 2 — LIVE): the declared name must resolve — its emitted C# field type
         // IS the named class's or interface's emitted type (PicInfo.ClrType), so an unresolved name would
         // surface as a Roslyn CS0246 on user source (a loud-failure violation). §2023:13.18.60.2: the operand is
@@ -254,21 +261,22 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // REPOSITORY rule of its own, so §2023:8.4.6.4 IS the rule). Resolving the name HERE, through the one
         // funnel, is what makes that scope travel with the descriptor: `oru` is the reference site the
         // ancestor walk starts from.
-        var resolved = Compiler.Oo.OoNameResolution.Resolve(OoClasses, Edition, site, name,
-            Compiler.Oo.OoNameResolution.Want.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule);
+        var resolved = OoClasses is { } classes
+            ? OoNameResolution.Resolve(classes.Names, Edition, site, written,
+                OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule)
+            : default;
         // A PARAMETER-NAME of the parameterized definition being bound as itself (kb/Work PB2051, PB2937): it stands where
         // an object-class-name or an interface-name is permitted (§2023:11.3.4 GR6), so the description takes the alternative
         // its own REPOSITORY specifier declares — an interface formal is the bare-name alternative — marked FORMAL: what it
         // names is each expansion's actual (§2023:9.3.8.2.4, §2023:12.3.8.4 GR5), so a question that turns on which class it is
         // waits for the expansion, and every other one is asked here (ObjectRefDescriptor.Formal). Nothing emits from it.
         bool isInterface = resolved.Interface is not null
-            || resolved.IsFormal && !Compiler.Oo.OoNameResolution.Lookup(OoClasses, site, name,
-                Compiler.Oo.OoNameResolution.Want.Class).IsFormal;
+            || resolved.IsFormal && !(OoClasses?.Names.Lookup(site, written, OoNameWant.Class) ?? default).IsFormal;
         if (isInterface && (factory || only))
             // The general format's interface-name-1 alternative is the BARE name: FACTORY OF and ONLY belong to
             // the object-class-name-1 alternative alone, and GR22 c) states the interface reading with no
             // subordinate rules at all ("the object referenced by this data item shall implement interface-1").
-            Edition.Error(interfacePhrase, $"{where} names the interface '{name}' with "
+            Edition.Error(interfacePhrase, $"{where} names the interface '{nameWritten}' with "
                 + (factory && only ? "the FACTORY OF and ONLY phrases" : factory ? "the FACTORY OF phrase" : "the ONLY phrase")
                 + " — those phrases belong to the object-class-name-1 alternative of the general format; the "
                 + $"interface-name-1 alternative carries neither ({interfaceRule})");
@@ -320,7 +328,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // (§2023:8.4.6.1; kb/Work PB2921): a method-name, or for a GET/SET PROPERTY method the property-name it names.
             // The accessors a PROPERTY clause synthesizes carry no METHOD-ID and never come here.
             using (Edition.At(definition))
-                data.DeclareUserWord(m.PropertyName ?? m.Name,
+                data.Words.DeclareUserWord(m.PropertyName ?? m.Name,
                     m.PropertyName is null ? UserWordKind.MethodName : UserWordKind.PropertyName);
             // The method's constant entries are declared before its OPTIONS paragraph and its sections bind, so one may be
             // referenced before the entry that defines it (kb/Work PB1231); BindRemainingConstants below binds what
@@ -331,7 +339,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // method's scope, after its constant entries are declared: the INITIALIZE clause's literal-1 may be one of
             // its constant-names, or one of its object's (§2023:13.10.3 SR2, §2023:8.4.6.2.2; kb/Work PB780).
             if (definition.optionsParagraph() is { } mo)
-                m.MethodOptions = OptionsBinder.BindParagraph(mo, Edition, Options, data.Constants.FindConstant);
+                m.MethodOptions = OptionsBinder.BindParagraph(mo, Edition, Options, data.Symbols);
             if (dd is not null)
             {
                 // The sections a method definition may not carry — FILE, WORKING-STORAGE, REPORT, SCREEN (§2023:13.4.3,
@@ -372,70 +380,27 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             data.Linkage.SuppressRootField(root.ClrName);
         }
 
-        // The PD header formals (§2023:14.2.2 SR1 — level-01/77 LINKAGE entries; correspondence is positional).
-        // The using-phrase modes (§2023:14.2.1: { [BY REFERENCE] { [OPTIONAL] d }… | BY VALUE { d }… }…) are TRANSITIVE
-        // across the parameters that follow until the other phrase appears, BY REFERENCE assumed before the first
-        // (§2023:14.2.3 GR4) — threaded flat over the grammar's one-parameter-per-node shape, exactly as the program arm
-        // does (CallBindLinkage). A BY VALUE formal is recorded (OoFormal.ByValue): the activator hands it a detached
-        // value and the method never copies it back (kb/Work PB1051). The OPTIONAL phrase CARRIES (kb/Work PB757): the
-        // formal records it, and the method ABI pairs every formal with its omitted-presence parameter
-        // (OoFormal.OmittedFlag) — the method arm of the one presence fact the program arm's null carrier realizes
-        // (kb/Work PB133 wave C).
+        // The PD header (§2023:14.2.2, §2023:14.2.3 GR4): the ONE header binding every arm calls (ProcedureHeaderBinder, kb/Work
+        // PB3213). A BY VALUE formal is recorded (OoFormal.ByValue): the activator hands it a detached value and the method
+        // never copies it back (kb/Work PB1051). The OPTIONAL phrase CARRIES (kb/Work PB757): the method ABI pairs every formal
+        // with its omitted-presence parameter (OoFormal.OmittedFlag). The formals whose ADDRESS OF the body takes are AREA
+        // formals.
         var pd = definition.procedureDivision();
-        int pos = 0;
-        bool byValue = false;
-        // The formals whose ADDRESS OF the body takes are AREA formals (FormalIsCarrierResident — the program arm's test).
-        var addressed = (pd is null ? [] : data.ClaimScans.AddressTargets(pd)).Select(t => t.Name).ToHashSet(CobolNames.Comparer);
-        var header = new ProcedureHeaderScreen(Edition, where);   // §2023:14.2.2 SR1/SR2/SR5/SR6 — the ONE header screen (kb/Work PB1145)
-        foreach (var prm in pd?.usingClause()?.usingParameter() ?? [])
+        var header = pd is null ? ProcedureHeader.None
+            : ProcedureHeaderBinder.Bind(data, pd, m.Binding!.LinkageRoots,
+                () => LinkageNames.AddressedBy(data.ClaimScans.AddressTargets(pd)), new ProcedureHeaderScreen(Edition, where), method: true);
+        foreach (var f in header.Formals)
         {
-            using var _ = Edition.At(prm);
-            Core.DataReferenceContext dref;
-            bool optional = false;
-            if (prm.usingByValue() is { } vb) { byValue = true; dref = vb.dataReference(); }
-            else if (prm.usingByReference() is { } rb)
-            {
-                byValue = false;
-                dref = rb.dataReference();
-                optional = rb.OPTIONAL() is not null;
-            }
-            else { dref = prm.dataReference(); optional = prm.OPTIONAL() is not null; }
-            string pname = dref.GetText();
-            var item = m.Binding!.LinkageRoots.FirstOrDefault(r =>
-                CobolNames.Same(r.CobolName, pname));
-            if (item is null)
-                Edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot, $"{where}: PROCEDURE DIVISION USING parameter '{pname}' is not "
-                    + "a level-01/77 LINKAGE SECTION item of the method (ISO §2023:14.2.2 SR1)");
-            else if (header.AdmitFormal(pname, item))
-            {
-                if (optional && byValue) header.OptionalNeedsByReference(pname);   // §2023:14.2.1: OPTIONAL is a BY REFERENCE word
-                if (byValue)
-                {
-                    data.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed (kb/Work PB3222)
-                    header.ByValueClass(pname, item); // §2023:14.2.2 SR2
-                }
-                // ⛔ A RESIDENT formal's every reference reads and writes its argument's storage through the method-local
-                // carrier (ISO §2023:14.2.3 GR8; kb/Work PB2087, the method arm of CallBindLinkage's rule): every place built
-                // over it starts at the carrier's local root (PlaceBuilder.AddRoot; kb/Work PB4320, PB4380), and no
-                // local of its own is declared — the method's linkage roots were all suppressed above.
-                bool resident = LinkageBinder.FormalIsCarrierResident(item, m.Binding!.LinkageRoots, addressed);
-                var formal = new OoFormal(item, pos, m.Binding!.FormalName(item, pos), optional, byValue, resident);
-                if (resident) item.ResidentCarrier = new FormalCarrier.Local(formal.Carrier);
-                m.Binding!.Formals.Add(formal);
-            }
-            pos++;
+            // ⛔ A RESIDENT formal's every reference reads and writes its argument's storage through the method-local
+            // carrier (ISO §2023:14.2.3 GR8; kb/Work PB2087): every place built over it starts at the carrier's local root
+            // (PlaceBuilder.AddRoot; kb/Work PB4320, PB4380), and no local of its own is declared — the method's linkage
+            // roots were all suppressed above.
+            var formal = new OoFormal(f.Item, f.Position, m.Binding!.FormalName(f.Item, f.Position), f.Optional, f.ByValue,
+                f.CarrierResident);
+            if (f.CarrierResident) f.Item.ResidentCarrier = new FormalCarrier.Local(formal.Carrier);
+            m.Binding!.Formals.Add(formal);
         }
-        if (pd?.returningClause()?.dataReference() is { } rref)
-        {
-            using var returningAt = Edition.At(rref);   // the RETURNING item's own position, as each USING parameter's (kb/Work PB2034)
-            m.Binding!.Returning = m.Binding!.LinkageRoots.FirstOrDefault(r =>
-                CobolNames.Same(r.CobolName, rref.GetText()));
-            if (m.Binding!.Returning is null)
-                Edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot, $"{where}: PROCEDURE DIVISION RETURNING item '{rref.GetText()}' "
-                    + "is not a level-01/77 LINKAGE SECTION item of the method (ISO §2023:14.2.2 SR1)");
-            else
-                header.CheckReturning(rref.GetText(), m.Binding!.Returning);   // SR5 / SR6 — SR6 was mis-cited "SR4" here
-        }
+        m.Binding!.Returning = header.Returning;
         ScreenPropertyMethodHeader(m, definition, pd?.usingClause()?.usingParameter().Length ?? 0,
             m.Owner is { } owner ? $"class '{owner.Name}'{(m.IsFactory ? " (FACTORY)" : "")}: " : "");
         // §2023:13.7.3 SR4: which of the method's linkage records its procedure division may reference — the ONE decision
@@ -450,41 +415,11 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // whole-group-referenced (its numeric-DISPLAY leaves image-stored, untouched caller bytes round-tripping) —
         // registered post-bind by UsageCollectionPass (PHASE-05 Step 5), which receives these formals from the emitter.
 
-        // ── The ANY LENGTH placement sweep, METHOD path (ISO §2023:13.18.2.3 SR2/SR3; the CallBindLinkage sweep is
-        // the program/function/object path). SR2: LINKAGE only, elementary, and the containing method shall not
-        // be a PROPERTY method (an explicit METHOD-ID GET|SET PROPERTY — Accessor != '\0'; a PROPERTY-clause-
-        // synthesized accessor clones object data, where the clause is already rejected). SR3: referenced in the
-        // method's PD header as a BY REFERENCE formal (SR3a — a BY VALUE formal does not qualify) or the RETURNING
-        // item (SR3b). Violations clear the flag (the IsBased discipline). ──
-        foreach (var root in m.Binding!.LocalRoots)
-            if (root.IsAnyLength)
-            {
-                using var localAt = Edition.At(root);   // the entry's own position, as AnyLengthValidateUnit's (kb/Work PB2034)
-                Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: data item '{root.CobolName ?? "FILLER"}': the ANY "
-                    + "LENGTH clause may be specified only in the LINKAGE SECTION (ISO §2023:13.18.2.3 SR2)");
-                root.IsAnyLength = false;
-            }
-        foreach (var root in m.Binding!.LinkageRoots)
-        {
-            if (!root.IsAnyLength) continue;
-            using var linkageAt = Edition.At(root);   // the entry's own position, as AnyLengthValidateUnit's (kb/Work PB2034)
-            string rw = $"{where}: data item '{root.CobolName ?? "FILLER"}'";
-            if (root.IsGroup)
-                Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{rw}: the subject of an ANY LENGTH clause shall be ELEMENTARY "
-                    + "— this entry has subordinate items (ISO §2023:13.18.2.3 SR2)");
-            else if (m.Accessor != '\0')
-                Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{rw}: the ANY LENGTH clause may not be specified in a PROPERTY "
-                    + "method (ISO §2023:13.18.2.3 SR2 — a method that is not a property method)");
-            else if (!m.Binding!.Formals.Any(f => ReferenceEquals(f.Item, root) && !f.ByValue)   // SR3 a): a BY VALUE formal does not qualify
-                && !ReferenceEquals(m.Binding!.Returning, root))
-                Edition.Error(DiagnosticCatalog.AnyLengthSubjectNotInHeader, $"{rw}: the subject of an ANY LENGTH clause shall be referenced "
-                    + "in the method's procedure division header as a BY REFERENCE formal parameter or as the "
-                    + "RETURNING item (ISO §2023:13.18.2.3 SR3)");
-            else
-                continue;   // conformant — keep the flag. A RETURNING item (SR3 b)) receives the INVOKE receiver's length
-                            // through the method's trailing __retLen parameter (§2023:13.18.2.4 GR1 b); OoEmitter.OoSignatureOf).
-            root.IsAnyLength = false;
-        }
+        // The ANY LENGTH placement sweep, METHOD path (ISO §2023:13.18.2.3 SR2/SR3): the ONE sweep, over the method's own
+        // local and linkage roots. An explicit METHOD-ID GET|SET PROPERTY (Accessor != '\0') is a property method; a
+        // PROPERTY-clause-synthesized accessor clones object data, where the clause is already rejected.
+        ProcedureHeaderBinder.SweepAnyLength(Edition, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots), m.Binding!.LinkageRoots,
+            m.Accessor != '\0' ? ProcedureHeaderOwner.PropertyMethod : ProcedureHeaderOwner.Method, header, prefix: where + ": ");
     }
 
     /// <summary>ISO §2023:11.7.3 SR6 / SR7 — the header a GET or SET PROPERTY method shall have, asked of the BOUND header
@@ -572,7 +507,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     ? (ReferenceEquals(table, subject) ? "it is" : $"it is subordinate to '{table.CobolName ?? "FILLER"}', which is")
                       + " described with an OCCURS clause; the PROPERTY clause shall not be specified for data items "
                       + "subject to an OCCURS clause (ISO §2023:13.18.42.3 SR2)"
-                : objectItems.Count(i => CobolNames.Same(i.CobolName, subjName)) > 1
+                : LinkageNames.NeedsQualificationAmong(subject, objectItems)
                     ? $"the name '{subjName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
                       + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
                       + "elementary item whose name does not require qualification for uniqueness of reference "
@@ -592,7 +527,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subjName}': {fault}");
                 continue;
             }
-            data.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+            data.Words.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
             // §2023:13.18.42.3 SR4 (a superclass's property-name) is asked by OoClassTable.ResolveOverrides once EVERY roster of
             // the group is complete — asked here, it saw a base's clause accessors only when the base was bound first.
 
@@ -602,11 +537,11 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // WITH NO SET says (kb/Work PB1503 — the rule used to be a by-product of an accessor-name COLLISION, so the
             // NO GET + explicit GET pair, which synthesizes no colliding accessor, compiled). The clause then defines no
             // accessor: the explicit method keeps the property.
-            if ((factory ? cls.FactoryMethods : cls.Methods).FirstOrDefault(m =>
-                    m.Origin is OoSymbolOrigin.Source && CobolNames.Same(m.PropertyName, subjName)) is { } explicitAccessor)
+            if (ObjectClassNames.AccessorAmong((factory ? cls.FactoryMethods : cls.Methods).Where(m => m.Origin is OoSymbolOrigin.Source),
+                    subjName) is var explicitAccessor and not '\0')
             {
                 Edition.Error(DiagnosticCatalog.PropertyMethodRule, $"{where}: METHOD-ID "
-                    + $"{(explicitAccessor.Accessor == 'G' ? "GET" : "SET")} PROPERTY {subjName} names a data-name of the "
+                    + $"{(explicitAccessor == 'G' ? "GET" : "SET")} PROPERTY {subjName} names a data-name of the "
                     + $"{(factory ? "factory" : "object")} working-storage section that carries the PROPERTY clause; if "
                     + "property-name-1 is specified as a data-name in the working-storage section of the containing "
                     + "object definition, the PROPERTY clause shall not be specified in the data description entry of "
@@ -633,7 +568,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 if (kind == 'G') m.Binding.Returning = subject; else m.Binding.Formals.Add(new OoFormal(subject, 0, "__V"));
                 // The roster key cannot be taken: an explicit accessor of this name was refused above (SR5), a second
                 // subject of this name was refused as needing qualification (§2023:13.18.42.3 SR3), and no METHOD-ID name
-                // maps into the `__` accessor family (§2023:11.7.4 GR1 a)'s pinned names).
+                // maps into the `__` accessor family (§2023:11.7.4 GR1a's pinned names).
                 if (!(factory ? cls.TryAddFactoryMethod(m) : cls.TryAddMethod(m)))
                     throw new InvalidOperationException(
                         $"{where}: PROPERTY accessor '{csName}' is already on the roster — §2023:11.7.3 SR5 and §2023:13.18.42.3 SR3 "

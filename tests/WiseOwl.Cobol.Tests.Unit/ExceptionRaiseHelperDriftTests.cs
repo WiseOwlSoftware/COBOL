@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -56,7 +57,7 @@ public sealed class ExceptionRaiseHelperDriftTests
     /// admits, and report what it raised.</summary>
     private static Raise Probe(MethodInfo helper, Func<string, bool> enabled)
     {
-        var engine = new ExceptionEngine();
+        var engine = new ExceptionEngine(new ModuleStack());
         foreach (var f in FlagProperties) f.SetValue(engine, enabled(f.Name));
 
         object[] args = [.. helper.GetParameters().Select(Argument)];
@@ -170,7 +171,7 @@ public sealed class ExceptionRaiseHelperDriftTests
     /// <summary>kb/Work PB1138 — the EC-EXTERNAL activating-half flags are read by the activation boundary through
     /// <see cref="ExceptionEngine.ExternalActivatingMask"/>, so the pairing a raise helper proves for the other gates
     /// is proved here the same BEHAVIOURAL way: the flag the emitter sets for an EC-EXTERNAL name, ALONE, turns on
-    /// exactly that name's <see cref="WiseOwl.Cobol.Runtime.ExternalChecks"/> bit — never a neighbour's, and never none.</summary>
+    /// exactly that name's <see cref="WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks"/> bit — never a neighbour's, and never none.</summary>
     [Fact]
     public void EveryExternalActivatingFlag_SetsItsOwnBitOfTheActivatingMask()
     {
@@ -180,14 +181,14 @@ public sealed class ExceptionRaiseHelperDriftTests
         {
             Assert.NotNull(flag);
             Assert.Contains(ec, EcEmitter.ActivatingHalfGates);
-            var engine = new ExceptionEngine();
+            var engine = new ExceptionEngine(new ModuleStack());
             foreach (var f in FlagProperties) f.SetValue(engine, string.Equals(f.Name, flag, StringComparison.Ordinal));
             var expected = ec switch
             {
-                "EC-EXTERNAL-FORMAT-CONFLICT" => WiseOwl.Cobol.Runtime.ExternalChecks.FormatConflict,
-                "EC-EXTERNAL-DATA-MISMATCH" => WiseOwl.Cobol.Runtime.ExternalChecks.DataMismatch,
-                "EC-EXTERNAL-FILE-MISMATCH" => WiseOwl.Cobol.Runtime.ExternalChecks.FileMismatch,
-                _ => WiseOwl.Cobol.Runtime.ExternalChecks.None,
+                "EC-EXTERNAL-FORMAT-CONFLICT" => WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks.FormatConflict,
+                "EC-EXTERNAL-DATA-MISMATCH" => WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks.DataMismatch,
+                "EC-EXTERNAL-FILE-MISMATCH" => WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks.FileMismatch,
+                _ => WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks.None,
             };
             Assert.Equal((int)expected, engine.ExternalActivatingMask);
         }

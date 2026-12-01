@@ -1,0 +1,88 @@
+      *>--- conformance-case
+      *> id: pb6527-read-previous-after-start-seq-85
+      *> rules: [GR-14.9.30.4-21, SR-14.9.41.3-2]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> ISO §2023:14.9.30.4 GR21, "When the file is a sequential file",
+      *> rule b: a file position indicator established by a prior
+      *> successful OPEN or START statement selects the record it
+      *> names "regardless of whether NEXT or PREVIOUS is specified"
+      *> (kb/Work PB6527). §2023:14.9.41.3 SR2 admits START FIRST/LAST
+      *> on a sequential file. Five records R1..R5 are written.
+      *> The values below are read off the general rules:
+      *>   START LAST selects record 5, so READ PREVIOUS delivers R5
+      *>   (rule b), and the next READ PREVIOUS, now after a READ,
+      *>   delivers the record whose number is less: R4 (rule c).
+      *>   START FIRST selects record 1, so READ PREVIOUS delivers R1
+      *>   (rule b) and READ NEXT then delivers R2 (rule c).
+      *>   READ PREVIOUS then delivers R1 (rule c) and one more READ
+      *>   PREVIOUS finds no record numbered below 1: rule e, the at
+      *>   end condition, I-O status '10' (GR24 a).
+      *>   START LAST then READ NEXT delivers R5 (rule b), and the next
+      *>   READ NEXT is at end: '10'.
+      *>   On an empty file START LAST finds no record: the invalid key
+      *>   condition, '23' (§2023:14.9.41.4 GR21), and the READ PREVIOUS
+      *>   after that unsuccessful START is unsuccessful with '46'
+      *>   (GR21's opening sentence); it is not the at end condition.
+      *> Below COBOL-2002 START FIRST/LAST is refused (no accept).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6527R8.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SEQF ASSIGN TO "pb6527r8.dat"
+               ORGANIZATION SEQUENTIAL ACCESS SEQUENTIAL
+               FILE STATUS IS FS.
+           SELECT EMPF ASSIGN TO "pb6527r8e.dat"
+               ORGANIZATION SEQUENTIAL ACCESS SEQUENTIAL
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD SEQF.
+       01 SEQ-REC PIC X(4).
+       FD EMPF.
+       01 EMP-REC PIC X(4).
+       WORKING-STORAGE SECTION.
+       01 FS PIC XX.
+       01 N PIC 9.
+       PROCEDURE DIVISION.
+           OPEN OUTPUT SEQF
+           PERFORM VARYING N FROM 1 BY 1 UNTIL N > 5
+               MOVE SPACES TO SEQ-REC
+               STRING "R" N DELIMITED BY SIZE INTO SEQ-REC
+               WRITE SEQ-REC
+           END-PERFORM
+           CLOSE SEQF
+           OPEN INPUT SEQF
+           START SEQF LAST
+           DISPLAY "START LAST " FS
+           READ SEQF PREVIOUS
+           DISPLAY "PREV " FS " " SEQ-REC
+           READ SEQF PREVIOUS
+           DISPLAY "PREV " FS " " SEQ-REC
+           START SEQF FIRST
+           READ SEQF PREVIOUS
+           DISPLAY "FIRST PREV " FS " " SEQ-REC
+           READ SEQF NEXT
+           DISPLAY "NEXT " FS " " SEQ-REC
+           READ SEQF PREVIOUS
+           DISPLAY "PREV " FS " " SEQ-REC
+           READ SEQF PREVIOUS AT END DISPLAY "AT END " FS
+           END-READ
+           START SEQF LAST
+           READ SEQF NEXT
+           DISPLAY "LAST NEXT " FS " " SEQ-REC
+           READ SEQF NEXT AT END DISPLAY "AT END " FS
+           END-READ
+           CLOSE SEQF
+           OPEN OUTPUT EMPF
+           CLOSE EMPF
+           OPEN INPUT EMPF
+           START EMPF LAST INVALID KEY DISPLAY "INVALID " FS
+           END-START
+           READ EMPF PREVIOUS AT END DISPLAY "AT END"
+           END-READ
+           DISPLAY "EMPTY PREV " FS
+           CLOSE EMPF
+           STOP RUN.

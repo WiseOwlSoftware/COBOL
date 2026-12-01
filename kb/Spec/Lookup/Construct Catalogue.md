@@ -58,7 +58,7 @@ construct id, a paraphrased summary, ISO § citation, `Introduced`/`Removed` edi
 | typedef-def-2002 | TYPEDEF clause (named template, no storage) | §2023:13.18.58 | 2002 | | 0900 | active |
 | same-as-clause-2002 | SAME AS clause (copies another entry's description) | §2023:13.18.49 | 2002 | | 0900 | active |
 | external-type-declaration-2023 | Strongly-typed EXTERNAL type (STRONG+EXTERNAL TYPEDEF) | §2023:13.18.22.3 | 2023 | | 0900 | active |
-| value-numeric-literal-numeric-edited-2023 | Non-zero numeric VALUE for numeric-edited item | §2023:13.18.63 SR6 | 2023 | | 0900 | active |
+| value-numeric-literal-numeric-edited-2023 | Non-zero numeric VALUE for numeric-edited item | §2023:13.18.63.3 SR6 | 2023 | | 0900 | active |
 | picture-editing-2023 | PICTURE EDITING phrase (user-defined editing) | §2023:13.18.40.2 | 2023 | | 0900 | active |
 | sync-on-group-2023 | SYNCHRONIZED on a group item | §2023:13.18.55 | 2023 | | 0900 | active |
 | local-storage-section-2002 | LOCAL-STORAGE SECTION (per-activation data) | §2023:13.6 | 2002 | | 0900 | active |
@@ -70,7 +70,7 @@ construct id, a paraphrased summary, ISO § citation, `Introduced`/`Removed` edi
 | pic-external-float-2002 | External floating-point PICTURE (symbol E) | §2023:13.18.40 | 2002 | | 0900 | pending |
 | usage-pointer-2002 | USAGE POINTER data item | §2023:13.18.60 | 2002 | | 0900 | active |
 | usage-object-reference-2002 | USAGE OBJECT REFERENCE (OO reference field) | §2023:13.18.60 | 2002 | | 0900 | active |
-| usage-program-pointer-2002 | USAGE PROGRAM-POINTER | §2023:13.18.60 GR24 | 2002 | | 0900 | active |
+| usage-program-pointer-2002 | USAGE PROGRAM-POINTER | §2023:13.18.60.4 GR24 | 2002 | | 0900 | active |
 | usage-function-pointer-2014 | USAGE FUNCTION-POINTER | §2023:13.18.60 | 2014 | | 0900 | pending |
 | usage-binary-char-family-2002 | BINARY-CHAR/-SHORT/-LONG/-DOUBLE integers | §2023:13.18.60.4 GR12 | 2002 | | 0900 | active |
 | usage-float-short-2002 | USAGE FLOAT-SHORT (native float) | §2023:13.18.60.4 GR13 | 2002 | | 0900 | active |
@@ -99,7 +99,7 @@ construct id, a paraphrased summary, ISO § citation, `Introduced`/`Removed` edi
 | set-dyn-length-size-2023 | SET [SIZE OF] dynamic-length item TO n | §2023:14.9.39 Fmt 16 | 2023 | | 0900 | active |
 | concat-operator-2002 | Concatenation expression (`&` operator) | §2023:8.8.3 | 2002 | | 0900 | active |
 | boolean-operators-2002 | B-AND/B-OR/B-XOR/B-NOT operators | §2023:8.8.2 | 2002 | | 0900 | active |
-| boolean-shift-operators-2023 | B-SHIFT-L/R/LC/RC shift operators | §2023:8.8.2 rule 8 | 2023 | | 0900 | active |
+| boolean-shift-operators-2023 | B-SHIFT-L/R/LC/RC shift operators | §2023:8.8.2 GR8 | 2023 | | 0900 | active |
 | rounded-mode-is-2014 | ROUNDED MODE IS phrase (8-mode set) | §2023:14.7.4 | 2014 | | 0803 | active |
 | arithmetic-intermediate-precision-2023 | Implementor-defined arithmetic mode (behavior variant) | §2023:8.8/Annex E.2 | 85 | | — | pending |
 | move-alphanumeric-figurative-removed-2023 | MOVE alnum figurative to numeric (removed 2023) | §2023:14.9.25.3 SR5 | 85 | 2023 | 0902 | active |
@@ -120,7 +120,7 @@ construct id, a paraphrased summary, ISO § citation, `Introduced`/`Removed` edi
 | exit-perform-2002 | EXIT PERFORM [CYCLE] | §2023:14.9.14.2 Fmt 3 | 2002 | | 0900 | active |
 | perform-until-exit-2023 | PERFORM UNTIL EXIT (infinite loop) | §2023:14.9.28.4 GR11 | 2023 | | 0900 | active |
 | continue-after-2023 | CONTINUE AFTER n SECONDS (timed pause) | §2023:14.9.9 | 2023 | | 0900 | active |
-| next-sentence-archaic-2023 | NEXT SENTENCE (archaic 2023, warning) | Annex F.1 | 85 | | 0903 | active |
+| next-sentence-archaic-2002 | NEXT SENTENCE (archaic 2002, warning) | Annex F.1 | 85 | | 0903 | active |
 | stop-literal-removed-2002 | STOP literal (operator message; deleted 2002) | §2023:14.9.42 | 85 | 2002 | 0902 | active |
 | alter-removed-2002 | ALTER statement (deleted 2002) | §2023:14.9.17 | 85 | 2002 | 0810 | active |
 | bare-goto-removed-2002 | GO TO without procedure-name (deleted 2002) | §2023:14.9.17 | 85 | 2002 | 0811 | active |

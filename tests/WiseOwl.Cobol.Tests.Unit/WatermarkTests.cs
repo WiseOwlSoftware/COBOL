@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -38,13 +39,16 @@ public sealed class WatermarkTests
         db.State.Require(PassPhase.TypesExpanded, "test-fact");    // must not throw (earlier phase)
     }
 
-    /// <summary>The flagged late-fact read point: a <c>CapacityRegisters</c> read before <c>DynamicResolve</c>
-    /// produced it trips the gate (the "read a null CapacityRegister" silent-miscompile class, now structural).</summary>
+    /// <summary>The flagged late-fact read point: a CAPACITY register name looked up (<c>SymbolTable.Identify</c>, the table's one
+    /// lookup since listing step 6b, kb/Work PB5932) before <c>DynamicResolve</c> produced the registers trips the gate (the "read a
+    /// null CapacityRegister" silent-miscompile class, now structural).</summary>
     [Fact]
     public void CapacityRegisters_ReadBeforeOccursResolved_Trips()
     {
         var db = new DataBinder();
-        Assert.Throws<InvalidOperationException>(() => _ = db.State.Forest.CapacityRegisters.Count);
+        Assert.Throws<InvalidOperationException>(() =>
+            db.Symbols.Identify(WrittenWord.Of(new Antlr4.Runtime.CommonToken(1, "CAP")), WiseOwl.Cobol.Compiler.Binding.NameTables.NameClasses.CapacityRegister,
+                report: false));
     }
 
     /// <summary>⛔ No <see cref="DataBindResult"/> is made over a binder the group tail has not finished (kb/Work PB2361): the
@@ -86,7 +90,7 @@ public sealed class WatermarkTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var comp = new BinderDriver().Bind(tree!, new EditionContext(2023));
             Assert.All(comp.Units, u => Assert.NotNull(u.Data));

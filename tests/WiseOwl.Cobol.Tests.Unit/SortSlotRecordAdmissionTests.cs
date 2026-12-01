@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -8,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ WHICH SD RECORDS THE SORT STORE CARRIES WITH THEIR MANAGED SLOTS (kb/Work PB4772, review round 1). The slot-carrying
-/// path (<c>SortBinder.SortRecordCarriesSlots</c>) admits a fixed-size, single-description SD record. Everything else a
+/// path (<c>SortMergePhraseBinder.SortRecordCarriesSlots</c>) admits a fixed-size, single-description SD record. Everything else a
 /// pointer-leafed SD record can meet stays the COBOL1756 deferral, never a silent compile: a variable-length file releases
-/// a size (ISO §2023:13.18.43.4 GR13 a) the leaf-vector path ignores. USING, GIVING and MERGE are admitted since kb/Work
+/// a size (ISO §2023:13.18.43.4 GR13a) the leaf-vector path ignores. USING, GIVING and MERGE are admitted since kb/Work
 /// PB4838 (a file record carries each slot leaf as its token). Each deferral case names its own reason text.
 /// </summary>
 public sealed class SortSlotRecordAdmissionTests
@@ -67,7 +69,7 @@ public sealed class SortSlotRecordAdmissionTests
             string src = Path.Combine(dir, "pb4772.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "pb4772.dll"), DialectLevel: 2023, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "pb4772.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             return (r.Success, r.Errors, r.Warnings);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -91,7 +93,7 @@ public sealed class SortSlotRecordAdmissionTests
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
     }
 
-    /// <summary>A RECORD VARYING SD: RELEASE sends only the released size (§2023:13.18.43.4 GR13 a), which the leaf-vector
+    /// <summary>A RECORD VARYING SD: RELEASE sends only the released size (§2023:13.18.43.4 GR13a), which the leaf-vector
     /// path would ignore, so the record stays the deferral.</summary>
     [Fact]
     public void VaryingSd_StaysTheDeferral() => AssertDeferred(

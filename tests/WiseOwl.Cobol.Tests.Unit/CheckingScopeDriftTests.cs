@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -77,12 +78,12 @@ public sealed class CheckingScopeDriftTests
         Assert.Contains("exc.RestoreChecking(savedChecking);", table);
 
         string oo = CodeGenFile("Verbs", "OoEmitter.cs");
-        Assert.Contains("var __ckM = ExceptionState.PushAllCheckingOff();", oo);
-        Assert.Contains("ExceptionState.RestoreChecking(__ckM);", oo);
+        Assert.Contains("var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", oo);   // through the anchors (kb/Work PB6373)
+        Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);", oo);
 
         string dispatch = CodeGenFile("DispatchEmitter.cs");
-        Assert.Contains("var __ckU = ExceptionState.PushAllCheckingOff();", dispatch);
-        Assert.Contains("ExceptionState.RestoreChecking(__ckU);", dispatch);
+        Assert.Contains("var __ckU = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", dispatch);
+        Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckU);", dispatch);
     }
 
     /// <summary>The emitted shape, one program, every statement-level boundary: the guards save/restore, the nested
@@ -160,7 +161,7 @@ public sealed class CheckingScopeDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var emitter = new CSharpEmitter();

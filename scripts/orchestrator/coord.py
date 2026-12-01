@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import datetime
 import json
 import os
 import pathlib
@@ -294,6 +295,55 @@ def stop_unit(override: str | None = None) -> pathlib.Path:
     return coord_path(override) / "STOP-UNIT"
 
 
+# THE STOP SIGNALS PRESENT, AND WHICH ARE STALE (kb/Work PB6058). A stop is a file whose mere existence halts what reads
+# it, so one nobody lifts halts that reader silently and for good: the loop's STOP, STOP-UNIT and scratch\STOP-loop of
+# 2026-11-16 were still present on 2026-11-22 ("We should have no STOP files from 6 days ago", the owner), with no line
+# anywhere showing them. A stop lives for one wind-down, so one older than STALE_STOP_S was forgotten. The session probe
+# prints this (its `stops` line), so the next session start sees every stop and the age of each.
+STALE_STOP_S = 24 * 3600
+#: The land lane's directory under the coordination directory and its HALT file, written when a landing ends QUEUE NOT
+#: ACTIVE; no landing starts while it exists (land_lane.py `clear-halt` lifts it). Their home is here so stop_signals
+#: finds the HALT without importing the lane.
+LAND_LANE_DIR = "land-lane"
+LAND_HALT = "HALT"
+#: The review lane's directory (review_lane.py, kb/Work PB3608), its holds, and the kind of a FINDINGS hold: the lane's
+#: findings finishers ended ATTEMPT_LIMIT times with the head unchanged, so it hands the branch's review findings back to
+#: the planner (kb/Work PB6578 review R1-1). Their home is here so the survey's `prune_worktrees.lane_findings_file`, which
+#: the planner reads, finds that hold without importing the lane: the script DAG (scripts/script_layering.py) lets neither
+#: the survey nor the planner import it.
+REVIEW_LANE_DIR = "review-lane"
+REVIEW_LANE_HOLDS = "holds"
+REVIEW_LANE_FINDINGS = "findings"
+
+
+def stop_signals(override: str | None = None, now: float | None = None) -> list[tuple[pathlib.Path, float]]:
+    """Every stop file present, with its age in seconds, oldest first: the loop's `<coord>\\STOP` and `STOP-UNIT`, the
+    land lane's HALT, the owner's global `scratch\\STOP` and each `STOP-<scope>` (fleet_stop's name) in `scratch` or one
+    directory below it, where every fleet's scratch directory lives. Never creates anything."""
+    root = coord_path(override)
+    scratch = root / "scratch"
+    found = [p for p in (root / "STOP", stop_unit(override), root / LAND_LANE_DIR / LAND_HALT, global_stop(override))
+             if p.is_file()]
+    for d in [scratch] + (sorted(p for p in scratch.iterdir() if p.is_dir()) if scratch.is_dir() else []):
+        found += [p for p in sorted(d.glob("STOP-*")) if p.is_file() and p.name.startswith("STOP-")  # the glob ignores case on Windows
+                  and STOP_SCOPE.fullmatch(p.name[len("STOP-"):])]
+    now = time.time() if now is None else now
+    return sorted(((p, max(0.0, now - p.stat().st_mtime)) for p in found), key=lambda pa: -pa[1])
+
+
+def stop_report(override: str | None = None, now: float | None = None) -> tuple[int, list[str]]:
+    """The probe's `stops` lines and the number of stale stops among them (stop_signals, STALE_STOP_S)."""
+    signals = stop_signals(override, now)
+    stale = [(p, a) for p, a in signals if a > STALE_STOP_S]
+    if not signals:
+        return 0, ["stops  : none present"]
+    listed = ", ".join(f"{p} ({a / 3600:.1f} h)" for p, a in signals)
+    if not stale:
+        return 0, [f"stops  : {len(signals)} present, none stale: {listed}"]
+    return len(stale), [f"stops  : ⛔ {len(stale)} of {len(signals)} older than {STALE_STOP_S // 3600} h: {listed} — a "
+                        "stop nobody lifted halts whatever reads it: remove it, or ask the owner if it is theirs (kb/Work PB6058)"]
+
+
 #: THE paths a worktree's dirt or diff never counts as work, one list for every reader (kb/Work PB3465): the harness's
 #: local settings, modified in every agent's worktree; the checkpoint file (gitignored; excluded as well in case a tree
 #: tracks one); and the gate's results directory (an entry ending in `/` is a directory: everything under it). Six
@@ -321,6 +371,22 @@ def porcelain_work(lines: Iterable[str]) -> list[str]:
 # Every coordination read and write goes through sharedfile.py: a reader holding a coordination file open on Windows
 # makes a writer's os.replace or unlink fail for milliseconds, and that one refusal is retried there (kb/Work PB2537,
 # PB2564).
+def review_lane_holds(cdir: pathlib.Path) -> list[dict[str, Any]]:
+    """Every hold record of the review lane (`<coord>/review-lane/holds/<branch slug>.json`), its path as `_path`; a file
+    that is no hold record (unreadable, or naming no branch) is left out."""
+    d = cdir / REVIEW_LANE_DIR / REVIEW_LANE_HOLDS
+    out = []
+    for p in sorted(d.glob("*.json")) if d.is_dir() else []:
+        try:
+            rec = read_json(p, None)
+        except ValueError:
+            rec = None
+        if isinstance(rec, dict) and rec.get("branch"):
+            rec["_path"] = str(p)
+            out.append(rec)
+    return out
+
+
 def read_json(path: pathlib.Path, default: Any) -> Any:
     text = sharedfile.read_text(path)
     return default if text is None else json.loads(text)
@@ -344,6 +410,60 @@ def process_name(pid: int) -> str | None:
         return pathlib.Path(f"/proc/{pid}/comm").read_text().strip()
     except OSError:
         return None
+
+
+def process_start_time(pid: int) -> datetime.datetime | None:
+    """When the live process `pid` started (UTC), or None when no process has that id or its start time cannot be read
+    (read-only). It tells a lock's writer from a REUSED process id (kb/Work PB6564): the writer started before it wrote
+    the lock; a process that started after the lock was written holds a recycled id."""
+    if process_name(pid) is None:
+        return None
+    if os.name == "nt":
+        import ctypes  # noqa: PLC0415
+        from ctypes import wintypes  # noqa: PLC0415
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.OpenProcess.restype = wintypes.HANDLE
+        h = k32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return None
+        try:
+            created, exited, kernel, user = (wintypes.FILETIME() for _ in range(4))
+            if not k32.GetProcessTimes(h, ctypes.byref(created), ctypes.byref(exited), ctypes.byref(kernel),
+                                       ctypes.byref(user)):
+                return None
+            ticks = (created.dwHighDateTime << 32) | created.dwLowDateTime   # 100 ns since 1601-01-01 UTC
+            return datetime.datetime(1601, 1, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(microseconds=ticks // 10)
+        finally:
+            k32.CloseHandle(h)
+    try:
+        jiffies = int(pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19])   # field 22, starttime
+        btime = next(int(line.split()[1]) for line in pathlib.Path("/proc/stat").read_text().splitlines()
+                     if line.startswith("btime "))
+        return datetime.datetime.fromtimestamp(btime + jiffies / os.sysconf("SC_CLK_TCK"), datetime.timezone.utc)
+    except (OSError, ValueError, IndexError, StopIteration):
+        return None
+
+
+# Slack for a start time read coarsely: Linux derives it from the boot time in whole seconds (LoopLock.psm1 uses the same).
+LOCK_START_SLACK = datetime.timedelta(seconds=2)
+
+
+def lock_held(held: object) -> bool:
+    """Whether a lock {"pid", "started_at"} names a live process that can be its writer (kb/Work PB6564; LoopLock.psm1
+    is the PowerShell readers' copy of this rule). A live PID is not enough: Windows hands an exited supervisor's id to
+    the next process. The writer started no later than started_at; a lock whose started_at does not parse cannot
+    disprove its live PID and stays held."""
+    pid = held.get("pid") if isinstance(held, dict) else None
+    if not isinstance(pid, int) or process_name(pid) is None:
+        return False
+    try:
+        since = datetime.datetime.fromisoformat(str(held.get("started_at")))
+    except ValueError:
+        return True
+    started = process_start_time(pid)
+    if started is None or since.tzinfo is None:
+        return True
+    return started <= since + LOCK_START_SLACK
 
 
 def process_command(pid: int) -> str | None:
@@ -464,7 +584,7 @@ def process_table() -> list[dict[str, Any]]:
 
 
 # THE LOOP'S LOCK (orchestrate.ps1 Take-Lock): {"pid", "started_at", "host"}, held while the supervisor runs; a lock
-# whose PID is gone is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is the ONE
+# whose PID is gone or reused (`lock_held`) is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is the ONE
 # landing queue: the attended session dispatches no lander (MANDATORY-PRACTICES O11, kb/Work PB2602).
 LOOP_LOCK = "orchestrate.lock"
 
@@ -479,9 +599,9 @@ def loop_state(override: str | None = None) -> tuple[str, str]:
     except (OSError, ValueError) as exc:   # mid-write or damaged: assume the loop owns main rather than race it
         return "running", f"{LOOP_LOCK} unreadable ({exc}); assumed running"
     pid = held.get("pid") if isinstance(held, dict) else None
-    if isinstance(pid, int) and process_name(pid):
+    if lock_held(held):
         return "running", f"{LOOP_LOCK}: PID {pid} since {held.get('started_at', '?')}"
-    return "stopped", f"stale {LOOP_LOCK} (PID {pid} is gone)"
+    return "stopped", f"stale {LOOP_LOCK} (PID {pid} is gone, or now names a process that started after the lock)"
 
 
 
@@ -516,12 +636,21 @@ def _exited_but_listed_arm() -> list[str]:
 
 
 def _self_test() -> int:
-    """loop_state on each lock shape: absent, live PID, dead PID, unreadable; the process probes (`_exited_but_listed_arm`)."""
+    """loop_state on each lock shape: absent, live PID, reused PID, dead PID, unreadable; the process probes (`_exited_but_listed_arm`)."""
     import tempfile
     fails = []
     with tempfile.TemporaryDirectory() as d:
         lock = pathlib.Path(d) / LOOP_LOCK
+        # the lock times come from this process's own start time, never the wall clock: the gate shifts the clock
+        # (self_test_clock.py) and a real start time does not move with it
+        born = process_start_time(os.getpid())
+        if born is None:
+            fails.append("process_start_time cannot read this process's own start time")
+            born = datetime.datetime.now(datetime.timezone.utc)
         cases = [(None, "stopped"), ({"pid": os.getpid(), "started_at": "t"}, "running"),
+                 ({"pid": os.getpid(), "started_at": (born + datetime.timedelta(seconds=1)).isoformat()}, "running"),
+                 # kb/Work PB6564: a live PID whose process started after the lock was written is a reused id
+                 ({"pid": os.getpid(), "started_at": (born - datetime.timedelta(days=30)).isoformat()}, "stopped"),
                  ({"pid": 2 ** 22 + 12345}, "stopped"), ("{not json", "running")]
         for content, want in cases:
             if content is None:
@@ -593,6 +722,31 @@ def _self_test() -> int:
     if not runs_python(os.getpid(), "coord.py") or runs_python(os.getpid(), "not-this-script.py"):
         fails.append("runs_python: this process must run coord.py and must not run not-this-script.py")
     fails += _exited_but_listed_arm()
+    # the stop signals (kb/Work PB6058): every stop name in its place is found and aged; other names (a different case
+    # included) and a directory deeper than one below scratch are not; a stop past STALE_STOP_S is stale
+    with tempfile.TemporaryDirectory() as d:
+        root = pathlib.Path(d)
+        (root / "scratch" / "w1" / "deep").mkdir(parents=True)
+        (root / LAND_LANE_DIR).mkdir()
+        now = time.time()
+        for rel, age in (("STOP", 7 * 86400), ("STOP-UNIT", 60), (f"{LAND_LANE_DIR}/{LAND_HALT}", 60),
+                         ("scratch/STOP", 2 * 86400), ("scratch/STOP-loop", 60),
+                         ("scratch/w1/STOP-w1", 60), ("scratch/w1/STOP.cob", 9 * 86400),
+                         ("scratch/w1/STOPPED-ROWS.md", 9 * 86400), ("scratch/w1/stop-test.log", 9 * 86400),
+                         ("scratch/w1/deep/STOP-x", 9 * 86400)):
+            (root / rel).write_text("", encoding="utf-8", newline="\n")
+            os.utime(root / rel, (now - age, now - age))
+        got = {str(p.relative_to(root)).replace("\\", "/") for p, _ in stop_signals(str(root), now)}
+        want = {"STOP", "STOP-UNIT", f"{LAND_LANE_DIR}/{LAND_HALT}", "scratch/STOP", "scratch/STOP-loop", "scratch/w1/STOP-w1"}
+        if got != want:
+            fails.append(f"stop_signals: found {sorted(got)}, want {sorted(want)}")
+        n, lines = stop_report(str(root), now)
+        if n != 2 or "⛔" not in lines[0]:
+            fails.append(f"stop_report: want 2 stale with a ⛔, got {n}: {lines}")
+        for rel in want:
+            (root / rel).unlink()
+        if stop_report(str(root), now) != (0, ["stops  : none present"]):
+            fails.append(f"stop_report: an empty coord reads {stop_report(str(root), now)}")
     for f in fails:
         print(f"FAIL  {f}")
     print(f"=== COORD SELF-TEST: {'GREEN' if not fails else f'RED ({len(fails)})'} ===")
@@ -606,7 +760,11 @@ if __name__ == "__main__":
         state, why = loop_state()
         print(f"LOOP STATE: {state} ({why})")
         sys.exit(0)
+    if sys.argv[1:] == ["stops"]:   # the session probe's `stops` line (kb/Work PB6058); exit 1 when one is stale
+        stale, lines = stop_report()
+        print("\n".join(lines))
+        sys.exit(1 if stale else 0)
     if sys.argv[1:] == ["--self-test"]:
         sys.exit(_self_test())
-    print("usage: python scripts/orchestrator/coord.py loop-state | --self-test", file=sys.stderr)
+    print("usage: python scripts/orchestrator/coord.py loop-state | stops | --self-test", file=sys.stderr)
     sys.exit(2)

@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 1985-GR-XV_3_2_4-5
-      *> rules: [1985-GR-XV.3.2.4-5]
+      *> rules: [1985-GR-XV.3.2.4-5, 1985-GR-XV.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.3.2.4 GR5 (THE USE FOR DEBUGGING STATEMENT). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -19,12 +18,15 @@
        WORKING-STORAGE SECTION.
        01  W-A PIC 9 VALUE 0.
        01  W-B PIC 9 VALUE 0.
+       01  W-A-E PIC X.
+       01  W-B-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DBG SECTION.
            USE FOR DEBUGGING ON ALL REFERENCES OF W-A.
        DBG-1.
-           DISPLAY "DEBUG " W-A.
+           MOVE W-A TO W-A-E
+           DISPLAY "DEBUG " W-A-E.
        DBG-P SECTION.
            USE FOR DEBUGGING ON P3.
        DBG-2.
@@ -35,7 +37,8 @@
            MOVE 5 TO W-A.
            DISPLAY "AFTER SET".
            MOVE W-A TO W-B.
-           DISPLAY "AFTER USE " W-B.
+           MOVE W-B TO W-B-E
+           DISPLAY "AFTER USE " W-B-E.
            MOVE 2 TO W-A.
            DISPLAY "BEFORE GO TO".
            GO TO P2 P3 DEPENDING ON W-A.

@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: pb1190_varying_advancing_bounds
-      *> rules: [GR-9.1.13.7-4, GR-14.9.51.4-14, GR-14.9.51.4-15]
+      *> rules: [GR-9.1.13.7-4, GR-14.9.51.4-14, GR-14.9.51.4-15,
+      *>    1985-GR-VII.4.7.4-8, 1985-GR-VIII.4.6.4-12,
+      *>    1985-GR-VIII.4.9.4-8, 1985-GR-IX.4.6.4-12,
+      *>    1985-GR-IX.4.9.4-8]
       *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
@@ -11,12 +14,12 @@
       *>   python scripts/spec/cite.py --check 14.9.51.4 "shall not be
       *>   larger than the largest or smaller than the smallest number
       *>   of bytes allowed by the RECORD IS VARYING clause"
-      *>                                          -> OK  §2023:14.9.51.4 14)
+      *>                                          -> OK  §2023:14.9.51.4 GR14
       *>   python scripts/spec/cite.py --check 14.9.51.4 "If the
       *>   execution of a WRITE statement is unsuccessful, the write
-      *>   operation does not take place"         -> OK  §2023:14.9.51.4 15)
+      *>   operation does not take place"         -> OK  §2023:14.9.51.4 GR15
       *> VF's records are 3 to 8 bytes and the DEPENDING item VL names
-      *> each record's length (§2023:13.18.43.4 GR13 a)). VL = 9 is larger
+      *> each record's length (§2023:13.18.43.4 GR13a). VL = 9 is larger
       *> than 8 and VL = 2 smaller than 3, so both ADVANCING writes are
       *> unsuccessful with '44' and write nothing (GR14, GR15); the
       *> print-control arm used to skip the bound and write the whole

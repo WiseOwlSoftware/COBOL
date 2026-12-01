@@ -154,17 +154,21 @@ public sealed class BooleanOperatorTests
                 COMPUTE N = A B-AND B.
                 STOP RUN.
             """, 2002);
-        Assert.False(ok, "a boolean COMPUTE receiver shall be an elementary boolean item (ISO §2023:14.9.8 SR2)");
+        Assert.False(ok, "a boolean COMPUTE receiver shall be an elementary boolean item (ISO §2023:14.9.8.3 SR2)");
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1511");
     }
 
-    [Fact]
-    public void BooleanRelation_OrderingOperator_Rejected1511()
+    /// <summary>A relation of boolean EXPRESSIONS takes the Format 2 rules at the ONE relation checkpoint (COBOL5995), once: the copy
+    /// <c>BindPrimaryBoolean</c> carried drew COBOL1511 beside it for the one fault (kb/Work PB6330).</summary>
+    [Theory]
+    [InlineData("BOP06", "IF (A B-AND B) < B\"1111\" DISPLAY \"X\".")]
+    [InlineData("BOP06N", "IF (A B-AND B) = 4 DISPLAY \"X\".")]
+    public void BooleanRelation_OrderingOrNonBooleanOperand_RejectedOnceAtTheCheckpoint(string id, string proc)
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(
-            Prog("BOP06", "IF (A B-AND B) < B\"1111\" DISPLAY \"X\"."), 2002);
-        Assert.False(ok, "boolean relations admit only [NOT] EQUAL (ISO §2023:8.8.4.2.2 Format 2)");
-        EditionHarness.AssertHasDiagnostic(errors, "COBOL1511");
+        var (ok, errors, _) = EditionHarness.CompileFull(Prog(id, proc), 2002);
+        Assert.False(ok, "a boolean relation admits only [NOT] EQUAL between boolean operands (ISO §2023:8.8.4.2.2 Format 2)");
+        Assert.Single(errors, e => e.Contains("COBOL5995", StringComparison.Ordinal));
+        EditionHarness.AssertNoDiagnostic(errors, "COBOL1511");
     }
 
     [Fact]

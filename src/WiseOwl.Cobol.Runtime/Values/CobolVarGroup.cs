@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// ⛔ THE ACTIVATION-BOUNDARY CARRIER OF A VARIABLE-LENGTH GROUP (ISO §2023:8.5.1.12; kb/Work PB204).
 /// <para>A fixed-length group crosses a CALL / INVOKE boundary as ONE string — its record image — because
-/// §2023:14.2.3 GR8 makes the formal "occupy the same storage area as the argument" and that storage has a fixed
+/// §2023:14.2.3 GR8: the formal "occupies the same storage area as the argument" and that storage has a fixed
 /// window. A VARIABLE-LENGTH group has no such window, so a flat string cannot be inverted: the receiver
 /// cannot tell where a dynamic member's content ends and the next fixed member begins. This carrier is the
 /// §2023:8.5.1.12 model made into a wire form, and nothing more:</para>
@@ -107,6 +107,53 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
         ElementsAt(i) ?? (Dyn(i).Length == 0 ? [] : throw new InvalidOperationException(
             $"internal error: component {i} of a variable-length group carrier is a table of variable-length elements "
             + "carried as characters, with no occurrence carriers (ISO §2023:14.6.9.2 over §2023:8.5.1.12.3)"));
+
+    // ── THE RECEIVING STORE OF ONE CARRIED COMPONENT (kb/Work PB2746) ─────────────────────────────────────────────
+    //
+    // A variable-length group receives a carrier in two lanes: a declared group's emitted FromVarImage, and a group of a
+    // cell-backed area (StorageCell.StoreVarGroupAt). Both store each component through the operations below, so the
+    // receiving rule of a dynamic-length item and the recreate-or-space-fill rule of a dynamic-capacity table are written
+    // once, here, and the lanes differ only in where the component lives (a field, or a slot of the cell).
+
+    /// <summary>The content a dynamic-length component receives from component <paramref name="i"/>: replaced and
+    /// truncated on the right at <paramref name="maxSize"/>, never padded (ISO §2023:8.5.1.10.4) — or, for a formal's
+    /// copy-in (<paramref name="storage"/>, kb/Work PB1937), the whole content, because the formal occupies the
+    /// argument's storage (§2023:14.2.3 GR8) and no member LIMIT applies to that store. <paramref name="national"/> decodes
+    /// a NATIONAL component's UTF-16BE image to its characters first (<see cref="NationalImage.FromStorage"/>), so
+    /// <paramref name="maxSize"/> counts POSITIONS and a store never cuts a position's pair (kb/Work PB3441); a receiver
+    /// that holds the image itself (a cell's slot) passes false and its maximum in image characters.</summary>
+    public string ReceivedDyn(int i, int maxSize, bool storage, bool national = false)
+    {
+        string carried = national ? NationalImage.FromStorage(Dyn(i)) : Dyn(i);
+        return storage ? carried : CobolDynString.Store(carried, maxSize);
+    }
+
+    /// <summary>Store component <paramref name="i"/> into the dynamic-capacity table <paramref name="table"/> of elements
+    /// <paramref name="elementWidth"/> image characters wide. A CARRIED component RECREATES the table from its occurrences
+    /// (ISO §2023:14.6.9.2; the capacity is the carried length over OUR element width, legitimate because
+    /// §2023:8.5.1.12.3 matches corresponding tables only "when the byte length of their elements is equal"). A component
+    /// the sender did not carry is in the receiving group's EXCESS part (kb/Work PB393): §2023:14.9.25.4 GR9b sends it to
+    /// §2023:14.6.9.4, where "the current capacity of the dynamic table is unaffected, and each element of the dynamic
+    /// table is space-filled" — in the element's own <paramref name="unit"/>, so a NATIONAL element holds the national
+    /// space (the pair 00, 20), never the byte 0x20 twice, which is U+2020 (kb/Work PB3441). <paramref name="store"/>
+    /// distributes one occurrence's image into a freshly seeded element.</summary>
+    public void StoreTableComponent<T>(int i, CobolDynTable<T> table, int elementWidth, int unit, Func<T, string, T> store)
+    {
+        if (HasDyn(i)) table.FromCurrentImage(Dyn(i), elementWidth, store);
+        else table.SpaceFillElements(SpacesFor(elementWidth, unit), store);
+    }
+
+    /// <summary>Store component <paramref name="i"/> — a NESTED component, a table whose elements are variable-length
+    /// groups (kb/Work PB2496) — into <paramref name="table"/>: carried, the table is RECREATED from the sender's
+    /// occurrence carriers, each stored into its element by <paramref name="store"/> (§2023:14.6.9.2: "Correspondingly
+    /// numbered elements are moved according to the rules of the MOVE statement"), the FROM minimum filled from the empty
+    /// carrier; not carried, it is in the GR9b excess part and §2023:14.6.9.4 space-fills each element at an unaffected
+    /// capacity — the empty carrier, which GR9b's own steps space-fill.</summary>
+    public void StoreGroupTableComponent<T>(int i, CobolDynTable<T> table, Func<T, CobolVarGroup, T> store)
+    {
+        if (HasDyn(i)) table.Recreate(ElementCarriersAt(i), Empty, store);
+        else table.SpaceFillElements(Empty, store);
+    }
 
     /// <summary>The window a NESTED variable-length group occupies inside this carrier:
     /// <paramref name="fixedWidth"/> character positions of <see cref="Fixed"/> starting at
@@ -266,7 +313,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// carrier of its record image in its own shape (<see cref="OfImage"/>), so it is either side of the pair:
     /// <list type="bullet">
     ///   <item>the fixed material between two corresponding items lands at the same relative position, fitted to the
-    ///     receiving shape's material there (the last run is §2023:14.8.2.2 rule 1's prefix: truncated or space-filled);</item>
+    ///     receiving shape's material there (the last run is §2023:14.8.2.2 SR1's prefix: truncated or space-filled);</item>
     ///   <item>a corresponding pair of components (dynamic-length items, dynamic-capacity tables) carries the content
     ///     whole;</item>
     ///   <item>a dynamic-capacity table opposite a fixed table: the fixed table's occurrences become the component, and a
@@ -283,7 +330,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     ///   "occupies the same storage area as the argument"), so a fixed table opposite its INITIALIZED dynamic-capacity table
     ///   shows each occurrence past the capacity as the table would hold it once a store there created it (§2023:8.5.1.9.3) —
     ///   §2023:8.5.1.9.5's "INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT" — where a MOVE's remaining elements are "space
-    ///   filled" (§2023:14.6.9.2 2)). The §2023:8.5.1.9.5 NOTE licenses the view ("functionally identical to one where the intermediate
+    ///   filled" (§2023:14.6.9.2 GR2)). The §2023:8.5.1.9.5 NOTE licenses the view ("functionally identical to one where the intermediate
     ///   occurrences are physically allocated and, if specified, initialized"), and <see cref="Overlay"/> recognises a store
     ///   by a difference from that same image (determination D-VGB). A table without the phrase states no creation (its
     ///   created content is "undefined") and shows the space fill, which no store of a numeric value matches.</item>
@@ -381,7 +428,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// through the formal reaches only the argument storage it overlays:
     /// <list type="bullet">
     ///   <item>each run of fixed material the formal covers replaces the argument's leading characters there, and the
-    ///     argument's material past it survives (the §2023:14.8.2.2 rule 1 prefix);</item>
+    ///     argument's material past it survives (the §2023:14.8.2.2 SR1 prefix);</item>
     ///   <item>a corresponding pair of components replaces the argument's component whole — both are variable, so the
     ///     formal's length or capacity IS the argument's;</item>
     ///   <item>a FIXED table of the formal opposite the argument's dynamic-capacity table is written OVER the argument's
@@ -736,146 +783,23 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
         }
     }
 
-    /// <summary>⛔ A FILE RECORD'S CONTIGUOUS IMAGE, DECOMPOSED — the READ / RETURN half of a variable-length
-    /// record (docs/CONFORMANCE.md §3 determination D-FRA; kb/Work PB981, PB1053). A WRITE sends the record "as
-    /// though it were in fact contiguous with its neighbors" (ISO §2023:8.5.1.11.2) — the group's <c>CurrentImage()</c>
-    /// — so the characters alone carry no marker of where a dynamic member ends. Two sources can say where:
-    /// <list type="bullet">
-    /// <item><paramref name="recorded"/> — the record's own EXTENT TABLE's lengths (<see cref="RecordExtents"/>,
-    /// D-FRA (v)), which the caller passes only after <see cref="RecordExtents.Describes"/> accepted it for THIS
-    /// record and layout: component k takes exactly the characters it had when the record was sent, so the split is
-    /// the exact inverse of the composer for every layout, however many components it has;</item>
-    /// <item>otherwise the ONE TAKE STEP (<see cref="ContiguousTake"/>): walking the components left to right, each
-    /// takes as many whole units (one character of a dynamic-length item, one element of a dynamic-capacity table)
-    /// as the record holds beyond the FIXED material still to come, up to its maximum — exact for a record with ONE
-    /// variable-length member, wherever it sits; with several, the EARLIER component takes the excess (the
-    /// determination's reading for a record that carries no extent table).</item>
-    /// </list>
-    /// The fixed material then lands at its own positions.
-    /// <para><paramref name="fixedForm"/> marks the record as the FIXED FORM a file of fixed-length records holds
-    /// (<see cref="CobolContiguousLayout.ToFixedForm"/>, D-FRA (vi)): every member filled its field to its maximum,
-    /// so the take step finds each at that width, and each then drops the space padding.</para>
-    /// <para><paramref name="fixedAt"/>[k] is component k's offset in the FIXED run (the §2023:8.5.1.12.3
-    /// zero-length accounting <see cref="Fixed"/> uses), <paramref name="unit"/>[k] its unit width in
-    /// characters, <paramref name="maxUnits"/>[k] its maximum size in units (§2023:8.5.1.10.1's maximum size / the
-    /// table's maximum capacity). A record SHORTER than the fixed run leaves every component empty and the
-    /// fixed run short — <c>FromVarImage</c> space-fills it, as §2023:14.9.30.4 GR15 fills a short line. A recorded
-    /// component longer than the receiving item's maximum is carried whole here and truncated on the right by
-    /// the item's own receiving store (§2023:8.5.1.10.4 — "If the maximum length is reached, the value is truncated on
-    /// the right as necessary").</para>
-    /// <para><paramref name="spaceUnit"/>[k] is the image characters of one position of component k's SPACE - one for an
-    /// alphanumeric item (and every component when null), two for a national item, whose space is the national space the
-    /// fixed form pads it with (<see cref="SpacesFor"/>) and drops (<see cref="TrimTrailingSpaces"/>; kb/Work PB3441).</para></summary>
-    public static CobolVarGroup FromContiguous(string record, int fixedTotal, IReadOnlyList<int> fixedAt,
-        IReadOnlyList<int> unit, IReadOnlyList<long> maxUnits, IReadOnlyList<int>? recorded = null,
-        bool fixedForm = false, IReadOnlyList<CobolDynStructure?>? structure = null, IReadOnlyList<int>? spaceUnit = null)
-    {
-        var dyn = new string[fixedAt.Count];
-        var fixedRun = new System.Text.StringBuilder(fixedTotal);
-        long excess = Math.Max(0, record.Length - fixedTotal);
-        int pos = 0, fpos = 0;
-        for (int k = 0; k < dyn.Length; k++)
-        {
-            int lead = fixedAt[k] - fpos;
-            fixedRun.Append(Slice(record, pos, lead));
-            pos += lead;
-            fpos = fixedAt[k];
-            int take = ComponentTake(k, record, pos, ref excess, recorded, fixedForm, unit[k], maxUnits[k], structure, out string? data);
-            dyn[k] = data ?? Slice(record, pos, take);
-            pos += take;
-            // THE FIXED FORM (D-FRA (vi); CobolContiguousLayout.ToFixedForm): the member filled its whole field, and
-            // a space in a fixed-size field is padding, never data. ISO's own LINE SEQUENTIAL record does the same
-            // (§2023:14.9.51.4 GR21 — spaces to the right of the rightmost non-space are not transferred). Every component
-            // of a FILE record is a dynamic-length ELEMENTARY item — a dynamic-capacity table "may be defined in any
-            // place, other than the file section" (§2023:8.5.1.9.1 3), COBOL1526 — so the trim never meets a table whose
-            // blank elements are data; `fixedForm` is passed for a file record and nothing else. A STRUCTURED
-            // component (§2023:12.3.7.4 GR18/GR19) is never trimmed: its length field or delimiter says where its data ends,
-            // so a trailing space is data, not padding (`data` is non-null for it).
-            if (fixedForm && data is null) dyn[k] = TrimTrailingSpaces(dyn[k], spaceUnit?[k] ?? 1);
-        }
-        fixedRun.Append(Slice(record, pos, fixedTotal - fpos));
-        return new CobolVarGroup(fixedRun.ToString(), dyn);
-    }
-
-    /// <summary>⛔ THE ONE STEP OF THE RECORD WALK (kb/Work PB981, PB1025, PB1094): how many characters component
-    /// <paramref name="k"/> occupies in <paramref name="record"/> at <paramref name="pos"/>, and — for a component
-    /// laid out by a DYNAMIC LENGTH STRUCTURE (<paramref name="structure"/>[k], §2023:12.3.7.4 GR18/GR19) — its DATA in
-    /// <paramref name="data"/> (null for a plain component, whose data IS the characters). Three sources, in order:
-    /// the record's own extent table (<paramref name="recorded"/>); for a structured component in the fixed form of a
-    /// fixed-length file, its whole maximum extent; for one with no table, the structure itself
-    /// (<see cref="CobolDynStructure.TakeAt"/>); and for a plain component with no table the take step
-    /// (<see cref="ContiguousTake"/>), which leaves the later STRUCTURED components their minimum (their length field
-    /// and delimiter) so the earlier plain one cannot swallow them. <see cref="FromContiguous"/> and
-    /// <see cref="CobolContiguousLayout.Position"/> both walk with it, so a key located after a dynamic member lands
-    /// exactly where the decomposition puts that member's end. <paramref name="excess"/> is the record's length beyond
-    /// its fixed run, less what earlier components took; this charges it.</summary>
-    internal static int ComponentTake(int k, string record, int pos, ref long excess, IReadOnlyList<int>? recorded,
-        bool fixedForm, int unit, long maxUnits, IReadOnlyList<CobolDynStructure?>? structure, out string? data)
-    {
-        data = null;
-        var st = structure?[k];
-        int take;
-        if (recorded is not null)
-        {
-            take = recorded[k];
-            if (st is not null) data = st.ContentOf(Slice(record, pos, take));
-        }
-        else if (st is not null)
-        {
-            if (fixedForm)
-            {
-                take = (int)Math.Min(int.MaxValue, st.Overhead + (unit <= 0 ? 0 : maxUnits * unit));
-                data = st.ContentOf(Slice(record, pos, take));
-                take = Math.Min(take, Math.Max(0, record.Length - pos));
-            }
-            else take = st.TakeAt(record, pos, out data);
-            excess -= take;
-        }
-        else
-        {
-            long later = 0;
-            if (structure is not null)
-                for (int j = k + 1; j < structure.Count; j++) later += structure[j]?.Overhead ?? 0;
-            long available = Math.Max(0, excess - later);
-            take = ContiguousTake(ref available, unit, maxUnits);
-            excess -= take;
-        }
-        return take;
-    }
-
-    /// <summary>⛔ THE ONE TAKE STEP of a contiguous record image (kb/Work PB981, PB1025): how many characters the
-    /// next variable-length component takes — whole units of <paramref name="unit"/> characters, as many as the
-    /// remaining <paramref name="excess"/> (the record's length beyond its FIXED run, less what earlier components
-    /// took) holds, up to <paramref name="maxUnits"/> — charged to <paramref name="excess"/>.
-    /// <see cref="ComponentTake"/> asks it for a plain component.</summary>
-    internal static int ContiguousTake(ref long excess, int unit, long maxUnits)
-    {
-        long units = unit <= 0 ? 0 : Math.Min(excess / unit, maxUnits);
-        int take = (int)(units * unit);
-        excess -= take;
-        return take;
-    }
-
-    private static string Slice(string s, int at, int length) =>
-        at >= s.Length || length <= 0 ? "" : s.Substring(at, Math.Min(length, s.Length - at));
-
     /// <summary>⛔ THE SPACE OF A FIXED-FORM FIELD, in the unit of the item's data (kb/Work PB3441): <paramref name="chars"/>
     /// image characters of padding for a component whose character positions occupy <paramref name="unit"/> image
     /// characters each. A national position's space is the national space, the UTF-16BE pair (00, 20), never the byte 0x20
     /// twice (that pair is U+2020), so a national member is padded and trimmed in WHOLE POSITIONS exactly as an
     /// alphanumeric one is in characters.</summary>
     internal static string SpacesFor(long chars, int unit) =>
-        unit == CobolBits.BytesPerNational
-            ? CobolBits.NatBytes(new string(' ', (int)Math.Min(int.MaxValue / unit, chars / unit)))
+        unit == NationalImage.BytesPerNational
+            ? NationalImage.Bytes(new string(' ', (int)Math.Min(int.MaxValue / unit, chars / unit)))
             : new string(' ', (int)Math.Min(int.MaxValue, chars));
 
     /// <summary>The inverse of <see cref="SpacesFor"/>: <paramref name="data"/> without the trailing spaces of its own
     /// unit, whole positions at a time (a national position is a space only as the whole pair).</summary>
     internal static string TrimTrailingSpaces(string data, int unit)
     {
-        if (unit != CobolBits.BytesPerNational) return data.TrimEnd(' ');
+        if (unit != NationalImage.BytesPerNational) return data.TrimEnd(' ');
         if (data.Length % unit != 0) return data;   // not whole positions: no position of it is padding
-        string space = CobolBits.NatBytes(" ");
+        string space = NationalImage.Bytes(" ");
         int end = data.Length;
         while (end >= unit && string.CompareOrdinal(data, end - unit, space, 0, unit) == 0) end -= unit;
         return data[..end];

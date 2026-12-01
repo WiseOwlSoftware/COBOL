@@ -3,16 +3,19 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Validation;
+namespace WiseOwl.Cobol.Compiler.Binding.Validation;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
 /// ⛔ THE FORMAT-2 <c>SEARCH ALL</c> OPERAND MODEL and the seven syntax rules written over it (ISO §2023:14.9.37.3
@@ -37,8 +40,8 @@ using WiseOwl.Cobol.Runtime;
 /// lets the diagnostic quote the rule; an ANTLR rule tightened to the printed format could only report an
 /// unexpected token. A WHEN whose shape is not Format 2 at all is reported through the EXISTING
 /// <see cref="StatementValidation.RejectStatementOperand"/> (COBOL1757 — "an operand a statement's own syntax
-/// rules or general format do not admit"), never a fourth code; a PARENTHESIZED condition is unwrapped silently,
-/// so the SR screens still apply to what is inside it.</para>
+/// rules or general format do not admit"), never a fourth code; a PARENTHESIZED condition is refused the same way,
+/// because the printed Format 2 has no parenthesis in its WHEN or AND phrase (kb/Work PB5773).</para>
 /// <para>⛔ SR8 AND SR9 ARE RULES ABOUT THE SUBSCRIPT AS WRITTEN — "shall be subscripted by the first index-name
 /// associated with identifier-1 … The index-name subscript shall not be followed by a '+' or a '–'" — which the
 /// rendered C# index expression has already erased (an index-name and an integer item of the same value render
@@ -51,10 +54,12 @@ using WiseOwl.Cobol.Runtime;
 internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolver refs, StatementValidation validation,
                                               ConditionBinder conditions)
 {
-    /// <summary>The edition that first states the two subscript sentences of Format 2 (§2002:14.8.34.2 SR6 and SR7): the
+    /// <summary>Whether the edition in force states the two subscript sentences of Format 2 (§2002:14.8.34.2 SR6 and SR7): the
     /// index-name subscript "shall not be followed by a '+' or a '–'" and a condition-name "shall be subscripted by the first
-    /// index-name"; §1985:VI.6.22.3 SR4 has neither (kb/Work PB5193).</summary>
-    private const int FirstEditionWithSubscriptSentences = 2002;
+    /// index-name"; §1985:VI.6.22.3 SR4 has neither (kb/Work PB5193). The edition edge is the one behaviour table's
+    /// (<see cref="DialectBehavior.SearchAllKeySubscriptSentences"/>, VCR row 7.91; kb/Work PB5530).</summary>
+    private bool SubscriptSentencesApply =>
+        DialectBehaviors.IsActive(DialectBehavior.SearchAllKeySubscriptSentences, data.Edition.DialectLevel);
 
     /// <summary>Screen one <c>SEARCH ALL</c> against ISO §2023:14.9.37.3 SR7–SR13. Pure in the check-catalog sense:
     /// every verdict is reported to the ONE sink and the caller's bind is unaffected (a Format-2 violation is the
@@ -73,9 +78,11 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         if (keys is null || keys.Count == 0)
         {
             data.Edition.Error(DiagnosticCatalog.SearchAllTableNoKeyPhrase,
-                $"SEARCH ALL '{table.CobolName}': the OCCURS clause associated with identifier-1 shall contain "
-                + "the KEY phrase (ISO §2023:14.9.37.3 SR7). Declare ASCENDING/DESCENDING KEY on the OCCURS clause, or "
-                + "use the serial SEARCH (Format 1), whose WHEN admits any conditional expression (SR6).");
+                $"SEARCH ALL '{table.CobolName}': "
+                + data.Edition.Edition.Cite("\"The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause\"",
+                        "the OCCURS clause associated with identifier-1 shall contain the KEY phrase")
+                + $" ({Rule("SR7")}). Declare ASCENDING/DESCENDING KEY on the OCCURS clause, or "
+                + $"use the serial SEARCH (Format 1), whose WHEN admits any conditional expression ({Rule("SR6")}).");
             return false;
         }
 
@@ -92,11 +99,11 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var conjuncts = new List<Core.ComparisonExpressionContext>();
         if (!TryConjuncts(cond, conjuncts, out string? why))
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {DataBinder.WrittenText(cond)} — the Format-2 WHEN phrase "
+                $"SEARCH ALL '{table.CobolName}' WHEN {WrittenSource.Of(cond)} — the Format-2 WHEN phrase "
                 + "is `data-name-1 IS EQUAL TO {identifier-3 | literal-1 | arithmetic-expression-1}` or a "
-                + $"bare condition-name, repeated with AND (ISO §2023:14.9.37.2 Format 2); this WHEN specifies "
+                + $"bare condition-name, repeated with AND ({Format2}); this WHEN specifies "
                 + $"{why}. The serial SEARCH (Format 1) is the form whose WHEN takes any conditional "
-                + "expression (§2023:14.9.37.3 SR6).");
+                + $"expression ({Rule("SR6")}).");
         bool ok = true;
         foreach (var ce in conjuncts)
             ok &= CheckConjunct(ce, table, keys, keyItems, firstIndex, referenced);
@@ -109,9 +116,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// <summary>Decompose a WHEN's <c>condition</c> into the Format-2 conjuncts — the <c>WHEN …</c> operand and
     /// every repetition of the <c>AND …</c> phrase. False, with <paramref name="why"/> naming the construct, for
     /// any shape the printed Format 2 does not admit: OR, XOR, NOT, an abbreviated combined relation (§2023:8.8.4.12 —
-    /// Format 2 writes data-name-2 out in full in every AND phrase), or a boolean condition. A PARENTHESIZED
-    /// condition is unwrapped silently: whether Format 2 admits parentheses at all is a question about its general
-    /// format, and unwrapping keeps the SR7–SR13 screens applying to what is inside.</summary>
+    /// Format 2 writes data-name-2 out in full in every AND phrase), a boolean condition, or a PARENTHESIZED
+    /// condition (the WHEN and AND braces of §2023:14.9.37.2 Format 2 print no parenthesis; only Format 1's condition-1
+    /// "may be any conditional expression", §2023:14.9.37.3 SR6; kb/Work PB5773).</summary>
     private static bool TryConjuncts(Core.ConditionContext cond, List<Core.ComparisonExpressionContext> into,
                                      out string? why)
     {
@@ -149,7 +156,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // rule, tested through its own context accessor — not a token-type match over a stream. A function
         // argument list's '(' (FNARG_LPAREN, ISO §2023:8.4.3.2.3 SR6) belongs to the separate functionCall rule and
         // can never be this node's paren, so there is no twin to consider here.
-        if (p.LPAREN() is not null && p.condition() is { } inner) return TryConjuncts(inner, into, out why);
+        // Format 2 prints no parenthesis in its WHEN or AND phrase (§2023:14.9.37.2; §1985:VI.6.22.2): refuse it.
+        if (p.LPAREN() is not null && p.condition() is not null)
+        { why = "a parenthesized condition"; return false; }
         if (p.booleanExpression().Length > 0 || p.booleanLiteral() is not null)
         { why = "a boolean condition"; return false; }
         if (p.comparisonExpression() is not { } ce) { why = "a condition Format 2 does not print"; return false; }
@@ -169,10 +178,10 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     {
         if (ShapeViolation(ce) is { } shape)
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {DataBinder.WrittenText(ce)} — the Format-2 WHEN phrase is "
+                $"SEARCH ALL '{table.CobolName}' WHEN {WrittenSource.Of(ce)} — the Format-2 WHEN phrase is "
                 + "`data-name-1 IS EQUAL TO {identifier-3 | literal-1 | arithmetic-expression-1}` or a bare "
-                + $"condition-name (ISO §2023:14.9.37.2 Format 2); this operand specifies {shape}. The serial SEARCH "
-                + "(Format 1) is the form whose WHEN takes any conditional expression (§2023:14.9.37.3 SR6).");
+                + $"condition-name ({Format2}); this operand specifies {shape}. The serial SEARCH "
+                + $"(Format 1) is the form whose WHEN takes any conditional expression ({Rule("SR6")}).");
 
         var ops = ce.comparisonOperand();
         if (ops.Length == 0) return true;   // an error node — every comparisonExpression alternative has one
@@ -195,18 +204,16 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var op = ce.comparisonOperator();
         return IsEqualTo(op)
             ? null
-            : $"the relational operator '{op?.GetText() ?? "?"}' where Format 2 prints IS EQUAL TO";
+            : $"the relational operator '{WrittenSource.Of(op, "?")}' where Format 2 prints IS EQUAL TO";
     }
 
     /// <summary>The "equal to" relational operator of ISO §2023:8.8.4.2.2, in any of its spellings — the ONE operator
-    /// Format 2's general format prints (<c>IS EQUAL TO</c> and <c>IS =</c>). Every other cell of the operator
-    /// table, and every negated form, is excluded BY NAME rather than by absence, so a new operator alternative in
-    /// the grammar cannot silently become "equality" here.</summary>
+    /// Format 2's general format prints (<c>IS EQUAL TO</c> and <c>IS =</c>). The relation is read by
+    /// <see cref="RelationalOperators.Of"/>, the one fold of a written relational operator (kb/Work PB6334), which is
+    /// total over the grammar's alternatives and throws on any other: a new operator alternative cannot silently
+    /// become "equality" here.</summary>
     private static bool IsEqualTo(Core.ComparisonOperatorContext? op) =>
-        op is not null && op.NOT() is null
-        && op.GREATER() is null && op.LESS() is null && op.NOTEQUAL() is null
-        && op.LT() is null && op.GT() is null && op.LTEQUAL() is null && op.GTEQUAL() is null
-        && (op.EQUALS() is not null || op.EQUAL() is not null);
+        op is not null && RelationalOperators.Of(op) == RelationalOperator.Equal;
 
     /// <summary>SR8 (with SR12's data-name arm) — data-name-1 / data-name-2: referenced in the KEY phrase, and
     /// subscripted by the first index-name of identifier-1 with no '+' or '–' after it.</summary>
@@ -215,9 +222,12 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                               string firstIndex, bool[] referenced)
     {
         if (SoleDataReference(operand) is not { } dref)
-            return Key(table, $"the WHEN phrase's receiving operand '{DataBinder.WrittenText(operand)}' is not a data-name; "
-                + "data-name-1 and all repetitions of data-name-2 \"shall be … referenced in the KEY phrase in "
-                + "the OCCURS clause associated with identifier-1\" (ISO §2023:14.9.37.3 SR8)");
+            return Key(table, $"the WHEN phrase's receiving operand '{WrittenSource.Of(operand)}' is not a data-name; "
+                + data.Edition.Edition.Cite("each data-name-1, data-name-2 \"must be referenced in the KEY IS phrase in the OCCURS clause "
+                        + "referenced by identifier-1\"",
+                        "data-name-1 and all repetitions of data-name-2 \"shall be … referenced in the KEY phrase in "
+                        + "the OCCURS clause associated with identifier-1\"")
+                + $" ({Rule("SR8")})");
 
         var item = refs.Probe(dref)?.Item;
         int pos = KeyPositionOf(item, keyItems);
@@ -230,23 +240,25 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // prints condition-name-1 as an alternative to the whole comparison, so `WHEN cond-name (IX) = 05` is a
         // shape the format does not print. Without this arm it drew SR8's "not referenced in the KEY phrase",
         // which sends a reader looking for a KEY phrase edit that would not help. A level-88 that a NEARER data item of
-        // the spelling hides is not what the operand names (ISO §2023:8.4.6.2.1 3) a), kb/Work PB4219 review R1-1): the
+        // the spelling hides is not what the operand names (ISO §2023:8.4.6.2.1 GR3a, kb/Work PB4219 review R1-1): the
         // operand is that data item, and SR8 is its verdict.
-        string word = ReferenceResolver.WrittenWordOf(dref) ?? "";   // a register names no condition-name (kb/Work PB4154)
         if (item is null
-            && data.Symbols.TryResolveCondition(word, data.ActiveScope, out var cn)
-            && cn.Count > 0
-            && !data.ConditionNameHiddenByNearerDataItem(word, ConditionBinder.QualifiersOf(dref), data.ActiveScope)
-            && data.ConditionNameHiddenByNearerNonDataName(word, ConditionBinder.QualifiersOf(dref), data.ActiveScope) is null)
+            && WrittenQualifiedName.Of(dref) is { } written   // a register names no condition-name (kb/Work PB4154)
+            && data.Symbols.DeclaresConditionName(written)
+            && !data.Symbols.ConditionNameHiddenByNearerDataItem(written)
+            && data.Symbols.Declared.ConditionNameHiddenByNearerNonDataName(written.Name, written.QualifierWords, data.ActiveScope) is null)
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {DataBinder.WrittenText(dref)} … — '{word}' is a "
+                $"SEARCH ALL '{table.CobolName}' WHEN {WrittenSource.Of(dref)} … — '{written.Name}' is a "
                 + "condition-name, and Format 2 prints condition-name-1 as an ALTERNATIVE to the whole "
-                + "`data-name-1 IS EQUAL TO …` comparison, never as its receiving operand (ISO §2023:14.9.37.2 "
-                + $"Format 2). Write `WHEN {DataBinder.WrittenText(dref)}` alone, or compare the key data-name itself.");
+                + $"`data-name-1 IS EQUAL TO …` comparison, never as its receiving operand ({Format2}). "
+                + $"Write `WHEN {WrittenSource.Of(dref)}` alone, or compare the key data-name itself.");
         if (pos < 0)
-            return Key(table, $"'{DataBinder.WrittenText(dref)}' is not referenced in the KEY phrase of the OCCURS clause "
-                + $"associated with '{table.CobolName}' — data-name-1 and all repetitions of data-name-2 \"shall "
-                + $"be referenced in the KEY phrase\" (ISO §2023:14.9.37.3 SR8). The KEY phrase declares {KeyList(keys)}.");
+            return Key(table, $"'{WrittenSource.Of(dref)}' is not referenced in the KEY phrase of the OCCURS clause "
+                + $"associated with '{table.CobolName}' — "
+                + data.Edition.Edition.Cite("each data-name-1, data-name-2 \"must be referenced in the KEY IS phrase in the OCCURS clause "
+                        + "referenced by identifier-1\"",
+                        "data-name-1 and all repetitions of data-name-2 \"shall be referenced in the KEY phrase\"")
+                + $" ({Rule("SR8")}). The KEY phrase declares {KeyList(keys)}.");
         referenced[pos] = true;
 
         // §2023:14.9.37.2 Format 2 prints data-name-1 / data-name-2, and §2023:8.4.3.3.3's NOTE says "where data-name-n is used
@@ -260,8 +272,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // SR12 — "Data-name-1, data-name-2, identifier-3, or identifier-4 shall not specify a variable-length
         // group." The predicate is the ONE VariableLengthCompatibility module (§2023:8.5.1.12), never a second walk.
         if (VariableLengthCompatibility.IsVariableLength(item!))
-            ok &= Key(table, $"'{DataBinder.WrittenText(dref)}' specifies a variable-length group; data-name-1 and data-name-2 "
-                + "\"shall not specify a variable-length group\" (ISO §2023:14.9.37.3 SR12)");
+            ok &= Key(table, $"'{WrittenSource.Of(dref)}' specifies a variable-length group; data-name-1 and data-name-2 "
+                + $"\"shall not specify a variable-length group\" ({Rule("SR12")})");
         return ok;
     }
 
@@ -272,18 +284,27 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                                         string firstIndex, bool[] referenced)
     {
         if (SoleDataReference(operand) is not { } dref)
+        {
+            // A condition-name in parentheses reads as a grouped arithmetic operand, and it is the parenthesis Format 2
+            // does not print (§2023:14.9.37.2), so say that rather than that no condition-name was written (kb/Work PB5773).
+            string written = WrittenSource.Of(operand);
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {DataBinder.WrittenText(operand)} — a WHEN phrase written without a "
-                + "relational operator is Format 2's condition-name-1 alternative, and this operand is not a "
-                + "condition-name (ISO §2023:14.9.37.2 Format 2)");
+                $"SEARCH ALL '{table.CobolName}' WHEN {written} — a WHEN phrase written without a "
+                + "relational operator is Format 2's condition-name-1 alternative, and this operand is "
+                + (written.StartsWith('(')
+                    ? "a parenthesized operand, where Format 2 prints a bare condition-name"
+                    : "not a condition-name")
+                + $" ({Format2})");
+        }
 
         // WrittenWordOf: a counter register's cobolWord() is its QUALIFIER, so `WHEN LINAGE-COUNTER OF F` would name F (kb/Work PB4154, PB4947).
-        string name = ReferenceResolver.WrittenWordOf(dref) ?? DataBinder.WrittenText(dref);
-        if (!data.Symbols.TryResolveCondition(name, data.ActiveScope, out var conds) || conds.Count == 0)
+        var reference = WrittenQualifiedName.Of(dref);
+        string name = reference?.Name ?? WrittenSource.Of(dref);
+        if (reference is not { } conditionName || !data.Symbols.DeclaresConditionName(conditionName))
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {DataBinder.WrittenText(operand)} — '{name}' is not a condition-name, and "
+                $"SEARCH ALL '{table.CobolName}' WHEN {WrittenSource.Of(operand)} — '{name}' is not a condition-name, and "
                 + "a WHEN phrase written without a relational operator is Format 2's condition-name-1 alternative "
-                + "(ISO §2023:14.9.37.2 Format 2). Write `data-name-1 IS EQUAL TO …` to compare a key.");
+                + $"({Format2}). Write `data-name-1 IS EQUAL TO …` to compare a key.");
 
         // ⛔ WHICH level-88 THIS REFERENCE NAMES IS §2023:8.4.2.2 FORMAT 2's QUESTION, AND IT IS ANSWERED IN ONE PLACE
         // (kb/Work PB443). This used to pick `conds.FirstOrDefault(c => IsWithin(c.Parent, table)) ?? conds[0]` —
@@ -295,7 +316,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // violation in `WHEN CN OF K2 (IX)` went unreported. One reference, one resolution.
         // A declared condition-name the written reference does not reach is the CONDITION binder's verdict, given once
         // per reference by its one wording (kb/Work PB4226): a misqualified condition-name, or — when a report entry or a
-        // data item of a NEARER source element is the referenced item (ISO §2023:8.4.6.2.1 3) a)) — the report-item refusal or
+        // data item of a NEARER source element is the referenced item (ISO §2023:8.4.6.2.1 GR3a) — the report-item refusal or
         // the "names a data item, not a condition-name" verdict (kb/Work PB4219 review R1-1). For a report entry or a
         // misqualified name the bind's bare-operand analysis has already asked it; asking again here reports nothing
         // twice. For a nearer data item the bare operand is the data item's (kb/Work PB4433), so this call is the first
@@ -313,8 +334,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         if (cond.Values.Count != 1 || cond.Values[0].High is not null)
             ok &= Key(table, $"the condition-name '{name}' is defined with "
                 + (cond.Values.Count != 1 ? $"{cond.Values.Count} values" : "a THRU range")
-                + "; all referenced condition-names \"shall be defined as having only a single value\" "
-                + "(ISO §2023:14.9.37.3 SR9)");
+                + "; all referenced condition-names "
+                + data.Edition.Edition.Cite("\"must be defined as having only a single value\"", "\"shall be defined as having only a single value\"")
+                + $" ({Rule("SR9")})");
 
         // SR9 third clause — "The data-name associated with each condition-name shall be specified in the KEY
         // phrase in the OCCURS clause associated with identifier-1."
@@ -322,16 +344,18 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         if (pos < 0)
         {
             Key(table, $"the condition-name '{name}' is defined on '{cond.Parent.CobolName}', which is not "
-                + $"specified in the KEY phrase of the OCCURS clause associated with '{table.CobolName}' — \"the "
-                + "data-name associated with each condition-name shall be specified in the KEY phrase\" "
-                + $"(ISO §2023:14.9.37.3 SR9). The KEY phrase declares {KeyList(keys)}.");
+                + $"specified in the KEY phrase of the OCCURS clause associated with '{table.CobolName}' — "
+                + data.Edition.Edition.Cite("\"The data-name associated with a condition-name must appear in the KEY IS phrase in the OCCURS "
+                        + "clause referenced by identifier-1\"",
+                        "\"the data-name associated with each condition-name shall be specified in the KEY phrase\"")
+                + $" ({Rule("SR9")}). The KEY phrase declares {KeyList(keys)}.");
             return false;
         }
         referenced[pos] = true;
 
         // §1985:VI.6.22.3 SR4 puts no subscript rule on a condition-name (only on data-name-1 / data-name-2); the
         // requirement that it be subscripted by the first index-name is §2002:14.8.34.2 SR7 and §2023:14.9.37.3 SR9.
-        return (data.Edition.DialectLevel < FirstEditionWithSubscriptSentences || CheckKeySubscript(dref, cond.Parent, table, firstIndex, "SR9")) && ok;
+        return (!SubscriptSentencesApply || CheckKeySubscript(dref, cond.Parent, table, firstIndex, "SR9")) && ok;
     }
 
     /// <summary>SR10 (with SR12's identifier arm and SR13) — identifier-3 / identifier-4, the identifiers inside
@@ -345,8 +369,10 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // asked of the diagnostic-free fold so ConcatFolder's own reporting does not run a second time here.
         if (operand.valueOperand()?.nonNumericLiteral() is { } nn)
             return !IsZeroLengthLiteral(nn) || Sending(table,
-                $"the sending operand {nn.GetText()} is a zero-length literal; \"neither literal-1 nor literal-2 "
-                + "shall be zero-length literals\" (ISO §2023:14.9.37.3 SR13)");
+                $"the sending operand {WrittenSource.Of(nn)} is a zero-length literal; "
+                + data.Edition.Edition.Cite(
+                    "a nonnumeric literal has \"1 through 160 characters in length\", so none is zero-length (§1985:IV.4.2.2.2.1)",
+                    $"\"neither literal-1 nor literal-2 shall be zero-length literals\" ({Rule("SR13")})"));
 
         if (operand.valueOperand()?.arithmeticExpression() is not { } ae) return true;
         if (SoleDataReference(ae) is { } sole)
@@ -358,8 +384,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             // SR12's identifier arm — only a SOLE identifier is identifier-3/-4; the identifiers INSIDE an
             // arithmetic expression are named by SR10 alone and SR12 does not reach them.
             if (item is { } si && VariableLengthCompatibility.IsVariableLength(si))
-                ok &= Sending(table, $"'{sole.GetText()}' specifies a variable-length group; identifier-3 and "
-                    + "identifier-4 \"shall not specify a variable-length group\" (ISO §2023:14.9.37.3 SR12)");
+                ok &= Sending(table, $"'{WrittenSource.Of(sole)}' specifies a variable-length group; identifier-3 and "
+                    + $"identifier-4 \"shall not specify a variable-length group\" ({Rule("SR12")})");
             return ok;
         }
         // arithmetic-expression-1 / -2: SR10 names "identifiers specified in" it, so EVERY data reference the
@@ -381,16 +407,13 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     {
         bool ok = true;
         if (KeyPositionOf(item, keyItems) >= 0)
-            ok &= Sending(table, $"the sending operand '{DataBinder.WrittenText(dref)}' is referenced in the KEY phrase of the "
-                + $"OCCURS clause associated with '{table.CobolName}'; {role} \"shall be neither referenced in "
-                + "the KEY phrase of the OCCURS clause associated with identifier-1 nor subscripted by the first "
-                + "index-name associated with identifier-1\" (ISO §2023:14.9.37.3 SR10)");
+            ok &= Sending(table, $"the sending operand '{WrittenSource.Of(dref)}' is referenced in the KEY phrase of the "
+                + $"OCCURS clause associated with '{table.CobolName}'; {role} {Sr10Words} ({Rule("SR10")})");
         if (table.Indexes.Count > 0 && refs.Subscripts.SubscriptNamesIndex(dref, table.Indexes[0]))
-            ok &= Sending(table, $"the sending operand '{DataBinder.WrittenText(dref)}' is subscripted by '{firstIndex}', the "
-                + $"first index-name associated with '{table.CobolName}'; {role} \"shall be neither referenced "
-                + "in the KEY phrase of the OCCURS clause associated with identifier-1 nor subscripted by the "
-                + "first index-name associated with identifier-1\" (ISO §2023:14.9.37.3 SR10) — the search varies that "
-                + "index, so such an operand moves with the probe instead of being compared against it");
+            ok &= Sending(table, $"the sending operand '{WrittenSource.Of(dref)}' is subscripted by '{firstIndex}', the "
+                + $"first index-name associated with '{table.CobolName}'; {role} {Sr10Words} ({Rule("SR10")}) — "
+                + "the search varies that index, so such an operand moves with the probe instead of being compared "
+                + "against it");
         return ok;
     }
 
@@ -406,10 +429,13 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         for (int i = 0; i < last; i++)
             if (!referenced[i])
                 ok &= Key(table, $"the WHEN phrase references the key '{keys[last].Written}' but not the more "
-                    + $"significant key '{keys[i].Written}' that precedes it in the KEY phrase; when a key is "
-                    + "referenced, \"all preceding data-names in that KEY phrase or their associated "
-                    + "condition-names shall also be referenced\" (ISO §2023:14.9.37.3 SR11). The KEY phrase declares "
-                    + $"{KeyList(keys)}, in descending order of significance (§2023:13.18.38.4 GR3).");
+                    + $"significant key '{keys[i].Written}' that precedes it in the KEY phrase; when a key is referenced, "
+                    + data.Edition.Edition.Cite("\"all preceding data-names in the KEY IS phrase in the OCCURS clause referenced by identifier-1 "
+                            + "or their associated condition-names must also be referenced\"",
+                            "\"all preceding data-names in that KEY phrase or their associated condition-names shall also "
+                            + "be referenced\"")
+                    + $" ({Rule("SR11")}). The KEY phrase declares {KeyList(keys)}, in descending order of "
+                    + $"significance ({KeyOrderRule}).");
         return ok;
     }
 
@@ -425,16 +451,40 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         return -1;
     }
 
-    /// <summary>The citation of the subscript rule in force at the edition being compiled (kb/Work PB5193; the mismatch
-    /// kb/Work PB5352 closed for the file rules): the 2023 text's SR8 (a key) and SR9 (a condition-name) are SR6 and SR7
-    /// of §2002:14.8.34.2 and of §2014:14.9.34.2, and §1985:VI.6.22.3 SR4 states the key rule alone.</summary>
-    private string SubscriptRuleCite(string rule2023) => data.Edition.DialectLevel switch
+    /// <summary>⛔ THE RULE OF THE EDITION IN FORCE for a syntax rule of SEARCH Format 2, named by its 2023 number
+    /// (kb/Work PB4950, PB5530; the subscript arm was kb/Work PB5193's). The 2023 text's SR6 to SR11 are SR4 to SR9 of
+    /// §2002:14.8.34.2 and of §2014:14.9.34.2; its SR12 and SR13 begin in 2014 (§2014:14.9.34.2 SR10 and SR11), so at 85 and
+    /// 2002 those two cite the edition where they begin. The 1985 text holds Format 2's rules in three: §1985:VI.6.22.3 SR1
+    /// (the KEY IS phrase), SR3 (Format 1's any conditional expression) and SR4 (every rule on the WHEN phrase's operands,
+    /// its unnumbered last paragraph included). Each locator was checked with <c>cite.py --check</c>. The citation comes back
+    /// as a message prints it, through <see cref="EditionInfo.CiteRule"/> (ISO before a 2002, 2014 or 2023 rule, the bare
+    /// 1985 one; kb/Work PB6013), as do <see cref="Format2"/> and <see cref="KeyOrderRule"/>: no message of this file designates
+    /// a citation itself, so none can print one bare or doubly designated (kb/Work PB5530).</summary>
+    private string Rule(string sr2023)
     {
-        >= 2023 => $"ISO §2023:14.9.37.3 {rule2023}",
-        >= 2014 => $"ISO §2014:14.9.34.2 {(rule2023 == "SR8" ? "SR6" : "SR7")}",
-        >= 2002 => $"ISO §2002:14.8.34.2 {(rule2023 == "SR8" ? "SR6" : "SR7")}",
-        _ => "ISO §1985:VI.6.22.3 SR4",
-    };
+        int n = int.Parse(sr2023.AsSpan(2), System.Globalization.CultureInfo.InvariantCulture);
+        string y2014 = $"§2014:14.9.34.2 SR{n - 2}";
+        return data.Edition.Edition.CiteRule(
+            n switch { 6 => "§1985:VI.6.22.3 SR3", 7 => "§1985:VI.6.22.3 SR1", >= 12 => y2014, _ => "§1985:VI.6.22.3 SR4" },
+            $"§2023:14.9.37.3 {sr2023}",
+            y2002: n >= 12 ? y2014 : $"§2002:14.8.34.2 SR{n - 2}",
+            y2014: y2014);
+    }
+
+    /// <summary>Format 2's general format in the edition in force.</summary>
+    private string Format2 => data.Edition.Edition.CiteRule(
+        "§1985:VI.6.22.2 Format 2", "§2023:14.9.37.2 Format 2", y2002: "§2002:14.8.34.1 Format 2", y2014: "§2014:14.9.34.1 Format 2");
+
+    /// <summary>The rule that makes a KEY phrase's order its order of significance, in the edition in force.</summary>
+    private string KeyOrderRule => data.Edition.Edition.CiteRule(
+        "§1985:VI.5.8.4 GR4", "§2023:13.18.38.4 GR3", y2002: "§2002:13.16.36.3 GR3", y2014: "§2014:13.18.38.3 GR3");
+
+    /// <summary>SR10's words (§1985:VI.6.22.3 SR4's at 85).</summary>
+    private string Sr10Words => data.Edition.Edition.Cite(
+        "\"must not be referenced in the KEY IS phrase in the OCCURS clause referenced by identifier-1 or be subscripted "
+        + "by the first index-name associated with identifier-1\"",
+        "\"shall be neither referenced in the KEY phrase of the OCCURS clause associated with identifier-1 nor subscripted "
+        + "by the first index-name associated with identifier-1\"");
 
     /// <summary>SR8's and SR9's shared subscript requirement, asked of the subscript AS WRITTEN: the position that
     /// selects identifier-1's occurrence shall be the first index-name associated with identifier-1, and "the
@@ -446,44 +496,39 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var segs = refs.Subscripts.SubscriptSegments(dref);
         List<IToken> toks = pos >= 0 && segs is not null && pos < segs.Count ? segs[pos].Tokens : [];
         if (toks.Count == 0)
-            return Key(table, $"'{DataBinder.WrittenText(dref)}' is not subscripted by '{firstIndex}': it \"shall be "
+            return Key(table, $"'{WrittenSource.Of(dref)}' is not subscripted by '{firstIndex}': it \"shall be "
                 + "subscripted by the first index-name associated with identifier-1 along with any subscripts "
-                + $"required to uniquely identify the data item\" ({SubscriptRuleCite(rule)})");
+                + $"required to uniquely identify the data item\" ({Rule(rule)})");
         // The index-name may be written QUALIFIED (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6), and must be when another
         // table declares the same spelling (SR1) — so the qualifiers are consumed here and the reference is judged
         // by the DECLARATION it resolves to, never by its spelling alone (kb/Work PB919).
-        int next = 1;
-        List<string> quals = [];
-        while (next + 1 < toks.Count && toks[next].Type is Core.OF or Core.IN
-               && SubscriptBinder.IsNameToken(toks[next + 1]))
-        {
-            quals.Add(toks[next + 1].Text);
-            next += 2;
-        }
+        var reference = WrittenQualifiedName.Of(toks, 0, SubscriptBinder.IsNameToken, out int last);
+        int next = last + 1;
+        // identifier-1 is a registered item, so its INDEXED BY names are declarations (DataItem.Indexes, one per IndexNames entry).
+        var first = table.Indexes[0];
         if (!SubscriptBinder.IsNameToken(toks[0])
-            || !CobolNames.Same(toks[0].Text, firstIndex)
-            || (table.Indexes.Count > 0
-                && refs.Names.ResolveIndexName(toks[0].Text, quals, toks[0]) is { Outcome: IndexRefOutcome.Resolved } ix
-                && !ReferenceEquals(ix.Decl, table.Indexes[0])))
-            return Key(table, $"'{DataBinder.WrittenText(dref)}' selects identifier-1's occurrence with '{Written(toks)}' where "
+            || !IndexNames.SpellsIndexName(toks[0], first)
+            || (refs.Names.ResolveIndexName(reference, toks[0]) is { Outcome: IndexRefOutcome.Resolved } ix
+                && !ReferenceEquals(ix.Decl, first)))
+            return Key(table, $"'{WrittenSource.Of(dref)}' selects identifier-1's occurrence with '{Written(toks)}' where "
                 + $"the first index-name associated with '{table.CobolName}' — '{firstIndex}' — is required "
-                + $"({SubscriptRuleCite(rule)})");
+                + $"({Rule(rule)})");
         if (toks.Count == next) return true;
         toks = [toks[0], .. toks.Skip(next)];
         bool relative = toks[1].Type is Core.PLUS or Core.MINUS or Core.SIGNED_INTEGERLIT or Core.SIGNED_DECIMALLIT;
         // §1985:VI.6.22.3 SR4 asks only that the key be "subscripted by the first index-name ... along with other
         // subscripts as required": K (IX + 1) is, and the "shall not be followed by a '+' or a '–'" sentence arrives
         // with §2002:14.8.34.2 SR6 (kb/Work PB5193).
-        if (relative && data.Edition.DialectLevel < FirstEditionWithSubscriptSentences) return true;
+        if (relative && !SubscriptSentencesApply) return true;
         return relative
-            ? Key(table, $"'{DataBinder.WrittenText(dref)}' writes '{Written(toks)}': \"the index-name subscript shall not be "
-                + $"followed by a '+' or a '–'\" ({SubscriptRuleCite(rule)})")
-            : Key(table, $"'{DataBinder.WrittenText(dref)}' selects identifier-1's occurrence with '{Written(toks)}' where the "
-                + $"first index-name '{firstIndex}' alone is required ({SubscriptRuleCite(rule)})");
+            ? Key(table, $"'{WrittenSource.Of(dref)}' writes '{Written(toks)}': \"the index-name subscript shall not be "
+                + $"followed by a '+' or a '–'\" ({Rule(rule)})")
+            : Key(table, $"'{WrittenSource.Of(dref)}' selects identifier-1's occurrence with '{Written(toks)}' where the "
+                + $"first index-name '{firstIndex}' alone is required ({Rule(rule)})");
     }
 
     /// <summary>ISO §2023:3.178 asked of a <c>nonNumericLiteral</c>: a figurative constant is never zero-length
-    /// (§2023:8.3.3.6.4 GR3 b) — "when a figurative constant is other than ALL literal-1, the length of the string is
+    /// (§2023:8.3.3.6.4 GR3b) — "when a figurative constant is other than ALL literal-1, the length of the string is
     /// one character" — and the ALL form's literal-1 cannot be zero-length either, §2023:8.3.3.6.3 SR2), a
     /// concatenation expression is zero-length exactly when its value is (§2023:8.8.3.3 GR2 — asked of the diagnostic-free
     /// <see cref="ConcatFolder.Peek"/>, so a constant-name operand counts by the literal it stands for, kb/Work

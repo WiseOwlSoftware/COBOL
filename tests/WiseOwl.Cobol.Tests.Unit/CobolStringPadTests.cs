@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The <see cref="CobolString"/> PAD-CHARACTER overloads (Phase 4a M2-DATA-3/4): a BOOLEAN receiver fills and
 /// extends with boolean ZEROS — <c>Store</c>/<c>SpliceInto</c> right/left fill '0' (ISO §2023:14.6.8.6 :24304–24308;
-/// JUSTIFIED left fill §2023:13.18.32 GR2 :19264–19273) and <c>Compare</c> right-extends the shorter operand with
+/// JUSTIFIED left fill §2023:13.18.32.4 GR2 :19264–19273) and <c>Compare</c> right-extends the shorter operand with
 /// '0' (§2023:8.8.4.2.8 :9683–9689 — the boolean equality relation, by VALUE regardless of usage). A NATIONAL
 /// receiver keeps the space pad — under D-N4's Latin-1 subset the national space IS ' ' (§2023:14.6.8.5). The
 /// default-<c>' '</c> paths must stay BYTE-IDENTICAL to the pre-Phase-4a behavior: every existing call site
@@ -27,13 +27,13 @@ public sealed class CobolStringPadTests
     public void Store_PadZero_FillsRight(string? value, int width, string expected)
         => Assert.Equal(expected, CobolString.Store(value, width, pad: '0'));
 
-    /// <summary>JUSTIFIED RIGHT fills the LEFT with the pad char (§2023:13.18.32 GR2 — bit zeros).</summary>
+    /// <summary>JUSTIFIED RIGHT fills the LEFT with the pad char (§2023:13.18.32.4 GR2 — bit zeros).</summary>
     [Fact]
     public void Store_PadZero_JustifiedRight_FillsLeft()
         => Assert.Equal("0011", CobolString.Store("11", 4, justifiedRight: true, pad: '0'));
 
     /// <summary>Truncation ignores the pad char entirely: left-justified truncates on the RIGHT, justified
-    /// truncates on the LEFT (§2023:14.6.8.6 / §2023:13.18.32 GR1).</summary>
+    /// truncates on the LEFT (§2023:14.6.8.6 / §2023:13.18.32.4 GR1).</summary>
     [Theory]
     [InlineData(false, "1100")]
     [InlineData(true, "0011")]
@@ -70,15 +70,15 @@ public sealed class CobolStringPadTests
     public void SpliceInto_DefaultPad_ByteIdentical(string dst, int leftmost, int length, string slice, string expected)
         => Assert.Equal(expected, CobolString.SpliceInto(dst, leftmost, length, slice));
 
-    /// <summary>An out-of-range write is the fatal EC-BOUND-REF-MOD whether or not checking is on (kb/Work PB1707
-    /// part 2, R60): it never leaves the destination untouched and never clamps. A start before position 1 and a
-    /// negative specified length are both §2023:8.4.3.3.4 5) violations.</summary>
+    /// <summary>An out-of-range write terminates the run unit whether or not checking is on (kb/Work PB1707
+    /// part 2, R60; the condition is raised only when checking is on, kb/Work PB6298): it never leaves the destination untouched and never clamps. A start before position 1 and a
+    /// negative specified length are both §2023:8.4.3.3.4 GR5 violations.</summary>
     [Theory]
     [InlineData("ABC", 0, 2)]
     [InlineData("ABC", 2, -1)]
     [InlineData("ABC", 2, 3)]
     public void SpliceInto_OutOfRange_TerminatesWithTheFatalCondition(string dst, int leftmost, int length)
-        => Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException>(
+        => Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException>(
             () => CobolString.SpliceInto(dst, leftmost, length, "z"));
 
     /// <summary>The compiler-chosen window keeps the lenient semantics the range-checked pair gave up: it clamps
@@ -93,7 +93,7 @@ public sealed class CobolStringPadTests
     public void Window_PadsAShortImage_AndRefModDoesNot()
     {
         Assert.Equal("AB   ", CobolString.Window("AB", 1, 5));
-        Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException>(() => CobolString.RefMod("AB", 1, 5));
+        Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException>(() => CobolString.RefMod("AB", 1, 5));
     }
 
     /// <summary>A FIGURATIVE seed (<c>repeat: true</c>) is repeated character by character over every position of
@@ -126,7 +126,7 @@ public sealed class CobolStringPadTests
         => Assert.Equal(expectedSign, Math.Sign(CobolString.Compare(left, right, pad: '0')));
 
     /// <summary>The default-pad Compare is byte-identical to the pre-pad behavior (space extension, ordinal —
-    /// ISO §2023:8.8.4.2.7 r2).</summary>
+    /// ISO §2023:8.8.4.2.7 GR2).</summary>
     [Theory]
     [InlineData("AB", "AB  ", 0)]
     [InlineData("AB", "AC", -1)]

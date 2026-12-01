@@ -2,23 +2,25 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Repository;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Passes;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
 /// THE Binder phase (rearch PHASE-06 Step 2): binds a whole compilation group to an immutable
@@ -42,13 +44,18 @@ internal sealed class BinderDriver
         ?? throw new InvalidOperationException("BinderDriver.Session was read before Bind made it");
     private BindSession? _session;
 
+    /// <summary>The finished symbol table of the bind (docs/rearchitecture/DESIGN-listing.md section 6.7.1), made once the data
+    /// binding is frozen when <see cref="EditionContext.RecordsSymbols"/> asks for it; null otherwise. The listing's collector
+    /// takes it; nothing else reads it.</summary>
+    internal global::WiseOwl.Cobol.Compiler.Symbols.SymbolTableSnapshot? Symbols { get; private set; }
+
     /// <summary>Bind the WHOLE compilation group in <paramref name="tree"/> under the targeted EDITION
     /// (<paramref name="edition"/> — bind-time rejection diagnostics accumulate there; the driver fails the
     /// compile when any exist, BEFORE emit). <paramref name="turnEvents"/> are the frontend's <c>&gt;&gt;TURN</c>
     /// directive events (ISO §2023:7.3.25) — they build the group's compile-time TurnState (EC deep-dive D10);
     /// null/empty means the GR1 default, EC-ALL CHECKING OFF.</summary>
     /// <param name="repository">The external repository the group's specifiers resolve against when the group cannot
-    /// answer them (ISO §2023:12.3.8.4 GR10 c) / GR11 c); DESIGN-external-repository §8.6, §9.3); none when null.</param>
+    /// answer them (ISO §2023:12.3.8.4 GR10c / GR11 c); DESIGN-external-repository §8.6, §9.3); none when null.</param>
     public BoundCompilation Bind(Core.CompilationUnitContext tree, EditionContext edition,
         Frontend.Preprocessor.DirectiveResults? directives = null, RepositorySearchSpace? repository = null,
         ExpansionIdentity? publishAs = null)
@@ -71,37 +78,37 @@ internal sealed class BinderDriver
         // first means the user sees the level-number error instead of that cascade, and no bind-time failure on the
         // malformed structure can preempt it. The three sibling passes further down run POST-bind only because they
         // consume the bound model; this one has no such reason to wait. kb/Work PB485.
-        global::WiseOwl.Cobol.Validation.LevelNumberPass.Run(tree, edition);
+        global::WiseOwl.Cobol.Compiler.Validation.LevelNumberPass.Run(tree, edition);
         // COBOL-85's areas A and B (kb/Work PB3147): where each token begins its fixed-form line, against the item it
         // heads. Pre-bind for the level-number screen's reason — a pure syntax rule over the raw tree — and silent from
         // COBOL-2002 on, which has no areas (ISO §2023:6.3.1).
-        global::WiseOwl.Cobol.Validation.AreaPlacementPass.Run(tree, edition);
-        // ISO §2023:5.5 1) — every integer-n is NONZERO unless an associated rule says otherwise (kb/Work PB859). Pre-bind
+        global::WiseOwl.Cobol.Compiler.Validation.AreaPlacementPass.Run(tree, edition);
+        // ISO §2023:5.5 SR1 — every integer-n is NONZERO unless an associated rule says otherwise (kb/Work PB859). Pre-bind
         // for the level-number screen's reason: a pure syntax rule over the raw tree, and a zero OCCURS bound left to
         // the binder used to reach Roslyn as CS0029 in generated C#.
-        global::WiseOwl.Cobol.Validation.IntegerOperandPass.Run(tree, edition);
+        global::WiseOwl.Cobol.Compiler.Validation.IntegerOperandPass.Run(tree, edition);
         // The procedure division's general-format screens the superset grammar leaves to a named refusal (kb/Work
         // PB351, PB1146): a conditional statement as an imperative-statement operand (§2023:14.5.1) and a body mixing
         // §2023:14.2.1 Format 1 and Format 2 (§2023:14.4.1). Pre-bind for the same reason: pure syntax over the raw tree.
-        global::WiseOwl.Cobol.Validation.ProcedureFormatPass.Run(tree, edition);
+        global::WiseOwl.Cobol.Compiler.Validation.ProcedureFormatPass.Run(tree, edition, edition.Edition);
         // ISO §2023:10.7.3 — every end marker against the definition it ends, and SR1's presence rule (kb/Work PB988).
         // Pre-bind for the same reason: a pure syntax rule over the raw tree, asked once of EVERY definition the
         // source states (parameterized skeletons included) before the OO table renames anything.
-        global::WiseOwl.Cobol.Validation.EndMarkerPass.Run(tree, edition);
+        global::WiseOwl.Cobol.Compiler.Validation.EndMarkerPass.Run(tree, edition);
         // WHERE a directive may be written, for the placement rules that need the parse tree (kb/Work PB1005, PB1065,
         // PB1377, PB1378): PUSH ALL / POP ALL (§2023:7.3.22.3 SR3, §2023:7.3.20.3 SR3), FLAG-02 / FLAG-14 (§2023:7.3.14.3 SR1,
         // §2023:7.3.15.3 SR1) between clauses and statements; LEAP-SECOND / PROPAGATE outside every compilation unit
         // (§2023:7.3.17.3 SR1, §2023:7.3.21.3 SR1); a PUSH/POP naming one inherits its rule (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). Each
         // rule is data on the directive's the construct catalogue row; a pure position rule over the tree and the directive
         // sites, with no tree walk unless the source has a site the pass judges.
-        global::WiseOwl.Cobol.Validation.DirectivePlacementPass.Run(tree, directives.DirectiveSites, edition);
+        global::WiseOwl.Cobol.Compiler.Validation.DirectivePlacementPass.Run(tree, directives.DirectiveSites, edition);
 
         // The group's compile-time TurnState (ISO §2023:7.3.25; deep-dive D10) — built BEFORE binding so every unit's
         // statement binder folds the same source-ordered directive events (GR6: checking spans the compilation
         // group). Name/edition validation happens here (SR2 + the 2023-only families).
         var turn = TurnState.Build(turnEvents, edition);
         // The group's compile-time REF-MOD-ZERO-LENGTH resolution (ISO §2023:7.3.23) — the per-line zero-length
-        // allowance fold every ReferenceResolver queries when building a ref-mod Place (§2023:8.4.3.3.4 item 5c).
+        // allowance fold every ReferenceResolver queries when building a ref-mod Place (§2023:8.4.3.3.4 GR5c).
         var refModZl = RefModZeroLengthState.Build(refModZlEvents);
         // The group's compile-time >>PROPAGATE resolution (ISO §2023:7.3.21; kb/Work PB1119) — folded once per source
         // element below (program units in BindUnitData, methods in the roster loop).
@@ -135,19 +142,21 @@ internal sealed class BinderDriver
         var oo = new OoDriver(session);   // P9 R1 — the OO bind driver is a binder collaborator, not an emitter seam
         foreach (var iface in table.Interfaces) oo.BindInterfaceData(iface);   // prototype formals (§2023:10.6.2 SR4)
         foreach (var cls in classes) oo.BindClassData(cls);   // ALL signatures before ANY body (D1 pass-1)
+        // The PARAMETERIZED definitions nothing expands bind as themselves, for their own rules, after every emitted
+        // class (their uid bands follow) and outside every later pass that produces code: nothing emits a skeleton (kb/Work
+        // PB2051; OO deep-dive D12). An expanded one is bound through its expansions only (ExpansionNames.IsExpanded).
+        // They bind BEFORE the override resolution: a skeleton's PROPERTY clause accessors are a fact of its bound data, and
+        // OVERRIDE / FINAL are asked of it like any class definition (kb/Work PB6235).
+        foreach (var iface in table.ParameterizedInterfaces) oo.BindParameterized(iface);
+        foreach (var cls in table.ParameterizedClasses) oo.BindParameterized(cls);
         // OVERRIDE / FINAL over COMPLETE rosters — a PROPERTY clause's accessors exist only once its class's data has
         // bound (ISO §2023:13.18.42.4 GR1/GR2; kb/Work PB1274), and every signature comparison below reads the marking.
         table.ResolveOverrides(edition);
-        // The PARAMETERIZED definitions nothing expands bind as themselves, for their own rules, after every emitted
-        // class (their uid bands follow) and outside every later pass: nothing emits a skeleton (kb/Work PB2051; OO
-        // deep-dive D12). An expanded one is bound through its expansions only (OoExpansion.Result.ExpandedNames).
-        foreach (var iface in table.ParameterizedInterfaces) oo.BindParameterized(iface);
-        foreach (var cls in table.ParameterizedClasses) oo.BindParameterized(cls);
         // The checking slices of every class half and every method (kb/Work PB2296; CheckingFold), folded once every method
-        // symbol exists and before any body binds: §2023:14.9.23.4 GR7 c)'s METHOD-side half at the method's PROCEDURE
+        // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
         // DIVISION HEADER (TurnState.EnabledAtHeader; kb/Work PB1381), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
         // §2023:7.3.21.4's automatic propagation; and the group-level Describe gate, which reaches the class halves too (kb/Work
-        // PB1138): a method activation registers its factory's or object's external descriptions (§2023:14.9.23.4 GR7 d)).
+        // PB1138): a method activation registers its factory's or object's external descriptions (§2023:14.9.23.4 GR7d).
         foreach (var cls in table.Classes)
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
                 m.Checking = CheckingFold.Method(turn, propagate, m, cls, sources);
@@ -203,12 +212,12 @@ internal sealed class BinderDriver
         OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
         OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
         var ooAdapters = OoConformance.ValidateImplements(table, sources, edition);   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
-        foreach (var cls in classes) oo.BindClassBody(cls);
+        foreach (var cls in classes) oo.BindClassBody(cls, units);
         // The method BODIES of a parameterized definition nothing expands bind as themselves too, after every emitted
         // class's (kb/Work PB2937; OO deep-dive D12 determination 6): every rule of their text is asked, and a statement
         // that selects a method through a parameter-name is each expansion's (BoundDeferredToExpansion). Nothing emits
         // them; the edition pass walks them (VersionConformancePass.Run).
-        foreach (var skeleton in oo.SkeletonClasses) oo.BindClassBody(skeleton);
+        foreach (var skeleton in oo.SkeletonClasses) oo.BindClassBody(skeleton, units);
 
         // The whole-group middle-end (P6 Steps 3–4): the DECLARED manifest — ProcedureBinding →
         // UsageCollectionPass → StorageFormPass → VersionConformancePass (the NAMED terminal pass, the SOLE
@@ -227,7 +236,7 @@ internal sealed class BinderDriver
         // VersionConformancePass, run right after it: it is an orthogonal axis (directive-state-driven, always a
         // Warning, fires regardless of --std), so it is NOT a GroupTail manifest pass. A no-op (no parse-tree walk)
         // when the source carries no >>FLAG directive — the zero-overhead invariant.
-        global::WiseOwl.Cobol.Validation.FlagConformancePass.Run(ctx, FlagState.Build(flagEvents), edition);
+        global::WiseOwl.Cobol.Compiler.Validation.FlagConformancePass.Run(ctx, FlagState.Build(flagEvents), edition);
 
         // The expression-formation pass (ISO §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4) — a THIRD sibling on the same
         // "orthogonal axis ⇒ separate pass" precedent. It is not edition gating (the tables have no introducedIn:
@@ -235,7 +244,7 @@ internal sealed class BinderDriver
         // so neither existing pass's charter covers it. It walks the RAW parse tree once, never once per binding
         // site; the rule itself is the shared frontend ArithmeticFormationRules, which the compile-time
         // expression evaluator invokes on its own trees. kb/Work PB158.
-        global::WiseOwl.Cobol.Validation.ExpressionFormationPass.Run(ctx, edition);
+        global::WiseOwl.Cobol.Compiler.Validation.ExpressionFormationPass.Run(ctx, edition, edition.Edition);
 
         // The literal-syntax pass (ISO §2023:8.3.3.2.3 SR1/SR6, §2023:8.3.3.4.3 SR1, §2023:8.3.3.5.3 SR1/SR5) — a sibling on the
         // same footing: the length and hexadecimal-grouping rules are properties of the literal TOKEN, whatever
@@ -262,7 +271,7 @@ internal sealed class BinderDriver
         // DATA DIVISION clauses of the A.4.14 VALIDATE facility that no stage builds yet, by name (COBOL1708; kb/Work PB5577); the
         // statement itself binds (ValidateBinder), and a declined module's EXCEPTION-NAMES are refused in the one written-name
         // funnel (EcNameResolution; EC-SCREEN). A no-op below COBOL-2002.
-        global::WiseOwl.Cobol.Validation.DeclinedFacilityPass.Run(ctx, edition);
+        global::WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.Run(ctx, edition);
 
         // The closed-general-format pass (ISO §2023:4.2.2) — a FOURTH sibling on the same footing, and the one that
         // ends the grammar's last total sink. `genericClause : IDENTIFIER (IDENTIFIER|literal)*` was reached from
@@ -272,7 +281,7 @@ internal sealed class BinderDriver
         // refuses each instance by name, naming the format and its § from ClosedFormats.ByContext (COBOL1941
         // for §2023:13.16.2, 1970 for the clause-list formats, 1971 for the paragraph-list ones). Runs at EVERY
         // edition — unlike the declined pass there is no edition below which the sink cannot fire. kb/Work PB829.
-        global::WiseOwl.Cobol.Validation.ClosedFormatPass.Run(ctx, edition);
+        global::WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass.Run(ctx, edition);
 
         // The data binding is done (DESIGN-architecture-review §8.3 (1), step 11; kb/Work PB2361): the group tail has run, so the
         // procedure binders' two late doors (a compiler temporary's root, a function result temporary's cell) are shut and every
@@ -309,14 +318,21 @@ internal sealed class BinderDriver
         // and the externality of the items their clauses name (ExternalFileConnectorRules; kb/Work PB5069).
         ExternalFileConnectorRules.Check(units, edition);
         ExternalFileConnectorRules.ShareAdvancing(units, classes);   // the connector's print-file fact is the group's, not each describer's (kb/Work PB5570)
-        // The external RECORD half of the data-name uniqueness rule, over every source element of the group (kb/Work PB5427).
-        ExternalRecordNameRules.Check([.. units.Select(u => new ExternalRecordNameRules.Element(u, u.Data)),
-            .. classes.SelectMany(c => new[] { new ExternalRecordNameRules.Element(null, c.Data), new ExternalRecordNameRules.Element(null, c.FactoryData) })], edition);
+        // The external RECORD rules, over every source element of the group: the external half of the data-name uniqueness rule
+        // (kb/Work PB5427) and the agreement of one external record's descriptions (kb/Work PB5996).
+        ExternalRecordNameRules.Element[] externalRecordDescribers = [.. units.Select(u => new ExternalRecordNameRules.Element(u, u.Data, session.Binders.Of(u).Data.Symbols)),
+            .. classes.SelectMany(c => new[] { new ExternalRecordNameRules.Element(null, c.Data, session.Binders.ObjectOf(c).Data.Symbols),
+                new ExternalRecordNameRules.Element(null, c.FactoryData, session.Binders.FactoryOf(c).Data.Symbols) })];
+        ExternalRecordNameRules.Check(externalRecordDescribers, edition);
+        ExternalRecordDescriptionRules.Check(externalRecordDescribers, edition);
         // The OO analogue (M2-OO-1i): an OBJECT/FACTORY file connector is scoped to its class, not a program unit,
         // so the program loop above never sees it. A factory or instance file keys per object (a minted key held
         // in a __fkey field — see QualifyClassFiles); an EXTERNAL class file keys
         // by its run-unit external name, exactly like a program's.
         foreach (var cls in classes) QualifyClassFiles(cls);
+        // The finished symbol table, once every file connector has its run-unit name (DESIGN-listing.md sections 6.6 and 6.7.1).
+        if (edition.RecordsSymbols) Symbols = SymbolTableFinish.Of(units, classes, interfaceData, session.Binders, session.OoClasses.Entries,
+            edition.RecordsNames);
 
         // Declaratives emit the __IoCheck/__RunUse machinery, which reads CobolFile even when the unit declares
         // NO files (IC401M: mode-scoped USE procedures in a file-less flagging program) — the IO using must
@@ -407,7 +423,7 @@ internal sealed class BinderDriver
     /// <para>ISO §2023:11.10.4 GR1 keeps the two names DISTINCT — "Program-name-1 names the program declared by this
     /// program definition. Literal-1, if specified, is the name of the program that is externalized to the
     /// operating environment" — and this used to collapse them onto one field (kb/Work PB303), which would have
-    /// broken §2023:10.7.3 SR2's END PROGRAM match, §2023:14.9.4.3 SR15's AS NESTED lookup and the §2023:15.65.4 r4 MODULE-NAME
+    /// broken §2023:10.7.3 SR2's END PROGRAM match, §2023:14.9.4.3 SR15's AS NESTED lookup and the §2023:15.65.4 RV4 MODULE-NAME
     /// determination the moment the phrase parsed. They are separate fields now.</para></summary>
     private static BoundUnit MakeUnit(
         Core.ProgramUnitContext ctx, BoundUnit? parent, int index, HashSet<string> usedClassNames, EditionContext edition,
@@ -432,7 +448,7 @@ internal sealed class BinderDriver
             // §2023:10.6.2 SR4 — the BODY of a prototype, one screen for every prototype kind.
             PrototypeUnitRules.ScreenBody(what,
                 idBody?.identificationParagraph().Select(p => p.optionsParagraph()).FirstOrDefault(o => o is not null),
-                ctx.environmentDivision(), ctx.dataDivision(), ctx.procedureDivision(), edition);
+                ctx.environmentDivision(), ctx.dataDivision(), ctx.procedureDivision(), methodPrototype: false, edition);
         // §2023:10.6.1 — the SHAPE of EVERY unit kind (containment, end marker, the procedure-division bracket), one
         // table (kb/Work PB1507; it used to be asked of the prototype kinds alone).
         SourceUnitShape.Screen(what, SourceUnitShape.KindOf(isFunction, isPrototype),
@@ -444,10 +460,10 @@ internal sealed class BinderDriver
         using var attributePosition = edition.At(pid);   // the PROGRAM-ID paragraph, for the repeat / 0886 / 0887 messages
         var initialAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().INITIAL_() is not null).ToArray(),
-            group, "the INITIAL attribute", "11.10.2");
+            group, "the INITIAL attribute", "11.10.2", clause1985: "X.3.1.2");
         var commonAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().COMMON() is not null).ToArray(),
-            group, "the COMMON attribute", "11.10.2");
+            group, "the COMMON attribute", "11.10.2", clause1985: "X.3.1.2");
         var recursiveAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().RECURSIVE() is not null).ToArray(),
             group, "the RECURSIVE attribute", "11.10.2");
@@ -497,7 +513,7 @@ internal sealed class BinderDriver
                     + "program that is contained within another program (ISO §2023:11.10.3 SR2)");
             // The unit's DATA DIVISION is not bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the
             // parse tree (kb/Work PB2588).
-            else if (ExternalizedName.Screen(asPhrase, k => PreBindConstants.Read(asPhrase, k, variables), edition,
+            else if (ExternalizedName.Screen(asPhrase, k => PreBindConstants.Identify(k, variables), edition,
                          DiagnosticCatalog.ExternalizedNameLiteral,
                          $"{kind} '{name}' AS {ExternalizedName.Written(asPhrase)}", "literal-1", rule,
                          LiteralEnvironment.Unscoped) is { } lit1)
@@ -512,7 +528,8 @@ internal sealed class BinderDriver
                 + "§2023:11.10.3 SR5–6, checked above against the container chain");
         if (common && parent is null)
             edition.Error(DiagnosticCatalog.CommonProgramNotContained,
-                $"program '{name}': COMMON may be specified only in a CONTAINED program (ISO §2023:11.10.3 SR4)");
+                $"program '{name}': COMMON may be specified only in a CONTAINED program ("
+                + edition.Edition.CiteRule("§1985:X.3.1.3 SR3", "§2023:11.10.3 SR4") + ")");
 
         // §2023:8.6.6 (:8821) "Functions and methods are always recursive" / §2023:9.4 (:12529) "a user defined
         // function always possesses the recursive attribute and may call itself" — implicit, never the
@@ -526,7 +543,7 @@ internal sealed class BinderDriver
         // what SR5 reads of a container ("a recursive program"), so an INITIAL containee of a recursive
         // container is the nonconforming source SR5 refuses above — never a legal program carrying both
         // attributes (kb/Work PB1507; this comment used to call that shape legal). This is what lets the legal
-        // R→C→R→C cycle through GR3f's re-entry check and lets a contained program call ITSELF (§2023:8.4.6.3 r1's "in
+        // R→C→R→C cycle through GR3f's re-entry check and lets a contained program call ITSELF (§2023:8.4.6.3 SR1's "in
         // the program itself") — both drew EC-PROGRAM-RECURSIVE-CALL / NOT-FOUND before.
         if (parent is { Recursive: true }) recursive = true;
 
@@ -537,6 +554,7 @@ internal sealed class BinderDriver
         {
             Name = name, ExternalizedName = externalized, ClassName = className,
             SourcePosition = FirstToken(ctx)?.StartIndex ?? 0,
+            DeclaredAt = FirstToken(ctx) is { } first ? new(first.Line, first.Column) : default,
             Parent = parent, Initial = initial, Common = common, Recursive = recursive,
             IsFunction = isFunction, IsPrototype = isPrototype,
         };
@@ -558,13 +576,6 @@ internal sealed class BinderDriver
         return unit;
     }
 
-    /// <summary>The DATA half of unit binding (phase 1 of the two-phase bind): the unit's DATA DIVISION on a
-    /// per-unit <see cref="DataBinder"/> with a disjoint uid band (so nested-class struct/profile names never
-    /// shadow a container's), then inject the containers' GLOBAL names (ISO §2023:13.18.27 GR1–2 — nearest container
-    /// first, each at its nesting depth; which one a reference names is §2023:8.4.6.2.1 3)'s question, asked at the
-    /// reference by <c>SymbolTable.NearestDeclaring</c>) and record the <c>ref</c>-bridges the nested class needs to reach the
-    /// container's storage. Every unit passes through here BEFORE any unit's procedure binds
-    /// (<see cref="BindUnitProcedure"/>) — the forward-reference enabler for user-function signatures.</summary>
     /// <summary>The line of a unit's first token — where §2023:7.3.4 GR5's "all of the source text … that follows" is folded.
     /// A unit whose context carries no start token of its own (a header-less nested program, §2023:11.2.1) takes its first
     /// descendant's line.</summary>
@@ -614,40 +625,39 @@ internal sealed class BinderDriver
         return null;
     }
 
+    /// <summary>The DATA half of unit binding (phase 1 of the two-phase bind): the unit's DATA DIVISION on a
+    /// per-unit <see cref="DataBinder"/> with a disjoint uid band (so nested-class struct/profile names never
+    /// shadow a container's), then inject the containers' GLOBAL names (ISO §2023:13.18.27.4 GR1–2 — nearest container
+    /// first, each at its nesting depth; which one a reference names is §2023:8.4.6.2.1 GR3's question, asked at the
+    /// reference by <c>DataNames.NearestDeclaring</c>) and record the <c>ref</c>-bridges the nested class needs to reach the
+    /// container's storage. Every unit passes through here BEFORE any unit's procedure binds
+    /// (<see cref="BindUnitProcedure"/>) — the forward-reference enabler for user-function signatures.</summary>
     private static void BindUnitData(BoundUnit unit, BindSession session)
     {
         var definition = session.Sources.Of(unit);
-        var edition = session.Edition;
         // The static-WS discriminator (ISO §2023:13.5.4 GR1 + §2023:14.6.2.3.2/.3; the full derivation is on
         // DataBinder.UnitStaticWs): a RECURSIVE-and-not-INITIAL unit — including every FUNCTION-ID unit
         // (§2023:8.6.6 :8821 / §2023:9.4 :12529, the implicit attribute set in MakeUnit) — owns ONE last-used WS copy
         // shared across activations, so its WS roots emit STATIC — with or without contained programs. A
-        // containee's GLOBAL bridges alias the container's members (§2023:13.18.27 GR2): an INSTANCE member is reached
+        // containee's GLOBAL bridges alias the container's members (§2023:13.18.27.4 GR2): an INSTANCE member is reached
         // through the `__outer` chain, a STATIC one through the container's class name, which C# requires
         // (CS0176: `instance.staticField` is not a C# expression). BoundUnit.AnchorOf chooses per member, so the
         // composition is one rule in one place (kb/Work PB1133; the staged COBOL0899 refusal is gone).
-        var data = new DataBinder(edition)
-        {
-            OoClasses = session.OoClasses,
-            // The unit's own §2023:8.3.2.2 census, the one its class-name references record into too (kb/Work PB3132).
-            OwnWords = session.OoClasses.CensusOf(definition.identificationDivision()) ?? new(),
-            CopyWords = session.CopyNames.Of(unit),   // below COBOL-2002 a COPY statement's names are this program's user-defined words (kb/Work PB5482)
-            RefModZeroLength = session.RefModZeroLength,
-            CobolWords = session.CobolWords,   // >>COBOL-WORDS intrinsic-function-name synonym/removal (§2023:7.3.10)
-            Retypes = session.Retypes,         // the fragment re-parses read words as the tree does (kb/Work PB655)
-            ClaimScans = session.ClaimScans,   // the group's one storage-claim walk, sliced per element (kb/Work PB4302)
-            LeapSecond = session.LeapSecond.IsOnAt(UnitFirstLine(definition)),   // >>LEAP-SECOND ON at THIS unit — the §2023:15.3 seconds-subfield / time-form bound (§2023:7.3.17, §2023:7.3.4 GR5)
-            CompilationVariables = session.CompilationVariables,   // CONSTANT … FROM reads the >>DEFINE table at its own line (§2023:7.3.11.4 GR1)
+        // The unit's own §2023:8.3.2.2 census is its identification division's, the one its class-name references record into
+        // too (kb/Work PB3132); >>LEAP-SECOND is asked at its first line.
+        var data = session.NewDataBinder(definition.identificationDivision(), UnitFirstLine(definition), new SourceElementFacts(
+            CopyWordList: session.CopyNames.Of(unit),   // below COBOL-2002 a COPY statement's names are this program's user-defined words (kb/Work PB5482)
             // The ANY LENGTH placement facts (ISO §2023:13.18.2.3 SR2–SR4 — the rules differ for a contained
             // program, a function, and an outermost program): the unit kind is known only here.
-            UnitIsContained = unit.Parent is not null,
-            UnitIsFunction = unit.IsFunction,
-            UnitIsRecursive = unit.Recursive,   // §2023:12.4.6.3.3 SR5 (kb/Work PB3338)
-            // §2023:8.4.6.6 / §2023:8.4.6.8 — the no-specifier leg of the two prototype-name scope rules: the ONE set the
-            // registries read too (ContainingDefinitions; kb/Work PB452/PB817, PB3121).
-            ContainingDefinitionNames = new HashSet<string>(ContainingDefinitions(unit).Select(u => u.Name), CobolNames.Comparer),
-            UnitStaticWs = unit.Recursive && !unit.Initial,
-        };
+            IsContained: unit.Parent is not null,
+            IsFunction: unit.IsFunction,
+            IsRecursive: unit.Recursive,   // §2023:12.4.6.3.3 SR5 (kb/Work PB3338)
+            StaticWs: unit.Recursive && !unit.Initial));
+        // §2023:8.4.6.6 / §2023:8.4.6.8 — the no-specifier leg of the two prototype-name scope rules: the ONE set the prototype
+        // tables read (ContainingDefinitions; kb/Work PB452/PB817, PB3121), the symbol table's (DESIGN-listing.md section 6.7.1,
+        // step 6b slice 7), declared before the unit's data binds so its USAGE TO screen reads it.
+        data.Symbols.Prototypes.DeclareProgram(unit, definition.endProgramHeader()?.programName());   // the unit's own name is an entry of the table (section 6.7.1), and a containing definition
+        data.Symbols.Prototypes.DeclareContainingDefinitions(unit);
         data.CallSeedUids(session.TakeUidBand());
 
         // The configuration slice (ISO §2023:12.3.4 GR1 / §2023:11.9.4 GR1; §2023:12.3.3 SR1 — a contained program cannot have its own
@@ -659,8 +669,8 @@ internal sealed class BinderDriver
         // DECIMAL-POINT IS COMMA parsed NUMVAL("123,45") as 0). One level suffices: the container inherited
         // from ITS container before it bound (units bind container-first).
         ConfigurationStep.Produce(unit.Parent is { } container
-            ? new ConfigurationSource.Contained(session.Binders.Of(container).Data.State.Configuration)
-            : new ConfigurationSource.Own(), data.State.Configuration);
+            ? new ConfigurationSource.Contained(session.Binders.Of(container).Data.State.Configuration, session.Binders.Of(container).Data.Symbols)
+            : new ConfigurationSource.Own(), data);
         // The inheritance merge's seed half (InheritStep.Seed; ISO §2023:13.18.27.4 GR1–GR2; kb/Work PB2296): every container's
         // GLOBAL constant-names, type declarations, file-names, reports and data roots, and the C# member names their
         // GLOBAL roots occupy, nearest container first, BEFORE this unit binds, because its own data division reads them.
@@ -669,16 +679,16 @@ internal sealed class BinderDriver
         session.Binders.Add(unit, data);
 
         // The unit's checking slice (kb/Work PB2296): its EC-EXTERNAL enablement facts (ISO §2023:14.8.4.1), its
-        // EC-PROGRAM-ARG-MISMATCH header fold (§2023:14.9.4.4 GR3 d)), the group-level Describe and EC-BOUND-ODO gates and its
+        // EC-PROGRAM-ARG-MISMATCH header fold (§2023:14.9.4.4 GR3d), the group-level Describe and EC-BOUND-ODO gates and its
         // automatic propagation (§2023:7.3.21.4 GR1/GR3), folded after its data phases and before its procedure division binds.
         data.State.UnitChecking = CheckingFold.Unit(session.Turn, session.Propagate, definition);
 
         // The inheritance merge's second half (InheritStep.Merge; kb/Work PB2296): the formals' omitted-argument guards,
         // the GLOBAL bridges and the drop of an inherited constant a nearer data-name hides. A container's GLOBAL FD needs
-        // no merge into FilesByName: every file-name lookup reads the unit's own files first and its containers' GLOBAL
-        // ones after (DataBindState.VisibleFiles), and the child's bound verbs hold the SHARED FileModel, so the owner's
+        // no merge into the own file-names: every file-name lookup reads the unit's own files first and its containers' GLOBAL
+        // ones after (SymbolTable's file lookup), and the child's bound verbs hold the SHARED FileModel, so the owner's
         // one-time PROG::FILE qualification keys them to the owner's connector.
-        InheritStep.Merge(unit, SourceElementKindOf(unit), session.Turn, session.Binders);
+        InheritStep.Merge(unit, SourceElementKindOf(unit), session.Turn, session.Binders, session.Edition.DialectLevel);
     }
 
     /// <summary>ALWAYS-ON (P6 Step 6): assert <paramref name="pass"/>'s declared prerequisite phase has been
@@ -695,7 +705,7 @@ internal sealed class BinderDriver
     /// class bodies).</summary>
     internal static void BindProcedures(GroupBindContext ctx)
     {
-        foreach (var unit in ctx.Units) BindUnitProcedure(unit, ctx.Session);
+        foreach (var unit in ctx.Units) BindUnitProcedure(unit, ctx.Session, ctx.Units);
     }
 
     /// <summary>Build the group's REPOSITORY specifier resolver (§2023:12.3.8.4 GR10 / GR11 — <see cref="RepositoryResolver"/>
@@ -708,11 +718,14 @@ internal sealed class BinderDriver
         // is nonconforming source, and the search silently keeps the first definition and drops the
         // second — the shape §2023:8.3.2.2 exists to forbid.
         CheckDefinitionNameUniqueness(units, classes, session.OoClasses, session.Sources, session.Edition, session.Binders);
-        CheckFunctionUnits(units, session.Sources, session.Edition, session.Binders);
+        // The group tier's function units by word (§2023:8.4.6.7), the symbol table's (docs/rearchitecture/DESIGN-listing.md
+        // section 6.7.1, "Step 6b, remainder slice 5"): the same-word screen and the repository's word search both ask it.
+        var unitNames = new FunctionUnitNames(units);
+        CheckFunctionUnits(units, unitNames, session.Sources, session.Edition, session.Binders);
         // kb/Work PB237 / PB894 / PB989 — the compilation group's program and function units, the search space
         // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it AS OF ITS OWN POSITION.
         // c) is the external repository's (kb/Work PB2103): it reads nothing until a specifier the group cannot answer.
-        return new RepositoryResolver(new GroupRepositoryProvider(units, session.Binders), session.External);
+        return new RepositoryResolver(new GroupRepositoryProvider(units, unitNames, session.Binders), session.External);
     }
 
     /// <summary>⛔ Give every restricted program- or function-pointer in the group its two restrictions — the prototype its
@@ -743,8 +756,11 @@ internal sealed class BinderDriver
         }
         foreach (var (iface, data) in interfaces) forests.Add((data, null, session.Sources.Of(iface).Start.StartIndex));
         foreach (var (data, unit, position) in forests)
-            data.ResolveRestrictedPrototypes(
-                ProgramPrototypesOf(data, unit, repository, position, session.Binders), UserFunctionsOf(data, unit, repository, position, session.Binders));
+        {
+            RepositoryPrototypeBinder.ResolvePrograms(data, unit, repository, position, session.Binders);
+            RepositoryPrototypeBinder.ResolveFunctions(data, unit, repository, position, session.Binders);
+            data.ResolveRestrictedPrototypes();
+        }
         PrototypeSignatures.StampContentRestrictions(forests.SelectMany(f => f.Data.RestrictedPrototypePointers()));
     }
 
@@ -752,20 +768,19 @@ internal sealed class BinderDriver
     /// (<see cref="BindUnitData"/>) and the group's <see cref="RepositoryResolver"/> is built, so a
     /// <c>FUNCTION user-name(args)</c> reference resolves its callee's RETURNING/USING descriptions from the
     /// definition or prototype §2023:12.3.8.4 GR11 a) / b) selects as of this unit's position (§2023:8.4.3.2.4 GR1).</summary>
-    private static void BindUnitProcedure(BoundUnit unit, BindSession session)
+    private static void BindUnitProcedure(BoundUnit unit, BindSession session, IReadOnlyList<BoundUnit> group)
     {
-        var (data, refs) = session.Binders.Of(unit);
-        var binder = new StatementBinder(data, refs)
+        var data = session.Binders.Of(unit).Data;
+        // The unit's user-defined functions (§2023:12.3.8.4 GR11, plus §2023:8.4.6.6's containing function definition: inside a
+        // function definition its OWN name is a referable function-prototype-name, and §2023:12.3.8.3 SR11 makes a present
+        // self-entry a no-op), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 7).
+        RepositoryPrototypeBinder.ResolveFunctions(data, unit, session.Repository, unit.SourcePosition, session.Binders);
+        var binder = new StatementBinder(data)
         {
             OoClasses = session.OoClasses,
-            UserFunctions = UserFunctionsOf(data, unit, session.Repository, unit.SourcePosition, session.Binders),
-            // §2023:8.4.6.6 — inside a function definition its OWN name is a referable function-prototype-name
-            // (self-recursion without a repository entry; §2023:12.3.8.3 SR11 makes a present self-entry a no-op —
-            // UserFunctionsOf ignores it; both read ContainingDefinitions).
-            UdfSelfName = unit.IsFunction ? unit.Name : null,
             // ISO §2023:14.2.2 SR10's enumeration of the five source elements that may carry a Format-1/2 procedure
-            // division — the input to every EXIT / GOBACK placement rule (kb/Work PB403). Derived HERE, beside
-            // UdfSelfName, from the same two unit facts, so the "am I a function?" answer cannot fork.
+            // division — the input to every EXIT / GOBACK placement rule (kb/Work PB403), and the one "am I a function?"
+            // answer of the procedure binders.
             UnitKind = SourceElementKindOf(unit),
             // §2023:15.65.3 argument rule 1 — MODULE-NAME NESTED requires a contained program.
             InNestedProgram = unit.Parent is not null,
@@ -776,11 +791,12 @@ internal sealed class BinderDriver
             // visibility the runtime ResolveVisible applies, computed statically so GR9's formal-mode
             // lookup and SR15's scope check both happen at BIND time.
             NestedCallables = NestedCallablesOf(unit, session.Binders),
-            // kb/Work PB237 — the unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through
-            // §2023:12.3.8.4 GR10, plus §2023:8.4.6.8's containing-program spelling).
-            ProgramPrototypes = ProgramPrototypesOf(data, unit, session.Repository, unit.SourcePosition, session.Binders),
+            ProgramsInScope = ProgramsInScopeOf(unit, group, session),
             UnitRecursive = unit.Recursive,   // §2023:14.9.7.3 SR1 / §2023:14.9.36.3 SR1 (kb/Work PB137)
         };
+        // kb/Work PB237 — the unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus
+        // §2023:8.4.6.8's containing-program spelling), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 6).
+        RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
         unit.Bound = binder.Bind(session.Sources.Of(unit));
         // The boundary-copied GROUP formals + RETURNING item are registered whole-group-referenced (so StorageFormPass
@@ -790,13 +806,50 @@ internal sealed class BinderDriver
         // ReferenceResolver no longer performs) — deleted, PHASE-05 Step 5.
     }
 
+    /// <summary>⛔ THE PROGRAMS A LITERAL PROGRAM-NAME OF <paramref name="caller"/> REACHES, at bind time, by their externalized names: the scope of
+    /// a program-name for the CALL and CANCEL statements (§2023:8.4.6.3 SR1, SR2, SR3), as <c>ProgramTable.ResolveVisible</c> applies it at run
+    /// time, in its order and with its COMMON exception (<see cref="WiseOwl.Cobol.Runtime.ProgramNameScope"/>): (1) a program directly contained
+    /// in the caller, (2) the caller itself when RECURSIVE, (3) a COMMON program contained in a container of the caller, the nearest container
+    /// first, (4) an OUTERMOST program of the compilation group, which any source element of the run unit may reference (SR3). The name is the
+    /// externalized name (<see cref="BoundUnit.ExternalizedName"/>), which a literal names and which is the program-name for a contained program
+    /// (§2023:11.10.3 SR2). A name the group does not define is absent: the call reaches a program compiled elsewhere. A function is no program
+    /// (§2023:8.4.6.3). A null <paramref name="caller"/> is a method or factory method of a class definition, which contains no program and is
+    /// contained in none, so arm 4 alone reaches (kb/Work PB5963).</summary>
+    private static Dictionary<ExternalizedProgramName, BoundUnit> ProgramsVisibleFrom(BoundUnit? caller, IReadOnlyList<BoundUnit> group)
+    {
+        var visible = new Dictionary<ExternalizedProgramName, BoundUnit>();
+        foreach (var unit in group)
+        {
+            var name = new ExternalizedProgramName(unit.ExternalizedName);
+            if (!visible.ContainsKey(name) && ProgramVisibleFrom(caller, name, group) is { } reached) visible.Add(name, reached);
+        }
+        return visible;
+    }
+
+    /// <summary>The program <paramref name="name"/> reaches from <paramref name="caller"/> (<see cref="ProgramsVisibleFrom"/>'s one question).</summary>
+    private static BoundUnit? ProgramVisibleFrom(BoundUnit? caller, ExternalizedProgramName name, IReadOnlyList<BoundUnit> group)
+    {
+        bool Named(BoundUnit u) => !u.IsFunction && !u.IsPrototype && new ExternalizedProgramName(u.ExternalizedName).Equals(name);
+        return (caller is null ? null : WiseOwl.Cobol.Runtime.ProgramNameScope.FirstVisible(caller, (u, _) => Named(u), u => u.Children,
+                u => u.Parent, u => u.Recursive, u => u.Common))
+            ?? group.FirstOrDefault(u => u.Parent is null && Named(u));   // arm 4: an outermost program of the compilation group
+    }
+
+    /// <summary>⛔ THE <see cref="StatementBinder.ProgramsInScope"/> OF EVERY STATEMENT BINDER, whatever source element it binds (kb/Work PB5963:
+    /// the class-body and factory binders were built without it, so a method's CALL of a program of the run unit was listed as an EXTERNAL
+    /// program): the programs a CALL or CANCEL literal of <paramref name="caller"/> reaches (<see cref="ProgramsVisibleFrom"/>; null
+    /// <paramref name="caller"/> for a method), and null unless the listing records references (DESIGN-listing.md section 9).</summary>
+    internal static IReadOnlyDictionary<ExternalizedProgramName, BoundUnit>? ProgramsInScopeOf(BoundUnit? caller,
+        IReadOnlyList<BoundUnit> group, BindSession session) =>
+        session.Edition.RecordsReferences ? ProgramsVisibleFrom(caller, group) : null;
+
     /// <summary>Classify a bound unit as one of ISO §2023:14.2.2 SR10's source elements (kb/Work PB403). The two unit
     /// facts the classification needs — FUNCTION-ID vs PROGRAM-ID, and the <c>IS PROTOTYPE</c> tail — are already
     /// carried by <see cref="BoundUnit"/>; a method definition is NOT classified here, because a method's
     /// statements bind on its CLASS unit's binder under an entered method scope (<c>BinderContext.SourceElement</c>).
     /// <para>A FUNCTION prototype's procedure division is BOUND by this compiler — the §2023:10.1 general format
     /// admits one and the parser accepts its paragraphs, measured: a prototype carrying <c>EXIT PROGRAM</c>
-    /// reaches <c>BindExit</c> (and is refused there by §2023:10.6.2 SR4 f) — COBOL2272 — before any placement
+    /// reaches <c>BindExit</c> (and is refused there by §2023:10.6.2 SR4f) — COBOL2272 — before any placement
     /// rule matters). A PROGRAM prototype classifies the same way since kb/Work PB894 made §2023:11.10.2 Format 2
     /// writable and <c>MakeUnit</c> read <c>IsPrototype</c> off the shared <c>prototypePhrase</c>.</para></summary>
     private static SourceElementKind SourceElementKindOf(BoundUnit unit) => unit.IsFunction
@@ -806,7 +859,7 @@ internal sealed class BinderDriver
     /// <summary>The AS NESTED callee table for one caller (kb/Work PB131; §2023:14.9.4.3 SR15 + §2023:10.7.2):
     /// name → the callee's bound PD-header SIGNATURE. Directly-contained children first; a COMMON program
     /// contained in an ancestor is visible too (nearest wins on a name clash, matching §2023:10.7.2's scope) — EXCEPT from
-    /// within that common program's own subtree unless it is RECURSIVE (§2023:8.4.6.3 2); kb/Work PB1460), the exception
+    /// within that common program's own subtree unless it is RECURSIVE (§2023:8.4.6.3 SR2; kb/Work PB1460), the exception
     /// the run-time resolver applies through the same <see cref="WiseOwl.Cobol.Runtime.ProgramNameScope"/>.
     /// <para>The key is the child's program-name, and that IS its externalized name: §2023:11.10.3 SR2 ("Literal-1 shall not
     /// be specified in a program that is contained within another program", COBOL1795) means no contained program
@@ -817,15 +870,16 @@ internal sealed class BinderDriver
     /// with AS NESTED both halves of that pair are statically known. Carrying only the formals is what left the
     /// RETURNING half unchecked — the same shape as <c>UserFunctionSignature</c>, which has carried both since
     /// it was written.</para></summary>
-    private static Dictionary<string, CalleeSignature> NestedCallablesOf(BoundUnit unit, ElementBinders binders)
+    private static Dictionary<ExternalizedProgramName, CalleeSignature> NestedCallablesOf(BoundUnit unit, ElementBinders binders)
     {
-        var map = new Dictionary<string, CalleeSignature>(WiseOwl.Cobol.Runtime.ExternalizedNames.Comparer);
-        foreach (var c in unit.Children)
-            map.TryAdd(c.Name, binders.SignatureOf(c));
-        for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
-            foreach (var c in anc.Children)
-                if (c.Common && WiseOwl.Cobol.Runtime.ProgramNameScope.CommonProgramReferable(c, c.Recursive, unit, u => u.Parent))
-                    map.TryAdd(c.Name, binders.SignatureOf(c));
+        // Arms 1 and 3 of the one scope rule, every candidate in its order (the first of a name wins); AS NESTED does not reach the
+        // caller itself (arm 2).
+        var map = new Dictionary<ExternalizedProgramName, CalleeSignature>();
+        WiseOwl.Cobol.Runtime.ProgramNameScope.FirstVisible(unit, (c, arm) =>
+        {
+            if (arm is not WiseOwl.Cobol.Runtime.ProgramNameArm.RecursiveSelf) map.TryAdd(new(c.Name), binders.SignatureOf(c));
+            return false;
+        }, u => u.Children, u => u.Parent, u => u.Recursive, u => u.Common);
         return map;
     }
 
@@ -860,7 +914,7 @@ internal sealed class BinderDriver
     /// SR2 — <i>"If a compilation group contains both a program definition and a program prototype definition
     /// with the same externalized name, the signatures of these two compilation units shall be the same"</i> —
     /// and SR3, the function twin. A prototype sharing a definition's externalized name is the shape the
-    /// standard legislates FOR, and §2023:12.3.8.4 GR10 a) is what consumes it.</para></summary>
+    /// standard legislates FOR, and §2023:12.3.8.4 GR10a is what consumes it.</para></summary>
     private static void CheckDefinitionNameUniqueness(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes,
                                                       OoClassTable oo, SourceMap sources, EditionContext edition, ElementBinders binders)
     {
@@ -873,35 +927,40 @@ internal sealed class BinderDriver
         //     externalized name used to compile clean — each namespace policed only ITSELF; the EXTERNAL items
         //     were the same hole, one list further down the same clause).
         var externalized =
-            new Dictionary<string, (string Kind, string Spelling, string Word)>(WiseOwl.Cobol.Runtime.ExternalizedNames.Comparer);
-        foreach (var (kind, spelling, word, name, at, shared) in ExternalizedDefinitions(units, classes, oo, sources, binders))
+            new Dictionary<string, (string Kind, string Spelling)>(WiseOwl.Cobol.Runtime.ExternalizedNames.Comparer);
+        foreach (var (kind, spelling, name, at, shared) in ExternalizedDefinitions(units, classes, oo, sources, binders))
         {
             if (externalized.TryGetValue(name, out var first))
             {
                 // §2023:8.4.6.4 states its OWN compilation-group uniqueness for object-class-names and
-                // interface-names, and the OO class table enforces it on the declared WORD (COBOL0820,
-                // OoDefinitionNameNotUnique). A pair already reported THERE is skipped here rather than doubled — but only
-                // that pair: two class definitions whose words DIFFER and whose AS literals coincide are
-                // §2023:8.3.2.2's business alone, and nothing else in the compiler looks at them.
-                if (IsOo(kind) && IsOo(first.Kind) && CobolNames.Same(word, first.Word)) continue;
+                // interface-names, and the group tier enforces it on the declared WORD where it declares the second
+                // (COBOL0820, OoDefinitionNameNotUnique) and admits only the first: oo.Classes and oo.Interfaces hold one
+                // definition per word, so no pair this check sees was reported there. Two class definitions whose words
+                // DIFFER and whose AS literals coincide are §2023:8.3.2.2's business alone (kb/Work PB5932, listing step
+                // 6b-r5 review round 1: the skip of a same-word pair that stood here could not be reached).
                 // Two EXTERNAL items of ONE kind under one name are the SAME INSTANCE — that sharing is what the
                 // EXTERNAL clause is for ("they refer to the same instance"), and whether their descriptions agree is
                 // §2023:13.18.22.4 / EC-EXTERNAL-*'s question. Only a pair of DIFFERENT kinds conflicts.
                 if (shared && first.Kind == kind) continue;
                 using var _ = edition.At(at);
                 string why = first.Kind == kind
-                    ? $"two {kind} definitions cannot be one instance (§2023:8.3.2.2: \"when two or more source "
-                      + "elements identify something with the same externalized name, they refer to the same "
-                      + "instance\")"
-                    : $"{Noun(kind)} and {Noun(first.Kind)} are not the same kind of entity or item "
-                      + "(§2023:8.3.2.2: \"all instances of a given name that is externalized to the operating "
-                      + "environment shall identify the same kind of entity or item\")";
+                    ? $"two {kind} definitions cannot be one instance ("
+                      + edition.Edition.Cite("§1985:X.1.3.8.1: \"when two programs in a run unit are identically named, at least one of "
+                          + "those two programs must be directly or indirectly contained within another separately compiled program "
+                          + "which does not contain the other\"",
+                          "§2023:8.3.2.2: \"when two or more source elements identify something with the same externalized name, "
+                          + "they refer to the same instance\"") + ")"
+                    : $"{Noun(kind)} and {Noun(first.Kind)} are not the same kind of entity or item ("
+                      + edition.Edition.Cite("§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, "
+                          + "can belong to one and only one of these disjoint sets\"",
+                          "§2023:8.3.2.2: \"all instances of a given name that is externalized to the operating "
+                          + "environment shall identify the same kind of entity or item\"") + ")";
                 edition.Error(DiagnosticCatalog.DuplicateExternalizedDefinition,
                     $"{spelling} and {first.Spelling} both externalize the name "
                     + $"'{name}' in this compilation group — {why}");
                 continue;   // the FIRST stays the survivor, so one duplicated name reports exactly once
             }
-            externalized[name] = (kind, spelling, word);
+            externalized[name] = (kind, spelling);
         }
 
         // (2) The per-OUTERMOST-PROGRAM contained namespace (§2023:8.4.6.3). "Directly or indirectly", so the
@@ -916,9 +975,12 @@ internal sealed class BinderDriver
                     using var _ = edition.At(sources.NameOf(c));
                     edition.Error(DiagnosticCatalog.DuplicateContainedProgramName,
                         $"program '{c.Name}' contained in '{root.Name}' repeats the name of another program "
-                        + $"contained in '{root.Name}' — the names assigned to programs that are contained "
-                        + "directly or indirectly within the same outermost program shall be unique within that "
-                        + "outermost program (ISO §2023:8.4.6.3)");
+                        + $"contained in '{root.Name}' — "
+                        + edition.Edition.Cite(
+                            "when two programs in a run unit are identically named, at least one of them must be directly or indirectly "
+                            + "contained within another separately compiled program which does not contain the other (§1985:X.1.3.8.1)",
+                            "the names assigned to programs that are contained directly or indirectly within the same outermost program "
+                            + "shall be unique within that outermost program (ISO §2023:8.4.6.3)"));
                 }
         }
 
@@ -938,7 +1000,7 @@ internal sealed class BinderDriver
         // report. The list's remaining members are not definitions in a compilation group: method-names and
         // property-names are the two §2023:8.3.2.2 EXEMPTS from the same-instance sentence by name, and a
         // function-prototype-name / program-prototype-name names a definition elsewhere (§2023:12.3.8.4 GR10).
-        static IEnumerable<(string Kind, string Spelling, string Word, string Name, DiagnosticCursor At, bool Shared)>
+        static IEnumerable<(string Kind, string Spelling, string Name, DiagnosticCursor At, bool Shared)>
             ExternalizedDefinitions(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, OoClassTable oo, SourceMap sources,
                 ElementBinders binders)
         {
@@ -946,14 +1008,14 @@ internal sealed class BinderDriver
             {
                 if (u.IsPrototype || u.Parent is not null) continue;
                 string kind = u.IsFunction ? "FUNCTION-ID" : "PROGRAM-ID";
-                yield return (kind, Spell(kind, u.Name, u.ExternalizedName), u.Name, u.ExternalizedName,
+                yield return (kind, Spell(kind, u.Name, u.ExternalizedName), u.ExternalizedName,
                               CursorOf(sources.NameOf(u)), false);
             }
             foreach (var c in oo.Classes)
-                yield return ("CLASS-ID", Spell("CLASS-ID", c.Name, c.ExternalizedName), c.Name,
+                yield return ("CLASS-ID", Spell("CLASS-ID", c.Name, c.ExternalizedName),
                               c.ExternalizedName, CursorOf(sources.Of(c)), false);
             foreach (var i in oo.Interfaces)
-                yield return ("INTERFACE-ID", Spell("INTERFACE-ID", i.Name, i.ExternalizedName), i.Name,
+                yield return ("INTERFACE-ID", Spell("INTERFACE-ID", i.Name, i.ExternalizedName),
                               i.ExternalizedName, CursorOf(sources.Of(i)), false);
             // §2023:8.3.2.2 list item 2 — the EXTERNAL data items, records and files of EVERY source element: a
             // contained program's and a class's (object and factory halves) included, since the clause names the
@@ -963,7 +1025,7 @@ internal sealed class BinderDriver
                          .Concat(classes.SelectMany(cu => new[] { binders.ObjectOf(cu).Data, binders.FactoryOf(cu).Data })))
                 foreach (var s in data.Linkage.ExternalizedSubjects())
                     yield return (s.Kind == ExternalizedSubjectKind.File ? "EXTERNAL file" : "EXTERNAL data item",
-                                  $"EXTERNAL {s.Spelling}", s.Word, s.Name, s.At, true);
+                                  $"EXTERNAL {s.Spelling}", s.Name, s.At, true);
         }
 
         // A parse node's first token as a diagnostic position (an unset cursor leaves the current one standing).
@@ -971,10 +1033,6 @@ internal sealed class BinderDriver
 
         // How a KIND reads in the cross-kind sentence: a definition of the unit kinds, or the EXTERNAL item itself.
         static string Noun(string kind) => kind.StartsWith("EXTERNAL", StringComparison.Ordinal) ? $"an {kind}" : $"a {kind} definition";
-
-        // The two kinds §2023:8.4.6.4 gives their own compilation-group uniqueness sentence, and whose check
-        // therefore already exists elsewhere (OoClassTable).
-        static bool IsOo(string kind) => kind is "CLASS-ID" or "INTERFACE-ID";
 
         // How a definition is named back to the user: the DECLARED word, plus the AS literal whenever one gave
         // the externalized name a different spelling (§2023:11.10.4 GR1 / §2023:11.5.4 GR1 / §2023:11.3.4 GR1 /
@@ -1016,79 +1074,6 @@ internal sealed class BinderDriver
 
     }
 
-    /// <summary>The program prototypes ONE source element may name (ISO §2023:8.4.6.8, Scope of program-prototype-names:
-    /// "Program-prototype-names referenced within a source element shall be either the program-name of a
-    /// containing program definition or a program-prototype-name declared in the REPOSITORY paragraph").
-    /// Both spellings register here, so §2023:14.9.4.3 SR16 and §2023:14.9.5.3 SR3 are ONE lookup:
-    /// <list type="number">
-    /// <item>every §2023:12.3.8.2 program-specifier visible to the element (<c>ConfigurationSlice.ProgramSpecifiers</c>, which
-    /// already inherits its container's — §2023:12.3.8.4 GR10's "scope of the containing environment division"; for a
-    /// CLASS's OBJECT or FACTORY forest, the class-level REPOSITORY, which §2023:12.3.4 GR1 applies to every method —
-    /// kb/Work PB1100), resolved through GR10 by <paramref name="repository"/> AS OF
-    /// <paramref name="position"/> — a definition specified LATER in the group is not a) and takes the element
-    /// down to b) / c) (kb/Work PB989), c) being the external repository's entry; a specifier none answers is REPO-1 and
-    /// is not registered (kb/Work PB2103);</item>
-    /// <item>for a program <paramref name="unit"/>, its own name and every containing program definition's name,
-    /// which §2023:8.4.6.8 admits with no specifier at all — and which is also exactly what §2023:12.3.8.3 syntax rule 15 means
-    /// by "references to program-prototype-name-1 are to the named program definition and this program-specifier is
-    /// ignored": a self- or container-named specifier is never resolved, and the definition, registered LAST, is the
-    /// name's entry. A class forest
-    /// (<paramref name="unit"/> null) has neither: a class is not a program definition and contains none.</item>
-    /// </list>
-    /// The table is the same at every edition. COBOL-85 has no program-prototype-names (ISO/IEC 1989:2002 introduced
-    /// them), and the verbs that read a bare word against this table decide that: below 2002 CALL and CANCEL route the
-    /// word as identifier-1 and never ask it (<c>CallBinder.ProgramPrototypeNamesExist</c>, kb/Work PB4509). The other
-    /// readers are reached only through syntax that is itself refused below 2002 (the AS phrase, a USAGE … TO phrase, a
-    /// program-address-identifier).</summary>
-    internal static Dictionary<string, ProgramPrototype> ProgramPrototypesOf(
-        DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
-    {
-        var map = new Dictionary<string, ProgramPrototype>(CobolNames.Comparer);
-        var containing = ContainingDefinitions(unit).Where(u => !u.IsFunction).ToList();
-        foreach (var (name, spec) in data.State.Configuration.ProgramSpecifiers)
-        {
-            // §2023:12.3.8.3 SR15: a specifier naming the element's own or a containing program definition "is ignored" — never
-            // resolved (it would take c) and draw REPO-1: a definition does not precede itself); the self entry below is
-            // the reference's target.
-            if (containing.Exists(u => CobolNames.Same(name, u.Name))) continue;
-            // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY — else the in-group program PROTOTYPE
-            // definition (kb/Work PB894) — supplies the details; c) the external repository entry that publishes the
-            // externalized name (RepositoryResolver.ResolveProgram, the one search over both providers). None is REPO-1
-            // (SR14), at the specifier, and registers no prototype: a CALL through it is COBOL1760 (DESIGN-external-repository §8.2 step 4).
-            using var _ = data.Edition.At(spec.At);
-            if (repository.ResolveProgram(spec.ExternalizedName, position) is { } details)
-                map[name] = new ProgramPrototype(name, spec.ExternalizedName, details);
-            else
-            {
-                repository.ReportUnanswered(spec, function: false, name, spec.ExternalizedName, data.Edition);
-                // The refusal's route, for the CALL / CANCEL sentence (kb/Work PB4708): the external repository's finding
-                // suppresses REPO-1, so no SR14 refusal exists to cite. The fact is position-independent, so every element
-                // that inherits the specifier records the same entry.
-                if (repository.External.Refused(RepositoryFamily.Program, name, spec.ExternalizedName))
-                    data.State.Configuration.RefusedProgramSpecifiers.TryAdd(name, ProgramSpecifierRefusal.RepositoryFinding);
-            }
-        }
-        // §2023:8.4.6.8's other spelling: "the program-name of a containing program definition" is a referable
-        // program-prototype-name with NO specifier at all — the element's OWN program definition included, the one
-        // set ContainingDefinitions names and DataBinder's TO-phrase screen asks (kb/Work PB3121). Registered LAST,
-        // it also realizes §2023:12.3.8.3 SR15 — a specifier naming "the program definition in which this REPOSITORY
-        // paragraph is specified or ... a containing program definition" is "ignored" and references go to that
-        // definition, which is precisely what overwriting the specifier's entry does. (§2023:11.10.4 GR4's RECURSIVE
-        // attribute is what makes a self-call reachable at run time; without it §2023:14.9.4.4 GR3 f) raises
-        // EC-PROGRAM-RECURSIVE-CALL.)
-        foreach (var u in ContainingDefinitions(unit))
-            if (!u.IsFunction) map[u.Name] = SelfPrototype(u);
-        return map;
-
-        // The prototype NAME is the referable word (§2023:8.4.6.8), its EXTERNALIZED name is what CallBinder
-        // emits as the activation target (§2023:14.9.4.4 GR3 b) → §2023:8.3.2.2) — so the two arguments are the unit's
-        // two names, never the same one twice: a `PROGRAM-ID. P AS "PX".` that CALLs itself by the word P
-        // must still activate "PX", the only name the run-unit registry holds it under (kb/Work PB303).
-        ProgramPrototype SelfPrototype(BoundUnit u) =>
-            new(u.Name, u.ExternalizedName,
-                new ProgramAnswer(binders.SignatureOf(u), new GroupUnitOrigin(u)));
-    }
-
     /// <summary>⛔ THE ONE "CONTAINING DEFINITION" SET of the two prototype-name scope rules (kb/Work PB3121): ISO
     /// §2023:8.4.6.6 admits "the user-function-name of the containing function definition" and §2023:8.4.6.8 "the program-name of
     /// a containing program definition" with no REPOSITORY entry. The two are the same sentence over two namespaces,
@@ -1097,9 +1082,9 @@ internal sealed class BinderDriver
     /// outermost program" alone), so "containing" names the definition the reference is written in and every one
     /// enclosing it: <paramref name="unit"/> itself, then each program that contains it. All of them are of
     /// <paramref name="unit"/>'s own kind. A class forest (<paramref name="unit"/> null) has none: a class is
-    /// neither definition kind. The program registry (<see cref="ProgramPrototypesOf"/>), the function registry's
-    /// self entry (<see cref="UserFunctionsOf"/>) and the DATA-phase TO-phrase screen
-    /// (<c>DataBinder.ContainingDefinitionNames</c>, seeded from here) all read THIS set, so "is this name in
+    /// neither definition kind. The program registry (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>), the function registry's
+    /// self entry (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>) and the DATA-phase TO-phrase screen
+    /// (<see cref="PrototypeNames.DeclaresPrototypeName"/>, declared from here) all read THIS set, so "is this name in
     /// scope" has one answer in every phase — they used to disagree in both directions: the screen admitted the
     /// element's own program-name, which the registry registered only under a written specifier, and refused a
     /// containing program's, which the registry always held.</summary>
@@ -1123,86 +1108,18 @@ internal sealed class BinderDriver
                     yield return d;
     }
 
-    /// <summary>The user-defined functions ONE source element may reference, by the function-prototype-name it
-    /// WRITES — the function twin of <see cref="ProgramPrototypesOf"/> (kb/Work PB974, PB989), resolved by
-    /// <see cref="RepositoryResolver.ResolveFunction"/> as of <paramref name="position"/> (determination D-R3,
-    /// DESIGN-external-repository §8.3): §2023:12.3.8.4 GR11 a) / b) keyed by the EXTERNALIZED name — literal-5 when the
-    /// specifier writes <c>AS literal-5</c>, else the name itself (NOTE 2) — over the definitions specified BEFORE this
-    /// element and then the prototypes, then c) the external repository's entry of that externalized name; when all miss,
-    /// the function the WORD names (§2023:8.4.6.7), in the group and then in the repository. No hit is REPO-1 at the specifier
-    /// (SR10; DESIGN-external-repository §8.3) and leaves the name unmapped; a definition that FOLLOWS the element and has
-    /// no prototype is such a name. A hit that is NOT the function the word names, while a different function does carry
-    /// the word, warns (COBOL2969): the externalized name wins, as GnuCOBOL's does.
-    /// A specifier naming the function definition it is written in is IGNORED (§2023:12.3.8.3 SR11; the definition is
-    /// <see cref="ContainingDefinitions"/>' function member) and the name resolves to its own signature — registered LAST,
-    /// as <see cref="ProgramPrototypesOf"/> registers its self entry. <paramref name="data"/> is a program unit's
-    /// forest or a CLASS's OBJECT / FACTORY forest (whose specifiers are the class REPOSITORY's — §2023:12.3.4 GR1,
-    /// kb/Work PB1100; <paramref name="unit"/> is then null, and <paramref name="position"/> is the class's own start).
-    /// A function definition's own name is ALWAYS referable inside it (§2023:8.4.6.6), so the self entry is registered
-    /// whether or not a specifier writes it: a definition does not start strictly before itself, and the group's
-    /// view as of <paramref name="position"/> would otherwise drop it. A forest with no function specifier and no
-    /// self entry shares the group view (no copy).</summary>
-    internal static IReadOnlyDictionary<string, UserFunctionSignature> UserFunctionsOf(
-        DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
-    {
-        var group = repository.Group.FunctionsAt(position);
-        // §2023:8.4.6.6's no-specifier leg — the containing function definition, i.e. the element's own when it is one.
-        var selves = ContainingDefinitions(unit).Where(u => u.IsFunction).ToList();
-        Dictionary<string, UserFunctionSignature>? own = null;
-        foreach (var (name, specifier) in data.State.Configuration.FunctionSpecifiers)
-        {
-            // §2023:12.3.8.3 SR11: "If the specified function-prototype-name-1 is the name of the function definition in
-            // which this REPOSITORY paragraph is specified, references to function-prototype-name-1 are to that
-            // function definition and this function-specifier is ignored" — whatever its AS literal says, so it is
-            // never resolved (a remap there bound the recursive self-call against another function's signature,
-            // kb/Work PB1084); the self entry below is the reference's target.
-            if (selves.Exists(u => CobolNames.Same(name, u.Name))) continue;
-            own ??= new Dictionary<string, UserFunctionSignature>(group, CobolNames.Comparer);
-            using var _ = data.Edition.At(specifier.At);
-            if (repository.ResolveFunction(name, specifier.ExternalizedName, position) is not { } resolved)
-            {
-                // None of SR10's three alternatives, nor §2023:8.4.6.7's word, holds: REPO-1 at the specifier (DESIGN-external-repository §8.3), and the
-                // name is no function of the element.
-                own.Remove(name);
-                repository.ReportUnanswered(specifier, function: true, name, specifier.ExternalizedName, data.Edition);
-                continue;
-            }
-
-            own[name] = resolved.Signature;
-            if (resolved.Shadowed is { } shadowed)
-            {
-                data.Edition.Warning(DiagnosticCatalog.FunctionWordNamesAnotherFunction,
-                    $"FUNCTION {name} activates the function externalized \"{resolved.Signature.Externalized}\" "
-                    + $"(§2023:12.3.8.4 GR11 a) / b) take the details by externalized name), but {shadowed.Origin.Describe("function")} "
-                    + $"also has the user-function-name {name}: it is reachable only through a REPOSITORY entry "
-                    + $"FUNCTION {name} AS \"{shadowed.Signature.Externalized}\" (§2023:8.4.6.7)");
-            }
-        }
-        foreach (var u in selves)
-        {
-            own ??= new Dictionary<string, UserFunctionSignature>(group, CobolNames.Comparer);
-            var signature = binders.SignatureOf(u);
-            own[u.Name] = new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
-                DefinitionCompiledHere: true);   // §2023:8.4.6.6: the element's own definition
-        }
-        return own ?? group;
-    }
-
-
     /// <summary>The per-unit screens of the group's FUNCTION-ID units, run once before any source element searches the
     /// group (<see cref="GroupRepositoryProvider"/> is the search; the table this method used to build is its
-    /// <see cref="GroupRepositoryProvider.FunctionsAt"/>). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
+    /// <see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
     /// shall be specified in a function definition" (:23666) is checked HERE, once per unit — even an uncalled
     /// function without RETURNING is ill-formed — and so is the same-word duplicate (COBOL1508).</summary>
-    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, SourceMap sources, EditionContext edition,
-        ElementBinders binders)
+    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, FunctionUnitNames unitNames, SourceMap sources,
+        EditionContext edition, ElementBinders binders)
     {
-        // Partition the group's FUNCTION-ID units by name into DEFINITIONS (a real body) and PROTOTYPES
-        // (signature-only, §2023:11.5 Format 2). A prototype precedes all other units (§2023:10.6.2 SR1), so a naive
-        // first-wins TryAdd would false-report the FOLLOWING same-name definition as a duplicate (1508) — the
-        // partition prevents that.
-        var defs = new Dictionary<string, BoundUnit>(CobolNames.Comparer);
-        var protos = new Dictionary<string, BoundUnit>(CobolNames.Comparer);
+        // The group's FUNCTION-ID units by name are DEFINITIONS (a real body) and PROTOTYPES (signature-only, §2023:11.5
+        // Format 2), each kind compared only with its own (FunctionUnitNames.EarlierOfSameWord). A prototype precedes all
+        // other units (§2023:10.6.2 SR1), so comparing across the kinds would false-report the FOLLOWING same-name definition as
+        // a duplicate (1508).
         foreach (var u in units)
         {
             if (!u.IsFunction) continue;
@@ -1220,8 +1137,7 @@ internal sealed class BinderDriver
             // names the user-function-NAME, so two definitions sharing a word are ambiguous even when
             // their AS literals differ — and for PROTOTYPE units, which the externalized check excludes
             // (§2023:10.6.2 SR3 pairs a function prototype with a same-name definition on purpose).
-            var bucket = u.IsPrototype ? protos : defs;
-            if (bucket.TryGetValue(u.Name, out var firstSameWord))
+            if (unitNames.EarlierOfSameWord(u) is { } firstSameWord)
             {
                 if (u.IsPrototype || !WiseOwl.Cobol.Runtime.ExternalizedNames.Same(u.ExternalizedName, firstSameWord.ExternalizedName))
                     edition.Error(DiagnosticCatalog.FunctionIdDuplicated,
@@ -1231,7 +1147,6 @@ internal sealed class BinderDriver
                         + "user-function-name may be referenced in the REPOSITORY paragraph of any source element "
                         + "that follows that function definition within the compilation group\")");
             }
-            else bucket[u.Name] = u;
         }
     }
 

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
@@ -10,9 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ AN OPEN'S FENCE AT THE END OF THE KEYED FORMAT IS REFUSED ONLY FOR THE PAGES IT WRITES (kb/Work PB3396;
 /// docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.9). An OPEN I-O of a relative or indexed file retires the file's
 /// adopted state before its first statement (2.2.1.6 R5, R6), and the retirement is a promotion, which has no '24'
-/// (§2023:9.1.13.5 item 4 is a record WRITE's; docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.9). Its reservation is an
+/// (§2023:9.1.13.5 GR4 is a record WRITE's; docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.9). Its reservation is an
 /// upper bound (R2), and the format ends at 2^32 pages (<see cref="PagedFile.FormatPages"/>), so a store a few pages
-/// short of the end was once refused its OPEN I-O with §2023:9.1.13.6 item 1's '30' <i>"A permanent error exists and no
+/// short of the end was once refused its OPEN I-O with §2023:9.1.13.6 GR1's '30' <i>"A permanent error exists and no
 /// further information is available concerning the input-output operation"</i> although the fence would have written
 /// one page. These cases run the OPEN through the registry, as a program declares the file, over a file that WROTE one
 /// record and was never closed (the fence then writes ONE page, the ledger's) and whose meta pages record the format's
@@ -46,16 +47,6 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         Assert.Equal("00", reg.Status(name));
     }
 
-    /// <summary>The bytes of the physical file at <paramref name="host"/> as they are NOW, beside the run unit that holds
-    /// it open (its handle is shared for reading).</summary>
-    private static byte[] ReadWhileOpen(string host)
-    {
-        using var stream = new FileStream(host, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        var bytes = new byte[stream.Length];
-        stream.ReadExactly(bytes);
-        return bytes;
-    }
-
     /// <summary>Every meta page of <paramref name="file"/> rewritten to record <c>FormatPages - headroom</c> pages.</summary>
     private static byte[] Recorded(byte[] file, ulong headroom)
     {
@@ -77,7 +68,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         RegisterIndexed(reg, host);
         OpenSharedOutput(reg, "IX");
         Assert.Equal("00", reg.WriteShared("IX", IndexedRecord, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
-        byte[] unclosed = ReadWhileOpen(host);
+        byte[] unclosed = CompilationInputs.ReadShared(host);
         reg.Close("IX");
         File.WriteAllBytes(host, Recorded(unclosed, headroom));
         return host;
@@ -90,7 +81,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         OpenSharedOutput(reg, "RV");
         reg.SetRelativeKey("RV", 4);
         Assert.Equal("00", reg.WriteKeyed("RV", "0004DDDD", 8));
-        byte[] unclosed = ReadWhileOpen(host);
+        byte[] unclosed = CompilationInputs.ReadShared(host);
         reg.Close("RV");
         File.WriteAllBytes(host, Recorded(unclosed, headroom));
         return host;
@@ -98,7 +89,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
 
     private string NewFile(string tag) => Path.Combine(TempDir, $"{tag}.dat");
 
-    [Fact]   // §2023:9.1.13.6 item 1: no page for the fence's one write is '30'; OPEN INPUT writes nothing and reads the record.
+    [Fact]   // §2023:9.1.13.6 GR1: no page for the fence's one write is '30'; OPEN INPUT writes nothing and reads the record.
     public void Indexed_OpenIo_With_No_Page_For_The_Fence_Answers_30_And_OpenInput_Reads_The_File()
     {
         string host = UnclosedIndexed(NewFile("fence-ix-0"), headroom: 0);

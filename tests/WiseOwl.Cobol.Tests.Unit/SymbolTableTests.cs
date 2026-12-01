@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -49,7 +50,7 @@ public sealed class SymbolTableTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2002 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();
             var data = new DataBinder(new EditionContext(2002));
@@ -64,9 +65,9 @@ public sealed class SymbolTableTests
     public void ProgramScope_ResolvesGlobalName()
     {
         var data = BindFixture();
-        Assert.True(data.Symbols.TryResolve("WS-A", Scope.Program, out var items));
-        Assert.Equal("WS-A", items[0].CobolName);
-        Assert.False(data.Symbols.TryResolve("NO-SUCH", Scope.Program, out _));
+        Assert.Equal("WS-A", DataNamed(data, "WS-A", Scope.Program).Single?.CobolName);
+        Assert.Equal(0, DataNamed(data, "NO-SUCH", Scope.Program).Count);
+        Assert.False(data.Symbols.DeclaresDataName("NO-SUCH", Scope.Program));
     }
 
     // (b) §2023:8.4.6.2.1 rule 3a: a method-local data-name REPLACES (never unions with) the object/program name.
@@ -74,31 +75,46 @@ public sealed class SymbolTableTests
     public void MethodScope_DataName_ShadowsGlobal()
     {
         var data = BindFixture();
-        var methodLocal = data.Symbols.TryResolve("WS-A", Scope.Program, out var g) ? g[0] : null;
+        var methodLocal = DataNamed(data, "WS-A", Scope.Program).Single;
         Assert.NotNull(methodLocal);
         var scope = new OoMethodDataScope();
-        // The method declares its OWN WS-SHARED — the overlay entry points at a DIFFERENT item (reuse WS-A's
+        // The method declares its OWN WS-SHARED (through the table's one insert) — the method's entry points at a DIFFERENT item (reuse WS-A's
         // item object as a stand-in; the resolver compares nothing but presence).
-        scope.ByName["WS-SHARED"] = [methodLocal!];
-        Assert.True(data.Symbols.TryResolve("WS-SHARED", new Scope(scope), out var items));
-        Assert.Same(methodLocal, items[0]);                       // the method-local wins — REPLACES, not unions
-        Assert.Single(items);
-        Assert.True(data.Symbols.TryResolve("WS-SHARED", Scope.Program, out var globals));
-        Assert.NotSame(methodLocal, globals[0]);                  // program scope still sees the global item
+        data.Symbols.DataNames.DeclareDataName(methodLocal!, "WS-SHARED", scope);
+        var items = DataNamed(data, "WS-SHARED", new Scope(scope));
+        Assert.Equal(1, items.Count);                             // the method-local wins — REPLACES, not unions
+        Assert.Same(methodLocal, items.Single);
+        var global = DataNamed(data, "WS-SHARED", Scope.Program).Single;
+        Assert.NotNull(global);
+        Assert.NotSame(methodLocal, global);                      // program scope still sees the global item
+    }
+
+    /// <summary>The data items a written, unqualified <paramref name="name"/> identifies in <paramref name="scope"/>:
+    /// <c>SymbolTable.IdentifyDataName</c>, the table's one data-name lookup (listing step 6b remainder slice 3, kb/Work PB5932).</summary>
+    private static NameCandidates<DataItem> DataNamed(DataBinder data, string name, Scope scope) =>
+        data.Symbols.IdentifyDataName(new WrittenQualifiedName(new Antlr4.Runtime.CommonToken(1, name), []), scope, report: false);
+
+    /// <summary>The index-name a written <paramref name="name"/> identifies in <paramref name="method"/>'s scope (the program's when
+    /// null): <c>SymbolTable.IdentifyIndexName</c>, the table's one index-name lookup (listing step 6b, kb/Work PB5932), with the
+    /// method entered as the active scope a reference is made in.</summary>
+    private static NameCandidates<IndexDeclaration>? IndexNamed(DataBinder data, string name, OoMethodDataScope? method = null)
+    {
+        using var _ = data.Procedure.ActiveMethodScope.Enter(method);
+        return data.Symbols.IdentifyIndexName(new WrittenQualifiedName(new Antlr4.Runtime.CommonToken(1, name), []), report: false);
     }
 
     // (c) §2023:8.4.6.2.3: a method-local DATA-name shadows an object-level INDEX-name of the same spelling —
-    // IndexCandidates must return NULL (the data-name wins; binding it to the object's cell would be a torn
+    // the index-name lookup must answer NULL (the data-name wins; binding it to the object's cell would be a torn
     // read/write of the wrong storage).
     [Fact]
     public void MethodScope_DataName_ShadowsIndexName()
     {
         var data = BindFixture();
-        var global = data.Symbols.IndexCandidates("IX", [], Scope.Program)?.Single;   // sanity: IX exists globally
+        var global = IndexNamed(data, "IX")?.Single;   // sanity: IX exists globally
         Assert.NotNull(global);
         var scope = new OoMethodDataScope();
-        scope.ByName["IX"] = [data.Symbols.TryResolve("WS-A", Scope.Program, out var g) ? g[0] : null!];
-        Assert.Null(data.Symbols.IndexCandidates("IX", [], new Scope(scope)));
+        data.Symbols.DataNames.DeclareDataName(DataNamed(data, "WS-A", Scope.Program).Single!, "IX", scope);
+        Assert.Null(IndexNamed(data, "IX", scope));
     }
 
     // (d) §2023:11.7.4 GR5 index privacy: a method-local index-name has its OWN cell, never the shared global one.
@@ -107,10 +123,10 @@ public sealed class SymbolTableTests
     {
         var data = BindFixture();
         var scope = new OoMethodDataScope();
-        var tab = data.Symbols.TryResolve("TAB", Scope.Program, out var t) ? t[0] : null!;
-        scope.IndexNames.Declare(new IndexDeclaration("IX", tab, "_IX_42"));
-        Assert.Equal("_IX_42", data.Symbols.IndexCandidates("IX", [], new Scope(scope))?.Single?.Cell);   // the method's cell
-        var global = data.Symbols.IndexCandidates("IX", [], Scope.Program)?.Single;
+        var tab = DataNamed(data, "TAB", Scope.Program).Single!;
+        data.Symbols.Indexes.DeclareIndex(new IndexDeclaration("IX", tab, "_IX_42"), scope);
+        Assert.Equal("_IX_42", IndexNamed(data, "IX", scope)?.Single?.Cell);   // the method's cell
+        var global = IndexNamed(data, "IX")?.Single;
         Assert.NotNull(global);
         Assert.NotEqual("_IX_42", global!.Cell);
     }
@@ -121,11 +137,10 @@ public sealed class SymbolTableTests
     {
         var data = BindFixture();
         var scope = new OoMethodDataScope();                      // empty overlay — nothing shadowed
-        Assert.True(data.Symbols.TryResolve("WS-A", new Scope(scope), out var items));
-        Assert.Equal("WS-A", items[0].CobolName);
+        Assert.Equal("WS-A", DataNamed(data, "WS-A", new Scope(scope)).Single?.CobolName);
         // And the index-name resolution falls through to the global declaration too.
-        var viaMethod = data.Symbols.IndexCandidates("IX", [], new Scope(scope))?.Single;
+        var viaMethod = IndexNamed(data, "IX", scope)?.Single;
         Assert.NotNull(viaMethod);
-        Assert.Same(data.Symbols.IndexCandidates("IX", [], Scope.Program)?.Single, viaMethod);
+        Assert.Same(IndexNamed(data, "IX")?.Single, viaMethod);
     }
 }

@@ -2,8 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -68,9 +69,9 @@ public sealed class FileControlKeyRuleDriftTests
     public void EveryRow_QuotesTextThatIsInsideTheClauseItCites()
     {
         var lines = SpecLines();
-        Assert.True(FileControlKeyRules.Catalog.Count >= 16,
-            $"only {FileControlKeyRules.Catalog.Count} rows — the table lost rules; fix the table, do not lower the floor.");
-        foreach (var rule in FileControlKeyRules.Catalog)
+        Assert.True(FileControlKeyRules.Rules.Length >= 16,
+            $"only {FileControlKeyRules.Rules.Length} rows — the table lost rules; fix the table, do not lower the floor.");
+        foreach (var rule in FileControlKeyRules.Rules)
         {
             string needle = Norm(rule.RuleText);
             Assert.True(ClauseRegion(lines, rule.Clause).Any(l => Norm(l).Contains(needle)),
@@ -83,7 +84,7 @@ public sealed class FileControlKeyRuleDriftTests
     /// is a plain brace or a plain bracket, so a clause whose line opens with NO bracket is a required member of the
     /// format. The old guard asserted one clause (Format 1's RECORD KEY) and so could not see that ASSIGN, printed
     /// unbracketed in all four, was screened by nothing. This one reads the diagrams: for each format, EVERY line
-    /// that opens with a letter (the SELECT line aside) must be exactly one <see cref="FileControlKeyRules.RequiredClauseCatalog"/>
+    /// that opens with a letter (the SELECT line aside) must be exactly one <see cref="FileControlKeyRules.RequiredClauses"/>
     /// row's face, and each row must open a line in exactly the formats it says it is printed in — so the next
     /// unbracketed clause a later edition prints turns this red until it is a row.
     /// <para>Asserted on the RAW transcription lines, because the general row check normalizes punctuation away and a
@@ -96,7 +97,7 @@ public sealed class FileControlKeyRuleDriftTests
     {
         var printed = PrintedFormats();
         Assert.Equal(4, printed.Count);
-        var rows = FileControlKeyRules.RequiredClauseCatalog;
+        var rows = FileControlKeyRules.RequiredClauses;
         Assert.Contains(rows, r => r.Face == "ASSIGN" && r.Printed == (FileFormats.Format1 | FileFormats.Format2 | FileFormats.Format3 | FileFormats.Format4));
         foreach (var (format, block) in printed)
         {
@@ -129,7 +130,7 @@ public sealed class FileControlKeyRuleDriftTests
     {
         var lines = SpecLines();
         int checkedRows = 0;
-        foreach (var rule in FileControlKeyRules.Catalog)
+        foreach (var rule in FileControlKeyRules.Rules)
         {
             var m = Regex.Match(rule.RuleId, @"^SR-(?<clause>[0-9.]+)-(?<n>\d+)$");
             Assert.True(m.Success, $"rule-id '{rule.RuleId}' is not the inventory's SR-<clause>-<n> shape.");
@@ -177,7 +178,7 @@ public sealed class FileControlKeyRuleDriftTests
         Assert.Equal(2, arms.Length);
 
         string id = $"SR-{clause}-{ordinal}";
-        var rows = FileControlKeyRules.Catalog.Where(r => r.RuleId == id).ToList();
+        var rows = FileControlKeyRules.Rules.Where(r => r.RuleId == id).ToList();
         Assert.True(rows.Count >= 2, $"{id} states two obligations but only {rows.Count} row(s) quote it.");
         foreach (string arm in arms)
             Assert.True(rows.Any(r => Norm(arm).Contains(Norm(r.RuleText))),
@@ -191,7 +192,7 @@ public sealed class FileControlKeyRuleDriftTests
     [Fact]
     public void EverySortMergeRow_QuotesTheSortMergeSentenceOfSection12452()
     {
-        var rows = FileControlKeyRules.Catalog.Where(r => r.ScreenedOn.HasFlag(FileKinds.SortMerge)).ToList();
+        var rows = FileControlKeyRules.Rules.Where(r => r.ScreenedOn.HasFlag(FileKinds.SortMerge)).ToList();
         Assert.NotEmpty(rows);
         foreach (var r in rows)
         {
@@ -201,11 +202,11 @@ public sealed class FileControlKeyRuleDriftTests
         }
         // …and the complement: no OTHER row is screened on a sort-merge entry, which is what makes the deleted
         // `if (file.IsSortMerge) return;` unnecessary rather than merely absent.
-        Assert.All(FileControlKeyRules.Catalog.Where(r => r.Role != FileKeyRole.Entry),
+        Assert.All(FileControlKeyRules.Rules.Where(r => r.Role != FileKeyRole.Entry),
             r => Assert.False(r.ScreenedOn.HasFlag(FileKinds.SortMerge)));
     }
 
-    /// <summary>What each <see cref="FileControlKeyRules.EntryClauseCatalog"/> row looks like IN A PRINTED DIAGRAM, with
+    /// <summary>What each <see cref="FileControlKeyRules.EntryClauses"/> row looks like IN A PRINTED DIAGRAM, with
     /// the diagram's markup stripped. This is the ORACLE the table is checked against, written independently of
     /// the table: a row that carries a clause in a format whose diagram does not print it — or omits one it does —
     /// is red, so the set of formats per clause cannot drift from §2023:12.4.5.1.</summary>
@@ -263,7 +264,7 @@ public sealed class FileControlKeyRuleDriftTests
     }
 
     /// <summary>⛔ THE FORMAT-MEMBERSHIP TABLE IS RE-DERIVED FROM THE FOUR PRINTED DIAGRAMS ON EVERY RUN (kb/Work
-    /// PB773). <see cref="FileControlKeyRules.EntryClauseCatalog"/> says which §2023:12.4.5.1 formats print each clause
+    /// PB773). <see cref="FileControlKeyRules.EntryClauses"/> says which §2023:12.4.5.1 formats print each clause
     /// that is not in all four, and SR8, SR9, SR11 and SR13 are decided by it; this test reads the diagrams and
     /// asserts, per clause and per format, that the table agrees. It also states the SUBSET relation the SR13
     /// design rests on — Format 4 prints nothing that Format 3 does not — and that SELECT/ASSIGN, the clauses in no
@@ -276,7 +277,7 @@ public sealed class FileControlKeyRuleDriftTests
         Assert.All(printed.Values, b => Assert.Contains("SELECT", b));
         Assert.All(printed.Values, b => Assert.Contains("ASSIGN", b));   // the clause in every format is in no row
 
-        var catalog = FileControlKeyRules.EntryClauseCatalog;
+        var catalog = FileControlKeyRules.EntryClauses;
         Assert.Equal(DiagramOracle.Select(o => o.Face).Order(), catalog.Select(c => c.Face).Order());
         foreach (var (face, regex) in DiagramOracle.Where(o => o.Face != PaddingFace))
         {
@@ -301,7 +302,7 @@ public sealed class FileControlKeyRuleDriftTests
     [Fact]
     public void PaddingClause_IsCarriedBySequentialFormatAlone()
     {
-        var row = FileControlKeyRules.EntryClauseCatalog.Single(c => c.Face == PaddingFace);
+        var row = FileControlKeyRules.EntryClauses.Single(c => c.Face == PaddingFace);
         Assert.Equal(FileFormats.Format3, row.Carried);
         Assert.DoesNotContain("PADDING", string.Join(' ', PrintedFormats().Values));
 
@@ -350,13 +351,13 @@ public sealed class FileControlKeyRuleDriftTests
         // description — the category arms of both SR2s name what the key IS — was rendered down its absent-item
         // branch and the test proved nothing about the message a program actually reads (kb/Work PB743).
         var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-        foreach (var rule in FileControlKeyRules.Catalog)
+        foreach (var rule in FileControlKeyRules.Rules)
         {
             // An ALTERNATE RECORD KEY operand carries a SUPPRESS WHEN literal-1 too, so the §2023:12.4.5.6.3 SR7 rows
             // render the operand they actually describe (kb/Work PB1072).
-            var op = new FileKeyOperand(rule.Role, "KEY", "K", item, default,
+            var op = new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2023),
                 SuppressWhen: new SuppressWhenOperand("ALL 'AB'", SuppressWhenForm.AllLiteral,
-                    WiseOwl.Cobol.Common.LiteralClass.Alphanumeric, "AB", null));
+                    WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric, "AB", null));
             string message = rule.Message(file, op);
             Assert.Contains(rule.Citation, message);
             // …and as the second data-name-2 of a SOURCE phrase (kb/Work PB1099), the operand shape every rule stated
@@ -364,8 +365,8 @@ public sealed class FileControlKeyRuleDriftTests
             var source = new RecordKeySource
             {
                 Name = "RK",
-                Operands = [new KeySourceOperand { Name = "K0", Qualifiers = [], Item = item },
-                            new KeySourceOperand { Name = "K", Qualifiers = [], Item = item }],
+                Operands = [new KeySourceOperand { Operand = new WrittenDataName("K0"), Item = item },
+                            new KeySourceOperand { Operand = new WrittenDataName("K"), Item = item }],
             };
             string sourced = rule.Message(file, op with { Source = source, SourceIndex = 1 });
             Assert.Contains(rule.Citation, sourced);
@@ -381,7 +382,7 @@ public sealed class FileControlKeyRuleDriftTests
     [Fact]
     public void EveryRow_IsScreenedEitherOnItsOwnFormatOrDisjointFromIt()
     {
-        foreach (var rule in FileControlKeyRules.Catalog)
+        foreach (var rule in FileControlKeyRules.Rules)
         {
             if (rule.Role is FileKeyRole.Entry)
             {
@@ -414,18 +415,39 @@ public sealed class FileControlKeyRuleDriftTests
         var lines = File.ReadAllLines(TestRepo.Specs("ANSI_COBOL_1985.md"));
         static string Bare(string l) => l.Replace("║", "").Trim();
         string text2023 = Norm(string.Join(' ', SpecLines()));
-        Assert.NotEmpty(FileControlKeyRules.Catalog1985);
-        foreach (var rule in FileControlKeyRules.Catalog1985)
+        Assert.NotEmpty(FileControlKeyRules.Rules1985);
+        foreach (var rule in FileControlKeyRules.Rules1985)
         {
+            // A row on a GENERAL FORMAT (kb/Work PB4950: the 1985 entry of each organization prints the clauses it takes, and no numbered
+            // rule says so): its quoted words are inside the clause's "General Format" subsection, not under a numbered rule.
+            if (Regex.Match(rule.RuleId, @"^1985-FMT-(?<clause>[IVX]+\.[0-9.]+)-[A-Z-]+$") is { Success: true } fmt)
+            {
+                Assert.Equal(rule.Clause, fmt.Groups["clause"].Value);
+                string heading = rule.Clause[(rule.Clause.IndexOf('.') + 1)..] + " General Format";
+                bool inFormat = false;
+                for (int i = 0; i < lines.Length && !inFormat; i++)
+                {
+                    if (Bare(lines[i]).TrimStart('#', ' ') != heading) continue;
+                    var region = new List<string>();
+                    for (int j = i + 1; j < lines.Length && !Bare(lines[j]).StartsWith('#'); j++) region.Add(lines[j]);
+                    inFormat = Norm(Regex.Replace(string.Join(' ', region), "</?u>", "")).Contains(Norm(rule.RuleText));   // the figure underlines its key words
+                }
+                Assert.True(inFormat, $"§1985:{rule.Clause} has no general format containing \"{rule.RuleText}\".");
+                var fmtFile = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+                var fmtItem = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
+                Assert.Contains(rule.Citation, rule.Message(fmtFile, new FileKeyOperand(rule.Role, "KEY", "K", fmtItem, default, EditionInfo.Of(85))));
+                continue;
+            }
             var m = Regex.Match(rule.RuleId, @"^1985-SR-(?<clause>[IVX]+\.[0-9.]+)-(?<n>\d+)$");
-            Assert.True(m.Success, $"rule-id '{rule.RuleId}' is not the 1985 inventory's 1985-SR-<clause>-<n> shape.");
+            Assert.True(m.Success, $"rule-id '{rule.RuleId}' is not the 1985 inventory's 1985-SR-<clause>-<n> (or 1985-FMT-<clause>-<key>) shape.");
             Assert.Equal(rule.Clause, m.Groups["clause"].Value);
-            string subsection = "### " + rule.Clause[(rule.Clause.IndexOf('.') + 1)..] + " Syntax Rules";
+            // Every 1985 subclause title is a markdown heading (e.g. "###### 4.3.8.2.3 Syntax Rules"); the leading marks are trimmed to compare the title text.
+            string subsection = rule.Clause[(rule.Clause.IndexOf('.') + 1)..] + " Syntax Rules";
             string numbered = $"({m.Groups["n"].Value}) ";
             bool found = false;
             for (int i = 0; i < lines.Length && !found; i++)
             {
-                if (Bare(lines[i]) != subsection) continue;
+                if (Bare(lines[i]).TrimStart('#', ' ') != subsection) continue;
                 for (int j = i + 1; j < lines.Length && !Bare(lines[j]).StartsWith('#'); j++)
                     if (Bare(lines[j]).StartsWith(numbered, StringComparison.Ordinal) && Norm(lines[j]).Contains(Norm(rule.RuleText)))
                         found = true;
@@ -434,7 +456,7 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.DoesNotContain(Norm(rule.RuleText), text2023);
             var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default)));
+            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(85))));
         }
     }
 
@@ -446,8 +468,8 @@ public sealed class FileControlKeyRuleDriftTests
     public void Every2002Row_QuotesItsOwnNumberedRuleOfTheClauseItCites()
     {
         var lines = File.ReadAllLines(TestRepo.Specs("ISO_COBOL_2002.md"));
-        Assert.NotEmpty(FileControlKeyRules.Catalog2002);
-        foreach (var rule in FileControlKeyRules.Catalog2002)
+        Assert.NotEmpty(FileControlKeyRules.Rules2002);
+        foreach (var rule in FileControlKeyRules.Rules2002)
         {
             var m = Regex.Match(rule.RuleId, @"^2002-SR-(?<clause>[0-9.]+)-(?<n>\d+)$");
             Assert.True(m.Success, $"rule-id '{rule.RuleId}' is not the 2002 inventory's 2002-SR-<clause>-<n> shape.");
@@ -463,25 +485,69 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.True(found, $"§2002:{rule.Clause} has no numbered syntax rule {m.Groups["n"].Value} containing \"{rule.RuleText}\".");
             var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-            string message = rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default));
+            string message = rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2002)));
             Assert.Contains(rule.Citation, message);
             Assert.Contains("§2002:13.16.36.3 GR8", message);
         }
     }
 
-    /// <summary>⛔ THE 2023 OCCURS BANS COBOL-2002 DOES NOT HAVE (kb/Work PB5602): each row <c>FileControlKeyRules.Absent2002</c> names is a
-    /// 2023 row of <see cref="FileControlKeyRules.Catalog"/>, and the 2002 syntax rules of the clause it names carry neither its
-    /// sentence nor any "subject to any OCCURS" ban — the 2002 clause says only that the operand "may be qualified", and §2002:5.1.3
+    /// <summary>⛔ THE 2014 ROWS ARE RE-DERIVED FROM <c>specs/ISO_COBOL_2014.md</c> (kb/Work PB6072): each row quotes a numbered syntax
+    /// rule inside the "Syntax rules" subsection of the clause it cites, replaces a 2023 row whose file kind, role, precondition and
+    /// predicate it takes as its own, and ships its citation in the message. The 2014 text carries no "subject to any OCCURS
+    /// clauses" ban in the key clauses (each says "shall not be subscripted"), which is why the rows are the table-element rule.</summary>
+    [Fact]
+    public void Every2014Row_QuotesItsOwnNumberedRuleOfTheClauseItCites_AndRestatesA2023Row()
+    {
+        var lines = File.ReadAllLines(TestRepo.Specs("ISO_COBOL_2014.md"));
+        Assert.NotEmpty(FileControlKeyRules.Rules2014);
+        foreach (var rule in FileControlKeyRules.Rules2014)
+        {
+            var m = Regex.Match(rule.RuleId, @"^2014-SR-(?<clause>[0-9.]+)-(?<n>\d+)$");
+            Assert.True(m.Success, $"rule-id '{rule.RuleId}' is not the 2014 inventory's 2014-SR-<clause>-<n> shape.");
+            Assert.Equal(rule.Clause, m.Groups["clause"].Value);
+            Assert.Equal($"ISO §2014:{rule.Clause} SR{m.Groups["n"].Value}", rule.Citation);
+            int at = Array.FindIndex(lines, l => l.Trim() == $"###### {rule.Clause} Syntax rules");
+            Assert.True(at >= 0, $"§2014:{rule.Clause} has no Syntax rules subsection.");
+            string numbered = m.Groups["n"].Value + "\\) ";
+            bool found = false;
+            for (int j = at + 1; j < lines.Length && !lines[j].StartsWith('#'); j++)
+                if (lines[j].StartsWith(numbered, StringComparison.Ordinal) && Norm(lines[j]).Contains(Norm(rule.RuleText)))
+                    found = true;
+            Assert.True(found, $"§2014:{rule.Clause} has no numbered syntax rule {m.Groups["n"].Value} containing \"{rule.RuleText}\".");
+            var from2023 = Assert.Single(FileControlKeyRules.Rules, r => r.RuleId == rule.Supersedes);
+            Assert.Equal(from2023.ScreenedOn, rule.ScreenedOn);
+            Assert.Equal(from2023.Role, rule.Role);
+            Assert.Same(from2023.Violated, rule.Violated);
+            var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+            var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
+            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2014))));
+        }
+    }
+
+    /// <summary>The 2023 rows the COBOL-2002 text does not print, each with the 2002 clause whose syntax rules lack it (kb/Work PB5602):
+    /// the oracle <see cref="TheRowsAbsentAt2002_AreTheOccursBans_AndTheCobol2002ClauseCarriesNoSuchRule"/> reads the 2002 text with.</summary>
+    private static readonly Dictionary<string, string> Absent2002 = new(StringComparer.Ordinal)
+    {
+        ["SR-12.4.5.12.3-1"] = "12.3.4.12.2",
+        ["SR-12.4.5.6.3-1"] = "12.3.4.5.2",
+        ["SR-12.4.5.13.3-1"] = "12.3.4.13.2",
+    };
+
+    /// <summary>⛔ THE 2023 OCCURS BANS COBOL-2002 DOES NOT HAVE (kb/Work PB5602): the 2023 rows that are neither in force at 2002 nor
+    /// restated by a 2002 row are exactly <see cref="Absent2002"/>'s, and the 2002 syntax rules of the clause each names carry neither
+    /// its sentence nor any "subject to any OCCURS" ban — the 2002 clause says only that the operand "may be qualified", and §2002:5.1.3
     /// makes a data-name-n operand one "including qualification and subscription if needed". If the 2002 text ever printed the ban, this
-    /// fails and the row must stay in force at 2002.</summary>
+    /// fails and the row's window must hold 2002.</summary>
     [Fact]
     public void TheRowsAbsentAt2002_AreTheOccursBans_AndTheCobol2002ClauseCarriesNoSuchRule()
     {
         var lines = File.ReadAllLines(TestRepo.Specs("ISO_COBOL_2002.md"));
-        Assert.NotEmpty(FileControlKeyRules.Absent2002);
-        foreach (var (ruleId, clause2002) in FileControlKeyRules.Absent2002)
+        var held = FileControlKeyRules.RulesFor(EditionInfo.Of(2002));
+        var absent = FileControlKeyRules.Rules.Where(r => !held.Contains(r) && !held.Any(n => n.Replaces(r))).Select(r => r.RuleId);
+        Assert.Equal(Absent2002.Keys.Order(StringComparer.Ordinal), absent.Distinct().Order(StringComparer.Ordinal));
+        foreach (var (ruleId, clause2002) in Absent2002)
         {
-            var row = Assert.Single(FileControlKeyRules.Catalog, r => r.RuleId == ruleId);
+            var row = Assert.Single(FileControlKeyRules.Rules, r => r.RuleId == ruleId);
             Assert.Contains("subject to any OCCURS clauses", row.RuleText);
             int at = Array.FindIndex(lines, l => l.Trim() == $"###### {clause2002} Syntax rules");
             Assert.True(at >= 0, $"§2002:{clause2002} has no Syntax rules subsection.");
@@ -492,7 +558,41 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.DoesNotContain(Norm(row.RuleText), text, StringComparison.Ordinal);
             Assert.Contains("may be qualified", text, StringComparison.Ordinal);
         }
-        Assert.DoesNotContain(FileControlKeyRules.Absent2002, a => FileControlKeyRules.Catalog2002.Any(r => r.RuleId == a.RuleId));
+    }
+
+    /// <summary>⛔ THE WINDOWS AND THE RESTATEMENTS AGREE AT EVERY EDITION (kb/Work PB6474). <see cref="FileControlKeyRules.RulesFor"/> is a
+    /// filter by <see cref="FileControlKeyRule.Window"/> less the rows a held row replaces, so two hand-set facts meet in it and this
+    /// holds them to each other: (1) a lower edition's own rows are in force at that edition alone, and at 2023 the rows in force are the
+    /// 2023 table exactly; (2) no row in force is one a row in force restates, so a program is never told one obligation twice; and
+    /// (3) a 2023 row out of force at an edition is answered there: restated by a held row under its diagnostic, or one of the rows the
+    /// 2002 text does not print (<see cref="Absent2002"/>), or, below 2002, a sort-merge row the 1985 SELECT-and-ASSIGN-only rule
+    /// answers; and (4) where that 1985 rule is in force, no other row screens a sort-merge entry. A window set one edition too high
+    /// fails (3); a restatement whose window misses its edition fails (1); one whose 2023 row stays in force beside it fails (2); a
+    /// 2002+ sort-merge row windowed down to 1985 fails (4).</summary>
+    [Fact]
+    public void AtEveryEdition_TheRowsInForceAreWindowedAndEachAbsentRuleIsAnswered()
+    {
+        var lower = new (int Year, IEnumerable<FileControlKeyRule> Rows)[]
+        {
+            (85, FileControlKeyRules.Rules1985), (2002, FileControlKeyRules.Rules2002), (2014, FileControlKeyRules.Rules2014),
+        };
+        foreach (int year in EditionInfo.All.ToArray())
+        {
+            var held = FileControlKeyRules.RulesFor(EditionInfo.Of(year));
+            foreach (var (own, rows) in lower)
+                Assert.All(rows, r => Assert.Equal(own == year, held.Contains(r)));
+            Assert.DoesNotContain(held, r => held.Any(n => n.Replaces(r)));
+            // (4) where the entry of a sort-merge file may write nothing after ASSIGN, that one rule is all a sort-merge entry hears.
+            if (held.Any(n => n.Role == FileKeyRole.ClauseBeyondAssign))
+                Assert.DoesNotContain(held, r => r.Role != FileKeyRole.ClauseBeyondAssign && r.ScreenedOn.HasFlag(FileKinds.SortMerge));
+            foreach (var r in FileControlKeyRules.Rules.Where(r => !held.Contains(r)))
+                Assert.True(held.Any(n => n.Replaces(r))
+                        || (year == 2002 && Absent2002.ContainsKey(r.RuleId))
+                        || (year == 85 && r.ScreenedOn == FileKinds.SortMerge
+                            && held.Any(n => n.Role == FileKeyRole.ClauseBeyondAssign && n.ScreenedOn == FileKinds.SortMerge)),
+                    $"{r.RuleId} ({r.RuleText}) is out of force at {year} and no row of that edition restates it.");
+        }
+        Assert.Equal(FileControlKeyRules.Rules.ToArray(), FileControlKeyRules.RulesFor(EditionInfo.Of(2023)).ToArray());
     }
 
     /// <summary>⛔ PROVE THE SET ARITHMETIC CAN FAIL before the rows are trusted: <see cref="FileKinds"/>'s

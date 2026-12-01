@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -112,7 +112,7 @@ public sealed class PictureCompositionTests
 
     /// <summary>
     /// SR29 — "For floating insertion, at least one insertion symbol shall be specified to the left of the
-    /// decimal point position" (kb/Work PB530). §2023:13.18.40.5 rule 6 defines the image ONLY for a string anchored
+    /// decimal point position" (kb/Work PB530). §2023:13.18.40.5 GR6 defines the image ONLY for a string anchored
     /// left of the point (a: "any or all of the leading numeric character positions to the left of the decimal
     /// point position"; b: all of them, whose result "is the same as if the floating insertion editing were
     /// defined only to the left of the decimal point position"), so a string lying wholly to its right has no
@@ -199,8 +199,133 @@ public sealed class PictureCompositionTests
     [InlineData("L999L", 'L', false)]
     [InlineData("L9999.99F", 'L', false)]
     public void AnExtendedFloatingStringIsAdjacency_NotACount(string expanded, char letter, bool floating)
-        => Assert.Equal(floating, PictureComposition.HasFloatingString(expanded, '$',
-            new HashSet<char> { 'L', 'F' }, new HashSet<char> { 'L', 'F' }, decimalPointIsComma: false, letter));
+        => Assert.Equal(floating, Shape(expanded, new HashSet<char> { 'L', 'F' }).IsFloating(letter));
+
+    /// <summary>The composition's resolved shape of a legal character-string (kb/Work PB3221) — the one value the
+    /// analyzer's geometry and EDITING rules read.</summary>
+    private static PictureShape Shape(string expanded, HashSet<char>? extended = null)
+    {
+        var ed = new EditionContext(2023);
+        extended ??= [];
+        var shape = PictureComposition.Validate(expanded, expanded, '$', extended, extended, blankWhenZero: false,
+            decimalPointIsComma: false, ed, "data item 'T'");
+        Assert.True(shape is not null, $"PIC {expanded} was refused: {string.Join("; ", ed.Diagnostics)}");
+        return shape!;
+    }
+
+    /// <summary>
+    /// ⛔ ONE LIST OF DIGIT POSITIONS (kb/Work PB3221). §2023:13.18.40.5 GR6 names the extended editing sign control
+    /// symbols among the floating insertion symbols, so an extended character-1's floating string holds digit positions
+    /// exactly as a floating currency or sign string does, and the 'P' string of §2023:13.18.40.3 SR16 stands at an END of
+    /// the list that includes it. The composition counted only '+', '-' and the currency symbol while the analyzer's
+    /// own copy counted every floating symbol: <c>PIC LLLPPV</c> (trailing 'P's, 'V' after them, SR19) was refused as a
+    /// leading 'P' string that 'V' may not follow, and <c>PIC LLPP99</c> (the 'P's between two runs of digit
+    /// positions) bound at scale 0.
+    /// </summary>
+    [Theory]
+    [InlineData("LLLPP", 0, 2)]
+    [InlineData("LLLPPV", 0, 2)]
+    [InlineData("$$$$PP", 0, 2)]
+    [InlineData("PP99", 2, 0)]
+    [InlineData("99PPP", 0, 3)]
+    [InlineData("LLL99PP", 0, 2)]
+    public void ThePSplit_CountsEveryFloatingStringsDigitPositions(string expanded, int leadingP, int trailingP)
+    {
+        var shape = Shape(expanded, new HashSet<char> { 'L' });
+        Assert.Equal((leadingP, trailingP), (shape.LeadingP, shape.TrailingP));
+    }
+
+    [Theory]
+    [InlineData("LLPP99")]
+    [InlineData("LL99PPFF")]
+    public void APStringBesideAnExtendedFloatingString_IsBetweenDigitPositions(string picture)
+    {
+        var ed = new EditionContext(2023);
+        var extended = new HashSet<char> { 'L', 'F' };
+        Assert.Null(PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
+            decimalPointIsComma: false, ed, "data item 'T'"));
+        Assert.Contains(ed.Diagnostics, d => d.Contains("COBOL1934") && d.Contains("SR16"));
+    }
+
+    /// <summary>
+    /// §2023:13.18.40.3 SR27 admits one floating insertion string, and §2023:13.18.40.5 GR6 makes a string of one
+    /// extended character-1 a floating insertion string: a second one, of the same character-1 after a digit position
+    /// or of another, is refused (kb/Work PB6116). The accepted rows are the shapes that hold ONE string: Annex D.24's
+    /// <c>LLLL9.99F</c> (a fixed extended symbol after the string), a string across the decimal point, and a string
+    /// whose simple insertion symbol is embedded.
+    /// </summary>
+    [Theory]
+    [InlineData("LL99FF", false)]
+    [InlineData("LL9.99FF", false)]
+    [InlineData("LL9LL", false)]
+    [InlineData("LL99LL", false)]
+    [InlineData("LLFF99", false)]
+    [InlineData("FFLL99", false)]
+    [InlineData("LL99", true)]
+    [InlineData("LLLL9.99F", true)]
+    [InlineData("LL,LL9", true)]
+    [InlineData("LLL.LL", true)]
+    public void ASecondExtendedFloatingString_IsRefusedBySR27(string picture, bool legal)
+    {
+        var ed = new EditionContext(2023);
+        var extended = new HashSet<char> { 'L', 'F' };
+        var shape = PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
+            decimalPointIsComma: false, ed, "data item 'T'");
+        if (legal) Assert.Empty(ed.Diagnostics);
+        else Assert.Contains(ed.Diagnostics, d => d.Contains("SR27") || d.Contains("COBOL1935") || d.Contains("COBOL1934"));
+        Assert.Equal(legal, shape is not null);
+    }
+
+    /// <summary>
+    /// kb/Work PB6214: SR27 admits one floating insertion string (§2023:13.18.40.3, NOTE 5), and a floating extended string
+    /// and a floating currency string are two, in either order; a single fixed currency symbol beside the extended string is
+    /// not a floating string.
+    /// </summary>
+    [Theory]
+    [InlineData("LL$$9", false)]
+    [InlineData("$$LL9", false)]
+    [InlineData("LL$$$9.99", false)]
+    [InlineData("LL$9", true)]
+    [InlineData("$LL99", true)]
+    [InlineData("LL99", true)]
+    [InlineData("$$99", true)]
+    public void AFloatingExtendedString_BesideAFloatingCurrencyString_IsRefusedBySR27(string picture, bool legal)
+    {
+        var ed = new EditionContext(2023);
+        var extended = new HashSet<char> { 'L' };
+        var shape = PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
+            decimalPointIsComma: false, ed, "data item 'T'");
+        Assert.Equal(legal, shape is not null);
+        if (legal) Assert.Empty(ed.Diagnostics); else Assert.Contains(ed.Diagnostics, d => d.Contains("SR27"));
+    }
+
+    /// <summary>
+    /// kb/Work PB6177: a FLOATING extended string stands for "the leading numeric character positions" (§2023:13.18.40.5
+    /// GR6), so a digit position before it is the blank Table-10 cell the floating '+', '-' and currency symbol hit
+    /// (<c>PIC 99++</c>); a string after insertion symbols, a leading sign or a fixed extended symbol stays legal, and
+    /// nothing is asked of what FOLLOWS it (SR12 b's Z, Annex D.24's fixed trailing character-1).
+    /// </summary>
+    [Theory]
+    [InlineData("99LL", false)]
+    [InlineData("99LL9", false)]
+    [InlineData("ZZLL9", false)]
+    [InlineData("XXLL", false)]
+    [InlineData("9LL9.99", false)]
+    [InlineData("LL99", true)]
+    [InlineData("$LL99", true)]
+    [InlineData("-LL99", true)]
+    [InlineData("LLLZZ9", true)]
+    [InlineData("LLLL9.99F", true)]
+    public void AFloatingExtendedString_FollowingADigitPositionIsRefusedByTable10(string picture, bool legal)
+    {
+        var ed = new EditionContext(2023);
+        var extended = new HashSet<char> { 'L', 'F' };
+        var shape = PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
+            decimalPointIsComma: false, ed, "data item 'T'");
+        if (legal) Assert.Empty(ed.Diagnostics);
+        else Assert.Contains(ed.Diagnostics, d => d.Contains("COBOL1935"));
+        Assert.Equal(legal, shape is not null);
+    }
 
     private static string[] DiagnoseEditing(string picture, char[] phraseOrder)
     {
@@ -213,11 +338,12 @@ public sealed class PictureCompositionTests
     }
 
     /// <summary>
-    /// ⛔ ONE floating-string definition (§2023:13.18.40.5 rule 6), read by the composition rules AND by
+    /// ⛔ ONE floating-string definition (§2023:13.18.40.5 GR6), read by the composition rules AND by
     /// <c>PictureAnalyzer</c>'s geometry. Floating-ness is ADJACENCY ("a string of at least two identical
     /// floating insertion editing symbols", with the simple insertion symbols and — rule 6 b — the decimal point
     /// embedded), never a bare occurrence count: the count this replaced read <c>+999+</c> and <c>$999$</c> as
-    /// floating strings and silently answered a question the source never asked.
+    /// floating strings and silently answered a question the source never asked. Being FIXED, those two are SR24's
+    /// refusals (<see cref="ACompositionViolation_IsCOBOL1934"/>), so they have no shape to read here.
     /// </summary>
     [Theory]
     [InlineData("$$$9.99", '$', 3)]
@@ -225,14 +351,11 @@ public sealed class PictureCompositionTests
     [InlineData("$$$.$$", '$', 5)]      // rule 6 b: the string spans the decimal point
     [InlineData("+$$99", '$', 2)]       // the lone '+' is FIXED; the two '$' are the floating string
     [InlineData("++", '+', 2)]
-    [InlineData("$999$", '\0', 0)]      // separated by digits: two FIXED currency symbols, not a string
-    [InlineData("+999+", '\0', 0)]
-    [InlineData("$999+", '\0', 0)]
+    [InlineData("$999+", '\0', 0)]      // separated by digits: two FIXED symbols, not a string
     [InlineData("999", '\0', 0)]
     public void AFloatingStringIsAdjacency_NotACount(string expanded, char symbol, int occurrences)
-        => Assert.Equal((symbol, occurrences),
-            PictureComposition.FloatingString(expanded, '$', new HashSet<char>(), new HashSet<char>(),
-                decimalPointIsComma: false));
+        => Assert.Equal((symbol, occurrences), Shape(expanded).FloatingString);
+
     /// <summary>
     /// ⛔ THE SCALE GATE. §2023:13.18.40.3 SR4 caps character-string-1 at 63 characters AS WRITTEN, which
     /// <c>PIC X(30000)</c> obeys — so <c>ExpandRepeats</c> hands the composition validator a 30 000-SYMBOL
@@ -246,18 +369,21 @@ public sealed class PictureCompositionTests
     /// walk makes one test per symbol, so tenfold more symbols is at most ~10x the tests; the quadratic pair walk
     /// is ~100x. The count is deterministic, so no runner load can move it — the stopwatch ratio this replaced read
     /// 36x under load on untouched code (train 61).</para>
+    /// <para>⛔ kb/Work PB5913 made the bound exact: the walk asks the matrix once per RUN of identical symbols (twice where
+    /// the run repeats), so a repetition factor costs it nothing at all. The same five shapes at 3 000, 30 000 and
+    /// 67 108 864 symbols (the D-ITEM-SIZE limit's half, the PB5913 repro) report the SAME count; a per-symbol walk
+    /// reports one test per symbol and fails at once.</para>
     [Fact]
-    public void ALargeRepeatExpandedPicture_CostsLinearWork()
+    public void ARepeatFactor_CostsTheTableWalkNoWork()
     {
-        long small = TableWalkTests(3_000), large = TableWalkTests(30_000);
-        // The seam is connected and every symbol of every shape was walked: without this an unobserved walk (0)
-        // would make any ratio pass.
-        Assert.True(small >= 5 * 2_900 && large >= 5 * 29_000,
-            $"the Table 10 walk reported {small} / {large} role tests — the WalkObserver seam is disconnected or the "
-            + "shapes no longer reach the walk");
-        Assert.True(large <= 11 * small,
-            $"tenfold more symbols cost {(double)large / small:F1}x the role tests in the §2023:13.18.40.6 Table 10 walk "
-            + "(linear is ~10x, quadratic ~100x) — it is quadratic in the symbol count again");
+        long small = TableWalkTests(3_000), large = TableWalkTests(30_000), limit = TableWalkTests(67_108_864);
+        // The seam is connected and every shape reached the walk: without this an unobserved walk (0) would pass.
+        Assert.True(small >= 5,
+            $"the Table 10 walk reported {small} role tests for five shapes — the WalkObserver seam is disconnected or "
+            + "the shapes no longer reach the walk");
+        Assert.True(small == large && large == limit,
+            $"the §2023:13.18.40.6 Table 10 walk reported {small} / {large} / {limit} role tests at 3 000 / 30 000 / "
+            + "67 108 864 symbols — its work depends on a repetition factor again (one symbol per element)");
     }
 
     private long TableWalkTests(int n)

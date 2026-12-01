@@ -2,19 +2,20 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>The enclosing occurrence a SEARCH's WHEN phrase names: the subscripts of the tables enclosing the
 /// searched table, outermost first, and the pre-ops that must run before those positions can be read (see
@@ -37,13 +38,11 @@ internal enum TableSubject { None, Sort, Search }
 /// literal subscripts). <paramref name="Operand"/> is the node the position binds from: the subscript item's or
 /// the modifier's <c>functionArgument</c>; null for <c>ALL</c> and for a piece of a written item the tree cannot
 /// give a subscript reading (<see cref="SegmentsOf"/>), which the binder refuses by name.
-/// <paramref name="Cut"/> is the reference inside <paramref name="Operand"/> whose subscript list the
-/// declarations gave to the NEXT subscript (kb/Work PB136): it is read without that list.
-/// <paramref name="FromCutList"/> marks that next subscript — the list's single item, written in its own
+/// <paramref name="FromCutList"/> marks the subscript a list the declarations gave to the NEXT subscript begins
+/// (kb/Work PB136, <see cref="SubscriptBinder.GiveAwayClosingList"/>) — the list's single item, written in its own
 /// parentheses.</summary>
 internal sealed record PositionSegment(
-    List<IToken> Tokens, Core.FunctionArgumentContext? Operand,
-    Core.DataReferenceContext? Cut = null, bool FromCutList = false);
+    List<IToken> Tokens, Core.FunctionArgumentContext? Operand, bool FromCutList = false);
 
 /// <summary>One index-name written as a subscript and the declaration it resolved to — §2023:8.4.2.3.3 SR4's
 /// collector entry (<see cref="ScreenIndexNameAssociation"/>).</summary>
@@ -59,35 +58,11 @@ internal readonly record struct IndexUse(IToken Token, IndexDeclaration Decl);
 /// length of a reference modifier through the SAME position binder, because §2023:8.4.3.3.3 SR4 gives both the arithmetic-expression
 /// operand form (<see cref="BindPosition"/>, <see cref="SegmentPosition"/>).
 /// <para>A position the direct walk cannot read — a function activation, a division — is MATERIALIZED through the statement
-/// binder's hook (<see cref="MaterializeSegment"/>, the D18 hook of kb/Work PB17) into the one <c>ExpressionBinder.BindExpr</c>,
+/// binder (<see cref="IStatementSite.MaterializeSegment"/>, the D18 route of kb/Work PB17) into the one <c>ExpressionBinder.BindExpr</c>,
 /// so no position reaches code generation as C# text (kb/Work PB2151).</para>
 /// </summary>
 internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 {
-    /// <summary>The D18 hook that MATERIALIZES a subscript / ref-mod position the direct walk cannot read
-    /// (fix-queue PB17): given the position's PARSED arithmetic expression (null when the written position is not
-    /// one — the hook refuses it by name, COBOL2363), its written text for that message and its line, it binds the
-    /// expression through the ONE <c>ExpressionBinder.BindExpr</c>, synthesizes the §2023:15.4 temporary via
-    /// <c>CompilerTemps.Create</c>, registers the store as a statement-scoped pending PRE-op on
-    /// <see cref="ProcedureBindState.PendingPreOps"/>, and returns the temp — which this resolver then reads as an ordinary
-    /// position (<see cref="PositionRead"/>).
-    /// <para>⛔ IT IS A HOOK, NOT A COLLABORATOR REFERENCE, because the binder dependency is ONE-WAY:
-    /// <c>StatementBinder(DataBinder, ReferenceResolver)</c>. StatementBinder installs it in its constructor (the
-    /// <c>ConditionRenderer.Calls</c> property-wire precedent). Null on the DATA-division resolution paths
-    /// (<c>DataBinder.Constants</c>/<c>Ptr</c> build a throwaway resolver with no procedure binder), where the
-    /// old loud posture stands — a VALUE/ADDRESS OF subscript cannot carry a function activation anyway.</para>
-    /// <para>⚠ Binding happens HERE, at resolve time, NOT at the drain. That is load-bearing for nesting: the UDF
-    /// precedent's own words are "a nested call registers while its consumer's arguments bind, so it precedes the
-    /// consumer in the sequence". Deferring the bind to the drain would append an INNER segment's temp AFTER its
-    /// consumer's — <c>W-E(FUNCTION INTEGER(W-F(FUNCTION INTEGER(2))))</c> would store in the wrong order.</para></summary>
-    /// <remarks>⛔ THE POSITION RIDES THE HOOK (kb/Work PB170/PB172). It used to be <c>Func&lt;string, int,
-    /// DataItem?&gt;</c>, so ONE hook served BOTH <see cref="SegmentPosition.Subscript"/> and
-    /// <see cref="SegmentPosition.RefMod"/> and the binder hard-coded the index-name window context for both —
-    /// but §2023:13.18.38.3 r7's five contexts list "as a subscript" and do NOT list a reference-modification
-    /// position, so an index-name in a ref-mod bound was wrongly admitted. One hook, two positions, one context
-    /// was the defect; the position is now part of the hook's question.</remarks>
-    internal Func<Core.ArithmeticExpressionContext, SegmentPosition, int, DataItem?>? MaterializeSegment { get; set; }
-
     /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST OF <paramref name="dref"/> AGAINST <paramref name="item"/>, read ONCE for
     /// both commit entries (<see cref="Resolve"/> and <see cref="ResolveForItem"/> each carried a copy before kb/Work
     /// PB1030): §2023:8.4.2.3.2's empty-parentheses screen, the segment renderer, §2023:8.4.2.3.3 SR4's index-name
@@ -108,14 +83,14 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (subCtx is null)
             return (subject is TableSubject.Sort ? ScreenTableSubjectArity(dref, item, 0)   // §2023:8.4.2.3.3 SR5 — none written (kb/Work PB681)
                     : subject is TableSubject.None && ScreenSubscriptArity(dref, item, 0))
-                ? RefResolution.Refused(DataBinder.WrittenText(dref)) : null;
+                ? RefResolution.Refused(WrittenSource.Of(dref)) : null;
         if (ScreenEmptyParentheses(dref, subCtx))   // §2023:8.4.2.3.2 / §2023:8.4.3.3.2 (kb/Work PB969)
-            return RefResolution.Refused(DataBinder.WrittenText(dref));
+            return RefResolution.Refused(WrittenSource.Of(dref));
         List<IndexUse> ixNames = [];
         int preOpMark = data.Procedure.PendingPreOps.Mark();   // the subscripts' own pre-ops (D18 temp stores, activations) start here
         int propertyMark = data.Procedure.PropertyOps.Mark();   // ... and their object-property references (the other pending list)
-        var e = InterpretSubscripts(subCtx, ixNames, subject is TableSubject.Sort);
-        if (e is null) return refs.SegmentFailure(DataBinder.WrittenText(dref));   // a segment the materializer refused or deferred
+        var e = InterpretSubscripts(subCtx, ixNames, subject is TableSubject.Sort, out bool rightmostAllWritten);
+        if (e is null) return refs.SegmentFailure(WrittenSource.Of(dref));   // a segment the materializer refused or deferred
         ScreenIndexNameAssociation(item, ixNames);   // §2023:8.4.2.3.3 SR4 (kb/Work PB459)
         if (!refs.Probing) ScreenCobol85SubscriptDataNames(subCtx);   // §1985:IV.4.3.8.2.3 SR5 (kb/Work PB5074)
         if (subject switch
@@ -124,7 +99,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
                 TableSubject.Search => false,
                 _ => ScreenSubscriptArity(dref, item, e.Count),   // §2023:8.4.2.3.3 SR2/SR3 (kb/Work PB877)
             })
-            return RefResolution.Refused(DataBinder.WrittenText(dref));
+            return RefResolution.Refused(WrittenSource.Of(dref));
+        if (subject is TableSubject.Sort && !rightmostAllWritten && ScreenTableSubjectRightmostAll(dref, item))
+            return RefResolution.Refused(WrittenSource.Of(dref));
         indexExprs = e;
         if (!refs.Probing) _enclosingCapture?.Offer(item, e, data.Procedure.PendingPreOps.Since(preOpMark), data.Procedure.PropertyOps.Since(propertyMark));
         return null;
@@ -149,7 +126,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
                 || refs.ProbeDeclaration(name) is not { Pic.Scale: > 0 }) continue;
             using var _ = data.Edition.At(name);
             ConstructRegistry.Check(data.Edition.Edition, data.Edition.Sink, Constructs.SubscriptArithmeticExpression2002,
-                $"the subscript {DataBinder.WrittenText(written)}, whose data-name {DataBinder.WrittenText(name)} is not an integer");
+                $"the subscript {WrittenSource.Of(written)}, whose data-name {WrittenSource.Of(name)} is not an integer");
         }
     }
 
@@ -221,14 +198,31 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         int enclosing = table.SubscriptArity - 1;
         if (written == enclosing) return false;
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses (kb/Work PB157)
-        if (!refs.Diagnosed.Add(dref)) return true;
+        if (!refs.ReportOnce(dref)) return true;
         string subject = table.CobolName ?? table.ClrName;
         data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
-            $"'{DataBinder.WrittenText(dref)}': the table '{subject}' sits inside {enclosing} enclosing OCCURS "
+            $"'{WrittenSource.Of(dref)}': the table '{subject}' sits inside {enclosing} enclosing OCCURS "
             + $"clause{(enclosing == 1 ? "" : "s")}, so the SORT subject writes {enclosing} subscript"
             + $"{(enclosing == 1 ? "" : "s")}, outermost first, and none for '{subject}' itself — the level the "
             + $"statement sorts; ALL may stand as the rightmost one; {written} written (ISO §2023:8.4.2.3.3 SR3, SR5 e), "
             + "SR6; §2023:14.9.40.3 SR13).");
+        return true;
+    }
+
+    /// <summary>⛔ §2002:14.8.36.2 SR13 — "If data-name-2 is subject to more than one level of OCCURS clauses, subscripts shall
+    /// be specified for all levels with the exception that the rightmost subscript shall be the word ALL": at COBOL-2002 a
+    /// table SORT subject of a nested table writes ALL as its rightmost subscript, where the later editions let the
+    /// subject omit its own level's subscript (§2023:8.4.2.3.3 SR5e, kb/Work PB5641). Returns <see langword="true"/> when the
+    /// reference is rejected.</summary>
+    private bool ScreenTableSubjectRightmostAll(Core.DataReferenceContext dref, DataItem table)
+    {
+        if (data.Edition.DialectLevel >= 2014 || table.SubscriptArity < 2) return false;
+        if (refs.Probing) return true;   // R30 purity: a probe never diagnoses (kb/Work PB157)
+        if (!refs.ReportOnce(dref)) return true;
+        data.Edition.Error(DiagnosticCatalog.TableSortSubjectRightmostAll,
+            $"'{WrittenSource.Of(dref)}': the table '{table.CobolName ?? table.ClrName}' is subject to {table.SubscriptArity} "
+            + "levels of OCCURS clauses, and at COBOL-2002 the SORT subject writes a subscript for every level with the word ALL "
+            + "as the rightmost (ISO §2002:14.8.36.2 SR13); write ALL where the sorted level's subscript goes.");
         return true;
     }
 
@@ -241,6 +235,21 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         TableSubject subject, out List<Position> outerIndexExprs) =>
         ReadSubscripts(dref, table, SubscriptGroupOf(dref), out outerIndexExprs, subject);
 
+    /// <summary>THE test for an empty written parenthesis group — no subscript list inside it (kb/Work PB969). One
+    /// definition for every reader that must refuse <c>X()</c> on a data reference.</summary>
+    internal static bool IsEmptyGroup(Core.SubscriptPartContext group) => group.subscriptList() is null;
+
+    /// <summary>The COBOL2309 message body (the quoted reference is the caller's).</summary>
+    internal static string EmptyParenthesesMessage(EditionInfo edition) => "parentheses with nothing inside them follow a data reference. A "
+        + edition.Cite(
+            "subscript list writes at least one subscript (§1985:IV.4.3.8.2.2) and a reference modifier a leftmost character "
+            + "position (§1985:IV.4.3.8.4.2); a function-identifier writes its parentheses only around at least one argument "
+            + "(§1985:IV.4.3.8.3.2).",
+            "subscript list writes at least one subscript (ISO §2023:8.4.2.3.2 — \"( subscript … )\") and a reference "
+            + "modifier a leftmost position (ISO §2023:8.4.3.3.2); empty parentheses belong only to a function-identifier "
+            + "with no arguments (ISO §2023:8.4.3.2.2).")
+        + " Remove the parentheses, or write the subscript.";
+
     /// <summary>⛔ A DATA REFERENCE FOLLOWED BY EMPTY PARENTHESES — <c>WS-X()</c> or <c>WS-X( )</c> — is neither
     /// form a parenthesis after a data-name can take (kb/Work PB969): §2023:8.4.2.3.2 writes a subscript list as
     /// <c>( subscript … )</c>, at least one subscript, and §2023:8.4.3.3.2 a reference modifier as
@@ -252,24 +261,14 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// a name that reached THIS resolver resolved to a data item. Unscreened, <c>DISPLAY WS-X( )</c> compiled CLEAN
     /// and aborted at RUN time on NotImplementedCobolFeatureException while the receiving side drew COBOL0899's
     /// "not yet implemented". It is asked of the written GROUP, before the subscript interpreter.</para></summary>
-    /// <summary>THE test for an empty written parenthesis group — no subscript list inside it (kb/Work PB969). One
-    /// definition for every reader that must refuse <c>X()</c> on a data reference.</summary>
-    internal static bool IsEmptyGroup(Core.SubscriptPartContext group) => group.subscriptList() is null;
-
-    /// <summary>The COBOL2309 message body (the quoted reference is the caller's).</summary>
-    internal const string EmptyParenthesesMessage = "parentheses with nothing inside them follow a data reference. A "
-        + "subscript list writes at least one subscript (ISO §2023:8.4.2.3.2 — \"( subscript … )\") and a reference "
-        + "modifier a leftmost position (ISO §2023:8.4.3.3.2); empty parentheses belong only to a function-identifier "
-        + "with no arguments (ISO §2023:8.4.3.2.2). Remove the parentheses, or write the subscript.";
-
     private bool ScreenEmptyParentheses(Core.DataReferenceContext dref, Core.SubscriptPartContext group)
     {
         if (!IsEmptyGroup(group)) return false;
-        // R30 purity: a probe never diagnoses (kb/Work PB157); one report per written reference (Diagnosed).
+        // R30 purity: a probe never diagnoses (kb/Work PB157); one report per written reference (ReportOnce).
         if (refs.Probing) return true;
-        if (!refs.Diagnosed.Add(dref)) return true;
+        if (!refs.ReportOnce(dref)) return true;
         data.Edition.Error(DiagnosticCatalog.EmptyParenthesesOnDataReference,
-            $"'{DataBinder.WrittenText(dref)}': " + EmptyParenthesesMessage);
+            $"'{WrittenSource.Of(dref)}': " + EmptyParenthesesMessage(data.Edition.Edition));
         return true;
     }
 
@@ -306,30 +305,35 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // so every reference that reaches THIS screen is outside them and SR5 applies with no exception.
         int arity = item.SubscriptArity;
         if (written == arity) return false;
-        // R30 purity: a probe never diagnoses (kb/Work PB157); one report per written reference (Diagnosed).
+        // R30 purity: a probe never diagnoses (kb/Work PB157); one report per written reference (ReportOnce).
         if (refs.Probing) return true;
-        if (!refs.Diagnosed.Add(dref)) return true;
-        string text = DataBinder.WrittenText(dref);
+        if (!refs.ReportOnce(dref)) return true;
+        string text = WrittenSource.Of(dref);
         string subject = item.CobolName ?? item.ClrName;
         if (written == 0)
             data.Edition.Error(DiagnosticCatalog.TableElementNotSubscripted,
                 $"'{text}': '{subject}' is a table element — its description contains, or is subordinate to, "
-                + $"{arity} OCCURS clause{(arity == 1 ? "" : "s")} — and ISO §2023:8.4.2.3.3 SR5 requires \"Each table "
-                + "element reference shall be subscripted\" outside seven contexts (a SEARCH subject, a REDEFINES "
-                + "clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen FROM/TO/USING phrase, a "
-                + $"SUM addend), none of which this is. Write {arity} subscript{(arity == 1 ? "" : "s")}, "
+                + $"{arity} OCCURS clause{(arity == 1 ? "" : "s")} — and "
+                + data.Edition.Edition.CiteRule(
+                    "§1985:IV.4.3.8.2.3 SR4 requires that \"Each table element reference must be subscripted\" outside four contexts "
+                    + "(a USE FOR DEBUGGING statement, a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase)",
+                    "§2023:8.4.2.3.3 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
+                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
+                    + "FROM/TO/USING phrase, a SUM addend)")
+                + $", none of which this is. Write {arity} subscript{(arity == 1 ? "" : "s")}, "
                 + "outermost first.");
         else if (arity == 0)
             data.Edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
                 $"'{text}': a subscript is written on '{subject}', whose data description entry neither "
                 + "contains an OCCURS clause nor is subordinate to one, so no subscript may be written on it "
-                + "(ISO §2023:8.4.2.3.3 SR2). For a character span write the reference-modification colon form "
-                + $"instead — '{subject} (1:n)' (§2023:8.4.3.3).");
+                + $"({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2")}). For a character span write the reference-modification colon form "
+                + $"instead — '{subject} (1:n)' ({data.Edition.Edition.Cite("§1985:IV.4.3.8.4", "§2023:8.4.3.3")}).");
         else
             data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
                 $"'{text}': {written} subscript{(written == 1 ? "" : "s")} written, but the description of "
-                + $"'{subject}' contains {arity} OCCURS clause{(arity == 1 ? "" : "s")}; ISO §2023:8.4.2.3.3 SR3 "
-                + "requires one subscript per OCCURS clause, written in the order of successively less inclusive "
+                + $"'{subject}' contains {arity} OCCURS clause{(arity == 1 ? "" : "s")}; "
+                + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR2", "§2023:8.4.2.3.3 SR3")
+                + " requires one subscript per OCCURS clause, written in the order of successively less inclusive "
                 + "dimensions of the table.");
         return true;
     }
@@ -359,7 +363,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// specified in the INDEXED phrase … for identifier-1", kb/Work PB211) and SR10's over a Format-2 WHEN operand.
     /// Asked of the source text for the reason <see cref="SubscriptSegments"/> gives: the rendered subscript has
     /// already erased which name was written. Index-names are user-defined words, compared case-insensitively
-    /// (§2023:8.1.3.2 GR3 a)).</summary>
+    /// (§2023:8.1.3.2 GR3a).</summary>
     /// <para>⛔ BY DECLARATION, NOT SPELLING (kb/Work PB919): with two tables each <c>INDEXED BY IX</c>, a
     /// subscript <c>IX OF OTHER</c> names the other table's index and is legal here, so each written occurrence of
     /// the spelling is resolved — with the OF/IN qualifiers that follow it — and compared by identity.</para>
@@ -370,9 +374,8 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             for (int i = 0; i < seg.Count; i++)
             {
                 var t = seg[i];
-                if (!IsNameToken(t) || !CobolNames.Same(t.Text, index.Name)) continue;
-                var quals = QualifiersAfter(seg, i, out _);
-                if (refs.Names.ResolveIndexName(t.Text, quals, t) is { Outcome: IndexRefOutcome.Resolved } ix
+                if (!IsNameToken(t) || !IndexNames.SpellsIndexName(t, index)) continue;
+                if (refs.Names.ResolveIndexName(WrittenQualifiedName.Of(seg, i, IsNameToken, out _), t) is { Outcome: IndexRefOutcome.Resolved } ix
                     && ReferenceEquals(ix.Decl, index)) return true;
             }
         return false;
@@ -400,13 +403,12 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// off <c>qualified-data-name-1</c>, so in <c>X (E OF T (1))</c> the paren belongs to <c>E OF T</c>; asking the
     /// LAST word alone asked about <c>T</c> — a group that carries no OCCURS — split <c>(1)</c> off as a second
     /// subscript of X, and refused the legal reference COBOL2270 ("E OF T … shall be subscripted").</para></summary>
-    internal bool CannotBeSubscripted(string name, List<string> qualifiers) =>
-        (qualifiers.Count > 0 ? refs.Names.ResolveQualified(name, qualifiers) : refs.Names.ResolveUnqualified(name)) is { IsTableElement: false };
+    internal bool CannotBeSubscripted(WrittenQualifiedName written) => refs.Names.DataItemNamed(written) is { IsTableElement: false };
 
     // ── Intrinsic-argument entries (ISO §2023:15.3; consumed by IntrinsicBinder) ─────────────────────────────────
     // The table(ALL) argument resolves its name and renders its non-ALL subscripts itself (it builds an enumeration,
-    // not one place) — these thin internal entries expose the SAME private resolution (ResolveUnqualified /
-    // ResolveQualified → PlaceForItem → BindPosition) so argument references see identical view/qualification/
+    // not one place) — these thin internal entries expose the SAME private resolution (NameResolution.DataItemNamed
+    // → PlaceForItem → BindPosition) so argument references see identical view/qualification/
     // subscript semantics as every verb operand (singular-pattern rule).
 
     /// <summary>Bind one written subscript to its typed <see cref="Position"/> (the private
@@ -431,15 +433,20 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>Bind each subscript of the written list to its typed <see cref="Position"/>, outermost first; a
     /// segment that cannot be bound yields null (→ the caller fails loud).</summary>
     private List<Position>? InterpretSubscripts(
-        Core.SubscriptPartContext ctx, List<IndexUse>? indexNames = null, bool admitRightmostAll = false)
+        Core.SubscriptPartContext ctx, List<IndexUse>? indexNames, bool admitRightmostAll, out bool rightmostAllWritten)
     {
+        rightmostAllWritten = false;
         var positions = new List<Position>();
         // kb/Work PB136 — declaration-informed '(' splitting, through the ONE predicate (kb/Work PB877): an
         // inline `IsTable` lambda stood here and answered only §2023:8.4.2.3.3 SR2's FIRST half, so a name SUBORDINATE
         // to an OCCURS — legally subscripted, and a legal arithmetic-expression-1 subscript under §2023:8.4.2.3.2 +
         // §2023:8.8.1.1 + §2023:8.4.3.1.2 Format 2 — had its own '(' split off as an EXTRA subscript.
         var segments = SegmentsOf(ctx, CannotBeSubscripted);
-        if (admitRightmostAll && segments.Count > 0 && IsAllSegment(segments[^1])) segments.RemoveAt(segments.Count - 1);
+        if (admitRightmostAll && segments.Count > 0 && IsAllSegment(segments[^1]))
+        {
+            segments.RemoveAt(segments.Count - 1);
+            rightmostAllWritten = true;
+        }
         foreach (var seg in segments)
         {
             if (BindPosition(seg, SegmentPosition.Subscript, indexNames) is not { } p) return null;
@@ -467,87 +474,126 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// context-sensitive word that can be user-defined). Whether it names one HERE is the resolver's question.</summary>
     internal static bool IsNameToken(IToken t) => CobolLexer.SubscriptTriggerTokens.Contains(t.Type);
 
-    /// <summary>The OF/IN qualifiers written after the name at <paramref name="at"/> in <paramref name="tokens"/>
-    /// (ISO §2023:8.4.2.2.2), in written order; <paramref name="last"/> is the index of the last token they cover.</summary>
-    private static List<string> QualifiersAfter(List<IToken> tokens, int at, out int last)
-    {
-        var qualifiers = new List<string>();
-        last = at;
-        while (last + 2 < tokens.Count && tokens[last + 1].Type is Core.OF or Core.IN && IsNameToken(tokens[last + 2]))
-        {
-            qualifiers.Add(tokens[last + 2].Text);
-            last += 2;
-        }
-        return qualifiers;
-    }
-
     /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST AS SEGMENTS, ONE PER SUBSCRIPT, read off the PARSE (kb/Work PB2113).
     /// The grammar already split the list — each <c>subscriptItem</c> is one operand, separated by §2023:8.3.5's space or
-    /// comma/semicolon-plus-space — so a segment is an item. The one decision the grammar cannot make is kept, and it
-    /// is asked of the tree:
-    /// <para>⛔ kb/Work PB136 — the '(' after a name, at an item's own level, is the name's subscript list when the
-    /// name can carry one and the start of a NEW subscript when it cannot (§2023:8.4.2.3.3 SR2): Annex D.3.5.3's
-    /// <c>DOG (XCOUNTER (- YCOUNTER))</c> is two subscripts, <c>DOG (BAKER (I) 3)</c> two with BAKER(I) the first. The
-    /// parser always reads the first way (the lexer typed the paren REF_LPAREN after the name), so a name that
-    /// <paramref name="parenSplitsAfterName"/> says cannot be subscripted gives its list to a new subscript — the cut
-    /// the declarations decide, which §2023:8.4.2.3.2 leaves to them. With no predicate (none is known) nothing is cut.</para>
-    /// <para>⚠ A cut has a subscript reading only when its list CLOSES the item: the item without the list is the
-    /// first subscript and the list's single item the second. A list followed by more of the item
-    /// (<c>T (A + X (- Y) + 1)</c>, where the tree joins <c>+ 1</c> to <c>X (- Y)</c>), or a second cut in one item,
-    /// has none the tree can give; its pieces carry no operand and the binder refuses them by name (COBOL2363)
+    /// comma/semicolon-plus-space — so a segment is an item. The one decision the grammar cannot make is
+    /// <see cref="GiveAwayClosingList"/>'s, the declarations' (kb/Work PB136): Annex D.3.5.3's <c>DOG (XCOUNTER (- YCOUNTER))</c>
+    /// is two subscripts, <c>DOG (BAKER (I) 3)</c> two with BAKER(I) the first. A list given away makes the item two
+    /// segments: the item itself, whose reference is read without the list (<see cref="ReferenceResolver.ReadWritten"/>),
+    /// and the list's single item, written in its own parentheses.
+    /// <para>⚠ A list hung on a name that cannot own it, with no reading the tree can give (<see cref="ListCut.Unreadable"/>:
+    /// <c>T (A + X (- Y) + 1)</c>, where the tree joins <c>+ 1</c> to <c>X (- Y)</c>, or a second such list in one item),
+    /// splits the item at the list into pieces that carry no operand, and the binder refuses them by name (COBOL2363)
     /// rather than re-cut the expression out of its tokens (DESIGN-binder-bound-tree.md §3.9.2).</para></summary>
     internal static List<PositionSegment> SegmentsOf(Core.SubscriptPartContext group,
-        Func<string, List<string>, bool>? parenSplitsAfterName)
+        Func<WrittenQualifiedName, bool>? parenSplitsAfterName)
     {
         var segments = new List<PositionSegment>();
         if (group.subscriptList() is not { } list) return segments;
         foreach (var item in list.subscriptItem())
         {
             var tokens = LeafTokens(item);
-            var cuts = new List<(Core.DataReferenceContext Ref, Core.SubscriptPartContext List)>();
-            if (parenSplitsAfterName is not null) CollectCuts(item, parenSplitsAfterName, cuts);
-            if (cuts.Count == 0) { segments.Add(new PositionSegment(tokens, item.functionArgument())); continue; }
-            int at = tokens.IndexOf(cuts[0].List.Start);
-            var head = tokens.GetRange(0, at);
-            var tail = tokens.GetRange(at, tokens.Count - at);
-            var cutList = cuts[0].List;
-            bool closes = cuts.Count == 1 && ReferenceEquals(tokens[^1], cutList.Stop);
-            if (!closes)
+            switch (GiveAwayClosingList(item, parenSplitsAfterName, out var cutList))
             {
-                segments.Add(new PositionSegment(head, null));
-                segments.Add(new PositionSegment(tail, null));
-                continue;
+                case ListCut.None:
+                    segments.Add(new PositionSegment(tokens, item.functionArgument()));
+                    break;
+                case ListCut.Unreadable:
+                    int at = tokens.IndexOf(cutList!.Start);
+                    segments.Add(new PositionSegment(tokens.GetRange(0, at), null));
+                    segments.Add(new PositionSegment(tokens.GetRange(at, tokens.Count - at), null));
+                    break;
+                case ListCut.GivenAway:
+                    int cut = tokens.IndexOf(cutList!.Start);
+                    segments.Add(new PositionSegment(tokens.GetRange(0, cut), item.functionArgument()));
+                    segments.Add(new PositionSegment(tokens.GetRange(cut, tokens.Count - cut), GivenAwayOperand(cutList),
+                        FromCutList: true));
+                    break;
             }
-            segments.Add(new PositionSegment(head, item.functionArgument(), Cut: cuts[0].Ref));
-            var only = cutList.subscriptList()?.subscriptItem() is [{ } single] ? single.functionArgument() : null;
-            segments.Add(new PositionSegment(tail, only, FromCutList: true));
         }
         return segments;
     }
 
-    /// <summary>The cut points of one subscript item (see <see cref="SegmentsOf"/>): every subscript list hung on a
+    /// <summary>What <see cref="GiveAwayClosingList"/> found in one list item.</summary>
+    internal enum ListCut
+    {
+        /// <summary>No parenthesis in the item hangs on a name that cannot own it: the item is one operand as parsed.</summary>
+        None,
+        /// <summary>The item ends with such a list, which the declarations gave to the NEXT item (the list is marked
+        /// <c>SubscriptPartOwnership.GiveToNextItem</c>): the item is two operands, the second the list's content
+        /// (<see cref="GivenAwayOperand"/>).</summary>
+        GivenAway,
+        /// <summary>Such a list stands where the tree gives it no reading — followed by more of the item, or a second one
+        /// in the item — and nothing is given away.</summary>
+        Unreadable,
+    }
+
+    /// <summary>⛔ THE ONE DECLARATION-INFORMED READING OF A LIST ITEM (kb/Work PB136, PB5781): does the '(' after a name, at
+    /// the item's own level, belong to that name, or does it begin the NEXT item of the list? Every list whose items a
+    /// space may separate (§2023:8.3.5 SR1) asks it — a subscript list (<see cref="SegmentsOf"/>), and an argument list of
+    /// either function-identifier form (<c>IntrinsicBinder.ArgumentsOf</c>) — because the lexer typed the paren after
+    /// a data-name-capable word as that reference's, and only the description says whether the name may carry it:
+    /// §2023:8.4.2.3.3 SR2 lets a subscript be written only on a table element, so a paren after a name that is none can
+    /// only begin a parenthesized expression, the next item. §1985:VI.6.2.3 SR4 is the same reading from the expression's
+    /// side: a unary-led expression that "immediately follows an identifier" stands in its own parentheses, so
+    /// <c>FUNCTION MIN (A (- B))</c> has two arguments.
+    /// <para>A list is given away only when the tree has that reading: the list CLOSES the item and it is the only such
+    /// list in the item. It is then marked <c>SubscriptPartOwnership.GiveToNextItem</c>, which every reader of the written reference honours,
+    /// and returned in <paramref name="list"/> — also for <see cref="ListCut.Unreadable"/>, whose list is where the item
+    /// splits. What the list holds is the next item's own question (<see cref="GivenAwayOperand"/>). The marking is
+    /// idempotent: the same item and the same declarations give the same answer to every reader.</para></summary>
+    internal static ListCut GiveAwayClosingList(Antlr4.Runtime.ParserRuleContext item,
+        Func<WrittenQualifiedName, bool>? cannotBeSubscripted, out Core.SubscriptPartContext? list)
+    {
+        list = null;
+        if (cannotBeSubscripted is null) return ListCut.None;
+        List<Core.SubscriptPartContext>? cuts = null;
+        CollectCuts(item, cannotBeSubscripted, ref cuts);
+        if (cuts is null) return ListCut.None;
+        list = cuts[0];
+        if (cuts.Count != 1 || !ReferenceEquals(item.Stop, list.Stop)) return ListCut.Unreadable;
+        list.GiveToNextItem();
+        return ListCut.GivenAway;
+    }
+
+    /// <summary>The operand a list given to the next item begins (<see cref="ListCut.GivenAway"/>): the parenthesized
+    /// expression it is, written as the list's single item — or null when it holds anything else (none, several, ALL, a
+    /// literal that is no expression), which no parenthesized expression is, and the caller refuses by name.</summary>
+    internal static Core.FunctionArgumentContext? GivenAwayOperand(Core.SubscriptPartContext list) =>
+        list.subscriptList()?.subscriptItem() is [{ } single]
+        && single.functionArgument() is { } operand
+        && (operand.arithmeticExpression() is not null || operand.booleanExpression() is not null)
+            ? operand
+            : null;
+
+    /// <summary>The cut points of one list item (see <see cref="GiveAwayClosingList"/>): every subscript list hung on a
     /// name that cannot be subscripted, at the item's OWN level — inside a nested paren (another reference's
     /// subscripts or reference modifier, a function's arguments, a parenthesized expression) the split question
     /// belongs to that paren's owner, so the walk does not descend there.</summary>
-    private static void CollectCuts(IParseTree node, Func<string, List<string>, bool> cannotBeSubscripted,
-        List<(Core.DataReferenceContext Ref, Core.SubscriptPartContext List)> cuts)
+    private static void CollectCuts(IParseTree node, Func<WrittenQualifiedName, bool> cannotBeSubscripted,
+        ref List<Core.SubscriptPartContext>? cuts)
     {
         switch (node)
         {
             case Core.DataReferenceContext dref:
-                if (dref.cobolWord() is not { } head) return;
-                var qualifiers = new List<string>();
+                // A counter register's word is its qualifier (WrittenQualifiedName.Of), and a register owns no list.
+                if (dref.LINAGE_COUNTER() is not null || dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null
+                    || dref.cobolWord() is not { } word)
+                    return;
+                var head = word.Start;
+                List<IToken>? qualifiers = null;
                 foreach (var suffix in dref.dataReferenceSuffix())
                 {
                     Core.SubscriptPartContext? sp = suffix.subscriptPart();
                     if (suffix.qualification() is { } q)
                     {
-                        qualifiers.Add(q.cobolWord().GetText());
+                        (qualifiers ??= []).Add(q.cobolWord().Start);
                         if (q.subscriptPart() is [var qsp, ..]) sp = qsp;
                     }
                     if (sp is null) continue;
-                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name (kb/Work PB1455's sweep)
-                    if (cannotBeSubscripted(head.GetText(), qualifiers)) cuts.Add((dref, sp));
+                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name (kb/Work PB1455's sweep): the qualifiers
+                    // written before it
+                    if (cannotBeSubscripted(new WrittenQualifiedName(head, qualifiers ?? (IReadOnlyList<IToken>)[]))) (cuts ??= []).Add(sp);
                     return;   // the first list decides; what follows it is that list's own reading
                 }
                 return;
@@ -556,7 +602,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             case Core.PrimaryExpressionContext p when p.LPAREN() is not null:
                 return;   // GROUPING-PAREN-ONLY: a parenthesized expression's inside is its own level (FNARG_ / REF_ parens belong to functionCall / subscriptPart, handled above)
         }
-        for (int i = 0; i < node.ChildCount; i++) CollectCuts(node.GetChild(i), cannotBeSubscripted, cuts);
+        for (int i = 0; i < node.ChildCount; i++) CollectCuts(node.GetChild(i), cannotBeSubscripted, ref cuts);
     }
 
     /// <summary>Bind one subscript / ref-mod position to its typed <see cref="Position"/> (kb/Work PB2151), or
@@ -586,6 +632,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // A cut list's position is written in its OWN parentheses, the reference's: it is never a direct term.
         if (seg.FromCutList || seg.Operand?.arithmeticExpression() is not { } expr)
             return MaterializePosition(seg, position);
+        // ⛔ THE SUBSCRIPT'S SHAPE IS SCREENED ONCE, BEFORE EITHER ROUTE (kb/Work PB6292): the direct walk and the D18 route
+        // both admit an index-name as any operand of the expression, so the one question "is the index-name the whole
+        // subscript, or the left operand of one + or - and an integer" is asked here, of the written position.
+        if (position == SegmentPosition.Subscript) ScreenIndexNameSubscriptShape(expr);
         // kb/Work PB136: a QUOTIENT-bearing position routes to D18 UNCONDITIONALLY — the direct form would be C#
         // integer division over long reads, truncating where §2023:8.4.2.3.4 GR1b evaluates the exact result of the whole
         // expression and requires EC-BOUND-SUBSCRIPT on a non-integer (`E((W-A + W-B) / 2)` with the sum 7 silently
@@ -602,7 +652,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         List<PendingScreen>? pending = null;
         bool functionChecked = false;
         if (Additive(expr.additiveExpression()) is not { } bound) return MaterializePosition(seg, position);
-        // ⛔ AN EXPRESSION THAT CAN PASS THE HOST'S long IS NOT A DIRECT SHAPE (kb/Work PB2616): §2023:8.4.2.3.4 1) b) takes the
+        // ⛔ AN EXPRESSION THAT CAN PASS THE HOST'S long IS NOT A DIRECT SHAPE (kb/Work PB2616): §2023:8.4.2.3.4 GR1b takes the
         // subscript from "the evaluation of arithmetic-expression-1", and the typed walk renders + - * as C# long
         // arithmetic, so `A * B - C * D` over PIC 9(21) operands wrapped and selected another element. Decided at
         // compile time from the operands' digit bounds (Position.ExceedsLongArithmetic); the narrow common case
@@ -613,6 +663,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             foreach (var ps in pending)
                 if (ps.AllZero)
                     FigurativeAssociation.GateAllZeroAsArithmeticOperand(data.Edition.Edition, data.Edition.Sink, ps.Name, where: "");
+                else if (ps.LinkageRef is { } linkageRef) refs.Names.ScreenLinkageReference(linkageRef, ps.Item!);
                 else if (ps.Item is { } it) ScreenPositionOperandClass(it, ps.Name, position);
                 else IndexNameInPositionError(ps.Name, position);
         return bound;
@@ -664,9 +715,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             // ⛔ The figurative ZERO beside a ref-mod colon, an operator or a lone grouping pair (ZeroTokenRewriter) is the
             // INTEGER 0 (§2023:8.8.1.1 "the figurative constant ZERO"; §2023:8.3.3.6.4 GR4 — the zero format is the value 0 in a
             // numeric context), so it is a literal like `0` and meets every literal-only screen as one (kb/Work PB3960):
-            // routed through D18 it became a §2023:15.4 temp read, and `T(ZERO:2)` over PIC X(4) escaped the §2023:8.4.3.3.4 5) b)
+            // routed through D18 it became a §2023:15.4 temp read, and `T(ZERO:2)` over PIC X(4) escaped the §2023:8.4.3.3.4 GR5b
             // range screen that `T(0:2)` meets. ALL before it is §2023:8.3.3.6.2 Format 1's optional word, whose
-            // §2023:8.3.3.6.3 SR1 a) edition edge is queued with the other screens (an abandoned walk must not report twice).
+            // §2023:8.3.3.6.3 SR1a edition edge is queued with the other screens (an abandoned walk must not report twice).
             if (p.ZERO_ARITH() is { } zero)
             {
                 if (p.ALL() is not null)
@@ -681,25 +732,74 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
                 functionChecked = true;
                 if (IsFunctionBearing(tokens)) return null;
             }
-            // A reference carrying its own subscripts, reference modifier or object qualifier is not a bare name —
-            // unless its list is the one the declarations gave to the next subscript (kb/Work PB136).
+            // A reference carrying its own subscripts, reference modifier or object qualifier is not a bare name (a list
+            // the declarations gave to the next subscript is none of its own: ReadWritten skips it, kb/Work PB136).
             var written = ReferenceResolver.ReadWritten(dref);
-            if (!ReferenceEquals(dref, seg.Cut) && (written.SubscriptGroup is not null || written.IsReferenceModified))
-                return null;
+            if (written.SubscriptGroup is not null || written.IsReferenceModified) return null;
             if (written.PropertyObject is not null) return null;
             // ⛔ AN UNRESOLVABLE NAME ROUTES TO D18 — IT IS NOT A VERDICT (fix-queue PB50): the expression binder
             // reports a genuinely undefined name at the operand itself.
-            if (ResolveSubscriptName(dref.cobolWord().GetText(), written.Qualifiers, position, ref pending,
-                    out bool scaled, (dref.Start, indexNames)) is not { } read) return null;
+            if (ResolveSubscriptName(dref, WrittenQualifiedName.OfRead(dref, written.Qualifiers), position,
+                    ref pending, out bool scaled, (dref.Start, indexNames)) is not { } read)
+                return null;
             // A scaled operand inside a compound position — evaluate the whole expression instead (above).
             return scaled && compound ? null : read;
         }
     }
 
+    /// <summary>⛔ §2023:8.4.2.3.2 WRITES A SUBSCRIPT AS EXACTLY <c>ALL | arithmetic-expression-1 | index-name-1 [{+|-} integer-1]</c>
+    /// (kb/Work PB6292; the same three alternatives in §2002 and §2014, whose rules are §2002:8.4.1.2.3 and §2014:8.4.1.2.3's). An
+    /// index-name is admitted as the WHOLE subscript or as the left operand of ONE <c>+</c> or <c>-</c> and an unsigned integer
+    /// literal; it is no operand of arithmetic-expression-1 (§2023:8.8.1.1 names identifiers of numeric data items, numeric
+    /// literals and ZERO), so <c>T (IX * 2)</c>, <c>T (J + IX)</c>, <c>T (IX + J)</c>, <c>T (IX + 1 + 1)</c>, <c>T (- IX)</c>
+    /// and <c>T ((IX))</c> are the R29 shape (<see cref="IndexNameInArithmeticSubscriptError"/>). The 1985 edition's shape gate
+    /// (<c>VisitSubscriptPart</c>, kb/Work PB5074) already refuses every one of them, so this asks only where the 2002 subscript is.
+    /// The screen runs on the WRITTEN position, ahead of the direct walk and the D18 route, so both reach one verdict.
+    /// Names inside a function argument or a nested subscript belong to that reference's own position.</summary>
+    private void ScreenIndexNameSubscriptShape(Core.ArithmeticExpressionContext expr)
+    {
+        if (refs.Probing || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.SubscriptArithmeticExpression2002)) return;
+        if (IsIndexNameSubscriptForm(expr)) return;
+        if (FirstIndexNameOperand(expr) is not { } dref || !refs.ReportOnce(dref)) return;
+        using var _ = data.Edition.At(dref);
+        IndexNameInArithmeticSubscriptError(WrittenSource.Of(dref), WrittenSource.Of(expr));
+    }
+
+    /// <summary>True for <c>name</c> and <c>name {+|-} integer-literal</c> — the two shapes whose name may be an index-name
+    /// (§2023:8.4.2.3.2's third alternative); whether it IS one is not asked.</summary>
+    private static bool IsIndexNameSubscriptForm(Core.ArithmeticExpressionContext expr)
+    {
+        var terms = expr.additiveExpression().multiplicativeExpression();
+        if (terms.Length > 2 || Cobol85OperandForms.SolePrimary(terms[0])?.dataReference() is null) return false;
+        return terms.Length == 1 || LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT }];
+    }
+
+    /// <summary>The first <c>dataReference</c> operand of <paramref name="node"/> whose spelling is an index-name, found without
+    /// descending into a function call, a subscript list or a reference modifier (their positions are their own), or null.
+    /// The question is the symbol table's, diagnostic-free: which table an index-name belongs to is
+    /// <see cref="ScreenIndexNameAssociation"/>'s, and the reference is resolved, and reported, by the walk or the D18 route.</summary>
+    private Core.DataReferenceContext? FirstIndexNameOperand(IParseTree node)
+    {
+        switch (node)
+        {
+            case Core.DataReferenceContext dref:
+                if (!IsNameToken(dref.Start)) return null;
+                var written = ReferenceResolver.ReadWritten(dref);
+                return written.SubscriptGroup is null && !written.IsReferenceModified && written.PropertyObject is null
+                    && data.Symbols.IdentifyIndexName(WrittenQualifiedName.OfRead(dref, written.Qualifiers), report: false) is not null
+                    ? dref : null;
+            case Core.FunctionCallContext or ITerminalNode:
+                return null;
+        }
+        for (int i = 0; i < node.ChildCount; i++)
+            if (FirstIndexNameOperand(node.GetChild(i)) is { } found) return found;
+        return null;
+    }
+
     /// <summary>An integer literal (a sign before it is a unary operator of the expression, ISO §2023:8.3.3.3.2) as a
     /// <see cref="PositionConstant"/> — or, past the host's <c>long</c>, a <see cref="PositionWideConstant"/> that keeps
     /// the value (kb/Work PB2938); null for any other numeric literal (a decimal or floating-point literal — the D18
-    /// route applies §2023:8.4.2.3.4 GR1 b)'s integrality rule to it).</summary>
+    /// route applies §2023:8.4.2.3.4 GR1b's integrality rule to it).</summary>
     private static Position? IntegerLiteral(Core.NumericLiteralContext lit)
     {
         var signed = lit.signedNumericLiteral();
@@ -717,19 +817,22 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// (kb/Work PB2938), saturated by sign at <see cref="Int128.MaxValue"/> past 38 digits (the standard's numeric literal
     /// maximum, and the 38-digit position temporary's capacity). Null when <paramref name="text"/> is not an integer.</summary>
     private static Position? HostPosition(string text) =>
-        !WiseOwl.Cobol.Validation.IntegerOperandRules.TryHostPosition(text, out long value, out bool saturated) ? null
+        !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostPosition(text, out long value, out bool saturated) ? null
         : saturated ? new PositionWideConstant(Int128.TryParse(text, System.Globalization.NumberStyles.AllowLeadingSign,
                 System.Globalization.CultureInfo.InvariantCulture, out Int128 wide)
             ? wide : text[0] == '-' ? -Int128.MaxValue : Int128.MaxValue)
         : new PositionConstant(value);
 
     /// <summary>A screen the fast path OWES once it commits to rendering the segment — either the §2023:8.8.1.1 class
-    /// screen over a resolved item (<see cref="ScreenPositionOperandClass"/>) or the §2023:13.18.38.3 r7 index-name
+    /// screen over a resolved item (<see cref="ScreenPositionOperandClass"/>) or the §2023:13.18.38.3 SR7 index-name
     /// screen (<see cref="IndexNameInPositionError"/>, <c>Item</c> null). Queued rather than emitted so an exit
     /// to D18 later in the token loop cannot leave a diagnostic behind for the D18 route to duplicate — see
     /// <see cref="BindPosition"/>. The third kind (<paramref name="AllZero"/>, <c>Name</c> the operand as written) is the
-    /// §2023:8.3.3.6.3 SR1 a) edition edge of a position written <c>ALL ZERO</c> (kb/Work PB3960).</summary>
-    private readonly record struct PendingScreen(DataItem? Item, string Name, bool AllZero = false);
+    /// §2023:8.3.3.6.3 SR1a edition edge of a position written <c>ALL ZERO</c> (kb/Work PB3960). The fourth
+    /// (<paramref name="LinkageRef"/>, the operand's own reference) is the §2023:13.7.3 SR4 linkage screen
+    /// (kb/Work PB5846), which keeps <c>Item</c> the resolved item.</summary>
+    private readonly record struct PendingScreen(DataItem? Item, string Name, bool AllZero = false,
+        Core.DataReferenceContext? LinkageRef = null);
 
     /// <summary>⛔ §2023:8.4.2.3.3 SR4 — THE ONE CONSUMER OF THE INDEX→TABLE ASSOCIATION on the reference side:
     /// "Index-name-1 shall correspond to a data description entry in the hierarchy of the table being referenced
@@ -754,7 +857,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             if (DeclaredInHierarchy(item, decl)) continue;
             data.Edition.Error(DiagnosticCatalog.IndexNameNotInTable,
                 $"'{item.CobolName}' subscripted by the index-name '{t.Text}', which is not in the INDEXED BY "
-                + "phrase of any OCCURS clause in this item's hierarchy (ISO §2023:8.4.2.3.3 SR4)");
+                + $"phrase of any OCCURS clause in this item's hierarchy ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR3", "§2023:8.4.2.3.3 SR4")})");
         }
     }
 
@@ -788,13 +891,13 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             // token): it is the reference paren REF_LPAREN the lexer gives every '(' after a name (kb/Work PB2113).
             // The explicit-keyword form is caught by the FUNCTION test above and never reaches here.
             if (i + 1 >= tokens.Count || tokens[i + 1].Type != Core.REF_LPAREN) continue;
-            if (data.Symbols.TryResolve(w, data.ActiveScope, out _)) continue;   // a declared item wins
+            if (data.Symbols.DeclaresDataName(w, data.ActiveScope)) continue;   // a declared item wins
             // The REPOSITORY half is the ONE membership the declaration screen and KeywordOmittedFunction ask
-            // (DataBinder.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
+            // (UserWordDeclarations.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
             // An IDENTIFIER keeps its WRITTEN word (the lexer retypes only keyword-token words), so the directive is
             // applied to it once, here.
-            if (data.State.Configuration.UserFunctionNames.Contains(w)
-                || data.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
+            if (data.Symbols.Prototypes.DeclaresFunctionPrototype(w)
+                || data.Words.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
                 return Activation(tokens[i]);
         }
         return false;
@@ -810,28 +913,29 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The D18 route (fix-queue PB17, widened by PB42): materialize ANY position the direct walk cannot
     /// read into the §2023:15.4 temporary, and read the position as that temp's ordinary position read. The position's
-    /// PARSE NODE — its <c>arithmeticExpression</c> — is handed to the <see cref="MaterializeSegment"/> hook, which
+    /// PARSE NODE — its <c>arithmeticExpression</c> — is handed to the statement site (<see cref="IStatementSite.MaterializeSegment"/>), which
     /// binds it through the ONE expression binder (kb/Work PB2151: the node is bound where the grammar parsed it; the
     /// verbatim-text re-parse through an isolated fragment rule is gone).
     /// <para>⛔ IT IS DELIBERATELY NOT GATED ON A TOKEN LIST. The ARITHMETIC-EXPRESSION GRAMMAR decides
     /// admissibility: a position that did not parse as an arithmetic expression — the word ALL outside §2023:8.4.2.3.3
     /// SR6's two contexts, a nonnumeric literal, a piece of an item the declarations cut that has no subscript
     /// reading (<see cref="SegmentsOf"/>) — is refused here by name (COBOL2363, kb/Work PB1030) and never reaches
-    /// the hook. That is what lets a function-identifier, <c>**</c>, a decimal literal and every
+    /// the statement site. That is what lets a function-identifier, <c>**</c>, a decimal literal and every
     /// future arithmetic form share ONE route with no per-token edit.</para>
-    /// <para>Null when the hook is absent (a data-division resolver builds a throwaway resolver with no procedure
-    /// binder) or the hook refuses or defers the position — in every such case the caller's loud posture stands.</para></summary>
+    /// <para>Null when there is no site (a data-division resolver, which no statement owns) or the site refuses or defers
+    /// the position — in every such case the caller's loud posture stands; a deferral marks the resolution
+    /// (<see cref="ReferenceResolver.SegmentDeferred"/>), so its null is a deferral, not a refusal (kb/Work PB1030).</para></summary>
     private Position? MaterializePosition(PositionSegment seg, SegmentPosition position)
     {
-        // R30 PURITY (kb/Work PB157): a probe must not BIND the position — the hook registers a §2023:15.4 pre-op and a
+        // R30 PURITY (kb/Work PB157): a probe must not BIND the position — the site registers a §2023:15.4 pre-op and a
         // function-bearing position would activate TWICE (once per probe+commit). The probe's Place is discarded
         // after its Item is read, so the dummy occurrence is never emitted.
         if (refs.Probing) return new PositionConstant(1);
         var tokens = seg.Tokens;
-        if (MaterializeSegment is null || tokens.Count == 0) return null;
-        // A reference the declarations cut (kb/Work PB136) is read without its list only by the direct walk; inside an
-        // expression the walk cannot read, the tree has no reading of the cut, so the position is refused by name.
-        if ((seg.Cut is null ? seg.Operand?.arithmeticExpression() : null) is not { } expr)
+        if (refs.Site is not { } site || tokens.Count == 0) return null;
+        // A reference the declarations cut (kb/Work PB136) is read without its list by every reader (ReadWritten), so a
+        // position the walk cannot read binds through the expression binder like any other.
+        if (seg.Operand?.arithmeticExpression() is not { } expr)
         {
             // ⛔ A POSITION THAT IS NOT AN ARITHMETIC EXPRESSION IS NOT A SUBSCRIPT (kb/Work PB1030). §2023:8.4.2.3.2 writes a
             // subscript as ALL, arithmetic-expression-1, or index-name-1 [{+|-} integer-1] (the last is read directly
@@ -843,28 +947,38 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             string text = tokens[0].InputStream is { } stream
                 ? stream.GetText(new Antlr4.Runtime.Misc.Interval(tokens[0].StartIndex, tokens[^1].StopIndex))
                 : string.Join(" ", tokens.Select(t => t.Text));
-            data.Edition.Error(DiagnosticCatalog.NotASubscript, IllegalPositionMessage(text.Trim(), position));
+            data.Edition.Error(DiagnosticCatalog.NotASubscript, IllegalPositionMessage(text.Trim(), position, data.Edition.Edition));
             return null;
         }
-        return MaterializeSegment(expr, position, tokens[0].Line) is { } temp ? PositionRead(temp, position) : null;
+        var value = site.MaterializeSegment(expr, position, tokens[0].Line);
+        if (value.Unbuilt) refs.SegmentDeferred = true;
+        return value.Temp is { } temp ? PositionRead(temp, position) : null;
     }
 
     /// <summary>The COBOL2363 text for a position that is not an arithmetic expression (kb/Work PB1030) — the
     /// word ALL in a subscript names §2023:8.4.2.3.3 SR6's two contexts; anything else names the position's own rule.</summary>
-    private static string IllegalPositionMessage(string segment, SegmentPosition position) =>
+    private static string IllegalPositionMessage(string segment, SegmentPosition position, EditionInfo edition) =>
         position == SegmentPosition.RefMod
             ? $"'{segment}' is written as a reference-modification bound, but a leftmost-position and a length shall "
-              + "be arithmetic expressions (ISO §2023:8.4.3.3.3 SR4)."
+              + $"be arithmetic expressions ({edition.CiteRule("§1985:IV.4.3.8.4.3 SR2", "§2023:8.4.3.3.3 SR4")})."
         : CobolNames.Same(segment, "ALL")
-            ? "the subscript ALL is written where it is not permitted: ISO §2023:8.4.2.3.3 SR6 — \"The subscript ALL may "
-              + "be used only\" when the subscripted identifier is an intrinsic function argument, or as the rightmost "
-              + "or only subscript of a table in the table format of a SORT statement. Write the occurrence you mean."
-        : $"'{segment}' is written as a subscript, but a subscript is ALL, an arithmetic expression, or an index-name "
-          + "optionally followed by + or - and an integer (ISO §2023:8.4.2.3.2).";
+            ? "the subscript ALL is written where it is not permitted: "
+              + edition.CiteRule(
+                  "§1985:IV.4.3.8.2.3 SR7 — \"The subscript ALL may be used only\" when the subscripted identifier is used as a "
+                  + "function argument. Write the occurrence you mean.",
+                  AllSubscriptRule2023)
+        : $"'{segment}' is written as a subscript, but a subscript is "
+          + edition.Cite("ALL, an integer, a data-name or an index-name, the last two optionally followed by + or - and an integer (§1985:IV.4.3.8.2.2).",
+              "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2023:8.4.2.3.2).");
+
+    /// <summary>§2023:8.4.2.3.3 SR6 as the 2002 and later editions word the places the subscript ALL is admitted.</summary>
+    private const string AllSubscriptRule2023 =
+        "§2023:8.4.2.3.3 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic function "
+        + "argument, or as the rightmost or only subscript of a table in the table format of a SORT statement. Write the occurrence you mean.";
 
     /// <summary>A subscript data-name → its C# read expression: an INDEXED BY index-name (a <c>long</c> field), or
     /// a (possibly OF/IN-qualified, ISO §2023:8.4.2.3.2) numeric data item read; <see langword="null"/> if unresolvable.
-    /// A data-item read is wrapped in <c>CobolTable.Occ(…)</c> — overload resolution converts a STRING-stored
+    /// A data-item read is wrapped in <c>CobolPosition&lt;use&gt;.Read(…)</c> — overload resolution converts a STRING-stored
     /// occurrence number (a leaf the post-bind whole-group analysis flags <see cref="DataItem.StoreAsImage"/>, a
     /// decision NOT yet made when this bind-time text is produced) exactly as a native <c>long</c>.</summary>
     /// <param name="scaled">Set when the resolved operand carries a nonzero PICTURE scale, so the caller can send a
@@ -874,19 +988,21 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// referenced, so §2023:8.4.2.3.3 SR4 is applied there (<see cref="ScreenIndexNameAssociation"/>). Threaded rather
     /// than kept on the resolver because the D18 materializer can re-enter this resolver for a nested
     /// reference (kb/Work PB459).</param>
-    private Position? ResolveSubscriptName(string name, List<string> qualifiers, SegmentPosition position,
+    private Position? ResolveSubscriptName(Core.DataReferenceContext dref, WrittenQualifiedName written, SegmentPosition position,
         ref List<PendingScreen>? pending, out bool scaled, (IToken Token, List<IndexUse>? Into) nameToken)
     {
         scaled = false;
+        string name = written.Name;
+        var qualifiers = written.QualifierWords;
         // An index-name is an occurrence number by construction (§2023:13.18.38) and a constant-name substitutes an
         // INTEGER literal — neither can be scaled, so both keep the fast path.
-        // ⛔ BUT ONLY IN THE POSITION r7 LISTS (kb/Work PB170). §2023:13.18.38.3 r7's five contexts include "as a
+        // ⛔ BUT ONLY IN THE POSITION r7 LISTS (kb/Work PB170). §2023:13.18.38.3 SR7's five contexts include "as a
         // subscript" and do NOT include a reference-modification position, and this line returned the index
         // field regardless of `position` — so `W(IX:2)` compiled clean. The R16 screen for exactly this rule
         // already existed (ExpressionBinder.ScreenIndexNameOperand); it simply was not applied here.
         // The name may be QUALIFIED (§2023:8.4.2.2.2 Format 3 / §2023:8.4.2.2.3 SR6 — `E(IX OF T)`), and a duplicated one
         // must be (SR1): the ONE resolution decides both (kb/Work PB919).
-        if (refs.Names.ResolveIndexName(name, qualifiers, nameToken.Token) is { Outcome: not IndexRefOutcome.NotAnIndexName } ix)
+        if (refs.Names.ResolveIndexName(written, nameToken.Token) is { Outcome: not IndexRefOutcome.NotAnIndexName } ix)
         {
             if (position == SegmentPosition.Subscript)
             {
@@ -901,14 +1017,23 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // §2023:13.10.4 GR1/GR3 — a subscript is a literal position, §2023:8.4.2.3.2) — its VALUE is the position, read by THE ONE
         // integer-literal reader (kb/Work PB1579).
         if (qualifiers.Count == 0
-            && data.Constants.FindConstant(name) is { Category: PicCategory.Numeric, IntegerText: { } integer })
+            && data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: true)?.Symbol
+                is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return HostPosition(integer);
         // A report VARYING counter in scope (§2023:13.18.64.4 GR4's NOTE: "data-name-1 [may] be used … as a subscript to a source
         // data item") is the compose-local integer the placement declares; it is no data item and has no scale.
-        if (qualifiers.Count == 0 && refs.VaryingScope is { } counters && counters.TryGetValue(name, out var counter))
+        if (qualifiers.Count == 0 && refs.VaryingScope is not null
+            && data.Symbols.Identify(dref.cobolWord(), NameClasses.ReportVarying, report: true, reportSite: refs.ReportSite)?.Symbol
+                is { } counter)
             return new PositionLocal(counter.Local, AsLong: true);
-        DataItem? item = qualifiers.Count == 0 ? refs.Names.ResolveUnqualified(name) : refs.Names.ResolveQualified(name, qualifiers);
+        DataItem? item = refs.Names.DataItemNamed(written);
         if (item is null) return null;
+        // ⛔ §1985:X.5.1 GR4 / §2023:13.7.3 SR4 AT A SUBSCRIPT OR REFERENCE-MODIFICATION POSITION (kb/Work PB5846): the name written
+        // here is a reference within the procedure division, so a LINKAGE item that is no header operand (and no subordinate,
+        // redefinition, renaming or BASED item of one) is refused as `DISPLAY L-ITEM` is — the SAME screen
+        // (NameResolution.ScreenLinkageReference) the identification step asks, queued with the class screen so an
+        // abandoned walk (the D18 route screens the operand through Identify) reports once.
+        if (refs.Names.IsUnreferenceableLinkage(item)) (pending ??= []).Add(new PendingScreen(item, name, LinkageRef: dref));
         // ⛔ A NO-THROUGH level-66 ALIAS IS READ AS THE ITEM IT RENAMES (kb/Work PB5477). §1985:VI.5.11.4 GR2 and
         // §2023:13.18.45.4 GR1: "all of the data attributes of data-name-2" become data-name-1's and its storage is data-name-2's,
         // so `66 RN RENAMES GA` (GA PIC 9) is a numeric integer item and a legal subscript. The alias owns no field: naming it
@@ -920,7 +1045,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         return PositionRead(item, position);
     }
 
-    /// <summary>⛔ §2023:13.18.38.3 r7 AT THE TOKEN RENDERER'S REF-MOD BOUND — <b>ONE RULE, ONE LANE POSTURE, DECIDED
+    /// <summary>⛔ §2023:13.18.38.3 SR7 AT THE TOKEN RENDERER'S REF-MOD BOUND — <b>ONE RULE, ONE LANE POSTURE, DECIDED
     /// BY THE SLOT KIND</b> (kb/Work PB219). r7 is enforced at four sites and they were not all on the same
     /// disposition; the axis that settles each one is what the slot IS, never which route reached it:
     /// <list type="bullet">
@@ -941,9 +1066,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// bound.</summary>
     private void IndexNameInPositionError(string name, SegmentPosition position)
     {
-        string what = $"the index-name '{name}' is not an identifier (ISO §2023:8.4.3.1.2) and a "
-            + "reference-modification leftmost-position/length is not one of §2023:13.18.38.3 r7's five contexts (a "
-            + "subscript, PERFORM/SEARCH VARYING, SET, a relation condition) — §2023:8.4.3.3.3 SR4 makes both bounds "
+        var ed = data.Edition.Edition;
+        string what = $"the index-name '{name}' is not an identifier ({EditionInfo.Designated(ed.NotAnIdentifier())}) and "
+            + $"{ed.ReferenceModificationContext()} — {EditionInfo.Designated(ed.ReferenceModificationBounds())} makes both bounds "
             + "arithmetic expressions";
         if (data.Edition.Permissive)
             data.Edition.Warning(DiagnosticCatalog.IndexNameContext,
@@ -951,6 +1076,23 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         else
             data.Edition.Error(DiagnosticCatalog.IndexNameContext,
                 $"{what}. SET a data item to the index first (SET data-item TO {name})");
+    }
+
+    /// <summary>§2023:8.4.2.3.2 / §2023:8.8.1.1 AT AN INDEX-NAME INSIDE A COMPOUND SUBSCRIPT (kb/Work PB6292) — the R29
+    /// disposition <c>ExpressionBinder.IndexNameExpr</c> gives the same operand in a COMPUTE: strict refuses with
+    /// COBOL1637; <c>--permissive</c> warns and computes the occurrence number (the GnuCOBOL coercion).</summary>
+    private void IndexNameInArithmeticSubscriptError(string name, string subscript)
+    {
+        var ed = data.Edition.Edition;
+        string what = $"the index-name '{name}' is an operand of the subscript '{subscript}', but a subscript is ALL, an arithmetic "
+            + $"expression, or an index-name optionally followed by + or - and an integer ({ed.CiteRule("§1985:IV.4.3.8.2.2", "§2023:8.4.2.3.2")}), "
+            + $"and an index-name is no operand of an arithmetic expression ({EditionInfo.Designated(ed.NotArithmetic())}; "
+            + $"{ed.AdmitsIndexNameOnly()} as a subscript, in PERFORM/SEARCH VARYING, in SET, or in a relation condition)";
+        if (data.Edition.Permissive)
+            data.Edition.Warning(DiagnosticCatalog.IndexNameContext, $"{what}; accepted under --permissive, computing the occurrence number");
+        else
+            data.Edition.Error(DiagnosticCatalog.IndexNameContext,
+                $"{what}. Write the index-name alone, or {name} + or - an integer literal, or SET a data item to the index first (SET data-item TO {name})");
     }
 
     /// <summary>⛔ THE §2023:8.8.1.1 CLASS SCREEN FOR THE TOKEN RENDERER'S FAST PATH (kb/Work PB170) — the funnel entry
@@ -973,7 +1115,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// would have been the fifth place answering "is this operand class numeric". Routing the segment to D18
     /// instead — which would reuse OperandRef's screen with no new code — was REJECTED: it materializes a §2023:15.4
     /// temp and a PendingPreOp for every permissive alphanumeric subscript, changing permissive-lane emitted text
-    /// and adding an integrality check where <c>CobolTable.Occ(string)</c> has none. Screening in place keeps the
+    /// and adding an integrality check where <c>CobolPosition.Digits(string)</c> has none. Screening in place keeps the
     /// emit floor byte-identical.</para>
     /// <para>⚠ AND THE RENDERER'S OWN INVARIANT IS RESTORED, not abandoned: <see cref="BindPosition"/> documents
     /// itself as "an optimization over that route, never the arbiter of what is legal in the position", and this
@@ -998,29 +1140,31 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // numeric-only carriers belong to class NUMERIC items, which it accepts. So what reaches HERE is
         // exactly: an index DATA item (an <c>IndexCell</c> is a <c>long</c>) and the string-carrier categories
         // — alphanumeric, national, boolean, numeric-edited and their edited forms.
+        var edition = data.Edition.Edition;
         string what = item.Pic is { Usage: Usage.Index }
-                ? $"item '{name}', an index data item (class index, ISO §2023:8.5.2.1 Table 2; §2023:13.18.60.3 SR10 admits "
-                  + "an index data item only in SEARCH/SET, a relation condition, or an intrinsic argument)"
+                ? $"item '{name}', an index data item ("
+                  + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ")
+                  + edition.IndexDataItemRule().Replace("ISO §2023:13.18.60.3", "§2023:13.18.60.3") + ")"
             // The class SPELLED by the one Table-2 spelling (kb/Work PB1400): `ToString().ToLowerInvariant()` of the
             // enum printed a numeric-edited subscript as "class numericediteddeediting".
             : $"item '{name}' of class "
               + $"{IntrinsicArgumentRules.ClassNameOf(item)} "
-              + "(ISO §2023:8.5.2.1 Table 2)";
+              + $"({EditionInfo.Designated(edition.ClassRule())})";
         string where = position == SegmentPosition.Subscript
-            ? "a subscript is arithmetic-expression-1 (ISO §2023:8.4.2.3.2)"
-            : "a reference-modification leftmost-position/length is an arithmetic expression (ISO §2023:8.4.3.3.3 SR4)";
+            ? "a subscript is " + edition.Cite("an integer data-name or literal (§1985:IV.4.3.8.2.3 SR5)",
+                "arithmetic-expression-1 (ISO §2023:8.4.2.3.2)")
+            : "a reference-modification leftmost-position/length is an arithmetic expression ("
+                + edition.CiteRule("§1985:IV.4.3.8.4.3 SR2", "§2023:8.4.3.3.3 SR4") + ")";
         // The SAME dialect gate the expression-binder screen carries (dialect_two_axes — every leniency is
-        // dialect-gated): --permissive keeps the CobolTable.Occ(string) digit decode, which is the leniency
+        // dialect-gated): --permissive keeps the CobolPosition.Digits(string) digit decode, which is the leniency
         // already implemented by that overload, and the emitted text is unchanged either way.
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand — {where}, and ISO §2023:8.8.1.1 "
-                + "admits only an identifier referencing a NUMERIC data item, a numeric literal, or the "
-                + "figurative constant ZERO; accepted under --permissive, decoding its digit characters as an "
+            data.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand — {where}, and {EditionInfo.Designated(edition.ArithmeticCitation())} "
+                + $"{edition.Admits()}; accepted under --permissive, decoding its digit characters as an "
                 + "unsigned integer");
         else
-            data.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {where}, and ISO §2023:8.8.1.1 "
-                + "admits only an identifier referencing a NUMERIC data item, a numeric literal, or the "
-                + "figurative constant ZERO. --permissive accepts it as a digit-decoding extension");
+            data.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {where}, and {EditionInfo.Designated(edition.ArithmeticCitation())} "
+                + $"{edition.Admits()}. --permissive accepts it as a digit-decoding extension");
     }
 
     /// <summary>⛔ THE ONE ORDINAL-POSITION READ (fix-queue PB41): an already-resolved numeric item → the C#
@@ -1028,19 +1172,19 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <para>A WiseOwl COBOL numeric item stores UNSCALED — <c>PIC 9V9 VALUE 2.0</c> is the field <c>20L</c> at scale
     /// 1 — so the item's VALUE and its STORAGE are different numbers whenever the PICTURE has a <c>V</c>. Both
     /// position clauses are about the VALUE: §2023:8.4.2.3.4 GR1b makes the subscript "the result of the evaluation of
-    /// arithmetic-expression-1", and §2023:8.4.3.3.4 rule 5)c) says the same for a leftmost-position/length. Reading the
+    /// arithmetic-expression-1", and §2023:8.4.3.3.4 GR5)c) says the same for a leftmost-position/length. Reading the
     /// storage instead is what made <c>W-E(W-S)</c> with <c>W-S = 2.0</c> index occurrence 20 and return the
     /// out-of-range scratch.</para>
     /// <para>⛔ A NUMERIC item reads through its OWN PROFILE, at every scale and in both positions:
-    /// <c>CobolTable.Occ(path, _P_n)</c> / <c>CobolString.RefModPosition(path, _P_n)</c>. The profile carries the
+    /// <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read(path, _P_n)</c> / <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read(path, _P_n)</c>. The profile carries the
     /// scale (GR1b's integrality, and a trailing-P item's multiplier), the sign, and the byte form §2023:14.6.13.2 rule
     /// 2's check needs when the post-bind whole-group analysis stores the item as its character image — a position
     /// is ITEM IDENTIFICATION, which rule 1 names as checked even inside a class condition (kb/Work PB1117). The
     /// profile-less form this replaced decoded that image through a tolerant digit scan: EC-DATA-INCOMPATIBLE was
     /// unreachable and a signed image's sign was dropped. Only a NON-numeric operand — the two <c>--permissive</c>
-    /// carriers COBOL0844 admits — keeps the bare <c>CobolTable.Occ(path)</c> digit decode.</para>
+    /// carriers COBOL0844 admits — keeps the bare <c>CobolPosition.Digits(path)</c> digit decode.</para>
     /// <para>The read is a typed <see cref="PositionItemRead"/> (kb/Work PB2151): the item, its structural path
-    /// and the overload form; <c>CodeGen.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
+    /// and the overload form; <c>CodeGen.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
     private PositionItemRead? PositionRead(DataItem item, SegmentPosition position)
     {
         // A level-66 entry owns no field to name (a THROUGH span, or an alias the caller did not resolve): its place is composed
@@ -1053,8 +1197,8 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (PlaceBuilder.BuildAccessPath(item, []) is not { } path) return null;
         return new PositionItemRead(path, item,
             !numeric ? PositionReadForm.Digits
-            : position == SegmentPosition.Subscript ? PositionReadForm.Occurrence
-            : PositionReadForm.RefModPosition);
+            : position == SegmentPosition.Subscript ? PositionReadForm.Subscript
+            : PositionReadForm.RefMod);
     }
 
     /// <summary>An index-name reference as a position: its declaration's cell, or — for a failed reference whose
@@ -1068,9 +1212,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// carrier the post-bind whole-group analysis has not chosen yet — but that bet is good ONLY for the carrier
     /// types the emitted helper declares a parameter for.
     /// <para><b>The overload sets are the whole rule.</b> A NUMERIC operand renders the profile arity —
-    /// <c>CobolTable.Occ(x, in NumProfile)</c> / <c>CobolString.RefModPosition(x, in NumProfile)</c> — which takes
+    /// <c>CobolPosition&lt;use&gt;.Read(x, in NumProfile)</c> — which takes
     /// <c>long | string | Int128 | ulong | UInt128</c> at every scale (the profile carries the scale); a
-    /// NON-numeric <c>--permissive</c> operand renders <c>CobolTable.Occ(x)</c>, which takes <c>long | string</c>.
+    /// NON-numeric <c>--permissive</c> operand renders <c>CobolPosition.Digits(x)</c>, which takes <c>long | string</c>.
     /// The remaining carriers <see cref="DataItem.ElementType"/> can produce — <c>double</c>/<c>float</c> (a COMP-1/COMP-2
     /// leaf), <c>ManagedPointer</c>/<c>ProgramPointer</c>, an object reference, and a GROUP's <c>record struct</c>
     /// name — have none, and the emitted text was therefore not C# that compiles.
@@ -1113,10 +1257,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         return false;
     }
 
-    /// <summary>The carrier types the NUMERIC position read — <c>CobolTable.Occ(<i>x</i>, in NumProfile)</c> and
-    /// <c>CobolString.RefModPosition(<i>x</i>, in NumProfile)</c> — declares a parameter for: the ONE list
+    /// <summary>The carrier types the NUMERIC position read — <c>CobolPosition&lt;use&gt;.Read(<i>x</i>, in NumProfile)</c> —
+    /// declares a parameter for: the ONE list
     /// <see cref="HasPositionOverload"/> reads for a numeric operand, exposed so
-    /// <c>PositionCarrierOverloadDriftTests</c> can compare it to both runtime methods' ACTUAL overloads by
+    /// <c>PositionCarrierOverloadDriftTests</c> can compare it to the runtime method's ACTUAL overloads by
     /// reflection. Adding an overload without widening this list leaves the fast path routing a carrier it could
     /// now render; widening this list without the overload puts the CS1503 back. The test fails on either.
     /// <c>Int128</c> must be here for a second reason: the D18 segment temp is a 19-digit integer position item —
@@ -1124,7 +1268,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     internal static readonly string[] NumericPositionCarriers =
         ["long", "string", "Int128", "ulong", "UInt128"];
 
-    /// <summary>The carrier types <c>CobolTable.Occ(<i>x</i>)</c> declares a parameter for — a NON-numeric
+    /// <summary>The carrier types <c>CobolPosition.Digits(<i>x</i>)</c> declares a parameter for — a NON-numeric
     /// position operand, which only <c>--permissive</c> admits (COBOL0844): an index data item's <c>long</c>
     /// and a character item's <c>string</c>. Held to the runtime overloads by the same drift test.</summary>
     internal static readonly string[] NonNumericPositionCarriers = ["long", "string"];
@@ -1132,7 +1276,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
 /// <summary>Which ORDINAL-POSITION rule a rendered segment is subject to. The two positions share one token
 /// renderer and one integrality rule, and differ only in the Table 13 condition a non-integer value sets:
-/// §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT for a subscript, §2023:8.4.3.3.4 rule 5)c) names EC-BOUND-REF-MOD for a
+/// §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT for a subscript, §2023:8.4.3.3.4 GR5)c) names EC-BOUND-REF-MOD for a
 /// leftmost-position/length (fix-queue PB41). Carried by parameter rather than a field — the renderer is
 /// re-entrant through <see cref="RefModBinder.ReadRefMod(CobolParserCore.RefModPartContext)"/>, and ambient
 /// state goes stale across a re-entrant descent (the ExpressionBinder OperandContext discipline).</summary>

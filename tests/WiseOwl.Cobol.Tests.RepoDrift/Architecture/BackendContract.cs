@@ -16,50 +16,50 @@ internal static class BackendContract
     [
         new(NeutralKind.CobolWord,
         [
-            "Bound.BoundAlterEntry.NewName", "Bound.BoundDebugSubject.SubjectName", "Bound.BoundDebugTarget.Name", "Bound.BoundDeclarative.SectionName", "Bound.BoundExceptionMatch.OpenMode",
+            "Bound.BoundAlterEntry.NewName", "Bound.BoundDebugSubject.SubjectName", "Bound.BoundDebugTarget.Name", "Bound.BoundDeclarative.SectionName",
             "Bound.BoundMethod.CobolName", "Bound.BoundNumLiteral.FoldedFunction", "Bound.BoundNumericLiteral.FoldedFunction",
-            "Bound.BoundParagraph.CobolName", "Bound.BoundProgramAddress.Prototype", "Bound.BoundRangeMembership.Alphabet", "Bound.BoundSendToServer.ServerName",
+            "Bound.BoundParagraph.CobolName", "Bound.BoundProgramAddress.Prototype", "Bound.BoundSendToServer.ServerName",
             "Bound.BoundSetSwitches.Switches", "Bound.BoundSwitchCondition.ImplementorName",
             "Bound.InitializeCategories.Spelling()", "Bound.SetCapacityKinds.Text()",
             // intrinsic-function-names as their catalog rows spell them (kb/Work PB4370)
             "Bound.IntrinsicCarrierRules.CrossAligningFunctions", "Bound.IntrinsicCarrierRules.ExactParseFunctions",
-            "Bound.IntrinsicCarrierRules.SdidiQuotientFunctions",
-            "Model.ApplyCommitModel.Identifiers", "Model.IndexNameRegistry._byName",
-            // the file-names visible in a source element, its own and its containers' GLOBAL ones (kb/Work PB2296)
-            "Model.FileNameScope._inherited", "Model.FileNameScope._own",
+            "Bound.IntrinsicCarrierRules.SdidiQuotientFunctions", "Bound.IntrinsicCarrierRules.StandardArgumentKeepsAllDigits",
+            // ... and the native-body and selection sets the carrier prediction and the renderer key on (kb/Work PB5891 review R5-2;
+            // catalog names since kb/Work PB2627; moved from FunctionValueLane by kb/Work PB6311)
+            "Bound.IntrinsicCarrierRules.NativeSdidiBodies", "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult",
+            "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult", "Bound.IntrinsicCarrierRules.SelectionFunctions",
+            // a call's catalog facts the bound layer's carrier prediction reads (kb/Work PB5891 review R5-2)
+            "Model.IntrinsicCarrierFacts.Name",
+            "Model.ApplyCommitModel.Identifiers",
             "Model.ItemCategory.CategoryName()", "Model.ItemCategory.Spell()", "Model.ItemCategory.Sr14PhraseOf()",
             "Model.ItemCategory.Sr4PhraseOf()", "Model.RecordLayout.CategoryOfItem()",
             "Model.StrongTypeModel.DeclaredTypeName()", "Model.StrongTypeModel+TypeRestriction.Name",
             "Model.UsageFamilies.HyphenateEnumName()", "Model.UsageFamilies.UsageWord()",
-            "Model.AlternateKeyClause.Name", "Model.AlternateKeyClause.Qualifiers",
+            // a data division clause's data-name-n operand as written (kb/Work PB5932, listing step 6b remainder slice 2)
+            "Model.WrittenDataName.Name", "Model.WrittenDataName.Qualifiers", "Model.WrittenDataName.Written",
             "Model.BoundUnit.ExternalizedName", "Model.BoundUnit.Name",
-            "Model.CollatingKeyOperand.Name", "Model.CollatingKeyOperand.Qualifiers",
-            "Model.Condition88.Alphabet", "Model.Condition88.Name",
+            "Model.Condition88.Name",
+            "Model.RangeCollationId.Name",   // alphabet-name-1 as written, for the carrier's comment (kb/Work PB5932)
             "Model.CommunicationDescription.Name",
             "Model.DataItem.CobolName", "Model.DataItem.ExternalizedAs", "Model.DataItem.IndexNames",
-            "Model.DataItem.RedefinesTargetName", "Model.DataItem.SameAsName", "Model.DataItem.SameAsQualifiers",
+            "Model.DataItem.RedefinesTargetName",
             "Model.DataItem.TypeName", "Model.DataItem.TypeRefName", "Model.DataItem.WrittenTypeName",
             "Model.DynamicLengthStructure.Name", "Model.DynamicLengthStructure.PhysicalStructureName",
-            "Model.FileModel.AssignUsingName", "Model.FileModel.AssignUsingQualifiers", "Model.FileModel.CobolName",
-            "Model.FileModel.FileLevelCollating", "Model.FileModel.FileStatusName", "Model.FileModel.FileStatusQualifiers",
-            "Model.FileModel.RecordDelimiter", "Model.FileModel.RecordKeyName", "Model.FileModel.RecordKeyQualifiers",
-            // the PADDING CHARACTER clause as written (kb/Work PB5069, PB5070)
-            "Model.PaddingCharacterSpec.DataName", "Model.PaddingCharacterSpec.Qualifiers",
+            "Model.FileModel.CobolName",
+            "Model.FileModel.FileLevelCollating",
+            "Model.FileModel.RecordDelimiter",
             // the RERUN clause's implementor-name-1 as written (kb/Work PB5198)
             "Model.RerunRecordsClause.Device",
-            "Model.FileModel.RelativeKeyName", "Model.FileModel.RelativeKeyQualifiers", "Model.FileModel.SelectName",
+            "Model.FileModel.SelectName",
             "Model.IndexDeclaration.Name", "Model.KeyLevelCollatingClause.Alphabet",
-            "Model.KeySourceOperand.Name", "Model.KeySourceOperand.Qualifiers",
-            "Model.LinageOperand.DataName", "Model.LinageOperand.Qualifiers", "Model.LocaleSymbol.Name",
-            "Model.ObjectRefDescriptor.Name", "Model.OccursKey.Name", "Model.OccursKey.Qualifiers",
-            "Model.OccursSpec.CapacityName", "Model.OccursSpec.DependingName", "Model.OccursSpec.DependingQualifiers",
+            "Model.LocaleSymbol.Name",
+            "Model.ObjectRefDescriptor.Name",
+            "Model.OccursSpec.CapacityName",
             "Model.OmittedFormalGuard.FormalName", "Model.OoClassUnit.Name",
             "Model.PicInfo.RestrictedPrototypeName", "Model.PicInfo.RestrictedTypeName", "Model.RaisingTarget.Name",
             "Model.RecordKey.RecordKeyName", "Model.RecordKeySource.Name",
-            "Model.RenamesInfo.FromName", "Model.RenamesInfo.FromQualifiers",
-            "Model.RenamesInfo.ThruName", "Model.RenamesInfo.ThruQualifiers", "Model.ReportClauseName.Name",
+            "Model.ReportClauseName.Name",
             "Model.SelectWhenSpec.ConditionName",   // condition-name-1 of a SELECT WHEN clause as written (kb/Work PB5578)
-            "Model.VaryingRecordInfo.DependingName", "Model.VaryingRecordInfo.DependingQualifiers",
             // a parameterized definition's published skeleton and an expansion's identity: externalized names and words (kb/Work PB2104)
             "Model.ExpansionIdentity.ActualIdentities", "Model.ExpansionIdentity.DefinitionIdentity",
             "Model.PublishedSkeleton.ExternalizedName", "Model.PublishedSkeleton.Name",
@@ -81,30 +81,32 @@ internal static class BackendContract
             "Model.OoClassSymbol.Name", "Model.OoClassSymbol.ExternalizedName", "Model.OoClassSymbol.BaseName",
             "Model.OoClassSymbol.FormalBaseName", "Model.OoClassSymbol.Bases", "Model.OoClassSymbol._methods",
             "Model.OoClassSymbol._factoryMethods", "Model.OoInterfaceSymbol.Name", "Model.OoInterfaceSymbol.ExternalizedName",
-            "Model.OoInterfaceSymbol._protos", "Model.OoInterfaceSymbol._conformingChoice", "Model.OoMethodSymbol.Name",
+            "Model.OoInterfaceSymbol._protos", "Model.OoMethodSymbol.Name",
             "Model.OoMethodSymbol.ExternalizedName", "Model.OoMethodSymbol._externalizedName", "Model.OoMethodSymbol.PropertyName",
-            "Model.OoMethodSymbol.SourceName", "Model.OoMethodDataScope.ByName", "Model.OoMethodDataScope.Conditions",
-            "Model.OoMethodDataScope.CapacityRegisters", "Model.OoMethodDataScope.TypeDecls",
+            "Model.OoMethodSymbol.SourceName",
             // the standard class BASE and its two §2023:16.2 method-names, in compiler.model since kb/Work PB2403
             "Model.OoStandardClasses.BaseName", "Model.OoStandardClasses.NewMethodName",
             "Model.OoStandardClasses.FactoryObjectMethodName",
-            // the name tables of the frozen data binding a backend reads (DataBindResult, kb/Work PB2361): data-, condition-,
-            // capacity-register-, screen-, type- and file-names, and the alphabet-names of the range-collation carriers
-            "Model.ForestSlice.ByName", "Model.ForestSlice._byName", "Model.ForestSlice.Conditions", "Model.ForestSlice._conditions",
-            "Model.ForestSlice.CapacityRegisters", "Model.ForestSlice._capacityRegisters", "Model.ForestSlice.CapacityRegistersSoFar",
-            "Model.ForestSlice.ScreenNames", "Model.ForestSlice._screenNames", "Model.ForestSlice.TypeDecls",
-            "Model.ForestSlice._typeDecls", "Model.ForestSlice.TypeDeclsOf()", "Model.FileSlice.FilesByName",
-            "Model.FileSlice._filesByName", "Model.DataBindResult.RangeCollations",
-            "Model.CommunicationSlice.ByName", "Model.CommunicationSlice._byName",
+            // the alphabet-names of the range-collation carriers the frozen data binding hands a backend (DataBindResult, kb/Work
+            // PB2361; the data-, condition-, screen-, capacity-register, index- and type-names are the symbol table's since listing
+            // step 6b, kb/Work PB5932, and no backend reads them)
+            "Model.DataBindResult.RangeCollations",
         ]),
         new(NeutralKind.ClrName,
         [
+            // the generated operand walk's manifest: the field and property names of each walked node, read by its drift test only
+            // (BoundOperandWalkDriftTests, kb/Work PB6224)
+            "Bound.BoundOperandWalk.Manifest()",
             // where an expansion's types live and what this module calls them (kb/Work PB2104)
             "Model.ExpansionPlacement.ClrNamespace", "Model.ExpansionPlacement.FactoryTypeName", "Model.ExpansionPlacement.LocalFactoryName",
             "Model.ExpansionPlacement.LocalName", "Model.ExpansionPlacement.TypeName", "Model.ExpansionPlacements.ByName",
+            "Model.ClrTypeName.Name",   // the key of ExpansionPlacements.ByName (kb/Work PB5932)
             "Model.BoundUnit.ClassName", "Model.DataItem.StructName", "Model.DataItem.ProfileName",
             // the factory type a published class record names, as metadata names it (kb/Work PB4319)
             "Model.ClassRecord.FactoryType",
+            // the repository schema's constructor table: each attribute's simple name and the property each constructor
+            // parameter initializes, CLR names a metadata reader and the renderer key the positional half by (kb/Work PB6295)
+            "Model.SchemaConstructor.PropertyName()", "Model.SchemaConstructor._positions", "Model.SchemaConstructor.s_byName",
             "Model.BitLayout.FillerClrNameStem", "Model.ModuleNamespace.RegistrarClass",
             "Model.CsNameScope._claimed", "Model.CsNameScope._reserved", "Model.CsNameScope.EveryScopeReserved",
             "Model.CsNameScope.HostEntryReserved", "Model.CsNameScope.ProgramClassReserved",
@@ -128,6 +130,8 @@ internal static class BackendContract
             "Model.NamingConvention.SumCounterPrefix", "Model.OoClassSymbol.FactoryOrInstanceClrNames",
             "Model.OoInterfaceSymbol.ImplementedClrNames", "Model.OoMethodBinding.FormalName()", "Model.OoFormal.ParamName",
             "Model.OoFormal.AreaParam", "Model.OoFormal.OmittedFlag", "Model.ImportedFrom.ClrNamespace", "Model.ImportedFrom.AssemblyName",
+            // the one carrier and area-pointer name of a formal, both header arms (kb/Work PB3213)
+            "Model.FormalCarrier.AreaPointerName()",
             "Model.ExpansionIdentity.Homes",
         ]),
         new(NeutralKind.LiteralValue,
@@ -162,11 +166,15 @@ internal static class BackendContract
         ]),
         new(NeutralKind.RuntimeDatum,
         [
-            "Bound.BoundDeclarative.EcEntries", "Bound.BoundIntrinsicCall.OrderingTable",
+            "Bound.BoundDeclarative.EcEntries", "Bound.BoundExceptionSelector.Ec", "Bound.BoundIntrinsicCall.OrderingTable",
             "Bound.BoundRaise.EcName", "Bound.BoundRaise.Location",
             "Bound.BoundRaising.EcName", "Bound.BoundRaising.Location", "Bound.BoundRaising.PdRaising",
-            "Bound.BoundRaising.StatementName", "Bound.BoundWhenOperand.Ec",
+            "Bound.BoundRaising.StatementName",
             "Bound.EcStatementInfo.Enabled", "Bound.EcStatementInfo.Location", "Bound.EcStatementInfo.StatementName",
+            // the key of the AS NESTED callee table: an externalized program-name, the run-time program table's (kb/Work PB5932)
+            "Model.ExternalizedProgramName._name",
+            // the key of every method roster: a method's externalized name (ISO §2023:11.7.4 GR1b; kb/Work PB5932)
+            "Model.ExternalizedMethodName._name",
             "Bound.BoundDebugTarget.CdKey", "Model.BoundUnit.RegistryKey", "Model.CommunicationDescription.Key", "Model.FileModel.AssignTarget", "Model.FileModel.ExternalName",
             "Model.LocalePhrase.Tag", "Model.LocaleRef.Tag", "Model.LocaleSymbol.External", "Model.LocaleSymbol.Tag",
             "Model.ObjectRefDescriptor.Spelled", "Model.LocaleEditRecord.External",
@@ -182,6 +190,8 @@ internal static class BackendContract
             // the externalized names of a source element's REPOSITORY program-specifiers, which a CALL hands the program table
             // (ISO §2023:12.3.8.4 GR10; DataBindResult, kb/Work PB2361)
             "Model.ConfigurationFacts.ProgramSpecifierNames",
+            // the source file a statement is written in, where every backend places its sequence point (DESIGN-listing.md section 6.9)
+            "Bound.StatementSpan.File",
         ]),
         new(NeutralKind.DiagnosticText,
         [
@@ -195,34 +205,49 @@ internal static class BackendContract
             "Bound.IntoPhraseRules.ArmB1985", "Bound.IntoPhraseRules.ArmB2023",
             "Bound.IntoPhraseRules.EntryFace", "Bound.IntoPhraseRules.Statement",
             "Bound.IntoPhraseRules.StrongReceiverCite", "Bound.IntoPhraseRules.StrongReceiverCount",
+            // how a diagnostic names a compiler temporary, whose own name no source spells (kb/Work PB5660)
+            "Model.SectionDataItem.TemporaryPhrase",
             // how a receiver names itself in the emitter's internal-error message (kb/Work PB5386)
             "Bound.PropertyReceiverKey.Face", "Bound.ReceiverBracketKey.Face", "Bound.WrittenReceiverKey.Face",
             // a rule's citation and wording as each edition numbers it, for a diagnostic (kb/Work PB5352)
-            "Model.EditionCite.At()", "Model.EditionCite.Iso2023", "Model.EditionCite.Sequential1985",
-            "Model.EditionCite.Relative1985", "Model.EditionCite.Indexed1985",
+            "Model.EditionCite.At()", "Model.EditionCite.AtEveryOrganization()", "Model.EditionCite.Iso2023", "Model.EditionCite.Sequential1985",
+            "Model.EditionCite.Relative1985", "Model.EditionCite.Indexed1985", "Model.EditionCite.Iso2002", "Model.EditionCite.Iso2014",
             "Model.DescriptionClauses.AlignedOrDynamicLengthMismatch()", "Model.DescriptionCopyAttribute.Reason",
-            "Model.ItemCategory.Face()", "Model.RecordClauseFacts.FormatFace", "Model.RecordClauseFacts.LowerName",
+            "Model.ItemCategory.Face()", "Model.RecordClauseFacts.LowerName",
             "Model.RecordClauseFacts.UpperName", "Model.SectionDataItem.NonSectionKind()", "Model.TierCIsland.Reason()",
             "Model.UsageFamilies.NoValueClauseRule()", "Model.UsagePhraseRule.AdmittedOn", "Model.UsagePhraseRule.Rule",
             "Model.UsagePhraseRule.Words", "Model.VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup()",
             "Model.VariableLengthCompatibility.Mismatch()", "Model.VariableLengthCompatibility.PairRefusal()",
             "Model.VariableLengthCompatibility.Reason()",
-            "Model.FileModel.BeyondAssign", "Model.FileModel.EntryShapeFindings", "Model.FileModel.EntryFace", "Model.FileModel.OrganizationFace", "Model.OccursKey.Written",
+            "Model.FileModel.BeyondAssign", "Model.FileModel.EntryShapeFindings", "Model.FileModel.EntryFace", "Model.FileModel.OrganizationFace()", "Model.OccursKey.Written",
             "Model.PictureClauseIdentity.Phrases()", "Model.RaisingTarget.Spelled", "Model.RecordKey.Face",
             "Model.RedefinesClass.RejectReason", "Model.SameClause.Written", "Model.SuppressWhenOperand.Written",
             // a file description clause as written, which the external connector's agreement diagnostic shows (kb/Work PB5362)
             "Model.FdClauseValue.Written",
             // how a diagnostic names an arithmetic mode's intermediate data item and its bounds (kb/Work PB194, PB2402)
             "Model.ArithmeticModes.IntermediateName()", "Model.ArithmeticModes.IntermediateExtremes()",
+            // the --numeric-display option's spellings: the CLI's help and option error, and the listing's OPTIONS section
+            // value; never emitted as code (kb/Work PB6172 moved the option type to compiler.model)
+            "Model.NumericDisplayFormOption.OptionSpellings",
+            // the construct-registry id a PICTURE shape's edition gate reports (COBOL0900), never emitted (kb/Work PB2421)
+            "Model.PicInfo.ConstructId()",
         ]),
         new(NeutralKind.IdentityKey,
         [
             "Model.DataItem.PointerRestrictionIdentity", "Model.PictureClauseIdentity.Key",
             // the corresponding external data item an external file's clauses name, compared across describers (kb/Work PB2418)
-            "Model.DataItem.ExternalItemIdentity()",
+            // a value whose parts stay apart (kb/Work PB5888 review R1-1): the external record's externalized name, the item's own
+            // name, the selected occurrence, and the length-prefixed Key the run-time descriptor carries
+            "Model.DataItem.ExternalizedRecordName()", "Model.ExternalDataItemIdentity.Record", "Model.ExternalDataItemIdentity.Item",
+            // ... and the one ISO §2023:13.18.22.4 GR5 reading both that name and an FD's ExternalName are formed by (kb/Work PB2724)
+            "Model.ExternalClauseName.Of()",
+            "Model.ExternalDataItemIdentity.Occurrence", "Model.ExternalDataItemIdentity.Key",
+            // the run-unit storage an external record lies in, the Record part of that identity: an FD IS EXTERNAL file's
+            // record-area cell, keyed FD::<file> for every describer of the file (kb/Work PB3212)
+            "Model.DataItem.ExternalStorageName()", "Model.FileModel.ExternalAreaName()", "Model.FileModel.ExternalAreaPrefix",
             // an expansion's key and the labeled digests it is made of: compared for identity, written as attribute strings (kb/Work PB2104)
             "Model.ExpansionIdentity.Key", "Model.ExpansionIdentity.Parts",
-            "Model.StrongTypeModel.EssentialCharacteristicsKey()", "Model.StrongTypeModel.InvariantRecordText()",
+            "Model.StrongTypeModel.EssentialCharacteristicsKey()", "Model.StrongTypeModel.AnalyzedProfileKey()",
             "Model.StrongTypeModel.TypeIdentityKey()", "Model.StrongTypeModel+TypeRestriction.Key",
             "Model.StrongTypeModel.ElementaryLayoutKey()", "Model.DynamicLengthStructure.DefinitionKey",
             "Model.DynamicLengthStructure.KeyOf()", "Model.ObjectRefDescriptor.Identity",
@@ -262,10 +287,8 @@ internal static class BackendContract
         // edges file tolerates until StatementBinder moves to Binding/Procedure.
         new("L6", ["PB2347"],
         [
-            "Bound.StatementBinder.FirstToken()", "Bound.StatementBinder.ProgramRestrictionOf()",
-            "Bound.StatementBinder.NestedCallables", "Bound.StatementBinder.ProgramPrototypes",
-            "Bound.StatementBinder.UdfSelfName", "Bound.StatementBinder.UserFunctions",
-            "Bound.StatementBinder.InputOutputStatement()", "Bound.StatementBinder.Children()",
+            "Bound.StatementBinder.FirstToken()", "Bound.StatementBinder.NestedCallables",
+            "Bound.StatementBinder.Children()",
         ]),
         // L9: C# source text, runtime type and member spellings, and C# operators on the model and the bound tree.
         new("L9", ["PB3252"],
@@ -274,7 +297,7 @@ internal static class BackendContract
             "Model.PicInfo.SignKind", "Model.PicInfo.SignKindFor()", "Model.PicRecord.SignKind", "Model.ObjectRefDescriptor.ClrTypeName",
             "Model.OmittedFormalGuard.Presence", "Model.OmittedFormalGuard.PresenceMember()",
             "Model.OmittedProbe+Carrier.CarrierField",
-            "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ElementType", "Model.DataItem.FieldType",
+            "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ElementType", "Model.DataItem.FieldType", "Model.DataItem.ListedFieldType",
             "Model.HostType.CsType",
         ]),
         new("L9", [],

@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///
 /// <para><b>What is measured.</b> Each program carries exactly ONE function reference, in one operand slot,
 /// written as a table SUBSCRIPT so it registers a §2023:15.4 temporary store as a pre-op — the same pending list a
-/// user-function activation uses, because §2023:8.8.4.13 r2 governs "functions" and not one spelling of them. The
+/// user-function activation uses, because §2023:8.8.4.13 GR2 governs "functions" and not one spelling of them. The
 /// generated C# is then asked where that store landed relative to the varying phrase's own loop header.</para>
 /// </summary>
 public sealed class PerformVaryingOperandWindowDriftTests
@@ -71,7 +71,7 @@ public sealed class PerformVaryingOperandWindowDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2002 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var emitter = new CSharpEmitter();
             return emitter.EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2002)), "DRIFTPROBE");
@@ -100,7 +100,7 @@ public sealed class PerformVaryingOperandWindowDriftTests
     /// so is the honest statement of what it measures. Measured: flipping <c>IsPerEvaluationWindow</c> to true
     /// for this slot leaves the generated source UNCHANGED — the statement hoist and the site carrier coincide
     /// here, which is precisely what "the hoist is EXACT for the first-level FROM"
-    /// (<c>UdfBinder.UdfWrapCalls</c>) means. What this arm does catch is the failure that matters: a SECOND
+    /// (<c>OperandEvaluationWindow.Hoist</c>) means. What this arm does catch is the failure that matters: a SECOND
     /// activation (double-evaluation), or one that drifted INSIDE the loop. The two arms below are the
     /// discriminating ones — flipping the table to statement-scope makes both fail.</para></summary>
     [Fact]

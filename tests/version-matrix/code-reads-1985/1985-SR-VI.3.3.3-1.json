@@ -1,0 +1,187 @@
+{
+ "rule-id": "1985-SR-VI.3.3.3-1",
+ "rule-digest": "9683b9f0d9cf",
+ "read": {
+  "pin": "3893a13a105c1be19823df1f3f7ee71699ad1351",
+  "slice": "1985-c11-pb6468",
+  "sources": {
+   "reader": "f8238b2edb461328625f0457521d649502e37c337fc6eeeeee2e8ce9ea97ec66",
+   "refuter": "931293e9ff2fc704d562cbbcbc79c1acb4610eaba85e2e5dee35157655ae9072"
+  },
+  "imported": {
+   "reader": "d06472b31998538f86a50eb7848bc60c2e0dfb8d5e2c3271df079b27fcc08372",
+   "refuter": "d147ea1819d61b901d5b40f5cffc5ab1a5171ae1cfa62ef187ffe5cfb6ba75a7"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.3.3.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 the program-name of PROGRAM-ID must be a user-defined word: at most 30 characters drawn from A-Z (lowercase equivalent), 0-9 and hyphen, hyphen neither first nor last, at least one letter, not a 1985 reserved word (LENGTH/RANDOM/SUM included), and never a literal or a word with an underscore or other character.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programName; src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#MaxLength; src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CharacterViolation; src/WiseOwl.Cobol.Frontend/Parsing/WordCharacterScreen.cs#CheckWord; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCobolWord; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#CheckLetter; src/WiseOwl.Cobol.Editions/ReservedWords.cs#AdmitsAsUserWord",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#MaxLength",
+    "switches": "word-length ceiling: 30 at 1985, 31 at 2002/2014, 63 at 2023 (COBOL1567)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CharacterViolation",
+    "switches": "below 2002 asks ViolationAtEveryEdition instead of the edition's Annex B table; separator-position check is shared",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Parsing/WordCharacterScreen.cs#CheckWord",
+    "switches": "ConstructRegistry gates UserWordUnderscore2002 and UserWordExtendedLetter2002 (COBOL0900 at 85, no-op from 2002)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Editions/ReservedWords.cs#AdmitsAsUserWord",
+    "switches": "IsReservedAt(edition.Year): the 1985 reserved list (ALTER, LABEL, PROCEED, LENGTH reserved at 85 refused with COBOL0901)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCobolWord",
+    "switches": "reads _edition.Year for the length ceiling via CobolWordRule.MaxLength",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "Grepped the diagnostics the probes drew (COBOL2773, COBOL1567, COBOL0901, COBOL2693, COBOL0900) to their sites; CheckLetter consults no edition (same rule every edition).",
+  "behaviour-differs-by-edition": "yes: the length ceiling is 30 at 1985 (63 at 2023), the underscore and extended letters are refused at 1985, the reserved-word set is the 1985 list, and the AS externalized-name and IS PROTOTYPE phrases are refused at 1985",
+  "witnesses-cover": "part: the witness exercises only a trailing hyphen; length, leading hyphen, letterless, underscore, reserved word, literal and special characters are not exercised",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_ok.cob",
+    "printed": "OK30 (run p1_ok-001, exit 0)",
+    "expected": "accepted: a legal 30-character user-defined word"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_len31.cob",
+    "printed": "error COBOL1567: the COBOL word 'ABCDEFGHIJ-0123456789-ABCDEFGHI' is 31 characters, exceeding the 30-character maximum for COBOL-85 (§1985:IV.4.2.2.1 — \"a character-string of not more than 30 characters\") (run p1_len31-001, exit 65)",
+    "expected": "refused: not more than 30 characters"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1b_trail.cob",
+    "printed": "error COBOL2773: the COBOL word 'PROGA-' has the hyphen as its last character: \"the hyphen may not appear as the first or last character in such words\" (§1985:IV.4.2.2.1) (+1 more) (run p1b_trail-001, exit 65)",
+    "expected": "refused: hyphen may not be last"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_lead_hyphen.cob",
+    "printed": "error COBOL2773: the COBOL word '-PROGA' has the hyphen as its first character: \"the hyphen may not appear as the first or last character in such words\" (§1985:IV.4.2.2.1) (+1 more) (run p1_lead_hyphen-001, exit 65)",
+    "expected": "refused: hyphen may not be first"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1b_hyphdig.cob",
+    "printed": "error COBOL2693: the program-name '1-2' contains no letter — with the exception of section-names, paragraph-names and level-numbers, each user-defined word shall contain at least one basic letter or extended letter (§1985:IV.4.2.2.1.1) (run p1b_hyphdig-001, exit 65)",
+    "expected": "refused: at least one alphabetic character"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_alldigits.cob",
+    "printed": "error COBOL5506: unexpected '12345'. The integer literal 12345 is not expected here: no literal is expected at this position (§1985:IV.2.1). (run p1_alldigits-001, exit 65)",
+    "expected": "refused: no letter"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_digit1.cob",
+    "printed": "RAN (run p1_digit1-001, exit 0)",
+    "expected": "accepted: leading digit is legal when a letter is present"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_reserved.cob",
+    "printed": "error COBOL5506: unexpected 'MOVE'. The word MOVE is not expected here: expected a user-defined word, ALTER, AUTHOR, CD, CLOCK-UNITS, COLUMN, COMMUNICATION, DATE-COMPILED, DATE-WRITTEN, DEBUGGING, DESTINATION, DISABLE, EGI, EMI, ENABLE, END (run p1_reserved-001, exit 65)",
+    "expected": "refused: reserved words and user-defined words are disjoint"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1b_alter.cob",
+    "printed": "error COBOL0901: 'ALTER' is a reserved word in COBOL-85 and cannot be used as a user-defined word or system-name (§1985:IV.4.2.2.1.3) (run p1b_alter-001, exit 65)",
+    "expected": "refused: ALTER is reserved in 1985 (removed later)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_length.cob",
+    "printed": "error COBOL0901: 'LENGTH' is a reserved word in COBOL-85 and cannot be used as a user-defined word or system-name (§1985:IV.4.2.2.1.3) (run p1_length-001, exit 65)",
+    "expected": "refused: LENGTH may not be a user-defined word regardless of context"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_2002word.cob",
+    "printed": "RAN (run p1_2002word-001, exit 0)",
+    "expected": "accepted: RAISE is not a 1985 reserved word"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_underscore.cob",
+    "printed": "error COBOL0900: the underscore in a COBOL word requires COBOL-2002 (targeting COBOL-85) — the underscore in the COBOL word 'PROG_A' (§1985:IV.4.2.2.1.1 (a user-defined word's characters: letters, digits and the hyphen)) (run p1_underscore-001, exit 65)",
+    "expected": "refused: 1985 word characters are letters, digits, hyphen"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_literal.cob",
+    "printed": "error COBOL5506: unexpected '\"PROGA\"'. The alphanumeric literal \"PROGA\" is not expected here: no literal is expected at this position (§1985:IV.2.1). (run p1_literal-001, exit 65)",
+    "expected": "refused: program-name is a word, not a literal"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_as.cob",
+    "printed": "error COBOL0900: the AS externalized-name phrase requires COBOL-2002 (targeting COBOL-85) — the AS externalized-name phrase (ISO §2023:8.3.2.2 2); §2023:11.10.2 / §2023:11.5.2 / §2023:11.3.2 / §2023:11.6.2 / §2023:11.7.2 / §2023:13.18.22.2  (run p1_as-001, exit 65)",
+    "expected": "refused: the 1985 format has no AS phrase"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_proto.cob",
+    "printed": "COBOL0900 a PROGRAM-ID ... IS PROTOTYPE (program prototype definition) requires COBOL-2002 (targeting COBOL-85), beside COBOL2272 (prototype procedure division content) and COBOL2274 (prototype end marker) on the same source (run p1_proto-001, exit 65)",
+    "expected": "refused: no PROTOTYPE in 1985"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_dollar.cob",
+    "printed": "error COBOL0001: unexpected '$' (run p1_dollar-001, exit 65)",
+    "expected": "refused: '$' is not a word character"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262237a/probes/1985-c11-pb6468/p1_initial.cob",
+    "printed": "RAN (run p1_initial-001, exit 0)",
+    "expected": "accepted: the 1985 IPC module's INITIAL phrase"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.3.3.3 SR1",
+    "check": "OK  §1985:VI.3.3.3 SR1  (3.3.3 Syntax Rules)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.1.1",
+    "check": "OK  §1985:IV.4.2.2.1.1  (4.2.2.1.1 User-Defined Words)  the text is in the clause"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.1",
+    "check": "OK  §1985:IV.4.2.2.1  (4.2.2.1 COBOL Words)  the text is in the clause"
+   }
+  ],
+  "notes": "Every part of the user-defined-word formation rule is enforced at 85 and the length, character-set and reserved-word arms take the 1985 values. Diagnostics cite §2023 clause numbers in their text even at --std 85 (a wording matter, not a conformance failure). The all-digit name draws a parser 'no literal expected' rather than COBOL2693 because the lexer reads 12345 as a literal; it is still refused. RE-READ at the PB6468 branch (kb/Work PB6468): the members this row names moved, text unchanged, from DataBinder.cs to UserWordDeclarations.cs; every stored probe was re-run at --std 85 on the branch build (printed below).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.3.3.3-1",
+  "refutation": "UPHELD",
+  "classes": "b,c",
+  "evidence": "Read at the branch head: UserWordDeclarations.CheckLetter is the stored DataBinder.CheckLetter moved unchanged behind the one declaration funnel (DeclareUserWord), and DeclareUnitName still announces the PROGRAM-ID's program-name through it; it consults no edition. Probes at --std 85 the reader did not try (runs rf_letter85-001, rf_letter85ok-001 under E:/COBOL-coord/scratch/w20262237a/runs): ALPHABET 12-3 IS NATIVE and 01 1-2 PIC X each draw COBOL2693 (no letter, §1985:IV.4.2.2.1.1), a paragraph-name 1-2 is not refused for its letters (the section-name and paragraph-name exception) but for naming two types beside the data-name (COBOL2692); PROGRAM-ID R2D2-9 with data-name X9-1 and paragraph-names 100-START and 200 compiles and prints OK K. The same funnel, the same verdicts as the stored read.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -5,18 +5,18 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB5612, VCR row 7.80 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
-      *> 2023 -- §2023:14.6.13.1.3 2) (cite.py --check): "If the executed statement is a MERGE or SORT
+      *> kb/Work PB5612, VCR row 7.133 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
+      *> 2023 -- §2023:14.6.13.1.3 GR2 (cite.py --check): "If the executed statement is a MERGE or SORT
       *> statement, then the rules for those statements apply."  The verb's rule here says the statement
       *> terminates, so after the declarative the run unit CONTINUES after the statement.
-      *> 2014 and 2002 -- §2014:14.6.12.1.2 2) and §2002:14.5.12.1.2 2) (cite.py --check): "If execution of the
+      *> 2014 and 2002 -- §2014:14.6.12.1.2 item 2 and §2002:14.5.12.1.2 item 2 (cite.py --check): "If execution of the
       *> declarative completes normally the execution of the run unit is terminated abnormally"; neither edition
       *> has an item for a MERGE or SORT statement, so the statement is not a special case.
       *> Per edition: .out is the 2023 output; .2014.out ends at the declarative (the run unit is
       *> terminated abnormally; its stderr and exit status are not compared).
       *> SSUB's SORT USING a missing file leaves the implicit OPEN's I-O status '35' (a permanent error,
       *> the fatal EC-I-O-PERMANENT-ERROR); EC-I-O checking is on and >>PROPAGATE ON is in effect.
-      *> 2014 and 2002: §2014:14.6.12.1.2 3) and §2002:14.5.12.1.2 3) (cite.py --check): "the exception
+      *> 2014 and 2002: §2014:14.6.12.1.2 item 3 and §2002:14.5.12.1.2 item 3 (cite.py --check): "the exception
       *>       condition is propagated as if a GOBACK statement with the RAISING LAST EXCEPTION phrase were
       *>       executed", so SMAIN's declarative runs and, completing normally, ends the run unit
       *>       (item 2): "MAIN CAUGHT" and nothing after.

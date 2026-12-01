@@ -9,9 +9,11 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -45,11 +47,34 @@ internal static class CompiledProgramCache
     internal const string MaxMbVariable = "WISEOWL_COBOL_COMPILE_CACHE_MAX_MB";
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 3;   // 2: an entry carries the compilation's own output (kb/Work PB2116); 3: whether the assembly is a library (kb/Work PB2099)
+    private const int FormatVersion = 6;   // 2: an entry carries the compilation's own output (kb/Work PB2116); 3: whether the assembly is a library (kb/Work PB2099); 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11, kb/Work PB5947); 6: each record's catalog descriptor (kb/Work PB2652), so a cache hit hands a test the record a compile does
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
         ResolveEnabled(Environment.GetEnvironmentVariable(SwitchVariable), Environment.GetEnvironmentVariable("CI"));
+
+    /// <summary>A scope in which <see cref="Compile"/> compiles for real and takes nothing from the store (kb/Work PB5862):
+    /// the architecture oracle observes the COMPILER, and a hit returns a result whose <see cref="CompilerDriver.Result.Inputs"/>
+    /// is empty, so an observation made through a warm store would differ from one made through a cold store. Staging
+    /// (<see cref="StageSource"/>) is unchanged: its directory is named by the staged content alone.</summary>
+    internal static IDisposable Cold()
+    {
+        bool outer = s_cold.Value;
+        s_cold.Value = true;
+        return new Restore(() => s_cold.Value = outer);
+    }
+
+    private static readonly AsyncLocal<bool> s_cold = new();
+
+    private sealed class Restore(Action undo) : IDisposable
+    {
+        public void Dispose() => undo();
+    }
+
+    /// <summary>Where <see cref="StageSource"/> stages a source and its companions when the store is on: each in a directory
+    /// named by the hash of exactly that content (the source text, its name and every companion's bytes), so a file read
+    /// there is the compile's own staged input and never an ambient one (kb/Work PB5862; <c>ArchOracle.Ambient</c>).</summary>
+    internal static string StagedRoot => Path.Combine(Root, "src");
 
     /// <summary>The store's root directory.</summary>
     internal static string Root { get; } =
@@ -75,7 +100,7 @@ internal static class CompiledProgramCache
     /// <see cref="CompilerDriver.Result.Inputs"/> is empty (the inputs were verified, not re-read).</summary>
     public static CompilerDriver.Result Compile(CompilerDriver.Options options)
     {
-        if (!Enabled) return CompileCold(options);
+        if (!Enabled || s_cold.Value) return CompileCold(options);
         EnsureMaintained();
         return CompileThrough(options, Root).Result;
     }
@@ -143,7 +168,7 @@ internal static class CompiledProgramCache
         var identity = new StringBuilder(fileName).Append('\0').Append(sourceText);
         foreach (var (name, bytes) in others) identity.Append('\0').Append(name).Append('\0').Append(Sha256Hex(bytes));
 
-        string dir = Path.Combine(Root, "src", Sha256Hex(Encoding.UTF8.GetBytes(identity.ToString()))[..32]);
+        string dir = Path.Combine(StagedRoot, Sha256Hex(Encoding.UTF8.GetBytes(identity.ToString()))[..32]);
         string path = Path.Combine(dir, fileName);
         Directory.CreateDirectory(dir);
         StageFile(path, source);
@@ -238,7 +263,7 @@ internal static class CompiledProgramCache
         sb.Append("tool ").Append(ToolFingerprint).Append('\n');
         foreach (var property in OptionProperties)
             sb.Append(property.Name).Append(' ').Append(KeyValue(property.Name, property.GetValue(options))).Append('\n');
-        sb.Append("source ").Append(Sha256Hex(File.ReadAllBytes(options.SourcePath))).Append('\n');
+        sb.Append("source ").Append(Sha256Hex(CompilationInputs.ReadShared(options.SourcePath))).Append('\n');
         return Sha256Hex(Encoding.UTF8.GetBytes(sb.ToString()));
     }
 
@@ -261,7 +286,11 @@ internal static class CompiledProgramCache
         (_, null) => "null",
         (_, string s) => "s:" + s,
         (_, bool or int or long or Enum) => value.GetType().Name + ":" + Convert.ToString(value, CultureInfo.InvariantCulture),
+        (_, WiseOwl.Cobol.Editions.EditionInfo edition) => string.Create(CultureInfo.InvariantCulture,
+            $"edition:{edition.Year}\u001f{edition.Permissive}"),
         (_, IEnumerable<string> list) => "[" + string.Join("\u001f", list) + "]",
+        (_, WiseOwl.Cobol.Listing.ListingRequest listing) => string.Create(CultureInfo.InvariantCulture,
+            $"listing:{listing.OutputBase ?? "null"}\u001f{listing.PageLength}\u001f{listing.PageWidth}"),
         _ => throw new NotSupportedException(
             $"CompilerDriver.Options.{name} is a {value.GetType()}, which the compiled-program cache key has no "
             + "rendering for — add one to CompiledProgramCache.KeyValue (kb/Work PB985) before the option ships."),
@@ -317,11 +346,38 @@ internal static class CompiledProgramCache
     // ───────────────────────────── the store ─────────────────────────────
 
     /// <summary>A stored compilation. <paramref name="CompileOutput"/> is what the compilation itself transferred
-    /// (the DISPLAY directive's lines, ISO §2023:7.3.12.4 1)): part of the result, so a hit replays it. <paramref name="Library"/>
-    /// is the result's <see cref="CompilerDriver.Result.Library"/>.</summary>
+    /// (the DISPLAY directive's lines, ISO §2023:7.3.12.4 GR1): part of the result, so a hit replays it. <paramref name="Library"/>
+    /// is the result's <see cref="CompilerDriver.Result.Library"/>; <paramref name="Diagnostics"/> its
+    /// <see cref="CompilerDriver.Result.Diagnostics"/>.</summary>
     private sealed record Entry(int Format, string Status, List<string> Errors, List<string> Warnings,
         string? GeneratedSource, List<StoredFile> Files, List<ReadInput> Reads, List<InputProbe> Probes,
-        List<EnvironmentRead> Environment, List<Frontend.Diagnostics.CompileOutputLine> CompileOutput, bool Library);
+        List<EnvironmentRead> Environment, List<Frontend.Diagnostics.CompileOutputLine> CompileOutput, bool Library,
+        List<StoredDiagnostic> Diagnostics);
+
+    /// <summary>One <see cref="Frontend.Diagnostics.Diagnostic"/> as stored. A location's resultant line and frame
+    /// (<see cref="Frontend.Common.SourceLocation.Frame"/>) are not: a frame names a line map of the process that compiled, and only a
+    /// listing reads them, whose compilation reads the clock and is never stored (<see cref="Cacheability"/>). Its edition flag
+    /// (<see cref="Frontend.Diagnostics.Diagnostic.Flag"/>) is, and so is its descriptor
+    /// (<see cref="Frontend.Diagnostics.Diagnostic.Descriptor"/>), by its id: a cache hit that dropped it handed a test a record with
+    /// no descriptor, so <c>WarningSuppressionTests.TheTurnWarning_IsReportedWithoutTheOption</c> passed on a fresh compile and
+    /// failed on every later one (kb/Work PB2652's record identity; found by wave 20262150 group B's re-gate).</summary>
+    private sealed record StoredDiagnostic(string Code, Frontend.Diagnostics.DiagnosticSeverity Severity, string Message,
+        string? File, int Position, int Line, int Column, int SpanStart, int SpanLength, Editions.EditionFlag? Flag, string? DescriptorId)
+    {
+        /// <summary>The catalog descriptors by their stable id (<see cref="Editions.Diagnostics.DiagnosticDescriptor.Id"/>): several descriptors
+        /// share a code, so a stored record names its descriptor by id and a cache hit resolves it here (kb/Work PB2652).</summary>
+        private static readonly Dictionary<string, Editions.Diagnostics.DiagnosticDescriptor> s_descriptors =
+            Editions.Diagnostics.DiagnosticCatalog.All.ToDictionary(d => d.Id, StringComparer.Ordinal);
+
+        public static StoredDiagnostic Of(Frontend.Diagnostics.Diagnostic d) => new(d.Code, d.Severity, d.Message,
+            d.Location?.FileName, d.Location?.Position ?? 0, d.Location?.Line ?? 0, d.Location?.Column ?? 0, d.Span.Start, d.Span.Length,
+            d.Flag, d.Descriptor?.Id);
+
+        public Frontend.Diagnostics.Diagnostic ToDiagnostic() => new(Code, Severity, Message,
+            File is null ? null : new Frontend.Common.SourceLocation(File, Position, Line, Column),
+            new Frontend.Common.TextSpan(SpanStart, SpanLength))
+        { Flag = Flag, Descriptor = DescriptorId is null ? null : s_descriptors[DescriptorId] };
+    }
 
     private sealed record StoredFile(string Name, string Blob);
 
@@ -348,7 +404,7 @@ internal static class CompiledProgramCache
             // Re-verify every ambient input the compiler recorded: a copybook edited, a shadowing copybook that
             // appeared earlier in the search order, a directive's environment variable that changed — each a miss.
             foreach (var read in entry.Reads)
-                if (!File.Exists(read.Path) || Sha256Hex(File.ReadAllBytes(read.Path)) != read.Sha256) return null;
+                if (!File.Exists(read.Path) || Sha256Hex(CompilationInputs.ReadShared(read.Path)) != read.Sha256) return null;
             foreach (var probe in entry.Probes)
                 if ((probe.IsDirectory ? Directory.Exists(probe.Path) : File.Exists(probe.Path)) != probe.Exists) return null;
             foreach (var env in entry.Environment)
@@ -372,7 +428,19 @@ internal static class CompiledProgramCache
                 using (var blob = File.OpenRead(BlobPath(root, file.Blob)))
                 using (var inflate = new BrotliStream(blob, CompressionMode.Decompress))
                 using (var output = File.Create(dest))
-                    inflate.CopyTo(output);
+                {
+                    // BrotliStream reports a blob it cannot decode (torn, or a decoder that could not allocate on a host
+                    // out of commit: kb/Work PB5697) as InvalidOperationException, never InvalidDataException; either is
+                    // a miss, never a crash of the case that asked. A blob that does not decode is removed, so the real
+                    // compile's store (write-if-absent) writes it again instead of every later hit missing on it.
+                    try { inflate.CopyTo(output); }
+                    catch (InvalidOperationException e)
+                    {
+                        blob.Dispose();
+                        FileHarness.TryDelete(BlobPath(root, file.Blob));
+                        throw new InvalidDataException($"cache blob {file.Blob} does not decode", e);
+                    }
+                }
                 written.Add(dest);
             }
             try { File.SetLastWriteTimeUtc(path, DateTime.UtcNow); } catch (IOException) { }   // the LRU clock
@@ -385,6 +453,7 @@ internal static class CompiledProgramCache
                 OutputFiles = written,
                 CompileOutput = entry.CompileOutput,
                 Library = entry.Library,
+                Diagnostics = [.. entry.Diagnostics.Select(d => d.ToDiagnostic())],
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
@@ -419,10 +488,10 @@ internal static class CompiledProgramCache
             var entry = new Entry(FormatVersion, result.Status.ToString(), [.. result.Errors], [.. result.Warnings],
                 result.GeneratedCsPath is { } cs ? Path.GetFileName(cs) : null, files,
                 [.. result.Inputs.FilesRead.Distinct(StringComparer.OrdinalIgnoreCase)
-                    .Select(p => new ReadInput(p, Sha256Hex(File.ReadAllBytes(p))))],
+                    .Select(p => new ReadInput(p, Sha256Hex(CompilationInputs.ReadShared(p))))],
                 [.. result.Inputs.Probes.Distinct()],
                 [.. result.Inputs.EnvironmentReads.Distinct()],
-                [.. result.CompileOutput], result.Library);
+                [.. result.CompileOutput], result.Library, [.. result.Diagnostics.Select(StoredDiagnostic.Of)]);
             string path = EntryPath(root, key);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             string tmpEntry = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -476,7 +545,7 @@ internal static class CompiledProgramCache
                     if (!live.Contains(blob.Name) && blob.LastWriteTimeUtc < DateTime.UtcNow.AddMinutes(-10))
                         FileHarness.TryDelete(blob.FullName);
             }
-            var staged = new DirectoryInfo(Path.Combine(Root, "src"));
+            var staged = new DirectoryInfo(StagedRoot);
             if (staged.Exists)
                 foreach (var dir in staged.EnumerateDirectories().Where(d => d.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-7)))
                     ScratchDirectory.Remove(dir.FullName);

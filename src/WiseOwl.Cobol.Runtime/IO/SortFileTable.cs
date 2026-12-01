@@ -14,7 +14,7 @@ internal enum ProcedurePhase { None, Input, Output }
 /// and the statement's procedure phase. ⛔ It holds no record collection of its own (<c>SortWorkBoundDriftTests</c>).</summary>
 internal sealed class SortStore(SortMemory memory)
 {
-    /// <summary>The statement's records, keys and GR5 sequences (the §2023:14.6.6 r5 snapshots), from
+    /// <summary>The statement's records, keys and GR5 sequences (the §2023:14.6.6 GR5 snapshots), from
     /// <see cref="CobolSort.Init(string, CobolSort.Key[], CobolCollation?, CobolCollation?)"/> — a keyless, empty work
     /// until then.</summary>
     public SortWork Work { get; private set; } = new(memory, [], null, null);
@@ -27,6 +27,8 @@ internal sealed class SortStore(SortMemory memory)
         Work = work;
     }
 
+    /// <summary>The image of the most recently RETURNed record, at its own length — empty before the first and at end.</summary>
+    public string LastReturnedImage = "";
     public int LastReturnedLength;
     /// <summary>The extent table of the most recently RETURNed record — null when it carries none.</summary>
     public RecordExtents? LastReturnedExtents;
@@ -62,7 +64,7 @@ internal sealed record Format1SortRegistration(object? UseScope, long Ordinal);
 
 /// <summary>⛔ THE RUN UNIT'S SORT-MERGE FILE STORES, keyed by COBOL file-name (kb/Work PB1570; the owner is
 /// <see cref="RunUnit.SortFiles"/>). A sort-merge file's store exists only while a SORT/MERGE statement of THIS run
-/// unit executes (ISO §2023:14.9.40 GR9 phases; §9 sort-merge file model), and the -ACTIVE rules (§2023:14.9.40.4 GR10 / GR13,
+/// unit executes (ISO §2023:14.9.40.4 GR9 phases; §9 sort-merge file model), and the -ACTIVE rules (§2023:14.9.40.4 GR10 / GR13,
 /// §2023:14.9.24.4 GR8) name the procedures of "an executing SORT/MERGE statement" — a statement of the same run unit:
 /// "A run unit is an independent entity that may be executed without communicating with, or being coordinated with,
 /// any other run unit except that it may communicate via messages with other run units, process files, and set and
@@ -82,9 +84,17 @@ public sealed class SortFileTable
     private string? _exitTerminated;
 
     /// <summary>The run unit's sort memory limit and work directory (kb/Work PB3339; docs/CONFORMANCE.md §3 D-SWK) —
-    /// read from the environment ONCE, when the run unit is built, so an executing statement's limit cannot change
-    /// under it. A host (or a test) may set it before the run unit's first SORT or MERGE.</summary>
-    internal SortMemory Memory { get; set; } = SortMemory.FromEnvironment();
+    /// read from the environment ONCE, at the run unit's first SORT or MERGE, so an executing statement's limit cannot
+    /// change under it. Lazy, not read when the run unit is built: an unreadable limit stops the run (kb/Work PB5918), and
+    /// only a statement runs inside the activation boundary that reports the stop. A host (or a test) may set it before
+    /// the run unit's first SORT or MERGE.</summary>
+    internal SortMemory Memory
+    {
+        get => _memory ??= SortMemory.FromEnvironment();
+        set => _memory = value;
+    }
+
+    private SortMemory? _memory;
 
     /// <summary>The store of <paramref name="name"/>, created empty when no statement has begun on it.</summary>
     internal SortStore Get(string name)
@@ -135,13 +145,13 @@ public sealed class SortFileTable
     internal void TerminateOnActivationReturn(string name) => _exitTerminated = name;
 
     /// <summary>⛔ §2023:14.9.40.4 GR17 AT AN ACTIVATION'S RETURN (kb/Work PB1177): when a USE procedure of the returning
-    /// element ended in EXIT PROGRAM or GOBACK — a completion that is not normal (§2023:14.6.13.1.2 1)) — while a format 1
+    /// element ended in EXIT PROGRAM or GOBACK — a completion that is not normal (§2023:14.6.13.1.2 GR1) — while a format 1
     /// SORT whose range activated the element was active, that statement is terminated now, in the activator: the
     /// return has done what a return does (the BY REFERENCE copy-out, the RETURNING delivery), and the
     /// <see cref="SortTerminationSignal"/> unwinds the rest of the range to the statement's landing as a completion
     /// that is not normal. Asked by every emitted activating site AFTER the return has been picked up completely - the
     /// RETURNING delivery and the propagation pickup of a <c>GOBACK ... RAISING</c> the same activation staged
-    /// (§2023:14.9.18.4 GR1 b); kb/Work PB3246): a CALL or function activation and an INVOKE (both
+    /// (§2023:14.9.18.4 GR1b); kb/Work PB3246): a CALL or function activation and an INVOKE (both
     /// <c>CallEmitter.EmitActivationReturned</c>), and the host boundary (<c>ProgramTable.CallFromHost</c>).</summary>
     internal void AfterActivationReturn() => TerminateAfterActivation(TakeActivationReturnTermination());
 

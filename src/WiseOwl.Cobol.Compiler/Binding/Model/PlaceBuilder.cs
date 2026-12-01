@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>Why <see cref="PlaceForItem(DataItem, IReadOnlyList{string}, out PlaceGap)"/> built no place:
 /// the <see cref="DeferredShape"/> it has not built, or — when <paramref name="Deferred"/> is null — the
@@ -84,7 +84,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             if (indexExprs.Count != outerCount + levels.Count) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }   // an item-path caller's count
             if (BuildBackingPath(sc, [.. indexExprs.Take(outerCount)]) is not { } classBacking) { gap = new(DeferredShape.NestedClassBacking, item); return null; }
             indexExprs = [.. indexExprs.Skip(outerCount)];
-            if (WindowScopeOf(classBacking, BuildCellPath(sc), levels, indexExprs, CellOrdinalBase(sc)) is not { } scope) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
+            if (WindowScopeOf(classBacking, BuildCellPath(sc), levels, indexExprs, CellOrdinalBase(sc), OdoReferenceCheckFor) is not { } scope) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
             // A dynamic-capacity table referenced by its subscript IS its element, at offset zero of the element cell.
             Position origin = new PositionConstant(item.IsDynamicTable ? 0 : item.ClassOffset);
             // A BASED class's window is displaced by the data-address pointer's runtime offset (ISO §2023:13.18.5
@@ -109,10 +109,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         }
         // A Tier-A view forwards to the canonical (a numeric view reinterprets the shared unscaled value via its own
         // scale, for free). A not-yet-wired (Tier-C) / Rejected view is loud.
-        if (item.Class is { } cls && !item.IsCanonical && cls.Tier != RedefinesTier.Alias)
+        if (item.Class is { Tier: RedefinesTier.Rejected } && !item.IsCanonical)
             return null;   // Tier D (Rejected) — refused at the declaration; the gap names the item itself
-        DataItem accessItem = item.Class is { Tier: RedefinesTier.Alias } ac && !item.IsCanonical
-            ? ac.Canonical : item;
+        DataItem accessItem = item.AliasCanonical ?? item;
         // A subscripted element whose access path crosses an OCCURS DYNAMIC level (data-model D9): the sending and
         // receiving accessors differ (RefSending vs RefReceiving — the latter grows-and-seeds), so build BOTH paths
         // and return a direction-carrying DynTablePlace. (A dynamic element is never an ODO subject, and a group
@@ -181,7 +180,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // the whole fixed-size area; NC252A's RENAME-7 over TABLE-ITEM-2 OCCURS 5). A leaf under an OCCURS GROUP is
             // one part per occurrence of the group (RenamesSpanPart.Outer, kb/Work PB986), so its cell is addressed by
             // those subscripts first.
-            int occ = leaf.Occurs ?? 1;
+            int occ = RecordLayout.Occurrences(leaf);
             for (int k = 1; k <= occ; k++)
             {
                 if (SpanLeafPlace(leaf, part.SubscriptsFor(leaf.Occurs is null ? null : new PositionConstant(k)), out gap) is not { } lp) return null;
@@ -219,10 +218,10 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         return leaf.Pic is { Usage: Usage.National } ? new NationalBytesPlace(image) : image;
     }
 
-    /// <summary>A group whose subtree contains an occurs-depending table is an ODO operand (ISO §2023:13.18.38 GR8): wrap
+    /// <summary>A group whose subtree contains an occurs-depending table is an ODO operand (ISO §2023:13.18.38.4 GR8): wrap
     /// it so the sending slice / receiving direction-split applies — whatever the group's storage shape (a record
     /// struct member, or a Tier-B / BASED class-tier window; kb/Work PB80). data-name-1 is resolved post-build,
-    /// declared anywhere outside the table (SR20), and read at the operation site via CobolTable.Occ
+    /// declared anywhere outside the table (SR20), and read at the operation site via CobolPosition&lt;PositionUse.Subscript&gt;.Read
     /// (storage-form-agnostic). Any other place passes through unchanged.
     /// <para>The recursion through <see cref="ResolveItem"/> ends because <c>OdoResolvePass</c> records only an
     /// ADMITTED data-name-1 (<see cref="OccursSpec.Depending"/>: an integer, so an elementary item, kb/Work PB3510);
@@ -267,6 +266,38 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// data-name-1 instead of the area precisely because the area was not a thing a verb could simply ask
     /// for.</para></summary>
     public Place? RecordArea(FileModel file) => file.AreaRecord is { } area ? ResolveItem(area) : null;
+
+    /// <summary>⛔ THE PLACES AN INPUT-OUTPUT STATEMENT STORES INTO THROUGH ITS FILE CONNECTOR, which the statement names
+    /// by its file and never by the item (kb/Work PB5885): <paramref name="store"/> of <paramref name="file"/>. Asked by
+    /// <c>BoundStores.StoresInto</c>, whose I-O arms say which of them each verb stores. Empty where the file has no such
+    /// item. The FILE STATUS and RELATIVE KEY items are the occurrence the clause wrote (<see cref="ResolveOccurrence"/>).</summary>
+    public IEnumerable<Place> ConnectorStores(FileModel file, FileConnectorStore store)
+    {
+        switch (store)
+        {
+            case FileConnectorStore.RecordArea:
+                // §2023:14.9.30.4 GR13: "the record is made available in the record area" — every record description of the
+                // file, which share one area (§2023:13.18.33.4 GR3), and those of a record-area SAME clause's files: the
+                // character area is one storage class, and each out-of-line record is a place of its own.
+                if (RecordArea(file) is { } area) yield return area;
+                foreach (var record in file.OutOfLineRecords)
+                    if (ResolveItem(record) is { } place) yield return place;
+                break;
+            case FileConnectorStore.Status:
+                if (file.FileStatusItem is { } status && ResolveOccurrence(status, file.FileStatusSubscripts) is { } sp) yield return sp;
+                break;
+            case FileConnectorStore.RelativeKey:
+                if (file.Organization == FileOrganization.Relative && file.RelativeKeyItem is { } key
+                    && ResolveOccurrence(key, file.RelativeKeySubscripts) is { } kp)
+                    yield return kp;
+                break;
+            case FileConnectorStore.Depending:
+                if (file is { Varying.DependingOperand: not null, VaryingDependingItem: { } d } && ResolveItem(d) is { } dp) yield return dp;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(store), store, "a file connector store this builder does not place");
+        }
+    }
 
     /// <summary>The STRUCTURAL access path to a Tier-B/Tier-C class's single stored backing field (the
     /// <see cref="RedefViewPlace"/> twin of the old string <c>BackingPath</c>). The backing is emitted in the
@@ -320,14 +351,15 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>The subscript levels of a reference to <paramref name="item"/> WITHIN its Tier-B class
     /// <paramref name="cls"/>, outermost first: every fixed OCCURS level and every dynamic-capacity table level on
-    /// its path (§2023:8.4.2.3.3 SR3 — one subscript per OCCURS clause, a dynamic table's included).</summary>
+    /// its path (§2023:8.4.2.3.3 SR3 — one subscript per OCCURS clause, a dynamic table's included). The levels are SR3's own
+    /// (<see cref="DataItem.SubscriptLevels"/>, the one walk, kb/Work PB877, PB3217): the trailing run of them that lies in the class,
+    /// which is where the walk up from the item stops (a class is one region, so no ancestor above its boundary is in it again).</summary>
     private static List<DataItem> SubscriptLevelsWithin(DataItem item, RedefinesClass cls)
     {
-        var levels = new List<DataItem>();
-        for (DataItem? n = item; n is not null && ReferenceEquals(n.Class, cls); n = n.Parent)
-            if (n.Occurs is not null || n.IsDynamicTable) levels.Add(n);
-        levels.Reverse();
-        return levels;
+        var levels = item.SubscriptLevels();
+        int first = levels.Count;
+        while (first > 0 && ReferenceEquals(levels[first - 1].Class, cls)) first--;
+        return levels.GetRange(first, levels.Count - first);
     }
 
     /// <summary>Where a Tier-B class reference's window lives, and its displacements there.</summary>
@@ -352,7 +384,17 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// GR8 / D-N1). A Tier-B view window (<see cref="WindowScopeOf"/>) and the address of an occurrence
     /// (<see cref="ResolveForAddressOf"/>) lay a table's occurrences end-to-end in the one cell image and take their
     /// displacement from here, so a stride fix cannot be made in one of them only.</summary>
-    internal static OffsetTerm FixedLevelTerm(DataItem level, Position index) => new(index, level.ByteWidth);
+    internal static OffsetTerm FixedLevelTerm(DataItem level, Position index, Func<DataItem, OdoReferenceCheck?>? odo) =>
+        new(index, level.ByteWidth, BoundOf(level, odo));
+
+    /// <summary>⛔ THE RANGE A WINDOW'S SUBSCRIPT IS TESTED AGAINST (kb/Work PB5762, PB5605): a Tier-B view locates its element by
+    /// arithmetic, not through <c>CobolTable.At</c>, so the checks the table step of an <see cref="AccessPath"/> carries ride the
+    /// <see cref="OffsetTerm"/> instead — ISO §2023:8.4.2.3.4 GR2 (the subscript within 1 through the table's highest permissible
+    /// occurrence number, the OCCURS integer or an occurs-depending table's integer-2) and §2023:13.18.38.4 GR7 (data-name-1 within
+    /// integer-1 through integer-2, tested at a reference through the level, which <paramref name="odo"/> supplies exactly as
+    /// <see cref="BuildAccessPath"/> attaches it to a <see cref="FixedTableSegment"/>).</summary>
+    private static OccurrenceBound BoundOf(DataItem level, Func<DataItem, OdoReferenceCheck?>? odo) =>
+        new(level.Occurs ?? throw new InvalidOperationException($"{level.ClrName} is not a fixed table"), odo?.Invoke(level));
 
     /// <summary>⛔ THE ONE WALK OF A TIER-B REFERENCE'S SUBSCRIPT LEVELS (kb/Work PB1042), outermost first. A fixed
     /// level displaces the window by <c>(index − 1) ×</c> its per-occurrence STORAGE extent — never its
@@ -366,7 +408,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <c>Ref</c> is the backing and whose own offsets and ordinals start again at zero. Null when such a level lies in
     /// a class with no cell.</summary>
     private static WindowScope? WindowScopeOf(AccessPath backing, AccessPath? cell, IReadOnlyList<DataItem> levels,
-                                              IReadOnlyList<Position> indexExprs, Position? ordinalBase)
+                                              IReadOnlyList<Position> indexExprs, Position? ordinalBase,
+                                              Func<DataItem, OdoReferenceCheck?>? odo)
     {
         List<OffsetTerm> terms = [], bitTerms = [], ordinalTerms = [];
         bool nested = false;
@@ -382,9 +425,10 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                 (terms, bitTerms, ordinalBase, ordinalTerms, nested) = ([], [], null, [], true);
                 continue;
             }
-            terms.Add(FixedLevelTerm(level, indexExprs[k]));
-            bitTerms.Add(new OffsetTerm(indexExprs[k], BitLayout.StrideBits(level)));
-            if (cell is not null) ordinalTerms.Add(new OffsetTerm(indexExprs[k], CellComponents.PerOccurrence(level)));
+            var bound = BoundOf(level, odo);
+            terms.Add(FixedLevelTerm(level, indexExprs[k], odo));
+            bitTerms.Add(new OffsetTerm(indexExprs[k], BitLayout.StrideBits(level), bound));
+            if (cell is not null) ordinalTerms.Add(new OffsetTerm(indexExprs[k], CellComponents.PerOccurrence(level), bound));
         }
         return new WindowScope(cell, backing, terms, bitTerms, ordinalBase, ordinalTerms, nested);
     }
@@ -501,7 +545,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// DEPENDING level, when the compilation group can enable EC-BOUND-ODO at all; <see langword="null"/> otherwise
     /// (a fixed level, or no enabling >>TURN — the zero-scaffolding invariant). The bounds are the SAME the extent
     /// model uses (<see cref="CurrentOccurrenceCount"/>), so the superordinate and the element checks agree.</summary>
-    private OdoReferenceCheck? OdoReferenceCheckFor(DataItem level) =>
+    internal OdoReferenceCheck? OdoReferenceCheckFor(DataItem level) =>
         facts.OdoReferenceChecking && CurrentOccurrenceCount(level, []) is AllCount.Odo o
             ? new OdoReferenceCheck(o.Depending, o.MinOccurs, o.MaxOccurs) : null;
 
@@ -520,7 +564,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             var outer = SubscriptLevelsWithin(table, cc);
             outer.RemoveAt(outer.Count - 1);   // the table itself
             if (outerIndexExprs.Count < outer.Count) return null;   // an enclosing table with no index — ambiguous
-            return WindowScopeOf(rootCell, rootCell, outer, outerIndexExprs, CellOrdinalBase(cc)) is { Cell: { } scopeCell } s
+            return WindowScopeOf(rootCell, rootCell, outer, outerIndexExprs, CellOrdinalBase(cc), null) is { Cell: { } scopeCell } s
                 ? scopeCell.Add(CellTableSegment.Of(table, s.OrdinalAt(table.ClassDynOrdinal)))
                 : null;
         }

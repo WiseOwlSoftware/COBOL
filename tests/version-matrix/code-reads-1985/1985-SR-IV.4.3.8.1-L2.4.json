@@ -1,0 +1,75 @@
+{
+ "rule-id": "1985-SR-IV.4.3.8.1-L2.4",
+ "rule-digest": "3c8175ef8314",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa01",
+  "sources": {
+   "reader": "de07a23750433d28f257125d781255da5ba5b7ca24d0a21c1d99848a96e3f733",
+   "refuter": "f619386efc36e71f12f933041b54da12dfcc70a4189cf930f9f899b984a0dc93"
+  },
+  "imported": {
+   "reader": "ad40ab5ab61b677702a5ecd3a608fdcea3a14a78f725005dacdc7e1178477b24",
+   "refuter": "2f86aa33e342adb76bac97145a456746e103fe9ef5498fbd8a9e2ef315ce1dce"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-IV.4.3.8.1-L2.4",
+  "verdict": "CONFORMS",
+  "requirement": "In format 1 each qualifier must be a file-name or cd-name (level indicator), a group to which the item is subordinate, or the conditional variable of a condition-name (or a group above it), written innermost first; a qualifier that is a sibling, the item itself, or out of order identifies nothing.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#ConditionQualifierChainMatches; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierChainMatches; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
+    "switches": "Edition.Cite: only the rule named in the COBOL1639 text",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry over Binding/NameTables/SymbolTable.cs, QualifierChains.cs, ProcedureNames.cs, NameResolution.cs, DataBinder.cs#UniqueOrReportAmbiguous and the three passes; EditionInfo.ConditionNamesShareTheDataNameSet traced to src/WiseOwl.Cobol.Editions/EditionInfo.cs (Year < 2002); DialectBehavior.EntryClauseImplicitQualifiers to src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs (from 2002); QualifierChains.cs consults no edition",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witnesses; the cd-name qualifier was read (CommunicationNames.CdQualifies in QualifierChainMatchesFrom) but not probed",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qpos.cob",
+    "printed": "run qpos-002 EXIT 0: UNIQ / 1 / 3 / 3 / 2 / 2 / 2 / 4 / W / W / W / C1 / NC2 / C3 / ABCGHI / W",
+    "expected": "unique names unqualified, nonunique names qualified (gaps allowed, record and file qualifiers, condition-names via the conditional variable and its groups) resolve to the item the qualifiers name"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qneg.cob",
+    "printed": "compile-only qneg-001 EXIT 65: COBOL1639 at each of X, X OF G1, X OF R1 OF G1 (wrong order), X OF Y (sibling), ONE-X, ONE-X OF Y OF R1, FA, FA OF F1 OF FREC, DUP (data item and level-88 of one spelling), G1",
+    "expected": "each nonunique or misqualified reference refused"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qfile.cob",
+    "printed": "run qfile-001 EXIT 0: F1-OK / F2-NOT / ABCXYZ",
+    "expected": "record-names, data items and condition-names of two FDs with identical record descriptions resolve through the file-name qualifier"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.1 SRL2.4",
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.4  (python scripts/spec/cite.py --check \"§1985:IV.4.3.8.1 SRL2.4\" \"Qualifiers are specified in the order of successively more inclusive levels in the hierarchy\")"
+   }
+  ],
+  "notes": "One walk consumes qualifiers inner to outer over the ancestors, and the outermost may be the file-name or cd-name; X OF R1 OF G1, X OF Y, R3 OF R3 and ONE-X OF Y OF R1 are refused, while ONE-X OF X OF R1, ONE-X OF G1 OF R1 and FA-OK OF F1 resolve.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-IV.4.3.8.1-L2.4",
+  "refutation": "UPHELD",
+  "classes": "b,e",
+  "evidence": "runs under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa01/runs, --std 85: the cd-name qualifier the reader read but did not probe: cdq EXIT 0 (Q1 OF CD1, Q1 OF CREC2 OF CD2); cdqneg COBOL1639 at Q1 OF CREC1 OF CD2 (record of another CD) and Q1 OF CD1 OF CREC1 (order reversed); SD file-name qualifier: sdq EXIT 0, sdqneg COBOL1639 at K OF SR1 OF S2, K OF S1 OF SR1, SR1 OF S2, K OF K; qnestneg COBOL1639 at X OF G OF H (sibling order). QualifierChains.QualifierWalk read: greedy inner-to-outer subsequence match, the file-name or cd-name only as the outermost qualifier. cite.py: OK §1985:IV.4.3.8.1 SRL2.4 'the name associated with a level indicator'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

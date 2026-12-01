@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 from reports import Report, answers, ledger_slug  # noqa: E402
-from inflight import Claim  # noqa: E402
+from inflight import Claim, hold  # noqa: E402
 from groups import Group  # noqa: E402
 
 def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, Any]],
@@ -35,9 +35,9 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
     `continues` and `overflow` are the chain's records, kb/Work PB4396: the branches the group continues and the
     notes a later link takes onto its branch), and return the entries written. A group
     recorded again (a re-rendered spec) replaces its notes, files and slug but KEEPS its `at`, the time of its FIRST
-    recording (kb/Work PB3392): `at` is the dispatch order the landing check reads (the later of two overlapping
-    branches re-plans) and the time `answers` bounds a report by, and a re-render is not a new dispatch (the Mythos
-    lane's re-render of wave 1118's specs at 16:42, a wave dispatched about 05:00, had made the engine the LATER
+    recording (kb/Work PB3392): `at` is the dispatch order (the landing check's last tie-break when it binds a branch
+    to the ledger group that best covers its diff, `landing_check.best_group`) and the time `answers` bounds a report
+    by, and a re-render is not a new dispatch (the Mythos lane's re-render of wave 1118's specs at 16:42, a wave dispatched about 05:00, had made the engine the LATER
     dispatch than wave 1126 C, 14:02). A group recorded under a key whose entry shares NO note with it is a DIFFERENT
     dispatch (two sessions planning one wave number) and takes the time of its own recording. Every other group of
     every wave stays, except the entries whose notes are all terminal and the entries coord.ledger_groups does not read (the retired hand entries), which are
@@ -53,9 +53,8 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
     live = [g for g in coord.ledger_groups(coord_dir) if not all(terminal(i) for i in g.get("notes", []))]
     keep = [g for g in live if (str(g["wave"]), g["letter"].upper()) not in mine]
     earlier = {(str(g["wave"]), g["letter"].upper()): g for g in live if (str(g["wave"]), g["letter"].upper()) in mine}
-    at = time.time()   # the dispatch order the landing check reads (the later of two overlapping branches re-plans):
-    #   one millisecond apart in letter order, so two groups of one wave never tie (a tie left neither "later" and both
-    #   proceeded with a warning: the ninth refuter's N4)
+    at = time.time()   # the dispatch order (`landing_check.best_group`'s last tie-break, the latest group):
+    #   one millisecond apart in letter order, so two groups of one wave never tie (the ninth refuter's N4)
 
     def stamp(k: int, g: dict[str, Any]) -> float:
         """The group's dispatch time: its entry's own when this is the same group recorded again (it shares a note
@@ -81,6 +80,51 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
            for k, g in enumerate(groups) for claim in [Claim.of(g["files"], g.get("members"))]]
     coord.write_json(path, {"groups": keep + new})
     return new
+
+
+#: A ledger entry older than this is STALE (owner decision, kb/Work PB6357 item 2): no dispatch runs for a week (the
+#: implementer ceiling is hours), so an entry that old is a dispatch that never reported, and it holds nothing.
+STALE_DAYS = 7
+
+
+def prune_stale(coord_dir: pathlib.Path, now: float | None = None) -> list[dict[str, Any]]:
+    """Drop the dispatch-ledger entries older than STALE_DAYS (their `at`; an entry with no time is as old as time
+    itself) and return them, rewriting the ledger only when one went. The one expiry the ledger has: release_dispatch
+    stays the way to drop a dispatch that is younger (an aborted wave)."""
+    now = time.time() if now is None else now
+    groups = coord.ledger_groups(coord_dir)
+    old = [g for g in groups if now - (g["at"] if isinstance(g.get("at"), (int, float)) else 0.0) > STALE_DAYS * 86400]
+    if old:
+        coord.write_json(coord_dir / coord.DISPATCH_LEDGER, {"groups": [g for g in groups if g not in old]})
+    return old
+
+
+def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapping[str, Any]],
+                       reports: Sequence[Report], terminal: Callable[[str], bool]) -> list[str]:
+    """Why a dispatch may not be rendered, as messages: each group of `groups` (`{"letter", "notes", "files",
+    "members"}`: a set of paths and, per path, the members it changes there; a path with no members entry is claimed
+    whole) is checked against every OTHER live ledger entry still RUNNING: one no report answers (`answers`), whose
+    notes are not all terminal, and of another wave (a group of the wave being rendered is its own re-render, or the
+    member-split sibling of an oversize union, which check_practices.py holds to the same rule). A shared NOTE refuses
+    (one note is never worked twice at once), and so does a shared MEMBER (inflight.hold, the planner's own rule of a
+    hold, kb/Work PB4452, PB6517). A shared FILE does not: git merges independent edits to one file, and a real
+    conflict at landing is the conflict finisher's (the owner, 2026-11-30: "Only if the changes overlap will work be
+    needed"). An entry a report answered is finished work the new group continues (plan_wave joins it), never an
+    overlap. Stale entries (prune_stale) are no entry."""
+    out: list[str] = []
+    live = [e for e in coord.ledger_groups(coord_dir) if str(e["wave"]) != str(wave)
+            and not all(terminal(i) for i in e.get("notes", [])) and not any(answers(r, e) for r in reports)]
+    for g in groups:
+        notes, mine = set(g.get("notes", [])), Claim.of(g.get("files", []), g.get("members"))
+        for e in live:
+            shared_notes = sorted(i for i in notes & set(e.get("notes", [])) if not terminal(i))
+            member = hold(mine, Claim.of(e.get("files", []), e.get("members")))
+            if shared_notes or member:
+                out.append(f"group {g['letter']} shares {', '.join(shared_notes + ([member] if member else []))} with "
+                           f"the in-flight dispatch {ledger_slug(e)}: never two in-flight groups on one note or member "
+                           f"(kb/Work PB6357, PB6517); wait for {ledger_slug(e)} to report, or release it (plan_wave.py "
+                           f"--release {ledger_slug(e)}) if it was aborted")
+    return out
 
 
 def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: Callable[[str], bool]) -> dict[str, str]:

@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
 /// The EC exception-condition bind state (P7 Step 10r — the plan's "EcBindState on ctx"): the per-unit
@@ -29,7 +30,7 @@ internal sealed class EcBindState
     /// and one warning, whichever statement's bind reaches it first.</summary>
     public HashSet<int> ReportedDirectiveBans { get; } = [];
 
-    /// <summary>This unit's PROGRAM-ID name — the §2023:15.30.3 r2 location element.</summary>
+    /// <summary>This unit's PROGRAM-ID name — the §2023:15.30.3 RV2 location element.</summary>
     public string ProgramName { get; set; } = "";
 
     /// <summary>PD-header RAISING exception-names (§2023:14.2.1; the GOBACK/EXIT SR2 check).</summary>

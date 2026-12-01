@@ -3,7 +3,7 @@
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -33,8 +33,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///     one — the fields the retype stage's edition reads set through a lexer setter (computed from
 ///     <c>TokenRetypes</c>, never named here).</item>
 ///   <item>An EDITION READ is a method or property of the parser (<c>CobolParserCoreBase</c>, every committed
-///     <c>CobolParserCore</c> partial and any parser grammar's <c>@members</c>), of the lexer (<c>CobolLexer.g4</c>'s
-///     <c>@members</c> and its committed partials) or of the retype stage (<c>TokenRetypes</c>) — a NESTED type's
+///     <c>CobolParserCore</c> partial and any parser grammar's <c>@members</c>), of the lexer (its superclass
+///     <c>CobolLexerBase</c>, <c>CobolLexer.g4</c>'s <c>@members</c> and its committed partials) or of the retype stage (<c>TokenRetypes</c>) — a NESTED type's
 ///     members included, since C# lets a nested type read its container's protected and private state through an
 ///     instance — whose syntax reaches edition state, or that calls another read — to a fixpoint. A type in
 ///     <c>src/</c> DERIVED from a stage (transitively, computed from every base list) reads the stage's protected
@@ -107,14 +107,14 @@ public sealed class EditionReadDriftTests
     {
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs"] =
         [
-            "FreeGatedWord", "HeaderReadingRefused", "IsKeywordReadingHere", "KeywordContinuesFrom", "NoteGatedOffender", "PrintsConstantName", "PrintsKeyword", "ReservedAsAName", "ReservedGatedWord",
+            "EditionInForce", "FreeGatedWord", "HeaderReadingRefused", "IsKeywordReadingHere", "KeywordContinuesFrom", "NoteGatedOffender", "PrintsConstantName", "PrintsKeyword", "ReservedAsAName", "ReservedEntryName", "ReservedGatedWord",
             "ReservedProcedureName", "ReservedUserWordViolation", "ReservedWord", "ReservedWordHere", "UserWordViolationOf", "conditionalPhraseAssociates",
             "entryNameHere", "facilityWord",
-            "gatedDeclaration", "is2002", "is2014",
+            "gatedDeclaration", "gatedWordFreeHere", "is2002", "is2014",
             "is2023", "is85", "keywordContinuesHere", "pointerOperandHere", "procedureHeaderHere", "reservedHere", "screenPositionAhead", "setLocaleAhead",
             "userWordHere",
         ],
-        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4"] =
+        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs"] =
             ["ApplyEditionSpelling", "NextToken", "OnDefaultLParen", "PreviousTokenCouldBeDataName"],
         ["src/WiseOwl.Cobol.Frontend/Parsing/TokenRetypes.cs"] =
             ["LexesDifferentlyFrom", "PrimeLexer", "ReservedNonDataNames"],
@@ -156,6 +156,9 @@ public sealed class EditionReadDriftTests
         // ... and of the screen description entry, whose §2023:13.17.2 format prints the same optional name (kb/Work PB4890).
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4 | screenDescriptionEntry | entryNameHere"] = (1, Verdict.WordStatus),
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4 | reservedGatedWord | gatedDeclaration"] = (1, Verdict.WordStatus),
+        // The computer-name slot takes a reservation-gated word only where §2023:8.9 leaves it free here; where it reserves the
+        // word the optional name is skipped for the construct the word heads (kb/Work PB5804).
+        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | computerName | gatedWordFreeHere"] = (1, Verdict.WordStatus),
         // A paragraph or section header names a word §2023:8.9 reserves here only where its period or SECTION follows it;
         // elsewhere the word is its keyword (a stray END-DISPLAY beginning a sentence, kb/Work PB4132 review R1-1).
         ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | paragraphName | procedureHeaderHere"] = (1, Verdict.WordStatus),
@@ -179,6 +182,10 @@ public sealed class EditionReadDriftTests
         // read it as its keyword (kb/Work PB4229): whether the word is reserved at the edition decides only whether it is
         // a candidate for that report (COBOL0901). It refuses nothing the error had not refused and gates no construct.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.Report | ReservedProcedureName"] = (1, Verdict.WordStatus),
+        // ... and a syntax error inside an entry that wrote no name, where the keyword after the level-number began a clause and the
+        // entry reads whole with that word as its name (`01 CLASS PIC X.`, kb/Work PB382): whether the word is reserved at the edition
+        // decides only whether it is a candidate for that report (COBOL0901). It refuses nothing the error had not refused.
+        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.Report | ReservedEntryName"] = (1, Verdict.WordStatus),
         // ... and the sentence that is a reservation-gated verb alone (`FREE.`) is reported at its period and skipped whole where a
         // sentence may begin, because the paragraph-header reading procedureHeaderHere refuses for it is what the prediction keeps
         // alive beside the statement's (kb/Work PB4494): whether the verb is reserved at the edition decides only where the
@@ -192,37 +199,38 @@ public sealed class EditionReadDriftTests
         // neither table, and the words a format spells where §2023:8.9 leaves them free (IsKeywordWhereFree). It refuses nothing
         // itself and gates no construct.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.GuessCobolIntent | PrintsKeyword"] = (1, Verdict.DiagnosisOnly),
-        // The same sentence names a user-defined word where an operand is due only where the compile edition has one to write
+        // ⛔ THE ERROR STRATEGY READS THE EDITION ONE WAY (kb/Work PB4950 review R1-2): EditionOf, through EditionInForce, so a syntax
+        // diagnostic cites the rule of the edition in force (CiteAt, a closed format's refusal, the MOVE CORRESPONDING position, the
+        // empty block, the GO TO complement, the COBOL0313 extension-word sentence). A recognizer that is no COBOL parser is an
+        // internal error, never a later-edition default. Wording only: it refuses nothing and gates no construct.
+        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.EditionOf | EditionInForce"] = (1, Verdict.DiagnosisOnly),
+        // The COBOL5506 sentence names a user-defined word where an operand is due only where the compile edition has one to write
         // (kb/Work PB4435, PrintsConstantName): where every word the position takes stands for a literal (§2023:13.10.3 SR2), the
         // word is a constant-name, and the constant entry is COBOL-2002's, so a COBOL-85 sentence names the literal alone.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.GuessCobolIntent | PrintsConstantName"] = (1, Verdict.DiagnosisOnly),
         // The listener: the gate's second witness notes a syntax error's offending reservation-gated word.
         ["src/WiseOwl.Cobol.Frontend/Parsing/ReservationGateRewriter.cs | OffenderWitness.SyntaxError | NoteGatedOffender"] = (1, Verdict.WordStatus),
-        // The front end's driver decides whether a re-parse lexes differently because a word the program declared is
-        // reserved at the edition.
-        ["src/WiseOwl.Cobol.Frontend/Pipeline/Frontend.cs | Frontend.LexAndParse | LexesDifferentlyFrom"] = (1, Verdict.WordStatus),
-        // The carriers: the driver and the fragment parser prime each lexer and hand each parser the edition, and the
-        // fragment parser's callers pass one on (a directive expression parses at the newest edition's word status).
-        ["src/WiseOwl.Cobol.Frontend/Pipeline/Frontend.cs | Frontend.LexAndParseOnce | PrimeLexer"] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Frontend/Pipeline/Frontend.cs | Frontend.NewParser | Edition="] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.Parse | PrimeLexer"] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.Parse | Edition="] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.ParseTokens | Edition="] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Frontend/Parsing/DirectiveExpressionFragment.cs | DirectiveExpressionFragment.Parse | FragmentParse.Parse"] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs | OoExpansion.Expand | FragmentParse.ParseTokens"] = (2, Verdict.Carrier),
-        // A parameterized definition another group published is lexed again from the text it recorded, at the edition and under the
-        // words map it recorded (kb/Work PB2104): the whole-group parse in miniature, primed and settled exactly as the front end's
-        // is, handing the recorded edition on and nothing more.
-        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.ParseUnit | PrimeLexer"] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.ParseUnit | Edition="] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.ParseUnit | LexesDifferentlyFrom"] = (1, Verdict.WordStatus),
-        ["src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs | OoExpansion.Expand | FragmentParse.ParseUnit"] = (1, Verdict.Carrier),
+        // The one re-lex loop (CobolTokenStream.UntilLexStable, kb/Work PB2735) decides whether a re-parse lexes differently
+        // because a word the program declared is reserved at the edition; the whole group's parse and a recorded skeleton's
+        // re-parse (FragmentParse.ParseUnit, kb/Work PB2104) both run it.
+        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolTokenStream.cs | CobolTokenStream.UntilLexStable | LexesDifferentlyFrom"] = (1, Verdict.WordStatus),
+        // The carriers: the one token-stream preparation primes each lexer and hands each parser the edition
+        // (CobolTokenStream, kb/Work PB2735), and its callers pass the edition on: the driver's whole-group parser and the
+        // fragment parser's three entries (a directive expression parses at the newest edition's word status; a parameterized
+        // definition's expansion and a published skeleton at the edition they were written under).
+        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolTokenStream.cs | CobolTokenStream.Lexer | PrimeLexer"] = (1, Verdict.Carrier),
+        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolTokenStream.cs | CobolTokenStream.Parser | Edition="] = (1, Verdict.Carrier),
+        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.Parse | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
+        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.ParseTokens | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
+        ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.ParseUnit | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
+        ["src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs | FrontendDriver.NewParser | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
     };
 
     // ── The rule, applied ─────────────────────────────────────────────────────────────────────────────────────────
 
     private const string ParserBase = "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs";
     private const string LexerGrammar = "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4";
+    private const string LexerBase = "src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs";
     private const string RetypeStage = "src/WiseOwl.Cobol.Frontend/Parsing/TokenRetypes.cs";
 
     [Fact]
@@ -233,7 +241,7 @@ public sealed class EditionReadDriftTests
         var computedMembers = new SortedDictionary<string, string[]>(StringComparer.Ordinal)
         {
             [ParserBase] = [.. model.ParserReads.Keys.Order(StringComparer.Ordinal)],
-            [LexerGrammar] = [.. model.LexerReads.Keys.Order(StringComparer.Ordinal)],
+            [LexerBase] = [.. model.LexerReads.Keys.Order(StringComparer.Ordinal)],
             [RetypeStage] = [.. model.RetypeReads.Keys.Order(StringComparer.Ordinal)],
         };
         foreach (var g in model.DerivedReads.GroupBy(d => d.Rel))
@@ -358,7 +366,7 @@ public sealed class EditionReadDriftTests
         var root = CSharpSyntaxTree.ParseText(
             "class StrictParser(ITokenStream s) : CobolParserCore(s) { public bool Strict() => Edition.Has(2014); bool Word() => reservedHere(\"LOCALE\"); }"
             + " sealed class Stricter(ITokenStream s) : StrictParser(s) { internal bool Both() => this.Strict(); int Plain() => 1; }"
-            + " sealed class MyLexer(ICharStream c) : WiseOwl.Cobol.Frontend.Generated.CobolLexer(c) { public bool Spelled() => ApplyEditionSpelling(); }"
+            + " sealed class MyLexer(ICharStream c) : WiseOwl.Cobol.Frontend.Parsing.CobolLexer(c) { public bool Spelled() => ApplyEditionSpelling(); }"
             + " class Listener { bool T(StrictParser p) => p.Strict(); }").GetRoot();
         var stages = EditionReadModel.StagesOf([root]);
         Assert.Equal(("parser", "parser", "lexer"), (stages["StrictParser"], stages["Stricter"], stages["MyLexer"]));
@@ -394,7 +402,7 @@ public sealed class EditionReadDriftTests
 
         var model = EditionReadModel.Compute();
         foreach (string field in model.PrimedLexerFields)
-            Assert.True(typeof(CobolLexer).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic) is { IsPrivate: true },
+            Assert.True(typeof(CobolLexerBase).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic) is { IsPrivate: true },
                 $"CobolLexer.{field} is primed from the edition and must stay private");
     }
 
@@ -416,7 +424,7 @@ public sealed class EditionReadDriftTests
         {
             var sb = new StringBuilder();
             sb.AppendLine($"  {ParserBase}: {string.Join(", ", ParserReads.Keys.Order(StringComparer.Ordinal))}");
-            sb.AppendLine($"  {LexerGrammar}: {string.Join(", ", LexerReads.Keys.Order(StringComparer.Ordinal))}");
+            sb.AppendLine($"  {LexerBase}: {string.Join(", ", LexerReads.Keys.Order(StringComparer.Ordinal))}");
             sb.AppendLine($"  {RetypeStage}: {string.Join(", ", RetypeReads.Keys.Order(StringComparer.Ordinal))}");
             foreach (var d in DerivedReads) sb.AppendLine($"  {d.Rel}: {d.Type}.{d.Member} (derived)");
             foreach (var (site, n) in Sites) sb.AppendLine($"  {site} ×{n}");
@@ -439,15 +447,15 @@ public sealed class EditionReadDriftTests
             var retypeMembers = Members(ClassBodies(File.ReadAllText(Repo(RetypeStage)), "TokenRetypes"));
             var retypeReads = Fixpoint(retypeMembers, ids => ids.Overlaps(RetypeState), exclude: []);
 
-            // The lexer: @members plus every committed partial of CobolLexer.
+            // The lexer: its superclass (kb/Work PB2726), any @members, and every committed partial of CobolLexer.
             string lexerText = File.ReadAllText(Repo(LexerGrammar));
-            var lexerBodies = new List<MemberDeclarationSyntax>();
+            var lexerBodies = new List<MemberDeclarationSyntax>(ClassBodies(File.ReadAllText(Repo(LexerBase)), LexerBaseType));
             foreach (var (_, body) in NamedActions(lexerText, "members"))
                 lexerBodies.AddRange(ClassBodies($"partial class CobolLexer {{ {body} }}", "CobolLexer"));
             foreach (var path in SourceFiles().Where(p => IsPartialOf(File.ReadAllText(p), LexerType)))
                 lexerBodies.AddRange(ClassBodies(File.ReadAllText(path), LexerType));
             var lexerMembers = Members(lexerBodies);
-            var lexerFields = lexerBodies.OfType<FieldDeclarationSyntax>().Where(f => f.Parent is TypeDeclarationSyntax { Identifier.Text: LexerType })
+            var lexerFields = lexerBodies.OfType<FieldDeclarationSyntax>().Where(f => f.Parent is TypeDeclarationSyntax { Identifier.Text: LexerType or LexerBaseType })
                 .SelectMany(f => f.Declaration.Variables.Select(v => v.Identifier.Text)).ToHashSet(StringComparer.Ordinal);
 
             // The primed fields: a retype read calls a lexer SETTER (an invocation on a CobolLexer parameter) with an
@@ -588,6 +596,7 @@ public sealed class EditionReadDriftTests
 
         private const string ParserType = "CobolParserCore";
         private const string LexerType = "CobolLexer";
+        private const string LexerBaseType = "CobolLexerBase";
         private const string ParserStage = "parser";
         private const string LexerStage = "lexer";
         private const string RetypeStageName = "retype";
@@ -600,6 +609,7 @@ public sealed class EditionReadDriftTests
             ["CobolParserCoreBase"] = ParserStage,
             [ParserType] = ParserStage,
             [LexerType] = LexerStage,
+            [LexerBaseType] = LexerStage,
             ["TokenRetypes"] = RetypeStageName,
         };
 

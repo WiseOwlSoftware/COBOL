@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb358_start_no_key_phrase
-      *> rules: [GR-14.9.41.4-15, GR-14.9.41.4-16, GR-14.9.41.4-17]
+      *> rules: [GR-14.9.41.4-15, GR-14.9.41.4-16, GR-14.9.41.4-17,
+      *>    1985-GR-IX.4.7.4-2, 1985-GR-IX.4.7.4-4, 1985-GR-IX.4.7.4-10,
+      *>    1985-GR-IX.4.7.4-11, 1985-GR-IX.4.7.4-12]
       *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
@@ -9,7 +11,7 @@
       *> specified, the behavior is the same as if KEY IS EQUAL TO
       *> data-name-1 or record-key-name-1 had been specified, with
       *> data-name-1 or record-key-name-1 being the prime record key
-      *> for the file." (cite.py --check 14.9.41.4 → OK, §2023:14.9.41.4 15)
+      *> for the file." (cite.py --check 14.9.41.4 → OK, §2023:14.9.41.4 GR15
       *>
       *> THE RULE NAMES TWO SPELLINGS OF THE PRIME KEY.
       *> record-key-name-1 is declared by the SOURCE phrase of the
@@ -27,7 +29,7 @@
       *> key a value BETWEEN two records ("AB99", strictly after AB02
       *> and strictly before CD03, §2023:8.8.4.2.7 alphanumeric comparison
       *> over the native sequence). Under the implied EQUAL no record
-      *> satisfies the comparison, so §2023:14.9.41.4 GR17 e) 2 — "If the
+      *> satisfies the comparison, so §2023:14.9.41.4 GR17e 2 — "If the
       *> comparison is not satisfied by any record in the file, the
       *> invalid key condition exists and the execution of the START
       *> statement is unsuccessful" — applies and the INVALID KEY

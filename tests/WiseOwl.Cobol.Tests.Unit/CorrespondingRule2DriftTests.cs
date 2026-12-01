@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -136,7 +137,7 @@ public sealed class CorrespondingRule2DriftTests
         foreach (string receiver in AllPositions)
         {
             DataItem d = At(receiver);
-            bool moveRules = MoveTable16.DataItemRefusal(s, d) is null;
+            bool moveRules = MoveTable16.DataItemRefusal(s, d, MoveCitations.Iso2023) is null;
             Assert.True(moveRules == CorrRule2MoveValid(s, d),
                 $"ISO §2023:14.7.6 rule 2 and the §2023:14.9.25.3 MOVE rules disagree for {sender} -> {receiver}: the MOVE "
                 + $"rules say {(moveRules ? "Yes" : "No")} and the CORRESPONDING filter says "
@@ -147,7 +148,7 @@ public sealed class CorrespondingRule2DriftTests
 
     /// <summary>⛔ THE TWO-ARM PIN on the two composite entries. The §2023:14.9.25.3 chain is asked from two entries —
     /// <c>MoveTable16.Validity</c>, over a BOUND operand, which the written MOVE, INITIALIZE and the INVOKE screen
-    /// reach, and <c>MoveTable16.DataItemRefusal</c>, over two data items, which §2023:14.7.6 rule 2 reaches (a
+    /// reach, and <c>MoveTable16.DataItemRefusal</c>, over two data items, which §2023:14.7.6 GR2 reaches (a
     /// CORRESPONDING pair has no bound operand until after the pairing decision). Fixing one and not the other is
     /// exactly the defect kb/Work PB391 landed against, so for every modeled sender x receiver the two entries
     /// must return the SAME reason. They can only do that by running one chain (kb/Work PB878 made the per-rule
@@ -161,8 +162,8 @@ public sealed class CorrespondingRule2DriftTests
         foreach (string receiver in AllPositions)
         {
             DataItem d = At(receiver);
-            Assert.Equal(MoveTable16.DataItemRefusal(s, d),
-                         MoveTable16.Validity(bound, new MemberPlace(new AccessPath([]), d))?.Reason);
+            Assert.Equal(MoveTable16.DataItemRefusal(s, d, MoveCitations.Iso2023),
+                         MoveTable16.Validity(bound, new MemberPlace(new AccessPath([]), d), MoveCitations.Iso2023)?.Reason);
         }
     }
 
@@ -203,7 +204,7 @@ public sealed class CorrespondingRule2DriftTests
     public void TheTwoRulesSr10DefersToCarryTheirOwnVerdict(string sender, string receiver, bool corresponds)
         => Assert.Equal(corresponds, CorrRule2MoveValid(At(sender), At(receiver)));
 
-    /// <summary>⛔ THE TRAP. §2023:14.7.6 rule 4 — <i>"Neither data item ... is of class index, message-tag, object, or
+    /// <summary>⛔ THE TRAP. §2023:14.7.6 GR4 — <i>"Neither data item ... is of class index, message-tag, object, or
     /// pointer"</i> — is the ONLY thing that keeps a pointer namesake pair out of the correspondence set: Table 16
     /// has no pointer row or column and <see cref="MoveValidity.Table16Refusal"/> therefore ADMITS the pair. Before
     /// kb/Work PB391 the exclusion was an ACCIDENT of the private copy's <c>_ =&gt; false</c> default, and

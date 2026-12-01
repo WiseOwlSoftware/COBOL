@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 
@@ -58,7 +58,7 @@ public sealed class DefineParameterValueTests
     [InlineData("\"abc\"", nameof(ParameterValueForm.QuotedLiteral))]
     [InlineData("'abc'", nameof(ParameterValueForm.QuotedLiteral))]
     [InlineData("\"\"", nameof(ParameterValueForm.QuotedLiteral))]
-    [InlineData("\"a\"\"b\"", nameof(ParameterValueForm.QuotedLiteral))]   // §2023:8.3.3.2.3 3): a doubled quotation symbol is content
+    [InlineData("\"a\"\"b\"", nameof(ParameterValueForm.QuotedLiteral))]   // §2023:8.3.3.2.3 SR3: a doubled quotation symbol is content
     [InlineData("\"it's\"", nameof(ParameterValueForm.QuotedLiteral))]     // the other quotation symbol is content too
     [InlineData("\"", nameof(ParameterValueForm.NoValue))]
     [InlineData("\"abc", nameof(ParameterValueForm.NoValue))]

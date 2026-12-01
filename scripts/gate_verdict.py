@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gate_verdict.py - THE GATE'S VERDICT VOCABULARY AND ITS ONE READER (kb/Work PB5433, PB4328; docs/rearchitecture/DESIGN-orchestrator-loop.md
-section 16.5): GREEN, RED, BUSY and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
+section 16.5): GREEN, RED, BUSY, HUNG (kb/Work PB6487) and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
 driver (`gate.py`) writes a verdict through these; `enqueue.py`, `land_lane.py` and the await read one through `read_verdict`."""
 from __future__ import annotations
 
@@ -30,6 +30,16 @@ def result_outcomes(path) -> Counter:
 VERDICT = "=== BUILD-LOCAL GATE: "
 
 
+#: THE PREFLIGHT'S WORD (kb/Work PB5872): a code-lane gate whose preflight (the declared classes whose red means a derived
+#: or pinned file is stale, scripts/build_targets.json) has a red case ends `RED — PREFLIGHT RED: <case> …`, and the
+#: whole population does not run; its record's `preflight` says what ran, how long and what was red, so a later
+#: measurement can count what the stage saved.
+PREFLIGHT = "PREFLIGHT"
+#: The preflight's files in a run directory: `preflight-<assembly>.txt` (its retry file: one line per declared class),
+#: `.trx` and `.log`, beside the assembly's own population files.
+PREFLIGHT_PREFIX = "preflight-"
+
+
 #: A gate started while ANOTHER gate holds this worktree's gate lock: nothing about the change was measured and nothing
 #: is wrong with it, so it is neither RED nor a NOT RUN that needs a fix — it is BUSY, with its own exit code, and a
 #: caller waits for the lock or yields (enqueue.py read it as RED on 2026-10-22 12:30 and stopped PB3511's landing for
@@ -40,8 +50,20 @@ BUSY = "BUSY"
 EXIT_BUSY = 3
 
 
+#: A gate whose test host the hang watchdog found HUNG (kb/Work PB6487; scripts/gate_watchdog.py) and whose every other red
+#: is that host's own (its population unmeasured): `HUNG — <host> HUNG: <the tests its stacks name> …`, exit 1. It is no
+#: GREEN, so nothing lands on it, and no RED either: a red is the change's, and a hang may sit in code the change never
+#: touched (kb/Work PB6486). The record's `hung` names, per hung host, its tests, the repository assemblies on its stacks
+#: and their directories (`paths`), which the train lane reads to decide whether any member's diff can reach it
+#: (train_lane.py `on_hung`). A gate with a test red beside the hang is RED, and names the hang too.
+HUNG = "HUNG"
+
+
 #: A gate that MEASURED NOTHING about the change prints `NOT RUN [<cause>]`, the cause's TAG naming one row of
-#: NOT_RUN_CAUSES, which classifies it ONCE (kb/Work PB3526; review R2-1 of wave 1150). The landing's merge of main into
+#: NOT_RUN_CAUSES, which classifies it ONCE (kb/Work PB3526; review R2-1 of wave 1150). One cause, `host-exhausted`
+#: (kb/Work PB5697), is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
+#: what it could not judge it did not measure, so it is a NOT RUN of those cases, never GREEN (nothing unjudged counts as
+#: passed) and never RED (no defect is claimed); a gate with a test red beside them is RED and names them apart. The landing's merge of main into
 #: the branch (git_merge.merge: a clean merge, then the merge commit) is
 #: a step that can measure nothing too, and its failure names its cause by the same two classes through the `merge-*` rows
 #: (kb/Work PB3673): a merge that could not be completed for a cause outside the tree is never reported as a CONFLICT.
@@ -103,6 +125,12 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
                                               "measuring build met a build output locked by another process (MSB3027, "
                                               "MSB3021: a language server or an antivirus scan), a full disk or no .NET "
                                               "SDK to start, or git refused a write of the merge (kb/Work PB3673)"),
+    NotRunCause("host-exhausted", ENVIRONMENT, "the host ran out of a resource while the test hosts ran (its commit "
+                                               "limit, or memory): every red case or host shows a host-resource "
+                                               "signature (scripts/host_resources.py SIGNATURES, kb/Work PB5697), so "
+                                               "those cases are UNJUDGED, never passed and never a test red; wait for "
+                                               "the host (`python scripts/gate_slot.py status` shows its free commit) "
+                                               "and gate again: the next gate runs only what this one did not pass"),
     NotRunCause("driver", BRANCH, "the gate driver (gate.py, the tree's own) failed"),
     NotRunCause("merge-failed", BRANCH, "the landing's clean merge of main could not be completed because of the "
                                         "merged tree itself: the ABI pin or an owned file the settle writes is "
@@ -139,7 +167,7 @@ class Reading:
         return self.cause is not None and self.cause.carried == BRANCH
 
 
-GREEN_READING, BUSY_READING, RED_READING = Reading("GREEN"), Reading(BUSY), Reading("RED")
+GREEN_READING, BUSY_READING, RED_READING, HUNG_READING = Reading("GREEN"), Reading(BUSY), Reading("RED"), Reading(HUNG)
 
 
 def not_run(cause: str) -> Reading:
@@ -151,12 +179,15 @@ def not_run(cause: str) -> Reading:
 def read_verdict(text: str) -> Reading:
     """THE ONE READER of a gate's verdict, `text` being its verdict line after the prefix (`=== BUILD-LOCAL GATE: ` or
     a hand-run linux-gate.sh's `=== LINUX GATE: `, the same vocabulary): GREEN (a pass), BUSY (another gate holds the
-    worktree's lock: wait, never red), NOT RUN with its cause from NOT_RUN_CAUSES (UNCLASSIFIED when it names none), else RED: every other verdict
-    (RED, RED/INCOMPLETE, LEG 1 ONLY: RED, BUILD FAILED) is the change's."""
+    worktree's lock: wait, never red), HUNG (a test host hung, HUNG above), NOT RUN with its cause from NOT_RUN_CAUSES
+    (UNCLASSIFIED when it names none), else RED: every other verdict (RED, RED/INCOMPLETE, LEG 1 ONLY: RED, BUILD FAILED)
+    is the change's."""
     if GREEN_VERDICT.match(text):
         return GREEN_READING
     if text == BUSY or text.startswith(BUSY + " "):
         return BUSY_READING
+    if text == HUNG or text.startswith(HUNG + " "):
+        return HUNG_READING
     if text == NOT_RUN or text.startswith(NOT_RUN + " "):
         tag = _NOT_RUN_TAG.match(text)
         return Reading(NOT_RUN, NOT_RUN_CAUSES.get(tag.group(1), UNCLASSIFIED) if tag else UNCLASSIFIED)
@@ -186,12 +217,14 @@ def audit_reasons(reasons: list[str]) -> tuple[list[str], list[str]]:
 
 @dataclass
 class HostRun:
-    """One assembly's host: its exit code, whether its report was red, its seconds and when it finished."""
+    """One assembly's host: its exit code, whether its report was red, its seconds and when it finished, and, when the
+    hang watchdog killed it, its `gate_watchdog.Hang` record (kb/Work PB6487)."""
     asm: str
     rc: int
     red: bool
     wall_s: float
     finished_s: float  # since the hosts started
+    hung: dict | None = None
 
 
 @dataclass
@@ -239,6 +272,16 @@ class Outcome:
     #: EACH TARGET'S KEY at the measured tree, by assembly (kb/Work PB5218; `Host.target_keys`): what the store and an
     #: earlier run's passes are matched on. Set by a full-lane gate; empty in another lane or when git cannot say.
     keys: dict[str, str] = field(default_factory=dict)
+    #: EACH TARGET'S KEY at the tree measured at the END (`tree_end`), by assembly (kb/Work PB4333; `PassCarry.end_keys`):
+    #: equal to `keys` when the tree did not move. A pass is KEYED TO ITS TARGET'S INPUTS, never to the whole tree: a target
+    #: whose key at the end equals its key at the start had no declared input change while it ran, so its pass stands
+    #: even when an input of no target (a plan file committed mid-gate) moved the tree. A target missing here (its key
+    #: could not be resolved at the end) records nothing.
+    keys_end: dict[str, str] = field(default_factory=dict)
+    #: THE PROGRAM DIFFERENTIAL (kb/Work PB4333; scripts/gate_differential.py): the harness key, whether a pass set stood
+    #: there, how many Conformance cases it carried and how many ran by which rule, and how many it recorded; empty when
+    #: it was not prepared (Conformance up to date, or no suite) and the whole population ran.
+    differential: dict = field(default_factory=dict)
     #: The targets the store showed UP TO DATE, by assembly: the pass that stands (its worktree, run, counts, evidence).
     up_to_date: dict[str, dict] = field(default_factory=dict)
     #: The assemblies whose pass THIS gate recorded in the store.
@@ -246,6 +289,18 @@ class Outcome:
     #: EACH GENERATED TARGET this gate brought up to date (kb/Work PB5231; `Host.generate`), by name: its key, its output
     #: digest, its output directory, whether it ran and why (`buildgraph.Generation.record`).
     generated: dict[str, dict] = field(default_factory=dict)
+    #: THE HOST'S RESOURCES (kb/Work PB5697; scripts/host_resources.py): the resources the run's host-resource signatures
+    #: name (empty: the host did not run out), and per assembly the cases the gate could not judge (`*` for a whole
+    #: host that could not run); and the peak commit of the slot-held tree, in bytes (None: not measured).
+    exhausted: list[str] = field(default_factory=list)
+    unjudged: dict[str, list[str]] = field(default_factory=dict)
+    peak_commit_bytes: int | None = None
+    #: THE HUNG HOSTS (kb/Work PB6487; `Host.watched`): each host the hang watchdog killed, its `gate_watchdog.Hang` record.
+    hung: list[dict] = field(default_factory=list)
+    #: THE PREFLIGHT (kb/Work PB5872; `Legs.preflight`): per assembly the declared classes it ran and how many cases, its
+    #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
+    #: declaring target up to date, or the gate ended before it).
+    preflight: dict = field(default_factory=dict)
 
 
 class Ending(NamedTuple):

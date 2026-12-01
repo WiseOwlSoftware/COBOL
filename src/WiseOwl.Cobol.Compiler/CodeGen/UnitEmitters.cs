@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>The PER-UNIT composition root (P7 Step 9n — the phase doc's AS-BUILT PLAN): one instance per
 /// emitted unit (program class, OO class half, interface unit), constructing the per-unit
@@ -53,10 +54,10 @@ internal sealed class UnitEmitters
 
     public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, CallUnitState callState, OoEmitter oo,
-        Lazy<string> whenCompiledStamp)
+        Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations)
     {
         Places = places;
-        Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp);
+        Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations);
         Num = new NumericRenderer(Ctx, ecState);
         Cond = new ConditionRenderer(Num, Ctx);
 
@@ -89,13 +90,14 @@ internal sealed class UnitEmitters
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets);
         Call = new CallEmitter(Ctx, Num, ecState, callState, Ec, Move, dispatchState, Ptr, Brackets);
         Statements = new StatementEmitter(this, oo, dispatchState);
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, AlterSwitch, ReportWriter, SeqIo, Ec, Statements, Transactions, Communication);
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, Ec, Statements, Transactions, Communication);
 
         // The cyclic edges (statement lists nest arbitrarily inside verb phrases; EcEmitChecked re-enters
         // EmitStatement; KeyedIo consumes SequentialIo's file-I/O common services although SeqIo's ctor
         // already took KeyedIo for the shared READ/REWRITE bodies).
         Ec.Statements = Statements;
         Brackets.Statements = Statements;
+        Corresponding.Statements = Statements;
         Arith.Statements = Statements;
         Evaluate.Statements = Statements;
         Strings.Statements = Statements;

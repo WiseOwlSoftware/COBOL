@@ -8,6 +8,7 @@ sidebar:
 ```text
 cobol <source> [options]
 cobol check-batch <manifest>
+cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules>]
 ```
 
 `cobol` compiles one COBOL compilation group, the source file named by `<source>`, to a .NET assembly. The default
@@ -23,6 +24,8 @@ the form `--output=out.dll`.
 | `--std <85\|2002\|2014\|2023>` | the ISO edition to compile for (default 2023); see [Editions](../editions/) |
 | `--permissive` | accepts a construct the chosen edition removed, with a warning in place of the error; see [Editions](../editions/) |
 | `--flag-extensions` | warns (COBOL2894) at every use of a nonstandard extension the compiler accepts; see [Editions](../editions/) |
+| `--suppress <NAME>` | does not report a warning (repeatable): `NAME` is a diagnostic code (`COBOL2187`), a diagnostic id or a suppress key (`recognized-not-implemented`); an error is never suppressed, and a name no diagnostic has is refused |
+| `--conformance-checking <on\|off>` | whether the compilation checks the conformance rules for parameters, returning items and interfaces (ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3), each violation a compile-time error (default `on`); `off` asks none of them, so the program compiles and the standard defines no result for a nonconforming activation |
 | `--source-format <fixed\|free\|auto>` | the reference format the source starts in (default `fixed`); see [Source format and COPY libraries](../source-format/) |
 | `--copy <DIR>` | a directory searched for COPY library text; repeat the option for several |
 | `--sign-encoding <ibm\|ascii>` | how DISPLAY stores the sign of a signed item whose sign is not SEPARATE (default `ibm`) |
@@ -31,6 +34,12 @@ the form `--output=out.dll`.
 | `--repository <DIR>` | a directory of compiled assemblies searched for a program or function the REPOSITORY paragraph names and the compilation group does not define (repeatable; default: the output directory) — see [Separately compiled units](../../separately-compiled-units/) |
 | `--reference <FILE.dll>` | a compiled assembly searched after the `--repository` directories (repeatable) |
 | `--repository-check <on\|off>` | whether a unit whose signature differs from the repository's information is flagged with a warning (default `on`) |
+| `--listing [on\|off]` | writes the source listing `<out>.lst` (a bare `--listing` is `on`); default `on` at `--std 85`, `off` at the later editions — see [The source listing](../listing/) |
+| `--listing-output <BASE>` | writes the listing to `BASE.lst` (and `BASE.lst.json` with `--listing-format json`, `BASE.lst.html` with `--listing-format html`), or with `-` to standard output in the one format requested (implies a listing) |
+| `--listing-format text\|json\|html` | a listing format to write, repeatable: `text` (`BASE.lst`, the default), `json` (`BASE.lst.json`, the versioned JSON listing with its published schema) or `html` (`BASE.lst.html`, the hyperlinked page; implies a listing) — see [The source listing](../listing/) |
+| `--listing-sections <LIST>` | the listing's sections, a comma list of `source`, `programs`, `diagnostics`, `options`, `statistics`, `data-map`, `xref`, `object-map`, `object-code`, `standard` and `all` (default `standard`, every section but `data-map`, `xref`, `object-map` and `object-code`; implies a listing) — see [The source listing](../listing/) |
+| `--listing-page-length <N>` | listing lines per page, the heading included (default 60; `0` paginates only at page-eject lines and new programs) |
+| `--listing-page-width <N>` | listing columns per page, 100 to 255 (default 132) |
 | `--nist <NAME>` | the placeholder preprocessing the NIST CCVS test programs need; for running that suite, not for application code |
 | `--version` | prints the compiler's version |
 | `-?`, `-h`, `--help` | prints the options |
@@ -55,8 +64,9 @@ instead.
 
 ## Output files
 
-For `cobol hello.cob -o out/hello.dll` the files `hello.dll`, `hello.runtimeconfig.json`, `WiseOwl.Cobol.Runtime.dll`
-and `hello.g.cs` are written to `out/`. A compilation group with no main program (for instance, one that holds only
+For `cobol hello.cob -o out/hello.dll` the files `hello.dll`, `hello.pdb` (its debugging symbols: one sequence point per COBOL
+statement, at the line and column it is written, so a .NET debugger steps through the COBOL source), `hello.runtimeconfig.json`,
+`WiseOwl.Cobol.Runtime.dll` and `hello.g.cs` are written to `out/`, and with a listing (the default at `--std 85`) `hello.lst` too. A compilation group with no main program (for instance, one that holds only
 subprograms or a function) is a library: it writes no `.runtimeconfig.json`, `--run` does not apply to it (exit status
 64), and a .NET host calls its programs; see
 [.NET interoperability](../../dotnet-interop/).
@@ -75,7 +85,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 64 | `--run` was given for a library, which has no main program to run |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
 | 66 | the source file was not found |
-| 70 | an internal error: the C# the compiler generated was refused by Roslyn |
+| 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
 
 With `--run` the status is the program's own: the value of the `STATUS n` of a `STOP RUN` (or of a main program's
@@ -89,3 +99,14 @@ an abnormal termination; 0 otherwise. A `.NET` host that starts the program itse
 code, which is how the compiler's own test suites sweep thousands of programs. The manifest is a tab-separated file;
 each line is `source<TAB>std<TAB>nist-name<TAB>permissive`, with `permissive` 0 or 1 and the last three fields
 optional. The command prints `source<TAB>std<TAB>PASS` or `FAIL` for each line and exits 0.
+
+## points-batch
+
+`cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules>]` parses many sources in one process
+and prints what the parse holds, which is how the conformance suite measures which general-format alternatives its
+tests write. Each manifest line is `source<TAB>std<TAB>source-format`. For each line the command prints one JSON line,
+`{"source", "std", "parsed", "nodes"}`, in the manifest's order: `nodes` lists every parse node of the grammar rules
+`--frames` names, each with its line and its tokens. Inside a node, a context of a rule `--operands` names stands as one
+token when it holds more than one, and a node of a rule `--flat` names keeps every token. Rule names are the grammar's,
+comma-separated. A line whose edition, reference format or source cannot be read prints `"parsed": false` and no nodes.
+The command exits 0, or 66 when the manifest does not exist.

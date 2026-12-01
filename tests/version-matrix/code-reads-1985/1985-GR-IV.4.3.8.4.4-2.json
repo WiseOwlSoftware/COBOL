@@ -1,0 +1,83 @@
+{
+ "rule-id": "1985-GR-IV.4.3.8.4.4-2",
+ "rule-digest": "7831e3590fb7",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-237",
+  "sources": {
+   "reader": "10c46923cc936bd474f98b0987fa57e51be9d7397412d2b1ff469c6396ce500a",
+   "refuter": "e49db95ee4b953357c139c91667ace20327d46fd8a6d68769553324f37de35b7"
+  },
+  "imported": {
+   "reader": "0a05649f686f3fcb026cdf1d99d1172d6fd49866ab8cec144ba1d67d0a8dc5fb",
+   "refuter": "77791944c7c0182b831d749f83c161b0699937b79beaa8c36abbc6e8632cfc76"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-IV.4.3.8.4.4-2",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985 a reference modification of a numeric (usage DISPLAY, signed or scaled), numeric edited, alphabetic or alphanumeric edited data-name-1 operates on the item's character positions exactly as if it were an alphanumeric redefinition of the same size (sign characters, embedded or separate, editing characters and all), both as a sender and as a receiver.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModView; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModExclusion; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadScreenedRefMod; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#NumericImagePlace; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#RefModPlace",
+  "edition-consulted": [],
+  "edition-search": "grep of RefModBinder.cs and Model/Place.cs for Edition., DialectLevel, CobolVersion, Permissive, Construct: only Edition.Error/Warning diagnostics, no switch; grep of src/WiseOwl.Cobol.Editions for ref.?mod: only the 2023 REF-MOD-ZERO-LENGTH directive (zero length, not this rule) and the UNSTRING/report-control introductions, none on this path.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witnesses cover an unsigned numeric item compared as characters; signed (embedded and separate) items, numeric edited, alphanumeric edited, scaled (P and V) items, the 18-digit item, a variable subscript in an ODO table, and the receiving side are not exercised",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-237/src/rm2.cob",
+    "printed": "N4(2:2)=[23]; SN(1:)=[123M]; SLS(1:2)=[-0]; STS(3:2)=[5+]; NE(2:3)=[ 1.]; AB(2:2)=[BC]; AE(2:1)=[ ]; SC 99PP(1:)=[12]; SV 9V99(2:2)=[23]",
+    "expected": "the character positions of each item, sign and editing characters included (GR1, GR2); 99PP has 2 positions"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-237/src/rm2.cob",
+    "printed": "BIG 9(18) (18:1)=[2] (1:1)=[9]; ZERO 9(4) (K:K)=[00]; negative S9(4) -1234 (1:)=[123M]",
+    "expected": "rightmost and leftmost characters of the largest item; zero digits; the overpunched sign character"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-237/src/rm2.cob",
+    "printed": "TE(TC)(2:2)=[89] TE(2)(K:)=[56] in an OCCURS 1 TO 5 DEPENDING ON table",
+    "expected": "slices of the subscripted numeric element"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-237/src/rm2.cob",
+    "printed": "MOVE \"7\" TO N4(2:1) -> 1734, then ADD 1 -> 1735; MOVE \"X\" TO NE(1:1) -> [X 1.50]; MOVE \"QQ\" TO AE(1:2) -> [QQB]; IF N4(1:2) = \"17\" -> CMP OK",
+    "expected": "the receiving slice stores characters into the item's positions, no de-editing or numeric conversion"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.4.4 GR2",
+    "check": "OK  §1985:IV.4.3.8.4.4 GR2  (4.3.8.4.4 General Rules)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.4.4 GR1",
+    "check": "OK  §1985:IV.4.3.8.4.4 GR1  (4.3.8.4.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.4.3 SR1",
+    "check": "OK  §1985:IV.4.3.8.4.3 SR1  (4.3.8.4.3 Syntax Rules)  the text is in SR1"
+   }
+  ],
+  "notes": "RefModView wraps a usage-DISPLAY numeric item in NumericImagePlace (its character image) and slices it with RefModPlace; edited and alphabetic items are already character strings. Every probed form printed the stored characters, including the trailing overpunch (implementor's sign representation) and SIGN SEPARATE characters. A non-DISPLAY numeric is refused by RefModExclusion (SR1), outside this rule.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-IV.4.3.8.4.4-2",
+  "refutation": "UPHELD",
+  "classes": "a,b,d,e,f",
+  "evidence": "Read §1985:IV.4.3.8.4 whole (SR1 usage DISPLAY, GR1 sign-separate ordinal, GR2). The attack was the storage substrate: if a numeric DISPLAY item's slice were rebuilt from its VALUE rather than read from its character positions, it would differ from an alphanumeric REDEFINES of the same item. Probes at --std 85, each slice compared against an explicit REDEFINES X(n) of the same storage: rmA invalid digits written through the REDEFINES ('12AB' in 9(4)) -> N4(3:2)=[AB]; SIGN LEADING embedded -123 -> SL(1:1)=[J] equal to the image; trailing positive overpunch S9(3) 123 -> [C] equal to the image; scaled SVPP99 -.0012 -> [1K] equal to the image; numeric edited $$,$$9.99- -> equal to the image; receivers MOVE '9' TO SL(1:1) -> image [923], MOVE 'X' TO N4(K:1) -> [X2AB], MOVE ALL '7' TO N4(2:) -> [X777], MOVE ZERO TO ST(1:2) -> [00C], INSPECT N4(1:) REPLACING -> [X555]. rmB file record area (sequential record '1A3B5}' read into S9(5)V9) -> RN1(2:3)=[A3B] RN1(6:1)=[}]; a LINKAGE S9(4) BY REFERENCE -> L(1:3)=[123] L(4:1)=[M], MOVE '5' TO L(1:1) -> caller sees -5234; MOVE TE(K)(K:1) TO K with K=2 -> [5] (subscript and modifier evaluated before the store). Every slice is the item's stored characters. cite.py: 'OK  §1985:IV.4.3.8.4.4 GR2  the text is in GR2'; 'OK  §1985:IV.4.3.8.4.4 GR1  the text is in GR1'; 'OK  §1985:IV.4.3.8.4.3 SR1  the text is in SR1'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "rule-id": "1985-GR-X.5.2.4-7",
+ "rule-digest": "b798ba4c49b4",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
+  "sources": {
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+  },
+  "imported": {
+   "reader": "bbeb38c2a73a71d38134ccb4dd5f5fccc806f3afb7e94ebad658c946f4803322",
+   "refuter": "663bc68a3cc6fcbedc575af7e55457cbbc52d6dbe2f79bc8e01664fdf55d3be6"
+  }
+ },
+ "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-X.5.2.4-7",
+  "verdict": "CONFORMS",
+  "requirement": "A called program's internal files are in no open mode whenever it is in an initial state, and on every other entry each such file keeps the open mode and position it had when the program last exited.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+    "switches": "the edition stamped on the connector (Edition = edition) selects the I-O status vocabulary it reports; the sharing and keying logic (::EXT:: band, CloseDisplaced) is one arm for every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCancel",
+    "switches": "DialectBehavior.CancelRefusesEveryActiveProgram (2002+) folded into the CANCEL call; at 85 ProgramTable.CancelNode refuses only a program called and not yet exited (1985 X.5.3.4 GR5), so an active never-called main is GR8's no-op; the close path after the refusal test is shared",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep DialectLevel|Edition|DialectBehavior over ProgramTable.cs and DispatchEmitter.cs; the cached-instance branch in Activate is unswitched",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f02_05 covers a sequential file reopened after an initial state; not exercised: positioning retained on a later entry, the INITIAL program, the READ after the initial-state entry",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/int2.cob",
+    "printed": "SUBI call 1 OPEN OUTPUT and write A1, call 2 write A2: S W2 00 (still open); call 3 OPEN INPUT read A1, call 4 read A2: S R A1 00 / S R A2 00; after CANCEL, READ: USE RAN 47",
+    "expected": "open mode and position kept between entries; none after the initial state"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/can6.cob",
+    "printed": "after CANCEL re-entry: OPEN INPUT sequential, I-O relative, I-O indexed: REOPEN 00 00 00",
+    "expected": "no open mode on the initial-state entry for every organization"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.2.4 GR7",
+    "check": "OK  §1985:X.5.2.4 GR7  the text is in GR7: \"the states and positioning of all such files is the same as when the called program was last exited\""
+   }
+  ],
+  "notes": "A non-INITIAL unit's instance is cached in Node.Instance (last-used state) and its connectors stay registered in the run-unit FileRegistry, so a later entry continues on them; the initial-state cases create a fresh instance whose __Activate re-registers fresh connectors."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.5.2.4-7",
+  "refutation": "UPHELD",
+  "classes": "e",
+  "evidence": "pos7-003 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/pos7-003): a called program opens an indexed file I-O and a relative file INPUT (dynamic access), STARTs both, and exits. Later entries READ NEXT: K B2, R R3 03; then K C3, R R5 05; then AT END 10/10; then 46 on both (USE ran). So the position and the at-end state survive between entries for both keyed organizations. dmain-002: the same across assemblies (C1 C2 and S1 S2 written over two entries each). cite: OK §1985:X.5.2.4 GR7 \"the states and positioning of all such files is the same as when the called program was last exited\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

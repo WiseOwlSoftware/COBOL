@@ -5,7 +5,7 @@ Main added `2002-GR-14.8.36.3-9`, `2002-GR-14.8.23.3-7`, `2002-GR-14.8.23.3-8` a
 merged build (`cobol.exe <repro> --std 2002 --run`): `g9.cob` prints `BEFORE-INNER` and then the abnormal termination for
 EC-SORT-MERGE-ACTIVE; `merge-in-op.cob` prints `IN OP 0001` and then the same; `merge-open-USING.cob` and `merge-open-GIVING.cob`
 print `DECL=EC-SORT-MERGE-FILE-OPEN` and then the abnormal termination (exit 1 each). At `--std 2023` the GIVING repro still prints
-`AFTER MERGE` (§2023:14.6.13.1.3 2)). The one predicate `EcEmitter.SortMergeDisposesFatalConditions` covers them all.
+`AFTER MERGE` (§2023:14.6.13.1.3 GR2). The one predicate `EcEmitter.SortMergeDisposesFatalConditions` covers them all.
 
 Witnesses (accept [2002]): `14.8.23@2002-MERGE-STATEMENT/pb5612_merge_using_open_fatal_2002`, `pb5612_merge_giving_open_fatal_2002`,
 `pb5612_merge_in_output_procedure_fatal_2002`, `14.8.36@2002-SORT-STATEMENT/pb5612_nested_sort_in_input_procedure_fatal_2002`.

@@ -1,18 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A DYNAMIC-CAPACITY TABLE'S MAXIMUM IS THE IMPLEMENTOR'S, NEVER ZERO AND NEVER <c>TO</c> (kb/Work PB2833).
-/// ISO §2023:8.5.1.9.1 2) — a dynamic-capacity table "may have an unlimited capacity" — and §2023:13.18.38.4 GR17 — "Integer-5
+/// ISO §2023:8.5.1.9.1 GR2 — a dynamic-capacity table "may have an unlimited capacity" — and §2023:13.18.38.4 GR17 — "Integer-5
 /// is the expected capacity of the table" — a SET past it sets EC-BOUND-SET (§2023:14.9.39.4 GR30) and still grows the table.
 /// <c>OccursSpec.Max</c> is zero for such a table (it has no allocated maximum), and the two layouts that size a
 /// component by its maximum — the cell group window (<see cref="VarGroupWindow"/>, with its element shapes) and a
@@ -42,7 +42,7 @@ public sealed class DynamicTableMaximumTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var bound = new BinderDriver().Bind(tree!, new EditionContext(2023));
@@ -64,8 +64,8 @@ public sealed class DynamicTableMaximumTests
                05 PLAIN PIC X OCCURS DYNAMIC CAPACITY IN C1.
                05 EXPECTED PIC X OCCURS DYNAMIC CAPACITY IN C2 FROM 2 TO 5.
             """);
-        var plain = d.Forest.ByName["PLAIN"][0];
-        var expected = d.Forest.ByName["EXPECTED"][0];
+        var plain = d.Forest.ItemNamed("PLAIN");
+        var expected = d.Forest.ItemNamed("EXPECTED");
         Assert.Equal(0, plain.OccursSpec!.Max);   // the premise: no allocated maximum
         Assert.Equal(ImplementorMaximum, plain.OccursSpec!.MaxCapacity);
         Assert.Equal(ImplementorMaximum, plain.VariableComponentMax);
@@ -83,7 +83,7 @@ public sealed class DynamicTableMaximumTests
                05 DYNLEN PIC X DYNAMIC LENGTH LIMIT IS 10.
                05 T PIC X OCCURS DYNAMIC CAPACITY IN C1.
             """);
-        var window = WindowOf(d.Forest.ByName["G"][0]);
+        var window = WindowOf(d.Forest.ItemNamed("G"));
         // storage order: the dynamic-length item, then the table
         Assert.Equal(new[] { 10, ImplementorMaximum }, window.DynMax);
     }
@@ -97,7 +97,7 @@ public sealed class DynamicTableMaximumTests
                   10 K PIC X.
                   10 INNER PIC X OCCURS DYNAMIC CAPACITY IN C2.
             """);
-        var window = WindowOf(d.Forest.ByName["G"][0]);
+        var window = WindowOf(d.Forest.ItemNamed("G"));
         Assert.Equal(new[] { ImplementorMaximum }, window.DynMax);
         var shape = Assert.Single(window.DynElem)!;
         Assert.Equal(new[] { ImplementorMaximum }, shape.DynMax);
@@ -112,6 +112,6 @@ public sealed class DynamicTableMaximumTests
                05 FIXED-T PIC X OCCURS 4.
                05 ODO-T PIC X OCCURS 1 TO 6 DEPENDING ON CNT.
             """);
-        Assert.Equal(6, d.Forest.ByName["ODO-T"][0].OccursSpec!.MaxCapacity);
+        Assert.Equal(6, d.Forest.ItemNamed("ODO-T").OccursSpec!.MaxCapacity);
     }
 }

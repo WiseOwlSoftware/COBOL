@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5579_write_file_sequential
-*> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, SR-14.9.51.3-10, GR-14.9.51.4-8]
+*> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, SR-14.9.51.3-10, GR-14.9.51.4-8, SR-13.4.5.3-3, SR-14.9.51.3-1]
 *> accept: [2002, 2014, 2023]
 *> source-format: free
 *> portable: unverified
@@ -19,7 +19,7 @@
 *>     though implicit-record-1 were a record description entry subordinate to the file description entry having
 *>     the same class, category, usage, and length as literal-1" (§2023:14.9.51.4 GR8 states the same).
 *> So the record released is the FROM operand under its own description, whatever the FD's record descriptions
-*> are: here the FD has NONE (§2023:13.4.5.3 SR3 b) - "a FILE phrase specifying file-name-1 and the FROM phrase
+*> are: here the FD has NONE (§2023:13.4.5.3 SR3b - "a FILE phrase specifying file-name-1 and the FROM phrase
 *> shall be specified on all WRITE and REWRITE statements associated with the file"), and READ ... INTO (SR3 c))
 *> is how the program sees the records back.
 *> EXPECTED, from GR5: the file holds four 10-byte records - the 10 characters of W1, the group W2 as its

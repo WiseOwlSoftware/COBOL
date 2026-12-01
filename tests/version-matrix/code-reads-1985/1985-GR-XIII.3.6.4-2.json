@@ -1,0 +1,86 @@
+{
+ "rule-id": "1985-GR-XIII.3.6.4-2",
+ "rule-digest": "c75233c6fedb",
+ "read": {
+  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
+  "slice": "1985-225",
+  "sources": {
+   "reader": "5a9a5081fd98f525724d661279d2eefc611f7634416a183f7004cb7a2c189f36",
+   "refuter": "d8c799eb0c8c8aa76f708fc95b9beea607641c8906d73f75946ee5ec0e314af0"
+  },
+  "imported": {
+   "reader": "c5883732645071ab8423a5304c12c8d4227806af55526c164a75d30cd1294cb0",
+   "refuter": "574a18ee7fed35a222dd4e27c42108711f4b259db7f86b454cf51fbc580bcf7c"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.3.6.4-2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, with CODE literal-1 the two code characters precede each report record, column numbers count from the first position after them (they are not part of the print line), and the logical record size includes them (record = code + line), whichever RECORD clause form (fixed, VARYING, none) the report file has.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReportCode; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SetCode; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLine",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
+    "switches": "DialectLevel < 2002 picks the 1985 citation in the record-shorter-than-code message (COBOL7441) only; LineWidth = record - code length is common",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Screen85CodeLiteral",
+    "switches": "the two-character length rule (SR1) at 85; not GR2",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the code-plus-line record is built the same way at every edition; the runtime's _code + line.Compose() has no edition test",
+  "witnesses-cover": "part: the witness covers a record exactly the code's size; a line after the code, a VARYING record and a file with no RECORD clause are not exercised",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/code1.cob",
+    "printed": "ABXYZ  123",
+    "expected": "RECORD CONTAINS 10, CODE \"AB\", COLUMN 1 XYZ, COLUMN 6 123: AB then the 8-position line, XYZ at line column 1, 123 at line column 6"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/code2.cob",
+    "printed": "ABXYZ  123",
+    "expected": "RECORD IS VARYING IN SIZE FROM 5 TO 12: the line is 10 positions after the code"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/code3.cob",
+    "printed": "ABXYZ  123",
+    "expected": "no RECORD clause: the code still precedes the line and columns count after it"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/code4.cob",
+    "printed": "ABXYZ  1",
+    "expected": "RECORD CONTAINS 8: the record of 8 includes the code, so the line has 6 positions (the column beyond is cut, the documented Annex latitude)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.6.4 GR2",
+    "check": "OK  §1985:XIII.3.6.4 GR2  (3.6.4 General Rules)  the text is in GR2"
+   }
+  ],
+  "notes": "ResolveReports sets LineWidth = record size - code length and the runtime writes code + composed line, so the code occupies record positions and no line positions. Trailing spaces of a print record are dropped by the line-sequential report device, an implementor matter.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.3.6.4-2",
+  "refutation": "UPHELD",
+  "classes": "a,e,f",
+  "evidence": "Probes at --std 85: cd1 one report file, RECORD CONTAINS 12, two reports R-1 CODE \"AA\" (with PAGE and a page heading) and R-2 CODE \"BB\"; od -c of CD1.RPT: AAHEAD / (blank) / AAONE    END / BB0123456789 / AAONE    END. R-2's PIC X(10) at COLUMN 1 fills the 10-position line exactly after the 2-character code, so the code is in the 12-position record and not in the line, as GR2 says; each report carries its own code. cd3 (COLUMN 2 PIC X(10), one past the 10-position line) compiles and prints BB 012345678, the item cut at the record end. No 1985 rule refuses a print line longer than the record: §1985:XIII.3.2.4 GR2 leaves the report writer logical record structure to the implementor, so this is latitude and not a GR2 breach. The blank line between the heading and the first detail is an empty device line with no code: that is GR1 and device positioning, not GR2. cite.py: OK §1985:XIII.3.6.4 GR2 [are included in the logical record size]; OK §1985:XIII.3.2.4 GR2 [is defined by the implementor].",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -4,9 +4,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// The shared control logic of every file-organization connector (DESIGN-runtime-library §2.2): the ISO §2023:9.1.13
-/// FILE STATUS register, the §2023:14.9.30 GR21 / §2023:14.9.35 GR5 read-position guard pair, the OPEN/CLOSE preamble with
+/// FILE STATUS register, the §2023:14.9.30.4 GR21 / §2023:14.9.35.4 GR5 read-position guard pair, the OPEN/CLOSE preamble with
 /// its open-mode bookkeeping (§2023:14.9.49.4 GR6b–e USE-declarative mode scoping), the OPTIONAL-file absence flag,
-/// the RECORD IS VARYING bounds (§2023:13.18.43 GR9/GR10), and the record-area fit/store shaping. Organization-
+/// the RECORD IS VARYING bounds (§2023:13.18.43.4 GR9/GR10), and the record-area fit/store shaping. Organization-
 /// specific record SELECTION and the org-specific verb surfaces stay on the subclasses
 /// (<see cref="SequentialConnector"/> · <see cref="RelativeConnector"/> · <see cref="IndexedConnector"/>) —
 /// the base is the TRUE common denominator only; anything the organizations do differently remains theirs.
@@ -46,7 +46,7 @@ public abstract class FileConnector
     /// specifies</b> the OPEN, SORT, or MERGE statement"</i>, b) <i>"identified by the content of the data item
     /// referenced by data-name-1 <b>in the runtime element that executes</b> the OPEN, SORT, or MERGE
     /// statement"</i> — and one file connector may be described by MANY such elements: an EXTERNAL file connector
-    /// is one object per run unit shared by every describing element (§2023:13.18.22.4 GR4 a), whose file control
+    /// is one object per run unit shared by every describing element (§2023:13.18.22.4 GR4a), whose file control
     /// entries §2023:12.4.5.3 GR1 b requires only to be CONSISTENT (unlike GR1 i's FILE STATUS, which must name the
     /// same external item). So the emitter renders the EXECUTING element's own ASSIGN specification at the
     /// OPEN/SORT/MERGE site and passes it here; a connector-held source answered with the LAST installer's.</para>
@@ -60,7 +60,7 @@ public abstract class FileConnector
     /// WiseOwl COBOL's determination is in docs/CONFORMANCE.md §7 (DOC-A.1-73): the content with leading and trailing
     /// SPACES removed is the assign target and is then mapped to a host path exactly as literal-1 would be; content
     /// that is empty after that removal, or that carries a control character, names no physical file, so the
-    /// association cannot be made and §2023:9.1.13.6 item 2's '31' is the status the standard reserves for exactly this
+    /// association cannot be made and §2023:9.1.13.6 GR2's '31' is the status the standard reserves for exactly this
     /// ("A permanent error exists during execution of an OPEN statement because the content of the data item
     /// referenced by the data-name specified in the USING phrase of the file control entry is not consistent with
     /// the specification for the device-name or literal in the ASSIGN clause of that file control entry").</para>
@@ -100,7 +100,7 @@ public abstract class FileConnector
         }
         string target = spec.Trim(' ');
         foreach (char ch in target)
-            if (ch < ' ') return FileStatusCode.AssignNotConsistent;   // '31' §2023:9.1.13.6 item 2
+            if (ch < ' ') return FileStatusCode.AssignNotConsistent;   // '31' §2023:9.1.13.6 GR2
         if (target.Length == 0) return FileStatusCode.AssignNotConsistent;
         hostPath = CobolFile.ResolveHostPath(target);
         return null;
@@ -109,7 +109,7 @@ public abstract class FileConnector
     /// <summary>The record area's width in character positions.</summary>
     protected readonly int RecordWidth;
 
-    /// <summary>The RECORD IS VARYING bounds (ISO §2023:13.18.43 GR9/GR10); (-1,-1) = fixed-length records.</summary>
+    /// <summary>The RECORD IS VARYING bounds (ISO §2023:13.18.43.4 GR9/GR10); (-1,-1) = fixed-length records.</summary>
     protected readonly int VaryMin, VaryMax;
 
     /// <summary>True when the FD declares RECORD IS VARYING (the store then length-frames records).</summary>
@@ -118,7 +118,7 @@ public abstract class FileConnector
     /// <summary>The latest I-O status (ISO §2023:9.1.13). "00" until the first operation. ⛔ THE SETTER IS THE ONE
     /// I-O-STATUS ASSIGNMENT PATH, and it records that the connector was accessed (kb/Work PB63 / RV-15.28.4-2):
     /// §2023:9.1.13.1 names CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK and WRITE as the statements that set the
-    /// I-O status, and §2023:15.28.4 r2a's "never been opened, attempted to be opened, or otherwise attempted to be
+    /// I-O status, and §2023:15.28.4 RV2a's "never been opened, attempted to be opened, or otherwise attempted to be
     /// accessed" is exactly "no statement has set it" — so a CLOSE or READ on a never-opened connector (status 42 /
     /// 47) IS an attempted access. <see cref="EverAccessed"/> used to be a flag written at two hand-picked sites
     /// (OPEN and DELETE FILE), which made every other verb wrong by default.</summary>
@@ -130,7 +130,7 @@ public abstract class FileConnector
             _status = value;
             IoConditionName = null;   // a fresh operation: §2023:9.1.13.1's correspondence answers unless one is named
             EverAccessed = true;
-            // §2023:9.1.13.7 3): the '43' DELETE/REWRITE gate holds only when the IMMEDIATELY-previous operation on
+            // §2023:9.1.13.7 GR3: the '43' DELETE/REWRITE gate holds only when the IMMEDIATELY-previous operation on
             // this connector was a successful READ. Every status assignment IS an operation's outcome
             // (§2023:9.1.13.1's closed statement set — CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK, WRITE), so
             // the gate drops HERE, at the one chokepoint — and the READ terminals re-arm it AFTER their own
@@ -147,6 +147,16 @@ public abstract class FileConnector
         }
     }
     private string _status = FileStatusCode.Success;
+
+    /// <summary>⛔ THE I-O STATUS THE PROGRAM IS TOLD (kb/Work PB5882; docs/FILES_DESIGN.md D33): <see cref="Status"/> is the
+    /// runtime's CONDITION, in its one vocabulary, and every rule inside the runtime reads it; this is what the FILE STATUS
+    /// item, the AT END and INVALID KEY hooks and the USE selection receive, through <c>FileRegistry.Status</c>. From COBOL-2002
+    /// it is the condition itself; at COBOL-85, whose modules list their own values (§1985:VII.1.3.5, §1985:VIII.1.3.4,
+    /// §1985:IX.1.3.4), it is the 1985 value that names the condition or the condition's documented 9x
+    /// (<see cref="IoStatus1985.Report"/>, <see cref="DialectBehavior.IoStatusValuesOutside1985Lists"/>).</summary>
+    public string ProgramStatus =>
+        DialectBehaviors.IsActive(DialectBehavior.IoStatusValuesOutside1985Lists, Edition) ? _status
+            : IoStatus1985.Report(_status, DeclaredOrganization);
 
     /// <summary>⛔ THE PERMANENT ERROR IN EFFECT (kb/Work PB1541; ISO §2023:9.1.13.1: <i>"The permanent error condition
     /// remains in effect for all subsequent input-output operations on the file unless an implementor-defined
@@ -211,7 +221,7 @@ public abstract class FileConnector
     /// PB526).
     /// <para><b>Why a connector needs this at all.</b> §2023:9.1.13.1 maps an I-O status's FIRST DIGIT to an
     /// exception-name, and that map covers every EC-I-O condition the standard reaches through a status. It does
-    /// not cover EC-I-O-LINAGE: §2023:13.18.34.4 GR6 b) 2 sets that condition to exist by NAME, and no status value
+    /// not cover EC-I-O-LINAGE: §2023:13.18.34.4 GR6b 2 sets that condition to exist by NAME, and no status value
     /// corresponds to it — so an operation stopped by it has to report a status (§2023:9.1.13.1: the value <i>"is set
     /// during the execution of a … WRITE statement"</i>, and §2023:14.6.13.1.3 #3 routes a fatal EC-I-O through
     /// §2023:9.1.13's rules, which are rules about the status) AND the name, because the status alone would raise the
@@ -225,8 +235,8 @@ public abstract class FileConnector
     public string? IoConditionName { get; private set; }
 
     /// <summary>Report an operation whose exception condition a rule NAMES rather than leaving to §2023:9.1.13.1's
-    /// status→EC correspondence — an unsuccessful one (§2023:13.18.34.4 GR6 b) 2's EC-I-O-LINAGE) or a SUCCESSFUL one
-    /// (§2023:14.9.51.4 GR27 a)'s EC-I-O-EOP / EC-I-O-EOP-OVERFLOW, which the correspondence cannot reach because a
+    /// status→EC correspondence — an unsuccessful one (§2023:13.18.34.4 GR6b 2's EC-I-O-LINAGE) or a SUCCESSFUL one
+    /// (§2023:14.9.51.4 GR27a)'s EC-I-O-EOP / EC-I-O-EOP-OVERFLOW, which the correspondence cannot reach because a
     /// clean '00' corresponds to no condition at all): the status and the name are set together and returned, so the two
     /// cannot be assigned out of order (the <see cref="Status"/> setter clears the name).</summary>
     protected string SetIoCondition(string status, string ecName)
@@ -237,17 +247,17 @@ public abstract class FileConnector
     }
 
     /// <summary>The connector has been opened, attempted to be opened, or otherwise attempted to be accessed (ISO
-    /// §2023:15.28.4 r2a / §2023:15.29.4 r2a) — FUNCTION EXCEPTION-FILE(connector) returns two spaces until this is true.
+    /// §2023:15.28.4 RV2a / §2023:15.29.4 RV2a) — FUNCTION EXCEPTION-FILE(connector) returns two spaces until this is true.
     /// Set by the <see cref="Status"/> setter, i.e. by EVERY statement that assigns an I-O status; a never-touched
     /// SELECTed connector stays false.</summary>
     public bool EverAccessed { get; private set; }
 
-    /// <summary>The file-name exactly as spelled in the SELECT clause (ISO §2023:15.28.4 r1c/r2b, §2023:15.29.4 r1c/r2b —
+    /// <summary>The file-name exactly as spelled in the SELECT clause (ISO §2023:15.28.4 RV1c/r2b, §2023:15.29.4 RV1c/r2b —
     /// "the file-name exactly as specified in the SELECT clause"), carried from the compiler's FileModel at
     /// registration (kb/Work PB63); the registry KEY is an emit-side namespace and is never displayed.</summary>
     public string SelectName { get; set; } = "";
 
-    /// <summary>True for a SELECT OPTIONAL file (ISO §2023:14.9.27 GR13/GR17).</summary>
+    /// <summary>True for a SELECT OPTIONAL file (ISO §2023:14.9.27.4 GR13/GR17).</summary>
     public bool IsOptional { get; set; }
 
     /// <summary>⛔ THE ISO EDITION THE PROGRAM THAT SELECTED THIS FILE WAS COMPILED FOR (85 / 2002 / 2014 /
@@ -266,34 +276,23 @@ public abstract class FileConnector
 
     /// <summary>⛔ IS THE FILE SHARING FACILITY IN EFFECT FOR THIS CONNECTOR'S PROGRAM (kb/Work PB670)? It is a COBOL-2002
     /// module (<see cref="DialectBehavior.FileSharingFacility"/>; Annex A.4.7, optional), so at <c>--std 85</c> it is not:
-    /// no sharing mode restricts another connector, the Table 19 arbitration of the OPEN (§2023:14.9.27.4) is not asked, no file
-    /// lock is established against other run units (§2023:9.1.15) and the file sharing conflict status '61' (§2023:9.1.13.9 item 1)
-    /// is never produced. THE ONE READ of the behaviour for the connector and the registry: the arbitration and the
+    /// the Table 19 arbitration of the OPEN (§2023:14.9.27.4) is not asked, no file lock is established against other run units
+    /// (§2023:9.1.15) and the file sharing conflict status '61' (§2023:9.1.13.9 GR1) is never produced; in its place 1985's own
+    /// rule answers an OPEN of a physical file another connector of the run unit holds open with '41' (§1985:VII.1.3.5,
+    /// §1985:II.2; kb/Work PB6161). THE ONE READ of the behaviour for the connector and the registry: the arbitration and the
     /// default mode (<c>FileRegistry.SharedOpenAttempt</c>), the cross-run-unit lock and a host refusal's status
     /// (<see cref="Open"/>) all ask this and never an inline edition comparison.</summary>
     internal bool SharingFacilityInEffect => DialectBehaviors.IsActive(DialectBehavior.FileSharingFacility, Edition);
 
-    /// <summary>⛔ MUST THIS CONNECTOR'S RELEASES AND READS ACCOUNT FOR ANOTHER FILE CONNECTOR RIGHT NOW (kb/Work PB670
-    /// review R1-1)? Where the file sharing facility is in effect, the sharing mode's file lock is the answer and it is
+    /// <summary>⛔ MUST THIS CONNECTOR'S RELEASES AND READS ACCOUNT FOR ANOTHER FILE CONNECTOR (kb/Work PB670 review R1-1,
+    /// kb/Work PB6161)? Where the file sharing facility is in effect, the sharing mode's file lock is the answer and it is
     /// fixed at OPEN (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c> may meet a
-    /// sibling at any moment, in this run unit or another, so every WRITE is released to the medium). At COBOL-85 the
-    /// default mode restricts nobody (<c>FileRegistry.ImplementorDefaultSharing</c>) but no run unit is guaranteed to see
-    /// another's records (§2023:A.4.1: the facility's rules are optional with it), so only a file connector that IS open beside
-    /// this one, in this run unit, is owed anything: the posture a program that names no sharing clause has at 2002, where
-    /// its OUTPUT buffers until the area fills or the file closes. Paying a flush per record and a seek per READ for a
-    /// sibling that may never come measured a 5x WRITE and a 1.6x READ slowdown on every <c>--std 85</c> file.
-    /// ⛔ THE SIBLING THAT ARRIVES LATER is owed the records already buffered: the registry asks every connector open on
-    /// the file to <see cref="ReleaseBufferedRecords"/> before the incoming OPEN's body runs.</summary>
-    internal bool OtherConnectorsMayShare =>
-        FileLockPosture.AdmitsAnotherRunUnit(HostShare) && (SharingFacilityInEffect || Physical is { Open.Count: > 1 });
-
-    /// <summary>⛔ HAND THE RECORDS THIS CONNECTOR HAS BUFFERED TO THE MEDIUM (§2023:14.9.51.4 GR12, "releases a logical record
-    /// to the operating environment"), because a sibling file connector is about to open the same physical file at
-    /// COBOL-85 (<see cref="OtherConnectorsMayShare"/>; <c>FileRegistry.SharedOpenAttempt</c>). A connector that buffers
-    /// nothing does nothing. Never throws: a host refusal is held and reported by this connector's own next WRITE or its
-    /// CLOSE ('34' or '30', <see cref="FileStatusCode.ForWriteFailure"/>), because the opener's OPEN is not the
-    /// statement that failed to store those bytes.</summary>
-    internal virtual void ReleaseBufferedRecords() { }
+    /// sibling at any moment, in this run unit or another, so every WRITE is released to the medium). At COBOL-85 no other
+    /// connector of the run unit can be open on the physical file while this one is (an OPEN of an open physical file answers
+    /// '41', §1985:VII.1.3.5), and no run unit is promised another's records (§2023:A.4.1: the facility's rules are optional
+    /// with it), so a lone writer buffers its OUTPUT until the area fills or the file closes, as the 2002 program with no
+    /// sharing clause does.</summary>
+    internal bool OtherConnectorsMayShare => SharingFacilityInEffect && FileLockPosture.AdmitsAnotherRunUnit(HostShare);
 
     /// <summary>The registry's per-physical-file record-store table (kb/Work PB143 — §2023:14.9.10.4 GR5's "removed
     /// from the physical file"): the keyed connectors attach their record images through it so every connector
@@ -307,7 +306,7 @@ public abstract class FileConnector
     /// (kb/Work PB753). Table 19 arbitrates every open over this state already (<c>st.Open[name]</c> records
     /// every successful one, kb/Work PB321), and since kb/Work PB740 two CLAUSE-LESS connectors may share one
     /// physical file — so "this SELECT wrote a SHARING or LOCK MODE clause" cannot gate a rule about what the
-    /// medium holds. <see cref="PhysicalFileTable.State.ReleaseGeneration"/> is such a rule: §2023:14.9.30.4 GR21 c)
+    /// medium holds. <see cref="PhysicalFileTable.State.ReleaseGeneration"/> is such a rule: §2023:14.9.30.4 GR21c
     /// selects <i>"the first existing record in the physical file"</i> regardless of any clause.</para></summary>
     internal PhysicalFileTable.State? Physical { get; private set; }
 
@@ -317,7 +316,7 @@ public abstract class FileConnector
     /// phrase on the OPEN and the NO OTHER mode confer none (kb/Work PB3372). It is
     /// what the release-ordinal mint a shared <c>OPEN EXTEND</c> numbers its appended records from reads
     /// (kb/Work PB739), and the gate is the record-locking one because the ordinal IS the lock identity:
-    /// §2023:12.4.5.9.4 GR1 b) 2. leaves a clause-less connector's record locking to the implementor and this
+    /// §2023:12.4.5.9.4 GR1b.2 leaves a clause-less connector's record locking to the implementor and this
     /// compiler's determination is <see cref="FileLockMode.None"/> (kb/Work PB740), so there is no identity to
     /// mint and no whole-file measurement to pay for.
     /// <para>⛔ ONE FACT, ONE FIELD, AND NOW ONE DERIVATION. Participation used to be a separate <c>bool</c>
@@ -358,7 +357,7 @@ public abstract class FileConnector
     /// <para>⛔ IT REPLACED A BOOLEAN THAT ANSWERED THE WRONG QUESTION (kb/Work PB740). <c>SharedStreams</c> —
     /// "did this SELECT write a SHARING or LOCK MODE clause" — chose between <see cref="FileShare.ReadWrite"/>
     /// and <see cref="FileShare.Read"/>, and got §2023:9.1.15 backwards in both directions: <c>SHARING WITH NO
-    /// OTHER</c>, which §2023:9.1.15 1) calls <i>exclusive access</i>, took the permissive arm (an external process
+    /// OTHER</c>, which §2023:9.1.15 GR1) calls <i>exclusive access</i>, took the permissive arm (an external process
     /// appended to a file the program had declared exclusive, measured across processes), while two clause-less
     /// connectors Table 19 PERMITS to share one file took the restrictive one and the second OPEN answered '30'
     /// — a status no Table 19 row and no §2023:9.1.13.9 item produces.</para></summary>
@@ -385,11 +384,11 @@ public abstract class FileConnector
     private RunUnitFileLock? _runUnitLock;
 
     /// <summary>Establish the cross-run-unit file lock of the OPEN in <paramref name="mode"/>. Returns the
-    /// failing I-O status — §2023:9.1.13.9 1)'s '61', <i>"that physical file is already open by another file
+    /// failing I-O status — §2023:9.1.13.9 GR1's '61', <i>"that physical file is already open by another file
     /// connector in a manner that conflicts with this request"</i> — or null when the lock is held or the host
     /// cannot hold one.
     /// <para>⛔ OUTPUT ASKS A HOST WHOSE SHARE MODES ARE THE LOCK FIRST (<see cref="HostFile.ShareModesAreMandatory"/>).
-    /// Table 19's OUTPUT rows are unsuccessful against every column (§2023:9.1.13.9 1) e)), but an OUTPUT open
+    /// Table 19's OUTPUT rows are unsuccessful against every column (§2023:9.1.13.9 GR1e), but an OUTPUT open
     /// <i>creates</i> the file — it truncates what is there — and a host share mode only refuses an open whose ACCESS
     /// it excludes, so a handle that admits a writer admits the truncation: measured on Windows, an <c>OPEN
     /// OUTPUT</c> in a second run unit answered '00' against a file the first held open <c>SHARING WITH ALL
@@ -439,14 +438,28 @@ public abstract class FileConnector
     /// (<see cref="TakeRunUnitFileLock"/>).</summary>
     private bool _runUnitLockWasKept;
 
-    /// <summary>⛔ THE OPEN CONNECTOR'S FILE LOCK WHILE ITS FILE IS NOT THERE (DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, review
-    /// finding R1-2): a ROLLBACK removes the file a creation since the last COMMIT made (§2023:14.9.36.4 GR3) while this connector
-    /// stays open, so the column the OPEN published is given back for the removal (<see cref="RunUnitFileLock.Suspend"/>: on a
-    /// host that publishes it through a handle on the file, that handle refuses the removal), and published again when the
-    /// connector's next WRITE creates the file again (<see cref="ResumeRunUnitFileLock"/>).</summary>
-    private protected void SuspendRunUnitFileLock() => _runUnitLock?.Suspend();
+    /// <summary>⛔ THE RUN UNIT'S ROLLBACK REMOVED THE FILE A CREATION SINCE THE LAST COMMIT MADE, AND THIS CONNECTOR STAYED OPEN
+    /// (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at the execution of the last COMMIT statement or the start of the
+    /// run unit"</i>, a state with no file; DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, review finding R1-2): ONE state for every
+    /// organization under commit control (kb/Work PB6525). The connector keeps its open mode on no file; its next WRITE creates the
+    /// file again, as its OPEN did, beginning a new transaction with no file at its start (the organization's
+    /// <c>CreateTheFileAgain</c>), and what a READ, START, REWRITE or DELETE meets meanwhile is the organization's: an absent
+    /// OPTIONAL file's AT END, invalid key and '43'. Set by <see cref="NoteFileRemovedByRollback"/>; cleared by the organization's
+    /// OPEN, CLOSE and successful re-creation.</summary>
+    private protected bool FileRemovedByRollback { get; set; }
 
-    /// <summary>Publish again the column <see cref="SuspendRunUnitFileLock"/> gave back, the file being there again; false when the
+    /// <summary>⛔ THE OPEN CONNECTOR'S FILE LOCK WHILE ITS FILE IS NOT THERE (DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, review
+    /// finding R1-2): the ROLLBACK is about to remove the file under this connector (<see cref="FileRemovedByRollback"/>), so the column
+    /// the OPEN published is given back for the removal (<see cref="RunUnitFileLock.Suspend"/>: on a host that publishes it through a
+    /// handle on the file, that handle refuses the removal), and published again when the connector's next WRITE creates the file
+    /// again (<see cref="ResumeRunUnitFileLock"/>).</summary>
+    private protected void NoteFileRemovedByRollback()
+    {
+        FileRemovedByRollback = true;
+        _runUnitLock?.Suspend();
+    }
+
+    /// <summary>Publish again the column <see cref="NoteFileRemovedByRollback"/> gave back, the file being there again; false when the
     /// host cannot.</summary>
     private protected bool ResumeRunUnitFileLock() => _runUnitLock?.Resume() ?? true;
 
@@ -480,8 +493,20 @@ public abstract class FileConnector
 
     /// <summary>Is the (present) physical file held open by a handle that is not THIS connector's own
     /// (<see cref="HostFile.IsHeldByAnother"/>)? A handle the connector's CLOSE kept (<see cref="HoldsKeptHandle"/>) is its
-    /// own: §2023:9.1.13.9 1) e) speaks of <i>"another file connector"</i>, so a re-OPEN OUTPUT is not refused by it (kb/Work PB3483).</summary>
-    private protected virtual bool HeldByAnotherHandle() => ProbeHeldByAnother();
+    /// own: §2023:9.1.13.9 GR1e speaks of <i>"another file connector"</i>, so a re-OPEN OUTPUT is not refused by it (kb/Work PB3483).
+    /// <para>⛔ ONE RULE FOR EVERY ORGANIZATION THAT KEEPS A HANDLE (kb/Work PB6525): the kept handle's own share mode refuses the probe,
+    /// so it is given back for the instant of the question (<see cref="KeptHandleGiveBack.GiveHandleBack"/>) and, when another
+    /// handle does hold the file, taken again before the OPEN answers '61' (§2023:14.9.27.4 GR25); when none does, it stays away and
+    /// the OPEN takes its own, its end taking the kept one again or letting it go as the organization's OPEN does for any handle it
+    /// replaced.</para></summary>
+    private bool HeldByAnotherHandle()
+    {
+        if (!HoldsKeptHandle || KeptGiveBack() is not { } givenBack) return ProbeHeldByAnother();
+        givenBack.GiveHandleBack(forTheOpen: true);
+        if (!ProbeHeldByAnother()) return false;
+        givenBack.TakeBackAfterTheProbe();
+        return true;
+    }
 
     /// <summary>The host's probe behind <see cref="HeldByAnotherHandle"/>, beside what the connector's CLOSE kept of the
     /// column lock. ⛔ A KEPT FILE LOCK THAT IS ITSELF A HANDLE ON THE FILE (the Windows column holder,
@@ -497,7 +522,12 @@ public abstract class FileConnector
     /// replaced, or null. It ends when the connector is REOPENED (§2023:14.9.7.4 GR4, <i>"closed and not reopened"</i>): the OPEN
     /// replaces it by its own (<see cref="TakeRunUnitFileLock"/>), which the kept one would otherwise refuse as another
     /// holder's.</summary>
-    private protected virtual RunUnitFileLock? KeptFileLock => null;
+    private RunUnitFileLock? KeptFileLock => KeptFileLockSlot?.Lock;
+
+    /// <summary>⛔ THE ONE SLOT THE ORGANIZATION KEEPS ITS CLOSE'S FILE LOCK IN (kb/Work PB6529), while it keeps state from a CLOSE
+    /// under commit control, else null: every organization's kept file lock lives through the same protocol
+    /// (<see cref="IO.KeptFileLockSlot"/>), and only where the slot lives is the organization's.</summary>
+    private protected virtual KeptFileLockSlot? KeptFileLockSlot => null;
 
     /// <summary>⛔ WHAT THIS CLOSED CONNECTOR'S CLOSE UNDER COMMIT CONTROL KEPT, AS TABLE 19 SEES IT (§2023:14.9.7.4 GR4: its file lock
     /// stands until the COMMIT or ROLLBACK): whether it still holds the file against another opener (a kept handle, or a
@@ -512,7 +542,7 @@ public abstract class FileConnector
     /// <summary>Whether this (closed) connector still holds a kept handle (<see cref="HoldsKeptHandle"/>) whose share mode
     /// refuses every other open of the file (<see cref="FileShare.None"/>: a CLOSE under SHARING WITH NO OTHER), so that no
     /// other run unit can hold the file while it stands (<see cref="TakeRunUnitFileLock"/>).</summary>
-    private protected virtual bool KeptHandleExcludesEveryOpen => false;
+    private bool KeptHandleExcludesEveryOpen => KeptHandleShare is { } share && !FileLockPosture.AdmitsAnotherRunUnit(share);
 
     /// <summary>⛔ DOES THE HANDLE THIS OPEN IN <paramref name="mode"/> HOLDS STAND OPEN FOR WRITING THOUGH THE MODE IS INPUT
     /// (kb/Work PB3499)? That is an INPUT opener that still owes its transaction's writes (2.2.1.10 in
@@ -533,16 +563,21 @@ public abstract class FileConnector
     private protected virtual bool WillTakeWritableHandle(FileOpenMode mode) => false;
 
     /// <summary>The OPEN replaced <see cref="KeptFileLock"/> by its own: the connector holds that lock now, and the
-    /// organization's kept state no longer does.</summary>
-    private protected virtual void TakeKeptFileLockOver() { }
+    /// organization's kept state no longer does.
+    /// <para>⛔ THE KEPT COLUMN LOCK IS NEVER FREE WHILE ITS OWNER LIVES: the re-OPEN's own column REPLACES it on the same
+    /// hold (<see cref="RunUnitFileLock.Amend"/>, which publishes the new column before it gives the old one back), and an
+    /// unsuccessful OPEN puts the old one back (<see cref="TryRestoreKeptFileLock"/>), so no other run unit's OPEN against the
+    /// kept column is admitted in an instant between (kb/Work PB3483).</para></summary>
+    private void TakeKeptFileLockOver() => KeptFileLockSlot!.TakeOver();
 
     /// <summary>The OPEN that replaced a kept file lock (<see cref="TakeKeptFileLockOver"/>) was UNSUCCESSFUL: the
     /// organization puts the lock back on the column the CLOSE kept (<see cref="RunUnitFileLock.Revert"/>) and into its kept
     /// state, because an unsuccessful OPEN leaves the file as it was (§2023:14.9.27.4 GR25, <i>"If the execution of the OPEN
     /// statement is unsuccessful, the file is not affected"</i>) and the file stays closed and not reopened until the COMMIT
-    /// (§2023:14.9.7.4 GR4). False when it keeps nothing any more (or the host will not publish the column again); the caller
-    /// then ends the lock.</summary>
-    private protected virtual bool TryRestoreKeptFileLock(RunUnitFileLock held) => false;
+    /// (§2023:14.9.7.4 GR4). False when it keeps nothing any more — an OPEN OUTPUT whose creation LANDED ended the kept state; one
+    /// that was refused leaves it in place (kb/Work PB3493) — or the host will not publish the column again; the caller then
+    /// ends the lock.</summary>
+    private bool TryRestoreKeptFileLock(RunUnitFileLock held) => KeptFileLockSlot is { } slot && slot.TryRestore(held);
 
     /// <summary>⛔ WHETHER THIS CONNECTOR'S CLOSE KEEPS ITS RECORD LOCKS (and its file lock): §2023:14.9.6.4 GR9, <i>"Except when the
     /// file is specified in an APPLY COMMIT clause, the file lock and any record locks associated with the file connector
@@ -553,8 +588,20 @@ public abstract class FileConnector
     internal virtual bool CloseKeepsLocks => false;
 
     /// <summary>Whether this (closed) connector still holds the host handle its CLOSE under commit control kept, the
-    /// §2023:9.1.15 file lock until the COMMIT (only a keyed connector keeps one, kb/Work PB3337).</summary>
-    private protected virtual bool HoldsKeptHandle => false;
+    /// §2023:9.1.15 file lock until the COMMIT (kb/Work PB3337, PB3340).</summary>
+    private protected bool HoldsKeptHandle => KeptHandleShare is not null;
+
+    /// <summary>⛔ THE SHARE MODE OF THE HOST HANDLE THIS (closed) CONNECTOR'S CLOSE UNDER COMMIT CONTROL KEPT, or null while it holds
+    /// none: the ONE fact each organization states about its kept handle (kb/Work PB6525), from which every question the OPEN asks
+    /// of it is answered here (<see cref="HoldsKeptHandle"/>, <see cref="KeptHandleExcludesEveryOpen"/>). A handle the OPEN in
+    /// progress adopted as its own is still the kept one until the OPEN ends.</summary>
+    private protected virtual FileShare? KeptHandleShare => null;
+
+    /// <summary>⛔ THE ORGANIZATION'S GIVE-BACK OF WHAT ITS CLOSE UNDER COMMIT CONTROL KEPT, built but not yet given
+    /// (<see cref="KeptHandleGiveBack"/>, kb/Work PB6525): the kept handle as it stands now and the slot of the kept file lock. Null when
+    /// the connector keeps nothing a give-back reaches. The two questions that give the handle back are asked here, for every
+    /// organization (<see cref="HeldByAnotherHandle"/>, <see cref="GiveBackForRemoval"/>).</summary>
+    private protected virtual KeptHandleGiveBack? KeptGiveBack() => null;
 
     /// <summary>The OPEN has probed <see cref="HostPath"/> and found it <paramref name="presence"/> Present or Absent
     /// (<see cref="OpenOnce"/>, before the file lock and the organization's body): what this connector's CLOSE under commit control
@@ -603,7 +650,7 @@ public abstract class FileConnector
     /// shall leave no handle behind at all.
     /// <para>⛔ THE CLOSE CANNOT DO IT, which is why this hook exists rather than a comment asking each
     /// organization to be careful: <see cref="Close"/> answers '42' and never reaches <see cref="CloseCore"/>
-    /// for a connector that is not open (§2023:9.1.13.7 item 2), so a handle taken by a body that then failed or
+    /// for a connector that is not open (§2023:9.1.13.7 GR2), so a handle taken by a body that then failed or
     /// threw would be held until the process ended — a file lock against other run units that no COBOL
     /// statement could remove. The base does nothing because a connector that takes no handle has nothing to
     /// release; every organization that takes one overrides it, and the override is the same code its
@@ -659,6 +706,26 @@ public abstract class FileConnector
     /// OPEN, after a failed OPEN's or any CLOSE's statement has ended).</summary>
     public int OpenModeView => _statementMode is { } scoped ? (int)scoped : ModeKnown ? (int)Mode : -1;
 
+    /// <summary>The mode the file IS open in, as an ordinal for USE-declarative mode scoping, −1 when it is not open: the second
+    /// view of the open-mode tier. A file "open in the output mode" (§1985:XIII.4.8.4 GR5b, §2023:14.9.49.4 GR6c) is in the
+    /// mode of the USE ON OUTPUT procedure even while an OPEN attempts another mode and fails '41' (§2023:14.9.27.4 GR2), so the
+    /// tier consults this view when the attempted mode (<see cref="OpenModeView"/>) selects no declarative (kb/Work PB5825).</summary>
+    public int OpenedModeView => _openMode ? (int)Mode : -1;
+
+    /// <summary>The mode a USE open-mode switch selects on: the mode the file IS open in (<see cref="OpenedModeView"/>) when the
+    /// unit declares a procedure for it, else the statement-scoped mode (<see cref="OpenModeView"/>: the mode an OPEN attempts).
+    /// <paramref name="declaredModes"/> is a bit mask of the mode ordinals the unit has a procedure for. The two differ only for an
+    /// OPEN that fails '41' on a file open in another mode, which meets both sentences of §1985:XIII.4.8.4 GR5b and GR5c ("for any
+    /// file open in the output mode or in the process of being opened in the output mode"; §2023:14.9.49.4 GR6 the same). When
+    /// only one of the two modes has a procedure it runs (kb/Work PB5825). When both have one the text names no order, and
+    /// CLAUDE.md rule 1's order gives GnuCOBOL's: the procedure of the mode the file is open in (its <c>cob_open</c> answers 41
+    /// before it records the attempted mode the error handler selects on; kb/Work PB5878, docs/conformance/3/D-USE-OPEN-MODE-BOTH.md).</summary>
+    public int UseModeView(int declaredModes)
+    {
+        int opened = OpenedModeView;
+        return opened >= 0 && (declaredModes >> opened & 1) != 0 ? opened : OpenModeView;
+    }
+
     /// <summary>The open mode while the connector IS OPEN (ISO §2023:9.1.4), null otherwise.
     /// ⛔ DELIBERATELY NOT <see cref="OpenModeView"/>: that view also answers with the mode an OPEN now
     /// executing is ATTEMPTING (§2023:14.9.49.4 GR6b's "in the process of being opened"), which is what USE-declarative mode
@@ -669,10 +736,10 @@ public abstract class FileConnector
     public FileOpenMode? OpenModeIfOpen => _openMode ? Mode : null;
 
     /// <summary>OPEN INPUT/I-O of an absent OPTIONAL file: the connector is open but no physical store exists
-    /// (positioned at EOF / "not present", ISO §2023:14.9.27 GR13; §2023:9.1.13.2 item 5).</summary>
+    /// (positioned at EOF / "not present", ISO §2023:14.9.27.4 GR13; §2023:9.1.13.2 GR5).</summary>
     protected bool OptionalAbsent;
 
-    // Read-position state (ISO §2023:14.9.30 GR21 / §2023:14.9.35 GR5): a sequential READ after an unsuccessful READ with
+    // Read-position state (ISO §2023:14.9.30.4 GR21 / §2023:14.9.35.4 GR5): a sequential READ after an unsuccessful READ with
     // no reposition is itself unsuccessful ('46'); a sequential-access REWRITE/DELETE requires the immediately-
     // previous op be a successful READ (else '43'). The '43' gate drops in the Status SETTER (every outcome is
     // an operation; the READ terminals re-arm it after assigning) — kb/Work PB140's chokepoint. The '46' poison
@@ -686,8 +753,8 @@ public abstract class FileConnector
     protected bool PrevOpWasSuccessfulRead;
 
     /// <summary>A successful READ's terminal: assign the status (the setter drops the '43' gate like every
-    /// other outcome) and then RE-ARM it — the ONE place a read outcome may do so (§2023:9.1.13.7 3)). A successful
-    /// READ is also a reposition, so the '46' poison clears (§2023:14.9.30 GR21).</summary>
+    /// other outcome) and then RE-ARM it — the ONE place a read outcome may do so (§2023:9.1.13.7 GR3). A successful
+    /// READ is also a reposition, so the '46' poison clears (§2023:14.9.30.4 GR21).</summary>
     protected string ReadSucceeded(string status)
     {
         Status = status;
@@ -696,7 +763,7 @@ public abstract class FileConnector
         return RecordProcessed(status);
     }
 
-    /// <summary>The file position indicator's "optional file not present" state (ISO §2023:9.1.13.2 item 5 /
+    /// <summary>The file position indicator's "optional file not present" state (ISO §2023:9.1.13.2 GR5 /
     /// §2023:14.9.6.4 GR6) — exposed for the registry's REEL/UNIT surface, which must perform NO unit processing
     /// for an absent optional file.</summary>
     internal bool OptionalNotPresent => OptionalAbsent;
@@ -756,7 +823,7 @@ public abstract class FileConnector
     /// <summary>The preconditions of a SEQUENTIAL READ, in the standard's own order: GR2's open mode ('47');
     /// then ISO §2023:14.9.30.4 GR21's first sentence — "For a sequential READ statement, if the previous READ or
     /// START statement for the file connector was unsuccessful, then the READ statement is unsuccessful and the
-    /// I-O status is set to '46'" (§2023:9.1.13.7 item 6) — then the absent-OPTIONAL arm, which §2023:9.1.13.4 item 1 c)
+    /// I-O status is set to '46'" (§2023:9.1.13.7 GR6) — then the absent-OPTIONAL arm, which §2023:9.1.13.4 item 1 c)
     /// scopes to "a sequential READ statement … attempted FOR THE FIRST TIME on a file described as optional and
     /// the physical file is not present" ('10'). GR21 shall be tested FIRST: it is what makes '10' first-time-
     /// only, because the '10' arm is itself an unsuccessful READ and arms the poison for its successor.
@@ -785,7 +852,7 @@ public abstract class FileConnector
     // ⛔ EVERY ORGANIZATION CAN NAME THE RECORD ITS NEXT READ WOULD MAKE AVAILABLE, BEFORE THE READ COMMITS
     // (kb/Work PB338). GR9's record-operation-conflict check is asked of "the record identified for access",
     // and GR10 a) — "The file position indicator is unchanged" — can only hold if that check runs BEFORE the
-    // position moves. §2023:14.9.30.4 GR13 a) says the same thing from the other side: the I-O status is updated
+    // position moves. §2023:14.9.30.4 GR13a says the same thing from the other side: the I-O status is updated
     // "and, IF the record operation conflict condition did not occur, the file position indicator is set."
     // These two virtuals are how the registry asks each organization, so the governed read's ordering is
     // structural instead of a per-arm convention. Both answer "" for "no record is identified", which is
@@ -835,7 +902,7 @@ public abstract class FileConnector
     protected virtual void InvalidateFilePosition() => LastReadUnsuccessful = true;
 
     /// <summary>The START statement's open-mode precondition (ISO §2023:14.9.41.4 GR1: <i>"The open mode of the file
-    /// connector referenced by file-name-1 shall be input or I-O."</i>; §2023:9.1.13.7 item 7 — <i>"The execution of a
+    /// connector referenced by file-name-1 shall be input or I-O."</i>; §2023:9.1.13.7 GR7 — <i>"The execution of a
     /// READ or START statement is attempted referencing a file connector that is not open in the input or I-O
     /// mode"</i> → '47'; Table 20's blank Output/Extend cells). Returns the failing status, or
     /// <see langword="null"/> when the START may proceed. PURE: the refused START is an unsuccessful one, and the
@@ -857,7 +924,7 @@ public abstract class FileConnector
     protected string? RandomReadAbsentOptionalGuard() =>
         OptionalAbsent ? FileStatusCode.RecordNotFound : null;   // '23' 3 b)
 
-    /// <summary>The length of the most recently read record (ISO §2023:13.18.43 GR15 — the frame length on a varying
+    /// <summary>The length of the most recently read record (ISO §2023:13.18.43.4 GR15 — the frame length on a varying
     /// file, the record width on a fixed one; the RECORD VARYING DEPENDING item receives it after a READ).
     /// Written only through <see cref="NoteRecordRead"/>, so it can never disagree with
     /// <see cref="CurrentRecord"/>.</summary>
@@ -916,13 +983,13 @@ public abstract class FileConnector
         IsVarying ? length < VaryMin || length > VaryMax : length < RecordWidth || length > MaxRecordSize;
 
     // ── Record-lock identity (ISO §2023:9.1.16 — record locking applies to EVERY organization; the READ/REWRITE/
-    //    WRITE/DELETE lock rules §2023:14.9.30 GR7–GR12 / §2023:14.9.35 GR11–GR12 / §2023:14.9.51 GR10–GR11 / §2023:14.9.10 GR6–GR7
+    //    WRITE/DELETE lock rules §2023:14.9.30.4 GR7–GR12 / §2023:14.9.35.4 GR11–GR12 / §2023:14.9.51.4 GR10–GR11 / §2023:14.9.10.4 GR6–GR7
     //    are ALL-FORMATS rules). Each organization names its records for the PhysicalFileTable: the RRN for
     //    relative, the prime record key for indexed, the record's 1-based ordinal position for sequential (the
     //    natural analogue — a relative store's frames ARE ordinals). Empty string = no identified record.
 
     /// <summary>The lock identity of the record most recently made available by a READ (§2023:9.1.16 — the record a
-    /// post-read lock acquisition targets; §2023:14.9.30 GR11c/d).</summary>
+    /// post-read lock acquisition targets; §2023:14.9.30.4 GR11c/d).</summary>
     public virtual string LastReadRecordId => "";
 
     /// <summary>The endpoint through which this connector's record locks are PUBLISHED to other run units
@@ -949,9 +1016,9 @@ public abstract class FileConnector
     /// under multiple record locking is not this READ's to give up.</summary>
     internal bool? RecordLockHeldBeforeRead { get; set; }
 
-    /// <summary>The lock identity of the record a REWRITE/DELETE executed NOW would target (§2023:14.9.35 GR11 /
-    /// §2023:14.9.10 GR6 — the pre-operation conflict check; <paramref name="recordImage"/> supplies the key slice
-    /// for an indexed random/dynamic target, §2023:14.9.35 GR23 / §2023:14.9.10 GR3, and <paramref name="recordExtents"/> the
+    /// <summary>The lock identity of the record a REWRITE/DELETE executed NOW would target (§2023:14.9.35.4 GR11 /
+    /// §2023:14.9.10.4 GR6 — the pre-operation conflict check; <paramref name="recordImage"/> supplies the key slice
+    /// for an indexed random/dynamic target, §2023:14.9.35.4 GR23 / §2023:14.9.10.4 GR3, and <paramref name="recordExtents"/> the
     /// record area's EXTENT TABLE — D-FRA (v), kb/Work PB1053). "" when no record is identified.
     /// <para>⛔ A CONNECTOR NOT OPEN IN THE I-O MODE IDENTIFIES NO RECORD (kb/Work PB1194), the same contract the two
     /// READ peeks keep. §2023:14.9.35.4 GR3 (<i>"If the open mode is some other value or the file is not open, the I-O
@@ -978,7 +1045,7 @@ public abstract class FileConnector
     /// <summary>The open-mode precondition REWRITE and DELETE RECORD share — ISO §2023:14.9.35.4 GR3, <i>"The rewrite file
     /// connector shall have an open mode of I-O. If the open mode is some other value or the file is not open, the
     /// I-O status in the rewrite file connector is set to '49'"</i>, and §2023:14.9.10.4 GR1, <i>"The open mode of the
-    /// file connector referenced by file-name-1 shall be I-O"</i>, whose status is §2023:9.1.13.7 9)'s '49'. Returns
+    /// file connector referenced by file-name-1 shall be I-O"</i>, whose status is §2023:9.1.13.7 GR9's '49'. Returns
     /// the failing status, or <see langword="null"/> when the statement may proceed. Assigns nothing, like
     /// <see cref="ReadOpenModeGuard"/>: the caller owns the single status assignment. Written once here for
     /// every organization's REWRITE and DELETE body and for <see cref="MutationTargetRecordId"/>.</summary>
@@ -986,14 +1053,14 @@ public abstract class FileConnector
         PermanentErrorReplay()   // §2023:9.1.13.1 — a permanent error in effect answers first (kb/Work PB1541)
         ?? (IsOpen && Mode == FileOpenMode.IO ? null : FileStatusCode.DeleteRewriteNotOpenForIO);
 
-    /// <summary>The lock identity of the record released by the most recent successful WRITE (§2023:14.9.51 GR11 —
+    /// <summary>The lock identity of the record released by the most recent successful WRITE (§2023:14.9.51.4 GR11 —
     /// the WITH LOCK acquisition target).</summary>
     public virtual string LastWrittenRecordId => "";
 
     // ── OPEN / CLOSE (the shared preamble; ISO §2023:14.9.27 / §2023:14.9.6) ───────────────────────────────────────────
 
     /// <summary>OPEN the file in <paramref name="mode"/> (ISO §2023:14.9.27 / §2023:9.1.13.4): the already-open guard
-    /// ('41', §2023:9.1.13.7 item 1), the attempted-mode bookkeeping (GR6b), the read-position reset, the ONE
+    /// ('41', §2023:9.1.13.7 GR1), the attempted-mode bookkeeping (GR6b), the read-position reset, the ONE
     /// presence probe, the GR3 authority answer ('37'), the GR10 attribute comparison ('39') and the GR16 write
     /// capability answer ('37'), then the organization's <see cref="OpenCore"/> under the shared permission/I-O
     /// failure mapping ('37'/'30'). Sets and returns the status.
@@ -1012,13 +1079,13 @@ public abstract class FileConnector
     /// is not affected, the journal it began withdrawn) and the OPEN is made again from its entry step, so its probe finds the file
     /// that stands and it is the OPEN of an EXISTING file — the order in which the two run units' OPENs would have run one after the
     /// other. At most <see cref="MaxPathChangedRetries"/> times, so a path that is created and removed over and over answers the
-    /// last attempt's '30' (§2023:9.1.13.6 item 1).</para>
+    /// last attempt's '30' (§2023:9.1.13.6 GR1).</para>
     /// <para>⛔ AND AGAIN WHEN THE FILE THE OPEN DECIDED TO USE WAS REMOVED MEANWHILE (kb/Work PB3946, the opposite direction). An OPEN
     /// that found the file PRESENT takes a handle opened <see cref="FileMode.Open"/> (<c>OpenOrCreate</c> would create the file empty and
     /// adopt it, an OPEN INPUT / I-O / EXTEND of a file that was never there, and a covered OPEN would journal it as present), which
     /// refuses a file removed since the probe (<see cref="HostFile.IsRemoved"/>). The refused attempt is an unsuccessful OPEN (GR25) and
     /// the OPEN is made again from its entry step, so its probe finds the file gone and the answer is the one the removal, run first,
-    /// would have given: '35' for a non-optional INPUT / I-O / EXTEND (§2023:9.1.13.6 item 5), the OPTIONAL file's '05' (§2023:14.9.27.4 GR13, GR17), the
+    /// would have given: '35' for a non-optional INPUT / I-O / EXTEND (§2023:9.1.13.6 GR5), the OPTIONAL file's '05' (§2023:14.9.27.4 GR13, GR17), the
     /// creation of an OUTPUT (GR18). The two directions share one bound: a path whose answer goes stale at every attempt is the same
     /// race, and the last attempt's '30' stands.</para></summary>
     public string Open(FileOpenMode mode)
@@ -1077,10 +1144,10 @@ public abstract class FileConnector
         // ⛔ THE ENTRY STEP RUNS BEFORE THE PRESENCE PROBE (DESIGN-runtime-library.md 2.2.2.8; kb/Work PB3340): settling a dead
         // run unit's transaction can create or remove the physical file (a creation rolled back removes it, a DELETE FILE rolled
         // back restores it), so the presence every rule below reads is the presence AFTER it. An entry refused by a live
-        // transaction's holdings is §2023:9.1.13.9 1)'s '61', with the file unaffected (§2023:14.9.27.4 GR25).
+        // transaction's holdings is §2023:9.1.13.9 GR1's '61', with the file unaffected (§2023:14.9.27.4 GR25).
         string? entered;
         try { entered = EnterPhysicalFile(mode); }
-        // The settle's writable handle (or the lock directory) refused for the authority this process lacks: §2023:9.1.13.6 6) b)'s '37',
+        // The settle's writable handle (or the lock directory) refused for the authority this process lacks: §2023:9.1.13.6 GR6b's '37',
         // as the OPEN's own host open answers it below and as a keyed reader's settle does (kb/Work PB4097); any other host failure
         // is item 1's '30'.
         catch (UnauthorizedAccessException) { entered = FileStatusCode.PermissionDenied; }
@@ -1122,7 +1189,7 @@ public abstract class FileConnector
     private protected SequentialJournal? _begunByOpen;
 
     /// <summary>Whether this OPEN changed the physical file: its handle created it, or its creation or truncation replaced what it
-    /// held. An unsuccessful OPEN that did is not withdrawn: its journal stands, and item 8's ROLLBACK (§2023:14.6.13.1.3 8), the
+    /// held. An unsuccessful OPEN that did is not withdrawn: its journal stands, and item 8's ROLLBACK (§2023:14.6.13.1.3 GR8), the
     /// statement's '30' being fatal) restores the file from it.</summary>
     private protected bool _openChangedFile;
 
@@ -1150,7 +1217,7 @@ public abstract class FileConnector
     /// (<see cref="SequentialJournal.AuxiliaryData"/>), never the reader's, so an INPUT connector can run it; a live transaction's
     /// holdings are not the reader's OPEN to refuse (the Table 19 arbiter answers for the file lock, the READ's lock test for the
     /// record). The keyed engine's own dead owners are <c>KeyedConnector.SettleDeadOwnersBeside</c>'s. A lock directory this process
-    /// may not list is the authority the OPEN lacks: '37' (§2023:9.1.13.6 6) b): <i>"insufficient authority exists to access the
+    /// may not list is the authority the OPEN lacks: '37' (§2023:9.1.13.6 GR6b): <i>"insufficient authority exists to access the
     /// file"</i>), the file unaffected — never the '61' of a sharing conflict no holder is known to cause. Returns the failing I-O
     /// status, or null to proceed.</para></summary>
     private string? EnterPhysicalFile(FileOpenMode mode)
@@ -1158,7 +1225,7 @@ public abstract class FileConnector
         if (HostPath.Length == 0) return null;
         bool reading = mode is FileOpenMode.Input;
         // A file whose directory is not there has no lock directory beside it: nothing to settle and no one to exclude, and the
-        // OPEN's own creation answers for the directory (§2023:9.1.13.6 1)), after what the CLOSE kept of another file has retired.
+        // OPEN's own creation answers for the directory (§2023:9.1.13.6 GR1), after what the CLOSE kept of another file has retired.
         if (!reading && CommitControlled && HostFile.ContainingDirectoryExists(HostPath)) EntryMutex = Transactions.HoldEntryMutex(HostPath);
         var holdings = SequentialJournal.Enter(Medium, HostPath, Journal?.Id, EntryMutex);
         if (holdings.Unlistable) return FileStatusCode.PermissionDenied;
@@ -1181,12 +1248,23 @@ public abstract class FileConnector
     /// <summary>⛔ A DELETE FILE UNDER COMMIT CONTROL GIVES BACK THE HANDLE ITS CLOSE KEPT BEFORE THE FILE IS REMOVED, AND TAKES IT
     /// BACK UNLESS THE REMOVAL LANDS (2.2.2.4, 2.2.2.14; kb/Work PB3492, review finding R1-1): a Windows handle not opened for
     /// deletion blocks the removal, and its share mode the host's probe (<see cref="HeldByAnotherAtDelete"/>). What it gave back is
-    /// the returned <see cref="RemovalGiveBack"/>'s to put back — the handle and, for a keyed file, the transaction's liveness byte
+    /// the returned <see cref="KeptHandleGiveBack"/>'s to put back — the handle and, for a keyed file, the transaction's liveness byte
     /// with it (2.2.1.10), and the Table 19 file lock once suspended — whenever the DELETE FILE does not remove the file: GR15's
     /// '62', GR14's '05', a refused capture or removal ('30', '37'). An unsuccessful DELETE FILE leaves the file and the transaction
     /// on it as they were, so its COMMIT promotes the transaction and no other run unit's dead-owner step reads it as a dead
-    /// one's. Null when the connector kept nothing to give back.</summary>
-    internal virtual RemovalGiveBack? GiveBackForRemoval() => null;
+    /// one's. Null when the connector kept nothing to give back. A give-back the host refuses puts back what it gave before the
+    /// refusal leaves.</summary>
+    internal KeptHandleGiveBack? GiveBackForRemoval()
+    {
+        if (KeptGiveBack() is not { } givenBack) return null;
+        try { givenBack.GiveHandleBack(forTheOpen: false); }
+        catch
+        {
+            givenBack.Dispose();
+            throw;
+        }
+        return givenBack;
+    }
 
     /// <summary>The OPEN attempt after its entry step (<see cref="OpenOnce"/>).</summary>
     private string OpenOnceEntered(FileOpenMode mode, bool ownedWritesAdmitted, out OpenAgain again)
@@ -1217,13 +1295,18 @@ public abstract class FileConnector
             // absence, so it must never reach OpenCore's Table-18 arms, which would read it as '35' — or, for
             // an OPTIONAL file, as GR13's successful open over a file that is not there.
             // OUTPUT is excluded, and that exclusion is REQUIRED, not a convenience: GR18 makes OUTPUT a
-            // CREATION that never consults presence, §2023:9.1.13.6 item 5's '35' is defined only "for an OPEN
+            // CREATION that never consults presence, §2023:9.1.13.6 GR5's '35' is defined only "for an OPEN
             // statement with the INPUT, I-O, or EXTEND phrase", and a directory the process may write but not
             // list legitimately accepts a new file — probing it answers Unauthorized while the OPEN OUTPUT
             // genuinely succeeds. When an OUTPUT target IS present-and-refused, the creating stream itself
             // raises UnauthorizedAccessException and the catch below returns the same '37'.
             if (presence is FilePresence.Unauthorized && mode is not FileOpenMode.Output)
                 return Status = FileStatusCode.PermissionDenied;   // '37' §2023:14.9.27.4 GR3 / §2023:9.1.13.6 item 6 b)
+            // §2023:9.1.13.6 item 6 a) 3. and §2023:14.9.27.4 GR16: a file that will not support read operations is not opened INPUT or I-O, whether or
+            // not it is present (an absent OPTIONAL file opened I-O would be created as the same file). Before every other question,
+            // so the file is unaffected (§2023:14.9.27.4 GR25a) and no file lock is taken (kb/Work PB5815).
+            if (mode is FileOpenMode.Input or FileOpenMode.IO && !SupportsReadOperations)
+                return Status = FileStatusCode.PermissionDenied;   // '37' §2023:9.1.13.6 item 6 a) 3. / §2023:14.9.27.4 GR16
             // ⛔ WHAT A CLOSE KEPT OF A FILE THE PATH NO LONGER NAMES LEAVES THIS CONNECTOR HERE, before anything of this OPEN reads
             // it (kb/Work PB3533, PB3576): the write probe, the file lock the CLOSE kept and the organization's kept handle and
             // store all belong to the physical file the CLOSE was on, and the path now names another file (made after the kept one
@@ -1243,7 +1326,7 @@ public abstract class FileConnector
             // organization writes) rather than being judged against the previous file's. GR10's own precondition
             // is "the file EXISTS", which is Present and nothing else.
             if (mode is not FileOpenMode.Output && presence is FilePresence.Present && FixedAttributeConflict())
-                return Status = FileStatusCode.FixedAttributeConflict;   // '39' §2023:9.1.13.6 item 7
+                return Status = FileStatusCode.FixedAttributeConflict;   // '39' §2023:9.1.13.6 GR7
             // §2023:14.9.27.4 GR16 — "If the I-O phrase is specified, the file shall support the input and output
             // statements that are permitted for the organization of that file when opened in the I-O mode. If
             // the file does not support those statements, the I-O status value for file-name-1 is set to '37'
@@ -1284,25 +1367,25 @@ public abstract class FileConnector
             // body truncates it (kb/Work PB833). A file that does not exist yet is locked after the body has
             // created it, below: nothing can hold what is not there.
             if (presence is FilePresence.Present && TakeRunUnitFileLock(mode, existedBeforeBody: true) is { } refusal)
-                return Status = refusal;   // '61' §2023:9.1.13.9 1) — a file lock the CLOSE kept stands as the CLOSE left it (GR25)
+                return Status = refusal;   // '61' §2023:9.1.13.9 GR1 — a file lock the CLOSE kept stands as the CLOSE left it (GR25)
             s = OpenCore(mode, presence);
             if (s[0] == '0' && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
         }
         catch (UnauthorizedAccessException) { s = FileStatusCode.PermissionDenied; }
-        // §2023:9.1.13.9 1) — "A file sharing conflict condition exists because an OPEN statement is attempted on a
+        // §2023:9.1.13.9 GR1 — "A file sharing conflict condition exists because an OPEN statement is attempted on a
         // physical file and that physical file is already open by another file connector in a manner that
         // conflicts with this request". A connector of THIS run unit is refused by the Table 19 arbiter before
         // the body runs (FileRegistry's '61'); a connector of ANOTHER run unit is visible only as the host's own
         // refusal, and the host says which refusal it is (kb/Work PB860 — every organization answered '30').
         // Where the facility is not in effect (COBOL-85) '61' is a status the edition does not define, so a process outside
-        // the run unit that holds the file is the operating environment's refusal and nothing more: §2023:9.1.13.6 item 1's '30'.
+        // the run unit that holds the file is the operating environment's refusal and nothing more: §2023:9.1.13.6 GR1's '30'.
         catch (IOException e) when (HostFile.IsSharingRefusal(e))
         {
             s = SharingFacilityInEffect ? FileStatusCode.FileSharingConflict : FileStatusCode.PermanentError;
         }
         // A creating arm's CreateNew handle met a file another run unit made since the probe (kb/Work PB3635): the OPEN is made
         // again over it (Open). Only a creating arm takes such a handle, so no other refusal reads as this one; if the attempts
-        // run out the status stands, §2023:9.1.13.6 item 1's '30'.
+        // run out the status stands, §2023:9.1.13.6 GR1's '30'.
         catch (IOException e) when (HostFile.IsAlreadyExists(e, HostPath))
         {
             (s, again) = (FileStatusCode.PermanentError, OpenAgain.FileMadeMeanwhile);
@@ -1312,15 +1395,15 @@ public abstract class FileConnector
         catch (IOException e) when (HostFile.IsDirectoryInTheWay(e, HostPath)) { s = FileStatusCode.PermissionDenied; }
         // The probe found the file PRESENT and the handle (FileMode.Open) found no file: another run unit removed it meanwhile
         // (kb/Work PB3946). The OPEN is made again, its probe now finding what the removal left; if the attempts run out the status
-        // stands, §2023:9.1.13.6 item 1's '30'. A creating arm's handle is never refused as missing (CreateNew, OpenOrCreate), and an
+        // stands, §2023:9.1.13.6 GR1's '30'. A creating arm's handle is never refused as missing (CreateNew, OpenOrCreate), and an
         // OPEN that found the file absent or unobservable is not this race.
         catch (IOException e) when (presence is FilePresence.Present && HostFile.IsRemoved(e))
         {
             (s, again) = (FileStatusCode.PermanentError, OpenAgain.FileRemovedMeanwhile);
         }
         catch (IOException) { s = FileStatusCode.PermanentError; }
-        // §2023:9.1.13.6 item 1's '30' — "a permanent error exists and no further information is available". Since
-        // §2023:12.4.5.3 GR3 b) made the host path a RUNTIME VALUE (the content of data-name-1), an arbitrary string can
+        // §2023:9.1.13.6 GR1's '30' — "a permanent error exists and no further information is available". Since
+        // §2023:12.4.5.3 GR3b made the host path a RUNTIME VALUE (the content of data-name-1), an arbitrary string can
         // now reach the .NET path APIs, and the shapes they reject outside the IOException family — an embedded
         // separator the platform forbids, a form the platform does not support — must be an I-O status like every
         // other open failure, never an escaping exception. Associate() already screens the empty and control-
@@ -1331,7 +1414,7 @@ public abstract class FileConnector
         // GR1; HostFile.InputOutputAreaBuffer, kb/Work PB643). RESERVE integer-1 may ask for more memory than the run
         // unit has — that is "current resource availability", not a compile-time limit (§2023:4.2.15's limit,
         // HostFile.MaxInputOutputAreas, only bounds the count's arithmetic) — and an OPEN has only I-O statuses as
-        // outcomes, so an allocation the runtime cannot make is §2023:9.1.13.6 item 1's '30' like any other permanent
+        // outcomes, so an allocation the runtime cannot make is §2023:9.1.13.6 GR1's '30' like any other permanent
         // failure, never an OutOfMemoryException killing the run unit (the CobolDynTable precedent, kb/Work PB1410).
         catch (OutOfMemoryException) { s = FileStatusCode.PermanentError; }
         _openMode = s[0] == '0';   // a success-family OPEN ('00'/'05'/'07') puts the connector in its open mode
@@ -1380,7 +1463,7 @@ public abstract class FileConnector
     /// <summary>⛔ §2023:14.9.27.4 GR10's PER-ORGANIZATION ANSWER: does THIS organization's physical format record a
     /// §2023:9.1.6 fixed file attribute that CONTRADICTS <see cref="DeclaredAttributes"/>? Asked once per OPEN by
     /// <see cref="Open"/>, on a file that exists and in a mode other than OUTPUT; true is the file attribute
-    /// conflict condition and I-O status '39' (§2023:9.1.13.6 item 7).
+    /// conflict condition and I-O status '39' (§2023:9.1.13.6 GR7).
     /// <para>⛔ THIS VIRTUAL IS THE ANNEX A.1 ITEM 129 VALIDATED SET, and the set is stated as a RULE rather
     /// than a table: <b>exactly what each organization's format encodes</b>. GR10 grants precisely that latitude
     /// — "The implementor defines which of the fixed-file attributes are validated during the execution of the
@@ -1399,12 +1482,20 @@ public abstract class FileConnector
     /// file never stated.</para></summary>
     protected virtual bool FixedAttributeConflict() => false;
 
+    /// <summary>⛔ DOES THIS CONNECTOR'S FILE SUPPORT READ OPERATIONS (kb/Work PB5815)? Asked by <see cref="Open"/> for the INPUT
+    /// and I-O modes, once, above the organizations: §2023:9.1.13.6 item 6 a) 3. ("the INPUT phrase is specified but the file will
+    /// not support read operations") and §2023:14.9.27.4 GR16 for I-O are '37' (§1985:VII.1.3.5 the same at COBOL-85). It is a
+    /// property of the file as its description makes it, not of the host's authority (<see cref="FileStatusCode.PermissionDenied"/>
+    /// is the same status for both). True for every organization whose format a READ can parse; the sequential connector's print
+    /// file is the one that cannot (<c>SequentialConnector.IsRecordSequentialPrintFile</c>).</summary>
+    private protected virtual bool SupportsReadOperations => true;
+
     // ── The connector's declared fixed file attributes (ISO §2023:9.1.6) ──────────────────────────────────────────
 
     /// <summary>This connector's fixed file attributes AS DECLARED — §2023:14.9.27.4 GR10's "the attributes of the
     /// file connector as specified in the file control paragraph and the file description entry". Assembled
     /// HERE, once, for every organization: the record type and the minimum/maximum logical record size are the
-    /// RECORD clause's (§2023:13.18.43 GR9/GR10 for a varying file; a fixed file's single record width for both
+    /// RECORD clause's (§2023:13.18.43.4 GR9/GR10 for a varying file; a fixed file's single record width for both
     /// bounds). Organizations contribute only what is theirs — <see cref="DeclaredOrganization"/> and, for an
     /// indexed file, <see cref="DeclaredKeys"/>.</summary>
     public FixedFileAttributes DeclaredAttributes => new(
@@ -1441,15 +1532,15 @@ public abstract class FileConnector
     /// <see cref="Close"/> writes out the holder's line before the file closes. Null = nothing held.</summary>
     internal Action? HeldLineDrain { get; set; }
 
-    /// <summary>CLOSE the file (ISO §2023:14.9.6): the not-open guard ('42', §2023:9.1.13.7 item 2), then the
+    /// <summary>CLOSE the file (ISO §2023:14.9.6): the not-open guard ('42', §2023:9.1.13.7 GR2), then the
     /// organization's <see cref="CloseCore"/> under the OPEN twin's exception mapping — an OS-level close
-    /// failure (a flush that cannot complete, a store that cannot persist) is the §2023:9.1.13.6 item 1 permanent
+    /// failure (a flush that cannot complete, a store that cannot persist) is the §2023:9.1.13.6 GR1 permanent
     /// error '30', where it previously escaped the emitted statement and aborted the run unit (kb/Work
     /// PB140). Successful or not, a completed CLOSE takes the connector out of its open mode (§2023:14.9.6.4 GR8;
     /// the failure left it BOTH associated and open before). Sets and returns the status.
     /// <para>⛔ THE CLOSING OPERATIONS RUN WHATEVER ELSE FAILS (kb/Work PB603). A failure no I-O status describes
     /// (an exception outside the '30' family: a runtime defect, which still propagates to the caller) must not
-    /// leave the connector open, its host handle held or its §2023:9.1.15 file lock standing. §2023:14.6.11 2) runs the run
+    /// leave the connector open, its host handle held or its §2023:9.1.15 file lock standing. §2023:14.6.11 GR2 runs the run
     /// unit's implicit CLOSE <i>"for all open files in the run unit, even when an error occurs during the execution
     /// of one or more of the CLOSE statements"</i>, and a lock that outlived its run unit would refuse the next run
     /// unit's OPEN with a spurious '61'. So the organization's <see cref="CloseCore"/>, whose own <c>finally</c>
@@ -1493,7 +1584,7 @@ public abstract class FileConnector
     }
 
     /// <summary>The organization's <see cref="CloseCore"/> under the OPEN twin's exception mapping: an OS-level
-    /// close failure is §2023:9.1.13.6 item 1's permanent error '30'.</summary>
+    /// close failure is §2023:9.1.13.6 GR1's permanent error '30'.</summary>
     private string MappedCloseCore()
     {
         try { return CloseCore(); }
@@ -1524,7 +1615,7 @@ public abstract class FileConnector
     /// and never cached.</summary>
     public int InputOutputAreas { get; internal set; } = HostFile.ImplementorInputOutputAreas;
 
-    /// <summary>⛔ The X3.23-1985 RERUN clause's integer-1 RECORDS form for this file (§1985:VII.2.12.4 GR2 d), set by the
+    /// <summary>⛔ The X3.23-1985 RERUN clause's integer-1 RECORDS form for this file (§1985:VII.2.12.4 GR2d), set by the
     /// emitter right after registration for exactly the files an I-O-CONTROL RERUN clause names with that phrase
     /// (the <see cref="InputOutputAreas"/> pattern; kb/Work PB5198), else null.</summary>
     internal RerunRecordsPoint? RerunRecords { get; set; }
@@ -1537,7 +1628,7 @@ public abstract class FileConnector
     /// information is written on the device specified by implementor-name-1 … whenever integer-1 records of file-name-2
     /// have been processed"). A statement that completed successfully (an I-O status of class '0', §2023:9.1.13.1) is a
     /// record processed; the count is per OPEN. A device the host refuses to write (an I-O failure or an insufficient
-    /// authority) is the file's own I-O status '30', as a record the medium refuses is (§2023:9.1.13.6 item 1: "A permanent
+    /// authority) is the file's own I-O status '30', as a record the medium refuses is (§2023:9.1.13.6 GR1: "A permanent
     /// error exists and no further information is available concerning the input-output operation"; item 6 b's '37' is
     /// stated of OPEN and DELETE FILE alone): the rerun information that was promised is not on the device, and the program
     /// is told. Returns <paramref name="status"/>, or the refusal.</summary>
@@ -1608,7 +1699,7 @@ public abstract class FileConnector
         : FileCharacterSet.ToChannel(nativeImage, CodeSet);
 
     /// <summary>⛔ THE BYTES A RECORD IMAGE OCCUPIES ON THE MEDIUM — <see cref="ToMedium"/>'s length, but TOTAL, so a
-    /// size rule that is stated before a character-set rule can be tested before it (§2023:14.9.35.4 GR17 b) before d);
+    /// size rule that is stated before a character-set rule can be tested before it (§2023:14.9.35.4 GR17b before d);
     /// kb/Work PB2834). A UTF-8 file counts through <see cref="LineSequentialEncoding.ChannelLength"/>; every other
     /// encoding is one channel unit per character (<see cref="FileCharacterSet.ToChannel"/> maps character for
     /// character), so a character the file's coded character set has no image for still takes the one byte any
@@ -1642,7 +1733,7 @@ public abstract class FileConnector
     /// two, UTF-16BE), so the pad is written as the pair, aligned to the AREA's own even byte boundary: the
     /// national positions of the area start at even offsets, and an odd short read leaves a half position whose
     /// content §2023:14.9.30.4 GR14/GR15 do not define. Padding the bytes with 0x20 instead would have manufactured
-    /// U+2020 characters — the identical trap <c>CobolBits.NatWriteWindow</c> documents on the write side.</para></summary>
+    /// U+2020 characters — the identical trap <c>NationalImage.WriteWindow</c> documents on the write side.</para></summary>
     protected string Fit(string s) => FitRecord(s, RecordWidth, NationalRecordArea);
 
     /// <summary>⛔ THE ONE RECORD FIT (kb/Work PB327): the alphanumeric fill (§2023:14.9.30.4 GR15: "a trailing space
@@ -1653,7 +1744,7 @@ public abstract class FileConnector
     /// <para>⛔ <paramref name="national"/> says WHICH category the rule being applied keys on, and each caller names
     /// it: the READ side and a record area at rest are the AREA's category (<see cref="NationalRecordArea"/>, GR15
     /// — "the record-area associated with file-name-1"), while a WRITE or REWRITE is keyed on record-name-1
-    /// (§2023:14.9.51.4 GR22, §2023:14.9.35.4 GR17 c) — its own category, which an FD with both a national and an alphanumeric
+    /// (§2023:14.9.51.4 GR22, §2023:14.9.35.4 GR17c) — its own category, which an FD with both a national and an alphanumeric
     /// record description does not share with the area (kb/Work PB1191).</para></summary>
     protected static string FitRecord(string s, int width, bool national) => RecordFill.Fit(s, width, national);
 
@@ -1661,8 +1752,24 @@ public abstract class FileConnector
     /// record (§2023:14.9.30.4 GR18: its content is then undefined, and the connector offers spaces). It is
     /// <see cref="FitRecord"/> of the empty image, so a NATIONAL record area holds national spaces and never
     /// U+2020 positions a byte-level <c>new string(' ', n)</c> manufactures (kb/Work PB679, the sibling of the key
-    /// pad fixed in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.</summary>
-    protected string BlankRecordArea() => FitRecord("", RecordWidth, NationalRecordArea);
+    /// pad fixed in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.
+    /// <para>Built once per category and kept (kb/Work PB6530): a string is immutable and the width is fixed for the
+    /// connector's life, so every READ that hands back the blank area (and every READ that starts from it) shares
+    /// one instance instead of allocating a record-sized string per statement.</para></summary>
+    protected string BlankRecordArea()
+    {
+        bool national = NationalRecordArea;
+        if (_blankRecordArea is null || _blankRecordAreaNational != national)
+        {
+            _blankRecordArea = FitRecord("", RecordWidth, national);
+            _blankRecordAreaNational = national;
+        }
+        return _blankRecordArea;
+    }
+
+    /// <summary>The kept <see cref="BlankRecordArea"/> and the area category it was built for.</summary>
+    private string? _blankRecordArea;
+    private bool _blankRecordAreaNational;
 
     /// <summary>⛔ THE ONE TRAILING-SPACE TRIM of a record image on the way OUT to a line-oriented stream — the
     /// inverse of <see cref="FitRecord"/>'s pad, and it has to shed the SAME space (kb/Work PB327). A national
@@ -1706,8 +1813,8 @@ public abstract class FileConnector
         && !ReferenceEquals(form, image) ? (form, null) : (image, extents);
 
     /// <summary>The stored image of a record being written: a varying record keeps exactly its declared length
-    /// (ISO §2023:13.18.43 GR13 — truncate/pad the area image to it); a fixed record fills the record width. Returns
-    /// null (→ '44') when a varying length violates the declared bounds (GR14 / §2023:14.9.35 GR20).</summary>
+    /// (ISO §2023:13.18.43.4 GR13 — truncate/pad the area image to it); a fixed record fills the record width. Returns
+    /// null (→ '44') when a varying length violates the declared bounds (GR14 / §2023:14.9.35.4 GR20).</summary>
     protected string? Stored(string image, int length)
     {
         if (!IsVarying) return Fit(image);

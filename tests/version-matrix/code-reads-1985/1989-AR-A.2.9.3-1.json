@@ -1,0 +1,92 @@
+{
+ "rule-id": "1989-AR-A.2.9.3-1",
+ "rule-digest": "027f4ef0fa4d",
+ "read": {
+  "pin": "d77571151bfc10ec6bd98abded49dce0af3aa121",
+  "slice": "1985-248",
+  "sources": {
+   "reader": "13575cc1dc18e7200f5aaef3437816fa490024f525b89815d551d8d1384372ab",
+   "refuter": "4a04a818b47cb6d8dbbd16c99317b77ed2918e597b6a15b3b66f127effd6bbc9"
+  },
+  "imported": {
+   "reader": "05b78073c6715a53c539a9741d5c81daba6e6fad79b229428b7e4bc4574b6956",
+   "refuter": "6aa1d21214832aa08b0b12d1034a8dcd6b84b6dd6ccbfd5024cded1bcd233501"
+  }
+ },
+ "reader": {
+  "rule-id": "1989-AR-A.2.9.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 CHAR's argument-1 must be an integer per §1989:A.2.2 AR4 (no numeric function, §1989:A.2.3 GR2): the compiler must accept integer literals, unscaled items, integer functions and always-integral expressions, and refuse a non-integral literal, a scaled item, a numeric function, a non-numeric operand or a not-always-integral expression.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NonIntegralItemReason; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Char",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+    "switches": "the IntroducedIn / RemovedIn window; CHAR's row carries 85",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+    "switches": "ArgPredicate.AppliesAt; the CHAR row carries no predicates",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation",
+    "switches": "EditionInfo.AlphabeticIsAlphanumeric; not reached for the 'i' kind",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ScreenIdentifierPlacement",
+    "switches": "ConstructRegistry numeric-function-identifier-operand-2002 refuses a numeric or integer function as an identifier operand at 85; CHAR is an alphanumeric function, so MOVE FUNCTION CHAR (...) passes, as at 2023",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "Same greps as the other integer rows; the collating-sequence arm of CHAR in BindFunctionResult keys on the program's ALPHABET configuration, not the edition.",
+  "behaviour-differs-by-edition": "no: identical refusals for every CHAR line of intbad.cob at --std 85 and --std 2023.",
+  "witnesses-cover": "part: g85_f34_02 covers values; pb5886-char-quotient covers a quotient refusal. Not exercised by the witnesses at 85: scaled item, numeric function (MEAN), alphanumeric literal and numeric-edited item refusals, an integer-function argument; probes cover them.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-248/intok.cob",
+    "printed": "C1 CHAR(66)=A; C2 CHAR(N + 60)=A; C3 CHAR(FUNCTION ORD(A))=C",
+    "expected": "the character at that ordinal position of the native collating sequence; integer literal, expression and integer function accepted"
+   },
+   {
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-248/intbad.cob",
+    "printed": "COBOL1627 on CHAR(65.5), CHAR(NV PIC 9V9), CHAR(\"A\"), CHAR(FUNCTION MEAN(65 66)), CHAR(NE PIC Z9)",
+    "expected": "each refused (§1989:A.2.2 AR4; §1989:A.2.3 GR2 for MEAN)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.9.3 AR1",
+    "check": "OK  §1989:A.2.9.3 AR1  (2.9.3 Arguments)  the text is in AR1"
+   },
+   {
+    "cite": "§1989:A.2.2 AR4",
+    "check": "OK  §1989:A.2.2 AR4  (2.2 ARGUMENTS**)  the text is in AR4"
+   },
+   {
+    "cite": "§1989:A.2.3 GR2",
+    "check": "OK  §1989:A.2.3 GR2  (2.3 TYPES OF FUNCTIONS)  the text is in GR2"
+   }
+  ],
+  "notes": "CHAR shares the Uniform 'i' screen with FACTORIAL and MOD. The NE item's VALUE drew COBOL0900 (a numeric literal VALUE on a numeric-edited item is not COBOL-85), a probe-writing artefact that did not stop the CHAR(NE) refusal from being reported. Diagnostics cite §2023:15.15.3 r1 at --std 85.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "same diagnostics",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1989-AR-A.2.9.3-1",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Probes at --std 85 (runs under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-248/runs): rok.cob accepted every integer-typed function argument the 1985 type tables make integer and computed them right: FACTORIAL(FUNCTION MAX(2 3))=6, (MIN(N 4))=6, (SUM(1 2))=6, (RANGE(1 4))=6, (MAX(TE(ALL)))=6, MOD(SUM(TE(ALL)) 4)=1, CHAR(ORD-MAX(3 9 1)+64)=A, FACTORIAL(ZERO)=1, (COMP item)=24, (LENGTH(A))=1, (MOD(7 4))=6, (N**2-6)=6, (+3)=6, (N*2.0)=720. rbad.cob refused (COBOL1627) every numeric-function and non-integer form: MAX(2 3.5), SUM(1 NV), RANGE(1 NV), RANDOM, NUMVAL, REM, MEAN, MIDRANGE, MEDIAN, ANNUITY, SUM(TE(ALL) 0.5), CHAR(PX PIC P9), ALL \"1\", SPACE, N**0.5, alphabetic item; FACTORIAL(TE(ALL)) refused COBOL1645. redc.cob (class c): 2002 integer functions BYTE-LENGTH, SIGN, INTEGER-OF-BOOLEAN and B\"1\" refused at 85 (COBOL1502/COBOL0900). rsign.cob: SIGN LEADING/TRAILING SEPARATE and COMP operands accepted, MOD(-11 5)=4, MOD(11 -5)=-4, CHAR(PK+62)=A. Cites: OK §1989:A.2.2 AR4 'An arithmetic expression which will always result in an integer value must be specified'; OK §1989:A.2.3 GR2 'A numeric function may not be referenced where an integer operand is required'; OK §1989:A.2.3 GR3 'An integer function can be referenced where an integer operand is required'; OK §1989:A.2.23.1 'The type of this function depends upon the argument types'; OK §1985:VI.6.2.1 'the figurative constant ZERO (ZEROS, ZEROES), such identifiers'. Grep of IntrinsicArgumentRules*.cs and IntrinsicBinder.cs for Edition|CobolVersion|.Year|ConstructRegistry|Dialect found only the sites the reader listed plus the RepositoryFunction2002 and argument-list-form arms, which do not switch the integer screen. CHAR-specific: CHAR(PX PIC P9) refused (scaled item with positions right of the point), CHAR(FUNCTION MAX(NV 1)) refused as numeric MAX, CHAR(ORD-MAX(...)+64) and CHAR(PK+62) accepted = A.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

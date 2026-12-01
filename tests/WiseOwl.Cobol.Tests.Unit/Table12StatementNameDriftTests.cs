@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ <see cref="Table12StatementNames"/> IS ISO Table 12's 'Statement name' COLUMN, AND THIS RE-DERIVES IT FROM
 /// THE SPEC — BOTH DIRECTIONS.
 ///
-/// <para>§2023:15.32.3 r3 makes the column the answer FUNCTION EXCEPTION-STATEMENT must give, and the resolver keys
+/// <para>§2023:15.32.3 RV3 makes the column the answer FUNCTION EXCEPTION-STATEMENT must give, and the resolver keys
 /// on the parse rule because the spelled-token axis is wrong in a way no token can repair (kb/Work R04:
 /// <c>GO PARA.</c> is a GO TO statement whose tokens never contain TO). A resolver nothing re-derives is a
 /// hand-maintained list (CLAUDE.md rule 5) and a table nothing re-derives has never been contradicted
@@ -162,20 +162,13 @@ public sealed class Table12StatementNameDriftTests
             int? token = ConditionalStatements.TerminatorFor(name);
             Assert.True(token is not null, $"no END_ lexer token for Table 12's {terminator}");
             Assert.Equal("END_" + name.Replace(' ', '_'),
-                WiseOwl.Cobol.Frontend.Generated.CobolParserCore.DefaultVocabulary.GetSymbolicName(token!.Value));
+                WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DefaultVocabulary.GetSymbolicName(token!.Value));
         }
         var phraseWithoutTerminator = rows.Where(r => r.Phrase.Length > 0 && r.Terminator.Length == 0).ToList();
         Assert.True(phraseWithoutTerminator.Count == 0, "Table 12 row(s) with a conditional phrase but no explicit "
             + "scope terminator: " + string.Join(", ", phraseWithoutTerminator.Select(r => r.Name)));
     }
 
-    /// <summary>⛔ "A CONDITIONAL PHRASE IS WRITTEN" IS READ AS "THE STATEMENT'S OWN SYNTAX HOLDS A statementBlock",
-    /// AND THIS HOLDS THAT PROXY SOUND. Every grammar rule from which <c>statementBlock</c> is reachable (without
-    /// passing through another <c>statement</c>) must belong to a Table 12 row that HAS a conditional phrase — or be
-    /// PERFORM, whose inline imperative-statement-1 is not a conditional phrase but whose inline formats REQUIRE
-    /// END-PERFORM, so <see cref="ConditionalStatements.IsConditional"/> can never call it conditional. A new
-    /// statement rule that carries an imperative operand without a conditional phrase fails here until the
-    /// classifier is taught what it is.</summary>
     /// <summary>Every parser rule of every grammar file, name → body, comments stripped (the rules' own comments
     /// quote other rules' names). Internal: <c>ConditionalPhraseDriftTests</c> reads the same scrape.</summary>
     internal static Dictionary<string, string> ScrapeGrammarRules()
@@ -194,6 +187,13 @@ public sealed class Table12StatementNameDriftTests
         return grammarRules;
     }
 
+    /// <summary>⛔ "A CONDITIONAL PHRASE IS WRITTEN" IS READ AS "THE STATEMENT'S OWN SYNTAX HOLDS A statementBlock",
+    /// AND THIS HOLDS THAT PROXY SOUND. Every grammar rule from which <c>statementBlock</c> is reachable (without
+    /// passing through another <c>statement</c>) must belong to a Table 12 row that HAS a conditional phrase — or be
+    /// PERFORM, whose inline imperative-statement-1 is not a conditional phrase but whose inline formats REQUIRE
+    /// END-PERFORM, so <see cref="ConditionalStatements.IsConditional"/> can never call it conditional. A new
+    /// statement rule that carries an imperative operand without a conditional phrase fails here until the
+    /// classifier is taught what it is.</summary>
     [Fact]
     public void OnlyARowWithAConditionalPhrase_OrTheTerminatedPerform_HoldsAStatementBlock()
     {

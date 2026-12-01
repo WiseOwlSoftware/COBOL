@@ -34,55 +34,23 @@ public sealed partial class SequentialConnector : IJournalData
     /// <summary>Whether the OPEN in progress adopted the kept handle (so an unsuccessful OPEN gives it back to the kept state).</summary>
     private bool _adoptedKept;
 
-    /// <summary>The Table 19 run-unit file lock a CLOSE under commit control kept.</summary>
-    private RunUnitFileLock? _keptFileLock;
-
-    /// <summary>A ROLLBACK REMOVED the file under this open connector (START <c>A</c>, 2.2.2.7): its next WRITE creates it
-    /// again, beginning a new transaction; a READ reads AT END and a REWRITE answers '43'.</summary>
-    private bool _fileRemoved;
+    /// <summary>The Table 19 run-unit file lock a CLOSE under commit control kept, while <see cref="_kept"/>.</summary>
+    private readonly KeptFileLockSlot _keptFileLock = new();
 
     /// <inheritdoc/>
     /// <remarks>The connector is under commit control and has a handle to keep (an absent OPTIONAL INPUT file has none).</remarks>
     internal override bool CloseKeepsLocks => CommitControlled && _held is not null;
 
     /// <inheritdoc/>
-    private protected override bool HoldsKeptHandle => _kept && _held is not null;
+    private protected override FileShare? KeptHandleShare => _kept && _held is not null ? _heldShare : null;
 
     /// <inheritdoc/>
-    private protected override bool KeptHandleExcludesEveryOpen => HoldsKeptHandle && !FileLockPosture.AdmitsAnotherRunUnit(_heldShare);
-
-    /// <inheritdoc/>
-    private protected override RunUnitFileLock? KeptFileLock => _kept ? _keptFileLock : null;
-
-    /// <inheritdoc/>
-    private protected override void TakeKeptFileLockOver() => _keptFileLock = null;
-
-    /// <inheritdoc/>
-    private protected override bool TryRestoreKeptFileLock(RunUnitFileLock held)
-    {
-        if (!_kept || !held.Revert()) return false;
-        _keptFileLock = held;
-        return true;
-    }
+    private protected override KeptFileLockSlot? KeptFileLockSlot => _kept ? _keptFileLock : null;
 
     /// <inheritdoc/>
     /// <remarks>A covered connector's one handle serves every mode of the transaction, so it is opened READ-WRITE whatever the
     /// mode (2.2.2.4), an INPUT OPEN's included.</remarks>
     private protected override bool WillTakeWritableHandle(FileOpenMode mode) => CommitControlled && (_held?.CanWrite ?? true);
-
-    /// <inheritdoc/>
-    /// <remarks>The kept handle's own share mode refuses the probe, so it is given back for the instant of the question and
-    /// taken again when another handle does hold the file (the keyed connector's rule, <c>KeyedConnector.HeldByAnotherHandle</c>).</remarks>
-    private protected override bool HeldByAnotherHandle()
-    {
-        if (!HoldsKeptHandle) return ProbeHeldByAnother();
-        var (share, access) = (_heldShare, _held!.CanWrite ? FileAccess.ReadWrite : FileAccess.Read);
-        GiveBackHeld();
-        if (!ProbeHeldByAnother()) return false;
-        try { TakeHeld(FileMode.Open, access, share); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the window: the kept state stays without its handle
-        return true;
-    }
 
     /// <inheritdoc/>
     /// <remarks>A kept handle on a physical file the path no longer names (removed or renamed away outside the run unit, another
@@ -99,40 +67,23 @@ public sealed partial class SequentialConnector : IJournalData
     /// <inheritdoc/>
     /// <remarks>Nothing of the transaction lives in the handle (the journal is the registry's, <see cref="SequentialTransactions"/>),
     /// so taking it back (<see cref="TakeHeld"/>, with the access and share mode it had) restores the file lock its share mode is,
-    /// and the Table 19 one is resumed beside it (kb/Work PB3492's sibling).</remarks>
-    internal override RemovalGiveBack? GiveBackForRemoval()
-    {
-        if (!_kept) return null;
-        var givenBack = new HeldGivenBack(this, _held is { } held ? (held.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, _heldShare) : null,
-            _keptFileLock);
-        try { GiveBackHeld(); }
-        catch
-        {
-            givenBack.Dispose();
-            throw;
-        }
-        return givenBack;
-    }
+    /// and the Table 19 one is resumed beside it (kb/Work PB3492's sibling). An OPEN the probe let take its own handle leaves the
+    /// kept state without one (<see cref="HeldStream"/> takes a new handle).</remarks>
+    private protected override KeptHandleGiveBack? KeptGiveBack() =>
+        _kept ? new HeldGivenBack(this, _held is { } held ? (held.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, _heldShare) : null) : null;
 
-    /// <summary>What <see cref="GiveBackForRemoval"/> gave back: the kept handle's access and share mode (null: none was held) and
-    /// the kept Table 19 file lock.</summary>
-    private sealed class HeldGivenBack(SequentialConnector owner, (FileAccess Access, FileShare Share)? held, RunUnitFileLock? fileLock)
-        : RemovalGiveBack
+    /// <summary>The kept handle as <see cref="KeptGiveBack"/> found it: its access and share mode (null: none was held); the kept
+    /// Table 19 file lock is the base's half (<see cref="KeptHandleGiveBack"/>).</summary>
+    private sealed class HeldGivenBack(SequentialConnector owner, (FileAccess Access, FileShare Share)? held)
+        : KeptHandleGiveBack(owner._keptFileLock)
     {
-        internal override void SuspendFileLock() => fileLock?.Suspend();
+        internal override void GiveHandleBack(bool forTheOpen) => owner.GiveBackHeld();
 
-        private protected override void TakeBack()
+        private protected override void TakeHandleBack()
         {
             if (held is { } h && owner._kept && owner._held is null)
                 try { owner.TakeHeld(FileMode.Open, h.Access, h.Share); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the window: the kept state stays without its handle
-            if (fileLock is not null && !fileLock.Resume() && ReferenceEquals(owner._keptFileLock, fileLock)) owner._keptFileLock = null;
-        }
-
-        private protected override void Landed()
-        {
-            fileLock?.Dispose();
-            if (ReferenceEquals(owner._keptFileLock, fileLock)) owner._keptFileLock = null;
         }
     }
 
@@ -152,7 +103,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// until the OPEN ends, withdrawn by an unsuccessful one that did not change the file (<see cref="AbandonOpen"/>).</summary>
     private void BeginCoveredOpen(FileOpenMode mode, bool exists)
     {
-        _fileRemoved = false;
+        FileRemovedByRollback = false;
         var journal = Journal;
         if (exists)
         {
@@ -251,7 +202,7 @@ public sealed partial class SequentialConnector : IJournalData
     private void KeepHeld()
     {
         _kept = true;
-        _keptFileLock = KeepRunUnitFileLock();
+        _keptFileLock.Keep(KeepRunUnitFileLock());
     }
 
     /// <summary>The unsuccessful OPEN's handle: back to the kept state when this OPEN adopted it, otherwise given back.</summary>
@@ -289,11 +240,7 @@ public sealed partial class SequentialConnector : IJournalData
             if (Physical is { } physical && _regions is { } regions) PhysicalFileTable.ReleaseThrough(physical, regions);
             GiveBackHeld();
         }
-        finally
-        {
-            _keptFileLock?.Dispose();
-            _keptFileLock = null;
-        }
+        finally { _keptFileLock.Release(); }
     }
 
     // ── The changes ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -313,7 +260,7 @@ public sealed partial class SequentialConnector : IJournalData
         bool sharing = FileLockPosture.AdmitsAnotherWriter(HostShare);
         if (!CommitControlled) return sharing ? UncoveredChangeGuard(EveryHolding, out release) : null;
         var journal = Journal;
-        if (journal is null || _fileRemoved) return JournalLockTest(journal?.Id, EveryHolding, underMutex: true, BeginAppending);
+        if (journal is null || FileRemovedByRollback) return JournalLockTest(journal?.Id, EveryHolding, underMutex: true, BeginAppending);
         if (sharing && JournalLockTest(journal.Id, EveryHolding, underMutex: false) is { } held) return held;
         if (!journal.Replaced && journal.CommittedLength is null)
         {
@@ -332,7 +279,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// <c>L</c> is read at this first append. Returns the failing I-O status, or null; throws on a refusal (R5: '30').</summary>
     private string? BeginAppending()
     {
-        if (_fileRemoved) return CreateTheFileAgain();
+        if (FileRemovedByRollback) return CreateTheFileAgain();
         var journal = Transactions.Begin(HostPath, SequentialJournal.StartState.Present);
         _writer!.Flush();
         journal.NoteFirstAppend(_held!.Length);
@@ -344,10 +291,10 @@ public sealed partial class SequentialConnector : IJournalData
     /// DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, PB3635; the keyed twin is <c>KeyedConnector.CreateTheFileAgain</c>). The
     /// ROLLBACK released this connector's file lock of a file not open at the last COMMIT (§2023:9.1.15) and reversed only this run
     /// unit's own changes, so a file another run unit has made at the path since is protected from this one (§2023:9.1.17): the WRITE
-    /// is refused '30' (§2023:9.1.13.6 item 1), never appended to it. The presence probe and the creating handle are one decision
+    /// is refused '30' (§2023:9.1.13.6 GR1), never appended to it. The presence probe and the creating handle are one decision
     /// under the entry mutex the lock test holds, and the handle is opened <see cref="FileMode.CreateNew"/>, so a file made
     /// between the probe and the open (by a run unit whose OPEN takes no entry mutex) is refused rather than adopted.
-    /// <para>An unsuccessful creation leaves the connector on no file (<see cref="_fileRemoved"/> stays set). The journal this WRITE
+    /// <para>An unsuccessful creation leaves the connector on no file (<see cref="FileConnector.FileRemovedByRollback"/> stays set). The journal this WRITE
     /// began is WITHDRAWN when the file was not created (2.2.2.14: the file is as the journal's start says,
     /// <see cref="FileConnector.WithdrawWhatTheOpenBegan"/>, the rule of an unsuccessful OPEN); otherwise it is left to item 8's ROLLBACK (§2023:14.6.13.1.3 8; the '30' is
     /// fatal), which removes the file this WRITE made. Returns the failing I-O status, or null.</para></summary>
@@ -375,7 +322,7 @@ public sealed partial class SequentialConnector : IJournalData
                 if (created) ((IJournalData)this).Release();   // the connector leaves the file this WRITE made
             }
         }
-        if (refused is null) _fileRemoved = false;
+        if (refused is null) FileRemovedByRollback = false;
         return refused;
     }
 
@@ -418,7 +365,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// <summary>⛔ THE READ'S STEP (2.2.2.3, 2.2.2.8): a READ not IGNORING LOCK through a connector whose file lock admits another
     /// run unit's writer (<c>SHARING WITH ALL OTHER</c>, the one posture under which another transaction can live beside it)
     /// meets every other live transaction's holding of the record it would make available — the whole file once replaced, a
-    /// record it rewrote, one it appended — with '51' (§2023:9.1.13.8 1)), and a dead one's is settled before the READ. The record
+    /// record it rewrote, one it appended — with '51' (§2023:9.1.13.8 GR1), and a dead one's is settled before the READ. The record
     /// a forward READ makes available starts at the file position indicator's offset; a backward one's is told by its ordinal.
     /// The lock test is <see cref="JournalLockTest"/>'s, the statement's RETRY phrase applying. Null when the READ may proceed.
     /// The caller asks it after the record-lock conflict check (DOC-A.1-104's point).
@@ -428,7 +375,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// or, if none, the beginning of the run unit are rolled back"</i>): it ignores a LIVE transaction's holdings, never a rollback
     /// that is owed, since a dead transaction's rewritten record is not in the file once its owner's locks are gone.</para>
     /// <para>A host refusal of the settle (the file is read-only to this process, the medium refused a page) is the entry's host
-    /// failure: '30', a permanent error as every statement's entry gives (<c>KeyedConnector.Enter</c>; §2023:9.1.13.6 1)), never an
+    /// failure: '30', a permanent error as every statement's entry gives (<c>KeyedConnector.Enter</c>; §2023:9.1.13.6 GR1), never an
     /// exception out of the statement and never the dead change shown to the reader.</para></summary>
     internal string? ReadHoldingsGate(bool previous, bool testsLocks)
     {
@@ -451,7 +398,7 @@ public sealed partial class SequentialConnector : IJournalData
     private bool MeetsAnotherRunUnitsTransactions => FileLockPosture.AdmitsAnotherWriter(HostShare) && HostPath.Length != 0 && _reader is not null;
 
     /// <summary>⛔ THE JOURNAL ARM OF THE LOCK TEST, UNDER THE STATEMENT'S RETRY PHRASE (2.2.2.3: <i>"held, '51' (RETRY
-    /// applies)"</i>; §2023:14.7.9.3 GR4 b): a record operation conflict is attempted again as GR1 to GR3 specify, and an attempt the
+    /// applies)"</i>; §2023:14.7.9.3 GR4b: a record operation conflict is attempted again as GR1 to GR3 specify, and an attempt the
     /// holder permits makes the statement successful). Each attempt is one entry step (<see cref="SequentialJournal.Enter"/>,
     /// <paramref name="ownId"/> the connector's own transaction, which it never meets): a dead owner's transaction is settled,
     /// and a live one's holding that <paramref name="held"/> picks refuses the attempt (<see cref="SequentialJournal.Holdings.Conflict"/>:
@@ -598,8 +545,9 @@ public sealed partial class SequentialConnector : IJournalData
 
     /// <inheritdoc/>
     /// <remarks>The file is about to be removed (a creation rolled back, START <c>A</c>): the writer and reader over the handle go
-    /// with it, and the connector, which stays in its open mode, notes the removal (<see cref="_fileRemoved"/>). Its Table 19
-    /// column goes too (<see cref="FileConnector.SuspendRunUnitFileLock"/>, kb/Work PB3492's sibling sweep): where the host
+    /// with it, and the connector, which stays in its open mode, notes the removal and its Table 19 column goes too
+    /// (<see cref="FileConnector.NoteFileRemovedByRollback"/>, kb/Work PB3492's sibling sweep): a READ then reads AT END and a REWRITE
+    /// answers '43' (<see cref="AfterRollback"/>), and its next WRITE creates the file again (2.2.2.7). Where the host
     /// publishes it through a handle on the file (a SHARING WITH ALL OTHER or READ ONLY connector on Windows) that handle refused
     /// the removal, and the ROLLBACK answered '30'; the WRITE that creates the file again publishes it again.</remarks>
     void IJournalData.Release()
@@ -613,8 +561,7 @@ public sealed partial class SequentialConnector : IJournalData
         {
             if (IsOpen)
             {
-                _fileRemoved = true;
-                SuspendRunUnitFileLock();
+                NoteFileRemovedByRollback();
             }
             (_writer, _reader) = (null, null);
             GiveBackHeld();
@@ -630,7 +577,7 @@ public sealed partial class SequentialConnector : IJournalData
     {
         if (!IsOpen) return;
         RestorePageSnapshot();
-        if (_fileRemoved)
+        if (FileRemovedByRollback)
         {
             _writerDiscarded = false;               // the next WRITE builds the writer when it creates the file again
             if (Mode is FileOpenMode.Input or FileOpenMode.IO)

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.7.4 GR16 (THE WRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -43,47 +42,59 @@
        01  WS-LINE PIC X(6) VALUE SPACES.
        01  WS-PTR PIC 99 VALUE 1.
        01  WS-LINE-NO PIC 99 VALUE 1.
+       01  WS-LC-E PIC Z9.
+       01  WS-LINE-NO-E PIC Z9.
        PROCEDURE DIVISION.
        P-LINAGE.
            OPEN OUTPUT LN-FILE.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "OPEN OUTPUT              LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "OPEN OUTPUT              LC " WS-LC-E.
            MOVE "AAA" TO LN-REC.
            WRITE LN-REC AFTER ADVANCING 3 LINES.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "AFTER ADVANCING 3 LINES  LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER ADVANCING 3 LINES  LC " WS-LC-E.
            MOVE "BBB" TO LN-REC.
            WRITE LN-REC BEFORE ADVANCING 2 LINES.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE ADVANCING 2 LINES LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE ADVANCING 2 LINES LC " WS-LC-E.
            MOVE "CCC" TO LN-REC.
            WRITE LN-REC AFTER ADVANCING 0 LINES.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "AFTER ADVANCING 0 LINES  LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER ADVANCING 0 LINES  LC " WS-LC-E.
            MOVE "DDD" TO LN-REC.
            WRITE LN-REC BEFORE ADVANCING WS-TWO LINES.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE ADVANCING WS-TWO  LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE ADVANCING WS-TWO  LC " WS-LC-E.
            MOVE "EEE" TO LN-REC.
            WRITE LN-REC AFTER ADVANCING WS-ZERO LINES.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "AFTER ADVANCING WS-ZERO  LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER ADVANCING WS-ZERO  LC " WS-LC-E.
            MOVE "FFF" TO LN-REC.
            WRITE LN-REC.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "NO ADVANCING PHRASE      LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "NO ADVANCING PHRASE      LC " WS-LC-E.
            MOVE "GGG" TO LN-REC.
            WRITE LN-REC AFTER ADVANCING PAGE.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "AFTER ADVANCING PAGE     LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER ADVANCING PAGE     LC " WS-LC-E.
            MOVE "HHH" TO LN-REC.
            WRITE LN-REC BEFORE ADVANCING 4 LINES.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE ADVANCING 4 LINES LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE ADVANCING 4 LINES LC " WS-LC-E.
            MOVE "III" TO LN-REC.
            WRITE LN-REC BEFORE ADVANCING PAGE.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE ADVANCING PAGE    LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE ADVANCING PAGE    LC " WS-LC-E.
            CLOSE LN-FILE.
        P-PRINT.
            OPEN OUTPUT PR-FILE.
@@ -117,7 +128,8 @@
                        STRING RD-REC DELIMITED BY SIZE INTO WS-LINE
                            WITH POINTER WS-PTR.
        P-SHOW-LINE.
-           DISPLAY "PRINT LINE " WS-LINE-NO " [" WS-LINE "]".
+           MOVE WS-LINE-NO TO WS-LINE-NO-E
+           DISPLAY "PRINT LINE " WS-LINE-NO-E " [" WS-LINE "]".
            ADD 1 TO WS-LINE-NO.
            MOVE SPACES TO WS-LINE.
            MOVE 1 TO WS-PTR.

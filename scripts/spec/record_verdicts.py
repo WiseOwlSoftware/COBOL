@@ -63,6 +63,17 @@ its rule is gone (an amendment deleted it) or moved (its id now names another ru
 adjudication moves as a record on its new id plus the withdrawal of the old one (kb/Work PB5045). A record the view
 accepts is never withdrawn, and a withdrawn id takes no other record in the same run.
 
+A MOVE — `{"rule-id": "<new id>", "move-from": "<old id>"}` — and a SPLIT — `{"rule-id": "<parent>", "split":
+{"old-text", "carved", "rows", "recheck"}}` — are the two operations a regeneration of the catalog asks of the store
+when it moves text under an id (kb/Work PB5449 item 6; decision PB5448 points 4 and 7). A move carries a record to the
+id its unchanged text now has (the regeneration writes the move batch); a split checks that the parent's old text is
+its text now plus the carved paragraphs, writes NO record for a carved row, and keeps the parent's record only through
+an UPHELD recheck of the remaining text (re-stamping its digest), withdrawing it otherwise. Both re-point the older
+editions' change records that name the ids (`next.to`, `next.digests`), sending to adjudication each whose `reason`
+quotes carved text. Their rules are `rule_moves.py`'s. An applied batch that holds a split is copied, in the same
+operation, to the edition's tracked moves and splits (`rule_moves.tracked_copies`, kb/Work PB6002), which the WITNESS LOSS
+audit reads.
+
 ALL-OR-NOTHING. Every record in every named batch is validated before ANY of them is merged, and the merge itself
 writes through a temp file and an atomic replace. A batch that is half-right leaves the inventory untouched rather
 than half-adjudicated — a partially applied batch is the worst outcome available here, because the rows that DID
@@ -91,11 +102,14 @@ import sys
 from collections import Counter
 
 from inventory_schema import (NEWEST, RETIRED_WITNESS_MARK, WITNESS_FIELDS, Edition, edition, load_schema, prose_of,
-                              resites, retired_symbols_left_in_prose, statement_losses, witness_losses, witness_shape_error)
+                              dropped_sites_named_in_prose, resites, retired_symbols_left_in_prose, statement_losses, witness_losses, witness_shape_error)
 from inventory_store import REPO, inventory_dir, read_store, record_of, write_store
 import inventory_view  # noqa: E402  (THE view: the rows a batch is validated against and written from; kb/Work PB4992)
 import lineage  # noqa: E402  (THE definition of an older edition's change record and its state; kb/Work PB4993)
 import lineage_screen  # noqa: E402  (the flags a change record answers before it is written; kb/Work PB5597)
+import lineage_reads  # noqa: E402  (the one predicate of a witness's reference format; kb/Work PB5754)
+import rule_moves  # noqa: E402  (the MOVE and the SPLIT of an adjudicated row, and the chains that follow; kb/Work PB5449)
+from inventory_schema import EDITIONS  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -232,6 +246,28 @@ def _reference_errors(rec: dict, where: str, schema) -> list[str]:
             if (err := witness_shape_error(field, ref, schema))]
 
 
+def _statement_loss_errors(row: dict, after: dict, schema, where: str, chain_closed: bool | None = None) -> list[str]:
+    """Each statement the row says something in that the record would write empty (`statement_losses`, kb/Work PB3795);
+    `chain_closed` is a chained row's chain (`lineage.chain_of`, kb/Work PB5822), None for a row with its own verdict."""
+    return [f"{where}: '{loss.field}' would go from {loss.chars} characters to empty — the record writes it empty over "
+            f"what the row says; leave the field out to keep it, or restate it"
+            for loss in statement_losses(row, after, schema, chain_closed)]
+
+
+def _derivation_errors(refusals: list, rec: dict, where: str, schema) -> list[str]:
+    """The derivation predicate's refusals (`Derivation.refusals`, or `lineage.derivation_refusals` for an older
+    edition's chained row), each with its stable code; a non-resolving verdict, or an open chain, names the way out when
+    the record keeps the row's derivation by omitting the field."""
+    out = []
+    for refusal in refusals:
+        hint = ""
+        if refusal.code == "verdict-does-not-resolve" and schema.derivation.field not in rec:
+            hint = (f"; the record omits '{schema.derivation.field}', which keeps the row's: write it "
+                    f"empty to withdraw the derivation this verdict can no longer stand on")
+        out.append(f"{where}: [{refusal.code}] {refusal.message}{hint}")
+    return out
+
+
 def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dict[str, str],
              by_id: dict[str, dict], ed: Edition = NEWEST,
              targets: dict[str, dict] | None = None) -> list[str]:
@@ -281,16 +317,26 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
         row = by_id.get(rid, {})
         verdict = rec.get("verdict", "")
         # ⛔ AN OLDER EDITION'S CHANGE RECORD (kb/Work PB4993, lineage.py). A chained (KEPT) rule's verdict is its chain's,
-        # so its record carries none (its own-edition witness, `test-ref`, aside: kb/Work PB5675); every other check of an older row is the change record's own (`next_errors`, the
-        # schema's `next`), asked of the row as it will be written.
+        # so its record carries none of the schema's `next.verdict-fields` (its own-edition evidence, a `test-ref` or a
+        # `derivation` of its own, aside: kb/Work PB5675, PB5822); every other check of an older row is the change
+        # record's own (`next_errors`, the schema's `next`), asked of the row as it will be written.
         if "next" in fields:
+            # ⛔ A WITNESS AT AN OLDER EDITION IS SOURCE TEXT OF THAT EDITION (kb/Work PB5754): each conformance-suite case
+            # the record names is written in a reference format the edition defines, asked of the one predicate the
+            # LINEAGE READS audit asks (lineage_reads.format_problem)
+            bad += [f"{where}: {why}" for ref in schema.split(rec.get("test-ref", ""), schema.test_ref_sep)
+                    if (why := lineage_reads.ref_format_problem(ref, ed))]
             after = {**row, **merged(row, rec, schema, ed)}
             for err in lineage.next_errors(after, ed, schema, targets or {}):
                 bad.append(f"{where}: {err}")
             if lineage.chained(after, schema):
-                # its own-edition witness (kb/Work PB5675) is the one verdict field it carries: each reference it names
-                # is shape-checked as any witness is; the LINEAGE READS audit checks it runs at the edition
+                # its own-edition evidence is a witness (kb/Work PB5675), each reference it names shape-checked as any
+                # witness is (the LINEAGE READS audit checks it runs at the edition), or a derivation of its own (kb/Work
+                # PB5822), judged by the one predicate the state rule asks, its chain standing for its verdict. A
+                # statement it carried is never erased, by the same rule as any row's (`statement_losses`).
                 bad += _reference_errors(rec, where, schema)
+                bad += _statement_loss_errors(row, after, schema, where, lineage.chain_of(after, ed, schema, targets or {}))
+                bad += _derivation_errors(lineage.derivation_refusals(after, ed, schema, targets or {}), rec, where, schema)
                 continue
             if not verdict and not row.get("verdict"):
                 if set(rec) <= {"rule-id", "next", "notes"}:
@@ -327,9 +373,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
         # diff as well. And a record that CHANGES the verdict while keeping `notes` would leave the old verdict's
         # reasoning standing under the new one (a PARTIAL row's defect prose under the CONFORMS that closes it), so
         # it must restate the prose, as it must re-site the code-location (`resites`).
-        for loss in statement_losses(row, {**row, **after}, schema):
-            bad.append(f"{where}: '{loss.field}' would go from {loss.chars} characters to empty — the record writes it "
-                       f"empty over what the row says; leave the field out to keep it, or restate it")
+        bad += _statement_loss_errors(row, {**row, **after}, schema, where)
         if (row.get("verdict") and verdict != row["verdict"] and "notes" not in rec
                 and prose_of(row.get("notes", ""))):
             bad.append(f"{where}: verdict {row['verdict']} → {verdict} keeps the row's notes, which argue the old "
@@ -358,6 +402,15 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
             bad.append(f"{where}: retiring '{ref}' leaves the row's notes naming '{ref.partition('#')[2]}' — the "
                        f"prose describes the code as it is now, so rewrite the sentence (restate `notes`, with the "
                        f"verdict and editions) and put the history in '{RETIRE_REASON}'")
+        # ⛔ A RE-SITE KEEPS EVERY SITE THE PROSE STILL NAMES (kb/Work PB6066): `merged` replaces the code-location of a
+        # re-adjudication with the record's, so the sites the record does not restate leave the field while the prose
+        # above still sends the reader to them.
+        for ref in dropped_sites_named_in_prose(schema.split(row.get("code-location", "") or "", _sep("code-location", schema)),
+                                                schema.split(after["code-location"], _sep("code-location", schema)),
+                                                after["notes"], retire):
+            bad.append(f"{where}: the record leaves '{ref}' out of the code-location, and the row's notes still name "
+                       f"'{ref.partition('#')[2]}' — list it again with the new site (the union), or rewrite the "
+                       f"sentence (restate `notes`)")
 
         for field in schema.requires(verdict):
             if not after.get(field):
@@ -390,12 +443,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
         # stands for". The bounds live in ONE predicate (`Derivation.refusals`) that `Schema.state_for` also
         # asks, so the writer and the drift gate cannot come to read one rule differently (kb/Work PB315).
         if schema.derivation is not None:
-            for refusal in schema.derivation.refusals(probe, schema):
-                hint = ""
-                if refusal.code == "verdict-does-not-resolve" and schema.derivation.field not in rec:
-                    hint = (f"; the record omits '{schema.derivation.field}', which keeps the row's: write it "
-                            f"empty to withdraw the derivation this verdict can no longer stand on")
-                bad.append(f"{where}: [{refusal.code}] {refusal.message}{hint}")
+            bad += _derivation_errors(schema.derivation.refusals(probe, schema), rec, where, schema)
 
     return bad
 
@@ -439,12 +487,38 @@ def main() -> int:
         for b in bad:
             print(f"   {b}")
         return 1
+    # THE MOVES AND SPLITS (kb/Work PB5449 item 6, rule_moves.py): operations on records, checked against the catalog's
+    # text and the store as it is, applied before the batch's adjudications; each answers the view's refusal of the ids
+    # it names.
+    ops = [rec for _, _, rec in records if rule_moves.structural(rec)]
+    stored = read_store(inventory_dir(ed))
+    texts = {r["id"]: r["text"] for r in ed.rules()}
+    # Each applied batch that holds a move or a split is copied, in the same operation, to the edition's tracked moves
+    # (kb/Work PB6002, PB6020): the WITNESS LOSS audit reads a split there, never a scratch file a hand step had to copy,
+    # and each move names the read records that read its old id, which `lineage_reads.load` then reads under the new id.
+    read_slices = {}
+    if any(rule_moves.is_move(rec) for _, _, rec in records):
+        for s in lineage_reads.load(ed.year, superseded=True):
+            for rid in s.reads:
+                read_slices.setdefault(rid, []).append(s.name)
+    split_files, split_bad = rule_moves.tracked_copies(
+        [(path, [rec for p, _, rec in records if p == path]) for path in args.batches], ed.year, REPO,
+        lambda rid: read_slices.get(rid, []))
+    if bad := rule_moves.errors(ops, texts, stored, {rec.get("rule-id", "") for _, _, rec in records
+                                                     if not rule_moves.structural(rec)}) + split_bad:
+        print(f"⛔ {len(bad)} move/split violation(s) — NOTHING was written:\n")
+        for b in bad:
+            print(f"   {b}")
+        return 1
     inventory_view.refuse(ed.year, [p for p in view.problems if not (p.drifted and p.rule_id in readjudicated)
-                                    and p.rule_id not in withdrawn])
+                                    and p.rule_id not in withdrawn and p.rule_id not in rule_moves.answered(ops)])
     for rid in withdrawn.keys() & by_id.keys():
         by_id[rid].update(ed.blank())
         by_id[rid]["state"] = inventory_view.state_of(ed, by_id[rid], schema, targets)
-    records = [(path, i, rec) for path, i, rec in records if WITHDRAW not in rec]
+    applied = rule_moves.apply(ops, by_id, stored, ed.adjudicated, ed.blank())
+    for rid in applied.changed() & by_id.keys():
+        by_id[rid]["state"] = inventory_view.state_of(ed, by_id[rid], schema, targets)
+    records = [(path, i, rec) for path, i, rec in records if WITHDRAW not in rec and not rule_moves.structural(rec)]
     # THE WRITER STAMPS A CHANGE RECORD'S TARGETS (kb/Work PB5256, branch review R1-4): each `to` rule's `rule-digest` as
     # the next edition's view holds it now, the text the record is decided against, so a later change of the text under
     # that id marks the record STALE (`lineage.stale_targets`). A batch that supplies its own digests is checked, not
@@ -517,6 +591,8 @@ def main() -> int:
 
     print(f"records        : {len(records)} across {len(args.batches)} batch file(s)")
     print(f"withdrawn      : {len(withdrawn)}")
+    print(f"moved          : {len(applied.moved)}; split parents upheld {len(applied.upheld)}, opened "
+          f"{len(applied.opened)}{': ' + ', '.join(applied.opened) if applied.opened else ''}")
     for rid, why in sorted(withdrawn.items()):
         print(f"    ⓘ WITHDRAWN {rid}: {why}")
     print(f"rows changed   : {changed}")
@@ -560,6 +636,17 @@ def main() -> int:
     store = inventory_dir(ed)
     changed = write_store([rec for r in rows if (rec := record_of(r, ed.adjudicated)) is not None], store)
     print(f"\nwrote {changed} store file(s) under {store.relative_to(REPO).as_posix()}/")
+    for path, text in split_files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        print(f"wrote the tracked move/split batch {path.relative_to(REPO).as_posix()} (kb/Work PB6002, PB6020)")
+    # THE CHAINS FOLLOW THE TEXT (decision PB5448 point 7): every older edition whose change records name this edition's
+    # rules has a moved id renamed and a split parent's digest re-stamped, or the record sent to adjudication.
+    for older in (e for e in EDITIONS if ops and e.held and e.next_held == ed.year):
+        fresh, restamped, sent = rule_moves.older_restamps(read_store(inventory_dir(older)), ops, texts, applied)
+        written = write_store(fresh.values(), inventory_dir(older))
+        print(f"{older.year} change records: {len(restamped)} re-pointed or re-stamped, {len(sent)} quote carved text "
+              f"and go to adjudication (STALE){': ' + ', '.join(sent) if sent else ''}; wrote {written} file(s)")
     print(f"⛔ NOW RUN THE GATE — it is what checks that these references actually resolve:\n    {GATE}")
     return 0
 

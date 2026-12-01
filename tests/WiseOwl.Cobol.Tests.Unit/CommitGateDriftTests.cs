@@ -24,9 +24,27 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class CommitGateDriftTests
 {
-    private const string Ceiling = "54";   // §2023:9.1.13.8 item 4 — this file connector holds the maximum number of locks
+    private const string Ceiling = "54";   // §2023:9.1.13.8 GR4 — this file connector holds the maximum number of locks
 
     private static void Gate(FileConnector c, bool refusing) => c.CommitGate = refusing ? () => Ceiling : null;
+
+    /// <summary>⛔ THE KEYED ORGANIZATIONS' GATE CHAIN IS WRITTEN ONCE (kb/Work PB6434): the relative and indexed WRITE,
+    /// REWRITE and DELETE reach the holdings, the reevaluation after a rollback and the lock request only through
+    /// <c>KeyedConnector.MutationGate</c>, and the REWRITE and DELETE preamble ('49', then '43') only through
+    /// <c>KeyedConnector.AccessedRecordRefusal</c>; six copies of the chain are what let the two organizations drift. The
+    /// sweep measures something only while it still sees each organization's three verbs call the one gate.</summary>
+    [Fact]
+    public void KeyedOrganizations_AskTheOneGateChain()
+    {
+        foreach (string file in new[] { "RelativeConnector.cs", "IndexedConnector.cs" })
+        {
+            string source = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO"), file));
+            Assert.Equal(3, source.Split("MutationGate(").Length - 1);
+            Assert.Equal(2, source.Split("AccessedRecordRefusal(").Length - 1);
+            foreach (string bypass in new[] { "HoldingsGate(", "RefusedAtCommit(", "MutationOpenModeGuard(" })
+                Assert.False(source.Contains(bypass, StringComparison.Ordinal), $"{file} calls {bypass} beside the one gate chain");
+        }
+    }
 
     private static void AssertSequential(bool lineSequential)
     {

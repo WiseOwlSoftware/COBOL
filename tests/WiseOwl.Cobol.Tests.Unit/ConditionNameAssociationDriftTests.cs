@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ConditionNameAssociationDriftTests
 {
     // ⛔ SR24 e)'s class test and SR4's phrase reader live on ItemCategory (kb/Work PB391) — the ONE §2023:8.5.2
-    // class/category reader — because §2023:14.7.6 rule 4 names the SAME four classes with the same words and its
+    // class/category reader — because §2023:14.7.6 GR4 names the SAME four classes with the same words and its
     // asker, CorrespondingBinder, is outside DataBinder. Public there, so no reflection.
     private static bool ExcludedClass(DataItem d) => ItemCategory.IsIndexMessageTagObjectOrPointer(d);
 
@@ -212,7 +212,7 @@ public sealed class ConditionNameAssociationDriftTests
         var odo = new DataItem
         {
             Level = 5, CobolName = "E", ClrName = "E", Pic = Alnum(),
-            OccursSpec = new OccursSpec { Min = 1, Max = 3, DependingName = "N" },
+            OccursSpec = new OccursSpec { Min = 1, Max = 3, DependingOperand = new WrittenDataName("N") },
         };
         var g = Group("G", 1, Elem("N", new PicInfo(PicCategory.Numeric, Usage.Display, 1, 1, 0, false), 5), odo);
         Assert.Null(CheckConditionNameAssociationsPass.ConditionalVariableExclusion(g));

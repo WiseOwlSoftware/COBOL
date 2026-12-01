@@ -5,6 +5,7 @@ docs/rearchitecture/DESIGN-test-build-ci.md §3.14.1, §3.14.3, §3.14.6, §3.17
     python scripts/gate.py [--base <sha>]          # the gate, DETACHED, its output followed to the verdict
     python scripts/gate.py --await <run> [--worktree W] [--wait-s N]  # a gate's verdict, from its run dir
     python scripts/gate.py --audit-shape        # the ONE SHAPE audit: no live line names a gate mode (kb/Work PB3022)
+    python scripts/gate.py --audits-only [--base <sha>]  # the gate's audits alone (step 3's audit phase): READY's proof (kb/Work PB6401)
     (python scripts/gate.py --run <run> [--base <sha>] is the detached gate itself; never run it by hand)
 
 Called by `scripts/build-local.ps1` and `scripts/build-local.sh`, which only set the process priority.
@@ -17,10 +18,11 @@ test populations), each returning what it found and never calling back.
 
 ⛔ THE POPULATION IS THE SELECTION (owner decision 1 of PB4323, 2026-10-31; kb/Work PB4328). A change that a test can read
 runs the WHOLE population of every test target (scripts/build_targets.json, test_population.GATED_ASSEMBLIES) on this host: no plan, no tiers, no impact map, no leg
-2. The order inside each assembly is the test framework's (tests/_shared/GateLegs.cs `GateOrderer`): the test classes
+2. The order inside each assembly is the test framework's (tests/_shared/Gate/GateOrderer.cs `GateOrderer`): the test classes
 the previous run of this worktree, or the merge-group run that bounced its pull request, saw red go first, then the
 rest longest first by the committed weights file (tests/_shared/test-weights.json). Ordering changes WHEN a case runs,
-never WHETHER (owner, 2026-09-28: "order, don't skip"), and the population check proves it. CI's merge group is the
+never WHETHER (owner, 2026-09-28: "order, don't skip"), and the population check proves it; the one exception is the
+PREFLIGHT's red, which ends the gate before the population starts (owner 2026-11-16, kb/Work PB5872; step 4a below). CI's merge group is the
 first run of the merged tree, of Linux, of Release and of GitHub's runners (kb/Work/PB4323.md §5.1).
 
 ONE GATE, ONE SHAPE (owner 2026-10-11, kb/Work PB3015 Q1a, PB3022; DESIGN-test-build-ci.md §3.17.3), in this order:
@@ -39,6 +41,12 @@ ONE GATE, ONE SHAPE (owner 2026-10-11, kb/Work PB3015 Q1a, PB3022; DESIGN-test-b
      (`Host.stop_hosts`) and ends the gate RED (kb/Work PB2523, PB4326). The GnuCOBOL corpus, by the ONE rule
      scripts/external_corpus.py (kb/Work PB2611), is fetched BEFORE the slot (kb/Work PB2524);
   4. the gate slot, always after the lock, so no two gates can wait on each other in a cycle; then the solution build;
+  4a. THE PREFLIGHT (kb/Work PB5872, the owner's decision of 2026-11-16): the classes scripts/build_targets.json declares
+     whose red means a derived or pinned file is stale (a snapshot, the runtime ABI pin, a measured file), one host per
+     declaring assembly, concurrently, beside the listings (`Legs.preflight`). A red one ENDS THE GATE RED at once,
+     `RED — PREFLIGHT RED: <assembly> <case> …`, and the whole population does not run; a green one leaves step 5 to run
+     the population less its cases, which the population check reads from the preflight's own trx, so no case runs
+     twice. It needs the build, so it runs inside the slot, after the build (the slot rations the build);
   5. the gated assemblies' WHOLE populations CONCURRENTLY, each one `dotnet test --no-build` host in a scrubbed
      environment, printed through scripts/test_leg_report.py; beside them each assembly's `--list-tests` (scrubbed), and,
      only when the change touches tooling, the self-test that reads the built assemblies (`self_tests.py --built`; a red
@@ -81,13 +89,14 @@ It is GREEN only when every host is green and every population is exact.
     the suite its key names, and is checked unchanged after the hosts (`_check_generated`). A generation that fails, reads
     outside its inputs, is not deterministic or runs while the tree changes ends the gate RED before any host.
 
-Exit codes: 0 GREEN (reused or run) · 1 RED (or the build failed) · 2 NOT RUN [<cause>] (the population could not be
+Exit codes: 0 GREEN (reused or run) · 1 RED (or the build failed), or HUNG (the hang watchdog killed a test host and named
+its test: scripts/gate_watchdog.py, kb/Work PB6487) · 2 NOT RUN [<cause>] (the population could not be
 listed, the driver failed, the gate's process DIED with no verdict (`--await`, or the follower): BRANCH, the tree's own
 code; the toolchain is not toolchain.env's, or a tool's version could not be read: ENVIRONMENT; NOT_RUN_CAUSES
 classifies every cause once) · 3 BUSY (another
 gate holds this worktree's gate lock: nothing ran and nothing is red; wait for it and re-run, or `--await` its run,
 kb/Work PB3527) · 4 PENDING (`--await`: no verdict within `--wait-s`). `read_verdict` is the ONE reader of a verdict
-line's text (GREEN, BUSY, NOT RUN with its cause, or RED); enqueue.py's landing reads through it, and so does `--await`
+line's text (GREEN, BUSY, HUNG, NOT RUN with its cause, or RED); enqueue.py's landing reads through it, and so does `--await`
 for a record's exit code.
 """
 
@@ -112,13 +121,21 @@ import buildgraph  # noqa: E402  — THE targets, their keys and the one store o
 from gate_slot import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class_from_env  # noqa: E402
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
-from gate_audits import audit_shape_main  # noqa: E402
-from gate_verdict import BUSY, EXIT_BUSY, NOT_RUN_CAUSES, VERDICT, Outcome  # noqa: E402
+from gate_audits import AUDITS_VERDICT, audit_shape_main  # noqa: E402
+from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, VERDICT, Outcome  # noqa: E402
 from gate_host import BESIDE, Host, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
 from gate_reuse import Carry, PassCarry  # noqa: E402
+import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement (kb/Work PB5697)
+from test_population import UnreadableTrx, failed_texts  # noqa: E402
 from gate_generated import Generations  # noqa: E402
 from gate_legs import Legs  # noqa: E402
+import gate_watchdog  # noqa: E402  — THE hang watchdog's record (kb/Work PB6487)
+import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case (kb/Work PB4333)
+
+
+#: The cases a gate could not judge because the host ran out (kb/Work PB5697), one `<assembly>: <case>` per line.
+UNJUDGED_FILE = "unjudged.txt"
 
 
 class Gate:
@@ -138,6 +155,7 @@ class Gate:
         self.passes = PassCarry(host, run_root, say, now)
         self.generations = Generations(host, say)
         self.legs = Legs(host, say, self.generations, heartbeat, heartbeat_poll_s)
+        self.differential = gate_differential.Differ(host, say)
 
     def _base(self) -> str:
         """The change's cut point, resolved once: `--base`, else the merge base with origin/main (raises when none)."""
@@ -148,6 +166,13 @@ class Gate:
     # The verdict line and exit code are decided here, once, for every path through the gate.
     def _finish(self, out: Outcome, run: Path | None, verdict: str, detail: str, code: int) -> Outcome:
         self._join_beside(out)  # an early end (a failed build, an unlistable population) still reports work beside it
+        if out.slot is not None and out.peak_commit_bytes is None:
+            # The slot-held tree's peak commit (kb/Work PB5697): every gate's record is a measurement of the threshold the
+            # commit admission reads (host_resources.GATE_PEAK_COMMIT_BYTES). A reading Windows refuses is said, never guessed.
+            try:
+                out.peak_commit_bytes = self.host.peak_commit()
+            except OSError as e:
+                self.say(f"build-local: the peak commit was not read ({e}); the verdict stands")
         out.verdict, out.exit_code = verdict, code
         out.line = f"{VERDICT}{verdict} — {detail} ==="
         if run is not None:
@@ -163,11 +188,13 @@ class Gate:
         nothing, and a COMPOSED one ran only the part of the population its earlier runs had not passed, kb/Work PB5099; nor one
         that found a target up to date, kb/Work PB5218). A sample that cannot be written is said and never changes the verdict: the trigger reads fewer gates."""
         conformance = out.populations.get("Conformance")
-        if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.up_to_date
+        if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.carried or out.up_to_date
                 or "tests_s" not in out.timings or conformance is None):
             return
         try:
-            self.host.record_growth(run, out.timings["tests_s"], conformance.discovered)
+            # the test phase is the preflight's hosts and then the population's (kb/Work PB5872), one after the other
+            self.host.record_growth(run, round(out.timings["tests_s"] + out.timings.get("preflight_s", 0.0), 1),
+                                    conformance.discovered)
         except (OSError, ValueError, subprocess.CalledProcessError) as e:
             self.say(f"build-local: the growth sample was not recorded ({type(e).__name__}: {e}); the verdict stands")
 
@@ -405,8 +432,7 @@ class Gate:
         t = time.monotonic()
         try:
             # an unchanged self-test is REUSED (PB2914); a CHANGE_SCOPED audit reads only the change (PB5225)
-            change = (out.base, out.tree) if out.base and out.tree else None
-            reds = self.host.audits(_no_slot, lines.append, tooling, change)
+            reds = self.host.audits(_no_slot, lines.append, tooling, audit_change(out.base, out.tree))
         except Exception:
             out.audit_reds = ["AUDITS FAILED"]
             self.host.stop_hosts()
@@ -463,22 +489,98 @@ class Gate:
         # self-tests that read the BUILT assemblies (kb/Work PB2563, PB4326) run BESIDE the hosts: each only lists tests,
         # and the hosts are the gate's longest step.
         listed = self.legs.pool_listings(spawn, todo)
+        # ⭐ THE PREFLIGHT (kb/Work PB5872; owner 2026-11-16; DESIGN-test-build-ci.md §3.14.15): the declared classes whose red
+        # means a derived or pinned file is stale (scripts/build_targets.json), one host per assembly, beside the listings
+        # and before the whole population. A red one ENDS THE GATE RED here: the population does not run (the owner's
+        # decision changes "order, don't skip" for this one case). A green one leaves the population to run less its cases,
+        # which the population check reads from the preflight's own trx, so no case runs twice.
+        if pre_reds := self.legs.preflight(out, run, spawn, todo, carry):
+            for future in listed.values():   # no listing process outlives the slot
+                future.exception()
+            self._join_beside(out)
+            # the tree and keys at the end, so a re-gate at unchanged keys carries the preflight's passes (`PassCarry.carry`)
+            out.tree_end = self.host.measured_tree()
+            out.keys_end = self.passes.end_keys(out)
+            return self._finish(out, run, "RED", f"{PREFLIGHT} RED: {'; '.join(pre_reds)} — fail-fast: a derived or "
+                                f"pinned file is stale; the whole population did NOT run (preflight "
+                                f"{out.timings.get('preflight_s', 0):.1f} s; kb/Work PB5872){'; ' + '; '.join(out.reasons) if out.reasons else ''}"
+                                f" · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
+        if self.host.hosts_live.stopped_any():
+            return self._audit_red(out, run, "an audit that ran beside the preflight was RED and STOPPED its hosts: NO "
+                                   "POPULATION RAN")
+        if out.hung:   # a preflight host HUNG (kb/Work PB6487): the population would wait behind the same code
+            for future in listed.values():
+                future.exception()
+            self._join_beside(out)
+            return self._finish(out, run, HUNG, f"{self._hangs(out)} — in the {PREFLIGHT}: the whole population did NOT run"
+                                f" · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
+        preflown = {a: tuple(c) for a, c in (out.preflight.get("classes") or {}).items()}
         listings: dict[str, Counter] | None = None
         plan: dict[str, Path | None] = {asm: None for asm in todo}
-        if carry is not None:
-            # A RETRY needs the population first (what the carried passes leave is the listing less them), where a whole
-            # run joins the listings after the hosts: ~2 s each, which the retry's saved minutes repay.
+        # ⭐ THE PROGRAM DIFFERENTIAL (kb/Work PB4333; scripts/gate_differential.py; DESIGN-test-build-ci.md §3.14.13). When
+        # a pass set stands at this tree's harness key, the Conformance host's plan is DEFERRED: the other hosts start now,
+        # and in its own thread the capture (only the compiles the capture store does not hold) decides which of its cases
+        # are carried. When none stands, the capture runs BESIDE the hosts and the pass this gate records leaves the set.
+        # Anything it cannot read leaves the whole population to run.
+        asm_d = gate_differential.ASSEMBLY
+        selection: list[gate_differential.Selection] = []   # set by whichever thread made it
+        prepared: gate_differential.Prepared | None = None
+        handed = self.generations.handed(asm_d)
+        if asm_d in todo:
+            prepared = self.differential.prepare(out, self.passes.facets(str(out.toolchain)), handed)
+
+        def differential(say: Callable[[str], None]) -> gate_differential.Selection | None:
+            """The capture and the selection over Conformance's own listing (joined here: ~2 s, no file written)."""
+            try:
+                listing = listed[asm_d].result()[0]
+            except PopulationError as e:
+                say(f"build-local: program differential: Conformance could not be listed ({e}); nothing is carried")
+                return None
+            inputs = gate_differential.case_inputs(listing, prepared.manifest, prepared.blobs)
+            sel = self.differential.select(prepared, self.differential.capture(prepared, inputs, run, spawn, handed, say),
+                                           inputs, say)
+            if sel is not None:
+                selection.append(sel)
+            return sel
+
+        if carry is not None or preflown:
+            # A RETRY, and a population less the preflight's cases, needs the population first (what the carried passes
+            # and the preflight leave is the listing less them), where a whole run joins the listings after the hosts: ~2 s
+            # each, already running beside the preflight.
             try:
                 listings = self.legs.listings(listed, run)
             except PopulationError as e:
                 return self._finish(out, run, NOT_RUN_CAUSES["population"].verdict,
                                     f"the population could not be listed: {e}", 2)
-            plan = self.legs.plan(out, run, listings, carry, todo)
+            plan = self.legs.plan(out, run, listings, carry, todo, preflown)
+        if prepared is not None and prepared.passed is not None and asm_d in plan:
+            retry = plan[asm_d]
+
+            def conformance_plan() -> Path | None | object:
+                """Conformance's plan, in its host thread: its retry (or whole run) when nothing is carried, else the cases
+                neither an earlier run nor the differential passed (`Legs.plan` over the one Carry)."""
+                sel = differential(self.say)
+                if sel is None:
+                    return retry
+                merged = self._with_differential(carry, sel)
+                kept, runs = dict(out.carried), list(out.composed_from)
+                one = self.legs.plan(out, run, {asm_d: listed[asm_d].result()[0]}, merged, [asm_d], preflown)
+                out.carried, out.composed_from = {**kept, **out.carried}, runs or out.composed_from
+                if not merged.passed.get(asm_d):
+                    sel.carried.clear()   # `Legs.plan` dropped every carried pass of a host red in an earlier run
+                return one.get(asm_d, Legs.NO_HOST)
+            plan[asm_d] = conformance_plan
+        elif prepared is not None:
+            def capture_beside() -> tuple[list[str], list[str]]:
+                lines: list[str] = []
+                differential(lines.append)
+                return [], lines
+            self._beside(out, "differential_capture", capture_beside)
         if out.tooling:
             self._beside(out, "post_build_self_tests", lambda: self.host.built_self_tests(spawn))
         first = self.legs.first(out, run, self.previous_run(run))
         hosts_started = time.monotonic()
-        self.legs.run_hosts(out, run, first, spawn, hosts_started, plan)
+        out.runs += self.legs.run_hosts(out, run, first, spawn, hosts_started, plan)
         out.timings["tests_s"] = round(time.monotonic() - hosts_started, 1)
         reds = [r for r in out.runs if r.red]
         if reds:
@@ -496,13 +598,32 @@ class Gate:
         except PopulationError as e:
             return self._finish(out, run, NOT_RUN_CAUSES["population"].verdict,
                                 f"the population could not be listed: {e}", 2)
+        if selection:
+            out.differential = selection[0].record()
+            # the one Carry the population check composes: an earlier run's passes and the cases the differential carried
+            carry = self._with_differential(carry, selection[0])
         self.legs.check_populations(out, listings, run, carry, todo)
-        stale = self.generations.check_generated(out, run, [r.asm for r in out.runs])
+        hosted = {r.asm for r in out.runs} | set(preflown)   # a preflight host is handed its assembly's outputs too
+        stale = self.generations.check_generated(out, run, [a for a in GATED_ASSEMBLIES if a in hosted])
         out.timings["wall_s"] = round(time.monotonic() - started, 1)
         out.tree_end = self.host.measured_tree()  # a tree edited WHILE it was gated is never reused (`PassCarry.reusable`)
+        # ...but a TARGET whose declared inputs did not move keeps its pass (kb/Work PB4333): its key at the end tree
+        out.keys_end = self.passes.end_keys(out)  # equals its key at the start
         self.passes.record_passes(out, run, [a for a in todo if a not in stale], self.generations.outputs())
+        self.differential.record(out, selection[0] if selection else None)
         self._prune(run, out.composed_from)
         return self._verdict(out, run)
+
+    @staticmethod
+    def _with_differential(carry: Carry | None, selection: gate_differential.Selection) -> Carry:
+        """The passes this gate carries: an earlier run's at each key (`carry`, kb/Work PB5099) and, for Conformance, the
+        cases the program differential found passed at their digest (kb/Work PB4333). One Carry, so one plan and one
+        population check compose both; a host red in an earlier run still drops every carried pass of it (`Legs.plan`)."""
+        asm = gate_differential.ASSEMBLY
+        passed = {a: Counter(c) for a, c in carry.passed.items()} if carry is not None else {a: Counter() for a in GATED_ASSEMBLIES}
+        passed[asm] = passed.get(asm, Counter()) | selection.carried
+        return Carry(list(carry.runs) if carry is not None else [], passed,
+                     red_hosts=set(carry.red_hosts) if carry is not None else set())
 
     def _verdict(self, out: Outcome, run: Path) -> Outcome:
         pops = out.populations
@@ -517,17 +638,89 @@ class Gate:
         tally = " · ".join(one(a) for a in GATED_ASSEMBLIES)
         skipped = sum(p.skipped for p in pops.values())
         first = f"{len(out.first)} class(es) first" if out.first else "no class first"
-        carried = sum(p.carried for p in pops.values())
+        differential = int(out.differential.get("carried", 0)) if out.differential else 0
+        carried = sum(p.carried for p in pops.values()) - differential
+        pre = out.preflight
         detail = (f"{tally} (skipped {skipped:,})" + self.generations.detail()
+                  + (f" · {PREFLIGHT} GREEN: {sum((pre.get('cases') or {}).values()):,} case(s) of "
+                     f"{sum(len(c) for c in (pre.get('classes') or {}).values())} class(es) in "
+                     f"{out.timings.get('preflight_s', 0):.1f} s, before the population (kb/Work PB5872)"
+                     if pre.get("verdict") == "GREEN" else "")
                   + (f" · passes recorded: {', '.join(out.recorded)}" if out.recorded else "")
-                  + (f" · {carried:,} carried from run(s) {', '.join(out.composed_from)} (kb/Work PB5099)" if carried else "")
+                  + (f" · {carried:,} carried from run(s) {', '.join(out.composed_from)} (kb/Work PB5099)" if carried > 0 else "")
+                  + (f" · Conformance {differential:,} carried as byte-identical to passed cases at harness key "
+                     f"{str(out.differential.get('harness'))[:12]} (program differential, kb/Work PB4333)" if differential else "")
                   + (f" · {out.slot}" if out.slot else "")
                   + (f" · toolchain {out.toolchain}" if out.toolchain else "") + f" ({first}; run {run.name})")
-        reds = [f"{r.asm} RED" for r in out.runs if r.red]
-        problems = reds + out.reasons + [f"{a} POPULATION NOT EXACT" for a in pops if pops[a].defective]
+        # ⛔ THE HOST'S RED IS NOT A TEST RED (kb/Work PB5697; scripts/host_resources.py): a red host whose every red case
+        # shows a host-resource signature (or whose log does, when it could not run) is the host running out, so its
+        # cases are UNJUDGED: a verdict of NOT RUN [host-exhausted] when nothing else is red, and named apart from the
+        # test reds when something is. Nothing is re-run here (a flake is never retried inside the run, CLAUDE.md).
+        judged = self._host_judgement(out, run)
+        host_reds = {r.asm for r in out.runs if r.red and judged.host_is_the_hosts(r.asm)}
+        # ⛔ A HUNG HOST IS NO RED OF ITS OWN (kb/Work PB6487): the watchdog killed it, so its red and its unmeasured
+        # population are the hang's, named once by `_hangs`; every other red is still the change's.
+        hung = {r.asm for r in out.runs if r.hung}
+        reds = [f"{r.asm} RED" for r in out.runs if r.red and r.asm not in host_reds | hung]
+        # A preflight red ends the gate before the population (`_tested`); its cases are read by the population check as
+        # ran, so this keeps any path that reaches here past one from counting a failed case GREEN (kb/Work PB5872).
+        reds += [f"{PREFLIGHT} RED: {r}" for r in out.preflight.get("reasons") or []]
+        whole = judged.whole_host & host_reds
+        problems = (reds + [r for r in out.reasons if not any(r.startswith(f"{a} POPULATION ") for a in whole | hung)]
+                    + [f"{a} POPULATION NOT EXACT" for a in pops if pops[a].defective and a not in whole | hung])
+        host = self._unjudged(out, run, judged, whole)
+        hangs = f"; {self._hangs(out)}" if out.hung else ""
         if problems:
-            return self._finish(out, run, "RED", f"{'; '.join(problems)} — {detail}", 1)
+            return self._finish(out, run, "RED", f"{'; '.join(problems)}{hangs}{'; ' + host if host else ''} — {detail}", 1)
+        if out.hung:
+            return self._finish(out, run, HUNG, f"{self._hangs(out)}{'; ' + host if host else ''} — {detail}", 1)
+        if host:
+            return self._finish(out, run, NOT_RUN_CAUSES["host-exhausted"].verdict, f"{host} — {detail}", 2)
         return self._finish(out, run, "GREEN", detail, 0)
+
+    @staticmethod
+    def _hangs(out: Outcome) -> str:
+        """The verdict's words for the hosts the hang watchdog killed (kb/Work PB6487): each one's tests, idle reading and
+        stacks file, and what follows from it."""
+        named = "; ".join(gate_watchdog.Hang(**h).said() for h in out.hung)
+        return (f"{named} — a hang is no test red: the train lane attributes it only to a member whose diff touches the "
+                "code on its stacks (train_lane.py `on_hung`), and a hang in code no change touched is a main defect")
+
+    @staticmethod
+    def _host_judgement(out: Outcome, run: Path) -> host_resources.Judgement:
+        """The run's red hosts judged against the host (`host_resources.judge`): each one's failed cases' texts, whether
+        its trx accounts for its red (`PassCarry.red_explained`), and its log. A trx that cannot be read gives no texts:
+        its red stays a test red, and the population check names the file."""
+        hosts = []
+        for r in out.runs:
+            if not r.red:
+                continue
+            trx, log = run / f"{r.asm}.trx", run / f"{r.asm}.log"
+            try:
+                failures = failed_texts([trx]) if trx.is_file() else {}
+            except UnreadableTrx:
+                failures = {}
+            hosts.append(host_resources.HostEvidence(
+                r.asm, True, PassCarry.red_explained(run, r.asm), failures,
+                log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""))
+        return host_resources.judge(hosts)
+
+    @staticmethod
+    def _unjudged(out: Outcome, run: Path, judged: host_resources.Judgement, whole: set[str]) -> str:
+        """The verdict's words for the cases the host left unjudged ("" when the host did not run out), each written to
+        `<run>/unjudged.txt` and the record: the resource named, how many, the first few, and what to do."""
+        if not judged.exhausted:
+            return ""
+        out.exhausted = list(judged.resources)
+        out.unjudged = {a: list(c) for a, c in judged.unjudged.items()} | {a: ["*"] for a in whole}
+        names = [f"{a}: {c}" for a, cs in out.unjudged.items() for c in cs]
+        (run / UNJUDGED_FILE).write_text("".join(f"{n}\n" for n in names), encoding="utf-8", newline="\n")
+        some = ", ".join(n.split(": ", 1)[1] for n in names[:3])
+        hosts = f"; the whole of {', '.join(sorted(whole))} (its host could not run)" if whole else ""
+        return (f"HOST EXHAUSTED ({judged.named()}): {judged.unjudged_count():,} case(s) UNJUDGED{hosts} ({some}"
+                f"{' …' if len(names) > 3 else ''}; every one in {run.name}/{UNJUDGED_FILE}), never passed and no test "
+                "red: wait for the host (`python scripts/gate_slot.py status` shows its free commit) and gate again, "
+                "which runs only what this gate did not pass (kb/Work PB5697, PB5099)")
 
     def _record(self, out: Outcome, run: Path) -> dict:
         return {"schema": RECORD_SCHEMA, "verdict": out.verdict, "line": out.line, "exit_code": out.exit_code,
@@ -535,8 +728,9 @@ class Gate:
                 "head_tree": out.head_tree, "toolchain": out.toolchain,
                 "reused_from": out.reused_from, "reused_detail": out.reused_detail, "reasons": out.reasons,
                 "composed_from": out.composed_from, "carried": out.carried,
-                "keys": out.keys, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,
-                "generated": out.generated,
+                "keys": out.keys, "keys_end": out.keys_end, "differential": out.differential, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,
+                "generated": out.generated, "preflight": out.preflight, "hung": out.hung,
+                "exhausted": out.exhausted, "unjudged": out.unjudged, "peak_commit_bytes": out.peak_commit_bytes,
                 "slot": out.slot, "gate_class": out.gate_class, "lane": out.lane, "tooling": out.tooling, "first": out.first,
                 "runs": [vars(r) for r in out.runs], "timings": out.timings,
                 "assembly_wall_s": Legs.assembly_walls(out), "effective_concurrency": Legs.concurrency(out),
@@ -546,6 +740,44 @@ class Gate:
 
 def print_flush(line: str) -> None:
     print(line, flush=True)
+
+
+def audit_change(base: str | None, tree: str | None) -> tuple[str, str] | None:
+    """What a CHANGE_SCOPED audit reads (kb/Work PB5225): the (base, measured tree) pair, or None (everything) when either
+    is unknown. The one derivation the gate's audit phase (`Gate._audits`) and the audits-only run (`audits_only`) share."""
+    return (base, tree) if base and tree else None
+
+
+def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print_flush) -> int:
+    """⛔ THE GATE'S AUDITS AND NOTHING ELSE (kb/Work PB6401; DESIGN-orchestrator-loop.md section 17.7): the audit phase of
+    the gate exactly as `Gate._gate` runs it — the same base (`--base`, else the merge base with origin/main), the same
+    measured tree and lane (`Host.lane`: SELF-TESTS only when the change touches tooling), the same change scope
+    (`audit_change`) and the same `Host.audits` (gate_audits.AUDITS through `Host.audit_commands`, its prerequisites, the
+    first red stopping the rest) — with no lock, run directory, slot, build or test host, and no record a landing reads:
+    it proves nothing a gate proves but the audits. An implementer runs it GREEN before READY (cobol-implementer.md step
+    8), and `train.py build` runs it on the merged train before the gate, so an audit red, which names its path, drops the
+    member that introduced the path instead of costing a gate and a bisection. Prints each audit's block and the gate's
+    `=== <AUDIT>: RED` lines, then one verdict line (AUDITS_VERDICT); exit 0 GREEN, 1 RED."""
+    tree = host.measured_tree()
+    try:
+        base = base or host.default_base()
+    except Exception:  # noqa: BLE001 — no base: the full lane, exactly as the gate decides it (`Gate.run`)
+        base = None
+    lane = host.lane(base, tree)
+    say(f"gate audits: {lane.name} lane (scripts/lane_classification.py) — {lane.reason}")
+    lines: list[str] = []
+    t = time.monotonic()
+    reds = host.audits(_no_slot, lines.append, lane.tooling, audit_change(base, tree))
+    for line in lines:
+        say(line)
+    scope = f"the gate's {len(host.audit_commands(lane.tooling))} audit(s) ({lane.name} lane, base {(base or 'none')[:12]})"
+    secs = time.monotonic() - t
+    if reds:
+        say(f"{AUDITS_VERDICT}RED — {'; '.join(reds)} — {scope} in {secs:.1f}s; fix it before READY: the train's gate "
+            f"would be RED on it ===")
+        return 1
+    say(f"{AUDITS_VERDICT}GREEN — {scope} in {secs:.1f}s; the whole population did NOT run ===")
+    return 0
 
 
 def rederive_main(run: Path, dry_run: bool) -> int:
@@ -610,7 +842,12 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="--rederive: say what it proves and write nothing")
     ap.add_argument("--audit-shape", action="store_true", help="the ONE SHAPE audit: no live line names a gate mode "
                     "(kb/Work PB3022)")
+    ap.add_argument("--audits-only", action="store_true", help="the gate's audits and nothing else, on this worktree "
+                    "(its audit phase, lane and change scope; no slot, build, test host or record): GREEN before an "
+                    "implementer's READY, and the train's pre-check (kb/Work PB6401)")
     args = ap.parse_args()
+    if args.audits_only:
+        return audits_only(Host(), args.base)
     if args.audit_shape:
         return audit_shape_main()
     if args.rederive:

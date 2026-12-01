@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 // `CLASS-ID. C INHERITS FROM BASE`, `USAGE OBJECT REFERENCE BASE` and `FACTORY OF BASE` name these types with no
 // special case in the emitter. Emitted code lives in the global namespace and imports WiseOwl.Cobol.Runtime, so a
 // compilation group that DEFINES its own class BASE shadows these (a global-namespace type wins over a using-
-// imported one) — the same precedence OoClassTable.Find gives a group definition over the standard class.
+// imported one) — the same precedence the symbol table's class names (ObjectClassNames) give a group definition over the standard class.
 //
 // ⛔ BASE AND __FACTORY_BASE ARE CONCRETE, AND __FACTORY_BASE HAS THE SAME __Instance SINGLETON EVERY GENERATED
 // FACTORY HAS (kb/Work PB2489). §2023:16.2.1.2 GR1 makes New on BASE's own factory create "an object" — an instance of
@@ -135,7 +135,7 @@ public class __FACTORY_BASE : CobolObject
 /// "The number of invocation parameters shall be equal"), without a RETURNING item (rule 1: "if there is a returning item
 /// in the invoked method …"), or whose RETURNING item a SET cannot receive the method's returning item into (rule 6) does
 /// not match: the search goes on up the chain and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6), exactly as for a
-/// method written in COBOL — it used to raise EC-OO-UNIVERSAL, which §2023:14.9.23.4 GR7 c) reserves for a BOUND method.
+/// method written in COBOL — it used to raise EC-OO-UNIVERSAL, which §2023:14.9.23.4 GR7c reserves for a BOUND method.
 /// Rule 6 is the §2023:14.9.39.3 table over the two descriptions (kb/Work PB2463): an ACTIVE-CLASS sender's class is "the
 /// class containing the data item" (SR12 b) 2.), here the standard class BASE, so New and FactoryObject match a
 /// universal receiving item, one described with BASE (FACTORY OF BASE for FactoryObject) and an ACTIVE-CLASS one of the

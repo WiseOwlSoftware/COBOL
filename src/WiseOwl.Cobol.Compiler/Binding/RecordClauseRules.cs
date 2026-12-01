@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>What a §2023:13.18.43.3 syntax rule is stated ABOUT — the axis the subclause's rules divide on, and the
 /// reason this is an enum rather than a boolean: adding the next kind of subject (SR6's DEPENDING operand) is a
@@ -26,7 +26,7 @@ internal enum RecordRuleSubject
 
 /// <summary>ONE subject of a §2023:13.18.43.3 syntax rule, as the screen sees it: the clause alone
 /// (<paramref name="Record"/> null, the sizes meaningless), one record description entry with its
-/// §2023:13.18.43.4 GR8 a) / GR8 b) byte counts already computed, or the DEPENDING phrase's data-name-1.</summary>
+/// §2023:13.18.43.4 GR8a / GR8 b) byte counts already computed, or the DEPENDING phrase's data-name-1.</summary>
 /// <param name="Record">The record description entry, or null when the subject is not a record description.</param>
 /// <param name="MinBytes">GR8 a) — the sum with every occurs-depending table at its MINIMUM occurrences.</param>
 /// <param name="MaxBytes">GR8 b) — the same sum with every such table at its MAXIMUM occurrences.</param>
@@ -55,7 +55,7 @@ internal readonly record struct RecordClauseSubject(DataItem? Record, int MinByt
 /// drifted clause number turns a test red instead of shipping (CLAUDE.md rule 1).</param>
 /// <param name="Format">The §2023:13.18.43.2 general format the rule is printed under. §2023:13.18.43.3 heads its rules
 /// FORMAT 1 / FORMAT 2 / FORMAT 3, so this column is the standard's own, not an invention — and it is a SCALAR
-/// here, unlike <c>FileControlKeyRules.ScreenedOn</c>, because every rule in this subclause is stated inside the
+/// here, unlike <see cref="FileControlKeyRule.ScreenedOn"/>, because every rule in this subclause is stated inside the
 /// format it screens; the subclause states no rule about a clause written where its format does not apply.</param>
 /// <param name="Subject">What the rule speaks about (see <see cref="RecordRuleSubject"/>).</param>
 /// <param name="Since">The first edition (<see cref="EditionContext.DialectLevel"/>: 85, 2002, 2014 or 2023) whose text carries the rule.
@@ -111,7 +111,7 @@ internal sealed record RecordClauseRule(
 /// NOTHING checked them. Six of the subclause's nine syntax rules had no enforcement site anywhere in the
 /// compiler: <c>FD F RECORD IS VARYING IN SIZE FROM 20 TO 5 DEPENDING ON L.</c> — an SR5 violation written in
 /// two adjacent literals — compiled clean at every edition, and the program learned about it only as an I-O
-/// status '44' on the first WRITE, which is §2023:13.18.43.4 GR14 a)'s runtime CONSEQUENCE and not the clause's
+/// status '44' on the first WRITE, which is §2023:13.18.43.4 GR14a's runtime CONSEQUENCE and not the clause's
 /// diagnosis. The same held for a record description that does not fit the clause it is written under
 /// (SR3/SR4). Those are syntax rules of the ENTRY: the entry violates them whether or not any statement
 /// references the file, exactly as PB699 established for the file control entry's key clauses.</para>
@@ -151,7 +151,7 @@ internal sealed record RecordClauseRule(
 /// LEXICAL permission, not a check: it is discharged by the grammar admitting both words in
 /// <c>CobolData.g4 recordClause</c>, with BYTES carried as the §2023:8.10 context-sensitive word it is.</item>
 /// <item><b>SR7 and SR8</b> ("Integer-2 / integer-4 shall be greater than or equal to zero") are discharged by
-/// the GENERAL FORMAT, and a row asserting them would be a dead lookup. §2023:5.5 1) makes every <c>integer-n</c> "a
+/// the GENERAL FORMAT, and a row asserting them would be a dead lookup. §2023:5.5 SR1 makes every <c>integer-n</c> "a
 /// fixed-point integer literal that shall be unsigned and nonzero unless otherwise specified in the associated
 /// rules", the format writes integer-2 and integer-4 as the grammar's unsigned <c>integerLiteral</c>, so a
 /// negative operand cannot be written; SR7/SR8 are the express override of the NONZERO half, and what they
@@ -160,25 +160,27 @@ internal sealed record RecordClauseRule(
 /// </summary>
 internal static class RecordClauseRules
 {
-    /// <summary>Every RECORD clause size syntax rule this compiler screens. ⛔ Order is significant only in that
-    /// a clause-level row is stated before the record-level rows it can make vacuous: an inverted range (SR5/SR9)
-    /// is reported once about the clause, and the record rows below still fire independently, because a record
-    /// that also fails SR4 fails it against a bound the program wrote and can act on.</summary>
     /// <summary>The whole of §2023:13.18.43.3 SR4, as the standard prints it — quoted ONCE and shipped by BOTH of
     /// its rows. The rule has two OBLIGATIONS and therefore two rows, but it is ONE sentence and the reader
     /// needs all of it to see which half was broken; the same sentence spelled into two message expressions
     /// is one rule written down twice, and the second copy is the one that would not be corrected.</summary>
-    private const string Sr4Sentence =
+    private static string Sr4Sentence(EditionContext edition) => edition.Edition.Cite(
+        "record descriptions for the file must not describe records which contain a lesser number of character positions than "
+        + "that specified by integer-2 nor records which contain a greater number of character positions than that specified by integer-3",
         "record descriptions for the file shall describe neither records that contain a lesser number of "
         + "bytes than that specified by integer-2 nor records that contain a greater number of bytes than "
-        + "that specified by integer-3";
+        + "that specified by integer-3");
 
     /// <summary>The whole of §2023:13.18.43.3 SR6, shipped by its three rows for the reason <see cref="Sr4Sentence"/>
     /// is shipped by SR4's two.</summary>
     private static string Sr6Sentence(EditionContext edition) =>
-        "data-name-1 shall describe an elementary unsigned integer in the "
-        + (edition.DialectLevel < 2002 ? "working-storage or linkage section" : "working-storage, local-storage, or linkage section");
+        edition.Edition.Cite("data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section",
+            "data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section");
 
+    /// <summary>Every RECORD clause size syntax rule this compiler screens. ⛔ Order is significant only in that
+    /// a clause-level row is stated before the record-level rows it can make vacuous: an inverted range (SR5/SR9)
+    /// is reported once about the clause, and the record rows below still fire independently, because a record
+    /// that also fails SR4 fails it against a bound the program wrote and can act on.</summary>
     private static readonly RecordClauseRule[] Rules =
     [
         // ── FORMAT 1 (fixed-length) ──────────────────────────────────────────────────────────────────────────
@@ -189,9 +191,9 @@ internal static class RecordClauseRules
             "No record description entry for the file may specify a number of bytes greater than integer-1",
             RecordClauseFormat.Fixed, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Upper is { } n && s.MaxBytes > n,
-            (f, c, s, _) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, but the RECORD "
+            (f, c, s, ed) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, but the RECORD "
                 + $"clause states {c.UpperName} = {c.Upper}; no record description entry for the file may specify "
-                + "a number of bytes greater than integer-1",
+                + ed.Edition.Cite("a number of character positions greater than integer-1", "a number of bytes greater than integer-1"),
             DiagnosticCatalog.RecordClauseDescriptionSize)
             { Of1985 = new("VII.3.8.3", 1, "No record description entry for the file may specify a number of character positions greater than integer-1") },
 
@@ -214,9 +216,9 @@ internal static class RecordClauseRules
             "shall describe neither records that contain a lesser number of bytes than that specified by integer-2",
             RecordClauseFormat.Varying, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Lower is { } lo && s.MinBytes < lo,
-            (f, c, s, _) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, which is fewer "
+            (f, c, s, ed) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, which is fewer "
                 + $"than the {c.LowerName} = {c.Lower} its RECORD IS VARYING IN SIZE clause states; "
-                + Sr4Sentence,
+                + Sr4Sentence(ed),
             DiagnosticCatalog.RecordClauseDescriptionSize)
             { Of1985 = new("VII.3.8.3", 2, "must not describe records which contain a lesser number of character positions than that specified by integer-2") },
 
@@ -226,16 +228,16 @@ internal static class RecordClauseRules
             "nor records that contain a greater number of bytes than that specified by integer-3",
             RecordClauseFormat.Varying, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Upper is { } hi && s.MaxBytes > hi,
-            (f, c, s, _) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, which is more "
+            (f, c, s, ed) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, which is more "
                 + $"than the {c.UpperName} = {c.Upper} its RECORD IS VARYING IN SIZE clause states; "
-                + Sr4Sentence,
+                + Sr4Sentence(ed),
             DiagnosticCatalog.RecordClauseDescriptionSize)
             { Of1985 = new("VII.3.8.3", 2, "nor records which contain a greater number of character positions than that specified by integer-3") },
 
         // SR6 — "Data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or
         // linkage section" (kb/Work PB858). ⛔ THREE OBLIGATIONS, THREE ROWS, for the reason SR4 is two: a rule read
         // as one predicate ships with an arm silent. The integer arm asks only of an elementary item (a group has no
-        // numeric description to judge, and the elementary row has already named it). "Integer" is §2023:5.5 2) b) 2.'s
+        // numeric description to judge, and the elementary row has already named it). "Integer" is §2023:5.5 SR2b 2.'s
         // "a fixed-point numeric data item … whose description does not include any digit positions to the right of
         // the radix point" — PicInfo.IsIntegerDescription, so a trailing-P PIC 99P (§2023:13.18.40.4 GR14) IS one; where
         // the standard bars the symbol P it says so (§2023:12.4.5.13.3 SR2). "Unsigned" is no S.
@@ -331,7 +333,7 @@ internal static class RecordClauseRules
             // (FileModel.MinRecordSize). Skipping these records made SR3 and SR4 vacuous for exactly the descriptions
             // that can overflow them: `RECORD CONTAINS 20` over two unbounded dynamic members compiled clean and its
             // records read back mis-split. (A dynamic-capacity table cannot be in a record at all — COBOL1526,
-            // §2023:8.5.1.9.1 3) — so it needs no exclusion.)
+            // §2023:8.5.1.9.1 SR3 — so it needs no exclusion.)
             var subject = new RecordClauseSubject(record, FileModel.MinRecordSize(record), FileModel.MaxRecordSize(record));
             foreach (var rule in Rules)
             {

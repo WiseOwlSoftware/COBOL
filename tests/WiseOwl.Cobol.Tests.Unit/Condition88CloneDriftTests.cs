@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections;
 using System.Reflection;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>A level-88 condition-name is COPIED onto a different conditional variable in two places — a TYPEDEF
 /// clone (ISO §2023:13.18.58.4 GR1, "<i>the condition-names are part of the type</i>") and a SAME AS copy
 /// (§2023:13.18.49.4 GR2a) — and the copier used to be a hand-written field list at the call site. It copied the
-/// VALUE set and nothing else, so a clone silently lost the <c>IN alphabet-name-1</c> phrase: §2023:14.7.8 rule 2's
+/// VALUE set and nothing else, so a clone silently lost the <c>IN alphabet-name-1</c> phrase: §2023:14.7.8 GR2's
 /// collating sequence reverted to the program default, and every THRU range the clone tested could answer
 /// differently from the template's. That is a SILENT WRONG ANSWER produced by a field being ADDED to the model
 /// and not to the copier — the failure this class exists to make loud.</para>
@@ -50,7 +50,7 @@ public sealed class Condition88CloneDriftTests
         {
             Name = "CN-DRIFT",
             Parent = template,
-            Alphabet = "DRIFT-ALPHABET",
+            Collation = new RangeCollationId("DRIFT-ALPHABET", RangeCollationSequence.Own, 7),
             FalseValue = "\"DRIFT-FALSE\"",
         };
         src.Values.Add(("\"LO\"", "\"HI\""));
@@ -60,7 +60,7 @@ public sealed class Condition88CloneDriftTests
 
         Assert.Same(clone, copy.Parent);
         Assert.Equal(src.Name, copy.Name);
-        Assert.Equal(src.Alphabet, copy.Alphabet);
+        Assert.Same(src.Collation, copy.Collation);   // the identity, which the backend finds the carrier by
         Assert.Equal(src.FalseValue, copy.FalseValue);
         Assert.Equal(src.Values, copy.Values);
         Assert.NotSame(src.Values, copy.Values);   // the clone owns its list — a shared one is a later aliasing bug
@@ -88,6 +88,18 @@ public sealed class Condition88CloneDriftTests
                 // constructor so the check does not depend on the element type's spelling.
                 var elem = p.PropertyType.GetGenericArguments()[0];
                 list.Add(Activator.CreateInstance(elem, "REFLECT-LOW", "REFLECT-HIGH"));
+                populated.Add(p.Name);
+            }
+            else if (p.CanWrite && p.PropertyType == typeof(RangeCollationId))
+            {
+                // The IN phrase's collating sequence (§2023:13.18.63.2 formats 3 and 5): any carrier's identity.
+                p.SetValue(src, new RangeCollationId("REFLECT-ALPHABET", RangeCollationSequence.Own, 7));
+                populated.Add(p.Name);
+            }
+            else if (p.CanWrite && p.PropertyType == typeof(WiseOwl.Cobol.Editions.DiagnosticCursor))
+            {
+                // A position (the entry's DeclaredAt, docs/rearchitecture/DESIGN-listing.md section 6.6): any set one.
+                p.SetValue(src, new WiseOwl.Cobol.Editions.DiagnosticCursor(7, 11));
                 populated.Add(p.Name);
             }
             else if (p.CanWrite)

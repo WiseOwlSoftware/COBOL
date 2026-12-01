@@ -5,14 +5,14 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB5612 (VCR row 7.80).  §2002:14.8.36.3 GR8a (cite.py --check): "If the file referenced by file-name-2 is in an
+      *> kb/Work PB5612 (VCR row 7.133).  §2002:14.8.36.3 GR8a (cite.py --check): "If the file referenced by file-name-2 is in an
       *> open mode when this phase commences, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the
       *> results of the execution of the SORT statement are undefined."  Here the SORT names G-OUT, GIVING file of phase c),
       *> open (GR8c says the same).  EC-SORT-MERGE-FILE-OPEN is Fatal (Table 14) and checking is on, so the fatal exception
-      *> procedure decides (§2002:14.5.12.1.2 2), cite.py --check): "If execution of the declarative completes normally the
+      *> procedure decides (§2002:14.5.12.1.2 item 2, cite.py --check): "If execution of the declarative completes normally the
       *> execution of the run unit is terminated abnormally"; the 2002 text has no item for a SORT or MERGE statement.
       *> Expected: "DECL=EC-SORT-MERGE-FILE-OPEN", then the run unit ends: "AFTER-SORT" is never displayed (a compiler that
-      *> continues after the declarative, the 2023 reading of §2023:14.6.13.1.3 2), prints it).
+      *> continues after the declarative, the 2023 reading of §2023:14.6.13.1.3 GR2, prints it).
       >>TURN EC-SORT-MERGE-FILE-OPEN CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5612SFO2.

@@ -30,37 +30,35 @@ public sealed record TurnEvent(int Line, IReadOnlyList<(string Ec, string? File)
 /// </summary>
 public static class TurnDirectiveProcessor
 {
-    /// <summary>Process <paramref name="text"/>: collect the TURN events, blank the directive lines. At
+    /// <summary>Process <paramref name="lines"/>: collect the TURN events, blank the directive lines. At
     /// <paramref name="dialectLevel"/> &lt; 2002 a <c>&gt;&gt;TURN</c> is the four-compilers diagnostic (the EC
     /// model is 2002+ — CONDITIONS_EXCEPTIONS_DESIGN per-edition gating), never silently ignored.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text (§2023:7.3.20 / §2023:7.3.22), replayed
     /// over this stage's events so a POP revokes the toggles written since its PUSH (kb/Work PB941).</para>
-    public static (string Text, DirectiveTimeline<TurnEvent> Events) Process(
-        string text, int dialectLevel, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
+    public static DirectiveTimeline<TurnEvent> Process(
+        DirectiveLines lines, int dialectLevel, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
         IReadOnlyList<DirectiveStackOp>? stackOps = null)
     {
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, DirectiveTimeline<TurnEvent>.Empty);
-        var lines = text.Split('\n');
+        if (!lines.Any) return DirectiveTimeline<TurnEvent>.Empty;
         var events = new DirectiveEventLog<TurnEvent>();
-        for (int i = 0; i < lines.Length; i++)
+        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: the indicator's optional
+        // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's.
+        foreach (var line in lines.Of("TURN"))
         {
-            // The ONE compiler-directive line parse (kb/Work PB794): the indicator's optional space (§2023:7.3.3 SR5)
-            // and the trailing inline comment (SR3/SR4) are its rules, not this stage's.
-            if (!CompilerDirectiveLine.TryParse(lines[i], "TURN", out string operand)) continue;
-
-            int at = CompilerDirectiveLine.IndicatorIndex(lines[i]);
-            var loc = lineMap?.Locate(i + 1, at, sourcePath) ?? new SourceLocation(sourcePath, 0, i, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
+            string operand = line.Parsed.Operand;
+            int at = line.Column;
+            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
             // The introduction gate fired at the ONE directive-recognition point (CompilerDirectiveCatalog,
             // from the turn-directive-2002 row) — this stage ran its own `if (dialectLevel < 2002)` with a
             // BESPOKE COBOL0875 until kb/Work PB725 reconciled the three mechanisms onto the registry's
             // COBOL0900. COBOL0875 is RETIRED; never reallocate it. dialectLevel survives here because
             // ParseTurn passes it to the §2023:8.3.2.1 word-length rule and to the exception-name edition window
             // (§2023:14.6.13.1, ExceptionNameRule.Window), different rules.
-            if (ParseTurn(operand, i + 1, dialectLevel, diagnostics, loc) is { } ev)
-                events.Add(Constructs.TurnDirective2002, i + 1, ev);
-            lines[i] = "";   // blank, never delete — line-count preserving (H3)
+            if (ParseTurn(operand, line.Line, dialectLevel, diagnostics, loc) is { } ev)
+                events.Add(Constructs.TurnDirective2002, line.Line, ev);
+            lines.Consume(line);   // blank, never delete — line-count preserving (H3)
         }
-        return (string.Join('\n', lines), events.ToTimeline(stackOps ?? []));
+        return events.ToTimeline(stackOps ?? []);
     }
 
     /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;TURN</c> operand — what ISO §2023:7.2.1 asks of a directive line in an
@@ -79,6 +77,15 @@ public static class TurnDirectiveProcessor
         var words = body.SplitSpaces();
         var names = new List<(string Ec, string? File)>();
         var seen = new HashSet<string>(CobolNames.Comparer);
+        // ⛔ What "twice" means is the edition's (VCR 7.126): 2002 SR3 and 2014 SR3 refuse an exception-NAME written more than
+        // once in a directive, whatever file-names follow it (SR4 then refuses a file-name repeated for one exception
+        // condition, which the pair set above keeps); 2023 SR3 refuses only a repeated exception-name/file-name COMBINATION.
+        var edition = EditionInfo.Of(dialectLevel);
+        // Below COBOL-2002 the directive itself is the refusal (COBOL0900): what its rules say of a name it carries adds no
+        // second diagnostic there (the repetition rules and the per-name edition window alike; kb/Work PB6175).
+        bool directiveExists = ConstructRegistry.IsAvailable(edition, Constructs.TurnDirective2002);
+        bool nameAloneIsUnique = !DialectBehaviors.IsActive(DialectBehavior.TurnDirectiveRepeatsOnlyNameFileCombination, dialectLevel);
+        var seenNames = new HashSet<string>(CobolNames.Comparer);
         bool? on = null;
         bool withLocation = false;
         int checkingEnd = -1;   // the index just past the last word the CHECKING phrase consumed
@@ -88,8 +95,8 @@ public static class TurnDirectiveProcessor
         // fact that found it). One check per operand word, exception-names and file-names alike.
         void CheckWord(string w)
         {
-            foreach (var (code, violation) in Common.CobolWordRule.DirectiveWordViolations(w, dialectLevel))
-                diagnostics.ReportError(code, violation, loc, default);
+            foreach (var (code, violation, flag) in Common.CobolWordRule.DirectiveWordViolations(w, dialectLevel))
+                diagnostics.Report(code, DiagnosticSeverity.Error, violation, loc, default, flag);
         }
 
         int k = 0;
@@ -97,6 +104,7 @@ public static class TurnDirectiveProcessor
         EcInfo currentInfo = default;
         bool currentEcResolved = false;
         bool currentEcHasFiles = false;
+        bool currentEcRepeated = false;   // the name repeats an earlier one: reported once, so its pairs are not reported again
         bool anyUnresolved = false;   // a name SR2 refused: already reported, so an empty `names` is not also "malformed"
         void Flush()
         {
@@ -105,13 +113,18 @@ public static class TurnDirectiveProcessor
             currentEc = null;
             currentEcResolved = false;
             currentEcHasFiles = false;
+            currentEcRepeated = false;
         }
         void AddPair(string ec, string? file)
         {
             if (!seen.Add(ec + "|" + (file ?? "")))
-                diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
-                    $">>TURN: the exception-name/file-name combination '{ec}{(file is null ? "" : " " + file)}' is "
-                    + "specified more than once in this directive (ISO §2023:7.3.25.3 SR3)", loc, default);
+            {
+                if (!currentEcRepeated && directiveExists)
+                    diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
+                        $">>TURN: the exception-name/file-name combination '{ec}{(file is null ? "" : " " + file)}' is "
+                        + $"specified more than once in this directive ({edition.CiteRuleFrom2002("§2002:7.2.19.2 SR4", "§2023:7.3.25.3 SR3", "§2014:7.3.20.2 SR4")})",
+                        loc, default);
+            }
             else if (currentEcResolved)   // the catalog's canonical spelling: the binder's fold matches on it
                 names.Add((currentInfo.Name, file is null ? null : CobolNames.UpperFold(file)));
         }
@@ -129,8 +142,7 @@ public static class TurnDirectiveProcessor
                 diagnostics.ReportError(unknown.Descriptor.Code, unknown.Message, loc, default);
                 return false;
             }
-            if (ConstructRegistry.IsAvailable(new EditionInfo(dialectLevel, false), Constructs.TurnDirective2002)
-                && ExceptionNameRule.Window(currentInfo, dialectLevel, ">>TURN") is { } later)
+            if (directiveExists && ExceptionNameRule.Window(currentInfo, dialectLevel, ">>TURN") is { } later)
             {
                 diagnostics.ReportError(later.Descriptor.Code, later.Message, loc, default);
                 return false;
@@ -174,6 +186,14 @@ public static class TurnDirectiveProcessor
                 Flush();
                 CheckWord(w);
                 currentEc = w;
+                if (nameAloneIsUnique && !seenNames.Add(w))
+                {
+                    currentEcRepeated = true;
+                    if (directiveExists)
+                        diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
+                            $">>TURN: the exception-name '{w}' is specified more than once in this directive "
+                            + $"({edition.CiteRuleFrom2002("§2002:7.2.19.2 SR3", "§2023:7.3.25.3 SR3", "§2014:7.3.20.2 SR3")})", loc, default);
+                }
                 currentEcResolved = ResolveName(w);
                 anyUnresolved |= !currentEcResolved;
             }
@@ -186,8 +206,8 @@ public static class TurnDirectiveProcessor
                 {
                     diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.TurnDirectiveMalformed.Code,
                         $">>TURN: '{w}' duplicates a compiler-directive word, so it is interpreted as that directive "
-                        + "word and not as file-name-1, and the directive matches no format (ISO "
-                        + $"{CompilerDirectiveWords.Citation(dialectLevel, CompilerDirectiveWords.Site.TurnFileName)}; "
+                        + "word and not as file-name-1, and the directive matches no format ("
+                        + $"{EditionInfo.Designated(CompilerDirectiveWords.Citation(dialectLevel, CompilerDirectiveWords.Site.TurnFileName))}; "
                         + $"{CompilerDirectiveWords.TableCitation(dialectLevel)})",
                         loc, default);
                     return null;

@@ -20,6 +20,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))  #
 from standard_streams import ensure_utf8  # noqa: E402
 from test_population import GATED_ASSEMBLIES  # noqa: E402  (the gate writes one `<assembly>.trx` per entry)
 T = HERE / 'templates'
+AGENTS = HERE.parents[1] / 'agents'   # .claude/agents: the implementer's standing rules (PB6357 item 4)
 POINTER = 'MANDATORY-PRACTICES.md'
 
 # Every brief that lands a branch: PB3023 — the ONE landing step is `enqueue.py land` (no lander, no hand pull request), and
@@ -49,7 +50,7 @@ BRIEFS = {
                           r'YOUR SCRATCH DIRECTORY is the one your prompt names \(MANDATORY-PRACTICES P16',
                           FIX_GATE_PRACTICE, FIX_GATE_ENV],  # PB4888 (I12)
     # I11: the report records the exception-path tests, so the reviewer has one place to read them
-    'implementer-report-template.md': [r'## Owner test requirement \(MANDATORY-PRACTICES I11\)'],
+    'implementer-report-template.md': [r'## Owner test requirement \(MANDATORY-PRACTICES I11\)', r'READY'],
     # the lanes MANDATORY-PRACTICES I10 does not review name themselves at the landing (enqueue.py UNREVIEWED_LANES)
     'golden-lane-brief.md': [r'claude-skills', POINTER, r'build-local\.ps1 -Priority BelowNormal', *LANDS,
                              r'enqueue\.py land <your branch> --lane golden',
@@ -70,30 +71,31 @@ BRIEFS = {
     # this spec and deleted, so the patterns they carried are carried here: a practice the fold dropped is RED, never silent (O1).
     # P4: the stamped handoff (kb/Work/PB1698) — STATUS.md names the commit it describes; a resumer reads the delta.
     # PB1721: the gate is the ORDERED gate — `build-local.ps1 -Priority BelowNormal`; PB4328: the whole population; PB3022: one shape.
-    'dispatch-spec-implementer.md': [r'claude-skills', POINTER, r'BelowNormal', r'build-local\.ps1 -Priority BelowNormal', r'\{global_stop\}', r'\{stop_file\}',
+    'dispatch-spec-implementer.md': [r'claude-skills', POINTER, r'\{global_stop\}', r'\{stop_file\}',
                                      r'\{reports\}',  # PB2980: the report goes in coord.reports_dir(), never the wave's scratch
                                      r'WRITE THE REPORT WITH THE Write TOOL',  # PB4900: a shell write outside the worktree is refused
                                      TEMPLATE_SCRATCH,  # PB4466: the agent's own directory, written to and nowhere else
-                                     r'until grep -q', r'where\.py', r'orient\.py', r'semgrep/verify\.py', r'cite\.py --check',
+                                     r'where\.py', r'orient\.py', r'\{orient\}',  # PB6357 item 4: the planner-computed orientation
                                      r'Turn cap \{turn_cap\}',  # PB3701: read from the agent's maxTurns, never typed
-                                     r'code site', r'build-local/<run>/Conformance\.trx', r'drift_rules\.py', r'STATUS-AT:',
-                                     r'status_delta\.py',
-                                     # PB1721: the ordered gate, blocked on its own verdict line
-                                     r'BUILD-LOCAL GATE: ', r'BUILD-LOCAL GATE: GREEN',
-                                     # carried from the folded briefs: the checkpoint's staged-conflict assertion and
-                                     # tracked-STATUS.md drop, the stash ban, the re-probe, the sibling sweep, the
-                                     # register's verdict batch and back-link, the diagnostic catalog
-                                     r'git grep --cached', r'git reset -q -- STATUS\.md', r'git stash', r'RE-PROBE FIRST',
-                                     r'SIBLING SWEEP', r'record_verdicts\.py', r'closes_rows', r'DiagnosticCatalog',
-                                     # PB1732 (I8): the LINUX GATE paragraph, rendered by host_io (PB3381:
-                                     # make_dispatch_specs.LINUX_GATE; a rendered spec carries linux-gate.sh)
-                                     r'\{linux_gate\}', r'FIX WHAT YOU FIND',  # I9
-                                     r'LSP DIAGNOSTICS',  # P13: act on the language server's diagnostics
-                                     r'BRANCH REVIEW \(MANDATORY-PRACTICES I10',  # PB3027: reviewed on the branch
-                                     # I11: the owner's SORT and file I/O exception-path test rule (2026-10-17), as a
-                                     # POINTER to its one home (the I11 row), never a second case list
-                                     r'SORT AND FILE I/O TESTS \(MANDATORY-PRACTICES I11', r'the I11 row of',
-                                     r'the WHOLE population of every test target \(`scripts/build_targets\.json`\)'],  # PB4328, PB5230: the done-state
+                                     r'\{linux_gate\}',
+                                     # PB6357 item 1: the implementer runs no whole-population gate; it reports READY for a train
+                                     r'THE GATE IS A TRAIN\'S, NOT YOURS', r'report `READY`',
+                                     # PB6357 item 4: the standing rules live ONCE, in the agent definition
+                                     r'\.claude/agents/cobol-implementer\.md'],
+    # PB6357 item 4: the implementer's STANDING rules, stated once in its agent definition (a rendered spec carries only the group's own)
+    'cobol-implementer.md': [r'claude-skills', POINTER, r'until grep -q', r'drift_rules\.py', r'semgrep/verify\.py', r'cite\.py --check',
+                             r'code site', r'Conformance\.trx', r'STATUS-AT:', r'status_delta\.py',
+                             # the checkpoint's staged-conflict assertion and tracked-STATUS.md drop, the stash ban, the re-probe, the
+                             # sibling sweep, the register's verdict batch and back-link, the diagnostic catalog
+                             r'git grep --cached', r'git reset -q -- STATUS\.md', r'git stash', r'RE-PROBE FIRST',
+                             r'SIBLING SWEEP', r'record_verdicts\.py', r'closes_rows', r'DiagnosticCatalog',
+                             r'FIX WHAT YOU FIND',  # I9
+                             r'LSP',  # P13: act on the language server's diagnostics
+                             r'MANDATORY-PRACTICES I10',  # PB3027: reviewed on the branch (or on the train that carries it)
+                             # I11: the owner's SORT and file I/O exception-path test rule (2026-10-17), as a POINTER to its one home
+                             r'MANDATORY-PRACTICES I11', r'the I11 row of',
+                             # PB6357 items 1 and 4: the whole-population gate is a train's; the skills are read by need
+                             r'you do NOT run the whole-population gate', r'`READY`', r'READ THE SKILLS YOUR GROUP NEEDS'],
     # O2: the standard fix-lane dispatch — rolling pool, dependency successors (no hold), the graceful STOP, and the explicit
     # final StructuredOutput reminder (three agents in waves 65-67 ended without it and stranded finished branches).
     # PB1703 / PB1704: a dead agent (rejection) and a hung agent (ceiling) must not hold the wave.
@@ -125,16 +127,18 @@ BRIEFS = {
                                r'READY-TO-LAND <worktree> <branch>', r'enqueue\.py land',  # PB3023
                                r'I10', r'review_findings\.py', r'WAITING FOR REVIEW',  # PB3027: review on the branch
                                r'\| I11 \|',  # the owner's SORT and file I/O exception-path test rule (2026-10-17)
-                               r'\| I12 \|', FIX_GATE_ENV],  # PB4888: the finisher's targeted tests and its fix gate
+                               r'\| I12 \|', FIX_GATE_ENV,  # PB4888: the finisher's targeted tests and its fix gate
+                               r'\| P17 \|.*?run_probe\.py',  # PB5764: no recursive delete of a variable path
+                               r'\| P18 \|.*?Stop-Process -Id'],  # PB6034: no kill by process name
 }
 # Prompts that live in code, not in a template (kb/Work PB4473): the loop's review lane builds its agents' prompts in
-# review_lane.py (its reviewer and conflict finisher), and each must tell the agent its own scratch directory in the rolling
+# review_lane.py (its reviewer, conflict finisher and findings finisher), and each must tell the agent its own scratch directory in the rolling
 # wave's reviewer wording (the BRIEFS pin above), so the two reviewers are bound by one rule. Path (from the repo root) -> patterns.
 CODE_PROMPTS = {
     # PB4888 (I12): the planner's review-FINDINGS finisher is told its targeted tests and its fix gate by groups.FINDINGS_ANSWER
     'scripts/orchestrator/groups.py': [r'MANDATORY-PRACTICES I12', r'run the targeted tests', FIX_GATE_ENV],
     'scripts/orchestrator/review_lane.py': [r'YOUR SCRATCH DIRECTORY is \{r\[\'scratch\'\]\} \(MANDATORY-PRACTICES P16',
-                                            r'(?s)def review_prompt.*?scratch_line\(r\).*?def finisher_prompt.*?scratch_line\(r\).*?def claude_argv'],
+                                            r'(?s)def review_prompt.*?scratch_line\(r\).*?def finisher_prompt.*?scratch_line\(r\).*?def findings_prompt.*?scratch_line\(r\).*?def claude_argv'],
 }
 # The group slug is w<wave><letter>, optionally followed by a successor ordinal (w68v2 = the second link of a dependency
 # chain, after group V), so the report path stays wave-and-group prefixed.
@@ -150,8 +154,12 @@ RENDERED_SCRATCH = r'(?m)^Scratch:  \S[^\n]*\\w\d+[a-z]\d*\\ +\(YOURS ALONE, MAN
 # A RENDERED spec's `Turn cap` is the implementer's maxTurns (kb/Work PB3701), the number the harness enforces.
 RENDERED_TURN_CAP = rf'Turn cap {coord.agent_turn_cap("cobol-implementer")} —'
 SPEC = [p for p in BRIEFS['dispatch-spec-implementer.md']
-        if p not in (r'\{global_stop\}', r'\{stop_file\}', r'\{reports\}', r'\{linux_gate\}', r'Turn cap \{turn_cap\}', TEMPLATE_SCRATCH)] + \
+        if p not in (r'\{global_stop\}', r'\{stop_file\}', r'\{reports\}', r'\{linux_gate\}', r'\{orient\}', r'Turn cap \{turn_cap\}',
+                     TEMPLATE_SCRATCH)] + \
     RENDERED_STOPS + [RENDERED_SCRATCH, RENDERED_REPORT, RENDERED_TURN_CAP, r'LINUX GATE \(I8, PB1732', r'linux-gate\.sh']
+# PB6357 item 1 (drift test): the implementer's instructions run NO whole-population gate. The spec template and the agent
+# definition never tell an implementer to start `build-local`; only a PRED (a review-finding finisher re-gating a train) does.
+NO_IMPLEMENTER_GATE = re.compile(r'build-local\.ps1|BUILD-LOCAL GATE|whole[- ]population gate step', re.IGNORECASE)
 
 # kb/Work PB3701: a role's turn cap has ONE home, the `maxTurns` of `.claude/agents/<role>.md` (coord.agent_turn_cap), and
 # every other statement of a cap is read from it or checked here. Each entry: (file, a regex whose one group is the
@@ -193,7 +201,8 @@ HANGING_WAIT = re.compile(r"tail -n \+1 -f[^\n]*grep -m1|tail -f[^\n]*grep -m1")
 # words or more: a lone token is a path the spec names in two roles, never a rule (kb/Work PB4005: a one-file group's root
 # file ends both "THE GROUP IS ONE ROOT:" and "CODE SITES the notes name:", and waves 20261740, 20261751 and 20261755
 # rendered RED on it).
-ONCE_FILES = ('dispatch-spec-implementer.md',)
+NO_GATE_FILES = ('dispatch-spec-implementer.md', 'cobol-implementer.md')
+ONCE_FILES = ('dispatch-spec-implementer.md', 'cobol-implementer.md')
 RENDERED_SPEC_NAME = re.compile(r'msg-w[^-]+-[a-z0-9]+\.txt')
 # A test-result file a brief or spec tells its agent to read (kb/Work PB4328 review R1-2): the gate writes exactly one
 # `<assembly>.trx` per gated assembly in its run directory, so a name outside that set sends the agent to a file no gate
@@ -202,13 +211,43 @@ TRX_NAME = re.compile(r'[A-Za-z0-9_.-]+\.trx\b')
 GATE_TRX = frozenset(f'{a}.trx' for a in GATED_ASSEMBLIES)
 
 
+# kb/Work PB5764 (MANDATORY-PRACTICES P17, owner 2026-11-15): no instruction tells an agent to delete RECURSIVELY a path
+# that holds a variable or a command substitution: `rd=$R/$id; rm -rf "$rd"` is `rm -rf /` when a variable is empty, and
+# the harness warned the owner for every one the probing agents wrote. A brief, a template, a rendered spec and every
+# instruction surface (the role definitions, the skills' and workflows' text, the loop units) is held to it; a line that
+# cites the practice's note names the forms to forbid them and passes. A probe runs through scripts/orchestrator/run_probe.py.
+_SPAN = r"[^\n;&|`]*"   # the rest of ONE command: a separator or a markdown code span's backquote ends it
+VARIABLE_DELETE = re.compile(
+    rf"(?<!git )\brm\s+(?:-[A-Za-z]*[rR][A-Za-z]*|--recursive)\b{_SPAN}\$"
+    rf"|\b(?:rmdir|rd)\s+/s\b{_SPAN}[$%]"
+    rf"|\b(?:Remove-Item|ri|del|rd|rmdir)\b(?:{_SPAN}-Recurse\b{_SPAN}\$|{_SPAN}\$[^\n;&|`]*-Recurse\b)"
+    r"|\bshutil\.rmtree\(\s*(?![\s'\"])"
+    rf"|\bgit\s+clean\b{_SPAN}\$", re.IGNORECASE)
+VARIABLE_DELETE_RULE = 'PB5764'
+VARIABLE_DELETE_SURFACES = ('.claude/agents/', '.claude/skills/', '.claude/workflows/', 'scripts/orchestrator/units/',
+                            'CLAUDE.md', 'PROMPT.md')
+
+
+def variable_deletes(rel, text):
+    """The lines of `text` (the instruction file `rel`) that tell an agent to delete recursively a path that holds a
+    variable (P17), as `rel:line: text` messages; a line citing VARIABLE_DELETE_RULE names the forms to forbid them."""
+    return [f'{rel}:{n}: {line.strip()[:100]} (a recursive delete of a variable path, MANDATORY-PRACTICES P17, kb/Work '
+            f'PB5764: run a probe through scripts/orchestrator/run_probe.py, remove a file by its literal path)'
+            for n, line in enumerate(text.splitlines(), 1)
+            if VARIABLE_DELETE.search(line) and VARIABLE_DELETE_RULE not in line]
+
+
 def check(path, pats):
     text = path.read_text(encoding='utf-8')
     missing = [p for p in pats if not re.search(p if p != POINTER else re.escape(POINTER), text)]
+    missing += variable_deletes(path.name, text)
     if path.name in ONCE_FILES or RENDERED_SPEC_NAME.fullmatch(path.name):
         missing += [f'PB3777: states twice: {s[:90]}…' for s in once_rule.repeated_sentences(text)]
     missing += [f'{n}: a test-result file no gate writes (the run directory holds {", ".join(sorted(GATE_TRX))})'
                 for n in sorted(set(TRX_NAME.findall(text)) - GATE_TRX)]
+    if path.name in NO_GATE_FILES and (m := NO_IMPLEMENTER_GATE.search(text)):
+        missing.append(f'PB6357: {path.name} tells an implementer to run the whole-population gate ({m.group(0)!r}): the gate is a '
+                       f'train\'s (train.py); an implementer runs targeted tests and cheap audits and reports READY')
     if HANGING_WAIT.search(text):
         missing.append('P2: a `tail -f … | grep -m1` wait (it idles to its timeout); use `until grep -q …; do sleep 5; done`')
     return missing
@@ -256,7 +295,7 @@ def mechanical_model_overrides():
 # O2: NO TWO EDITORS OF ONE MEMBER (kb/Work PB4452, owner 2026-11-02: multiple editors of one file are allowed). Two
 # groups of one wave are refused only when they edit the SAME MEMBER (inflight.hold: a member of one matches a member of
 # the other on a file both claim, from the groups file's `file_set` and `member_set`), `after:` or not. A shared file,
-# or a file either claims whole, never refuses a pair: git's three-way merge combines their branches, and a finisher
+# a file either claims whole, or a shared Markdown section (source_units.is_prose, kb/Work PB6517) never refuses a pair: git's three-way merge combines their branches, and a finisher
 # repairs a real conflict. The planner still fuses one file family into ONE group while one implementer can hold it
 # (kb/Work PB4396, plan_wave.plan_partition); past that, the rest is a second group of the same wave, side by side.
 PRIMARY = re.compile(r'src/[\w./-]+\.(?:cs|g4)')
@@ -442,6 +481,8 @@ def fleet_tooling():
             continue
         found += retired_gating_lines(rel, text)
         found += bare_scratchpad_lines(rel, text)
+        if rel.startswith(VARIABLE_DELETE_SURFACES) and rel.endswith(('.md', '.js')):
+            found += variable_deletes(rel, text)
         if RETIRED.search(text):
             found.append(f'{rel} still calls a retired project copy (use the tools/claude-skills path)')
         found += [f'{rel} names tools/claude-skills/{m}, which the pinned submodule does not have'
@@ -498,7 +539,8 @@ def main():
     if len(sys.argv) > 1:
         targets = [(pathlib.Path(a), SPEC) for a in specs]
     else:
-        targets = [(T / f, pats) for f, pats in BRIEFS.items()] + [(REPO / f, pats) for f, pats in CODE_PROMPTS.items()]
+        targets = [(AGENTS / f if f == 'cobol-implementer.md' else T / f, pats) for f, pats in BRIEFS.items()] \
+            + [(REPO / f, pats) for f, pats in CODE_PROMPTS.items()]
     for path, pats in targets:
         if not path.exists():
             print(f'MISSING  {path}'); bad += 1; continue

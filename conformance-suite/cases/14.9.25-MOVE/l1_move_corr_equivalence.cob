@@ -1,21 +1,21 @@
-*>--- conformance-case
-*> id: l1_move_corr_equivalence
-*> rules: [SR-14.9.25.3-11]
-*> accept: [2002, 2023]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: l1_move_corr_equivalence
+      *> rules: [SR-14.9.25.3-11]
+      *> accept: [85, 2002, 2023]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
       *> ISO §2023:14.9.25.3 SR11 MOVE statement (FORMAT 2) — "The words CORR and CORRESPONDING are
       *> equivalent."
       *>   python scripts/spec/cite.py --check 14.9.25.3 "The words CORR and CORRESPONDING are
-      *>   equivalent."  ->  OK  §2023:14.9.25.3 11)  (Syntax rules)
+      *>   equivalent."  ->  OK  §2023:14.9.25.3 SR11  (Syntax rules)
       *>
       *> DERIVATION. SR11 makes the two words ONE word, so a Format-2 MOVE written with CORR and the
       *> same statement written with CORRESPONDING have the same meaning and §2023:14.9.25.4 GR11 applies
       *> to both identically:
       *>   python scripts/spec/cite.py --check 14.9.25.4 "The results are the same as if the user
       *>   had referred to each pair of corresponding identifiers in separate MOVE statements"
-      *>   ->  OK  §2023:14.9.25.4 11)  (General rules)
+      *>   ->  OK  §2023:14.9.25.4 GR11  (General rules)
       *> The pairs themselves come from §2023:14.7.6, CORRESPONDING phrase: a pair corresponds when the
       *> two items "have the same data-name and the same qualifiers, if any, up to, but not
       *> including, D1 and D2" (rule 1), at least one is elementary and the resulting move is valid

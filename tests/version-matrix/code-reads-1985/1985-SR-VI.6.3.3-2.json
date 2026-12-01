@@ -1,0 +1,120 @@
+{
+ "rule-id": "1985-SR-VI.6.3.3-2",
+ "rule-digest": "4235e72a4622",
+ "read": {
+  "pin": "1554cc5debb003cdbdf62be59cb1efb910488540",
+  "slice": "1985-244",
+  "sources": {
+   "reader": "385c7bc3ee2aae5786ce90e5e7e7d6958f2ecefab8e6c9049618cb10d9a8eb42",
+   "refuter": "455816caa4b2ed7f71897a6320ba4eb474838ff6f4a33c98005ec5227e9a8fe0"
+  },
+  "imported": {
+   "reader": "feb730f51fb901f5782f8377854143dd7eeb966290243b36d0c8810e45ae1140",
+   "refuter": "30fecda6674d680b90e564481c9c03e9ec527c7a5d2a59b78e56fddae95d3a3d"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.6.3.3-2",
+  "verdict": "CONFORMS",
+  "requirement": "In a paren-free sequence of relation conditions joined by AND/OR, a relation other than the first may omit its subject, or its subject and relational operator, and is then evaluated as if the last stated subject and the last stated relational operator were inserted; the insertion stops at a complete simple condition that is not a relation; a NOT followed by GREATER, >, LESS, <, EQUAL or = is part of the operator, any other NOT is the logical operator and the operator carried is the stated one; the expanded result must satisfy Table 1.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindNegatedAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSoleOperandCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AbbrevCarry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindNegatedAbbreviatedRelation",
+    "switches": "Edition.Has(2002) and an IS-led operator: NOT becomes part of the operator (NOT > carried); at 85 NOT is the logical operator over the abbreviated relation and the stated operator is carried",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNegatedAbbreviatedRelation",
+    "switches": "refuses NOT before an IS-led operator from COBOL-2014 (COBOL0902); allowed at 85",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition/DialectLevel in ConditionBinder.cs; NegatedAbbreviationForms references in VersionConformancePass.cs",
+  "behaviour-differs-by-edition": "yes: 'A > B AND NOT IS > C OR D' carries > at 85 (prints F for 5 6 9 7) and is refused at 2023 (COBOL0902); every other form binds through the same AbbrevCarry walk at every edition",
+  "witnesses-cover": "part: the NOT NOT Table 1 refusals and the examples; not exercised: the NOT-before-IS logical reading, termination at a class/sign condition, operator carried across several abbreviations, arithmetic subjects, figurative/ALL objects, PERFORM UNTIL",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr1.cob",
+    "printed": "1 T, 2 T, 3 T, 4 F, 5 T, 6 T, 7 T, 8 T, 9 T, 10 F, 11 T, 12 T, 13 +3",
+    "expected": "each line per the 1985 expansions: the five printed examples, NOT before an operand is logical (6: > carried), termination at a full relation (7), arithmetic subject (8), carried operator after abbreviation (9, 10), negatives (11), figurative SPACES and ALL literal objects (12), PERFORM UNTIL A = 3 OR 4 stops at 3 (13)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr10.cob",
+    "printed": "F / T2 at 85; at 2023 COBOL0902 NOT before an IS-led simple relational operator ... removed in COBOL-2014",
+    "expected": "85: NOT followed by IS is the logical NOT, > carried, 5 > 7 false: F; IS LESS stated: T2"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr2.cob",
+    "printed": "COBOL2552 '= D' omits the subject of its relation, but no subject precedes it",
+    "expected": "refused: insertion terminated by the class condition"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr3.cob",
+    "printed": "COBOL2318 'D' is used as a condition",
+    "expected": "refused: bare operand after a class condition"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr5.cob",
+    "printed": "COBOL0001 cannot parse construct near '='",
+    "expected": "refused: abbreviation inside parentheses within the sequence"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr6.cob",
+    "printed": "COBOL5506 cannot parse near 'D' expected EQUAL, GREATER, LESS",
+    "expected": "refused: NOT NOT violates Table 1"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr7.cob",
+    "printed": "COBOL0001 unexpected '='",
+    "expected": "refused: the first relation may not be abbreviated"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr9.cob",
+    "printed": "COBOL2552 '> D' omits the subject ... no subject precedes it",
+    "expected": "refused: a sign condition is not a relation and ends the insertion"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-244/src/abr8.cob",
+    "printed": "T",
+    "expected": "A = (B - 1) OR D with 1 2 1: arithmetic parentheses in an object, A = D true"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.3.3 SR2",
+    "check": "OK  §1985:VI.6.3.3 SR2  (║6.3.3 Abbreviated Combined Relation Conditions║)  the text is in SR2"
+   },
+   {
+    "cite": "§1985:VI.6.3.3",
+    "check": "FAIL [text-not-in-rule] for SR1: 'no parentheses are used within such a consecutive sequence' is the clause's lead-in, cited as §1985:VI.6.3.3"
+   }
+  ],
+  "notes": "All semantic probes match the 1985 expansions, and the one 85-only arm (NOT before IS is logical) prints the 1985 answer. abr4 'A = B OR (D)' is accepted at 85 and 2023 alike as A = (D), the parenthesized D being an arithmetic-expression object; the lead-in's 'no parentheses' condition is read as logical grouping, so this is judged legal, not an under-rejection. Diagnostics cite §2023 at --std 85 (wording only).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.6.3.3-2",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Read §1985:VI.6.3.3 whole (lead-in, SR1/SR2, insertion and termination, the NOT interpretation, the five examples) and §1985:VI.6.3.2.3 Table 1. Probes at --std 85 aimed at operators and terminators the reader did not try: a1 with A=5 B=1 C=9 D=5 K=3 (88 KC VALUE 3) printed exactly the 1985 expansions: 'A > B AND NOT >= C' 1 T (>= is not in the NOT list, so NOT is logical: 1985 has >=); 'A = B OR KC' 2 T (a condition-name stays a condition, not an object); 'A NOT = B AND NOT D' 3 T (NOT = carried, second NOT logical); 'A >= B AND <= C' 4 T; 'A < B OR NOT C' 5 F; 'A > B AND NOT LESS C' 6 F (NOT LESS operator); 'A LESS THAN OR EQUAL TO C AND B' 7 F (the 1985 compound operator carried); 'A GREATER THAN OR EQUAL TO D AND NOT C' 8 T; 'A = B OR C OR D' 9 T; 'A = B OR K = C OR 3' 10 T (the restated subject K inserted). Refusal half: a2 'A > B AND NOT GREATER THAN OR EQUAL TO C' (NOT before GREATER joins the operator, giving no 1985 operator) -> COBOL0001 refused; a3 'A = 1 OR KC OR = 5' -> COBOL2552 (a condition-name condition ends the insertion). a4: subscripted subject 'E (1) = 1 OR 4' 1 T, subscripted object inside the sequence 2 T, an abbreviated sequence inside its own parentheses after a full relation 3 T. On the lead-in's 'no parentheses are used within such a consecutive sequence': in §1985:VI.6.3.2.3 and 6.3.4 'parentheses' are the condition's grouping parentheses (Table 1), so subscript and arithmetic parentheses do not end the sequence; the reader's acceptance of abr4/abr8 stands on that reading, which the section's own usage supports. cite.py: 'OK  §1985:VI.6.3.3 SR2  (6.3.3 Abbreviated Combined Relation Conditions)  the text is in SR2'; 'OK  §1985:VI.6.3.2.3  (6.3.2.3 Precedence of Logical Operators and the Use of Parentheses)  the text is in the clause'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

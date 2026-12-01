@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The state procedure binding keeps that is no fact at all (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1);
@@ -47,7 +47,7 @@ internal sealed class ProcedureBindState
     /// puts the store before the activation that consumes it.</para>
     /// <para>Both kinds are UNCONDITIONAL pre-ops with identical hoist rules, because §2023:8.4.3.2.3 SR1 makes a
     /// function-identifier a non-receiving operand — so unlike <see cref="PropertyOps"/> there is no store-polarity
-    /// classification and there are no post-ops. <c>UdfBinder.Mark</c> is the mark of the mark-on-entry /
+    /// classification and there are no post-ops. <c>OperandEvaluationWindow.Mark</c> is the mark of the mark-on-entry /
     /// drain-own-suffix protocol at the <c>BindStatement</c> chokepoint, and it covers both queues.</para></summary>
     public DrainQueue<Bound.BoundStatement> PendingPreOps { get; } = new();
 

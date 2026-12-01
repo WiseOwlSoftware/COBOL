@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -25,7 +26,7 @@ public sealed class ApostropheValueDifferentialTests
             string src = Path.Combine(dir, "prog.cob");
             src = CompiledProgramCache.StageSource(src, source);
             string dll = Path.Combine(dir, "prog.dll");
-            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.CompilerDriver.Options(src, dll, DialectLevel: 2002, SourceFormat: InitialReferenceFormat.Auto));
+            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(src, EditionInfo.Of(2002), dll, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Errors));
             var (ok, stdout, detail) = CutRunner.Run(dll, dir);
             Assert.True(ok, detail);
@@ -60,7 +61,7 @@ public sealed class ApostropheValueDifferentialTests
         Assert.Contains("G=[XY007]", apos);
     }
 
-    /// <summary>The DOUBLED-OPENING-DELIMITER rule (§2023:8.3.3.2.3 r3 — one embedded delimiter character), per form: the
+    /// <summary>The DOUBLED-OPENING-DELIMITER rule (§2023:8.3.3.2.3 SR3 — one embedded delimiter character), per form: the
     /// contents legitimately DIFFER across forms (an embedded ' vs an embedded "), so each asserts its own decode
     /// — the case the '"'-only guards silently miscompiled for the apostrophe form.</summary>
     [Fact]

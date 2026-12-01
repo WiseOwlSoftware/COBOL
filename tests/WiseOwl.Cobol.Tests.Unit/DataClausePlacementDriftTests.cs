@@ -5,13 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -150,7 +150,7 @@ public sealed class DataClausePlacementDriftTests
         Assert.Equal("A", binder.Linkage.ExternalBackings[0].Record.CobolName);
     }
 
-    /// <summary>§2023:13.18.38.3 SR1 a) (kb/Work PB1260) — "The OCCURS clause shall not be specified in a data description
+    /// <summary>§2023:13.18.38.3 SR1a (kb/Work PB1260) — "The OCCURS clause shall not be specified in a data description
     /// entry that: a) Has a level-number of 01, 66, 77, or 88". The row refuses a level-01 or level-77 table in every
     /// section, and its legal twin (the table one level below a group) binds clean.</summary>
     [Theory]
@@ -270,7 +270,7 @@ public sealed class DataClausePlacementDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend() { InitialFormat = InitialReferenceFormat.Auto }.Parse(path, diags);
+            var tree = new FrontendDriver() { InitialFormat = TestSourceFormat.Inline }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();

@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
-using static WiseOwl.Cobol.Binding.Repository.RepositoryVocabulary;
+using static WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryVocabulary;
 
-namespace WiseOwl.Cobol.Binding.Repository;
+namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
 /// ⛔ THE ONE TRANSLATION BETWEEN A BOUND UNIT AND ITS REPOSITORY RECORD (ISO §2023:8.13; docs/rearchitecture/
@@ -143,7 +143,7 @@ internal static class RepositoryCodec
     /// <summary>⛔ THE NAMES THE IMPORTING GROUP GIVES THE CLASS AND INTERFACE IDENTITIES <paramref name="record"/> NAMES in its
     /// object-reference descriptions (§2023:6.4, §2023:8.7) — the ONE derivation the resolver's provider (REPO-11) and
     /// <c>--repository-check</c>'s comparison both read: each identity's class of the group, else the standard class BASE, else the class
-    /// the external repository publishes under it (<see cref="OoClassTable.ImportClass"/>, which imports it), by identity, because the
+    /// the external repository publishes under it (<see cref="ObjectClassNames.ImportClass"/>, which imports it), by identity, because the
     /// record keeps the PUBLISHING element's words and a word is per source element. <paramref name="unanswered"/> lists the
     /// identities no class or interface answers (an identity's name is then the written one, the difference a comparison reports).
     /// <paramref name="import"/> false asks only what the group has already imported or defines: a comparison of records
@@ -158,9 +158,9 @@ internal static class RepositoryCodec
             string identity = pic.ObjectRefIdentity!;
             if (names.ContainsKey((isInterface, identity)) || unanswered.Contains((isInterface, identity))) continue;
             IdentityName? name = isInterface
-                ? (import ? table.ImportInterface(identity) : table.FindInterfaceByExternalizedName(identity)) is { } iface
+                ? (import ? table.Names.ImportInterface(identity) : table.Names.FindInterfaceByExternalizedName(identity)) is { } iface
                     ? new IdentityName(iface.Name, iface.Origin is OoSymbolOrigin.Imported ? iface.ClrName : null) : null
-                : (import ? table.ImportClass(identity) : table.FindByExternalizedName(identity)) is { } cls
+                : (import ? table.Names.ImportClass(identity) : table.Names.FindByExternalizedName(identity)) is { } cls
                     ? new IdentityName(cls.Name, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) : null;
             if (name is { } found) names[(isInterface, identity)] = found;
             else unanswered.Add((isInterface, identity));
@@ -231,9 +231,9 @@ internal static class RepositoryCodec
         public string Identity(RaisingTarget t) => t.Kind switch
         {
             RaisingTargetKind.ExceptionName => t.Name,
-            RaisingTargetKind.ObjectClass => classes?.Find(t.Name)?.ExternalizedName
+            RaisingTargetKind.ObjectClass => classes?.Names.ClassOf(t)?.ExternalizedName
                 ?? throw new InvalidOperationException($"RepositoryCodec: the RAISING class '{t.Name}' resolves to no class of the group"),
-            _ => classes?.FindInterface(t.Name)?.ExternalizedName
+            _ => classes?.Names.InterfaceOf(t)?.ExternalizedName
                 ?? throw new InvalidOperationException($"RepositoryCodec: the RAISING interface '{t.Name}' resolves to no interface of the group"),
         };
 
@@ -243,7 +243,7 @@ internal static class RepositoryCodec
         private static OccursRecord Table(OccursSpec spec, DataItem root)
         {
             int? entry = spec.Depending is { } dep ? PreorderIndex(root, dep) : null;
-            string? depending = spec.DependingName is null ? null : entry is not null ? spec.DependingName : OccursRecord.OutsideTheRecord;
+            string? depending = spec.DependingOperand is null ? null : entry is not null ? spec.DependingOperand?.Name : OccursRecord.OutsideTheRecord;
             return new(spec.Min, spec.Max, depending, entry, spec.IsDynamic, spec.CapacityName, spec.InitialCap, spec.ExpectedMax,
                 spec.Initialized);
         }
@@ -297,8 +297,8 @@ internal static class RepositoryCodec
         {
             null or { Name: null } or { Formal: true } or { Kind: ObjectRefKind.Universal } => null,
             { Identity: { } identity } => identity,
-            { Kind: ObjectRefKind.Interface } => classes?.FindInterface(d.Value.Name)?.ExternalizedName,
-            _ => classes?.Find(d.Value.Name)?.ExternalizedName,
+            { Kind: ObjectRefKind.Interface } => classes?.Names.InterfaceOf(d.Value)?.ExternalizedName,
+            _ => classes?.Names.ClassOf(d.Value)?.ExternalizedName,
         };
 
         private int TypeDeclarationOf(DataItem declaration)
@@ -402,10 +402,10 @@ internal static class RepositoryCodec
                 // SR17 / SR2 / SR20 admit it (kb/Work PB3510): a record naming any other object is malformed, never a cycle
                 // for a consumer to follow.
                 var dep = At(entries, entry, $"'{table.CobolName}' DEPENDING ON entry");
-                if (dep.CobolName is not { } word || !CobolNames.Same(word, spec.DependingName!))
-                    throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingName}', which entry {entry} ('{dep.CobolName}') is not");
+                if (dep.CobolName is not { } word || !CobolNames.Same(word, spec.DependingOperand!.Value.Name))
+                    throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingOperand?.Name}', which entry {entry} ('{dep.CobolName}') is not");
                 spec.Depending = DependingAdmission.Of(table, dep).Admitted ? dep
-                    : throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingName}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
+                    : throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingOperand?.Name}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
             }
             return root;
         }
@@ -425,7 +425,7 @@ internal static class RepositoryCodec
                 HasExternalClause = r.External, Occurs = r.Occurs,
                 OccursSpec = r.Table is { } t ? new OccursSpec
                 {
-                    Min = t.Min, Max = t.Max, DependingName = t.Depending, IsDynamic = t.Dynamic, CapacityName = t.Capacity,
+                    Min = t.Min, Max = t.Max, DependingOperand = t.Depending is { } depending ? new WrittenDataName(depending) : null, IsDynamic = t.Dynamic, CapacityName = t.Capacity,
                     InitialCap = t.InitialCapacity, ExpectedMax = t.ExpectedMax, Initialized = t.Initialized,
                 } : null,
                 Parent = parent,

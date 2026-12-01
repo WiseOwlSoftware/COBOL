@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_read_lock_mode_governs
-      *> rules: [GR-12.4.5.9.4-4, GR-14.9.30.4-7, GR-14.9.30.4-11]
+      *> rules: [GR-12.4.5.9.4-4, GR-14.9.30.4-7, GR-14.9.30.4-11, GR-9.1.16-p1, GR-9.1.16-p2]
       *> accept: [2023]
       *> source-format: fixed
       *> portable: unverified
@@ -43,14 +43,14 @@
       *> the SELECT is therefore the only legal carrier, and it keeps
       *> every conjunct of the derivation — it is still "a SHARING
       *> clause in that file control entry" so §2023:12.4.5.9.4 GR1a applies
-      *> verbatim, §2023:9.1.15 item 2 says of it "Record locks are in
+      *> verbatim, §2023:9.1.15 GR2 says of it "Record locks are in
       *> effect" and permits a second connector in INPUT mode (Table 19,
       *> read only/input × READ ONLY/INPUT = normal open) — and it does
       *> not name the ALL phrase, so SR8 never fires.  F3/F4 keep ALL
       *> OTHER legally: they carry LOCK MODE IS AUTOMATIC.
       *> LEG 2 (F3/F4, SHARING plus LOCK MODE IS AUTOMATIC).  F3's PLAIN
       *> read locks record 1 (GR4), so F4's read of it is refused with
-      *> the record operation conflict status '51' (§2023:14.9.30 GR9,
+      *> the record operation conflict status '51' (§2023:14.9.30.4 GR9,
       *> §2023:9.1.13.8) and no record is made available.
       *> R2='00' against R4='51' IS the delegation: identical
       *> statements, opposite outcomes, decided only by 12.4.5.9.

@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 
@@ -254,8 +253,7 @@ public sealed class ParseRecoveryUnitTailTests
     [Fact]
     public void ThePeriodTerminatedUnits_AreReadFromTheGrammar()
     {
-        var parser = new CobolParserCore(new CommonTokenStream(new CobolLexer(new AntlrInputStream(""))));
-        var units = CobolErrorStrategy.PeriodTerminatedUnits(parser);
+        var units = ParserGrammarFacts.PeriodTerminatedUnits();
         Assert.Contains("sentence", units);
         Assert.Contains("dataDescriptionEntry", units);
         Assert.DoesNotContain("statement", units);

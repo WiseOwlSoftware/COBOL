@@ -53,7 +53,7 @@ const implModel = (g) => (g.model ? { model: g.model } : {})
 const IMPL_SCHEMA = {
   type: 'object',
   properties: {
-    status: { type: 'string', enum: ['DONE', 'SPLIT', 'DISCHARGED', 'BLOCKED', 'GATE-PENDING'] },
+    status: { type: 'string', enum: ['READY', 'DONE', 'SPLIT', 'DISCHARGED', 'BLOCKED', 'GATE-PENDING'] },
     branch: { type: 'string' }, worktree: { type: 'string' }, base: { type: 'string' }, head: { type: 'string' },
     report: { type: 'string' }, gate_run: { type: 'string' }, gate_verdict: { type: 'string' },
     notes_landed: { type: 'array', items: { type: 'string' } },
@@ -221,6 +221,7 @@ const queue = [...args.groups]
 const results = []
 const byLetter = {}        // letter -> the group's SETTLED result: the reviewed one (a review finisher's, when one ran)
 const ready = []          // DONE and reviewed CLEAN: the landing lane lands them
+const staged = []         // READY (kb/Work PB6357): targeted tests green, no whole-population gate; waiting for a train (train.py)
 let running = 0
 let wake = () => {}
 
@@ -492,7 +493,8 @@ function wakeAll() { const w = wake; wake = () => {}; w() }
 function onResult(g, r) {
   results.push(r)
   byLetter[r.letter] = r
-  if (landable(r)) ready.push(r)
+  if (r.status === 'READY') staged.push(r)   // no review, finisher or landing of its own: the train gates, reviews and lands it
+  else if (landable(r)) ready.push(r)
   else if (r.finished) log(`${r.letter}: ${r.status} but review ${r.review}; not landed by this wave (prune_worktrees.py names who acts next)`)
   log(`${r.letter}: ${r.status}; ${ready.length} branch(es) reviewed CLEAN for the landing lane, ${queue.length} group(s) queued`)
 }
@@ -542,6 +544,8 @@ phase('Implement')
 await parallel(Array.from({ length: Math.min(CONC, queue.length) }, () => () => worker()))
 
 log(`${ready.length} branch(es) ready to land (${ready.map(r => r.letter).join(' ') || 'none'}): the landing lane lands them`)
+log(`${staged.length} branch(es) READY for a train (${staged.map(r => r.letter).join(' ') || 'none'}): python scripts/orchestrator/train.py plan; ONE gate, ONE review, ONE landing (kb/Work PB6357)`)
 // the reviews' non-blocking findings, for the enqueue unit's clerk step (units/enqueue.md step 5; each report lists them too)
 const leads = results.flatMap(r => (r.review_leads || []).map(l => `${r.letter} (${r.branch}): ${l}`))
-return { results, ready: ready.map(r => ({ letter: r.letter, branch: r.branch, report: r.report })), reviews, leads }
+return { results, ready: ready.map(r => ({ letter: r.letter, branch: r.branch, report: r.report })),
+  staged: staged.map(r => ({ letter: r.letter, branch: r.branch, report: r.report })), reviews, leads }

@@ -1,0 +1,17 @@
+U-RH
+U-PH
+U-CHF
+U-CHK
+U-DB
+LC  8
+U-DA
+LC  9
+U-DB
+LC 11
+LINE  1 [RH  ]
+LINE  2 [PH  ]
+LINE  5 [CHF ]
+LINE  6 [CHK ]
+LINE  8 [DE-B]
+LINE  9 [DE-A]
+LINE 11 [DE-B]

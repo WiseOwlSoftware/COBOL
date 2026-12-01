@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// kb/Work PB1629 — a fault of PLACEMENT born at a TYPE or SAME AS reference is positioned at the entry that wrote
 /// the clause, never at the declaration the description is copied from. ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 make
-/// the clause's effect "as though" the description "had been coded in place", so the rule broken (§2023:8.5.1.9.1 3): a
+/// the clause's effect "as though" the description "had been coded in place", so the rule broken (§2023:8.5.1.9.1 SR3): a
 /// dynamic-capacity table "may be defined in any place, other than the file section"; §2023:13.18.38.3 SR1(b)/SR10/SR17/
 /// SR20/SR22, §2023:13.18.44.3 SR5 and SR10's seven-subscript limit for an OCCURS DEPENDING ON table or a nest of tables)
 /// is the reference's, and the declaration, legal on its own, is not where the user edits. The codes are pinned by
@@ -68,7 +68,7 @@ public sealed class ReferenceSitePositionTests
         "       MAIN-PARA.\n" +
         "           STOP RUN.\n";
 
-    /// <summary>§2023:8.5.1.9.1 3): COBOL1526 at the entry that put the table in the file section, on each route.</summary>
+    /// <summary>§2023:8.5.1.9.1 SR3: COBOL1526 at the entry that put the table in the file section, on each route.</summary>
     [Theory]
     [InlineData("PB1629F1", "       FD F.\n       01 R-TYPE TYPE TT.\n       SD S.\n       01 SR PIC X.\n", "R-TYPE TYPE TT", "TDECL OCCURS")]
     [InlineData("PB1629F2", "       FD F.\n       01 R.\n          05 A PIC X(2).\n          05 G-TYPE TYPE TT.\n       SD S.\n       01 SR PIC X.\n", "G-TYPE TYPE TT", "TDECL OCCURS")]
@@ -121,7 +121,7 @@ public sealed class ReferenceSitePositionTests
         "          05 TN OCCURS 1 TO 5 DEPENDING ON CNT.\n" +
         "             10 EN PIC X.\n";
 
-    /// <summary>§2023:13.18.38.3 SR22, SR1(b)/SR10 + SR2, §2023:13.18.44.3 SR5, SR20 and SR17 of the OCCURS DEPENDING ON rules
+    /// <summary>§2023:13.18.38.3 SR22, SR1(b)/SR10 + SR2, §2023:13.18.44.3 SR5, and §2023:13.18.38.3 SR20 and SR17 of the OCCURS DEPENDING ON rules
     /// that ask what SURROUNDS the table, and SR2's counter lookup: each is reported at the clause's subject.</summary>
     [Theory]
     // SR22: the table is followed by a non-subordinate entry in the record the copy joins.
@@ -143,6 +143,29 @@ public sealed class ReferenceSitePositionTests
     public void OccursDependingOnPlacementFault_IsReportedAtTheEntryThatWroteTheClause(string id, string code,
         string data, string siteMarker, string declarationMarker) =>
         AssertReportedAt(string.Format(WsHead, id) + data + WsTail, 2023, code, siteMarker, declarationMarker);
+
+    /// <summary>§2023:8.4.2.1 with §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 (COBOL6862): a data item the copy brings in under
+    /// the name of a GLOBAL item is reported at the entry whose TYPE or SAME AS clause brought it in, never at the template member that
+    /// is legal on its own. A SAME AS template that is itself a record also clashes in place (its own line, a second refusal), so the copy's
+    /// refusal is the one whose message says it copies in.</summary>
+    [Theory]
+    [InlineData("PB6418T", "       01  T TYPEDEF.\n           05  G PIC X.\n       01  G PIC X GLOBAL.\n       01  V TYPE T.\n", "V TYPE T", "05  G PIC X.")]
+    [InlineData("PB6418S", "       01  SRC.\n           05  G PIC X.\n       01  G PIC X GLOBAL.\n       01  V SAME AS SRC.\n", "V SAME AS SRC", "05  G PIC X.")]
+    public void GlobalNameClashOfACopy_IsReportedAtTheEntryThatWroteTheClause(string id, string data,
+        string siteMarker, string templateMarker)
+    {
+        string source = string.Format(WsHead, id) + data + WsTail;
+        var lines = source.Split('\n');
+        int site = LineOf(lines, siteMarker);
+        int template = LineOf(lines, templateMarker);
+        var (ok, errors) = EditionHarness.Compile(source, 2023);
+        Assert.False(ok);
+        var copies = errors.Where(e => e.Contains("COBOL6862", StringComparison.Ordinal)
+            && e.Contains("copies in through its TYPE or SAME AS clause", StringComparison.Ordinal)).ToList();
+        Assert.Single(copies);
+        Assert.Contains($"({site},", copies[0], StringComparison.Ordinal);
+        Assert.DoesNotContain($"({template},", copies[0], StringComparison.Ordinal);
+    }
 
     /// <summary>A table written in place stays reported at itself, so the anchoring changed only the copies.</summary>
     [Fact]

@@ -1,0 +1,80 @@
+{
+ "rule-id": "1985-GR-X.1.3.7-1",
+ "rule-digest": "423247b91906",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
+  "sources": {
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+  },
+  "imported": {
+   "reader": "cacf879a4fbc606f66489ae0d6432821655a11a0022fc0b9c32ad41b18283f75",
+   "refuter": "f8230bff9a17d3164e6540120ac04439c788d00bcd908f08d8b20c50238ee6ad"
+  }
+ },
+ "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-X.1.3.7-1",
+  "verdict": "CONFORMS",
+  "requirement": "An EXTERNAL file connector is one per run unit and every program that describes the file (FD ... IS EXTERNAL), separately compiled or contained, reaches that same connector (open mode, position, record area); a program that does not describe it cannot reference it.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#ExternalFileBand; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#ShareAdvancing; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+    "switches": "the edition stamped on the connector (Edition = edition) selects the I-O status vocabulary it reports; the sharing and keying logic (::EXT:: band, CloseDisplaced) is one arm for every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check",
+    "switches": "is2023 / EditionSeverityPolicy: the FILE STATUS and LINAGE external-agreement rules new in 2023; the sharing itself is unswitched",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep DialectLevel|Edition|CobolVersion|DialectBehavior over FileRegistry.cs, ExternalFileConnectorRules.cs, FileModel.cs, ProgramClassEmitter.cs, DispatchEmitter.cs",
+  "behaviour-differs-by-edition": "no: connector keying by ::EXT:: plus the name is edition-neutral; only the 2023 agreement checks of the describers' operands differ",
+  "witnesses-cover": "part: g85_bf24_04 covers a sequential file shared by separately compiled programs; not exercised: a contained describer, relative and indexed organizations, a describer that opens the file, variable-length records",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext1.cob",
+    "printed": "sequential EXTERNAL file opened by SUBOPEN, written by main, INITSUB and its contained NESTX: READ S001 M001 M002 I001 N001 M003 EOF; relative: MAIN R R001 / SUB R R002 / MAIN R R003; indexed dynamic: MAIN K 01AA / SUB K 02BB / MAIN K 03CC 00",
+    "expected": "one shared connector: each describer's WRITE/READ continues the same file and position"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext8.cob",
+    "printed": "RECORD VARYING 2 TO 6 EXTERNAL file: READ [M1    ] [SUB2XX] [M3    ] [EOF   ]",
+    "expected": "records of both lengths written in order through the one connector by two describers"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext7.cob",
+    "printed": "compile-only: COBOL1639 'XR' is not defined; COBOL1639 'XF' is not defined as a file (contained program that does not describe the file)",
+    "expected": "a program that does not describe the connector cannot reference it"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.1.3.7 GR1",
+    "check": "OK  §1985:X.1.3.7 GR1  the text is in GR1: \"An external file connector may be referenced from any program which describes that file connector\""
+   }
+  ],
+  "notes": "External connectors register under the run-unit ::EXT:: key, and Register keeps an existing live external connector for a later describer, so a separately compiled or contained describer of any organization sees the same open mode and position. Sharing across two separately built assemblies rides the same run-unit registry and was not probed in a two-module run."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.1.3.7-1",
+  "refutation": "UPHELD",
+  "classes": "e,b",
+  "evidence": "The unprobed gap, attacked: XSUB built alone to xsub.dll (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/xsub-001), XMAIN built separately and run with xsub.dll beside it (dynamic CALL located the sibling module) (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/xmain-001): SUB OPEN 00 / SUB WRITE 00 / MAIN WRITE 00 / SUB WRITE 00 / MAIN WRITE2 00 (after CANCEL XSUB) / READ S001 M001 S002 M002 EOF. So one connector across two assemblies. xmainl-001: the second describer spells the FD name in lowercase (xf) in its own assembly, same result. xmain2-001: main's INTERNAL file XF of the same name and the other assembly's EXTERNAL XF stay distinct connectors (internal file holds M001 M002 only; xshared.dat holds S001 S002). Code: BinderDriver keys internal files by unit.RegistryKey::name (the outermost key is the externalized name) and external ones by ::EXT::+name; FileRegistry._files uses CobolNames.Comparer; Register keeps an existing ::EXT:: connector. cite: OK §1985:X.1.3.7 GR1 \"An external file connector may be referenced from any program which describes that file connector\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

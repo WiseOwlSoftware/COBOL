@@ -1,0 +1,1 @@
+{"refuse-at": ["85"], "expect": "COBOL2987: IDENTIFICATION DIVISION: 'AUTHOR.' is written after 'DATE-WRITTEN.'"}

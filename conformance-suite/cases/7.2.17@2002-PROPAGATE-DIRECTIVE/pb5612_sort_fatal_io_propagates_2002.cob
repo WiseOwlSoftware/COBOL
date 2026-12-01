@@ -5,10 +5,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB5612 (VCR row 7.80).  §2002:7.2.17.3 GR1 (cite.py --check): "When the ON phrase is specified or implied, automatic
+      *> kb/Work PB5612 (VCR row 7.133).  §2002:7.2.17.3 GR1 (cite.py --check): "When the ON phrase is specified or implied, automatic
       *> propagation of exception conditions becomes enabled for functions, methods, and programs that follow in the compilation
       *> group."  PB5612PS22's SORT USING a missing file leaves the implicit OPEN's I-O status '35', the fatal
-      *> EC-I-O-PERMANENT-ERROR, with EC-I-O checking on and no declarative in PB5612PS22.  §2002:14.5.12.1.2 3) (cite.py --check):
+      *> EC-I-O-PERMANENT-ERROR, with EC-I-O checking on and no declarative in PB5612PS22.  §2002:14.5.12.1.2 item 3 (cite.py --check):
       *> "the exception condition is propagated as if a GOBACK statement with the RAISING LAST EXCEPTION phrase were executed",
       *> so the caller's declarative runs ("MAIN CAUGHT") and, completing normally, ends the run unit (item 2): "MAIN AFTER" and
       *> "SSUB CONTINUED" are never displayed.

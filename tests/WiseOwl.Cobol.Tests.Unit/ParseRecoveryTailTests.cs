@@ -3,7 +3,6 @@
 using System.Globalization;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 
@@ -28,8 +27,7 @@ public sealed class ParseRecoveryTailTests
 
     private static string[] ScopeTerminators()
     {
-        var parser = new CobolParserCore(new CommonTokenStream(new CobolLexer(new AntlrInputStream(""))));
-        return [.. CobolErrorStrategy.ScopeTerminatorWords(parser)];
+        return [.. ParserGrammarFacts.ScopeTerminatorWords()];
     }
 
     /// <summary>The statements a stray terminator is written inside: none (the construct is closed), and each kind of

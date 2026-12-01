@@ -1,0 +1,21 @@
+LC  8
+LC 12
+LC  8
+LC 15
+LC 10
+P1 L 4 [RH  ]
+P1 L 5 [PH  ]
+P1 L 7 [D1A ]
+P1 L 8 [D1B ]
+P1 L 9 [D2  ]
+P1 L16 [PF  ]
+P2 L 3 [PH  ]
+P2 L 7 [D1A ]
+P2 L 8 [D1B ]
+P2 L 9 [D3  ]
+P2 L16 [PF  ]
+P3 L 3 [PH  ]
+P3 L 9 [D1A ]
+P3 L10 [D1B ]
+P3 L16 [PF  ]
+P3 L18 [RF  ]

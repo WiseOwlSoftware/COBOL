@@ -1,15 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>The control-flow verb emitter (P7 Step 9i — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>): IF, inline/out-of-line PERFORM (TIMES/UNTIL/VARYING), serial SEARCH, and
@@ -29,7 +30,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// <summary>The EC raise-site dispatcher (property-wired by <see cref="UnitEmitters"/>, the same cyclic edge as
     /// <see cref="Statements"/>) — a SEARCH with EC-RANGE checking ON but NO AT END phrase dispatches the raised
     /// range EC to an applicable USE declarative / Format-3 WHEN via <see cref="EcEmitter.EcDispatchExpr"/>
-    /// (ISO §2023:14.9.37.4 GR1b2; CA36).</summary>
+    /// (ISO §2023:14.9.37.4 GR1b.2; CA36).</summary>
     internal EcEmitter Ec { get; set; } = null!;
 
     /// <summary>Emit <c>GO TO … DEPENDING ON sel</c> (ISO §2023:14.9.17 Format 2; GR2): a 1-based selector picks a pc;
@@ -97,7 +98,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
         // Install the interceptor frame — the tier-ordered WHEN matcher closure (pure match arithmetic + __RunF3;
         // no goto/RESUME/EXIT inside it, so C#'s no-goto-out-of-a-lambda restriction never bites).
-        w.Line("ExceptionState.PushPerformFrame(new PerformFrame { Matcher = (__ec, __f) =>");
+        w.Line($"{RuntimeApi.Access.ExceptionStatePushPerformFrame}(new PerformFrame {{ Matcher = (__ec, __f) =>");
         w.Line("{");
         w.Indent();
         EmitMatcherArms(p, w);
@@ -121,7 +122,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             }
             else EmitImp1();
         }
-        w.Line("finally { ExceptionState.PopPerformFrame(); }");
+        w.Line($"finally {{ {RuntimeApi.Access.ExceptionStatePopPerformFrame}(); }}");
         w.Line($"__f3fin{n}: ;   // implicit CONTINUE preceding FINALLY (§2023:14.9.14.4 GR4 / §2023:14.9.28.4 GR16)");
         if (p.FinallyBody is { } fb)
         {
@@ -139,44 +140,39 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     }
 
     /// <summary>Emit the F3 matcher body: one <c>if (test) return __RunF3(...)</c> per WHEN operand, SORTED into the
-    /// §2023:14.9.49.4 GR3c-g tiers (file+L3 → file+L2 / bare-file → L3 → L2 → L1/EC-ALL; source order only within a
-    /// tier, GR17), then WHEN OTHER (imp-3, GR18) as the unconditional fallback, else <c>NoMatch</c> (fall to the USE
-    /// declaratives). A tier-4 EC-ALL operand is the catch-all (its <c>true</c> test makes a following OTHER/NoMatch
-    /// unreachable, so it terminates the body). Every handler runs with its WHEN COMMON (imp-4) via <c>__RunF3</c>.</summary>
+    /// §2023:14.9.49.4 GR3 a-g tiers (bare file → open mode → file+L3 → file+L2 → L3 → L2 → L1/EC-ALL; source order only
+    /// within a tier, §2023:14.9.28.4 GR17), then WHEN OTHER (imp-3, GR18) as the unconditional fallback, else <c>NoHandler</c>
+    /// (fall to the USE declaratives). The tier is the bound operand's and the test is <see cref="ExceptionSelectionEmitter"/>'s,
+    /// the one renderer the USE <c>__EcDispatch</c> selector shares (kb/Work PB2723). An EC-ALL operand is the catch-all (its
+    /// <c>true</c> test makes a following OTHER/NoHandler unreachable, so it terminates the body). Every handler runs with its
+    /// WHEN COMMON (imp-4) via <c>__RunF3</c>.</summary>
     private void EmitMatcherArms(BoundExceptionPerform p, CodeWriter w)
     {
-        var arms = new List<(int Tier, int W, int O, string Test, int Imp2Pc)>();
+        var arms = new List<(ExceptionSelectionTier Tier, int W, int O, string Test, int Imp2Pc)>();
+        // The open-mode phrases select on ONE mode, chosen from the set this PERFORM's WHEN phrases name, as the USE switch
+        // chooses from its declaratives' set (§2023:14.9.28.4 GR17; kb/Work PB2723 review R1-1).
+        int declaredModes = ExceptionSelectionEmitter.DeclaredModes(p.Whens.Select(m => m.ModeIndex).OfType<int>());
         for (int wi = 0; wi < p.Whens.Count; wi++)
         {
             var m = p.Whens[wi];
-            if (m.OpenMode is { } mode)
+            if (m.ModeIndex is { } mode)
             {
-                // WHEN EXCEPTION INPUT | OUTPUT | I-O | EXTEND — GR3b open-mode scope (tier 1): an EC-I-O whose file
-                // is CURRENTLY OPEN in that mode or is being opened in it by the OPEN statement executing
-                // (the connector's being-opened mode, FileConnector.OpenModeView; kb/Work PB5200). __f is null for a non-I-O condition or a file-less EC-I-O RAISE.
-                arms.Add((1, wi, 0,
-                    $"ExceptionCatalog.IsIoName(__ec) && __f is not null && {RuntimeApi.FileOpenModeOf("__f")} == {ModeOrdinal(mode)}",
-                    m.Imp2Pc));
+                arms.Add((ExceptionSelectionTier.OpenMode, wi, 0, ExceptionSelectionEmitter.OpenModeTest(mode, declaredModes), m.Imp2Pc));
                 continue;
             }
             for (int oi = 0; oi < m.Operands.Count; oi++)
-            {
-                var (tier, test) = ClassifyOperand(m.Operands[oi]);
-                arms.Add((tier, wi, oi, test, m.Imp2Pc));
-            }
+                arms.Add((m.Operands[oi].Tier, wi, oi, ExceptionSelectionEmitter.Test(m.Operands[oi]), m.Imp2Pc));
         }
         arms.Sort((a, b) => a.Tier != b.Tier ? a.Tier.CompareTo(b.Tier)
             : a.W != b.W ? a.W.CompareTo(b.W) : a.O.CompareTo(b.O));
 
         (int cu, int cpc) = p.CommonPc is int cp ? (HandlerUseId(cp), cp) : (-1, -1);
-        bool catchAll = false;
         foreach (var arm in arms)
         {
             string call = $"__RunF3({HandlerUseId(arm.Imp2Pc)}, {arm.Imp2Pc}, {cu}, {cpc})";
-            if (arm.Test == "true") { w.Line($"return {call};   // WHEN EC-ALL (§2023:14.9.49.4 GR3g)"); catchAll = true; break; }
+            if (arm.Tier == ExceptionSelectionTier.EcAll) { w.Line($"return {call};   // WHEN EC-ALL (§2023:14.9.49.4 GR3g)"); return; }
             w.Line($"if ({arm.Test}) return {call};");
         }
-        if (catchAll) return;
         // WHEN OTHER (imp-3) rides the SAME __RunF3 return path as a named WHEN. GR18 prints two sentences naming
         // different destinations after imp-3; GR20 ("the processing in General rules 17, 18, and 19") settles it - a
         // nonfatal condition resumes in place, a fatal one terminates - so there is one destination rule, not one per
@@ -184,40 +180,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         if (p.OtherPc is int opc)
             w.Line($"return __RunF3({HandlerUseId(opc)}, {opc}, {cu}, {cpc});   // WHEN OTHER (imp-3, §2023:14.9.28.4 GR18, then GR20)");
         else
-            w.Line("return PerformFrame.NoMatch;   // no WHEN/OTHER selects → fall to __EcDispatch (USE), GR17 tail");
+            w.Line($"return {RuntimeApi.Access.DispatchResultNoHandler};   // no WHEN/OTHER selects → fall to __EcDispatch (USE), GR17 tail");
     }
-
-    /// <summary>Classify one WHEN operand into its §2023:14.9.49.4 GR3a-g tier + the runtime match test (the EC-name
-    /// tiers mirror <c>__EcDispatch</c>'s per-tier tests so the two never drift). GR17 selects across the WHEN
-    /// operands by GR3's a→g priority: bare file-name (GR3a) > open-mode (GR3b, in the caller) > file+L3 (GR3c) >
-    /// file+L2 (GR3d) > L3 (GR3e) > L2 (GR3f) > L1/EC-ALL (GR3g); source order only WITHIN a tier.</summary>
-    private static (int Tier, string Test) ClassifyOperand(BoundWhenOperand op)
-    {
-        if (op.Ec is null)   // bare file-name — GR3a (any EC-I-O associated with the file), the HIGHEST tier
-            return (0, $"ExceptionCatalog.IsIoName(__ec) && __f == {FileKeyExpr(op.File!)}");
-        int level = ExceptionCatalog.TryGet(op.Ec, out var info) ? info.Level : 3;
-        if (op.File is not null)
-            return level == 3
-                ? (2, $"__f == {FileKeyExpr(op.File)} && __ec == {CsLiteral(op.Ec)}")                             // GR3c
-                : (3, $"__f == {FileKeyExpr(op.File)} && ExceptionCatalog.UnderLevel2(__ec, {CsLiteral(op.Ec)})"); // GR3d
-        return level switch
-        {
-            3 => (4, $"__ec == {CsLiteral(op.Ec)}"),                                                              // GR3e
-            2 => (5, $"ExceptionCatalog.UnderLevel2(__ec, {CsLiteral(op.Ec)})"),                                  // GR3f
-            _ => (6, "true"),   // level 1 = EC-ALL                                                               // GR3g
-        };
-    }
-
-    /// <summary>The <c>FileOpenMode</c> ordinal of a WHEN EXCEPTION open-mode keyword (INPUT/OUTPUT/I-O/EXTEND) —
-    /// matches the binder's `useOnTarget` mode mapping and the runtime enum.</summary>
-    private static int ModeOrdinal(string mode) => mode switch
-    {
-        "INPUT" => (int)WiseOwl.Cobol.Runtime.IO.FileOpenMode.Input,
-        "OUTPUT" => (int)WiseOwl.Cobol.Runtime.IO.FileOpenMode.Output,
-        "EXTEND" => (int)WiseOwl.Cobol.Runtime.IO.FileOpenMode.Extend,
-        "I-O" => (int)WiseOwl.Cobol.Runtime.IO.FileOpenMode.IO,
-        _ => -1,
-    };
 
     /// <summary>The <c>__useActive</c> re-entrancy-array id of an appended handler pc — its slot sits above the
     /// declarative slots (§2023:9.1): <c>DeclCount + (pc − F3HandlerBasePc)</c>.</summary>
@@ -270,7 +234,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     /// <summary>One execution of an out-of-line PERFORM's range — the bounded dispatch, and, for a PERFORM that
     /// ENTERS A DECLARATIVE from the nondeclarative portion in a unit that has RESUME, the RESUME landing ISO
-    /// §2023:14.9.33.4 GR2 b) gives that PERFORM:
+    /// §2023:14.9.33.4 GR2b gives that PERFORM:
     /// <list type="bullet">
     ///   <item>RESUME AT NEXT STATEMENT — "the implicit CONTINUE statement immediately follows the last statement
     ///         of the terminating procedure referenced in that PERFORM statement": the range's own end, so the
@@ -294,7 +258,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         using (w.Block("try"))
             Statements.EmitProcedureRange(p.Range, lastUsedFlag: lastUsedFlag);
         w.Line($"catch (ResumeSignal __rp{id}) {{ {dispatch.ResumeTransfer($"__rp{id}.TargetPc", "")} }}"
-            + "   // §2023:14.9.33.4 GR2 b) NEXT STATEMENT → after the range's last statement; GR3 procedure-name → GO TO");
+            + "   // §2023:14.9.33.4 GR2b NEXT STATEMENT → after the range's last statement; GR3 procedure-name → GO TO");
     }
 
 
@@ -373,7 +337,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         switch (control)
         {
             case PerformTimes t:
-                // The TIMES count is determined ONCE at the start of the PERFORM (ISO §2023:14.9.28 GR7) — the body
+                // The TIMES count is determined ONCE at the start of the PERFORM (ISO §2023:14.9.28.4 GR7) — the body
                 // modifying the count item must not change the iteration count (NC102A PFM-TEST-F2-6); a zero or
                 // negative count runs the body zero times.
                 int id = ctx.Names.NextLoop();
@@ -429,7 +393,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// symmetric, and each is written to its own sub-step.</para>
     /// <para>FROM/BY render inline so each set/augment re-reads their current contents (GR12).</para>
     /// <para>⚠ THE ORDER IS PER EDITION (<see cref="PerformVarying.AugmentOuterFirst"/>, kb/Work PB436, PB5101). From 2002,
-    /// GR13 e) 2 gives 8 executions for the TEST BEFORE <c>AFTER B FROM A</c> nest; the 1985 text (§1985:VI.6.21.4 GR10 d) 1)
+    /// GR13 e) 2 gives 8 executions for the TEST BEFORE <c>AFTER B FROM A</c> nest; the 1985 text (§1985:VI.6.21.4 GR10d.1
     /// augments the outer variable first and gives 6, which NIST NC201A PFM-TEST-F4-23 asserts and which now passes
     /// at <c>--std 85</c>. Determination: <c>docs/CONFORMANCE.md</c> §3.</para></summary>
     private void EmitVarying(PerformVarying v, Action body)
@@ -453,7 +417,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
                     {
                         EmitBefore(k + 1);
                         // The inner while exited ⇒ the condition at k+1 is the current condition and it is TRUE, so
-                        // ISO §2023:14.9.28.4 GR13 e) 2's true-branch runs, IN ITS ORDER:
+                        // ISO §2023:14.9.28.4 GR13e 2's true-branch runs, IN ITS ORDER:
                         //   a. "the induction variable associated with the current condition is set to its
                         //      initialization value"   — level k+1 RESETS FIRST, reading its FROM operand NOW, and
                         //   b. "the condition to the left of the current condition becomes the current condition"
@@ -464,7 +428,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
                         // ⛔ The two orders are EDITIONS, not a choice: reset-then-augment from 2002 (this text),
                         // augment-then-reset at 1985 (below) — see the method doc-comment, the docs/CONFORMANCE.md §3
                         // determination and kb/Work PB436, PB5101.
-                        // §1985:VI.6.21.4 GR10 d) 1 (v.AugmentOuterFirst, PB5101) states the OTHER order: "the content of
+                        // §1985:VI.6.21.4 GR10d 1 (v.AugmentOuterFirst, PB5101) states the OTHER order: "the content of
                         // the data item referenced by identifier-2 is augmented …" and only then "the content of the data
                         // item referenced by identifier-5 is set to literal-3 or the current value of … identifier-6".
                         if (v.AugmentOuterFirst)
@@ -527,7 +491,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// (<see cref="SetEmitter.LandAmount"/>) — §2023:13.18.38.4 GR2 names PERFORM VARYING beside SET and SEARCH as a
     /// statement that "creates a value for the index", and makes a value outside the implementor's index range the
     /// EC-RANGE-INDEX case. The former bare <c>(long)(Align(…, 0))</c> narrowing WRAPPED such a value silently, and
-    /// §2023:14.9.28.3 SR4 a) admits an integer data item of up to 31 digits as the FROM operand, so the wrap is
+    /// §2023:14.9.28.3 SR4a admits an integer data item of up to 31 digits as the FROM operand, so the wrap is
     /// reachable from conforming source (kb/Work PB459). The landing's own integrality test is satisfied by that
     /// same SR4 a)/b), so on legal source it never fires; the range test is the live one.</para>
     /// <para>Inside that success leg, when EC-RANGE-PERFORM-VARYING checking is enabled (§2023:14.9.28.4 GR3) and the
@@ -557,7 +521,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             // initialized to occurrence 0 and used to subscript the table. The binder now decides the kind once
             // (VaryingOperandKind), so the next identifier shape is covered by being an identifier.
             if (v.CheckIndexRange && lv.FromKind is VaryingOperandKind.Identifier)
-                ctx.Writer.Line($"ExceptionState.PerformVaryingIndexError({tmp}, "
+                ctx.Writer.Line($"{RuntimeApi.Access.ExceptionStatePerformVaryingIndexError}({tmp}, "
                     + $"{EmitText.CsLiteral("PERFORM VARYING index-name initialized from a non-positive item (ISO 14.9.28.4 GR3)")});");
             set.StoreSetTarget(lv.Var, new NumX(tmp, 0));
         }
@@ -621,7 +585,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var w = ctx.Writer;
         int id = ctx.Names.NextSearch();
         // An OCCURS DYNAMIC table brackets the scan with EnterSearch/ExitSearch so a SET Format 14 on that same
-        // table WHILE searching raises EC-FLOW-SEARCH (ISO §2023:14.9.39 GR31; data-model D9). A try/finally is required
+        // table WHILE searching raises EC-FLOW-SEARCH (ISO §2023:14.9.39.4 GR31; data-model D9). A try/finally is required
         // because the WHEN/AT-END arms `goto __searchEnd` OUT of the scan — ExitSearch must run on every exit path.
         // The table is read ONCE into a local: a nested table's path is subscripted by the enclosing indices
         // identifier-1 writes (kb/Work PB3365), and a WHEN or AT END body that moves one of them must neither send
@@ -650,7 +614,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// SEARCH ALL the overshoot only Format 1 is licensed for, and the AT END phrase — part of this statement's own
     /// execution (GR1 b) 1.) — could then read outside the table through the search index.</para>
     /// <para>The bound is the table's MAXIMUM occurrence count — or an occurs-depending table's CURRENT count, or
-    /// (D9) a dynamic table's current <c>Capacity</c> (§2023:13.18.38 GR7/§2023:8.5.1.9.1). Extracted so a dynamic table can
+    /// (D9) a dynamic table's current <c>Capacity</c> (§2023:13.18.38.4 GR7/§2023:8.5.1.9.1). Extracted so a dynamic table can
     /// wrap it in an EnterSearch/ExitSearch try/finally.</para></summary>
     private void EmitSearchScan(BoundSearch s, int id, string? dynTable)
     {
@@ -658,7 +622,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         string bound = dynTable is not null ? $"{dynTable}.Capacity"
             : s.DependItem is { } dp ? PlaceRenderer.CountRead(dp)
             : $"{s.Count}L";
-        // CA36 (ISO §2023:14.9.37.4 GR1b2): when the AT END phrase is ABSENT and EC-RANGE checking is ON, a raised
+        // CA36 (ISO §2023:14.9.37.4 GR1b.2): when the AT END phrase is ABSENT and EC-RANGE checking is ON, a raised
         // EC-RANGE-SEARCH-INDEX/-NO-MATCH must transfer to an applicable exception-processing statement (a USE
         // AFTER EXCEPTION CONDITION declarative / Format-3 PERFORM WHEN) and, if control returns, to the end of the
         // SEARCH. Track which range EC was raised so the shared AT-END funnel can DISPATCH it (mirror
@@ -719,7 +683,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// outside the permissible range of occurrence values, in which case the search operation is unsuccessful,
     /// the EC-RANGE-SEARCH-NO-MATCH exception condition is set to exist". The new value is formed before it is
     /// judged, so an unsuccessful serial search leaves the index (and the in-step item) one past the table — a
-    /// state GR4 contemplates in as many words. "Outside the permissible range" is either bound: §1985:VI.6.22.4 GR2 b)
+    /// state GR4 contemplates in as many words. "Outside the permissible range" is either bound: §1985:VI.6.22.4 GR2b
     /// words the advance the same, so at <c>--std 85</c> an index that started below 0 is still below occurrence 1 after
     /// the increment and the search is unsuccessful; GR10's figure, which loops back to the "greater than" test only, "is
     /// not intended to dictate implementation" (kb/Work PB5302). From 2002 the start test leaves no index below 1 to
@@ -737,10 +701,10 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         w.Line($"__search{id}:");
         EmitSearchWhens(s, id);
         w.Line($"{s.IndexField} += 1;");
-        // §2023:14.9.37.4 GR3 b): identifier-2 is incremented with the search index, so an object-property identifier-2 is SET with each
+        // §2023:14.9.37.4 GR3b: identifier-2 is incremented with the search index, so an object-property identifier-2 is SET with each
         // increment, before the next WHEN evaluation can read it (kb/Work PB2078).
         if (s.AlsoVaried is { } also) brackets.Receive(also, () => set.AugmentSetTarget(also, down: false, new NumX("1", 0), "SEARCH VARYING"));
-        // The new value is judged against BOTH bounds (§2023:14.9.37.4 GR4; §1985:VI.6.22.4 GR2 b) words it the same). From 2002 the
+        // The new value is judged against BOTH bounds (§2023:14.9.37.4 GR4; §1985:VI.6.22.4 GR2b words it the same). From 2002 the
         // start test admitted only an index at or above 1, so after an increment the lower half cannot hold and is not emitted; at
         // COBOL-85 an index that started below 0 is still below 1 after the increment and ends the search (kb/Work PB5302).
         unsuccessful(s.IndexBelowTableIsUnsuccessful ? upper : outside, "EC-RANGE-SEARCH-NO-MATCH", s.CheckSearchNoMatch);

@@ -3,7 +3,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -58,19 +58,23 @@ public sealed class DataBindStateBoundaryDriftTests
     }
 
     /// <summary>The configuration slice is SEEDED in one place (kb/Work PB2296 M5; ISO §2023:12.3.4 GR1, §2023:11.9.4 GR1): what a
-    /// container hands a contained unit or a class hands its halves (<c>ConfigurationNames.InheritFrom</c>, the OPTIONS
-    /// baseline and skeleton paragraph, the mnemonic container) is written only by <c>ConfigurationStep</c>, and the step is
-    /// run only by the two drivers that bind units (<c>BinderDriver</c>, <c>OoDriver</c>).</summary>
+    /// container hands a contained unit or a class hands its halves (the symbol table's configuration-section names,
+    /// <c>SymbolTable.InheritConfigurationNames</c>; the OPTIONS baseline and skeleton paragraph) is written only by
+    /// <c>ConfigurationStep</c>, and the step is run only by the two drivers that bind units (<c>BinderDriver</c>,
+    /// <c>OoDriver</c>).</summary>
     [Fact]
     public void TheConfigurationSlice_IsSeededOnlyByConfigurationStep()
     {
-        var seeding = new Regex(@"\.(InheritFrom|InheritMnemonicsFrom)\(|\.(InheritedOptions|OptionsParagraph)\s*=(?!=)");
+        var seeding = new Regex(@"\.(InheritFrom|InheritConfigurationNames)\(|\.(InheritedOptions|OptionsParagraph)\s*=(?!=)");
         var producers = new Regex(@"ConfigurationStep\.Produce\(");
         var offenders = new List<string>();
         int seeds = 0, produced = 0;
         foreach (var (file, text) in CompilerSources())
         {
-            if (file.EndsWith("/Binding/ConfigurationNames.cs", StringComparison.Ordinal)
+            // The name tables' own halves of the inheritance: the element's sweep (SymbolTable.InheritConfigurationNames, in
+            // SymbolTable.cs) and the configuration-section table's per-class copies (ConfigurationNames.InheritFrom).
+            if (file.EndsWith("/Binding/NameTables/SymbolTable.cs", StringComparison.Ordinal)
+                || file.EndsWith("/Binding/NameTables/ConfigurationNames.cs", StringComparison.Ordinal)
                 || file.EndsWith("/Binding/ConfigurationSlice.cs", StringComparison.Ordinal)) continue;
             foreach (Match m in seeding.Matches(text))
             {
@@ -87,7 +91,7 @@ public sealed class DataBindStateBoundaryDriftTests
                     offenders.Add($"{file}: {m.Value}");
             }
         }
-        Assert.True(seeds >= 10 && produced >= 5,
+        Assert.True(seeds >= 5 && produced >= 5,
             $"the scan found {seeds} seeding writes and {produced} step runs — the patterns no longer match the code");
         Assert.True(offenders.Count == 0,
             "A unit's configuration slice is seeded outside ConfigurationStep — a contained program's and a class half's "
@@ -97,7 +101,10 @@ public sealed class DataBindStateBoundaryDriftTests
     [Fact]
     public void TheInheritedGlobalsSlice_IsWrittenOnlyByInheritStep()
     {
-        var writers = new Regex(@"\.(AddContainerFiles|AddContainerTypeDecls|AddContainerConstants|OfferContainerGlobals)\(|Inherited\.DropShadowed\(");
+        // InheritFiles, HideShadowedFiles, InheritConstants, DropShadowedConstants and InheritTypeDeclarations are SymbolTable's half
+        // (the inherited file-NAMES, constant-names and type-names are the one store's, listing step 6b), called by InheritStep alone;
+        // the table's file is where that half writes the slice (kb/Work PB5932).
+        var writers = new Regex(@"\.(AddContainerFiles|OfferContainerGlobals|SetFileDepth|InheritFiles|HideShadowedFiles|InheritConstants|DropShadowedConstants|InheritTypeDeclarations)\(|Inherited\.HideShadowedSymbolics\(");
         var offenders = new List<string>();
         int found = 0;
         foreach (var (file, text) in CompilerSources())
@@ -106,7 +113,9 @@ public sealed class DataBindStateBoundaryDriftTests
             foreach (Match m in writers.Matches(text))
             {
                 found++;
-                if (!file.EndsWith("/Binding/InheritStep.cs", StringComparison.Ordinal))
+                bool tableHalf = file.EndsWith("/Binding/NameTables/FileNames.cs", StringComparison.Ordinal)
+                                 && m.Value is ".AddContainerFiles(" or ".SetFileDepth(";
+                if (!file.EndsWith("/Binding/InheritStep.cs", StringComparison.Ordinal) && !tableHalf)
                     offenders.Add($"{file}: {m.Value}");
             }
         }
@@ -156,11 +165,15 @@ public sealed class DataBindStateBoundaryDriftTests
         var slices = new (string Name, Regex Mutator, string[] Writers)[]
         {
             ("ForestSlice (the type forest and its name tables)",
-                new(@"\.Forest\.(AddRoot|AddWorkingStorageRoots|AddLocalStorageRoots|DeclareName|DeclareCondition|DeclareIndex|TryDeclareType|AddScreenNames|Inherit|AddCapacityRegister)\("),
-                ["/Binding/DataBinder*.cs", "/Binding/FileControlBinder.FileSection.cs", "/Binding/CommunicationSectionBinder.cs", "/Binding/Passes/DynamicResolvePass.cs"]),
+                new(@"\.Forest\.(AddRoot|AddWorkingStorageRoots|AddLocalStorageRoots|DeclareName|DeclareCondition|AddOwnIndex|AddScreenNames|Inherit|AddTypeDeclaration)\("),
+                // The symbol table writes the declarations whose names it keys (listing step 6b, kb/Work PB5932).
+                ["/Binding/DataBinder*.cs", "/Binding/FileControlBinder.FileSection.cs", "/Binding/CommunicationSectionBinder.cs",
+                 "/Binding/NameTables/SymbolTable*.cs"]),
+            // The cd-name table writes the slice as it declares the name (DESIGN-architecture-review section 8.3 (10) step 8: it holds
+            // the slice it was made over, as `slice`); `Symbols.Communication.Declare(` is a call of the TABLE, not of the slice.
             ("CommunicationSlice (the communication description entries the unit declares)",
-                new(@"\.Communication\.Declare\("),
-                ["/Binding/CommunicationSectionBinder.cs"]),
+                new(@"(?<!Symbols)\.Communication\.Declare\(|\bslice\.Declare\("),
+                ["/Binding/NameTables/CommunicationNames.cs"]),
             // The LATE doors (design §8.3 (1)): the PROCEDURE binders mint compiler temporaries after every data phase, so a slice
             // that takes them is frozen only when those binders are done. Each door has the one caller that names its phase.
             ("ForestSlice's late door (a compiler temporary's root, procedure phase)",
@@ -175,18 +188,21 @@ public sealed class DataBindStateBoundaryDriftTests
             ("DataBinder.ClaimSlotCarriedCell (the data-phase cell claim of a program's RETURNING item)",
                 new(@"\.ClaimSlotCarriedCell\("),
                 ["/Binding/Passes/PtrBindBasedAndAddressablesPass.cs"]),
+            // The file-name table writes the slice as it declares the name (DESIGN-architecture-review section 8.3 (10) step 9: it
+            // holds the slice it was made over, as `files`); `Symbols.Files.Declare(` is a call of the TABLE, not of the slice.
             ("FileSlice (the files the unit declares)",
-                new(@"\.Files\.Declare\("),
-                ["/Binding/FileControlBinder.cs", "/Binding/FileControlBinder.FileSection.cs"]),
+                new(@"(?<!Symbols)\.Files\.Declare\(|\bfiles\.Declare\("),
+                ["/Binding/NameTables/FileNames.cs"]),
             ("StorageTierSlice (the static channels, cell backings and bridges)",
                 new(@"\.StorageTier\.(AddStatic\w+|AddBasedBridge|ClaimAddressableCell)\("),
                 ["/Binding/DataBinder.Ptr.cs", "/Binding/Passes/PtrBindBasedAndAddressablesPass.cs", "/Binding/Passes/RouteStaticUnitStoragePass.cs"]),
             ("ClauseFacts (what the entry walk recorded for the screening passes)",
-                new(@"\.Clauses\.(Record\w+\(|LapsedTypeMembers\s*=(?!=))"),
-                ["/Binding/DataBinder*.cs", "/Binding/Passes/ExpandTypesPass.cs"]),
+                new(@"\.Clauses\.Record\w+\("),
+                ["/Binding/DataBinder*.cs"]),
             ("ImplicitRegisters (the DEBUG-ITEM family)",
-                new(@"\.Implicit\.ActivateDebugRegisters\("),
-                ["/Binding/Procedure/ProcedureTableBuilder.cs"]),
+                // The DEBUG-ITEM register table holds the element's registers it was made over, as `registers` (step 8).
+                new(@"\.Implicit\.ActivateDebugRegisters\(|\bregisters\.ActivateDebugRegisters\("),
+                ["/Binding/NameTables/DebugRegisterNames.cs"]),
         };
         var offenders = new List<string>();
         var found = new int[slices.Length];

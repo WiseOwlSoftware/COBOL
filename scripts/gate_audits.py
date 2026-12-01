@@ -53,6 +53,19 @@ AUDITS = (
     # edition (kb/Work PB5675), every KEPT row's own witness (its test-ref) is a suite case that runs there, of the kind
     # its rule needs: a narrowed or moved witness is red, by row and case.
     ("LINEAGE READS", ["scripts/spec/lineage_reads.py", "--check"]),
+    # kb/Work PB5759: every code read of an older edition's rule (the tracked record of a reader's and a refuter's read on the
+    # code at the rule's own edition) parses to its shape, names a rule of the edition, cites its own text in citations that
+    # check, holds its parts as imported, and, contradicted, names its mechanism's note. Stale, undecided and owed are printed.
+    ("CODE READS", ["scripts/spec/code_reads.py", "--check"]),
+    # kb/Work PB6401 (its addendum of 2026-11-29, from PB6501 item 4): the LANDING's code-read check (`enqueue.CHECKS`'
+    # code_read_landing.py) refuses a change that moves the code a stored code read names or changes the rule text it
+    # covers, which CODE READS above only prints. Two GREEN, reviewed trains were refused at `enqueue.py land` by it on
+    # 2026-11-29, each a full gate spent; here it is red in the implementer's audits-only run and in a train's pre-check,
+    # where its red names the member's path. BASE_SCOPED: measured from the gate's base.
+    ("CODE READ LANDING", ["scripts/spec/code_read_landing.py"]),
+    # kb/Work PB6563: every test accepted at 85 has a points record measured from its text, the catalog and the reading
+    # (coverage.py --record), else `suite_status.py --edition 85` reads ERROR. The landing's check (`enqueue.CHECKS`) repeats it on the merged head.
+    ("POINTS RECORD 85", ["conformance-suite/harness/coverage.py", "--edition", "85", "--check"]),
     # kb/Work PB689, PB5256: the independent count critic, every held ISO edition: each rule block holds exactly the
     # ordinals its transcription prints, but where the catalog records a finding that explains the difference.
     ("CATALOG COVERAGE", ["scripts/spec/audit_catalog_coverage.py", "--held", "--check"]),
@@ -66,6 +79,13 @@ AUDITS = (
     ("SPEC CORRECTIONS", ["scripts/spec/verify_publishable.py"]),
     # kb/Work PB4850: the 1985 transcription is publishable and agrees with its reconciliation ledger (LEDGER-1985.json).
     ("SPEC CORRECTIONS 1985", ["scripts/spec/verify_publishable.py", "--edition", "1985"]),
+    # kb/Work PB6135: the committed PDF text-layer diff of that transcription (TEXT-LAYER-DIFF-1985.json) was measured from
+    # the Markdown, the ledger and the script as they are; a change of any of them without a re-run is RED, naming the command.
+    # It reads no PDF. What the result holds unexplained is printed (`--require-zero` is PB6051's close), never red here.
+    # LOCAL GATE ONLY: CI's `audits` job does not run it (no PDF there to re-measure after a 1985 Markdown edit; the re-run
+    # needs the private submodule and tesseract), so a merge cannot turn CI red on it; a branch editing that Markdown
+    # re-runs `text_layer_diff.py --arbitrate` before its gate.
+    ("TEXT LAYER DIFF 1985", ["scripts/spec/text_layer_diff.py", "--check"]),
     ("LINE ENDINGS", ["scripts/line_endings.py", "--check"]),
     # kb/Work PB735, PB2878: a byte-level fact about the committed tree, an audit so that no test reads every path.
     ("CONFLICT MARKERS", ["scripts/conflict_markers.py", "--check"]),
@@ -83,6 +103,8 @@ AUDITS = (
     ("ARCH SUBSYSTEMS", ["scripts/arch/r2_subsystems.py", "--check"]),
     ("ANNEX A.1 REGISTER", ["scripts/spec/audit_annex_a1.py", "--check"]),
     ("DERIVATION REGISTER", ["scripts/spec/audit_derivations.py", "--check"]),
+    # kb/Work PB6049: the committed NIST-85 crosswalk files agree with the NIST programs, the catalog and the mechanical map.
+    ("NIST-85 CROSSWALK", ["conformance-suite/harness/crosswalk.py", "--check"]),
     # kb/Work PB5052: every 1985 figure verdict names the block of the transcription its page and ordinal say; it reads no
     # PDF, so the gate runs it where `sweep_figures.py --edition 1985 --check` (which measures the scan) cannot.
     ("FIGURE VERDICTS 1985", ["scripts/spec/sweep_figures.py", "--edition", "1985", "--identity"]),
@@ -111,6 +133,29 @@ AUDITS = (
 )
 
 
+#: ⛔ CI's `audits` JOB IS A MATRIX OF THESE GROUPS (kb/Work PB6581): one serial job of every audit was 14-15 minutes of the merge
+#: group's 16, so each group is one matrix leg (`matrix.group`) with its own runner, and no leg runs past about six minutes.
+#: A partition of `AUDITS` by name: every audit is in exactly one group, and `ci_audit_group_findings` holds CI's steps to it, so a
+#: new audit lands in exactly one leg and a step cannot run in a leg its audit is not in. Each audit is placed by the time it took in
+#: run 46570347919 (the self-tests 280 s, the rendered views 200 s, the code citations 97 s, the rest 20-30 s a step).
+AUDIT_GROUPS = {
+    "selftests": ("SELF-TESTS",),
+    "views": ("RENDERED VIEWS", "INERT LANE", "BUILD TARGETS", "ONE SHAPE", "DIAGNOSTIC PREFIX", "RETIRED NAMES"),
+    "citations": ("CITATIONS", "DOC CITATIONS", "EVIDENCE SUPERSESSION", "WITNESS LOSS", "DOC AUDITS", "WORK REGISTER",
+                  "FLEET PRACTICES", "CONFORMANCE SUITE"),
+    "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
+                "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "POINTS RECORD 85"),
+    "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "LINE ENDINGS", "CONFLICT MARKERS",
+             "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER",
+             "NIST-85 CROSSWALK", "FIGURE VERDICTS 1985"),
+}
+
+
+#: The audits-only run's verdict line (scripts/gate.py `audits_only`, kb/Work PB6401): what an implementer quotes before
+#: READY and what the train's pre-check reads (scripts/orchestrator/train.py `parse_audits`), one spelling for both.
+AUDITS_VERDICT = "=== GATE AUDITS: "
+
+
 #: ⛔ THE AUDITS THAT RUN ONLY WHEN THE CHANGE TOUCHES A SCRIPT (kb/Work PB4326, PB4409; scripts/lane_classification.py
 #: `Lane.tooling`): a script, a workflow, a tool, an agent definition, a root manifest the self-tests read or any
 #: .py/.ps1/.sh file. A compiler data file a self-test reads (lane_classification.py's TOOLING_READS) starts none here (owner
@@ -128,6 +173,18 @@ TOOLING_ONLY = ("SELF-TESTS",)
 #: Linux `audits` job's, once per merge group, the backstop for a commit made outside git's attributes. A gate that has
 #: no base or no measured tree (the full lane's fallback, `Host.lane`) runs them over everything.
 CHANGE_SCOPED = ("LINE ENDINGS",)
+
+
+#: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE (kb/Work PB6401): each is handed `--base <base>` (it reads the
+#: committed revisions, never the measured tree). Without a base the script's own default (origin/main) stands.
+BASE_SCOPED = ("CODE READ LANDING",)
+
+
+#: ⛔ THE AUDITS WHOSE RED IS A TEST THAT FAILED, NOT A FINDING THAT NAMES ITS CAUSE (kb/Work PB6401 branch review R1-1):
+#: a red self-test's lines name the test, the inputs changed since its newest PASS (`self_tests.py` `_report`) and the
+#: files its traceback passed through, and none of them says which change broke it. A train's pre-check
+#: (scripts/orchestrator/train.py `audit_offenders`) blames no member from such a red; the gate and its bisection decide it.
+TEST_RUNS = ("SELF-TESTS",)
 
 
 #: ⛔ WHAT AN AUDIT NEEDS IN THE TREE, made ready before any audit runs, exactly as CI's `audits` job makes it ready:
@@ -182,6 +239,51 @@ def ci_audits_not_in_gate(workflow: str, audits=AUDITS, prerequisites=AUDIT_PRER
             for p in submodules if p not in prepared]
     bad += [f"{s} is recorded as running elsewhere (CI_AUDITS_ELSEWHERE) but CI's audits job no longer runs it"
             for s in elsewhere if s not in scripts]
+    return bad
+
+
+#: The leg of the `audits` matrix each CI_AUDITS_ELSEWHERE script runs in (it is no gate audit, so no AUDIT_GROUPS entry names it).
+CI_ELSEWHERE_GROUPS = {"scripts/devlog.py": "citations"}
+
+
+CI_GROUP_RE = re.compile(r"matrix\.group\s*==\s*'([a-z]+)'")
+
+
+CI_MATRIX_RE = re.compile(r"^\s*group:\s*\[([^\]]*)\]", re.MULTILINE)
+
+
+def ci_audit_group_findings(workflow: str, audits=AUDITS, groups: dict[str, tuple[str, ...]] = AUDIT_GROUPS,
+                            elsewhere_groups: dict[str, str] = CI_ELSEWHERE_GROUPS) -> list[str]:
+    """THE PARTITION OF CI's `audits` MATRIX (kb/Work PB6581): `groups` partitions the names of `audits` (each in exactly one
+    group, none unknown), the job's `matrix.group` list is exactly the groups, and every step that runs a `python3 <script>`
+    carries `matrix.group == '<g>'` in its `if` for a group `g` that holds that script's audit (or, for a script no audit
+    names, `elsewhere_groups`' leg), so each audit runs in exactly the leg that owns it."""
+    from ci_workflow import job  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
+    names = [n for n, _ in audits]
+    bad = [f"audit {n} is in no AUDIT_GROUPS group" for n in names if not any(n in g for g in groups.values())]
+    bad += [f"audit {n} is in more than one AUDIT_GROUPS group" for n in names if sum(n in g for g in groups.values()) > 1]
+    bad += [f"AUDIT_GROUPS names {n}, which is no audit" for g in groups.values() for n in g if n not in names]
+    owner: dict[str, set[str]] = {}
+    for group, members in groups.items():
+        for name, cmd in audits:
+            if name in members:
+                owner.setdefault(cmd[0], set()).add(group)
+    for script, group in elsewhere_groups.items():
+        owner.setdefault(script, set()).add(group)
+    j = job(workflow, "audits")
+    matrix = CI_MATRIX_RE.search(j.code)
+    legs = [x.strip() for x in matrix.group(1).split(",")] if matrix else []
+    if sorted(legs) != sorted(groups):
+        bad.append(f"CI's audits job runs the legs {legs}, AUDIT_GROUPS has {sorted(groups)}")
+    for step in j.steps:
+        for script in dict.fromkeys(m.group(1) for x in step.code_lines for m in CI_PYTHON_RE.finditer(x)):
+            owned = owner.get(script)
+            if owned is None:
+                continue  # not an audit: `ci_audits_not_in_gate` names it
+            ran = set(CI_GROUP_RE.findall(step.value("if") or ""))
+            if not ran or not ran <= owned:
+                bad.append(f"CI's audits job step `{step.label}` runs {script} in the legs {sorted(ran) or 'all'}, "
+                           f"AUDIT_GROUPS puts it in {sorted(owned)}")
     return bad
 
 

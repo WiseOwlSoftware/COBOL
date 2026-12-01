@@ -2,13 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -34,7 +33,12 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <c>1*2</c>, <c>(A)+(B)</c> and <c>-Y</c> (<c>COBOL2993</c>; kb/Work PB1430, PB2017). §2023:8.7.3 and §2023:8.7.4 are asked
 /// by <see cref="Violations"/> over the token stream; §2023:8.7.1 by <see cref="ArithmeticOperatorViolations"/> over the
 /// parse tree, because only the tree says whether a <c>+</c> or <c>-</c> is a binary operator, a unary operator or
-/// no operator at all (a numeric literal's own sign, a <c>LINE PLUS</c> screen clause).</item>
+/// no operator at all (a numeric literal's own sign, a <c>LINE PLUS</c> screen clause). At COBOL-85 the exception is
+/// not there: §1985:VI.6.2.2 asks every arithmetic operator, unary ones included, for a space on both sides
+/// (<see cref="EditionInfo.UnaryOperatorMayTouchParenthesis"/>);</item>
+/// <item>at COBOL-85 only, the two condition operator clauses — §1985:VI.6.3.1.1 "A space must precede and follow each reserved
+/// word comprising the relational operator" and §1985:VI.6.3.2 "The logical operators must be preceded by a space and followed
+/// by a space" (<c>COBOL7672</c>; kb/Work PB5989), asked by <see cref="ConditionOperatorViolations"/> over the parse tree.</item>
 /// </list>
 /// </summary>
 /// <remarks>
@@ -47,7 +51,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// literal"). It is the sibling of <see cref="PictureSeparatorPeriodRule"/>, which decides the §2023:13.18.40.3 SR7
 /// question at a PICTURE string's right edge the same way, and it is reported through the same listener.</para>
 /// <para>⚠ THE SPACE-LESS COMMA OF A NUMERIC LITERAL IS NOT THIS RULE'S. Under DECIMAL-POINT IS COMMA the comma is a
-/// numeric literal's decimal point (§2023:12.3.7.4 GR14 a)), and the lexer delivers <c>1,5</c> as INTEGERLIT COMMA
+/// numeric literal's decimal point (§2023:12.3.7.4 GR14a), and the lexer delivers <c>1,5</c> as INTEGERLIT COMMA
 /// INTEGERLIT for the parser to assemble (a list region's signed <c>-1,5</c> is one SIGNED_DECIMALLIT token, kb/Work
 /// PB2506, so no COMMA token reaches this rule for it); whether that literal is legal is the numeric-literal rules' question (the
 /// binder's one normalizer reports a comma decimal point without the clause). So a comma touching a following digit,
@@ -56,7 +60,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// DOT / COMMA / SEMICOLON token, so rules 2 and 3 cannot misfire on one ("except when appearing in a literal", and
 /// the PICMODE lexer owns the picture's own separators). A <c>;</c> with no space after it is a HIDDEN-channel token
 /// (<c>SEMICOLON</c>) precisely so this rule can see it; the parser never does.</para>
-/// <para>⚠ ONE REPORT PER BOUNDARY. An operator touching a literal breaks two rules at one boundary — §2023:8.3.5 5) for the
+/// <para>⚠ ONE REPORT PER BOUNDARY. An operator touching a literal breaks two rules at one boundary — §2023:8.3.5 SR5 for the
 /// literal's delimiter and §2023:8.7.3 / §2023:8.7.4 for the operator. The operator's clause is the specific one (it names the
 /// very character that touches), so the operator reports the boundary and the literal's delimiter check stands down
 /// for it: <c>O ::"M"</c> is one COBOL2993, never a COBOL2633 beside it.</para>
@@ -66,12 +70,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </remarks>
 public static class SeparatorRule
 {
-    /// <summary>One violation: the token that carries it, its descriptor, and the message.</summary>
-    public readonly record struct Violation(IToken Token, DiagnosticDescriptor Descriptor, string Message);
-
     /// <summary>Every §2023:8.3.5 rule 2 / 3 / 5 violation in <paramref name="tokens"/> (all channels, in source order),
     /// judged against <paramref name="text"/>, the exact character sequence the tokens were lexed from.</summary>
-    public static IEnumerable<Violation> Violations(string text, IList<IToken> tokens)
+    public static IEnumerable<ScreenViolation> Violations(string text, IList<IToken> tokens, EditionInfo edition)
     {
         int reportedCloseStop = -2;   // a literal's closing-delimiter violation already covers the boundary after it
         for (int i = 0; i < tokens.Count; i++)
@@ -87,15 +88,15 @@ public static class SeparatorRule
                 case CobolLexer.COMMA or CobolLexer.SEMICOLON:
                     if (!IsSeparatorSpace(CharAt(text, t.StopIndex + 1)) && !IsDecimalComma(text, t))
                         yield return new(t, DiagnosticCatalog.SeparatorCommaWithoutSpace,
-                            $"the {Name(t)} is not immediately followed by a space, so it is not a separator — ISO §2023:8.3.5 "
-                            + "rule 2 makes a comma or semicolon a separator only when a space follows it; write a space "
+                            $"the {Name(t)} is not immediately followed by a space, so it is not a separator — "
+                            + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR2", "§2023:8.3.5 rule 2"))} makes a comma or semicolon a separator only when a space follows it; write a space "
                             + "after it");
                     break;
                 case CobolLexer.DOT:
                     if (!IsSeparatorSpace(CharAt(text, t.StopIndex + 1)))
                         yield return new(t, DiagnosticCatalog.SeparatorPeriodWithoutSpace,
-                            "the period is not followed by a space, so it is not a separator period — ISO §2023:8.3.5 rule 3 "
-                            + "makes a period a separator only when a space follows it; write a space after it");
+                            $"the period is not followed by a space, so it is not a separator period — "
+                            + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR3", "§2023:8.3.5 rule 3"))} makes a period a separator only when a space follows it; write a space after it");
                     break;
                 default:
                     if (!LiteralTokens.Types.Contains(t.Type)) break;
@@ -103,14 +104,14 @@ public static class SeparatorRule
                         && !IsOperatorTouching(tokens, i - 1, t.StartIndex - 1))
                         yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter,
                             $"the literal {Abbreviated(t.Text)} begins immediately after '{(char)CharAt(text, t.StartIndex - 1)}' — "
-                            + "ISO §2023:8.3.5 rule 5 requires an opening delimiter to be immediately preceded by a space, a "
+                            + $"{edition.CiteRule("§1985:IV.4.2.1 SR5", "§2023:8.3.5 SR5")} requires an opening delimiter to be immediately preceded by a space, a "
                             + "left parenthesis or an opening pseudo-text delimiter");
                     if (!ClosingDelimiterSeparated(text, t.StopIndex) && !IsOperatorTouching(tokens, i + 1, t.StopIndex + 1))
                     {
                         reportedCloseStop = t.StopIndex;
                         yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter,
                             $"the literal {Abbreviated(t.Text)} is immediately followed by '{(char)CharAt(text, t.StopIndex + 1)}' — "
-                            + "ISO §2023:8.3.5 rule 5 requires a closing delimiter to be immediately followed by a space, "
+                            + $"{edition.CiteRule("§1985:IV.4.2.1 SR5", "§2023:8.3.5 SR5")} requires a closing delimiter to be immediately followed by a space, "
                             + "comma, semicolon, period, right parenthesis or closing pseudo-text delimiter");
                     }
                     break;
@@ -121,7 +122,7 @@ public static class SeparatorRule
     /// <summary>Whether <paramref name="u"/> heads a LITERAL-ONLY slot rather than an arithmetic expression: the VALUE
     /// clauses' <c>valueClauseOperand : unaryExpression | …</c> parses its signs as unary operators (a superset parse), but
     /// the position admits a literal and nothing else, so a sign there is the literal's — `--5` is "more than one sign
-    /// character" (§2023:8.3.3.3.2 2), <c>COBOL2155</c>, which the literal rules own — and no operator exists to be spaced.</summary>
+    /// character" (§2023:8.3.3.3.2 SR2), <c>COBOL2155</c>, which the literal rules own — and no operator exists to be spaced.</summary>
     private static bool InLiteralSlot(Core.UnaryExpressionContext u)
     {
         IParseTree top = u;
@@ -136,24 +137,26 @@ public static class SeparatorRule
         var (name, clause) = op.Type == CobolLexer.COLONCOLON
             ? ("invocation operator", "§2023:8.7.4")
             : ("concatenation operator", "§2023:8.7.3");
-        return OperatorSpacingMessage(text, op, name, clause, parenthesisAdmitted: false);
+        return OperatorSpacingMessage(text, op, name, clause, parenthesisBefore: false, parenthesisAfter: false);
     }
 
     /// <summary>The ONE spacing verdict of the operator clauses (§2023:8.7.1, §2023:8.7.3, §2023:8.7.4): null when a separator space
     /// immediately precedes AND follows <paramref name="op"/>, otherwise the message naming the side (or sides) that
-    /// touch. <paramref name="parenthesisAdmitted"/> is §2023:8.7.1's one exception — a UNARY arithmetic operator needs no
-    /// space against a left parenthesis, on either side — so a '(' stands in for the space there. A comma or semicolon
+    /// touch. <paramref name="parenthesisBefore"/> and <paramref name="parenthesisAfter"/> name the sides on which a left
+    /// parenthesis stands in for the space: §2023:8.7.1's one exception — a UNARY arithmetic operator needs no space against a
+    /// left parenthesis, on either side — and, at COBOL-85, the left parenthesis before a unary operator or a logical NOT that the
+    /// determination D-85-OPERATOR-SPACING (<c>docs/conformance/3/</c>, kb/Work PB5989) admits. A comma or semicolon
     /// immediately followed by a space is "a separator that may be used anywhere the separator space is used"
-    /// (§2023:8.3.5 2)), so <c>1 *, 1</c> follows its operator with one — while <c>1 *,1</c> does not: that comma is the
+    /// (§2023:8.3.5 SR2), so <c>1 *, 1</c> follows its operator with one — while <c>1 *,1</c> does not: that comma is the
     /// literal's decimal point (<see cref="IsDecimalComma"/>), no separator.</summary>
     private static string? OperatorSpacingMessage(string text, IToken op, string name, string clause,
-        bool parenthesisAdmitted)
+        bool parenthesisBefore, bool parenthesisAfter)
     {
         bool before = IsSeparatorSpace(CharAt(text, op.StartIndex - 1))
-            || (parenthesisAdmitted && CharAt(text, op.StartIndex - 1) == '(');
+            || (parenthesisBefore && CharAt(text, op.StartIndex - 1) == '(');
         int next = CharAt(text, op.StopIndex + 1);
-        bool after = IsSeparatorSpace(next) || (parenthesisAdmitted && next == '(')
-            || (next is ',' or ';' && IsSeparatorSpace(CharAt(text, op.StopIndex + 2)));   // §2023:8.3.5 2): usable anywhere the space is
+        bool after = IsSeparatorSpace(next) || (parenthesisAfter && next == '(')
+            || (next is ',' or ';' && IsSeparatorSpace(CharAt(text, op.StopIndex + 2)));   // §2023:8.3.5 SR2: usable anywhere the space is
         if (before && after) return null;
         var (missing, fix) = (before, after) switch
         {
@@ -161,8 +164,14 @@ public static class SeparatorRule
             (false, true) => ("preceded", "before it"),
             _ => ("followed", "after it"),
         };
-        string what = parenthesisAdmitted ? "a separator space or a left parenthesis" : "a separator space";
-        return $"the {name} '{op.Text}' is not immediately {missing} by {what} — ISO {clause} requires it to be "
+        const string spaceOrParenthesis = "a separator space or a left parenthesis";
+        string what = (before, after) switch
+        {
+            (false, false) => parenthesisBefore && parenthesisAfter ? spaceOrParenthesis : "a separator space",
+            (false, true) => parenthesisBefore ? spaceOrParenthesis : "a separator space",
+            _ => parenthesisAfter ? spaceOrParenthesis : "a separator space",
+        };
+        return $"the {name} '{op.Text}' is not immediately {missing} by {what} — {EditionInfo.Designated(clause)} requires it to be "
             + $"immediately preceded and followed by {what}; write a space {fix}";
     }
 
@@ -174,7 +183,7 @@ public static class SeparatorRule
     /// operator (spaced on both sides), a UNARY operator (a left parenthesis may stand where the space does) or no
     /// operator at all is a question of grammar, not of the character beside it: <c>N -1</c> is a subtraction written
     /// without its second space, <c>-1</c> alone is a numeric literal whose sign is its leftmost character
-    /// (§2023:8.3.3.3.2 2) — the ONE contiguity test, <see cref="ArithmeticFormationRules.SignIsPartOfLiteral"/>), and the
+    /// (§2023:8.3.3.3.2 SR2 — the ONE contiguity test, <see cref="ArithmeticFormationRules.SignIsPartOfLiteral"/>), and the
     /// same <c>+</c> in <c>LINE + 1</c> is a screen clause's relative-line symbol. Only the expression tiers know, so the
     /// verdict is read off <c>addOp</c> / <c>mulOp</c> / <c>POWER</c> under <c>additiveExpression</c>,
     /// <c>multiplicativeExpression</c>, <c>powerExpression</c> (binary) and <c>unaryExpression</c> (unary) — every
@@ -186,13 +195,14 @@ public static class SeparatorRule
     /// rules refuse <c>-A</c> there as no literal, COBOL1902).</para>
     /// <para>Tokens are judged by their own source indices, so the tree may come from the unit's text or from a
     /// directive operand lexed apart (kb/Work PB1616) — each caller passes the text its tree was lexed from.</para></summary>
-    public static IReadOnlyList<Violation> ArithmeticOperatorViolations(string text, IParseTree tree)
+    public static IReadOnlyList<ScreenViolation> ArithmeticOperatorViolations(string text, IParseTree tree, EditionInfo edition)
     {
-        List<Violation>? found = null;
+        List<ScreenViolation>? found = null;
         void Judge(IToken? op, string name, bool unary)
         {
             if (op is null || op.StartIndex < 0) return;   // a missing token of an error-recovered parse has no characters
-            if (OperatorSpacingMessage(text, op, name, "§2023:8.7.1", parenthesisAdmitted: unary) is { } message)
+            if (OperatorSpacingMessage(text, op, name, edition.Cite("§1985:VI.6.2.2", "§2023:8.7.1"),
+                    parenthesisBefore: unary, parenthesisAfter: unary && edition.UnaryOperatorMayTouchParenthesis) is { } message)
                 (found ??= []).Add(new(op, DiagnosticCatalog.SeparatorOperatorSpacing, message));
         }
 
@@ -216,6 +226,60 @@ public static class SeparatorRule
                 case Core.UnaryExpressionContext u when u.addOp() is { } sign && !InLiteralSlot(u)
                         && !ArithmeticFormationRules.SignIsPartOfLiteral(sign.Start, u.unaryExpression()):
                     Judge(sign.Start, "unary arithmetic operator", unary: true);
+                    break;
+            }
+            for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(node.GetChild(i));
+        }
+        if (found is null) return [];
+        found.Sort(static (a, b) => a.Token.StartIndex.CompareTo(b.Token.StartIndex));
+        return found;
+    }
+
+    /// <summary>⭐ §1985:VI.6.3.1.1 and §1985:VI.6.3.2 — "A space must precede and follow each reserved word comprising the
+    /// relational operator" and "The logical operators must be preceded by a space and followed by a space" — decided over the
+    /// PARSE TREE of <paramref name="tree"/>, lexed from <paramref name="text"/>, at the editions that state them (kb/Work PB5989;
+    /// <see cref="EditionInfo.ConditionOperatorsNeedSeparatorSpaces"/>: COBOL-85 only — no later edition carries either sentence).
+    /// <para>The sibling of <see cref="ArithmeticOperatorViolations"/> for the other two operator kinds, and for the same reason
+    /// it reads the tree: the lexer skips the separator space, so <c>IF (A = 1)AND(B = 2)</c> and <c>IF N=M</c> are the token
+    /// runs of their spaced spellings, and only the tree says which AND, OR or NOT is a logical connective and which tokens make
+    /// up a relational operator (<c>GREATER THAN OR EQUAL TO</c> holds an OR that is no connective). A relation character is a
+    /// special character word, so a reserved word (§1985:IV.4.2.2.1.3.1), and each of its tokens is judged like a word's. A left
+    /// parenthesis stands in for the space only directly before a NOT (the determination D-85-OPERATOR-SPACING,
+    /// <c>docs/conformance/3/</c>); on every other side of these operators it does not.</para></summary>
+    public static IReadOnlyList<ScreenViolation> ConditionOperatorViolations(string text, IParseTree tree, EditionInfo edition)
+    {
+        if (!edition.ConditionOperatorsNeedSeparatorSpaces) return [];
+        List<ScreenViolation>? found = null;
+        void Judge(ITerminalNode word, string name, string clause, bool parenBefore = false)
+        {
+            var op = word.Symbol;
+            if (op.StartIndex < 0) return;   // a missing token of an error-recovered parse has no characters
+            // A token error recovery consumed (an IErrorNode, which the callers skip) is not the operator: the parse that
+            // refused it already reported the cause, and judging it as an operator cascaded a spurious COBOL7672 onto
+            // the next word, e.g. END-IF after a refused NOT NOT (kb/Work PB5453 lead).
+            if (OperatorSpacingMessage(text, op, name, clause, parenthesisBefore: parenBefore, parenthesisAfter: false) is { } message)
+                (found ??= []).Add(new(op, DiagnosticCatalog.SeparatorConditionOperatorSpacing, message));
+        }
+
+        var pending = new Stack<IParseTree>();
+        pending.Push(tree);
+        while (pending.Count > 0)
+        {
+            var node = pending.Pop();
+            if (node is ITerminalNode) continue;
+            switch (node)
+            {
+                case Core.ComparisonOperatorContext relational:
+                    for (int i = 0; i < relational.ChildCount; i++)
+                        if (relational.GetChild(i) is ITerminalNode word and not IErrorNode) Judge(word, "relational operator", "§1985:VI.6.3.1.1");
+                    break;
+                case Core.LogicalOrExpressionContext or Core.LogicalAndExpressionContext or Core.SucceedingAndExpressionContext
+                        or Core.PartialExpressionContext or Core.PartialAndExpressionContext or Core.UnaryLogicalExpressionContext
+                        or Core.NegatedAbbreviatedRelationContext:
+                    for (int i = 0; i < node.ChildCount; i++)
+                        if (node.GetChild(i) is ITerminalNode { Symbol.Type: CobolLexer.AND or CobolLexer.OR or CobolLexer.NOT } connective
+                            and not IErrorNode)
+                            Judge(connective, "logical operator", "§1985:VI.6.3.2", parenBefore: connective.Symbol.Type == CobolLexer.NOT);
                     break;
             }
             for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(node.GetChild(i));
@@ -252,14 +316,14 @@ public static class SeparatorRule
     /// which no character-string can extend past.</summary>
     private static bool IsSeparatorSpace(int c) => c == -1 || CobolSpace.IsSeparator((char)c);
 
-    /// <summary>§2023:8.3.5 5): space, left parenthesis, or the opening pseudo-text delimiter <c>==</c>.</summary>
+    /// <summary>§2023:8.3.5 SR5: space, left parenthesis, or the opening pseudo-text delimiter <c>==</c>.</summary>
     private static bool OpeningDelimiterSeparated(string text, int start)
     {
         int before = CharAt(text, start - 1);
         return IsSeparatorSpace(before) || before == '(' || (before == '=' && CharAt(text, start - 2) == '=');
     }
 
-    /// <summary>§2023:8.3.5 5): space, comma, semicolon, period, right parenthesis, or the closing pseudo-text delimiter
+    /// <summary>§2023:8.3.5 SR5: space, comma, semicolon, period, right parenthesis, or the closing pseudo-text delimiter
     /// <c>==</c>. (A comma, semicolon or period with no space after it is rule 2's or 3's violation, reported on its
     /// own token.)</summary>
     private static bool ClosingDelimiterSeparated(string text, int stop)
@@ -271,7 +335,7 @@ public static class SeparatorRule
 
     /// <summary>A comma that is a numeric literal's decimal point under DECIMAL-POINT IS COMMA: a digit follows it, and a
     /// digit, an operator character, a left parenthesis or a separator space precedes it (<c>1,5</c>, <c>,5</c>,
-    /// <c>-,5</c>, <c>*,5</c>, <c>=,5</c>). §2023:8.3.3.3.2 3) lets the decimal point be the leftmost character of a literal,
+    /// <c>-,5</c>, <c>*,5</c>, <c>=,5</c>). §2023:8.3.3.3.2 SR3 lets the decimal point be the leftmost character of a literal,
     /// so a literal that begins with it can follow anything that ends a character-string; an operator touching it is
     /// the OPERATOR's violation (§2023:8.7.1, <see cref="ArithmeticOperatorViolations"/>), and calling the comma a missing
     /// separator advises a space that changes the program's meaning: <c>1 *,1</c> is 1 times 0,1, and <c>1 *, 1</c> —

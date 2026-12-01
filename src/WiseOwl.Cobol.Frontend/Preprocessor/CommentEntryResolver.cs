@@ -53,14 +53,16 @@ internal static class CommentEntryResolver
     /// <see cref="Resolution.ProgramText"/>). The line count and every other line are untouched.</summary>
     /// <param name="words">The compilation group's <c>&gt;&gt;COBOL-WORDS</c> map (<see cref="CobolWordsMap.Empty"/> when
     /// there is none), through which the division words of the finished text are read.</param>
+    /// <param name="edition">The targeted edition, which decides whether a line beginning <c>&gt;&gt;</c> is a compiler directive
+    /// line (<see cref="EditionInfo.HasCompilerDirectives"/>).</param>
     /// <param name="gates">The compilation's reference-format diagnostics, which a candidate that is program text reports
     /// through as every ordinary line does.</param>
-    public static Resolution Resolve(MappedText text, CobolWordsMap words, ReferenceFormatDiagnostics? gates)
+    public static Resolution Resolve(MappedText text, CobolWordsMap words, EditionInfo edition, ReferenceFormatDiagnostics gates)
     {
-        if (!text.Text.Contains(CommentEntryCarrier.Prefix, StringComparison.Ordinal)) return new Resolution(text, null);
+        if (!TextCarrier.CommentEntry.OccursIn(text.Text)) return new Resolution(text, null);
         string[] lines = text.Text.Split('\n');
         var origins = (LineOrigin[])text.Lines.Clone();
-        var cursor = new DivisionCursor(startsInIdentificationDivision: true, words);   // a source text begins in an IDENTIFICATION DIVISION
+        var cursor = new DivisionCursor(startsInIdentificationDivision: true, edition.HasCompilerDirectives, words);   // a source text begins in an IDENTIFICATION DIVISION
         Candidate? candidate = null;
         CommentEntryPin? programText = null;   // the earliest candidate that is program text
 
@@ -68,7 +70,7 @@ internal static class CommentEntryResolver
         {
             if (candidate is null) return;
             string file = origins[candidate.Slots[0]].Origin.File;
-            var (resolved, resolvedOrigins) = ReferenceFormatProcessor.ConvertCommentEntryCandidate(
+            var (resolved, resolvedOrigins) = LogicalLineConverter.ConvertCommentEntryCandidate(
                 candidate.Lines, file, candidate.InIdentificationDivision, gates);
             // A converter pins the line that OPENS a paragraph, so only a candidate its header opens can be named.
             if (!candidate.InIdentificationDivision && candidate.Lines[0].IsHeader)
@@ -93,7 +95,7 @@ internal static class CommentEntryResolver
         for (int i = 0; i < lines.Length; i++)
         {
             string line = lines[i];
-            if (CommentEntryCarrier.Is(line))
+            if (TextCarrier.CommentEntry.IsLine(line))
             {
                 var carried = CommentEntryCarrier.Decode(line);
                 // A header opens a candidate; so does a line of an entry whose header is gone (no stage drops one today).
@@ -117,5 +119,5 @@ internal static class CommentEntryResolver
     /// <summary>A line the division is not read from and that does not end a candidate: blank, or a fixed-form debugging
     /// line (source or commentary as the unit's WITH DEBUGGING MODE says, known only after the parse).</summary>
     private static bool Inert(string line)
-        => ReferenceFormatProcessor.HoldsNoProgramText(line) || line.StartsWith(ReferenceFormatProcessor.DebugLineCarrier, StringComparison.Ordinal);
+        => LogicalLineConverter.HoldsNoProgramText(line) || TextCarrier.DebugLine.IsLine(line);
 }

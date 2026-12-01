@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -14,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 ///                  ⎢ [ FACTORY OF ] ACTIVE-CLASS                 ⎥
 ///                  ⎣ [ FACTORY OF ] object-class-name-1 [ ONLY ] ⎦
 /// </code>
-/// — plus the bare form §2023:13.18.60.4 GR22 b) calls a universal object reference: EIGHT writable shapes. The
+/// — plus the bare form §2023:13.18.60.4 GR22b calls a universal object reference: EIGHT writable shapes. The
 /// compiler modelled ONE axis (a nullable class name), so ACTIVE-CLASS and ONLY were rejected outright as legal
 /// COBOL-2002+ source, FACTORY OF was loud-staged, and every §2023:14.9.39.3 SET format-5 rule that discriminates on
 /// an unmodelled axis had no expressible subject.
@@ -91,19 +92,25 @@ public sealed class ObjectRefDescriptorDriftTests
     [Fact]
     public void EveryObjectRefKind_HasItsOwnClassNameSenderRule()
     {
-        var kinds = Enum.GetValues<WiseOwl.Cobol.Binding.Model.ObjectRefKind>();
-        var byRule = kinds.ToLookup(WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule);
+        var kinds = Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind>();
+        var at2023 = WiseOwl.Cobol.Editions.EditionInfo.Of(2023);
+        var byRule = kinds.ToLookup(k => WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(k, at2023));
         var collided = byRule.Where(g => g.Count() > 1)
                              .Select(g => $"{g.Key} ← {string.Join(", ", g)}").ToList();
         Assert.True(collided.Count == 0,
             "two ObjectRefKind values share one §2023:14.9.39.3 rule label — a kind added without an arm in "
             + "OoConformance.ClassNameSenderRule fell through to the discard: " + string.Join(" | ", collided));
         Assert.Equal("ISO §2023:14.9.39.3 SR11",
-            WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(WiseOwl.Cobol.Binding.Model.ObjectRefKind.Interface));
+            WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind.Interface, at2023));
         Assert.Equal("ISO §2023:14.9.39.3 SR13",
-            WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(WiseOwl.Cobol.Binding.Model.ObjectRefKind.ObjectClass));
+            WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind.ObjectClass, at2023));
         Assert.Equal("ISO §2023:14.9.39.3 SR14",
-            WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(WiseOwl.Cobol.Binding.Model.ObjectRefKind.ActiveClass));
+            WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind.ActiveClass, at2023));
+        // The edition in force numbers the rule (kb/Work PB5659): §2002:14.8.35.2 and §2014:14.9.35.2 number SR8 to SR14 alike.
+        Assert.Equal("ISO §2002:14.8.35.2 SR14", WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(
+            WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind.ActiveClass, WiseOwl.Cobol.Editions.EditionInfo.Of(2002)));
+        Assert.Equal("ISO §2014:14.9.35.2 SR14", WiseOwl.Cobol.Compiler.Oo.OoConformance.ClassNameSenderRule(
+            WiseOwl.Cobol.Compiler.Binding.Model.ObjectRefKind.ActiveClass, WiseOwl.Cobol.Editions.EditionInfo.Of(2014)));
     }
 
     /// <summary>Two items of the given shape (X the receiver, Y the sender), a universal U, and the statement
@@ -169,8 +176,8 @@ public sealed class ObjectRefDescriptorDriftTests
         {
             string src = Path.Combine(dir, "prog.cob");
             src = CompiledProgramCache.StageSource(src, source);
-            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.CompilerDriver.Options(
-                src, Path.Combine(dir, "prog.dll"), DialectLevel: 2002, SourceFormat: InitialReferenceFormat.Auto));
+            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(
+                src, EditionInfo.Of(2002), Path.Combine(dir, "prog.dll"), SourceFormat: TestSourceFormat.Inline));
             return (r.Success, string.Join("\n", r.Errors));
         }
         finally { ScratchDirectory.Remove(dir); }

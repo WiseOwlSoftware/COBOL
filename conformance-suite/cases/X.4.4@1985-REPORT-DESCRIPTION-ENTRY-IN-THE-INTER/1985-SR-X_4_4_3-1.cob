@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.4.4.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.4.3 SR1 (THE REPORT DESCRIPTION ENTRY IN THE
       *> INTER-PROGRAM COMMUNICATION MODULE). An output test: the

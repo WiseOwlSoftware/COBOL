@@ -4,7 +4,6 @@
       *>     1985-GR-XI.4.4.4-10, 1985-GR-XI.4.1.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5274. A file SORT WRITTEN in an input or output
       *> procedure, on a path that never runs, is legal at 85.

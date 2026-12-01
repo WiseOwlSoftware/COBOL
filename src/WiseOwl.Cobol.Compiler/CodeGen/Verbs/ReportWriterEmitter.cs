@@ -1,15 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using System.Globalization;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// The Report Writer half of the Roslyn backend (ISO/IEC 1989:2023 §2023:13.14–§2023:13.18 / §2023:14.9.16/.21/.46;
@@ -90,7 +93,19 @@ internal sealed class ReportWriterEmitter(
     /// group's page advance legitimately re-arms (kb/Work PB1244).</summary>
     private sealed class PresencePlan
     {
-        public List<string> Tests { get; } = [];
+        /// <summary>One slot: the C# boolean, and the VARYING counters its PRESENT WHEN chain names, declared at occurrence
+        /// <paramref name="Rep"/> of the placements before the boolean is read (§2023:13.18.64.3 SR2; kb/Work PB5624).</summary>
+        public readonly record struct Test(string Expr, IReadOnlyList<ReportVaryingUse> Counters, int Rep);
+
+        public List<Test> Tests { get; } = [];
+
+        /// <summary>Append a slot, returning its number.</summary>
+        public int Add(string expr, IReadOnlyList<ReportVaryingUse> counters, int rep = 0)
+        {
+            Tests.Add(new Test(expr, counters, rep));
+            return Tests.Count - 1;
+        }
+
         public Dictionary<ReportLineModel, int> Lines { get; } = new(ReferenceEqualityComparer.Instance);
         public Dictionary<ReportFieldModel, int> Fields { get; } = new(ReferenceEqualityComparer.Instance);
         public Dictionary<ReportSumModel, int> Sums { get; } = new(ReferenceEqualityComparer.Instance);
@@ -115,13 +130,19 @@ internal sealed class ReportWriterEmitter(
         plan = new PresencePlan();
         foreach (var l in group.Lines)
         {
-            if (LinePresent(l) is { } lp) { plan.Lines[l] = plan.Tests.Count; plan.Tests.Add(lp); }
+            if (LinePresent(l) is { } lp) plan.Lines[l] = plan.Add(lp, l.PresentCounters);
             foreach (var f in l.Fields)
                 if (f.PresentWhen.Count > 0 || f.RepetitionGuards.Count > 0)
                 {
-                    plan.Fields[f] = plan.Tests.Count;
-                    plan.Tests.Add(string.Join(" && ", [.. f.PresentWhen.Count > 0 ? [PresentExpr(f.PresentWhen)] : (string[])[],
-                                                         .. f.RepetitionGuards.Select(RepetitionTest)]));
+                    // A chain naming a counter of the field's OWN entry reads a different occurrence at each placement of
+                    // a multiple COLUMN clause (GR3), so each placement has its own slot, consecutive from Fields[f].
+                    string test = string.Join(" && ", [.. f.PresentWhen.Count > 0 ? [PresentExpr(f.PresentWhen)] : (string[])[],
+                                                        .. f.RepetitionGuards.Select(RepetitionTest)]);
+                    for (int rep = 0; rep < PresenceSlotCount(f); rep++)
+                    {
+                        int slot = plan.Add(test, f.PresentCounters, rep);
+                        if (rep == 0) plan.Fields[f] = slot;
+                    }
                 }
         }
         // A SUM counter's presence is BOTH halves of §2023:13.18.54.4 GR10 — its PRESENT WHEN chain and its occurrence's
@@ -129,10 +150,9 @@ internal sealed class ReportWriterEmitter(
         foreach (var s in r.Sums)
             if (ReferenceEquals(s.PrintedIn, group) && (s.PresentWhen.Count > 0 || s.RepetitionGuards.Count > 0))
             {
-                plan.Sums[s] = plan.Tests.Count;
                 List<string> terms = [.. s.PresentWhen.Count > 0 ? [PresentExpr(s.PresentWhen)] : (string[])[],
                                       .. s.RepetitionGuards.Select(RepetitionTest)];
-                plan.Tests.Add(string.Join(" && ", terms));
+                plan.Sums[s] = plan.Add(string.Join(" && ", terms), s.PresentCounters);
             }
         // A SOURCE / VALUE entry's occurrence is absent exactly when its full chain or its OCCURS … DEPENDING count says
         // so (§2023:13.18.54.4 GR11) — the SUM entry's twin above, and read in the same snapshot, by the rolled addition.
@@ -140,10 +160,10 @@ internal sealed class ReportWriterEmitter(
             if (o.Sum is null && ReferenceEquals(o.Family.Group, group)
                 && (o.PresentWhen.Count > 0 || o.RepetitionGuards.Count > 0))
             {
-                plan.Items[o] = plan.Tests.Count;
                 List<string> terms = [.. o.PresentWhen.Count > 0 ? [PresentExpr(o.PresentWhen)] : (string[])[],
                                       .. o.RepetitionGuards.Select(RepetitionTest)];
-                plan.Tests.Add(string.Join(" && ", terms));
+                plan.Items[o] = plan.Add(string.Join(" && ", terms), o.PresentCounters,
+                    o.Family.Columns > 1 ? o.Coordinates[^1] : 0);
             }
         _plans[group] = plan;
         return plan;
@@ -157,8 +177,23 @@ internal sealed class ReportWriterEmitter(
         if (plan.Tests.Count == 0) return;
         using (w.Block($"private void __RPT_P_{r.CsIndex}_{gi}(bool[] __p)   // {r.Name} {group.Kind} presence (ISO §2023:13.18.41.4 GR2 / §2023:13.18.38.4 GR13)"))
             for (int k = 0; k < plan.Tests.Count; k++)
-                w.Line($"__p[{k}] = {plan.Tests[k]};");
+            {
+                var (expr, counters, rep) = plan.Tests[k];
+                if (counters.Count == 0) { w.Line($"__p[{k}] = {expr};"); continue; }
+                // The chain names a VARYING counter: evaluate it at the occurrence the slot stands for, with the same
+                // compose-locals a placement declares (EmitVaryingCounters), in a block of its own.
+                using (w.Block($"// presence slot {k}: VARYING counters at occurrence {rep + 1} (§2023:13.18.64.3 SR2)"))
+                {
+                    EmitVaryingCounters(r, counters, rep, w);
+                    w.Line($"__p[{k}] = {expr};");
+                }
+            }
     }
+
+    /// <summary>How many presence slots a printable item takes: one per placement when its PRESENT WHEN chain names a counter
+    /// its own entry repeats through a multiple COLUMN clause (<see cref="ReportVaryingUse.PerPlacement"/>), else one.</summary>
+    private static int PresenceSlotCount(ReportFieldModel f) =>
+        f.PresentCounters.Any(u => u.PerPlacement) ? f.Columns.Count : 1;
 
     /// <summary>Emit one report line's compose method: a space-filled buffer of the report's line width, each
     /// printable item placed at its COLUMN (§2023:13.18.14) with the value the §2023:13.18.53.4 GR1/GR3 implicit MOVE
@@ -212,8 +247,18 @@ internal sealed class ReportWriterEmitter(
         // PRESENT WHEN clause" whose condition the engine owns (GroupIndicatePresent, per detail group — kb/Work
         // PB1244). An absent item places nothing and never advances the horizontal counter, so an indicated item
         // with a relative COLUMN operand needs nothing of its own.
-        string[] tests = [.. presentSlot >= 0 ? [RuntimeApi.ReportIsPresent(r.CsIndex, gi, presentSlot)] : (string[])[],
+        // A chain naming the counter of the entry's own multiple COLUMN clause has one slot per placement (PresenceSlotCount),
+        // read inside the placement loop; every other chain has the one slot, read once for all placements.
+        bool slotPerPlacement = presentSlot >= 0 && PresenceSlotCount(f) > 1;
+        string[] tests = [.. presentSlot >= 0 && !slotPerPlacement ? [RuntimeApi.ReportIsPresent(r.CsIndex, gi, presentSlot)] : (string[])[],
                           .. f.GroupIndicate ? [$"__RPT_{r.CsIndex}.GroupIndicatePresent"] : (string[])[]];
+        // An absent repetition 0 of a STEPped entry still fixes the step anchors: §2023:13.18.38.4 GR12b measures every later
+        // repetition from the column the items occupy in the preceding repetition, and a WHOLLY absent field occupies none, so its
+        // layout is the one its entry takes when present (kb/Work PB6178): EVERY operand's hoisted seed is written OUTSIDE every
+        // presence test — the field's and each placement's — at the column the operands before it would leave the horizontal
+        // counter on. The hoist serves a wholly absent field and an absent operand 0; a LATER operand (repetition > 0) of a
+        // PRESENT field has its anchor rewritten from the live counter INSIDE the field guard (below, kb/Work PB6146).
+        EmitAnchorSeeds(f, w);
         using IDisposable? guard = tests.Length > 0
             ? w.Block($"if ({string.Join(" && ", tests)})   // presence (§2023:13.18.41.4 GR2b / §2023:13.18.28.4 GR1 / §2023:13.18.38.4 GR13)")
             : null;
@@ -222,9 +267,18 @@ internal sealed class ReportWriterEmitter(
             // VARYING counters (§2023:13.18.64.4 GR3/GR4): each placement runs in its OWN block that declares every counter in
             // scope at the value its declaring entry's occurrence gives it, so a SOURCE, a subscript or a FROM/BY
             // expression names a counter by its one compose-local variable whichever placement of whichever field reads it.
+            // A present operand's anchor is the column GR8 gives it NOW: an absent earlier operand never advanced the horizontal
+            // counter (§2023:13.18.41.4 GR2b), so the hoisted seed — which assumes every earlier operand present — would put
+            // this operand at a column no GR8 computation reaches (kb/Work PB6146). Operand 0 reads the same counter the hoisted
+            // seed does, so only a later operand needs the rewrite.
+            if (rep > 0 && f.Columns[rep].Kind == ReportColumnKindModel.AnchorSeed)
+                w.Line($"__ra{f.Columns[rep].AnchorId} = __hc + {f.Columns[rep].Value};   // §2023:13.18.14.4 GR8 — the live counter, an absent earlier operand left it in place");
             using IDisposable? occurrence = f.Varyings.Count > 0
                 ? w.Block($"// VARYING counters at placement {rep + 1} (§2023:13.18.64.4 GR3)") : null;
             EmitVaryingCounters(r, f.Varyings, rep, w);
+            using IDisposable? placementPresent = slotPerPlacement
+                ? w.Block($"if ({RuntimeApi.ReportIsPresent(r.CsIndex, gi, presentSlot + rep)})   // presence at placement {rep + 1} (§2023:13.18.41.4 GR2b)")
+                : null;
             var spec = f.Columns[rep];
             // The operand this repetition takes (§2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4 — the ONE cycling reader is
             // ReportFieldModel.SourceAt). The index is the repetition ORDINAL, so a PRESENT WHEN that suppresses
@@ -246,8 +300,9 @@ internal sealed class ReportWriterEmitter(
                 case ReportColumnKindModel.AnchorSeed:
                     // Repetition 0 of a STEP'd repeating entry whose COLUMN operand is relative: place as GR8
                     // says AND remember the column, because §2023:13.18.38.4 GR12 measures the later repetitions from
-                    // the column this one occupies, not from the horizontal counter (which holds its RIGHTMOST).
-                    w.Line($"__ra{spec.AnchorId} = __hc + {spec.Value};   // §2023:13.18.14.4 GR8 + §2023:13.18.38.4 GR12");
+                    // the column this one occupies, not from the horizontal counter (which holds its RIGHTMOST); the
+                    // anchor is the one written for this operand — repetition 0's hoisted seed (EmitAnchorSeeds), or, for a later
+                    // operand, the live-counter rewrite at the top of this iteration.
                     w.Line($"{RuntimeApi.ReportPlace(r.CsIndex, "__ln", $"__ra{spec.AnchorId}", image)};");
                     w.Line($"__hc = __ra{spec.AnchorId} + {f.PrintItem.DisplayTextWidth - 1};   // §2023:13.18.14.4 GR9");
                     break;
@@ -259,6 +314,37 @@ internal sealed class ReportWriterEmitter(
                     break;
             }
         }
+    }
+
+    /// <summary>Write the step anchor of every operand of <paramref name="f"/>'s multiple COLUMN clause that is the seed of one
+    /// (<see cref="ReportColumnKindModel.AnchorSeed"/>), before any presence test (§2023:13.18.38.4 GR12: "the column repetition 0
+    /// would occupy"). Each seed is the column its operand takes when every operand before it is present (§2023:13.18.14.4
+    /// GR8/GR9), tracked as a base expression plus a constant: the column the operand would occupy for a later repetition when its whole
+    /// field is absent. A field that IS present rewrites each later operand's anchor from the live counter just before the placement
+    /// (<see cref="EmitFieldPlacements"/>), because an absent earlier operand never advanced it (§2023:13.18.41.4 GR2b; kb/Work PB6146).</summary>
+    private static void EmitAnchorSeeds(ReportFieldModel f, CodeWriter w)
+    {
+        if (!f.Columns.Any(c => c.Kind == ReportColumnKindModel.AnchorSeed)) return;
+        string basis = "__hc";
+        int delta = 0;
+        int width = f.PrintItem.DisplayTextWidth;
+        foreach (var c in f.Columns)
+            switch (c.Kind)
+            {
+                case ReportColumnKindModel.Absolute:
+                    (basis, delta) = ("0", c.AbsoluteRightmost(width));
+                    break;
+                case ReportColumnKindModel.Relative:
+                    delta += c.Value + width - 1;
+                    break;
+                case ReportColumnKindModel.AnchorSeed:
+                    w.Line($"__ra{c.AnchorId} = {basis} + {delta + c.Value};   // §2023:13.18.14.4 GR8 + §2023:13.18.38.4 GR12");
+                    (basis, delta) = ($"__ra{c.AnchorId}", width - 1);
+                    break;
+                default:
+                    (basis, delta) = ($"__ra{c.AnchorId}", c.Value + width - 1);
+                    break;
+            }
     }
 
     /// <summary>ONE repetition's OCCURS … DEPENDING presence test as a C# boolean (ISO §2023:13.18.38.4 GR13 with
@@ -490,7 +576,7 @@ internal sealed class ReportWriterEmitter(
     private string KeptOnProhibitedInexact(ReportFieldModel f, string image, string? raising, CodeWriter w)
     {
         string kept = $"__rimg{ctx.Names.NextEc()}";
-        w.Line($"string {kept} = {CsLiteral(new string(' ', f.PrintItem.DisplayTextWidth))};   // the unchanged printable item (§2023:14.7.4.3 rule 7)");
+        w.Line($"string {kept} = {CsLiteral(new string(' ', f.PrintItem.DisplayTextWidth))};   // the unchanged printable item (§2023:14.7.4.3 GR7)");
         if (raising is null)
         {
             ArithmeticEmitter.EmitProhibitedInexactKeep(w, ctx.Names, () => w.Line($"{kept} = {image};"));
@@ -564,7 +650,10 @@ internal sealed class ReportWriterEmitter(
                 return (LoudValue("string",
                     $"report {r.Name}: SOURCE operand not resolvable to storage (ISO §2023:13.18.53.3 SR4)"), rounding, false);
         }
-        return (move.ConvertSource(source, f.PrintItem, rounding: rounding), rounding, false);
+        // §1985:VI.6.19.4 GR5 / §2023:14.9.25.4 GR4: a GROUP sender's implicit MOVE converts nothing (kb/Work PB5807).
+        return (MoveClassifier.IsGroupSender(source)
+            ? move.GroupSenderImage(source, f.PrintItem)
+            : move.ConvertSource(source, f.PrintItem, rounding: rounding), rounding, false);
     }
 
     // ⛔ `ValueOperand(string raw)` IS GONE (kb/Work PB506), and this comment stands where it was so it is not
@@ -589,7 +678,7 @@ internal sealed class ReportWriterEmitter(
         {
             if (r.File is null) continue;   // diagnosed at bind (§2023:13.18.46) — compile already failed
             w.Line($"__RPT_{r.CsIndex} = new CobolReport({CsLiteral(r.Name)}, {FileKeyExpr(r.File)}, "
-                + $"{r.LineWidth}, {r.PageWidth}, {(r.Paged ? "true" : "false")}, {r.PageLimit}, {r.Heading}, {r.FirstDetail}, "
+                + $"{r.LineWidth}, {r.EnginePageWidth.ToString(CultureInfo.InvariantCulture)}, {(r.Paged ? "true" : "false")}, {r.PageLimit}, {r.Heading}, {r.FirstDetail}, "
                 + $"{r.LastControlHeading}, {r.LastDetail}, {r.Footing}) {{ Edition = {ctx.Data.DialectLevel} }};");
             // The CODE clause (§2023:13.18.12): the characters every logical record of this report begins with (GR1). A
             // literal is a constant; an identifier is READ by the engine at each body group (GR3 — the value is used
@@ -630,7 +719,7 @@ internal sealed class ReportWriterEmitter(
                 if (plan.Tests.Count > 0)
                     w.Line($"__rg{r.CsIndex}_{gi}.SetPresence({plan.Tests.Count}, __RPT_P_{r.CsIndex}_{gi});");
                 // The OR PAGE phrase of a control heading (§2023:13.18.57.2; kb/Work PB1298) — the engine reprints the
-                // heading after each page advance (§2023:13.18.57.4 GR6 c)).
+                // heading after each page advance (§2023:13.18.57.4 GR6c).
                 if (group.OrPage)
                     w.Line($"__rg{r.CsIndex}_{gi}.OrPage = true;");
                 // The NEXT GROUP clause (§2023:13.18.37; kb/Work PB957) — the bound runtime record, written verbatim; the
@@ -652,8 +741,8 @@ internal sealed class ReportWriterEmitter(
                 // ⛔ CITATION REPAIRED (kb/Work PB177 arm C): this said "ISO §2023:13.18.16.3 SR3", but SR3 is
                 // "Data-name-1 shall not be subject to any OCCURS clauses" — a real clause answering a
                 // different question. The §2023:13.18.16.3 SHAPE rules (SR3/SR5/SR7) and the §2023:13.18.60.3 SR10 INDEX
-                // rule are REJECTED AT BIND TIME by ReportSectionBinder.ControlOperandShapeViolation, so an INDEX operand
-                // never reaches this loop. What survives here is ONE implementation limit, labelled as one: an
+                // rule are REJECTED AT BIND TIME by ReportSectionBinder.ControlOperandShapeViolation (an INDEX operand except at COBOL-85, below)
+                // never reaches this loop otherwise. What survives here is ONE implementation limit, labelled as one: an
                 // unresolved operand — the shapes ReferenceResolver returns null for, which today are the
                 // dynamic-capacity table entry and a leaf beneath one (both ALSO rejected at bind, by the IsTable
                 // arm), so this limb is a backstop for a resolver shape not yet enumerated.
@@ -667,6 +756,21 @@ internal sealed class ReportWriterEmitter(
                 {
                     w.Line(LoudStmt($"report {r.Name}: CONTROL operand '{ctl.Display}' does not resolve to a place "
                         + "this backend can save and restore as the prior control value (ISO §2023:13.18.16.4 GR3)"));
+                    continue;
+                }
+                // ⛔ AN INDEX DATA ITEM CONTROL SAVES AND COMPARES ITS OCCURRENCE NUMBER (kb/Work PB5774). COBOL-85 provides for
+                // it: "If the control data item is an index data item, the relation test is for the comparison of two index
+                // data items" (§1985:XIII.3.7.4 GR3b), and the binder admits it only there (EditionInfo.ControlOperandMayBeIndexDataItem).
+                // An index item has no digits, so the character-image channel below (FormatDisplay over a zero-digit profile)
+                // would render every value as the same empty image and no break would ever be seen: the key is the value, in the
+                // invariant culture, and the restore stores the value back the way SET stores one (SetEmitter.StoreSetTarget).
+                if (place.DescribedItem is { Pic.Usage: Usage.Index })
+                {
+                    string indexKey = $"{num.FieldNum(place).Expr}.ToString(global::System.Globalization.CultureInfo.InvariantCulture)";
+                    string indexValue = "long.Parse(__v, global::System.Globalization.CultureInfo.InvariantCulture)";
+                    string indexStore = place.Item.StoreAsImage ? RuntimeApi.NumFormatImage(indexValue, place.Item.ProfileName) : indexValue;
+                    w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {indexKey}, __v => {{ {PlaceRenderer.Write(place, indexStore)} }});"
+                        + "   // index data item CONTROL (§1985:XIII.3.7.4 GR3b)");
                     continue;
                 }
                 // ⛔ A FLOATING-POINT CONTROL ITEM SAVES AND RESTORES ITS BIT PATTERN (kb/Work PB1234). No syntax
@@ -696,17 +800,25 @@ internal sealed class ReportWriterEmitter(
                 string set = CallEmitter.CallPlaceIsString(place)
                     ? CallEmitter.CallStringWrite(place, "__v")
                     : PlaceRenderer.Write(place, RuntimeApi.NumStoreDisplay("__v", place.Item.ProfileName, PlaceRenderer.Read(place)));
-                // ⛔ THE BREAK TEST IS THE PROGRAM'S COMPARISON (kb/Work PB1131). §2023:12.3.6.4 GR11 c): the program
+                // ⛔ THE BREAK TEST IS THE PROGRAM'S COMPARISON (kb/Work PB1131). §2023:12.3.6.4 GR11c: the program
                 // collating sequences "are used to determine the truth value of any alphanumeric comparisons and
                 // national comparisons … Implicitly specified by the presence of a CONTROL clause", and §2023:13.18.16.4
                 // GR3's test is one "for equality with the corresponding prior control" — an operand of the SAME
                 // data description, so the comparison class is the item's own against itself, asked of the ONE
                 // class rule a relation condition asks (CollateArgFor over the operand's category — a reference-
-                // modified operand answers the slice's category, §2023:8.4.3.3.4 GR6 c)). No sequence ⇒ no argument:
+                // modified operand answers the slice's category, §2023:8.4.3.3.4 GR6c). No sequence ⇒ no argument:
                 // the engine's code-unit compare of two equal-length images IS that comparison.
                 var cat = CollatingSelection.OperandCategory(new BoundFieldOperand(place));
                 string collate = ctx.CollateArgFor(cat, cat);
-                string equal = collate.Length == 0 ? "" : $", static (__a, __b) => {RuntimeApi.StrCompare("__a", "__b", collate)} == 0";
+                // ⛔ A NUMERIC CONTROL IS COMPARED AS TWO NUMERIC OPERANDS (kb/Work PB5782). §1985:XIII.3.7.4 GR3a: "If
+                // the control data item is a numeric data item, the relation test is for the comparison of two numeric
+                // operands", and zero is "a unique value regardless of the sign" (§1985:VI.6.3.1.1.1; §2023:8.8.4.2.4).
+                // An image-carried numeric item (zoned, packed or a REDEFINES view) can hold -0 and +0 as two different
+                // images, so its break test decodes both images through the item's own profile; every other numeric
+                // item's image is a function of its value, and the engine's equal-length image compare is the test.
+                string equal = CallEmitter.IsImageCarriedNumeric(place)
+                    ? $", static (__a, __b) => {RuntimeApi.ReportNumericControlEqual("__a", "__b", place.Item.ProfileName)}"
+                    : collate.Length == 0 ? "" : $", static (__a, __b) => {RuntimeApi.StrCompare("__a", "__b", collate)} == 0";
                 w.Line($"__RPT_{r.CsIndex}.AddControl(false, () => {CallEmitter.CallStringRead(place)}, __v => {{ {set} }}{equal});");
             }
             // SUM counters (§2023:13.18.54): the addend delegate yields the addends' total at the counter's scale
@@ -837,15 +949,16 @@ internal sealed class ReportWriterEmitter(
     /// once EVERY report's engine and groups exist (kb/Work PB1294) — a registration names the OTHER engine's object, so
     /// it cannot be written while that engine is still unconstructed:
     /// <list type="bullet">
-    /// <item><b>UPON on a detail of another report</b> (§2023:13.18.54.4 GR7 c) 2), SR7's report-name qualifier): the event is
+    /// <item><b>UPON on a detail of another report</b> (§2023:13.18.54.4 GR7c.2, SR7's report-name qualifier): the event is
     /// that detail's GENERATE, executed against ITS report's engine, so the addition registers there
     /// (<c>AddGenerateTrigger</c>), once per appearance of the detail in the phrase.</item>
     /// <item><b>A rolled total</b> (GR6/GR7 a)/b)): the addition registers with the report GROUP that contains data-name-1
     /// (<c>AddRolled</c>) and happens when that group is processed — in a counter's own report or another's (SR4 g)).
-    /// Additions on one group run in the order registered, and an addition that READS a counter follows the additions
-    /// INTO it — GR6: "The additions necessary to compute its value are completed before the adding of the operand into
-    /// the current sum counter" — so the registrations of a group are put in dependency order, written order
-    /// otherwise.</item>
+    /// Additions on one group run in the order registered, and the order is the edition's
+    /// (<see cref="DialectBehavior.SumAdditionsInDependencyOrder"/>, kb/Work PB5894): from 2002 an addition that READS a
+    /// counter follows the additions INTO it (<see cref="InDependencyOrder"/>); at 1985 a group's crossfooting runs
+    /// counter by counter in the order the counters are defined, then its rolling forward
+    /// (<see cref="RegisterInDefinitionOrder"/>).</item>
     /// </list></summary>
     private void RegisterCrossEngineAdditions(CodeWriter w, IReadOnlyList<ReportModel> reports)
     {
@@ -861,19 +974,42 @@ internal sealed class ReportWriterEmitter(
                         $"report {target.Name}: SUM addend was rejected at bind (ISO §2023:13.18.54.3 SR5)");
                     foreach (var d in remote)
                         w.Line($"__RPT_{d.Owner!.CsIndex}.AddGenerateTrigger({CsLiteral(d.Detail!.Name!)}, "
-                            + $"__RPT_{target.CsIndex}, {sum.Id}, {addend});   // UPON a detail of report {d.Owner.Name} (ISO §2023:13.18.54.4 GR7 c) 2))");
+                            + $"__RPT_{target.CsIndex}, {sum.Id}, {addend});   // UPON a detail of report {d.Owner.Name} (ISO §2023:13.18.54.4 GR7c.2)");
                 }
 
-        var pending = new List<(ReportModel Target, ReportSumModel Sum, ReportItemOccurrence Source)>();
+        // Written order: report by report, each report's counters in counter-id order (the order their entries are
+        // defined), each counter's addends as written.
+        var pending = new List<RolledRegistration>();
         foreach (var target in live)
             foreach (var sum in target.Sums)
                 foreach (var a in sum.Terms.SelectMany(t => t.Addends).Where(a => a.Rolled))
                     foreach (var o in a.RolledFrom)
-                        pending.Add((target, sum, o));
+                        pending.Add(new(target, sum, o));
+        if (DialectBehaviors.IsActive(DialectBehavior.SumAdditionsInDependencyOrder, ctx.Data.DialectLevel))
+            foreach (var p in InDependencyOrder(pending))
+                RegisterRolled(w, p.Target, p.Sum, [p.Source]);
+        else
+            RegisterInDefinitionOrder(w, pending);
+    }
+
+    /// <summary>One rolled addition owed to counter <see cref="Sum"/> of report <see cref="Target"/> by the entry
+    /// occurrence <see cref="Source"/> (§2023:13.18.54.4 GR6/GR7).</summary>
+    private readonly record struct RolledRegistration(ReportModel Target, ReportSumModel Sum, ReportItemOccurrence Source)
+    {
+        /// <summary>A crossfoot (§1985:XIII.3.19.4 GR9a): the addend is defined in the counter's own report group.</summary>
+        public bool CrossFoots => ReferenceEquals(Sum.PrintedIn, Source.Family.Group);
+    }
+
+    /// <summary>The 2002 and later order of a group's rolled additions — §2023:13.18.54.4 GR6: "The additions necessary to
+    /// compute its value are completed before the adding of the operand into the current sum counter". Each step takes
+    /// the first registration no still-pending one feeds: a registration R reads counter C when its source IS C's
+    /// occurrence, and is fed by every pending registration of the SAME group that adds into C. Written order otherwise.</summary>
+    private static List<RolledRegistration> InDependencyOrder(List<RolledRegistration> written)
+    {
+        var pending = new List<RolledRegistration>(written);
+        var ordered = new List<RolledRegistration>(written.Count);
         while (pending.Count > 0)
         {
-            // The first registration no still-pending one feeds: a registration R reads counter C when its source IS C's
-            // occurrence, and is fed by every pending registration of the SAME group that adds into C.
             int next = -1;
             for (int i = 0; i < pending.Count && next < 0; i++)
             {
@@ -884,23 +1020,63 @@ internal sealed class ReportWriterEmitter(
                 if (!fed) next = i;
             }
             if (next < 0) next = 0;   // a cycle (SR4 e), already refused at bind): written order
-            var (rolledTarget, rolledSum, source) = pending[next];
+            ordered.Add(pending[next]);
             pending.RemoveAt(next);
-            var sourceReport = source.Family.Report;
-            int gi = sourceReport.Groups.IndexOf(source.Family.Group);
-            // GR11 — the slot of the addend entry in its group's presence snapshot; −1 is unconditional.
-            int slot = source.Sum is { } counter
-                ? PresencePlan.SlotOf(PlanOf(sourceReport, counter.PrintedIn).Sums, counter)
-                : PresencePlan.SlotOf(PlanOf(sourceReport, source.Family.Group).Items, source);
-            string addend = SumAddition(rolledTarget, rolledSum, [source.Value],
-                $"report {rolledTarget.Name}: the value of data-name-1 '{source.Family.Name}' is not a number a sum counter can add (ISO §2023:13.18.54.4 GR6)",
-                w, source);
-            // The group's OWN counter arithmetic (roll forward: the addend is a counter; crossfoot: the counter is the group's
-            // own) precedes its USE BEFORE REPORTING declarative; a data entry into another group's counter follows it.
-            string crossFoot = source.Sum is not null || ReferenceEquals(rolledSum.PrintedIn, source.Family.Group) ? "true" : "false";
-            w.Line($"__RPT_{rolledTarget.CsIndex}.AddRolled(__rg{sourceReport.CsIndex}_{gi}, {rolledSum.Id}, {slot}, {addend}, {crossFoot});"
-                + $"   // rolled total of '{source.Family.Name}' (ISO §2023:13.18.54.4 GR6/GR7)");
         }
+        return ordered;
+    }
+
+    /// <summary>⛔ THE 1985 ORDER OF A GROUP'S ROLLED ADDITIONS (kb/Work PB5894, PB5895). §1985:XIII.3.20.4 GR10 processes a
+    /// control footing by a) crossfooting, then b) rolling forward. §1985:XIII.3.19.4 GR9a orders the crossfooting:
+    /// "Crossfooting is performed according to the sequence in which sum counters are defined within the control footing
+    /// report group. That is, all crossfooting into the first sum counter defined in the control footing report group is
+    /// completed, and then all crossfooting into the second sum counter defined in the control footing report group is
+    /// completed." So an addend counter defined LATER in the group is read before its own crossfoot, and
+    /// "When one of the addends is the sum counter defined by the data description entry in which that SUM clause
+    /// appears, the initial value of that sum counter at the time of summation is used in the summing operation".
+    /// All of one counter's crossfoot addends are therefore ONE addition (the closure reads every addend, the counter
+    /// itself included, before it stores), registered in counter-id order, which is the order the entries are defined;
+    /// a counter appears as an addend as many times as it is written (GR10's "as many times as the addend is referenced").
+    /// The rolling forward follows, an addition per addend, reading counters whose crossfooting is complete.</summary>
+    private void RegisterInDefinitionOrder(CodeWriter w, List<RolledRegistration> written)
+    {
+        foreach (var counter in written.Where(p => p.CrossFoots).GroupBy(p => p.Sum, ReferenceEqualityComparer.Instance))
+        {
+            var first = counter.First();
+            RegisterRolled(w, first.Target, first.Sum, counter.Select(p => p.Source).ToList());
+        }
+        foreach (var p in written.Where(p => !p.CrossFoots))
+            RegisterRolled(w, p.Target, p.Sum, [p.Source]);
+    }
+
+    /// <summary>Register ONE addition into <paramref name="rolledSum"/> of the addends <paramref name="sources"/>, all of
+    /// one report group, on that group (§2023:13.18.54.4 GR7 a)/b)). The addition is the ADD of every source's value
+    /// (<see cref="SumAddition"/>), and its presence slot is the sources' one slot: several sources are one addition only
+    /// at 1985 (<see cref="RegisterInDefinitionOrder"/>), whose report groups have no PRESENT WHEN clause and no OCCURS
+    /// clause, so every slot there is −1.</summary>
+    private void RegisterRolled(CodeWriter w, ReportModel rolledTarget, ReportSumModel rolledSum, IReadOnlyList<ReportItemOccurrence> sources)
+    {
+        var source = sources[0];
+        var sourceReport = source.Family.Report;
+        int gi = sourceReport.Groups.IndexOf(source.Family.Group);
+        // GR11 — the slot of the addend entry in its group's presence snapshot; −1 is unconditional.
+        int SlotOf(ReportItemOccurrence o) => o.Sum is { } counter
+            ? PresencePlan.SlotOf(PlanOf(sourceReport, counter.PrintedIn).Sums, counter)
+            : PresencePlan.SlotOf(PlanOf(sourceReport, o.Family.Group).Items, o);
+        int slot = SlotOf(source);
+        if (sources.Count > 1 && sources.Any(o => SlotOf(o) != -1 || o.VaryingDependent))
+            throw new InvalidOperationException($"report {rolledTarget.Name}: a crossfoot of several addends into one counter "
+                + "(§1985:XIII.3.19.4 GR9a) names an addend whose presence is conditional or whose value depends on a VARYING "
+                + "counter, which no 1985 report group can have");
+        string names = string.Join(", ", sources.Select(o => $"'{o.Family.Name}'"));
+        string addend = SumAddition(rolledTarget, rolledSum, sources.Select(o => o.Value).ToList(),
+            $"report {rolledTarget.Name}: the value of data-name-1 {names} is not a number a sum counter can add (ISO §2023:13.18.54.4 GR6)",
+            w, sources.Count == 1 ? source : null);
+        // The group's OWN counter arithmetic (roll forward: the addend is a counter; crossfoot: the counter is the group's
+        // own) precedes its USE BEFORE REPORTING declarative; a data entry into another group's counter follows it.
+        string crossFoot = source.Sum is not null || ReferenceEquals(rolledSum.PrintedIn, source.Family.Group) ? "true" : "false";
+        w.Line($"__RPT_{rolledTarget.CsIndex}.AddRolled(__rg{sourceReport.CsIndex}_{gi}, {rolledSum.Id}, {slot}, {addend}, {crossFoot});"
+            + $"   // rolled total of {names} (ISO §2023:13.18.54.4 GR6/GR7)");
     }
 
     // ── The §2023:14.9.49.4 GR4 Format-2 selector (kb/Work PB369) ─────────────────────────────────────────────────

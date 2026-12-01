@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 using Core = CobolParserCore;
 
@@ -40,6 +40,12 @@ internal static class BindPipeline
         new CheckClauseSubjectsPass(),
         new CheckSignClausesPass(),
         new InheritSignClausesPass(),
+        // Every REDEFINES subject linked to its data-name-2 before any item is measured: the layout reads a redefiner's overlay
+        // off the link (kb/Work PB5932 review R1-2). The clause's entry rules, SR8's size screen among them, stay in
+        // ResolveRedefines, after the size limit.
+        new LinkRedefinitionsPass(),
+        // The limit on the size of one data item (kb/Work PB5695), once every size is final and before any later pass reads one.
+        new CheckStorageLimitsPass(),
         new CheckCodeSetRecordItemsPass(),
         new ResolveRedefinesPass(),
         new ClassifyRedefinesClassesPass(),
@@ -74,20 +80,23 @@ internal static class BindPipeline
         new("ProcedureBinding", PassPhase.FilesResolved, PassPhase.ProcedureBound, BinderDriver.BindProcedures)
         {
             // MoveBinder's figurative-fill and ref-mod-store receivers; the resolver's NumericImagePlace wrap reads the
-            // set as it stands; IntrinsicBinder and the resolver mark the function and property call sites.
-            Views = PassViews.Of(appends: [FactSetKind.ImageForcedItems, FactSetKind.ActivationSites],
+            // set as it stands; IntrinsicBinder and the resolver mark the function and property call sites; an EVALUATE WHEN
+            // range's IN alphabet-name-1 makes its carrier (WhenPhraseBinder.RangeAlphabet, kb/Work PB3214).
+            Views = PassViews.Of(appends: [FactSetKind.ImageForcedItems, FactSetKind.ActivationSites, FactSetKind.RangeCollations],
                 readsEarly: [FactSetKind.ImageForcedItems], readsWhole: []),
         },
         // Whole-group operand collection from the BOUND trees + boundary formals (PHASE-05 Step 5; DEVLOG 752/753).
         new("UsageCollectionPass", PassPhase.ProcedureBound, PassPhase.UsageCollected, UsageCollectionPass.Run)
         {
-            Views = PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.CharacterChannelItems),
+            Views = PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.CharacterChannelItems,
+                FactSetKind.NumericStores),
         },
         // Settle every StoreAsImage flag (temp re-sync → image marking → OO harmonize), then classify StorageForm.
         new("StorageFormPass", PassPhase.UsageCollected, PassPhase.StorageComputed, StorageFormPass.Run)
         {
             Views = PassViews.Of(appends: [], readsEarly: [],
-                readsWhole: [FactSetKind.ImageForcedItems, FactSetKind.WholeGroupReferenced, FactSetKind.CharacterChannelItems]),
+                readsWhole: [FactSetKind.ImageForcedItems, FactSetKind.WholeGroupReferenced, FactSetKind.CharacterChannelItems,
+                    FactSetKind.NumericStores]),
         },
         // Every Place the backend asks of an ITEM (not of a written reference) is built here, once, in the model layer
         // (kb/Work PB2375): the storage-form pass settled the early-image facts the builder reads.
@@ -97,9 +106,9 @@ internal static class BindPipeline
         // genuinely-semantic gates. Reports through the session's edition sink, so the Bind result carries every
         // edition diagnostic for BOTH a full compile and a CheckOnly verdict.
         new("VersionConformancePass", PassPhase.StorageComputed, PassPhase.EditionConformanceChecked,
-            // Fully qualified: WiseOwl.Cobol.Binding.Validation (StatementValidation, P7 Step 10c) shadows the
-            // relative `Validation.` lookup from inside WiseOwl.Cobol.Binding.*.
-            ctx => WiseOwl.Cobol.Validation.VersionConformancePass.Run(ctx, ctx.Session.Edition.Edition, ctx.Session.Edition)),
+            // Fully qualified: WiseOwl.Cobol.Compiler.Binding.Validation (StatementValidation, P7 Step 10c) shadows the
+            // relative `Validation.` lookup from inside WiseOwl.Cobol.Compiler.Binding.*.
+            ctx => WiseOwl.Cobol.Compiler.Validation.VersionConformancePass.Run(ctx, ctx.Session.Edition.Edition, ctx.Session.Edition)),
     };
 
     /// <summary>Assert the FULL declared chain (the per-unit resolve prefix + the group tail) is a monotone phase

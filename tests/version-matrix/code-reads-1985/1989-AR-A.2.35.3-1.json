@@ -1,0 +1,180 @@
+{
+ "rule-id": "1989-AR-A.2.35.3-1",
+ "rule-digest": "97e5556356b1",
+ "read": {
+  "pin": "ba6aa8b4ae0b3b63a1bb036127c4bf096b45656f",
+  "slice": "1985-c02",
+  "sources": {
+   "reader": "40f63b8821485ed038639df970779f5e92687f3b63e3a89258bf226287a50fd3",
+   "refuter": "bbf3fd3f8c7778f779d441c9b5e1058491db2176bfbcabd3b5045cafd06b74cc"
+  },
+  "imported": {
+   "reader": "b7c477b5ed483ca052ec8eb4639dca9118bab83f2e0374b2194e7907ff24df2d",
+   "refuter": "6c9f8b9ab0d25cddbf94fe0b154b0ecc70383f32343bd5612d694c6863ec9dcd"
+  }
+ },
+ "reader": {
+  "rule-id": "1989-AR-A.2.35.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85, when FUNCTION RANDOM's argument-1 is written it must be an integer argument (§1989:A.2.2 AR4; never a numeric function, §1989:A.2.3 GR2), refused at compile time when it is not, with a zero or positive value (a value constraint, undefined on breach per §1989:A.2.2 p3), and it seeds a sequence: the same seed restarts the same sequence (§1989:A.2.35.4 RV2) and the values lie in [0,1).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NonIntegralItemReason; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RawWideArg; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#UndecidedIntegerSite; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+    "switches": "D8 edition window: sig.IntroducedIn (85 for this function, IntrinsicCatalog row) against ctx.Edition.DialectLevel; the function is available at --std 85",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation",
+    "switches": "edition.AlphabeticIsAlphanumeric (true only at 2002) widens a class-alphanumeric set; the 'i' arm (IntegerViolation) and the numeric class set do not read it",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+    "switches": "only the cited rule in the message (IntrinsicCitations.IntegerType / NumericFunctionAsInteger: §1989:A.2.2 AR4 / §1989:A.2.3 at 85, §2023:15.3 AR6 / §2023:8.4.3.2.3 SR11 later); the decision is edition-independent",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+    "switches": "ArgPredicate.AppliesAt(edition year) for a row's predicates (none on this row) and IntrinsicCitations.Clause for the message clause",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument",
+    "switches": "IntrinsicCarrierRules.RoundsStandardArgument(name, DialectLevel), only under ARITHMETIC IS STANDARD, which 1985 lacks; the native arm at 85 is the 2023 arm without it",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#EmitProgramClass",
+    "switches": "DialectLevel < 2002 emits ICobolProgram.IsCobol85 => true, which selects the run-time breach answer",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError",
+    "switches": "IsCobol85: a value breach terminates the run unit (CobolImplementorFatalException) at 85; from 2002 raises EC-ARGUMENT-FUNCTION (fatal if checking on, else 0). Both permitted: §1989:A.2.2 p3 makes the result undefined",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#EditionRule",
+    "switches": "the rule the run-time breach message cites (§1989 at 85, §2023 later)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: a negative seed terminates the run unit at 85 and raises EC-ARGUMENT-FUNCTION from 2002 (CobolIntrinsics.Random(Int128) through ExceptionState.ArgumentError); seeding and the integer screen are shared",
+  "witnesses-cover": "part: g85_bf38_03 and the 15.3 cases cover seeded and integer-screen behaviour; an 18-digit seed, a P-scaled seed and the negative seed are not exercised",
+  "probes": [
+   {
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rnd1.cob",
+    "printed": "SAME-SEQ OK / DISTINCT OK / BIGSEED RAN / RANGE-BAD 0000",
+    "expected": "RANDOM(S=32767) and RANDOM(32767) start the same sequence (RV2); seeds 0 and 1 give distinct values (RV3); an 18-digit seed and a PIC 9P expression seed are legal; 1000 values in [0,1) (RV1)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_x.cob",
+    "printed": "error COBOL1627: argument-1 is a numeric data item with digits to the right of the decimal point",
+    "expected": "refused"
+   },
+   {
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_pp.cob",
+    "printed": "error COBOL1627 (PIC PP9)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_lit.cob",
+    "printed": "error COBOL1627: the numeric literal 1.5",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_fn.cob",
+    "printed": "error COBOL1627: FUNCTION SQRT, a numeric function",
+    "expected": "refused per §1989:A.2.3 GR2"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_div.cob",
+    "printed": "error COBOL1627: at N = 1 it is 0.25",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_alnum.cob",
+    "printed": "error COBOL1627: class alphanumeric",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_ordiv.cob",
+    "printed": "accepted; run-unit termination: FUNCTION RANDOM argument-1 is 16.5, which is not an integer (§1989:A.2.2 AR4)",
+    "expected": "an undecided expression checked at run time; undefined at 1985, termination permitted"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_neg.cob",
+    "printed": "abnormal run-unit termination: RANDOM argument-1 -1 is not zero or a positive integer (§1989:A.2.35.3 AR1)",
+    "expected": "undefined (§1989:A.2.2 p3); termination permitted"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/rndr_nlit.cob",
+    "printed": "the same termination for the literal -1",
+    "expected": "undefined"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c02/src/annc_float.cob",
+    "printed": "--std 85: error COBOL0900: a floating-point numeric literal requires COBOL-2002 (2.0E0); --std 2023: runs, R 0.500000000",
+    "expected": "1985 has no floating-point literal; refused at 85, accepted later"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.35.3 AR1",
+    "check": "OK  §1989:A.2.35.3 AR1  (2.35.3 Arguments)  the text is in AR1"
+   },
+   {
+    "cite": "§1989:A.2.35.4 RV2",
+    "check": "OK  §1989:A.2.35.4 RV2  (2.35.4 Returned Values)  the text is in RV2"
+   },
+   {
+    "cite": "§1989:A.2.2 AR4",
+    "check": "OK  §1989:A.2.2 AR4  (2.2 ARGUMENTS**)  the text is in AR4"
+   },
+   {
+    "cite": "§1989:A.2.2 p3",
+    "check": "OK  §1989:A.2.2 p3  (2.2 ARGUMENTS**)  the text is in p3"
+   },
+   {
+    "cite": "§1989:A.2.3 GR2",
+    "check": "OK  §1989:A.2.3 GR2  (2.3 TYPES OF FUNCTIONS)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:III.2",
+    "check": "OK  §1985:III.2  (2. DEFINITIONS)  the text is in the clause; it lies in item L2.2"
+   }
+  ],
+  "notes": "The seed site (CobolIntrinsics.Float.cs#Random) holds only the value half; the integer half lives in the Verified row Uniform('i') for RANDOM, screened by IntegerViolation, which refused every non-integer seed shape at --std 85. Seeding restarts a deterministic sequence per seed, wide seeds are accepted (low 31 bits, documented), and a negative seed terminates at 85, which §1989:A.2.2 p3 permits.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "the same refusals; a negative seed raises EC-ARGUMENT-FUNCTION",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1989-AR-A.2.35.3-1",
+  "refutation": "UPHELD",
+  "classes": "b,c,d,f",
+  "evidence": "Seeds: RANDOM(FUNCTION MAX(A B)) runs (intfn.cob); RANDOM(ZERO) runs (r_zero.cob; ZERO is an arithmetic-expression term at 85, §1985:VI.6.2.1); RANDOM(C) and RANDOM(C - 2147483648) for C = 999999999999999998 give the same value (big.cob), which the documented low-31-bit reduction gives and §1989:A.2.35.4 RV3 permits (the distinct-sequence subset need only include 0 through 32767; the reduction is the identity there, CobolIntrinsics.Float.cs#Random). Refusal half: FUNCTION RANDOM as its own seed (r_rndsp.cob), (FUNCTION MEAN(2 4)) in parentheses (p_rnd.cob) refused COBOL1627 §1989:A.2.3. Class c: RANDOM ( ) with an empty list refused COBOL0900 at 85 (r_rndp.cob; 1985's format is [ ( argument-1 ) ]); FUNCTION SECONDS-PAST-MIDNIGHT refused COBOL1502 (c_seconds.cob). cite.py: OK §1989:A.2.35.3 AR1 'it must be zero or a positive integer'; OK §1989:A.2.35.4 RV3 'This subset must include the values from 0 through at least 32767'; OK §1989:A.2.2 AR4; OK §1989:A.2.3 GR2; OK §1985:VI.6.2.1.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#OperandRef: IndexDataItemAdmittedAt(DialectLevel), the 85 arm refusing an index data item argument; behaviour right at 85"
+  ],
+  "corrected": ""
+ }
+}

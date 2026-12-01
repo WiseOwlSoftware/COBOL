@@ -1,0 +1,10 @@
+A OVERFLOW
+A X=[QQQ] P= 1
+C NO OVERFLOW
+C X=[   ]
+D NO OVERFLOW
+D X=[   ] Y=[RRR] D=[  ] K= 0 T= 6
+E NO OVERFLOW
+E N=  0
+B OVERFLOW
+B X=[QQQ] P= 2

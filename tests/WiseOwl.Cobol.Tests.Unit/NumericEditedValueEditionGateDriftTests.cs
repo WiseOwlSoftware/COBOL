@@ -5,12 +5,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// kb/Work PB921.</para>
 ///
 /// <para><b>Why a property and not only a golden.</b> The rule was written down TWICE — its literal-FORM half in
-/// <c>DataBinder.ValidateValueCategory</c>, which the item VALUE, the level-88 set and the group VALUE all funnel
-/// through, and its EDITION half inline in <c>DataBinder.ScreenValueLiteral</c>, which only the item VALUE
+/// <c>ValueLiteralScreen.ValidateValueCategory</c>, which the item VALUE, the level-88 set and the group VALUE all funnel
+/// through, and its EDITION half inline in <c>ValueLiteralScreen.ScreenValueLiteral</c>, which only the item VALUE
 /// reaches. The two places covered different formats, so at <c>--std 85</c> the format-1 spelling
 /// <c>01 X PIC ZZ9.99 VALUE 10.</c> was refused while the format-3 spelling
 /// <c>01 X PIC ZZ9.99. 88 X-TEN VALUE 10.</c> was ACCEPTED and stored the COBOL-2023 edited image, and a
@@ -131,7 +131,7 @@ public sealed class NumericEditedValueEditionGateDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend() { InitialFormat = InitialReferenceFormat.Auto }.Parse(path, diags);
+            var tree = new FrontendDriver() { InitialFormat = TestSourceFormat.Inline }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();

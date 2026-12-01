@@ -1,0 +1,97 @@
+{
+ "rule-id": "1985-SR-VII.2.8.3-1",
+ "rule-digest": "292416a01477",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-240",
+  "sources": {
+   "reader": "6a7488f44fc7bd4ed1607d5a45e43f1fdbed8f1c9130ce7bd21b8575c9336943",
+   "refuter": "a344a720b1c84122382302525a8eabb35c655f2fc78389c837ea9e6f5b31ba52"
+  },
+  "imported": {
+   "reader": "6963f06511f8db28b7cea6e144a0087de83310d78110f6040ac387ce41828367",
+   "refuter": "0cee7401777b8e1454b0d71a3f55bf7a6094e44f8b580c16dbf68cba946cf1d7"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VII.2.8.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a RECORD DELIMITER clause in a sequential file control entry must be refused when the file's records are fixed length: a format 1 RECORD clause (VII.3.8.4 GR3) always, and no RECORD clause or a format 3 clause according to the implementor's documented record type (II.2.1.4.3, VII.3.8.4 GR13); a format 2 RECORD IS VARYING file (GR4) always admits it.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ScreenRecordDelimiter; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#HasVariableLengthRecords; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#TryMethod; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#RecordDelimiterOnFixedLengthRecords",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#Cite",
+    "switches": "chooses the 1985 citation text in the COBOL7599 message; no behaviour",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "Read ScreenRecordDelimiter, HasVariableLengthRecords, RecordSizeVaries and ImpliesVariableFormat: none compares DialectLevel or Year; grep of FileControlBinder.cs RECORD DELIMITER arm shows only Edition.Cite/Edition.Error/Edition.Declined. DialectBehavior.RecordContainsRangeBindsRecordSize changes format 3 bounds enforcement at 85, not whether the records are variable length.",
+  "behaviour-differs-by-edition": "no: one screen at every edition; only the cited clause numbers differ",
+  "witnesses-cover": "part: the 1985 witness covers format 1 with STANDARD-1; not no RECORD clause, two record sizes without a RECORD clause, an ODO record, format 3, format 2 accepted, or the implementor-names BINARY-SEQUENTIAL and LINE-SEQUENTIAL",
+  "probes": [
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c6-a-vary.cob; E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c6-a-fmt3.cob; E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c6-a-ls.cob",
+    "printed": "EXIT 0, GOT [AAAAAAAAAA] for RECORD IS VARYING FROM 4 TO 10, RECORD CONTAINS 4 TO 10 (format 3), and LINE-SEQUENTIAL with no RECORD clause",
+    "expected": "accepted: variable length records (GR4; format 3 and the line sequential method variable by documented determinations DOC-A.1-148, DOC-A.1-150)"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c6-a-vary-dep.cob",
+    "printed": "compiled; run: I-O status 44 on WRITE (the probe left the DEPENDING item SZ at zero)",
+    "expected": "accepted at compile time; a record size below the minimum makes the WRITE unsuccessful (VII.3.8.4 GR10)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c6-r-fmt1.cob (also c6-r-none, c6-r-two, c6-r-odo-fmt1, c6-r-ls-fmt1)",
+    "printed": "COBOL7599 RECORD DELIMITER ... is specified for fixed-length records, for format 1, no RECORD clause with one or two fixed record sizes, an ODO record under format 1, and LINE-SEQUENTIAL under format 1",
+    "expected": "refused: SR1, the records being fixed length by GR3 or by the documented implied format 1 (DOC-A.1-147)"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c6-a-odo.cob",
+    "printed": "COBOL7599: no RECORD clause and no record description of it is variable-length ... fixed-length records (§1985:II.2.1.4.3; A.1 item 147)",
+    "expected": "implementor-defined at 85 (II.2.1.4.3); DOC-A.1-147 (b) documents an ODO record without a RECORD clause as implied format 1 counted at its maximum, so the refusal follows the documented determination"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.2.8.3 SR1",
+    "check": "OK  §1985:VII.2.8.3 SR1  (║2.8.3 Syntax Rules║)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR3",
+    "check": "OK  §1985:VII.3.8.4 GR3  (3.8.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR4",
+    "check": "OK  §1985:VII.3.8.4 GR4  (3.8.4 General Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR13",
+    "check": "OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13"
+   },
+   {
+    "cite": "§1985:II.2.1.4.3",
+    "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
+   }
+  ],
+  "notes": "ScreenRecordDelimiter asks the one HasVariableLengthRecords predicate after the file description is bound and refuses with COBOL7599 for every fixed-length shape probed; the two implementor-defined cases of 1985 (no RECORD clause, format 3) follow DOC-A.1-147/148/150. The ODO-without-RECORD case is refused as fixed under DOC-A.1-147 (b), though 1985 II.2.1.4.2 describes such a record's length as affected by the DEPENDING phrase; the text leaves the record type to the implementor, so this is a documented choice, not a defect.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VII.2.8.3-1",
+  "refutation": "UPHELD",
+  "classes": "a,b",
+  "evidence": "Probes at 85: src/r6-v1.cob (RECORD IS VARYING IN SIZE, no FROM/TO, one 01 X(10)) accepted and reads back [AAAAAAAAAA]: format 2 is variable by GR4 even with one record size; src/r6-vto.cob (VARYING ... TO 12 only) accepted; src/r6-f3same.cob (RECORD CONTAINS 10 TO 10, format 3) accepted per DOC-A.1-148 (format 3 is variable here, GR13's latitude); src/r6-f1eq.cob (format 1 with two record sizes) refused COBOL7599 citing §1985:VII.3.8.4 GR3 and VII.2.8.3 SR1. FileModel.RecordSizeVaries keys on Varying (set for formats 2 and 3), so the record sizes do not override the clause's format. The no-RECORD-clause and ODO cases follow the documented DOC-A.1-147 (b) choice under II.2.1.4.3. cite.py: 'OK  §1985:VII.2.8.3 SR1  (║2.8.3 Syntax Rules║)  the text is in SR1'; 'OK  §1985:VII.3.8.4 GR4  (3.8.4 General Rules)  the text is in GR4'; 'OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13'; 'OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

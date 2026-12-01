@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 1985-GR-XIV_3_4_4-1
-      *> rules: [1985-GR-XIV.3.4.4-1]
+      *> rules: [1985-GR-XIV.3.4.4-1, 1985-GR-XIV.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.4.4 GR1 (THE PURGE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

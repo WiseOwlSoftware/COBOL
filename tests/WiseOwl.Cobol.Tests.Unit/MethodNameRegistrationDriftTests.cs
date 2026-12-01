@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// TYPE copy composed after the move leaked to every sibling method (the backend then failed CS0103). Every registration
 /// now asks <c>NameScopeOf</c> (the owner of the item's root, recorded when a method's entry opens the record) — so a
 /// copy made at any time lands in the right element — and the move is gone. This pins the funnels: the forest's
-/// data-name and condition-name maps (<c>ForestSlice</c>, whose views are read-only) are written only by them (and by the
+/// data-name and condition-name tables (the symbol table's) are written only by them (and by the
 /// contained-program inheritance of a container's GLOBAL names, which no method has), and the type-name table only through
 /// the declaring element's own table.
 /// </summary>
@@ -24,13 +24,16 @@ public sealed class MethodNameRegistrationDriftTests
 {
     private static readonly string BindingDir = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
 
-    /// <summary>The slice calls that write the forest's data-name and condition-name maps, and the one member of the data
-    /// binder that may make each.</summary>
-    private static readonly (Regex Call, string Member)[] MapWriters =
+    /// <summary>The calls that write the data-name and condition-name tables (the symbol table's since listing step 6b's closing
+    /// slice, kb/Work PB5932; its data-name and condition-name tables' since the decomposition's step 12, kb/Work PB6484), and the one member (and its file) that may make each: the data binder's two registration funnels,
+    /// and the symbol table's inheritance of a container's GLOBAL item (<c>SymbolTable.InheritGlobalItem</c>, which
+    /// <c>DataBinder.InheritGlobalSubtree</c> calls for each item).</summary>
+    private static readonly (Regex Call, string File, string Member)[] MapWriters =
     [
-        (new(@"Forest\.DeclareName\(", RegexOptions.Compiled), "RegisterName"),
-        (new(@"Forest\.DeclareCondition\(", RegexOptions.Compiled), "RegisterCondition"),
-        (new(@"Forest\.Inherit\(", RegexOptions.Compiled), "InheritGlobalSubtree"),
+        (new(@"Symbols\.DataNames\.DeclareDataName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterName"),
+        (new(@"Symbols\.ConditionNames\.DeclareConditionName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterCondition"),
+        (new(@"(?<![.\w])DataNames\.DeclareDataName\(item, name, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
+        (new(@"(?<![.\w])ConditionNames\.DeclareConditionName\(cond, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
     ];
 
     [Fact]
@@ -46,7 +49,7 @@ public sealed class MethodNameRegistrationDriftTests
                 {
                     if (!MapWriters[w].Call.IsMatch(lines[i]) || lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
                     found[w]++;
-                    if (!(Path.GetFileName(file) == "DataBinder.cs" && EnclosingMember(lines, i) == MapWriters[w].Member))
+                    if (!(Path.GetFileName(file) == MapWriters[w].File && EnclosingMember(lines, i) == MapWriters[w].Member))
                         offenders.Add($"{Path.GetFileName(file)}:{i + 1}: {lines[i].Trim()}");
                 }
         }
@@ -61,16 +64,20 @@ public sealed class MethodNameRegistrationDriftTests
         string text = File.ReadAllText(Path.Combine(BindingDir, "DataBinder.cs"));
         foreach (var funnel in new[] { "RegisterName", "RegisterCondition", "RegisterIndexes", "RegisterTypeDecl" })
         {
-            int at = text.IndexOf($"private void {funnel}(", StringComparison.Ordinal);
+            // A funnel is private, or internal when a binder carved from the data binder registers through it (the TYPE and
+            // SAME AS composition's clones, TypeExpansion; kb/Work PB6468).
+            int at = Regex.Match(text, $@"(?:private|internal) void {funnel}\(").Index;
             Assert.True(at > 0, $"{funnel} is gone — the pin measured nothing");
             int end = text.IndexOf("\n    }", at, StringComparison.Ordinal);
             string body = text[at..end];
             Assert.True(body.Contains("NameScopeOf(", StringComparison.Ordinal)
-                    || body.Contains("TryDeclareType(item, item.CobolName, ScopeOf(", StringComparison.Ordinal),
-                $"{funnel} no longer asks which source element owns the item (NameScopeOf / TryDeclareType(…, ScopeOf(…))).");
+                    || body.Contains("DeclareType(item, item.CobolName, ScopeOf(", StringComparison.Ordinal),
+                $"{funnel} no longer asks which source element owns the item (NameScopeOf / TypeNames.DeclareType(…, ScopeOf(…))).");
         }
-        Assert.False(Regex.IsMatch(text, @"(?<![\w])TypeDecls\.TryAdd\("),
-            "a type-name is added to a table directly instead of through ForestSlice.TryDeclareType(…, ScopeOf(…)).");
+        // The type-names are the symbol table's (listing step 6b, kb/Work PB5932): a declaration joins a forest or a method directly,
+        // past the table's DeclareType, only as a bypass.
+        Assert.False(Regex.IsMatch(text, @"\.AddTypeDeclaration\("),
+            "a type declaration is added to a forest or a method directly instead of through TypeNames.DeclareType(…, ScopeOf(…)).");
     }
 
     [Fact]

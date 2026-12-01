@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckValueLiteralClasses pass: row 22 of the per-unit resolve pipeline (OccursResolved to OccursResolved).
@@ -95,8 +95,8 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
         string where = $"condition-name '{cond.Name}' (of the alphanumeric group item '{group.CobolName ?? group.ClrName}')";
         foreach (var (lo, hi) in cond.Values)
         {
-            binder.ValidateValueCategory(pic, lo, where, subject);
-            if (hi is not null) binder.ValidateValueCategory(pic, hi, where, subject);
+            binder.ValueLiterals.ValidateValueCategory(pic, lo, where, subject);
+            if (hi is not null) binder.ValueLiterals.ValidateValueCategory(pic, hi, where, subject);
         }
     }
 

@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_3_10_10-1
-      *> rules: [1985-GR-XIII.3.10.10-1]
+      *> rules: [1985-GR-XIII.3.10.10-1, 1985-GR-XIII.3.10.10-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.10 GR1 (PRESENTATION RULES TABLES). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -22,6 +21,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT 20 LINES
@@ -41,7 +41,8 @@
            USE BEFORE REPORTING RFG.
        RF-USE-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE RF " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE RF " WS-LC-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -50,6 +51,7 @@
            GENERATE DL.
            TERMINATE RPT.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "AFTER TERMINATE " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER TERMINATE " WS-LC-E.
            CLOSE RFILE.
            STOP RUN.

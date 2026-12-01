@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -30,6 +30,20 @@ public sealed class BindPipelineTests
         // exit criterion #6 — the VersionConformancePass is a NAMED pass, the manifest's last entry).
         Assert.Equal(PassPhase.EditionConformanceChecked, chain[^1].Produces);
         Assert.Equal("VersionConformancePass", chain[^1].Name);
+    }
+
+    /// <summary>The REDEFINES link is made before the first pass that measures an item (kb/Work PB5932 review R1-2): the layout
+    /// reads a redefiner's overlay off <c>DataItem.RedefinesTarget</c> (<c>BitLayout</c>'s walk), and both the size limit and the
+    /// REDEFINES entry rules (SR8's size screen) measure. The link shares a phase with both, so the DAG alone does not order
+    /// them; this does.</summary>
+    [Fact]
+    public void LinkRedefinitions_RunsBeforeEveryPassThatMeasuresAnItem()
+    {
+        var names = Array.ConvertAll([.. BindPipeline.Build(program: null!)], p => p.Name);
+        int link = Array.IndexOf(names, "LinkRedefinitions");
+        Assert.True(link >= 0, "LinkRedefinitions is a pass of the per-unit resolve pipeline");
+        Assert.True(link < Array.IndexOf(names, "CheckStorageLimits"), "the link precedes the size limit");
+        Assert.True(link < Array.IndexOf(names, "ResolveRedefines"), "the link precedes the REDEFINES entry rules");
     }
 
     /// <summary>A hand-built canonical chain (each pass requires only what a prior pass produced) validates.</summary>

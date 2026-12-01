@@ -1,19 +1,8 @@
 {
  "rule-id": "1985-GR-IV.4.2.2.2.3-L2.3",
- "rule-digest": "b76aca5aebdb",
- "next": {
-  "kind": "KEPT",
-  "edition": 2023,
-  "to": [
-   "GR-8.3.3.6.4-3",
-   "SR-8.3.3.6.3-1"
-  ],
-  "bridge": true,
-  "reason": "1985: 'When the figurative constant ALL literal is not associated with another data item, the length of the string is the length of the literal. A figurative constant may be used whenever literal appears in a format with the following exceptions' (§1985:IV.4.2.2.2.3). 2023: 'The length of the string is the length of literal-1' (§2023:8.3.3.6.4 GR3 c) and 'A figurative constant may be used whenever literal appears in a format or when a rule allows it, with the following restrictions' (§2023:8.3.3.6.3 SR1). The one-character case that GR3 a) applies first is for a figurative constant 'specified in a concatenation expression', a construct no 1985 program contains, so it cannot change a 1985 result.",
-  "source": "adjudicate-712/slice-04",
-  "digests": {
-   "GR-8.3.3.6.4-3": "0ee983e61ad4",
-   "SR-8.3.3.6.3-1": "e75155955975"
-  }
- }
+ "rule-digest": "818d8bbe2b4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#FigurativeAssociation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant",
+ "test-ref": "conformance:cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-L2_3",
+ "notes": "Own witness from the read lineage-reads-1985/s-03.json: the reader showed the compiler correct at 85 with a case of the suite (conformance:cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-L2_3), joined as the row's own test. The read: Reopened: the old text carried p4 ('A figurative constant may be used whenever literal appears ...'), now its own row; what is left is rule (3) alone. GR-8.3.3.6.4-3 c) states it but has no case at 85, so it cannot be the pointer; the placed own case names this row and runs at 85. Code location located after the read: ALL literal unassociated length: figurative association rules"
 }

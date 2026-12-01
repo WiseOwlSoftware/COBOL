@@ -1,0 +1,81 @@
+{
+ "rule-id": "1985-SR-XIII.3.18.3-2",
+ "rule-digest": "085c2d921ea2",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-241",
+  "sources": {
+   "reader": "9db4f7c5d7dbf72cbfa3267006cfee1667d681ae12b6baa6dc9435216c71154b",
+   "refuter": "598865e6a2fcfa17a6c309c2a98c4298fe124dce14875e03b821d751dcc6daad"
+  },
+  "imported": {
+   "reader": "2f4731869504df76a885cde04079d976c8aa4ffe95a4ad1fac46a354e455e902",
+   "refuter": "aa05b611a35b16c30d968cf6ce0e980db4ceb9b65be0ad7c4da023721134d6b0"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-XIII.3.18.3-2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a SOURCE identifier-1 must be a valid MOVE sender to its printable item under the 1985 MOVE rules: an index data item is refused (VI.6.19.3 SR4), the elementary moves GR3 a-c forbid (alphabetic or alphanumeric-edited to numeric/numeric-edited, numeric to alphabetic, noninteger numeric to alphanumeric/alphanumeric-edited) are refused, and every other move (group, de-editing, alphanumeric to numeric, reference-modified, ODO group, counters) is accepted and performed as a MOVE.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSourceOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ScreenSourceIdentifier; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#SourceIdentifierOperand; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Validity; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#SenderClassRefusal",
+  "edition-consulted": [],
+  "edition-search": "Grepped Edition/DialectLevel/CobolVersion/Year in MoveTable16.cs (none) and read ScreenSourceIdentifier and BindSourceOperands (none). The SR8 variable-length-group arm is unreachable at 85 (IsVariableLength needs a DYNAMIC subordinate, not ODO; ODO group probed accepted). The function-identifier arm's 85 gate (VersionConformancePass.GateReportSourceFunctions) is another rule.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witnesses cover alphabetic<->numeric refusals, an index data item and the subscript/ref-mod/sum-counter forms; alphanumeric-edited and noninteger-numeric refusals, index-name, and the legal de-editing, group, ODO-group and alphanumeric-to-numeric moves were probed here",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rw_src_bad.cob",
+    "printed": "COBOL2770 x5 (alphabetic->9(3), numeric->A(3), 9V9->X(3), XBX->ZZ9, USAGE INDEX item) and COBOL1637 (index-name TX); exit 65",
+    "expected": "each refused under VI.6.19.4 GR3 a/b/c and VI.6.19.3 SR4"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rw_src_ok.cob",
+    "printed": "report line [ 12.50 -  7.25 456 789 ABC 2PP   89]",
+    "expected": "de-edited ZZ9.99 -> ZZ9.99 12.50; S9(3)V99 -7.25 -> -ZZ9.99; group 456 -> 9(3); X 789 -> 9(3); ABC; ODO group (count 2) '2PP' space-filled to X(5); WX(2:2) = 89"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rw_src_ok2.cob",
+    "printed": "report line [A B X Y Z 0 4 2  42 001]",
+    "expected": "alphanumeric-edited -> alphabetic, alphabetic -> alphanumeric-edited, integer -> alphanumeric-edited, numeric-edited -> X, PAGE-COUNTER -> 9(3): all legal under GR3 e"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.18.3 SR2",
+    "check": "OK  §1985:XIII.3.18.3 SR2  (3.18.3 Syntax Rules)  the text is in SR2"
+   },
+   {
+    "cite": "§1985:VI.6.19.3 SR4",
+    "check": "OK  §1985:VI.6.19.3 SR4  (6.19.3 Syntax Rules)  the text is in SR4"
+   },
+   {
+    "cite": "§1985:VI.6.19.4 GR3a",
+    "check": "OK  §1985:VI.6.19.4 GR3a  (6.19.4 General Rules)  the text is in GR3a"
+   },
+   {
+    "cite": "§1985:VI.6.19.4 GR3c",
+    "check": "OK  §1985:VI.6.19.4 GR3c  (6.19.4 General Rules)  the text is in GR3c"
+   }
+  ],
+  "notes": "The implicit MOVE is judged by the one MOVE validity chain (MoveTable16.Validity), edition-blind, whose verdicts agree with the 1985 table on every category pair probed. Diagnostics at --std 85 cite §2023 clauses.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-XIII.3.18.3-2",
+  "refutation": "UPHELD",
+  "classes": "d,f",
+  "evidence": "Checked the reader's de-editing moves against §1985:VI.6.19.4 GR3d ('In level 1 a numeric edited data item must not be moved to a numeric or numeric edited data item'). The rule is level 1 only, and the de-editing of GR4b is the level-2 boxed text this full implementation takes, so the reader's accepted ZZ9.99 -> ZZ9.99 stands. rw_src_bad2.cob at 85: numeric-edited -> A(3) (GR3b), 9V9 -> XBX (GR3c, alphanumeric-edited receiver), scaled PP9 -> X(3) (noninteger via P), and A(3) -> ZZ9 each gave COBOL2770, exit 65 (plus an unrelated COBOL0900 on my own numeric-edited VALUE). rw_src_ok3.cob (legal, exit 0) wrote the report line '1200 045 0 0 7    -45 1234 001': integer scaled 99PP -> X(4) = 1200; S9(3) SIGN LEADING SEPARATE -45 -> X(3) = 045, the sign not moved and the size one less (GR4a); 007 -> XBXBX = '0 0 7'; -45 -> -(5)9; COMP 1234 -> X(4); LINE-COUNTER -> 9(3). cite.py: OK  §1985:XIII.3.18.3 SR2  (3.18.3 Syntax Rules)  the text is in SR2; OK  §1985:VI.6.19.4 GR3d  (6.19.4 General Rules)  the text is in GR3d; OK  §1985:VI.6.19.4 GR3b ...; OK  §1985:VI.6.19.4 GR3c ...",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

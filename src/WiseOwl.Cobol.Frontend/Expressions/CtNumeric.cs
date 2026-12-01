@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Expressions;
@@ -25,7 +25,7 @@ public static class CtNumeric
     /// every significand of at most 34 digits — every fixed-point literal; only a 35- or 36-digit floating-point
     /// significand (§2023:8.3.3.3.3) rounds, and such a literal reaches the carrier only as a constant entry's sole
     /// operand, whose value is carried by its TEXT. False when the text is not a numeric literal or its value lies
-    /// outside the decimal128 range (§2023:8.8.1.5.2 r2).</summary>
+    /// outside the decimal128 range (§2023:8.8.1.5.2 GR2).</summary>
     public static bool TryParseLiteral(string canonicalText, out CobolDec value)
     {
         value = default;
@@ -50,9 +50,6 @@ public static class CtNumeric
         int scale = (bits[3] >> 16) & 0xFF;
         return new CobolDec(bits[3] < 0 ? -magnitude : magnitude, -scale);
     }
-
-    /// <summary>True when <paramref name="v"/> has no fractional part.</summary>
-    public static bool IsInteger(CobolDec v) => CobolDec.Compare(v.TruncateToInteger(), v) == 0;
 
     /// <summary>The number of digits of an integer value as <see cref="CobolDec.TruncateToInteger"/> returns it (exponent at least
     /// zero); zero has one digit.</summary>

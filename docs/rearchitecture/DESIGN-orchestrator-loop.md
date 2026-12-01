@@ -103,7 +103,7 @@ every coordination tool, never an assumption:
   is in the turn-1 request of every agent and re-read on every turn of every session, so it holds only the anchors, the
   START HERE lines (`start-session.ps1` restarts read them) and the standing rules, under 6,000 chars; each dated
   decision, resume note and lane handoff is one line in `project_history_index.md`. `account.py --memory-index` prints
-  the size (exit 1 over the cap) and `session-probe.ps1` shows it at every start, because a cap nobody sees drifts back.
+  the size (exit 1 over the cap) and `session_probe.py` shows it at every start, because a cap nobody sees drifts back.
 - **Telemetry is per MACHINE.** Every account's user settings export to the one sink (`otlp_sink.py`, 127.0.0.1:4318,
   `~\.claude\telemetry`), and each `api_request` event names its account in `user.account_uuid`. A consumer that needs
   one account's spend filters on it (`budget.py`, `usage_report.py --account-uuid`).
@@ -215,7 +215,11 @@ usage page, so the unit, its rule, its read-only handling in the supervisor and 
 **The campaign rule** (`--cluster <lead>`, repeatable: the supervisor's `-Cluster`, section 9.1) decides the lane of
 every wave-type choice, from rule 2 or rule 6: `campaign` when a lead's cluster has a ready note (`work.py`'s
 `cluster_order`) and the newest `wave` or `campaign` line of `units.jsonl` is not a `campaign`, so campaign waves
-alternate with fix-lane waves; otherwise `wave`. Among several ready leads the one whose own last `campaign` line is
+alternate with fix-lane waves; otherwise `wave`. Under the operator's CAMPAIGN-ONLY steer (section 4.8,
+`<coord>/campaign-only.json`, kb/Work PB6570) no fix-lane wave runs: a ready lead gets `campaign` whatever ran last, and
+a choice with no ready lead, or with no campaign lane at all, is `idle` (the supervisor waits `-IdleSeconds`, default
+600, with the landing and review lanes ticking, then chooses again); resume, enqueue and an owner question still
+outrank it. Among several ready leads the one whose own last `campaign` line is
 oldest (never run counts as oldest; ties in `-Cluster` order) takes the turn, and the JSON names it in `cluster`. A
 wave-type choice also carries `campaign` for the lane as a whole: `run`, `between`, `waiting` (no lead has a ready
 note), `landed` (every lead's cluster is landed or retired) or `unknown`. An `enqueue` choice (rule 2 or 5) stays `enqueue`
@@ -245,7 +249,10 @@ test seams `-TelemetryDir` (passed to `budget.py`), `-WorkDir` (the register `ne
 Each iteration, in this order:
 
 1. **Single instance.** `orchestrate.lock` is created atomically holding the PID. An existing lock whose PID is a
-   live process refuses the start (exit 3); a lock whose PID is gone is stale and is taken over.
+   live process that started no later than the lock's `started_at` refuses the start (exit 3); a lock whose PID is gone,
+   or names a process that started after the lock (a reused id: Windows hands an exited supervisor's PID to the next
+   process), is stale and is taken over. `LoopLock.psm1` holds the rule for `orchestrate.ps1` and `stop.ps1`, and
+   `coord.lock_held` for the Python readers (kb/Work PB6564).
 2. **STOP.** `STOP` in the coordination directory (or the owner's global `scratch\STOP`) ends the loop (exit 0), and it does so ASAP WITHOUT LOSING WORK
    (owner 2026-10-04: "close down work asap when needed without losing any"). Between units the loop ends at once;
    a hold or a backoff is interrupted within a minute; a RUNNING unit is wound down by the supervisor itself, not left
@@ -393,7 +400,7 @@ one chain link per wave, hand off at ~60 min". Three mechanisms carry it:
   implementer's work is not thrown away for the clock.
 - **The progress line** (`-ProgressSeconds`, default 600): `progress.py`, started in the background like the lane tick
   (never on the event loop, never fatal), prints `PROGRESS <unit> at <n> min:` with the dispatch-ledger groups by state
-  (running, QUEUED, DONE reviewed CLEAN, FINDINGS, unreviewed, other), the landings enqueued and merged since the unit started
+  (running, QUEUED, NOT STARTED, agent ended with no report, DONE reviewed CLEAN, FINDINGS, unreviewed, other), the landings enqueued and merged since the unit started
   the oldest waiting item, the round-1 FINDINGS rate (reviewed groups whose round 1 drew findings, a CLEAN stamp at round 2 or
   later included), the minutes the merge queue sat empty in the unit's window (a landing record with no merged stamp counts
   as in the queue for at most 60 minutes after its enqueue, so a closed, never-merged record, kb/Work PB3725, cannot fill the
@@ -407,6 +414,17 @@ one chain link per wave, hand off at ~60 min". Three mechanisms carry it:
   directory): counted apart from running, never a stall, never over-size. A queued group of a wave that began and has shown no act
   for 120 minutes with no group running is ORPHANED (its runner is gone), and `progress.py --record` answers its dispatch with a
   `NOT STARTED` report so its notes return to the planner (`progress.answer_orphans`; kb/Work PB5097).
+  A GROUP'S STATE COMES FROM EVIDENCE THAT AN AGENT HOLDS IT (kb/Work PB6495), never from the ledger record alone: the
+  agent's TRANSCRIPT (`agent_evidence.group_agents`: every account's `projects/<main checkout key>/*/subagents/` transcripts
+  modified since the oldest dispatch, bound to a group by the dispatch spec `msg-w<wave>-<letter>.txt` its prompt names; a
+  Workflow run's `journal.jsonl` says whether the agent returned or died; its `meta.json` names its worktree). A transcript's
+  mtime is an act of its group. A group whose newest agent ENDED (`result` or `failed`) more than 10 minutes ago with no
+  report is ENDED, never a running STALL (wave 20262203's agents died at their first call and their groups read `running`
+  for two hours); a group with no transcript, act or report 30 minutes after its dispatch, in a wave where nothing runs or
+  moved for that long, is NOT STARTED. Each NOT STARTED or ENDED group is mailed ONCE to its dispatching lane with its
+  release command, `plan_wave.py --release <wave><letter>` (`progress.post_unstarted`; ENDED names the worktree when one
+  remains, for a finisher). A release (`plan_wave.py --release`) mails EVERY lane that the released groups will never
+  report (`plan_wave.announce_release`): a lane waiting on a report keeps no record the ledger could read.
   OVER-SIZE is a different finding, about the size of the work, counted and never mailed: a still-moving group past 60
   minutes (the owner's hand-off), or past the `running_limit_min:` of its campaign's lead note
   (`work.campaign_running_limit`, the owner's decision of 2026-11-07; validated by `work.py check`), or a DONE report awaiting
@@ -439,7 +457,7 @@ registered by this change (open decision D2).
 
 | Failure | What it would cost | Guard |
 |---|---|---|
-| two supervisors run at once | double dispatch, id collisions, two landing lanes landing one branch | `orchestrate.lock` with a live-PID check |
+| two supervisors run at once | double dispatch, id collisions, two landing lanes landing one branch | `orchestrate.lock` with a live-PID and start-time check |
 | a unit crashes at start (auth, a bad flag, a hook refusing everything) | the loop spins and burns quota | the circuit breaker: three fast or failed units stop the loop and write an owner note |
 | a unit ends without a handoff | the next unit starts blind | schema validation; an invalid handoff is a failure and the next unit is `resume`, which rebuilds state from disk |
 | a unit's context grows without bound | each call costs more than a fresh start | `STOP-UNIT` at the soft cap `-MaxContextTokens` of the unit's own messages (not its subagents'); the fleet stop and, after the grace period, a kill only at the hard cap `-HardContextTokens` (section 4.3) |
@@ -528,6 +546,12 @@ a `land` unit that would have raced the operator's R2 lander for main. There is 
   set aside as `logs\<time>-handoff.operator.invalid.json` with a log line; a `handoff.json` found when a unit starts
   is archived as `.handoff.orphan.json` with a log line. Writing `handoff.last.json` by hand is not a path: the next
   unit to end overwrites it.
+- **The campaign-only steer** (`steer.ps1 -CampaignOnly "<the owner's priority>"`, kb/Work PB6570) freezes the fix
+  lane while an owner priority holds a campaign: it writes `<coord>/campaign-only.json` (`{reason, set_at}`), which no
+  choice consumes; `next_unit.py` reads it at every choice (the section 3.2 campaign rule), so it takes effect at the next
+  choice without a restart, and `steer.ps1 -EndCampaignOnly` ends it. `-Show` and `stop.ps1 -Status` print it. A
+  malformed file fails `next_unit.py` loudly rather than guess. The alternation it suspends gave a campaign every other
+  wave; on 2026-11-30 the owner asked for suite 85 Stage 2 "as soon as practical".
 - **A dry run's steer** (`orchestrate.ps1 -DryRun -Unit <u>`) is written to `scratch\dryrun-<pid>\handoff.operator.json`
   under the run's OWN coordination directory and removed with that directory when the run ends; never to the
   machine-wide TEMP, whose one shared name every other dry run on the host saw (kb/Work PB2922). A process-tree kill
@@ -562,7 +586,7 @@ creates STOP: the wait ends and no further tick starts), and `landing_rules.py -
 from `Invoke-Unit`, `Wait-Until` (after its STOP check) and the loop. A tick:
 
 1. REAPS: an attempt whose detached runner is gone without an exit code is DIED; a run that ended QUEUE NOT ACTIVE
-   (exit 8) writes `land-lane\HALT` and names it in the operator's mailbox.
+   (exit 8) writes `land-lane\HALT` and names it in the mailbox of the account running the loop (kb/Work PB6094).
 2. SURVEYS: `git fetch`, then `prune_worktrees.live_survey` (the one production survey, open pull requests included;
    `prune_worktrees.py` and the planner's partition call the same function) and its landing order (imported, never re-parsed from text),
    written to `land-lane\survey.json`. The survey decides a finished branch by ONE rule of three coverages, never by
@@ -605,6 +629,7 @@ from `Invoke-Unit`, `Wait-Until` (after its STOP check) and the loop. A tick:
 | exit 3, the landing check's STOP (a never-carried path, such as `.claude/settings.local.json`, or a public-API baseline that lists a symbol twice; an edit meeting another branch's only warns, first ready lands, kb/Work PB4452) | a STOP: only a new commit clears it, so it is the enqueue unit's (a finisher), never retried at this head |
 | exit 12, GATE BUSY (another gate held the worktree's gate lock: the gate driver's verdict `BUSY`, exit 3; or the branch's own gate is still running, `gate_runs.live_gate`: the worktree's gate lock is held, which a gate does until its verdict file is written and the OS drops when it dies; nothing ran and nothing is red, kb/Work PB3527, PB3662) | retries at this head once the worktree's gate lock is free and no Linux gate of the tree runs (`wait_free`; kb/Work PB3649); never the enqueue unit's |
 | exit 15, PREDECESSOR QUEUED (the branch merged a predecessor whose pull request is still open into main, so it adds that pull request's stamped DEVLOG entry beside its own and `devlog.landing_entries` finds no single entry to title its pull request with; `enqueue.open_predecessors` names the pull requests; nothing queued, nothing red, no report line, kb/Work PB3145) | retries at this head once the same reader finds no open pull request owning an entry the branch carries (`wait_free`, `predecessor_free`; GitHub unreadable is not free); a predecessor pull request that closed unmerged is no longer open, and the same head then ends exit 6 NO ENTRY, the finisher's; never the enqueue unit's |
+| exit 18, TRAIN WAITING (enqueue step 0b: READY branches wait for a train and the branch is no train, no `--lane`, no `--fix-first`, no `--solo`; nothing ran, nothing is red, no report line, kb/Work PB6357 review R1-1) | retries at this head once `train.waiting_for` finds no READY branch the branch does not contain waiting, or the branch is a train (`wait_free`, `train_wait_free`; an unreadable worktree is not free); never the enqueue unit's |
 | exit 13, another `land` of the branch runs (the worktree's land lock, `<git dir>/cobol-land.lock`, is held: a hand-run `land` beside the lane's, or two by hand; nothing ran, nothing is red, no report line, kb/Work PB3310) | retries at this head once the worktree's land lock is free (`wait_free`); never the enqueue unit's |
 | exit 2 (main moved under every catch-up merge; or GATE NOT RUN: the gate measured nothing, for an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES` — malformed shared gate settings, a host with no WSL, Python or SDK — or a BRANCH cause main fails the same way at the same step, and so writes no BLOCKED line, kb/Work PB3526; a BRANCH cause main does not share — the tree's gate driver, its population listing, no verdict line — is exit 5, below; or MERGE NOT COMPLETED: a clean merge of main whose ABI-pin settle the host blocked, `merge-blocked` in `gate_verdict.NOT_RUN_CAUSES` — a build output another process holds, a full disk, no SDK — no report line, kb/Work PB3673; the merged tree's own failure, `merge-failed`, is exit 5, below), exit 9 (GitHub refused), or a DIED runner | retries ONCE at this head |
 | exit 8, QUEUE NOT ACTIVE | HALT; relaunches once the operator runs `land_lane.py clear-halt` |
@@ -652,7 +677,7 @@ instead of at the next enqueue unit, is the headless lane's second job (kb/Work 
 | a required check FAILED on its head, the queue removed it, or it CONFLICTS with main (`mergeStateStatus` DIRTY: no re-run or reopen clears a conflict, kb/Work PB3527 review R1-5) | ends (`left`): the survey reads it BOUNCED, the enqueue unit's finisher |
 | its head moved past the attempt's | ends (`left`): a new push is a new landing, watched afresh |
 | any check on its head still running (its job too), required or not | watching: nothing is late |
-| not in the queue `QUEUE_GRACE_MIN` (10) minutes after its checks' work ended (the newest check-run's end on the head, a stuck one's JOB time; the enqueue time when no check-run exists) or after the last remedy | a STALLED read, cause `stuck-check-run` or `not-queued` (for one the watch saw `queued` and finds out of the queue again, the grace counts from the last reading in the queue and read 1 is the requeue, since its checks passed and no re-run is a remedy): read 1 re-runs the workflow run of the stuck check, else of any check on the head (`enqueue.rerun_check`, `gh run rerun`; a pull request with no check-run goes straight to read 2's remedy), read 2 closes, reopens and re-queues it with auto-merge (`enqueue.requeue`, behind `queue`'s ACTIVE guard: enqueue.py stays the only file that queues; refused, touching nothing, while a workflow run on the head has not completed, since the reopen's run would cancel it, kb/Work PB4052), read 3 sends the operator a mailbox `question` and the watch acts no more (`alerted`) |
+| not in the queue `QUEUE_GRACE_MIN` (10) minutes after its checks' work ended (the newest check-run's end on the head, a stuck one's JOB time; the enqueue time when no check-run exists) or after the last remedy | a STALLED read, cause `stuck-check-run` or `not-queued` (for one the watch saw `queued` and finds out of the queue again, the grace counts from the last reading in the queue and read 1 is the requeue, since its checks passed and no re-run is a remedy): read 1 re-runs the workflow run of the stuck check, else of any check on the head (`enqueue.rerun_check`, `gh run rerun`; a pull request with no check-run goes straight to read 2's remedy), read 2 closes, reopens and re-queues it with auto-merge (`enqueue.requeue`, behind `queue`'s ACTIVE guard: enqueue.py stays the only file that queues; refused, touching nothing, while a workflow run on the head has not completed, since the reopen's run would cancel it, kb/Work PB4052), read 3 sends the lane of the account running the loop a mailbox `question` (`notify_account`, kb/Work PB6094) and the watch acts no more (`alerted`) |
 | no pull request open and the branch's work not on main | a stalled read, cause `closed`: it alerts at once |
 
    Each read is recorded on the attempt (`watch`) and in `landing_measure.py`'s record of the pull request
@@ -752,6 +777,30 @@ came.
 **Rounds.** Round 1 reviews the whole branch; a later round (the lane's file holds the previous round's verdict at an
 older head) reviews the diff since that head. Blocking severities are `critical,high,medium` up to the wave's
 `review_fix_rounds` (2), `critical,high` after (a finding no finisher can answer any more is a lead).
+
+**The findings finisher (kb/Work PB6578).** Measured over 109 landings (2026-11-28 to 2026-11-30), DONE to review CLEAN
+had a median of 22 minutes and a p90 of 215 (up to 35 hours): a branch whose review stamped FINDINGS waited for the next
+wave's planner to plan its finisher (a rolling wave answers findings while it runs; a lane review, a train or a finisher's
+tip comes after its wave, and the campaign-only steer, PB6570, plans no finisher of another lane). The lane now starts it. A
+branch whose FINDINGS stamp covers its tip is a DECISION row; `land_lane.row_dicts` gives it a `findings_file`
+(`prune_worktrees.lane_findings_file`: the DECISION, a worktree and a report, and a last verdict
+`review_findings.finisher_due` accepts, that is FINDINGS with blocking findings that is not the `capped` round), unless
+the rolling wave that recorded the findings still answers them: `prune_worktrees.findings_answerer` says WAVE while the
+newest agent whose prompt names the group's dispatch spec (`agent_evidence.group_agents`) acted after the file's last record
+and holds the group (`agent_evidence.holds_group`: running and idle at most 30 minutes, or ended at most 10 minutes ago,
+since the wave starts the group's next agent at once), and LANE otherwise (PB6578 review R1-1). The tick
+launches ONE `cobol-finisher` per head for it (`plan_findings`; a finisher a loop stop cut off is started again, one that
+ended with the head unchanged is tried once more, then a FINDINGS HOLD posted to the mailbox that hands the branch back to
+the planner: `prune_worktrees.findings_handed_back`, read by `lane_findings_file`, takes it out of the lane's rows and of
+`findings_answerers`, so the next wave plans its finisher with the findings
+file the hold names), after the conflict finishers and
+before the reviews, with a prompt naming the findings file, the round and the stop files (`finisher-brief.md`'s REVIEW
+FINDINGS stop). The finisher's commits make the branch WAITING FOR REVIEW; the lane reviews that tip at once, skipping the
+report grace (its own finisher wrote the report), no reviewer starts while the branch's finisher runs, and round k+1 is the
+diff since the head round k reviewed, recorded in the file whose verdict the finisher answered (`review_lane.review_file`:
+a rolling wave's `review-w<wave>-<letter>.jsonl` continues as that file's next round, so the cap counts on). The rounds cap holds: the capped round's FINDINGS (blocking `critical,high`) is left to
+the planner, which plans a finisher for a FINDINGS branch only when `findings_answerers` (`findings_answerer`, the same
+function over the same survey rows: WAVE or LANE) does not name it, so a branch is never dispatched twice.
 
 **The conflict finisher.** An exit-4 landing attempt (the branch still at its end head), or a pull request the survey
 reads BOUNCED with `conflicts` (merge state DIRTY), gets ONE `cobol-finisher` per head, its prompt carrying
@@ -898,7 +947,7 @@ and the repository.
   - `code`: the ceiling of BOTH scans: every whole-word `COBOL\d{4}` in `src/**/*.cs` (outside `bin`/`obj`; the
     parser's series COBOL0001-COBOL0313 shares the prefix and sits below every other code, kb/Work PB3575) and every
     quoted `"COBOL\d{4}"` in `src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs`. This is the rule
-    `session-probe.ps1` used to compute itself; it now calls `alloc.py peek code --probe` and prints that line, so
+    `session_probe.py` used to compute itself; it now calls `alloc.py peek code --probe` and prints that line, so
     the rule exists once;
   - `wave`: the highest wave OR train number in use (`alloc.wave_top`): in a report's name in the reports directory
     (`coord.REPORT_NAME`; a hand dispatch's report included), in the dispatch ledger (`coord.ledger_groups`) or in the
@@ -1022,7 +1071,9 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    holder named (`plan()` after the held loop; the unit is keyed by the BRANCH, so a half note, a report's notes and
    the unreported notes its branch carries hold together; and two DIFFERENT unfinished reports about one branch are
    one group, the newest UNFINISHED report's, never a newer DONE report about another lead: kb/Work PB3653). A live agent's LOCK on the branch's worktree holds the unit
-   exactly as a dispatch does (`prune_worktrees.locked`, the lock-only half of `owned`; a hand-started agent leaves no
+   exactly as a dispatch does (`prune_worktrees.locked`, the lock-only half of `owned`, {branch: lock reason}; an operator's HOLD, a
+   reason beginning `HELD`, holds it too and is named as a hold with its setter, age and reason, never as an agent,
+   `plan_wave.lock_wait`, `prune_worktrees.lock_kind`: hold, agent, dead agent, hand, kb/Work PB6496; a hand-started agent leaves no
    ledger entry), while a touch inside `--min-age` alone holds nothing, because it is how a branch reads for three
    hours after its agent has just returned. Wave 1056's first plan, with a dispatch recorded for only some of each
    wave-1053 branch's notes, made three more finishers that cherry-picked the branches wave 1055's finishers were
@@ -1043,9 +1094,14 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    planned as its CONTINUATION, its `pred` telling it to merge each such branch first (no `after:`: the branch is not
    in this wave); a group HOLDING against RUNNING work (a ledger group with no report yet, a branch IN FLIGHT, STOPPED,
    BOUNCED or undecided as DECISION) waits, the hold and the owner's state named, so an undecided branch is
-   decided rather than planned over. RUNNING work HOLDS a group only where a member of one matches a member of the
-   other (`inflight.hold`, kb/Work PB4452, the owner 2026-11-02: "Non overlapping edits to the same file typically will
-   merge without conflict"): a shared file holds nothing, and neither does a file either side claims whole. A group's own work never collides: the branch its `pred` already continues
+   decided rather than planned over. RUNNING work HOLDS a group only on a shared MEMBER (`inflight.hold`, kb/Work PB4452,
+   PB5109, PB6517; the owner 2026-11-30: "the merge process should handle multiple independent changes to the same file.
+   Only if the changes overlap will work be needed"): a shared FILE never holds, nor does a file either side claims whole,
+   nor a shared PROSE unit (`source_units.is_prose`: a Markdown section is a whole table or chapter whose rows merge),
+   and `make_dispatch_specs.py` refuses the same overlap (a shared note or member) against the dispatch ledger, section 17.
+   The same rule governs the groups of ONE wave and the landing check. (PB6357 item 2 had made any shared file a hold for
+   running work; on 2026-11-30 that held 113 notes behind two branches through `Directory.Build.props`, and PB6517
+   deleted it.) A group's own work never collides: the branch its `pred` already continues
    (`Group.continues`), a dispatch of its own notes, a branch whose report or commit subjects name its notes (an
    earlier attempt). A ledger group a report answers (its slug) is read through its branch, never its declared set; a
    LANDED branch is gone. No open note reserves a file: a slice holds a group only through the members its work edits. The
@@ -1160,8 +1216,8 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    earlier group's on ANY file both claim (the whole file, or a shared member: `inflight.collision` over `unit_meet`,
    the question the in-flight check asks too, kb/Work PB3696) is that group's WORK, absorbed into it (`Group.absorb`:
    its notes, claim, pred and continued branches; a finisher's makes it a finisher), and a group meeting several
-   groups of the wave unites them, while the result fits the group size. Past that size (multiple editors per file,
-   kb/Work PB4452, owner 2026-11-02) a group sharing only FILES joins the first group on them with room or runs BESIDE
+   groups of the wave unites them, while the result fits the group size. Past that size (kb/Work PB4452, owner
+   2026-11-02, kept within a wave by kb/Work PB6357) a group sharing only FILES joins the first group on them with room or runs BESIDE
    them as a group of its own; only one sharing a MEMBER (`inflight.hold`) is the group's **overflow**
    (`Group.overflow`): its notes wait, named, and the next wave plans them ONTO the branch the group leaves (item 1's
    continuation). `check_practices.py` (O2) refuses two groups of a groups file that edit the same member, with no
@@ -1256,8 +1312,12 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
 - **Selection** is `work.py`'s `cluster_order(items, lead)`, the one reader of `cluster`, `tier` and `blocked_by` (also
   behind `python scripts/spec/work.py next --cluster <lead> [--json]`): every non-terminal note naming the cluster, of
   any kind, whatever its harm flags, with its tier, its depth in the `blocked_by` topology and what it waits on (open
-  blockers, in the cluster or not; `status: owner` or `blocked`: `work.waiting_on`). A note is READY when it waits on
-  nothing. Whether a note is blocked is DERIVED and never stored (kb/Work PB3389): a stored `blocked:` flag was a second
+  blockers, in the cluster or not; the open members of a campaign the note is the UMBRELLA of; `status: owner` or
+  `blocked`: `work.waiting_on`). A note is READY when it waits on nothing. An umbrella is a lead whose own `cluster:`
+  does not name itself (`work.open_led`, kb/Work PB6129): its own campaign never plans it, its work is its members, and
+  until its last member lands it is no work of the campaign that holds it (PB2119, the Delete program inside PB1754,
+  was dispatched as an empty group three times). A lead that lists itself is a working member of its own campaign and
+  is ordered there; a member that the lead blocks, or that the lead's own `cluster:` names (a sibling), never holds it. Whether a note is blocked is DERIVED and never stored (kb/Work PB3389): a stored `blocked:` flag was a second
   spelling of `blocked_by`, and it went stale both ways (a stale `true` hid PB1940 and PB1956 from every work list; a
   blocker landing ahead of its dependent in the merge queue turned the check that held the flag to the list red with no
   change to the branch, and failed the CI of five pull requests), so `work.py check` refuses the key and `waiting_on` is read by
@@ -1290,7 +1350,8 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   silently what a held note names: `sites_problems` refuses a note held to a block whose block claims nothing (a path
   outside every campaign root, a glob matching no tracked file) unless it says `**Sites:** none (why)`, and names every
   glob that matches no tracked file. The campaign roots name `.claude/skills`, `.claude/agents` and `.claude/workflows`
-  (kb/Work PB3720), never `.claude` whole, because `.claude/worktrees` holds whole working copies. A
+  (kb/Work PB3720), never `.claude` whole, because `.claude/worktrees` holds whole working copies, and
+  `conformance-suite`, whose only code is its harness (kb/Work PB6567). A
   group's declared set, the one the partition checks, is its notes' declared sets (files and members) plus its
   primary file, claimed whole unless every note declares a site block and one names it
   (`inflight.collision_set`; DESIGN-architecture-review §8.7), for a fix-lane group too. The clusters holding one dependent's blockers MERGE when they share a depth and fit the cap, so the dependent
@@ -1480,19 +1541,10 @@ Owner 2026-10-04: "Publish ledger each time." The page is the owner's live view 
 its session has no `Artifact` tool (probed 2026-10-04 on Haiku: asked whether the tool is available, it answers NO), and a
 wrapper around the claude.ai API would be a second author of the page. So the work splits where the capability is:
 - **A unit renders** (`units/wave.md` step 5, `units/enqueue.md` step 7): `python scripts/spec/gen_ledger.py --out
-  {COORD}\ledger.html`; every figure on the page is computed and none is hand-written (the in-flight narrative was
-  removed, kb/Work PB2912).
-- **The trend series lives beside the page, never in a checkout** (`{COORD}\ledger-trend.json`, `gen_ledger.TREND`;
-  kb/Work PB2426). It is the publish's state: every point is measured from its own commit's tree, and `missed_points`
-  rebuilds any point a render skipped, so only the battery marks and the frozen `program` list exist nowhere else. While
-  it was the tracked `docs/rearchitecture/evidence/ledger-trend.json`, every render left the checkout it ran in dirty,
-  and in the main checkout `next_unit.py` then started a `resume` unit whose only finding was that file. Every worktree
-  shares the one file, so ONLY A RENDER OF MAIN'S PAGE APPENDS: `gen_ledger.py` asks `ledger_state.stale_checkout_line`
-  (the check behind its NOT MAIN'S PAGE line) before it writes, and a branch's or a stale checkout's render records
-  nothing. The series is read and written through `coord.read_json` / `coord.write_json` (a temp file renamed over
-  it), so a unit killed mid-render never leaves it torn, and a write to a path that is not absolute (the Windows
-  default read on Linux) is refused. A data correction to the series (kb/Work PB3115, PB3357) is applied to this file
-  by its fix, outside any branch, and stated in the fix's note.
+  {COORD}\ledger.html`; every figure on the page is computed and none is hand-written. The page is per edition (kb/Work
+  PB5994): each edition's state is `edition_status.py`'s, the work in flight is `prune_worktrees.live_survey`, the quota
+  is `budget.current`. It keeps no series: the GAP trend (`ledger-trend.json`) was removed with the 2023-only view, so a
+  render writes nothing but the page.
 - **The supervisor announces.** After every unit it runs `ledger_state.py owed`, which compares the page's own stamp (the
   last commit touching an input of the page, `gen_ledger.STAMP_PATHS`, imported so the two cannot disagree) with
   `ledger-published.json`, and prints `LEDGER PUBLISH OWED` in its log when they differ. `stop.ps1 -Status` shows the same.
@@ -1563,7 +1615,7 @@ backspace; `operator-session.json` was invalid JSON with unescaped backslashes).
   (adds `result` and MOVES the file, so an inbox is the open set), `watch` (returns when the inbox holds a message:
   the background watcher's body), `session` (reads or updates `operator-session.json` with the account from `account.py`).
 - `from` is `mythos`, `operator` or `loop`: after every unit with the ledger publish owed, the supervisor posts one
-  `publish` message (per stamp) to the operator, pointing at the unit's log (section 14), so the attended session is
+  `publish` message (per stamp) to the lane of the account running the loop (`send --to account`, kb/Work PB6094), pointing at the unit's log (section 14), so the attended session is
   woken by its watcher rather than by reading the supervisor's log.
 - It is a transport of pointers, never a work register (CLAUDE.md rule 8).
 - **The watcher is visible everywhere a session looks (kb/Work PB2814).** The watcher is the only wake-up between the
@@ -1574,7 +1626,7 @@ backspace; `operator-session.json` was invalid JSON with unescaped backslashes).
   messages (count, oldest, any question, approval, task or needs_owner), and whether a `mailbox.py watch --inbox <lane>`
   process is descended from THIS session's Claude Code process (`coord.process_table`, one kernel snapshot on Windows,
   about 0.1 s; a watcher another session armed wakes that session, so it does not count). With none, the line is a ⛔
-  that names the command to arm. The line is printed by `session-probe.ps1`, which the SessionStart hook runs at every
+  that names the command to arm. The line is printed by `session_probe.py`, which the SessionStart hook runs at every
   start, resume, clear and compaction; by `list`; and by `done` whenever no watcher is armed. A firing `watch` prints
   the re-arm command as it exits.
 - **A turn does not end without the watcher (kb/Work PB3387).** A watcher exits each time it fires, so a session that
@@ -1955,7 +2007,7 @@ oracle, unchanged (416 `check(` calls, 460 run), with their imports re-pointed i
 files is the next step (§16.10).
 
 Importers re-pointed: `landing_check.py` (`inflight_file_sets`, `changed_files`, `work_names` →
-`inflight`; the report reads → `reports`), `progress.py` and `landing_measure.py` (→ `reports`), `review_findings.py`
+`inflight`; the report reads → `reports`), `progress.py` (→ `reports`, and `agent_evidence`, THE reader of a group's agent transcripts, kb/Work PB6495) and `landing_measure.py` (→ `reports`), `review_findings.py`
 (the stamp → `reports`), `.claude/skills/workstream/make_dispatch_specs.py` (`record_dispatch` → `dispatch_ledger`;
 `Claim`, `computed_file_set`, `IndexPolicy` → `inflight`), `check_practices.py` (`Claim`, `collision` → `inflight`),
 `prune_worktrees.py`, `land_lane.py` and `enqueue.py` (report reads → `reports`; the in-flight slugs → `inflight`, the
@@ -1997,10 +2049,11 @@ their command lines.
 
 | Module | The job it owns | What moves there |
 |---|---|---|
-| `gate_verdict.py` | THE verdict vocabulary and its one reader: GREEN, RED, BUSY, NOT RUN and its causes, a Reading, what a host's and an audit's verdict line says | `VERDICT`, `BUSY`, `EXIT_BUSY`, `NOT_RUN`, `NotRunCause`, `NOT_RUN_CAUSES`, `UNCLASSIFIED`, `_NOT_RUN_TAG`, `GREEN_VERDICT`, `NOT_RUN_SHOWN`, `Reading`, `not_run`, `read_verdict`, `result_outcomes`, `HOST_PASSED`, `AUDIT_REASON`, `audit_reasons`, `ENVIRONMENT`, `BRANCH`, `GREEN_READING`, `BUSY_READING`, `RED_READING`, `Outcome`, `HostRun`, `Ending` (step 2) |
+| `gate_verdict.py` | THE verdict vocabulary and its one reader: GREEN, RED, BUSY, HUNG (kb/Work PB6487), NOT RUN and its causes, a Reading, what a host's and an audit's verdict line says | `VERDICT`, `BUSY`, `EXIT_BUSY`, `NOT_RUN`, `NotRunCause`, `NOT_RUN_CAUSES`, `UNCLASSIFIED`, `_NOT_RUN_TAG`, `GREEN_VERDICT`, `NOT_RUN_SHOWN`, `Reading`, `not_run`, `read_verdict`, `result_outcomes`, `HOST_PASSED`, `AUDIT_REASON`, `audit_reasons`, `ENVIRONMENT`, `BRANCH`, `GREEN_READING`, `BUSY_READING`, `RED_READING`, `HUNG`, `HUNG_READING`, `Outcome`, `HostRun`, `Ending` (step 2) |
 | `gate_runs.py` | THE run store: a run's directory, record, pid, spawn and lock, how a run is named, found, kept and read, the await | `RUN_ROOT`, `RUN_DIR`, `RUNS_LOCK`, `RUNS_LOCK_WAIT_S`, `KEEP_RUNS`, `LOCK_NAME`, `VERDICT_FILE`, `ORIGINAL_VERDICT_FILE`, `PID_FILE`, `SPAWN_FILE`, `START_WINDOW_S`, `RUN_LABEL`, `LOG_FILE`, `AWAIT_PENDING`, `AWAIT_PENDING_EXIT`, `AWAIT_WAIT_S`, `RECORD_SCHEMA`, `SCHEMA_WHOLE`, `SCHEMA_NOTES`, `LANDABLE_SCHEMA`, `LANDING_FIELDS`, `write_pid`, `read_pid`, `write_spawn`, `read_spawn`, `_read_pid_file`, `_RUN_STAMP`, `run_age_s`, `gate_starting`, `read_record`, `record_schema`, `predates_landing`, `_record_exit`, `resolve_run`, `lock_of_run`, `gate_phase`, `gate_running`, `lock_running`, `watch`, `launch_and_follow`, `run_started`, `measuring_runs`, `run_order`, `run_dirs`, `LiveGate`, `live_gate`, `RUNNING`, `STARTING`, `DIED` |
 | `gate_audits.py` | THE audits: the list, which lane runs which, what they need first, the CI invariant over them, the ONE SHAPE audit | `AUDITS`, `TOOLING_ONLY`, `CHANGE_SCOPED`, `AUDIT_PREREQUISITES`, `CI_AUDITS_ELSEWHERE`, `CI_PYTHON_RE`, `CI_SUBMODULE_RE`, `ci_audits_not_in_gate`, `SELF_TESTS_REUSE`, `BUILT_SELF_TESTS`, `SHAPE_MODE_RE`, `SHAPE_TREES`, `SHAPE_EXTENSIONS`, `SHAPE_SKIPPED`, `audit_shape`, `audit_shape_main`, `CI_AUDITS_FLOOR`, `CI_AUDITS_SUBMODULE` |
-| `gate_host.py` | THE real machine the gate runs on: git, the slot, the audit processes, the build, the listings, the test hosts and their one environment, the bounce results | `FIRST_CLASSES`, `ONLY_CASES`, `CI_BOUNCE_RESULTS`, `GATE_CONFIGURATION`, `BESIDE`, `LOCK_NAME`, `Spawn`, `_no_slot`, `_Live`, `Host`, `host_env` |
+| `gate_host.py` | THE real machine the gate runs on: git, the slot, the audit processes, the build, the listings, the test hosts and their one environment, the bounce results | `FIRST_CLASSES`, `ONLY_CASES`, `CI_BOUNCE_RESULTS`, `GATE_CONFIGURATION`, `BESIDE`, `LOCK_NAME`, `WEIGHTS`, `STACK_TOOL`, `STACK_SAMPLE_S`, `Spawn`, `_no_slot`, `_Live`, `Host` (its test hosts waited on by the hang watchdog: `watched`, `hang_window`, `sample_stacks`, kb/Work PB6487), `host_env` |
+| `gate_watchdog.py` | THE hang watchdog (kb/Work PB6487): a test host's idle window from the committed weights, the idle rule over its tree's CPU and its files, and the naming of the hung test and its code from a `dotnet-stack report` | `HANG_FACTOR`, `IDLE_CPU_FRACTION`, `POLL_S`, `Window`, `window_for`, `Hang`, `Watchdog`, `named_tests`, `stack_modules`, `module_paths` |
 | `gate.py` (stays, the driver) | The one gate: `Gate`, its outcome and record, `main` | `Gate`, `print_flush`, `rederive_main`, `main` (and the module's own `REPO`, as every script has; `Outcome` and `Rederived`, `Carry` moved with step 2) |
 
 **As built (kb/Work PB5433): the tiers, and four names the table moved.** The four modules are layered `gate_audits` < (`gate_verdict`, `gate_host`) < `gate_runs` < `gate` (`script_layering.py` `LINES`): `gate_verdict.audit_reasons` reads `AUDITS` and `AUDIT_PREREQUISITES`, `gate_host.Host` reads the audits' list and which lane runs which, and `gate_runs.lock_of_run` asks `Host` where a worktree's gate lock is. So `LOCK_NAME` (the lock file's name) and `Spawn` (the type of the slot's spawn function) are `gate_host`'s, not the run store's, which would have made `gate_host` and `gate_runs` import each other; `RUNNING`, `STARTING` and `DIED` (a run's phases) are `gate_runs`'; `ENVIRONMENT`, `BRANCH` and the three Readings are `gate_verdict`'s; `CI_AUDITS_FLOOR` and `CI_AUDITS_SUBMODULE` are `gate_audits`'. `REPO` is each module's own line (`Path(__file__).resolve().parents[1]`, as in twenty scripts), so no module imports the driver. `gate_host` also imports `lane_classification` (to classify a change) and `coord.NEVER_WORK`, two lines the DAG now declares. The trx a test host writes is `gate_host.py`'s, so `test_population.TRX_WRITERS` and the `dotnet test` caller audit name `gate_host.py`.
@@ -2009,7 +2062,7 @@ their command lines.
 `entry_point_arms` (it reads all four out of `gate.py` by `_module_literal`, and its `driver` path names the file), the comment of
 `.github/workflows/build-and-test.yml` that says "the SAME list as the gate driver's AUDITS", and `ci_audits_not_in_gate`'s
 own message name `gate_audits.py`. `FIRST_CLASSES` and `ONLY_CASES` are the names of the channels to the C# test host:
-their VALUES (the environment variable names) are a contract with `tests/_shared/GateLegs.cs` and do not change; its
+their VALUES (the environment variable names) are a contract with `tests/_shared/Gate/` and do not change; its
 docstrings' `scripts/gate.py FIRST_CLASSES` and `Legs.first` are re-pointed. Importers re-pointed: `enqueue.py`
 (`Reading`, `NOT_RUN_CAUSES`, `read_verdict`, `read_record`, `predates_landing`, `RUN_ROOT`, `RECORD_SCHEMA`),
 `land_lane.py` (`live_gate`, `lock_of_run`, `gate_phase` → `gate_runs`), `gate_plan.py`, `gate_growth.py`, `gate_slot.py`'s
@@ -2027,7 +2080,7 @@ root, the clock and `say`:
 
 | Module · class | The job it owns | `Gate` methods that become its methods |
 |---|---|---|
-| `gate_reuse.py` · `PassCarry` | What a recorded run lets this run reuse: the facets of a pass, the carried passes, the passes recorded, a re-derivation | `reusable`, `facets`, `carry`, `record_passes`, `rederive`, `_rederived_keys`, `_listing_at`, `write_rederived`, `_red_explained`, with `Rederived` and `Carry` |
+| `gate_reuse.py` · `PassCarry` | What a recorded run lets this run reuse: the facets of a pass, the carried passes, the passes recorded, a re-derivation | `reusable`, `facets`, `carry`, `record_passes`, `rederive`, `_rederived_keys`, `_listing_at`, `write_rederived`, `red_explained`, with `Rederived` and `Carry` |
 | `gate_generated.py` · `Generations` | The generated targets a gate brings up to date, hands to their dependents and checks after them | `_generate`, `_handed`, `_check_generated`, `_all_up_to_date`, `_generated_detail`, and the `_generations` field |
 | `gate_legs.py` · `Legs` | The test populations: the plan, the listings, the first classes, the hosts, the population check, the walls and concurrency the record reports | `_plan`, `_pool_listings`, `_listings`, `_first`, `_keep_unreadable`, `_run_hosts`, `_check_populations`, `_assembly_walls`, `_concurrency` |
 | `gate.py` · `Gate` (stays) | The run: its stages in order, the audits and lanes, the work beside it, THE one place a verdict is written | `__init__`, `_base`, `run`, `_reused`, `_gate`, `_audits`, `_audits_known_red`, `_audit_red`, `_inert`, `_tooling`, `_tested`, `_verdict`, `_finish`, `_record`, `_record_growth`, `_beside`, `_join_beside`, `new_run`, `previous_run`, `_prune` |
@@ -2077,20 +2130,20 @@ command), `.claude/skills/workstream/references/landing.md` and `units/enqueue.m
 
 | Module | The job it owns | What moves there |
 |---|---|---|
-| `lane_state.py` | THE lane's state files under `<coord>/land-lane/`: attempt records (one writer per field), the re-arms, HALT, the tick lock, the survey copy | `LANE_DIR`, `ATTEMPTS`, `SURVEY`, `HALT`, `REARM`, `TICK_LOCK`, `EXIT_STATE`, `Git`, `lane_dir`, `now_utc`, `slug`, `ATTEMPT_NUMBER`, `attempt_order`, `attempts`, `by_branch`, `update`, `finished`, `classify`, `trailing`, `effective`, `last_verdict`, `queued_pr`, `rearm_path`, `rearms`, `drop_stale_rearms`, `rearm`, `rearm_hold`, `rearm_effect`, `stop_reason`, `loop_stop` |
+| `lane_state.py` | THE lane's state files under `<coord>/land-lane/`: attempt records (one writer per field), the re-arms, HALT, the tick lock, the survey copy (the lane directory's and HALT's names are `coord.LAND_LANE_DIR` and `coord.LAND_HALT`, kb/Work PB6058) | `ATTEMPTS`, `SURVEY`, `REARM`, `TICK_LOCK`, `EXIT_STATE`, `Git`, `lane_dir`, `now_utc`, `slug`, `ATTEMPT_NUMBER`, `attempt_order`, `attempts`, `by_branch`, `update`, `finished`, `classify`, `trailing`, `effective`, `last_verdict`, `queued_pr`, `rearm_path`, `rearms`, `drop_stale_rearms`, `rearm`, `rearm_hold`, `rearm_effect`, `stop_reason`, `loop_stop` |
 | `conflict_brief.py` | The conflict brief a finisher starts from (PB3640) | `CONFLICTS`, `NOTE_ID`, `MAIN`, `BRIEF_NOTES`, `_note_line`, `conflict_brief`, `brief_path`, `main_of`, `write_conflict_brief`, `show_conflict_brief` |
-| `lane_bounce.py` | THE class of a merge-queue red (CLAUDE.md Testing; PB4271, PB4331): its facts, the one pure decision, the watch's step on a classified bounce | `REQUEUE_BOUNCE`, `CLASSIFY`, `NAMED`, `RedFacts`, `classify_red`, `red_facts`, `bounce_step`, `classify_bounce` |
+| `lane_bounce.py` | THE class of a merge-queue red (the `gate` skill's THE RULE; PB4271, PB4331): its facts, the one pure decision, the watch's step on a classified bounce | `REQUEUE_BOUNCE`, `CLASSIFY`, `NAMED`, `RedFacts`, `classify_red`, `red_facts`, `bounce_step`, `classify_bounce` |
 | `lane_decide.py` | What the lane does with one branch: the decision from its attempts, the waits, the candidates | `WAITS`, `RETRYABLE`, `QUEUE_OWNED`, `SURVEY_MAX_AGE_MIN`, `Decision`, `decide`, `tip_of`, `runner_alive`, `survey_rows`, `row_dicts`, `gate_lock_free`, `land_lock_free`, `lock_free`, `predecessor_free`, `wait_free`, `candidates` |
-| `lane_watch.py` | The queue watch of a queued pull request and its remedies | `QUEUE_GRACE_MIN`, `WATCH_DONE`, `WatchStep`, `_iso`, `watch_step`, `WatchEffects`, `real_effects`, `watch_text`, `watch_queue`, `notify_operator` |
+| `lane_watch.py` | The queue watch of a queued pull request and its remedies | `QUEUE_GRACE_MIN`, `WATCH_DONE`, `WatchStep`, `_iso`, `watch_step`, `WatchEffects`, `real_effects`, `watch_text`, `watch_queue`, `notify_account` |
 | `lane_status.py` | The read side: the view `next_unit.py` and the probe print, the agent work, status lines | `ACTION`, `Lane`, `view`, `AgentWork`, `agent_work`, `outcome`, `brief_text`, `status_lines`, `collect` |
 | `land_lane.py` (stays, the lane) | The tick: survey, decide, launch, reap; the runner; `main` | `HERE`, `tick`, `launch`, `reap`, `run_attempt`, `LaneError`, `main` |
 
 Importers re-pointed: `next_unit.py` and `orchestrate.ps1`'s `land_lane.py status`/`tick`/`rearm` calls (the CLI is
-unchanged), `session-probe.ps1` and `enqueue.py` (`view` → `lane_status`), `progress.py`, `self_test_arms.py`'s
+unchanged), `session_probe.py` and `enqueue.py` (`view` → `lane_status`), `progress.py`, `self_test_arms.py`'s
 `DECLARED` and `WIRING` entries for the lane (case names after PB5434; the supervisor's `'land_lane.py'` start it reads is
 unchanged), `landing_rules.py` (`merge_conflicts(`, `outcome_files(` → `conflict_brief.py`), and `review_lane.py`
 (section 4.9.1), which uses `update`, `attempt_order`, `attempts`, `by_branch`, `view`, `finished`, `loop_stop`,
-`runner_alive`, `tip_of`, `notify_operator`, `show_conflict_brief` and the survey's rows: each import is re-pointed to its
+`runner_alive`, `tip_of`, `notify_account`, `show_conflict_brief` and the survey's rows: each import is re-pointed to its
 new module, and `review_lane.py` is declared in `scripts/script_layering.py` beside them.
 
 ### 16.8 `docs/CONFORMANCE.md`: one file per entry, one reader, a rendered whole
@@ -2228,6 +2281,19 @@ marker), and, for a section that has entries, one file per entry named by the en
 | 5 the A.4 dispositions | `docs/conformance/5/` | `A.4-<n>.md`, frontmatter `cells:` |
 | 7 the A.1 register | `docs/conformance/7/` | `DOC-A.1-<item>.md`, frontmatter `cells:`; a body when the row has one |
 | 8 the derivations | `docs/conformance/8/` | `DRV-<rule-id>.md`, frontmatter `cells:`; a body when the row has one |
+| 9 the COBOL-85 conformance statement (kb/Work PB4997) | `docs/conformance/9/` | none: `index.md` only, frontmatter `generated: "conformance_1985"` |
+| 9.1 the rules the COBOL-85 claim does not support | `docs/conformance/9.1/` | `<rule-id>.md`, frontmatter `cells:` |
+| 9.2, 9.3 the COBOL-85 hardware components and character set | `docs/conformance/9.2/`, `9.3/` | none: `index.md` only |
+
+A section may be partly COMPUTED (kb/Work PB4997): an index whose frontmatter names a generator of
+`conformance_source.GENERATORS` (`generated:`) has the text the generator computes from tracked data appended to its
+preamble in the rendered whole (the view, the package's copy, `problems`), and the generator's findings are the sources'
+findings, so `conformance_doc.py --check` fails when the computed part and the hand-written parts it holds to disagree. A reader's `load` takes the frame alone: the computed text holds no register row,
+determination or key, and computing it reads the inventory view, whose state rule reads the registers, so a reader that
+computed it would pay for the view on every load and could reach the view computed from the document. Section 9 is
+the one such section: `scripts/spec/conformance_1985.py` computes the COBOL-85 claim from the 1985 inventory and holds
+section 9.1's rows to the rules the claim does not support, both ways (DESIGN-spec-conformance-review.md section 10.2,
+slice 6). A computed text is never committed, so it cannot go stale and two landings never collide on it.
 
 Every keyed entry is its own file, so two landings that add or edit different determinations or rows touch different
 files and plain git merges them (PB5110's rule, which supersedes the keyed-table driver this section first planned for
@@ -2347,7 +2413,7 @@ until they are re-keyed), and its BARE check reads a source file's own sections 
 `cloud-adjudicate-brief.md` with the render command, the issue template, `DOC_INDEX.md`, the plan's section 15 exit
 criterion and `DESIGN-test-build-ci.md` section 3.17.4); README.md's three links and its tree listing name the directory.
 The imperative sweep's other hits are citations of the statement (`documented in docs/CONFORMANCE.md §7`), which do not
-move; `wf_lane3_adjudicate.js` names the statement only to be read, and `session-probe.ps1` renders the view at every
+move; `wf_lane3_adjudicate.js` names the statement only to be read, and `session_probe.py` renders the view at every
 session start. The conformance arm is `audit_code_citations.conformance_findings` (kind `CONFORMANCE`, over PHANTOM's
 population, against `conformance_sections` and `Conformance.keys`), GREEN with no baseline. Two decisions the burn-down
 left to it: an anchor followed at once by `<` or `{` is a TEMPLATE (`#DOC-A.1-<n>`), never a citation (the anchor is
@@ -2464,7 +2530,7 @@ resolves to a real clause of the standard's "Standard classes", so no audit coul
 | 24 | PB5440 | `scripts/t*.py`–`scripts/v*.py` (about 1,900); `test_population.py` and `test_leg_report.py` renamed; `test_held_analyzer_output.py` → `_tree/` | the same, every caller of the two renamed tools | the same; the two tools' CLI outputs the same |
 | 25 | PB5404 | `scripts/spec/a*.py`–`d*.py`; `DerivedVerdictDriftTests.cs`'s arm read → `DECLARED` | the same, that C# test | the same |
 | 26 | PB5405 | `scripts/spec/e*.py`–`l*.py`, with `test_figure_*.py`; `AnnexA2UndefinedListDriftTests.cs`'s run → `DECLARED` | the same, that C# test | the same |
-| 27 | PB5406 | `scripts/spec/m*.py`–`w*.py`, with `test_render_figure.py`, `test_text_layer.py`, `test_transcribe_pdf.py`, `test_wf_spec_reconcile.py` | the same | the same |
+| 27 | PB5406 | `scripts/spec/m*.py`–`w*.py` (`work.py`'s cases moved by PB3202: `scripts/selftests/spec/work/`), with `test_render_figure.py`, `test_text_layer.py`, `test_transcribe_pdf.py`, `test_wf_spec_reconcile.py` | the same | the same |
 | 28 | PB5407 | `scripts/orchestrator/[a-r]*.py` (about 2,850 self-test lines; `enqueue`, `land_lane` done) | the same | the same |
 | 29 | PB5441 | `scripts/orchestrator/[s-z]*.py` with its standalone `test_*.py` files but the planner cases (about 2,000) | the same | the same |
 | 30 | PB5408 | `scripts/arch/`, `scripts/hooks/`, `scripts/semgrep/`, `scripts/models/`, `conformance-suite/harness/`, `.claude/`; `ArchCensusDriftTests.cs` and `ArchReviewFleetDriftTests.cs` → `DECLARED`, `SelfTestArmSource.cs` deleted | the same, those C# tests | the same |
@@ -2553,3 +2619,146 @@ modules after PB5433), `self_tests.py`, `self_test_inputs.py`, `self_test_clock.
 - **`self_test_arms.py`'s `DECLARED` and `gate_audits.AUDITS`** stay hand declarations: each names a design's requirement
   (an arm the design requires, an audit the gate runs), which no structure can derive; their churn (11 and 13 hunks in 14
   days) is below the conflict cost of the rest.
+
+
+## 17. Trains, grouping by cost, and the lean spec (kb/Work PB6357; owner 2026-11-28)
+
+The owner's measure (kb/Work PB6357 evidence): on 2026-11-27 sixteen single-mechanism groups each paid a whole-population
+gate (about 12 minutes, 29.5 k Conformance and 43 k Unit cases), a review, a merge-queue run, a DEVLOG entry and a ledger
+publish, and the reviewer role alone was 72 % of a day's usage. The gate, the review, the queue run and the publish are
+PER-LANDING costs that do not scale with the size of the fix, so the unit of landing is a TRAIN, and every drift between
+the rule and the tooling is a test.
+
+**17.1 The train (`scripts/orchestrator/train.py`).** An implementer runs only its targeted tests and the cheap audits and
+reports `READY` (`reports.Report.ready`: never `finished`, so no review, finisher or landing reads it as DONE; the branch
+survey names it `READY`, carried by a train branch that contains it). `train.py plan` lists the READY branches (the newest
+report of a branch says READY and its HEAD is the tip, the tip is not on main, and no LIVE train carries it: `train.live_trains`,
+a train whose report, pending or released, names it and whose branch exists unlanded) and the train they make: the first N, oldest
+report first, whatever files they share (kb/Work PB6517: git merges independent edits to one file, so the merge is the
+one test of a real overlap). `build` makes `train-<id>` from origin/main, merges each member with a merge commit, drops a
+member whose merge conflicts to the next train, and writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` (a `Train:` header, every member named; no reader
+of reports sees a `.pending` file, so nothing reviews or lands a train the gate has not measured, review R1-2). The build-local
+gate runs ONCE in the train's worktree (the train lane starts it, 17.6); `train.py release <id>` publishes the DONE report only when `enqueue.tested_locally`
+finds a GREEN record covering the train's tip (a RED train, and a bisection's subset, stay unreleased until their own gate is GREEN).
+The existing review lane then reviews that ONE branch, and the landing lane lands it with `enqueue.py land`, whose `devlog.py stamp` folds the members' pending entries into ONE DEVLOG entry. A red train
+is bisected by halves (`train.py bisect`: gate the first half as its own train; GREEN puts the red in the second half, RED
+in the first; about log2 N gates), the red branch drops to the next train, and the rest is re-gated as that train.
+**The solo refusal:** `enqueue.py land <branch>` is refused (exit 18, a wait the landing lane retries once none waits; nothing ran, no report line) when the branch is no train and READY
+branches it does not contain wait (`train.solo_refusal`; a branch a live train carries is not waiting: it waits on a gate or a
+landing the loop runs); `--lane`, `--fix-first`, the owner's `--solo "<his words>"` and an INERT change (`train.inert_change`:
+every changed path is one no test reads, so its gate is the audits alone and shares nothing; kb/Work PB6500) pass. The refusal
+names who retries it: the landing lane steps only a branch a fix-lane report names (`train.lane_retries`), so for any other it
+says NOTHING retries it and gives the command (the report-less notes branch `notes-pb6486-hang` waited with no retrier until an
+operator wrote it a report). Every command that ends the wait is the loop's own (17.6), so exit 18 waits at most one train cycle.
+**A train refused at enqueue** (exit 6, `enqueue.EXIT_REFUSED`: a landing check its gate did not run, such as the code reads)
+releases its members (kb/Work PB6501): the landing lane's runner calls `train.refuse` when the attempt ends
+(`land_lane.refuse_train`), which shelves the released report (`.red`, a `## Refused at enqueue` section), so `live_trains`
+carries none of its members, and each member rides the next train; a member the refusal NAMES (its verdict line or the
+REFUSING check's own lines of the attempt's log spell a path the member changes against the train's base,
+`train.path_offenders`, the attribution of the audit pre-check, section 17.7) and still at the tip the train merged turns SPLIT with the refusal (`train.turn_split`),
+since a landing check is deterministic and an unchanged retry is refused again. A refusal that names no member blames none
+(branch review R1-1 of PB6501: the earlier rule, SPLIT for every member a second refusal found at the same tip, sent
+finishers to members with nothing to fix): every landing check that reads the branch alone (`work.py check`, the two rename
+audits, `code_read_landing.py`) is also a gate audit, so the next train's pre-check or gate meets a repeat and attributes it
+by path or by bisection; `devlog.py check` alone is not, since it refuses the pending entry an unstamped branch carries.
+The refusing check's lines are those after the last `enqueue.CHECK_MARK` line (`run_checks` announces each check, and
+stops at the first refusal) up to enqueue's own refusal line (`enqueue.refusing_output`): a PASSING check's lines never
+count, since landing_check.py's in-flight overlap warnings name paths the refusal does not concern (branch review R1-1 of
+PB6401's train, wave 20262216). A member whose tip is no longer
+the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
+
+**17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
+log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`
+(20); `train.py build` records each train (`train-runs.jsonl`: the N in force, size, fixes) and `train.py record` its
+outcome and its gates (`train.record_outcome`: the GREEN or RED gate runs its own worktree recorded, REUSED answers and
+NOT RUN left out, so a red fixed on the train branch and gated again counts, kb/Work PB6398; plus the bisection's subset
+gates); `measured_params.train_n` shrinks N a quarter when more than half of the last trains at it
+reded and grows it a quarter when the last three all passed and the latest was full, within `n_min`/`n_max`, and holds a new
+N until `min_samples` trains have measured it. `landing_measure.py summary` prints gates per fix by train size, N in force and why.
+
+**17.3 Groups are packed by cost, not one per file (owner correction 2026-11-28, kb/Work/PB6357/2026-11-28-grouping-by-cost.md).**
+`clusters.pack_by_cost`, after `declare_fix_lane`: (1) the hard invariant: clusters whose declared claims share a FILE are
+one group, transitively; a union over the cap is split BY MEMBER (same-member work stays together), never by file, and a
+union of whole-file claims is one group the planner's own overflow (`notes_cap`) splits; (2) the packing: groups of one
+`area` merge while they hold at most `wave.pack_notes_cap` notes and `wave.pack_files_cap` files (never more notes than
+`clusters.notes_cap`: the turn prediction is the diff estimate). The cap is measured like N: `landing_measure.py group`
+records each returned group's tokens by size (`group-fixes.jsonl`), and `measured_params.pack_cap` follows the size with
+the lowest median tokens per fix (one more tried when the cap in force is the best). The packing runs after the in-flight work is read, and a union running work holds is never packed beside a free one (`pack_by_cost(held=)`, review R1-3). Running work holds a group by
+`inflight.hold` (a shared member, never a shared file: kb/Work PB6517), and `make_dispatch_specs.py` refuses a group whose notes or members are in a running ledger entry
+(`dispatch_ledger.in_flight_overlaps`; an entry a report answered is finished work the group continues; an entry older than
+`dispatch_ledger.STALE_DAYS` = 7 is pruned first).
+
+**17.4 The lean spec.** The rendered spec carries only the group's content: notes, sites, report path, scratch, codes, stop
+files, the Linux paragraph and an ORIENTATION the renderer computes (`orient.py` over the group's files, deduplicated and
+capped; a failed run is an error). The standing rules live ONCE in `.claude/agents/cobol-implementer.md` (the work in order,
+the checkpoint, the goldens, the register, the DEVLOG, the self-review, the report), where the public skills are read by need
+(engineering-standards when a mechanism is added, dotnet-engineering for C#, spec-oracle for ISO semantics, variant-analysis for
+a defect's siblings; each self-review agent when the diff warrants it). `check_practices.py` holds the split: the template
+and the agent definition tell no implementer to run the whole-population gate, and each states its sentences once. Supervision:
+a landing is a train, so the ledger-publish message (`--unless-pending`, one per main stamp) is one mail per train, and a group
+waiting for a gate slot is `queued` or heartbeating, never a STALL (progress.py, kb/Work PB5097).
+
+**17.5 The R2 review's models (kb/Work PB6357 item 5).** `wf_r2_review.js` picks the model per role, not per agent file:
+finders, completeness passes, null examiners and the three lens skeptics run on Sonnet; Opus runs only the refuter that
+adjudicates a finding the lens skeptics SPLIT on (`adjudicate-<pair>--c<j>.jsonl`, `r2_collect.py`: an adjudication decides a
+split, the majority decides the rest). `r2_collect.py --launch --mix new|old|ab` selects the mix (`ab`: even pairs new, odd pairs
+old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld finding per model family.
+
+**17.6 The train lane: the loop runs the whole cycle (`scripts/orchestrator/train_lane.py`, kb/Work PB6398).** PB6357 shipped the
+train's commands with no starter: no unit, lane or supervisor step ran `train.py build` or `release`, so a READY branch waited for a
+train nothing built, and every non-train landing was refused exit 18 behind it (2026-11-28: land-lane attempt 001286 on
+worktree-wf_cfb955a1-5a7-35, four READY branches waiting; the operator built trains by hand). The train lane is a deterministic
+script, no model and no agent turn, stepped by every landing-lane tick (`land_lane.step_trains`, after the tick's stops and HALT,
+before it decides its landings, never fatal: a failed step is said and the landings go on). It runs ONE train cycle at a time
+(`<coord>/train-lane/cycle.json`): **plan** when READY branches no live train carries wait and waiting buys nothing (at least N of
+them, or a gate slot is free now, `gate_slot.GateSlots.state`, or the oldest READY report has waited `model_rules.json`
+`train.max_wait_min`, 60); **build** (`train.select_train`, `train.build`, `train.record_built`); **gate** the train's worktree ONCE,
+`pwsh scripts/build-local.ps1 -Priority BelowNormal` started detached (scripts/detached.py) as a `landing`-class gate, so it waits for
+and holds a gate slot like every loop gate and outlives the tick, its outcome read back from the gate's own records (the worktree's
+gate lock: RUNNING; the newest verdict record at the gated head: GREEN, RED, or a reading such as NOT RUN that says nothing about the
+train); **GREEN**: `train.release_train`, then the review lane reviews the ONE branch and the landing lane lands it with one DEVLOG
+entry, and `record --outcome green` with the bisection's gates; **RED**: `train.shelve` (the `.pending` report becomes `.red`: no
+reader reads it, it carries nothing) and the bisection by halves (`train.bisect_next`), each half built and gated as a subset train
+`<id>-b<k>`; a GREEN subset is released as a train of its own, a RED one shelved, and the search ends on ONE branch, whose newest
+report `train.mark_red` turns SPLIT with the gate's evidence (the wave planner plans its finisher; it is no READY branch until a new
+report covers a new tip), `record --outcome red --bisect-gates K`; every other member is READY again and rides the next train. A
+member is named only by a gate that holds it and failed: one the search left by ELIMINATION (every half gated beside it GREEN) is
+gated alone first, and GREEN there ends the search NOT REPRODUCED, naming nobody, the account told to file the failure as a defect
+(kb/Work PB6487 addendum 2026-11-29: a five-member train's flake was blamed on a notes-only branch that way). A gate
+with no verdict is relaunched once; the second time its report is shelved, the account's lane is told (the mailbox) and the lane
+holds an hour before it plans again (`hold.json`), so a host that kills gates is not retried every tick and no operator step is
+needed to resume. **HUNG** (kb/Work PB6487; DESIGN-test-build-ci.md section 3.14.16): the gate's hang watchdog killed a test host and
+nothing else was red. A hang is a sample, not a test's verdict, so the train's own hang names nobody: `on_hung` bisects it as a
+RED train from an UNCONFIRMED start (`train.bisect_next`'s `confirmed`), so a member is named only when a gate holding it hangs or
+reds again, and a train of one is gated again alone. A hang in main that comes and goes (PB6486) ends NOT REPRODUCED, and a GREEN
+subset meanwhile lands its members. The record's `hung[].paths` (the directories of the repository assemblies on the hung threads'
+stacks) go to the history and the finisher as evidence and clear nobody: a stack sample holds only the frames on a test thread, never
+the code that made the wait (the compiler that emitted a program blocking in the runtime, a child process), so a path rule cleared
+the guilty member and re-gated the same hanging train every hour (review R1-1 of train 20261130T054705Z). Outcomes go to `history.jsonl`; `train_lane.py status` prints the train in flight. A train the operator builds by
+hand is respected (`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every
+command the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
+`train_lane.STARTED_BY`, its starter reached from `step`, and `step` reached from the landing lane's tick.
+
+**17.7 The gate's audits before READY and before the train's gate (kb/Work PB6401).** A train gates the merged tree, so one
+member's audit slip reds every member, and until PB6401 an implementer's cheap audits were a hand-copied subset of the gate's
+(work.py check, the semgrep verify, check_practices): on 2026-11-28 two trains went RED six times on audits (RETIRED NAMES,
+LINE ENDINGS, CODE CITATIONS, BUILD TARGETS) before any test ran, each a slip its member could have seen in seconds, each fixed
+on the train branch by hand. Three parts, one list. (1) `python scripts/gate.py --audits-only [--base <sha>]` (`gate.audits_only`)
+is the gate's audit phase alone: the same base, measured tree and lane (`Host.lane`), the same change scope (`gate.audit_change`,
+shared with `Gate._audits`) and the same `Host.audits` over `gate_audits.AUDITS`, with no lock, run directory, slot, build, test
+host or record; it prints the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===`
+(`gate_audits.AUDITS_VERDICT`). The drift test (`scripts/selftests/gate/test_audits_only.py`) plants the gate and the run over
+one world and requires the same tooling flag and change scope at `Host.audits`, a body that names no audit, and the three READY
+texts naming the command. (2) READY requires it GREEN at the committed head (`cobol-implementer.md` step 8, the dispatch-spec
+template, the report template's Gate section). (3) `train.build` runs it on the merged train from the train's own tree
+(`train.gate_audits`) before the gate: `train.parse_audits` reads the blocks as `Host.audits` prints them, and
+`train.audit_offenders` names each member whose changed path (the register's included) a red audit's finding line spells; those
+members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, the drop a red bisection makes, section 17.6, so no plan retakes them and the planner schedules their finisher), the train is reset to its base and rebuilt without
+them, and the audits run again. A red no member's path explains (main's own, a prerequisite) drops nobody and is the gate's and
+its bisection's, and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
+inputs changed since its newest PASS and its traceback, none of which says which member broke it (branch review R1-1 of the
+PB6401 train). The landing's code-read check is a gate audit too (`CODE READ LANDING`, `gate_audits.BASE_SCOPED`: handed the
+gate's base; PB6401's addendum from PB6501 item 4), so READY and the pre-check see what `enqueue.py land` would refuse. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
+HEAD (the build's head stays as `built`) and lists the commits made on the train after its build: a report whose HEAD is the
+build's while fixes sit on the train describes no commit of the tip, and the survey held such trains IN FLIGHT, unseen by the
+review lane (trains 20261129T010941Z and 20261129T013226Z).

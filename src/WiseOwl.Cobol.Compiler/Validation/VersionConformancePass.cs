@@ -1,23 +1,23 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;        // Place subtypes (RefModPlace, …), PicCategory, Usage
-using WiseOwl.Cobol.Common;         // CobolLiteral — the ONE literal decoder / §2023:8.3.3 hex-grouping rule (R03)
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;  // BoundUnit / OoClassUnit — the bound model (P6)
-using WiseOwl.Cobol.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
-using WiseOwl.Cobol.Binding.Procedure;   // ConditionBinder.MapOperator — the ONE relational-operator fold (the START KEY gate)
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;        // Place subtypes (RefModPlace, …), PicCategory, Usage
+using WiseOwl.Cobol.Frontend.Common;         // CobolLiteral — the ONE literal decoder / §2023:8.3.3 hex-grouping rule (R03); CobolWordRule — the ONE §2023:8.3.2.1 word-length ceiling (shared with the directive stages)
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;  // BoundUnit / OoClassUnit — the bound model (P6)
+using WiseOwl.Cobol.Compiler.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
+using WiseOwl.Cobol.Compiler.Binding.Procedure;   // Segmentation, StatementPosition, ProcedureNameShape, ProcedureReach
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / EditionSeverity(Policy) — the §2023:8.9 funnel
-using WiseOwl.Cobol.Frontend.Common;        // CobolWordRule — the ONE §2023:8.3.2.1 word-length ceiling (shared with the directive stages)
 using WiseOwl.Cobol.Frontend.Cst;            // SetToStatementCst — the one reading of SET Format 7's spelling (kb/Work PB4231)
 using WiseOwl.Cobol.Frontend.Expressions;    // BooleanOperatorGate — the ONE boolean-operator introduction gate (both lanes)
-using WiseOwl.Cobol.Frontend.Generated;     // CobolParserCore / CobolLexer / CobolParserCoreBaseVisitor — the parse-tree arm
-using WiseOwl.Cobol.Frontend.Parsing;       // CobolKeywordTokens — the reverse vocab map (>>COBOL-WORDS SR3/SR4 category); WrittenSource
+using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore / CobolLexer / CobolParserCoreBaseVisitor — the parse-tree arm; CobolKeywordTokens — the reverse vocab map (>>COBOL-WORDS SR3/SR4 category); WrittenSource
 using WiseOwl.Cobol.Runtime;                // CobolNames — the ONE Annex C word fold (kb/Work PB1402)
 
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
-namespace WiseOwl.Cobol.Validation;
+namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// THE single post-bind edition-conformance pass (rearch PHASE-03 Step 14;
@@ -63,7 +63,7 @@ namespace WiseOwl.Cobol.Validation;
 /// (14g.3, parse-arm); file SHARING/LOCK-MODE + SPECIAL-NAMES FOR + PD RETURNING/RAISING (14g.4, parse-arm — the recon's
 /// bound-arm SHARING/LOCK-MODE reclassified for the same drop-proof reason); FUNCTION- and PROGRAM-PROTOTYPE (parse-arm
 /// over the shared <c>prototypePhrase</c> since kb/Work PB894; 14g.5 had it bound-arm) + REPOSITORY CLASS/INTERFACE/PROPERTY (14g.5, parse-arm) + the external-float /
-/// national-edited PICTURE forms (14g.5, bound-arm via <see cref="PictureConstructId"/> — each keyed on the
+/// national-edited PICTURE forms (14g.5, bound-arm via <see cref="PicInfo.ConstructId"/> — each keyed on the
 /// analyzed <c>PicInfo</c>'s own shape: <c>IsFloatEdited</c>, and a category-national picture's <c>EditMask</c>).
 /// The one principled exception is the
 /// UDF-invocation gate (an intrinsic FUNCTION and a user-function call are
@@ -74,6 +74,10 @@ internal sealed class VersionConformancePass
 {
     private readonly EditionInfo _edition;
     private readonly IDiagnosticSink _sink;
+
+    /// <summary>The group's programs a CALL reaches from an input or output procedure's range (<see cref="CalledFromRange"/>), read by
+    /// <see cref="GateReleaseReturnRange"/>; empty at COBOL-2002 and later, where that gate is not asked.</summary>
+    private Dictionary<BoundProgram, HashSet<(FileModel File, bool Release)>> _calledFromRange = [];
 
     private VersionConformancePass(EditionInfo edition, IDiagnosticSink sink)
     {
@@ -106,9 +110,15 @@ internal sealed class VersionConformancePass
         //    let that withdrawn report suppress the same word in the written tree's or a group-placed expansion's text, and the report
         //    the group answers for was lost; per text, each text reports as its own compilation would. ──
         foreach (var text in group.Texts) new ParseArm(pass, reservedWords, group.Session.CobolWords, group.Session.Edition.ClientWritten).VisitPositioned(text);
+        // ⛔ A COPY STATEMENT'S TEXT-NAME AND LIBRARY-NAME REACH NO TREE (the preprocessor consumes the statement), so the walk above never
+        // asks the reserved-word rule of them (kb/Work PB5848): the preprocessor's own record of them is asked here, once.
+        // The EDITION's own table, never the group's composed one: "A COBOL-WORDS directive does not affect any Compiler directing
+        // statements or Compiler directives" (§2023:7.3.10.4 GR6), and a COPY statement is one.
+        pass.FlagCopyNameReservedWords(group.Session.Edition, ReservedWordSet.Default);
         // ── BOUND-tree arm: the genuinely-SEMANTIC gates (MOVE figurative-category; the file-org / USAGE /
         //    pointer-category conditioned STATEMENT gates) + the DATA-attribute gates (Step 14g — every
         //    source-declared DataItem's resolved USAGE / PICTURE category), which need a resolved bound fact. ──
+        if (edition.Year < 2002) pass._calledFromRange = CalledFromRange(group.Units);
         foreach (var unit in group.Units)
         {
             pass.WalkProgram(unit.Bound);
@@ -139,6 +149,42 @@ internal sealed class VersionConformancePass
         }
     }
 
+    /// <summary>⛔ A TEXT-NAME OR LIBRARY-NAME THAT IS A RESERVED WORD IS REFUSED (kb/Work PB5848; COBOL0901, the code of every other reserved
+    /// word written as a user-defined word). Below COBOL-2002 both are user-defined words (§1985:IV.4.2.2.1.1 GR9 and §1985:IV.4.2.2.1.1 GR19), and "Reserved
+    /// words form disjoint sets with user-defined words" (§1985:IV.4.2.2.1 SR1); the COBOL words LENGTH, RANDOM and SUM "may not be used as
+    /// a system-name or as a user-defined word regardless of context" (SR2). From 2002 both are system-names (§2023:8.3.2.3.1) and
+    /// "Reserved words shall not be used as system-names or user-defined words" (§2023:8.3.2.4.1). The verdict is the ONE reserved-word
+    /// table's, of the edition under compile (<see cref="ReservedWordSet.RejectsAt"/>), so a word reserved at 2023 and not at 85 is a legal
+    /// text-name at 85. Only a name written as a COBOL word is recorded (<c>CopyNameUse</c>): a literal is no word and is never asked.
+    /// Reported at the COPY statement, once per distinct word, like every §2023:8.9 report.</summary>
+    private void FlagCopyNameReservedWords(EditionContext context, ReservedWordSet reserved)
+    {
+        HashSet<string>? flagged = null;
+        foreach (var use in context.CopyNames)
+        {
+            string word = CobolNames.UpperFold(use.Name);
+            if (!reserved.RejectsAt(word, _edition.Year) || !(flagged ??= []).Add(word)) continue;
+            int line = context.LineMap?.ResultantLineOf(use.At) is > 0 and var found ? found : use.At.Line;
+            using var _ = _sink.At(line, 0);
+            string kind = use.IsLibraryName ? "library-name" : "text-name";
+            ReportReservedWord(reserved, word,
+                $"'{CobolKeywords.Spelling(use.Name)}' is a reserved word in COBOL-{_edition.Year} and cannot be the {kind} of a COPY statement: "
+                + (_edition.CopyNamesAreUserDefinedWords
+                    ? $"a {kind} is a user-defined word, and reserved words form disjoint sets with user-defined words "
+                      + "(§1985:IV.4.2.2.1 SR1, SR2; §1985:IV.4.2.2.1.1)"
+                    : $"a {kind} is a system-name, and reserved words shall not be used as system-names (ISO §2023:8.3.2.4.1)"));
+        }
+    }
+
+    /// <summary>⛔ THE ONE REPORT OF A RESERVED WORD WRITTEN AS A USER-DEFINED WORD OR A SYSTEM-NAME (§2023:8.9; COBOL0901): the code, the severity (the
+    /// word's own reservation interval through the one edition policy) and the clause, whichever stage found the word — a tree walk's word
+    /// (<c>ParseArm.FlagReservedUserWord</c>) or a COPY statement's name (<see cref="FlagCopyNameReservedWords"/>). The caller has asked
+    /// <see cref="ReservedWordSet.RejectsAt"/> and the once-per-word question, and owns the sentence.</summary>
+    private void ReportReservedWord(ReservedWordSet reserved, string word, string message) =>
+        _sink.Report(new EditionDiagnostic(EditionCodes.ReservedWord,
+            EditionSeverityPolicy.For(reserved.UserWordVerdictAt(word, _edition.Year), _edition),
+            "edition-reserved-word", message, "", _edition.CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.9")));
+
     private void WalkProgram(BoundProgram? prog)
     {
         if (prog is null) return;
@@ -157,43 +203,30 @@ internal sealed class VersionConformancePass
     /// procedures of the statements that name this file — not the lexical span the "shall not appear in" rules of
     /// <see cref="GateSortMergeProcedures"/> ask. ⚖ A STATEMENT OF THE DECLARATIVES is in the range when it is one of "all statements in
     /// declarative procedures that are executed as a result of" the range's statements (§1985:XI.4.4.4 GR7 for an input procedure,
-    /// GR10 for an output one), a run-time fact wherever an input (output) procedure for its file exists, so there it is not asked;
-    /// where the program has NONE, the range is empty, no declarative can run inside it, and the statement is outside every range
-    /// at compile time, so it is refused like any other (kb/Work PB5572). At COBOL-2002 and later the same misuse is the run-time exception EC-SORT-MERGE-RELEASE / EC-SORT-MERGE-RETURN
-    /// (kb/Work PB1036).</summary>
+    /// GR10 for an output one). WHETHER a statement of the range executes the declarative is a run-time fact, but whether one CAN is
+    /// decidable (kb/Work PB5768, <see cref="DeclarativeExecutableFromRange"/>): where the program has no input (output) procedure for
+    /// the file the range is empty (kb/Work PB5572), and where no statement of the range could cause the declarative's USE to apply,
+    /// no declarative can run inside it either; in both the statement is outside every range at compile time, so it is refused like
+    /// any other. At COBOL-2002 and later the same misuse is the run-time exception EC-SORT-MERGE-RELEASE / EC-SORT-MERGE-RETURN
+    /// (kb/Work PB1036).
+    /// <para>⛔ THE RANGE CROSSES A CALL (kb/Work PB5628): "The range includes all statements that are executed as the result of a transfer of
+    /// control by CALL" (§1985:XI.4.4.4 GR7, GR10), so a RELEASE in a contained program a CALL in an input procedure's range activates is in that
+    /// range (the program names the SD's record through the record's own GLOBAL clause, §1985:X.4.6.3 SR1). That reach is a property of the
+    /// whole compilation group, not of one program: <see cref="CalledFromRange"/> computes it once per group before any program is walked.</para></summary>
     private void GateReleaseReturnRange(BoundProgram prog)
     {
-        var inputs = new List<(PcRange Range, FileModel File)>();
-        var outputs = new List<(PcRange Range, FileModel File)>();
-        var uses = new List<(BoundStatement Node, FileModel File, bool Release, int Pc)>();
-        void Collect(BoundStatement s, int pc)
-        {
-            switch (s)
-            {
-                case BoundSort so:
-                    if (so.InputProcedure is { } ip) inputs.Add((ip, so.File));
-                    if (so.OutputProcedure is { } op) outputs.Add((op, so.File));
-                    break;
-                case BoundMerge mg:
-                    if (mg.OutputProcedure is { } mop) outputs.Add((mop, mg.File));
-                    break;
-                case BoundRelease rl: uses.Add((rl, rl.File, true, pc)); break;
-                case BoundReturn rt: uses.Add((rt, rt.File, false, pc)); break;
-            }
-            foreach (var c in s.StatementChildren()) Collect(c, pc);
-        }
-        for (int i = 0; i < prog.Paragraphs.Count; i++)
-            foreach (var stmt in prog.Paragraphs[i].Statements) Collect(stmt, i);
-        if (uses.Count == 0) return;
+        var procedures = SortMergeProcedures.Of(prog);
+        if (procedures.Uses.Count == 0) return;
 
         var ranges = new Dictionary<(FileModel File, bool Release), Dictionary<int, FileModel>>();
-        foreach (var (node, file, release, pc) in uses)
+        foreach (var (node, file, release, pc) in procedures.Uses)
         {
             if (!ranges.TryGetValue((file, release), out var range))
-                ranges[(file, release)] = range = ProcedureReach.Closure(prog.Paragraphs,
-                    (release ? inputs : outputs).Where(p => ReferenceEquals(p.File, file)).Select(p => (p.Range, p.File)), followGoTo: true);
+                ranges[(file, release)] = range = procedures.Range(prog, file, release);
             if (range.ContainsKey(pc)) continue;
-            if (pc < prog.EntryPc && range.Count > 0) continue;   // a declarative the range may execute: GR7/GR10's run-time fact
+            if (procedures.Unresolved.Contains((file, release))) continue;   // a refused statement's phrase for this file names no procedure: the range the use stands in is unknown, so it is no cascade of ours (kb/Work PB5496, PB6068)
+            if (pc < prog.EntryPc && DeclarativeExecutableFromRange(prog, range, pc)) continue;   // a declarative the range may execute: GR7/GR10
+            if (_calledFromRange.TryGetValue(prog, out var reached) && reached.Contains((file, release))) continue;   // a CALLed program's statements
             using var _ = _sink.At(node.At);
             string verb = release ? "RELEASE" : "RETURN";
             _sink.Report(new EditionDiagnostic(DiagnosticCatalog.ReleaseReturnPlacement.Code, EditionSeverity.Error,
@@ -207,6 +240,132 @@ internal sealed class VersionConformancePass
                         + "procedure associated with a SORT or MERGE statement for file-name-1.\")",
                 verb, release ? "§1985:XI.4.2.3 SR2" : "§1985:XI.4.3.3 SR3"));
         }
+    }
+
+    /// <summary>⛔ CAN A STATEMENT OF THE RANGE EXECUTE THE DECLARATIVE THAT HOLDS <paramref name="pc"/> (kb/Work PB5768)? §1985:XI.4.4.4
+    /// GR7 (GR10 for an output procedure) puts in the range "all statements in declarative procedures that are executed as a result of
+    /// the execution of statements in the range", so a declarative RELEASE or RETURN is in the range only if some statement there can
+    /// cause its USE procedure to run. For a USE AFTER STANDARD ERROR/EXCEPTION procedure that is an input-output statement on a file
+    /// the USE names (any file, for an open-mode USE, whose mode is the run time's), or a CALL (the called program's statements are in
+    /// the range, §1985:XI.4.4.4 GR7, and what it does is not this program's to know). A range that holds neither cannot execute it.
+    /// Any other declarative (USE BEFORE REPORTING, USE FOR DEBUGGING) keeps the run-time latitude: the range may execute it whenever
+    /// the range is not empty.</summary>
+    private static bool DeclarativeExecutableFromRange(BoundProgram prog, Dictionary<int, FileModel> range, int pc)
+    {
+        if (range.Count == 0) return false;
+        if (prog.Declaratives?.FirstOrDefault(d => d.Contains(pc)) is not { ReportGroup: null } use
+            || (use.Files.Count == 0 && use.ModeIndex is null))
+            return true;
+        bool Triggers(BoundStatement s) =>
+            s is BoundCallProgram
+            || UseTriggeringFiles(s).Any(f => use.ModeIndex is not null || use.Files.Contains(f, ReferenceEqualityComparer.Instance))
+            || s.StatementChildren().Any(Triggers);
+        return range.Keys.Any(rangePc => prog.Paragraphs[rangePc].Statements.Any(Triggers));
+    }
+
+    /// <summary>The files an input-output statement references whose unsuccessful execution can apply a USE AFTER STANDARD
+    /// ERROR/EXCEPTION procedure: OPEN, CLOSE, READ, WRITE, REWRITE, DELETE and START, in every organization. RELEASE and RETURN
+    /// reference a sort-merge file, which no USE AFTER STANDARD ERROR procedure names.</summary>
+    private static IEnumerable<FileModel> UseTriggeringFiles(BoundStatement s) => s switch
+    {
+        BoundOpen o => o.Files.Select(f => f.File),
+        BoundClose c => c.Files.Select(f => f.File),
+        BoundRead r => [r.File],
+        BoundWrite w => [w.File],
+        BoundRewrite rw => [rw.File],
+        BoundKeyedRead kr => [kr.File],
+        BoundKeyedWrite kw => [kw.File],
+        BoundKeyedRewrite krw => [krw.File],
+        BoundKeyedDelete kd => [kd.File],
+        BoundKeyedStart ks => [ks.File],
+        _ => [],
+    };
+
+    /// <summary>A program's SORT and MERGE procedures and its RELEASE and RETURN statements, each with the pc of its paragraph: what
+    /// <see cref="GateReleaseReturnRange"/> and <see cref="CalledFromRange"/> both read, collected by one walk. A refused SORT or MERGE contributes the ranges its phrases name
+    /// to <see cref="Inputs"/> and <see cref="Outputs"/> like a bound one (kb/Work PB5496), so a RELEASE or RETURN written there is no cascade of ours and
+    /// one written elsewhere is still judged (kb/Work PB6068); <see cref="Unresolved"/> holds the (file, RELEASE) direction of every refused phrase whose
+    /// names resolve to no procedure, the one case where the range of a use is unknown.</summary>
+    private sealed record SortMergeProcedures(
+        List<(PcRange Range, FileModel File)> Inputs,
+        List<(PcRange Range, FileModel File)> Outputs,
+        List<(BoundStatement Node, FileModel File, bool Release, int Pc)> Uses,
+        HashSet<(FileModel File, bool Release)> Unresolved)
+    {
+        public static SortMergeProcedures Of(BoundProgram prog)
+        {
+            var procedures = new SortMergeProcedures([], [], [], []);
+            void Collect(BoundStatement s, int pc)
+            {
+                switch (s)
+                {
+                    case BoundRejected { RefusedSortMerge: { } rf }:
+                        if (rf.Input is { } rip) procedures.Inputs.Add((rip, rf.File));
+                        if (rf.Output is { } rop) procedures.Outputs.Add((rop, rf.File));
+                        if (rf.InputUnresolved) procedures.Unresolved.Add((rf.File, true));
+                        if (rf.OutputUnresolved) procedures.Unresolved.Add((rf.File, false));
+                        break;
+                    case BoundSort so:
+                        if (so.InputProcedure is { } ip) procedures.Inputs.Add((ip, so.File));
+                        if (so.OutputProcedure is { } op) procedures.Outputs.Add((op, so.File));
+                        break;
+                    case BoundMerge mg:
+                        if (mg.OutputProcedure is { } mop) procedures.Outputs.Add((mop, mg.File));
+                        break;
+                    case BoundRelease rl: procedures.Uses.Add((rl, rl.File, true, pc)); break;
+                    case BoundReturn rt: procedures.Uses.Add((rt, rt.File, false, pc)); break;
+                }
+                foreach (var c in s.StatementChildren()) Collect(c, pc);
+            }
+            for (int i = 0; i < prog.Paragraphs.Count; i++)
+                foreach (var stmt in prog.Paragraphs[i].Statements) Collect(stmt, i);
+            return procedures;
+        }
+
+        /// <summary>The pcs of the range of every input procedure (<paramref name="release"/>) or output procedure of a statement for
+        /// <paramref name="file"/>: the procedures and every paragraph they transfer to, a GO TO followed (§1985:XI.4.4.4 GR7, GR10).</summary>
+        public Dictionary<int, FileModel> Range(BoundProgram prog, FileModel file, bool release) =>
+            ProcedureReach.Closure(prog.Paragraphs,
+                (release ? Inputs : Outputs).Where(p => ReferenceEquals(p.File, file)).Select(p => (p.Range, p.File)), followGoTo: true);
+    }
+
+    /// <summary>The programs of the group a CALL activates from within the range of an input or output procedure, each with the (file, RELEASE)
+    /// pairs whose range reaches it (§1985:XI.4.4.4 GR7, GR10: "all statements that are executed as the result of a transfer of control by
+    /// CALL"; kb/Work PB5628). A called program runs whole, so every CALL in it extends the same ranges to its own callees. A CALL by literal
+    /// reaches the programs whose externalized name it is; a CALL by identifier names no program the compiler can know, so it reaches every
+    /// program of the group (a RELEASE it may activate is legal source and never refused here).</summary>
+    private static Dictionary<BoundProgram, HashSet<(FileModel File, bool Release)>> CalledFromRange(IReadOnlyList<BoundUnit> units)
+    {
+        var reached = new Dictionary<BoundProgram, HashSet<(FileModel File, bool Release)>>(ReferenceEqualityComparer.Instance);
+        var work = new Queue<(BoundUnit Callee, (FileModel File, bool Release) Key)>();
+        IEnumerable<BoundUnit> Targets(BoundCallProgram call) =>
+            call.LiteralName is { } name ? units.Where(u => CobolNames.Same(u.ExternalizedName, name)) : units;
+        static IEnumerable<BoundCallProgram> CallsIn(IEnumerable<BoundStatement> statements)
+        {
+            foreach (var s in statements)
+            {
+                if (s is BoundCallProgram call) yield return call;
+                foreach (var c in CallsIn(s.StatementChildren())) yield return c;
+            }
+        }
+        foreach (var unit in units)
+        {
+            var prog = unit.Bound;
+            var procedures = SortMergeProcedures.Of(prog);
+            foreach (var key in procedures.Inputs.Select(p => (p.File, true)).Concat(procedures.Outputs.Select(p => (p.File, false))).Distinct())
+                foreach (int pc in procedures.Range(prog, key.Item1, key.Item2).Keys)
+                    foreach (var call in CallsIn(prog.Paragraphs[pc].Statements))
+                        foreach (var callee in Targets(call)) work.Enqueue((callee, key));
+        }
+        while (work.TryDequeue(out var item))
+        {
+            var callee = item.Callee.Bound;
+            if (!reached.TryGetValue(callee, out var keys)) reached[callee] = keys = [];
+            if (!keys.Add(item.Key)) continue;
+            foreach (var call in CallsIn(callee.Paragraphs.SelectMany(p => p.Statements)))
+                foreach (var next in Targets(call)) work.Enqueue((next, item.Key));
+        }
+        return reached;
     }
 
     /// <summary>⛔ §1985:XIII.4.9.3 SR3, SECOND SENTENCE — "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE,
@@ -295,7 +454,7 @@ internal sealed class VersionConformancePass
     /// permit wherever that paragraph is also reached from outside the procedure. Each diagnostic is positioned at its
     /// statement through the cursor the binder captured on the node. The other two regions of the same rules are the
     /// exception-checking PERFORM's (<c>EcBinder.CheckCrossStatementBans</c>) and the declarative procedure's
-    /// (<c>SortBinder.ScreenDeclarativePlacement</c>).</summary>
+    /// (<c>SortMergePhraseBinder.ScreenDeclarativePlacement</c>).</summary>
     private void GateSortMergeProcedures(BoundProgram prog)
     {
         // Pass A — the prohibited paragraph-pc ranges.
@@ -314,7 +473,6 @@ internal sealed class VersionConformancePass
         // Pass B — flag every barred statement whose ENCLOSING paragraph pc falls within a prohibited range (a statement
         // nested in an IF/inline-PERFORM is still in that paragraph). The owning SORT/MERGE's own paragraph is never in
         // its own procedure range (a distinct named procedure), so a statement never false-flags itself.
-        var mergeSeverity = EditionSeverityPolicy.For(ConstructAvailability.Removed, _edition);
         bool InProcedure(int paraPc) => prohibited.Any(r => r.Spans(paraPc));
         void Flag(BoundStatement s, int paraPc)
         {
@@ -329,13 +487,16 @@ internal sealed class VersionConformancePass
                         + "or MERGE statement (ISO §2023:14.9.40.3 SR3)",
                         $"SORT '{so.File.CobolName}'", "ISO §2023:14.9.40.3 SR3"));
                 }
-                if (s is BoundMerge m && InProcedure(paraPc))
+                // A removal the construct registry pins (its row's code, COBOL1572): the code, the severity and the edition flag are
+                // the registry's one verdict (ConstructRegistry.VerdictAt), so the listing's table of flagged constructs lists it
+                // (DESIGN-listing.md section 6.11; listing step pb5947's review lead R1-2, fixed by kb/Work PB5951's lead sweep).
+                if (s is BoundMerge m && InProcedure(paraPc)
+                    && ConstructRegistry.VerdictAt(_edition, Constructs.MergeInSortMergeProcRemoved2023) is { } removed)
                 {
-                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.MergeInSortMergeProc.Code, mergeSeverity,
-                        DiagnosticCatalog.MergeInSortMergeProc.Id,
+                    _sink.Report(new EditionDiagnostic(removed.Code, removed.Severity, Constructs.MergeInSortMergeProcRemoved2023,
                         $"MERGE '{m.File.CobolName}' is prohibited in the output procedure of another MERGE or the input "
                         + "or output procedure of a file SORT (ISO §2023:14.9.24; COBOL-2023, Annex E.2 item 20)",
-                        $"MERGE '{m.File.CobolName}'", "ISO §2023:14.9.24; Annex E.2 item 20"));
+                        $"MERGE '{m.File.CobolName}'", "ISO §2023:14.9.24; Annex E.2 item 20", removed.Flag));
                 }
                 // kb/Work PB137 — the batch-8 finding verbatim: this pass implemented exactly the SR2 ban with a
                 // MERGE-only predicate; COMMIT (§2023:14.9.7.3 SR2) and ROLLBACK (§2023:14.9.36.3 SR2) are its siblings,
@@ -345,7 +506,7 @@ internal sealed class VersionConformancePass
                     _sink.Report(new EditionDiagnostic(DiagnosticCatalog.CommitRollbackContext.Code,
                         EditionSeverity.Error, "commit-rollback-context",
                         $"{(cr.IsCommit ? "COMMIT" : "ROLLBACK")} shall not be specified in the input or output "
-                        + $"procedure of a MERGE or file SORT statement (ISO {(cr.IsCommit ? "§2023:14.9.7.3" : "§2023:14.9.36.3")} SR2)",
+                        + $"procedure of a MERGE or file SORT statement ({EditionInfo.Designated((cr.IsCommit ? "§2023:14.9.7.3" : "§2023:14.9.36.3"))} SR2)",
                         cr.IsCommit ? "COMMIT" : "ROLLBACK", "ISO §2023:14.9.7.3 SR2 / §2023:14.9.36.3 SR2"));
                 }
             }
@@ -451,8 +612,8 @@ internal sealed class VersionConformancePass
     // version-invariant) and the pre-removal StoreAsImage marking.
     // ⛔ SPACE IS NOT AN EDITION ROW (kb/Work PB3605). The move of SPACE to a numeric or numeric-edited item was
     // prohibited before 2023 as well ("The figurative constant SPACE shall not be moved to a numeric or numeric-edited
-    // item", ISO/IEC 1989:2002 clause 14.8.24.2 SR5 and the 2009 committee draft; VCR row 7.41 derives the 1985
-    // edge), so it is a flat refusal at every edition, MoveValidity.FigurativeRefusal's SR5 arm, asked by the
+    // item", §2002:14.8.24.2 SR5 and §2014:14.9.24.2 SR5; §1985:VI.6.19.4 GR3a refuses it too, VCR row 7.41),
+    // so it is a flat refusal at every edition, MoveValidity.FigurativeRefusal's SR5 arm, asked by the
     // binder's MOVE chain (MoveTable16.Validity → COBOL0819). Sr5FigurativeText therefore does not list it.
     // ⛔ IT READS m.Source — THE WRITTEN SENDING OPERAND — NEVER m.Stores[i].Sender. SR5 is a SYNTAX rule over a
     // closed list of figurative constants SPELLED IN THE SOURCE ("SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL
@@ -527,9 +688,9 @@ internal sealed class VersionConformancePass
         if (ini.Written is not { } written || ConstructRegistry.IsAvailable(_edition, Constructs.InitializeVariableOccurrence2002)) return;
         foreach (var d in DataItem.SelfAndDescendantsOf(written.Item))
         {
-            if (d.OccursSpec?.DependingName is null) continue;
+            if (d.OccursSpec?.DependingOperand is null) continue;
             Check(Constructs.InitializeVariableOccurrence2002,
-                $"INITIALIZE of '{written.Item.CobolName ?? "FILLER"}': '{d.CobolName ?? "FILLER"}' is described with OCCURS … DEPENDING ON {d.OccursSpec.DependingName}");
+                $"INITIALIZE of '{written.Item.CobolName ?? "FILLER"}': '{d.CobolName ?? "FILLER"}' is described with OCCURS … DEPENDING ON {d.OccursSpec.DependingOperand?.Name}");
             return;
         }
     }
@@ -610,23 +771,9 @@ internal sealed class VersionConformancePass
     private void GateDataItem(DataItem item, string where)
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound (kb/Work PB82, PB1925)
-        string? id = (item.Pic is { } pic ? PictureConstructId(pic) : null) ?? UsageConstructId(item);
+        string? id = item.Pic?.ConstructId() ?? UsageConstructId(item);
         if (id is { } gate) Check(gate, where);
     }
-
-    /// <summary>The 2002-introduction gate a PICTURE's SHAPE carries (or null when version-invariant) — the ONE
-    /// function for every Analyze site: the forest / report printable items (<see cref="GateDataItem"/>) and the
-    /// report SUM-counter scale Analyze (<c>ReportSumModel.SkeletonGate</c>, ReportSectionBinder.cs — a distinct call
-    /// whose PicInfo is otherwise discarded, DEVLOG 740). The floating-point numeric-edited form (symbol E — LIVE,
-    /// data-model design D21 / kb/Work PB66) keys on <see cref="PicInfo.IsFloatEdited"/>; NATIONAL-EDITED (§2023:8.5.2.11
-    /// / §2023:13.18.40.4 GR10 — LIVE since kb/Work PB492) on the category-national picture's EDIT MASK, which is what
-    /// the category IS in this model (the same <c>{ Category, EditMask: not null }</c> pair alphanumeric-edited
-    /// uses). It used to ride a <c>PicInfo.SkeletonGate</c> string because the analyzer RECOVERED the category to
-    /// Alphanumeric and no category key could see it; the category is real now and the carrier is gone.</summary>
-    internal static string? PictureConstructId(PicInfo pic) =>
-        pic.IsFloatEdited ? Constructs.PicExternalFloat2002
-        : pic is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002
-        : null;
 
     /// <summary>The 2002-introduction USAGE / PICTURE-category of a resolved item, or null when version-invariant.
     /// Keyed on the resolved <c>(OwnUsage, Pic.Category, Pic.Usage)</c>: <see cref="DataItem.OwnUsage"/> is mandatory
@@ -865,8 +1012,8 @@ internal sealed class VersionConformancePass
         /// and none is PADDING, and the word appears nowhere in the 2023 text (§2023:8.9's list runs PACKED-DECIMAL →
         /// PAGE). Parsed-and-ignored at 85/2002 (a compiler with no blocking model has nothing to pad — the
         /// MULTIPLE FILE / RERUN posture, and NIST SQ216A/SQ217A both write the clause), gated here: the registry row
-        /// carries obsolete 2002 (COBOL0903) and removed 2014 (COBOL0902), GnuCOBOL's edges, the repository
-        /// holding no 2002/2014 text (kb/Work PB656; VCR row 7.20).
+        /// carries obsolete 2002 (COBOL0903; §2002:12.3.4.10, "an obsolete element in this International Standard") and
+        /// removed 2014 (COBOL0902; §2014:E.2 item 19), both quoted from the edition texts (kb/Work PB656, PB3965; VCR row 7.20).
         /// <para>⛔ THE ABSENCE OF THIS ARM WAS THE DEFECT (kb/Work PB300): the clause parsed at EVERY edition
         /// with nothing reading the rule, so `--std 2023` accepted a clause the targeted standard does not
         /// contain and said nothing — the one leniency in the compiler that was on neither dialect axis.</para></summary>
@@ -895,15 +1042,16 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
+        /// <summary>The longest spelling of a segment-number: one or two digits (§1985:III.2, kb/Work PB5379).</summary>
+        private const int MaxSegmentNumberDigits = 2;
+
         /// <summary>⛔ THE SEGMENTATION MODULE'S RANGES (kb/Work PB5084): §1985:XVI.2.3.3 SR1 (SEGMENT-LIMIT, 1 through 49),
         /// §1985:XVI.3.2.3 SR1 (a section's segment-number, 0 through 99) and SR3 (a declarative section's, less than 50).
         /// Asked only where the construct row is available (COBOL-85), and for a section's number where --permissive keeps its
         /// meaning (<see cref="Segmentation.MeaningKept"/>): from 2002 the clause and the number are removed (COBOL0902), which
         /// is the whole answer there. The number is an <c>integerLiteral</c>, so it is unsigned and
-        /// integral by the grammar; zero is §2023:5.5 1)'s question for SEGMENT-LIMIT (<c>IntegerOperandRules.Slots</c>),
+        /// integral by the grammar; zero is §2023:5.5 SR1's question for SEGMENT-LIMIT (<c>IntegerOperandRules.Slots</c>),
         /// so only the upper bound can be broken there.</summary>
-        private const int MaxSegmentNumberDigits = 2;
-
         private void ScreenSegmentNumber(CobolParserCore.IntegerLiteralContext? number, int min, int max, string construct,
             string where, string rule)
         {
@@ -913,7 +1061,7 @@ internal sealed class VersionConformancePass
             bool asked = construct == Constructs.SegmentNumbersRemoved2002
                 ? Segmentation.MeaningKept(_p._edition) : ConstructRegistry.IsAvailable(_p._edition, construct);
             if (!asked) return;
-            string text = number.GetText();
+            string text = number.Digits();
             // THE SPELLING IS PART OF THE RULE (kb/Work PB5379): §1985:III.2 "A segment-number may be expressed either as a one or
             // two digit number", so 010, 001 and 000000000000000010 are no segment-number though their VALUE is in range; the
             // level-number's form rule (LevelNumberPass.VisitLevelNumber, COBOL1746) is the model. One place for the SEGMENT-LIMIT
@@ -971,7 +1119,7 @@ internal sealed class VersionConformancePass
         /// override (14h.3).</summary>
         public override object? VisitStopStatement(CobolParserCore.StopStatementContext ctx)
         {
-            if (ctx.literal() is not null)
+            if (ctx.literal() is not null || ctx.cobolWord() is not null)   // literal-1 written as a word too (kb/Work PB5809)
                 _p.Check(Constructs.StopLiteralRemoved2002, "the STOP literal statement");
             // STOP RUN … WITH NORMAL/ERROR STATUS (Format 1) — a COBOL-2002 INTRODUCTION (14h.3), a disjoint
             // alternative from the STOP literal (Format 2) removal above; both fire from this one override.
@@ -1040,8 +1188,9 @@ internal sealed class VersionConformancePass
 
         /// <summary>A PERFORM varying-phrase whose BY phrase is OMITTED — ISO §2023:14.9.28.4 GR12, "For any BY phrase that is
         /// omitted, the augment value is 1" — is a post-1985 form (perform-varying-by-omitted-2002; VCR row 7.42, kb/Work
-        /// PB2282): the 2002 text states the same rule, and COBOL-85's VARYING and AFTER phrases each write BY (the edge
-        /// below 2002 is derived, as row 7.31 derived the STRING DELIMITED edge). The VARYING phrase and each AFTER phrase
+        /// PB2282): §2002:14.8.27.3 GR9 states the same rule, and COBOL-85's VARYING and AFTER phrases each write BY
+        /// (§1985:VI.6.21.4 GR10d augments by "literal-2 or the value of the data item referenced by identifier-4"; the
+        /// edge is quoted, kb/Work PB3965). The VARYING phrase and each AFTER phrase
         /// is its own BY site, so each is reported where it is written.</summary>
         public override object? VisitPerformVarying(CobolParserCore.PerformVaryingContext ctx)
         {
@@ -1118,10 +1267,11 @@ internal sealed class VersionConformancePass
         }
 
         /// <summary>F.2 item 61: "The GLOBAL clause may be specified in level 1 data description entries in the linkage
-        /// section."</summary>
+        /// section." The item's subject is the DATA DESCRIPTION entry, so the gate asks the clause's host: the one
+        /// <c>globalClause</c> is also a constant entry's (kb/Work PB2724), and a constant entry is not one.</summary>
         public override object? VisitGlobalClause(CobolParserCore.GlobalClauseContext ctx)
         {
-            if (HasAncestor<CobolParserCore.LinkageSectionContext>(ctx))
+            if (ctx.Parent is CobolParserCore.DataDescriptionClauseContext && HasAncestor<CobolParserCore.LinkageSectionContext>(ctx))
                 _p.Check(Constructs.LinkageGlobal2002, "the GLOBAL clause in the linkage section");
             return base.VisitChildren(ctx);
         }
@@ -1163,11 +1313,14 @@ internal sealed class VersionConformancePass
         /// take §1985:III.2's default, "neither signed nor zero". So <c>ELEM (1.5)</c>, <c>ELEM (-1)</c> and
         /// <c>ELEM (I + 0)</c> are no 1985 subscript: each is an arithmetic expression, the 2002 form. SR5's other
         /// half, a data-name-2 that is "a numeric elementary item representing an integer", needs the item's
-        /// description and is asked by the binder (<c>SubscriptBinder.ScreenCobol85SubscriptDataNames</c>); both ask <see cref="Cobol85OperandForms"/>.</para></summary>
+        /// description and is asked by the binder (<c>SubscriptBinder.ScreenCobol85SubscriptDataNames</c>); both ask <see cref="Cobol85OperandForms"/>.</para>
+        /// <para>A paren the declarations gave to the next item of its list (<c>SubscriptPartOwnership.GiveToNextItem</c>, kb/Work PB5781) is no
+        /// subscript list of the reference it follows: in <c>FUNCTION MIN (A (- B))</c> with A no table it is the second
+        /// argument, legal at COBOL-85 (§1985:VI.6.2.3 SR4), so it is not asked the subscript forms.</para></summary>
         public override object? VisitSubscriptPart(CobolParserCore.SubscriptPartContext ctx)
         {
             if (ctx.Parent is CobolParserCore.DataReferenceSuffixContext or CobolParserCore.QualificationContext
-                && ctx.subscriptList() is { } list)
+                && !ctx.IsGivenToNextItem() && ctx.subscriptList() is { } list)
                 foreach (var item in list.subscriptItem())
                     if (!Cobol85OperandForms.IsSubscript(item))
                     {
@@ -1307,10 +1460,30 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>NEXT SENTENCE — ARCHAIC in 2023 (0903 warning; VCR 90; P2.6).</summary>
+        /// <summary>⛔ §1985:VI.6.16.3 SR3 — "If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified"
+        /// (kb/Work PB5798; COBOL7486, COBOL-85 only: §2002:14.8.18, §2014:14.9.18 and §2023:14.9.19 print no such rule). The NEXT
+        /// SENTENCE phrase of THIS IF is a statement of one of its two arms; a nested IF's phrase is that IF's own.</summary>
+        public override object? VisitIfStatement(CobolParserCore.IfStatementContext ctx)
+        {
+            if (_p._edition.Year < 2002 && ctx.END_IF() is not null)
+                foreach (var block in ctx.statementBlock())
+                    foreach (var s in block.statement())
+                        if (s.nextSentenceStatement() is { } next)
+                        {
+                            using var _ = Sink.At(next);
+                            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.NextSentenceWithEndIf.Code, EditionSeverity.Error,
+                                DiagnosticCatalog.NextSentenceWithEndIf.Id,
+                                "an IF statement with the END-IF phrase has the NEXT SENTENCE phrase — §1985:VI.6.16.3 SR3: \"If the "
+                                + "END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.\"", "NEXT SENTENCE",
+                                DiagnosticCatalog.NextSentenceWithEndIf.IsoSection));
+                        }
+            return base.VisitChildren(ctx);
+        }
+
+        /// <summary>NEXT SENTENCE — ARCHAIC from 2002 (§2002:G.1 item 3; 0903 warning; VCR 90; P2.6).</summary>
         public override object? VisitNextSentenceStatement(CobolParserCore.NextSentenceStatementContext ctx)
         {
-            _p.Check(Constructs.NextSentenceArchaic2023, "the NEXT SENTENCE phrase");
+            _p.Check(Constructs.NextSentenceArchaic2002, "the NEXT SENTENCE phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1318,18 +1491,11 @@ internal sealed class VersionConformancePass
         //    elements DELETED by ISO 2002 that formerly had no grammar at all. Each now parses unconditionally,
         //    binds inert at 85, and gates here. ──────────────────────────────────────────────────────────────
 
-        /// <summary>RERUN (I-O-CONTROL) — the '85 checkpoint hint, deleted 2002. Parsed-and-ignored at 85.</summary>
+        /// <summary>RERUN (I-O-CONTROL) — the '85 checkpoint hint, deleted 2002. At 85 the integer-1 RECORDS form writes its
+        /// rerun information (kb/Work PB5198) and the other forms have no effect.</summary>
         public override object? VisitRerunClause(CobolParserCore.RerunClauseContext ctx)
         {
             _p.Check(Constructs.RerunRemoved2002, "the I-O-CONTROL RERUN clause");
-            return base.VisitChildren(ctx);
-        }
-
-        /// <summary>ENTER — the '85 other-language entry statement, deleted 2002. Not provided at 85 either: the binder
-        /// refuses it by name there (COBOL7240, kb/Work PB5308).</summary>
-        public override object? VisitEnterStatement(CobolParserCore.EnterStatementContext ctx)
-        {
-            _p.Check(Constructs.EnterRemoved2002, "the ENTER statement");
             return base.VisitChildren(ctx);
         }
 
@@ -1488,7 +1654,7 @@ internal sealed class VersionConformancePass
             // PICTURE format 2 (the LOCALE phrase, §2023:13.18.40.2) — a COBOL-2002 introduction with the locale
             // facility (A.4.9 item 8; kb/Work PB64 T6). Recognition-based here in the PARSE arm because the
             // binder recovers/clears on every SR32–SR37 violation, so a bound-arm gate would drop the 0900 on
-            // exactly those paths. NOT also in PictureConstructId — the two arms are disjoint by the class
+            // exactly those paths. NOT also in PicInfo.ConstructId — the two arms are disjoint by the class
             // contract and a double gate doubles the diagnostic.
             if (ctx.pictureLocalePhrase() is not null) _p.Check(Constructs.PictureLocaleFormat22002, "the PICTURE LOCALE phrase (format 2)");
             return base.VisitChildren(ctx);
@@ -1532,10 +1698,10 @@ internal sealed class VersionConformancePass
         /// drop-proof reason as the table format above: the binder abandons literal-4 on a §2023:13.18.63.3 SR2/SR4/SR5
         /// category violation and on a non-literal operand, so a bound-arm gate would lose the 0900 on exactly
         /// the paths that already went wrong. kb/Work PB555.
-        /// <para>⚠ The edge is DERIVED, not quoted, and the derivation is one line so it can be overturned in
-        /// one: the repo holds no 2002 or 2014 text, the 2023 Annex E carries no 85→2002 VALUE row (the A.1
-        /// authority gap, D18), and the reserved-word evidence cannot date it because FALSE is already reserved
-        /// at COBOL-85 for the EVALUATE statement.</para></summary>
+        /// <para>The edge is QUOTED (kb/Work PB3965): COBOL-85's condition-name VALUE clause is Format 2 with no FALSE
+        /// phrase (§1985:VI.5.15.5 GR2), §2002:13.16.61.3 GR17 places "the value of literal-4 from the FALSE phrase" in the
+        /// conditional variable, and §2002:F.2 item 144 states the change ("The WHEN SET TO FALSE phrase allows
+        /// specification of a FALSE condition value").</para></summary>
         public override object? VisitValueClauseFalsePhrase(CobolParserCore.ValueClauseFalsePhraseContext ctx)
         {
             _p.Check(Constructs.ValueFalsePhrase2002, "the VALUE clause's WHEN SET TO FALSE phrase");
@@ -1617,7 +1783,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>The SAME AS clause (ISO §2023:13.18.49; P10 Step 16) — a COBOL-2002 introduction (the
         /// TYPEDEF-family data-description edge). Recognition-based (the typedefClause pattern): the subject's
-        /// SameAsName is nulled by ExpandSameAs during bind — and cleared entirely on a §2023:13.16.3 SR12
+        /// SameAs is nulled by ExpandSameAs during bind — and cleared entirely on a §2023:13.16.3 SR12
         /// composition violation — so a bound-arm gate would drop the 0900 on exactly those paths. One Check
         /// per written SAME AS clause.</summary>
         public override object? VisitSameAsClause(CobolParserCore.SameAsClauseContext ctx)
@@ -1637,33 +1803,30 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>A strongly-typed EXTERNAL type declaration (ISO §2023:13.18.22.3 SR1/SR5; §2023:8.5.3; Annex E.3.3 item 20) —
-        /// a COBOL-2023 introduction: E.3.3 item 20 ("External data items may now be strongly typed"), corroborated by
-        /// E.2 item 10 ("previously external items could not be strongly typed"), so
-        /// it is specifically the <c>STRONG</c>+<c>EXTERNAL</c> combination on a level-1 TYPEDEF that is new. A WEAK
-        /// <c>TYPEDEF IS EXTERNAL</c> (no STRONG) was already valid in COBOL-2002 (§2023:13.18.58.3 SR3), so it is NOT gated
-        /// here; plain EXTERNAL is 1985-continuous and plain TYPEDEF is the separate COBOL-2002 gate above. Gate on the
-        /// CO-OCCURRENCE of the EXTERNAL clause with a STRONG TYPEDEF clause on ONE dataDescriptionEntry. SR5 forces a
-        /// strongly-typed external record's type to itself be a strong external type declaration, so gating the
-        /// DECLARATION covers both faces (the declaration AND the "strongly-typed external item" that must reference
-        /// it). Recognition-based, keyed on the externalClause node (the TYPEDEF/DEVLOG-734 drop-proof lesson: a
-        /// bound-arm gate would lose the 0900 whenever RegisterTypeDecl rejects the typedef). Fires once per written
-        /// strong-external-typedef entry.</summary>
+        /// <summary>An EXTERNAL type declaration (ISO §2023:13.18.22.3 SR1 "in level 1 type declarations"; §2023:13.18.58.3 SR3) —
+        /// a COBOL-2023 introduction, strong or weak alike (kb/Work PB5710). §2002:13.14.2 SR5 and §2014:13.16.2 SR5 both read
+        /// "The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES, TYPEDEF, or BASED
+        /// clause", so EXTERNAL and TYPEDEF in one entry is refused below 2023, whether or not the TYPEDEF is STRONG; 2023's
+        /// §2023:13.16.3 SR5 drops TYPEDEF from that list and §2023:13.18.22.3 SR1 admits the type declaration. The strong
+        /// form is additionally a 2023 novelty by Annex E.3.3 item 20 (E.2 item 10: "previously external items could not be
+        /// strongly typed"), but the weak form was never valid in 2002 (the former reading took the 2023 sentence of
+        /// §2023:13.18.58.3 SR3 for a 2002 rule). Gate on the CO-OCCURRENCE of the EXTERNAL clause with a TYPEDEF clause on
+        /// ONE dataDescriptionEntry. Recognition-based, keyed on the externalClause node (the TYPEDEF/DEVLOG-734 drop-proof
+        /// lesson: a bound-arm gate would lose the 0900 whenever RegisterTypeDecl rejects the typedef). Fires once per
+        /// written external type declaration.</summary>
         public override object? VisitExternalClause(CobolParserCore.ExternalClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx) && EntryHasStrongTypedef(ctx))
-                _p.Check(Constructs.ExternalTypeDeclaration2023, "a strongly-typed EXTERNAL type declaration");
+            if (InGatedDataEntry(ctx) && EntryHasTypedef(ctx))
+                _p.Check(Constructs.ExternalTypeDeclaration2023, "an EXTERNAL type declaration");
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>Whether the dataDescriptionEntry enclosing <paramref name="ctx"/> also carries a <c>TYPEDEF STRONG</c>
-        /// clause — i.e. <paramref name="ctx"/> (an externalClause) sits on a STRONGLY-TYPED type DECLARATION (the 2023
-        /// combination, E.3 item 10), not a plain external data item nor a weak (COBOL-2002) external type declaration.
-        /// externalClause and typedefClause are both <c>dataDescriptionClause</c> alternatives under the entry's
-        /// <c>dataDescriptionClauses</c> list, so the sibling scan is over that list; <c>typedefClause.STRONG()</c> is
-        /// the STRONG phrase (the same test <c>DataBinder</c> uses at its typedef bind, §2023:13.18.58.2).</summary>
-        private static bool EntryHasStrongTypedef(Antlr4.Runtime.RuleContext ctx) =>
-            EntryHasClause(ctx, c => c.typedefClause()?.STRONG() is not null);
+        /// <summary>Whether the dataDescriptionEntry enclosing <paramref name="ctx"/> also carries a <c>TYPEDEF</c> clause
+        /// (STRONG or not) — i.e. <paramref name="ctx"/> (an externalClause) sits on a type DECLARATION, not a plain
+        /// external data item. externalClause and typedefClause are both <c>dataDescriptionClause</c> alternatives under the
+        /// entry's <c>dataDescriptionClauses</c> list, so the sibling scan is over that list.</summary>
+        private static bool EntryHasTypedef(Antlr4.Runtime.RuleContext ctx) =>
+            EntryHasClause(ctx, c => c.typedefClause() is not null);
 
         /// <summary>Whether the data description entry being walked is part of the description or redefinition of an
         /// external data record (F.2 item 145's third subject). ⛔ THE RECORD, NOT THE ENTRY (kb/Work PB5072):
@@ -1681,7 +1844,7 @@ internal sealed class VersionConformancePass
         /// <summary>For each level-01 record name seen so far in <see cref="_recordSection"/>, whether its nearest
         /// description is external: a level-01 REDEFINES names a record of its own section, and that record decides
         /// (§1985:VI.5.15.3 SR4's "redefinition").</summary>
-        private readonly Dictionary<string, bool> _level01External = new(CobolNames.Comparer);
+        private readonly Dictionary<CobolName, bool> _level01External = [];
 
         public override object? VisitDataDescriptionEntry(CobolParserCore.DataDescriptionEntryContext ctx)
         {
@@ -1698,9 +1861,10 @@ internal sealed class VersionConformancePass
                     || (level == 1
                         && ctx.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause()
                             ?.Select(c => c.redefinesClause()).FirstOrDefault(r => r is not null)
-                            ?.dataReference().cobolWord()?.GetText() is { } redefined
-                        && _level01External.TryGetValue(redefined, out bool external) && external);
-                if (level == 1 && ctx.dataName()?.GetText() is { } name)
+                            ?.dataReference().cobolWord() is { } redefined
+                        && NameKeys.WordOf(redefined) is { } redefinedKey
+                        && _level01External.TryGetValue(redefinedKey, out bool external) && external);
+                if (level == 1 && ctx.dataName() is { } dataName && NameKeys.WordOf(dataName) is { } name)
                     _level01External[name] = HasClause(ctx, c => c.externalClause() is not null);
             }
             return base.VisitDataDescriptionEntry(ctx);
@@ -1802,7 +1966,7 @@ internal sealed class VersionConformancePass
         }
 
         /// <summary>The CONTROL HEADING / CONTROL FOOTING operand of the TYPE clause (ISO §2023:13.18.57.2 Format 2; kb/Work
-        /// PB5116). §1985:XIII.3.9.2 Format 1 braces it, {CONTROL HEADING | CH} {data-name-1 | FINAL}, so at COBOL-85 the
+        /// PB5116). §1985:XIII.3.20.2 (the TYPE clause, printed folio XIII-55) braces it, {CONTROL HEADING | CH} {data-name-1 | FINAL}, so at COBOL-85 the
         /// operand is required and OR PAGE does not exist (ISO/IEC 1989:2002 Annex F.2 item 87 adds it); the ON / FOR word
         /// is <see cref="VisitReportControlName"/>'s. Fires once per written form; report-section-exclusive rule.</summary>
         public override object? VisitReportGroupType(CobolParserCore.ReportGroupTypeContext ctx)
@@ -1820,7 +1984,7 @@ internal sealed class VersionConformancePass
         }
 
         /// <summary>The optional word ON or FOR before a TYPE clause's control operand (ISO §2023:13.18.57.2 Format 2):
-        /// §1985:XIII.3.9.2 Format 1 prints the operand alone (kb/Work PB5116).</summary>
+        /// §1985:XIII.3.20.2 prints the operand alone (kb/Work PB5116).</summary>
         public override object? VisitReportControlName(CobolParserCore.ReportControlNameContext ctx)
         {
             if ((ctx.ON() ?? ctx.FOR()) is { } word)
@@ -1829,7 +1993,8 @@ internal sealed class VersionConformancePass
                 _p.Check(Constructs.ReportControlOperandForms2002,
                     $"the word {word.GetText().ToUpperInvariant()} before a TYPE clause's control operand (report group description)");
             }
-            if (ctx.dataReference() is { } name) GateCobol85ControlName(name, "TYPE clause's control operand (report group description)");
+            if (ctx.dataReference() is { } name)
+                GateCobol85ControlName(name, "TYPE clause's control operand (report group description)", mayBeQualified: false);
             return base.VisitChildren(ctx);
         }
 
@@ -1837,27 +2002,43 @@ internal sealed class VersionConformancePass
         /// data-name-1 is a control name, asked by <see cref="GateCobol85ControlName"/>.</summary>
         public override object? VisitReportControlClause(CobolParserCore.ReportControlClauseContext ctx)
         {
-            foreach (var name in ctx.dataReference()) GateCobol85ControlName(name, "CONTROL clause operand (report description)");
+            foreach (var name in ctx.dataReference())
+                GateCobol85ControlName(name, "CONTROL clause operand (report description)", mayBeQualified: true);
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>⛔ THE 1985 FORM OF A CONTROL NAME, ASKED IN ONE PLACE FOR BOTH CLAUSES THAT WRITE ONE (kb/Work PB5573): the
-        /// CONTROL clause's data-name-1 and the TYPE clause's CONTROL HEADING / CONTROL FOOTING operand. §1985:III.2: a 'data-name'
-        /// "must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format",
-        /// and §1985:XIII.3.7.3 SR1 permits qualification only ("Data-name-1 may be qualified"); ISO/IEC 1989:2002 adds reference
-        /// modification to both (13.16.15.2 SR4, 13.16.55.2 SR10; §2023:13.18.16.3 SR4, §2023:13.18.57.3 SR10). So the reference
-        /// modifier is the 2002 form, read where every reference reads it (<c>ReferenceResolver.ReadWritten</c>: on the word or on
-        /// a qualifier, <c>WS-KEY OF WS-REC (1:1)</c>). A subscript is not asked: a subscripted control name is refused at every
-        /// edition (COBOL1699, COBOL0899), so a 2002 refusal beside it would name an edition that does not admit it either.
-        /// ⚖ A QUALIFIED TYPE operand stays COBOL-85: the printed folio XIII-55 is missing from our copy (kb/Work PB4952), and the
-        /// rule its reconstruction carries back, that each operand "shall be the same as one of the operands of the CONTROL clause"
-        /// (§2002:13.16.55.2 SR10), asks for the spelling SR1 permits there, qualifiers included; refusing it would leave a control
-        /// name that needs qualification to be unique with no control heading or footing at all.</summary>
-        private void GateCobol85ControlName(CobolParserCore.DataReferenceContext name, string where)
+        /// <summary>⛔ THE 1985 FORM OF A CONTROL NAME, ASKED IN ONE PLACE FOR EVERY CLAUSE THAT WRITES ONE (kb/Work PB5573,
+        /// PB5910): the CONTROL clause's data-name-1, the TYPE clause's CONTROL HEADING / CONTROL FOOTING operand and the SUM
+        /// clause's RESET ON operand. §1985:III.2: a 'data-name' "must not be reference-modified, subscripted, or qualified unless
+        /// specifically permitted by the rules of the format". The CONTROL clause permits qualification (§1985:XIII.3.7.3 SR1,
+        /// "Data-name-1 may be qualified"); the printed TYPE clause (folio XIII-55) permits nothing, its §1985:XIII.3.20.3 SR4
+        /// asking only that the operand "must be specified in the CONTROL clause of the corresponding report description entry",
+        /// and neither does the SUM clause (§1985:XIII.3.19.3 SR4: "Data-name-2 must be one of the data-names specified in the
+        /// CONTROL clause for this report"), so <paramref name="mayBeQualified"/> is the clause's answer. ISO/IEC 1989:2002 adds
+        /// reference modification to all three (13.16.15.2 SR4, 13.16.55.2 SR10, 13.16.52.2 SR7) and qualification to the TYPE
+        /// and RESET operands (13.16.55.2 SR10, 13.16.52.2 SR7; §2023:13.18.57.3 SR10 and §2023:13.18.54.3 SR8 the same). So the
+        /// reference modifier and a qualifier where the clause permits none are 2002 forms, read where every reference reads them
+        /// (<c>ReferenceResolver.ReadWritten</c>: a modifier on the word or on a qualifier, <c>WS-KEY OF WS-REC (1:1)</c>). A
+        /// subscript is not asked: a subscripted control name is refused at every edition (COBOL1699, COBOL0899), so a 2002
+        /// refusal beside it would name an edition that does not admit it either.</summary>
+        private void GateCobol85ControlName(CobolParserCore.DataReferenceContext name, string where, bool mayBeQualified)
         {
-            if (!ReferenceResolver.ReadWritten(name).IsReferenceModified) return;
+            var written = ReferenceResolver.ReadWritten(name);
             using var _ = Sink.At(name);
-            _p.Check(Constructs.ReportControlReferenceModification2002, $"the reference-modified {where} {WrittenSource.Of(name)}");
+            if (written.IsReferenceModified)
+                _p.Check(Constructs.ReportControlReferenceModification2002, $"the reference-modified {where} {WrittenSource.Of(name)}");
+            if (!mayBeQualified && written.Qualifiers.Count > 0)
+                _p.Check(Constructs.ReportControlNameQualification2002, $"the qualified {where} {WrittenSource.Of(name)}");
+        }
+
+        /// <summary>The RESET ON operand of the SUM clause (§1985:XIII.3.19.2 data-name-2; kb/Work PB5910), a control name asked
+        /// by <see cref="GateCobol85ControlName"/> with no qualification permitted (§1985:XIII.3.19.3 SR4 gives none). RESET ON
+        /// FINAL names no data item and is not asked.</summary>
+        public override object? VisitReportSumReset(CobolParserCore.ReportSumResetContext ctx)
+        {
+            if (ctx.dataReference() is { } name)
+                GateCobol85ControlName(name, "SUM clause's RESET operand (report group description)", mayBeQualified: false);
+            return base.VisitChildren(ctx);
         }
 
         /// <summary>The '+' symbol for PLUS in a relative LINE or NEXT GROUP operand (ISO §2023:13.18.35.3 SR1, §2023:13.18.37.3
@@ -2093,7 +2274,7 @@ internal sealed class VersionConformancePass
         public override object? VisitSharingClause(CobolParserCore.SharingClauseContext ctx)
         { _p.Check(Constructs.FileSharingClause2002, "the SHARING clause"); return base.VisitChildren(ctx); }
 
-        /// <summary>The SELECT … LOCK MODE clause (ISO §2023:12.4.5.9) — a COBOL-2002 introduction. The §2023:12.4.5.9 SR2
+        /// <summary>The SELECT … LOCK MODE clause (ISO §2023:12.4.5.9) — a COBOL-2002 introduction. The §2023:12.4.5.9.3 SR2
         /// (WITH LOCK ON MULTIPLE RECORDS vs sequential) validation stays in the binder; this arm only names the edition.</summary>
         public override object? VisitLockModeClause(CobolParserCore.LockModeClauseContext ctx)
         { _p.Check(Constructs.LockModeClause2002, "the LOCK MODE clause"); return base.VisitChildren(ctx); }
@@ -2104,14 +2285,14 @@ internal sealed class VersionConformancePass
         public override object? VisitFileCollatingSequenceClause(CobolParserCore.FileCollatingSequenceClauseContext ctx)
         { _p.Check(Constructs.FileCollatingClause2002, "the file COLLATING SEQUENCE clause"); return base.VisitChildren(ctx); }
 
-        /// <summary>The USING phrase of the ASSIGN clause (ISO §2023:12.4.5.3 GR3 b) — dynamic file assignment, §2023:9.1.21) —
+        /// <summary>The USING phrase of the ASSIGN clause (ISO §2023:12.4.5.3 GR3b — dynamic file assignment, §2023:9.1.21) —
         /// a COBOL-2002 introduction, on BOTH arms of <c>assignClause</c>: the <c>TO … USING data-name-1</c> tail and
         /// the bare <c>ASSIGN USING data-name-1</c>. One token test covers both, because USING is the only token the
         /// two arms share past ASSIGN and no other file-control rule spells it.
-        /// <para>THE EDGE IS DERIVED, NOT QUOTED (kb/Work PB746; the construct catalogue <c>assign-using-2002</c> and VCR row 7.27
-        /// carry the derivation): Annex E never names the phrase, so it predates 2023, and GnuCOBOL's per-standard
-        /// dialect files place it at 2002 (cobol85.conf <c>assign-using-variable: unconformable</c>, cobol2002.conf
-        /// <c>ok</c>). Recognition-fire on the clause, so a SELECT that also fails to bind still names its edition.</para></summary>
+        /// <para>THE EDGE IS QUOTED (kb/Work PB746, PB3965; the construct catalogue <c>assign-using-2002</c> and VCR row 7.27
+        /// carry the quotations): §1985:VII.2.3.4 GR3 associates the file with "a storage medium referenced by
+        /// implementor-name-1 or literal-1" only; §2002:12.3.4.3 GR3b adds the USING phrase, and §2002:F.2 item 119
+        /// states the change. Recognition-fire on the clause, so a SELECT that also fails to bind still names its edition.</para></summary>
         public override object? VisitAssignClause(CobolParserCore.AssignClauseContext ctx)
         {
             if (ctx.USING() is not null)
@@ -2154,7 +2335,8 @@ internal sealed class VersionConformancePass
         { _p.Check(Constructs.AlternateKeySuppressWhen2023, "the SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause"); return base.VisitChildren(ctx); }
 
         /// <summary>The SOURCE phrase of the RECORD KEY and ALTERNATE RECORD KEY clauses (ISO §2023:12.4.5.12.2 /
-        /// §2023:12.4.5.6.2) — a post-1985 form on the provisional 2002 edge (VCR row 7.36, derived). ONE arm for both
+        /// §2023:12.4.5.6.2) — a COBOL-2002 introduction, quoted: §1985:IX.2.7.2 prints <c>RECORD KEY IS data-name-1</c>
+        /// only and §2002:F.2 item 110 states the change (VCR row 7.36, kb/Work PB3965). ONE arm for both
         /// clauses: they share the one grammar rule, so neither can be gated without the other (kb/Work PB1099).</summary>
         public override object? VisitRecordKeySourcePhrase(CobolParserCore.RecordKeySourcePhraseContext ctx)
         { _p.Check(Constructs.RecordKeySource2002, "the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause"); return base.VisitChildren(ctx); }
@@ -2288,6 +2470,7 @@ internal sealed class VersionConformancePass
         {
             if (ctx.computerName() is null && ctx.objectComputerClause().Any(c => c.unrecognizedClause() is null))
                 _p.Check(Constructs.ComputerNameOptional2002, "an OBJECT-COMPUTER clause without computer-name-1");
+            GateComputerName(ctx.computerName(), "OBJECT-COMPUTER");
             GateLonePeriod(ctx, "OBJECT-COMPUTER");
             return base.VisitChildren(ctx);
         }
@@ -2301,8 +2484,32 @@ internal sealed class VersionConformancePass
         {
             if (ctx.computerName() is null && ctx.debuggingModeClause() is not null)
                 _p.Check(Constructs.ComputerNameOptional2002, "the SOURCE-COMPUTER WITH DEBUGGING MODE clause without computer-name-1");
+            GateComputerName(ctx.computerName(), "SOURCE-COMPUTER");
             GateLonePeriod(ctx, "SOURCE-COMPUTER");
             return base.VisitChildren(ctx);
+        }
+
+        /// <summary>⛔ §1985:IV.4.2.2.1.2 — AT COBOL-85 A COMPUTER-NAME IS NO IMPLEMENTOR-NAME (kb/Work PB5795; COBOL7624). "Computer-name is
+        /// a system-name." (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1), and the three types of system-name, computer-name, implementor-name and
+        /// language-name, "form disjoint sets; a given system-name may belong to one and only one of them". This implementation's
+        /// computer-names are every well-formed system-name (DOC-A.1-198) but its implementor-names, which are every name it specifies
+        /// at any position, read from the ONE registry of them (<see cref="ImplementorNameRegistry"/>, kb/Work PB5884): the SPECIAL-NAMES
+        /// device-, feature- and switch-names, the ALPHABET code-names (X3.23-1985's implementor-name-2 of the ALPHABET clause), the
+        /// ASSIGN device classes and the RECORD DELIMITER names. It specifies no language-name (§1985:VI.6.12.3 SR1: the ENTER
+        /// statement is not provided, kb/Work PB5308), so no word is refused as one. The rule is 1985's alone: §2002:8.3.1.1.2 and
+        /// §2023:8.3.2.3.1 keep the disjointness for device-name, feature-name and switch-name, and computer-name is not among them.</summary>
+        private void GateComputerName(CobolParserCore.ComputerNameContext? name, string paragraph)
+        {
+            if (_p._edition.Year >= 2002 || name is null) return;
+            string word = name.GetText();
+            if (ImplementorNameRegistry.Lookup(word) is not { } row) return;
+            using var _ = Sink.At(name);
+            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.ComputerNameIsImplementorName.Code, EditionSeverity.Error,
+                DiagnosticCatalog.ComputerNameIsImplementorName.Id,
+                $"the {paragraph} computer-name {CobolNames.UpperFold(word)} is one of this implementation's implementor-names ({row.Description})"
+                + " — §1985:IV.4.2.2.1.2: \"Within a given implementation these three types of system-names form disjoint "
+                + "sets; a given system-name may belong to one and only one of them.\"", CobolNames.UpperFold(word),
+                DiagnosticCatalog.ComputerNameIsImplementorName.IsoSection));
         }
 
         /// <summary>SPECIAL-NAMES followed by a second period and no clause (kb/Work PB5170); see <see cref="GateLonePeriod"/>.</summary>
@@ -2474,6 +2681,12 @@ internal sealed class VersionConformancePass
         public override object? VisitAlterStatement(CobolParserCore.AlterStatementContext ctx)
         { _p.Check(Constructs.AlterRemoved2002, "the ALTER statement"); return base.VisitChildren(ctx); }
 
+        /// <summary>ENTER (§1985:VI.6.12.2) — obsolete '85, REMOVED by 2002 (VCR Table 7 row 7.16), gated on recognition like ALTER (kb/Work
+        /// PB6231: the binder used to ask this gate itself). The statement is provided at no edition: <c>StatementBinder.BindEnter</c> reads
+        /// this gate's verdict and refuses the statement with COBOL7240 where the verdict is no error (at 85, and under <c>--permissive</c>).</summary>
+        public override object? VisitEnterStatement(CobolParserCore.EnterStatementContext ctx)
+        { _p.Check(Constructs.EnterRemoved2002, "the ENTER statement"); return base.VisitChildren(ctx); }
+
         /// <summary>DELETE FILE (ISO 2023 §2023:14.9.10 Format 2) — a COBOL-2023 introduction. Recognition-based so a
         /// below-2023 DELETE FILE names its edition even when the file is undeclared (the binder returns a
         /// BoundUnsupported before a BoundKeyedDeleteFile — the bound-arm dropped it, DEVLOG 724).</summary>
@@ -2585,11 +2798,6 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>END-ACCEPT (ISO §2023:14.9.1, a 2002 introduction). Mirrors the binder's <c>AcceptHasTerminator</c>
-        /// token scan EXACTLY. NOTE — a grammar gap: <c>acceptStatement</c> has no <c>END_ACCEPT</c> alternative, so
-        /// the scan finds nothing and this gate fires ZERO times today (as the bound-arm's
-        /// BoundAccept.HasEndTerminator did); kept in the correct home so it lights up if the grammar gains the
-        /// terminator.</summary>
         /// <summary>END-DISPLAY (§2023:14.9.11.2, a COBOL-2002 addition like every explicit scope terminator of the
         /// 2002 wave) — the registered end-accept twin had a gate and this had NONE, so `DISPLAY X END-DISPLAY`
         /// was silently accepted at 85 (kb/Work PB134).</summary>
@@ -2614,6 +2822,8 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
+        /// <summary>END-ACCEPT (ISO §2023:14.9.1, a 2002 introduction): <c>acceptStatement</c> admits the terminator at every
+        /// edition and this gate checks it (kb/Work PB134); and the four-digit-year temporal phrases, also 2002's.</summary>
         public override object? VisitAcceptStatement(CobolParserCore.AcceptStatementContext ctx)
         {
             for (int i = 0; i < ctx.ChildCount; i++)
@@ -2894,9 +3104,9 @@ internal sealed class VersionConformancePass
             return false;
         }
 
-        /// <summary>The OPTIONS paragraph (ISO §2023:11.9) — a 2002 introduction (the 2002 standard added it with the
-        /// ARITHMETIC clause; Annex E.2 item 21 back-derives the container from obsolete-in-2014 Standard
-        /// Arithmetic). The binder still returns <c>OptionsModel.Default</c> below 2002 (silent routing — this
+        /// <summary>The OPTIONS paragraph (ISO §2023:11.9) — a 2002 introduction (§2002:11.8.1 prints
+        /// `OPTIONS. [ arithmetic-clause ] [ entry-convention-clause ] .` and §2002:F.1 item 6 adds the reserved
+        /// word OPTIONS; kb/Work PB3965). The binder still returns <c>OptionsModel.Default</c> below 2002 (silent routing — this
         /// arm owns the diagnostic). The 2014-only clauses carry their own arms below (P10 Step 12).</summary>
         public override object? VisitOptionsParagraph(CobolParserCore.OptionsParagraphContext ctx)
         { _p.Check(Constructs.OptionsParagraph2002, "the OPTIONS paragraph"); return base.VisitChildren(ctx); }
@@ -2988,7 +3198,7 @@ internal sealed class VersionConformancePass
         }
 
         /// <summary>The LOGICAL NOT of an abbreviated relation (<c>A &gt; B AND NOT &gt;= C</c>; §1985:VI.6.3.3 GRL2.2) — the
-        /// grammar's one <c>negatedAbbreviatedRelation</c> node, which only the 85 reading produces. Its two shapes have two
+        /// grammar's one <c>negatedAbbreviatedRelation</c> node, which the superset grammar parses at every edition. Its two shapes have two
         /// edition histories, so the gate asks <see cref="NegatedAbbreviationForms.Of"/> which one it is (kb/Work PB5123,
         /// review R1-1). NOT before an IS-led simple relational operator (<c>NOT IS &gt; C</c>) stays legal in 2002, where
         /// §2002:8.8.4.2.4.3 GR2b makes it part of the operator, and leaves the format in 2014 (§2014:8.8.4.2.4.1). Every
@@ -3071,8 +3281,8 @@ internal sealed class VersionConformancePass
 
         // ── Step 14h.5: the four I/O PHRASE gates that stayed on the bound arm (kb/Work PB353) ────────────────
         // ⛔ THEY WERE CLASSIFIED "SEMANTIC" AND THEY ARE NOT. The bound arm keyed them on
-        // `BoundKeyedStart.Mode ∈ {First,Last}`, `BoundKeyedStart.Length != null`, `IBoundRead.Kind == Previous`
-        // and `IBoundRead.AdvancingOnLock` — and every one of those members is assigned from a PARSE fact alone
+        // `BoundKeyedStart.Mode ∈ {First,Last}`, `BoundKeyedStart.Length != null`, the READ nodes' `Kind == Previous`
+        // and their `AdvancingOnLock` — and every one of those members is assigned from a PARSE fact alone
         // (`st.FIRST()/st.LAST()`, `kp.startWithLength()`, `readDirection PREVIOUS`, `readAdvancingOnLock`), with
         // no file organization, access mode, USAGE or category anywhere in the decision. So the bound-tree home
         // bought no precision and cost the diagnostic on every path that bails out BEFORE the node is built.
@@ -3171,15 +3381,12 @@ internal sealed class VersionConformancePass
         /// the misnamed shape the grammar had; the REAL construct is led by the §2023:8.7.4 invocation operator
         /// <c>::</c>, which is unambiguous with everything — so a below-2002 inline invocation names the
         /// edition instead of failing as punctuation.</para>
-        /// <para>⚠ THE EDITION EDGE IS DERIVED, NOT QUOTED (the VERSION_CHANGE_REFERENCE discipline — the repo
-        /// holds no 2002 or 2014 text). Three legs: (a) §2023:A.4.10 lists exactly three OPTIONAL
-        /// object-orientation elements — CLASS-ID INHERITS repetition, INTERFACE-ID INHERITS repetition and
-        /// parametric polymorphism — and inline method invocation is NOT among them, so it is mandatory
-        /// surface of the object-orientation facility, whose every other element this compiler gates at
-        /// 2002 (CLASS-ID, INVOKE, USAGE OBJECT REFERENCE …);
-        /// (b) Annex E itemizes the 2014→2023 delta and lists no inline invocation, so it predates 2023;
-        /// (c) §2023:8.4.3.4.4 GR1 defines it in terms of the INVOKE statement, a 2002 introduction — a construct
-        /// cannot be defined by one that does not exist yet.</para></summary>
+        /// <para>THE EDITION EDGE IS QUOTED from the edition texts (kb/Work PB3965): §2002:8.4.2.4 defines the
+        /// construct ("Inline method invocation references a temporary data item returned from invocation of a
+        /// method") on an operand "of class object" (§2002:8.4.2.4.2 SR2); COBOL-85's identifier is a function-identifier
+        /// or a qualified, subscripted, reference-modified data-name (§1985:IV.4.3.8.5), over three classes of data,
+        /// "alphabetic, numeric, and alphanumeric" (§1985:IV.4.3.3 p1); and §2002:F.2 item 82 states the change:
+        /// "Support for object oriented programming has been added."</para></summary>
         public override object? VisitInlineMethodInvocation(CobolParserCore.InlineMethodInvocationContext ctx)
         {
             _p.Check(Constructs.InlineMethodInvocation2002, "an inline method invocation (the '::' operator)");
@@ -3187,9 +3394,9 @@ internal sealed class VersionConformancePass
         }
 
         /// <summary>The object-view (ISO §2023:8.4.3.5, identifier Format 5 — <c>identifier-1 AS …</c>; kb/Work PB1425), gated
-        /// on RECOGNITION like its Format-4 sibling above, and for the same three derived reasons: A.4.10's optional OO
-        /// list does not name it, Annex E's 2014→2023 delta does not list it, and it re-describes an object reference,
-        /// a 2002 introduction. The receiving superset parse (§2023:8.4.3.5.3 SR2, a <c>nonReceivableIdentifier</c> carrying
+        /// on RECOGNITION like its Format-4 sibling above, and on the same quoted edge (kb/Work PB3965): §2002:8.4.2.5
+        /// defines it on an operand "of class object" (§2002:8.4.2.5.2 SR1), COBOL-85's identifier and its three classes of
+        /// data have no such form (§1985:IV.4.3.8.5, §1985:IV.4.3.3 p1), and §2002:F.2 item 82 states the change. The receiving superset parse (§2023:8.4.3.5.3 SR2, a <c>nonReceivableIdentifier</c> carrying
         /// the AS phrase) is the same construct written where it is refused, so it is gated alike and a COBOL-85 program
         /// is told the edition.</summary>
         public override object? VisitObjectView(CobolParserCore.ObjectViewContext ctx)
@@ -3248,15 +3455,16 @@ internal sealed class VersionConformancePass
         /// operators LESS, NOT GREATER, or LESS OR EQUAL in the START statement are dependent on the capabilities of
         /// the processor"</c> OK) binds that set to READ … PREVIOUS as ONE reverse-access capability — the
         /// capability <see cref="VisitReadDirection"/> gates at 2002. The operator is folded by
-        /// <see cref="ConditionBinder.MapOperator"/>, the fold the binder gives the same START
-        /// (<c>KeyedIoBinder</c>), so "reverse" is decided once: <c>&lt;</c> and <c>&lt;=</c> are exactly GR9 b)'s
-        /// LESS / NOT GREATER / LESS OR EQUAL, and NOT LESS (<c>&gt;=</c>) stays in the COBOL-85 forward set. On
+        /// <see cref="RelationalOperators.Of"/>, the fold the binder gives the same START
+        /// (<c>KeyedIoBinder</c>), so "reverse" is decided once: <see cref="RelationalOperator.Less"/> and
+        /// <see cref="RelationalOperator.LessOrEqual"/> are exactly GR9 b)'s LESS / NOT GREATER / LESS OR EQUAL, and
+        /// NOT LESS (<see cref="RelationalOperator.GreaterOrEqual"/>) stays in the COBOL-85 forward set. On
         /// the parse arm, like its two START siblings, because the operator is a PARSE fact: an ill-organized or
         /// unbindable START still names the edition of what it wrote.</summary>
         public override object? VisitStartKeyPhrase(CobolParserCore.StartKeyPhraseContext ctx)
         {
             var op = ctx.comparisonOperator();
-            if (ConditionBinder.MapOperator(op.GetText()) is "<" or "<=")
+            if (RelationalOperators.Of(op) is RelationalOperator.Less or RelationalOperator.LessOrEqual)
                 _p.Check(Constructs.StartReverseOperators2002,
                     "START … KEY " + string.Join(" ", op.children.Select(t => t.GetText())));
             return base.VisitChildren(ctx);
@@ -3280,7 +3488,7 @@ internal sealed class VersionConformancePass
         /// introduction as <see cref="VisitRecordLockPhrase"/> and <see cref="VisitReadIgnoringLock"/>, and the
         /// last of the three printed lock spellings to reach the parse arm. ⛔ Until kb/Work PB353 this ONE
         /// construct id fired from BOTH arms — two of its three spellings on recognition, this one on
-        /// <c>IBoundRead.AdvancingOnLock</c> — which is precisely the "a Check for any one construct fires from
+        /// <c>BoundRead.AdvancingOnLock</c> / <c>BoundKeyedRead.AdvancingOnLock</c> — which is precisely the "a Check for any one construct fires from
         /// EXACTLY one arm" invariant this pass documents, broken. §2023:14.9.30.3 SR6 ("None of the phrases ADVANCING,
         /// AT END, NEXT, NOT AT END, or PREVIOUS shall be specified if ACCESS MODE RANDOM is specified in the file
         /// control entry for file-name-1" — <c>cite.py --check 14.9.30.3 "ADVANCING"</c> OK) restricts WHERE the
@@ -3302,7 +3510,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>⭐ THE boolean-operator introduction gate — ONE rule, called once per GRAMMAR SITE that hosts
         /// a top-level <c>booleanExpression</c>. B-AND/B-OR/B-XOR/B-NOT are a COBOL-2002 introduction (ISO
-        /// §2023:8.7.2) and the four boolean SHIFT operators a COBOL-2023 one (§2023:8.8.2 rule 8).
+        /// §2023:8.7.2) and the four boolean SHIFT operators a COBOL-2023 one (§2023:8.8.2 GR8).
         /// <para>⚠ THE GATE IS PER-SITE, NOT PER-NODE, AND THAT IS DELIBERATE: the <c>booleanExpression</c>
         /// tiers nest through parentheses and through the relation form, so a gate hanging off the tier rule
         /// itself would fire once per nesting level and multiply the diagnostic. Passing a site's operand(s)
@@ -3337,8 +3545,13 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
+        /// <summary>PROCEDURE DIVISION USING … [BY] REFERENCE (ISO §2023:14.2.1 using-phrase) — a COBOL-2002 introduction,
+        /// the twin of <see cref="VisitUsingByValue"/>: the 1985 header is <c>PROCEDURE DIVISION [USING {data-name-1} ...]</c>
+        /// with no BY phrase (§1985:X.5.1, kb/Work PB5901). Fires on recognition of REFERENCE, once per phrase; the
+        /// node exists only when REFERENCE is written, so a plain <c>USING L1</c> never reaches it.</summary>
         public override object? VisitUsingByReference(CobolParserCore.UsingByReferenceContext ctx)
         {
+            _p.Check(Constructs.PdHeaderByReference2002, "the PROCEDURE DIVISION USING BY REFERENCE phrase");
             if (ctx.OPTIONAL() is not null)
                 _p.Check(Constructs.OmittedArguments2002, "the OPTIONAL formal parameter");
             return base.VisitChildren(ctx);
@@ -3412,7 +3625,7 @@ internal sealed class VersionConformancePass
         }
 
         /// <summary>The INLINE METHOD INVOCATION's argument — <c>boolean-expression-1</c> of §2023:8.4.3.4.2's
-        /// printed brace (kb/Work PB428), and the exact twin of the INVOKE site above: §2023:8.4.3.4.4 GR1 a) makes
+        /// printed brace (kb/Work PB428), and the exact twin of the INVOKE site above: §2023:8.4.3.4.4 GR1a makes
         /// these operands the arguments of the equivalent <c>INVOKE … USING</c>, so they owe the same boolean
         /// gates. The BooleanOperators2002 half is again unreachable (the construct is itself 2002), the SHIFT
         /// half is live — <c>O :: "M" (B1 B-SHIFT-L 2)</c> is a 2023 operator inside a 2002 construct and
@@ -3466,10 +3679,10 @@ internal sealed class VersionConformancePass
         }
 
         /// <summary>The relational operator <c>&lt;&gt;</c> — "an abbreviation for NOT EQUAL" (ISO §2023:8.7.5.2 SR11), a special
-        /// character word of §2023:8.3.2.4.2 2) — is a COBOL-2014 introduction (not-equal-operator-2014, kb/Work PB1459,
+        /// character word of §2023:8.3.2.4.2 SR2) — is a COBOL-2014 introduction (not-equal-operator-2014, kb/Work PB1459,
         /// PB3604): the COBOL-85 operators are the GREATER / LESS / EQUAL forms, their symbols and NOT, the 2002 text's
-        /// clause 8.7.5.2 ends its abbreviation rules at <c>&lt;=</c>, and Annex D.3 (2002→2014 changes) item 16 of the 2009
-        /// committee draft adds "The symbol &lt;&gt; … as an extended relational operator". The one arm that answers for
+        /// clause 8.7.5.2 ends its abbreviation rules at <c>&lt;=</c> (§2002:8.7.5.2 SR8), and §2014:E.3 item 23 adds
+        /// "The symbol &lt;&gt; … as an extended relational operator" (kb/Work PB3965). The one arm that answers for
         /// every relation condition, because <c>comparisonOperator</c> is the only rule that spells the NOTEQUAL token.
         /// One Check per operator written; the word forms (<c>NOT EQUAL TO</c>, <c>NOT =</c>) are COBOL-85 and never reach it.
         /// The body is <see cref="RelationalOperatorGate"/>, shared with the directive stage: a <c>&gt;&gt;IF</c> relation is
@@ -3555,13 +3768,13 @@ internal sealed class VersionConformancePass
             if (CobolCharacterRepertoire.LengthInCharacters(raw) > max && (_overlongWords ??= []).Add(CobolNames.Fold(raw)))
                 _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordLengthExceeded.Code,
                     EditionSeverity.Error, DiagnosticCatalog.WordLengthExceeded.Id,
-                    CobolWordRule.LengthViolation(raw, _p._edition.Year)!, "", "ISO §2023:8.3.2.1"));
+                    CobolWordRule.LengthViolation(raw, _p._edition.Year)!, "", _p._edition.Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1")));
             if (!CheckedTokenTypes.Contains(ctx.Start.Type) && !IsProvableUserWordPosition(ctx))
                 return base.VisitChildren(ctx);
             string word = CobolNames.UpperFold(ctx.Start.Text);
             // A BARE word argument of a function reference may be a §15 PHRASE WORD (FIND-STRING ANYCASE,
             // CONVERT HEX/NAT/ANUM/BYTE, MODULE-NAME CURRENT/ACTIVATING/NESTED/STACK/TOP-LEVEL, …) — a use OF
-            // the reserved word, not a user-defined-word use (§2023:8.4.3.2 SR8 + the per-function §15 argument
+            // the reserved word, not a user-defined-word use (§2023:8.4.3.2.3 SR8 + the per-function §15 argument
             // rules; the EXCEPTION-OBJECT precedent below). The position is NOT provable: only the sole-word
             // shape skips — a subscripted/qualified/compound argument is provably an operand and stays
             // funneled, and a genuine data-item collision is still caught at its DECLARATION slot. (P7
@@ -3573,13 +3786,13 @@ internal sealed class VersionConformancePass
             // carry a LADDER — six `ctx.Parent is …Context` arms (ENTRY-CONVENTION, CALL AS NESTED, the SPECIAL-NAMES
             // LOCALE clause, ALPHABET IS LOCALE, PICTURE LOCALE, CHARACTER CLASSIFICATION) and an ancestor walk over
             // SET LOCALE — each saying "this cobolWord is the general format's own keyword, not a name". A keyword
-            // standing where its format prints it is a use OF the word (ISO §2023:5.2.2 / §2023:5.2.3), outside §2023:8.3.2.1 rule 1
+            // standing where its format prints it is a use OF the word (ISO §2023:5.2.2 / §2023:5.2.3), outside §2023:8.3.2.1 SR1
             // entirely; but a list of the places that happens is exactly what forgot `SORT … WITH DUPLICATES IN ORDER`
             // for two trains (kb/Work PB704). Those keywords now parse as `formatWord` — IDENTIFIER, never cobolWord —
             // so this funnel does not meet them BY CONSTRUCTION, and the next general format that spells a keyword by
             // text needs no C# here (`FormatWordDriftTests` fails if it borrows cobolWord instead).
             // ⚠ The ladder was also WRONG in two slots: it exempted ENTRY-CONVENTION's entry-convention-name-1 and the
-            // LOCALE clause's external-locale-name-1, which are SYSTEM-NAMES (§2023:8.3.2.3.1) — and §2023:8.3.2.1 rule 1 forbids
+            // LOCALE clause's external-locale-name-1, which are SYSTEM-NAMES (§2023:8.3.2.3.1) — and §2023:8.3.2.1 SR1 forbids
             // a reserved word as a system-name exactly as it does as a user-defined word. They reach the funnel now.
             // What remains below is not position-keyed: a DECLINED construct is refused whole, by the pass that owns it.
             if (DeclinedFacilityPass.EnclosingDeclinedConstruct(ctx) is not null)
@@ -3598,7 +3811,7 @@ internal sealed class VersionConformancePass
             // every statement position is bound by rule and the funnel has nothing to add (kb/Work PB922).
             // A DECLARATION still keeps the funnel: the walk stops at the enclosing statement, and a data
             // description entry has none — which is what must reject `01 EXCEPTION-OBJECT PIC X.`
-            if (Binding.Procedure.OoBinder.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
+            if (Binding.Procedure.Verbs.OoBinder.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);
@@ -3637,7 +3850,7 @@ internal sealed class VersionConformancePass
         /// (kb/Work PB4589). The lexer's retype has already applied the directive to it: a de-reserved word is an
         /// <c>IDENTIFIER</c>, and a synonym (EQUATE literal-2, SUBSTITUTE literal-5) is its original's keyword token carrying the
         /// original's text (kb/Work PB4573), the original the synonym STANDS FOR and so is reserved with (ISO §2023:7.3.10.4 GR2,
-        /// GR4; §2023:8.3.2.1 rule 1). The suppression of a SUBSTITUTE'd original (literal-4, a user-defined word now, GR4) is the
+        /// GR4; §2023:8.3.2.1 SR1). The suppression of a SUBSTITUTE'd original (literal-4, a user-defined word now, GR4) is the
         /// right answer for the word the source writes as an <c>IDENTIFIER</c> and the wrong one for the synonym that replaced
         /// it: asking it of the original's text read <c>01 RCV</c> after <c>SUBSTITUTE "RECEIVE" BY "RCV"</c> as a user word.
         /// The view keeps the RESERVE layer (GR5), which names words the lexer may well have a token for (REMARKS, PACKED).
@@ -3652,11 +3865,8 @@ internal sealed class VersionConformancePass
             var reserved = token.Type == CobolLexer.IDENTIFIER && !IsSynonymOfAFreedWord(word, token)
                 ? _reservedWords : _reservedWords.KeywordToken;
             if (!reserved.RejectsAt(word, _p._edition.Year) || !(_flaggedWords ??= []).Add(word)) return;
-            _p._sink.Report(new EditionDiagnostic(EditionCodes.ReservedWord,
-                EditionSeverityPolicy.For(reserved.UserWordVerdictAt(word, _p._edition.Year), _p._edition),
-                "edition-reserved-word",
-                ReservedWordSet.UserWordViolationMessage(CobolKeywords.Spelling(WrittenSource.Of(token)), _cobolWords, _p._edition.Year),
-                "", "ISO §2023:8.9"));
+            _p.ReportReservedWord(reserved, word,
+                ReservedWordSet.UserWordViolationMessage(CobolKeywords.Spelling(WrittenSource.Of(token)), _cobolWords, _p._edition.Year));
         }
 
         /// <summary>True when <paramref name="token"/>, an <c>IDENTIFIER</c> whose Annex C fold is <paramref name="word"/>, is the
@@ -3679,7 +3889,10 @@ internal sealed class VersionConformancePass
         /// <c>ctx.COMMIT() is not null ? "COMMIT" : …</c> word list that had already gone stale (CRT/CURSOR).
         /// Every alternative of the rule is a SINGLE token, so the subrule's own text IS the word.</para>
         /// <para>FILLER is deliberately NOT reached: it is a separate <c>dataName</c> alternative, and not a
-        /// user-defined word at all.</para></summary>
+        /// user-defined word at all.</para>
+        /// <para>The one SYSTEM-NAME slot that offers the rule, <c>computerName</c> (kb/Work PB5804), takes it only where §2023:8.9
+        /// leaves the word free (<c>gatedWordFreeHere</c>), so it never reaches this arm; §2023:8.3.2.1 SR1 bars a reserved word
+        /// from a system-name too, so the arm would be right there as well.</para></summary>
         public override object? VisitReservedGatedWord(CobolParserCore.ReservedGatedWordContext ctx)
         {
             FlagReservedUserWord(CobolNames.UpperFold(ctx.GetText()), ctx.Start);
