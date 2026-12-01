@@ -164,7 +164,7 @@ internal static class AdmittedKinds
         // position is named above. statementOpenAtAPeriod is the statement the parser is inside when the token is the period (null
         // for any other token, and where no statement is open), so a period ending a data entry or a header says nothing here.
         bool aPeriodEndsAnOperandList = token.Type == CobolLexer.DOT && statementOpenAtAPeriod is not null;
-        if (!named.Statement && (CobolErrorStrategy.IsReservedWord(token) || aPeriodEndsAnOperandList)
+        if (!named.Statement && (CobolKeywordTokens.IsReservedWord(token) || aPeriodEndsAnOperandList)
             && (takesAWord || named.Literals.Count > 0))
         {
             // ⛔ THE GROUPING '(' OPENS AN ARITHMETIC OPERAND (kb/Work PB6119; GROUPING-PAREN-ONLY: the plain LPAREN is meant). Where the period stands in an operand list, a '(' the
