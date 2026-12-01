@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.6-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5853b.txt,
       *>    expected: pb5853_unpaged_report_heading_line_zero_85.exp}
       *>---
@@ -31,6 +30,7 @@
        FD  PRTF REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  W-LC PIC 9(3).
+       01  W-LC-E PIC ZZ9.
        REPORT SECTION.
        RD  R1.
        01  RH1 TYPE REPORT HEADING.
@@ -45,7 +45,8 @@
            INITIATE R1.
            GENERATE D1.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "LC1 " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC1 " W-LC-E.
            TERMINATE R1.
            CLOSE PRTF.
            STOP RUN.

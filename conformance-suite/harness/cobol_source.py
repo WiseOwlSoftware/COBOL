@@ -887,12 +887,14 @@ class _Tree:
         self.usage: list[str | None] = [None] * n
         self.sign: list[str | None] = [None] * n
         self.sign_position: list[str | None] = [None] * n
+        self.is_global = [False] * n
         self.synchronized = [False] * n
         for i, e in enumerate(entries):  # a parent precedes its items
             p = self.parent[i]
             self.usage[i] = e.group_usage or e.usage or (self.usage[p] if p is not None else None)
             self.sign[i] = e.sign or (self.sign[p] if p is not None else None)
             self.sign_position[i] = e.sign_position or (self.sign_position[p] if p is not None else None)
+            self.is_global[i] = e.is_global or (p is not None and self.is_global[p])  # a GLOBAL group makes its items global
             self.synchronized[i] = e.synchronized or (p is not None and self.synchronized[p])
         self.storage = [self._own_storage(i) for i in range(n)]
         for i in range(n - 1, -1, -1):  # an item follows its group
@@ -1127,7 +1129,7 @@ def editable_items(tokens: list[Token]) -> dict[str, EditableItem | None]:
         pic = edited_picture(e.picture, tree.sign[i], tree.sign_position[i])
         if pic is None or (e.blank_when_zero and pic == "X"):
             continue
-        note(e.name, EditableItem(pic + (" BLANK WHEN ZERO" if e.blank_when_zero else ""), e.is_global))
+        note(e.name, EditableItem(pic + (" BLANK WHEN ZERO" if e.blank_when_zero else ""), tree.is_global[i]))
     for i, e in enumerate(tree.entries):
         if e.level == 66 and e.rename_thru is None:
             target = tree._renamed(i, e.rename_from)
@@ -1224,9 +1226,45 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
             every.setdefault(name, set()).update(found)
     issues: list[DisplayIssue] = []
     for unit, classes in zip(units, own):
+        symbolic = symbolic_characters(unit.environment)
         issues.extend(_unit_display_issues(
-            unit.procedure, lambda name, c=classes: c.get(name) or every.get(name) or SPECIAL_REGISTERS.get(name)))
+            unit.procedure, lambda name, c=classes, y=symbolic: c.get(name) or every.get(name) or (
+                {SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name))))
     return issues
+
+
+#: A symbolic-character: a figurative constant for "the character whose ordinal position in the native character set is
+#: specified by integer-1" (§1985:VI.4.5.4 GR8), so the character DISPLAY shows is the implementor's.
+SYMBOLIC_CLASS = "symbolic-character (the native character set is the implementor's, §1985:VI.4.5.4 GR8)"
+
+
+def symbolic_characters(environment: list[Token]) -> set[str]:
+    """The symbolic-characters a unit's SPECIAL-NAMES paragraph defines: in each `SYMBOLIC CHARACTERS` clause the names
+    before IS or ARE (§1985:VI.4.5.2 format), each group followed by its integers and an optional IN phrase."""
+    names: set[str] = set()
+    n = len(environment)
+    for start in range(n - 1):
+        if not (environment[start].upper == "SYMBOLIC" and environment[start + 1].upper == "CHARACTERS"):
+            continue
+        i = start + 2
+        while i < n and environment[i].kind != PERIOD:
+            group: list[str] = []
+            while i < n and environment[i].kind == WORD and environment[i].upper not in ("IS", "ARE"):
+                group.append(environment[i].upper)
+                i += 1
+            if not (i < n and environment[i].upper in ("IS", "ARE")) or _SPECIAL_NAMES_CLAUSES & set(group):
+                break
+            names.update(group)
+            i += 1
+            while i < n and environment[i].kind == NUMBER:
+                i += 1
+            if i + 1 < n and environment[i].upper == "IN":
+                i += 2
+    return names
+
+
+#: The words that begin another SPECIAL-NAMES clause, so a name group holding one is no symbolic-character group.
+_SPECIAL_NAMES_CLAUSES = frozenset({"CLASS", "ALPHABET", "CURRENCY", "DECIMAL-POINT", "SYMBOLIC", "ON", "OFF"})
 
 
 #: The functions whose returned value is alphanumeric whatever their arguments (§2023:15.15 CHAR function, 15.21

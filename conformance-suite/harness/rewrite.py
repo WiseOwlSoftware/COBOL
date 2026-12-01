@@ -84,6 +84,11 @@ def numeric_items(lines: list[str]) -> dict[str, cobol.EditableItem | None]:
 LINAGE = re.compile(r"\bFD\s+(" + NAME + r")\b[^.]*?\bLINAGE\s+(?:IS\s+)?(\d+|" + NAME + r")\b", re.I | re.S)
 
 
+#: The special registers a program names without declaring that a numeric-edited item shows as they show themselves:
+#: DEBUG-SUB-1, -2 and -3 are "S9999 SIGN IS LEADING SEPARATE CHARACTER" (§1985:XV.3.2.4 GR10).
+SPECIAL_REGISTERS = {f"DEBUG-SUB-{n}": cobol.EditableItem("+9999", False) for n in (1, 2, 3)}
+
+
 class Numerics:
     """The numeric names of one source unit and the edited item each reference needs: its declared numeric display items,
     the GLOBAL items of the units before it (`outer`) it does not declare itself, and the special register
@@ -92,7 +97,7 @@ class Numerics:
     LINAGE clause when it is not qualified."""
 
     def __init__(self, lines: list[str], outer: dict[str, cobol.EditableItem | None]) -> None:
-        self.items = {**outer, **numeric_items(lines)}
+        self.items = {**SPECIAL_REGISTERS, **outer, **numeric_items(lines)}
         body = "\n".join(_body(x) for x in lines if _code(x))
         self.linage: dict[str, cobol.EditableItem | None] = {}
         for file_name, size in LINAGE.findall(body):
@@ -380,7 +385,7 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, str | None]:
         new = rewrite(text)
     except Skip as e:
         return f"SKIP {path.name}: {e}", None, None
-    declared = re.findall(r"^(?:      )?\*> (stdin|output-file|servers|build): ", text, re.M)
+    declared = re.findall(r"^(?:      )?\*> (stdin|servers|build): ", text, re.M)
     if declared:  # the probe runner feeds no input and collects no file: a run here would prove nothing
         return f"SKIP {path.name}: declares {declared[0]}, which the probe run does not supply", None, None
     beside = []

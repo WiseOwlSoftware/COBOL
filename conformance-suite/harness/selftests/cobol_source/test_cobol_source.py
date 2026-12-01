@@ -115,6 +115,18 @@ def case_sum_counter_has_an_operational_sign(expect):
            [i.why for i in T.display_issues(toks)] == ["a data item of class numeric (signed, its operational sign not separate)"])
 
 
+def case_symbolic_characters_are_the_implementors(expect):
+    env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+           "           SYMBOLIC CHARACTERS S1 S2 ARE 1 2 IN AL2 S3 IS 66", "           CLASS C1 IS 'A'.", ]
+    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X."]
+    got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *env, "       DATA DIVISION.", *data,
+                "       PROCEDURE DIVISION.", "           DISPLAY S1 S3 W C1.")
+    expect.equal("each symbolic-character is named, a CLASS name after them is not", sorted(
+        T.symbolic_characters([t for u in T.source_units(got) for t in u.environment])), ["S1", "S2", "S3"])
+    expect.equal("a DISPLAY of one is refused as a symbolic-character, not as unclassifiable",
+                 [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
