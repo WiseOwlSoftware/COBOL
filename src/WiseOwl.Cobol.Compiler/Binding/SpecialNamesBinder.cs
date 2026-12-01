@@ -151,9 +151,9 @@ public sealed partial class SpecialNamesBinder
             // DECIMAL-POINT IS COMMA" would be false about the cause. Under UNDEFINE the clause is not available in the
             // group whatever word follows IS (GR3); under SUBSTITUTE literal-5 "shall be used in any syntax where" COMMA "is
             // documented as required" (GR4), so the clause is available and written with literal-5. The sentence is the ONE
-            // CobolWordsOp builds for a withdrawn word (kb/Work PB4573).
-            Edition.Error(DiagnosticCatalog.DecimalPointFormInvalid, $"DECIMAL-POINT IS {written}: {withdrawn.Withdrew("COMMA")}; "
-                + withdrawn.WithdrawnSyntax("the DECIMAL-POINT IS COMMA clause", "COMMA"));
+            // WithdrawnWordNote builds for a withdrawn word (kb/Work PB4573, PB6422).
+            Edition.Error(DiagnosticCatalog.DecimalPointFormInvalid, $"DECIMAL-POINT IS {written}: "
+                + WithdrawnWordNote.OfSyntax(withdrawn, "the DECIMAL-POINT IS COMMA clause", "COMMA"));
         else
             Edition.Error(DiagnosticCatalog.DecimalPointFormInvalid, $"DECIMAL-POINT IS {written}: the only form is "
                 + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.2", "§2023:12.3.7.2", "§2002:12.2.6.1", "§2014:12.3.6.1")})");
