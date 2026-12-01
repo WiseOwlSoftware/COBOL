@@ -685,7 +685,7 @@ internal sealed class PagedFile
             if (TransactionRetirement.Of(this, promoted, promoted.Committing, restoring is null ? null : restoring.Restore,
                     out retirement) != StoreStatus.Ok)
             {
-                foreach (var (tree, _) in restoring?.Edited ?? []) tree.Discard();
+                if (restoring is not null) StatementLanding.Discard(restoring.Edited);
                 return StoreStatus.PermanentError;
             }
         }
@@ -717,7 +717,7 @@ internal sealed class PagedFile
             return StoreStatus.PermanentError;
         }
         var s = new PageStatement(this, claim, ledger, free, reservation, promoted);
-        if (restoring is not null && FlushRestored(restoring, s) != StoreStatus.Ok
+        if (restoring is not null && StatementLanding.Flush(restoring.Edited, s) != StoreStatus.Ok
             || retirement is not null && retirement.Flush(s) != StoreStatus.Ok)
         {
             foreach (var tree in transactionTrees) tree.Discard();
@@ -739,18 +739,6 @@ internal sealed class PagedFile
         SetState(retired, ledger);
         _lastSeen = retired.Generation;
         _promotionPending = false;
-        return StoreStatus.Ok;
-    }
-
-    /// <summary>Flush the data trees a rollback restored through <paramref name="s"/> and set their meta roots.</summary>
-    internal static StoreStatus FlushRestored(IRestoringTrees restoring, PageStatement s)
-    {
-        foreach (var (tree, root) in restoring.Edited)
-        {
-            if (tree.Flush(s, out var pointer) is var flushed && flushed != StoreStatus.Ok) return flushed;
-            if (root == IRestoringTrees.PrimeRoot) s.SetPrimeRoot(pointer);
-            else s.SetAlternateRoot(root, pointer);
-        }
         return StoreStatus.Ok;
     }
 
@@ -1118,14 +1106,18 @@ internal sealed class PageStatement : IPageSink
         if (!Refused) PagedFile.Supersede(Ledger, pointer);
     }
 
-    /// <summary>The prime (relative: record-number) tree's new root.</summary>
-    public void SetPrimeRoot(PagePointer root) => _meta = _meta with { PrimeRoot = root };
-
-    /// <summary>Alternate key <paramref name="alternate"/>'s tree's new root.</summary>
-    public void SetAlternateRoot(int alternate, PagePointer root)
+    /// <summary>⛔ A data tree's new root, by its <see cref="TreeChange.Root"/> code (kb/Work PB6611): the prime (relative:
+    /// record-number) tree's for <see cref="TreeChange.PrimeRoot"/>, else alternate key <paramref name="root"/>'s tree's. The
+    /// one reader of the code.</summary>
+    public void SetRoot(int root, PagePointer pointer)
     {
+        if (root == TreeChange.PrimeRoot)
+        {
+            _meta = _meta with { PrimeRoot = pointer };
+            return;
+        }
         var roots = _meta.AlternateRoots.ToArray();
-        roots[alternate] = root;
+        roots[root] = pointer;
         _meta = _meta with { AlternateRoots = roots };
     }
 
