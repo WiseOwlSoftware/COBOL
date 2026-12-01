@@ -131,7 +131,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// externalized name the run unit already holds, else every one of its nodes registered.</summary>
     private void Commit(string registrar, List<ProgramNode> staged)
     {
-        // ISO §2023:8.3.2.2 2): "Within a run unit, all instances of a given name that is externalized to the operating
+        // ISO §2023:8.3.2.2 GRL2.2: "Within a run unit, all instances of a given name that is externalized to the operating
         // environment shall identify the same kind of entity or item", and two source elements naming one externalized
         // name "refer to the same instance". A second module defining an outermost program or function under a name
         // another module already registered (as a program or as a function) is a second definition of that one
@@ -146,11 +146,11 @@ internal sealed class ProgramCatalog(RunUnit owner)
                     $"module {registrar} cannot run in this run unit: its {(n.IsFunction ? "function" : "program")} "
                     + $"'{n.CallName}' is already registered, as a {(existing.IsFunction ? "function" : "program")}, by "
                     + $"module {existing.Module}, and an externalized name identifies one instance in a run unit "
-                    + "(ISO §2023:8.3.2.2 2; §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)",
+                    + "(ISO §2023:8.3.2.2 GRL2.2; §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)",
                     "EC-PROGRAM-NOT-FOUND");
             if (!names.Add(n.CallName))
                 throw new InvalidOperationException(
-                    $"module {registrar} registers the externalized name '{n.CallName}' twice: one name identifies one instance in a run unit (ISO §2023:8.3.2.2 2)");
+                    $"module {registrar} registers the externalized name '{n.CallName}' twice: one name identifies one instance in a run unit (ISO §2023:8.3.2.2 GRL2.2");
         }
         // Once no outermost name repeats, no path does (OutermostPath roots each at its unique externalized name), so a
         // repeated path is a module whose registrar did not form its paths through OutermostPath / ContainedPath: LOUD,
