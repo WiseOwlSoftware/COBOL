@@ -123,7 +123,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
             if (!_withdrawnNoted.Add(op)) return;
             string word = CobolKeywords.Spelling(written);
             diagnostics.ReportWarning(DiagnosticCatalog.WordWithdrawnBeforeSyntaxError.Code,
-                $"{op.Withdrew(word)}: '{written}' is a user-defined word in this compilation group, and syntax that requires the "
+                $"{WithdrawnWordNote.Cause(op, word)}: '{written}' is a user-defined word in this compilation group, and syntax that requires the "
                 + $"word {word} is not available in it. The syntax error at {errorAt} may be this.",
                 lineMap?.Locate(op.At.Line, op.At.Column, sourcePath) ?? new SourceOrigin(sourcePath, op.At.Line).ToLocation(op.At.Column),
                 TextSpan.Empty);
