@@ -118,6 +118,47 @@ internal readonly struct CobolBig
         return (negative, mantissa >> trailing, exponent + trailing);
     }
 
+    /// <summary>⛔ THE EXACT VALUE OF A FINITE BINARY64 AT A DECIMAL SCALE (kb/Work PB623, PB6554), as a signed numerator over a
+    /// POSITIVE denominator: <c>v·10^scale = ±mantissa·5^scale·2^(exponent+scale)</c> from <see cref="SplitBinary64"/>, with a
+    /// negative scale's 5^|scale| and a negative exponent+scale's 2^|exponent+scale| joining the denominator. The mantissa is odd,
+    /// so the ratio is in lowest terms as to 2 and "the denominator is 1" is exactly "the value has no digits past this scale".
+    /// The binary64 lane's landing rounds this ratio (<see cref="TryLandBinary64"/>) and keeps its low-order digits
+    /// (<see cref="LowOrderDigitsOfBinary64"/>); until PB6554 <c>CobolFloat</c> kept its own decomposition and this arithmetic
+    /// outside the one file the value model's BigInteger ban exempts.</summary>
+    private static BigInteger Binary64AtScale(double v, int scale, CobolRounding mode)
+    {
+        var (negative, mantissa, exponent) = SplitBinary64(v);
+        BigInteger num = negative ? -mantissa : mantissa, den = BigInteger.One;
+        if (scale >= 0) num *= BigInteger.Pow(5, scale); else den = BigInteger.Pow(5, -scale);
+        int e2 = exponent + scale;
+        if (e2 >= 0) num <<= e2; else den <<= -e2;
+        // The quotient rounds through the ONE CobolNum.RoundDiv kernel (its divisor is positive by construction).
+        return den.IsOne ? num : CobolNum.RoundDiv(num, den, mode);
+    }
+
+    /// <summary>A finite binary64's exact value at <paramref name="scale"/> fraction digits, rounded per <paramref name="mode"/>
+    /// (<see cref="Binary64AtScale"/>), landed in <paramref name="landed"/> when the <see cref="Int128"/> carrier holds it; false
+    /// otherwise, and the caller applies its own landing form. The cold arm of <c>CobolFloat.TryExactScaled</c>, whose native
+    /// arm answers every PICTURE-shaped scale inside the carrier. ROUNDING MODE PROHIBITED raises
+    /// <see cref="CobolSizeError.ProhibitedInexact"/> from the rounding decision when the ratio does not divide.</summary>
+    internal static bool TryLandBinary64(double v, int scale, CobolRounding mode, out Int128 landed)
+    {
+        BigInteger exact = Binary64AtScale(v, scale, mode);
+        bool fits = exact >= (BigInteger)Int128.MinValue && exact <= (BigInteger)Int128.MaxValue;
+        landed = fits ? (Int128)exact : Int128.Zero;
+        return fits;
+    }
+
+    /// <summary>The 38 LOW-ORDER digits, sign kept, of a finite binary64's EXACT value at <paramref name="scale"/> fraction digits,
+    /// rounded per <paramref name="mode"/> (kb/Work PB77) — the digits a truncating landing keeps of a value the Int128 carrier
+    /// cannot hold (the receiver's own store then keeps ITS low-order digits of these, so the composition is exact whenever the
+    /// receiver's digit positions fit under 38 minus the landing's excess scale — which <c>ReceiverContext.WorkingScale</c>'s cap
+    /// guarantees). It is <see cref="Binary64AtScale"/>, the same exact expansion the in-carrier landing uses, taken modulo
+    /// 10^38, so "past the carrier" changes only WHICH digits survive, never WHAT the value is. Its callers guard non-finite
+    /// before calling.</summary>
+    internal static Int128 LowOrderDigitsOfBinary64(double v, int scale, CobolRounding mode) =>
+        (Int128)(Binary64AtScale(v, scale, mode) % Pow10(38));        // sign-preserving remainder — the low-order digits
+
     /// <summary>The value on the 256-bit form at its own scale when its integer fits, else false (the form this struct exists for).</summary>
     internal bool TryToWide(out CobolWide wide)
     {
