@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -594,7 +593,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         var records = file.WrittenRecords.ToList();
         if (records.Count < 2) return null;
         int index = records.IndexOf(Root(record.Item));
-        return index < 0 ? null : index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return index < 0 ? null : index.ToString();
     }
 
     private static DataItem Root(DataItem item)
@@ -666,7 +665,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private string LinageOpExpr(LinageOperand? op, string absent)
     {
         if (op is null) return absent;
-        if (op.Literal is { } lit) return lit.ToString(CultureInfo.InvariantCulture);
+        if (op.Literal is { } lit) return lit.ToString();
         if (op.Item is { } item && places.Of(item) is { } p)
             // The integer landing (a P-scaled or unsigned-wide item by VALUE), then the ONE saturating narrowing
             // (kb/Work PB1033) — a bare `(int)` wrapped a 10-digit LINAGE value back into a small page.
@@ -1067,7 +1066,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private static string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
         dependingArg ?? (rw.File.RecordSizeVaries ? "-1"
             : (FileModel.IsVariableLengthRecord(rw.Record.Item) ? FileModel.MaxRecordSize(rw.Record.Item)
-                : RecordLayout.PhysicalWidth(rw.Record.Item)).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                : RecordLayout.PhysicalWidth(rw.Record.Item)).ToString());
 
     /// <summary>After a SUCCESSFUL read of a RECORD VARYING … DEPENDING file, store the just-read record's length
     /// into the DEPENDING item (ISO §2023:13.18.43.4 GR15; GR12 — an unsuccessful READ leaves it unchanged, so the call

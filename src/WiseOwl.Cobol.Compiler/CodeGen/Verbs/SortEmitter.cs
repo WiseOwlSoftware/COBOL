@@ -1001,7 +1001,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // storage moves — and a dynamic-capacity level's current capacity (§2023:8.5.1.9), which the binder checked it can
         // address.
         string LevelCount(DataItem level, Position element, List<Position> inner) =>
-            level.Occurs is { } fixedCount ? fixedCount.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            level.Occurs is { } fixedCount ? fixedCount.ToString()
             : $"(int)({PlaceRenderer.OccurrenceCount(places.CurrentOccurrenceCount(level, [.. shared.OuterIndexExprs, element, .. inner])
                 ?? throw new InvalidOperationException(
                     $"SORT table '{ts.Table.CobolName}': no current capacity for '{level.CobolName}' — the binder checked it (kb/Work PB1951)"))})";

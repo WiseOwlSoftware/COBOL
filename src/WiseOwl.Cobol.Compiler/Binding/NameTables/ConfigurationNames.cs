@@ -33,7 +33,7 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     private readonly ConfigurationClassNames<AlphabetDef> _alphabets = new();
 
     /// <summary>NATIONAL alphabet-names (§2023:12.3.7.4 GR7, Table 6).</summary>
-    private readonly ConfigurationClassNames<NationalAlphabetDef> _nationalAlphabets = new();
+    private readonly ConfigurationClassNames<AlphabetDef> _nationalAlphabets = new();
 
     /// <summary>SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11).</summary>
     private readonly ConfigurationClassNames<SymbolicCharacterName> _symbolicCharacters = new();
@@ -65,7 +65,7 @@ internal sealed class ConfigurationNames(ElementEntries entries)
 
     internal (AlphabetDef? Symbol, SymbolId Id) AlphabetNamed(CobolName key) => Answer(_alphabets.DeclarationOf(key));
 
-    internal (NationalAlphabetDef? Symbol, SymbolId Id) NationalAlphabetNamed(CobolName key) => Answer(_nationalAlphabets.DeclarationOf(key));
+    internal (AlphabetDef? Symbol, SymbolId Id) NationalAlphabetNamed(CobolName key) => Answer(_nationalAlphabets.DeclarationOf(key));
 
     internal (SymbolicCharacterName? Symbol, SymbolId Id) SymbolicCharacterNamed(CobolName key) => Answer(_symbolicCharacters.DeclarationOf(key));
 
@@ -108,13 +108,11 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     internal void Declare(Antlr4.Runtime.IToken classWord, UserClassDef members) =>
         _userClasses.TryAdd(NameKeys.Key(classWord.Text), EnterConfiguration(NameClass.ClassName, classWord, members));
 
-    /// <summary>Declares an alphanumeric alphabet-name; the first declaration of a spelling stands.</summary>
+    /// <summary>Declares an alphabet-name in its class's table (<see cref="AlphabetDef.Class"/>); the first declaration of a
+    /// spelling stands.</summary>
     internal void Declare(Antlr4.Runtime.IToken alphabetWord, AlphabetDef alphabet) =>
-        _alphabets.TryAdd(NameKeys.Key(alphabetWord.Text), EnterConfiguration(NameClass.Alphabet, alphabetWord, alphabet));
-
-    /// <summary>Declares a national alphabet-name; the first declaration of a spelling stands.</summary>
-    internal void Declare(Antlr4.Runtime.IToken alphabetWord, NationalAlphabetDef alphabet) =>
-        _nationalAlphabets.TryAdd(NameKeys.Key(alphabetWord.Text), EnterConfiguration(NameClass.NationalAlphabet, alphabetWord, alphabet));
+        (alphabet.IsNational ? _nationalAlphabets : _alphabets).TryAdd(NameKeys.Key(alphabetWord.Text),
+            EnterConfiguration(alphabet.IsNational ? NameClass.NationalAlphabet : NameClass.Alphabet, alphabetWord, alphabet));
 
     /// <summary>Declares a symbolic-character; false (the first declaration kept) when the spelling is already declared.</summary>
     internal bool DeclareSymbolicCharacter(Antlr4.Runtime.IToken word, string value, bool national) =>

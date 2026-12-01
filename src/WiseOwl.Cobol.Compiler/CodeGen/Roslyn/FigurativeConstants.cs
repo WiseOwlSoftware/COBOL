@@ -99,7 +99,7 @@ internal static class FigurativeConstants
     /// the ZERO format "one or more of the boolean character '0'". It is also the answer GR3 already gives a
     /// boolean zero-length literal, so the two GR arms agree.</para></summary>
     public static char FillChar(char kind, AlphabetDef? collate, PicCategory? cat = null,
-        NationalAlphabetDef? natCollate = null)
+        AlphabetDef? natCollate = null)
     {
         bool pinned = cat is PicCategory.National or PicCategory.Boolean;
         bool nat = cat is PicCategory.National && natCollate is not null;
@@ -122,7 +122,7 @@ internal static class FigurativeConstants
     /// code units the HIGH-/LOW-VALUE extremes are. ONE fill rule: this used to be a second switch that kept the
     /// retired U+00FF pin's historical escape texts byte-identical, which is exactly a rule written twice.</summary>
     public static string Fill(char kind, AlphabetDef? collate, PicCategory? cat = null,
-        NationalAlphabetDef? natCollate = null) =>
+        AlphabetDef? natCollate = null) =>
         SymbolDisplay.FormatLiteral(FillChar(kind, collate, cat, natCollate), quote: true);
 
     /// <summary>The C# <c>string</c>-literal FRAGMENT holding ONE occurrence of a figurative kind's fill
@@ -134,6 +134,6 @@ internal static class FigurativeConstants
     /// <see cref="SymbolDisplay.FormatLiteral(string, bool)"/>, which escapes the control characters the
     /// HIGH-/LOW-VALUE pins are (a raw NUL in emitted C# is the DEVLOG 788/790 hazard).</summary>
     public static string FillText(char kind, AlphabetDef? collate, PicCategory? cat = null,
-        NationalAlphabetDef? natCollate = null) =>
+        AlphabetDef? natCollate = null) =>
         SymbolDisplay.FormatLiteral(FillChar(kind, collate, cat, natCollate).ToString(), quote: true);
 }

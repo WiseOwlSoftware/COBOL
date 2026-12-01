@@ -43,7 +43,7 @@ for `ORD`/`CHAR`/`HIGH-VALUE`. `CompareInfo` remains a *cross-check oracle* in t
 | `ContractionWalker.cs` | The ONE UTS #10 S2.1 walk: code point decoding, the longest contiguous contraction, then the discontiguous extension over unblocked non-starters (S2.1.1–S2.1.3), consumed marks skipped. It decides which mapping each step takes; two callers read it — the iterator over a built table, and the CLDR builder over the mappings its rules have built so far (`CLDR/README.md` §5). |
 | `CollationElementIterator.cs` | The streaming UTS #10 S2 walk: the `ContractionWalker` steps fetched as elements (S2.2) — expansions, Hangul, implicit weights; with `numeric` a maximal run of decimal digits is ONE mapping, a number (lead, significant-digit count, digits). Allocation-free on the common path. |
 | `Normalizer.cs` | NFD from the table's own data (canonical decomposition + canonical reordering) — applied only when a text holds a combining mark, or (at Identical strength) any decomposable character. Pooled working arrays; `Compare` takes the span form into a stack buffer, so a comparison allocates nothing. |
-| `Collator.cs` | `CollationOptions` (strength, alternate, maxVariable, caseFirst, backwards secondaries, caseLevel, numericOrdering — the UTS #35 settings the engine implements) and the `Collator`: a configured comparison over one table. `Compare` streams level by level (level 1 for both strings; only on a tie level 2; …; level 2 from the END under backwards secondaries); `GetKey` materializes a `CollationKey`, `GetKeyCached` through the key cache. `Collator.Root` = root table, tertiary, non-ignorable (the CLDR/ICU default). |
+| `Collator.cs` | `CollationOptions` (strength, alternate, maxVariable, caseFirst, backwards secondaries, caseLevel, numericOrdering — the UTS #35 settings the engine implements) and the `Collator`: a configured comparison over one table. `Compare` streams level by level (level 1 for both strings; only on a tie level 2; …; level 2 from the END under backwards secondaries); `GetKey` materializes a `CollationKey` (the key cache, `Cache/CollationKeyCache.For(collator)`, sits above it; kb/Work PB6425). `Collator.Root` = root table, tertiary, non-ignorable (the CLDR/ICU default). |
 | `CollationKey.cs` | The materialized sort key: per-level weight lists (`Primary`, `Secondary`, `CaseLevel`, `Tertiary`, `Quaternary`), `CompareTo`, `ToByteArray()` (a byte image whose ordinal order equals `CompareTo`). |
 | `CollationEngine.cs` | The static façade: `Compare(a, b)` (root default), `Root`, `Standard` (the ISO/IEC 14651-style four-level ordering STANDARD-COMPARE's default table `"ISO 14651_2020_TABLE1"` names), `OrderingAtLevel(table, n)` (the shifted ordering of an ordering table at level n, cached per pair), `For(table, options)`, `ForLocale(tag)`, `ResolveLocale(tag)` (→ `ResolvedLocaleCollation`: the CLDR collation of the tag, then the `.tailor` layer, the settings, what is unsupported), `TableForLocale(tag)`, `GetKey(text, tag)` (cached), `TryGetOrderingTable(name)` (memoized per literal, forgotten by `ClearLocaleCache`). All results are cached and thread-safe. |
 | `TailoringRules.cs` | The `.tailor` file format (numeric weights, root scale, the SITE-OVERRIDE layer), loading (disk directories, then embedded resources), locale resolution with language fallback, and `Apply(table)`. |
@@ -142,7 +142,7 @@ boundary) and `PrefixShapeOf` sees the run as one mapping.
 
 ## 5. Tailoring
 
-A locale's order is built in TWO layers over the root table — never a mutation of it (`CollationEngine.ResolveLocale`):
+A locale's order is built in TWO layers over the root table — never a mutation of it (`LocaleCollationResolver.ResolveLocale`):
 
 1. **The CLDR collation of the tag** (`Cldr/README.md`): the locale's rules from the pinned CLDR release, found along
    the CLDR parent chain (its file, its parents', root), for the requested type (`de-u-co-phonebk`) or the file's
@@ -155,7 +155,7 @@ A locale's order is built in TWO layers over the root table — never a mutation
    numeric weights in the root scale, applied on top through `table.WithTailoring(rules)` (translated through the
    CLDR-tailored table's `WeightMap`s when it renumbered). The shipped `es-ES` / `es` files reproduce the CLDR
    derivation (a drift test keeps them in agreement); `en-US` / `fr-FR` are header-only ("the root order is
-   valid"). A site drops an edited copy into `COBOL_COLLATION_DIR` (or `Collation/` / `Collation/Locales/` beside
+   valid"). A site drops an edited copy into `WISEOWL_COBOL_COLLATION_DIR` (or `Collation/` / `Collation/Locales/` beside
    the application) to override a weight without touching CLDR data.
 
 Both go through ONE table construction (`CollationTable.Rebuild(TailoringPlan)`); the result is cached per tag.
@@ -191,22 +191,22 @@ by `CldrLocaleLoader` at the file boundary, cached so it is read once), a `.tail
 `.tailor` written for another UCA version (`CollationTable.WithTailoring`), and a CLDR collation the builder cannot
 number. A problem with ONE CLDR rule (a circular `[import]`, a `[before n]` with nothing before it, a relation with no
 reset) is not a failure of the locale: the builder skips the rule and lists it in `Unsupported`. The ONE catch is
-`CollationEngine.ResolveLocale`, which records the failure as `ResolvedLocaleCollation.Failure` over the root order
+`LocaleCollationResolver.ResolveLocale`, which records the failure as `ResolvedLocaleCollation.Failure` over the root order
 (the nearest available order); `TryGetOrderingTable` and `IsKnownLocale` answer false (the locale is not available
 here), `LocaleManager.GetLocale` throws the failure to its host caller, `CollationRuntime.Warmup` reports it as its
 `Warning`, and the compiler's ORDER TABLE check warns COBOL1662 naming the file. Nothing on the path crashes a
 compile, a run unit's start-up or a comparison.
 
-**Locale lookup** (`TailoringRules.ForLocale`, `CollationEngine.ForLocale/TableForLocale`): `<tag>.tailor` is
+**Locale lookup** (`TailoringRules.ForLocale`, `LocaleCollationResolver.ForLocale/TableForLocale`): `<tag>.tailor` is
 searched — the exact tag (`es_ES` → `es-ES`, case-insensitively), then the language subtag — first in the directory
-named by the environment variable **`COBOL_COLLATION_DIR`**, then in `Collation/` beside the running application,
+named by the environment variable **`WISEOWL_COBOL_COLLATION_DIR`**, then in `Collation/` beside the running application,
 then among the tailorings embedded in `WiseOwl.Cobol.Runtime.dll` (`Collation/Tailoring/*.tailor`). A locale with no
 file collates by the root order, which IS the CLDR order for English, French, German and most European languages
 (CLDR's `en.xml`/`fr.xml`: "The root collation order is valid for this language"); `en-US.tailor` and `fr-FR.tailor`
 exist so those locales resolve to an explicit, versioned answer and as templates for site-specific overrides.
 The "traditional" Spanish variant (ch, ll as letters) is CLDR type `traditional`, not the shipped default.
 
-`ORDER TABLE ordering-name IS literal` names are resolved by `CollationEngine.TryGetOrderingTable`: the standard's
+`ORDER TABLE ordering-name IS literal` names are resolved by `LocaleCollationResolver.TryGetOrderingTable`: the standard's
 default `"ISO 14651_2020_TABLE1"` (case-insensitive, space/underscore interchangeable) → the root table under the
 Standard configuration; a locale tag with a tailoring → that tailored table; a locale tag .NET recognizes → the
 root table; anything else — a locale whose site collation data cannot be used included, its reason being
@@ -228,7 +228,7 @@ per the design's §12 table and kb/Work/PB101.md.) The consumers that compare th
 key columns and the indexed-file key comparison — key their values once through the **key cache**
 (`Cache/README.md`; `CobolCollation.SupportsKeys` / `KeyOf`); a relation condition streams (`Collator.Compare`),
 which is cheaper for one comparison. Nothing is initialized eagerly (`CollationRuntime`): the derived tables decode
-on first use, and `COBOL_COLLATION_WARMUP` or `CollationRuntime.Warmup()` loads them up front for a
+on first use, and `WISEOWL_COBOL_COLLATION_WARMUP` or `CollationRuntime.Warmup()` loads them up front for a
 latency-sensitive host.
 
 ## 7. Verification

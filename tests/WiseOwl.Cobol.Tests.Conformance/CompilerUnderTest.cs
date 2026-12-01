@@ -78,7 +78,7 @@ internal static class CutRunner
     {
         var psi = new ProcessStartInfo("dotnet", $"\"{dllPath}\"") { WorkingDirectory = workDir };
         // ⚖ DETERMINISM (DESIGN-locale-facility §10 T-F): the run unit's USER and SYSTEM default locales are the
-        // environment's (owner decision Q2 — COBOL_USER_LOCALE / COBOL_SYSTEM_LOCALE, else the host culture), so a
+        // environment's (owner decision Q2 — WISEOWL_COBOL_USER_LOCALE / WISEOWL_COBOL_SYSTEM_LOCALE, else the host culture), so a
         // golden that collates under the default locale would pass on one author's machine and fail on a runner
         // with another regional setting. The harness pins BOTH to the root ("INVARIANT") for every program it
         // runs; a golden that needs a locale SETs it (SET LOCALE … TO locale-name) or names it (IS LOCALE name),
