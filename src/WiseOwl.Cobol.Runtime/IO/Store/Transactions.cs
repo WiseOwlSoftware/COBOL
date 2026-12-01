@@ -192,11 +192,11 @@ internal sealed class TransactionRetirement
     {
         retirement = null;
         if (meta.TransactionsRoot.IsNone) return StoreStatus.Ok;
-        var transactions = new BTree(file, KeyOrders.Ordinal, meta.TransactionsRoot);
+        var transactions = new PagedTree(file, KeyOrders.Ordinal, meta.TransactionsRoot);
         var status = transactions.TryGet(TransactionKeys.Transaction(id), out var entry);
         if (status != StoreStatus.Ok || entry is null) return status;
-        var undo = new BTree(file, file.HoldingsOrder, TransactionKeys.PointerOf(entry));
-        var holdings = new BTree(file, file.HoldingsOrder, meta.HoldingsRoot);
+        var undo = new PagedTree(file, file.HoldingsOrder, TransactionKeys.PointerOf(entry));
+        var holdings = new PagedTree(file, file.HoldingsOrder, meta.HoldingsRoot);
         var keys = new List<byte[]>();
         if ((status = undo.First(out var cursor)) != StoreStatus.Ok) return status;
         while (cursor.HasCurrent)

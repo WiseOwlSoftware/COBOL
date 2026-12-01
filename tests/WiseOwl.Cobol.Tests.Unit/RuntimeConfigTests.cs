@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A literal grep for <c>GetEnvironmentVariable("COBOL_</c> finds ZERO sites — every call passes a constant or a
 /// computed name — and would be vacuously green; hence the file-level pairing and the literal scan.
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: the reads-only assertion snapshots COBOL_COLLATION_CACHE,
+[Collection("process-globals")]   // kb/Work PB126: the reads-only assertion snapshots WISEOWL_COBOL_COLLATION_CACHE,
                                   // a PROCESS-global CollationKeyCacheTests legitimately sets-and-restores —
                                   // every class that mutates or identity-asserts a process-global (env vars,
                                   // the engine's locale/key caches) shares this ONE collection.
@@ -63,19 +63,19 @@ public sealed class RuntimeConfigTests
     {
         // The names ARE the constants (a rename without a registry update does not compile) — pinned by value too.
         var byName = RuntimeConfig.All.ToDictionary(e => e.Name, StringComparer.Ordinal);
-        Assert.Equal(LocaleState.UserDefaultVariable, byName["COBOL_USER_LOCALE"].Name);
-        Assert.Equal(LocaleState.SystemDefaultVariable, byName["COBOL_SYSTEM_LOCALE"].Name);
-        Assert.Equal(TailoringRules.EnvDirectory, byName["COBOL_COLLATION_DIR"].Name);
-        Assert.Equal(CldrLocaleLoader.EnvDirectory, byName["COBOL_CLDR_DIR"].Name);
-        Assert.Equal(CacheConfig.SizeVariable, byName["COBOL_COLLATION_CACHE"].Name);
-        Assert.Equal(CacheConfig.EvictionVariable, byName["COBOL_COLLATION_CACHE_EVICTION"].Name);
-        Assert.Equal(CollationRuntime.WarmupVariable, byName["COBOL_COLLATION_WARMUP"].Name);
+        Assert.Equal(LocaleState.UserDefaultVariable, byName["WISEOWL_COBOL_USER_LOCALE"].Name);
+        Assert.Equal(LocaleState.SystemDefaultVariable, byName["WISEOWL_COBOL_SYSTEM_LOCALE"].Name);
+        Assert.Equal(TailoringRules.EnvDirectory, byName["WISEOWL_COBOL_COLLATION_DIR"].Name);
+        Assert.Equal(CldrLocaleLoader.EnvDirectory, byName["WISEOWL_COBOL_CLDR_DIR"].Name);
+        Assert.Equal(CacheConfig.SizeVariable, byName["WISEOWL_COBOL_COLLATION_CACHE"].Name);
+        Assert.Equal(CacheConfig.EvictionVariable, byName["WISEOWL_COBOL_COLLATION_CACHE_EVICTION"].Name);
+        Assert.Equal(CollationRuntime.WarmupVariable, byName["WISEOWL_COBOL_COLLATION_WARMUP"].Name);
         Assert.Equal(SystemClock.PinVariable, byName["WISEOWL_COBOL_CLOCK"].Name);
         var family = Assert.Single(RuntimeConfig.All, e => e.IsPattern);
         Assert.StartsWith(SwitchStore.Prefix, family.Name, StringComparison.Ordinal);
         Assert.Equal("COBOL_SWITCH_1", SwitchStore.VariableNameFor("SWITCH-1"));
         Assert.Same(family, RuntimeConfig.Find("COBOL_SWITCH_1"));
-        Assert.Same(byName["COBOL_USER_LOCALE"], RuntimeConfig.Find("COBOL_USER_LOCALE"));   // exact before family
+        Assert.Same(byName["WISEOWL_COBOL_USER_LOCALE"], RuntimeConfig.Find("WISEOWL_COBOL_USER_LOCALE"));   // exact before family
         Assert.Null(RuntimeConfig.Find("PATH"));
         Assert.Equal(RuntimeConfig.All.Count, RuntimeConfig.All.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count());
     }

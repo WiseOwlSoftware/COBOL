@@ -61,7 +61,7 @@ internal static class NameClasses
     public static readonly NameClassOf<AlphabetDef> Alphabet = new(NameClass.Alphabet,
         NameReading.ConfigurationWord, static (t, _, key, _, _) => t.Configuration.AlphabetNamed(key), UserWordKind.AlphabetName);
 
-    public static readonly NameClassOf<NationalAlphabetDef> NationalAlphabet = new(NameClass.NationalAlphabet,
+    public static readonly NameClassOf<AlphabetDef> NationalAlphabet = new(NameClass.NationalAlphabet,
         NameReading.ConfigurationWord, static (t, _, key, _, _) => t.Configuration.NationalAlphabetNamed(key), UserWordKind.AlphabetName);
 
     public static readonly NameClassOf<SymbolicCharacterName> SymbolicCharacter = new(NameClass.SymbolicCharacter,

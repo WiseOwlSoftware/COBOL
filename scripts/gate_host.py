@@ -638,7 +638,7 @@ def host_env(first: Path | None, observations: Path, only: Path | None = None,
 
 
 #: THE PRODUCT'S OWN ENVIRONMENT VARIABLES (kb/Work PB4333 F3): what the compiler, the runtime and the CLI read
-#: (WISEOWL_COBOL_SORT_MEMORY, _KEYCHECK, _CLOCK, COBOL_COLLATION_DIR, COBOL_CLDR_DIR, …, and the compiled-program cache's
+#: (WISEOWL_COBOL_SORT_MEMORY, _KEYCHECK, _CLOCK, WISEOWL_COBOL_COLLATION_DIR, WISEOWL_COBOL_CLDR_DIR, …, and the compiled-program cache's
 #: switch). A test that needs one sets it itself; the operator's shell never reaches a test host or the capture.
 PRODUCT_PREFIXES = ("COBOL", "WISEOWL_COBOL_")
 
