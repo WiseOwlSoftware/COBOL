@@ -999,12 +999,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
 
     private Place? IdentifiedAtStore(Func<Place?> resolve)
     {
-        var pending = ctx.Data.Procedure.PendingPreOps;
-        int mark = pending.Mark();
-        if (resolve() is not { } place) return null;
-        if (pending.AnyAfter(mark))
-            ctx.Data.Procedure.ReceiverIdentifications.Add(
-                new ReceiverBracket(new WrittenReceiverKey(place), host.Window.OperandSteps(pending.DrainFrom(mark)), []));
+        var (place, identification) = host.Window.Capture(resolve);
+        if (identification is not null)
+            ctx.Data.Procedure.ReceiverIdentifications.Add(new ReceiverBracket(new WrittenReceiverKey(place!), identification, []));
         return place;
     }
 

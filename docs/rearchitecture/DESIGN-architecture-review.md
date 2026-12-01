@@ -1368,7 +1368,12 @@ entries (`SendingValueTemp.Positioned`, `StatementBinder.FreezeOdoExtentBeforeRe
 the read of an operand's entries without taking them (the reference resolver's enclosing-occurrence capture); it holds
 `PendingPreOps` and `PropertyOps`, the former `OoPendingPropertyOps`, and the window protocol over the two, mark on
 entry, drain the suffix, stamp each step an operand evaluation, hoist it or attach it per evaluation, has ONE owner,
-`OperandEvaluationWindow` (`StatementBinder.Window`; kb/Work PB3223), never one of its four producers); and a **scope cursor** (`Cursor<T>`:
+`OperandEvaluationWindow` (`StatementBinder.Window`; kb/Work PB3223), never one of its four producers: every `DrainFrom` of
+the two lists is the window's (`TakeOperandSteps`, `Capture`, `TakePropertyOps`, `PlacePropertyGetsAtArgument`, kb/Work
+PB6312), save two hand-offs that stamp nothing, `SendingValueTemp.Positioned`'s reorder (a `DrainFrom` put back with
+`InsertAt`) and the property prelude (`ObjectPropertyResolver.ResolveObjectProperty` moves identifier-3's own pre-ops into the
+`OoPendingPropertyOp` it registers, and they travel with that reference's GET), which
+`OperandEvaluationWindowDriftTests` holds); and a **scope cursor** (`Cursor<T>`:
 `Enter(value)` returns the restoring scope, and `Advance(value)` moves the cursor inside the open scope, which the
 operand-evaluation count needs as the statement drains its steps; it holds `OperandEvaluations`, entered at zero per
 statement, and `ActiveMethodScope`). It is held per unit binder (`DataBinder.Procedure`), not on `BindSession`: the

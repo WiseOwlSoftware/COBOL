@@ -83,8 +83,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // first operation of the execution of that statement" (docs/conformance/3/D-CORR85.md). From 2002 every verb is
         // identified once, at the start (§2023:14.9.25.4 GR11, §2023:14.7.6).
         bool perPair = verb is CorrVerb.Move && ctx.Edition.DialectLevel < 2002;
-        var preOps = ctx.Data.Procedure.PendingPreOps;
-        int identificationMark = preOps.Mark();
+        var identificationMark = host.Window.Mark;
         if (host.Expr.ResolveSending(sending) is var srcR && srcR.Place is not { } src)
             return srcR.Refusal(ctx.Edition);   // kb/Work PB1030
         if (host.Expr.ResolveReceiving(receiving) is not { } dst)
@@ -123,9 +122,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // the direct walk cannot read, here a data-name in a redefined record, becomes a statement pre-op that stores a
         // temporary, kb/Work PB5767): they are taken off the statement's queue, so they do not run once before the first pair,
         // and run again before EACH pair (BoundCorresponding.PairIdentification).
-        IReadOnlyList<BoundStatement> pairIdentification = perPair && preOps.AnyAfter(identificationMark)
-            ? host.Window.OperandSteps(preOps.DrainFrom(identificationMark))
-            : [];
+        IReadOnlyList<BoundStatement> pairIdentification = (perPair ? host.Window.TakeOperandSteps(identificationMark) : null) ?? [];
         int id = _corrCounter++;
         var hoists = new List<CorrespondingHoist>();
         if (CorrOperand.Create(src, new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, id), hoists, ctx.Refs, perPair) is not { } srcAcc

@@ -58,9 +58,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// per-receiver identification) and the pointer formats (whose receivers cannot change an identifier-3).</para></summary>
     public BoundStatement OoWrapPropertyOps(BoundStatement core, int mark)
     {
-        var ops = ctx.Data.Procedure.PropertyOps;
-        if (!ops.AnyAfter(mark)) return core;
-        var taken = ops.DrainFrom(mark);
+        if (host.Window.TakePropertyOps(mark) is not { } taken) return core;
 
         List<BoundStatement> pre = [], post = [];
         List<ReceiverBracket> brackets = [];
@@ -168,9 +166,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// store-polarity classification is needed and GR2's SET never arises here.</summary>
     internal List<BoundStatement> OoDrainPropertyGets(int mark)
     {
-        var ops = ctx.Data.Procedure.PropertyOps;
-        if (!ops.AnyAfter(mark)) return [];
-        var taken = ops.DrainFrom(mark);
+        if (host.Window.TakePropertyOps(mark) is not { } taken) return [];
         var gets = new List<BoundStatement>(taken.Count);
         foreach (var op in taken)
         {
