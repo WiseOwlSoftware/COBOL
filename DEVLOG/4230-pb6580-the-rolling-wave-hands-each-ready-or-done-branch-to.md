@@ -1,4 +1,4 @@
-## PB6580: the rolling wave hands each READY or DONE branch to the landing driver and reviews nothing; PB6580 and PB6578 land
+## Entry 4230 — 2026-12-01 04:22 PST — PB6580: the rolling wave hands each READY or DONE branch to the landing driver and reviews nothing; PB6580 and PB6578 land
 
 The fourth and last mechanism of kb/Work PB6580 (the decision is PB6579: "Each path to main should run sequentially, not
 wait indefinate time for some random other process to detect its waiting and pick it up").
@@ -30,3 +30,4 @@ wake ends the idle wait within one poll; a wake during a cycle leaves no wait; `
 
 **Registered.** kb/Work PB6580 and PB6578 landed (addenda `2026-12-01-the-wave-hands-off-to-the-driver.md`,
 `2026-12-01-landed-with-the-driver.md`); no inventory row (tooling). PB6579's `Done when` is read after a day of landings.
+
