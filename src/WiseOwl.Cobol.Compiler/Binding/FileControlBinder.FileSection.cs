@@ -281,7 +281,7 @@ public sealed partial class FileControlBinder
     /// an unnamed level-01 group over one FILLER of the RECORD clause's maximum size.</para>
     /// <para>⛔ IT IS SYNTHESIZED HERE, NOT WORKED AROUND AT THE CONSUMERS, and that is the whole fix. Before it,
     /// <see cref="FileModel.AreaRecord"/> answered null and FIVE consumers each carried their own null arm:
-    /// <c>SequentialIoEmitter.EmitFileRegistration</c> registered the connector only when the FD hosted a REPORT,
+    /// <c>EmitFileRegistration</c> registered the connector only when the FD hosted a REPORT,
     /// <c>KeyedIoEmitter.EmitRegistration</c> returned outright, and the READ record-area store and implicit INTO
     /// move were both guarded on it — so every I-O verb on a legal record-description-less file either aborted the
     /// run unit ("file connector … was never registered") or, had registration alone been repaired, would have

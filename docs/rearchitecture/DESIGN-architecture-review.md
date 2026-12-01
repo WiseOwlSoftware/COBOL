@@ -2464,6 +2464,16 @@ read the folder (`ControlClauseCitationDriftTests`, `OccursOperandCaptureDriftTe
 `BinderMemberReadersDriftTests`, whose owners gain each new type in the step that makes it.
 *Steps:* PB6669, PB6672, PB6673, PB6695–PB6698, PB6674, PB6699–PB6703.
 
+**The codegen seam, as wired (kb/Work PB6264).** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
+`Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor
+parameter that `UnitEmitters` builds before its consumer, and the graph's one cycle, nested statement emission, crosses one seam,
+`IStatementSink` (`EmitStatement`, `EmitStatementList`, `EmitProcedureRange`), which `StatementEmitter` implements. `StatementEmitter`
+is built first over the composition root and reads its own collaborators from it when it emits, so every other collaborator takes the
+sink at construction. The file registration sweep, which tied `SequentialIoEmitter` to `KeyedIoEmitter` and back, is
+`FileRegistrationEmitter` above both. An extraction below (PB2330's `MembershipRenderer` and `ClassConditionRenderer`, the
+verb emitters') takes its siblings the same way. `EmitterWiringDriftTests` refuses a settable `= null!` reference, or any settable
+collaborator, under `CodeGen`.
+
 **The other 45**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
 carries its order and blockers):
 

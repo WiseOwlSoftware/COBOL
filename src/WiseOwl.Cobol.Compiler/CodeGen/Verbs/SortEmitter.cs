@@ -22,12 +22,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// typed comparer (DESIGN §8.2).
 /// </summary>
 internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchState dispatch,
-    SequentialIoEmitter seqIo, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec)
+    SequentialIoEmitter seqIo, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec, IStatementSink statements, DebugTriggerEmitter debug)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (the RETURN AT END /
-    /// NOT AT END phrase bodies nest arbitrary statement lists, a cyclic edge no ctor order can satisfy).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     /// <summary>SORT Format 1 (ISO §2023:14.9.40.4 GR9 — the three phases): (a) release — the USING files' records via
     /// implicit OPEN INPUT / READ / RELEASE / CLOSE (GR12), or the INPUT PROCEDURE as a bounded dispatch (GR11);
     /// (b) sequence — one stable key sort (GR8; stability = the GR3 DUPLICATES IN ORDER order, safe without the
@@ -66,7 +62,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: false)};   // §2023:14.9.32.4 GR1 — RELEASE is legal from here to the sequence phase");
                 dispatch.EmitDebugCause(w, "SortInput", so.SourceLine, ip);   // X3.23-1985 USE FOR DEBUGGING GR19 c 1
-                Statements.EmitProcedureRange(ip,"   // INPUT PROCEDURE (GR11 — the bounded return IS the inserted return mechanism)");
+                statements.EmitProcedureRange(ip,"   // INPUT PROCEDURE (GR11 — the bounded return IS the inserted return mechanism)");
             }
 
             // Phase b — sequence (GR9b).
@@ -82,7 +78,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: true)};   // §2023:14.9.34.4 GR1 — RETURN is legal until the statement ends");
                 dispatch.EmitDebugCause(w, "SortOutput", so.SourceLine, op);   // X3.23-1985 USE FOR DEBUGGING GR19 c 2
-                Statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR14— RETURNs request the next sorted record)");
+                statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR14— RETURNs request the next sorted record)");
             }
 
             // The statement's end: "the SORT statement is terminated" skips the REMAINING implicit transfers and the
@@ -241,7 +237,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: true)};   // §2023:14.9.34.4 GR1 — RETURN is legal until the statement ends");
                 dispatch.EmitDebugCause(w, "MergeOutput", mg.SourceLine, op);   // X3.23-1985 USE FOR DEBUGGING GR19 c 3
-                Statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR9)");
+                statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR9)");
             }
             if (closeAfterOutputProcedure)
                 foreach (var input in mg.Using)
@@ -812,10 +808,10 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // MOVE statement's own syntax rules have already been applied to it.
             // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs (D20).
             if (rt.IntoMove is { } intoMove) move.Emit(intoMove);
-            using (seqIo.Debug.OweAfterAction())
+            using (debug.OweAfterAction())
                 if (rt.NotAtEnd is { } not)   // reached only on a record returned: the success arm itself
-                    ConditionalPhrase.EmitNot(ctx.Writer, Statements, not, new NotPhraseCondition(null, ComplementsPhrase: false, Gate: null));
-            if (rt.IntoMove is not null) seqIo.Debug.LandAfterAction();   // §1985:XV.3.2.4 GR5 d: "immediately after execution of that statement" — NOT AT END is inside it (kb/Work PB5295)
+                    ConditionalPhrase.EmitNot(ctx.Writer, statements, not, new NotPhraseCondition(null, ComplementsPhrase: false, Gate: null));
+            if (rt.IntoMove is not null) debug.LandAfterAction();   // §1985:XV.3.2.4 GR5 d: "immediately after execution of that statement" — NOT AT END is inside it (kb/Work PB5295)
         }
         // §2023:14.9.34.4 GR3 — the at end condition: control transfers to imperative-statement-1, and on return from
         // it to the end of the statement. ⚠ The null guard is now DEFENSIVE ONLY, and must not become an empty
@@ -825,7 +821,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // falling through onto a record area the same rule leaves undefined.
         using (w.Block("else"))
         {
-            if (rt.AtEnd is { } at) Statements.EmitStatementList(at);
+            if (rt.AtEnd is { } at) statements.EmitStatementList(at);
         }
     }
 
