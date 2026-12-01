@@ -2032,22 +2032,18 @@ def case_108_a_real_pb3330_member_planned_by_a_fix_la(expect):
 
 
 def case_109_plan_wave_py_binds_groups_by_their_notes(expect):
-    # the planner writes them per group into groups.json and the args file, and the rolling wave reads them into the
-    # REVIEWER's prompt and names the group's dispatch spec there: the halves are pinned in source, since the workflow has
-    # no process API to run here
+    # the planner writes them per group into groups.json and the spec, and the branch reviewer (the review lane's, the only
+    # one since kb/Work PB6580) is told the group's dispatch spec, whose body carries them: pinned in source here
+    import review_lane  # noqa: PLC0415
     PW_SRC = (fixtures.HERE / "plan_wave.py").read_text(encoding="utf-8")
-    WF_SRC = (coord.REPO / ".claude" / "skills" / "workstream" / "templates" / "wf_rolling_wave.js").read_text(encoding="utf-8")
-    REVIEW_FN = WF_SRC[WF_SRC.index("function reviewBranch("):WF_SRC.index("function fixFindings(")]
     expect.equal("plan_wave.py binds groups by their notes' campaigns, never by the planning mode",
           ("group_requirements(p[\"groups\"]" in PW_SRC, "campaign_requirements(lead_note" in PW_SRC), (True, False))
-    expect.equal("plan_wave.py carries each group's requirements into the args file",
-          '"after", "requirements")' in PW_SRC, True)
-    expect.equal("wf_rolling_wave.js reads the group's requirements into the reviewer prompt",
-          ("g.requirements" in WF_SRC, "args.requirements" in WF_SRC), (True, False))
-    expect.equal("the branch reviewer's prompt carries the requirements and names the group's dispatch spec",
-          ("reviewerRequirements(g)" in REVIEW_FN, "msg-w${W}-${g.letter.toLowerCase()}.txt" in REVIEW_FN), (True, True))
-    expect.equal("the review finisher is pointed at the same dispatch spec (its body carries the requirements)",
-          "msg-w${W}-${g.letter.toLowerCase()}.txt" in WF_SRC[WF_SRC.index("function fixFindings("):], True)
+    expect.equal("plan_wave.py writes no requirements into the args file (the wave starts no reviewer to hand them to)",
+          ('"after", "requirements")' in PW_SRC, '"model", "after") if k in j' in PW_SRC), (False, True))
+    import inspect  # noqa: PLC0415
+    expect.equal("the review lane's reviewer is told the group's dispatch spec and its owner requirements",
+          ("spec_of(" in inspect.getsource(review_lane.review_prompt), "owner requirements" in inspect.getsource(review_lane.review_prompt)),
+          (True, True))
 
 
 def case_110_two_chains_wait(expect):
@@ -4186,13 +4182,12 @@ def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
 
 
 def case_234_pb6578_findings_the_review_lane_answers(expect):
-    # PB6578: a FINDINGS branch another runner answers (prune_worktrees.findings_answerer, passed as `findings_answerers`):
-    # the review lane, or (review R1-1) the rolling wave still running its own review finisher, is planned NO finisher, and
-    # the planner says who answers; the same branch with no answerer gets its finisher as before
-    for answerers, says in (({"worktree-wf_dr-5": "lane"}, "review lane's own finisher"),
-                            ({"worktree-wf_dr-5": "wave"}, "rolling wave's own review finisher"), ({}, None)):
+    # PB6578, PB6580: a FINDINGS branch the review lane answers (prune_worktrees.lane_findings_file, passed as
+    # `lane_findings`) is planned NO finisher, and the planner says the lane answers it; the same branch the lane does not
+    # answer (handed back, capped) gets its finisher as before. No rolling wave answers findings any more (PB6580).
+    for lane, says in ((["worktree-wf_dr-5"], "review lane's own finisher"), ([], None)):
         pl = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
-                     budget_points=100, carrier=DR_CARRIER.get, owned=set(), findings_answerers=answerers)
+                     budget_points=100, carrier=DR_CARRIER.get, owned=set(), lane_findings=lane)
         expect.equal(f"PB6578: a FINDINGS branch answered by {says or 'no other runner'} "
                      f"{'waits and is planned none' if says else 'is planned a finisher'}",
                      (any(g.notes == ["PB79"] for g in pl["groups"]), bool(says) and says in pl["waiting"].get("PB79", "")),
