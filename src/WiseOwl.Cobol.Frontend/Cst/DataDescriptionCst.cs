@@ -17,10 +17,6 @@ using Core = CobolParserCore;
 /// </summary>
 public static class DataDescriptionCst
 {
-    /// <summary>The level number as an <see cref="int"/>, or <see langword="null"/> when it does not parse
-    /// (the caller returns early on null — byte-identical to the <c>int.TryParse</c> guard).</summary>
-    public static int? Level(this Core.DataDescriptionEntryContext ctx) => int.TryParse(ctx.levelNumber().GetText(), out int n) ? n : null;
-
     /// <summary>The data-name text, or <see langword="null"/> when the entry is FILLER (no <c>dataName</c>) —
     /// the null vs non-null distinction drives the FILLER test, so this MUST stay nullable.</summary>
     public static string? Name(this Core.DataDescriptionEntryContext ctx) => ctx.dataName()?.GetText();

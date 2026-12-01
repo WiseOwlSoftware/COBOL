@@ -99,7 +99,7 @@ public sealed partial class DataBinder
 
     /// <summary>The entry's level-number, or -1 when it is unreadable (LevelNumberPass has reported it).</summary>
     internal static int EntryLevel(Core.DataDescriptionEntryContext e) =>
-        int.TryParse(e.levelNumber()?.GetText(), out int level) ? level : -1;
+        e.levelNumber().Value() ?? -1;
 
     /// <summary>Does the entry open a record — a level-01 or level-77 data description entry (a constant entry is
     /// level 01 too, but describes no record and ends the one before it)?</summary>
@@ -321,7 +321,7 @@ public sealed partial class DataBinder
     }
 
     internal static int ReportEntryLevel(Core.ReportGroupEntryContext e) =>
-        int.TryParse(e.levelNumber()?.GetText(), out int level) ? level : -1;
+        e.levelNumber().Value() ?? -1;
 
     /// <summary>For the section walk: whether <paramref name="entry"/> belongs to a record already bound out of source
     /// order (skip it), and, at the record's first entry, the roots to place there.</summary>

@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>
 /// The Report Writer half of the statement binder (ISO/IEC 1989:2023 §2023:14.9.21 INITIATE / §2023:14.9.16 GENERATE /
@@ -226,7 +227,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         return (Core.ReportGroupEntryContext)up;
     }
 
-    private static int LevelOf(Core.ReportGroupEntryContext e) => int.Parse(e.levelNumber().GetText());
+    private static int LevelOf(Core.ReportGroupEntryContext e) => e.levelNumber().Value() ?? 0;
 
     /// <summary>Bind the SOURCE operands of one report entry, each ONCE (an operand an earlier pass bound is left alone —
     /// a printable entry's field binds them first, a rolled total's unprintable entry here; kb/Work PB1294).
