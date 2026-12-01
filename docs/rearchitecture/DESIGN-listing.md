@@ -927,6 +927,12 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   condition-names and index-names stand on the same line. So a copy belongs to the program, the line and the margin of its
   reference, and the type declaration's lines carry only the declaration's own facts. `TypeExpansion.CloneRenamesOnto` now records
   `ClonedFrom` like every other copy, so a level-66 entry of a type is placed the same way.
+- **The data map is numbered once.** `DataMapBuilder` decides which entries it lists by one predicate, the entry's attribute
+  record (`DataMapBuilder.Listed`: data, condition, index, constant, report and cd attributes), and numbers them once
+  (`DataMapBuilder.ItemIds`); each item's `Id`, every link inside the data map and the file map (owner, DEPENDING ON, REDEFINES,
+  RENAMES, indexes, a file's records and keys) and the cross-reference's `ListingSymbol.DataItem` read that one numbering, which
+  `DataMapBuilder.Build` returns with the map (`DataMapBuilder.DataMap`) for `ListingBuilder` to hand to `CrossReferenceBuilder`
+  (kb/Work PB6325; `ListingDataMapTests.TheDataMapsIds_AreTheNumberingTheCrossReferenceLinks` holds it).
 - **The program a name belongs to is placed, not carried.** A data map entry's `Program` is the innermost program of the listing
   line its declaration stands on (`ListingLine.Program`), so the snapshot carries no unit and no name is compared.
 - **What is finished, and when.** `EditionContext.RecordsSymbols` (the driver sets it through `ListingFacts.ReadsSymbols`: the
