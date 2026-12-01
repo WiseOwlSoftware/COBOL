@@ -1,4 +1,4 @@
-## Filed 21 kb/Work notes and 3 addenda from the leads of 17 landed branches (enqueue clerk, 2026-12-01)
+## Entry 4242 — 2026-12-01 11:24 PST — Filed 21 kb/Work notes and 3 addenda from the leads of 17 landed branches (enqueue clerk, 2026-12-01)
 
 The enqueue unit's step 5 read the leads of the reports of 17 branches that landed (trains 20261130T192356Z to
 20261201T171335Z and the PB6558 and PB6560 branches). One note per mechanism; a lead of an existing mechanism went beside it.
@@ -22,3 +22,4 @@ PB6453), PB6502 (the `ParseErrorDiagnoses` extraction blocked by eight stored re
 
 **Not filed.** Leads that were already notes: the stale points record (PB6565), the `--check` help overstating (PB6566), the
 PB6267 split and the PB5970 addendum. Ids PB6636 to PB6638 are unused.
+
