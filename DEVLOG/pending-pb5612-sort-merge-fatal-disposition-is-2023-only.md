@@ -42,3 +42,9 @@ abnormal termination). Four 2002 goldens witness them (`14.8.23@2002-MERGE-STATE
 closed (2002 GAP 1897 to 1893 on the merged tree).
 The merge also brought a KEPT 2002 record (2002-GR-14.8.23.3-1) whose own witness named pb993 at its old folder; it is
 re-cited at `14.9.40-SORT/` with the old path retired (`lineage_reads.py --check` GREEN).
+
+A second merge of main (2026-12-01) found main had taken `DialectBehavior` 24 and VCR row 7.80, so the behaviour is now
+77 and row 7.133. Main had also added row 2002-GR-14.8.23.3-6 (a MERGE's EC-SORT-MERGE-SEQUENCE whose declarative
+completes normally). The same predicate already ends that run unit at 2002, so the row closed with a new golden,
+`pb5612_merge_sequence_normal_completion_2002`. The review's drift guard `Item8RollbackSiteDriftTests` now asserts
+`sortMergeTransfer: true`, the argument item 8's rule reads, and no longer checks only `verbDisposes`.
