@@ -1,4 +1,4 @@
-## PB6581: the merge group's critical path, audits as a five-leg matrix, eight Linux shards, two Windows self-test shards
+## Entry 4212 — 2026-11-30 23:06 PST — PB6581: the merge group's critical path, audits as a five-leg matrix, eight Linux shards, two Windows self-test shards
 
 **What the re-probe showed.** The note's measurement stands on this tree: CI's `audits` job is one serial list of 40 steps
 (self-tests 280 s, rendered views 200 s, code citations 97 s, the rest 20-30 s each), 14-15 of the merge group's 16 minutes.
@@ -23,3 +23,4 @@ The gate's own audits run in 61 s locally (`gate.py --audits-only`), so the cost
 **Not yet proven.** The note's Done (five merge groups under 12 minutes, enqueued -> merged median under 15) needs merge groups after
 this lands; the note stays open for that measurement and the leg and shard times (the legs are balanced by the times of run
 46570347919, not re-measured).
+
