@@ -1316,7 +1316,8 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   silently what a held note names: `sites_problems` refuses a note held to a block whose block claims nothing (a path
   outside every campaign root, a glob matching no tracked file) unless it says `**Sites:** none (why)`, and names every
   glob that matches no tracked file. The campaign roots name `.claude/skills`, `.claude/agents` and `.claude/workflows`
-  (kb/Work PB3720), never `.claude` whole, because `.claude/worktrees` holds whole working copies. A
+  (kb/Work PB3720), never `.claude` whole, because `.claude/worktrees` holds whole working copies, and
+  `conformance-suite`, whose only code is its harness (kb/Work PB6567). A
   group's declared set, the one the partition checks, is its notes' declared sets (files and members) plus its
   primary file, claimed whole unless every note declares a site block and one names it
   (`inflight.collision_set`; DESIGN-architecture-review §8.7), for a fix-lane group too. The clusters holding one dependent's blockers MERGE when they share a depth and fit the cap, so the dependent
