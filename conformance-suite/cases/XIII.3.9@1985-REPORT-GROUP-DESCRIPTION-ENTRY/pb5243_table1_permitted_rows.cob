@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.9.3-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5243 - §1985:XIII.3.9.3 SR11 Table 1 (cite.py: OK), "Permissible Clause Combinations in Format 3 Entries": every row, as
       *> a program COBOL-85 must ACCEPT, including the one the 2023 screen used to refuse. "An 'M' indicates that the presence of the clause

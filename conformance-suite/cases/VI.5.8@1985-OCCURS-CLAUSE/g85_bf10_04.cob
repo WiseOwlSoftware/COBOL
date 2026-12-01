@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.8.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.8.3 SR2 - "Data-name-1 and data-name-2 may be qualified."
       *> DEPENDING ON CNT OF GRP-A (data-name-1) and ASCENDING KEY IS KY OF ENT
@@ -33,6 +32,7 @@
        01  OTHER-G.
            05  KY                  PIC X VALUE "Z".
        01  W10                     PIC X(10).
+       01  VL-E1 PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE "A1B2C3D4E5" TO TBL.
@@ -42,9 +42,11 @@
            SEARCH ALL ENT
                AT END DISPLAY "NOT FOUND"
                WHEN KY OF ENT (IX) = "C"
-                   DISPLAY "FOUND C=" VL (IX).
+                   MOVE VL (IX) TO VL-E1
+                   DISPLAY "FOUND C=" VL-E1.
            SEARCH ALL ENT
                AT END DISPLAY "NOT FOUND"
                WHEN KY OF ENT (IX) = "D"
-                   DISPLAY "FOUND D=" VL (IX).
+                   MOVE VL (IX) TO VL-E1
+                   DISPLAY "FOUND D=" VL-E1.
            STOP RUN.

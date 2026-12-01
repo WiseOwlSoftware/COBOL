@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p253, 1985-GR-III.2-p255, 1985-GR-III.2-p283]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p253; §1985:III.2 p255; §1985:III.2 p283 ((section
       *> preamble)). An output test: the program must translate and run
@@ -41,18 +40,23 @@
        WORKING-STORAGE SECTION.
        01  WK         PIC 9(4) VALUE 0.
        01  RK         PIC 9(4) VALUE 0.
+       01  WK-E PIC ZZZ9.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT RELW.
            MOVE "AAAAA" TO WREC.
            WRITE WREC INVALID KEY DISPLAY "W-INV".
-           DISPLAY "WK=" WK.
+           MOVE WK TO WK-E
+           DISPLAY "WK=" WK-E.
            MOVE "BBBBB" TO WREC.
            WRITE WREC INVALID KEY DISPLAY "W-INV".
-           DISPLAY "WK=" WK.
+           MOVE WK TO WK-E
+           DISPLAY "WK=" WK-E.
            MOVE "CCCCC" TO WREC.
            WRITE WREC INVALID KEY DISPLAY "W-INV".
-           DISPLAY "WK=" WK.
+           MOVE WK TO WK-E
+           DISPLAY "WK=" WK-E.
            CLOSE RELW.
            OPEN INPUT RELR.
            MOVE 2 TO RK.
@@ -65,9 +69,11 @@
            START RELR KEY IS EQUAL TO RK
                INVALID KEY DISPLAY "S-INV".
            READ RELR NEXT AT END DISPLAY "REL-END".
-           DISPLAY "NEXT=" RREC " KEY=" RK.
+           MOVE RK TO RK-E
+           DISPLAY "NEXT=" RREC " KEY=" RK-E.
            READ RELR NEXT AT END DISPLAY "REL-END".
-           DISPLAY "NEXT=" RREC " KEY=" RK.
+           MOVE RK TO RK-E
+           DISPLAY "NEXT=" RREC " KEY=" RK-E.
            CLOSE RELR.
            OPEN OUTPUT SF.
            MOVE "11111" TO SREC. WRITE SREC.

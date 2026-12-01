@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.15.6-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.15.6 GR4 - group VALUE beside USAGE IS DISPLAY.
       *> GR4: "The VALUE clause must not be specified for a group item
@@ -39,18 +38,25 @@
                      VALUE 12.
            05  G4-J  PIC X(4) JUSTIFIED RIGHT.
        01  W-N       PIC 9(4).
+       01  G1-B-E PIC ZZ9.
+       01  G2-N-E PIC Z9.
+       01  W-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "G1-A " G1-A.
-           DISPLAY "G1-B " G1-B.
+           MOVE G1-B TO G1-B-E
+           DISPLAY "G1-B " G1-B-E.
            ADD 1 TO G1-B.
-           DISPLAY "G1-B+1 " G1-B.
+           MOVE G1-B TO G1-B-E
+           DISPLAY "G1-B+1 " G1-B-E.
            ADD 1 TO G2-N.
-           DISPLAY "G2-N+1 " G2-N.
+           MOVE G2-N TO G2-N-E
+           DISPLAY "G2-N+1 " G2-N-E.
            DISPLAY "G2-X " G2-X.
            DISPLAY "G3 [" G3-T "]".
            MOVE G4-C TO W-N.
-           DISPLAY "G4-C " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "G4-C " W-N-E.
            MOVE "AB" TO G4-J.
            DISPLAY "G4-J [" G4-J "]".
            STOP RUN.

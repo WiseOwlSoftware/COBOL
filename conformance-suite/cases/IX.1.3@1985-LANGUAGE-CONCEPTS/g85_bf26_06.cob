@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.1.3.5-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.1.3.5 GR1 - on an indexed file the invalid key
       *> condition sets the I-O status to a value indicating it, and

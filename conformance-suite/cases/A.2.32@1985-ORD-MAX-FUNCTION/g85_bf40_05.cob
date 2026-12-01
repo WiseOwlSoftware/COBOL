@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.32.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.32.4 RV2 - ORD-MAX compares by the rules for simple
       *> conditions. §1985:VI.6.3.1.1.1 - numeric operands compare by
@@ -25,12 +24,16 @@
        01 I PIC 9.
        01 A1 PIC X(4) VALUE "AZZZ".
        01 A2 PIC X(1) VALUE "B".
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE I = FUNCTION ORD-MAX (9 10.5 NEG20).
-           DISPLAY "OMAX1 " I.
+           MOVE I TO I-E
+           DISPLAY "OMAX1 " I-E.
            COMPUTE I = FUNCTION ORD-MAX (A2 A1).
-           DISPLAY "OMAX2 " I.
+           MOVE I TO I-E
+           DISPLAY "OMAX2 " I-E.
            COMPUTE I = FUNCTION ORD-MAX ("AB" "ABC").
-           DISPLAY "OMAX3 " I.
+           MOVE I TO I-E
+           DISPLAY "OMAX3 " I-E.
            STOP RUN.

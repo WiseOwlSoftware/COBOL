@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.4.5.3-2, 1985-SR-IX.4.5.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5883, the control. "Data-name-1 may be qualified"
       *> (§1985:IX.4.5.3 SR3), and IX-KEY OF IX-REC is the data item

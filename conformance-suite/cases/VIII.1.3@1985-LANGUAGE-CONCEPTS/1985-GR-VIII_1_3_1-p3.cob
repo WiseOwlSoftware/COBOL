@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.1.3.1-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.1.3.1 p3 (LANGUAGE CONCEPTS.). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

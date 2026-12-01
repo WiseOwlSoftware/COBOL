@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.7.3.3-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6011. §1985:IV.7.3.3 (cite.py: OK): "Successive sentences
       *> or entries either begin in area B of the same line" or of the next

@@ -4,7 +4,6 @@
       *>     1985-GR-VI.6.4.2-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5501. A size error in a CONDITION: an arithmetic
       *> expression in a relation or a sign condition whose evaluation
@@ -32,6 +31,7 @@
        01  B    PIC 9 VALUE 5.
        01  Z    PIC 9 VALUE 0.
        01  N    PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            IF B / Z > 1 DISPLAY "1 T" ELSE DISPLAY "1 F".
@@ -43,7 +43,8 @@
            PERFORM UNTIL N > 2 OR B / Z > 1
               ADD 1 TO N
            END-PERFORM.
-           DISPLAY "N " N.
+           MOVE N TO N-E
+           DISPLAY "N " N-E.
            IF B / 1 > 1 DISPLAY "7 T" ELSE DISPLAY "7 F".
            IF FUNCTION INTEGER (B / Z) > 1 DISPLAY "8 T"
                ELSE DISPLAY "8 F".

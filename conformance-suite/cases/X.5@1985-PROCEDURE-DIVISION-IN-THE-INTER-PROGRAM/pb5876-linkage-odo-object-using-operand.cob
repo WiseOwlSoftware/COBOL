@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The control of pb5876-linkage-odo-object-not-referenceable:
       *> L2, the record of L1's OCCURS DEPENDING ON object LN, is an

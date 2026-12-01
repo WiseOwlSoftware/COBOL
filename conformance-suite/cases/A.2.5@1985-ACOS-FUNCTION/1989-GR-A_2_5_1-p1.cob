@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.5.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.5.1 p1 (CODASYL COBOL JOURNAL OF DEVELOPMENT 1968).
       *> An output test: the program must translate and run at 85 and

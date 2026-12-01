@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.1.3.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IX.1.3.1 (cite.py: OK): "The prime record key of each record in the file must be unique"
       *> A duplicate prime key WRITE is an invalid key (22); a REWRITE whose prime

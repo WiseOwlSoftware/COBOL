@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.4.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.4.4 GR10 - "When files are opened with the INPUT
       *> or I-O phrase, the file position indicator is set to 1." A
@@ -32,6 +31,7 @@
        01  R-REC PIC X(6).
        WORKING-STORAGE SECTION.
        01  RK PIC 9(4).
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT FR.
@@ -47,18 +47,22 @@
            CLOSE FR.
            OPEN INPUT FR.
            READ FR NEXT RECORD AT END DISPLAY "EOF-EARLY".
-           DISPLAY "R1=" RK " " R-REC.
+           MOVE RK TO RK-E
+           DISPLAY "R1=" RK-E " " R-REC.
            READ FR NEXT RECORD AT END DISPLAY "EOF-EARLY".
-           DISPLAY "R2=" RK " " R-REC.
+           MOVE RK TO RK-E
+           DISPLAY "R2=" RK-E " " R-REC.
            CLOSE FR.
            MOVE 3 TO RK.
            OPEN INPUT FR.
            READ FR NEXT RECORD AT END DISPLAY "EOF-EARLY".
-           DISPLAY "R3=" RK " " R-REC.
+           MOVE RK TO RK-E
+           DISPLAY "R3=" RK-E " " R-REC.
            CLOSE FR.
            MOVE 3 TO RK.
            OPEN I-O FR.
            READ FR NEXT RECORD AT END DISPLAY "EOF-EARLY".
-           DISPLAY "R4=" RK " " R-REC.
+           MOVE RK TO RK-E
+           DISPLAY "R4=" RK-E " " R-REC.
            CLOSE FR.
            STOP RUN.

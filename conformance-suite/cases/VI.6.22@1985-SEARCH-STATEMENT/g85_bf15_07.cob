@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.22.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.22.4 GR8 - format 1 VARYING. E1 = 1 2 3 4 5,
       *> INDEXED BY IA IB; E2 INDEXED BY JX; each search looks for 4.
@@ -35,6 +34,10 @@
        01  KA  PIC 99 VALUE 0.
        01  KB  PIC 99 VALUE 0.
        01  KJ  PIC 99 VALUE 0.
+       01  KA-E PIC Z9.
+       01  KB-E PIC Z9.
+       01  KJ-E PIC Z9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        V2-PARA.
            SET IA TO 1.
@@ -45,7 +48,9 @@
            END-SEARCH.
            SET KA TO IA.
            SET KB TO IB.
-           DISPLAY "V2 IA=" KA " IB=" KB.
+           MOVE KA TO KA-E
+           MOVE KB TO KB-E
+           DISPLAY "V2 IA=" KA-E " IB=" KB-E.
        V3-PARA.
            SET IA TO 1.
            SET IB TO 3.
@@ -57,7 +62,10 @@
            SET KA TO IA.
            SET KB TO IB.
            SET KJ TO JX.
-           DISPLAY "V3 IA=" KA " IB=" KB " JX=" KJ.
+           MOVE KA TO KA-E
+           MOVE KB TO KB-E
+           MOVE KJ TO KJ-E
+           DISPLAY "V3 IA=" KA-E " IB=" KB-E " JX=" KJ-E.
        V4-PARA.
            SET IA TO 2.
            SET XD TO IA.
@@ -69,7 +77,9 @@
            SET KA TO IA.
            SET IB TO XD.
            SET KB TO IB.
-           DISPLAY "V4 IA=" KA " XD=" KB.
+           MOVE KA TO KA-E
+           MOVE KB TO KB-E
+           DISPLAY "V4 IA=" KA-E " XD=" KB-E.
        V5-PARA.
            MOVE 7 TO N.
            SET IA TO 2.
@@ -78,5 +88,7 @@
                WHEN E1 (IA) = 4 DISPLAY "V5 FOUND"
            END-SEARCH.
            SET KA TO IA.
-           DISPLAY "V5 IA=" KA " N=" N.
+           MOVE KA TO KA-E
+           MOVE N TO N-E
+           DISPLAY "V5 IA=" KA-E " N=" N-E.
            STOP RUN.

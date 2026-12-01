@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.42.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1989:A.2.42.2 - FUNCTION SUM ( { argument-1 } ... ) accepted
       *    with one, two and three arguments, an ALL subscript, and an

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.1.3.3.1-2, 1985-SR-IV.4.2.2.1.3.3.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.3.3.1 GR2; §1985:IV.4.2.2.1.3.3.1 p1 (Special
       *> Purpose Words). An output test: the program must translate and
@@ -30,6 +29,8 @@
        WORKING-STORAGE SECTION.
        01 N PIC 99.
        01 M PIC 99.
+       01  N-E PIC Z9.
+       01  M-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT RPT2.
@@ -39,9 +40,11 @@
            WRITE RPT-REC.
            WRITE RPT2-REC FROM RPT-REC.
            MOVE LINAGE-COUNTER OF RPT TO N.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            ADD LINAGE-COUNTER IN RPT2 LINAGE-COUNTER OF RPT GIVING M.
-           DISPLAY "M=" M.
+           MOVE M TO M-E
+           DISPLAY "M=" M-E.
            IF LINAGE-COUNTER OF RPT2 = 1 DISPLAY "Q=T"
                ELSE DISPLAY "Q=F".
            CLOSE RPT RPT2.

@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.3 GR1 - an alphanumeric function is of class and
       *> category alphanumeric, its size is the one its definition
@@ -31,16 +30,20 @@
        01  R-X8    PIC X(8).
        01  R-ANED  PIC XXBXXX.
        01  R-N4    PIC 9(4).
+       01  N4-E PIC ZZZ9.
+       01  R-N4-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE N4 = FUNCTION LENGTH (FUNCTION REVERSE (W5)).
-           DISPLAY "LEN=" N4.
+           MOVE N4 TO N4-E
+           DISPLAY "LEN=" N4-E.
            MOVE FUNCTION UPPER-CASE (W5) TO R-X8.
            DISPLAY "[" R-X8 "]".
            MOVE FUNCTION REVERSE (W5) TO R-ANED.
            DISPLAY "[" R-ANED "]".
            MOVE FUNCTION REVERSE (W2) TO R-N4.
-           DISPLAY "NUM=" R-N4.
+           MOVE R-N4 TO R-N4-E
+           DISPLAY "NUM=" R-N4-E.
            IF FUNCTION UPPER-CASE (W3) IS ALPHABETIC
                DISPLAY "CLS1=ALPHABETIC"
            ELSE

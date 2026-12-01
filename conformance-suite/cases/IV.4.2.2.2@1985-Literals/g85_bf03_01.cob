@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.2.3-3, 1985-GR-IV.4.2.2.2.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.2.3 GR3 - [ALL] HIGH-VALUE(S) is the character
       *> with the highest ordinal position in the program collating

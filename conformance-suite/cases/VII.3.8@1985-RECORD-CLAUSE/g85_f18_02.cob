@@ -4,7 +4,6 @@
       *>    1985-GR-VII.3.8.4-7, 1985-GR-VII.3.8.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.8.4 GR5 - a record description's size is the
       *> sum of its elementary items "excluding redefinitions and
@@ -61,6 +60,9 @@
        01  LA PIC 99.
        01  LB PIC 99.
        01  K  PIC 9.
+       01  K-E PIC X.
+       01  LA-E PIC Z9.
+       01  LB-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            OPEN OUTPUT FA.
@@ -88,10 +90,13 @@
        P1.
            READ FA AT END GO TO P2.
            ADD 1 TO K.
-           DISPLAY "A" K " " LA " " RA (1:LA).
+           MOVE K TO K-E
+           MOVE LA TO LA-E
+           DISPLAY "A" K-E " " LA-E " " RA (1:LA).
            GO TO P1.
        P2.
-           DISPLAY "FA END " K.
+           MOVE K TO K-E
+           DISPLAY "FA END " K-E.
            CLOSE FA.
            OPEN OUTPUT FB.
            MOVE ALL "G" TO RB1.
@@ -107,9 +112,12 @@
        P3.
            READ FB AT END GO TO P4.
            ADD 1 TO K.
-           DISPLAY "B" K " " LB " " RB1 (1:LB).
+           MOVE K TO K-E
+           MOVE LB TO LB-E
+           DISPLAY "B" K-E " " LB-E " " RB1 (1:LB).
            GO TO P3.
        P4.
-           DISPLAY "FB END " K.
+           MOVE K TO K-E
+           DISPLAY "FB END " K-E.
            CLOSE FB.
            STOP RUN.

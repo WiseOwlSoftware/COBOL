@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.2.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.2.3 SR2 - the clauses after file-name-1 in any order
       *> (report file). RULE (cite.py OK): "The clauses which follow
@@ -37,6 +36,8 @@
        WORKING-STORAGE SECTION.
        01  WS-PC PIC 99.
        01  WS-LC PIC 99.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES.
@@ -48,7 +49,9 @@
            INITIATE RPT.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "PC=" WS-PC " LC=" WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "PC=" WS-PC-E " LC=" WS-LC-E.
            GENERATE DET.
            TERMINATE RPT.
            CLOSE REP-F.

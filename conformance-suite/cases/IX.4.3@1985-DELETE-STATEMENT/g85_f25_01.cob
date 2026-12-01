@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.3.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.3.4 GR2 - sequential-access DELETE removes the
       *> record accessed by the immediately preceding successful READ

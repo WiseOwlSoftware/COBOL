@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.2.5.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.5.3 SR1 - "Data-name-1 may be qualified." FILE STATUS IS
       *> FS OF ST-A, with a second FS under ST-B that must stay untouched.

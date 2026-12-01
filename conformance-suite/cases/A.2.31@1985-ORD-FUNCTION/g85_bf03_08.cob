@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.31.2, 1989-RV-A.2.31.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.31.2 - the format FUNCTION ORD ( argument-1 ), with a
       *> literal, an alphanumeric and an alphabetic argument
@@ -28,14 +27,19 @@
        01  AA PIC A VALUE "A".
        01  XD PIC X VALUE "D".
        01  N5 PIC 9(5).
+       01  N5-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE N5 = FUNCTION ORD ( "C" ).
-           DISPLAY "ORD-C=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-C=" N5-E.
            COMPUTE N5 = FUNCTION ORD(XB).
-           DISPLAY "ORD-B=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-B=" N5-E.
            COMPUTE N5 = FUNCTION ORD(AA).
-           DISPLAY "ORD-A=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-A=" N5-E.
            COMPUTE N5 = FUNCTION ORD(XD).
-           DISPLAY "ORD-D=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-D=" N5-E.
            STOP RUN.

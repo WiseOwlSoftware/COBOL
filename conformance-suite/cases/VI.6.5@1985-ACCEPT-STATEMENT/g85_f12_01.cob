@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.5.4-7, 1985-GR-VI.6.5.4-8, 1985-GR-VI.6.5.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.5.4 GR7 - DATE is YYMMDD, an unsigned integer six
       *> digits long: into a 9(8) receiver it zero-fills two high-order
@@ -64,6 +63,14 @@
        01  WS-DOY         PIC 999 VALUE 0.
        01  WS-TOTAL       PIC 9(6).
        01  WS-EXPDW       PIC 9 VALUE 0.
+       01  WS-D8-E PIC ZZZZZZZ9.
+       01  WS-D1-E PIC ZZZZZ9.
+       01  WS-DY7-E PIC ZZZZZZ9.
+       01  WS-DY-E PIC ZZZZ9.
+       01  WS-DOY-E PIC ZZ9.
+       01  WS-DW3-E PIC ZZ9.
+       01  WS-DW-E PIC X.
+       01  WS-EXPDW-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM SAMPLE-PARA
@@ -76,7 +83,8 @@
            IF WS-D8-HI = 0 AND WS-D8-LO = WS-D1
                DISPLAY "DATE IS SIX DIGITS"
            ELSE
-               DISPLAY "DATE NOT SIX DIGITS " WS-D8.
+               MOVE WS-D8 TO WS-D8-E
+               DISPLAY "DATE NOT SIX DIGITS " WS-D8-E.
            DIVIDE WS-YY BY 4 GIVING WS-Q REMAINDER WS-R.
            IF WS-R = 0
                MOVE 1 TO WS-LEAP
@@ -90,16 +98,19 @@
               AND WS-DD > 0 AND WS-DD NOT > WS-MAXDD
                DISPLAY "DATE MONTH AND DAY OK"
            ELSE
-               DISPLAY "DATE MONTH AND DAY BAD " WS-D1.
+               MOVE WS-D1 TO WS-D1-E
+               DISPLAY "DATE MONTH AND DAY BAD " WS-D1-E.
       *    GR8: five digits, YYDDD agreeing with DATE.
            IF WS-DY7-HI = 0 AND WS-DY7-LO = WS-DY
                DISPLAY "DAY IS FIVE DIGITS"
            ELSE
-               DISPLAY "DAY NOT FIVE DIGITS " WS-DY7.
+               MOVE WS-DY7 TO WS-DY7-E
+               DISPLAY "DAY NOT FIVE DIGITS " WS-DY7-E.
            IF WS-DY-YY = WS-YY
                DISPLAY "DAY YEAR OF CENTURY OK"
            ELSE
-               DISPLAY "DAY YEAR OF CENTURY BAD " WS-DY.
+               MOVE WS-DY TO WS-DY-E
+               DISPLAY "DAY YEAR OF CENTURY BAD " WS-DY-E.
            IF WS-MM > 0 AND WS-MM < 13
                COMPUTE WS-DOY = CUM-DAYS (WS-MM) + WS-DD
                IF WS-MM > 2
@@ -107,12 +118,15 @@
            IF WS-DY-DDD = WS-DOY
                DISPLAY "DAY OF YEAR OK"
            ELSE
-               DISPLAY "DAY OF YEAR BAD " WS-DY " " WS-DOY.
+               MOVE WS-DY TO WS-DY-E
+               MOVE WS-DOY TO WS-DOY-E
+               DISPLAY "DAY OF YEAR BAD " WS-DY-E " " WS-DOY-E.
       *    GR10: one digit, 1 = Monday ... 7 = Sunday.
            IF WS-DW3 = WS-DW AND WS-DW3 < 10
                DISPLAY "DAY-OF-WEEK IS ONE DIGIT"
            ELSE
-               DISPLAY "DAY-OF-WEEK NOT ONE DIGIT " WS-DW3.
+               MOVE WS-DW3 TO WS-DW3-E
+               DISPLAY "DAY-OF-WEEK NOT ONE DIGIT " WS-DW3-E.
            COMPUTE WS-Q = (WS-YY + 3) / 4.
            COMPUTE WS-TOTAL = WS-YY * 365 + WS-Q + WS-DOY - 1 + 5.
            DIVIDE WS-TOTAL BY 7 GIVING WS-Q REMAINDER WS-R.
@@ -120,7 +134,9 @@
            IF WS-DW = WS-EXPDW
                DISPLAY "DAY-OF-WEEK MONDAY IS 1 OK"
            ELSE
-               DISPLAY "DAY-OF-WEEK BAD " WS-DW " " WS-EXPDW.
+               MOVE WS-DW TO WS-DW-E
+               MOVE WS-EXPDW TO WS-EXPDW-E
+               DISPLAY "DAY-OF-WEEK BAD " WS-DW-E " " WS-EXPDW-E.
            STOP RUN.
        SAMPLE-PARA.
            ADD 1 TO WS-TRIES.

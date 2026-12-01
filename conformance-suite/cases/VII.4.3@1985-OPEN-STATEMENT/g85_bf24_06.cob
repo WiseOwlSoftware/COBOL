@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.3.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.3.4 GR3 - "When a file is not in an open mode, no
       *> statement may be executed which references the file ...

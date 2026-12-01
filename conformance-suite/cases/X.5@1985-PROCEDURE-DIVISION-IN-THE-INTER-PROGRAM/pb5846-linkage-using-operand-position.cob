@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The control of pb5846-linkage-subscript-not-referenceable and
       *> pb5846-linkage-refmod-not-referenceable: L2 is an operand of

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.4-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.4 p4 (CONCEPT OF COMPUTER INDEPENDENT DATA
       *> DESCRIPTION). An output test: the program must translate and
@@ -23,12 +22,15 @@
            05  GE            PIC ZZ9.99 VALUE "  4.50".
        01  OUT-X             PIC X(14).
        01  N                 PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE N = FUNCTION LENGTH(G).
-           DISPLAY "LEN-G=" N.
+           MOVE N TO N-E
+           DISPLAY "LEN-G=" N-E.
            COMPUTE N = FUNCTION LENGTH(GE).
-           DISPLAY "LEN-GE=" N.
+           MOVE N TO N-E
+           DISPLAY "LEN-GE=" N-E.
            MOVE G TO OUT-X.
            DISPLAY "[" OUT-X "]".
            STOP RUN.

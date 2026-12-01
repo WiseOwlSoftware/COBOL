@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.3.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5638, the control of the report-file refusal.
       *> §1985:XIII.3.3.4 GR3: every file description entry of an

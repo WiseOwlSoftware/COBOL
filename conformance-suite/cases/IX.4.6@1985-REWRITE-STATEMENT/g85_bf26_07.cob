@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.6.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.6.4 GR8 - every REWRITE of an indexed file updates
       *> its I-O status. A 99 planted before each leg becomes 00 for a

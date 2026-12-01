@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.7.3.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.7.3.2 p2 (DIVISION, SECTION, PARAGRAPH FORMATS). An
       *> output test: the program must translate and run at 85 and

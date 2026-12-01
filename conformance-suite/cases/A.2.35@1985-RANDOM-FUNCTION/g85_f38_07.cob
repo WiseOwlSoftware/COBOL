@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.35.3-2, 1989-RV-A.2.35.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.35.3 AR2 - a later reference with argument-1
       *> starts a new sequence; §1989:A.2.35.4 RV2 - one seed always

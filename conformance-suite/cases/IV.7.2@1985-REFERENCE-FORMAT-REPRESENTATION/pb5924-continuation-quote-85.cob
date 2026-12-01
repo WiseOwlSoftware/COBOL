@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.7.2.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.7.2.2 (cite.py: OK):
       *> "the first nonblank character in area B of the continuation line must be a quotation mark"

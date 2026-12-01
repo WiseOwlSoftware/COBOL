@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.7.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.7.4 GR2 - the prime record key presented when an
       *> indexed file is opened is the one it was created with.

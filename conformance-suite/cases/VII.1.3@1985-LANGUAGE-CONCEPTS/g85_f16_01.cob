@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.1.3.5-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.1.3.5 GR4 - the logic error class of a sequential
       *> file: an input-output statement unsuccessfully executed as a
@@ -54,6 +53,7 @@
            05 FS-2             PIC X.
        01  UCNT                PIC 9 VALUE 0.
        01  RL                  PIC 99.
+       01  UCNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SF SECTION.
@@ -109,5 +109,6 @@
            WRITE SVREC.
            DISPLAY "L44 " FS " KEY1 " FS-1.
            CLOSE SV.
-           DISPLAY "UCNT " UCNT.
+           MOVE UCNT TO UCNT-E
+           DISPLAY "UCNT " UCNT-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.1.1-p1, 1985-GR-VI.1.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.1.1 p1; §1985:VI.1.2 p1 (INTRODUCTION TO THE NUCLEUS
       *> MODULE). An output test: the program must translate and run at
@@ -29,26 +28,32 @@
        01 M PIC 9.
        01 D PIC 9(6).
        01 X PIC X VALUE "X".
+       01  N-E PIC Z9.
+       01  M-E PIC X.
        PROCEDURE DIVISION.
        P0.
            ACCEPT D FROM DATE.
            MOVE 6 TO T3 (2, 2, 2).
            ADD T3 (2, 2, 2) TO N.
-           DISPLAY N WITH NO ADVANCING.
+           MOVE N TO N-E
+           DISPLAY N-E WITH NO ADVANCING.
       D    DISPLAY " D" WITH NO ADVANCING.
            MOVE 6 TO M.
            DIVIDE 2 INTO M.
-           DISPLAY " " M WITH NO ADVANCING.
+           MOVE M TO M-E
+           DISPLAY " " M-E WITH NO ADVANCING.
            MULTIPLY 2 BY M GIVING N.
            SUBTRACT 4 FROM N GIVING M.
            MOVE 8 TO M.
-           DISPLAY " " M WITH NO ADVANCING.
+           MOVE M TO M-E
+           DISPLAY " " M-E WITH NO ADVANCING.
            PERFORM P2.
            ALTER P3 TO PROCEED TO P5.
            GO TO P3.
        P2.
            SUBTRACT 6 FROM M.
-           DISPLAY " " M WITH NO ADVANCING.
+           MOVE M TO M-E
+           DISPLAY " " M-E WITH NO ADVANCING.
        P3.
            GO TO P4.
        P4.

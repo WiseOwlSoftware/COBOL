@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.6.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.6.4 GR6 (THE USE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -28,15 +27,18 @@
        01  SQ-STATUS PIC XX VALUE "??".
        01  USE-COUNT PIC 9 VALUE ZERO.
        01  WS-FLAG PIC X(4) VALUE "INIT".
+       01  USE-COUNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SQ-ERR SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON SQ-FILE.
        SQ-ERR-1.
            ADD 1 TO USE-COUNT.
-           DISPLAY "USE PROCEDURE " USE-COUNT " STATUS " SQ-STATUS.
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE PROCEDURE " USE-COUNT-E " STATUS " SQ-STATUS.
        SQ-ERR-2.
-           DISPLAY "USE PROCEDURE " USE-COUNT " ENDS".
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE PROCEDURE " USE-COUNT-E " ENDS".
        END DECLARATIVES.
        MAIN-1 SECTION.
        P-CREATE.
@@ -62,7 +64,8 @@
            PERFORM P-AT-END.
            DISPLAY "AFTER PERFORM STATUS " SQ-STATUS.
            CLOSE SQ-FILE.
-           DISPLAY "USE PROCEDURE RAN " USE-COUNT " TIMES".
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE PROCEDURE RAN " USE-COUNT-E " TIMES".
            STOP RUN.
        P-AT-END.
            READ SQ-FILE.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p148]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p148 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -42,6 +41,7 @@
        01  FS2 PIC XX.
        01  RK PIC 99.
        01  HITS PIC 9 VALUE 0.
+       01  HITS-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT IX.
@@ -65,5 +65,6 @@
            IF HITS = 2
                DISPLAY "P148 OK"
            ELSE
-               DISPLAY "P148 FAIL " HITS.
+               MOVE HITS TO HITS-E
+               DISPLAY "P148 FAIL " HITS-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.3.4-26]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5200 -- an OPEN of a file closed WITH LOCK is unsuccessful with I-O status 38 (§1985:VII.1.3.5
       *> "I-O Status = 38. A permanent error exists because an OPEN statement is attempted on a file previously

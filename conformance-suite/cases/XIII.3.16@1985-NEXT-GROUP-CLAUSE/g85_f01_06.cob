@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.16.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.16.3 SR3 - with the PAGE clause omitted a relative
       *> NEXT GROUP clause may be specified in a report group: here in the
@@ -29,6 +28,7 @@
            REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  WS-LC                   PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  R1.
        01  RH1 TYPE IS REPORT HEADING
@@ -45,12 +45,14 @@
            USE BEFORE REPORTING RH1.
        U-RH1-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "RH LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RH LC " WS-LC-E.
        U-DE1 SECTION.
            USE BEFORE REPORTING DE1.
        U-DE1-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "DE LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "DE LC " WS-LC-E.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
@@ -60,6 +62,7 @@
            GENERATE DE1.
            TERMINATE R1.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "END LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "END LC " WS-LC-E.
            CLOSE RPT-FILE.
            STOP RUN.

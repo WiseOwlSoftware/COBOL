@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5427 - the ACCEPTED side of conformance:pb5427-external-record-name-reused-sibling: at --std 85 the
       *>   external record EXR of SBL5427A and the item EXR subordinate to the external record OTHER-EXT of SBL5427B are

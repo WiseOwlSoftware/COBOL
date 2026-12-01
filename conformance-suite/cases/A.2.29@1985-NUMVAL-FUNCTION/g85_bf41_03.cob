@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.29.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.29.2 - the general format FUNCTION NUMVAL
       *> ( argument-1 ): one argument, a nonnumeric literal (N1, N3,

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.1.3.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.3.2 p1 (Reserved Words). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -20,6 +19,7 @@
        01 A PICTURE IS 9(3) VALUE IS 12.
        01 B PICTURE 9(3) VALUE 7.
        01 C PIC 9(3) USAGE IS DISPLAY.
+       01  C-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF A IS GREATER THAN B DISPLAY "1=T" ELSE DISPLAY "1=F".
@@ -29,7 +29,8 @@
            IF A IS NUMERIC DISPLAY "5=T" ELSE DISPLAY "5=F".
            IF A NUMERIC DISPLAY "6=T" ELSE DISPLAY "6=F".
            ADD A B GIVING C.
-           DISPLAY "C=" C.
+           MOVE C TO C-E
+           DISPLAY "C=" C-E.
            GO TO P-END.
        P-END.
            STOP RUN.

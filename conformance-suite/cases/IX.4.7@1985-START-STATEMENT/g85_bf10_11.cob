@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.4.7.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.7.3 SR2 - "Data-name-1 may be qualified." START IF1 KEY IS
       *> ... IK OF IREC, the RECORD KEY (itself qualified); the working-storage

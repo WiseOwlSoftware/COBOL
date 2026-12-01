@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.5.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.5.4 GR5 - a record is available to the object
       *> program before imperative-statement-2 (NOT AT END), before

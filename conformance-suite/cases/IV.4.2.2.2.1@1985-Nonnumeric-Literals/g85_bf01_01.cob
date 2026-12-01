@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.2.1.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.2.1.3 GR3 - a nonnumeric literal is of category
       *> alphanumeric, so a relation between a numeric integer item and

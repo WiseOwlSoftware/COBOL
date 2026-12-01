@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.4.2-L2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.4.2 GRL2.2 (EXPLICIT AND IMPLICIT SPECIFICATIONS).
       *> An output test. The second READ of P-SEC meets the at end

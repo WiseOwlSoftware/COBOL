@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1989:A.2.2 (cite.py: OK): "Arguments may be required to have a certain class or a subset of a certain class"
       *> Arguments of the required class (alphanumeric, integer, numeric expression) are accepted and run.
@@ -16,12 +15,15 @@
        01 W PIC X(3) VALUE "abc".
        01 R PIC 9.
        01 A PIC X(3).
+       01  R-E PIC X.
        PROCEDURE DIVISION.
        P0.
            MOVE FUNCTION UPPER-CASE(W) TO A.
            DISPLAY A.
            COMPUTE R = FUNCTION MOD(7 3).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION SQRT(N + 4).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

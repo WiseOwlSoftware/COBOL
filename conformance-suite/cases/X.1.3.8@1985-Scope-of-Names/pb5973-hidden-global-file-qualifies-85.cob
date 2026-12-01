@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5973. §1985:X.1.3.8.2 GR1 (cite.py: OK): the set of
       *> names is every name of program B and every global name of

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.8.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.8.4 GR5 - which USE procedure runs for an indexed
       *> file. a: IX-A is named, so its failed OPEN INPUT (35) runs

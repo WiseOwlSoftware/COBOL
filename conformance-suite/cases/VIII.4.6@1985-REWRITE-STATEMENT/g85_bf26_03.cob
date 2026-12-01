@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.6.4-8, 1985-GR-VIII.4.6.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.6.4 GR13 - in the random access mode REWRITE
       *> replaces the record the relative key names, with no READ

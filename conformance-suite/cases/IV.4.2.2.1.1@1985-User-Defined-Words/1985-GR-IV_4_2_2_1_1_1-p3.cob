@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.1.1.1-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.1.1 p3 (User-Defined Words). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -21,6 +20,7 @@
        01 V PIC 99 VALUE 05.
           88 C-LIST VALUE 03 05 07.
           88 C-NINE VALUE 09.
+       01  V-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF C-LIST DISPLAY "A=T" ELSE DISPLAY "A=F".
@@ -28,8 +28,10 @@
                DISPLAY "B=T" ELSE DISPLAY "B=F".
            IF C-NINE DISPLAY "C=T" ELSE DISPLAY "C=F".
            SET C-NINE TO TRUE.
-           DISPLAY "V=" V.
+           MOVE V TO V-E
+           DISPLAY "V=" V-E.
            IF C-NINE DISPLAY "D=T" ELSE DISPLAY "D=F".
            SET C-LIST TO TRUE.
-           DISPLAY "W=" V.
+           MOVE V TO V-E
+           DISPLAY "W=" V-E.
            STOP RUN.

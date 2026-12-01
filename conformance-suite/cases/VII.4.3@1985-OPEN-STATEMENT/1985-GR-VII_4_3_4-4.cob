@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.3.4 GR4 (THE OPEN STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -27,6 +26,7 @@
        WORKING-STORAGE SECTION.
        01  SQ-STATUS PIC XX VALUE "??".
        01  USE-COUNT PIC 99 VALUE ZERO.
+       01  USE-COUNT-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SQ-ERR SECTION.
@@ -90,5 +90,6 @@
            DISPLAY "RECORD 2 " SQ-REC " " SQ-STATUS.
            READ SQ-FILE AT END DISPLAY "AT END           " SQ-STATUS.
            CLOSE SQ-FILE.
-           DISPLAY "USE PROCEDURE RAN " USE-COUNT " TIMES".
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE PROCEDURE RAN " USE-COUNT-E " TIMES".
            STOP RUN.

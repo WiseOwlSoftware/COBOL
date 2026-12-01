@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.41.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.41.4 RV3 (THE STANDARD-DEVIATION FUNCTION). An output
       *> test: the program must translate and run at 85 and DISPLAY

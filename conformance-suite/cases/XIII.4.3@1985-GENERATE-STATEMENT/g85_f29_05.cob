@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.3.4-2, 1985-GR-XIII.4.3.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.3.4 GR5 - the chronologically first GENERATE
       *>   processes, in order: a. the report heading, b. the page
@@ -49,6 +48,8 @@
        01  WS-I            PIC 99    VALUE 0.
        01  WS-LN           PIC 99    VALUE 0.
        01  WS-LINE         PIC X(20) VALUE SPACES.
+       01  WS-LC-E PIC Z9.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  RPT CONTROLS ARE FINAL WS-K
            PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 5
@@ -98,13 +99,16 @@
            INITIATE RPT.
            GENERATE DE-B.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            GENERATE DE-A.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            GENERATE DE-B.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            TERMINATE RPT.
            CLOSE PRT.
            OPEN INPUT CHK.
@@ -131,7 +135,8 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:4) "]"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:4) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

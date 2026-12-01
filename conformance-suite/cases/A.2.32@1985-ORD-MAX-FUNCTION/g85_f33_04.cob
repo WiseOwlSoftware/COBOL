@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.32.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.32.3 AR1 - more than one argument-1 of one class, with
       *> alphabetic and alphanumeric arguments mixed (lines 1, 2) and
@@ -21,12 +20,16 @@
        01 W-I2 PIC 9(2) VALUE 42.
        01 W-N1 PIC 9V9 VALUE 4.5.
        01 W-O PIC 9.
+       01  W-O-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-O = FUNCTION ORD-MAX (W-A3 W-X5 W-A2).
-           DISPLAY W-O.
+           MOVE W-O TO W-O-E
+           DISPLAY W-O-E.
            COMPUTE W-O = FUNCTION ORD-MAX (W-X5 W-A3).
-           DISPLAY W-O.
+           MOVE W-O TO W-O-E
+           DISPLAY W-O-E.
            COMPUTE W-O = FUNCTION ORD-MAX (W-I1 W-N1 W-I2).
-           DISPLAY W-O.
+           MOVE W-O TO W-O-E
+           DISPLAY W-O-E.
            STOP RUN.

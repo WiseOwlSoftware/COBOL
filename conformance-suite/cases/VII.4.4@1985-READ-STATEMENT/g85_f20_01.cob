@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.4.4 GR1 - a sequential READ executes only on a
       *> file open in the input or I-O mode: "The file referenced by

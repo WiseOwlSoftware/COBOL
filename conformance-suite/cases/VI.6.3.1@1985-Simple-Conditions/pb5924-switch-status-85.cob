@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.3.1.4-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.6.3.1.4 (cite.py: OK): "must be named
       *> in the SPECIAL-NAMES paragraph"

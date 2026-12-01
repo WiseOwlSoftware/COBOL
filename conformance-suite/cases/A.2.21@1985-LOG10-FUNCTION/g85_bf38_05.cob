@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.21.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.21.3 AR1 - argument-1 of class numeric: a numeric
       *> literal, DISPLAY items (integer and fraction), a COMPUTATIONAL item

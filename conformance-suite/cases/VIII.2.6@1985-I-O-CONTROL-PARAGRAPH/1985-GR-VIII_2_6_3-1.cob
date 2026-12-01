@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.6.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Each WRITE carries INVALID KEY: the file has no USE AFTER
       *> STANDARD EXCEPTION procedure, so §1985:VIII.4.9.3 SR3

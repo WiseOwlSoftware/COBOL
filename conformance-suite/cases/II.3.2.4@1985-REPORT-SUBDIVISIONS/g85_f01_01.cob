@@ -3,7 +3,6 @@
       *> rules: [1985-GR-II.3.2.4.2-1, 1985-GR-II.3.2.4.2-2, 1985-GR-II.3.2.4.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:II.3.2.4.2 GR1 - on a control break the control footings
       *> are presented up to and including the break level, no higher.
@@ -36,6 +35,8 @@
        01  WS-LC                   PIC 99.
        01  CMAJ                    PIC X VALUE "A".
        01  CMIN                    PIC 9 VALUE 1.
+       01  WS-LC-E PIC Z9.
+       01  CMIN-E PIC X.
        REPORT SECTION.
        RD  R1
            CONTROLS ARE FINAL CMAJ CMIN.
@@ -68,42 +69,53 @@
            USE BEFORE REPORTING CHF.
        U-CHF-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "CH FINAL  " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "CH FINAL  " "LC " WS-LC-E.
        U-CH1 SECTION.
            USE BEFORE REPORTING CH1.
        U-CH1-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "CH MAJ " CMAJ " LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "CH MAJ " CMAJ " LC " WS-LC-E.
        U-CH2 SECTION.
            USE BEFORE REPORTING CH2.
        U-CH2-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "CH MIN " CMAJ CMIN " LC " WS-LC.
+           MOVE CMIN TO CMIN-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "CH MIN " CMAJ CMIN-E " LC " WS-LC-E.
        U-DEX SECTION.
            USE BEFORE REPORTING DE-X.
        U-DEX-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "DE-X " CMAJ CMIN " LC " WS-LC.
+           MOVE CMIN TO CMIN-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "DE-X " CMAJ CMIN-E " LC " WS-LC-E.
        U-DEY SECTION.
            USE BEFORE REPORTING DE-Y.
        U-DEY-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "DE-Y " CMAJ CMIN " LC " WS-LC.
+           MOVE CMIN TO CMIN-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "DE-Y " CMAJ CMIN-E " LC " WS-LC-E.
        U-CF2 SECTION.
            USE BEFORE REPORTING CF2.
        U-CF2-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "CF MIN    " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "CF MIN    " "LC " WS-LC-E.
        U-CF1 SECTION.
            USE BEFORE REPORTING CF1.
        U-CF1-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "CF MAJ    " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "CF MAJ    " "LC " WS-LC-E.
        U-CFF SECTION.
            USE BEFORE REPORTING CFF.
        U-CFF-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "CF FINAL  " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "CF FINAL  " "LC " WS-LC-E.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
@@ -117,6 +129,7 @@
            GENERATE DE-Y.
            TERMINATE R1.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "TERMINATED LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "TERMINATED LC " WS-LC-E.
            CLOSE RPT-FILE.
            STOP RUN.

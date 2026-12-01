@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.4.2.1.1-7, 1985-GR-IV.6.4.2.1.1.1-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.1.1 GR7 (1985-GR-IV.6.4.2.1.1-7) and
       *> §1985:IV.6.4.2.1.1.1 GR6 (1985-GR-IV.6.4.2.1.1.1-6). An output

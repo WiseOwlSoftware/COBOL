@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p180]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p180 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -25,6 +24,7 @@
        01  C3 PIC X VALUE "a".
        01  C4 PIC X VALUE " ".
        01  OKS PIC 9 VALUE 0.
+       01  OKS-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            IF C1 < C2 DISPLAY "1<A" ELSE DISPLAY "1>=A".
@@ -41,5 +41,6 @@
            IF OKS = 2
                DISPLAY "P180 OK"
            ELSE
-               DISPLAY "P180 FAIL " OKS.
+               MOVE OKS TO OKS-E
+               DISPLAY "P180 FAIL " OKS-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.2.1-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.2.1 GR2 (Concept of Levels). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -16,8 +15,10 @@
        WORKING-STORAGE SECTION.
        77  ITEM-A PIC X(3) VALUE "ONE".
        77  ITEM-B PIC 9(2) VALUE 42.
+       01  ITEM-B-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            DISPLAY ITEM-A.
-           DISPLAY ITEM-B.
+           MOVE ITEM-B TO ITEM-B-E
+           DISPLAY ITEM-B-E.
            STOP RUN.

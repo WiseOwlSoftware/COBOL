@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.15.6-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.15.6 GR5 (THE VALUE CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
