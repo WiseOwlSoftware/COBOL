@@ -365,7 +365,7 @@ public sealed class IndexedConnector : KeyedConnector
     /// under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out, where a connector whose description omits a key the file records does
     /// not maintain that key's tree (IndexedStore): such an entry is not an access path to any record and is passed
     /// over. Null when the walk runs out.</summary>
-    private StoreStatus Resolve(BTree.Cursor cursor, int keyIndex, bool forward, Func<byte[], bool>? satisfies, out Found? found)
+    private StoreStatus Resolve(BTreeCursor cursor, int keyIndex, bool forward, Func<byte[], bool>? satisfies, out Found? found)
     {
         found = null;
         while (cursor.HasCurrent)
@@ -447,7 +447,7 @@ public sealed class IndexedConnector : KeyedConnector
         bool composite = _refKey >= 0;
         bool forward = !previous;
         StoreStatus status;
-        BTree.Cursor? cursor;
+        BTreeCursor? cursor;
         if (_positioner == 'O' && !previous)
             // §2023:14.9.27.4 GR14 — OPEN INPUT/I-O positions the FPI at the LOWEST record in the key of reference's
             // collating sequence, so the first READ NEXT yields it. The tree's first entry IS the lowest under its
