@@ -222,9 +222,16 @@ jobs:
   # WISEOWL_COBOL_SHARD is set, so the host runs every class the filter names; the filter's population is checked after
   # the run (a vstest filter that matches nothing is a silent green). ──
   runner-drift-windows:
-    name: Runner drift on Windows (the family the merge group runs on Linux only)
+    name: Runner drift on Windows ${{ matrix.leg }}/4 (the family the merge group runs on Linux only)
     runs-on: windows-2025-vs2026
-    timeout-minutes: 90   # the family is about 12,900 test-seconds on Windows, about 55 min at a host's 3.9 per second, plus the build
+    # Four legs, partition k to leg (k mod 4) + 1: the family is about 12,900 test-seconds on Windows (run 46613831547),
+    # about 14 min a leg at a host's 3.9 test-seconds a second, plus the build; twice the longest run must stay inside
+    # ci_bounds.py's 90 (PB6592 review R2-1).
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [1, 2, 3, 4]
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -248,28 +255,44 @@ jobs:
           restore-keys: ${{ runner.os }}-nuget-
       - name: Build the solution (Debug, the local gate's configuration)
         run: dotnet build WiseOwl.Cobol.sln --configuration Debug
-      - name: The runner-drift family, whole
+      - name: This leg's partitions of the runner-drift family
+        id: slice
+        shell: bash
+        run: |
+          src=tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRunnerDriftTests.cs
+          mapfile -t ks < <(grep -o '^public sealed class BothRunnersVerdictDriftTests_P[0-9]* ' "$src" | grep -o '[0-9]*' | sort -n)
+          if [ "${#ks[@]}" -lt 4 ]; then echo "::error::found ${#ks[@]} partition class(es) in $src"; exit 1; fi
+          filter=""; count=0
+          for k in "${ks[@]}"; do
+            if [ $(( k % 4 + 1 )) -eq ${{ matrix.leg }} ]; then
+              filter="${filter:+$filter|}FullyQualifiedName~.BothRunnersVerdictDriftTests_P$k.BothRunners_"
+              count=$((count + 1))
+            fi
+          done
+          echo "leg ${{ matrix.leg }}: $count of ${#ks[@]} partition class(es)"
+          echo "filter=$filter" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - name: The runner-drift partitions of this leg
         shell: bash
         run: >-
           dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build
-          --configuration Debug --filter "FullyQualifiedName~.BothRunnersVerdictDriftTests_P"
+          --configuration Debug --filter "${{ steps.slice.outputs.filter }}"
           --logger "trx;LogFileName=runner-drift.trx" --results-directory runner-drift-out
-      - name: The filter ran the family (one case per partition class the assembly declares)
+      - name: The filter ran this leg's partitions, one case each
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          declared=$(grep -c '^public sealed class BothRunnersVerdictDriftTests_P[0-9]* ' tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRunnerDriftTests.cs)
           ran=$(grep -o 'testName="[^"]*BothRunnersVerdictDriftTests_P[0-9]*[^"]*"' runner-drift-out/runner-drift.trx | grep -c . || true)
-          echo "declared partition classes: $declared; cases in the trx: $ran"
-          if [ "$declared" -lt 1 ] || [ "$ran" -ne "$declared" ]; then
-            echo "::error::the runner-drift filter ran $ran case(s) against $declared declared partition class(es)"
+          echo "cases in the trx: $ran; partition classes of this leg: ${{ steps.slice.outputs.count }}"
+          if [ "$ran" -ne "${{ steps.slice.outputs.count }}" ]; then
+            echo "::error::the runner-drift filter ran $ran case(s) against ${{ steps.slice.outputs.count }} partition class(es)"
             exit 1
           fi
       - name: Upload the trx
         if: ${{ always() }}
         uses: ./.github/actions/upload-results
         with:
-          name: nightly-runner-drift-windows
+          name: nightly-runner-drift-windows-${{ matrix.leg }}
           path: runner-drift-out/
 
   # ── How evenly the merge group divided the work (scripts/shard_weights.py report): the slowest shard's wall over the
