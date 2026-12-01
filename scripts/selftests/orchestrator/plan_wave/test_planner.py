@@ -1081,7 +1081,9 @@ def case_057_a_rendered_spec_s_turn_cap_is_the_implem(expect):
     IMPL_CAP = coord.agent_turn_cap("cobol-implementer")
     spec0 = (specs or [""])[0]
     expect.equal("a rendered spec's turn cap is the implementer's maxTurns, at its one place",
-          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, spec0.count(f"{IMPL_CAP}"), "{turn_cap}" in spec0),
+          # the cap as a whole NUMBER: a commit sha or a timestamp the spec carries holds its digits by chance (once "400"
+          # inside a base sha counted 4, kb/Work PB6578 report lead)
+          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, len(re.findall(rf"\b{IMPL_CAP}\b", spec0)), "{turn_cap}" in spec0),
           (True, 1, False))
     expect.equal("check_practices accepts a rendered spec whose Turn cap is the maxTurns",
           [m for m in check_practices.check(spec_file, [check_practices.RENDERED_TURN_CAP]) if "Turn cap" in m],
@@ -4181,6 +4183,20 @@ def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
         rc_none = pw.main(["--coord", str(d), "--release", "7"])
     expect.equal("PB6495: a release that drops nothing mails nobody",
           (rc_none, sum(len(mailbox.listing(d, lane)) for lane in mailbox.PARTIES)), (1, len(mailbox.PARTIES)))
+
+
+def case_234_pb6578_findings_the_review_lane_answers(expect):
+    # PB6578: a FINDINGS branch another runner answers (prune_worktrees.findings_answerer, passed as `findings_answerers`):
+    # the review lane, or (review R1-1) the rolling wave still running its own review finisher, is planned NO finisher, and
+    # the planner says who answers; the same branch with no answerer gets its finisher as before
+    for answerers, says in (({"worktree-wf_dr-5": "lane"}, "review lane's own finisher"),
+                            ({"worktree-wf_dr-5": "wave"}, "rolling wave's own review finisher"), ({}, None)):
+        pl = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
+                     budget_points=100, carrier=DR_CARRIER.get, owned=set(), findings_answerers=answerers)
+        expect.equal(f"PB6578: a FINDINGS branch answered by {says or 'no other runner'} "
+                     f"{'waits and is planned none' if says else 'is planned a finisher'}",
+                     (any(g.notes == ["PB79"] for g in pl["groups"]), bool(says) and says in pl["waiting"].get("PB79", "")),
+                     (not says, bool(says)))
 
 
 if __name__ == "__main__":

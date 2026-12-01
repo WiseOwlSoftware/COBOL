@@ -262,6 +262,9 @@ class PlanState:
     # the group size and why, when a campaign's measured pace lowered it below the turn cap (group_sizes.campaign_cap,
     # kb/Work PB4944); None plans at clusters.notes_cap
     group_size: tuple[int, str] | None = None
+    # {branch: who answers its review FINDINGS, the review lane or its rolling wave} (prune_worktrees.findings_answerer,
+    # kb/Work PB6578): the planner plans no finisher for them
+    findings_answerers: Mapping[str, str] = dataclasses.field(default_factory=dict)
     # derived from the inputs (__post_init__)
     live: list[Report] = dataclasses.field(default_factory=list)
     cap: int = 0
@@ -420,6 +423,16 @@ def plan_held(s: PlanState) -> None:
                                 f"{r.branch} has commits since {r.slug}'s HEAD that no report describes (lifecycle() "
                                 f"reads it IN FLIGHT or a DECISION, never WAITING FOR REVIEW): no reviewer and no "
                                 f"finisher is dispatched until its agent rewrites its report")
+        elif s.findings(r, cls) and (who := s.findings_answerers.get(r.branch)):
+            # ANOTHER RUNNER ANSWERS THESE FINDINGS (kb/Work PB6578): the review lane starts one cobol-finisher for the branch
+            # the moment its verdict is judged (review_lane.plan_findings), or the rolling wave that recorded them is still
+            # running its own review finisher (prune_worktrees.wave_answers, review R1-1); the one rule is
+            # prune_worktrees.findings_answerer, so a finisher planned here would be a second one on the same branch. A
+            # branch the lane HANDED BACK (its finishers ended twice with the head unchanged,
+            # prune_worktrees.findings_handed_back) has no answerer: planned here (kb/Work PB6578 review R1-1)
+            whose = "its rolling wave's own review finisher" if who == "wave" else "the review lane's own finisher"
+            waiting[nid] = (f"its review findings are answered by {whose} (branch {r.branch}, "
+                            f"review {r.review.sha[:12]}): a finisher planned here would be a second one")
         elif s.findings(r, cls) and s.answered and (by := s.answered(r)):
             # ONE FINDINGS CASE, ONE OWNER (kb/Work PB3404): this branch is carried by `by`, whose own review is CLEAN
             # over a head that contains the reviewed one, and whose review the wave told to cover these commits as its
@@ -942,7 +955,8 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          replay: "Callable[[str], Replay | None] | None" = None,
          abandoned: set[str] | None = None, tiers: dict[str, int | None] | None = None,
          answered: Callable[[Report], str | None] | None = None,
-         group_size: tuple[int, str] | None = None) -> dict[str, Any]:
+         group_size: tuple[int, str] | None = None,
+         findings_answerers: Mapping[str, str] | None = None) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
     define which notes are plannable at all (ready_notes_view admits only work.fixable notes, kb/Work PB4951).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
@@ -1005,7 +1019,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
                   deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
-                  answered, group_size)
+                  answered, group_size, dict(findings_answerers or {}))
     plan_held(s)
     plan_finishers(s)
     plan_fill(s)
@@ -1212,11 +1226,14 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     owned: set[str] = set()
     locked: dict[str, str] = {}
     review_covers = report_covers = None
+    findings_answerers: dict[str, str] = {}
     if not a.no_branches:   # the branch survey's lifecycle state of every branch: THE lifecycle rule (O10), pull
         # requests included (ENQUEUED and BOUNCED are read from them), exactly as the landing lane reads it
         import prune_worktrees  # noqa: PLC0415
         rows = prune_worktrees.live_survey(coord_dir=cdir, reports_dir=reports_dir, terminal=terminal)
         states, owned, locked = survey_states(rows), prune_worktrees.owned(rows), prune_worktrees.locked(rows)
+        agents = prune_worktrees.group_agents_reader()   # one scan of the transcripts for the whole survey
+        findings_answerers = {r.name: who for r in rows if (who := prune_worktrees.findings_answerer(r, cdir, agents))}
         coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules, kb/Work PB3394, PB3446
 
         def review_covers(rep: Report) -> bool:
@@ -1235,7 +1252,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
              a.max_groups or rules["wave"]["max_groups"], deps=deps, busy=busy,
              held=held_by_dispatch(cdir, reports, terminal), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
-             abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size)
+             abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
+             findings_answerers=findings_answerers)
     waiting.update(p["waiting"])
     if a.drain:
         campaign += " — DRAIN (finishers of started work only)"
