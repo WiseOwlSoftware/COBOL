@@ -1,4 +1,4 @@
-## A pure move re-sites a stored code read instead of re-reading it
+## Entry 4246 — 2026-12-01 13:36 PST — A pure move re-sites a stored code read instead of re-reading it
 
 kb/Work PB6614 (account 1's report on PB6470, lead 2). A member that moves with its text unchanged still owed every stored 1985
 code read that names it a reader and a refuter, because `code_read_landing.py` could only tell that a name stopped resolving.
@@ -24,3 +24,4 @@ re-read).
 Also kb/Work PB6639 (found by this branch's gate): `standard_streams.py` turned its fixed 120 s `--help` probe limit into a finding,
 so a loaded host starved `fuzz_batch.py --help` (0.7 s alone) and the self-test went RED; the probes have no time limit now
 (the harness reports a hang as HANG, never RED).
+
