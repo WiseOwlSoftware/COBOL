@@ -24,7 +24,7 @@ internal readonly record struct LedgerEntry(ulong Generation, LedgerState State)
 
 /// <summary>⛔ THE GENERATION LEDGER (2.2.1.6 R2): every page allocated since the committed generation (the work meta's
 /// base), with the generation of its last write and its <see cref="LedgerState"/>, plus the committed pages released
-/// since (<see cref="LedgerState.Freed"/>) — held as a RESIDENT <see cref="BTree"/> of the engine (page number, 4 bytes
+/// since (<see cref="LedgerState.Freed"/>) — held as a <see cref="ResidentTree"/> of the engine (page number, 4 bytes
 /// big-endian → generation (8) and state (1)), path-copied by every statement like every tree, its root in the work meta.
 /// <para><b>It does not list its own pages</b>: they are verified through their stamped pointers when it is read. So the
 /// pages its own write takes and supersedes change what it holds, and <see cref="Write"/> SETTLES that before it writes a
@@ -37,15 +37,15 @@ internal sealed class Ledger
     private const int ValueBytes = sizeof(ulong) + 1;
 
     private readonly SortedDictionary<uint, LedgerEntry> _entries;
-    private readonly BTree _tree;
+    private readonly ResidentTree _tree;
     private readonly HashSet<uint> _changed;
 
     /// <summary>An empty ledger over <paramref name="file"/>: a new store's, and the one a retirement starts from.</summary>
-    public Ledger(PagedFile file) : this([], BTree.EmptyResident(file, KeyOrders.Ordinal), [])
+    public Ledger(PagedFile file) : this([], ResidentTree.Empty(file, KeyOrders.Ordinal), [])
     {
     }
 
-    private Ledger(SortedDictionary<uint, LedgerEntry> entries, BTree tree, HashSet<uint> changed)
+    private Ledger(SortedDictionary<uint, LedgerEntry> entries, ResidentTree tree, HashSet<uint> changed)
     {
         _entries = entries;
         _tree = tree;
@@ -60,7 +60,7 @@ internal sealed class Ledger
 
     /// <summary>The ledger tree's own pages as its last write (or load) left them — referenced by the meta that names its
     /// root, so R1 protects them and, after a promotion, R4 quarantines them.</summary>
-    public List<PagePointer> OwnPages => _tree.ResidentPages();
+    public List<PagePointer> OwnPages => _tree.Pages();
 
     /// <summary>The pages in state <paramref name="state"/>, ascending.</summary>
     public IEnumerable<uint> Pages(LedgerState state) =>
@@ -95,7 +95,7 @@ internal sealed class Ledger
     /// internal entry is at most 18 bytes), level by level, each level able to raise a new root.</summary>
     public int WriteBound(int reservedPages, int releases)
     {
-        int own = _tree.ResidentPages().Count;
+        int own = _tree.Pages().Count;
         int inserts = _changed.Count + 2 * reservedPages + releases + own;
         int bound = 2 * own + 2;
         for (int added = inserts / 100 + 1; added > 0; added /= 100) bound += added + 1;
@@ -109,9 +109,9 @@ internal sealed class Ledger
     public static PageCheck Load(PagedFile file, PagePointer root, out Ledger? ledger)
     {
         ledger = null;
-        if (BTree.LoadResident(file, KeyOrders.Ordinal, root, out var tree) is var check && check != PageCheck.Whole) return check;
+        if (ResidentTree.Load(file, KeyOrders.Ordinal, root, out var tree) is var check && check != PageCheck.Whole) return check;
         var entries = new SortedDictionary<uint, LedgerEntry>();
-        foreach (var (key, value) in tree!.ResidentEntries())
+        foreach (var (key, value) in tree!.Entries())
         {
             if (key.Length != sizeof(uint) || value is not { Length: ValueBytes }) return PageCheck.ChecksumFails;
             var state = (LedgerState)value[sizeof(ulong)];

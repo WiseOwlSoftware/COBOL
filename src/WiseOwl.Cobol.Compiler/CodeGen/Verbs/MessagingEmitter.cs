@@ -71,9 +71,9 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         // kb/Work PB4838); one that holds an OCCURS DYNAMIC table has no allocated maximum (its capacity is the implementor's maximum, §2023:8.5.1.9.1, which
         // FileModel.MaxRecordSize leaves out as no record holds one), so no message is too long for it.
         bool unbounded = !SlotWindow.CarriedBySlot(n.Into.Item) && DataItem.SelfAndDescendantsOf(n.Into.Item).Any(i => i.IsDynamicTable);
-        string capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        string capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth.ToString()
             : unbounded ? $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.UnboundedCapacity)}"
-            : FileModel.MaxRecordSize(n.Into.Item).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            : FileModel.MaxRecordSize(n.Into.Item).ToString();
         w.Line($"var {m} = {RuntimeApi.AsyncReceive(PlaceRenderer.Read(n.From), capacity, wait, Checking(n))};");
         using (w.Block($"if ({m}.Image is not null)"))
         {

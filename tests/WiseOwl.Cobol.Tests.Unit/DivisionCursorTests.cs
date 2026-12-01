@@ -289,7 +289,7 @@ public sealed class DivisionCursorTests
     [InlineData("SUBSTITUTE \"DIVISION\" BY \"DIV\"", true, "PROCEDURE DIV.", false)]
     public void GivenTheGroupsWordMap_TheCursorReadsRespelledWords(string directive, bool startsInIdentification, string line, bool expected)
     {
-        var map = CobolWordsMap.FromDirectiveText(">>COBOL-WORDS " + directive + "\n")!;
+        var map = CobolWordsDirectiveProcessor.ReadRecorded(">>COBOL-WORDS " + directive + "\n")!;
         var cursor = new DivisionCursor(startsInIdentification, directiveLines: true, map);
         cursor.Read(line);
         Assert.Equal(expected, cursor.InIdentificationDivision);

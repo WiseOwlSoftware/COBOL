@@ -102,7 +102,7 @@ public sealed class HoldingsKeyOrderTests
         var reader = Open(host, commit: false, FileOpenMode.Input, name: "R");
         var file = reader.PagedStoreOf("R")!;
         var keys = new List<string>();
-        Assert.Equal(StoreStatus.Ok, new BTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot).First(out var cursor));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot).First(out var cursor));
         while (cursor.HasCurrent)
         {
             keys.Add(Encoding.Latin1.GetString(cursor.Key));

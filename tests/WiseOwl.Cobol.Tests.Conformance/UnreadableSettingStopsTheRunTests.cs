@@ -28,9 +28,9 @@ public sealed class UnreadableSettingStopsTheRunTests
 {
     private const string SortMemoryVariable = "WISEOWL_COBOL_SORT_MEMORY";
     private const string KeyCheckVariable = "WISEOWL_COBOL_KEYCHECK";
-    private const string CollationCacheVariable = "COBOL_COLLATION_CACHE";
-    private const string CollationEvictionVariable = "COBOL_COLLATION_CACHE_EVICTION";
-    private const string CollationWarmupVariable = "COBOL_COLLATION_WARMUP";
+    private const string CollationCacheVariable = "WISEOWL_COBOL_COLLATION_CACHE";
+    private const string CollationEvictionVariable = "WISEOWL_COBOL_COLLATION_CACHE_EVICTION";
+    private const string CollationWarmupVariable = "WISEOWL_COBOL_COLLATION_WARMUP";
 
     /// <summary>The report's prefix (<c>ProgramTable.AbnormalTerminationReport</c>).</summary>
     private const string Report = "abnormal run-unit termination: ";
@@ -156,7 +156,7 @@ public sealed class UnreadableSettingStopsTheRunTests
     /// (<c>CollationRuntime.Initialize</c>), before the program's first statement.</summary>
     [Theory]
     [InlineData(CollationCacheVariable, "many", "is not off, false, 0 or a positive number of keys; unset it to keep the default (")]
-    [InlineData(CollationEvictionVariable, "random", "is not lru, fifo or size; unset it to keep the default (lru)")]
+    [InlineData(CollationEvictionVariable, "random", "is not lru or fifo; unset it to keep the default (lru)")]
     [InlineData(CollationWarmupVariable, "soon", "is not " + SwitchVocabulary + "; unset it to leave it off")]
     public void ACollationSettingOutsideItsVocabulary_StopsTheRunBeforeItsFirstStatement(string variable, string value, string rest)
     {

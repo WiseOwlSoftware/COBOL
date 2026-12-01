@@ -241,7 +241,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         // BOTH slots ask the ONE class test the PROGRAM COLLATING SEQUENCE and the file COLLATING SEQUENCE clauses
         // ask (SpecialNamesBinder.CollatingAlphabetFault, kb/Work PB1082) — SORT states the rules as SR1/SR2, MERGE as SR5/SR6,
         // and each message cites the bound verb's own rule (SortCollatingClauses).
-        NationalAlphabetDef? nat = pcs.National;
+        AlphabetDef? nat = pcs.National;
         if (natWord is not null)
         {
             var natAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(natWord);
@@ -249,7 +249,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     natAlphabet.Name, national: true, natFault, clauses.National));
             else if (natAlphabet.National is { } def)
-                nat = def.IsIdentity ? null : def;   // GR5a — an identity national alphabet (NATIVE/UCS-4) ⇒ native
+                nat = def.NonIdentity;   // GR5a — an identity national alphabet (NATIVE/UCS-4) ⇒ native
         }
 
         // Alphabet-name-1 (alphabetic/alphanumeric keys, GR5a); a FOR NATIONAL-only phrase leaves the
@@ -267,7 +267,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             return (SortCollation.Native, BoundRejected.Reported(ctx.Edition));
         }
         // GR5a — the statement's own sequences (an identity alphabet ⇒ native, no carrier emitted).
-        return (new SortCollation(alnumDef.IsIdentity ? null : alnumDef, nat), null);
+        return (new SortCollation(alnumDef.NonIdentity, nat), null);
     }
 
     /// <summary>The clauses the bound verb states its COLLATING SEQUENCE phrase under: the general format that prints

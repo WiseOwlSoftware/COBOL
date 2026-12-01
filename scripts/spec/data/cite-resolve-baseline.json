@@ -8,7 +8,7 @@
   "longer fails. Repair a citation, then rewrite this file with",
   "`python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an entry)."
  ],
- "count": 1848,
+ "count": 1846,
  "entries": [
   {
    "file": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4",
@@ -2630,7 +2630,7 @@
   },
   {
    "file": "docs/rearchitecture/DESIGN-runtime-library.md",
-   "line": 652,
+   "line": 658,
    "citation": "§2023:14.9.30.4 GR21",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -8579,22 +8579,8 @@
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Runtime/IO/Store/BTree.cs",
-   "line": 7,
-   "citation": "§2023:14.9.41.4 GR17",
-   "kind": "designator-not-canonical",
-   "reason": "a list of designators: no one designator says it"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Runtime/IO/Store/BTree.cs",
-   "line": 413,
-   "citation": "§2023:14.9.41.4 GR17",
-   "kind": "designator-not-canonical",
-   "reason": "a list of designators: no one designator says it"
-  },
-  {
    "file": "src/WiseOwl.Cobol.Runtime/IO/Store/BTreeCursor.cs",
-   "line": 139,
+   "line": 109,
    "citation": "§2023:14.9.41.4 GR17",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"

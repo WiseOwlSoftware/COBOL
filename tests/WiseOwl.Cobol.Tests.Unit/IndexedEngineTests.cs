@@ -552,7 +552,7 @@ public sealed class IndexedEngineTests
             return [.. file!.Meta.AlternateRoots.Select(root =>
             {
                 var entries = new List<(string, string)>();
-                var tree = new BTree(file, new CompositeKeyOrder(KeyOrders.Ordinal), root);
+                var tree = new PagedTree(file, new CompositeKeyOrder(KeyOrders.Ordinal), root);
                 Assert.Equal(StoreStatus.Ok, tree.First(out var cursor));
                 while (cursor.HasCurrent)
                 {

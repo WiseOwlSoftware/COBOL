@@ -1379,7 +1379,7 @@
       "from": "WiseOwl.Cobol.Compiler.Binding.Model",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 15,
-      "walkUses": 16,
+      "walkUses": 15,
       "removedBy": [
         "PB2399",
         "PB2420"
@@ -1410,13 +1410,6 @@
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.Model.ConfigurationFacts",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
-          "removedBy": [
-            "PB2399"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Model.ConfigurationFacts",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
           "removedBy": [
             "PB2399"
           ]
@@ -1601,7 +1594,7 @@
       "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 49,
-      "walkUses": 47,
+      "walkUses": 46,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -1936,14 +1929,6 @@
         },
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
-          "removedBy": [
-            "PB2399",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.SortCollation",
           "removedBy": [
             "PB2399",
@@ -2058,7 +2043,7 @@
       "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 10,
-      "walkUses": 12,
+      "walkUses": 9,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -2091,24 +2076,8 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.CollationEmit",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
-          "removedBy": [
-            "PB2399",
-            "PB2420"
-          ]
-        },
-        {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
-          "removedBy": [
-            "PB2399",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
           "removedBy": [
             "PB2399",
             "PB2420"
@@ -2128,14 +2097,6 @@
           "removedBy": [
             "PB2399",
             "PB2405",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.ObjectComputerEmit",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
-          "removedBy": [
-            "PB2399",
             "PB2420"
           ]
         },
@@ -2298,7 +2259,7 @@
       "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 23,
-      "walkUses": 19,
+      "walkUses": 18,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -2427,14 +2388,6 @@
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.NumericRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
-          "removedBy": [
-            "PB2399",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.NumericRenderer",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
           "removedBy": [
             "PB2399",
             "PB2420"

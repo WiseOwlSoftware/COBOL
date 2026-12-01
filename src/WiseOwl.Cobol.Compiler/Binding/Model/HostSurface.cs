@@ -76,8 +76,7 @@ public static class HostSurface
             PicCategory.Numeric when pic.Usage is Usage.Index => new HostType(HostTypeKind.Index, "long"),
             PicCategory.Numeric when pic.IsFloat => new HostType(HostTypeKind.Float, pic.ClrType),
             PicCategory.Numeric => FixedPoint(pic),
-            PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean
-                => new HostType(HostTypeKind.Text, "string"),
+            _ when pic.IsStringCarrier => new HostType(HostTypeKind.Text, "string"),   // the ONE carrier decision (kb/Work PB3255)
             PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer
                 => new HostType(HostTypeKind.Pointer, pic.ClrType),
             PicCategory.ObjectReference => new HostType(HostTypeKind.ObjectReference, pic.ClrType),

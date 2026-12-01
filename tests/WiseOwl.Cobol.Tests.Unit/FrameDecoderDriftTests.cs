@@ -47,7 +47,7 @@ public sealed class FrameDecoderDriftTests
         ("PageHeader.cs", "Decode"),
         ("PageHeader.cs", "ChecksumHolds"),
         ("PagePointer.cs", "Read"),
-        ("BTree.cs", "DecodeNode"),
+        ("BTreeNodeCodec.cs", "Decode"),
         ("SequentialJournal.cs", "ReadRecord"),
         ("SequentialJournal.cs", "Whole"),
     ];

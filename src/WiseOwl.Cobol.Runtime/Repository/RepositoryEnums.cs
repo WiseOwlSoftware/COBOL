@@ -10,8 +10,10 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 // property of an attribute in the runtime, which references none of them. These enums are therefore NOT aliases of the
 // compiler's: they are the PERSISTED FORMAT, whose values may never move, while the compiler's enums may be reordered by any
 // refactoring. Every member carries an explicit value; every enum is int-backed (a reader decodes an enum-typed argument
-// without learning an underlying type from anywhere else); PublicAPI.Shipped.txt pins each published value, so moving one is
-// a runtime-major change under scripts/abi_pin.py (§2023:15.4). The one translation between the compiler's enums and these is
+// without learning an underlying type from anywhere else); RepositorySchema.pin beside this file records every persisted
+// `Member = value` under CobolRepositoryAttribute.CurrentSchemaVersion, and RepositoryVocabularyDriftTests is red on a value
+// moved or a member renamed, added or removed until that version is raised with it (DESIGN-external-repository section 6.6;
+// kb/Work PB6299). The one translation between the compiler's enums and these is
 // the compiler's RepositoryVocabulary, which a drift test holds total over every member of every compiler enum (§17.2).
 // The two the runtime already has are used as they are: SignEncoding, and ObjectReferenceKind (whose None replaces a null kind).
 
