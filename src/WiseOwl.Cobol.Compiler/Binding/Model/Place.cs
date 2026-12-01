@@ -857,7 +857,7 @@ public sealed record OdoGroupPlace(
 /// internal error by construction — a table(ALL) is never a value.</para>
 /// <para>⛔ IT IS ALSO THE PLACE OF A WHOLE TABLE (kb/Work PB4855; <c>PlaceBuilder.WholeTable</c>): a statement that names a table, or
 /// an item under its element, without the subscripts of the levels it ranges over — SEARCH's identifier-1, a Format-2 table
-/// SORT's data-name-2 and its key data-names, INITIALIZE of a whole dynamic-capacity table — references every occurrence of
+/// SORT's data-name-2 and its key data-names — references every occurrence of
 /// that item, which is this same enumeration with its fixed subscripts the enclosing occurrences the statement names. Such
 /// a place is the statement's written operand (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6) and nothing reads it but
 /// a debugging section's DEBUG-CONTENTS, the storage images of the occurrences in storage order (rule 24 c;

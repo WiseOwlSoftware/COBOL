@@ -1515,8 +1515,9 @@ window composes the same image from the positions the leaf reserves in its fixed
 **CORE ships whole:** declaration (all phrases, each once and in the printed order — §2023:13.18.38.2 with §2023:5.2.1, refused otherwise by `DataBinder.NarrowToDataDivisionFormats`, **COBOL2789**, kb/Work PB1265) · out-of-line growable storage · CAPACITY
 read + SET Format 14 write · implicit + explicit growth · INITIALIZED seeding · bounds/capacity ECs
 (EC-BOUND-SUBSCRIPT/-OVERFLOW/-TABLE-LIMIT/-SET, EC-FLOW-SEARCH via a per-table `_inSearch` guard) · SEARCH/SEARCH
-ALL over current capacity · `INITIALIZE <dynamic-table>` · **`INITIALIZE` of a group CONTAINING one** (§2023:14.9.20.4
-GR10 — the per-occurrence loop over the current capacity, capacity unchanged) · **whole-group `MOVE` of a
+ALL over current capacity · **`INITIALIZE` of a group CONTAINING one** (§2023:14.9.20.4
+GR10 — the per-occurrence loop over the current capacity, capacity unchanged; the table element itself written with no
+subscript is refused like any table element, §2023:8.4.2.3.3 SR5, COBOL2270, kb/Work PB6598) · **whole-group `MOVE` of a
 variable-length group** in either direction and to or from a compatible FIXED group (§2023:14.9.25.4 GR9 over the
 §2023:8.5.1.12 component carrier, screened at bind by §2023:14.9.25.3 SR9 → **COBOL1931**) · **the relation condition over
 a compatible pair** (§2023:8.8.4.2.17, screened by §2023:8.5.1.12.1 → **COBOL2492**) · **the CORRESPONDING verbs

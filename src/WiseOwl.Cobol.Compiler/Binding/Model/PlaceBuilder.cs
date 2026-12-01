@@ -515,7 +515,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
 
     /// <summary>⛔ THE ONE PLACE OF A WHOLE TABLE — a table, or an item under its element, written WITHOUT the subscripts of the
     /// levels it ranges over (kb/Work PB4855): SEARCH's identifier-1, a Format-2 table SORT's data-name-2 and each key data-name
-    /// it writes, INITIALIZE of a whole dynamic-capacity table. It is the <see cref="TableAllPlace"/> whose fixed subscripts are
+    /// it writes. It is the <see cref="TableAllPlace"/> whose fixed subscripts are
     /// <paramref name="outer"/> (the enclosing occurrences the statement names, outermost first) and whose ALL levels are every
     /// remaining level of <paramref name="item"/>, each ranging over its CURRENT occurrences (<see cref="CurrentOccurrenceCount"/>):
     /// "the effect is as if each table element associated with that subscript position were specified" (ISO/IEC 1989:2023

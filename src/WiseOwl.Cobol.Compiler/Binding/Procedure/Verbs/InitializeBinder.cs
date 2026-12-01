@@ -167,8 +167,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// subscripts), then walk its subtree in
     /// definition order (GR8) collecting the per-elementary stores. identifier-1 itself MAY have / sit under a
     /// REDEFINES (GR5a3's exclusion applies only BELOW it).</summary>
-    /// <param name="written">identifier-1 as the statement wrote it — the place <c>ResolveReceiving</c> answered, the whole table for a
-    /// whole dynamic-capacity table (<c>ReferenceResolver.WholeTable</c>, kb/Work PB4855) — null when it resolved to none. It is the one
+    /// <param name="written">identifier-1 as the statement wrote it — the place <c>ResolveReceiving</c> answered — null when it
+    /// resolved to none. It is the one
     /// operand the statement explicitly references; every store the expansion adds below it is the statement's meaning
     /// (<see cref="BoundInitialize.ImplicitOperands"/>).</param>
     private void BindInitializeTarget(Core.DataReferenceContext dref, in InitializeSpec spec, List<InitializeAction> actions, out Place? written)
@@ -181,38 +181,15 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // COBOL1548 — whose own doc claimed INITIALIZE as a caller), and the same held for a constant-name,
         // LINE-COUNTER, PAGE-COUNTER and the OCCURS DYNAMIC CAPACITY register. SR7 is not one check but a FUNNEL:
         // the standard's receiving-operand prohibitions are a growing set, and routing through ResolveReceiving
-        // is what makes the NEXT one automatic instead of a second copy bolted onto this verb. A whole dynamic-capacity
-        // table goes through it too (kb/Work PB6229): it used to be detected by its name here, identified a second time
-        // and screened against the LINKAGE rule by a hand copy, and no receiving bar ran on it.
+        // is what makes the NEXT one automatic instead of a second copy bolted onto this verb. A dynamic-capacity table
+        // element is a table element like any other: written with no subscript it is refused by §2023:8.4.2.3.3 SR5
+        // (COBOL2270), whose exceptions do not name INITIALIZE; the whole table is initialized through a group that
+        // contains it (§2023:14.9.20.4 GR10, the child walk below; kb/Work PB6598).
         // A null return is already diagnosed there (an undefined name by the resolver, a resolved-but-unsupported
         // receiver shape as COBOL0899), so the old run-time InitializeErrorAction staging is gone with it —
         // §2023:4.2.2 puts a syntax-rule violation in the compile-time mechanism.
-        if (host.Expr.ResolveReceiving(dref, admitsWholeDynamicTable: true) is not { } place) return;
+        if (host.Expr.ResolveReceiving(dref) is not { } place) return;
         written = place;
-        // INITIALIZE of a WHOLE OCCURS DYNAMIC table (ISO §2023:14.9.20.4 GR10; data-model D9): the element's stores expand
-        // under a RUN-TIME loop 1‥Capacity (RefReceiving within bounds does not grow). The stores are the INITIALIZE
-        // statement's own (category defaults / REPLACING / VALUE-phrase) — NOT the OCCURS grow-seed.
-        if (place is TableAllPlace { Item: { IsDynamicTable: true } dtbl })
-        {
-            if (PlaceBuilder.BuildTablePath(dtbl) is not { } tblPath)
-            {
-                actions.Add(new InitializeErrorAction(
-                    $"INITIALIZE of the dynamic-capacity table '{dtbl.CobolName ?? "FILLER"}' (no element access)"));
-                return;
-            }
-            var v = NextLoopVar();
-            var body = new List<InitializeAction>();
-            // identifier-1 carries no subscript on this arm (the guard above), so the ONE dimension the expansion
-            // enters is the whole occurrence key a Format-2 VALUE on the element is looked up by. A cell-backed
-            // table's occurrence is an element cell (kb/Work PB1042), a record's a typed element.
-            PlaceCursor element = ViewCursor.AtCellTable(dtbl)?.DynamicElement(new PositionLocal(v))
-                ?? new DynElementCursor(tblPath.Add(new DynTableSegment(new PositionLocal(v))), dtbl);
-            ExpandInitialize(element, spec, body, dtbl, [new OccurrenceDim(new PositionLocal(v), null)], identifier1: true);
-            if (body.Count > 0 && OccurrenceCounts.Capacity(dtbl, tblPath) is { } cap) actions.Add(new InitializeLoop(v, cap, body));
-            else if (body.Count > 0) actions.Add(new InitializeErrorAction(
-                $"INITIALIZE of the dynamic-capacity table '{dtbl.CobolName ?? "FILLER"}' (no capacity register)"));
-            return;
-        }
         // ISO §2023:14.9.20.3 SR5: "The data description entry for the data item referenced by identifier-1 shall not
         // contain a RENAMES clause." ⛔ ON THE RESOLVED PATH, WHICH IS THE ONLY ARM THAT CAN REACH IT: the check
         // used to sit in the resolve-FAILURE arm above, and a level-66 entry RESOLVES — so the rule never fired

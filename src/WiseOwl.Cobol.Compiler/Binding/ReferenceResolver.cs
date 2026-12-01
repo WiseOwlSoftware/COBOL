@@ -131,14 +131,6 @@ public sealed class ReferenceResolver
     /// boolean/float reroutes) reads <see cref="Probe"/> instead.</summary>
     public RefResolution Resolve(Core.DataReferenceContext dref) => ResolveImpl(dref, report: true);
 
-    /// <summary><see cref="Resolve"/> for a position that ALSO admits a whole dynamic-capacity table written with no subscript:
-    /// INITIALIZE's identifier-1 (§2023:14.9.20.4 GR10; data-model D9; kb/Work PB4855), the one receiving position whose binder
-    /// expands every occurrence up to the current capacity. Such a reference resolves to the whole table
-    /// (<see cref="WholeTable"/>), identified once, through the one identification step and its screens
-    /// (<see cref="Identify"/>, kb/Work PB6229); every other reference resolves exactly as by <see cref="Resolve"/>.</summary>
-    internal RefResolution ResolveAdmittingWholeDynamicTable(Core.DataReferenceContext dref) =>
-        _committer.ResolveHere(dref, wholeDynamicTable: true);
-
     /// <summary>The SPECULATIVE form of <see cref="Resolve"/>: identical resolution, but a name that identifies
     /// no item returns null SILENTLY — for type-discriminating probes whose null arm continues to a legal
     /// alternative reading (INVOKE's class-name receiver, SET's format sniffs, EXCEPTION-OBJECT, the
@@ -295,7 +287,7 @@ public sealed class ReferenceResolver
     internal RefResolution ResolveImpl(Core.DataReferenceContext dref, bool report) =>
         report ? _committer.ResolveHere(dref) : Prober.ResolveHere(dref);
 
-    private RefResolution ResolveHere(Core.DataReferenceContext dref, bool wholeDynamicTable = false)
+    private RefResolution ResolveHere(Core.DataReferenceContext dref)
     {
         bool report = !Probing;
         // ⛔ EVERY DIAGNOSTIC THE RESOLUTION OF A REFERENCE REPORTS IS ABOUT THAT REFERENCE, SO IT IS POSITIONED AT THE
@@ -308,7 +300,7 @@ public sealed class ReferenceResolver
         SegmentDeferred = false;
         try
         {
-            var answer = ResolveImplCore(dref, report, wholeDynamicTable);
+            var answer = ResolveImplCore(dref, report);
             // ⛔ A DEFERRAL GOES ON THE LEDGER HERE, BEFORE ANY CALLER SEES IT (kb/Work PB1030): the statement
             // funnel announces it (COBOL1756) whatever the caller then does with the answer — a caller that
             // drops it (`.OfType<Place>()`) cannot make it silent. A probe records nothing (R30 purity).
@@ -348,9 +340,9 @@ public sealed class ReferenceResolver
     private readonly record struct Identified(
         RefResolution? Answer, DataItem? Item, WrittenReference Written, List<Position>? IndexExprs, Place? ImplicitPlace = null);
 
-    private RefResolution ResolveImplCore(Core.DataReferenceContext dref, bool report, bool wholeDynamicTable)
+    private RefResolution ResolveImplCore(Core.DataReferenceContext dref, bool report)
     {
-        var id = Identify(dref, report, forAddressOf: false, wholeDynamicTable);
+        var id = Identify(dref, report, forAddressOf: false);
         if (id.Answer is { } answer) return answer;
         // What follows the identification is the PLACE half: the item's place, then the reference-modification tail.
         var item = id.Item!;
@@ -407,7 +399,7 @@ public sealed class ReferenceResolver
     /// chain (§2023:8.4.3.9, §2023:8.4.3.5) is not tried — it would synthesize a property temp, and register a pending
     /// §2023:8.4.3.9.4 operation, for an operand the caller must refuse — and a name that is one of those (the answer is a
     /// place, or a chain) draws the caller's own operand-shape refusal, not "not defined".</para></summary>
-    private Identified Identify(Core.DataReferenceContext dref, bool report, bool forAddressOf, bool wholeDynamicTable = false)
+    private Identified Identify(Core.DataReferenceContext dref, bool report, bool forAddressOf)
     {
         // The three answers (kb/Work PB1030). The written text is built only on a failure path.
         RefResolution Refused() => RefResolution.Refused(WrittenSource.Of(dref));
@@ -526,11 +518,6 @@ public sealed class ReferenceResolver
         if (!objectProperty)
         {
             if (report) Names.ScreenLinkageReference(dref, item);
-            // A whole dynamic-capacity table, where the position admits one (ResolveAdmittingWholeDynamicTable): no subscript and
-            // no reference modifier written, so the reference is the table, every occurrence of it up to its current capacity
-            // (§2023:14.9.20.4 GR10), under the identification and the LINKAGE screen above (kb/Work PB6229).
-            if (wholeDynamicTable && item.IsDynamicTable && written.SubscriptGroup is null && written.RefModCount == 0)
-                return Ends(WholeTable(item, [], dref.Start) is { } whole ? Resolved(whole) : Deferred(DeferredShape.UnbuiltAccessPath));
             if (Subscripts.ReadSubscripts(dref, item, written.SubscriptGroup, out var subscripts) is { } subscriptFailure)
                 return Ends(subscriptFailure);
             indexExprs = subscripts;

@@ -340,8 +340,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// reference modification of identifier-1, and the item is what the rule moves), and moved "exactly as if it was an alphanumeric to
     /// alphanumeric elementary move with no conversion of data from one form of internal representation to another" (general rule 11):
     /// its storage image, the one channel (<see cref="OperandText.AsStorageImage"/>) a binary, packed or float item's bytes travel in.
-    /// <para>A WHOLE table (a <see cref="TableAllPlace"/>: SEARCH's identifier-1, a table SORT's data-name-2 and keys, INITIALIZE of a
-    /// whole dynamic-capacity table; kb/Work PB4855) is every current occurrence of the item, so its content is their storage images
+    /// <para>A WHOLE table (a <see cref="TableAllPlace"/>: SEARCH's identifier-1, a table SORT's data-name-2 and keys;
+    /// kb/Work PB4855) is every current occurrence of the item, so its content is their storage images
     /// in storage order (<c>CobolTable.AllImage</c>, each level's range read as the walk enters it).</para></summary>
     private static string DataItemImage(Place referenced)
     {
