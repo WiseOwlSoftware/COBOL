@@ -826,9 +826,9 @@ Formats (§2023:15.52.2 / §2023:15.53.2 / §2023:15.54.2, all `--check` OK): `F
 Three consequences the design must carry:
 
 1. **Argument-1 of the two string functions is a STRING, not an integer.** §2023:15.6's Table 21 row confirms
-   (`| LOCALE-COMPARE | Alph1 or Anum1 or Nat1, … | Anum |`, `--check` OK). The catalog's `ArgKinds` for
-   LOCALE-DATE/-TIME is already `"ss"` in the current tree (it was `"is"` at PB64 triage — an inherited
-   Annex-D reading, since corrected). ⚠ **The existing conformance tests write integer literals**
+   (`| LOCALE-COMPARE | Alph1 or Anum1 or Nat1, … | Anum |`, `--check` OK). The argument schema of
+   LOCALE-DATE/-TIME (`IntrinsicArgumentRules.Verified`) types argument-1 a string (it was an integer at PB64 triage —
+   an inherited Annex-D reading, since corrected). ⚠ **The existing conformance tests write integer literals**
    (`FUNCTION LOCALE-TIME(120000)`), which §2023:15.53.3 AR1 forbids; those cases must be **rewritten**, not
    extended, when the module is claimed.
 2. **The 00–24 / 00–99 ranges are this clause's own** — wider than CURRENT-DATE's — so a shared CURRENT-DATE
@@ -881,11 +881,12 @@ path as a locale-based relation condition. If it is written as a second comparis
 will drift; the design requires it to call the §4.4.3 method.
 
 ⚠ **The third argument is a NAME, not an operand.** `IntrinsicArgumentRules`' class screen is driven from
-`Verified` and its kinds describe data classes; a locale-name has no class. The catalog's `ArgKinds` gains a
-`'L'` (locale-name) code whose screen resolves the word in the locale symbol table instead of binding an
-expression — the same treatment `'k'`-style keyword arguments already get. The existing
-`IntrinsicArgumentClassDriftTests` does **not** compare `ArgKinds` against `Verified`; adding the `'L'` code
-without extending that drift test would reproduce the PB1 trap, so the extension is part of this work.
+`Verified` and its classes describe data classes; a locale-name has no class. The function's ONE argument schema
+(`Verified`, kb/Work PB6475) declares the position `ArgClass.LocaleName`, a NAME class
+(`IntrinsicArgumentRules.NonOperandArgumentKinds`) that `IntrinsicBinder.BindLocaleFunction` resolves in the locale symbol
+table instead of binding an expression; `ArgSchema.At` counts the operands before it and the binder asks
+`ArgSchema.HasLocaleName` / `OperandCount`. `IntrinsicArgumentClassDriftTests.EveryArgClassMember_HasADisposition` holds
+every name class to the binder that resolves it, which closes the PB1 trap for the new class.
 
 ### 4.9 `STANDARD-COMPARE` and the `ORDER TABLE` clause (A.4.9 item 11 / A.3 item 25)
 
@@ -1188,8 +1189,8 @@ behavioural test list.
 **T-C · Drift tests (the "automatic next case" guarantee).**
 1. `CobolString.Compare` has exactly ONE public overload taking a `CobolCollation` — fails if a fifth
    comparison kind re-forks the API.
-2. Every `IntrinsicSig` whose `ArgKinds` contains `'L'` has a locale-name screen registered — the PB1 trap
-   closed for the new code.
+2. Every `ArgClass` name member (`LocaleName` among them) names the binder that resolves it — the PB1 trap
+   closed for the new class (`IntrinsicArgumentClassDriftTests.EveryArgClassMember_HasADisposition`).
 3. The pattern→placement table covers every `CurrencyPositivePattern`/`CurrencyNegativePattern` value the
    running .NET exposes.
 4. Every `EC-LOCALE-*` name registered in `ExceptionCatalog` has **at least one raise site** — the standing
@@ -1222,7 +1223,7 @@ on the author's machine and fail in CI — a failure mode this repo has already 
 | `Compiler/Binding/SpecialNamesBinder.Locales.cs` and `SpecialNamesBinder.Alphabets.cs` | LOCALE clause arm: declare instead of reject; ALPHABET `IS LOCALE`; ORDER TABLE |
 | `Compiler/Binding/CollatingModel.cs` | `LocaleCollatingSpec`; `AlphabetDef.HasCodedCharacterSet` |
 | `Compiler/Binding/Model/LocaleRef.cs`, `LocaleSymbol.cs` | NEW |
-| `Compiler/Binding/IntrinsicCatalog.cs` | five rows lose `IntrinsicBind.Unsupported`; `'L'` ArgKind; `IntrinsicResultRule.RuntimeDetermined` |
+| `Compiler/Binding/IntrinsicCatalog.cs` | five rows lose `IntrinsicBind.Unsupported`; `IntrinsicResultRule.RuntimeDetermined` (the locale-name position is `ArgClass.LocaleName` in the function's argument schema, kb/Work PB6475) |
 | `Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs` | delete `LocaleUnsupported`; bind the LOCALE phrase instead of rejecting it |
 | `Compiler/Binding/Procedure/Verbs/SetBinder.cs` | formats 11/12 |
 | `Compiler/Binding/DataBinder.cs` (PICTURE) | format 2: `LocaleEdit`, size, SR32–37, SIGN prohibition |
