@@ -778,6 +778,30 @@ came.
 older head) reviews the diff since that head. Blocking severities are `critical,high,medium` up to the wave's
 `review_fix_rounds` (2), `critical,high` after (a finding no finisher can answer any more is a lead).
 
+**The findings finisher (kb/Work PB6578).** Measured over 109 landings (2026-11-28 to 2026-11-30), DONE to review CLEAN
+had a median of 22 minutes and a p90 of 215 (up to 35 hours): a branch whose review stamped FINDINGS waited for the next
+wave's planner to plan its finisher (a rolling wave answers findings while it runs; a lane review, a train or a finisher's
+tip comes after its wave, and the campaign-only steer, PB6570, plans no finisher of another lane). The lane now starts it. A
+branch whose FINDINGS stamp covers its tip is a DECISION row; `land_lane.row_dicts` gives it a `findings_file`
+(`prune_worktrees.lane_findings_file`: the DECISION, a worktree and a report, and a last verdict
+`review_findings.finisher_due` accepts, that is FINDINGS with blocking findings that is not the `capped` round), unless
+the rolling wave that recorded the findings still answers them: `prune_worktrees.findings_answerer` says WAVE while the
+newest agent whose prompt names the group's dispatch spec (`agent_evidence.group_agents`) acted after the file's last record
+and holds the group (`agent_evidence.holds_group`: running and idle at most 30 minutes, or ended at most 10 minutes ago,
+since the wave starts the group's next agent at once), and LANE otherwise (PB6578 review R1-1). The tick
+launches ONE `cobol-finisher` per head for it (`plan_findings`; a finisher a loop stop cut off is started again, one that
+ended with the head unchanged is tried once more, then a FINDINGS HOLD posted to the mailbox that hands the branch back to
+the planner: `prune_worktrees.findings_handed_back`, read by `lane_findings_file`, takes it out of the lane's rows and of
+`findings_answerers`, so the next wave plans its finisher with the findings
+file the hold names), after the conflict finishers and
+before the reviews, with a prompt naming the findings file, the round and the stop files (`finisher-brief.md`'s REVIEW
+FINDINGS stop). The finisher's commits make the branch WAITING FOR REVIEW; the lane reviews that tip at once, skipping the
+report grace (its own finisher wrote the report), no reviewer starts while the branch's finisher runs, and round k+1 is the
+diff since the head round k reviewed, recorded in the file whose verdict the finisher answered (`review_lane.review_file`:
+a rolling wave's `review-w<wave>-<letter>.jsonl` continues as that file's next round, so the cap counts on). The rounds cap holds: the capped round's FINDINGS (blocking `critical,high`) is left to
+the planner, which plans a finisher for a FINDINGS branch only when `findings_answerers` (`findings_answerer`, the same
+function over the same survey rows: WAVE or LANE) does not name it, so a branch is never dispatched twice.
+
 **The conflict finisher.** An exit-4 landing attempt (the branch still at its end head), or a pull request the survey
 reads BOUNCED with `conflicts` (merge state DIRTY), gets ONE `cobol-finisher` per head, its prompt carrying
 `land_lane.py conflict-brief <branch>` verbatim (kb/Work PB3640, PB3670 item 4) and the stop line, under the same cap
