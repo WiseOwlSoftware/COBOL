@@ -687,7 +687,8 @@ public static class DiagnosticCatalog
         "A file the external repository search reads for a REPOSITORY specifier is not a readable managed (.NET) assembly: it "
         + "cannot be opened, or it is not a portable executable with metadata. WiseOwl COBOL's external repository entries are "
         + "the assemblies the compiler produced (ISO §2023:8.13: \"any other information that the implementor requires\"); the file "
-        + "named after the unit (<name>.dll) is read first, so a stray file of that name hides nothing else but cannot answer.",
+        + "named after the unit (<name>.dll) is read first, so a stray file of that name hides nothing else but cannot answer. A file "
+        + "replaced by another build while the compilation read it (one that no longer carries the unit it located) is reported here too.",
         "ISO §2023:8.13",
         No1985Rule: No1985Repository);
 
