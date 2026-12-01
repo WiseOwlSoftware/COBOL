@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// ⛔ ONE HOST HANDLE OF A KEYED CONNECTOR ON ITS PHYSICAL FILE, AND ALL THAT TRAVELS WITH IT (kb/Work PB6433): the stream that is
-/// the connector's §2023:9.1.15 file lock (<i>"The successful opening of a file establishes a file lock for the applicable sharing
+/// the connector's §2023:9.1.15 GR3 file lock (<i>"The successful opening of a file establishes a file lock for the applicable sharing
 /// rules"</i>, its share mode being the only thing a .NET process can say to another run unit), the <see cref="SafeFileHandle"/> the
 /// store's pages are read and written through positionally (kb/Work PB771, PB2660), the region endpoint the store mutex, the
 /// record locks and the run unit's transaction's liveness byte are held through (<see cref="HostRegionLocks"/>, kb/Work PB2936), and

@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// ⛔ THE HANDLE A CLOSE UNDER COMMIT CONTROL KEPT, GIVEN BACK FOR A HOST QUESTION ITS OWN SHARE MODE WOULD REFUSE, AND PUT BACK
 /// UNLESS THE QUESTION'S ANSWER LETS IT GO (kb/Work PB6525; DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3483, PB3492, review
-/// finding R1-1). The kept handle is the connector's own (§2023:9.1.13.9 GR1e speaks of <i>"another file connector"</i>; §2023:14.9.10.4
+/// finding R1-1). The kept handle is the connector's own (§2023:9.1.13.9 GR1e speaks of a file <i>"currently open by another file connector"</i>; §2023:14.9.10.4
 /// GR15 of a file <i>"locked by another file connector"</i>), yet its share mode refuses the host's probe of another handle, and a
 /// Windows handle not opened for deletion blocks a removal. Two questions give it back, both asked by <see cref="FileConnector"/> in
 /// one place for every organization that keeps a handle: the OPEN OUTPUT's probe for another handle
