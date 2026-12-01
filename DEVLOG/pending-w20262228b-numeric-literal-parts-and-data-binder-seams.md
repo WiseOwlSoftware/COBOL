@@ -45,3 +45,33 @@ as the replaced `Remove`/`Replace` calls did. Duplication: no splitter of a cano
 the pb6467 refusal at 2002, 2014, 2023), 417/417 (TYPE, TYPEDEF, SAME AS, EXTERNAL), 187/187 (arithmetic composite, MOVE)
 and 300/300 (the arithmetic statements: the composite's literal shape now throws on a bound literal that does not
 split, where it used to count whatever characters it met) passed. `code_read_landing.py`: no stored code read names code this change moves.
+
+**Wave 20262237 A: the replay.** The eight commits of `worktree-wf_3a809b99-013-2` cherry-picked onto main d6fd139405
+without a conflict; the build is 0/0. RepoDrift then found two things the first branch could not see:
+`StandardDesignationDriftTests` refused the three composition messages that typed `ISO ` before a citation held in
+`CompositionClause` (now `EditionInfo.Designated`), and `TwoArmCiteRatchetDriftTests` only appeared to fall while the new
+files were untracked (it reads the tracked tree; staged, the count is the baseline's).
+
+**PB6464 (extract).** `Binding/ValueLiteralScreen.cs`, reached as `DataBinder.ValueLiterals`, is the §2023:13.18.63.3
+VALUE-literal screen over the `EditionContext` alone: `ScreenValueLiteral`, `ValidateValueCategory`, `ValidateNumericValue`,
+`ScreenNumericEditedNumericLiteral`, `ScreenRangeLiterals`, `ScreenTableValueLiterals`, `ScreenPictureDigitCapacity` and the
+static `StoredShapeOf`, moved text unchanged. The entry walk, the condition-name binder, `ReportSectionBinder`, the two VALUE
+passes and `StatementValidation` call it. `ConditionValueOf` (a §2023:14.7.8 ordering under the collating sequence) and the
+parse-tree readers stay. 24 inventory rows re-sited; the four stored 1985 code reads naming moved members re-read
+(slice `1985-c10-pb6464`: every stored probe re-run at `--std 85` printed what the read recorded; 4 confirmed).
+
+**PB6468 (extract).** `Binding/TypeExpansion.cs` (`DataBinder.Expansion`) holds the TYPE and SAME AS composition and
+`Binding/UserWordDeclarations.cs` (`DataBinder.Words`) the §2023:8.3.2.2 declaration funnel; both take the binder as
+`LinkageBinder` does. The moves were mechanical: the bodies moved unchanged, the compiler named every binder member they
+read, and each became `data.X` (seven binder members widened to internal, each listed in `binder-member-readers.json` with
+its one new reader). 36 `DeclareUserWord` call sites in 17 files call `Words.DeclareUserWord`. The drift tests that pinned a
+member to `DataBinder.cs` follow it (description-copy completeness, the registration funnels, the reference-identification
+closed list, the census funnels, the inline-edition ratchet). 86 inventory rows re-sited in all; one 1985 code read
+re-read (slice `1985-c11-pb6468`). The `BindEntry` split is PB6466's.
+
+**Neutrality.** `compare_oracle.py` against main d6fd139405 over 24043 cases: the only differences are the three
+`pb6467` refusal cases this branch adds and `g2-same-as-77-group@2002`, whose COBOL1555 message PB6469 reworded.
+
+**Not done.** PB6466 (`BindEntry`, 900 lines over some 50 locals, into a clause record, per-clause screens and a build
+step), PB3252 (C# text in the bound model: about 200 sites) and PB3289 (the imageless-group verdict moved from 14 emit-time
+guards to the binder) are each a restructuring wave of their own.
