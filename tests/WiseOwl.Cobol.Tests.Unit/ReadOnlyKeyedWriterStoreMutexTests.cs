@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// WRITE. The keyed store engine writes the statement's tree pages and then page 2, which names the trees
 /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6, 2.2.1.7); a reader that followed the tree between those
 /// writes could meet a page the ledger reuses, so the statement is ONE step to every other run unit, which is what the
-/// store mutex (<c>KeyedConnector.TakeFileLock</c>'s <c>_coherent</c>, <c>FileLockPosture.AdmitsAnotherRunUnit</c>) is.
+/// store mutex (<c>StoreHandle.Coherent</c>, <c>FileLockPosture.AdmitsAnotherRunUnit</c>) is.
 /// The predicate is the connector's, not the engine's alone: weakening it to <c>AdmitsAnotherWriter</c> (the streaming
 /// writer's question, finding R2-7) leaves a READ ONLY writer outside the mutex while the INPUT reader the standard
 /// admits is beside it, and the case that pins the choice by source text

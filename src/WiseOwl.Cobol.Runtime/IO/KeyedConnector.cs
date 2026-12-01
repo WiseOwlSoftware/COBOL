@@ -108,13 +108,16 @@ public abstract partial class KeyedConnector : FileConnector
     /// reads and writes through the handles of its connectors and nothing else (<see cref="RunUnitPageMedium"/>).</para>
     /// <para>⛔ WHY <see cref="FileMode.Open"/> AND NEVER <c>Create</c>, even for <c>OPEN OUTPUT</c>: the store's
     /// creation is its one truncation (<see cref="PagedFile.Create"/>); a creating MODE on the handle would make the
-    /// truncation a property of when the handle happened to be taken.</para></summary>
-    private FileStream? _store;
+    /// truncation a property of when the handle happened to be taken.</para>
+    /// <para>The handle, its region endpoint and the access and share mode it was taken with are ONE object
+    /// (<see cref="StoreHandle"/>, kb/Work PB6433), the same one a CLOSE under commit control keeps (<see cref="KeptFile.Handle"/>):
+    /// null before the OPEN body takes it, for an OPTIONAL file that is not present, and after the CLOSE.</para></summary>
+    private StoreHandle? _storeHandle;
 
     /// <inheritdoc/>
-    /// <remarks>The store handle <see cref="TakeFileLock"/> took — null before the OPEN body takes it, for an
+    /// <remarks>The stream of the store handle <see cref="TakeFileLock"/> took — null before the OPEN body takes it, for an
     /// OPTIONAL file that is not present (there is no physical file to lock), and after the CLOSE.</remarks>
-    internal sealed override FileStream? FileLock => _store;
+    internal sealed override FileStream? FileLock => _storeHandle?.Stream;
 
     /// <inheritdoc/>
     /// <remarks>⛔ THE ENGINE READS THE FILE BEFORE IT WRITES IT, so every writable mode reads — <c>OPEN EXTEND</c>
@@ -168,7 +171,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// <paramref name="access"/> is <see cref="Lock"/>'s.</para></summary>
     private void TakeFileLock(FileTaking taking, FileAccess access)
     {
-        _store?.Dispose();   // no arm takes it twice; belt-and-braces so a future one cannot leak
+        _storeHandle?.Close();   // no arm takes it twice; belt-and-braces so a future one cannot leak
         // ⛔ THE CONNECTOR'S OWN RE-OPEN TAKES BACK THE HANDLE ITS CLOSE UNDER COMMIT CONTROL KEPT when that handle is the
         // one this OPEN would take — the same access and the same share mode, so the same §2023:9.1.15 file lock (review finding
         // R1-1): the transaction's liveness byte and the file lock never leave the run unit, and no other run unit's OPEN
@@ -179,22 +182,12 @@ public abstract partial class KeyedConnector : FileConnector
         if (taking is FileTaking.Existing && _kept is { Handle: { } kept, Adopted: false } && kept.Share == HostShare && kept.Stream.CanWrite == (access != FileAccess.Read))
         {
             _kept = _kept with { Adopted = true };
-            (_store, _handle, _regions) = (kept.Stream, kept.Handle, kept.Regions);
+            _storeHandle = kept;
         }
-        else
-        {
-            var taken = HostFile.OpenConnectorStore(HostPath, HostModeOf(taking), access, HostShare);
-            _store = taken;
-            // Taken ONCE: the store's pages are read and written positionally through it (never through the stream's
-            // buffer, kb/Work PB2660), and it is the handle the store mutex and this connector's record locks are held by.
-            _handle = taken.SafeFileHandle;
-            // Writable is what the host granted this handle, never re-derived from the open mode (kb/Work PB2758).
-            _regions = HostRegionLocks.Open(_handle, HostPath, writable: taken.CanWrite);
-        }
-        // ⛔ The engine writes at every statement, so it serializes against EVERY other run unit's connector — a
-        // SHARING WITH READ ONLY writer against the INPUT reader §2023:9.1.15 GR2 admits beside it (2.2.1.7, finding R2-6) —
-        // and only SHARING WITH NO OTHER runs without the mutex.
-        _coherent = FileLockPosture.AdmitsAnotherRunUnit(HostShare);
+        // Taken ONCE: the store's pages are read and written positionally through it (never through the stream's buffer, kb/Work
+        // PB2660), and it is the handle the store mutex and this connector's record locks are held by. Its share mode says whether
+        // every statement is serialized against other run units' (StoreHandle.Coherent: 2.2.1.7, finding R2-6).
+        else _storeHandle = StoreHandle.Take(HostPath, HostModeOf(taking), access, HostShare);
     }
 
     /// <summary>Give the file lock back — §2023:9.1.15, <i>"The file lock is removed by an explicit or implicit CLOSE
@@ -204,12 +197,9 @@ public abstract partial class KeyedConnector : FileConnector
     {
         // The field is cleared whatever the disposal throws (a final flush refused on an exhausted medium — the
         // disposal still closes the host handle), so a later CLOSE or re-OPEN never meets a disposed handle.
-        try { _regions?.Dispose(); }   // the region locks first, while the handle they were taken through is still open
-        finally
-        {
-            try { _store?.Dispose(); }
-            finally { _store = null; _handle = null; _regions = null; _coherent = false; }
-        }
+        var own = _storeHandle;
+        _storeHandle = null;
+        own?.Close();   // the region locks first, while the handle they were taken through is still open
     }
 
     // ── The lifecycle, written once for both organizations (kb/Work PB2753) ──────────────────────────────────
@@ -226,7 +216,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// <summary>The host's identity of the physical file this connector's handle is open on (<see cref="HostFile.IdentityOf"/>), or
     /// null with no handle: what the run unit's table tells one physical file at the path from another by (<see cref="StoreTable"/>,
     /// kb/Work PB3533). Asked once per attachment.</summary>
-    private protected PhysicalFileIdentity? HandleIdentity => _handle is { } handle ? HostFile.IdentityOf(handle) : null;
+    private protected PhysicalFileIdentity? HandleIdentity => _storeHandle is { } own ? HostFile.IdentityOf(own.Handle) : null;
 
     /// <summary>A new, EMPTY store of this organization that no table and no connector holds yet: the store an <c>OPEN OUTPUT</c>
     /// over a file its connector's CLOSE under commit control kept is created in beside the kept one (<see cref="Recreate"/>).</summary>
@@ -276,7 +266,7 @@ public abstract partial class KeyedConnector : FileConnector
     protected sealed override string OpenCore(FileOpenMode mode, FilePresence presence)
     {
         ResetPosition();
-        (_begunByOpen, _openChangedFile, _fileRemoved, _unpublishedBySettle) = (null, false, false, null);
+        (_begunByOpen, _openChangedFile, FileRemovedByRollback, _unpublishedBySettle) = (null, false, false, null);
         // Table 18's availability axis; GR3 has already turned an Unauthorized probe into '37' upstream, so
         // a refusal can never be read here as "unavailable" (kb/Work PB323).
         bool exists = presence is FilePresence.Present;
@@ -353,25 +343,16 @@ public abstract partial class KeyedConnector : FileConnector
         return null;
     }
 
-    /// <summary>⛔ THE RUN UNIT'S ROLLBACK REMOVED THE FILE A CREATION SINCE THE LAST COMMIT MADE, AND THIS CONNECTOR STAYED OPEN
-    /// (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at the execution of the last COMMIT statement or the start of the
-    /// run unit"</i>, a state with no file; DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, review finding R1-2; the
-    /// sequential organization's twin is <c>SequentialConnector</c>'s own): the connector keeps its open mode on no file
-    /// (<see cref="LeaveTheRemovedFile"/>). A READ or START reads it as an absent OPTIONAL file (<see cref="FileConnector.OptionalAbsent"/>:
-    /// '10' at end, '23' for a key), a REWRITE or DELETE finds no record, and its next WRITE creates the file again, as its OPEN
-    /// did, beginning a new transaction with no file at its start (<see cref="WriteCreatingTheFileAgain"/>).</summary>
-    private bool _fileRemoved;
-
-    /// <inheritdoc cref="_fileRemoved"/>
-    private protected bool FileRemovedByRollback => _fileRemoved;
-
     /// <summary>The ROLLBACK is about to remove the file this OPEN connector stands on (<c>FileRegistry.KeyedJournalData</c>), its run
     /// unit's transaction in it rolled back already: the store is left and the handle given back (a Windows handle not opened
-    /// for deletion refuses the removal), the Table 19 column suspended (<see cref="FileConnector.SuspendRunUnitFileLock"/>), and
-    /// the connector, still open, holds the absent file's placeholder store (OpenCore's absent OPTIONAL INPUT arm).</summary>
+    /// for deletion refuses the removal), the removal noted and the Table 19 column suspended
+    /// (<see cref="FileConnector.NoteFileRemovedByRollback"/>), and the connector, still open, holds the absent file's placeholder store
+    /// (OpenCore's absent OPTIONAL INPUT arm): a READ or START reads it as an absent OPTIONAL file (<see cref="FileConnector.OptionalAbsent"/>:
+    /// '10' at end, '23' for a key), a REWRITE or DELETE finds no record, and its next WRITE creates the file again
+    /// (<see cref="WriteCreatingTheFileAgain"/>).</summary>
     internal void LeaveTheRemovedFile()
     {
-        if (!IsOpen || _fileRemoved) return;
+        if (!IsOpen || FileRemovedByRollback) return;
         try
         {
             try { _ = Detach(); }
@@ -379,14 +360,14 @@ public abstract partial class KeyedConnector : FileConnector
         }
         finally
         {
-            SuspendRunUnitFileLock();
-            (_fileRemoved, OptionalAbsent) = (true, true);   // the file position indicator stays as it was (§2023:14.9.36.4 GR3 leaves the open mode)
+            NoteFileRemovedByRollback();
+            OptionalAbsent = true;   // the file position indicator stays as it was (§2023:14.9.36.4 GR3 leaves the open mode)
             AttachStore(create: false);   // no file, no records
             _attached = true;
         }
     }
 
-    /// <summary>⛔ A WRITE THROUGH A CONNECTOR WHOSE FILE THE ROLLBACK REMOVED (<see cref="_fileRemoved"/>) CREATES IT AGAIN, AS ITS OPEN
+    /// <summary>⛔ A WRITE THROUGH A CONNECTOR WHOSE FILE THE ROLLBACK REMOVED (<see cref="FileConnector.FileRemovedByRollback"/>) CREATES IT AGAIN, AS ITS OPEN
     /// DID (§2023:14.9.27.4 GR17, GR18; the sequential twin is <c>SequentialConnector.CreateTheFileAgain</c>), then runs
     /// <paramref name="write"/> against the file it created, inside the statement of its store (2.2.1.7: a connector with no file
     /// entered none). Each organization's WRITE calls it at its last check before the record is released, so a WRITE the
@@ -423,7 +404,7 @@ public abstract partial class KeyedConnector : FileConnector
         {
             if (refused is null)
             {
-                (_fileRemoved, OptionalAbsent) = (false, false);
+                (FileRemovedByRollback, OptionalAbsent) = (false, false);
                 return null;
             }
             WithdrawWhatTheOpenBegan();
@@ -463,13 +444,13 @@ public abstract partial class KeyedConnector : FileConnector
         var journal = Journal;
         if (journal is { Replaced: true }) return null;
         journal ??= _begunByOpen = Transactions.Begin(HostPath, SequentialJournal.StartState.Present, ofKeyedFile: true);
-        journal.Capture(SequentialJournal.CaptureVerb.OpenOutput, _store!);
+        journal.Capture(SequentialJournal.CaptureVerb.OpenOutput, _storeHandle!.Stream);
         return null;
     }
 
     /// <summary>The handle a ROLLBACK of the file's journal restores it through (<c>FileRegistry.RollbackKeyed</c>): this connector's
     /// own when it is open and writable, else the one its CLOSE kept, if writable; null when it holds none.</summary>
-    internal FileStream? WritableHandle => _store is { CanWrite: true } own ? own : _kept?.WritableStream;
+    internal FileStream? WritableHandle => _storeHandle?.Stream is { CanWrite: true } own ? own : _kept?.WritableStream;
 
     /// <summary>⛔ The ROLLBACK of the file's journal restored the physical file from its before file (2.2.2.14): the run unit's store
     /// of it adopts it again through <paramref name="through"/> and rolls back the transaction the restored file holds
@@ -479,9 +460,9 @@ public abstract partial class KeyedConnector : FileConnector
     /// made for that alone, which no table holds.</summary>
     internal StoreStatus AdoptRestored(FileStream through)
     {
-        if (_regions is null && _kept is { } kept) return kept.AdoptRestored(through);
+        if (_storeHandle is null && _kept is { } kept) return kept.AdoptRestored(through);
         var store = _attached ? AttachedStore : NewStore();
-        return store.AdoptRestored(through.SafeFileHandle, ReferenceEquals(_store, through) ? _regions : null, HostPath,
+        return store.AdoptRestored(through.SafeFileHandle, _storeHandle is { } own && ReferenceEquals(own.Stream, through) ? own.Regions : null, HostPath,
             Restoring, HoldingsOrder);
     }
 
@@ -492,27 +473,28 @@ public abstract partial class KeyedConnector : FileConnector
     /// the journal's before file now holds (2.2.2.14), so the store has nothing of it left to promote and it ends there
     /// (<see cref="KeyedStore.ForgetTransaction"/>); a ROLLBACK rolls it back in the restored file. The attachment stays until the
     /// COMMIT or ROLLBACK.</remarks>
-    internal override RemovalGiveBack? GiveBackForRemoval()
-    {
-        if (_kept is not { Adopted: false } kept) return null;
-        var givenBack = new KeptGivenBack(this, kept);
-        if (kept.Handle is not { } handle) return givenBack;
-        _kept = kept with { Handle = null };
-        try { GiveBack(handle); }
-        catch
-        {
-            givenBack.Dispose();
-            throw;
-        }
-        return givenBack;
-    }
+    private protected sealed override KeptHandleGiveBack? KeptGiveBack() =>
+        _kept is { Adopted: false } kept ? new KeptGivenBack(this, kept) : null;
 
-    /// <summary>What <see cref="GiveBackForRemoval"/> gave back of <paramref name="kept"/>, the kept state as the CLOSE left it.</summary>
-    private sealed class KeptGivenBack(KeyedConnector owner, KeptFile kept) : RemovalGiveBack(kept.FileLock)
+    /// <summary>What <see cref="KeptGiveBack"/> gives back of <paramref name="kept"/>, the kept state as the CLOSE left it.</summary>
+    private sealed class KeptGivenBack(KeyedConnector owner, KeptFile kept) : KeptHandleGiveBack(kept.FileLock)
     {
+        /// <inheritdoc/>
+        /// <remarks>Given to the OPEN in progress (<paramref name="forTheOpen"/>), the handle is the OPEN's to take again
+        /// (<see cref="_givenBack"/>), as for the share swap of <see cref="Lock"/>.</remarks>
+        internal override void GiveHandleBack(bool forTheOpen)
+        {
+            if (kept.Handle is not { } handle) return;
+            owner._kept = kept with { Handle = null };
+            if (forTheOpen) owner._givenBack = handle;
+            owner.GiveBack(handle);
+        }
+
         private protected override void TakeHandleBack()
         {
-            if (kept.Handle is { } handle) owner.RetakeKeptHandle(handle, unpublished: null);   // no OPEN handle took the record locks: Attach moves them
+            if (kept.Handle is not { } handle) return;
+            if (ReferenceEquals(owner._givenBack, handle)) owner._givenBack = null;   // the probe's: the OPEN no longer owes it
+            owner.RetakeKeptHandle(handle, unpublished: null);   // no OPEN handle took the record locks: Attach moves them
         }
 
         private protected override void HandleLanded() => kept.Store.ForgetTransaction();
@@ -574,7 +556,7 @@ public abstract partial class KeyedConnector : FileConnector
 
     /// <summary>The handle this OPEN took from <see cref="_kept"/> to try a share mode it refused (<see cref="Lock"/>), until
     /// the OPEN succeeds (<see cref="CarryKeptOver"/>) or <see cref="AbandonOpen"/> takes it back.</summary>
-    private KeptHandle? _givenBack;
+    private StoreHandle? _givenBack;
 
     /// <summary>⛔ PUT THE HANDLE A CLOSE UNDER COMMIT CONTROL KEPT BACK, as <see cref="GiveBack"/> left it (kb/Work PB3483): the
     /// re-OPEN gave it away to take another, and the re-OPEN is unsuccessful, so §2023:14.9.27.4 GR25's <i>"the file is not
@@ -594,18 +576,13 @@ public abstract partial class KeyedConnector : FileConnector
     /// holds a handle the kept share mode refuses, so the retake is refused too and the kept state is left without its
     /// handle (the OPEN's own unsuccessful status stands). The Table 19 column lock has no such instant
     /// (<c>FileConnector.TakeKeptFileLockOver</c>).</para></summary>
-    private void RetakeKeptHandle(KeptHandle gone, List<string>? unpublished)
+    private void RetakeKeptHandle(StoreHandle gone, List<string>? unpublished)
     {
         if (_kept is null) return;   // the kept state ended meanwhile (ReleaseKept): there is nothing to put it into
         bool retaken = false;
-        FileStream? stream = null;
         try
         {
-            stream = HostFile.OpenConnectorStore(HostPath, FileMode.Open, gone.Access, gone.Share);
-            var handle = stream.SafeFileHandle;
-            (_store, _handle, _regions, _coherent) = (stream, handle, HostRegionLocks.Open(handle, HostPath, writable: stream.CanWrite),
-                FileLockPosture.AdmitsAnotherRunUnit(gone.Share));
-            stream = null;   // the connector's now
+            _storeHandle = StoreHandle.Take(HostPath, FileMode.Open, gone.Access, gone.Share);   // the connector's until it is handed back
             // ⛔ THE HANDLE IS RETAKEN WHETHER OR NOT THE MEDIUM LETS THE STORE BE ADOPTED AGAIN (kb/Work PB3497): the giving
             // back detached the store's last handle, so Attach reads its pages anew, and a medium that refuses that read
             // (§2023:9.1.13.6 GR1) fails the Attach before it carries the holdings across. What the CLOSE kept is a handle's —
@@ -623,21 +600,20 @@ public abstract partial class KeyedConnector : FileConnector
                     return StoreStatus.Ok;
                 });
             }
-            var regions = _regions;
+            var retake = _storeHandle;
             if (unpublished is { Count: > 0 } && Physical is { } physical)
                 InStoreMutex(() =>
                 {
-                    PhysicalFileTable.Republish(physical, unpublished, regions);
+                    PhysicalFileTable.Republish(physical, unpublished, retake.Regions);
                     return StoreStatus.Ok;
                 });
-            _kept = _kept with { Handle = new KeptHandle(_store, _handle, regions, gone.Access, gone.Share), Endpoint = regions };
-            (_store, _handle, _regions, _coherent) = (null, null, null, false);
+            _kept = _kept with { Handle = retake, Endpoint = retake.Regions };
+            _storeHandle = null;
             retaken = true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         finally
         {
-            stream?.Dispose();
             if (!retaken)
             {
                 // The retake is refused (the window) or its attach failed: the handle goes off the store again.
@@ -669,12 +645,12 @@ public abstract partial class KeyedConnector : FileConnector
         var opened = InStoreMutex(() =>
         {
             var status = create
-                ? store.Create(DeclaredAttributes, _coherent, HoldingsOrder)
-                : store.Open(StoreHandleWritable, _coherent, DeclaredAttributes, HoldingsOrder);
+                ? store.Create(DeclaredAttributes, Coherent, HoldingsOrder)
+                : store.Open(StoreHandleWritable, Coherent, DeclaredAttributes, HoldingsOrder);
             if (status != StoreStatus.Ok) return status;
             // R6 step 5, the DEAD-OWNER step of a writable OPEN (2.2.1.6, 2.2.1.10): after the adoption and its fence. It
             // never touches this run unit's own transaction.
-            if (StoreHandleWritable && (status = store.RollBackDeadOwners(_regions!, Restoring)) != StoreStatus.Ok)
+            if (StoreHandleWritable && (status = store.RollBackDeadOwners(_storeHandle!.Regions, Restoring)) != StoreStatus.Ok)
                 return status;
             // The run unit's open transaction keeps its liveness byte through this handle from here: the kept one's moves,
             // or one given back with it is taken again, inside this mutex hold, so no other run unit's probe ever finds it
@@ -695,9 +671,10 @@ public abstract partial class KeyedConnector : FileConnector
     /// lets the store be adopted again.</summary>
     private void CarryKeptHoldings(KeyedStore store)
     {
-        store.HoldLivenessThrough(_regions!);
+        var own = _storeHandle!.Regions;
+        store.HoldLivenessThrough(own);
         if (_kept is { Adopted: false } carried && Physical is { } physical)
-            PhysicalFileTable.Rehome(physical, carried.Endpoint, _regions!);
+            PhysicalFileTable.Rehome(physical, carried.Endpoint, own);
     }
 
     /// <summary>⛔ <c>OPEN OUTPUT</c> OVER THE FILE ITS CONNECTOR'S CLOSE UNDER COMMIT CONTROL KEPT (§2023:14.9.27.4 GR18, <i>"the
@@ -725,7 +702,7 @@ public abstract partial class KeyedConnector : FileConnector
         AttachHandleTo(AttachedStore);
         var created = NewStore();
         AttachHandleTo(created);
-        var status = InStoreMutex(() => created.Create(DeclaredAttributes, _coherent, HoldingsOrder));
+        var status = InStoreMutex(() => created.Create(DeclaredAttributes, Coherent, HoldingsOrder));
         _openChangedFile |= created.FileReplaced;
         if (status != StoreStatus.Ok)
         {
@@ -735,13 +712,13 @@ public abstract partial class KeyedConnector : FileConnector
         ReleaseKept();
         AttachCreated(created);
         _attached = true;
-        return Failed(InStoreMutex(() => StoreHandleWritable ? created.RollBackDeadOwners(_regions!, Restoring) : StoreStatus.Ok));
+        return Failed(InStoreMutex(() => StoreHandleWritable ? created.RollBackDeadOwners(_storeHandle!.Regions, Restoring) : StoreStatus.Ok));
     }
 
     /// <summary>Attach this connector's handle (its §2023:9.1.15 file lock) to <paramref name="store"/> with its input-output areas as the
     /// page cache's floor (§2023:12.4.5.14.3 GR1) - the ONE place the keyed lifecycle sizes them (kb/Work PB3333).</summary>
     private void AttachHandleTo(KeyedStore store) =>
-        store.AttachHandle(_handle!, StoreHandleWritable, HostFile.InputOutputAreaBuffer(InputOutputAreas) / PageHeader.PageSize);
+        store.AttachHandle(_storeHandle!.Handle, StoreHandleWritable, HostFile.InputOutputAreaBuffer(InputOutputAreas) / PageHeader.PageSize);
 
     /// <summary>Leave the store: this connector's handle off its medium, and the table's attachment given back.
     /// <para>⛔ UNDER THE STORE MUTEX (kb/Work PB3335): when this was the store's last writable handle and a reader stays,
@@ -753,11 +730,11 @@ public abstract partial class KeyedConnector : FileConnector
     {
         if (!_attached) return StoreStatus.Ok;
         var store = AttachedStore;
-        var status = _handle is { } handle && _regions is { } regions
+        var status = _storeHandle is { } own
             ? InStoreMutex(() =>
             {
-                store.LivenessGoneWith(regions);   // the endpoint is disposed next (ReleaseFileLock)
-                return store.DetachHandle(handle);
+                store.LivenessGoneWith(own.Regions);   // the endpoint is disposed next (ReleaseFileLock)
+                return store.DetachHandle(own.Handle);
             })
             : StoreStatus.Ok;
         // A failed re-OPEN after a CLOSE under commit control leaves the attachment the CLOSE kept as it was (§2023:14.9.27.4
@@ -782,7 +759,7 @@ public abstract partial class KeyedConnector : FileConnector
         if (_kept is { Adopted: true } adopted)
         {
             _kept = adopted with { Adopted = false };
-            (_store, _handle, _regions, _coherent) = (null, null, null, false);
+            _storeHandle = null;
             return;
         }
         // One that took a handle of its own beside the kept one moves the transaction's liveness byte, and the record locks
@@ -791,7 +768,7 @@ public abstract partial class KeyedConnector : FileConnector
             InStoreMutex(() =>
             {
                 AttachedStore.HoldLivenessThrough(kept.Regions);
-                if (Physical is { } physical && _regions is { } mine) PhysicalFileTable.Rehome(physical, mine, kept.Regions);
+                if (Physical is { } physical && _storeHandle is { } mine) PhysicalFileTable.Rehome(physical, mine.Regions, kept.Regions);
                 return StoreStatus.Ok;
             });
         // A kept handle given back early has no endpoint to move them to while this OPEN's own handle is on the file: they
@@ -799,8 +776,8 @@ public abstract partial class KeyedConnector : FileConnector
         // they stay this run unit's, in its table, until the COMMIT or the ROLLBACK (§2023:14.9.27.4 GR25, §2023:14.9.6.4 GR9; review
         // finding R1-2) — and are published again through the kept handle when it is taken again below (RetakeKeptHandle).
         List<string>? unpublished = null;
-        if (_kept is { Handle: null } && Physical is { } stale && _regions is { } own)
-            unpublished = PhysicalFileTable.Unpublish(stale, own);
+        if (_kept is { Handle: null } && Physical is { } stale && _storeHandle is { } own)
+            unpublished = PhysicalFileTable.Unpublish(stale, own.Regions);
         if (_unpublishedBySettle is { Count: > 0 } offTheHost && _kept is { Handle: null })   // SettleDeadOwnersOfTheOpen's: the handle they left with is gone
         {
             (unpublished ??= []).AddRange(offTheHost);
@@ -858,10 +835,11 @@ public abstract partial class KeyedConnector : FileConnector
             // end, releases them (ReleaseKept) or the connector's own re-OPEN carries them on (CarryKeptOver).
             if (CloseKeepsLocks)
             {
-                _kept = new KeptFile(new KeptHandle(_store!, _handle!, _regions!, _store!.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, HostShare),
-                    Adopted: false, new KeptFileLockSlot(KeepRunUnitFileLock()), _regions!, HostPath, HostFile.IdentityOf(_handle!), Physical, LockOwner, AttachedStore, SharedStores,
-                    Restoring, HoldingsOrder) { OpenColumn = KeptOpenColumn };
-                (_store, _handle, _regions, _coherent) = (null, null, null, false);
+                var kept = _storeHandle!;
+                _kept = new KeptFile(kept, Adopted: false, new KeptFileLockSlot(KeepRunUnitFileLock()), kept.Regions, HostPath,
+                    HostFile.IdentityOf(kept.Handle), Physical, LockOwner, AttachedStore, SharedStores, Restoring, HoldingsOrder)
+                    { OpenColumn = KeptOpenColumn };
+                _storeHandle = null;
             }
             else
             {
@@ -877,7 +855,7 @@ public abstract partial class KeyedConnector : FileConnector
         // '30' by FileConnector.Close like a refused promotion. The connector is closed either way.
         if (detached != StoreStatus.Ok)
             throw new IOException($"the medium refused the reader's re-adoption of '{HostPath}' at the CLOSE");
-        _fileRemoved = false;
+        FileRemovedByRollback = false;
         return FileStatusCode.Success;
     }
 
@@ -958,7 +936,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// through it (§2023:14.9.6.4 GR9; <see cref="CloseCore"/>, <c>FileRegistry.SharedClose</c>): the connector is under commit
     /// control and has a handle to keep (an absent OPTIONAL INPUT file has none, and so has nothing to keep).</remarks>
     internal sealed override bool CloseKeepsLocks =>
-        CommitControlled && _store is not null && _handle is not null && _regions is not null;
+        CommitControlled && _storeHandle is not null;
 
     /// <summary>⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT (<see cref="CloseCore"/>; <see cref="KeptFile"/>), until the next COMMIT or
     /// ROLLBACK or the run unit's end (<see cref="ReleaseKept"/>), or the connector's next successful OPEN of the SAME physical
@@ -968,7 +946,7 @@ public abstract partial class KeyedConnector : FileConnector
     private KeptFile? _kept;
 
     /// <summary>Give a kept handle back (<see cref="KeptFile.GiveBack"/>) off the store this connector is attached to.</summary>
-    private void GiveBack(KeptHandle kept) => KeptFile.GiveBack(AttachedStore, kept);
+    private void GiveBack(StoreHandle kept) => KeptFile.GiveBack(AttachedStore, kept);
 
     /// <summary>Give back everything a CLOSE under commit control kept (<see cref="KeptFile.Release"/>) and the connector's own
     /// attachment to the store, so the connector, which is closed, holds nothing of it. Also an <c>OPEN OUTPUT</c>'s, which
@@ -1069,28 +1047,7 @@ public abstract partial class KeyedConnector : FileConnector
     private protected abstract bool InheritStore(KeyedStore store);
 
     /// <inheritdoc/>
-    private protected sealed override bool HoldsKeptHandle => _kept?.Handle is not null;
-
-    /// <inheritdoc/>
-    private protected sealed override bool KeptHandleExcludesEveryOpen =>
-        _kept?.Handle is { } kept && !FileLockPosture.AdmitsAnotherRunUnit(kept.Share);
-
-    /// <inheritdoc/>
-    /// <remarks>The kept handle's own share mode refuses the probe, so it is given back for the instant of the question and,
-    /// when another handle does hold the file, taken again before the OPEN answers '61' (§2023:14.9.27.4 GR25); when none does,
-    /// it stays away and the OPEN's end gives the kept state back or takes the handle again, as for any re-OPEN that swapped
-    /// handles (<see cref="Lock"/>).</remarks>
-    private protected sealed override bool HeldByAnotherHandle()
-    {
-        if (_kept is not { Handle: { } kept, Adopted: false }) return ProbeHeldByAnother();
-        _kept = _kept with { Handle = null };
-        _givenBack = kept;
-        GiveBack(kept);
-        if (!ProbeHeldByAnother()) return false;
-        _givenBack = null;
-        RetakeKeptHandle(kept, unpublished: null);   // no OPEN handle took the record locks: Attach moves them
-        return true;
-    }
+    private protected sealed override FileShare? KeptHandleShare => _kept?.Handle?.Share;
 
     /// <inheritdoc/>
     private protected sealed override KeptFileLockSlot? KeptFileLockSlot => _kept?.FileLock;
@@ -1101,7 +1058,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// key values the change frees.</summary>
     private protected KeyedStore.TransactionWork? TransactionFor(byte[] identity, byte[]? beforeImage,
         Func<IReadOnlyList<byte[]>>? freed = null) =>
-        CommitControlled && _regions is { Writable: true } regions
+        CommitControlled && _storeHandle?.Regions is { Writable: true } regions
             ? new KeyedStore.TransactionWork(regions, identity, beforeImage, freed?.Invoke() ?? [])
             : null;
 
@@ -1126,7 +1083,7 @@ public abstract partial class KeyedConnector : FileConnector
     {
         reevaluate = false;
         var store = AttachedStore;
-        if (store.File is not { } file || file.Meta.HoldingsRoot.IsNone || _regions is not { } regions) return null;
+        if (store.File is not { } file || file.Meta.HoldingsRoot.IsNone || _storeHandle?.Regions is not { } regions) return null;
         var keys = holdingKeys();
         int attempts = 0;
         bool rolledBack = false;
@@ -1209,42 +1166,29 @@ public abstract partial class KeyedConnector : FileConnector
     /// store mutex through this connector's handle, or — a connector that is closed — through the one it kept at its CLOSE
     /// (<see cref="KeptFile.CommitTransaction"/>).</summary>
     internal CommitOutcome CommitTransaction() =>
-        _regions is null && _kept is { } kept ? kept.CommitTransaction() : InStoreMutex(() => AttachedStore.Commit(Restoring, HoldingsOrder));
+        _storeHandle is null && _kept is { } kept ? kept.CommitTransaction() : InStoreMutex(() => AttachedStore.Commit(Restoring, HoldingsOrder));
 
     /// <summary>⛔ ROLLBACK the run unit's transaction on this connector's physical file (§2023:14.9.36.4 GR3; 2.2.1.10): the
     /// statement's entry (which unwinds an unlanded COMMIT's claim, R5's restart rule) and the ROLLBACK statement, under the
     /// store mutex, or — a connector that is closed — through the handle it kept (<see cref="KeptFile.RollbackTransaction"/>).</summary>
     internal StoreStatus RollbackTransaction() =>
-        _regions is null && _kept is { } kept ? kept.RollbackTransaction() : InStoreMutex(() => AttachedStore.Rollback(Restoring, HoldingsOrder));
+        _storeHandle is null && _kept is { } kept ? kept.RollbackTransaction() : InStoreMutex(() => AttachedStore.Rollback(Restoring, HoldingsOrder));
 
     // ── Coherence ACROSS RUN UNITS (ISO §2023:9.1.15, §2023:9.1.16; kb/Work PB2660) ────────────────────────────────────
 
-    /// <summary>The connector's own handle — <see cref="FileLock"/>'s, taken once — through which the store's pages are
-    /// read and written POSITIONALLY and through which the store mutex and the record locks are held
-    /// (<see cref="HostRegionLocks"/>). Null whenever <see cref="FileLock"/> is.</summary>
-    private SafeFileHandle? _handle;
-
-    /// <summary>This connector's endpoint on the host's region locks (<see cref="RegionLocks"/>, kb/Work PB2936): made
-    /// with <see cref="_handle"/> by <see cref="TakeFileLock"/>, disposed — every byte it holds given back — by
-    /// <see cref="ReleaseFileLock"/>. Null whenever <see cref="_handle"/> is.</summary>
-    private RegionLocks? _regions;
-
     /// <summary>⛔ Whether this connector's statements must be SERIALIZED against another run unit's — every one of them
-    /// COHERENT (<see cref="BeginStatement"/>): it runs inside the store mutex, starting from the file as it is now. The
-    /// engine writes at every statement, so this is every sharing mode that admits ANY other run unit's connector
-    /// (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>, docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.7 and
-    /// 2.2.1.13; kb/Work PB3333): the INPUT reader §2023:9.1.15 GR2 admits beside a READ ONLY writer would otherwise meet a
-    /// half-written path.</summary>
-    private bool _coherent;
+    /// COHERENT (<see cref="BeginStatement"/>): its handle's share mode admits another run unit's connector
+    /// (<see cref="StoreHandle.Coherent"/>); false with no handle.</summary>
+    private bool Coherent => _storeHandle?.Coherent ?? false;
 
     /// <summary>Whether the host granted the connector's handle write access (kb/Work PB2758).</summary>
-    private bool StoreHandleWritable => _regions?.Writable ?? false;
+    private bool StoreHandleWritable => _storeHandle?.Regions.Writable ?? false;
 
     /// <inheritdoc/>
-    internal override RegionLocks? RecordLocks => _regions;
+    internal override RegionLocks? RecordLocks => _storeHandle?.Regions;
 
     /// <summary>⛔ ENTER A COHERENT STATEMENT (kb/Work PB2660). For a connector another run unit may write
-    /// (<see cref="_coherent"/>): take the store's cross-run-unit MUTEX (<see cref="HostRegionLocks.StoreMutexByte"/>)
+    /// (<see cref="Coherent"/>): take the store's cross-run-unit MUTEX (<see cref="HostRegionLocks.StoreMutexByte"/>)
     /// — waiting for another run unit's statement to finish — and read page 2, adopting it when another run unit's
     /// statement moved it (2.2.1.7). Every governed record statement runs inside one (<c>FileRegistry</c>), so its
     /// record-lock check, its operation, its lock actions and the pages it writes are ONE step to every other run unit —
@@ -1258,7 +1202,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// waits for the store mutex nor reads page 2 (kb/Work PB3336 review R1-2).</summary>
     internal override StoreStatement BeginStatement()
     {
-        if (!_coherent || _handle is null || PermanentErrorInEffect is not null) return default;
+        if (!Coherent || PermanentErrorInEffect is not null) return default;
         Enter(AttachedStore);
         return new StoreStatement(this);
     }
@@ -1282,8 +1226,9 @@ public abstract partial class KeyedConnector : FileConnector
         if (store.StatementDepth++ > 0) return;   // the run unit is already inside the mutex
         try
         {
-            bool exclusive = _regions!.Writable;
-            store.MutexHolder = HostRegionLocks.HoldStoreMutex(_regions) == RegionLockResult.Ok ? _regions : null;
+            var regions = _storeHandle!.Regions;
+            bool exclusive = regions.Writable;
+            store.MutexHolder = HostRegionLocks.HoldStoreMutex(regions) == RegionLockResult.Ok ? regions : null;
             // 2.2.1.7's coherent entry: page 2 read — one page — and adopted when another run unit's statement moved it
             // (its roots, its ledger, the page cache dropped); a writer also takes the mints and, under an EXCLUSIVE
             // hold, resolves a PROMOTING flag. An INPUT connector entering the store a writable sibling opened holds the
@@ -1295,7 +1240,7 @@ public abstract partial class KeyedConnector : FileConnector
             // every transaction whose owner's liveness byte is free before the statement proceeds.
             else if (exclusive)
             {
-                if (store.RollBackDeadOwners(_regions, Restoring) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
+                if (store.RollBackDeadOwners(regions, Restoring) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
             }
             // ⛔ A READER's entry owes the same step (§2023:9.1.18.5, kb/Work PB4097), and cannot take it through its own handle: the
             // statement enters under the SHARED mutex through a read-only handle. It finds a dead owner (a read) and, if there is
@@ -1318,7 +1263,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// inside the store mutex when this connector is coherent (2.2.1.7: <i>"runs every record statement, and its OPEN's
     /// adoption rule (R6), inside the store mutex"</i>; <see cref="HostRegionLocks.InStoreMutex"/>); a NO OTHER connector has
     /// nobody to exclude.</summary>
-    private T InStoreMutex<T>(Func<T> body) => HostRegionLocks.InStoreMutex(_coherent ? _regions : null, body);
+    private T InStoreMutex<T>(Func<T> body) => HostRegionLocks.InStoreMutex(_storeHandle is { Coherent: true } own ? own.Regions : null, body);
 
     /// <summary>Leave the statement; the outermost leave gives the mutex back. The statement's verb wrote its own pages
     /// and page 2 before it answered (2.2.1.7: each change is one statement of the page layer, run inside this one), so

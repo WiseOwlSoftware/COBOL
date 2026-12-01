@@ -1470,7 +1470,7 @@ their places; what each does changes:
 
 - **The generation lives in the WORK meta** (offset 52), stamped by every statement that changed the file (one more than the
   generation it read). **A connector whose sharing mode admits ANY other run unit's connector — every mode but `SHARING WITH NO
-  OTHER`** (`FileLockPosture.AdmitsAnotherRunUnit`; the keyed connector's `_coherent` is derived from it, 2.2.1.13) — runs
+  OTHER`** (`FileLockPosture.AdmitsAnotherRunUnit`; the keyed connector's `StoreHandle.Coherent` is derived from it, 2.2.1.13) — runs
   every record statement, and its OPEN's adoption rule (R6), inside the store mutex (`HostRegionLocks.StoreMutexByte`,
   exclusive through a writable handle, shared through a reader's), and enters by reading page 2 — ONE page read; a page 2
   that does not validate under a live store is answered '30' by a writer, which cannot know what another run unit
@@ -3349,7 +3349,7 @@ reads as dead, exactly as a dead run unit's does (a death before the `D R` leave
 the next writable OPEN's dead-owner step do the same); a file no store of the run unit holds is adopted through a store made
 for that alone. **COMMIT** (`FileRegistry.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
 stands now — a transaction that lived in a file the capture removed ended with the removal (`KeyedStore.ForgetTransaction`,
-run when the DELETE FILE's removal lands, `RemovalGiveBack.Removed`), and a store left with no writable file is REFUSED, never
+run when the DELETE FILE's removal lands, `KeptHandleGiveBack.Removed`), and a store left with no writable file is REFUSED, never
 forgotten (branch review R1-1: a store without its handle is not a removed file) — and only then decides the journal (2.2.2.6), so a death between the two leaves the journal
 open and the next entry restores the last COMMIT; the decision `D C` makes the replacement permanent, the captured
 transaction going with the before file. The keyed transaction and the journal are ONE holder of `FileRegistry.TransactionHolders`
@@ -3360,7 +3360,7 @@ on it given back first (`FileRegistry.KeyedJournalData.Release`) — **a connect
 R1-2: §2023:14.9.36.4 GR3 restores the state that had no file, with no implementor latitude, and leaves the open mode as it is, the
 sequential organization's rule of 2.2.2.7). The open connector's keyed transaction is rolled back, then it leaves the file
 (`KeyedConnector.LeaveTheRemovedFile`: the store left, the handle given back, the Table 19 column suspended,
-`FileConnector.SuspendRunUnitFileLock`) and stays in its open mode on no file, holding the absent OPTIONAL file's placeholder
+`FileConnector.NoteFileRemovedByRollback`) and stays in its open mode on no file, holding the absent OPTIONAL file's placeholder
 store: a READ or START answers as for an absent OPTIONAL file ('10', '23'), a REWRITE or DELETE finds no record, and its
 physical-file state stops claiming the removed file (`PhysicalFileTable.ForgetFile`). Its next WRITE, at its last check (so a
 WRITE the empty file refuses creates nothing), creates the file again as its OPEN did — under the entry mutex, a new START `A`
@@ -3414,7 +3414,7 @@ file a later settle would otherwise bring back. **The removal gives the Table 19
 (`GiveBackForRemoval`, both organizations): where the host publishes the column through a handle on the file
 (`HandleColumnLockHost`, a covered connector under `SHARING WITH READ ONLY` or `ALL OTHER`, or a keyed INPUT re-OPEN's READ ONLY
 default) that handle refused the removal, and from the removal on the journal's (ALL) holding is the lock. **What the DELETE
-FILE gives back it TAKES BACK unless the removal lands** (`FileConnector.GiveBackForRemoval` returns a `RemovalGiveBack`, whose base owns the file-lock half over the
+FILE gives back it TAKES BACK unless the removal lands** (`FileConnector.GiveBackForRemoval` returns a `KeptHandleGiveBack`, whose base owns the file-lock half over the
 `KeptFileLockSlot` and whose organization's subclass only the handle half, kb/Work PB6529; branch
 review R1-1): the kept handle goes for each attempt's probe of GR15's conflict and the file lock is suspended
 (`RunUnitFileLock.Suspend`) just before the capture, and an attempt answered '62', GR14's '05', or a capture or removal the

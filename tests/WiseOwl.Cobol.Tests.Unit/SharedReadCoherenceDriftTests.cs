@@ -557,7 +557,9 @@ public sealed class SharedReadCoherenceDriftTests
         Assert.Equal(2, connector.Split("HostFile.InputOutputAreaBuffer(InputOutputAreas)").Length - 1);   // reader + writer
         string keyed = string.Concat(File.ReadAllLines(
             TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "KeyedConnector.cs")).Select(Strip));
-        Assert.Contains("HostFile.OpenConnectorStore(", keyed, StringComparison.Ordinal);
+        string handle = string.Concat(File.ReadAllLines(
+            TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "StoreHandle.cs")).Select(Strip));
+        Assert.Contains("HostFile.OpenConnectorStore(", handle, StringComparison.Ordinal);   // the keyed handle's one take (kb/Work PB6433)
         Assert.Equal(1, keyed.Split("HostFile.InputOutputAreaBuffer(InputOutputAreas)").Length - 1);   // the cache's floor
         Assert.False(File.Exists(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "IndexedConnector.WholeStore.cs")),
             "the whole store's transfer buffer went with the whole store (kb/Work PB3334)");
