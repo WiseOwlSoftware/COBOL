@@ -20,3 +20,7 @@ Re-probe: the 1985 store is unchanged (`code_reads.py --check` green, 78 reads o
 landing; one changed token, two equal members and a copy are refused; a forged digest, a foreign `from` and a recorded move to a
 site that declares nothing are red; a later edit, a namesake and a removal after the re-site landed are not (a removal is owed a
 re-read).
+
+Also kb/Work PB6639 (found by this branch's gate): `standard_streams.py` turned its fixed 120 s `--help` probe limit into a finding,
+so a loaded host starved `fuzz_batch.py --help` (0.7 s alone) and the self-test went RED; the probes have no time limit now
+(the harness reports a hang as HANG, never RED).
