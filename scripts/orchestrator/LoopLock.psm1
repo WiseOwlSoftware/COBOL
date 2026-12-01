@@ -14,8 +14,19 @@ function Test-LoopLockHeld {
     if (-not $Held -or -not $Held.pid) { return $false }
     $p = Get-Process -Id ([int]$Held.pid) -ErrorAction SilentlyContinue
     if (-not $p) { return $false }
+    # ConvertFrom-Json (PowerShell 7) already turns Take-Lock's ISO text into a DateTime; printing that back to text and
+    # parsing it in the current culture drops the offset and reads 2026-12-01 as 12 January under en-GB (kb/Work PB6564
+    # review R1-1). A DateTime or DateTimeOffset is taken as it is; a string is parsed in the invariant culture only.
     $since = [DateTimeOffset]::MinValue
-    if (-not [DateTimeOffset]::TryParse([string]$Held.started_at, [ref]$since)) {
+    $raw = $Held.started_at
+    $parsed = $false
+    if ($raw -is [DateTimeOffset]) { $since = $raw; $parsed = $true }
+    elseif ($raw -is [DateTime]) { $since = [DateTimeOffset]$raw; $parsed = $true }
+    elseif ($raw -is [string]) {
+        $parsed = [DateTimeOffset]::TryParse($raw, [Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::RoundtripKind, [ref]$since)
+    }
+    if (-not $parsed) {
         # Take-Lock always writes an ISO time; a lock without one cannot disprove its live PID, so it stays held and
         # the refusal names the lock (the caller prints it).
         return $true
