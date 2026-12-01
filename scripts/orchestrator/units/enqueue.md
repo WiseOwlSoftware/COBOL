@@ -27,7 +27,7 @@ leads, the records and the ledger.
    `land_lane.py tick` ONCE (step 3's tick, taking the survey the review lane reads). Then run `python
    scripts/orchestrator/review_lane.py tick` ONCE (the same deterministic lane: it starts exactly what a supervisor tick
    would; on a survey older than `land_lane.SURVEY_MAX_AGE_MIN` it starts nothing and says so) and read `status` again. A CLEAN stamp makes the row WAITING TO LAND for step
-   3; a FINDINGS stamp makes it a DECISION row whose finisher the next wave plans (plan_wave.py). Never fix a finding
+   3; a FINDINGS stamp makes it a DECISION row whose finisher the review lane starts at once (review_lane.py, kb/Work PB6578), or the next wave plans (plan_wave.py) for the capped round. Never fix a finding
    here. By hold: reviewers that ended with no verdict at one head (STALLED at the ceiling, killed, a stalled model),
    or a findings file torn other than by a cut-off append: dispatch ONE read-only `cobol-reviewer` yourself (Agent
    tool, model opus) whose prompt gives the branch, its worktree, its tip, its report, the findings file (the
