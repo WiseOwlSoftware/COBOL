@@ -4,7 +4,7 @@
 `runtime-control-1--architecture--f2#1`) answered four different questions over a pair of `ActivationDescription`s:
 the §2023:9.3.6 match, the §2023:9.3.8.2.3 pair-mode identity, the §2023:14.8.2 argument conformance and the §2023:14.8.3
 returning conformance with the SET-class relation. Every arm reached one set of private helpers, so a change to one arm
-re-reviewed the whole file and three drift tests pinned it as one unit. No §8.3 row and no note planned its split.
+re-reviewed the whole file and three drift tests pinned it as one unit. No DESIGN-architecture-review §8.3 row and no note planned its split.
 
 **Re-probe.** On the base 6d2a655231 the file was still 896 lines with the 44 members the note lists (read whole).
 
