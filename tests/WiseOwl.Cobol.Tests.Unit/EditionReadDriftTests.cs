@@ -177,7 +177,7 @@ public sealed class EditionReadDriftTests
         // ... and a reserved word written where a data entry's NAME is due (`01 MOVE PIC X.`, ISO §2023:13.16.3 SR4) is that same §2023:8.9
         // violation, never the closed format's "not a clause" residue: whether the word is reserved at the edition decides only
         // which of the two reports the position draws (kb/Work PB4604). It refuses nothing the parse had not refused.
-        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.ClosedFormatResidue | ReservedAsAName"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs | ParseErrorDiagnoses.ClosedFormatResidue | ReservedAsAName"] = (1, Verdict.WordStatus),
         // ... and a syntax error a word §2023:8.9 reserves here explains by standing in a procedure-name slot, where the parse
         // read it as its keyword (kb/Work PB4229): whether the word is reserved at the edition decides only whether it is
         // a candidate for that report (COBOL0901). It refuses nothing the error had not refused and gates no construct.
@@ -198,16 +198,16 @@ public sealed class EditionReadDriftTests
         // edition dropped (WORDS at 2023; COBOL and PHYSICAL, which 2023 formats underline though its §2023:8.9 omits them), one in
         // neither table, and the words a format spells where §2023:8.9 leaves them free (IsKeywordWhereFree). It refuses nothing
         // itself and gates no construct.
-        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.GuessCobolIntent | PrintsKeyword"] = (1, Verdict.DiagnosisOnly),
-        // ⛔ THE ERROR STRATEGY READS THE EDITION ONE WAY (kb/Work PB4950 review R1-2): EditionOf, through EditionInForce, so a syntax
+        ["src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs | ParseErrorDiagnoses.KindNotAdmitted | PrintsKeyword"] = (1, Verdict.DiagnosisOnly),
+        // ⛔ THE ERROR STRATEGY'S DIAGNOSES READ THE EDITION ONE WAY (kb/Work PB4950 review R1-2): EditionOf, through EditionInForce, so a syntax
         // diagnostic cites the rule of the edition in force (CiteAt, a closed format's refusal, the MOVE CORRESPONDING position, the
         // empty block, the GO TO complement, the COBOL0313 extension-word sentence). A recognizer that is no COBOL parser is an
         // internal error, never a later-edition default. Wording only: it refuses nothing and gates no construct.
-        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.EditionOf | EditionInForce"] = (1, Verdict.DiagnosisOnly),
+        ["src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs | ParseErrorDiagnoses.EditionOf | EditionInForce"] = (1, Verdict.DiagnosisOnly),
         // The COBOL5506 sentence names a user-defined word where an operand is due only where the compile edition has one to write
         // (kb/Work PB4435, PrintsConstantName): where every word the position takes stands for a literal (§2023:13.10.3 SR2), the
         // word is a constant-name, and the constant entry is COBOL-2002's, so a COBOL-85 sentence names the literal alone.
-        ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.GuessCobolIntent | PrintsConstantName"] = (1, Verdict.DiagnosisOnly),
+        ["src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs | ParseErrorDiagnoses.KindNotAdmitted | PrintsConstantName"] = (1, Verdict.DiagnosisOnly),
         // The listener: the gate's second witness notes a syntax error's offending reservation-gated word.
         ["src/WiseOwl.Cobol.Frontend/Parsing/ReservationGateRewriter.cs | OffenderWitness.SyntaxError | NoteGatedOffender"] = (1, Verdict.WordStatus),
         // The one re-lex loop (CobolTokenStream.UntilLexStable, kb/Work PB2735) decides whether a re-parse lexes differently
