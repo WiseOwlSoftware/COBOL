@@ -144,6 +144,7 @@ public sealed class PrototypePointerTypeDriftTests
     /// <c>conformance:cases/10.6-COBOL-compilation-group/pb4491_prototype_pointer_formal_one_prototype</c>.</para></summary>
     [Theory]
     [InlineData("CheckPrototypeSignaturePairs")]
+    [InlineData("ResolveInheritedPrototypes")]   // the §2023:11.6.3 SR5 choice compares signatures too (kb/Work PB6252)
     [InlineData("ValidateInterfaceInheritance")]
     [InlineData("ValidateOverrideSignatures")]
     [InlineData("ValidatePropertyAccessorPairs")]
@@ -210,7 +211,7 @@ public sealed class PrototypePointerTypeDriftTests
 
     private static readonly string[] PinnedMethods =
     [
-        Resolver, "CheckPrototypeSignaturePairs", "ValidateInterfaceInheritance", "ValidateOverrideSignatures",
+        Resolver, "CheckPrototypeSignaturePairs", "ResolveInheritedPrototypes", "ValidateInterfaceInheritance", "ValidateOverrideSignatures",
         "ValidatePropertyAccessorPairs", "ValidateImplements",
     ];
 
