@@ -1347,7 +1347,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// receiver, so that pairing is a conformance violation to report, never a crossing to invent.</para>
     /// </summary>
     internal static bool CallPlaceIsString(Place p) =>
-        // string-stored (D-N1/D-B1): both ABI sides are C# strings, char-correct. A view's storage is its backing's characters.
+        // A string-carried item (the ONE carrier decision, kb/Work PB3255): both ABI sides are C# strings, char-correct. A
+        // view's storage is its backing's characters.
         p is RedefViewPlace || ActivationCrossing.StringCarried(p.Item);
 
     /// <summary>The C# carrier type of a place that crosses in its OWN storage type rather than as an image —

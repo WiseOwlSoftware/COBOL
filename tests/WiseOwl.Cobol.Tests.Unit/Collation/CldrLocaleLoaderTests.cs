@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using Xunit;
 using Xunit.Abstractions;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -17,10 +18,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// user of that locale would recognize; keys and comparisons agree; the hand-derived es .tailor orders exactly like
 /// the CLDR derivation (the drift test that keeps the two sources honest); the BCP 47 -u- keys resolve.
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read COBOL_CLDR_DIR / COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
 public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
 {
-    private static Collator L(string tag) => CollationEngine.ForLocale(tag);
+    private static Collator L(string tag) => LocaleCollationResolver.ForLocale(tag);
 
     private static void Less(Collator c, string a, string b)
     {
@@ -183,7 +184,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Less(es, "a", "b");
         // The hand-derived es-ES.tailor (Collation/Tailoring/) is a SITE override layered on the CLDR derivation; it
         // must order a Spanish corpus exactly like the CLDR-only derivation.
-        var resolved = CollationEngine.ResolveLocale("es-ES");
+        var resolved = LocaleCollationResolver.ResolveLocale("es-ES");
         Assert.NotNull(resolved.Tailoring);
         Assert.NotNull(resolved.Cldr.Collation);
         var cldrOnly = CldrTailoringBuilder.Build(CldrLocaleLoader.ResolveCollation("es"), "es-cldr-only");
@@ -200,9 +201,9 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     public void GermanPhonebook_UmlautsAsVowelPlusE()
     {
         var de = L("de");                          // "standard is the same as in root"
-        Assert.False(CollationEngine.ResolveLocale("de").IsTailored);
+        Assert.False(LocaleCollationResolver.ResolveLocale("de").IsTailored);
         var phone = L("de-u-co-phonebk");
-        Assert.True(CollationEngine.ResolveLocale("de-u-co-phonebk").IsTailored);
+        Assert.True(LocaleCollationResolver.ResolveLocale("de-u-co-phonebk").IsTailored);
         Same(phone.With(strength: CollationStrength.Primary), "ä", "ae");
         Less(phone, "ae", "ä");                    // a secondary difference
         Less(phone, "ä", "af");
@@ -451,7 +452,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     {
         var sw = Stopwatch.StartNew();
         var zh = L("zh");
-        output.WriteLine($"zh built in {sw.ElapsedMilliseconds} ms: {CollationEngine.ResolveLocale("zh").Cldr}; notes: {string.Join(" | ", CollationEngine.ResolveLocale("zh").Notes)}; unsupported: {string.Join(" | ", CollationEngine.ResolveLocale("zh").Unsupported)}");
+        output.WriteLine($"zh built in {sw.ElapsedMilliseconds} ms: {LocaleCollationResolver.ResolveLocale("zh").Cldr}; notes: {string.Join(" | ", LocaleCollationResolver.ResolveLocale("zh").Notes)}; unsupported: {string.Join(" | ", LocaleCollationResolver.ResolveLocale("zh").Unsupported)}");
         // No wall-clock ceiling (kb/Work PB1590): a loaded CI runner breaches any fixed limit; the build time is
         // reported above for a human to read, and the orderings below are the property under test.
         Less(zh, "丁", "一");                                   // pinyin: dīng < yī (code point order says the reverse)
@@ -461,9 +462,9 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Less(CollationEngine.Root, "a", "一");
         sw.Restart();
         var ja = L("ja");
-        output.WriteLine($"ja built in {sw.ElapsedMilliseconds} ms; unsupported: {string.Join(" | ", CollationEngine.ResolveLocale("ja").Unsupported)}");
-        Assert.Empty(CollationEngine.ResolveLocale("ja").Unsupported);   // the <<<< relations are applied (kb/Work PB107), not reported
-        Assert.True(CollationEngine.ResolveLocale("ja").Table.HasQuaternary);
+        output.WriteLine($"ja built in {sw.ElapsedMilliseconds} ms; unsupported: {string.Join(" | ", LocaleCollationResolver.ResolveLocale("ja").Unsupported)}");
+        Assert.Empty(LocaleCollationResolver.ResolveLocale("ja").Unsupported);   // the <<<< relations are applied (kb/Work PB107), not reported
+        Assert.True(LocaleCollationResolver.ResolveLocale("ja").Table.HasQuaternary);
         Less(ja, "あ", "い");
         Less(ja, "a", "あ");                                    // [reorder Latn Kana Hani]
         sw.Restart();
@@ -495,22 +496,22 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     [Fact]
     public void OrderingTableNames_ResolveThroughCldr()
     {
-        Assert.True(CollationEngine.TryGetOrderingTable("es", out var es));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es", out var es));
         Assert.True(es.MappingCount > 0);
-        Assert.True(CollationEngine.TryGetOrderingTable("de-u-co-phonebk", out var phone));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("de-u-co-phonebk", out var phone));
         Assert.NotSame(CollationTable.Root, phone);
-        Assert.True(CollationEngine.TryGetOrderingTable("ISO 14651_2020_TABLE1", out var iso));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("ISO 14651_2020_TABLE1", out var iso));
         Assert.Same(CollationTable.Root, iso);
-        Assert.False(CollationEngine.TryGetOrderingTable("qq-XX-nonsense", out _));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("qq-XX-nonsense", out _));
         // A table NAME that happens to parse as a locale tag whose CLDR parent chain reaches a real file must stay
         // unknown: "MY_TABLE" → my-TABLE → my.xml (Burmese); "NO-SUCH-TABLE" → no-Such-TABLE → no.xml (Norwegian).
-        Assert.False(CollationEngine.TryGetOrderingTable("MY_TABLE", out _));
-        Assert.False(CollationEngine.TryGetOrderingTable("NO-SUCH-TABLE", out _));
-        Assert.False(CollationEngine.IsKnownLocale("no-Such-TABLE"));
-        Assert.True(CollationEngine.IsKnownLocale("nb-NO"));          // a culture .NET recognizes; collates by no.xml
-        Assert.True(CollationEngine.IsKnownLocale("es-419"));
-        Assert.True(CollationEngine.IsKnownLocale("de-u-co-phonebk"));
-        Assert.True(CollationEngine.TryGetOrderingTable("nb_NO", out var nb));
-        Assert.True(nb.MappingCount > 0 && CollationEngine.ForLocale("nb-NO").Compare("z", "æ") < 0);
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("MY_TABLE", out _));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("NO-SUCH-TABLE", out _));
+        Assert.False(LocaleCollationResolver.IsKnownLocale("no-Such-TABLE"));
+        Assert.True(LocaleCollationResolver.IsKnownLocale("nb-NO"));          // a culture .NET recognizes; collates by no.xml
+        Assert.True(LocaleCollationResolver.IsKnownLocale("es-419"));
+        Assert.True(LocaleCollationResolver.IsKnownLocale("de-u-co-phonebk"));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("nb_NO", out var nb));
+        Assert.True(nb.MappingCount > 0 && LocaleCollationResolver.ForLocale("nb-NO").Compare("z", "æ") < 0);
     }
 }

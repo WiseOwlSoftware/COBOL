@@ -68,7 +68,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// non-native sequence is declared, in which case <c>FigurativeConstants.Fill</c> returns the native pin
     /// (the byte-stable common case). The MOVE and relation paths already thread the same tables.</summary>
     internal AlphabetDef? Collating => ctx.Data.Configuration.Collating;
-    internal NationalAlphabetDef? NationalCollating => ctx.Data.Configuration.NationalCollating;
+    internal AlphabetDef? NationalCollating => ctx.Data.Configuration.NationalCollating;
 
     /// <summary>The EMITTING unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14 a; a contained program inherits it,
     /// §2023:12.3.4 GR1) — for what the unit ITSELF evaluates and spells, never for an item's PICTURE (that is
@@ -319,11 +319,10 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// decimal lane, so an exact decimal comparison against the extreme is unchanged.</summary>
     private static NumX CarrierLiteral(string text, BinaryFloatCarrier carrier)
     {
-        var inv = System.Globalization.CultureInfo.InvariantCulture;
         const System.Globalization.NumberStyles Float = System.Globalization.NumberStyles.Float;
         return carrier == BinaryFloatCarrier.Binary32
-            ? new NumX($"(double){RuntimeApi.FloatFromBits(BitConverter.SingleToUInt32Bits(float.Parse(text, Float, inv)), single: true)}", 0, Real: true)
-            : new NumX(RuntimeApi.FloatFromBits(BitConverter.DoubleToUInt64Bits(double.Parse(text, Float, inv)), single: false), 0, Real: true);
+            ? new NumX($"(double){RuntimeApi.FloatFromBits(BitConverter.SingleToUInt32Bits(float.Parse(text, Float)), single: true)}", 0, Real: true)
+            : new NumX(RuntimeApi.FloatFromBits(BitConverter.DoubleToUInt64Bits(double.Parse(text, Float)), single: false), 0, Real: true);
     }
 
     /// <summary>⛔ THE ONE numeric-literal → <see cref="NumX"/> rendering, for EVERY position and EVERY arithmetic
@@ -469,7 +468,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// the Dec lane it would otherwise reach is the right home.</para></summary>
     private NumX? IntegerValuedLiteral(BoundExpr x) =>
         !StandardDecimal && IntegerLiteralValue(x) is { } v
-            ? new NumX(EmitText.IntLiteral(v.ToString(System.Globalization.CultureInfo.InvariantCulture)), 0)
+            ? new NumX(EmitText.IntLiteral(v.ToString()), 0)
             : null;
 
     /// <summary>The integer VALUE of a numeric literal operand (<see cref="IntegerValuedLiteral"/>'s test), or

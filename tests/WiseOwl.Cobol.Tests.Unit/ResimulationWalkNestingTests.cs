@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A SYNTAX ERROR INSIDE NESTED FUNCTION CALLS IS REPORTED, NOT RE-SIMULATED FOREVER (kb/Work PB3489). The overnight
 /// differential fuzz run found the compiler hanging on <c>MOVE FUNCTION DATE-OF-INTEGER(FUNCTION INTEGER-PART(FUNCTION
 /// NUMVAL(FUNCTION SUBSTRING(A FROM 1 FOR 4)))) TO N</c>: the parse failed at FROM in under a second, and then the error
-/// strategy's closed-format walk (<c>CobolErrorStrategy.ClosedFormatResidue</c>), which re-simulates the tokens the
+/// strategy's closed-format walk (<c>ParseErrorDiagnoses.ClosedFormatResidue</c>), which re-simulates the tokens the
 /// failed prediction read, kept one call stack per path. Every argument reaches a function-identifier along many call
 /// paths, so the distinct stacks multiplied with each nested argument list: one or two levels answered at once, three
 /// did not answer in 90 seconds. The walk now runs on ANTLR's own full-context simulator (<c>ResimulationWalk</c>), whose

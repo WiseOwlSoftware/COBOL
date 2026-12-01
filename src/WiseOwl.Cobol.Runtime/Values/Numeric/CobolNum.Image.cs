@@ -301,12 +301,8 @@ public static partial class CobolNum
     public static string DeSignImage(string image, in NumProfile item, int digits)
     {
         if (IsNumericImage(image, item)) return FormatUnsignedDisplay(ParseImage(image, item), digits);
-        return item.SignKind switch
-        {
-            NumericSign.LeadingSeparate when image.Length > 0 => image[1..],
-            NumericSign.TrailingSeparate when image.Length > 0 => image[..^1],
-            _ => image,
-        };
+        var layout = new ZonedLayout(item.SignKind);   // kb/Work PB6556: only a separate sign character is dropped as it stands
+        return layout.AlwaysSeparate && image.Length > 0 ? image.Remove(layout.SignIndex(image.Length), 1) : image;
     }
 
     /// <summary><see cref="DeSignImage"/> as the checked sending read of §2023:14.6.13.2 GR2 (the twin of <see cref="SendingImage"/>): invalid content
@@ -368,17 +364,12 @@ public static partial class CobolNum
     private static bool IsNumericZonedImage(string? image, in NumProfile item)
     {
         if (!item.Signed) return CobolClass.IsNumeric(image);
-        return item.SignKind switch
-        {
-            NumericSign.LeadingSeparate => CobolClass.IsNumericZoned(image, 2, leading: true, item.SignEncoding),
-            NumericSign.TrailingSeparate => CobolClass.IsNumericZoned(image, 2, leading: false, item.SignEncoding),
-            NumericSign.LeadingOverpunch => CobolClass.IsNumericZoned(image, 1, leading: true, item.SignEncoding),
-            NumericSign.BinaryMinus => !string.IsNullOrEmpty(image)
-                && CobolClass.IsNumeric(image[0] == '-' ? image[1..] : image),
-            // TrailingOverpunch — the DISPLAY default; the valid-sign set is the item's own §2023:13.18.52.4 GR5b
-            // convention (kb/Work PB803), never a fixed one.
-            _ => CobolClass.IsNumericZoned(image, 1, leading: false, item.SignEncoding),
-        };
+        if (item.SignKind is NumericSign.BinaryMinus)
+            return !string.IsNullOrEmpty(image) && CobolClass.IsNumeric(image[0] == '-' ? image[1..] : image);
+        // The position and kind of the sign are the layout's (kb/Work PB6556); an over-punch's valid-sign set is the item's own
+        // §2023:13.18.52.4 GR5b convention (kb/Work PB803), never a fixed one.
+        var layout = new ZonedLayout(item.SignKind);
+        return CobolClass.IsNumericZoned(image, layout.AlwaysSeparate ? 2 : 1, layout.Leading, item.SignEncoding);
     }
 
     /// <summary>§2023:8.8.4.4.4 GR3n.1c over a PACKED image: every digit nibble is 0–9, the signed form's trailing

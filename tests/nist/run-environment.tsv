@@ -11,11 +11,11 @@
 #
 # COBOL_SWITCH_1: the CCVS-85 switch programs (NC174A, NC254A) run with external SWITCH-1 ON and SWITCH-2 unset; their
 #   goldens assume exactly that (docs/conformance/7/DOC-A.1-191.md: the external facility is COBOL_<SWITCH-NAME>).
-# COBOL_USER_LOCALE, COBOL_SYSTEM_LOCALE: the run unit's default locales pinned to the root locale, so no golden
+# WISEOWL_COBOL_USER_LOCALE, WISEOWL_COBOL_SYSTEM_LOCALE: the run unit's default locales pinned to the root locale, so no golden
 #   depends on the host's regional setting (DESIGN-locale-facility §10 T-F; CutRunner.LocalePin).
 # WISEOWL_COBOL_MCS: the asynchronous messaging facility's MCS directory is the program's own run directory
 #   (DESIGN-message-control.md §7.1; CutRunner.McsDirectoryVariable), so no two programs share a message control system.
 COBOL_SWITCH_1	ON
-COBOL_USER_LOCALE	INVARIANT
-COBOL_SYSTEM_LOCALE	INVARIANT
+WISEOWL_COBOL_USER_LOCALE	INVARIANT
+WISEOWL_COBOL_SYSTEM_LOCALE	INVARIANT
 WISEOWL_COBOL_MCS	{run-directory}

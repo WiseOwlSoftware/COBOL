@@ -878,7 +878,7 @@ internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<boo
     RecordList<ResolutionRecord> Resolutions, CompileState State);
 /// EVERY compile-time input that changes what the skeleton's source MEANS (§10.5): the importer re-parses and re-binds under it.
 /// The three text members are DIRECTIVE LINES (free-form source), so the one directive processor that read them the first time reads
-/// them again (CompileInputs.At(line) is the one producer; CobolWordsMap.DirectiveText / FromDirectiveText its words half).
+/// them again (CompileInputs.At(line) is the one producer; CobolWordsMap.DirectiveText writes its words half, CobolWordsDirectiveProcessor.ReadRecorded reads it back).
 internal sealed record CompileState(int Edition /* Options.Edition.Year */, bool Permissive, SignEncoding SignEncoding,
     bool FlagExtensions, RepositoryNumericDisplay NumericDisplay /* Options.NumericDisplay, PB3505: DISPLAY / ACCEPT's numeric form */,
     string CobolWordsMap /* >>COBOL-WORDS lines, BindSession.CobolWords */,
@@ -1025,8 +1025,11 @@ is written) and the reader (the ONE decoder) are their two halves:
    as they are (`SignEncoding`; `ObjectReferenceKind`, whose `None` replaces a null kind). They are not aliases of the
    compiler's: they are the persisted format, whose values may never move, while the compiler's enums may be reordered
    by any refactoring. Each is `int`-backed (the reader decodes without the defining assembly and cannot learn an
-   underlying type otherwise, r6-meta), and each published value is pinned by `PublicAPI.Shipped.txt`, which records an
-   enum member's value, so moving one is a runtime-major change under `abi_pin.py` (§15.4). The translation is written
+   underlying type otherwise, r6-meta), and every persisted `Member = value` (of these and of the two the runtime
+   already has) is recorded in `src/WiseOwl.Cobol.Runtime/Repository/RepositorySchema.pin` under the
+   `CurrentSchemaVersion` it was measured at, so a value moved or a member renamed, added or removed is red until the
+   schema version is raised with it (§6.6; kb/Work PB6299). `PublicAPI.*.txt` does not guard them: the values sit in
+   `PublicAPI.Unshipped.txt`, which the analyzers let an author edit and the ABI pin does not hash. The translation is written
    ONCE, in the codec's `RepositoryVocabulary`: one pair of switch expressions per enum, each listing every member and
    ending in a discard arm that throws `UnreachableException` (C# reports CS8524 on an enum switch without one, so a
    discard-free switch is not available under `TreatWarningsAsErrors`); `RepositoryVocabularyDriftTests` enumerates
@@ -1239,7 +1242,8 @@ their `ExpansionKey`, never by bytes. A description
 is ~45 primitive arguments; a skeleton's source is a string the size of the class. Reader caps: §15.2.
 
 ### 6.6 Schema versioning
-`SchemaVersion` increments on any constructor or named-property meaning change; the reader implements one version; any
+`SchemaVersion` increments on any constructor or named-property meaning change, a persisted enum member's name or value
+among them (`RepositorySchema.pin`, §6.2 rule 1); the reader implements one version; any
 other version is REPO-7, EXCEPT the previous build of this output in §9.2, which is skipped with an informational
 REPO-12 ("previous build carries schema v; not compared"). No compatibility layer; the cure is recompiling.
 **Version 1 → 2 in slice 4.** Every module since slice 1 carries `CobolRepositoryAttribute.CurrentSchemaVersion = 1`, a
@@ -2432,8 +2436,11 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   every directive-state member of `BindSession` is a `CompileState` field or is in the test's explicit not-semantic
   list with its reason (§6.1).
 - **The vocabulary** (slice 4, `RepositoryVocabularyDriftTests`): every schema enum is `int`-backed and gives every
-  member an explicit value (reflection over `WiseOwl.Cobol.Runtime.Repository`); every member of every compiler enum the
-  codec persists round-trips through its `RepositoryVocabulary` pair (§6.2 rule 1).
+  member an explicit value (reflection over `WiseOwl.Cobol.Runtime.Repository`); every enum an attribute persists (the
+  type of an attribute's constructor parameter or property) has exactly the `Member = value` table `RepositorySchema.pin`
+  records under `CurrentSchemaVersion`, which the test writes (`WISEOWL_COBOL_WRITE_SCHEMA_PIN=1`) only at a schema
+  version the pin does not record (§6.6, kb/Work PB6299); every member of every compiler enum the codec persists
+  round-trips through its `RepositoryVocabulary` pair (§6.2 rule 1).
 - **The encoding** (slice 4): for each structured value, a fixture item with it and one without it round-trips
   (§6.2 rules 2–3: a clause with a null `DecimalPointIsComma`, a current-locale and a named-locale `LocaleEdit`, an
   empty and a non-empty `EditingRules`); unequal `EditRule*` arrays decode as malformed.

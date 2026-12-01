@@ -99,6 +99,46 @@ public sealed class BTreeShapeTests
     private static List<int> SecondLevelChildren(MemoryPageMedium medium, PagedFile store) =>
         StoreKit.ReadNode(medium, store.Meta.PrimeRoot)!.Children.Select(c => StoreKit.ReadNode(medium, c)!.Children.Count).ToList();
 
+    /// <summary>kb/Work PB6551: a tree page in the page cache keeps the node it decodes to, so a warm walk decodes nothing and
+    /// allocates nothing for the page (no page buffer, no key arrays); the node leaves with the page — a cold cache, and a
+    /// page written again under a new generation, decode afresh.</summary>
+    [Fact]
+    public void A_warm_read_of_a_tree_page_is_served_the_node_the_first_read_decoded()
+    {
+        var (_, _, store) = StoreKit.NewStore(coherent: false);
+        for (int id = 1; id <= 200; id++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, id, $"r{id}"));
+        var root = store.Meta.PrimeRoot;
+        store.DropCache();
+        Assert.Equal(PageCheck.Whole, store.ReadNode(root, out var cold));
+        Assert.NotNull(cold);
+        Assert.Equal(root, cold!.Page);
+        long reads = store.Counters.PagesRead;
+        Assert.Equal(PageCheck.Whole, store.ReadNode(root, out var warm));
+        Assert.Same(cold, warm);
+        // A warm hit allocates NOTHING (before kb/Work PB6551 every hit cost a 4 096-byte buffer, a node, its lists and an
+        // array per key). The loop holds no assertion: xUnit's Assert.Equal of an enum allocates on its own.
+        long allocated = GC.GetAllocatedBytesForCurrentThread();
+        bool everyHitWhole = true;
+        for (int hit = 0; hit < 100; hit++)
+        {
+            everyHitWhole &= store.ReadNode(root, out var hitNode) == PageCheck.Whole;
+            if (!ReferenceEquals(hitNode, cold)) warm = hitNode;
+        }
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - allocated);
+        Assert.True(everyHitWhole);
+        Assert.Same(cold, warm);
+        store.DropCache();
+        Assert.Equal(PageCheck.Whole, store.ReadNode(root, out var again));
+        Assert.NotSame(cold, again);
+        Assert.Equal(cold.Keys.Count, again!.Keys.Count);
+        // A statement that rewrites the root writes it under a new generation: the old stamp no longer reads the cached page.
+        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 201, "r201"));
+        Assert.NotEqual(root, store.Meta.PrimeRoot);
+        Assert.Equal(PageCheck.Whole, store.ReadNode(store.Meta.PrimeRoot, out var rewritten));
+        Assert.NotSame(again, rewritten);
+        Assert.Equal(store.Meta.PrimeRoot, rewritten!.Page);
+    }
+
     [Fact]
     public void A_read_of_an_overflow_value_reads_its_chain_and_nothing_else()
     {
@@ -456,14 +496,14 @@ public sealed class BTreeShapeTests
         var (_, _, store) = StoreKit.NewStore();
         var order = new WeightedKeyOrder(null, new LocaleCollation("root"), 2);
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         foreach (var key in new[] { "ad", "áa", "ác", "ab" })
         {
             Assert.Equal(StoreStatus.Ok, tree.Insert(Latin1(key), Latin1(key), out bool inserted));
             Assert.True(inserted);
         }
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
-        var read = new BTree(store, order, store.Meta.PrimeRoot);
+        var read = new PagedTree(store, order, store.Meta.PrimeRoot);
         Assert.Equal(StoreStatus.Ok, read.First(out var walk));
         var inOrder = new List<string>();
         for (; walk.HasCurrent; Assert.Equal(StoreStatus.Ok, walk.Next())) inOrder.Add(Encoding.Latin1.GetString(walk.Key));
@@ -489,7 +529,7 @@ public sealed class BTreeShapeTests
         Assert.Equal("ab", Encoding.Latin1.GetString(after.Key));
         // A key longer than the record key is refused at the edit that would store it, before it can reach a START.
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var edit = new BTree(store, order, store.Meta.PrimeRoot);
+        var edit = new PagedTree(store, order, store.Meta.PrimeRoot);
         Assert.Throws<ArgumentException>(() => edit.Insert(Latin1("abc"), Latin1("abc"), out _));
     }
 
@@ -515,7 +555,7 @@ public sealed class BTreeShapeTests
         var sorted = new SortedSet<byte[]>(Comparer<byte[]>.Create((a, b) => order.Compare(a, b)));
         while (sorted.Count < 3000) sorted.Add(Latin1(NewKey()));
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         foreach (var key in sorted) Assert.Equal(StoreStatus.Ok, tree.Insert(key, key, out _));
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
         var levels = Levels(medium, store);
@@ -543,7 +583,7 @@ public sealed class BTreeShapeTests
                 };
                 store.DropCache();   // cold (2.2.1.11 witness (c)'s seam): the seek's own reads, not the page cache's
                 long before = store.Counters.PagesRead;
-                Assert.Equal(StoreStatus.Ok, new BTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out var cursor, prefix: true));
+                Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out var cursor, prefix: true));
                 int read = (int)(store.Counters.PagesRead - before);
                 widest = Math.Max(widest, read);
                 Assert.Equal(expected >= 0, cursor.HasCurrent);
@@ -555,7 +595,7 @@ public sealed class BTreeShapeTests
         // The answer above the last key is the invalid key condition, read in the depth (the reviewer's scenario), cold.
         store.DropCache();
         long last = store.Counters.PagesRead;
-        Assert.Equal(StoreStatus.Ok, new BTree(store, order, store.Meta.PrimeRoot).Seek(Latin1("zzzzzz"), SeekRelation.GreaterThan, out var none, prefix: true));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(Latin1("zzzzzz"), SeekRelation.GreaterThan, out var none, prefix: true));
         Assert.False(none.HasCurrent);
         Assert.Equal(depth, store.Counters.PagesRead - last);
     }

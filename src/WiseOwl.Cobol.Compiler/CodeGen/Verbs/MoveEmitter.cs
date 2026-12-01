@@ -711,7 +711,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         int scale = integerSender ? 0 : pic.ReceiverScale();
         string digits = EmitText.RepeatToWidth(literal, Math.Max(width, 1));
         return digits.Length <= 18
-            ? new NumX($"{long.Parse(digits, System.Globalization.CultureInfo.InvariantCulture)}L", scale)
+            ? new NumX($"{long.Parse(digits)}L", scale)
             : new NumX(RuntimeApi.NumDigitMagnitude(CsLiteral(digits)), scale);
     }
 

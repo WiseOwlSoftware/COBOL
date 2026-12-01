@@ -37,7 +37,8 @@ public sealed record CobolWordsOp(CobolWordsAction Action, string? Existing, str
 {
     /// <summary>The directive as ISO §2023:7.3.10.2 writes it, its words upper-case and quoted
     /// (<c>&gt;&gt;COBOL-WORDS SUBSTITUTE "COMMA" BY "CMA"</c>): the ONE spelling of an operation for the map's own text
-    /// (<see cref="CobolWordsMap.DirectiveText"/>) and for every diagnostic that names the user's directive.</summary>
+    /// (<see cref="CobolWordsMap.DirectiveText"/>) and for every diagnostic that names the user's directive
+    /// (<see cref="Diagnostics.WithdrawnWordNote"/> composes the sentence for a word it withdrew).</summary>
     public string AsWritten => Action switch
     {
         CobolWordsAction.Equate => $">>COBOL-WORDS EQUATE \"{Existing}\" WITH \"{New}\"",
@@ -46,25 +47,6 @@ public sealed record CobolWordsOp(CobolWordsAction Action, string? Existing, str
         CobolWordsAction.Reserve => $">>COBOL-WORDS RESERVE \"{New}\"",
         _ => throw new InvalidOperationException($"CobolWordsAction {Action} has no directive spelling"),
     };
-
-    /// <summary>⛔ THE ONE SENTENCE for a word an UNDEFINE or a SUBSTITUTE withdrew (<see cref="CobolWordsMap.RemovedBy"/>):
-    /// the directive as written, the word it withdrew as the source writes it (<paramref name="word"/>) and the rule.
-    /// UNDEFINE: the word "shall no longer be reserved or restricted in any way" (§2023:7.3.10.4 GR3). SUBSTITUTE: literal-5
-    /// "shall be used in any syntax where" literal-4 "is documented as required or optional", and literal-4 "shall no
-    /// longer be a reserved word, a context-sensitive word, nor an intrinsic function name" (GR4). Every diagnostic that
-    /// names a withdrawn word (the syntax-error note, the clause binders) builds it here, so the cause reads alike
-    /// (kb/Work PB4573).</summary>
-    public string Withdrew(string word) => Action == CobolWordsAction.Undefine
-        ? $"{AsWritten} withdrew {word} (ISO §2023:7.3.10.4 GR3)"
-        : $"{AsWritten} withdrew {word}, and {New} now stands for it (ISO §2023:7.3.10.4 GR4)";
-
-    /// <summary>What the withdrawal leaves of <paramref name="syntax"/>, a phrase of the standard's general formats that
-    /// requires <paramref name="word"/>: under UNDEFINE it "shall not be available for use in this compilation group"
-    /// (§2023:7.3.10.4 GR3); under SUBSTITUTE literal-5 "shall be used in any syntax where" the word "is documented as required"
-    /// (GR4), so the phrase is written with literal-5 and is available.</summary>
-    public string WithdrawnSyntax(string syntax, string word) => Action == CobolWordsAction.Undefine
-        ? $"{syntax} requires the word {word}, so it is not available in this compilation group"
-        : $"{syntax} requires the word {word}, so it is written with {New} in this compilation group";
 }
 
 /// <summary>
@@ -150,35 +132,11 @@ public sealed class CobolWordsMap
     /// <summary>The parsed operations, in source order (SR3/SR4 validation + the token rewriter walk these).</summary>
     public IReadOnlyList<CobolWordsOp> Ops { get; }
 
-    /// <summary>The map that <paramref name="text"/> (<see cref="DirectiveText"/>'s lines) states: the operations back, in order, with no
-    /// source position. Null when a line is not one <see cref="DirectiveText"/> writes — a damaged record, which the caller reports.</summary>
-    public static CobolWordsMap? FromDirectiveText(string text)
-    {
-        var ops = new List<CobolWordsOp>();
-        foreach (string line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var quoted = line.Split('"');   // ">>COBOL-WORDS EQUATE ", existing, " WITH ", new, ""
-            const string Head = ">>COBOL-WORDS ";
-            if (!line.StartsWith(Head, StringComparison.Ordinal)) return null;
-            string verb = line[Head.Length..].Split(' ')[0];
-            CobolWordsOp? op = (verb, quoted.Length) switch
-            {
-                ("EQUATE", 5) => new CobolWordsOp(CobolWordsAction.Equate, quoted[1], quoted[3], default),
-                ("SUBSTITUTE", 5) => new CobolWordsOp(CobolWordsAction.Substitute, quoted[1], quoted[3], default),
-                ("UNDEFINE", 3) => new CobolWordsOp(CobolWordsAction.Undefine, quoted[1], null, default),
-                ("RESERVE", 3) => new CobolWordsOp(CobolWordsAction.Reserve, null, quoted[1], default),
-                _ => null,
-            };
-            if (op is null) return null;
-            ops.Add(op);
-        }
-        return ops.Count == 0 ? Empty : new CobolWordsMap(ops);
-    }
-
     /// <summary>The map as the <c>&gt;&gt;COBOL-WORDS</c> directive lines that state it (ISO §2023:7.3.10.2), one per operation in source
     /// order, each ending in a line feed; empty for <see cref="Empty"/>. A skeleton publishes it (<c>CompileState.CobolWordsMap</c>,
     /// DESIGN-external-repository §6.1) and a compilation that expands the skeleton elsewhere reads it with the one directive
-    /// processor, so the words mean the same there.</summary>
+    /// processor (<c>CobolWordsDirectiveProcessor.ReadRecorded</c>, kb/Work PB6422), so the words mean the same there and the
+    /// directive's syntax has one parser.</summary>
     public string DirectiveText => string.Concat(Ops.Select(op => op.AsWritten + "\n"));
 
     /// <summary>True when no <c>&gt;&gt;COBOL-WORDS</c> directive was present — every consumer short-circuits.</summary>

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
 using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -137,8 +136,7 @@ public sealed class CodeWriter
             if ((closing is { } brace ? new LinePoint(brace.Start, brace.End, null) : PointOf(text)) is { } at)
             {
                 int directive = _sb.Length;
-                _sb.Append(CultureInfo.InvariantCulture,
-                    $"#line ({span.Line}, {span.Column}) - ({endLine}, {endColumn}) {_indent * 4 + at.Start + 1} \"{DirectiveFile(span.File)}\"\n");
+                _sb.Append($"#line ({span.Line}, {span.Column}) - ({endLine}, {endColumn}) {_indent * 4 + at.Start + 1} \"{DirectiveFile(span.File)}\"\n");
                 _hidden = false;
                 var stretch = mapping.Droppable is [.., { Confirmation: null } open] ? open : null;
                 if (at.Droppable is { } locals)

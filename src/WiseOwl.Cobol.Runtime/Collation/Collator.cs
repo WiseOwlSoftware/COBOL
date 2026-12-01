@@ -329,10 +329,6 @@ public sealed class Collator
         return new PrefixShape(deficit, overhang);
     }
 
-    /// <summary>The key of <paramref name="text"/> through this collator's <see cref="Cache.CollationKeyCache"/> — the
-    /// same key as <see cref="GetKey"/>, built once per distinct text.</summary>
-    public CollationKey GetKeyCached(string? text) => Cache.CollationKeyCache.For(this).GetKey(text);
-
     /// <summary>True when <paramref name="text"/> is well-formed UTF-16 — the derived table orders every well-formed
     /// text; an unpaired surrogate is walked as a code unit (deterministically) but has no defined collation, which
     /// is what the COBOL layer's EC-LOCALE-INCOMPATIBLE reports.</summary>

@@ -3526,10 +3526,14 @@ internal sealed class VersionConformancePass
         private void GateBooleanOperators(params CobolParserCore.BooleanExpressionContext?[] operands) =>
             BooleanOperatorGate.Check(_p._edition, _p._sink, operands);
 
-        /// <summary>Site — a bare boolean-expression CALL argument (§2023:14.9.4.2 Format 2's keyword-less
-        /// boolean-expression-1; kb/Work PB130 — the callArgument alternation gained the guarded arm and
-        /// the BooleanExpressionGateSiteDrift net demanded this gate the same day).</summary>
-        public override object? VisitCallArgument(CobolParserCore.CallArgumentContext ctx)
+        /// <summary>Site — the ONE activation-argument operand brace, <c>expressionArgument</c> (kb/Work PB6437): CALL's
+        /// keyword-less and BY CONTENT boolean-expression-1 (§2023:14.9.4.2 Format 2; fix-queue PB46, kb/Work PB130), the INVOKE
+        /// statement's keyword-less and BY CONTENT boolean-expression-1 (§2023:14.9.23.2; PB46), and the inline method
+        /// invocation's (§2023:8.4.3.4.2, whose §2023:8.4.3.4.4 GR1 makes them INVOKE's arguments; kb/Work PB428). Four
+        /// overrides gated these one rule-copy each until the brace became one rule. The BooleanOperators2002 half is
+        /// unreachable for the INVOKE forms (the constructs are themselves 2002) but live for CALL; the SHIFT half is live
+        /// everywhere: <c>BY CONTENT B1 B-SHIFT-L 2</c> is a 2023 operator inside a 2002 statement.</summary>
+        public override object? VisitExpressionArgument(CobolParserCore.ExpressionArgumentContext ctx)
         {
             GateBooleanOperators(ctx.booleanExpression());
             return base.VisitChildren(ctx);
@@ -3598,44 +3602,12 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>Site 4 — <c>CALL … USING BY CONTENT boolean-expression-1</c> (ISO §2023:14.9.4.2 Format 2;
-        /// fix-queue PB46 CALL half). ⚙ THIS OVERRIDE EXISTS BECAUSE THE DRIFT TEST DEMANDED IT: widening
-        /// <c>callByContent</c> added a fourth grammar site and
-        /// <c>BooleanExpressionGateSiteDriftTests</c> — written one item earlier for exactly this — failed with
-        /// "grammar rule(s) admit a booleanExpression with no introduction gate: callByContent". The list is
-        /// derived from the <c>.g4</c> files, so it saw the new site the moment it appeared.</summary>
-        public override object? VisitCallByContent(CobolParserCore.CallByContentContext ctx)
-        {
-            GateBooleanOperators(ctx.booleanExpression());
-            return base.VisitChildren(ctx);
-        }
-
-        /// <summary>Site 3 — <c>INVOKE … USING BY CONTENT boolean-expression-1</c> (ISO §2023:14.9.23.2; fix-queue
-        /// PB46). The BooleanOperators2002 half is unreachable in practice — INVOKE is itself a COBOL-2002
-        /// introduction, so no edition admits the statement but not the operators — but the SHIFT half is
-        /// live: <c>BY CONTENT B1 B-SHIFT-L 2</c> is a 2023 construct inside a 2002 statement, and without
-        /// this call it would compile clean under <c>--std 2002</c> and <c>--std 2014</c>.</summary>
+        /// <summary>§2023:14.9.23.2's OMITTED operand of the INVOKE statement (kb/Work PB757), on the same construct row as
+        /// CALL's twin. The argument's boolean operators are gated at <see cref="VisitExpressionArgument"/>.</summary>
         public override object? VisitInvokeArgument(CobolParserCore.InvokeArgumentContext ctx)
         {
-            GateBooleanOperators(ctx.booleanExpression());
-            // §2023:14.9.23.2's OMITTED operand (kb/Work PB757) rides the same construct row as CALL's twin.
             if (ctx.OMITTED() is not null)
                 _p.Check(Constructs.OmittedArguments2002, "the OMITTED argument");
-            return base.VisitChildren(ctx);
-        }
-
-        /// <summary>The INLINE METHOD INVOCATION's argument — <c>boolean-expression-1</c> of §2023:8.4.3.4.2's
-        /// printed brace (kb/Work PB428), and the exact twin of the INVOKE site above: §2023:8.4.3.4.4 GR1a makes
-        /// these operands the arguments of the equivalent <c>INVOKE … USING</c>, so they owe the same boolean
-        /// gates. The BooleanOperators2002 half is again unreachable (the construct is itself 2002), the SHIFT
-        /// half is live — <c>O :: "M" (B1 B-SHIFT-L 2)</c> is a 2023 operator inside a 2002 construct and
-        /// would otherwise compile clean under <c>--std 2002</c> / <c>--std 2014</c>.
-        /// <para>⚠ The gate is owed because the ARGUMENT RULE GAINED THE ALTERNATIVE: `argument` carried no
-        /// `booleanExpression` arm at all until PB428 wrote the general format's five printed operand forms
-        /// into it, and `BooleanExpressionGateSiteDriftTests` is what said so out loud.</para></summary>
-        public override object? VisitArgument(CobolParserCore.ArgumentContext ctx)
-        {
-            GateBooleanOperators(ctx.booleanExpression());
             return base.VisitChildren(ctx);
         }
 
