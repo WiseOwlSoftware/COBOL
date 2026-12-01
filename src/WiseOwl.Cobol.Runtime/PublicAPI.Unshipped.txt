@@ -965,6 +965,7 @@ WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.NumericEdited = 3 -> WiseOwl
 WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.ObjectReference = 6 -> WiseOwl.Cobol.Runtime.Repository.RepositoryCategory
 WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.Pointer = 7 -> WiseOwl.Cobol.Runtime.Repository.RepositoryCategory
 WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.ProgramPointer = 8 -> WiseOwl.Cobol.Runtime.Repository.RepositoryCategory
+WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility
 WiseOwl.Cobol.Runtime.Repository.RepositoryEntry
 WiseOwl.Cobol.Runtime.Repository.RepositoryEntry.AssemblyName.get -> string!
 WiseOwl.Cobol.Runtime.Repository.RepositoryEntry.CallAbi.get -> int
@@ -1582,6 +1583,8 @@ static WiseOwl.Cobol.Runtime.ProgramTable.ClassHalfPath(string! externalizedName
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassPath(string! externalizedName) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(string! containerPath, string! name) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(string! externalizedName) -> string!
+static WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility.SchemaSkew(int schemaVersion) -> string?
+static WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility.Skew(int schemaVersion, string! runtimeVersion, int callAbi) -> string?
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.DecodeSchemaAttribute(System.Reflection.Metadata.CustomAttribute attribute) -> System.Reflection.Metadata.CustomAttributeValue<string!>
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.EncodeUnit(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! externalizedName, string! word) -> string!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.Open(System.IO.Stream! stream) -> WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome

@@ -496,7 +496,12 @@ public abstract class FileConnector
     /// replaced, or null. It ends when the connector is REOPENED (§2023:14.9.7.4 GR4, <i>"closed and not reopened"</i>): the OPEN
     /// replaces it by its own (<see cref="TakeRunUnitFileLock"/>), which the kept one would otherwise refuse as another
     /// holder's.</summary>
-    private protected virtual RunUnitFileLock? KeptFileLock => null;
+    private RunUnitFileLock? KeptFileLock => KeptFileLockSlot?.Lock;
+
+    /// <summary>⛔ THE ONE SLOT THE ORGANIZATION KEEPS ITS CLOSE'S FILE LOCK IN (kb/Work PB6529), while it keeps state from a CLOSE
+    /// under commit control, else null: every organization's kept file lock lives through the same protocol
+    /// (<see cref="IO.KeptFileLockSlot"/>), and only where the slot lives is the organization's.</summary>
+    private protected virtual KeptFileLockSlot? KeptFileLockSlot => null;
 
     /// <summary>⛔ WHAT THIS CLOSED CONNECTOR'S CLOSE UNDER COMMIT CONTROL KEPT, AS TABLE 19 SEES IT (§2023:14.9.7.4 GR4: its file lock
     /// stands until the COMMIT or ROLLBACK): whether it still holds the file against another opener (a kept handle, or a
@@ -532,16 +537,21 @@ public abstract class FileConnector
     private protected virtual bool WillTakeWritableHandle(FileOpenMode mode) => false;
 
     /// <summary>The OPEN replaced <see cref="KeptFileLock"/> by its own: the connector holds that lock now, and the
-    /// organization's kept state no longer does.</summary>
-    private protected virtual void TakeKeptFileLockOver() { }
+    /// organization's kept state no longer does.
+    /// <para>⛔ THE KEPT COLUMN LOCK IS NEVER FREE WHILE ITS OWNER LIVES: the re-OPEN's own column REPLACES it on the same
+    /// hold (<see cref="RunUnitFileLock.Amend"/>, which publishes the new column before it gives the old one back), and an
+    /// unsuccessful OPEN puts the old one back (<see cref="TryRestoreKeptFileLock"/>), so no other run unit's OPEN against the
+    /// kept column is admitted in an instant between (kb/Work PB3483).</para></summary>
+    private void TakeKeptFileLockOver() => KeptFileLockSlot!.TakeOver();
 
     /// <summary>The OPEN that replaced a kept file lock (<see cref="TakeKeptFileLockOver"/>) was UNSUCCESSFUL: the
     /// organization puts the lock back on the column the CLOSE kept (<see cref="RunUnitFileLock.Revert"/>) and into its kept
     /// state, because an unsuccessful OPEN leaves the file as it was (§2023:14.9.27.4 GR25, <i>"If the execution of the OPEN
     /// statement is unsuccessful, the file is not affected"</i>) and the file stays closed and not reopened until the COMMIT
-    /// (§2023:14.9.7.4 GR4). False when it keeps nothing any more (or the host will not publish the column again); the caller
-    /// then ends the lock.</summary>
-    private protected virtual bool TryRestoreKeptFileLock(RunUnitFileLock held) => false;
+    /// (§2023:14.9.7.4 GR4). False when it keeps nothing any more — an OPEN OUTPUT whose creation LANDED ended the kept state; one
+    /// that was refused leaves it in place (kb/Work PB3493) — or the host will not publish the column again; the caller then
+    /// ends the lock.</summary>
+    private bool TryRestoreKeptFileLock(RunUnitFileLock held) => KeptFileLockSlot is { } slot && slot.TryRestore(held);
 
     /// <summary>⛔ WHETHER THIS CONNECTOR'S CLOSE KEEPS ITS RECORD LOCKS (and its file lock): §2023:14.9.6.4 GR9, <i>"Except when the
     /// file is specified in an APPLY COMMIT clause, the file lock and any record locks associated with the file connector
@@ -1693,8 +1703,24 @@ public abstract class FileConnector
     /// record (§2023:14.9.30.4 GR18: its content is then undefined, and the connector offers spaces). It is
     /// <see cref="FitRecord"/> of the empty image, so a NATIONAL record area holds national spaces and never
     /// U+2020 positions a byte-level <c>new string(' ', n)</c> manufactures (kb/Work PB679, the sibling of the key
-    /// pad fixed in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.</summary>
-    protected string BlankRecordArea() => FitRecord("", RecordWidth, NationalRecordArea);
+    /// pad fixed in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.
+    /// <para>Built once per category and kept (kb/Work PB6530): a string is immutable and the width is fixed for the
+    /// connector's life, so every READ that hands back the blank area (and every READ that starts from it) shares
+    /// one instance instead of allocating a record-sized string per statement.</para></summary>
+    protected string BlankRecordArea()
+    {
+        bool national = NationalRecordArea;
+        if (_blankRecordArea is null || _blankRecordAreaNational != national)
+        {
+            _blankRecordArea = FitRecord("", RecordWidth, national);
+            _blankRecordAreaNational = national;
+        }
+        return _blankRecordArea;
+    }
+
+    /// <summary>The kept <see cref="BlankRecordArea"/> and the area category it was built for.</summary>
+    private string? _blankRecordArea;
+    private bool _blankRecordAreaNational;
 
     /// <summary>⛔ THE ONE TRAILING-SPACE TRIM of a record image on the way OUT to a line-oriented stream — the
     /// inverse of <see cref="FitRecord"/>'s pad, and it has to shed the SAME space (kb/Work PB327). A national
