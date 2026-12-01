@@ -786,11 +786,14 @@ branch whose FINDINGS stamp covers its tip is a DECISION row; `land_lane.row_dic
 (`prune_worktrees.lane_findings_file`: the DECISION, a worktree and a report, and a last verdict
 `review_findings.finisher_due` accepts, that is FINDINGS with blocking findings that is not the `capped` round). The tick
 launches ONE `cobol-finisher` per head for it (`plan_findings`; a finisher a loop stop cut off is started again, one that
-ended with the head unchanged is tried once more, then a HOLD posted to the mailbox), after the conflict finishers and
+ended with the head unchanged is tried once more, then a FINDINGS HOLD posted to the mailbox that hands the branch back to
+the planner: `review_lane.handed_back` takes it out of `lane_findings`, so the next wave plans its finisher with the findings
+file the hold names), after the conflict finishers and
 before the reviews, with a prompt naming the findings file, the round and the stop files (`finisher-brief.md`'s REVIEW
 FINDINGS stop). The finisher's commits make the branch WAITING FOR REVIEW; the lane reviews that tip at once, skipping the
 report grace (its own finisher wrote the report), no reviewer starts while the branch's finisher runs, and round k+1 is the
-diff since the head round k reviewed. The rounds cap holds: the capped round's FINDINGS (blocking `critical,high`) is left to
+diff since the head round k reviewed, recorded in the file whose verdict the finisher answered (`review_lane.review_file`:
+a rolling wave's `review-w<wave>-<letter>.jsonl` continues as that file's next round, so the cap counts on). The rounds cap holds: the capped round's FINDINGS (blocking `critical,high`) is left to
 the planner, which plans a finisher for a FINDINGS branch only when `lane_findings` (the same function over the same survey
 rows) does not name it, so a branch is never dispatched twice.
 

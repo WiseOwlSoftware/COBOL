@@ -1081,7 +1081,9 @@ def case_057_a_rendered_spec_s_turn_cap_is_the_implem(expect):
     IMPL_CAP = coord.agent_turn_cap("cobol-implementer")
     spec0 = (specs or [""])[0]
     expect.equal("a rendered spec's turn cap is the implementer's maxTurns, at its one place",
-          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, spec0.count(f"{IMPL_CAP}"), "{turn_cap}" in spec0),
+          # the cap as a whole NUMBER: a commit sha or a timestamp the spec carries holds its digits by chance (once "400"
+          # inside a base sha counted 4, kb/Work PB6578 report lead)
+          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, len(re.findall(rf"\b{IMPL_CAP}\b", spec0)), "{turn_cap}" in spec0),
           (True, 1, False))
     expect.equal("check_practices accepts a rendered spec whose Turn cap is the maxTurns",
           [m for m in check_practices.check(spec_file, [check_practices.RENDERED_TURN_CAP]) if "Turn cap" in m],

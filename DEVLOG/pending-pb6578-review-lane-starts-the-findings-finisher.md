@@ -27,3 +27,21 @@ ordering, agent_work); `test_planner.py` case_234 (lane-answered branch planned 
 checked: the arm disabled fails it); `test_tick.py` case_005b (the survey row's `findings_file` rule).
 
 Not done here: the note's `Done:` measure (p90 under 60 minutes over a day of landings) needs landings after this one.
+
+### Review round 1 (wave 20262238, group A)
+
+The train's review (lane-review-train-20261201T052946Z-r1) found one blocking finding and one lead, both answered at the
+root. R1-1: the findings HOLD had no resolver (`units/enqueue.md` By hold listed no such case), recorded the lane's own
+findings file instead of the FINDINGS file it was answering, and the planner kept skipping the branch. A hold now carries
+its `kind`; a `findings` hold names the answered file and hands the branch back to the planner (`review_lane.handed_back`,
+which `plan_wave.plan_main` reads when it builds `lane_findings`), and `units/enqueue.md` says the unit dispatches nothing
+for it. R1-2: after a findings finisher whose verdict sat in a rolling wave's file, the lane re-reviewed as round 1 of its
+own file over the whole branch, restarting the cap. `review_lane.review_file` now continues in the file the finisher
+answered: round k+1, scoped to the diff since round k's head. Self-test 8b asserts both (round 2 of the wave's file with its
+prev head and diff scope; the hold's kind, file, status line, `handed_back`, and that collecting it starts nothing).
+
+Also fixed: `test_planner.py` case_057 counted the turn cap's digits anywhere in a rendered spec, so a sha or timestamp
+holding "400" failed it now and then (the member report's lead); it now counts the cap as a whole number.
+
+The landing driver (PB6580) is a separate mechanism (a sequential process replacing three lanes' polling) and is not
+built here.
