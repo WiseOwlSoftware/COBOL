@@ -2074,8 +2074,8 @@ ArchitectureEdgesDriftTests (1 of 3) and Architecture.BackendContractDriftTests 
 behaviour reds (19 to 570 s) and source-shape drift tests whose red names no stale file.
 
 **Bounded, in cases and weights, never on a clock.** The targets file's `preflight.budget` names the committed weights file
-(each class's median merge-group seconds) and two limits, `class_weight_s` 10 and `total_weight_s` 15 (the eleven
-declared classes weigh 12.4). The BUILD TARGETS audit (`buildgraph.py check`, `preflight_findings`, in every gate and CI's
+(each class's median merge-group seconds) and two limits, `class_weight_s` 10 and `total_weight_s` 16 (the twelve
+declared classes weigh 15.7 in the weights of 2026-12-01, regenerated beside the one-leg change, kb/Work PB6592; the limit was 15 over 14.5). The BUILD TARGETS audit (`buildgraph.py check`, `preflight_findings`, in every gate and CI's
 `audits` job) refuses a declared class no C# source of its project declares, one the weights file does not measure, one
 over the class limit and a set over the total; reading the graph refuses a preflight with no budget, a class outside its
 project's namespace and a class with no reason. **Measured on this host by hand, 2026-11-16** (the four declaring
