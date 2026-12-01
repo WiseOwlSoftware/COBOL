@@ -37,7 +37,6 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cache;
 public sealed class CollationKeyCache
 {
     private static readonly ConditionalWeakTable<Collator, CollationKeyCache> s_perCollator = new();
-    private static CacheConfig s_defaultConfig = CacheConfig.Default;
 
     private readonly ConcurrentDictionary<string, CacheEntry> _map = new(StringComparer.Ordinal);
     private long _hits, _misses, _evictions;
@@ -56,9 +55,9 @@ public sealed class CollationKeyCache
     /// to change it; existing caches keep theirs.</summary>
     public static CacheConfig DefaultConfig
     {
-        get => s_defaultConfig;
-        set => s_defaultConfig = (value ?? CacheConfig.Default).Validated();
-    }
+        get;
+        set => field = (value ?? CacheConfig.Default).Validated();
+    } = CacheConfig.Default;
 
     /// <summary>The cache of the root collator (the CLDR root order).</summary>
     public static CollationKeyCache Shared => For(Collator.Root);

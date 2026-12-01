@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -47,7 +48,7 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     {
         foreach (var f in binder.State.Files.Declared)
             foreach (var rec in f.Records)
-                foreach (var leaf in DataBinder.LeavesOf(rec))
+                foreach (var leaf in DataItem.LeavesOf(rec))
                     if (DataBinder.ByteWindowResidueOf(leaf) is { } residue)
                         binder.Edition.Error(DiagnosticCatalog.NationalData, $"a file record cannot be laid out — record "
                             + $"'{rec.CobolName}' has {residue} — recognized but not yet implemented");

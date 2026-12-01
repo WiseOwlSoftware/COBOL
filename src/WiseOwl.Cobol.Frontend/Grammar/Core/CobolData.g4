@@ -524,7 +524,7 @@ typedefClause
 // The target may be QUALIFIED (OF/IN — data-name-1 is an ordinary data-name reference) but never subscripted
 // (§2023:13.18.49.3 SR1 — data-name-1 shall not be subject to any OCCURS clause). LL-disjoint from every other
 // dataDescriptionClause (unique leading token SAME; the I-O-CONTROL sameArea rule is a different context).
-// Expansion rides the ONE TYPEDEF clone machinery (DataBinder.ExpandSameAs → CloneItem; data-model D17).
+// Expansion rides the ONE TYPEDEF clone machinery (TypeExpansion.ExpandSameAs → CloneItem; data-model D17).
 sameAsClause
     : SAME AS refCobolWord1=cobolWord ((OF | IN) qualCobolWord1=cobolWord)*   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitSameAsClause (recognition; the typedefClause pattern)
     ;

@@ -185,8 +185,8 @@ internal sealed class DynamicResolvePass : IBindPass
             // declared before OR after it — the procedure-division binder declares those later and its declaration is
             // the one refused. This used to be a hand-written file-name scan beside the data-name test.
             // (A method's word lands in the method's own census — the funnel reads it off the declaration scope.)
-            if (method is null) binder.DeclareUserWord(capName, UserWordKind.DataName);
-            else using (binder.Oo.EnterMethodDeclarations(method)) binder.DeclareUserWord(capName, UserWordKind.DataName);
+            if (method is null) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
+            else using (binder.Oo.EnterMethodDeclarations(method)) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
             binder.Symbols.CapacityRegisters.DeclareCapacityRegister(methodScope, capName, item);
         }
     }
