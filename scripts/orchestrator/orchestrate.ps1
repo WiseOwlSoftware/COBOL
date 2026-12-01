@@ -330,10 +330,25 @@ function Wait-LaneTick([int]$seconds = 120) {
     return -not $script:LaneTick
 }
 
+# THE LANDING DRIVER (kb/Work PB6580; landing_driver.py): one detached process runs the landing and review lanes' ticks back
+# to back and again within 30 s while a path to main is in flight, so no step waits for this supervisor's timer. This only
+# STARTS it when none runs (its OS lock says so): a killed driver is resumed here, from the lanes' own on-disk state.
+function Ensure-LandingDriver {
+    if ($LandLaneSeconds -le 0 -or $DryRun) { return }
+    $exe, $pre = Resolve-Launch $ClaudeExe
+    $argList = @((Join-Path $Here 'landing_driver.py'), '--coord', $CoordDir, 'ensure', '--repo', $RepoDir, '--permission-mode', $PermissionMode,
+        '--max-agents', "$ReviewAgents", '--borrow-days', "$BorrowDays")
+    foreach ($piece in @($exe) + @($pre)) { $argList += "--claude=$piece" }
+    if ($TelemetryDir) { $argList += @('--telemetry-dir', $TelemetryDir) }
+    try { $said = Invoke-Py $argList; if ($said -and $said -notmatch 'driver: running') { Say $said } }
+    catch { Say "landing driver not started (the unit continues): $_" }
+}
+
 function Step-Lane([switch]$Now) {
     if ($LandLaneSeconds -le 0) { return }
     Complete-LaneTick
     Complete-ReviewTick
+    Ensure-LandingDriver
     if ($Now -or ((Get-Date) - $script:LastLaneTick).TotalSeconds -ge $LandLaneSeconds) {
         Start-LaneTick
         $script:LastLaneTick = Get-Date
