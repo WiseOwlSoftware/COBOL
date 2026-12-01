@@ -1,4 +1,6 @@
-## ActivationRelations is four relations and one helper, one type each (PB6606)
+## Entry 4253 — 2026-12-01 15:33 PST — ActivationRelations is four relations and one helper, one type each (PB6606); A unit kind the edition gate refuses is not asked again by the shape screens (PB6587)
+
+### ActivationRelations is four relations and one helper, one type each (PB6606)
 
 **Mechanism.** `Runtime/Control/ActivationRelations` (896 lines, 44 members; census R0-0075, R2 finding
 `runtime-control-1--architecture--f2#1`) answered four different questions over a pair of `ActivationDescription`s:
@@ -44,3 +46,8 @@ pair split across two owners (a conformance-suite comment) and corrected it.
 **Targeted tests.** Unit (19 classes over the relations and their pins): `Passed! - Failed: 0, Passed: 145`. RepoDrift:
 `Passed! - Failed: 0, Passed: 270`. Conformance (universal INVOKE and CALL conformance goldens): `Passed! - Failed: 0,
 Passed: 194`. Characterization `RuntimeApiGuardTests`: `Passed: 2`. Unit tree sweeps: `Passed: 102`. Semgrep verify: PASS.
+
+### A unit kind the edition gate refuses is not asked again by the shape screens (PB6587)
+
+`PROGRAM-ID. PROGA IS PROTOTYPE.` at `--std 85` drew COBOL0900 (a 2002 construct), and also COBOL2272 (prototype body) and COBOL2274 (source-unit shape, citing the 1985 END PROGRAM header rule for the missing end marker). The re-probe on this tree showed all three. The `Format` table of `SourceUnitShape` gained an `Introduction` column naming the construct that introduced the kind (program prototype, function definition, function prototype); `SourceUnitShape.GateRefuses` reads the gate verdict through `ConstructRegistry.GateErrorCodeAt`, and `BinderDriver.MakeUnit` skips both screens for a refused kind. A permissive edition warning leaves the kind in force and screened. Tests: two theories in `PrototypeUnitRulesTests` (85 draws COBOL0900 alone for both prototype kinds; 2002 still draws COBOL2272 and COBOL2274) and the refusal case `pb6587-prototype-below-2002`; the filtered conformance run passed 16498 of 16498.
+
