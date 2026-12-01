@@ -1,4 +1,4 @@
-## The B+ tree splits along its concerns, a cached tree page keeps its decoded node, and the file lock's protocol is written once
+## Entry 4238 — 2026-12-01 09:09 PST — The B+ tree splits along its concerns, a cached tree page keeps its decoded node, and the file lock's protocol is written once
 
 Wave 20262249 group E (kb/Work PB1754's fix lane) held five R2 notes over the file-control binder and the runtime's I/O layer:
 PB6470, PB6520, PB6545, PB6546 and PB6551. This branch lands PB6545 and PB6551, the two on the keyed store's tree, and PB6546, the
@@ -41,3 +41,4 @@ each one's measured cost and design.
 store's drift tests, the architecture tests): Passed 1 246, Failed 0. `BTreeShapeTests`: Passed 18. The lock population
 (`ColumnLockProtocolTests`, the three hosts' drift tests, `RunUnitFileLock*`, region locks, cross-run-unit, commit and
 rollback): Passed 2 608, Failed 0.
+
