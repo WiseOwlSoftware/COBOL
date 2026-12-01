@@ -1195,9 +1195,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // An ALPHABET-NAME class (§2023:8.8.4.4.4 GR3 a — kb/Work PB109): membership of the CODED CHARACTER SET the
         // alphabet identifies (the LOCALE refusal above already took Table 6's blank row). It used to fall to the
         // loud staged BoundConditionError.
-        if ((ctx.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol is { CodedSet: { } aSet }
-                ? aSet : ctx.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol is { } nDef
-                    ? nDef.CodedSet : null) is { } set)
+        if ((ctx.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol
+                ?? ctx.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol)?.CodedSet is { } set)
         {
             // ISO/IEC 1989:2002 Annex F.2 item 16: "The content of a data item can be tested against the coded
             // character set named as alphabet-name" — a COBOL-2002 introduction (class-condition-alphabet-name-2002;

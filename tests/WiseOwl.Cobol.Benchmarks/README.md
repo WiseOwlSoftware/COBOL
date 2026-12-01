@@ -111,7 +111,7 @@ entry at all — UTS #10 Table 16 implicit weights), Hangul (decomposed to conjo
 | Benchmark | What it exercises |
 |---|---|
 | `Compare_MixedLocaleStrings` | The corpus under the root order. |
-| `Compare_MixedLocaleStrings_SpanishTailored` | The same corpus through `CollationEngine.ForLocale("es-ES")`. A tailoring is a **new table**, not an indirection over the root one (`Collation/README.md` §5), so this should track the root closely. `"año"`/`"ano"` is the pair that moves: level 2 under the root order, level 1 under the tailoring. |
+| `Compare_MixedLocaleStrings_SpanishTailored` | The same corpus through `LocaleCollationResolver.ForLocale("es-ES")`. A tailoring is a **new table**, not an indirection over the root one (`Collation/README.md` §5), so this should track the root closely. `"año"`/`"ano"` is the pair that moves: level 2 under the root order, level 1 under the tailoring. |
 | `Baseline_Ordinal_MixedStrings` | **Baseline.** UTF-16 code-unit order. |
 | `Baseline_IcuInvariant_MixedStrings` | The host's ICU — the fairest like-for-like in this file, since ICU also has real work to do here. |
 

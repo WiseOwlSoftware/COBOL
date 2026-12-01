@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 using Fault = WiseOwl.Cobol.Tests.Unit.Store.MemoryPageMedium.Fault;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
@@ -27,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// root page, survive CLOSE and OPEN, a process death or a refusal at every write of the statement that raises them, a
 /// refused read at every read of the search, and another run unit's statement adopted between two of this one's.</para>
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read COBOL_CLDR_DIR / COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
 public sealed class LocalePartialStartTests
 {
     // ── The prefix shape: what a truncation can lose (Collator.PrefixShapeOf, LocaleCollation's operand rule) ─────────
@@ -60,7 +61,7 @@ public sealed class LocalePartialStartTests
     [Fact]
     public void A_text_walked_in_NFD_is_measured_in_its_own_positions()
     {
-        var identical = CollationEngine.ForLocale("root", CollationStrength.Identical);
+        var identical = LocaleCollationResolver.ForLocale("root", CollationStrength.Identical);
         Assert.Equal(new PrefixShape(0, 0), identical.PrefixShapeOf("áb"));
         Assert.Equal(new PrefixShape(0, 0), identical.PrefixShapeOf("ab"));
         // U+0301 (class 230) then U+0316 (class 220) reorder: the two marks share one run with the base they follow.
