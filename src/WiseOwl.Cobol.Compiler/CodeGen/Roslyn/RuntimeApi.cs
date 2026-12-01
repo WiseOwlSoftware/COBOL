@@ -3410,10 +3410,12 @@ internal static class RuntimeApi
         internal const string AbsScaled = nameof(CobolIntrinsics.AbsScaled);
         internal const string AbsWide = nameof(CobolIntrinsics.AbsWide);
         internal const string Acos = nameof(CobolIntrinsics.Acos);
+        internal const string AcosWide = nameof(CobolIntrinsics.AcosWide);
         internal const string Annuity = nameof(CobolIntrinsics.Annuity);
         internal const string AnnuityDec = nameof(CobolIntrinsics.AnnuityDec);
         internal const string AnnuityExact = nameof(CobolIntrinsics.AnnuityExact);
         internal const string Asin = nameof(CobolIntrinsics.Asin);
+        internal const string AsinWide = nameof(CobolIntrinsics.AsinWide);
         internal const string Atan = nameof(CobolIntrinsics.Atan);
         internal const string BaseConvert = nameof(CobolIntrinsics.BaseConvert);
         internal const string BooleanOfInteger = nameof(CobolIntrinsics.BooleanOfInteger);
@@ -3426,6 +3428,7 @@ internal static class RuntimeApi
         internal const string Concat = nameof(CobolIntrinsics.Concat);
         internal const string Convert = nameof(CobolIntrinsics.Convert);
         internal const string Cos = nameof(CobolIntrinsics.Cos);
+        internal const string CosWide = nameof(CobolIntrinsics.CosWide);
         internal const string DisplayOf = nameof(CobolIntrinsics.DisplayOf);
         internal const string E = nameof(CobolIntrinsics.E);
         internal const string Exp = nameof(CobolIntrinsics.Exp);
@@ -3449,7 +3452,9 @@ internal static class RuntimeApi
         internal const string IntegerPartU = nameof(CobolIntrinsics.IntegerPartU);
         internal const string Length = nameof(CobolIntrinsics.Length);
         internal const string Log = nameof(CobolIntrinsics.Log);
+        internal const string LogWide = nameof(CobolIntrinsics.LogWide);
         internal const string Log10 = nameof(CobolIntrinsics.Log10);
+        internal const string Log10Wide = nameof(CobolIntrinsics.Log10Wide);
         internal const string LowerCase = nameof(CobolIntrinsics.LowerCase);
         internal const string MaxAt = nameof(CobolIntrinsics.MaxAt);
         internal const string MaxDec = nameof(CobolIntrinsics.MaxDec);
@@ -3527,6 +3532,7 @@ internal static class RuntimeApi
         internal const string SignOfU = nameof(CobolIntrinsics.SignOfU);
         internal const string SignWide = nameof(CobolIntrinsics.SignWide);
         internal const string Sin = nameof(CobolIntrinsics.Sin);
+        internal const string SinWide = nameof(CobolIntrinsics.SinWide);
         internal const string Sqrt = nameof(CobolIntrinsics.Sqrt);
         internal const string SqrtDec = nameof(CobolIntrinsics.SqrtDec);
         internal const string StandardCompare = nameof(CobolIntrinsics.StandardCompare);
@@ -3542,6 +3548,7 @@ internal static class RuntimeApi
         internal const string SumWhole = nameof(CobolIntrinsics.SumWhole);
         internal const string SumWide = nameof(CobolIntrinsics.SumWide);
         internal const string Tan = nameof(CobolIntrinsics.Tan);
+        internal const string TanWide = nameof(CobolIntrinsics.TanWide);
         internal const string TestNumval = nameof(CobolIntrinsics.TestNumval);
         internal const string TestNumvalC = nameof(CobolIntrinsics.TestNumvalC);
         internal const string TestNumvalCLocale = nameof(CobolIntrinsics.TestNumvalCLocale);
