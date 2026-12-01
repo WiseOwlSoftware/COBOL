@@ -872,75 +872,21 @@ def findings_handed_back(cdir: pathlib.Path, branch: str, tip: str | None) -> bo
                for h in coord.review_lane_holds(cdir))
 
 
-#: Which agents hold which dispatch group: {(wave, letter): that group's newest agent} over the transcripts modified at or
-#: after a time (agent_evidence.group_agents with its default directories; a self-test plants its own).
-GroupAgents = Callable[[float], dict]
-
-
-def group_agents_reader() -> GroupAgents:
-    """One survey's GroupAgents: the transcripts are scanned once, on the first call, and only those that acted within
-    agent_evidence.HOLD_IDLE_MIN (an agent idle longer holds no group, so an older transcript can change no answer);
-    each call keeps the groups whose newest agent acted at or after its `since`."""
-    import agent_evidence  # noqa: PLC0415
-    seen: list[dict] = []
-
-    def read(since: float) -> dict:
-        if not seen:
-            seen.append(agent_evidence.group_agents(time.time() - agent_evidence.HOLD_IDLE_MIN * 60))
-        return {k: run for k, run in seen[0].items() if run.last_act >= since}
-    return read
-
-
-def wave_answers(file: str, agents: GroupAgents | None = None, now: float | None = None) -> bool:
-    """Is a ROLLING WAVE still answering the findings in `file` (kb/Work PB6578 review R1-1)? Its own review loop
-    (wf_rolling_wave.js `reviewed`) dispatches the review finisher the moment its reviewer stamps FINDINGS in
-    `review-w<wave>-<letter>.jsonl`, then reviews that finisher's tip in the same file, up to `review_fix_rounds`; so
-    while an agent of that group (its reviewer, its finisher, the next round's reviewer: each prompt names the group's
-    dispatch spec, agent_evidence.SPEC_NAME) acted after the file's last record and still holds the group
-    (agent_evidence.holds_group), the wave answers it and no other finisher may. A file that is no wave's, or whose
-    group's agents all left it, is not the wave's."""
-    import agent_evidence  # noqa: PLC0415  (scripts/orchestrator: THE reader of a group's agents, kb/Work PB6495)
-    import review_findings  # noqa: PLC0415
-    m = review_findings.WAVE_FINDINGS.match(pathlib.Path(file).name)
-    if not m:
-        return False
-    try:
-        since = pathlib.Path(file).stat().st_mtime - 60   # the agents of the round recorded last, and every later one
-    except OSError:
-        return False
-    run = (agents or group_agents_reader())(since).get((m['wave'], m['letter'].lower()))
-    return agent_evidence.holds_group(run, time.time() if now is None else now)
-
-
-#: Who answers a FINDINGS branch other than the planner (findings_answerer): its rolling wave, or the review lane.
-WAVE = 'wave'
-LANE = 'lane'
-
-
-def findings_answerer(row: Row, cdir: pathlib.Path, agents: GroupAgents | None = None) -> str | None:
-    """Who answers `row`'s review FINDINGS when the planner does not (kb/Work PB6578), or None (the planner's, or nothing
-    to answer). For a DECISION whose review FINDINGS stamp covers its tip (finisher_due), with a worktree and a report for
-    a finisher to work in, and a last verdict a review finisher can still answer (review_findings.finisher_due: not the
-    capped round, which the next wave's finisher takes), not handed back to the planner at its tip
-    (`findings_handed_back`: the coordination directory `cdir`'s holds): WAVE while the rolling wave that recorded them
-    still answers them (`wave_answers` over `agents`, kb/Work PB6578 review R1-1: a second finisher there would work a
-    second branch and rewrite the same report), else LANE.
-    THE one statement of who answers a FINDINGS branch: the survey row the review lane reads (land_lane.row_dicts, through
-    lane_findings_file) and the planner's `findings_answerers` (plan_wave) both call it, so exactly one of the wave, the
-    lane and the planner dispatches a finisher for a branch."""
+def lane_findings_file(row: Row, cdir: pathlib.Path) -> str | None:
+    """The findings file the REVIEW LANE answers for `row` (kb/Work PB6578), or None (the planner's, or nothing to answer).
+    For a DECISION whose review FINDINGS stamp covers its tip (finisher_due), with a worktree and a report for a finisher
+    to work in, and a last verdict a review finisher can still answer (review_findings.finisher_due: not the capped round,
+    which the next wave's finisher takes), not handed back to the planner at its tip (`findings_handed_back`: the
+    coordination directory `cdir`'s holds). No rolling wave answers findings of its own since kb/Work PB6580 (the landing
+    driver's review lane is the only review finisher), so the lane is the one answerer short of the planner.
+    THE one statement of who answers a FINDINGS branch: the survey row the review lane reads (land_lane.row_dicts) and the
+    planner's `lane_findings` (plan_wave) both call it, so exactly one of the lane and the planner dispatches a finisher."""
     import review_findings  # noqa: PLC0415  (scripts/orchestrator: the one reader of a findings file)
     if not (finisher_due(row) and row.worktree and row.report and row.report.review and row.report.review.file) \
             or findings_handed_back(cdir, row.name, row.tip):
         return None
     file = row.report.review.file
-    if not review_findings.finisher_due(review_findings.last_verdict(pathlib.Path(file))):
-        return None
-    return WAVE if wave_answers(file, agents) else LANE
-
-
-def lane_findings_file(row: Row, cdir: pathlib.Path, agents: GroupAgents | None = None) -> str | None:
-    """The findings file the REVIEW LANE answers for `row` (findings_answerer says LANE), or None."""
-    return row.report.review.file if findings_answerer(row, cdir, agents) == LANE else None
+    return file if review_findings.finisher_due(review_findings.last_verdict(pathlib.Path(file))) else None
 
 
 def foresee_queued(prs: dict[str, PullRequest] | None, repo=REPO) -> dict[str, git_merge.Foreseen]:
@@ -1286,7 +1232,7 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
     finisher rewrites the report for its own branch; a later wave's finisher writes a new report and leaves the
     FINDINGS-stamped one behind), an unfinished predecessor its successor merged, and a DONE predecessor whose own
     review never ended (its reviewer hit its ceiling: NO-RESULT), which its successor's review covered with its own
-    (wf_rolling_wave.js predecessorEnd 'unreviewed'). Reading that one WAITING FOR REVIEW sent a second reviewer over
+    (a same-file successor merges its predecessor's branch, wf_rolling_wave.js successorNote). Reading that one WAITING FOR REVIEW sent a second reviewer over
     content already reviewed, whose findings would then hold the CLEAN successor (review R1-2).
     A branch reviewed CLEAN at its tip keeps its own lifecycle, contained or not (kb/Work PB3381, owner 2026-10-18:
     "land the clean links as they come"): a same-file predecessor reviewed CLEAN is WAITING TO LAND and lands at once,
@@ -1403,7 +1349,7 @@ def findings_answered_by(v: dict, rv, graph: Ancestry) -> bool:
     (review_findings.capped): a CAPPED verdict (the round after the last review finisher) belongs to its branch's
     next-wave finisher, which no review of a successor answers; an UNCAPPED one had a review finisher dispatched that
     came back without answering, and the successor that merged the branch is reviewed over the whole branch, the
-    predecessor's commits as its own (wf_rolling_wave.js predecessorScope, case 'unanswered'), so a CLEAN review of
+    predecessor's commits as its own (the whole origin/main...HEAD, the review skill's branch form), so a CLEAN review of
     a head that contains the verdict's head answers them. A torn reading answers nothing."""
     if v['torn'] or v['capped'] or not rv or rv.verdict != 'CLEAN' or not v['head']:
         return False
@@ -1413,15 +1359,15 @@ def findings_answered_by(v: dict, rv, graph: Ancestry) -> bool:
 def carrying_findings(rows: list[Row], graph: Ancestry, findings: list[dict] = (), reports: list[IndexedReport] = ()) -> None:
     """A WAITING TO LAND branch that carries ANOTHER note's unanswered review findings waits for them (kb/Work PB3381):
     its tip contains, not yet on main, the head at which a branch review's LAST verdict is FINDINGS with blocking
-    findings (`findings`: review_findings.unanswered over review_findings.findings_files, the ONE reader the rolling
-    wave's predecessorEnd reads too), and that review is of a different note (findings_lead). That is a same-file
+    findings (`findings`: review_findings.unanswered over review_findings.findings_files, the ONE reader the survey's
+    lane_findings_file reads too), and that review is of a different note (findings_lead). That is a same-file
     successor of a predecessor whose review ended FINDINGS: at the round cap, or with a review finisher that came back
     without answering them (BLOCKED, SPLIT, STALLED, killed). EACH CASE HAS ONE OWNER (kb/Work PB3404, review_answers):
     a CAPPED verdict's findings belong to the predecessor's next-wave finisher (plan_wave.py plans it), and the
     successor's own CLEAN stamp says nothing about them: landing it would put them on main. It reads IN FLIGHT, waiting
     on the branch that review stamped (`waits_on`), and is WAITING TO LAND again once a later round of that review
-    records CLEAN or that head is on main. An UNCAPPED verdict's findings belong to the SUCCESSOR's review, which the
-    wave told to cover the predecessor's commits as its own, so a successor CLEAN over a head that contains the
+    records CLEAN or that head is on main. An UNCAPPED verdict's findings belong to the SUCCESSOR's review, which covers
+    the predecessor's commits as its own (the whole origin/main...HEAD), so a successor CLEAN over a head that contains the
     verdict's head is not held: waiting for the predecessor's finisher to fix again what the successor's finisher fixed
     held finished work behind the slower of the two. The FINDINGS file decides, never a
     report's stamp (review R3-1): a review finisher rewrites the group's one report for its own branch with no Review

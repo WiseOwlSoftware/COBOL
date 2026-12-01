@@ -108,9 +108,9 @@ it as a dependency successor (`after:`); everything else above is the same mecha
 A campaign's STANDING REQUIREMENTS (kb/Work PB3359) are the bullets of the `## Standing requirements` section of
 the campaign lead's own note (campaign_requirements): the owner's instructions that every group of the campaign must
 meet. A group is bound by every campaign its notes' `cluster:` lists name (group_requirements), in a fix-lane wave and
-a `--cluster` wave alike, a campaign finisher included. Each is written into the group's spec body, its groups.json
-entry and its args entry (wf_rolling_wave.js hands them, with the group's dispatch spec, to the branch reviewer), and
-check_practices.py refuses a spec that lacks one.
+a `--cluster` wave alike, a campaign finisher included. Each is written into the group's spec body and its groups.json
+entry, and check_practices.py refuses a spec that lacks one; the branch reviewer reads them in that spec (review_lane.py
+`review_prompt` names the group's dispatch spec, kb/Work PB6580: no rolling wave reviews its own branch).
 THE PARTITION (owner, kb/Work PB2118 question 5, 2026-10-07; R69 §2; DESIGN-architecture-review §8.7; ON MEMBERS since
 kb/Work PB3670, the owner's top priority of 2026-10-24) gates EVERY plan, the fix lane's and a campaign's alike (kb/Work
 PB2807: it once gated a campaign only, so with two planners, the loop and an attended or Mythos session, a fix-lane group
@@ -190,7 +190,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from typing import TYPE_CHECKING, Any, Callable, Mapping
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -262,9 +262,9 @@ class PlanState:
     # the group size and why, when a campaign's measured pace lowered it below the turn cap (group_sizes.campaign_cap,
     # kb/Work PB4944); None plans at clusters.notes_cap
     group_size: tuple[int, str] | None = None
-    # {branch: who answers its review FINDINGS, the review lane or its rolling wave} (prune_worktrees.findings_answerer,
-    # kb/Work PB6578): the planner plans no finisher for them
-    findings_answerers: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    # the branches whose review FINDINGS the review lane answers (prune_worktrees.lane_findings_file, kb/Work PB6578):
+    # the planner plans no finisher for them
+    lane_findings: frozenset[str] = frozenset()
     # derived from the inputs (__post_init__)
     live: list[Report] = dataclasses.field(default_factory=list)
     cap: int = 0
@@ -423,15 +423,12 @@ def plan_held(s: PlanState) -> None:
                                 f"{r.branch} has commits since {r.slug}'s HEAD that no report describes (lifecycle() "
                                 f"reads it IN FLIGHT or a DECISION, never WAITING FOR REVIEW): no reviewer and no "
                                 f"finisher is dispatched until its agent rewrites its report")
-        elif s.findings(r, cls) and (who := s.findings_answerers.get(r.branch)):
-            # ANOTHER RUNNER ANSWERS THESE FINDINGS (kb/Work PB6578): the review lane starts one cobol-finisher for the branch
-            # the moment its verdict is judged (review_lane.plan_findings), or the rolling wave that recorded them is still
-            # running its own review finisher (prune_worktrees.wave_answers, review R1-1); the one rule is
-            # prune_worktrees.findings_answerer, so a finisher planned here would be a second one on the same branch. A
-            # branch the lane HANDED BACK (its finishers ended twice with the head unchanged,
-            # prune_worktrees.findings_handed_back) has no answerer: planned here (kb/Work PB6578 review R1-1)
-            whose = "its rolling wave's own review finisher" if who == "wave" else "the review lane's own finisher"
-            waiting[nid] = (f"its review findings are answered by {whose} (branch {r.branch}, "
+        elif s.findings(r, cls) and r.branch in s.lane_findings:
+            # THE REVIEW LANE ANSWERS THESE FINDINGS (kb/Work PB6578, PB6580): it starts one cobol-finisher for the branch
+            # the moment its verdict is judged (review_lane.plan_findings); the one rule is prune_worktrees.lane_findings_file,
+            # so a finisher planned here would be a second one on the same branch. A branch the lane HANDED BACK (its
+            # finishers ended twice with the head unchanged, prune_worktrees.findings_handed_back) is not in it: planned here
+            waiting[nid] = (f"its review findings are answered by the review lane's own finisher (branch {r.branch}, "
                             f"review {r.review.sha[:12]}): a finisher planned here would be a second one")
         elif s.findings(r, cls) and s.answered and (by := s.answered(r)):
             # ONE FINDINGS CASE, ONE OWNER (kb/Work PB3404): this branch is carried by `by`, whose own review is CLEAN
@@ -956,7 +953,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          abandoned: set[str] | None = None, tiers: dict[str, int | None] | None = None,
          answered: Callable[[Report], str | None] | None = None,
          group_size: tuple[int, str] | None = None,
-         findings_answerers: Mapping[str, str] | None = None) -> dict[str, Any]:
+         lane_findings: Iterable[str] = ()) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
     define which notes are plannable at all (ready_notes_view admits only work.fixable notes, kb/Work PB4951).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
@@ -967,8 +964,8 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     is planned WITH the group that holds them when their claims meet (one step per file, kb/Work PB4396: the combination
     answers it), and so is one whose blockers ride on a finished branch it continues; otherwise it runs AFTER that
     group: it joins the tail of that group's DEPENDENCY chain (`after:`), because a successor merges its predecessor's
-    FINAL, reviewed branch once that predecessor is settled (wf_rolling_wave.js `settled`), and each such link reviewed
-    CLEAN lands as it comes (kb/Work PB3381: a dependency chain spans files, so its links are separate steps). A group
+    branch once that predecessor's result is in (wf_rolling_wave.js `nextEligible`), and each link the landing driver
+    reviews CLEAN lands as it comes (kb/Work PB3381, PB6580: a dependency chain spans files, so its links are separate steps). A group
     whose blockers are planned in no group, or in two chains, waits for a later wave (`waiting`).
     A campaign also passes `tiers`, {note: its effective tier} (work.cluster_order's): EVERY group, finisher or
     cluster, is placed in tier order, so the highest tier heads its successor chain, and a wave runs only the first
@@ -1019,7 +1016,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
                   deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
-                  answered, group_size, dict(findings_answerers or {}))
+                  answered, group_size, frozenset(lane_findings))
     plan_held(s)
     plan_finishers(s)
     plan_fill(s)
@@ -1226,14 +1223,13 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     owned: set[str] = set()
     locked: dict[str, str] = {}
     review_covers = report_covers = None
-    findings_answerers: dict[str, str] = {}
+    lane_findings: set[str] = set()
     if not a.no_branches:   # the branch survey's lifecycle state of every branch: THE lifecycle rule (O10), pull
         # requests included (ENQUEUED and BOUNCED are read from them), exactly as the landing lane reads it
         import prune_worktrees  # noqa: PLC0415
         rows = prune_worktrees.live_survey(coord_dir=cdir, reports_dir=reports_dir, terminal=terminal)
         states, owned, locked = survey_states(rows), prune_worktrees.owned(rows), prune_worktrees.locked(rows)
-        agents = prune_worktrees.group_agents_reader()   # one scan of the transcripts for the whole survey
-        findings_answerers = {r.name: who for r in rows if (who := prune_worktrees.findings_answerer(r, cdir, agents))}
+        lane_findings = {r.name for r in rows if prune_worktrees.lane_findings_file(r, cdir)}
         coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules, kb/Work PB3394, PB3446
 
         def review_covers(rep: Report) -> bool:
@@ -1253,7 +1249,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
              held=held_by_dispatch(cdir, reports, terminal), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
-             findings_answerers=findings_answerers)
+             lane_findings=lane_findings)
     waiting.update(p["waiting"])
     if a.drain:
         campaign += " — DRAIN (finishers of started work only)"
@@ -1264,8 +1260,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     wave = str(alloc.peek("wave", REPO, cdir)) if a.wave == "next" else str(a.wave)
     peek_code = alloc.peek("code", REPO, cdir)
     per = rules["wave"]["codes_per_group"]
-    # the standing requirements each group must meet, by the campaigns its notes belong to: they reach its spec, the args
-    # file (the branch reviewer's prompt) and check_practices.py (kb/Work PB3359)
+    # the standing requirements each group must meet, by the campaigns its notes belong to: they reach its spec (which
+    # the branch reviewer reads) and check_practices.py (kb/Work PB3359)
     group_reqs = group_requirements(p["groups"], {i.get("id"): i.get("cluster") for i in items}, REPO / "kb" / "Work",
                                     [a.cluster] if a.cluster else [])
 
@@ -1350,7 +1346,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     args = {"scratch": str(scratch), "wave": wave, "stop_file": str(stop_file), "global_stop": str(coord.global_stop(a.coord)),
             "concurrency": workers,
             "authorization": a.authorization,
-            "groups": [{k: j[k] for k in ("letter", "lead", "notes", "codes", "model", "after", "requirements") if k in j}
+            "groups": [{k: j[k] for k in ("letter", "lead", "notes", "codes", "model", "after") if k in j}
                        for j in gjson]}
     afile = scratch / f"wf-args-w{wave}.json"
     afile.write_text(json.dumps(args, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
