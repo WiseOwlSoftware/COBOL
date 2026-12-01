@@ -1,4 +1,4 @@
-## The landing driver owns the lanes' cadence (PB6580, first mechanism)
+## Entry 4217 — 2026-12-01 01:12 PST — The landing driver owns the lanes' cadence (PB6580, first mechanism)
 
 PB6579 decided that each path to main runs sequentially. The lanes already hold the path's state (train cycle.json, attempt
 records, review runs) and advance one step per tick, so the wait between steps was the supervisor's 300 s timer. New
@@ -21,3 +21,4 @@ for the supervisor showed the driver end when the stand-in was killed. R1-2: `in
 or held rows (only the operator moves them), and newly counts a running reviewer or finisher and an unended queue watch.
 
 Self-test: `landing_driver/test_landing_driver.py`, 11 cases, 38 expectations, GREEN; `train_lane` self-test GREEN.
+
