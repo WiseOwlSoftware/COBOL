@@ -941,6 +941,21 @@ def _places(text: str) -> int:
     return int(text)
 
 
+def _shard(text: str) -> tuple[int, int]:
+    """`--shard`'s value `K/N`: shard K of N, 1 <= K <= N."""
+    k, _, n = text.partition("/")
+    if not (k.isdigit() and n.isdigit() and 1 <= int(k) <= int(n)):
+        raise argparse.ArgumentTypeError(f"a shard is K/N with 1 <= K <= N, not {text!r}")
+    return int(k), int(n)
+
+
+def shard_of(tests: list[SelfTest], shard: tuple[int, int]) -> list[SelfTest]:
+    """Shard K of N of the discovered self-tests (kb/Work PB6581): the tests in discovery order whose index is K-1 modulo N,
+    so the N shards partition the population exactly, whatever it holds."""
+    k, n = shard
+    return [t for i, t in enumerate(tests) if i % n == k - 1]
+
+
 def _refused(parse: Callable[[str], object], text: str) -> bool:
     try:
         parse(text)
@@ -963,6 +978,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--only", nargs="+", metavar="PATH", default=[],
                     help="run only the named discovered files (repository paths), their headers honoured: the way to "
                          "run a case file by hand (kb/Work PB5428)")
+    ap.add_argument("--shard", type=_shard, metavar="K/N",
+                    help="run only shard K of N of the discovered self-tests (kb/Work PB6581: CI's windows-self-tests "
+                         "job is a matrix of shards, so no one job holds the merge group)")
     ap.add_argument("--self-test", action="store_true", help="prove the discovery rule and the verdict")
     args = ap.parse_args(argv)
     if args.self_test:
@@ -990,6 +1008,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{VERDICT}NOT RUN — --only names no discovered self-test: {', '.join(unknown)} ===")
             return 2
         tests = [known[p] for p in dict.fromkeys(args.only)]
+    if args.shard:
+        tests = shard_of(tests, args.shard)
     if args.list:
         for t in tests:
             where = "here" if t.runs_on(platform) else f"NOT on {platform} ({t.platform}-only: {t.platform_reason})"
@@ -1196,6 +1216,10 @@ def self_test() -> int:
     rc, said_only = main_says("--only", "scripts/no_such_selftest.py")
     check("arm: `--only` naming no discovered self-test is NOT RUN, never an empty GREEN",
           (rc, "names no discovered self-test: scripts/no_such_selftest.py" in said_only), (2, True))
+    dealt = [shard_of(list(range(10)), (k, 3)) for k in (1, 2, 3)]
+    check("arm: `--shard K/N` deals the population to N shards that partition it exactly, each test once (kb/Work PB6581)",
+          (sorted(x for s in dealt for x in s), dealt[0], [_refused(_shard, v) for v in ("0/3", "4/3", "x", "2")]),
+          (list(range(10)), [0, 3, 6, 9], [True, True, True, True]))
     rc, said_only = main_says("--only", "scripts/self_tests.py", "--list")
     check("arm: `--only` narrows the list to the named discovered files",
           (rc, said_only.strip().splitlines()[-1]), (0, "1 self-tests"))
@@ -1343,7 +1367,7 @@ def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
     check("arm: CI's audits (Linux), linux-built-self-tests and windows-self-tests jobs run this runner on their "
           "platforms; no test shard runs it, and windows-self-tests builds nothing",
           ("python3 scripts/self_tests.py" in runs("audits"), "python3 scripts/self_tests.py --built" in runs("linux-built-self-tests"),
-           "python scripts/self_tests.py" in runs("windows-self-tests"),
+           "python scripts/self_tests.py --shard ${{ matrix.shard }}/2" in runs("windows-self-tests"),
            [by[j].value("runs-on").split("-")[0] for j in ("audits", "linux-built-self-tests", "windows-self-tests")],
            any("self_tests.py" in r for j in ("windows-shard", "linux-shard") for r in runs(j)),
            "dotnet build" in by["windows-self-tests"].code),
