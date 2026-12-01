@@ -118,6 +118,11 @@ public readonly record struct IntrinsicSig(
     /// window's, never a comparison written here (kb/Work PB2620).</summary>
     public EditionWindow Window => new(IntroducedIn, RemovedIn);
 
+    /// <summary>The row's argument-domain rule (<see cref="Domain"/>) as the run-time screen's message cites it at <paramref name="edition"/>,
+    /// through the one citation path of an intrinsic argument rule (<see cref="IntrinsicCitations.DomainRule"/>; kb/Work PB6345). The
+    /// back end asks the row, the fact it already reads, rather than the binder's citation class (DESIGN-architecture-review §8.1).</summary>
+    public string DomainRuleAt(EditionInfo edition) => IntrinsicCitations.DomainRule(edition, this);
+
     /// <summary>The §2023:15.3 kind code of argument position <paramref name="i"/> (0-based; the last code repeats).</summary>
     public char ArgKind(int i) =>
         ArgKinds.Length == 0 ? 'n' : ArgKinds[Math.Min(i, ArgKinds.Length - 1)];
