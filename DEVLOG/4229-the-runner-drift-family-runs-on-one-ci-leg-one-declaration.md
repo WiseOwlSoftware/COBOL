@@ -1,4 +1,4 @@
-## The runner-drift family runs on one CI leg: one declaration, the dealer, the population check and the weights agree
+## Entry 4229 — 2026-12-01 04:20 PST — The runner-drift family runs on one CI leg: one declaration, the dealer, the population check and the weights agree
 
 kb/Work PB6591 decided and PB6592 built it. Merge-group run 46613831547 (the first with PB6582's 32 partitions) still took
 24 minutes: `BothRunnersVerdictDriftTests_P*` was 12,858 of the Windows Conformance assembly's 18,008 test-seconds (71.4 %)
@@ -61,3 +61,4 @@ under 5 minutes needs 64 partitions of that family, which this change does not d
 
 **Not measured.** The merge-group wall after landing (PB6581's addendum records it); the estimates above come from one run's
 trx and a simulated deal.
+
