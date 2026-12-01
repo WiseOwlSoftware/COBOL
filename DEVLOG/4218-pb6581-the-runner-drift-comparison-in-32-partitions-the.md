@@ -18,6 +18,10 @@ four to each Linux shard, until the next generate measures them. A full regenera
 and refused by `gate.py --audits-only` (BUILD TARGETS: the preflight classes weighed 16.6 s against a 15 s budget), so it
 was dropped rather than the budget raised.
 
+**Landing after PB6582.** kb/Work PB6582 (DEVLOG 4216) made the same 8 -> 32 split from the suite's growth and lands
+first; this branch merged its head and keeps one `Partitions` summary, one design-table row and one weights `source`
+naming both notes. What this entry adds on top of it is the floor of 16, its drift test and section 3.11's CI-shard form.
+
 **Sibling sweep.** Every class of both runs against the shard's ideal wall after the split: the heaviest is
 `SequencePointCoverageDriftTests` (258 s, Windows) against about 611 s (Windows) and 347 s (Linux), so no other family or
 class floors a shard.
