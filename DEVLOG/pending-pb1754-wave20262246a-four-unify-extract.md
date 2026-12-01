@@ -18,8 +18,9 @@ Unit Mcs filter 213/213; Conformance messaging (MessagingProcessTests, Scheduled
 the constructors. Only 16 closed a real cycle, and `ConditionRenderer.Calls` was written and never read. Now every
 collaborator is a primary-constructor parameter. `StatementEmitter` is built first over the root, reads its collaborators
 from it when it emits, and implements the new `IStatementSink`, which every emitter that nests statements takes at
-construction. The SequentialIo/KeyedIo cycle was a single call, the registration sweep's keyed arm. That sweep is now
-`FileRegistrationEmitter` over both. `EmitterWiringDriftTests` refuses a non-private settable `= null!` or emitter-typed
+construction. The SequentialIo/KeyedIo cycle was a single call, the registration sweep's keyed arm. The sweep now takes
+the keyed emitter as an argument of the call, and stays in `SequentialIoEmitter`, where thirteen 1985 code reads cite it (a
+first cut that moved it to a new emitter turned the CODE READ LANDING audit red). `EmitterWiringDriftTests` refuses a non-private settable `= null!` or emitter-typed
 property under `CodeGen`. Four drift tests that pinned the old signatures follow the seam. §8.3 states the seam.
 
 **PB6169: the dead throw arms and the closed hierarchies.** The compiler judged each arm. A script deleted every `_ => throw`

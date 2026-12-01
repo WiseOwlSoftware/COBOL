@@ -2469,8 +2469,9 @@ read the folder (`ControlClauseCitationDriftTests`, `OccursOperandCaptureDriftTe
 parameter that `UnitEmitters` builds before its consumer, and the graph's one cycle, nested statement emission, crosses one seam,
 `IStatementSink` (`EmitStatement`, `EmitStatementList`, `EmitProcedureRange`), which `StatementEmitter` implements. `StatementEmitter`
 is built first over the composition root and reads its own collaborators from it when it emits, so every other collaborator takes the
-sink at construction. The file registration sweep, which tied `SequentialIoEmitter` to `KeyedIoEmitter` and back, is
-`FileRegistrationEmitter` above both. An extraction below (PB2330's `MembershipRenderer` and `ClassConditionRenderer`, the
+sink at construction. `KeyedIoEmitter` takes `SequentialIoEmitter` at construction, and the file registration sweep
+(`SequentialIoEmitter.EmitFileRegistration`), which reaches the keyed registrations, takes `KeyedIoEmitter` as an argument of
+the call, so neither holds a back-reference to the other. An extraction below (PB2330's `MembershipRenderer` and `ClassConditionRenderer`, the
 verb emitters') takes its siblings the same way. `EmitterWiringDriftTests` refuses a settable `= null!` reference, or any settable
 collaborator, under `CodeGen`.
 

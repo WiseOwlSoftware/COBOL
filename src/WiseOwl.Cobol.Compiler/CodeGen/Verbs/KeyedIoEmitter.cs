@@ -37,7 +37,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // entries is NOT "a SELECT with no FD", and §2023:13.4.5.3 SR3 makes it legal on this very format — SR7 takes
         // the permission back only for INDEXED. So a legal RELATIVE file written without a level-01 got no
         // connector at all and every verb on it aborted the run unit. The record-less decision now belongs to the
-        // ONE caller (FileRegistrationEmitter.EmitFileRegistration), above the organization split, and every FD that
+        // ONE caller (SequentialIoEmitter.EmitFileRegistration), above the organization split, and every FD that
         // reaches emission carries a record area — §2023:14.9.30.4 GR6's implied description when none was written.
         string name = FileKeyExpr(file), assign = CsLiteral(file.AssignTarget);
         int access = (int)file.AccessMode;   // FileAccessMode ordinals mirror the runtime KeyedAccess enum
