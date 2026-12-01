@@ -843,7 +843,12 @@ runtime's layer table. One edge remains to place: `.Collation.Locale` reads the 
 (`LocaleManager` → `RunUnit.Current.Locale`), and the control layer's warm-up resolves
 the default locale through `LocaleManager`, so `Runtime ↔ Runtime.Collation.Locale` is one layer, control, by
 placement, as `Runtime ↔ Runtime.IO` is until the Move waves give `Control/` its namespace and the locale selector its
-place in it.
+place in it. The locale resolution sits above the table and collator core too (kb/Work PB6425):
+`Collation.Locale.LocaleCollationResolver` turns a tag or an `ORDER TABLE` name into a `ResolvedLocaleCollation` through
+the CLDR loader and builder and asks `CollationEngine.For` for its collator, and the key cache is reached from above
+(`CollationKeyCache.For(collator)`), so the collator core names neither `.Collation.Cache` nor the CLDR builder. One
+`Collation → Cldr` edge remains: the `.tailor` lookup chain (`TailoringRules.Candidates` reads `CldrLocaleLoader.Chain`,
+kb/Work PB6137), which moves with the locale half of `TailoringRules` in a later wave.
 
 **The drift test.** `ArchitectureEdgesDriftTests` (tests/WiseOwl.Cobol.Tests.Unit) is a metadata walk over the built
 product assemblies, not a source scan and not an MSBuild workspace, so it costs about a second per gate:

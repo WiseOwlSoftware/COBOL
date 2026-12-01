@@ -44,7 +44,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
             // The size the position is tested against is identifier-1's CURRENT one (§2023:8.4.3.3.4 GR5): for an
             // occurs-depending group that is the run-time extent a read of the reference measures (kb/Work PB1969).
             string size = rm.CurrentExtent is { } odo ? PlaceRenderer.CurrentPositionsExpr(odo)
-                : rm.Positions is { } n ? n.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : rm.Positions is { } n ? n.ToString()
                 : RuntimeApi.UnknownRefModSize;
             string pos = RuntimeApi.StrRefModStartOffset(RuntimeApi.RefModStart(rm.Spec.Start),
                 RuntimeApi.RefModLength(rm.Spec.Length), size, rm.Spec.AllowZeroLength);

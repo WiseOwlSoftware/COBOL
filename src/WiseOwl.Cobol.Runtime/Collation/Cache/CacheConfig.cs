@@ -12,7 +12,7 @@ public enum CacheEvictionStrategy
     LeastRecentlyUsed = 0,
     /// <summary>Evict the OLDEST entries (by insertion time) — first in, first out: cheaper bookkeeping (no access
     /// stamp on hits), right for a stream of mostly-new values.</summary>
-    SizeBased = 1,
+    FirstInFirstOut = 1,
 }
 
 /// <summary>
@@ -38,11 +38,11 @@ public sealed record CacheConfig(
     /// <summary>The environment variable: <c>off</c>, <c>false</c> or <c>0</c> disables caching; a positive number of
     /// keys sets <see cref="MaxEntries"/>; unset or blank keeps the default; any other value is unreadable
     /// (<see cref="FromEnvironment"/>).</summary>
-    public const string SizeVariable = "COBOL_COLLATION_CACHE";
+    public const string SizeVariable = "WISEOWL_COBOL_COLLATION_CACHE";
 
-    /// <summary>The environment variable: <c>lru</c> (the default) or <c>fifo</c> / <c>size</c>; unset or blank keeps the
+    /// <summary>The environment variable: <c>lru</c> (the default) or <c>fifo</c>; unset or blank keeps the
     /// default; any other value is unreadable (<see cref="FromEnvironment"/>).</summary>
-    public const string EvictionVariable = "COBOL_COLLATION_CACHE_EVICTION";
+    public const string EvictionVariable = "WISEOWL_COBOL_COLLATION_CACHE_EVICTION";
 
     /// <summary>The defaults: enabled, 8,192 keys per collator, LRU, texts up to 512 code units, evict a quarter at a time.</summary>
     public static CacheConfig Default { get; } = new();
@@ -77,12 +77,12 @@ public sealed record CacheConfig(
         string eviction = evictionValue?.Trim() ?? "";
         if (eviction.Length != 0)
         {
-            if (eviction.Equals("fifo", StringComparison.OrdinalIgnoreCase) || eviction.Equals("size", StringComparison.OrdinalIgnoreCase))
-                config = config with { Eviction = CacheEvictionStrategy.SizeBased };
+            if (eviction.Equals("fifo", StringComparison.OrdinalIgnoreCase))
+                config = config with { Eviction = CacheEvictionStrategy.FirstInFirstOut };
             else if (eviction.Equals("lru", StringComparison.OrdinalIgnoreCase))
                 config = config with { Eviction = CacheEvictionStrategy.LeastRecentlyUsed };
             else
-                throw Unreadable(EvictionVariable, eviction, "lru, fifo or size", "keep the default (lru)");
+                throw Unreadable(EvictionVariable, eviction, "lru or fifo", "keep the default (lru)");
         }
         return config;
     }
