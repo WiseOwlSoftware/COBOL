@@ -263,7 +263,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
     {
         if (ReferenceEquals(dep.Root, table.Root))
         {
-            var leaves = DataBinder.LeavesOf(table.Root).ToList();
+            var leaves = DataItem.LeavesOf(table.Root).ToList();
             int tableStart = leaves.FindIndex(l => OdoModel.IsWithin(l, table));
             int depLast = leaves.FindLastIndex(l => OdoModel.IsWithin(l, dep));
             return tableStart >= 0 && depLast >= tableStart;

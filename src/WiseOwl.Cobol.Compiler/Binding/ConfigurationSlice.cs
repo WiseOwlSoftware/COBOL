@@ -161,8 +161,8 @@ public sealed class ConfigurationSlice
 
     /// <summary>True when the unit's REPOSITORY specifies <c>FUNCTION ALL INTRINSIC</c> (§2023:12.3.8.4 GR14): the word
     /// FUNCTION may be omitted for EVERY §2023:8.11 intrinsic-function-name in this scope (SR2/GR13). Read only through
-    /// <c>DataBinder.IsRepositoryIntrinsic</c> — the membership that applies GR14's >>COBOL-WORDS clauses and the edition
-    /// — which the SR13 user-word prohibition (<c>DataBinder.DeclareUserWord</c>) asks too.</summary>
+    /// <c>UserWordDeclarations.IsRepositoryIntrinsic</c> — the membership that applies GR14's >>COBOL-WORDS clauses and the edition
+    /// — which the SR13 user-word prohibition (<c>UserWordDeclarations.DeclareUserWord</c>) asks too.</summary>
     internal bool RepositoryAllIntrinsic { get; set; }
 
     /// <summary>The configuration facts a backend reads (<see cref="ConfigurationFacts"/>), copied from this slice when the unit's

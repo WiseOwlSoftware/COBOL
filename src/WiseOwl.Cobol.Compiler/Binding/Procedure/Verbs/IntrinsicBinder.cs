@@ -81,7 +81,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + $"— write 'FUNCTION {fn}'.");
                 return BoundExprError.Refused(ctx.Edition, $"FUNCTION {fn}");
             }
-            if (!ctx.Data.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership (kb/Work PB1083)
+            if (!ctx.Data.Words.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership (kb/Work PB1083)
             {
                 // Where the REPOSITORY FUNCTION entry does not exist yet (the same the construct catalogue row KeywordOmittedFunction
                 // and the entry's own gate read, kb/Work PB2589) there is nothing to add: the word FUNCTION is the only form.
@@ -449,16 +449,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return Activated(tailRefMod is null ? viaPointer : ResultRefMod(viaPointer, tailRefMod, name));
         }
         // The word as an intrinsic-function-name OF THIS COMPILATION (>>COBOL-WORDS and the edition window —
-        // DataBinder.TryIntrinsicOfThisCompilation), and the REPOSITORY half through DataBinder.IsRepositoryIntrinsic,
+        // UserWordDeclarations.TryIntrinsicOfThisCompilation), and the REPOSITORY half through UserWordDeclarations.IsRepositoryIntrinsic,
         // the one membership the declaration screen asks too (kb/Work PB1083).
-        bool catalogued = ctx.Data.TryIntrinsicOfThisCompilation(functionWord, out var sig);
-        bool repositoryIntrinsic = ctx.Data.IsRepositoryIntrinsic(functionWord);
+        bool catalogued = ctx.Data.Words.TryIntrinsicOfThisCompilation(functionWord, out var sig);
+        bool repositoryIntrinsic = ctx.Data.Words.IsRepositoryIntrinsic(functionWord);
         bool declaredFn = FunctionPrototypeWritten(cw.Start, report: false) is not null || repositoryIntrinsic;
         if (!declaredFn && !catalogued) return null;
         // A catalogued name the REPOSITORY does NOT identify may be a user-defined word (§2023:8.3.2.1 SR5 — a
         // table named MOD or SQRT is legal): the declared item wins, never a mis-routed subscript. A name the
         // REPOSITORY DOES identify cannot be a user-defined word in this unit (rule 5's second exception — screened
-        // at every declaration, DataBinder.DeclareUserWord), so the reference IS the function
+        // at every declaration, UserWordDeclarations.DeclareUserWord), so the reference IS the function
         // (§2023:8.4.3.2.3 SR2; kb/Work PB65 FMT-15.43.2 / FMT-15.58.2 — the former unconditional "data item wins"
         // let a shadowing table answer where §2023:15.43.4 requires +999). A user-function-prototype name keeps the
         // data-item precedence (its declaration is not screened by rule 5).

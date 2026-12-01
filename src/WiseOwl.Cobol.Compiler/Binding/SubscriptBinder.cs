@@ -893,11 +893,11 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             if (i + 1 >= tokens.Count || tokens[i + 1].Type != Core.REF_LPAREN) continue;
             if (data.Symbols.DeclaresDataName(w, data.ActiveScope)) continue;   // a declared item wins
             // The REPOSITORY half is the ONE membership the declaration screen and KeywordOmittedFunction ask
-            // (DataBinder.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
+            // (UserWordDeclarations.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
             // An IDENTIFIER keeps its WRITTEN word (the lexer retypes only keyword-token words), so the directive is
             // applied to it once, here.
             if (data.Symbols.Prototypes.DeclaresFunctionPrototype(w)
-                || data.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
+                || data.Words.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
                 return Activation(tokens[i]);
         }
         return false;

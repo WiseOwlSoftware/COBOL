@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// test was a scalar comparison that is only correct at one dimension, and SR23 could never fire.</para>
 ///
 /// <para><b>What stays at entry bind.</b> The ALL-FORMATS LITERAL SCREEN (SR2/SR3 and, through SR16, SR10–SR15)
-/// — <c>DataBinder.ScreenTableValueLiterals</c>, which routes each occurrence-literal through the SAME
+/// — <c>ValueLiteralScreen.ScreenTableValueLiterals</c>, which routes each occurrence-literal through the SAME
 /// <c>ScreenValueLiteral</c> funnel the Format-1 <see cref="DataItem.RawValue"/> takes (kb/Work PB208). It is a
 /// property of the literal and the subject's own PICTURE, so it belongs exactly where the Format-1 screen is, and
 /// keeping the two on one timeline is what

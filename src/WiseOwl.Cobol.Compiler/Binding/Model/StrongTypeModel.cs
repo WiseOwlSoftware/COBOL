@@ -117,7 +117,7 @@ public static class StrongTypeModel
     }
 
     /// <summary>ISO §2023:8.5.3.1 — "Two type declarations are considered equivalent when …". Takes either form the
-    /// model has of a declaration: a TYPE-clause SUBJECT (whose subtree <c>DataBinder.ExpandType</c> cloned
+    /// model has of a declaration: a TYPE-clause SUBJECT (whose subtree <c>TypeExpansion.ExpandType</c> cloned
     /// from the template through the ONE <c>CopyEntryDescription</c>, so it IS the declaration, kb/Work PB522)
     /// or the TYPEDEF TEMPLATE itself (a <c>ForestSlice.TypeDeclarations</c> entry — also fully expanded, because
     /// <c>ExpandTypes</c> walks the templates too). <see cref="DeclaredTypeName"/> /

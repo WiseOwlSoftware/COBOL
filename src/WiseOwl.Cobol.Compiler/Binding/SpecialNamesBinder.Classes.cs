@@ -71,7 +71,7 @@ public sealed partial class SpecialNamesBinder
         // ParseArm.VisitClassDefinitionClause (14g.4, recognition).
         using var _ = Edition.At(cd);
         string name = cd.cobolWord(0).GetText();
-        _host.DeclareUserWord(name, UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.ClassName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         bool national = ForPhraseIsNational(cd.specialNamesForPhrase(), cd.misplacedSpecialNamesForPhrase());
         // The IN phrase (ISO §2023:12.3.7.4 GR12 a; kb/Work PB110): a NUMERIC literal is the ordinal of a character
         // within the character set referenced by alphabet-name-4 — not the native set. SR17 d (a LOCALE alphabet)
@@ -188,7 +188,7 @@ public sealed partial class SpecialNamesBinder
             // the clause wrote are declared with a placeholder value (never observed: the clause failed).
             foreach (var name in names)
             {
-                _host.DeclareUserWord(name.GetText(), UserWordKind.SymbolicCharacter);
+                _host.Words.DeclareUserWord(name.GetText(), UserWordKind.SymbolicCharacter);
                 _host.Symbols.Configuration.DeclareSymbolicCharacter(name.Start, "\0", national);
             }
             return;
@@ -196,7 +196,7 @@ public sealed partial class SpecialNamesBinder
         for (int i = 0; i < names.Count; i++)
         {
             string symName = names[i].GetText();
-            _host.DeclareUserWord(symName, UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2 (kb/Work PB1083)
+            _host.Words.DeclareUserWord(symName, UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2 (kb/Work PB1083)
             // integer-1 is an INTEGERLIT — unsigned digits by the grammar (§2023:5.5 SR1) — or an integer constant-name
             // (§2023:13.10.3 SR2, read by the same reader: kb/Work PB1948) — so only its magnitude can be wrong. ⛔ It used to be read with `int.TryParse` and a failure `continue`d: an ordinal too long
             // for an int bound NOTHING and drew NO diagnostic, and the name then surfaced as "not defined" at

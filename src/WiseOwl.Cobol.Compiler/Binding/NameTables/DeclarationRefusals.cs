@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>A rule the one declaration funnel of a user-defined word (<see cref="DataBinder.DeclareUserWord"/>) refuses a word
+/// <summary>A rule the one declaration funnel of a user-defined word (<see cref="UserWordDeclarations.DeclareUserWord"/>) refuses a word
 /// by, and reports once per word in this binder's elements: a TYPE expansion re-registers a clone of its template's words.</summary>
 internal enum DeclarationRefusal
 {
@@ -15,7 +15,7 @@ internal enum DeclarationRefusal
     RepositoryIntrinsic,
 }
 
-/// <summary>The declaration funnel's report-once sets (<see cref="DataBinder.DeclareUserWord"/>): one per
+/// <summary>The declaration funnel's report-once sets (<see cref="UserWordDeclarations.DeclareUserWord"/>): one per
 /// <see cref="DeclarationRefusal"/>, each holding the words already refused under it in one element's table, so a word refused
 /// twice (a TYPE expansion re-registers a clone of its template's words) is reported once. The element's table holds one
 /// (<see cref="SymbolTable.Refusals"/>).</summary>
