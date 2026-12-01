@@ -1294,7 +1294,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *`report` is also the §2023:8.3.2.2 USE (correction, slice 4).* A reference to a configuration-section name is a use of the
       word in the element it is written in (kb/Work PB3153): `ConfigurationNames.TryUse` recorded it in that element's census and
       `TryPeek` did not. That is exactly the reference/probe split `report` already draws, so `Identify` records the census use when
-      `report` is true and the name identified a configuration-section symbol; `DataBinder.RecordConfigurationNameUse` has one caller,
+      `report` is true and the name identified a configuration-section symbol; `UserWordDeclarations.RecordConfigurationNameUse` has one caller,
       `Identify`. Step 7b records the occurrence under the same flag.
     - *A container's names reach the contained table (correction, slice 4).* A contained program, and a class's OBJECT and FACTORY
       halves, inherit the names (§2023:12.3.4 GR1), so `ConfigurationStep.Produce` takes the unit's binder and calls
@@ -1484,7 +1484,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       and `Lookup(site, written, want)`. A context of several tokens names nothing (the one-word rule of `Identify`), where a
       receiver's glued text was looked up before. `Lookup` is therefore the group tier's recording point, `Identify`'s twin
       (the invariant table and "The compilation group's tier" above, review round 1 R1-1), and the census it records into takes
-      the word as written, as the declaration funnel (`DataBinder.DeclareUserWord`) does, so a COBOL2692 names the word in the
+      the word as written, as the declaration funnel (`UserWordDeclarations.DeclareUserWord`) does, so a COBOL2692 names the word in the
       programmer's spelling at every site (review round 1 R1-2: the RAISING partition passed the upper-folded word before).
     - *A name a symbol carries resolves from the carrier (as slice 6's prototypes).* An object-reference description and a RAISING
       element hold the class's table key as text, resolved where it was written; their readers hand the tier the carrier

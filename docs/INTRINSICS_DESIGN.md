@@ -870,7 +870,7 @@ FUNCTION-less reference unambiguous. The REPOSITORY sets (`RepositoryIntrinsics`
 filled and consulted by NOTHING at declaration time; `KeywordOmittedFunction` substituted a hand-written "a declared
 data item wins" precedence, so under `FUNCTION HIGHEST-ALGEBRAIC INTRINSIC` a table named HIGHEST-ALGEBRAIC compiled
 clean and `HIGHEST-ALGEBRAIC(A1)` silently read the table element where §2023:15.43.4 requires +999. **The rule now:**
-`DataBinder.DeclareUserWord(word, UserWordKind)` is THE declaration funnel of a user-defined word, and the screen
+`UserWordDeclarations.DeclareUserWord(word, UserWordKind)` is THE declaration funnel of a user-defined word, and the screen
 lives there — **COBOL1649** at the declaration; a catalogued name the REPOSITORY does NOT identify stays a legal
 user-defined word (SQRT as a table, MOD as an item), and only for those does the data item win the FUNCTION-less
 spelling. Golden `pb65_repository_r5_intrinsic_names`, negatives `pb65-repository-*`.
@@ -883,9 +883,9 @@ user-function-name / prototype-name (a contained program under its container's R
 specifier words (declared after the paragraph, so a specifier written before `FUNCTION ALL INTRINSIC` is caught),
 and the OO words (object-class-, interface-, method- and property-names); `UserWordDeclarationDriftTests` parses
 §2023:8.3.2.2's list and fails on a type neither declared nor exempted with its reason. The membership is ONE function,
-`DataBinder.IsRepositoryIntrinsic`, asked by the screen, `IntrinsicBinder.KeywordOmittedFunction` (and its
+`UserWordDeclarations.IsRepositoryIntrinsic`, asked by the screen, `IntrinsicBinder.KeywordOmittedFunction` (and its
 reserved-name arm) and `SubscriptBinder.IsFunctionBearing`; its intrinsic half,
-`DataBinder.TryIntrinsicOfThisCompilation`, is also what `KeywordOmittedFunction` asks for "is this word an intrinsic
+`UserWordDeclarations.TryIntrinsicOfThisCompilation`, is also what `KeywordOmittedFunction` asks for "is this word an intrinsic
 at all", and a named specifier is stored by its CANONICAL name, so every spelling of one function answers alike. The
 word goes through `CobolWordsMap.Resolve` (GR14 —
 an UNDEFINE'd or SUBSTITUTE'd-away name leaves the ALL list, a SUBSTITUTE literal-5 or EQUATE literal-2 joins it)
@@ -924,7 +924,7 @@ dynamic-length-structure-name, locale-name, mnemonic-name, ordering-name, symbol
 type's names are a table of the symbol table (`ConfigurationNames.cs`, since listing step 6b slice 4,
 docs/rearchitecture/DESIGN-listing.md section 6.7.1), and a reference the binder commits to is identified from the word as written,
 `SymbolTable.Identify(written, class, report: true)`, which records the use through the ONE recorder
-`DataBinder.RecordConfigurationNameUse` (into `OoClassTable.RecordReferenceUse`); a predicate, a declaration's duplicate
+`UserWordDeclarations.RecordConfigurationNameUse` (into `OoClassTable.RecordReferenceUse`); a predicate, a declaration's duplicate
 check or a second read of an already-resolved name asks `DeclaresConfigurationName` or `Identify` with `report: false`, which
 record nothing. The mnemonic-names are the symbol table's too: `Procedure.MnemonicRegistry`'s `TryUse` and `TryPeek` identify them
 the same way. `ConfigurationStep` hands every table down (`SymbolTable.InheritConfigurationNames`; the symbolic characters were

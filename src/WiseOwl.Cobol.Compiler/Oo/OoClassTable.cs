@@ -252,9 +252,9 @@ public sealed class OoClassTable
     /// is no conflict. A METHOD-ID spelled like its CLASS-ID, or a contained program's paragraph spelled like a class
     /// its container's REPOSITORY declares, is therefore legal until the element references that class-name, and then
     /// refused COBOL2692 at whichever of the two comes second, here or at the declaration funnel
-    /// (<c>DataBinder.DeclareUserWord</c>). The names a CONFIGURATION SECTION declares reach a contained element the
+    /// (<c>UserWordDeclarations.DeclareUserWord</c>). The names a CONFIGURATION SECTION declares reach a contained element the
     /// same way (§2023:8.4.6.1), and the data binder records each reference to one here too
-    /// (<c>DataBinder.RecordConfigurationNameUse</c>, kb/Work PB3153). False, recording nothing, when no census holds
+    /// (<c>UserWordDeclarations.RecordConfigurationNameUse</c>, kb/Work PB3153). False, recording nothing, when no census holds
     /// <paramref name="site"/> (a site in no source element, a table no <see cref="Build"/> made).</summary>
     internal bool RecordReferenceUse(Antlr4.Runtime.RuleContext? site, string name, UserWordKind kind)
     {

@@ -1,8 +1,9 @@
-## A numeric literal is split once; a refused exponent no longer crashes the binder; TYPE and SAME AS share their screens; the CLDR builder splits along its concerns
+## A numeric literal is split once; a refused exponent no longer crashes the binder; the VALUE-literal screen and the TYPE and SAME AS composition leave DataBinder; the CLDR builder splits along its concerns
 
 Wave 20262228 group B (kb/Work PB1754's fix lane) landed six of its eleven notes: PB6467, PB6459, PB6430, PB6449,
-PB6469 and PB6424. PB6464, PB6468, PB6466, PB3252 and PB3289 were not started; each is an extraction wave of its own
-(the VALUE-literal screen's move re-sites 28 inventory rows and four stored code reads; PB3252 touches about 200 sites).
+PB6469 and PB6424, and returned SPLIT. Wave 20262237 group A replayed its eight commits onto main d6fd139405 (a clean
+cherry-pick) and extracted the VALUE-literal screen (PB6464) and the TYPE and SAME AS composition (PB6468's second
+cluster) out of `DataBinder.cs`; PB6466, PB3252 and PB3289 stay open (below).
 
 **PB6467 (defect).** Re-probed on the base: `01 X PIC 9(5) VALUE 1.5E99999999999.`, the same VALUE on a
 `PIC +9.99E+99` and on a level-88 were each `internal compiler error ... OverflowException` (exit 70) after COBOL1661 had
