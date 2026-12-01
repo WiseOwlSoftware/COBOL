@@ -1185,7 +1185,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>The other caller of the retake (kb/Work PB3497; <c>KeyedConnector.HeldByAnotherHandle</c>, the OPEN OUTPUT's probe for a
+    /// <summary>The other caller of the retake (kb/Work PB3497; <c>FileConnector.HeldByAnotherHandle</c> over <c>KeyedConnector.KeptGiveBack</c>, the OPEN OUTPUT's probe for a
     /// handle on the file): the kept handle is given back for the instant of the question, another run unit's handle answers
     /// it ('61', §2023:9.1.13.9 GR1e), and the medium refuses the retake's read of the store the give-back left without a file
     /// ('30', §2023:9.1.13.6 GR1). The handle is kept all the same (§2023:14.9.27.4 GR25), so a third run unit meets the record lock the
