@@ -1450,7 +1450,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// configuration section passes down (a container's SPECIAL-NAMES, a class definition's REPOSITORY; kb/Work
     /// PB3154) is inherited, not declared here, and a contained source element may re-declare it as another type
     /// (§2023:8.4.6.1: each element "may use identical user-defined words") — until it also USES it, which
-    /// <see cref="RecordConfigurationNameUse"/> records here (kb/Work PB3153). The constructing driver passes the
+    /// <see cref="UserWordDeclarations.RecordConfigurationNameUse"/> records here (kb/Work PB3153). The constructing driver passes the
     /// element's census from
     /// <see cref="Compiler.Oo.OoClassTable.CensusOf"/>, the object the element's class-name references record into too
     /// (kb/Work PB3132); the default serves a binder no driver made (a TYPE expansion's, a unit test's).</summary>
@@ -1514,8 +1514,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     }
 
     /// <summary>⛔ THE ONE DATA-DESCRIPTION COPY — every clause one entry's description hands to another, for
-    /// all five carriers: <see cref="ExpandType"/> (ISO §2023:13.18.58.4 GR3 / §2023:13.18.57.4 GR1),
-    /// <see cref="ExpandSameAs"/> (§2023:13.18.49.4 GR1), <see cref="CloneItem"/> (§2023:13.18.58.4 GR1 /
+    /// all five carriers: <see cref="TypeExpansion.ExpandType"/> (ISO §2023:13.18.58.4 GR3 / §2023:13.18.57.4 GR1),
+    /// <see cref="TypeExpansion.ExpandSameAs"/> (§2023:13.18.49.4 GR1), <c>TypeExpansion.CloneItem</c> (§2023:13.18.58.4 GR1 /
     /// §2023:13.18.49.4 GR2a — a reproduced SUBORDINATE), and the compiler temporary's root and subtree
     /// (<see cref="CompilerTemps.Create"/> / <see cref="CompilerTemps.CloneNode"/> — §2023:8.4.3.2.4 GR1's "the description,
     /// class, and category of the temporary data item is that specified by the description in the linkage
@@ -4411,7 +4411,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     }
 
     /// <summary>Every item that owns level-66 entries: a record's own, and the groups a TYPE clause applied a
-    /// TYPEDEF with RENAMES clauses to (<see cref="CloneRenamesOnto"/>, kb/Work PB1304). The ONE enumeration the
+    /// TYPEDEF with RENAMES clauses to (<c>TypeExpansion.CloneRenamesOnto</c>, kb/Work PB1304). The ONE enumeration the
     /// RENAMES passes walk, so an alias on a group inside a record is resolved and screened like a record's. A TYPEDEF
     /// template's own aliases (<c>01 U TYPEDEF. … 66 R RENAMES x.</c>) are owned by the template, which is off
     /// <see cref="ForestSlice.Roots"/>: <see cref="ClauseResolutionForest"/> reaches it (kb/Work PB2548).</summary>

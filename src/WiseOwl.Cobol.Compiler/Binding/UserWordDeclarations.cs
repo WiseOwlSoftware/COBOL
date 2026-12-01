@@ -219,7 +219,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// <summary>The membership behind <see cref="IsRepositoryIntrinsic"/>, naming the specifier that makes
     /// <paramref name="word"/> a member: its canonical intrinsic-function-name when a <c>FUNCTION name INTRINSIC</c>
     /// specifier identifies it (§2023:12.3.8.3 SR12), <see cref="AllIntrinsics"/> when only <c>FUNCTION ALL INTRINSIC</c>
-    /// does (SR13), null when neither. <see cref="RepositoryIntrinsics"/> holds each named specifier's CANONICAL
+    /// does (SR13), null when neither. <c>ConfigurationSlice.RepositoryIntrinsics</c> holds each named specifier's CANONICAL
     /// name, so every spelling of one function answers alike.</summary>
     private string? RepositoryIntrinsicSpecifier(FunctionWord word)
     {
