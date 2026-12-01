@@ -19,6 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// rises above its pin: a new consumer of a closed root names its cases. A count below its pin is reported too, so the pin follows the
 /// count down.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ThrowArmRatchetDriftTests
 {
     /// <summary>The pins, measured when PB6169 landed. A file absent here is pinned at zero.</summary>
