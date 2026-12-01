@@ -435,7 +435,7 @@ public sealed class GateLegDriftTests
     }
 
     /// <summary>The committed weights (tests/_shared/test-weights.json, embedded) deal the merge group's matrix evenly:
-    /// the heaviest of the workflow's 8 Windows and 12 Linux shards carries at most 1.10 times the mean (PIPELINE-REVIEW
+    /// the heaviest of the workflow's 8 Windows and 16 Linux shards carries at most 1.10 times the mean (PIPELINE-REVIEW
     /// section 4.2's "1.05 to 1.10x" over the weights), each leg dealt without the one-leg families declared for the
     /// other (kb/Work PB6592). A regenerated file that deals worse is a design question, not a stale weight.</summary>
     [Fact]
@@ -448,7 +448,7 @@ public sealed class GateLegDriftTests
         string[] assemblies = [.. weights.Tenths.Keys.Select(k => k.Assembly).Distinct().Order(StringComparer.Ordinal)];
         Assert.Contains(typeof(GateLegDriftTests).Assembly.GetName().Name!["WiseOwl.Cobol.Tests.".Length..], assemblies);
         OneLegFamilies families = OneLegFamilies.Embedded();
-        foreach (var (leg, count) in new[] { ("Windows", 8), ("Linux", 12) })
+        foreach (var (leg, count) in new[] { ("Windows", 8), ("Linux", 16) })
         {
             var load = new long[count];
             foreach (string assembly in assemblies)
