@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// cycle, nested statement emission, crosses the <c>IStatementSink</c> seam, which every consumer also takes at construction. Before
 /// PB6264 the graph was wired by two mechanisms, 26 settable <c>null!</c> back-references beside the constructors, and only 16 of
 /// them closed a real cycle; one (<c>ConditionRenderer.Calls</c>) was written and never read. This test refuses the second mechanism:
-/// no property under <c>CodeGen</c> is settable and initialized to <c>null!</c>, and no settable property there holds an emitter,
-/// a renderer or the statement seam.
+/// no property under <c>CodeGen</c> that another type can set is initialized to <c>null!</c>, and none holds an emitter, a renderer or
+/// the statement seam.
 /// </summary>
 public sealed class EmitterWiringDriftTests
 {
@@ -28,8 +28,10 @@ public sealed class EmitterWiringDriftTests
                 .Select(p => (Path.GetRelativePath(dir, f).Replace('\\', '/'), p)));
     }
 
+    /// <summary>Whether another type can set the property: a set accessor that is not <c>private</c>. A <c>private set</c> is the type's own
+    /// state (<c>ProgramEmitter.Current</c>, re-created at each unit switch), never a wiring edge.</summary>
     private static bool Settable(PropertyDeclarationSyntax p) =>
-        p.AccessorList?.Accessors.Any(a => a.IsKind(SyntaxKind.SetAccessorDeclaration)) == true;
+        p.AccessorList?.Accessors.Any(a => a.IsKind(SyntaxKind.SetAccessorDeclaration) && !a.Modifiers.Any(SyntaxKind.PrivateKeyword)) == true;
 
     private static string Where(string path, PropertyDeclarationSyntax p) =>
         $"{path}:{p.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {p.Type} {p.Identifier}";
