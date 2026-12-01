@@ -385,7 +385,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// shared Uid would collide the clone's emitted type/profile with the template's), the immutable
     /// <see cref="DataItem.Pic"/> shared, the description fields copied, the <see cref="DataItem.ClrName"/> re-uniquified
     /// in the NEW scope, and — unlike the template — REGISTERED (clones ARE referenceable) unless the copy lands
-    /// inside a type declaration (<see cref="InTypeDeclaration"/>), whose members stay off the name index.
+    /// inside a type declaration (<see cref="DataBinder.InTypeDeclaration"/>), whose members stay off the name index.
     /// ⛔ THE SOURCE IS COMPLETE: a template was completed by <see cref="ExpandTemplate"/> and a SAME AS target's
     /// subtree by <see cref="ExpandSameAs"/> before either is copied, so a source never carries a pending TYPE or
     /// SAME AS reference and a copy never re-expands one — re-expanding per copy is what made cycle detection
@@ -398,7 +398,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// clause — identity (a fresh Uid, a re-uniquified ClrName), the renumbered level, and the
     /// <see cref="DescriptionCopyKind.MemberOnly"/> fields the two ENTRY-copy GR-1s exclude but §2023:13.18.58.4 GR1
     /// reproduces on a subordinate (the name, OCCURS, REDEFINES, a nested TYPE / SAME AS reference, the
-    /// declaration cursor). Every actual clause goes through <see cref="CopyEntryDescription"/>, the ONE copy,
+    /// declaration cursor). Every actual clause goes through <c>DataBinder.CopyEntryDescription</c>, the ONE copy,
     /// so a clause cannot be present in one copier and absent from the other — which is precisely how
     /// GROUP-USAGE, SYNCHRONIZED and ALIGNED were lost from this one (kb/Work PB522). Scope <c>Entry</c>:
     /// only §2023:13.18.57.4 GR1's TYPE SUBJECT excludes alignment; a reproduced subordinate carries its own entry's
@@ -466,7 +466,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// ordinary (optionally OF/IN-qualified) data-name, enforce the §2023:13.18.49.3 syntax rules, then copy its
     /// data description onto <paramref name="item"/> — the subject "as though the data description identified
     /// by data-name-1 had been coded in place of the SAME AS clause" (GR1), via the ONE
-    /// <see cref="CopyEntryDescription"/>/<see cref="CloneItem"/> machinery TYPE expansion uses
+    /// <c>DataBinder.CopyEntryDescription</c>/<see cref="CloneItem"/> machinery TYPE expansion uses
     /// (feedback_one_mechanism_per_job; SAME AS is structurally the TYPE expansion with a DATA-NAME source).
     /// Excluded from the copy per GR1: data-name-1's level-number, name, CONSTANT RECORD, EXTERNAL, GLOBAL,
     /// REDEFINES, and SELECT WHEN (not modeled). Subordinate levels renumber relative to the subject (GR2b/c —
