@@ -335,14 +335,14 @@ public sealed class DataItem
     /// <summary>True once any TYPE clause in the source unit — on a storage item or on a member of another type
     /// declaration — references this TYPE DECLARATION: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any
     /// other definition of the name is subordinate to a type declaration entry for which the type-name is not
-    /// referenced in any TYPE clause in the source unit"). Written by <c>DataBinder.ExpandType</c>, which every TYPE
+    /// referenced in any TYPE clause in the source unit"). Written by <c>TypeExpansion.ExpandType</c>, which every TYPE
     /// clause passes through (kb/Work PB1476).</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the type DECLARATION's references, never a clause of the entry")]
     public bool ReferencedByTypeClause { get; set; }
 
-    /// <summary>The entry a TYPE / SAME AS copy reproduced this subordinate from (<c>DataBinder.CloneItem</c>, and
-    /// <c>DataBinder.CloneRenamesOnto</c> for a level-66 entry of the type), or null for a written entry. Followed to its end it names the WRITTEN definition the copy stands for — the
+    /// <summary>The entry a TYPE / SAME AS copy reproduced this subordinate from (<c>TypeExpansion.CloneItem</c>, and
+    /// <c>TypeExpansion.CloneRenamesOnto</c> for a level-66 entry of the type), or null for a written entry. Followed to its end it names the WRITTEN definition the copy stands for — the
     /// identity ISO §2023:8.4.2.2.1 SR4 asks about ("any other definition of the name"), so a reference to the one
     /// copy of a type member is not made ambiguous by the member's own declaration (kb/Work PB1476).</summary>
     [DescriptionCopy(DescriptionCopyKind.None, "the copy's provenance — identity, written by CloneItem itself")]
@@ -363,7 +363,7 @@ public sealed class DataItem
 
     /// <summary>The entry the PROGRAMMER WROTE that put this item where it is: the item itself when it is no copy,
     /// else the nearest enclosing entry that is no copy — the subject of the TYPE or SAME AS clause whose expansion
-    /// (<c>DataBinder.CloneItem</c>) produced this subordinate (ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1: the clause's
+    /// (<c>TypeExpansion.CloneItem</c>) produced this subordinate (ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1: the clause's
     /// effect is "as though" the description "had been coded in place"). A copy's own <see cref="DeclaredAt"/> is its
     /// template member's, so a fault of PLACEMENT (the section it lands in, the entries that follow it, the record it
     /// joins) born at the reference is positioned at this entry, where the user can edit it, and not at the type
@@ -536,7 +536,7 @@ public sealed class DataItem
     /// is CLONED from that type declaration's subtree by the post-build <c>ExpandTypesPass</c> pass (D17), which
     /// clears this once expanded.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
-        "a reference is expanded in its OWN declaration before anything copies it (DataBinder.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
+        "a reference is expanded in its OWN declaration before anything copies it (TypeExpansion.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
     public string? TypeRefName { get; set; }
 
     /// <summary>The type-name the entry's OWN TYPE clause wrote (ISO §2023:13.18.57), or null — the source fact, which
@@ -549,12 +549,12 @@ public sealed class DataItem
     public string? WrittenTypeName { get; init; }
 
     /// <summary>The <c>SAME AS data-name-1</c> operand as written, its OF/IN qualifiers innermost first (ISO §2023:13.18.49), or
-    /// null. Structurally the TYPE reference with a DATA-NAME source: <c>DataBinder.ExpandSameAs</c> (inside the ONE
+    /// null. Structurally the TYPE reference with a DATA-NAME source: <c>TypeExpansion.ExpandSameAs</c> (inside the ONE
     /// <c>ExpandTypes</c> pass) has the symbol table resolve the target entry (<c>SymbolTable.IdentifyEntryClauseOperand</c>,
     /// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 3") and clones its description in via the
     /// SAME <c>CloneItem</c> machinery (GR1/GR2), then clears this.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
-        "a reference is expanded in its OWN declaration before anything copies it (DataBinder.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
+        "a reference is expanded in its OWN declaration before anything copies it (TypeExpansion.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
     public WrittenDataName? SameAs { get; set; }
 
     /// <summary>After <c>ExpandTypes</c>: the type-name this item (or its containing subtree root) was cloned from —
@@ -920,7 +920,7 @@ public sealed class DataItem
     /// post-build pass routes every reference through the pointer (Phase-4b increment 2). Written by
     /// <c>BindEntry</c> for a written clause and by the one description copy for a TYPE / SAME AS subject whose
     /// type-name-1 / data-name-1 is based; a composed BASED is placement-screened by
-    /// <c>DataBinder.ScreenComposedBased</c> (§2023:13.16.3 SR5/SR13/SR16).</summary>
+    /// <c>TypeExpansion.ScreenComposedBased</c> (§2023:13.16.3 SR5/SR13/SR16).</summary>
     [DescriptionCopy(DescriptionCopyKind.EntryOnly,
         "BASED (§2023:13.18.5) is in NEITHER GR-1 exclusion list (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1; §2023:13.18.58.4 GR3 'All other data description clauses … are assumed by data defined using the type-name'), so a TYPE / SAME AS subject becomes based; §2023:13.18.57.4 GR4 only settles WHICH clause applies when the subject writes its own, and both mean 'based' (kb/Work PB1300). Not onto a compiler temporary: it is storage the pre-op creates and stores, never a template awaiting an address")]
     public bool IsBased { get; set; }
@@ -948,7 +948,7 @@ public sealed class DataItem
 
     /// <summary>The subject of a TYPE clause whose type-name describes a GROUP item — ISO §2023:13.18.57.4 GR2d: "the
     /// subject of the entry is aligned as though it were a level 1 item" (kb/Work PB1569). Set by
-    /// <c>DataBinder.ExpandType</c>, the one place the TYPE clause takes effect.
+    /// <c>TypeExpansion.ExpandType</c>, the one place the TYPE clause takes effect.
     /// <para>The only placement the standard gives a level-1 item that a subordinate does not have is bit alignment:
     /// §2023:8.5.1.6.3 — "a level 1 bit group are at the first bit of a byte", where a same-level successor of a bit item
     /// would otherwise go "at the next bit position in storage". Every other item already starts on a byte, and

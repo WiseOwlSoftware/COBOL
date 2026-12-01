@@ -7987,7 +7987,7 @@ public static class DiagnosticCatalog
     /// GR3: "All other data description clauses … are assumed by data defined using the type-name"), so the
     /// composed entry answers to the BASED placement rules exactly as a written one does. The written arms keep
     /// their own codes; this one names the composition so the user sees WHERE the BASED clause came from.
-    /// <c>DataBinder.ScreenComposedBased</c> is the one site.</summary>
+    /// <c>TypeExpansion.ScreenComposedBased</c> is the one site.</summary>
     public static readonly DiagnosticDescriptor ComposedBasedPlacement = new(
         "COBOL2510", "composed-based-placement", EditionSeverity.Error,
         "A TYPE or SAME AS clause brings a BASED clause (from the description of type-name-1 or data-name-1) into "

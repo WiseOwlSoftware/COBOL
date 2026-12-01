@@ -1471,7 +1471,7 @@ the metadata walk §8.1's edges test uses, recording which outermost types name 
 `tests/WiseOwl.Cobol.Tests.Unit/Architecture/binder-member-readers.json`, which lists every non-private member of
 `DataBinder` and of the six binders carved from it (`ConstantEntryBinder`, `FileControlBinder`, `LinkageBinder`,
 `OoDataBinder`, `ReportSectionBinder`, `SpecialNamesBinder`) and of the services carved from it since
-(`ValueLiteralScreen`) with its readers. A member no other type reads is refused (make
+(`ValueLiteralScreen`, `TypeExpansion`) with its readers. A member no other type reads is refused (make
 it private), and so is a reader the file does not list, so a new reader of a binder's member is a decision written in the
 change that adds it; a stale entry is refused too. A nested type is one member, and a test is not a reader. The landing made
 the fifteen members no other type read private (among them the constant binder's `ConstantScope`, `DeclaredConstant` and `ConstantBindState`, the
@@ -1566,6 +1566,17 @@ entry walk, the condition-name binder, `ReportSectionBinder` and the two VALUE p
 needs a `DataBinder` member for the rule. Reading a literal out of the parse tree (`RawValueOperandText`) and ordering a
 condition-name's values against the collating sequence (`ConditionValueOf`) stay with the entry walk. `ValueLiteralScreen` is
 an owner of `binder-member-readers.json`, so a new reader of the screen is a written decision.
+*`TypeExpansion` (kb/Work PB6468, as built).* `Binding/TypeExpansion.cs`, reached as `DataBinder.Expansion`, owns the
+composition of a data description from another: the TYPE clause (§2023:13.18.57.1) and the SAME AS clause (§2023:13.18.49.1).
+It completes each type declaration as a declaration (`ExpandTemplate`, with its in-progress map that detects the
+§2023:13.18.58.3 SR2 recursion), clones the source's subordinates, condition-names and RENAMES aliases onto a subject
+(`ExpandType`, `ExpandSameAs`, `CloneItem`, `CloneConditionOnto`, `CloneRenamesOnto`) and holds the composed subject to
+the restrictions the two clauses share through one screen each (`CompositionClause`, kb/Work PB6469;
+`ScreenComposedBased`, `ScreenExternalRecordTypes`). It composes over the forest its binder owns, so it takes the binder as
+`LinkageBinder` does; the description copy itself (`CopyEntryDescription`, which the compiler temporaries share), the
+clause-copy wrapper and the late-binding entry points of the description completion stay with the binder, and
+`InTypeDeclaration`, the model predicate a dozen readers ask, stays a static of `DataBinder`. `TypeExpansion` is an owner of
+`binder-member-readers.json`.
 *Seam:* `IBindPass` over its declared views (value slices and fact sets), `ProcedureBindState`'s three shapes, and
 `DataBindResult`; step 1 (PB2296) carries every field named above.
 *Step 10 (PB2360), `OoDataBinder`, as built.* `DataBinder.Oo.cs` is gone. `Binding/OoDataBinder.cs` holds a class unit's

@@ -924,7 +924,7 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   keeps its template's `DeclaredAt`. The table places every data entry by ONE answer, `SymbolTableFinish.WrittenAt`: the entry's
   `DataItem.ReferenceSite` (the entry that wrote the clause), whose position is its own for a written entry; a copy's
   condition-names and index-names stand on the same line. So a copy belongs to the program, the line and the margin of its
-  reference, and the type declaration's lines carry only the declaration's own facts. `DataBinder.CloneRenamesOnto` now records
+  reference, and the type declaration's lines carry only the declaration's own facts. `TypeExpansion.CloneRenamesOnto` now records
   `ClonedFrom` like every other copy, so a level-66 entry of a type is placed the same way.
 - **The program a name belongs to is placed, not carried.** A data map entry's `Program` is the innermost program of the listing
   line its declaration stands on (`ListingLine.Program`), so the snapshot carries no unit and no name is compared.
