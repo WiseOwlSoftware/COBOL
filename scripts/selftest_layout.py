@@ -104,6 +104,7 @@ REMAINING: tuple[str, ...] = (
     "scripts/live_tools.py",
     "scripts/models/kept_liveness_model.py",
     "scripts/models/sequential_journal_model.py",
+    "scripts/one_leg_families.py",
     "scripts/orchestrator/account.py",
     "scripts/orchestrator/cancel_superseded.py",
     "scripts/orchestrator/compact_notes.py",

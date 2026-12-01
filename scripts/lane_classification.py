@@ -408,6 +408,8 @@ CLASSIFICATION = Classification(inert={
        "tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj": "scripts/linux-gate.sh",
        "tests/_shared/SpecClauseText.cs": "scripts/spec/spec_headings.py",
        "tests/_shared/TestRepo.cs": "scripts/spec/drift_rules.py",
+       "tests/_shared/one-leg-families.json": "scripts/one_leg_families.py (its self-test reads the committed declaration; "
+                                              "scripts/test_population.py and shard_weights.py read it, kb/Work PB6592)",
        "tests/doc-facts/code-location-parity-cases.json": "scripts/spec/code_location.py and the code_reads self-test (the "
                                                           "resolver's parity fixture, kb/Work PB5863)",
        "tests/doc-facts/inventory-anchor-kinds.json": "scripts/spec/code_location.py (the document kinds the resolver leaves "
@@ -460,6 +462,8 @@ CLASSIFICATION = Classification(inert={
        "scripts/guard*.sh": "CorpusManifestTests, which LISTS scripts/ for every guard*.sh: a pattern, so a guard script "
                             "added later is the code lane too",
        "scripts/live_tools.py": "imported by scripts/standard_streams.py, scratch_repo.py and test_population.py",
+       "scripts/one_leg_families.py": "imported by scripts/test_population.py (the gate's population check reads the "
+                                      "one-leg families, kb/Work PB6592)",
        "scripts/orchestrator/account.py": "imported by scripts/orchestrator/budget.py",
        "scripts/orchestrator/budget.py": "imported by scripts/arch/r2_cost.py (ArchReviewFleetDriftTests)",
        "scripts/orchestrator/coord.py": "imported by scripts/arch/r2_inputs.py, r2_cost.py and scripts/spec/work.py "
