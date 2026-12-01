@@ -746,25 +746,29 @@ class GateSlots:
                 tickets_ahead = self._tickets_ahead(seq, gate_class)
                 ahead = len(tickets_ahead)
                 cap = self.settings().effective_cap(self.pool)
-                got = self._try_slot(label, cap) if ahead == 0 else None
-                if got is not None:
-                    # ⛔ THE COMMIT ADMISSION (kb/Work PB5697): a free slot is taken only when the host can hold one more
-                    # gate; else it is given back at once and this ticket, still first, waits with the reason said.
-                    admitted = self.admission({k: v for k, v in self._held().items() if k != got[0]})
+                got = None
+                held_now = self._held() if ahead == 0 else {}
+                if ahead == 0 and any(k not in held_now for k in range(cap)):
+                    # ⛔ THE COMMIT ADMISSION (kb/Work PB5697): with a slot free, the host is asked FIRST, and the slot is
+                    # taken only once it can hold one more gate. A refused waiter never touches the slot: taking it and
+                    # giving it back on every poll showed the waiter HOLDING it to any reader in between (another gate
+                    # found the pool full; the PB5697 self-test arm read `held={0: 'C'}` on a CI runner, kb/Work PB5943).
+                    admitted = self.admission(held_now)
                     if admitted.ok:
-                        if refused is not None:
-                            say(f"gate-slot: the host can hold one more gate now ({admitted.why})")
-                        break
-                    _unlock(got[1])
-                    os.close(got[1])
-                    got = None
-                    if refused is None or beat.due():
-                        say(f"gate-slot: waiting for COMMIT, next in line with a slot free (ticket {seq}): "
-                            f"{admitted.why}; the gate takes the slot once the host can hold it (kb/Work PB5697)")
-                        beat.mark()
-                    refused = admitted
-                    time.sleep(self.poll_s)
-                    continue
+                        got = self._try_slot(label, cap)
+                        if got is not None:
+                            if refused is not None:
+                                say(f"gate-slot: the host can hold one more gate now ({admitted.why})")
+                            break
+                        # another holder took the free slot between the look and the take: wait as a full pool does
+                    else:
+                        if refused is None or beat.due():
+                            say(f"gate-slot: waiting for COMMIT, next in line with a slot free (ticket {seq}): "
+                                f"{admitted.why}; the gate takes the slot once the host can hold it (kb/Work PB5697)")
+                            beat.mark()
+                        refused = admitted
+                        time.sleep(self.poll_s)
+                        continue
                 if (ahead, cap) != reported:
                     say(f"gate-slot: waiting, {ahead} ahead (ticket {seq}, cap {cap}, {gate_class}, {self.directory})")
                     reported = (ahead, cap)
@@ -1377,6 +1381,17 @@ def self_test() -> int:
             repo, _ = make_repo("commit")
             slots, room, told = GateSlots.for_repo(repo, 0.05), [False], []
             slots.admission = lambda held: host_resources.Admission(room[0], f"planted: room {room[0]}, {len(held)} held")
+            # kb/Work PB5943: a refused waiter never TAKES the slot, not even for an instant (taking it and giving it back
+            # each poll let a reader see it held: this arm read `held={0: 'C'}` on a CI runner). Count the takes, never
+            # sample the state, so the arm is exact and not a race.
+            takes_refused: list[int] = []
+            real_try_slot = slots._try_slot
+
+            def counting_try_slot(label: str, cap: int):
+                if not room[0]:
+                    takes_refused.append(1)
+                return real_try_slot(label, cap)
+            slots._try_slot = counting_try_slot
             res: list[BaseException | Slot] = []
 
             def waiter() -> None:
@@ -1396,6 +1411,8 @@ def self_test() -> int:
                 _print_pool(st)
             assert "commit admission WAITS" in out.getvalue() and "waits for commit with a slot free" in out.getvalue(), \
                 out.getvalue()
+            time.sleep(0.3)   # about six polls of 0.05 s, every one refused
+            assert not takes_refused, f"a refused waiter took the slot {len(takes_refused)} time(s) while it waited"
             room[0] = True
             t.join(30)
             assert not t.is_alive() and len(res) == 1 and isinstance(res[0], Slot), f"the open admission did not admit: {res}"
