@@ -576,7 +576,8 @@ public sealed class StoreCoherenceTests
 
     /// <summary>2.2.1.13 (finding R2-7): the predicate each connector asks follows the question it answers. The keyed store
     /// writes at every statement, so its connector serializes against ANY other run unit
-    /// (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>) and asks nothing else. The sequential organization asks two
+    /// (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>) and asks nothing else, through the one object its host handle is
+    /// (<c>StoreHandle.Coherent</c>, kb/Work PB6433). The sequential organization asks two
     /// questions: its release (<c>SequentialConnector.ReleaseRecord</c>'s flush) asks about ANY other connector, a reader
     /// as well as a writer, through the ONE read <c>FileConnector.OtherConnectorsMayShare</c> (kb/Work PB670 review R1-1 and PB6161,
     /// which answer no at COBOL-85, where no sibling can be open beside the writer; kb/Work PB1587: §2023:14.9.51.4 GR12 releases the record to the operating environment at the WRITE,
@@ -586,9 +587,9 @@ public sealed class StoreCoherenceTests
     /// Behaviourally: a <c>SHARING WITH NO OTHER</c> sequential writer keeps its record in its input-output area until the
     /// CLOSE, while a <c>SHARING WITH READ ONLY</c> or <c>SHARING WITH ALL OTHER</c> one hands each record over at its
     /// WRITE. The files are counted by the CLASS they declare, so a partial class's second file (the sequential connector's
-    /// commit-control half, <c>SequentialConnector.CommitControl.cs</c>, kb/Work PB3340) is its class's: its kept handle asks
-    /// <see cref="FileLockPosture.AdmitsAnotherRunUnit"/> as the keyed connector's does, and its journal's lock test asks
-    /// <see cref="FileLockPosture.AdmitsAnotherWriter"/> as the shared append stream does.</summary>
+    /// commit-control half, <c>SequentialConnector.CommitControl.cs</c>, kb/Work PB3340) is its class's: its journal's lock test asks
+    /// <see cref="FileLockPosture.AdmitsAnotherWriter"/> as the shared append stream does, while whether a kept handle of either
+    /// organization excludes every other open is asked once, by <c>FileConnector.KeptHandleExcludesEveryOpen</c> (kb/Work PB6525).</summary>
     [Fact]
     public void The_keyed_store_asks_about_any_run_unit_and_the_sequential_release_about_any_other_connector()
     {
@@ -601,7 +602,7 @@ public sealed class StoreCoherenceTests
             .Where(f => Asks(f, "AdmitsAnotherRunUnit")).Select(ClassFile).Distinct().Order(StringComparer.Ordinal).ToList();
         var writer = Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories)
             .Where(f => Asks(f, "AdmitsAnotherWriter")).Select(ClassFile).Distinct().Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["FileConnector.cs", "KeyedConnector.cs", "SequentialConnector.cs"], runUnit);
+        Assert.Equal(["FileConnector.cs", "StoreHandle.cs"], runUnit);
         Assert.Equal(["FileSupport.cs", "SequentialConnector.cs"], writer);
 
         foreach (var (sharing, handedOver) in new[]

@@ -438,14 +438,28 @@ public abstract class FileConnector
     /// (<see cref="TakeRunUnitFileLock"/>).</summary>
     private bool _runUnitLockWasKept;
 
-    /// <summary>⛔ THE OPEN CONNECTOR'S FILE LOCK WHILE ITS FILE IS NOT THERE (DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, review
-    /// finding R1-2): a ROLLBACK removes the file a creation since the last COMMIT made (§2023:14.9.36.4 GR3) while this connector
-    /// stays open, so the column the OPEN published is given back for the removal (<see cref="RunUnitFileLock.Suspend"/>: on a
-    /// host that publishes it through a handle on the file, that handle refuses the removal), and published again when the
-    /// connector's next WRITE creates the file again (<see cref="ResumeRunUnitFileLock"/>).</summary>
-    private protected void SuspendRunUnitFileLock() => _runUnitLock?.Suspend();
+    /// <summary>⛔ THE RUN UNIT'S ROLLBACK REMOVED THE FILE A CREATION SINCE THE LAST COMMIT MADE, AND THIS CONNECTOR STAYED OPEN
+    /// (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at the execution of the last COMMIT statement or the start of the
+    /// run unit"</i>, a state with no file; DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, review finding R1-2): ONE state for every
+    /// organization under commit control (kb/Work PB6525). The connector keeps its open mode on no file; its next WRITE creates the
+    /// file again, as its OPEN did, beginning a new transaction with no file at its start (the organization's
+    /// <c>CreateTheFileAgain</c>), and what a READ, START, REWRITE or DELETE meets meanwhile is the organization's: an absent
+    /// OPTIONAL file's AT END, invalid key and '43'. Set by <see cref="NoteFileRemovedByRollback"/>; cleared by the organization's
+    /// OPEN, CLOSE and successful re-creation.</summary>
+    private protected bool FileRemovedByRollback { get; set; }
 
-    /// <summary>Publish again the column <see cref="SuspendRunUnitFileLock"/> gave back, the file being there again; false when the
+    /// <summary>⛔ THE OPEN CONNECTOR'S FILE LOCK WHILE ITS FILE IS NOT THERE (DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, review
+    /// finding R1-2): the ROLLBACK is about to remove the file under this connector (<see cref="FileRemovedByRollback"/>), so the column
+    /// the OPEN published is given back for the removal (<see cref="RunUnitFileLock.Suspend"/>: on a host that publishes it through a
+    /// handle on the file, that handle refuses the removal), and published again when the connector's next WRITE creates the file
+    /// again (<see cref="ResumeRunUnitFileLock"/>).</summary>
+    private protected void NoteFileRemovedByRollback()
+    {
+        FileRemovedByRollback = true;
+        _runUnitLock?.Suspend();
+    }
+
+    /// <summary>Publish again the column <see cref="NoteFileRemovedByRollback"/> gave back, the file being there again; false when the
     /// host cannot.</summary>
     private protected bool ResumeRunUnitFileLock() => _runUnitLock?.Resume() ?? true;
 
@@ -479,8 +493,20 @@ public abstract class FileConnector
 
     /// <summary>Is the (present) physical file held open by a handle that is not THIS connector's own
     /// (<see cref="HostFile.IsHeldByAnother"/>)? A handle the connector's CLOSE kept (<see cref="HoldsKeptHandle"/>) is its
-    /// own: §2023:9.1.13.9 GR1e speaks of <i>"another file connector"</i>, so a re-OPEN OUTPUT is not refused by it (kb/Work PB3483).</summary>
-    private protected virtual bool HeldByAnotherHandle() => ProbeHeldByAnother();
+    /// own: §2023:9.1.13.9 GR1e speaks of <i>"another file connector"</i>, so a re-OPEN OUTPUT is not refused by it (kb/Work PB3483).
+    /// <para>⛔ ONE RULE FOR EVERY ORGANIZATION THAT KEEPS A HANDLE (kb/Work PB6525): the kept handle's own share mode refuses the probe,
+    /// so it is given back for the instant of the question (<see cref="KeptHandleGiveBack.GiveHandleBack"/>) and, when another
+    /// handle does hold the file, taken again before the OPEN answers '61' (§2023:14.9.27.4 GR25); when none does, it stays away and
+    /// the OPEN takes its own, its end taking the kept one again or letting it go as the organization's OPEN does for any handle it
+    /// replaced.</para></summary>
+    private bool HeldByAnotherHandle()
+    {
+        if (!HoldsKeptHandle || KeptGiveBack() is not { } givenBack) return ProbeHeldByAnother();
+        givenBack.GiveHandleBack(forTheOpen: true);
+        if (!ProbeHeldByAnother()) return false;
+        givenBack.TakeBackAfterTheProbe();
+        return true;
+    }
 
     /// <summary>The host's probe behind <see cref="HeldByAnotherHandle"/>, beside what the connector's CLOSE kept of the
     /// column lock. ⛔ A KEPT FILE LOCK THAT IS ITSELF A HANDLE ON THE FILE (the Windows column holder,
@@ -516,7 +542,7 @@ public abstract class FileConnector
     /// <summary>Whether this (closed) connector still holds a kept handle (<see cref="HoldsKeptHandle"/>) whose share mode
     /// refuses every other open of the file (<see cref="FileShare.None"/>: a CLOSE under SHARING WITH NO OTHER), so that no
     /// other run unit can hold the file while it stands (<see cref="TakeRunUnitFileLock"/>).</summary>
-    private protected virtual bool KeptHandleExcludesEveryOpen => false;
+    private bool KeptHandleExcludesEveryOpen => KeptHandleShare is { } share && !FileLockPosture.AdmitsAnotherRunUnit(share);
 
     /// <summary>⛔ DOES THE HANDLE THIS OPEN IN <paramref name="mode"/> HOLDS STAND OPEN FOR WRITING THOUGH THE MODE IS INPUT
     /// (kb/Work PB3499)? That is an INPUT opener that still owes its transaction's writes (2.2.1.10 in
@@ -562,8 +588,20 @@ public abstract class FileConnector
     internal virtual bool CloseKeepsLocks => false;
 
     /// <summary>Whether this (closed) connector still holds the host handle its CLOSE under commit control kept, the
-    /// §2023:9.1.15 file lock until the COMMIT (only a keyed connector keeps one, kb/Work PB3337).</summary>
-    private protected virtual bool HoldsKeptHandle => false;
+    /// §2023:9.1.15 file lock until the COMMIT (kb/Work PB3337, PB3340).</summary>
+    private protected bool HoldsKeptHandle => KeptHandleShare is not null;
+
+    /// <summary>⛔ THE SHARE MODE OF THE HOST HANDLE THIS (closed) CONNECTOR'S CLOSE UNDER COMMIT CONTROL KEPT, or null while it holds
+    /// none: the ONE fact each organization states about its kept handle (kb/Work PB6525), from which every question the OPEN asks
+    /// of it is answered here (<see cref="HoldsKeptHandle"/>, <see cref="KeptHandleExcludesEveryOpen"/>). A handle the OPEN in
+    /// progress adopted as its own is still the kept one until the OPEN ends.</summary>
+    private protected virtual FileShare? KeptHandleShare => null;
+
+    /// <summary>⛔ THE ORGANIZATION'S GIVE-BACK OF WHAT ITS CLOSE UNDER COMMIT CONTROL KEPT, built but not yet given
+    /// (<see cref="KeptHandleGiveBack"/>, kb/Work PB6525): the kept handle as it stands now and the slot of the kept file lock. Null when
+    /// the connector keeps nothing a give-back reaches. The two questions that give the handle back are asked here, for every
+    /// organization (<see cref="HeldByAnotherHandle"/>, <see cref="GiveBackForRemoval"/>).</summary>
+    private protected virtual KeptHandleGiveBack? KeptGiveBack() => null;
 
     /// <summary>The OPEN has probed <see cref="HostPath"/> and found it <paramref name="presence"/> Present or Absent
     /// (<see cref="OpenOnce"/>, before the file lock and the organization's body): what this connector's CLOSE under commit control
@@ -1210,12 +1248,23 @@ public abstract class FileConnector
     /// <summary>⛔ A DELETE FILE UNDER COMMIT CONTROL GIVES BACK THE HANDLE ITS CLOSE KEPT BEFORE THE FILE IS REMOVED, AND TAKES IT
     /// BACK UNLESS THE REMOVAL LANDS (2.2.2.4, 2.2.2.14; kb/Work PB3492, review finding R1-1): a Windows handle not opened for
     /// deletion blocks the removal, and its share mode the host's probe (<see cref="HeldByAnotherAtDelete"/>). What it gave back is
-    /// the returned <see cref="RemovalGiveBack"/>'s to put back — the handle and, for a keyed file, the transaction's liveness byte
+    /// the returned <see cref="KeptHandleGiveBack"/>'s to put back — the handle and, for a keyed file, the transaction's liveness byte
     /// with it (2.2.1.10), and the Table 19 file lock once suspended — whenever the DELETE FILE does not remove the file: GR15's
     /// '62', GR14's '05', a refused capture or removal ('30', '37'). An unsuccessful DELETE FILE leaves the file and the transaction
     /// on it as they were, so its COMMIT promotes the transaction and no other run unit's dead-owner step reads it as a dead
-    /// one's. Null when the connector kept nothing to give back.</summary>
-    internal virtual RemovalGiveBack? GiveBackForRemoval() => null;
+    /// one's. Null when the connector kept nothing to give back. A give-back the host refuses puts back what it gave before the
+    /// refusal leaves.</summary>
+    internal KeptHandleGiveBack? GiveBackForRemoval()
+    {
+        if (KeptGiveBack() is not { } givenBack) return null;
+        try { givenBack.GiveHandleBack(forTheOpen: false); }
+        catch
+        {
+            givenBack.Dispose();
+            throw;
+        }
+        return givenBack;
+    }
 
     /// <summary>The OPEN attempt after its entry step (<see cref="OpenOnce"/>).</summary>
     private string OpenOnceEntered(FileOpenMode mode, bool ownedWritesAdmitted, out OpenAgain again)
