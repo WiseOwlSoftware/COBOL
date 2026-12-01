@@ -2,21 +2,21 @@
  "rule-id": "1985-SR-VI.5.14.3-2",
  "rule-digest": "404528413dd8",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-224",
+  "pin": "da862307ab1c11e6df09a1b9a02e2a2819b3f3f3",
+  "slice": "1985-c12-pb6465",
   "sources": {
-   "reader": "aa6484067af501a770f0cf1e656244237b0a05020b2ebf52ceb9691dc936915e",
-   "refuter": "4cb51058433e09b56135cfce4d3601e3e5dee9d7ed95fd9cf4ef2f3ec627315f"
+   "reader": "7f2b0d2668a3cc7ed3a895c1745c74530481e9bdcc3c7f44823339db8d7b6e00",
+   "refuter": "12a2ce10cb2a1d2e395a9adcefb92bac31f230d76b04be554a78b961b81a8d20"
   },
   "imported": {
-   "reader": "6b4d919ed0892fb12eedf7c6b5ef1fe8c40c50c32849c6ce507a7b5f9b7f6ad1"
+   "reader": "57d47c6cf955dd7abd43d49adf31af1ee504055dfd543d8a8ff3d5fe9e3aa6f7"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.5.14.3-2",
   "verdict": "PARTIAL",
   "requirement": "At --std 85, when a group entry and a subordinate group or elementary entry both write a USAGE clause, the compiler must accept the pair only when the same usage is specified in both (COMP and COMPUTATIONAL being one usage by SR4) and must refuse every other pair among BINARY, COMPUTATIONAL, DISPLAY, INDEX and PACKED-DECIMAL, at any depth of nesting.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#HandDown; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#HandDown; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage",
   "edition-consulted": [],
   "edition-search": "Read UsageInheritanceWalk/HandDown/UsageInheritanceGroup and ParseUsage; grepped them and UsageInheritancePass.cs for CobolVersion, IsAtLeast, Edition.Is, ConstructRegistry, DialectBehavior, Std: none. Edition.At and Edition.Muted only position and mute the report; Edition.Error is edition-independent (EditionContext.Error). ParseUsage's edition parameter only flags COMP-n vendor spellings under the extension flag and does not change the Usage member.",
   "behaviour-differs-by-edition": "no",
@@ -85,6 +85,5 @@
   "verdict": "CONFORMS",
   "reason": "Reading B: \"the same usage\" is the manner of representation (the USAGE clause specifies the manner in which a data item is represented, 1985 VI.5.14.4 GR2), and this implementation represents COMPUTATIONAL as BINARY (DOC-A.1-208), so a COMPUTATIONAL item under a BINARY group specifies one usage; the text admits both readings, and by CLAUDE.md rule 1's order GnuCOBOL decides: it gives BINARY and COMP one usage.",
   "ref": "kb/Work/PB5683/2026-11-16-ruling-same-usage.md"
- },
- "work": "PB5849"
+ }
 }

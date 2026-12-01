@@ -2,14 +2,14 @@
  "rule-id": "1985-GR-VI.5.12.4-2",
  "rule-digest": "695c01719bec",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-103",
+  "pin": "da862307ab1c11e6df09a1b9a02e2a2819b3f3f3",
+  "slice": "1985-c12-pb6465",
   "sources": {
-   "reader": "df135a2141f6f595b27df3702753a0de19e3c71aa32277a637b05d67d2fcff8f",
-   "refuter": "8e04a85a2f8d90bdb85d2233a95119a128117f326a1233f3e2dfea55f04d6285"
+   "reader": "7f2b0d2668a3cc7ed3a895c1745c74530481e9bdcc3c7f44823339db8d7b6e00",
+   "refuter": "12a2ce10cb2a1d2e395a9adcefb92bac31f230d76b04be554a78b961b81a8d20"
   },
   "imported": {
-   "reader": "4a75e4cdd1b86d5926c99ad8d3b47316b5cf5bb57cef612db6e5132a01525dbe",
+   "reader": "d0a3dc95c3721d565c73465b3f7c266bbf6d2947f421c3e21634f433bf4309d9",
    "refuter": "8fe1524791b8ffa2cec8175759f160c57f36d960dabc883d70533c5fd84dbf70"
   }
  },
@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VI.5.12.4-2",
   "verdict": "CONFORMS",
   "requirement": "At 1985, for any depth of nesting, a SIGN clause written on a subordinate group overrides an enclosing group's SIGN clause for every signed DISPLAY numeric item of that subordinate group (LEADING/TRAILING, with or without SEPARATE), which fixes those items' storage image and size.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritSignWalk; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#WithInheritedSign; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ApplyEffectiveSign; src/WiseOwl.Cobol.Compiler/Binding/Passes/InheritSignClausesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckSignClausesPass.cs#SignedSubordinatesTheClauseReaches",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#InheritSignWalk; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#WithInheritedSign; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveSign; src/WiseOwl.Cobol.Compiler/Binding/Passes/InheritSignClausesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckSignClausesPass.cs#SignedSubordinatesTheClauseReaches",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckSignClausesPass.cs#GateGroupSignSubordinates",
