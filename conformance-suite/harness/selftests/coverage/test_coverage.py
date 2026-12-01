@@ -206,6 +206,73 @@ def case_19_the_check_refuses_a_missing_record_naming_every_test(expect):
     expect("every one of six unrecorded tests is named", all(f"t{n}" in out.getvalue() for n in range(6)), out.getvalue())
 
 
+class _Case:
+    def __init__(self, n):
+        self.test_id = f"t{n}"
+        self.path = "none"
+
+
+def case_20_the_check_names_every_changed_test_and_every_stale_point(expect):
+    """kb/Work PB6566: the changed-test and the stale-point refusals name every test and point, never the first three."""
+    import json
+    import tempfile
+    from pathlib import Path
+    tests = [_Case(n) for n in range(6)]
+    want = {"catalog": "c", "reading": "r", "tests": {c.test_id: "new" for c in tests}}
+    saved = (T.accepted, T.read_record, T.inputs_of, T.INPUTS)
+    with tempfile.TemporaryDirectory() as d:
+        T.INPUTS = Path(d) / "points-inputs.json"
+        T.INPUTS.write_text(json.dumps({"catalog": "c", "reading": "r", "tests": {c.test_id: "old" for c in tests}}),
+                            encoding="utf-8")
+        T.accepted = lambda edition: tests
+        T.inputs_of = lambda cat, digest, ts: want
+        out = io.StringIO()
+        try:
+            T.read_record = lambda edition: {c.test_id: set() for c in tests}
+            with contextlib.redirect_stdout(out):
+                rc = T.check("85")
+            expect("six changed tests are exit 1", rc == 1, f"{rc}")
+            expect("every one of six changed tests is named", all(f"'t{n}'" in out.getvalue() for n in range(6)), out.getvalue())
+            T.INPUTS.write_text(json.dumps(want), encoding="utf-8")
+            T.read_record = lambda edition: {c.test_id: {f"1985-FMT-Z.9.{c.test_id}/planted"} for c in tests}
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = T.check("85")
+            expect("six points the catalog lacks are exit 1", rc == 1, f"{rc}")
+            expect("every one of six stale points is named",
+                   all(f"1985-FMT-Z.9.t{n}/planted" in out.getvalue() for n in range(6)), out.getvalue())
+        finally:
+            T.accepted, T.read_record, T.inputs_of, T.INPUTS = saved
+
+
+def case_21_verify_sees_a_parse_that_changed_under_an_unchanged_test(expect):
+    """kb/Work PB6565: `check` reads the tests' text, never the parse; `verify` re-measures and names every test whose credit
+    the parse changed, the text and the record untouched."""
+    tests = [_Case(n) for n in range(4)]
+    record = {"t0": set(), "t1": set(), "t2": set(), "t3": set()}
+    saved = (T.accepted, T.read_record, T.check, T.measure)
+    T.accepted = lambda edition: tests
+    T.read_record = lambda edition: record
+    T.check = lambda edition: 0
+    try:
+        T.measure = lambda cat, ts, dll, edition: dict(record)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = T.verify("85", None)
+        expect("the same parse is CURRENT, exit 0", rc == 0 and "CURRENT" in out.getvalue(), (rc, out.getvalue()))
+        T.measure = lambda cat, ts, dll, edition: {**record, "t1": {"p1"}, "t3": {"p2"}}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = T.verify("85", None)
+        expect("a parse that credits other points is STALE, exit 1", rc == 1 and "STALE" in out.getvalue(), (rc, out.getvalue()))
+        expect("every test whose credit differs is named, and no other",
+               "['t1', 't3']" in out.getvalue(), out.getvalue())
+        T.check = lambda edition: 1
+        expect("a record check refuses is refused before any parse", T.verify("85", None) == 1)
+    finally:
+        T.accepted, T.read_record, T.check, T.measure = saved
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

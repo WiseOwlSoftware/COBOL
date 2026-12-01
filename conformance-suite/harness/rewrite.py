@@ -17,7 +17,8 @@ which removes it and lets the lint judge the rewritten text.
 
 THE CASES IT REACHES: an unsigned DISPLAY numeric elementary item of `9` positions (a single position cannot be edited
 and stay a digit, so a one-digit item goes through a one-character alphanumeric item: the move of an integer item to an
-alphanumeric one gives its digit, §1985:VI.6.19.4 GR3c, and the output is the old one exactly), declared on one line, as an operand of a DISPLAY; a SUBSCRIPTED reference to such an
+alphanumeric one is legal, §1985:VI.6.19.4 GR3e, and gives its digit, the sign not moved, GR4a, so the output is the old
+one exactly), declared on one line, as an operand of a DISPLAY; a SUBSCRIPTED reference to such an
 item (`CNT (1)`, any subscripts on the one line, a table item of an OCCURS group or its own OCCURS), each distinct
 reference given its own edited item (`CNT-E` for the plain item, `CNT-E1`, `CNT-E2` for its subscripted references); and a
 DISPLAY that spans lines (it ends at a period, or where the next line begins a statement). It NEVER GUESSES: a program of

@@ -103,6 +103,16 @@ def _drain(stream, into: bytearray, cap: int, over: threading.Event, kill) -> No
         into += chunk
 
 
+def _feed(stream, data: bytes) -> None:
+    """Write `data` to a process's standard input and close it; a program that ends (or is ended by the hang guard) or
+    closes its input before reading it all breaks the pipe, which ends the write."""
+    try:
+        stream.write(data)
+        stream.close()
+    except OSError:
+        pass
+
+
 def execute(argv: tuple[str, ...], work: Path, environment: dict[str, str], timeout: float,
             stdin: bytes | None = None) -> Step:
     """Run one process in `work` under the hang guard, with `stdin` as its standard input (a test's declared input, §3.1),
@@ -115,16 +125,14 @@ def execute(argv: tuple[str, ...], work: Path, environment: dict[str, str], time
     except OSError as e:
         return Step(None, error=f"{argv[0]}: {e.strerror or e}")
     out, err, over = bytearray(), bytearray(), threading.Event()
-    readers = [threading.Thread(target=_drain, args=(proc.stdout, out, OUTPUT_LIMIT, over, proc.kill), daemon=True),
-               threading.Thread(target=_drain, args=(proc.stderr, err, OUTPUT_LIMIT, over, proc.kill), daemon=True)]
-    for r in readers:
-        r.start()
+    pumps = [threading.Thread(target=_drain, args=(proc.stdout, out, OUTPUT_LIMIT, over, proc.kill), daemon=True),
+             threading.Thread(target=_drain, args=(proc.stderr, err, OUTPUT_LIMIT, over, proc.kill), daemon=True)]
     if stdin is not None:
-        try:
-            proc.stdin.write(stdin)
-            proc.stdin.close()
-        except OSError:
-            pass  # the program ended or closed its input before reading it all
+        # Fed from a thread of its own, as the output is drained: a program that never reads an input larger than the
+        # pipe's buffer would block a write on this thread before the hang guard below is reached (kb/Work PB6562 R1-2).
+        pumps.append(threading.Thread(target=_feed, args=(proc.stdin, stdin), daemon=True))
+    for r in pumps:
+        r.start()
     timed_out = False
     try:
         proc.wait(timeout=timeout)
@@ -132,7 +140,7 @@ def execute(argv: tuple[str, ...], work: Path, environment: dict[str, str], time
         timed_out = True
         proc.kill()
         proc.wait()
-    for r in readers:
+    for r in pumps:
         r.join()
     if over.is_set():
         return Step(None, bytes(out), bytes(err), overflowed=True)
@@ -780,6 +788,9 @@ def self_test() -> int:
         "flag-crash": (["crash"], None, _entry("flag-crash", c, "flag", line=4, control="control")),
         "weak-control": (["refuse"], "x\n", _entry("weak-control", c)),
         "flag-na": (["diag 4"], None, _entry("flag-na", c, "flag", line=4, control="weak-control")),
+        # A run that prints without end is ended at OUTPUT_LIMIT, NO VERDICT: under the default guard, so the verdict
+        # never depends on how fast the host pushes 64 MiB through the pipe (kb/Work PB6562 review R1-1).
+        "run-floods": (["run run-flood"], "x\n", _entry("run-floods", c)),
     }
     # The hang arms run as a suite of their own, under a short hang guard: a stub that sleeps far beyond the guard is
     # NO VERDICT however loaded the host is. Every other arm runs under the default guard (HANG_GUARD), so no verdict
@@ -787,7 +798,9 @@ def self_test() -> int:
     hang_tests: dict[str, tuple[list[str], str | None, dict[str, Any]]] = {
         "hangs": (["hang"], "x\n", _entry("hangs", c)),
         "run-hangs": (["run run-hang"], "x\n", _entry("run-hangs", c)),
-        "run-floods": (["run run-flood"], "x\n", _entry("run-floods", c)),
+        # A declared input larger than any pipe's buffer, which the program never reads: the guard still fires, the
+        # write that feeds it never holding the harness (kb/Work PB6562 review R1-2).
+        "run-hangs-fed": (["run run-hang"], "x\n", _entry("run-hangs-fed", c, stdin="big.in")),
     }
     expected = {
         "passes": PASS, "differs": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
@@ -796,7 +809,7 @@ def self_test() -> int:
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": FAIL, "flag-copybook": FAIL, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
-        "weak-control": FAIL, "flag-na": NOT_APPLICABLE,
+        "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT,
     }
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
@@ -811,6 +824,7 @@ def self_test() -> int:
                 (folder / f"{test_id}.out").write_text(out, encoding="utf-8", newline="\n")
         (root / "cases" / c / "DATA1.dat").write_text("data\n", encoding="utf-8", newline="\n")
         (root / "cases" / c / "fed.in").write_text("L1\nL2\n", encoding="utf-8", newline="\n")
+        (root / "cases" / c / "big.in").write_bytes(b"x" * (4 * 1024 * 1024))
         (root / "cases" / c / "of-pass.exp").write_text("A\nB\n", encoding="utf-8", newline="\n")
         (root / "cases" / c / "LIB1").mkdir()
         (root / "cases" / c / "LIB1" / "TEXT1.cpy").write_text("       01  X PIC X.\n", encoding="utf-8", newline="\n")
@@ -854,6 +868,8 @@ def self_test() -> int:
         reasons = {t["id"]: t["reason"] for t in doc.get("tests", []) if t["edition"] == "85"}
         check("arm: a FAIL names the line that differs", "at line 1: expected 'GOODBYE', got 'HELLO'"
               in reasons.get("differs", ""), reasons.get("differs"))
+        check("arm: a run that floods its output is ended at the limit, the reason naming it",
+              "wrote more than 64 MiB (a runaway)" in reasons.get("run-floods", ""), reasons.get("run-floods"))
         check("arm: a declared output file that differs FAILs naming the file and the line",
               "the output file R.DAT differs from cases/1.1.1-Rule/of-pass.exp at line 2: expected 'B', got 'C'"
               in reasons.get("of-differs", ""), reasons.get("of-differs"))
@@ -889,7 +905,7 @@ def self_test() -> int:
                                       "--hang-guard", "3"]))
         hung = {t["id"]: (t["verdict"], t["reason"]) for t in doc.get("tests", [])}
         for test_id in hang_tests:
-            why = "wrote more than 64 MiB (a runaway)" if test_id == "run-floods" else "exceeded the hang guard (3 s)"
+            why = "exceeded the hang guard (3 s)"
             check(f"arm: {test_id} is {NO_VERDICT} ({why})", hung.get(test_id, ("", ""))[0] == NO_VERDICT
                   and why in hung[test_id][1], hung.get(test_id))
         # --keep: the working directory holds the staged source under the adapter's name limit (12 here). The run's
