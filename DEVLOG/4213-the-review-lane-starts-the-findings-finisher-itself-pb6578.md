@@ -1,4 +1,4 @@
-## The review lane starts the findings finisher itself (PB6578)
+## Entry 4213 — 2026-11-30 23:10 PST — The review lane starts the findings finisher itself (PB6578)
 
 The owner said on 2026-11-30 that a review and merge should not take 1-2 hours each. Over 109 landings since 2026-11-28,
 DONE to review CLEAN had a median of 22 minutes and a p90 of 215 (worst 2,104). A review that stamped FINDINGS waited for
@@ -63,3 +63,4 @@ lane's `findings_file` (`lane_findings_file`) and the planner's `findings_answer
 waiting line names the wave or the lane. One transcript scan per survey (`group_agents_reader`, only transcripts that
 acted in the last 30 minutes). Tests: test_tick case_005c (five agent states, the `since` bound, another group's agent;
 RED with the wave arm removed), test_planner case_234 (lane, wave, none).
+
