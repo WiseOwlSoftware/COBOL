@@ -132,7 +132,7 @@ internal sealed class PagedFile
         get
         {
             var pages = new SortedSet<uint>();
-            var free = new BTree(this, KeyOrders.Ordinal, _meta.FreeRoot);
+            var free = new PagedTree(this, KeyOrders.Ordinal, _meta.FreeRoot);
             if (free.First(out var cursor) != StoreStatus.Ok) throw new IOException("the FREE tree reads torn");
             while (cursor.HasCurrent)
             {
@@ -424,7 +424,7 @@ internal sealed class PagedFile
             && PromoteAt(_meta, 0, Claim(), null) != StoreStatus.Ok)
             return StoreStatus.PermanentError;
         var ledger = _ledger.Clone();
-        var free = new BTree(this, KeyOrders.Ordinal, _meta.FreeRoot);
+        var free = new PagedTree(this, KeyOrders.Ordinal, _meta.FreeRoot);
         if (Reserve(bound, ledger, free, _meta.PageCount, BoundaryAt.Reservation, out var reservation) is var reserved && reserved != StoreStatus.Ok)
             return reserved;
         ulong claim = Claim();
@@ -480,10 +480,9 @@ internal sealed class PagedFile
     public PageCheck Read(PagePointer pointer, Span<byte> page)
     {
         if (pointer.IsNone) throw new ArgumentException("no page", nameof(pointer));
-        if (_cache.Get(pointer.Page) is { } cached && PageHeader.Decode(cached) is var head
-            && head.Self == pointer.Page && head.Generation == pointer.Generation)
+        if (Cached(pointer) is { } cached)
         {
-            cached.CopyTo(page);
+            cached.Bytes.CopyTo(page);
             return PageCheck.Whole;
         }
         if (!TryReadRaw(pointer.Page, page)) return PageCheck.Unreadable;
@@ -491,6 +490,34 @@ internal sealed class PagedFile
         if (check == PageCheck.Whole) _cache.Put(pointer.Page, page[..PageHeader.PageSize].ToArray());
         return check;
     }
+
+    /// <summary>⛔ Read a TREE NODE through a stamped pointer (2.2.1.6 R3; kb/Work PB6551): what <see cref="Read"/> would
+    /// answer, and on <see cref="PageCheck.Whole"/> the node the page decodes to (<see cref="BTreeNodeCodec.Decode"/>; null
+    /// for a body that is not a node: damage). The node is decoded once per cached page and generation and served from the
+    /// page cache after that, so a walk over cached pages allocates nothing; it carries <paramref name="pointer"/> as its
+    /// page and is never changed (an edit copies it, <see cref="BTreeNode"/>).</summary>
+    public PageCheck ReadNode(PagePointer pointer, out BTreeNode? node)
+    {
+        if (pointer.IsNone) throw new ArgumentException("no page", nameof(pointer));
+        if (Cached(pointer) is { } cached)
+        {
+            node = cached.Node ??= BTreeNodeCodec.Decode(cached.Bytes, pointer);
+            return PageCheck.Whole;
+        }
+        node = null;
+        var page = new byte[PageHeader.PageSize];
+        if (!TryReadRaw(pointer.Page, page)) return PageCheck.Unreadable;
+        var check = PageHeader.Check(page, pointer.Page, pointer.Generation);
+        if (check != PageCheck.Whole) return check;
+        node = _cache.Put(pointer.Page, page).Node = BTreeNodeCodec.Decode(page, pointer);
+        return check;
+    }
+
+    /// <summary>The cached page <paramref name="pointer"/> stamps: held under its own <c>self</c> and generation (verified
+    /// when it entered), or null.</summary>
+    private CachedPage? Cached(PagePointer pointer) =>
+        _cache.Get(pointer.Page) is { } cached && PageHeader.Decode(cached.Bytes) is var head
+            && head.Self == pointer.Page && head.Generation == pointer.Generation ? cached : null;
 
     /// <summary>Forget every cached page (2.2.1.7's drop when page 2 is adopted from another run unit; the cold-cache
     /// seam of 2.2.1.11's witnesses).</summary>
@@ -678,7 +705,7 @@ internal sealed class PagedFile
         moved.RemoveWhere(p => p < MetaPage.MetaPages || p >= promoted.PageCount || own.Contains(p));
         var ledger = new Ledger(this);
         foreach (var p in ownPages) ledger.Set(p.Page, p.Generation, LedgerState.Freed);
-        var free = new BTree(this, KeyOrders.Ordinal, promoted.FreeRoot);
+        var free = new PagedTree(this, KeyOrders.Ordinal, promoted.FreeRoot);
         foreach (uint p in moved)
             if (free.Put(KeyOrders.PageKey(p), []) != StoreStatus.Ok) return StoreStatus.PermanentError;
         // A promotion has no '24', and its claim is already taken: it is refused ('30') only if it WRITES a page past the
