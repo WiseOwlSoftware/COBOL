@@ -1752,8 +1752,11 @@ target:
   END-…) is no terminator. It carries no edition logic: edition diagnosis lives in the
   `VersionConformancePass` (§3.2), and the recogniser call (`CobolErrorStrategy.cs:113`) is gone with the
   recogniser. It hosts the token-keyed vendor JSON/XML→COBOL0313 hint (§3.4), and the two §3.11 arms.
-- The `[code] message` construction (`CobolErrorStrategy.cs:93-95`) is retargeted to build a structured
-  `Diagnostic` (descriptor + span) rather than a pre-formatted string, so downstream layers keep structure.
+- ⛔ **The report travels typed** (kb/Work PB6461): `ParseErrorDiagnoses.BuildMessage` returns a `ParseError` (code,
+  message), and `CobolParserCoreBase.NotifyParseError` counts it and hands it to an `IParseErrorSink` (`CobolErrorListener`)
+  as it is; no `[code] message` string is written or parsed back. The hints and their arms live in `ParseErrorDiagnoses`
+  (an ordered `Arms` table, `HintRank`), the recovery's left-statement records in `RecoveryLedger`, the re-simulation in
+  `ResimulationWalk` and the fault's facts in `OffendingPosition` (DESIGN-architecture-review §8.3 (11)).
 - ⛔ **A parenthesized group is atomic to recovery** (kb/Work PB2152; ISO §2023:8.3.5 SR4, parentheses only in balanced
   pairs). `CobolErrorStrategy.ConsumeUntil` consumes a group it meets while resynchronizing WHOLE, through its
   balancing ')' of any of the three paren twins (stopping early at the separator period or end of file), and
@@ -2226,7 +2229,7 @@ joined the table the same way, which is the table doing its job: a tenth format 
   IDENTIFIER`, so the set holds the IDENTIFIER the predicate guards and FOO looks taken), an omitted operand leaves
   only the operand's tokens (`SEGMENT-LIMIT IS .`), and a literal of the wrong category stands where other literals
   are taken (`SET IX TO "A"`); each drew the bare COBOL0001. Two pieces close it, neither a table. (1) **A walk whose
-  every closure evaluates its predicates** (`CobolErrorStrategy.ResimulationWalk.AdmittedAt`): the same simulation as
+  every closure evaluates its predicates** (`ResimulationWalk.AdmittedAt`): the same simulation as
   the 0g walk, re-run from the parser's state (or, carried forward, from the start of the construct closed early)
   with `collectPredicates` on, each closure's predicates evaluated at the token it precedes, as ANTLR's full-context
   prediction evaluates a decision's (`PredTransition` seeks the input to `startIndex`). The blind walk kept paths a
@@ -2498,7 +2501,7 @@ closes before ON, and the report stood at ON after a complete statement, where a
 period may be missing"), while inside an open IF the same block drew COBOL2072 naming ADD. So where the parser
 stands at the reported token, and the construct it completed just before it can, re-simulated in full context from
 its own start, take that token, the report moves to the token where that re-simulation dies and is read with the walk
-there (`CobolErrorStrategy.OffendingPosition.CarryForward`): every Table 12 phrase family now draws the same one diagnostic at
+there (`OffendingPosition.CarryForward`): every Table 12 phrase family now draws the same one diagnostic at
 depth 0 and nested, the empty block COBOL2072 naming its statement and a failing statement the lone statement's
 COBOL0001. A re-simulation that reaches the separator period without dying, or a token the closed construct cannot
 take (`STOP RUN` then a paragraph name), leaves the report where it stands; so does a prediction refused by a semantic
@@ -2601,7 +2604,7 @@ has always compiled; recorded here and in the `.g4` rather than inherited silent
 `NOT AT END` arm a shared SEARCH rule once carried leaked into BOTH formats — and
 `searchAllStatement` carries exactly ONE `searchAllWhenClause` (Format 2's ellipsis is on the `[ AND … ]`
 bracket) and no KEY phrase (the home-grown `searchAllKeyPhrase` was read by no binder). The complement is a syntax
-error that `CobolErrorStrategy.SearchFormatShapeMessage` re-codes as COBOL2269 from the parser state
+error that `ParseErrorDiagnoses.SearchFormatShapeMessage` re-codes as COBOL2269 from the parser state
 (CONTROL_FLOW_DESIGN D18). **NEXT SENTENCE stays a `statement` alternative** so that `statementBlock`
 spells the printed `{ statement | NEXT SENTENCE }` braces; its POSITION is decided in the binder funnel
 (`StatementBinder.IsNextSentenceArm`), because narrowing it in the grammar would re-parse the illegal
@@ -2612,7 +2615,7 @@ spells the printed `{ statement | NEXT SENTENCE }` braces; its POSITION is decid
 §2023:14.9.39.2) and WRITE Format 1 (`ADVANCING`, §2023:14.9.51.2). A mnemonic-name is a WORD (§2023:8.3.2.2.16): it has no data
 description to subscript or reference-modify, and no §2023:8.4.2.2.2 format qualifies one. So wherever the grammar CAN
 tell the slot from an identifier it spells it `cobolWord` — `acceptSource`'s mnemonic arm, `displayUpon`,
-`setSwitchPhrase` — and the suffix is a syntax error that `CobolErrorStrategy.MnemonicSuffixMessage` re-codes as
+`setSwitchPhrase` — and the suffix is a syntax error that `ParseErrorDiagnoses.MnemonicSuffixMessage` re-codes as
 COBOL2269 from the parser state (the just-completed slot context for ACCEPT/DISPLAY; the SET statement whose
 suffixed list ends at `TO ON|OFF` for Format 3). WRITE's slot shares identifier-2's `dataReference`, so only the
 SPECIAL-NAMES registry tells them apart: `SequentialIoBinder.MnemonicOperand` asks the registry about the
@@ -3063,7 +3066,7 @@ unpositioned `ACCEPT screen-name-1 ON EXCEPTION …` a parse error where COBOL17
 be claimed, the presumed reading must become a parse-time screen-name test, scoped per program.
 One consequence for error recovery: an owner's `conditionalPhrases` is entered, and so added to the tree, even when no
 phrase is written, so a hint that asks which construct ENDED just before the offending token descends through
-`CobolErrorStrategy.LastWrittenRuleChild` (ACCEPT … FROM / DISPLAY … UPON's mnemonic suffix, SEARCH ALL's second WHEN),
+`ParseTreeTail.LastWrittenRuleChild` (ACCEPT … FROM / DISPLAY … UPON's mnemonic suffix, SEARCH ALL's second WHEN),
 while `UnownedPhraseMessage` keeps `LastRuleChild`, because the empty loop is the ended statement it looks for.
 
 **Why a context-dependent predicate, and why the loop lives in the shared rule.** The predicate reads `$ctx`, so ANTLR
