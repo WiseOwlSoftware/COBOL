@@ -326,7 +326,7 @@ public sealed class SortMergeStatementEcTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = dialectLevel };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialectLevel };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             cs = new CSharpEmitter().EmitBound(new BinderDriver().Bind(tree!, new EditionContext(dialectLevel), frontend.Directives), "DRIFTPROBE");
