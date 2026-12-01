@@ -179,11 +179,12 @@ internal sealed class VersionConformancePass
     /// <summary>⛔ THE ONE REPORT OF A RESERVED WORD WRITTEN AS A USER-DEFINED WORD OR A SYSTEM-NAME (§2023:8.9; COBOL0901): the code, the severity (the
     /// word's own reservation interval through the one edition policy) and the clause, whichever stage found the word — a tree walk's word
     /// (<c>ParseArm.FlagReservedUserWord</c>) or a COPY statement's name (<see cref="FlagCopyNameReservedWords"/>). The caller has asked
-    /// <see cref="ReservedWordSet.RejectsAt"/> and the once-per-word question, and owns the sentence.</summary>
+    /// <see cref="ReservedWordSet.RejectsAt"/> and the once-per-word question, and owns the sentence; the Citation is the edition's one
+    /// citation of the prohibition, <see cref="EditionInfo.ReservedWordProhibitionRule"/>, which the sentence prints too (kb/Work PB6423).</summary>
     private void ReportReservedWord(ReservedWordSet reserved, string word, string message) =>
         _sink.Report(new EditionDiagnostic(EditionCodes.ReservedWord,
             EditionSeverityPolicy.For(reserved.UserWordVerdictAt(word, _edition.Year), _edition),
-            "edition-reserved-word", message, "", _edition.CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.9")));
+            "edition-reserved-word", message, "", _edition.ReservedWordProhibitionRule));
 
     private void WalkProgram(BoundProgram? prog)
     {
