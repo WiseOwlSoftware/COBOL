@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// ⛔ THE COMPILER HALF OF COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half";
@@ -51,7 +53,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
                 using (w.Block($"if (__file == {FileKeyExpr(file)})"))
                 {
                     seqIo.EmitStoreFileStatus(file);
-                    w.Line($"return {(file.FileStatusName is not null ? "true" : "false")};");
+                    w.Line($"return {(file.FileStatusOperand is not null ? "true" : "false")};");
                 }
             w.Line("return false;");
         }
@@ -91,7 +93,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     /// (EC-I-O, file) checking), and for another element's file the condition under the checking a directive naming no
     /// file (or, for a container's GLOBAL file this element can name, a directive naming it) enabled, else DOC-A.1-103's
     /// termination when no declarative ran and no element gives it a FILE STATUS item —
-    /// with §2023:14.6.13.1.3 item 8's unconditional ROLLBACK where checking for the condition is not enabled, after the
+    /// with §2023:14.6.13.1.3 GR8's unconditional ROLLBACK where checking for the condition is not enabled, after the
     /// declarative and before any transfer (the one rule, <c>SequentialIoEmitter.Item8Applies</c>). The executing
     /// element's format 1 USE procedures apply to another element's refused file as they do to any input-output
     /// statement's file, with or without checking (§2023:14.9.49.4 GR4, GR6 a)-e)): the file-name tier when the element names
@@ -102,7 +104,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         var w = ctx.Writer;
         string verb = n.IsCommit ? "COMMIT" : "ROLLBACK";
         string refused = $"__refused{ctx.Names.NextEc()}";
-        w.Line($"string? {refused} = {(n.IsCommit ? RuntimeApi.Commit() : RuntimeApi.Rollback())};   // ISO {(n.IsCommit ? "§2023:14.9.7" : "§2023:14.9.36")}");
+        w.Line($"string? {refused} = {(n.IsCommit ? RuntimeApi.Commit() : RuntimeApi.Rollback())};   // {EditionInfo.Designated((n.IsCommit ? "§2023:14.9.7" : "§2023:14.9.36"))}");
         using (w.Block($"if ({refused} is not null)"))
         {
             bool first = true;

@@ -187,20 +187,48 @@ def lane_why(lead: str, lane: dict) -> str:
         f"{n['id']} waits on {', '.join(n['waiting_on'])}" for n in lane["notes"][:4]) + ")"
 
 
-def campaign_choice(lanes: dict[str, dict], history: list[dict], named_reason: str | None) -> dict[str, str]:
+#: THE OPERATOR'S CAMPAIGN-ONLY STEER (kb/Work PB6570): while `<coord>/campaign-only.json` exists, every wave-type choice
+#: is the campaign's, never the fix lane's: no fix-lane wave runs between campaign waves, and a campaign with no ready
+#: note IDLES (the landing and review lanes still tick) instead of starting other work. An owner priority order freezes
+#: all other work; the alternation gave the campaign every other wave. `steer.ps1 -CampaignOnly <reason>` writes it and
+#: `steer.ps1 -EndCampaignOnly` removes it; the supervisor reads it at every choice, so neither needs a restart.
+CAMPAIGN_ONLY = "campaign-only.json"
+
+
+def campaign_only(cdir: pathlib.Path) -> dict | None:
+    """The operator's campaign-only steer ({reason, set_at}), or None when the file is absent. A file that does not
+    read as a JSON object with a reason FAILS LOUDLY: guessing either way would run work the owner froze, or freeze work
+    silently."""
+    path = cdir / CAMPAIGN_ONLY
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return None
+    steer = json.loads(text)
+    if not isinstance(steer, dict) or not steer.get("reason"):
+        raise ValueError(f"{path}: a campaign-only steer is a JSON object with a `reason` (steer.ps1 -CampaignOnly)")
+    return steer
+
+
+def campaign_choice(lanes: dict[str, dict], history: list[dict], named_reason: str | None,
+                    only: dict | None = None) -> dict[str, str]:
     """The campaign rule: the lane a wave-type unit runs. `named_reason` is the handoff's reason when the last handoff
     named the wave, else None; the alternation is the supervisor's rule, not the model's (kb/Work PB2522), so the
-    handoff's reason is kept in the log and decides nothing."""
+    handoff's reason is kept in the log and decides nothing. With the operator's campaign-only steer (`only`), no
+    fix-lane wave runs: campaign waves follow one another, and with no ready lead the loop idles (kb/Work PB6570)."""
     named = "" if named_reason is None else f"named by the last handoff: {named_reason}; "
     states = [lane["state"] for lane in lanes.values()]
     ready = [lead for lead, lane in lanes.items() if lane["state"] == "ready"]
     if not ready:
         overall = ("waiting" if "waiting" in states else "landed" if all(s == "landed" for s in states)
                    else "unknown")
-        return {"unit": "wave", "reason": named + "; ".join(lane_why(k, v) for k, v in lanes.items()),
-                "campaign": overall}
+        why = "; ".join(lane_why(k, v) for k, v in lanes.items())
+        if only is not None:
+            return {"unit": "idle", "reason": named + why + f"; campaign only ({only['reason']}): no fix-lane wave",
+                    "campaign": overall}
+        return {"unit": "wave", "reason": named + why, "campaign": overall}
     wave_types = [r for r in history if r.get("unit") in WAVE_TYPES]
-    if wave_types and wave_types[-1].get("unit") == "campaign":
+    if only is None and wave_types and wave_types[-1].get("unit") == "campaign":
         return {"unit": "wave", "reason": named + f"a fix-lane wave between campaign waves ({', '.join(ready)} ready)",
                 "campaign": "between"}
     # Round-robin: the ready lead whose own last campaign unit is oldest (never run = oldest), ties in -Cluster order.
@@ -286,13 +314,19 @@ def choose(handoff: dict | None, cdir: pathlib.Path, repo: pathlib.Path, now: dt
         return {"unit": "owner-question", "reason": "the last handoff asks the owner"}
     else:
         choice = base_choice(h, cdir, repo, last_failed, last_started)
+    only = campaign_only(cdir)
     if not clusters:
+        if only is not None and choice["unit"] in WAVE_TYPES and not choice.get("operator"):
+            # kb/Work PB6570: the steer froze the fix lane and no campaign lane runs (none named, or each landed): idle,
+            # and say how to end it, rather than start the work the owner froze.
+            return {"unit": "idle", "reason": f"campaign only ({only['reason']}) and no campaign lane runs: end it with "
+                                              "steer.ps1 -EndCampaignOnly, or restart the loop with -Cluster"}
         return choice
     lanes = lane_states(clusters, work_dir)
     if choice["unit"] in WAVE_TYPES and not choice.get("operator"):
         # The handoff named THIS wave only when its next_unit is wave-type.
         named = h.get("next_unit_reason", "") if h.get("next_unit") in WAVE_TYPES else None
-        choice = campaign_choice(lanes, history, named)
+        choice = campaign_choice(lanes, history, named, only)
     choice["campaigns"] = {lead: lane["state"] for lead, lane in lanes.items()}
     choice["starved"] = starved(lanes, history, now)
     return choice

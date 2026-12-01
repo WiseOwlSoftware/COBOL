@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
@@ -40,7 +40,7 @@ public sealed class CsNameReservationDriftTests
 
     /// <summary>Members of the two generated classes that carry NO COBOL-named member, so nothing can collide with
     /// them: the <c>__CobolModule</c> registrar's <c>EnsureRegistered</c> and <c>Register</c>, and the entry class <c>Program</c>'s <c>Main</c>
-    /// (<c>ProgramEmitter.EmitEntryWrapper</c>).</summary>
+    /// (<c>ModuleRegistrarEmitter.EmitEntryWrapper</c>).</summary>
     private static readonly HashSet<string> MembersOfClassesWithoutDataMembers = new(StringComparer.Ordinal)
     {
         "Main", "Register", "EnsureRegistered",
@@ -102,7 +102,9 @@ public sealed class CsNameReservationDriftTests
     [Fact]
     public void EveryICobolProgramMember_IsReservedInTheProgramClass()
     {
-        var missing = typeof(ICobolProgram).GetMethods().Select(m => m.Name)
+        // A property's accessors are its METHODS to reflection, but the name the class scope holds is the property's own.
+        var missing = typeof(ICobolProgram).GetMethods().Where(m => !m.IsSpecialName).Select(m => m.Name)
+            .Concat(typeof(ICobolProgram).GetProperties().Select(p => p.Name))
             .Where(n => !CsNames.ProgramClassMembers.Contains(n)).Distinct().ToList();
         Assert.True(missing.Count == 0,
             "a program class implements ICobolProgram, but CsNames.ProgramClassMembers does not reserve: "

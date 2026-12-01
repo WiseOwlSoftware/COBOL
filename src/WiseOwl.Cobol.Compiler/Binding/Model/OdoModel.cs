@@ -2,27 +2,28 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>ONE data-name-2 of an OCCURS KEY phrase (ISO §2023:13.18.38) together with the direction word that governs
-/// it: the key's name, its IN/OF qualifiers AS WRITTEN (innermost first), and the direction.
+/// it: the key's name and its IN/OF qualifiers AS WRITTEN (innermost first, a <see cref="WrittenDataName"/> only the symbol table
+/// resolves: docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 3"), and the direction.
 /// <para>⛔ THE QUALIFIERS ARE PART OF THE KEY (kb/Work PB1018). §2023:13.18.38.3 SR3 confines data-name-2 to "the entry
 /// containing the OCCURS clause or an entry subordinate to" it, but it does not make the name unique there: a table
 /// element <c>E</c> holding <c>A.K</c> and <c>B.K</c> must write <c>KEY IS K OF B</c>, and §2023:8.4.2.2.3 SR1 makes that
 /// qualification the ONLY thing that says which K is the key. This record used to carry the bare name with a
 /// comment claiming the qualifier chain "adds nothing", and the lookup took the FIRST K under the table — so a
 /// legal <c>SEARCH ALL … WHEN K OF B (IX) = 2</c> was refused and the table SORT keyed on A's K.</para></summary>
-public readonly record struct OccursKey(string Name, IReadOnlyList<string> Qualifiers, bool Descending)
+public readonly record struct OccursKey(WrittenDataName Operand, bool Descending)
 {
     /// <summary>The key as the programmer wrote it (<c>K OF B</c>), for a diagnostic that quotes the phrase.</summary>
-    public string Written => DataBinder.WrittenQualified(Name, Qualifiers);
+    public string Written => Operand.Written;
 }
 
 /// <summary>
 /// The structured OCCURS description (ISO/IEC 1989:2023 §2023:13.18.38) attached to a table's <see cref="DataItem"/>:
 /// the Format-2 occurrence bounds (<c>OCCURS integer-1 TO integer-2 TIMES DEPENDING ON data-name-1</c>), the
 /// DEPENDING ON data-name and its post-build-resolved item, and the ASCENDING/DESCENDING KEY data-names (Formats
-/// 1 and 2 alike — §2023:13.18.38 GR3, consumed by SEARCH ALL and the table SORT). The ARRAY itself is always
+/// 1 and 2 alike — §2023:13.18.38.4 GR3, consumed by SEARCH ALL and the table SORT). The ARRAY itself is always
 /// allocated at <see cref="Max"/> occurrences — §2023:8.5.1.8: for an occurs-depending table "the physical capacity is
 /// fixed at compile time; the logical capacity may vary" — so only the GR7 current-count machinery (group-operand
 /// extents per GR8, the SEARCH bound per §2023:14.9.37.4 GR4) consults this object; layout, width, and VALUE
@@ -30,7 +31,7 @@ public readonly record struct OccursKey(string Name, IReadOnlyList<string> Quali
 /// </summary>
 public sealed class OccursSpec
 {
-    /// <summary>integer-1 — the minimum occurrence count (<c>0 ≤ Min &lt; Max</c>, §2023:13.18.38 SR16). Equals
+    /// <summary>integer-1 — the minimum occurrence count (<c>0 ≤ Min &lt; Max</c>, §2023:13.18.38.3 SR16). Equals
     /// <see cref="Max"/> for a fixed (Format 1) table.</summary>
     public required int Min { get; init; }
 
@@ -43,23 +44,20 @@ public sealed class OccursSpec
     /// component by its maximum (<c>VarGroupWindow</c>, <c>CellGroupShape</c>, a declared group's contiguous layout):
     /// <see cref="Max"/> for a fixed or OCCURS DEPENDING table (§2023:8.5.1.7, §2023:8.5.1.8), and for a DYNAMIC-capacity table
     /// the IMPLEMENTOR'S maximum (<c>CobolDynTable.MaxOccurrences</c>, docs/CONFORMANCE.md DOC-A.1-60), because
-    /// §2023:8.5.1.9.1 2) says "it may have an unlimited capacity". ⚠ NOT <see cref="ExpectedMax"/> (<c>TO integer-5</c>):
+    /// §2023:8.5.1.9.1 GR2 says "it may have an unlimited capacity". ⚠ NOT <see cref="ExpectedMax"/> (<c>TO integer-5</c>):
     /// §2023:13.18.38.4 GR17 makes that only "the expected capacity of the table", and a SET past it sets EC-BOUND-SET and
     /// still grows the table (§2023:14.9.39.4 GR30), so it bounds nothing. Reading <see cref="Max"/> here gave every dynamic
     /// table a maximum of zero (kb/Work PB2833).</summary>
     public int MaxCapacity => IsDynamic ? WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences : Max;
 
-    /// <summary>The <c>DEPENDING ON data-name-1</c> name as written, or <see langword="null"/> for a fixed
-    /// (Format 1) table.</summary>
-    public string? DependingName { get; init; }
-
-    /// <summary>data-name-1's IN/OF qualifier words as written, innermost first (ISO §2023:8.4.2.2.2 Format 1 — a
-    /// qualified-data-name). Before kb/Work PB885 the capture was the whole reference's <c>GetText()</c>, which
-    /// glued <c>CNT OF G1</c> into the undefined name <c>CNTOFG1</c> and rejected legal source.</summary>
-    public IReadOnlyList<string> DependingQualifiers { get; init; } = [];
+    /// <summary>The <c>DEPENDING ON data-name-1</c> operand as written, or <see langword="null"/> for a fixed (Format 1) table.
+    /// data-name-1 is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1), so the operand keeps its IN/OF qualifiers: before
+    /// kb/Work PB885 the capture was the whole reference's <c>GetText()</c>, which glued <c>CNT OF G1</c> into the undefined
+    /// name <c>CNTOFG1</c> and rejected legal source.</summary>
+    public WrittenDataName? DependingOperand { get; init; }
 
     /// <summary>The resolved data-name-1 item — set by the post-build <c>OdoResolvePass</c> pass
-    /// (data-name-1 may legally be declared anywhere outside the span the table starts, §2023:13.18.38 SR20, so
+    /// (data-name-1 may legally be declared anywhere outside the span the table starts, §2023:13.18.38.3 SR20, so
     /// resolution must wait for the complete forest).
     /// <para>⛔ ONLY AN ADMITTED data-name-1 IS RECORDED (kb/Work PB3510): an integer (§2023:13.18.38.3 SR17), so an
     /// ELEMENTARY item, not subscripted (SR2) and outside the table's range (SR20); a data-name-1 any of them refuses
@@ -91,18 +89,18 @@ public sealed class OccursSpec
     /// exclusive with the Format-2 DEPENDING form. A dynamic table has no fixed <see cref="DataItem.Occurs"/>.</summary>
     public bool IsDynamic { get; init; }
 
-    /// <summary><c>CAPACITY IN data-name-3</c> — the current-capacity register name (§2023:13.18.38 GR15), or null.</summary>
+    /// <summary><c>CAPACITY IN data-name-3</c> — the current-capacity register name (§2023:13.18.38.4 GR15), or null.</summary>
     public string? CapacityName { get; init; }
 
     /// <summary>The synthetic CAPACITY register item — a view over the table's Capacity, minted for EVERY dynamic
-    /// table (FUNCTION LENGTH's §2023:15.50.4 r7c reads it; kb/Work PB61) and NAMED only under CAPACITY IN; set by the post-build
+    /// table (FUNCTION LENGTH's §2023:15.50.4 RV7c reads it; kb/Work PB61) and NAMED only under CAPACITY IN; set by the post-build
     /// <c>DynamicResolvePass</c> pass (data-name-3 is implicitly defined at the OCCURS entry, SR30).</summary>
     public DataItem? CapacityRegister { get; set; }
 
-    /// <summary><c>FROM integer-4</c> — the minimum / initial current capacity (§2023:13.18.38 GR16); null ⇒ 0.</summary>
+    /// <summary><c>FROM integer-4</c> — the minimum / initial current capacity (§2023:13.18.38.4 GR16); null ⇒ 0.</summary>
     public int? InitialCap { get; init; }
 
-    /// <summary><c>TO integer-5</c> — the expected capacity (§2023:13.18.38 GR17); null ⇒ unlimited.</summary>
+    /// <summary><c>TO integer-5</c> — the expected capacity (§2023:13.18.38.4 GR17); null ⇒ unlimited.</summary>
     public int? ExpectedMax { get; init; }
 
     /// <summary>The INITIALIZED phrase — seed each new/intermediate occurrence per §2023:8.5.1.9.5.</summary>
@@ -152,14 +150,14 @@ public static class OdoModel
         item.SubscriptLevels().IndexOf(table);   // outermost first — SR3's order, from the ONE walk (kb/Work PB877)
 
     /// <summary>The occurs-depending table among <paramref name="group"/>'s STRICT descendants, or
-    /// <see langword="null"/>. At most one exists in a legal program: §2023:13.18.38 SR22 makes it the unique trailing
+    /// <see langword="null"/>. At most one exists in a legal program: §2023:13.18.38.3 SR22 makes it the unique trailing
     /// variable part of its record, and SR1(b)/SR10 forbid nesting it under another OCCURS — both validated by
     /// <c>OdoResolvePass</c>, so a first-match scan is exact.</summary>
     public static DataItem? TableUnder(DataItem group)
     {
         foreach (var c in group.Children)
         {
-            if (c.OccursSpec is { DependingName: not null }) return c;
+            if (c.OccursSpec is { DependingOperand: not null }) return c;
             if (TableUnder(c) is { } nested) return nested;
         }
         return null;
@@ -175,7 +173,7 @@ public static class OdoModel
     }
 
     /// <summary>Wrap a resolved GROUP place whose subtree contains the occurs-depending <paramref name="table"/>
-    /// (ISO §2023:13.18.38 GR8). The fixed prefix is everything before the table in the group's emitted image — exact
+    /// (ISO §2023:13.18.38.4 GR8). The fixed prefix is everything before the table in the group's emitted image — exact
     /// because the table is the record's trailing storage (SR22, enforced at bind).
     /// <para>⛔ <b>THE EXTENT IS COUNTED IN THE GROUP'S OWN POSITION UNIT, WHICH IS BITS WHEN THE SUBTREE HOLDS A
     /// USAGE BIT LEAF</b> (kb/Work PB173). <c>fixed + occ × elem</c> is only an identity in a unit where each
@@ -212,7 +210,7 @@ public static class OdoModel
         // The prefix is the table's own placement offset (never `total − elem × max`, which would charge rule 4's
         // trailing filler to the prefix); -1 means an unmodelled overlay chain, and the character path stands in.
         bool bitUnits = group.HasBitDescendant && BitLayout.StartBitOf(group, table) >= 0;
-        int max = table.Occurs ?? 1;                          // the allocated capacity = integer-2 (§2023:8.5.1.8)
+        int max = RecordLayout.Occurrences(table);            // the allocated capacity = integer-2 (§2023:8.5.1.8)
         // integer-1 — the LOWER bound §2023:13.18.38.4 GR7 requires the control value to fall within. Carried so the
         // extent computation can raise EC-BOUND-ODO below it; the runtime floor used to be hardcoded 0, which
         // made a below-minimum DEPENDING value clamp silently instead of setting the condition.
@@ -225,7 +223,7 @@ public static class OdoModel
         int elem = bitUnits ? BitLayout.StrideBits(table) : Model.RecordLayout.PhysicalOccurrenceWidth(table);
         int fixedUnits = bitUnits
             ? BitLayout.StartBitOf(group, table)
-            : Model.RecordLayout.PhysicalWidth(group) - elem * max;            // SR22 — the variable tail is trailing
+            : Model.RecordLayout.PhysicalWidth(group) - Model.RecordLayout.ItemSize(Model.RecordLayout.Product(elem, max));   // SR22 — the variable tail is trailing (the difference may be negative for a group whose dynamic members the codec counts apart)
         return new OdoGeometry(fixedUnits, elem, min, max, bitUnits ? BitLayout.BitsPerCharacter : 1,
             bitUnits ? BitLayout.TrailingFillerBits(table) : 0);
     }
@@ -272,8 +270,8 @@ public static class OdoModel
     }
 
     /// <summary>The SEARCH / SEARCH ALL depending item for an OCCURS DEPENDING table (ISO §2023:14.9.37.4 GR4/GR9 →
-    /// §2023:13.18.38 GR7): the <see cref="Place"/> of data-name-1, whose CURRENT count bounds the scan (the backend
-    /// renders <c>CobolTable.Occ(place)</c>, storage-form agnostic). <see langword="null"/> for a fixed table (the
+    /// §2023:13.18.38.4 GR7): the <see cref="Place"/> of data-name-1, whose CURRENT count bounds the scan (the backend
+    /// renders <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read(place)</c>, storage-form agnostic). <see langword="null"/> for a fixed table (the
     /// caller uses the compile-time maximum) or a DYNAMIC table (a runtime <c>Capacity</c>, rendered from the table
     /// path — mutually exclusive with the Format-2 DEPENDING form). data-name-1 is resolved post-build (SR20).</summary>
     internal static Place? SearchDepending(DataItem table, PlaceBuilder places) =>

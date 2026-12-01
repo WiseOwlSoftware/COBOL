@@ -1,0 +1,94 @@
+{
+ "rule-id": "1985-GR-VII.4.4.4-13",
+ "rule-digest": "3430a06f1eb2",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-232",
+  "sources": {
+   "reader": "cf8681bc145484779ce9f0982ab21570945da69ac24767a7d14fca700f8c6174",
+   "refuter": "0909c661edb5a95d13731204d31a3269aaf920b55ee57278af641637447929de"
+  },
+  "imported": {
+   "reader": "2ee757eb2a54dcb858702b0604c135c34141109171698419c85b538cc479aa39",
+   "refuter": "5e7f85afc3d8f01ed84a4058143d80c5f7a222a8badf2ae03f6de4e66845dee8"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VII.4.4.4-13",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a sequential READ of a record shorter than the file's minimum size leaves the area right of it undefined and one longer than the maximum is truncated on the right to the maximum; in both cases the READ is successful (AT END not taken) and the I-O status is 04 (VII.1.3.5 GRL2.1 b), for Format 1, 2 and 3 files and READ INTO.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordLengthConflicts; src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordLengthShortLong; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize: at 85 a Format 3 range does not bound records, so VaryMin/VaryMax (the READ's length-conflict bounds) come from the record descriptions, not integer-4/integer-5",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
+    "switches": "the 2023-only permanent error for a read record whose ODO count exceeds the maximum: below 2023 the READ stays plain success",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "RecordLengthConflicts and ReadRecord consult no edition (grep Edition/DialectBehavior); the bounds they read are bound per edition in BindRecordClause",
+  "behaviour-differs-by-edition": "yes: for a Format 3 file whose range is wider than the descriptions, at 85 a record outside the descriptions' min/max is 04 (truncated to the descriptions' max); at 2023 the same READ answers 00",
+  "witnesses-cover": "part: Format 3 short/inside/long and Format 2 READ INTO inside the clause; not exercised: Format 2 short and long with truncation, READ INTO of a truncated record, a fixed file's short final record",
+  "probes": [
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p3_len.cob",
+    "printed": "LONG FS=04 DR=20 R20=[ABCDEFGHIJKLMNOPQRST]; SHORT FS=04 DR=03 R=[ABC]; MID FS=00 DR=12; LONGINTO FS=04 DR=20 W=[ABCDEFGHIJKLMNOPQRST          ]; then EOF END FS=10",
+    "expected": "25-position record through FROM 5 TO 20: truncated to 20, 04, no AT END; 3-position: 04; 12: 00"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p3_len.cob",
+    "printed": "fixed 5-position read of a 7-byte file: F1 FS=00 [12345], F2 FS=04 [67], F3 FS=10",
+    "expected": "the short final record is a successful 04 read"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p3_f3.cob",
+    "printed": "--std 85: R15 FS=04 R10=[ABCDEFGHIJ] W=[ABCDEFGHIJ          ]; R3 FS=04. --std 2023: R15 FS=00, R3 FS=00",
+    "expected": "1985 Format 3 (2 TO 20) over descriptions of 5 and 10: GR13's bounds are the record description entries', so 15 is truncated to 10 with 04 and 3 is 04"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/13.18.43-RECORD/pb5785_read_into_varying_depending_larger.cob",
+    "printed": "EXPECT: MATCH (FS=00 DR=15 W=[ABCDEFGHIJKLMNO     ])",
+    "expected": "15 inside a Format 2 clause of 2 TO 20: 00"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.4.4.4 GR13",
+    "check": "OK  §1985:VII.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13"
+   },
+   {
+    "cite": "§1985:VII.1.3.5 GRL2.1",
+    "check": "OK  §1985:VII.1.3.5 GRL2.1  (1.3.5 I-O Status)  the text is in GRL2.1"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR4",
+    "check": "OK  §1985:VII.3.8.4 GR4  (3.8.4 General Rules)  the text is in GR4"
+   }
+  ],
+  "notes": "Doubt stated: for a Format 2 clause whose integer-3 exceeds every description (legal by VII.3.8.3 SR2), the code takes integer-3 as the maximum (a 15-position record reads 00 under TO 20 over descriptions of 6 and 10), where GR13 literally says 'the record description entries'; read together with VII.3.8.4 GR4 (integer-3 is the maximum of any record of the file) and VII.4.4.4 GR8b (the INTO size is set by the RECORD clause), the reading holds. Every other leg probed matches the text.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VII.4.4.4-13",
+  "refutation": "UPHELD",
+  "classes": "a,c",
+  "evidence": "Attack: GR13 literally measures against 'the record description entries', and the code measures a Format 1 file against integer-1 and a Format 2 file against integer-2/integer-3. Probes at --std 85: r3_nae.cob (runs/r3_nae-001) Format 1 RECORD CONTAINS 12 over PIC X(5): 12-position records read 00 (READ INTO gives all 12), the 7-position tail reads 04 with NOT AT END executed and no USE run; Format 2 FROM 2 TO 20 over descriptions of 5 and 10: a 15-position record reads 00 DG=15, a 25-position one reads 04 DG=20 truncated to 20, NOT AT END executed, USE not run. r3_len.cob (runs/r3_len-001) Format 2 with no FROM/TO over descriptions 5 and 10 (GR6/GR7 take the bounds from the descriptions): 3 -> 04 DR=03, 7 -> 00, 12 -> 04 DR=10 truncated, 15 READ INTO -> 04, W=[ABCDEFGHIJ...]. The literal reading cannot stand: it would make every READ of a Format 1 file whose description is shorter than integer-1 (legal by SR1, sized integer-1 by VII.3.8.4 GR3) a 04, and 04 is defined as a length that 'does not conform to the fixed file attributes for that file' (GRL2.1 b), while integer-3 is 'the maximum number of character positions in any record of the file' (VII.3.8.4 GR4). The code's reading (the descriptions' size as the RECORD clause fixes it; Format 3 per GR15 from the descriptions) is the only one consistent with those rules, so the reader's stated doubt does not overturn it. GR11c's 'record is made available' and NOT AT END on a 04 read also hold. cite.py: 'OK  §1985:VII.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13'; 'OK  §1985:VII.3.8.4 GR4  (3.8.4 General Rules)  the text is in GR4'; 'OK  §1985:VII.1.3.5 GRL2.1  (1.3.5 I-O Status)  the text is in GRL2.1'; 'OK  §1985:VII.4.4.4 GR11c  (4.4.4 General Rules)  the text is in GR11c'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

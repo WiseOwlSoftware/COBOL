@@ -166,7 +166,7 @@ public static class Constructs
     public const string NationalData2002 = "national-data-2002";
     public const string NationalEdited2002 = "national-edited-2002";
     public const string NationalLiteral2002 = "national-literal-2002";
-    public const string NextSentenceArchaic2023 = "next-sentence-archaic-2023";
+    public const string NextSentenceArchaic2002 = "next-sentence-archaic-2002";
     public const string NotEqualOperator2014 = "not-equal-operator-2014";
     public const string NucleusMoveDisplay = "nucleus-move-display";
     public const string NumericFunctionIdentifierOperand2002 = "numeric-function-identifier-operand-2002";
@@ -187,6 +187,7 @@ public static class Constructs
     public const string OrderTable2002 = "order-table-2002";
     public const string PaddingCharacterRemoved2014 = "padding-character-removed-2014";
     public const string PageDirective2002 = "page-directive-2002";
+    public const string PdHeaderByReference2002 = "pd-header-by-reference-2002";
     public const string PdHeaderByValue2002 = "pd-header-by-value-2002";
     public const string PerformExceptionChecking2023 = "perform-exception-checking-2023";
     public const string PerformUntilExit2023 = "perform-until-exit-2023";
@@ -224,6 +225,7 @@ public static class Constructs
     public const string ReplaceAnywhere2002 = "replace-anywhere-2002";
     public const string ReplacingPartialWord2002 = "replacing-partial-word-2002";
     public const string ReportCodeIs2002 = "report-code-is-2002";
+    public const string ReportControlNameQualification2002 = "report-control-name-qualification-2002";
     public const string ReportControlOperandForms2002 = "report-control-operand-forms-2002";
     public const string ReportControlReferenceModification2002 = "report-control-reference-modification-2002";
     public const string ReportFiller2002 = "report-filler-2002";
@@ -272,6 +274,7 @@ public static class Constructs
     public const string SetObjectReference2002 = "set-object-reference-2002";
     public const string SetProgramPointer2002 = "set-program-pointer-2002";
     public const string SetSaveLocale2002 = "set-save-locale-2002";
+    public const string SetUpDownIndexAmount2002 = "set-up-down-index-amount-2002";
     public const string SignGroupNondisplaySubordinate2002 = "sign-group-nondisplay-subordinate-2002";
     public const string SignGroupUnsignedSubordinates2002 = "sign-group-unsigned-subordinates-2002";
     public const string SmallestAlgebraic2023 = "smallest-algebraic-2023";

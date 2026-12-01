@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1122 Task B — the DECLARATIVE ACTIVATION RECORD (ISO §2023:14.6.13.1.2 1): a declarative does not complete
+/// kb/Work PB1122 Task B — the DECLARATIVE ACTIVATION RECORD (ISO §2023:14.6.13.1.2 GR1): a declarative does not complete
 /// normally when "a RESUME … that is specified in this … program is executed, or a fatal exception occurs within the
 /// scope of the declarative". The emitted <c>__RunUse</c> opens a record with <c>EnterDeclarative</c>, asks
 /// <c>DeclarativeNotNormal</c> when the range falls off its end, and closes it in a <c>finally</c>; the fatal raise
@@ -22,7 +23,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void FatalRaiseWithinTheScope_MarksTheOpenDeclarative()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int tok = e.EnterDeclarative(OwnerA);
         Assert.False(e.DeclarativeNotNormal(tok));
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
@@ -32,7 +33,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void NonfatalRaise_DoesNotMark()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int tok = e.EnterDeclarative(OwnerA);
         e.Set("EC-DATA-TRUNCATION", fatal: false);
         Assert.False(e.DeclarativeNotNormal(tok));
@@ -43,7 +44,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void FatalRaisedInANestedDeclarative_MarksEveryOpenOne_AndSurvivesTheInnerLeaving()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int outer = e.EnterDeclarative(OwnerA);
         int inner = e.EnterDeclarative(OwnerA);
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
@@ -57,18 +58,18 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void FatalRaisedBeforeTheDeclarativeOpens_DoesNotMarkIt()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
         int tok = e.EnterDeclarative(OwnerA);
         Assert.False(e.DeclarativeNotNormal(tok));
     }
 
-    /// <summary>§2023:14.6.13.1.2 1)'s RESUME is one "specified in this … program": a RESUME that GR1 made a CONTINUE marks
+    /// <summary>§2023:14.6.13.1.2 GR1's RESUME is one "specified in this … program": a RESUME that GR1 made a CONTINUE marks
     /// only the open declaratives of ITS program instance, never another program's in the call chain.</summary>
     [Fact]
     public void ResumeContinue_MarksOnlyItsOwnPrograms()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int a = e.EnterDeclarative(OwnerA);
         int b = e.EnterDeclarative(OwnerB);
         e.MarkDeclarativesNotNormal(OwnerA);
@@ -81,7 +82,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void ANonDeclarativeToken_IsInert()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int tok = e.EnterDeclarative(OwnerA);
         e.LeaveDeclarative(-1);
         Assert.False(e.DeclarativeNotNormal(-1));
@@ -93,7 +94,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void LeavingAnOuterRecord_ClosesAnyRecordAboveIt()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int outer = e.EnterDeclarative(OwnerA);
         int inner = e.EnterDeclarative(OwnerA);
         e.LeaveDeclarative(outer);

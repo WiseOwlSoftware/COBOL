@@ -1,0 +1,63 @@
+{
+ "rule-id": "1985-GR-IX.4.6.4-16",
+ "rule-digest": "775b09690ca5",
+ "read": {
+  "pin": "a012d507517aa6f1a337c1a60204f25bb9c10e5b",
+  "slice": "1985-c07",
+  "sources": {
+   "reader": "57aecac6978246c4426329e186db64916e3d119f74f408c0d78f52ebd7fc56b5",
+   "refuter": "fb0ae45b7f80ed3b0c735d05dbb731791be1d07fa94c74ba95495c4ff2cba983"
+  },
+  "imported": {
+   "reader": "76c1d60a8b06c637510c2c1bb53b1e30afb5e5df7240204bde1a8d71a115702b",
+   "refuter": "3f642e6f0ad9124031ad61c76128c7b669bf1c66deb18f492b11c5eb65cf628a"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-IX.4.6.4-16",
+  "verdict": "CONFORMS",
+  "requirement": "An indexed REWRITE must raise invalid key (a) in sequential access when the prime key differs from that of the last record read, (b) in random or dynamic access when no record has that prime key, and (c) in any access mode when a no-duplicates alternate key would equal that of another existing record; the record's own unchanged alternate value and a WITH DUPLICATES key are no conflict.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+  "edition-consulted": [],
+  "edition-search": "grep of IndexedConnector.cs for DialectBehaviors|Edition: Rewrite consults none (the connector's edition switches cover only READ PREVIOUS after OPEN and the READ duplicate status 02); KeyedIoEmitter passes DialectLevel only at registration",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f16_07 covers one arm; the three lettered conditions in all three access modes and the duplicates-allowed and own-key non-conflicts were probed here",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ix1.cob",
+    "printed": "S1 INVALID 21 (sequential, prime changed); S2 INVALID 22 (sequential, alternate collides); S3 OK 02 (duplicates-allowed alternate); R1 INVALID 23 (random, absent); R2 INVALID 22 (random, alternate collides); R3 OK 00 (own alternate); D1 INVALID 23 (dynamic, absent after READ NEXT); D2 INVALID 22; D3 OK 00; record areas unchanged",
+    "expected": "GR16 a, b and c each raise invalid key (status 21 / 23 / 22); the no-conflict forms succeed"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/fo1.cob",
+    "printed": "OPEN I-O of an absent indexed file 35, then REWRITE 49 through USE, not INVALID KEY",
+    "expected": "no invalid key condition on an unopened file"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IX.4.6.4 GR16",
+    "check": "OK  §1985:IX.4.6.4 GR16  the text is in the clause or rule: \"for which duplicates are not allowed, equals the value of the corresponding data item of a record already existing in the file\""
+   }
+  ],
+  "notes": "IndexedConnector.Rewrite tests the sequential prime equality (21), the prime's presence (23) and each no-duplicates alternate against the other records (22, itself excluded), all before any change.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-IX.4.6.4-16",
+  "refutation": "UPHELD",
+  "classes": "e",
+  "evidence": "Probe probes-refute-c07/src/ri2.cob at --std 85 (runs/ri2-002, EXIT 0), dynamic access: after READ of AAA, REWRITE of the existing CCC record (prime differs from the last read) succeeds 00 and replaces CCC (D1 00, D3 CCCC03NEW3), since GR16b tests existence not the last read; a rewrite of BBB whose no-duplicates alternate is changed to CCC's value is invalid 22 and BBB is unchanged (D2 INVALID 22, D4 BBBB02V002); sequential access with prime changed and alternate colliding gives 21 (E1). E2 43 after a failed REWRITE follows IX.4.6.4's successful-READ rule, not this one. cite.py: 'OK  §1985:IX.4.6.4 GR16 ... is not equal to the value of the prime record key of any record existing in the file'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

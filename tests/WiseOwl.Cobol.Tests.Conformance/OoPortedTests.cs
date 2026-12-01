@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -53,8 +54,8 @@ public sealed class OoPortedTests
             string src = Path.Combine(dir, "prog.cob");
             src = CompiledProgramCache.StageSource(src, source);
             string dll = Path.Combine(dir, "prog.dll");
-            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.CompilerDriver.Options(
-                src, dll, DialectLevel: edition, SourceFormat: InitialReferenceFormat.Auto));
+            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(
+                src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, "must compile strict: " + string.Join("\n", r.Errors));
             return CutRunner.Run(dll, dir);
         }
@@ -154,7 +155,7 @@ public sealed class OoPortedTests
     /// supported (no 0113 analog exists), so this port asserts the combination compiles AND runs.
     /// PORTED NOTE: the legacy driver passed an elementary <c>PIC X(3)</c> to the method's 3-character group formal LK,
     /// which ISO §2023:9.3.6 match rule 3 e) refuses (the argument has a PICTURE clause the group lacks; kb/Work PB2077,
-    /// decision PB3098) — so the driver's T is a 3-character group, which matches and conforms (§2023:14.8.2.2 rule 1).</summary>
+    /// decision PB3098) — so the driver's T is a 3-character group, which matches and conforms (§2023:14.8.2.2 SR1).</summary>
     [Fact]
     public void Ported_Inherits_SubclassMethodLinkageIndex_Allowed()
     {

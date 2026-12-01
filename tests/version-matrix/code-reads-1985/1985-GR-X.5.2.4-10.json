@@ -1,0 +1,69 @@
+{
+ "rule-id": "1985-GR-X.5.2.4-10",
+ "rule-digest": "6e95829857e3",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
+  "sources": {
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+  },
+  "imported": {
+   "reader": "90e202d3ff5ffb1af9519d55a7f20d57c2bb42b556b34f9195b83cf5ddaec4bb",
+   "refuter": "48574a8a9a8c0f8a08a2517d58912f0c8639501d41ca183bc8796fb291a3e34a"
+  }
+ },
+ "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-X.5.2.4-10",
+  "verdict": "CONFORMS",
+  "requirement": "The n-th operand of the CALL USING phrase corresponds to the n-th data-name of the called program's PROCEDURE DIVISION USING phrase, by position and never by name, for BY REFERENCE and BY CONTENT operands alike.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#LinkageFormal; src/WiseOwl.Cobol.Compiler/CodeGen/ActivatedFormalEmitter.cs#EmitCallMethod; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|DialectLevel|DialectBehavior in ActivatedFormalEmitter.cs and LinkageBinder.CallBindLinkage (only ProcedureHeaderScreen's citation text); each formal's Position indexes __args at every edition",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f21_07 covers positional order; not exercised: names that coincide in reverse order, mixed BY CONTENT and BY REFERENCE runs, five operands",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/lk3.cob",
+    "printed": "CALL SUBP USING P5 P4 P3 P2 P1 into USING P1..P5: SUBP 54321; the callee's MOVE 'Q' TO its P1 changed the caller's P5",
+    "expected": "positional, not by name equivalence"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/lk3.cob",
+    "printed": "CALL SUBP USING BY CONTENT P1 P2 BY REFERENCE P3 P4 P5: SUBP 1234Q, caller P1-5 1234Q (callee's store into its P1 copy not seen)",
+    "expected": "positional under a mixed BY CONTENT / BY REFERENCE list"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/lk4.cob",
+    "printed": "compile-only at 85: COBOL0900 CALL BY VALUE requires COBOL-2002; COBOL0900 OMITTED requires COBOL-2002; COBOL0884 CALL RETURNING requires COBOL-2002",
+    "expected": "later operand forms refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.2.4 GR10",
+    "check": "OK  §1985:X.5.2.4 GR10  the text is in GR10: \"This correspondence is positional and not by name equivalence\""
+   }
+  ],
+  "notes": "LinkageFormal carries the header Position and EmitCallMethod adopts __args[Position] for each formal, so the binding is purely positional; names never participate."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.5.2.4-10",
+  "refutation": "UPHELD",
+  "classes": "b,d",
+  "evidence": "pos1-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/pos1-001; callee POSS built separately, pos2-001): the header USING Q3 Q1 Q2 against CALL USING N A A gives Q3 41 Q1 AA Q2 AA. A store into Q1 shows in Q2 (both alias A), and ADD 1 TO Q3 reaches N (42). CALL USING BY CONTENT N BY REFERENCE Q3 A: the callee's Q1 is the caller's item named Q3, so the names are crossed. The caller's N stays 42 (a copy), and its Q3 becomes XY through the callee's Q1. cite: OK §1985:X.5.2.4 GR10 \"This correspondence is positional and not by name equivalence\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The data-pointer half of the data binder (Phase-4b increment 2 — ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF;
@@ -116,7 +116,7 @@ public sealed partial class DataBinder
             item.Class = cls;
         }
 
-        var leaves = cls.Members.SelectMany(LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
         // ⛔ THE SAME gate as the main classifier — literally, now: ByteWindowResidueOf, ONE predicate for
         // both surfaces (kb/Work PB231). This site was a hand-written ALLOW-list facing ComputeTier's
         // hand-written DENY-list, and every widening had to be applied twice. It was not: the Step D arm-1
@@ -141,7 +141,7 @@ public sealed partial class DataBinder
         // storage to be allocated is the number of BYTES required to hold an item as described by data-name-1",
         // and §2023:13.18.44.4 GR1's larger-of-the-two for a multi-member class. Character positions are NOT that
         // number for a NATIONAL leaf (two bytes per position, §2023:13.18.60.4 GR8 / D-N1) — kb/Work PB231.
-        cls.Classify(RedefinesTier.StringCanonical, cls.Members.Max(m => m.ByteWidth * (m.Occurs ?? 1)),
+        cls.Classify(RedefinesTier.StringCanonical, cls.Members.Max(RecordLayout.OccupiedBytes),
             rejectReason: null);
         // ⛔ THE CELL CLAIM, made HERE because this method IS the one cell-backing forcer and its three callers
         // ARE the three cell surfaces: from now on the class has a StorageCell behind its backing
@@ -159,7 +159,7 @@ public sealed partial class DataBinder
         // one per occurrence of every enclosing fixed table, and a table's element is a scope of its own
         // (AssignCellComponents). A dynamic-length item occupies zero bytes of the backing — its ByteWidth — and a
         // table reserves its one-element ByteWidth, so the class walk above has already laid out the FIXED RUN every
-        // variable-length group view of the class composes over. §2023:8.5.1.9.1 3) — "it may be defined in any place,
+        // variable-length group view of the class composes over. §2023:8.5.1.9.1 SR3 — "it may be defined in any place,
         // other than the file section, in which a fixed-capacity table may be defined" — is why an EXTERNAL or
         // ADDRESS-OF-taken record carries the table rather than refusing it.
         int dynOrdinal = 0;
@@ -198,7 +198,7 @@ public sealed partial class DataBinder
     internal static bool CellCanCarry(DataItem root)
     {
         var members = root.Class?.Members ?? [root];
-        return CellResidueOf(members.SelectMany(LeavesOf)) is null;
+        return CellResidueOf(members.SelectMany(DataItem.LeavesOf)) is null;
     }
 
     /// <summary>Number <paramref name="node"/>'s variable-length COMPONENTS in its scope from ordinal
@@ -210,7 +210,7 @@ public sealed partial class DataBinder
     /// dynamic-capacity table's ELEMENT is a scope of its own — each occurrence is an element cell
     /// (<c>StorageCell.DynTableAt</c>) — so the element's members are re-laid out from offset zero and numbered from
     /// zero, which is what makes a table, or a dynamic-length item, inside a table element the same mechanism one
-    /// level down (§2023:8.5.1.9.1 3): "may be nested in any combination to the same number of levels as a fixed-capacity
+    /// level down (§2023:8.5.1.9.1 SR3): "may be nested in any combination to the same number of levels as a fixed-capacity
     /// table").</summary>
     private static int AssignCellComponents(DataItem node, int next)
     {
@@ -228,7 +228,7 @@ public sealed partial class DataBinder
         if (DynSlotWindow.CarriedBySlot(node)) return next + 1;
         int k = next;
         foreach (var c in node.Children.Where(c => c.RedefinesTargetName is null))
-            k += (AssignCellComponents(c, k) - k) * (c.Occurs ?? 1);
+            k = RecordLayout.ItemSize(RecordLayout.Plus(k, RecordLayout.Times(AssignCellComponents(c, k) - k, c)));
         return k;
     }
 }

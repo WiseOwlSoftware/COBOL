@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ISO §2023:8.3.5 2): "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be
+/// ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be
 /// used anywhere the separator space is used" — read ONCE for every directive operand, by the directive-line parse
 /// (<see cref="CompilerDirectiveLine"/>), and not by each stage's tokenizer (kb/Work PB1373). Every stage that splits its
 /// operand on the space used to reject the legal spelling.
@@ -41,7 +41,7 @@ public sealed class DirectiveOperandSeparatorTests
     public void Turn_TakesSeparatorCommaAndSemicolon()
     {
         var bag = new DiagnosticBag();
-        var (_, events) = TurnDirectiveProcessor.Process(">>TURN EC-SIZE; EC-BOUND, CHECKING OFF\n", 2023, bag, "t.cob");
+        var events = TurnDirectiveProcessor.Process(DirectiveLines.Read(">>TURN EC-SIZE; EC-BOUND, CHECKING OFF\n"), 2023, bag, "t.cob");
         Assert.False(bag.HasErrors);
         Assert.Equal(["EC-SIZE", "EC-BOUND"], events.Single().Names.Select(n => n.Ec));
     }
@@ -50,17 +50,17 @@ public sealed class DirectiveOperandSeparatorTests
     public void Flag_TakesSeparatorCommaAndSemicolon()
     {
         var bag = new DiagnosticBag();
-        var (_, events) = FlagDirectiveProcessor.Process(">>FLAG-14 ALL; ON\n", bag, "t.cob");
+        var events = FlagDirectiveProcessor.Process(DirectiveLines.Read(">>FLAG-14 ALL; ON\n"), bag, "t.cob");
         Assert.False(bag.HasErrors);
         Assert.Single(events);
     }
 
     [Fact] // the closed-word rows too: the central COBOL1911 check reads the same operand, and the separator may stand
-    // right after the directive word itself, where a space would (§2023:8.3.5 2)).
+    // right after the directive word itself, where a space would (§2023:8.3.5 SR2).
     public void ClosedWordRow_TakesASeparatorAfterTheDirectiveWord()
     {
         var bag = new DiagnosticBag();
-        ConditionalCompilationProcessor.Process(">>LISTING, OFF\n", Frontend.Frontend.LeftDirectives, bag, "t.cob", 2023);
+        ConditionalCompilationProcessor.Process(">>LISTING, OFF\n", Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob", 2023);
         Assert.False(bag.HasErrors);
     }
 }

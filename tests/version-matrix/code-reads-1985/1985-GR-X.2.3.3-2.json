@@ -1,0 +1,75 @@
+{
+ "rule-id": "1985-GR-X.2.3.3-2",
+ "rule-digest": "e059a7786fb5",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa03",
+  "sources": {
+   "reader": "b332fdaf7bb85bf07d63ace43dd0910be749f3bd6ed1468f72ccfa46eb3e8b7a",
+   "refuter": "21657d04a8cd61ea099221e595bdddddc95bdfb8e923f6cd80e4e9196ea8fd97"
+  },
+  "imported": {
+   "reader": "bd668f5fe94c646418c7fb2c005f3431db9c31984ba769ef116d2d7830af1b12",
+   "refuter": "a959269b33a0eb72da5ec082a0851429c0779213e0b9c9e498c5f78fcab18a78"
+  }
+ },
+ "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-X.2.3.3-2",
+  "verdict": "CONFORMS",
+  "requirement": "A directly or indirectly contained program is a separate program: its names, procedures and storage are its own (identical user-defined words in container and contained are independent, its working-storage keeps its last-used state across CALLs and is reinitialised by CANCEL, neither may reference the other's non-global data or any paragraph of the other), and it may additionally reference only the container resources the IPC module grants (global data, file and report names, Configuration Section names).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#InheritContainerReports; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Produce; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#InheritConfigurationNames; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#InheritGlobalItem",
+  "edition-consulted": [],
+  "edition-search": "grep for CobolVersion|EditionContext|Edition.|Dialect in InheritStep.cs, ReportScope.cs and the inheritance members of DataBinder.cs, ReportSectionBinder.cs and BinderDriver.cs: none; per-unit binding and the containment walk are edition-blind. The one edition gate near the path is VersionConformancePass#VisitGlobalClause (GLOBAL in the linkage section is 2002), which narrows what a container may offer, not the separate-program model.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover separate storage and state, CANCEL, cross-program data and procedure references, three-level containment of files and Configuration Section names",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sep.cob",
+    "printed": "B X=51 / B X=52 / A X=10 / B X=51",
+    "expected": "B's X independent of A's X; state kept between CALLs; CANCEL restores initial state"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sepref.cob",
+    "printed": "COBOL1639 'Y' is not defined (A referencing B's GLOBAL Y); 'X' is not defined (B referencing A's non-global X); GO TO 'P9' names no procedure",
+    "expected": "a program cannot reference names declared in programs it contains; non-global container names are not visible; procedure-names are program-local"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sepcall.cob",
+    "printed": "PERFORM 'PX' names no procedure ... (§1985:VI.6.21.4 GR13)",
+    "expected": "a contained program cannot perform the container's paragraph"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/gfile2.cob",
+    "printed": "B WROTE FS=00 / HEX OK* / A READ HELLO FS=00",
+    "expected": "B (indirectly contained, depth 2) writes A's GLOBAL file and uses A's CLASS and SYMBOLIC CHARACTERS names"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.2.3.3 GR2",
+    "check": "OK  §1985:X.2.3.3 GR2  (║2.3.3 General Rules║)  the text is in GR2"
+   }
+  ],
+  "notes": "Each contained program binds as its own unit (BindUnitData per unit) and receives only the containers' global names and Configuration Section names through the inheritance step. Aside (not this rule): sepcall2 shows a CALL of a program not visible to the caller failing at run time with a message citing ISO §2023:14.9.4.4 GR3b at --std 85, a wrong-edition citation."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.2.3.3-2",
+  "refutation": "UPHELD",
+  "classes": "b,c,e",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/s1.cob: A and B each declare a non-global SELECT F, FD F, 01 R, FS and a paragraph P2: each PERFORM P2 runs its own ('A P2', 'B P2'), each F is its own file ('B READ BBBBB FS=00', 'A READ AAAAA FS=00'). E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/s2.cob: A's USE AFTER STANDARD ERROR ON its GLOBAL F is not an applicable USE procedure for B's READ F (COBOL6826 asks for AT END in B): A's declaratives are A's own. E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/s3.cob: the same with USE GLOBAL (a 1985 IPC form, cite.py 'OK  §1985:X.5.5.2 (║5.5.2 General Format║) the text is in the clause') is accepted at --std 85, and B's failing second READ runs A's declarative ('A DECL FS=10'), the one way 1985 lets a contained program reach a container's declarative. cite.py: 'OK  §1985:X.2.3.3 GR2 (║2.3.3 General Rules║) the text is in GR2'. No place where the separate-program model consults the edition beyond what the reader listed.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

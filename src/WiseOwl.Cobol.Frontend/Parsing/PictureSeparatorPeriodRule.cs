@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -26,23 +27,25 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 public static class PictureSeparatorPeriodRule
 {
     /// <summary>Every <c>PIC_STRING</c> token in <paramref name="tokens"/> that violates SR7, judged against
-    /// <paramref name="source"/>, the exact character sequence the tokens were lexed from.</summary>
-    public static IEnumerable<IToken> Violations(string source, IList<IToken> tokens)
+    /// <paramref name="source"/>, the exact character sequence the tokens were lexed from, as COBOL2419 cited in the rule of
+    /// <paramref name="edition"/>.</summary>
+    public static IEnumerable<ScreenViolation> Violations(string source, IList<IToken> tokens, EditionInfo edition)
     {
         foreach (var t in tokens)
         {
             if (t.Type != CobolLexer.PIC_STRING || !ProgramText.Holds(t)
                 || t.Text is not { Length: > 0 } text) continue;   // an absent debugging line is a comment (kb/Work PB1705)
             if (text[^1] is not (',' or '.')) continue;
-            if (SeparatorRule.CharAt(source, t.StopIndex + 1) != '.') yield return t;
+            if (SeparatorRule.CharAt(source, t.StopIndex + 1) != '.')
+                yield return new(t, DiagnosticCatalog.PictureTrailingSymbolNotLast, Message(t, edition));
         }
     }
 
     /// <summary>The COBOL2419 message for one violating character-string.</summary>
-    public static string Message(IToken t)
+    private static string Message(IToken t, EditionInfo edition)
         => $"the PICTURE character-string {t.Text} ends in the symbol '{t.Text![^1]}', so the PICTURE clause shall "
            + "be the last clause of the entry and be followed immediately, with no intervening separator, by the "
-           + "separator period (ISO §2023:13.18.40.3 SR7); a comma or semicolon followed by a space is a separator "
-           + "(ISO §2023:8.3.5 rule 2), not the end of the entry. Write the clause last and end it with '.', or drop "
+           + $"separator period ({edition.CiteRule("§1985:VI.5.9.5 GR5", "§2023:13.18.40.3 SR7")}); a comma or semicolon followed by a space is a separator "
+           + $"({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 rule 2")}), not the end of the entry. Write the clause last and end it with '.', or drop "
            + "the trailing symbol.";
 }

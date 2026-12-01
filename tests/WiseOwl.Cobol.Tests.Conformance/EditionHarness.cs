@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -23,11 +24,16 @@ public static class EditionHarness
     /// (P2.7): returns success plus BOTH channels — the failing errors and the non-failing warnings (permissive
     /// removals, 0903 flags). <paramref name="copybooks"/> (file name → library text), when given, is staged beside
     /// the program and that directory is named as a <c>--copy</c> search path, as a user names theirs (the default
-    /// COBOL library never includes the source file's own directory — DOC-A.1-40, kb/Work PB1355).</summary>
+    /// COBOL library never includes the source file's own directory — DOC-A.1-40, kb/Work PB1355). <paramref name="format"/>
+    /// is the reference format the text is written in (<see cref="TestSourceFormat"/>: free form unless the test says fixed).
+    /// <paramref name="suppress"/> is the command line's <c>--suppress</c> names (kb/Work PB2652);
+    /// <paramref name="conformanceChecking"/> is its <c>--conformance-checking</c> (kb/Work PB6127).</summary>
     public static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) CompileFull(
         string source, int edition, bool permissive = false, IReadOnlyDictionary<string, string>? copybooks = null,
-        bool flagExtensions = false) =>
-        CompileStaged(source, edition, permissive, copybooks, flagExtensions, static (_, r) => Outcome(r));
+        bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
+        IReadOnlyList<string>? suppress = null, bool conformanceChecking = true) =>
+        CompileStaged(source, edition, permissive, copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress,
+            conformanceChecking);
 
     /// <summary>
     /// THE staging-and-compile path every source-text compile of this harness takes: stage
@@ -38,7 +44,8 @@ public static class EditionHarness
     /// </summary>
     internal static T CompileStaged<T>(string source, int edition, bool permissive,
         IReadOnlyDictionary<string, string>? copybooks, bool flagExtensions,
-        Func<string, CompilerDriver.Result, T> observe)
+        Func<string, CompilerDriver.Result, T> observe, InitialReferenceFormat format = TestSourceFormat.Inline,
+        IReadOnlyList<string>? suppress = null, bool conformanceChecking = true)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Ed_");
         try
@@ -47,9 +54,9 @@ public static class EditionHarness
             src = CompiledProgramCache.StageSource(src, source,   // copybooks staged WITH it (kb/Work PB1755)
                 copybooks?.ToDictionary(c => c.Key, c => Encoding.UTF8.GetBytes(c.Value), StringComparer.Ordinal));
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "prog.dll"), DialectLevel: edition, Permissive: permissive,
-                CopyPaths: copybooks is null ? null : [Path.GetDirectoryName(src)!], SourceFormat: InitialReferenceFormat.Auto,
-                FlagExtensions: flagExtensions));
+                src, EditionInfo.Of(edition, permissive), Path.Combine(dir, "prog.dll"),
+                CopyPaths: copybooks is null ? null : [Path.GetDirectoryName(src)!], SourceFormat: format,
+                FlagExtensions: flagExtensions, Suppress: suppress, ConformanceChecking: conformanceChecking));
             return observe(dir, r);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -64,9 +71,9 @@ public static class EditionHarness
     /// <summary>Compile <paramref name="source"/> targeting <paramref name="edition"/> (strict); returns success
     /// and the diagnostics (empty on success). Delegates to <see cref="CompileFull"/>.</summary>
     public static (bool Ok, IReadOnlyList<string> Diagnostics) Compile(string source, int edition,
-        IReadOnlyDictionary<string, string>? copybooks = null)
+        IReadOnlyDictionary<string, string>? copybooks = null, InitialReferenceFormat format = TestSourceFormat.Inline)
     {
-        var (ok, errors, _) = CompileFull(source, edition, copybooks: copybooks);
+        var (ok, errors, _) = CompileFull(source, edition, copybooks: copybooks, format: format);
         return (ok, errors);
     }
 
@@ -103,7 +110,8 @@ public static class EditionHarness
     /// <summary>Compile <paramref name="source"/> at <paramref name="edition"/> AND run it, returning the program's
     /// stdout — the INV-3 behavior-variant path (does the SAME source produce different OUTPUT across editions?).
     /// Uses the shared <see cref="CutRunner"/> (the golden-runner's execution path).</summary>
-    public static (bool Ok, string Stdout, string Detail) CompileAndRun(string source, int edition, bool permissive = false)
+    public static (bool Ok, string Stdout, string Detail) CompileAndRun(string source, int edition, bool permissive = false,
+        InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Run_");
         try
@@ -111,7 +119,7 @@ public static class EditionHarness
             string src = Path.Combine(dir, "prog.cob");
             src = CompiledProgramCache.StageSource(src, source);
             string dll = Path.Combine(dir, "prog.dll");
-            var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, dll, DialectLevel: edition, Permissive: permissive, SourceFormat: InitialReferenceFormat.Auto));
+            var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition, permissive), dll, SourceFormat: format));
             if (!r.Success) return (false, "", $"[compile] {r.Status}: {string.Join("\n", r.Errors)}");
             return CutRunner.Run(dll, dir);
         }

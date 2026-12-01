@@ -2,8 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -59,11 +60,62 @@ public sealed class QualifiedNameClassDriftTests
             + string.Join("; ", dead));
     }
 
+    /// <summary>kb/Work PB6302 — every resolution a row names as a verdict site exists and hands its candidate set to the ONE
+    /// §2023:8.4.2.2.3 SR1 verdict (<c>DataBinder.UniqueOrReportAmbiguous</c>): the report-group funnel and the sum-counter
+    /// resolutions each counted their candidates and worded the ambiguity themselves, an error at every option setting and a
+    /// citation of their own. The member's body is read from the compiler source (its declaration to its closing brace at member
+    /// indentation), so a site that goes back to counting for itself fails here.</summary>
+    [Fact]
+    public void EveryVerdictSite_CallsTheOneVerdict()
+    {
+        var sites = QualifiedNameClasses.All.SelectMany(r => r.VerdictSites ?? []).ToList();
+        Assert.True(sites.Count >= 3, $"only {sites.Count} verdict sites are registered — the scan measured nothing");
+        string[] sources = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Select(File.ReadAllText).ToArray();
+        const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        var faults = new List<string>();
+        foreach (var site in sites)
+        {
+            if (site.Owner.GetMember(site.Member, all).Length == 0)
+            {
+                faults.Add($"{site.Owner.Name}.{site.Member} does not exist");
+                continue;
+            }
+            var declaration = new Regex(@"^    (?:public|internal|private)[^\r\n;=]*\b" + Regex.Escape(site.Member) + @"\(",
+                RegexOptions.Multiline);
+            var owner = new Regex(@"\b(?:class|record|struct)\s+" + Regex.Escape(site.Owner.Name) + @"\b");
+            var bodies = sources
+                .Where(text => owner.IsMatch(text))
+                .Select(text => (Text: text, Match: declaration.Match(text)))
+                .Where(t => t.Match.Success)
+                .Select(t => t.Text[t.Match.Index..BodyEnd(t.Text, t.Match.Index)])
+                .ToList();
+            if (bodies.Count != 1)
+                faults.Add($"{site.Owner.Name}.{site.Member}: {bodies.Count} declarations found in the compiler source");
+            else if (!bodies[0].Contains("UniqueOrReportAmbiguous(", StringComparison.Ordinal))
+                faults.Add($"{site.Owner.Name}.{site.Member} ({site.NameClass}) no longer calls DataBinder.UniqueOrReportAmbiguous");
+        }
+        Assert.True(faults.Count == 0, "a §2023:8.4.2.2.3 SR1 verdict site counts or words its own ambiguity (kb/Work PB6302): "
+            + string.Join("; ", faults));
+
+        static int BodyEnd(string text, int from)
+        {
+            var close = MemberClose.Match(text, from);
+            return close.Success ? close.Index + close.Length : text.Length;
+        }
+    }
+
+    /// <summary>A member's closing brace: four spaces of indentation on a line of its own.</summary>
+    private static readonly Regex MemberClose = new(@"\r?\n    \}\r?\n", RegexOptions.Compiled);
+
     /// <summary>The index-name row's resolution returns a COUNTABLE set — the shape that makes SR1 enforceable.</summary>
     [Fact]
     public void IndexNameResolution_ReturnsTheCountedCandidateSet()
     {
-        var m = typeof(SymbolTable).GetMethod(nameof(SymbolTable.IndexCandidates));
+        // The one store's since listing step 6b (kb/Work PB5932), its index-name table's since the decomposition's step 11 (kb/Work
+        // PB6483): Identify answers the set it returns.
+        var m = typeof(IndexNames).GetMethod("IndexCandidates", BindingFlags.NonPublic | BindingFlags.Instance);
         Assert.NotNull(m);
         Assert.Equal(typeof(NameCandidates<IndexDeclaration>?), m!.ReturnType);
     }

@@ -1,0 +1,112 @@
+{
+ "rule-id": "1985-GR-VIII.2.4.4-8",
+ "rule-digest": "f727b086773b",
+ "read": {
+  "pin": "6450516b5e6a2ed7b831a834d06b3e578d759c6b",
+  "slice": "1985-245",
+  "sources": {
+   "reader": "f0212a8cf5971d2ef5b9d0ec64dfecc6248e7d9ba1caf7c4f8af1a6a61f639bc",
+   "refuter": "86e402484d178ca7f6b2e4663730e3d9d688c365aee89683a16116d007aa470e"
+  },
+  "imported": {
+   "reader": "092780343905608eb3b00c4f67d786f0c227189af6d4bfdddf065f55853dc719",
+   "refuter": "533b8e9c9f7ede837867702b0d66a316309ba8f2394ec0e81f8bf3cf12190c1f"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VIII.2.4.4-8",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85, for a relative file whose connector is EXTERNAL, every file control entry of the run unit for that connector must specify the same access mode (an omitted clause being sequential), its RELATIVE KEY data-name-1 must be an external data item, and every entry's RELATIVE KEY must reference that same external data item; the compiler must refuse a violation it can see within the compilation group.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#NotExternal; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#SameItem; src/WiseOwl.Cobol.Compiler/Binding/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ExternalItemIdentity; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#SelectFingerprint",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check",
+    "switches": "edition.Cite picks the §1985:VIII.2.4.4 GR8 / §2002 / §2023 citation in the COBOL1624 and COBOL1575 text; the RELATIVE KEY not-external and same-item checks themselves run at every edition with Error severity",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check",
+    "switches": "DialectLevel >= 2023 adds the FILE STATUS and LINAGE external-item rules and DialectLevel < 2002 adds CheckFileDescriptions (other rules, not this one); the access-mode agreement is the ACC segment of FileEntryIdentity.Segments at every edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the same checks and severities at 85 and 2023 (rk_one_missing refused with COBOL1575 at both, only the citation differs).",
+  "witnesses-cover": "part: the witnesses cover access modes agreeing, the RELATIVE KEY at other character positions and under differently named groups; not exercised by them at 85: differing access modes (pb5069-external-access-mode-differs is a 2023-rule case), an omitted ACCESS clause against ACCESS SEQUENTIAL, a non-external key, a key in another external record or of another name, an entry with no RELATIVE KEY (probed here).",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/acc_differs.cob",
+    "printed": "error COBOL6847: ... differ in the access mode",
+    "expected": "GR8: every entry must specify the same access mode (DYNAMIC vs RANDOM refused)"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/acc_default_seq.cob",
+    "printed": "B[SECOND-REC] (accepted; omitted ACCESS against ACCESS MODE IS SEQUENTIAL)",
+    "expected": "GR1: omitted clause is sequential, so the modes agree; second sequential READ returns record 2"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rk_not_external_one.cob",
+    "printed": "error COBOL1624: the RELATIVE KEY data item 'REL-KEY' shall be an external data item (ISO §1985:VIII.2.4.4 GR8)",
+    "expected": "data-name-1 must reference an external data item"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rk_other_record.cob",
+    "printed": "error COBOL1575 at the second entry",
+    "expected": "key in another external record is not the same external data item"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rk_other_name.cob",
+    "printed": "error COBOL1575 at the second entry",
+    "expected": "RK2 is not the same external data item as REL-KEY"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rk_one_missing.cob",
+    "printed": "error COBOL1575 (same at --std 2023)",
+    "expected": "each entry's RELATIVE KEY phrase must reference that same item; an entry lacking it does not"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-245/src/rk_elem_dynamic.cob",
+    "printed": "B[THIRD-REC ] K[0003] / N[THIRD-REC ] K[0003]",
+    "expected": "elementary 01 EXTERNAL key shared: random READ and START/READ NEXT in dynamic mode use the shared key"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VIII.2.4.4 GR8",
+    "check": "OK  §1985:VIII.2.4.4 GR8  (2.4.4 General Rules)  the text is in GR8"
+   },
+   {
+    "cite": "§1985:VIII.2.4.4 GR1",
+    "check": "OK  §1985:VIII.2.4.4 GR1  (2.4.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:VIII.4.9.3 SR3",
+    "check": "OK  §1985:VIII.4.9.3 SR3  (4.9.3 Syntax Rules)  the text is in SR3"
+   }
+  ],
+  "notes": "The compile-time reach is the compilation group; across separately compiled programs the run time's ExternalTable compares the entry fingerprint (which includes the access mode) but not the RELATIVE KEY item's identity, which 1985 states as a requirement on the run unit with no detection required. An entry with no RELATIVE KEY beside one that has it is refused; that reads 'the RELATIVE KEY phrase in each associated file control entry' as requiring the phrase in each, a reading the text supports but does not spell out.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VIII.2.4.4-8",
+  "refutation": "UPHELD",
+  "classes": "b,c,e",
+  "evidence": "Probes at --std 85 (E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-245/src/): rx_both_nokey2.cob (two programs of one compilation group, external relative file, ACCESS SEQUENTIAL with no RELATIVE KEY in one and no ACCESS clause in the other) compiled and ran A1[FIRST     ] A2[SECOND    ]: the refusal of the reader's rk_one_missing does not over-reach to entries that specify no RELATIVE KEY at all. rx_nested.cob (a contained program declaring the same external file DYNAMIC against RANDOM in its container) COBOL6847 access mode differs. rx_level01_vs_sub.cob (REL-KEY an 01 EXTERNAL item in one program, a subordinate of another external record in the other) COBOL1575 citing §1985:VIII.2.4.4 GR8. cite: OK  §1985:VIII.2.4.4 GR8  (2.4.4 General Rules)  the text is in GR8; OK  §1985:VIII.2.4.4 GR1  (2.4.4 General Rules). The cross-run-unit RELATIVE KEY identity is not checked at run time, but GR8 states a requirement on the run unit with no detection required.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

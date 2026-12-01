@@ -1,35 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>
-/// The MOVE figurative-constant edition gates (ISO/IEC 1989:2023 §2023:14.9.25.3 SR5; roadmap Phase 2 W2 track A —
-/// VCR rows 1 / 92 / 128): SR5 permits "an ALL "literal" figurative constant (containing only digits) or an ALL
-/// symbolic-character (representing a digit)" to move "to an integer numeric item"; "in all other cases, the move
-/// of an alphanumeric figurative constant (SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL "literal", or ALL
-/// symbolic-character) to either a numeric item or a numeric-edited item is prohibited". Except for SPACE the
-/// prohibition is NEW in 2023 — those moves were permitted through ISO 2014 (Annex E.2 item 1 bullet 1, the removals
-/// list) — so the registry row "move-alphanumeric-figurative-removed-2023" routes them: silent below 2023, error at
-/// 2023 strict, warning at 2023 --permissive (the pre-removal semantics preserved). SPACE was already prohibited
-/// (ISO/IEC 1989:2002 clause 14.8.24.2 SR5; VCR row 7.41), so the MOVE chain refuses it at every edition, COBOL0819
-/// (MoveValidity.FigurativeRefusal; kb/Work PB3605). The surviving digit-only-ALL-to-integer
-/// case is itself obsolete at 2023 (the SR5 NOTE; Annex F.2 item 2) — row "move-all-digit-integer-obsolete-2023",
-/// a 0903 warning at ≥2023 and silent below.
-/// </summary>
-/// <summary>The MOVE verb binder (P7 Step 10e — a real collaborator over <see cref="BinderContext"/>;
-/// absorbs the former <c>StatementBinder.MoveFigurative</c> partial WHOLE: the SR1 class-index errors, the
-/// pre-removal <c>DataBindState.ImageForcedItems</c> storage marking, the Table-16 legality arms, and the W2 ref-mod
-/// image marking fire at the SAME per-statement points — the collected-fact choreography the
-/// <c>StorageFormPass</c> and <c>VersionConformancePass.GateMove</c> depend on is byte-preserved).</summary>
 /// <summary>
 /// The syntax rules ONE verb's <c>… FROM {identifier-1 | literal-1}</c> phrase carries IN ADDITION to the MOVE
 /// statement's own — one row per verb, read by <see cref="MoveBinder.BindFromPhrase"/>.
@@ -56,13 +37,19 @@ using Core = CobolParserCore;
 /// <see langword="null"/> where the verb states none.</param>
 /// <param name="AreaVerb">The verb's place in <c>RecordAreaRule</c>: identifier-1 shall not be the file's record area
 /// at the editions before COBOL-2014 (kb/Work PB5077, PB5270).</param>
+/// <param name="IntrinsicOnlyBefore2014">True where the verb's COBOL-2002 function rule restricts only an INTRINSIC function
+/// ("If identifier-1 references an intrinsic function and the FILE phrase is …", §2002:14.8.33.2 SR8 and SR9) and states no
+/// unconditional function rule beside it: a user-defined function is then a sender the MOVE rules alone judge, until COBOL-2014
+/// restates the rule for "a function" (§2023:14.9.35.3 SR8 and SR9; kb/Work PB5645). WRITE's 2002 SR4 is unconditional
+/// ("If identifier-1 is a function-identifier"), so its rows are false, as is RELEASE's.</param>
 internal sealed record FromPhraseRules(
     string Statement,
     EditionCite MoveRule,
     PicCategory[]? FunctionCategories,
     EditionCite? FunctionRuleCite,
-    string? ZeroLengthLiteralRuleCite,
-    RecordAreaVerb AreaVerb)
+    EditionCite? ZeroLengthLiteralRuleCite,
+    RecordAreaVerb AreaVerb,
+    bool IntrinsicOnlyBefore2014 = false)
 {
     /// <summary>The <see cref="ImplicitMovePhrase"/> every move of THIS verb's FROM phrase carries at <paramref name="dialectLevel"/>
     /// for a file of <paramref name="organization"/>, citing the MOVE rule as the edition numbers it (kb/Work PB5352) — the twin of
@@ -78,12 +65,18 @@ internal sealed record FromPhraseRules(
     /// <summary>RELEASE (ISO §2023:14.9.32) — the only FROM phrase carrying the zero-length-literal rule.</summary>
     public static readonly FromPhraseRules Release = new(
         "RELEASE FROM",
-        new("ISO §2023:14.9.32.4 GR4 a); §2023:14.9.32.3 SR3", "§1985:XI.4.2.4 GR3"),
+        new("ISO §2023:14.9.32.4 GR4a; §2023:14.9.32.3 SR3", "§1985:XI.4.2.4 GR3",
+            Iso2002: "ISO §2002:14.8.30.3 GR4a; §2002:14.8.30.2 SR3", Iso2014: "ISO §2014:14.9.30.3 GR4a; §2014:14.9.30.2 SR3"),
         [PicCategory.Alphanumeric, PicCategory.National],
         new("ISO §2023:14.9.32.3 SR2 — \"If identifier-1 is a function-identifier, it shall reference an alphanumeric or "
             + "national function.\"",
-            "§1985:XI.4.2.3 SR3 — " + Alphanumeric1985),
-        "ISO §2023:14.9.32.3 SR4 — \"Literal-1 shall not be a zero-length literal.\"",
+            "§1985:XI.4.2.3 SR3 — " + Alphanumeric1985,
+            Iso2002: "ISO §2002:14.8.30.2 SR2 — \"If identifier-1 is a function-identifier, it shall reference an alphanumeric or "
+            + "national function.\"",
+            Iso2014: "ISO §2014:14.9.30.2 SR2 — \"If identifier-1 is a function-identifier, it shall reference an alphanumeric or "
+            + "national function.\""),
+        new("ISO §2023:14.9.32.3 SR4 — \"Literal-1 shall not be a zero-length literal.\"",
+            Iso2014: "ISO §2014:14.9.30.2 SR4 — \"Literal-1 shall not be a zero-length literal.\""),
         RecordAreaVerb.Release);
 
     /// <summary>WRITE (ISO §2023:14.9.51). §2023:14.9.51.3 SR4 is UNCONDITIONAL and stricter than the FILE-less SR11
@@ -91,12 +84,17 @@ internal sealed record FromPhraseRules(
     /// which is what is enforced. The FILE phrase has its own row, <see cref="WriteFile"/>.</summary>
     public static readonly FromPhraseRules Write = new(
         "WRITE FROM",
-        new("ISO §2023:14.9.51.4 GR5 a); §2023:14.9.51.3 SR6", "§1985:VII.4.7.4 GR3", "§1985:VIII.4.9.4 GR3", "§1985:IX.4.9.4 GR3"),
+        new("ISO §2023:14.9.51.4 GR5a; §2023:14.9.51.3 SR6", "§1985:VII.4.7.4 GR3", "§1985:VIII.4.9.4 GR3", "§1985:IX.4.9.4 GR3",
+            Iso2002: "ISO §2002:14.8.47.3 GR3a; §2002:14.8.47.2 SR6", Iso2014: "ISO §2014:14.9.47.3 GR3a; §2014:14.9.47.2 SR6"),
         [PicCategory.Alphanumeric, PicCategory.National],
         new("ISO §2023:14.9.51.3 SR4 — \"If identifier-1 is a function-identifier, it shall reference an alphanumeric or "
             + "national function.\"",
             "§1985:VII.4.7.3 SR1 — " + Alphanumeric1985, "§1985:VIII.4.9.3 SR1 — " + Alphanumeric1985,
-            "§1985:IX.4.9.3 SR1 — " + Alphanumeric1985),
+            "§1985:IX.4.9.3 SR1 — " + Alphanumeric1985,
+            Iso2002: "ISO §2002:14.8.47.2 SR4 — \"If identifier-1 is a function-identifier, it shall reference an alphanumeric, "
+            + "or national function.\"",
+            Iso2014: "ISO §2014:14.9.47.2 SR4 — \"If identifier-1 is a function-identifier, it shall reference an alphanumeric or "
+            + "national function.\""),
         null,
         RecordAreaVerb.Write);
 
@@ -105,9 +103,13 @@ internal sealed record FromPhraseRules(
     /// the FILE phrase, is the same (kb/Work PB5579).</summary>
     public static readonly FromPhraseRules WriteFile = new(
         "WRITE FILE FROM",
-        new("ISO §2023:14.9.51.4 GR8 (§2002:14.8.47.3 GR5)"),
+        new("ISO §2023:14.9.51.4 GR8", Iso2002: "ISO §2002:14.8.47.3 GR5", Iso2014: "ISO §2014:14.9.47.3 GR6"),
         [PicCategory.Alphanumeric, PicCategory.National],
-        new("ISO §2023:14.9.51.3 SR10 (§2002:14.8.47.2 SR10) — \"If identifier-1 references a function and the FILE phrase is "
+        new("ISO §2023:14.9.51.3 SR10 — \"If identifier-1 references a function and the FILE phrase is "
+            + "specified, identifier-1 shall reference an alphanumeric or national function.\"",
+            Iso2002: "ISO §2002:14.8.47.2 SR10 — \"If identifier-1 references an intrinsic function and the FILE phrase is "
+            + "specified, identifier-1 shall reference an alphanumeric or national function.\"",
+            Iso2014: "ISO §2014:14.9.47.2 SR10 — \"If identifier-1 references a function and the FILE phrase is "
             + "specified, identifier-1 shall reference an alphanumeric or national function.\""),
         null,
         RecordAreaVerb.Write);
@@ -116,28 +118,58 @@ internal sealed record FromPhraseRules(
     /// SR9's (which admits a boolean function) because the FILE phrase is written (kb/Work PB5579).</summary>
     public static readonly FromPhraseRules RewriteFile = new(
         "REWRITE FILE FROM",
-        new("ISO §2023:14.9.35.4 GR9 (§2002:14.8.33.3 GR8)"),
+        new("ISO §2023:14.9.35.4 GR9", Iso2002: "ISO §2002:14.8.33.3 GR8", Iso2014: "ISO §2014:14.9.33.3 GR8"),
         [PicCategory.Alphanumeric, PicCategory.National],
-        new("ISO §2023:14.9.35.3 SR8 (§2002:14.8.33.2 SR8) — \"If identifier-1 references a function and the FILE phrase is "
+        new("ISO §2023:14.9.35.3 SR8 — \"If identifier-1 references a function and the FILE phrase is "
+            + "specified, identifier-1 shall reference an alphanumeric or national function.\"",
+            Iso2002: "ISO §2002:14.8.33.2 SR8 — \"If identifier-1 references an intrinsic function and the FILE phrase is "
+            + "specified, identifier-1 shall reference an alphanumeric or national function.\"",
+            Iso2014: "ISO §2014:14.9.33.2 SR7 — \"If identifier-1 references a function and the FILE phrase is "
             + "specified, identifier-1 shall reference an alphanumeric or national function.\""),
         null,
-        RecordAreaVerb.Rewrite);
+        RecordAreaVerb.Rewrite,
+        IntrinsicOnlyBefore2014: true);
 
     /// <summary>REWRITE (ISO §2023:14.9.35). §2023:14.9.35.3 SR9's set is the WIDER one — it admits a boolean function —
     /// and it is the applicable rule where the FILE phrase (SR8's condition) is not written; the FILE phrase has its own row,
     /// <see cref="RewriteFile"/>.</summary>
     public static readonly FromPhraseRules Rewrite = new(
         "REWRITE FROM",
-        new("ISO §2023:14.9.35.4 GR7 a); §2023:14.9.35.3 SR6", "§1985:VII.4.5.4 GR4", "§1985:VIII.4.6.4 GR5", "§1985:IX.4.6.4 GR5"),
+        new("ISO §2023:14.9.35.4 GR7a; §2023:14.9.35.3 SR6", "§1985:VII.4.5.4 GR4", "§1985:VIII.4.6.4 GR5", "§1985:IX.4.6.4 GR5",
+            Iso2002: "ISO §2002:14.8.33.3 GR6a; §2002:14.8.33.2 SR6", Iso2014: "ISO §2014:14.9.33.3 GR6a; §2014:14.9.33.2 SR5"),
         [PicCategory.Alphanumeric, PicCategory.Boolean, PicCategory.National],
         new("ISO §2023:14.9.35.3 SR9 — \"If identifier-1 references a function and the FILE phrase is not specified, "
             + "identifier-1 shall reference an alphanumeric, boolean, or national function.\"",
             "§1985:VII.4.5.3 SR1 — " + Alphanumeric1985, "§1985:VIII.4.6.3 SR1 — " + Alphanumeric1985,
-            "§1985:IX.4.6.3 SR1 — " + Alphanumeric1985),
+            "§1985:IX.4.6.3 SR1 — " + Alphanumeric1985,
+            Iso2002: "ISO §2002:14.8.33.2 SR9 — \"If identifier-1 references an intrinsic function and the FILE phrase is not "
+            + "specified, identifier-1 shall reference an alphanumeric, boolean, or national function.\"",
+            Iso2014: "ISO §2014:14.9.33.2 SR8 — \"If identifier-1 references a function and the FILE phrase is not specified, "
+            + "identifier-1 shall reference an alphanumeric, boolean, or national function.\""),
         null,
-        RecordAreaVerb.Rewrite);
+        RecordAreaVerb.Rewrite,
+        IntrinsicOnlyBefore2014: true);
 }
 
+/// <summary>The MOVE verb binder (P7 Step 10e — a real collaborator over <see cref="BinderContext"/>;
+/// absorbs the former <c>StatementBinder.MoveFigurative</c> partial WHOLE: the SR1 class-index errors, the
+/// pre-removal <c>DataBindState.ImageForcedItems</c> storage marking, the Table-16 legality arms, and the W2 ref-mod
+/// image marking fire at the SAME per-statement points — the collected-fact choreography the
+/// <c>StorageFormPass</c> and <c>VersionConformancePass.GateMove</c> depend on is byte-preserved).</summary>
+/// <remarks>
+/// The MOVE figurative-constant edition gates (ISO/IEC 1989:2023 §2023:14.9.25.3 SR5; roadmap Phase 2 W2 track A —
+/// VCR rows 1 / 92 / 128): SR5 permits "an ALL "literal" figurative constant (containing only digits) or an ALL
+/// symbolic-character (representing a digit)" to move "to an integer numeric item"; "in all other cases, the move
+/// of an alphanumeric figurative constant (SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL "literal", or ALL
+/// symbolic-character) to either a numeric item or a numeric-edited item is prohibited". Except for SPACE the
+/// prohibition is NEW in 2023 — those moves were permitted through ISO 2014 (Annex E.2 item 1 bullet 1, the removals
+/// list) — so the registry row "move-alphanumeric-figurative-removed-2023" routes them: silent below 2023, error at
+/// 2023 strict, warning at 2023 --permissive (the pre-removal semantics preserved). SPACE was already prohibited
+/// (ISO/IEC 1989:2002 clause 14.8.24.2 SR5; VCR row 7.41), so the MOVE chain refuses it at every edition, COBOL0819
+/// (MoveValidity.FigurativeRefusal; kb/Work PB3605). The surviving digit-only-ALL-to-integer
+/// case is itself obsolete at 2023 (the SR5 NOTE; Annex F.2 item 2) — row "move-all-digit-integer-obsolete-2023",
+/// a 0903 warning at ≥2023 and silent below.
+/// </remarks>
 internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, CorrespondingBinder corr)
 {
     private int _elementLoopVar;   // program-unique §2023:14.6.9.2 element-loop ordinal (a StatementLocalRole.ElementMoveOccurrence local)
@@ -153,17 +185,17 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // CORRESPONDING test above, so what remains here is a defensive arm over the one printed receiving
         // shape, and it must not claim an unimplemented feature that this binder in fact implements.
         if (move.sendingOperand() is not { } send || move.moveReceivingPhrase() is not { } targets)
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"MOVE '{DataBinder.WrittenText(move)}': Format 1 prints one sending operand and "
+            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"MOVE '{WrittenSource.Of(move)}': Format 1 prints one sending operand and "
                 + "TO identifier-2 … (ISO §2023:14.9.25.2)");
         BoundOperand source = SendingOperand(send, "MOVE source");
-        // An INDEX-NAME sending operand (kb/Work R16): MOVE is not among §2023:13.18.38.3 r7's five index-name
+        // An INDEX-NAME sending operand (kb/Work R16): MOVE is not among §2023:13.18.38.3 SR7's five index-name
         // contexts — the same judgment the SR1 arm below applies to class-index DATA ITEMS (COBOL0809).
         // Before this, a string-category receiver aborted at RUN time and a numeric one silently computed.
         if (send.dataReference() is { } sdref)
         {
             using var sendingAt = ctx.Edition.At(sdref);   // the operand's own position, not the statement's (kb/Work PB4383)
-            if (host.Expr.ScreenIndexNameOperand(source, sdref.GetText(), "a MOVE sending operand"))
-                source = BoundOperandError.Refused(ctx.Edition, $"MOVE of the index-name '{DataBinder.WrittenText(sdref)}' (ISO §2023:13.18.38.3 r7)");
+            if (host.Expr.ScreenIndexNameOperand(source, WrittenSource.Of(sdref), "a MOVE sending operand"))
+                source = BoundOperandError.Refused(ctx.Edition, $"MOVE of the index-name '{WrittenSource.Of(sdref)}' (ISO §2023:13.18.38.3 r7)");
         }
         // Identifier-1 is bound; what the receivers register from here on (a function-bearing subscript's temporary,
         // a user-defined function's activation) is THEIR evaluation, which §2023:14.6.4 puts after the sender's. Each receiver
@@ -202,7 +234,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     {
         // ⛔ THE SYNTAX SCREENS RUN UNLESS THE STATEMENT HAS ALREADY ASKED THE SAME QUESTION ITS OWN WAY
         // (kb/Work PB880). INITIALIZE is the one such statement: §2023:14.9.20.3 SR4 asks the MOVE validity question
-        // once per REPLACING CATEGORY (InitializeBinder.CheckReplacingMoveValidity, through the same chain), and
+        // once per REPLACING CATEGORY (ReplacingPhraseBinder.CheckReplacingMoveValidity, through the same chain), and
         // the §2023:14.9.20.4 GR6a/GR6c senders are valid by construction — so asking it again per receiver would
         // report one error twice. Everything below the screens (the freeze, the storage facts) runs for every
         // move, because that is what an implicit move built anywhere else used to miss.
@@ -264,7 +296,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         bool receiverEvaluationOvertakesSender = senderPreOpsEnd is { } end
             && (ctx.Data.Procedure.PendingPreOps.AnyAfter(end)
                 || targets.Any(t => ReceiverOpensAtRunTime(ctx.Data.Procedure, t, BoundStores.WholeReceiverStore(t))))
-            && WiseOwl.Cobol.CodeGen.PlaceIdentification.IdentifiesAtRunTime(source);
+            && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification.IdentifiesAtRunTime(source);
         if ((targets.Count > 1 || MoveClassifier.NeedsLengthFreeze(source, targets) || receiverEvaluationOvertakesSender)
             && host.SendingValue.Materialize(source, "move", senderPreOpsEnd, SendingValueTemp.ValueUse.MovedTo(targets)) is { } frozen)
             source = new BoundFieldOperand(frozen);
@@ -372,7 +404,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             if (ReferenceEquals(op.Temp, receiver.Item))
                 return op.Interleaved
                     && (op.Prelude.Count > 0
-                        || op.IdentifiedReceiver is { } identified && WiseOwl.Cobol.CodeGen.PlaceIdentification.IdentifiesAtRunTime(identified)
+                        || op.IdentifiedReceiver is { } identified && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification.IdentifiesAtRunTime(identified)
                         || op.GetsBefore(kind));
         return false;
     }
@@ -421,18 +453,37 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// alphanumeric or national function"; REWRITE §2023:14.9.35.3 SR9 admits "an alphanumeric, boolean, or national function"
     /// when the FILE phrase is not specified, and the FILE phrase's rows (<see cref="FromPhraseRules.WriteFile"/>,
     /// <see cref="FromPhraseRules.RewriteFile"/>) are the narrower set. A scalar "must be alphanumeric" column would reject legal
-    /// source on the REWRITE arm. The class is read off the BOUND operand through the same Table-16 sender position the category
-    /// screen uses, so a folded integer function (FUNCTION LENGTH constant-folds to a numeric literal, which is how it escaped
-    /// every earlier reading of this position) still answers "numeric", not "unknown".</summary>
+    /// source on the REWRITE arm. The category is read off the BOUND operand through the one operand-category reader
+    /// (<see cref="IntrinsicResultType.OperandCategory"/>), so a folded integer function (FUNCTION LENGTH constant-folds to a
+    /// numeric literal, which is how it escaped every earlier reading of this position) still answers "numeric", not "unknown".
+    /// <para>⛔ NOT TABLE 16's SENDER POSITION (kb/Work PB3229 review R1-1): that position answers <see cref="PicCategory.Group"/>
+    /// for an alphanumeric group, which is §2023:14.9.25.4 GR4's conversion-free copy and no category at all. A user-defined
+    /// function's temporary item has the class and category of its RETURNING item (§2023:8.4.3.2.4 GR1), and an alphanumeric
+    /// group item's category is alphanumeric (§2023:8.5.2.1), so <c>WRITE R FROM FUNCTION GRPF</c> over a group-returning
+    /// function is "an alphanumeric function" and is admitted. A null category is an operand whose binding already reported
+    /// its own error.</para>
+    /// <para>⛔ A STRONGLY-TYPED GROUP IS NOT AN ALPHANUMERIC GROUP (kb/Work PB3229 review round 1, R1-1). The operand-category
+    /// reader answers Alphanumeric for it because §2023:15.3 AR2 treats it so as a function ARGUMENT; here it is the function's
+    /// RESULT, whose class and category are its type-name (§2023:8.5.2.1), so a function returning one is no alphanumeric,
+    /// boolean or national function and every FROM-phrase function rule refuses it (§2023:14.9.51.3 SR4, §2023:14.9.32.3 SR2,
+    /// §2023:14.9.35.3 SR9). It is asked first, as kb/Work PB3355's category screens ask it.</para></summary>
     private bool ScreenFromFunctionClass(BoundOperand source, Core.FunctionCallContext? fc, FromPhraseRules rules, FileModel file)
     {
         if (fc is null || rules.FunctionCategories is not { } admitted || rules.FunctionRuleCite is not { } functionRule)
             return true;
-        var cat = MoveTable16.SenderPosition(source).Category;
-        if (admitted.Contains(cat)) return true;
+        string category;
+        if (source is BoundFieldOperand { Place.Item: var resultItem } && StrongTypeModel.StrongGroupType(resultItem).Name is { } typeName)
+            category = typeName;
+        else if (IntrinsicResultType.OperandCategory(source) is not { } cat || admitted.Contains(cat)) return true;
+        else category = ItemCategory.CategoryName(cat);
+        // §2002:14.8.33.2 SR8 / SR9 restrict only "an intrinsic function"; a user-defined function (a signature the unit's
+        // functions hold) is judged by the verb's MOVE-validity rule alone until COBOL-2014 widens the rule to "a function"
+        // (§2014:14.9.33.2 SR7 / SR8, §2023:14.9.35.3 SR8 / SR9) — kb/Work PB5645.
+        if (rules.IntrinsicOnlyBefore2014 && ctx.Edition.DialectLevel < 2014 && host.Intrinsic.SignatureOf(fc) is not null)
+            return true;
         ctx.Edition.Error(DiagnosticCatalog.FromPhraseFunctionClass,
-            $"{rules.Statement} {DataBinder.WrittenText(fc)}: {functionRule.At(ctx.Edition.DialectLevel, file.Organization)} — this function's result is of "
-            + $"category {cat.ToString().ToLowerInvariant()}");
+            $"{rules.Statement} {WrittenSource.Of(fc)}: {functionRule.At(ctx.Edition.DialectLevel, file.Organization)} — this function's result is of "
+            + $"category {category}");
         return false;
     }
 
@@ -471,7 +522,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // BoundStringLiteral test ControlFlowBinder applies to the STOP RUN / GOBACK status literal. ──
         if (rules.ZeroLengthLiteralRuleCite is { } zlCite && source is BoundStringLiteral { Value.Length: 0 })
             ctx.Edition.Error(DiagnosticCatalog.FromPhraseZeroLengthLiteral,
-                $"{rules.Statement}: {zlCite}");
+                $"{rules.Statement}: {zlCite.At(ctx.Edition.DialectLevel, file.Organization)}");
 
         return BindMoveOf(source, [record], rules.PhraseAt(ctx.Edition.DialectLevel, file.Organization));
     }
@@ -510,7 +561,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (source is BoundNumericLiteral { FunctionValue: false } or BoundFigurative or BoundAllLiteral or BoundPredefinedNull)
         {
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
-                $"{rules.Statement} {DataBinder.WrittenText(send)}: literal-1 shall be an alphanumeric, boolean, or national literal and "
+                $"{rules.Statement} {WrittenSource.Of(send)}: literal-1 shall be an alphanumeric, boolean, or national literal and "
                 + "shall not be a figurative constant (§2023:14.9.51.3 SR7 b), §2023:14.9.35.3 SR10 b))");
             return null;
         }
@@ -519,12 +570,12 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (source is BoundFieldOperand { Place: var described } && HoldsObjectReference(described.Item))
         {
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
-                $"{rules.Statement} {DataBinder.WrittenText(send)}: the description of identifier-1, including its subordinate data "
+                $"{rules.Statement} {WrittenSource.Of(send)}: the description of identifier-1, including its subordinate data "
                 + "items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause (§2023:14.9.51.3 SR8, "
                 + "§2023:14.9.35.3 SR12)");
             return null;
         }
-        if (MoveTable16.SenderClassRefusal(source) is { } classRefusal)
+        if (MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is { } classRefusal)
         {
             ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed,
                 $"{classRefusal} — {rules.Statement}: identifier-1 shall be valid as a sending operand in a MOVE statement");
@@ -545,7 +596,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         };
         if (held is null)
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
-                $"{rules.Statement} {DataBinder.WrittenText(send)}: this operand has no description the implicit record can take "
+                $"{rules.Statement} {WrittenSource.Of(send)}: this operand has no description the implicit record can take "
                 + "(§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9)");
         return held;
     }
@@ -556,7 +607,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
 
     /// <summary>
     /// Bind a <c>… INTO identifier-1</c> phrase into its implicit MOVE — the sequential READ, the keyed READ and
-    /// the sort RETURN (ISO §2023:14.9.30.4 GR4 b) and §2023:14.9.34.4 GR5 b), which are the same sentence: "The current
+    /// the sort RETURN (ISO §2023:14.9.30.4 GR4b and §2023:14.9.34.4 GR5b, which are the same sentence: "The current
     /// record is moved from the record area to the area specified by identifier-1 according to the rules for the
     /// MOVE statement without the CORRESPONDING phrase").
     ///
@@ -580,16 +631,24 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     public BoundMove BindIntoPhrase(FileModel file, Place area, Place receiver, IntoPhraseRules rules)
     {
         ctx.Validation.CheckIntoReceiver(file, receiver, rules);
-        // §2023:13.18.43.4 GR16 a) reads the DEPENDING item; GR16 b) applies when the phrase is absent. Resolved
+        // §2023:13.18.43.4 GR16a reads the DEPENDING item; GR16 b) applies when the phrase is absent. Resolved
         // HERE, once, for all three INTO arms — the sequential READ, the keyed READ and the sort RETURN.
-        Place? depending = file is { Varying.DependingName: not null, VaryingDependingItem: { } d }
+        Place? depending = file is { Varying.DependingOperand: not null, VaryingDependingItem: { } d }
             ? ctx.Refs.Places.ResolveItem(d) : null;
         // A FIXED-length file keeps the plain record-area operand: its current record IS the whole area
         // (§2023:13.18.43.4 GR6 — integer-1 bytes in every record), including the short-final-record '04' case of
         // §2023:14.9.30.4 GR14, where the area right of the last valid character is undefined rather than short.
+        // ⛔ EXCEPT where the RECORD clause sizes the record LARGER than every description (FileModel.
+        // RecordClauseExceedsDescriptions, kb/Work PB5785): the area then holds only the leading description-wide part of
+        // the record, and the current record the move sends is the clause's size (§2023:13.18.43.4 GR6; §1985:VII.3.8.4 GR3
+        // with VII.4.4.4 GR8b), so it is the current record, designated an alphanumeric group move because it is no one
+        // data item the descriptions define.
+        bool formatTwo = file.Varying is { VaryingClause: true };
+        BoundOperand sender = file.Varying is not null || file.RecordClauseExceedsDescriptions
+            ? new BoundCurrentRecord(area, file, depending, formatTwo || file.RecordClauseExceedsDescriptions)
+            : new BoundFieldOperand(area);
         return BindMoveOf(
-            file.Varying is { } v ? new BoundCurrentRecord(area, file, depending, v.VaryingClause)
-                                  : new BoundFieldOperand(area),
+            sender,
             [receiver], rules.PhraseAt(ctx.Edition.DialectLevel, file.Organization));
     }
 
@@ -607,7 +666,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // identifier-1 or identifier-2 shall not be index, message-tag, object, or pointer." A MOVE operand of
         // one of those classes is invalid at EVERY edition, never an Annex-E removal (the W2 adversarial review
         // caught the 0902 row mislabeling it "permitted through 2014").
-        // SR1 reaches a FUNCTION sender through §2023:15.2 item 6 (kb/Work PB124 wave 5b): "Index functions.
+        // SR1 reaches a FUNCTION sender through §2023:15.2 GR6 (kb/Work PB124 wave 5b): "Index functions.
         // These are of the class and category index." — MAX/MIN over index arguments IS one, and its result's
         // storage category (Numeric) made it indistinguishable from a numeric sender here, so
         // MOVE FUNCTION MAX(IX1 IX2) TO 9(n) silently stored an occurrence-number image (GR-15.2-6).
@@ -621,13 +680,15 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // three usages LIVE, and the measurement agreed: `MOVE P TO Y` over a USAGE POINTER sender printed
         // Y=[WiseOwl.Cobol] (the CLR carrier's type name) into an alphanumeric item, and `MOVE NULL TO P` reached
         // Roslyn and surfaced CS0029 about generated C#. One rule, one core, asked of both positions.
-        if (MoveTable16.SenderClassRefusal(source) is { } classRefusal)
+        if (MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is { } classRefusal)
             ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed, classRefusal
                 + (source is BoundFieldOperand sIdx
-                    ? $" — MOVE {sIdx.Place.Item.CobolName}{ImplicitMovePhrase.Via(implicitOf)}"
+                    // A compiler temporary is named by what it is (kb/Work PB5660: "MOVE __INV-TEMP-200002" named no source).
+                    ? $" — MOVE {(SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.CobolName)}"
+                      + ImplicitMovePhrase.Via(implicitOf)
                     : ImplicitMovePhrase.Via(implicitOf)));
         foreach (var t in targets)
-            if (MoveTable16.ReceiverClassRefusal(t) is { } recvRefusal)
+            if (MoveTable16.ReceiverClassRefusal(t, ctx.Edition.Edition) is { } recvRefusal)
                 ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed,
                     $"{recvRefusal} — {ImplicitMovePhrase.WhereOf(implicitOf, t.Item.CobolName)}");
 
@@ -672,7 +733,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         }
     }
 
-    /// <summary>ISO §2023:14.9.25.3 SR2, SR6–SR10 for one MOVE, per receiver — asked of <see cref="MoveTable16.Validity(BoundOperand, Place)"/>
+    /// <summary>ISO §2023:14.9.25.3 SR2, SR6–SR10 for one MOVE, per receiver — asked of <see cref="MoveTable16.Validity(BoundOperand, Place, MoveCitations)"/>
     /// and framed here under each rule's own diagnostic (COBOL1533 · COBOL1931 · COBOL0819). Version-
     /// invariant: SR5's edition rows are <c>VersionConformancePass</c>'s.</summary>
     private void MoveCategoryLegality(BoundOperand source, IReadOnlyList<Place> targets,
@@ -690,7 +751,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             // group rules; the one rule the old `continue` hid is SR8, whose letter — "identifier-2 shall
             // reference a numeric or numeric-edited item" — a group item does not satisfy. MOVE CORRESPONDING's
             // pairing filter already read it that way (kb/Work PB391); the written MOVE now agrees with it.
-            if (MoveTable16.Validity(source, t) is not { } refusal) continue;
+            if (MoveTable16.Validity(source, t, MoveTable16.CitationsOf(ctx.Edition.Edition)) is not { } refusal) continue;
             FrameMoveRefusal(refusal, source, Table16Operand.Of(t), t is RefModPlace, t.DescribedItem,
                              t.Item.CobolName, implicitOf);
         }
@@ -702,7 +763,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// description entry. The first cut asked only §2023:14.9.25.3 SR1's class half of that MOVE, so a boolean operand
     /// that the header-RETURNING arm refuses (SR10, Table 16: boolean to numeric is "No") compiled clean and
     /// aborted at run time. The sender-class screen (SR1) and the whole
-    /// <see cref="MoveTable16.Validity(BoundOperand, Table16Operand, DataItem?)"/> chain (SR2, SR6–SR10) are asked
+    /// <see cref="MoveTable16.Validity(BoundOperand, Table16Operand, DataItem?, MoveCitations)"/> chain (SR2, SR6–SR10) are asked
     /// here, in the order <see cref="BindMoveOf"/> asks them of a place, and a refusal is reported under the
     /// rule's own diagnostic.</summary>
     /// <param name="source">The sending operand.</param>
@@ -713,7 +774,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                                                ImplicitMovePhrase implicitOf)
     {
         MoveOperandClassChecks(source, [], implicitOf);
-        if (MoveTable16.Validity(source, receiver, receiverItem: null) is { } refusal)
+        if (MoveTable16.Validity(source, receiver, receiverItem: null, MoveTable16.CitationsOf(ctx.Edition.Edition)) is { } refusal)
             FrameMoveRefusal(refusal, source, receiver, receiverIsView: false, receiverItem: null, receiverName, implicitOf);
     }
 
@@ -763,14 +824,19 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         bool senderIsView = source is BoundFieldOperand { Place: RefModPlace };
         if (ctx.Edition.Permissive
             && MoveValidity.Table16Refusal(Table16Operand.Lenient(senderPos, senderIsFunction, senderIsView).Heading,
-                Table16Operand.Lenient(receiverPos, false, receiverIsView).Heading) is null)
+                Table16Operand.Lenient(receiverPos, false, receiverIsView).Heading,
+                MoveTable16.CitationsOf(ctx.Edition.Edition)) is null)   // only the verdict is read: no reason is shown
             ctx.Edition.Warning(DiagnosticCatalog.MoveShapeInvalid, $"{where}: {refusal}; accepted under --permissive "
-                + (senderIsFunction ? "as the function's literal text (a NUMERIC-typed function is the Noninteger sender, ISO §2023:15.2 item 4)"
-                                    : "reading the reference-modified view as plain alphanumeric (ISO §2023:8.4.3.3.4 GR6 keeps it alphabetic)"));
+                + (senderIsFunction ? "as the function's literal text (a NUMERIC-typed function is the Noninteger sender, "
+                                      + ctx.Edition.Edition.Cite("§1989:A.2.3", "ISO §2023:15.2 item 4") + ")"
+                                    : "reading the reference-modified view as plain alphanumeric ("
+                                      + ctx.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "ISO §2023:8.4.3.3.4 GR6") + " keeps it alphabetic)"));
         else
             ctx.Edition.Error(DiagnosticCatalog.MoveShapeInvalid, $"{where}: MOVE is invalid — {refusal}"
                 + (senderIsFunction && senderPos is { Category: PicCategory.Numeric, IsNonInteger: true }
-                    ? " (a NUMERIC-typed function is the Noninteger sender, §2023:15.2 item 4 / §2023:8.4.3.2.3 SR11; an INTEGER function moves to a character receiver; --permissive accepts this as the function's literal text)"
+                    ? " (a NUMERIC-typed function is the Noninteger sender, "
+                      + ctx.Edition.Edition.Cite("§1989:A.2.3", "§2023:15.2 item 4 / §2023:8.4.3.2.3 SR11")
+                      + "; an INTEGER function moves to a character receiver; --permissive accepts this as the function's literal text)"
                     : ""));
     }
 

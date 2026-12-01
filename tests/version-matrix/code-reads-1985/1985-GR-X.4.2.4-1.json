@@ -1,0 +1,75 @@
+{
+ "rule-id": "1985-GR-X.4.2.4-1",
+ "rule-digest": "43e828507868",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-239",
+  "sources": {
+   "reader": "204c971910d5f4e0cd8912654dcb31898d6ac9326064d9505c11d20a5e430ec5",
+   "refuter": "4ad490973e8fa4e395708d8252f64188831a4b7a7ae00917e7c4884df49a0e68"
+  },
+  "imported": {
+   "reader": "f166e1a2ce178d57a72d88c3a6cd1071d5148f0efb396cc2bfbcecba133a193d",
+   "refuter": "b92b4c51540570dc039beb88e5dfb7d6e6101224b40eb14d915bc3159d11fa62"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-X.4.2.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, the LINAGE-COUNTER of a sequential file whose FD has LINAGE and EXTERNAL must be one item shared by every program of the run unit that describes that external file, and the LINAGE-COUNTER of a sequential file whose FD has LINAGE and GLOBAL must be referenceable (qualified, or unqualified where unambiguous) from every program directly or indirectly contained in the declaring program, while a non-global file's counter stays invisible to contained programs and a non-external file's counter stays private.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindLinageClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#LinageFileOf; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#NearestContainerLevel",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#LinageFileOf",
+    "switches": "Edition.Has(2014): below 2014 an unqualified LINAGE-COUNTER counts the program's OWN LINAGE files, and with none takes the nearest containing program that declares a GLOBAL LINAGE file; from 2014 the whole visible set counts. Also the edition named in the qualification diagnostic.",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition/Has( in CounterResolver.cs, FileControlBinder.FileSection.cs#BindLinageClause and DataBinder.cs; the EXTERNAL sharing rides the external file connector and reads no edition",
+  "behaviour-differs-by-edition": "yes: which LINAGE-COUNTER an UNQUALIFIED reference names in a contained program that has LINAGE files of its own (85/2002: its own; 2014+: qualification required when an inherited GLOBAL one is also visible); the qualified reference and the external sharing are the same at every edition",
+  "witnesses-cover": "part: l1c11 (accept 85, 2002) covers one level of containment and one external file with an unqualified reference; deeper containment, EXTERNAL plus GLOBAL together, a containee with its own LINAGE file, and the refusal half (a non-global file's counter from a containee, a non-external file of the same name) are not exercised",
+  "probes": [
+   {
+    "class": "c,d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-239/src/pxla.cob",
+    "printed": "A GF=0004 / A XF=0002 / B OWN=0002 / B GF=0004 / B XF=0002 / C GF=0004 / C GF=0005 / A GF=0005 / Y XF=0002 / Z XF=0004 / A XF=0004",
+    "expected": "GLOBAL counter seen and incremented two levels down (C) and seen by A; B's unqualified reference names its own LINAGE file (85 arm); EXTERNAL+GLOBAL counter shared with the separately compiled PXLY and visible unqualified in its containee PXLZ"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-239/src/pxlr.cob",
+    "printed": "COBOL0863 LINAGE-COUNTER OF 'NF': the qualifier shall name a file whose file description entry contains a LINAGE clause / COBOL5997 LINAGE-COUNTER referenced, but no file description entry contains a LINAGE clause",
+    "expected": "a non-GLOBAL file's LINAGE-COUNTER is not visible in a contained program: both references refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-239/src/pxle.cob",
+    "printed": "N OWN XF=0002 / E XF=0004",
+    "expected": "a non-EXTERNAL FD of the same name in another program has its own counter; the external one is untouched"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.4.2.4 GR1",
+    "check": "OK  §1985:X.4.2.4 GR1  (4.2.4 General Rules)  the text is in GR1"
+   }
+  ],
+  "notes": "The counter lives on the file connector, so an EXTERNAL file's single connector gives one counter per run unit and a GLOBAL file's counter follows the file's visibility (VisibleFiles). The refusal of a non-global file's counter in a containee is correct, though COBOL0863's wording ('the qualifier shall name a file whose FD contains a LINAGE clause', citing §2023) says the file lacks LINAGE when the real reason is that it is not visible; a wording point, not a conformance failure.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.4.2.4-1",
+  "refutation": "UPHELD",
+  "classes": "b,c",
+  "evidence": "Read §1985:IV.4.3.8.1 SRL2.8 (qualification) and the 1985 global-name resolution rules (a name declared in program B wins; otherwise the nearest container's global name), plus the 1985 glossary: a contained program is its own source program (terminated by its end program header), so the reader's 85 arm (B's own LINAGE file hides the inherited GLOBAL counter) follows the 1985 text. q5a.cob (runs/q5a-001): A has a GLOBAL LINAGE file GF and a non-global LINAGE file NF; containee B with no LINAGE file references LINAGE-COUNTER unqualified and gets GF's counter (0004 after three WRITEs), since only the global one is in B's set. q5b.cob: two GLOBAL LINAGE files in A, unqualified reference in B: refused COBOL5997. q5c.cob: one GLOBAL and one local LINAGE file, unqualified reference in A itself: refused COBOL5997 (SRL2.8). Citations: OK §1985:X.4.2.4 GR1 (the text is in GR1); OK §1985:IV.4.3.8.1 SRL2.8 (the text is in SRL2.8).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

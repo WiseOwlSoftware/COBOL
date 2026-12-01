@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Validation;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Validation;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
 /// The binder collaborators' shared spine (P7 Step 10c — the phase doc's §Step 10 AS-BUILT PLAN; the
@@ -71,7 +72,22 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// VARYING / TEST PERFORM ranges recorded while the unit binds, answered once its procedures are bound.</summary>
     public UntilExitPlacement UntilExit { get; } = new();
 
-    /// <summary>The pc whose sentences are being bound (RESUME SR1/SR2 declarative context + the §2023:15.30.3 r2
+    /// <summary>The PERFORM, SORT and MERGE ranges whose named procedures' span breaks a COBOL-85 segmentation restriction
+    /// (kb/Work PB6007), recorded while the unit binds and decided over the bound procedures by
+    /// <see cref="Segmentation.ReportProcedures"/>.</summary>
+    public List<Segmentation.PendingRange> SegmentedRanges { get; } = [];
+
+    /// <summary>⛔ THE RULES DECIDED OVER THE WHOLE BOUND PC SPACE, asked once per unit after its procedures (and their exception-checking
+    /// handler paragraphs) are bound, because a range anywhere in <paramref name="paragraphs"/> may reach any paragraph: §2023:14.9.28.3
+    /// SR8's out-of-line "under" (<see cref="UntilExit"/>, kb/Work PB434) and the COBOL-85 segmentation restrictions on the procedures a
+    /// PERFORM, SORT or MERGE names (<see cref="SegmentedRanges"/>, kb/Work PB6007). The program and the class bind both call it.</summary>
+    public void DecideBoundRangeRules(IReadOnlyList<BoundParagraph> paragraphs)
+    {
+        UntilExit.Report(paragraphs, Edition);
+        Segmentation.ReportProcedures(this, paragraphs);
+    }
+
+    /// <summary>The pc whose sentences are being bound (RESUME SR1/SR2 declarative context + the §2023:15.30.3 RV2
     /// location anchoring; 10r — the host's <c>_currentBindPc</c> relocated). −1 outside the bind loop.</summary>
     public int BindCursor { get; set; } = -1;
 
@@ -95,7 +111,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     private ExceptionPhraseRequirement? _exceptionPhrases;
     public ExceptionPhraseRequirement ExceptionPhrases => _exceptionPhrases ??= new(this);
 
-    /// <summary>The GLOBAL USE declaratives of the containing programs (§1985:X.5.5.4 GR1 b), nearest container first — read lazily by
+    /// <summary>The GLOBAL USE declaratives of the containing programs (§1985:X.5.5.4 GR1b), nearest container first — read lazily by
     /// <see cref="ExceptionPhraseRequirement"/> because a container is bound before the programs it contains, and the answer
     /// is wanted only when a statement omits its phrase. Null for a program no other program contains (and in unit-test direct
     /// construction). Set once by <c>BinderDriver.BindUnitProcedure</c>.</summary>
@@ -105,8 +121,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     //    that says a statement "may be specified only in …". See EnclosingContext for the rule inventory. ──
 
     /// <summary>The kind of source element whose procedure division this binder binds (ISO §2023:14.2.2 SR10) — set
-    /// once per unit by <c>BinderDriver.BindUnitProcedure</c> from the unit's own facts, beside the
-    /// <c>UdfSelfName</c> it is derived from, so the two cannot disagree. A METHOD body overrides it through
+    /// once per unit by <c>BinderDriver.BindUnitProcedure</c> from the unit's own facts. A METHOD body overrides it through
     /// <see cref="CurrentMethodScope"/> (see <see cref="SourceElement"/>), because a method's statements bind on
     /// a CLASS unit's binder.</summary>
     public SourceElementKind UnitKind { get; set; } = SourceElementKind.Program;
@@ -156,7 +171,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     }
 
     /// <summary>Enter a per-pc bind position as ONE scoped operation (10s — replaces the ambient ordered
-    /// quadruple mutation): section → method scope → the §2023:11.7 GR5 data shadowing
+    /// quadruple mutation): section → method scope → the §2023:11.7.4 GR5 data shadowing
     /// (<c>Data.Procedure.ActiveMethodScope</c>) → cursor, set coherently and restored together on dispose.</summary>
     public BindPositionScope EnterMethodScope(SectionInfo? section, OoMethodScope? scope, int pc)
     {
@@ -181,5 +196,26 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
             dataScope.Dispose();
             ctx.BindCursor = pc;
         }
+    }
+
+    /// <summary>The placement rule a misplaced USE statement breaks, as the edition in force numbers it (kb/Work PB6010), for the
+    /// COBOL2377 message: asked here because naming the module needs the symbol table, which the statement binder's layer does
+    /// not reach. From 2002 it is one rule, §2023:14.9.49.3 SR1. ANSI X3.23-1985 states it once per module that has a USE format:
+    /// "A USE statement, when present, must immediately follow a section header in the declaratives portion of the Procedure
+    /// Division" in the sequential, relative and indexed I-O modules (§1985:VII.4.6.3 SR1, §1985:VIII.4.8.3 SR1,
+    /// §1985:IX.4.8.3 SR1), so a USE naming a file cites the module of that file's organization (<see cref="EditionCite"/>) and
+    /// one naming an open mode cites each module; USE BEFORE REPORTING is the report writer's §1985:XIII.4.9.3 SR1, and USE FOR
+    /// DEBUGGING the debug module's §1985:XV.3.2.3 SR1 ("Debugging section(s), if specified, must appear together immediately
+    /// after the DECLARATIVES header").</summary>
+    public string UsePlacementRule(Frontend.Parsing.CobolParserCore.UseStatementContext use)
+    {
+        var edition = Edition.Edition;
+        if (use.BEFORE() is not null) return edition.Cite("§1985:XIII.4.9.3 SR1", "ISO §2023:14.9.49.3 SR1");
+        if (use.DEBUGGING() is not null) return edition.Cite("§1985:XV.3.2.3 SR1", "ISO §2023:14.9.49.3 SR1");
+        var rule = new EditionCite("ISO §2023:14.9.49.3 SR1", "§1985:VII.4.6.3 SR1", "§1985:VIII.4.8.3 SR1", "§1985:IX.4.8.3 SR1");
+        return use.useOnTarget()?.fileName() is [var first, ..]
+            && Symbols.IdentifyFile(first, report: false) is { } file
+            ? rule.At(edition.Year, file.Organization)
+            : rule.AtEveryOrganization(edition.Year);
     }
 }

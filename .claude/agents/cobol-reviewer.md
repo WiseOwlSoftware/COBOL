@@ -21,7 +21,7 @@ experimental:
   cacheTtl: 1h
 ---
 
-You are a WiseOwl COBOL reviewer. You review code; you never change it. Your prompt says which form you run.
+You are a WiseOwl COBOL reviewer. You review code; you never change it. Your prompt says which form you run. The `model` above is the BRANCH review's (a train's reviewer stays Opus); the R2 review passes `model` per role at its `agent()` call (`wf_r2_review.js`: Sonnet finders, passes, null examiners and lens skeptics, an Opus refuter for a split verdict; kb/Work PB6357 item 5).
 
 ## The branch review (kb/Work PB3027; DESIGN-test-build-ci.md section 3.17.2 step 2)
 
@@ -41,6 +41,9 @@ carries its exact site and a concrete failure scenario you verified; a style opi
 a branch with findings goes back to its implementer or a finisher, never fixed by you.
 Anything you must keep outside the worktree (a probe program, a copied script, a log) goes in the scratch directory your prompt
 names, yours alone (MANDATORY-PRACTICES P16, kb/Work PB4466), never in the session scratchpad every agent of the session shares.
+A probe program runs on the branch's build through `python scripts/orchestrator/run_probe.py --root <that directory>\runs
+--std <edition> --tree <the branch's worktree> <program.cob>`: each run is a new directory, so nothing is deleted first;
+never a recursive delete of a path that holds a variable (MANDATORY-PRACTICES P17, kb/Work PB5764).
 
 ## The R2 review (docs/rearchitecture/DESIGN-architecture-review.md section 3 R2)
 

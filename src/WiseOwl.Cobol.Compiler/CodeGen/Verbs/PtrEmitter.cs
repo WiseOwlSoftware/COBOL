@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// The data-pointer statement emitters (Phase-4b increment 2 — ISO §2023:14.9.39 Formats 7/10, §2023:14.9.3, §2023:14.9.15;
@@ -18,7 +20,7 @@ using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
 /// </summary>
 internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec)
 {
-    /// <summary>The C# expression for an <c>ADDRESS OF identifier</c> value (ISO §2023:8.4.3.11 GR1): a BASED
+    /// <summary>The C# expression for an <c>ADDRESS OF identifier</c> value (ISO §2023:8.4.3.11.4 GR1): a BASED
     /// item's value IS its implicit data-address pointer (§2023:8.6.5 :8791); a cell-forced record renders a
     /// window pointer at the item's class offset; an EXTERNAL record's cell is the run-unit
     /// <c>ExternalStore</c> cell (the increment-2 unification — no special case). The bind pass guaranteed
@@ -30,41 +32,41 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         while (root.Parent is { } p) root = p;
         if (root.Class is not { } cls)
             return LoudValue("ManagedPointer", $"ADDRESS OF '{item.CobolName}' without cell storage");
-        // A SUBSCRIPTED operand addresses the OCCURRENCE (§2023:8.4.3.11 GR1): the class offset plus the binder's
+        // A SUBSCRIPTED operand addresses the OCCURRENCE (§2023:8.4.3.11.4 GR1): the class offset plus the binder's
         // occurrence displacement — the occurrences lie end-to-end in the ONE cell image.
-        string off = PositionRenderer.Render(new PositionOffset(new PositionConstant(item.ClassOffset), a.OccursDisplacement ?? []));
+        string offsetText = PositionRenderer.Render(new PositionOffset(new PositionConstant(item.ClassOffset), a.OccursDisplacement ?? []));
         // A REFERENCE-MODIFIED operand's address is its leftmost position's (§2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5): the
         // checked zero-based position, times the storage width of a position (RefModPlace.PositionBits — a bit
         // position is a bit, so a bit item's byte displacement divides by eight; its SR4 b) alignment proof makes
         // that exact), from the bit of the first byte at which identifier-1 itself starts.
         if (a.RefMod is { } rm)
         {
-            // The size the position is tested against is identifier-1's CURRENT one (§2023:8.4.3.3.4 5)): for an
+            // The size the position is tested against is identifier-1's CURRENT one (§2023:8.4.3.3.4 GR5): for an
             // occurs-depending group that is the run-time extent a read of the reference measures (kb/Work PB1969).
             string size = rm.CurrentExtent is { } odo ? PlaceRenderer.CurrentPositionsExpr(odo)
                 : rm.Positions is { } n ? n.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 : RuntimeApi.UnknownRefModSize;
             string pos = RuntimeApi.StrRefModStartOffset(RuntimeApi.RefModStart(rm.Spec.Start),
                 RuntimeApi.RefModLength(rm.Spec.Length), size, rm.Spec.AllowZeroLength);
-            off += rm is { UnitBits: 8, LeadBits: 0 }
+            offsetText += rm is { UnitBits: 8, LeadBits: 0 }
                 ? $" + (long){pos}"
                 : $" + (({rm.LeadBits}L + (long){pos} * {rm.UnitBits}) / 8)";
         }
         if (cls.BasedPointerField is { } addr)
             // The based item itself reads its implicit pointer (§2023:8.6.5 :8791); a SUBORDINATE's address is
-            // the base displaced by its class offset (§2023:8.4.3.11 GR1 — the address OF THE ITEM; the review's
+            // the base displaced by its class offset (§2023:8.4.3.11.4 GR1 — the address OF THE ITEM; the review's
             // ClassOffset-drop finding). UpBy's GR18 null trap is the right posture: taking the address of a
             // child of an unallocated based record has no address to take.
             return item.ClassOffset == 0 && ReferenceEquals(item, root) && a.OccursDisplacement is null && a.RefMod is null
                 ? addr
-                : RuntimeApi.PtrUpBy(addr, off);
+                : RuntimeApi.PtrUpBy(addr, offsetText);
         // Every other cell-backed class — ADDRESS-OF-forced or EXTERNAL — addresses the cell member the class
         // NAMES (RedefinesClass.BackingCellClrName): the unit's own per-instance cell, the EXTERNAL cell property
         // over ExternalStore (whose one seed composer the property already calls), or — in a contained program —
         // the ref-bridge to the container's cell (kb/Work PB1009). This used to look the class up in THIS unit's
         // tables, which a contained program's ADDRESS OF a GLOBAL name could never satisfy.
         if (cls.IsCellBacked)
-            return $"ManagedPointer.At({cls.BackingCellClrName}, {off})";
+            return $"{RuntimeApi.Access.ManagedPointerAt}({cls.BackingCellClrName}, {offsetText})";
         return LoudValue("ManagedPointer", $"ADDRESS OF '{item.CobolName}' — unrecognized cell backing");
     }
 
@@ -107,7 +109,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// <para><paramref name="src"/> is the already-landed sender expression, rendered ONCE by
     /// <c>SetEmitter.EmitSetPointer</c> for the whole receiving list, because identifier-6 sits OUTSIDE the
     /// printed repetition. A <c>ManagedPointer.Null</c> sender is SR19's TO NULL, which disassociates the item
-    /// (§2023:13.18.5 GR2's initial state; kb/Work PB89).</para></summary>
+    /// (§2023:13.18.5.4 GR2's initial state; kb/Work PB89).</para></summary>
     public void EmitSetAddressOfBased(DataItem based, string src)
     {
         if (based.Class?.BasedPointerField is not { } addr)
@@ -252,20 +254,20 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// EC-PROGRAM-NOT-FOUND is set to exist. The condition is FATAL (Table 13): with checking enabled it is raised
     /// through <see cref="EcEmitter.EmitConditionRaise"/>, and unless a declarative or WHEN phrase RESUMEs, the run
     /// unit terminates abnormally (§2023:14.6.13.1.3 5)/7); kb/Work PB1549 — the outcome the CALL arm reaches). With
-    /// checking off, §2023:14.6.13.1.3 8) leaves continuation to the implementor; this one continues with the NULL
+    /// checking off, §2023:14.6.13.1.3 GR8 leaves continuation to the implementor; this one continues with the NULL
     /// value.</summary>
     public void EmitSetEntry(BoundSetEntry s)
     {
         var w = ctx.Writer;
         string nameExpr = s.NameLiteral is { } lit
             ? EmitText.CsLiteral(lit)
-            : NameImage(s.NamePlace!);   // §2023:8.4.3.13 GR1a — the identifier's value names the program
+            : NameImage(s.NamePlace!);   // §2023:8.4.3.13.4 GR1a — the identifier's value names the program
         int id = ctx.Names.NextPtr();
         string nf = $"__ppNf{id}";
         string nm = $"__ppNm{id}";
         w.Line($"string {nm} = {nameExpr};");   // read once: the lookup and the miss's message name the same content
         w.Line($"bool {nf};");
-        w.Line($"var __ppE{id} = ProgramRegistry.EntryOf({nm}, out {nf});   // SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)");
+        w.Line($"var __ppE{id} = {RuntimeApi.Access.ProgramRegistryEntryOf}({nm}, out {nf});   // SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)");
         foreach (var t in s.Targets)
             w.Line(PlaceRenderer.Write(t, $"__ppE{id}") + "   // SET program-pointer (ISO §2023:14.9.39 Format 9)");
         bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-PROGRAM-NOT-FOUND") == true;
@@ -273,12 +275,12 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         {
             using (w.Block($"if ({nf})"))
             {
-                // The §2023:15.32.3 r2 pair rides the ambient statement context (kb/Work R14).
+                // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14).
                 // Fatal (Table 13): unresumed, the run unit terminates abnormally (§2023:14.6.13.1.3 5)/7)) — the same
                 // outcome the CALL arm (ProgramRegistry.EntryOfOperand's throw) reaches (kb/Work PB1549).
                 // The miss's message is the one the CALL-argument and operand arms give, reason included (PB2847).
                 ec.EmitConditionRaise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
-                    $"ProgramRegistry.AddressNotLocated({nm}, function: false)");
+                    $"{RuntimeApi.Access.ProgramRegistryAddressNotLocated}({nm}, function: false)");
             }
         }
         else
@@ -313,15 +315,15 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         string nm = $"__fpNm{id}";
         w.Line($"string {nm} = {nameExpr};");   // read once: the lookup and the miss's message name the same content
         w.Line($"bool {nf};");
-        w.Line($"var __fpA{id} = ProgramRegistry.FunctionAddressOf({nm}, out {nf});   // ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)");
+        w.Line($"var __fpA{id} = {RuntimeApi.Access.ProgramRegistryFunctionAddressOf}({nm}, out {nf});   // ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)");
 
         // GR14's signature screen. ExpectedFormals < 0 means the receivers' prototype has no compile-time
-        // signature (a §2023:12.3.8.4 GR11 c) external-repository prototype): there is nothing for "the same
+        // signature (a §2023:12.3.8.4 GR11c external-repository prototype): there is nothing for "the same
         // signature" to name, so the screen is not emitted rather than run against a guessed arity.
         bool screenSignature = s.ExpectedFormals >= 0;
         string bad = $"__fpBad{id}";
         if (screenSignature)
-            w.Line($"bool {bad} = !ProgramRegistry.FunctionSignatureMatches(__fpA{id}, {s.ExpectedFormals});"
+            w.Line($"bool {bad} = !{RuntimeApi.Access.ProgramRegistryFunctionSignatureMatches}(__fpA{id}, {s.ExpectedFormals});"
                 + "   // §2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26");
 
         void EmitStores()
@@ -337,7 +339,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
             if (checkInvalid)
                 using (w.Block("else"))
                 {
-                    // The §2023:15.32.3 r2 pair rides the ambient statement context (kb/Work R14).
+                    // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14).
                     ec.EmitConditionRaise("EC-FUNCTION-PTR-INVALID", "§2023:14.9.39.4 GR14 — set to exist (fatal)");
                 }
         }
@@ -350,14 +352,14 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
             using (w.Block($"if ({nf})"))
             {
                 ec.EmitConditionRaise("EC-FUNCTION-NOT-FOUND", "§2023:8.4.3.12.4 GR4 — set to exist (fatal)",
-                    $"ProgramRegistry.AddressNotLocated({nm}, function: true)");
+                    $"{RuntimeApi.Access.ProgramRegistryAddressNotLocated}({nm}, function: true)");
             }
         }
         else
             w.Line($"_ = {nf};   // EC-FUNCTION-NOT-FOUND checking not enabled: fatal, so §2023:14.6.13.1.3 8) leaves continuation to the implementor — this one continues with the GR4 NULL value");
     }
 
-    /// <summary>FREE (ISO §2023:14.9.15 GR1/GR2 — per operand, left to right): the helper runs the three-way;
+    /// <summary>FREE (ISO §2023:14.9.15.4 GR1/GR2 — per operand, left to right): the helper runs the three-way;
     /// the nonfatal EC-STORAGE-NOT-ALLOC (GR1c) reports through the TurnState-gated status block ONLY when
     /// its checking is enabled (§2023:14.6.13.1.4 — an unchecked nonfatal condition is not raised).</summary>
     public void EmitFree(BoundFree s)
@@ -373,7 +375,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
             {
                 using (w.Block($"if ({na})"))
                 {
-                    // The §2023:15.32.3 r2 pair rides the ambient statement context (kb/Work R14).
+                    // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14).
                     // §2023:14.6.13.1.4 3)/4): the F3 selection runs; a nonfatal condition with no handler (or
                     // RESUME NEXT / a completed declarative) simply continues (the review finding — the
                     // status set alone never consulted the declarative model).

@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Validation;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Validation;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -73,6 +74,17 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         if (sending is null || receiving is null)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"{verbName} CORRESPONDING: its general format prints exactly two group "
                 + "operands, the sending group and the receiving group");
+        // ⛔ WHEN THE GROUP OPERANDS ARE IDENTIFIED IS AN EDITION RULE, AND A VERB RULE BELOW 2002 (kb/Work PB5185, PB5814,
+        // PB5767). §1985:VI.6.19.4 GR1 makes MOVE CORRESPONDING "the same as if the user had referred to each pair of
+        // corresponding identifiers in separate MOVE statements", and GR2 evaluates "Any length evaluation or subscripting
+        // associated with identifier-2 ... immediately before the data is moved to the respective data item", so at 85 each MOVE
+        // pair identifies the groups afresh. ADD and SUBTRACT CORRESPONDING state no exception, so the general sentence of
+        // §1985:IV.4.3.8 as amended governs them: "any subscripting and reference modification are evaluated only once as the
+        // first operation of the execution of that statement" (docs/conformance/3/D-CORR85.md). From 2002 every verb is
+        // identified once, at the start (§2023:14.9.25.4 GR11, §2023:14.7.6).
+        bool perPair = verb is CorrVerb.Move && ctx.Edition.DialectLevel < 2002;
+        var preOps = ctx.Data.Procedure.PendingPreOps;
+        int identificationMark = preOps.Mark();
         if (host.Expr.ResolveSending(sending) is var srcR && srcR.Place is not { } src)
             return srcR.Refusal(ctx.Edition);   // kb/Work PB1030
         if (host.Expr.ResolveReceiving(receiving) is not { } dst)
@@ -103,20 +115,17 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // PLACE, decorations intact, which is the only level at which a reference modifier is visible.
         // Both operands are screened before the verdict — a statement with two bad operands reports two
         // diagnostics, not the first one only (a short-circuit here would hide the second).
-        bool srcOk = ctx.Validation.CheckCorrespondingGroupOperand(src, sending.GetText(), rule);
-        bool dstOk = ctx.Validation.CheckCorrespondingGroupOperand(dst, receiving.GetText(), rule);
+        bool srcOk = ctx.Validation.CheckCorrespondingGroupOperand(src, WrittenSource.Of(sending), rule);
+        bool dstOk = ctx.Validation.CheckCorrespondingGroupOperand(dst, WrittenSource.Of(receiving), rule);
         if (!srcOk || !dstOk) return BoundRejected.Reported(ctx.Edition);
 
-        // ⛔ WHEN THE GROUP OPERANDS' SUBSCRIPTS ARE EVALUATED IS AN EDITION RULE (kb/Work PB5185). §1985:VI.6.19.4 GR1 makes
-        // MOVE CORRESPONDING "the same as if the user had referred to each pair of corresponding identifiers in separate
-        // MOVE statements", and each separate MOVE evaluates its own subscripts, so a pair that stores into a subscript of
-        // a group operand moves the later pairs' element. The 2002 standard added the exception that freezes them
-        // ("the subscript value used is that resulting from the evaluation of the subscript at the start of the execution
-        // of the statement", §2023:14.9.25.4 GR11), and §2023:14.7.6 gives the same start-of-statement identification to
-        // ADD and SUBTRACT. §1985:VI.6.6.4 GR3 (ADD) and its SUBTRACT sibling print no identification time, so below 2002
-        // the choice is the implementor's and, by CLAUDE.md rule 1, GnuCOBOL's: it identifies afresh per pair for ADD and
-        // SUBTRACT as for MOVE (docs/CONFORMANCE.md D-CORR85). One edition rule for all three verbs.
-        bool perPair = ctx.Edition.DialectLevel < 2002;
+        // A per-pair MOVE re-runs the identification steps the two group operands registered while they resolved (a subscript
+        // the direct walk cannot read, here a data-name in a redefined record, becomes a statement pre-op that stores a
+        // temporary, kb/Work PB5767): they are taken off the statement's queue, so they do not run once before the first pair,
+        // and run again before EACH pair (BoundCorresponding.PairIdentification).
+        IReadOnlyList<BoundStatement> pairIdentification = perPair && preOps.AnyAfter(identificationMark)
+            ? host.Window.OperandSteps(preOps.DrainFrom(identificationMark))
+            : [];
         int id = _corrCounter++;
         var hoists = new List<CorrespondingHoist>();
         if (CorrAccess.Create(src, new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, id), hoists, ctx.Refs, perPair) is not { } srcAcc
@@ -129,7 +138,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             return new BoundUnsupported(fail);
         // Zero pairs is a legal EMPTY implied set (§2023:14.7.6 selects none silently): MOVE does nothing; an arithmetic
         // statement raises no size error, so a NOT ON SIZE ERROR phrase still runs (§2023:14.7.5 rule 3).
-        return new BoundCorresponding(verb, hoists, pairs, rounding, sizeErr, src, dst);
+        return new BoundCorresponding(verb, hoists, pairs, rounding, sizeErr, src, dst) { PairIdentification = pairIdentification };
     }
 
     /// <summary>
@@ -146,12 +155,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         CorrAccess srcAcc, CorrAccess dstAcc, List<DataItem> sChain, List<DataItem> dChain,
         List<CorrespondingPair> pairs, CobolRounding rounding)
     {
-        var dstByName = new Dictionary<string, List<CorrMember>>(CobolNames.Comparer);
-        foreach (var d in CorrMembers(dst))
-        {
-            if (!dstByName.TryGetValue(d.Item.CobolName!, out var list)) dstByName[d.Item.CobolName!] = list = [];
-            list.Add(d);
-        }
+        var dstByName = new CorrespondingMembers<CorrMember>(CorrMembers(dst), d => d.Item);
         // Rule 6 is SYMMETRIC ("the name … is unique after application of the implied qualifiers"): a duplicated
         // name on EITHER side makes the implied qualified reference ambiguous — excluded, not an error. The count is
         // over EVERY namesake the qualified reference could identify (kb/Work PB1111), not over the rule-1/4/5
@@ -164,9 +168,9 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         foreach (var sm in srcMembers)
         {
             DataItem s = sm.Item;
-            if (srcCount[s.CobolName!] > 1) continue;                          // rule 6, source side
-            if (!dstByName.TryGetValue(s.CobolName!, out var cands)) continue; // rule 1: no same-named target
-            if (dstCount[s.CobolName!] > 1) continue;                          // rule 6, target side
+            if (srcCount.Of(s) > 1) continue;                                  // rule 6, source side
+            if (dstByName.NamedAs(s) is not { } cands) continue;               // rule 1: no same-named target
+            if (dstCount.Of(s) > 1) continue;                                  // rule 6, target side
             CorrMember dm = cands[0];
             DataItem d = dm.Item;
 
@@ -241,7 +245,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// starting with data-name-2 … and concluding with data-name-3" — they are those ELEMENTARY items
     /// (<see cref="RenamesInfo.IncludedElementaryItems"/>).
     /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md §3 D-CORRFILLER, kb/Work PB229): A FILLER GROUP IS WALKED THROUGH,
-    /// NOT CUT OFF. §2023:14.7.6 rule 1 asks of the two data items themselves that they "are not implicitly or explicitly
+    /// NOT CUT OFF. §2023:14.7.6 GR1 asks of the two data items themselves that they "are not implicitly or explicitly
     /// described with the keyword FILLER and have the same data-name and the same qualifiers, if any, up to, but not
     /// including, D1 and D2", and §2023:8.4.2.2.1 defines the qualifiers as "superordinate names from the hierarchy to
     /// which a user-defined name belongs". A FILLER group has no name to be one (§2023:13.18.20.4: "Under no circumstances
@@ -252,7 +256,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// excluded every FILLER group's whole subtree on "the legacy/NIST-proven reading", an oracle and not the rule;
     /// measured, <c>ADD CORRESPONDING</c> silently skipped such an item. The rule-6 universe
     /// (<see cref="NamesakeCounts"/>) already stood FILLER subordinates at this level, so the two now agree.</para>
-    /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md §3 D-CORR66, kb/Work PB966): §2023:14.7.6 rule 1 compares "the same
+    /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md §3 D-CORR66, kb/Work PB966): §2023:14.7.6 GR1 compares "the same
     /// qualifiers, if any, up to, but not including, D1 and D2", and an alias is in no included item's
     /// qualifier chain — the items are subordinate to the renamed RECORD, not to the alias. Read with GR2's own
     /// wording, the alias includes elementary items and no groups, so each included item stands directly in D1
@@ -294,7 +298,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         }
     }
 
-    /// <summary>§2023:14.7.6 rule 5 — "Neither data item is subordinate to a group item that is subordinate to D1 or D2
+    /// <summary>§2023:14.7.6 GR5 — "Neither data item is subordinate to a group item that is subordinate to D1 or D2
     /// when the group item contains an OCCURS or REDEFINES clause" — asked of one intermediate group: ANY OCCURS
     /// (fixed or a Format-4 dynamic table, D9) or a REDEFINES. The matcher never descends into such a group (it fails
     /// <see cref="CorrEligible"/>); this is the same question for the groups it walks THROUGH rather than into: a
@@ -302,22 +306,22 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     private static bool RuleFiveExcludesSubordinates(DataItem group) =>
         group.IsTable || group.RedefinesTargetName is not null;
 
-    /// <summary>⛔ THE RULE-6 UNIVERSE (§2023:14.7.6 rule 6, kb/Work PB1111): how many data items answer to each name
+    /// <summary>⛔ THE RULE-6 UNIVERSE (§2023:14.7.6 GR6, kb/Work PB1111): how many data items answer to each name
     /// AT THIS QUALIFICATION LEVEL of one CORRESPONDING operand — every subordinate item named so, ELIGIBLE OR NOT
     /// (an OCCURS or REDEFINES entry, a level-66 alias), because "DU OF G1" identifies each of them. A nameless
     /// group (FILLER) contributes no qualifier, so its subordinates stand at THIS level too and are counted; a
     /// named group is a qualifier of its own subordinates, which therefore stand one level down. A THROUGH alias
     /// counts its included elementary items, the same universe <see cref="CorrMembers"/> filters. ONE reader for both
     /// operands, so the two sides of the rule answer alike.</summary>
-    private static Dictionary<string, int> NamesakeCounts(DataItem group)
+    private static NamesakeCounts NamesakeCounts(DataItem group)
     {
-        var counts = new Dictionary<string, int>(CobolNames.Comparer);
+        var counts = new NamesakeCounts();
         void Count(IEnumerable<DataItem> items)
         {
             foreach (var item in items)
             {
                 if (!(item.IsGroup || item.IsElementary || item.Renames is not null)) continue;   // not a data item
-                if (item.CobolName is { } name) counts[name] = counts.GetValueOrDefault(name) + 1;
+                if (item.CobolName is { } name) counts.Count(name);
                 else Count(item.Children);   // FILLER: no qualifier — its subordinates stand at this level
             }
         }
@@ -350,7 +354,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// ObjectReference categories and a MessageTag usage). A POINTER namesake pair was excluded only by the
     /// ACCIDENT of the private Table-16 copy's <c>_ =&gt; false</c> default, measured: with that copy deleted and
     /// this leg absent, <c>MOVE CORRESPONDING</c> over two <c>TYPE PT</c> groups would have silently copied a
-    /// pointer. <see cref="ItemCategory.IsIndexMessageTagObjectOrPointer"/> is §2023:13.16.3 SR24 e)'s and
+    /// pointer. <see cref="ItemCategory.IsIndexMessageTagObjectOrPointer"/> is §2023:13.16.3 SR24e's and
     /// §2023:13.18.60.3 SR11's population too — one class test, three rules.</para>
     /// <para>⛔ AND "IS IT A DATA ITEM AT ALL" IS SCREENED HERE, not inside the rule-2 filter where it used to
     /// sit. A PICTURE-less entry with no subordinates is neither elementary (§2023:8.5.1.3.1 — "The most basic
@@ -368,7 +372,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         && !ItemCategory.IsIndexMessageTagObjectOrPointer(item);
 
     /// <summary>
-    /// ⛔ ISO §2023:14.7.6 rule 2's move-validity filter, WHICH IS NOT A RULE WRITTEN HERE — it is a DELEGATION, and
+    /// ⛔ ISO §2023:14.7.6 GR2's move-validity filter, WHICH IS NOT A RULE WRITTEN HERE — it is a DELEGATION, and
     /// must stay one. Rule 2 reads <i>"In a MOVE statement, at least one of the data items is an elementary data
     /// item and the resulting move is valid according to the rules for the MOVE statement"</i>, so the question
     /// belongs to <see cref="MoveTable16"/> — the ONE home of §2023:14.9.25.3 SR10, Table 16 — and asking it a second
@@ -404,7 +408,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// MOVE syntax rule lands here without an edit.</para>
     /// </summary>
     private static bool CorrRule2MoveValid(DataItem src, DataItem dst) =>
-        MoveTable16.DataItemRefusal(src, dst) is null;
+        MoveTable16.DataItemRefusal(src, dst, MoveCitations.Iso2023) is null;   // only the verdict is read: no reason is shown
 
     /// <summary>
     /// The per-statement child-place factory over ONE resolved group operand. At 1985 a MOVE has no anchor (<c>perPair</c>:
@@ -451,7 +455,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         /// <para>⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/> (kb/Work
         /// PB393). An occurs-depending group operand resolves to an <c>OdoGroupPlace</c> WRAPPING the member
         /// place, and a decoration answers a question about the group's whole-group IMAGE EXTENT — a question
-        /// CORRESPONDING never asks, because §2023:14.7.6 rule 4 excludes every OCCURS item from correspondence, so
+        /// CORRESPONDING never asks, because §2023:14.7.6 GR4 excludes every OCCURS item from correspondence, so
         /// the pairs are exactly the fixed members at their fixed offsets. Switching on the decorated place sent
         /// the operand to the default arm, and `SUBTRACT CORRESPONDING` over two occurs-depending groups —
         /// §2023:14.9.44.3 SR6 admits the kind by name — aborted the run unit.</para></summary>
@@ -487,7 +491,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             if (_isDebugRegister) return chain.Count == 1 ? _refs.DebugRegisterPlaceOf(leaf) : null;
             if (_isMember)
             {
-                if (chain.All(CorrPlainMember))
+                if (chain.All(c => c.IsPlainMember))
                 {
                     // The child is a member path off the anchor local: LocalRootSegment(anchor) + one MemberSegment
                     // per chain step.
@@ -538,10 +542,5 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             }
             return _local;
         }
-
-        /// <summary>True when a chain member is an ordinary struct member: no REDEFINES class, or the stored
-        /// canonical of a Tier-A alias class (the alias tier keeps the canonical's typed field).</summary>
-        private static bool CorrPlainMember(DataItem c) =>
-            c.Class is null || (c.Class.Tier is RedefinesTier.Alias && c.IsCanonical);
     }
 }

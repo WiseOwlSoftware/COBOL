@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.IO;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
 
@@ -16,7 +15,7 @@ using Core = CobolParserCore;
 /// X3.23-1985 closes the syntax rules of READ, WRITE, REWRITE, DELETE and START with one rule of the same shape — "The
 /// INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is
 /// specified for file-name-1" (§1985:IX.4.5.3 SR7) — and qualifies it for REWRITE and DELETE by the access mode
-/// (§1985:VIII.4.6.3 SR4, §1985:VIII.4.3.3 SR2). COBOL-2002 and later print no such rule (§2023:14.9.30.4 GR24 d)
+/// (§1985:VIII.4.6.3 SR4, §1985:VIII.4.3.3 SR2). COBOL-2002 and later print no such rule (§2023:14.9.30.4 GR24d)
 /// sends control to the end of the statement when neither a phrase nor a declarative takes the exception), so the
 /// requirement is the 1985 dialect's alone.
 /// <para><b>The rule has two halves and this type owns both.</b> WHICH statements need the phrase is the rule's
@@ -50,7 +49,7 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
         if (!InForce || Written(file, verb, phrases)) return true;
         if (!Rule.TryGet(verb, file, out var rule) || HasApplicableUse(file)) return true;
         ctx.Edition.Error(DiagnosticCatalog.IoExceptionPhraseRequired,
-            $"{rule.Statement} of {file.Organization.ToString().ToLowerInvariant()} file '{file.CobolName}' specifies no "
+            $"{rule.Statement} of {(file.IsSequential ? "sequential" : file.Organization.ToString().ToLowerInvariant())} file '{file.CobolName}' specifies no "
             + $"{rule.Phrase} phrase, and no applicable USE AFTER STANDARD EXCEPTION procedure is specified for the file "
             + $"({rule.Cite}: \"{rule.Words}\")");
         return false;
@@ -63,14 +62,14 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
         bool atEnd = ConditionalPhrases.Find(phrases, new(ConditionalPhraseFamily.AtEnd, Negated: false)) is not null;
         bool invalidKey = ConditionalPhrases.Find(phrases, new(ConditionalPhraseFamily.InvalidKey, Negated: false)) is not null;
         return verb == InvalidKeyVerb.Read
-            ? atEnd || (invalidKey && file.Organization != FileOrganization.Sequential)
+            ? atEnd || (invalidKey && !file.IsSequential)
             : invalidKey;
     }
 
     /// <summary>Does a USE declarative of this unit (or a containing program's GLOBAL one) apply to <paramref name="file"/>: it names the
     /// file, or it is scoped to an open mode (INPUT, OUTPUT, I-O, EXTEND). The file may be in ANY mode when a statement
     /// executes, a mode the statement does not suit included: a READ of a file open OUTPUT raises status 47, which a USE
-    /// ON OUTPUT procedure takes (§1985:VII.4.6.4 GR5 c), and CCVS-85's SQ148A is written on exactly that. So a mode
+    /// ON OUTPUT procedure takes (§1985:VII.4.6.4 GR5c), and CCVS-85's SQ148A is written on exactly that. So a mode
     /// declarative is applicable to every statement of every file that can be open in that mode: INPUT, OUTPUT and I-O
     /// cover every file (a DELETE, REWRITE or START of a file open in the mode raises its exception to that procedure), but
     /// EXTEND only a file that can be opened EXTEND (<see cref="FileModel.CanOpenExtend"/>; §1985:VIII.4.8.4 GR5: the procedure
@@ -98,18 +97,19 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
 
         /// <summary>The row for <paramref name="verb"/> on <paramref name="file"/>, or false where the 1985 module prints no
         /// requirement: a WRITE, REWRITE or START of a sequential file (no invalid-key condition exists), a REWRITE or
-        /// DELETE in sequential access mode (the phrase cannot be written, <see cref="IoPhraseAdmission.AdmitsInvalidKey"/>),
-        /// and LINE SEQUENTIAL, which X3.23-1985 does not define.</summary>
+        /// DELETE in sequential access mode (the phrase cannot be written, <see cref="IoPhraseAdmission.AdmitsInvalidKey"/>).
+        /// A LINE SEQUENTIAL file is a file of the 1985 Sequential I-O module like any other: X3.23-1985 has no ORGANIZATION
+        /// phrase for it, so at --std 85 one exists only by RECORD DELIMITER IS LINE-SEQUENTIAL, an implementor-name of
+        /// that module's own clause (kb/Work PB5844), and its READ owes the AT END phrase as a record sequential READ does.</summary>
         public static bool TryGet(InvalidKeyVerb verb, FileModel file, out Rule rule)
         {
             rule = null!;
             var org = file.Organization;
-            if (org is FileOrganization.LineSequential) return false;
             if (verb != InvalidKeyVerb.Read && !IoPhraseAdmission.AdmitsInvalidKey(verb, file)) return false;
             bool indexed = org == FileOrganization.Indexed;
             rule = verb switch
             {
-                InvalidKeyVerb.Read when org == FileOrganization.Sequential => new("READ", "AT END", "§1985:VII.4.4.3 SR2",
+                InvalidKeyVerb.Read when file.IsSequential => new("READ", "AT END", "§1985:VII.4.4.3 SR2",
                     $"The AT END phrase must be specified {UseIfNone}."),
                 InvalidKeyVerb.Read => new("READ", "INVALID KEY or AT END", indexed ? "§1985:IX.4.5.3 SR7" : "§1985:VIII.4.5.3 SR5",
                     $"The INVALID KEY phrase or the AT END phrase must be specified {UseIfNone}."),

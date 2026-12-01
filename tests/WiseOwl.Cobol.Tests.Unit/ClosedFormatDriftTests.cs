@@ -6,7 +6,7 @@ using Antlr4.Runtime.Atn;
 using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -246,23 +246,17 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
         Assert.Null(ClosedFormats.Of(null));
     }
 
-    /// <summary>Every row's message parts are non-empty and its code is one of the three the band owns. The §
-    /// is checked as a shape, not by memory — <c>audit_code_citations.py</c> validates the clause numbers
-    /// themselves against the standard.</summary>
+    /// <summary>Every row's code is one of the three the band owns, and agrees with its format's noun. The format's own
+    /// parts (its subclauses, subject, noun and label) are <c>GeneralFormatDriftTests</c>'.</summary>
     [Fact]
     public void EveryClosedFormatRow_IsWellFormed()
     {
         foreach (var (type, f) in ClosedFormats.ByContext)
         {
-            Assert.Matches(@"^\d+(\.\d+)+$", f.Clause);
-            Assert.False(string.IsNullOrWhiteSpace(f.Subject), $"{type.Name}: empty Subject");
-            Assert.Contains(f.Noun, new[] { "clause", "paragraph" });
             Assert.Contains(f.Diagnostic.Code, new[] { "COBOL1941", "COBOL1970", "COBOL1971" });
-            Assert.True(f.FormatLabel.Length == 0 || f.FormatLabel.EndsWith(' '),
-                $"{type.Name}: FormatLabel must carry its own trailing space so the message needs no second template");
             // The noun and the code agree: a PARAGRAPH list is 1971, a CLAUSE list is 1970 (or 1941, the code
             // §2023:13.16.2 kept from kb/Work PB487). A mismatch sends the reader to the wrong subclause.
-            if (f.Noun == "paragraph") Assert.Equal("COBOL1971", f.Diagnostic.Code);
+            if (f.Format.Noun == "paragraph") Assert.Equal("COBOL1971", f.Diagnostic.Code);
             else Assert.Contains(f.Diagnostic.Code, new[] { "COBOL1941", "COBOL1970" });
         }
     }
@@ -304,7 +298,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
     {
         var atn = Core._ATN;
         var single = new IntervalSet();
-        foreach (int rule in new[] { Core.RULE_nonNumericLiteral, Core.RULE_numericLiteralCore })
+        foreach (int rule in new[] { Core.RULE_quotedLiteral, Core.RULE_numericLiteralCore })
             single.AddAll(SingleTokenAlternatives(atn, rule));
         Assert.True(single.Contains(CobolLexer.STRINGLIT) && single.Contains(CobolLexer.INTEGERLIT),
             $"the single-token literal probe found {single.ToString(Core.DefaultVocabulary)} — it is broken");

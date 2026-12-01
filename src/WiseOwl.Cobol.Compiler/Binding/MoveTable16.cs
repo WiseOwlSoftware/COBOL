@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>One operand's position in ISO §2023:14.9.25.3 Table 16 — the axes the table actually keys on, which are
 /// finer than <see cref="PicCategory"/>. Alphabetic and alphanumeric-edited are separate ROWS/COLUMNS there but
@@ -128,7 +129,7 @@ public readonly record struct MoveRefusal(MoveRule Rule, string Reason);
 /// </para>
 /// <para>
 /// ⛔ AND A THIRD STATEMENT ASKS THE WHOLE QUESTION, WHICH IS WHY SR9 IS HERE TOO AND WHY THERE IS A COMPOSITE
-/// ENTRY (kb/Work PB391). §2023:14.7.6 rule 2 — "In a MOVE statement, at least one of the data items is an elementary
+/// ENTRY (kb/Work PB391). §2023:14.7.6 GR2 — "In a MOVE statement, at least one of the data items is an elementary
 /// data item and the resulting move is valid according to the rules for the MOVE statement" — makes MOVE / ADD /
 /// SUBTRACT CORRESPONDING's pairing decision the MOVE statement's own validity question, over two DATA ITEMS and
 /// no bound operands. <see cref="DataItemRefusal"/> is that question in SR order; <see cref="VariableLengthRefusal"/>
@@ -165,14 +166,15 @@ public static class MoveTable16
     /// place, and a FIELD builds through <c>Table16Operand.Of(Place)</c> so a ref-mod view takes §2023:8.4.3.3.4
     /// GR2/GR6's rewrites — category via the one GR6 reader, and the finer alphabetic/edited/noninteger flags
     /// erased, because the unique data item a view creates is plain class-and-category alphanumeric). An
-    /// INTRINSIC sender reports the §2023:15.18.4 r3 ALPHABETIC rider alongside its result category — the finer row
+    /// INTRINSIC sender reports the §2023:15.18.4 RV3 ALPHABETIC rider alongside its result category — the finer row
     /// Table 16 keys on and <c>PicCategory</c> deliberately cannot express (the PIC A fold).
-    /// <para>It is a NAMED reader rather than an inline switch because the FROM-phrase function-class rules
-    /// (§2023:14.9.32.3 SR2 · §2023:14.9.51.3 SR4 · §2023:14.9.35.3 SR9) ask the same question of the same operand, and a
-    /// second reading of "what category is this sender" is exactly how a folded <c>FUNCTION LENGTH</c> — which
-    /// reaches the binder as a plain numeric literal — would have been read as "unknown" and waved through
-    /// (kb/Work PB348). It sits HERE rather than in <c>MoveBinder</c> because §2023:14.9.20.3 SR4 makes INITIALIZE
-    /// REPLACING's identifier-2 / literal-1 the sending item of the same hypothetical MOVE (kb/Work PB416).</para></summary>
+    /// <para>It is a NAMED reader rather than an inline switch, and it sits HERE rather than in <c>MoveBinder</c>, because
+    /// §2023:14.9.20.3 SR4 makes INITIALIZE REPLACING's identifier-2 / literal-1 the sending item of the same hypothetical
+    /// MOVE (kb/Work PB416). ⛔ It is a Table 16 POSITION, not a category: its <see cref="PicCategory.Group"/> is the
+    /// §2023:14.9.25.4 GR4 group move, which no rule names as a category, so a rule worded by CATEGORY (the FROM-phrase
+    /// function-class rules, §2023:14.9.32.3 SR2 · §2023:14.9.51.3 SR4 · §2023:14.9.35.3 SR9) asks
+    /// <see cref="IntrinsicResultType.OperandCategory"/>, which gives an alphanumeric group §2023:8.5.2.1's alphanumeric
+    /// (kb/Work PB3229 review R1-1).</para></summary>
     public static Table16Operand SenderPosition(BoundOperand source) => source switch
     {
         BoundStringLiteral sl => new Table16Operand(sl.Category),
@@ -182,7 +184,7 @@ public static class MoveTable16
         BoundFieldOperand f => Table16Operand.Of(f.Place),
         BoundNumericLiteral nl => new Table16Operand(PicCategory.Numeric, IsNonInteger: nl.Text.Contains('.')),
         // An INTRINSIC sender's Table-16 row is its §2023:15.2 TYPE (kb/Work PB73, adjudicated 2026-08-18): an
-        // INTEGER function ("no digits to the right of the decimal point", §2023:15.2 item 5 — resolved per call by
+        // INTEGER function ("no digits to the right of the decimal point", §2023:15.2 GR5 — resolved per call by
         // the ONE IntrinsicResultType reader, so MAX over integers is integer) is the Integer row; a NUMERIC
         // function (item 4) is the NONINTEGER row whatever a particular reference's value — §2023:8.4.3.2.3 SR11's
         // principle for the integer-operand positions applies to the table's split too. The former admission
@@ -210,16 +212,16 @@ public static class MoveTable16
     /// precisely to cover what the table cannot.</para>
     /// <para>⛔ THE ITEM-KEYED HALF IS THE <see cref="ShapeRefusal(DataItem, Table16Operand)"/> OVERLOAD AND THIS
     /// ENTRY DELEGATES TO IT (kb/Work PB391). Every rule here whose antecedent reads "if identifier-1 references
-    /// a DATA ITEM described with …" needs nothing but the sending ITEM, and §2023:14.7.6 rule 2's CORRESPONDING
+    /// a DATA ITEM described with …" needs nothing but the sending ITEM, and §2023:14.7.6 GR2's CORRESPONDING
     /// filter has only an item — no bound operand exists for a pair until after the pairing decision is made.
     /// Writing SR8's test a second time over there is precisely the duplication kb/Work PB391 deleted, so the
     /// two entries are ONE body: the item-keyed rules live in the overload, this one adds only the arms a data
     /// item can never satisfy (a figurative constant is not a data item), and the NEXT item-keyed rule reaches
     /// both askers without an edit.</para></summary>
-    private static string? ShapeRefusal(BoundOperand sender, Table16Operand receiver)
+    private static string? ShapeRefusal(BoundOperand sender, Table16Operand receiver, MoveCitations cites)
     {
         // SR8 and every other rule keyed on the sending DATA ITEM — asked through the one item-keyed entry.
-        if (sender is BoundFieldOperand f && ShapeRefusal(f.Place.Item, receiver) is { } itemKeyed)
+        if (sender is BoundFieldOperand f && ShapeRefusal(f.Place.Item, receiver, cites) is { } itemKeyed)
             return itemKeyed;
 
         // ⚠ PAGE-COUNTER / LINE-COUNTER ARE NOT SR8's SENDERS, BY DESIGN (kb/Work PB1746, review R1-1). SR8 keys on "a data
@@ -244,7 +246,7 @@ public static class MoveTable16
         // §2023:14.9.25.3 SR5's SPACE arm rides the same reader (kb/Work PB3605): it is prohibited at every edition, so it
         // is a flat refusal here and not one of FigurativeAssociation.GateSr5's edition rows.
         return sender is BoundFigurative or BoundAllLiteral
-            ? MoveValidity.FigurativeRefusal(FigurativeSenderOf(sender), receiver.Heading)
+            ? MoveValidity.FigurativeRefusal(FigurativeSenderOf(sender), receiver.Heading, cites)
             : null;
     }
 
@@ -279,8 +281,33 @@ public static class MoveTable16
     /// reference "a numeric or numeric-edited item", and a group item is neither. The §2023:14.9.25.4 GR4 group
     /// exemption is Table 16's, not SR8's — SR10 is the rule that routes to the table, and SR10 does not reach
     /// a case SR8 describes.</para></summary>
-    private static string? ShapeRefusal(DataItem sender, Table16Operand receiver) =>
-        MoveValidity.BinaryWidthRefusal(IsBinaryWidth(sender), receiver.Heading);
+    private static string? ShapeRefusal(DataItem sender, Table16Operand receiver, MoveCitations cites) =>
+        MoveValidity.BinaryWidthRefusal(IsBinaryWidth(sender), receiver.Heading, cites);
+
+    /// <summary>⛔ THE CITATIONS OF §2023:14.9.25.3's RULES IN THE EDITION IN FORCE (kb/Work PB4950), which every asker of the chain hands
+    /// to <see cref="MoveValidity"/>: the 2023 numbers from COBOL-2002 on, and at COBOL-85 the three general rules of
+    /// §1985:VI.6.19.4 GR3 that state what Table 16 prints — a) SPACE, an alphabetic, alphanumeric-edited item to a numeric one,
+    /// b) a numeric item (ZERO included) to an alphabetic one, c) a noninteger one to an alphanumeric one. A rule 85 lacks (the boolean
+    /// and national cells, SR7's boolean characters, SR8's binary usages: categories and usages COBOL-2002 introduced) stays at its 2023
+    /// number and says so with the edition gate's own phrase, "(targeting COBOL-85)".</summary>
+    public static MoveCitations CitationsOf(EditionInfo edition)
+    {
+        string toNumeric = edition.Cite("§1985:VI.6.19.4 GR3a", MoveCitations.Iso2023.ToNumeric);
+        string toAlphabetic = edition.Cite("§1985:VI.6.19.4 GR3b", MoveCitations.Iso2023.NumericToAlphabetic);
+        string notIn85(string cite, string what) => edition.Cite(
+            $"{cite}; {what} are COBOL-2002 introductions (targeting COBOL-{edition.Year})", cite);
+        return MoveCitations.Iso2023 with
+        {
+            Boolean = notIn85(MoveCitations.Iso2023.Boolean, "the boolean category and boolean characters"),
+            BinaryWidth = notIn85(MoveCitations.Iso2023.BinaryWidth, "the BINARY-CHAR, -SHORT, -LONG and -DOUBLE usages"),
+            Table16 = notIn85(MoveCitations.Iso2023.Table16, "the national and boolean categories"),
+            Space = edition.Cite("§1985:VI.6.19.4 GR3a", MoveCitations.Iso2023.Space),
+            Zero = edition.Cite("§1985:VI.6.19.4 GR3b", MoveCitations.Iso2023.Zero),
+            ToNumeric = toNumeric,
+            NumericToAlphabetic = toAlphabetic,
+            Noninteger = edition.Cite("§1985:VI.6.19.4 GR3c", MoveCitations.Iso2023.Noninteger),
+        };
+    }
 
     /// <summary>SR8's antecedent — "a data item described with usage binary-char, binary-short, binary-long, or
     /// binary-double" — the ONE reading of it, which the universal crossing's description carries too
@@ -303,7 +330,7 @@ public static class MoveTable16
     /// <para>⛔ IT IS A READER RATHER THAN A CHECK because its two askers frame it differently (kb/Work PB391),
     /// the same shape <see cref="SenderClassRefusal"/> already has: <c>MoveBinder</c>
     /// <c>.MoveCategoryLegality</c> reports it as COBOL1931 about the MOVE the programmer wrote, and
-    /// <see cref="DataItemRefusal"/> reads it SILENTLY, because §2023:14.7.6 rule 2 makes an invalid move a pair that
+    /// <see cref="DataItemRefusal"/> reads it SILENTLY, because §2023:14.7.6 GR2 makes an invalid move a pair that
     /// does not correspond rather than a diagnostic. Before this, CORRESPONDING did not ask it at all and a
     /// variable-length-group namesake paired with an elementary one, reaching the run time as a
     /// <c>NotImplementedCobolFeatureException</c> for the whole-group image the pair can never have.</para>
@@ -316,13 +343,13 @@ public static class MoveTable16
 
     /// <summary>
     /// ⭐ <b>THE WHOLE OF ISO §2023:14.9.25.3's VALIDITY QUESTION FOR A DATA-ITEM SENDER AND A DATA-ITEM RECEIVER</b>,
-    /// in SR order — the form §2023:14.7.6 rule 2 asks. Null when the move is valid.
+    /// in SR order — the form §2023:14.7.6 GR2 asks. Null when the move is valid.
     /// <para>Rule 2 reads <i>"In a MOVE statement, at least one of the data items is an elementary data item and
     /// the resulting move is valid according to the rules for the MOVE statement"</i>, so the CORRESPONDING
     /// pairing decision IS this question, and asking it as three or four separate calls at the call site is how
     /// the next rule gets added to one asker and not the other. One entry, asked once (kb/Work PB391).</para>
     /// <para>⚠ SR1's class half (<see cref="SenderClassRefusal"/>) is deliberately NOT in the chain. Its only
-    /// other asker excludes those operands EARLIER and more broadly: §2023:14.7.6 rule 4 — <i>"Neither data item …
+    /// other asker excludes those operands EARLIER and more broadly: §2023:14.7.6 GR4 — <i>"Neither data item …
     /// is of class index, message-tag, object, or pointer"</i> — drops such a child on BOTH sides before any
     /// pair is formed (<c>CorrespondingBinder.CorrEligible</c>), where SR1 as written reaches only the sender.
     /// Adding it here would put two mechanisms on one question, which is what this class exists to prevent.</para>
@@ -330,9 +357,9 @@ public static class MoveTable16
     /// three edition rows live in <c>FigurativeAssociation.GateSr5</c>, and a figurative constant is not a data
     /// item, so no operand this entry can be given could reach it.</para>
     /// </summary>
-    public static string? DataItemRefusal(DataItem sender, DataItem receiver) =>
-        Chain(sender, ShapeRefusal(sender, Table16Operand.Of(receiver)), Table16Operand.Of(sender),
-              Table16Operand.Of(receiver), receiver)?.Reason;
+    public static string? DataItemRefusal(DataItem sender, DataItem receiver, MoveCitations cites) =>
+        Chain(sender, ShapeRefusal(sender, Table16Operand.Of(receiver), cites), Table16Operand.Of(sender),
+              Table16Operand.Of(receiver), receiver, cites)?.Reason;
 
     /// <summary>
     /// ⭐ <b>THE WHOLE OF ISO §2023:14.9.25.3's OPERAND-PAIR VALIDITY QUESTION FOR ONE RECEIVING PLACE</b> — SR2, SR6/SR7/SR8,
@@ -346,15 +373,15 @@ public static class MoveTable16
     /// <c>--permissive</c> re-reading) while every other asker only needs "valid or not, and why". The RULES are
     /// written once, here; only the framing is the caller's.</para>
     /// </summary>
-    public static MoveRefusal? Validity(BoundOperand sender, Place receiver) =>
-        Validity(sender, Table16Operand.Of(receiver), receiver.DescribedItem);
+    public static MoveRefusal? Validity(BoundOperand sender, Place receiver, MoveCitations cites) =>
+        Validity(sender, Table16Operand.Of(receiver), receiver.DescribedItem, cites);
 
     /// <summary>The same question against a receiving POSITION rather than a place — the form §2023:14.9.20.3 SR4 asks,
     /// whose receiving operand is "an item of the specified category": a hypothetical elementary item that has a
     /// Table-16 position and no data item (<paramref name="receiverItem"/> null, which SR9's reader reads as
     /// "not a group" — exactly what such an item is).</summary>
-    public static MoveRefusal? Validity(BoundOperand sender, Table16Operand receiver, DataItem? receiverItem) =>
-        Chain(OperandItem(sender), ShapeRefusal(sender, receiver), SenderPosition(sender), receiver, receiverItem);
+    public static MoveRefusal? Validity(BoundOperand sender, Table16Operand receiver, DataItem? receiverItem, MoveCitations cites) =>
+        Chain(OperandItem(sender), ShapeRefusal(sender, receiver, cites), SenderPosition(sender), receiver, receiverItem, cites);
 
     /// <summary>ISO §2023:13.18.54.3 SR2 — "The category of the subject of the entry shall be valid as the category of a
     /// receiving operand in a MOVE statement for a sending operand of the category numeric" — as the REASON the
@@ -364,19 +391,19 @@ public static class MoveTable16
     /// "of the category numeric", which says nothing of a decimal point, cannot refuse more than (the NONINTEGER
     /// row adds only "No" cells, among them the alphanumeric receivers an integer sum may legally fill).
     /// ⛔ It rides <see cref="Chain"/> like every other asker, so a rule added to the chain reaches it.</summary>
-    public static string? NumericSenderRefusal(Table16Operand receiver) =>
-        Chain(null, null, new Table16Operand(PicCategory.Numeric), receiver, null)?.Reason;
+    public static string? NumericSenderRefusal(Table16Operand receiver, MoveCitations cites) =>
+        Chain(null, null, new Table16Operand(PicCategory.Numeric), receiver, null, cites)?.Reason;
 
     /// <summary>The ONE chain every composite entry runs, in SR order. SR2 first (it is a whole-group identity
     /// rule and pre-empts every per-category reading); SR8 (with SR6/SR7 for a bound operand) and SR9 next,
     /// because §2023:14.9.25.3 SR10 — Table 16 — applies only "for all other cases not described in Syntax rules 8
     /// and 9"; the table last.</summary>
     private static MoveRefusal? Chain(DataItem? senderItem, string? shape, Table16Operand senderPos,
-                                      Table16Operand receiverPos, DataItem? receiverItem) =>
+                                      Table16Operand receiverPos, DataItem? receiverItem, MoveCitations cites) =>
         StrongGroupRefusal(senderItem, receiverItem) is { } sr2 ? new MoveRefusal(MoveRule.StrongGroup, sr2)
         : shape is { } sr8 ? new MoveRefusal(MoveRule.SourceShape, sr8)
         : VariableLengthRefusal(senderItem, receiverItem) is { } sr9 ? new MoveRefusal(MoveRule.VariableLength, sr9)
-        : MoveValidity.Table16Refusal(senderPos.Heading, receiverPos.Heading) is { } sr10
+        : MoveValidity.Table16Refusal(senderPos.Heading, receiverPos.Heading, cites) is { } sr10
             ? new MoveRefusal(MoveRule.Table16, sr10)
         : null;
 
@@ -385,7 +412,7 @@ public static class MoveTable16
     /// keyed on the RECEIVING side, as the former <c>StatementValidation.CheckStrongMove</c> read it (§2023:8.5.3.3 — a
     /// strong record accepts only a same-type whole-record source; a strong-type SENDER to a non-strong receiver
     /// is admitted by Table 16), and it is now asked by every asker of the chain: a CORRESPONDING
-    /// pair whose receiver is a strongly-typed group (§2023:14.7.6 rule 2 needs only ONE side elementary) was admitted
+    /// pair whose receiver is a strongly-typed group (§2023:14.7.6 GR2 needs only ONE side elementary) was admitted
     /// because the pairing filter never asked SR2 (kb/Work PB878's sibling sweep).</summary>
     private static string? StrongGroupRefusal(DataItem? sender, DataItem? receiver) =>
         receiver is not null && StrongTypeModel.IsStrongGroup(receiver)
@@ -419,15 +446,16 @@ public static class MoveTable16
     /// (<c>IntrinsicArgumentRules.ClassOf</c> — the ONE §2023:8.5.2.1 Table-2 reader), two framings.</para>
     /// <para>⛔ THE CLASS COMES FROM <c>IntrinsicArgumentRules.ClassOf</c>, NEVER FROM A RE-DERIVED USAGE TEST.
     /// The two arms this replaced each pattern-matched ONE operand shape — a field whose usage is index, and an
-    /// intrinsic call whose §2023:15.2 item 6 type is index — so the THIRD shape, an index-NAME operand
+    /// intrinsic call whose §2023:15.2 GR6 type is index — so the THIRD shape, an index-NAME operand
     /// (<c>BoundIndexRef</c>, which the same classifier has reported as class index since kb/Work R27), was
     /// class index to every other screen in the compiler and numeric to this one.</para></summary>
-    public static string? SenderClassRefusal(BoundOperand sender) =>
-        Sr1ClassRefusal(IntrinsicArgumentRules.ClassOf(sender),
+    public static string? SenderClassRefusal(BoundOperand sender, EditionInfo edition, bool procedureDivisionStatement = true) =>
+        Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOf(sender),
             sender is BoundComputedOperand { Expr: BoundIntrinsicCall ic }
                 ? $"§2023:15.2 item 6 — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
                   + "class and category index"
-                : null);
+                : null,
+            procedureDivisionStatement);
 
     /// <summary>ISO §2023:14.9.25.3 SR1's RECEIVING half — the SAME sentence, which names "identifier-1 OR
     /// identifier-2" and therefore reaches a receiving operand exactly as it reaches a sending one.
@@ -442,8 +470,8 @@ public static class MoveTable16
     /// any other place: §2023:8.4.3.3.4 GR6's unique data item has the class its rules give it, and §2023:8.4.3.3.3 SR5
     /// admits reference modification only over class alphanumeric, boolean or national anyway, so no excluded
     /// class can arrive wearing a modifier.</para></summary>
-    public static string? ReceiverClassRefusal(Place receiver) =>
-        Sr1ClassRefusal(IntrinsicArgumentRules.ClassOfPlace(receiver), null);
+    public static string? ReceiverClassRefusal(Place receiver, EditionInfo edition) =>
+        Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOfPlace(receiver), null, procedureDivisionStatement: true);
 
     /// <summary>
     /// ⭐ ISO §2023:14.9.25.3 SR1 ITSELF — <i>"The class of identifier-1 or identifier-2 shall not be index,
@@ -470,26 +498,61 @@ public static class MoveTable16
     /// <param name="cls">The operand's §2023:8.5.2.1 Table-2 class, or null when it is not statically decidable (a
     /// figurative constant whose class the context chooses) — which fails OPEN, as every class screen here does.</param>
     /// <param name="why">An operand-shape-specific reason to append, or null for the class's own.</param>
-    private static string? Sr1ClassRefusal(CobolClass? cls, string? why) => cls switch
+    private static string? Sr1ClassRefusal(EditionInfo edition, CobolClass? cls, string? why, bool procedureDivisionStatement) => cls switch
     {
-        CobolClass.Index => "a MOVE operand shall not be of class index (ISO §2023:14.9.25.3 SR1; "
-            + (why ?? "§2023:13.18.60.3 SR10 — only a SEARCH or SET statement, a relation condition, an "
-                    + "intrinsic-function or inline-method argument, or a procedure-division / CALL / INVOKE "
-                    + "USING phrase may reference an index data item") + ")",
-        CobolClass.Pointer => "a MOVE operand shall not be of class pointer — §2023:8.5.2.1 Table 2 puts the "
-            + "data-pointer, function-pointer and program-pointer categories in that class (ISO §2023:14.9.25.3 SR1; "
-            + "§2023:13.18.60.3 SR9 — a data-pointer data item \"may be referenced explicitly only in a CALL "
+        // COBOL-85 states the rule as its own SR4 ("An index data item must not appear as an operand of a MOVE statement",
+        // §1985:VI.6.19.3 SR4) and lists the contexts of an index data item in the USAGE clause (§1985:VI.5.14.3 SR5): no
+        // intrinsic function, no inline method and no INVOKE exist there (kb/Work PB4950). SR5 limits what a Procedure Division
+        // STATEMENT may reference (§1985:IV.4.4.1), so a Report Section clause that executes an implicit MOVE (the SOURCE clause,
+        // §1985:XIII.3.18.3 SR2) does not cite it at COBOL-85: SR4 alone refuses the sender there (kb/Work PB5774, PB6075).
+        CobolClass.Index => "a MOVE operand shall not be of class index ("
+            + Sr1Rule(edition)
+            + IndexContextClause(why ?? IndexExplicitReferenceRule(edition, procedureDivisionStatement)) + ")",
+        // The class arms name the rule of the edition in force (kb/Work PB5660, PB6118): §2002:14.8.24.2 SR1, §2014:14.9.24.2 SR1,
+        // §2023:14.9.25.3 SR1, and the pointer data items' reference rules §2002:13.16.58.2 SR8/SR7, §2014:13.18.60.2 SR9/SR8,
+        // §2023:13.18.60.3 SR9/SR8. COBOL-85 has none of these classes, and only COBOL-2023 has class message-tag.
+        CobolClass.Pointer => "a MOVE operand shall not be of class pointer, the class of the data-pointer, function-pointer and "
+            + "program-pointer categories (" + Sr1Rule(edition) + "; "
+            + EditionInfo.Designated(edition.Cite("§2002:13.16.58.2 SR8", "§2023:13.18.60.3 SR9", y2002: "§2002:13.16.58.2 SR8", y2014: "§2014:13.18.60.2 SR9"))
+            + " — a data-pointer data item \"may be referenced explicitly only in a CALL "
             + "statement, an INITIALIZE statement, an INVOKE statement, a SET statement, a relation condition, "
             + "a procedure division header, the argument list of an inline invocation of a method, as an "
             + "argument in a function-identifier, in the RETURNING phrase of an ALLOCATE statement, or in a "
-            + "FREE statement\", and SR8 says the same of a program-pointer). Use SET to assign a pointer",
+            + "FREE statement\", and "
+            + edition.Cite("§2002:13.16.58.2 SR7", "§2023:13.18.60.3 SR8", y2002: "§2002:13.16.58.2 SR7", y2014: "§2014:13.18.60.2 SR8")
+            + " says the same of a program-pointer). Use SET to assign a pointer",
         CobolClass.MessageTag => "a MOVE operand shall not be of class message-tag — §2023:8.5.2.1 Table 2 gives usage "
-            + "MESSAGE-TAG the message-tag category of class message-tag (ISO §2023:14.9.25.3 SR1; §2023:8.4.3.10.3 SR1 b) admits NULL "
+            + "MESSAGE-TAG the message-tag category of class message-tag (ISO §2023:14.9.25.3 SR1; §2023:8.4.3.10.3 SR1b admits NULL "
             + "only as a sending operand of an INITIALIZE or a SET statement or in a message-tag relation condition). "
             + "Use SET to assign a message tag",
-        CobolClass.Object => "a MOVE operand shall not be of class object — §2023:8.5.2.1 Table 2 gives usage "
-            + "OBJECT REFERENCE the object-reference category of class object (ISO §2023:14.9.25.3 SR1). Use SET to "
-            + "assign an object reference",
+        CobolClass.Object => "a MOVE operand shall not be of class object, the class of the object-reference category of a "
+            + "USAGE OBJECT REFERENCE item (" + Sr1Rule(edition) + "). Use SET to assign an object reference",
         _ => null,
     };
+
+    /// <summary>The MOVE rule that bars class index as an operand, in the edition in force: §1985:VI.6.19.3 SR4, §2002:14.8.24.2 SR1,
+    /// §2014:14.9.24.2 SR1, §2023:14.9.25.3 SR1 (each checked with <c>scripts/spec/cite.py --check</c>), so a COBOL-2002 or COBOL-2014
+    /// compile is sent to its own edition's text and not to COBOL-2023's (kb/Work PB6075).</summary>
+    private static string Sr1Rule(EditionInfo edition) =>
+        edition.CiteRule("§1985:VI.6.19.3 SR4", "§2023:14.9.25.3 SR1", "§2002:14.8.24.2 SR1", "§2014:14.9.24.2 SR1");
+
+    private static string IndexContextClause(string rule) => rule.Length == 0 ? "" : "; " + rule;
+
+    /// <summary>The rule that closes the set of contexts an index data item may be referenced in, with the contexts that edition names:
+    /// §1985:VI.5.14.3 SR5, §2002:13.16.58.2 SR9 and §2014:13.18.60.2 SR10 (an intrinsic function argument and an inline method
+    /// invocation argument join the list at 2002) and §2023:13.18.60.3 SR10.</summary>
+    private static string IndexExplicitReferenceRule(EditionInfo edition, bool procedureDivisionStatement) => edition.Cite(
+        procedureDivisionStatement
+            ? "§1985:VI.5.14.3 SR5 — only a SEARCH or SET statement, a relation condition, the USING phrase of a "
+                + "Procedure Division header or the USING phrase of a CALL statement may reference an index data item"
+            : "",
+        "§2023:13.18.60.3 SR10 — only a SEARCH or SET statement, a relation condition, an "
+            + "intrinsic-function or inline-method argument, or a procedure-division / CALL / INVOKE "
+            + "USING phrase may reference an index data item",
+        "§2002:13.16.58.2 SR9 — only a SEARCH or SET statement, a relation condition, an "
+            + "intrinsic-function or inline-method argument, or a procedure-division / CALL / INVOKE "
+            + "USING phrase may reference an index data item",
+        "§2014:13.18.60.2 SR10 — only a SEARCH or SET statement, a relation condition, an "
+            + "intrinsic-function or inline-method argument, or a procedure-division / CALL / INVOKE "
+            + "USING phrase may reference an index data item");
 }

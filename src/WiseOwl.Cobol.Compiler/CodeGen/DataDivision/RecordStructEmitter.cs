@@ -1,17 +1,19 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
 
 /// <summary>The record-struct / profile / root-field emitter of the DATA DIVISION (P7 Step 9l): a nested
 /// <c>record struct</c> per group, a static <c>NumProfile</c> per numeric leaf, the INDEXED BY cells, and one
 /// field per top-level item — a COBOL record IS a .NET record; no byte substrate, no flattening. Wired by
 /// <see cref="DataEmitter"/>.</summary>
-internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, GroupImageCodec codec, ValueInitializer vals)
+internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, GroupImageCodec codec, ImageInitializer images, FieldInitializer fields)
 {
     /// <summary>Emit every WORKING-STORAGE / FILE-SECTION type, profile, index field, and root field.</summary>
     public void Emit()
@@ -21,7 +23,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         foreach (var root in ctx.Data.Forest.Roots) EmitProfiles(root, w);
         // An OCCURS DYNAMIC CAPACITY register is an implicit VIEW over the table's Capacity — it has NO storage
         // field, but DISPLAY / MOVE-to-alphanumeric of the register formats through its own NumProfile (ISO
-        // §2023:13.18.38 GR15 / §2023:8.5.1.9.1; data-model D9), so emit those profiles (not fields) too.
+        // §2023:13.18.38.4 GR15 / §2023:8.5.1.9.1; data-model D9), so emit those profiles (not fields) too.
         foreach (var tbl in ctx.Data.DeclaredCapacityRegisterTables)
             if (tbl.OccursSpec?.CapacityRegister is { } reg) EmitProfiles(reg, w);
         // Programs are instantiable classes (interprogram design D3): root + index fields are INSTANCE fields —
@@ -33,8 +35,8 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // (it has no field: its storage is the caller's, reached through its carrier, ISO §2023:13.7.1 /
         // DataItem.ResidentCarrier). An inherited GLOBAL table's index cell
         // is never among the unit's OWN declarations — the container emits it and a ref-bridge reaches it
-        // (§2023:13.18.27 GR2; kb/Work PB919).
-        foreach (var idx in ctx.Data.Forest.IndexNames.Own)
+        // (§2023:13.18.27.4 GR2; kb/Work PB919).
+        foreach (var idx in ctx.Data.Forest.OwnIndexes)
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(idx.Cell))
                 // A RECURSIVE unit's WS table cell rides its table's static storage (RouteStaticUnitStorage —
                 // a last-used table with per-activation indexes would silently lose SET positions).
@@ -45,7 +47,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(f.Name))
                 // A static-channel root is a STATIC field: a RECURSIVE unit's WS (§2023:13.5.4 GR1 — see
                 // RouteStaticUnitStorage).
-                w.Line($"private {(ctx.Data.StorageTier.StaticRootFields.Contains(f.Name) ? "static " : "")}{f.Type} {f.Name} = {f.Init};   // {f.Comment}");
+                w.Line($"private {(ctx.Data.StorageTier.StaticRootFields.Contains(f.Name) ? "static " : "")}{f.Type} {f.Name} = {fields.InitOf(f)};   // {f.Comment}");
         if (ctx.Data.EmitsStaticReset) EmitStaticReset(w);
     }
 
@@ -61,9 +63,9 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// identical to first-load), every static WS index cell to 1, and <c>__filesRegistered</c> to false so
     /// the next activation re-registers fresh connectors in no open mode (action 3; kb/Work PB168). Invoked
     /// by the runtime at run-unit start (§2023:14.6.2.3.2 case 1 — robust to a re-run of the same loaded module),
-    /// after CANCEL (case 3 / §2023:14.9.5 GR3), and via an INITIAL container's implicit cancel cascade (case 2).
+    /// after CANCEL (case 3 / §2023:14.9.5.4 GR3), and via an INITIAL container's implicit cancel cascade (case 2).
     /// EXTERNAL records never enter the static channel (they are run-unit ExternalStore cells, untouched per
-    /// §2023:14.9.5 GR8). Emission and hook registration read THE ONE shared condition
+    /// §2023:14.9.5.4 GR8). Emission and hook registration read THE ONE shared condition
     /// (<c>DataBindResult.EmitsStaticReset</c> — the caller's gate and ProgramEmitter's), so the pair cannot
     /// diverge into a CS0103 in generated code.</summary>
     private void EmitStaticReset(CodeWriter w)
@@ -79,23 +81,23 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // order is not generated-source-worthy).
             if (root.IsBased && root.Class?.BasedPointerField is { } bp
                 && ctx.Data.StorageTier.StaticBasedBridgeAddrs.Contains(bp))
-                stmts.Add($"{bp} = ManagedPointer.Null;   // {root.CobolName ?? "FILLER"} BASED address → NULL (§2023:14.6.2.3.2 #5)");
+                stmts.Add($"{bp} = {RuntimeApi.Access.ManagedPointerNull};   // {root.CobolName ?? "FILLER"} BASED address → NULL (§2023:14.6.2.3.2 #5)");
             else if (root.Class is { Tier: RedefinesTier.StringCanonical } cls)
             {
                 // The class's ONE string backing is the storage; members are windows. Reset once, at the canonical.
                 if (ReferenceEquals(cls.Canonical, root) && ctx.Data.StorageTier.StaticRootFields.Contains(cls.BackingClrName))
-                    stmts.Add($"{cls.BackingClrName} = {RuntimeApi.StrStore(codec.ImageInitOf(root), $"{cls.Width}")};   // {root.CobolName ?? "FILLER"} (Tier-B backing)");
+                    stmts.Add($"{cls.BackingClrName} = {images.AreaImage(root, cls.Width)};   // {root.CobolName ?? "FILLER"} (Tier-B backing)");
                 // An ADDRESS-OF-taken record's static StorageCell (kb/Work PB234): re-seeded IN PLACE with the SAME
-                // image its declaration carries (ProgramEmitter's cell initializer — one composer, ImageInitOf), so
-                // a pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
+                // image its declaration carries (ImageInitializer.ReseedCell, NewCell's twin — one composer, kb/Work
+                // PB6262), so a pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
                 else if (ReferenceEquals(cls.Canonical, root)
                          && ctx.Data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell)
                          && ctx.Data.StorageTier.StaticAddressableCells.Contains(cell))
-                    stmts.Add($"{cell}.Reinitialize({RuntimeApi.StrStore(codec.ImageInitOf(root), $"{cls.Width}")}){codec.CellDynSeeds(root)};   // {root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)");
+                    stmts.Add($"{images.ReseedCell(cell, root, cls.Width)};   // {root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)");
             }
-            else if (!(root.Class is { Tier: RedefinesTier.Alias } && !root.IsCanonical)   // a Tier-A view has no field
+            else if (!root.IsAliasView   // a Tier-A view has no field
                 && ctx.Data.StorageTier.StaticRootFields.Contains(root.ClrName))
-                stmts.Add($"{root.ClrName} = {vals.FieldInit(root)};   // {root.CobolName ?? "FILLER"}");
+                stmts.Add($"{root.ClrName} = {fields.FieldInit(root)};   // {root.CobolName ?? "FILLER"}");
             foreach (var idx in IndexDeclaration.Under(root))
                 if (ctx.Data.StorageTier.StaticIndexCells.Contains(idx.Cell))
                     stmts.Add($"{idx.Cell} = 1;   // INDEX-NAME {idx.Name}");
@@ -114,7 +116,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// LINKAGE/LOCAL-STORAGE mapping) — the same composed initializer a field declaration gets, so a group
     /// local's OCCURS arrays and VALUE seeds are identical to field semantics (§2023:8.6.4: LOCAL-STORAGE
     /// re-initializes on every activation — a C# local declaration does exactly that).</summary>
-    public (string Type, string Init) RootDecl(DataItem item) => (item.FieldType, vals.FieldInit(item));
+    public (string Type, string Init) RootDecl(DataItem item) => (item.FieldType, fields.FieldInit(item));
 
     /// <summary>The (name, init) of a method-scoped Tier-B REDEFINES class's ONE string backing when
     /// <paramref name="root"/> is that class's canonical (M2-OO-1h step 3). The class-level field loop suppresses
@@ -125,7 +127,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // class-level `ref` bridge over the cell, and a local of the same name would SHADOW it, splitting the
         // one storage area in two.
         root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, root)
-            ? (cls.BackingClrName, RuntimeApi.StrStore(codec.ImageInitOf(root), $"{cls.Width}"))
+            ? (cls.BackingClrName, images.AreaImage(root, cls.Width))
             : null;
 
     private void EmitStructTypeDecls(DataItem item, CodeWriter w)
@@ -135,7 +137,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // class is ONE string backing and every member — the canonical included — is a window over it
         // (DESIGN §4.2; PhysicalModel.BuildPhysicals). Emitting a type anyway was the CRASH half of
         // kb/Work PB203: the type's members come from the PHYSICAL model (empty for a collapsed group) while
-        // GroupImageCodec.EmitBitMethods composes AsBits()/FromBits() from group.Children, so a GROUP-USAGE BIT
+        // BitImageCodec.EmitBitMethods composes AsBits()/FromBits() from group.Children, so a GROUP-USAGE BIT
         // member of a redefines class emitted `AsBits() => BV1 + BV2` over fields that do not exist — four
         // CS0103 on legal source. The two arms are reconciled by not emitting the dead type at all: its
         // AsImage()/AsBits() could only ever have been "", which is a FALSE contract for a group that occupies

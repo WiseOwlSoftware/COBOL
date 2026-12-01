@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ EVERY HOST OF THE REGION LOCKS KEEPS ONE CONTRACT, AND THE LOCK-FILE HOST IS HELD TO IT ON EVERY MACHINE (kb/Work
 /// PB2936). ISO §2023:9.1.16: <i>"While locked by a given file connector, a record is not accessible to another file
-/// connector in the same or a different run unit"</i>, and §2023:9.1.13.8 1) answers I-O status 51 for it. The record locks
+/// connector in the same or a different run unit"</i>, and §2023:9.1.13.8 GR1 answers I-O status 51 for it. The record locks
 /// and the store mutex of a shared RELATIVE or INDEXED file are bytes of the map in <see cref="HostRegionLocks"/>, held
 /// through a <see cref="RegionLocks"/> endpoint; before PB2936 they had no expression on macOS, so two run units sharing
 /// a keyed file under <c>SHARING WITH ALL OTHER</c> there both read '00' for a record one held and lost each other's
@@ -602,6 +602,27 @@ public sealed class RegionLocksDriftTests
         }
     }
 
+    /// <summary>⛔ A HOLDER PUBLISHED IS HELD OR GIVEN BACK WHEN THE LOOK AFTER IT FAILS (kb/Work PB6548), the I-O failure path of the
+    /// region lock (§2023:9.1.16: a record locked by one file connector is not accessible to another; a lock that nothing can release
+    /// would hold it until the process ends). The look after the publication throws an <see cref="IOException"/>: the hold answers
+    /// <see cref="RegionLockResult.Unavailable"/>, and the published file is NOT left locked and listed, so another endpoint takes
+    /// the byte at once, with or without waiting. Before the fix the file stayed published, and the other endpoint answered Held.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHoldWhoseLookFailsAfterPublication_LeavesNoPublishedHolder(bool wait)
+    {
+        using var site = new Site(RegionHostKind.LockFiles);
+        var a = site.Endpoint();
+        var b = site.Endpoint();
+        SidecarRegionLocks.ListingObserver.Value = own => { if (own is not null) throw new IOException("listing failed mid-enumeration"); };
+        try { Assert.Equal(RegionLockResult.Unavailable, a.Hold(Byte1, exclusive: true, wait)); }
+        finally { SidecarRegionLocks.ListingObserver.Value = null; }
+        Assert.Equal(RegionLockResult.Ok, b.Hold(Byte1, exclusive: true, wait: false));
+        Assert.Equal(RegionLockResult.Held, a.HeldByAnother(Byte1));   // b alone holds it
+        Assert.Single(Directory.EnumerateFiles(Assert.Single(Directory.EnumerateDirectories(site.Directory))));
+    }
+
     /// <summary>The names are a contract between run units (two runtime versions must find each other): a held byte is a
     /// file of the physical file's lock directory named <c>r</c>, the byte as 16 hex digits, the mode, and a GUID; the
     /// directory goes with its last file.</summary>
@@ -683,7 +704,7 @@ public sealed class RegionLocksDriftTests
 
     /// <summary>⛔ A LOCK DIRECTORY THIS USER MAY ENTER BUT NOT LIST HIDES EVERY HOLDER (the train 1056b review): the
     /// listing's "access denied" was read as a lock the host cannot hold, so a READ WITH LOCK got the record another run
-    /// unit may hold, where §2023:9.1.13.8 1) answers '51'. It is unobservable as a whole: held for the non-waiting and the
+    /// unit may hold, where §2023:9.1.13.8 GR1 answers '51'. It is unobservable as a whole: held for the non-waiting and the
     /// asker, unavailable for the waiting. Another endpoint really holds the byte, and only then is the directory's mode
     /// narrowed to write and search, so the holder is hidden and its file keeps the directory alive across the asker's
     /// own publications. Unix modes only; the test witnesses nothing as root.</summary>

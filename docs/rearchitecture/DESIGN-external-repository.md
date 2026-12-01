@@ -88,7 +88,7 @@ symptom of PB2087 and closes when PB2087 lands (§21).
    resolutions — is recorded by EXTERNALIZED identity and compared as one; a dynamic-length structure and a restricted
    data-pointer's type declaration by DEFINITION; a restricted program- or function-pointer by the SIGNATURE of its
    prototype (§2023:13.18.60.4 GR25 / GR26), recorded in full and compared by signature, never by name or identity (§6.4).
-   Words are per source element: a per-source-element `IdentityScope` maps them (§8.7).
+   Words are per source element: a per-source-element `RepositoryScope` maps them (§8.7).
 6. **The schema is what the comparators read** (§6.3) — every `PicInfo` member by value, REDEFINES subordinates,
    type declarations, structures, referenced prototypes — and a two-sided drift test keeps that true (§17.2).
 7. **Attributes, not custom modifiers; Roslyn stays; direct IL stays a free axis** (§3.3, §3.9).
@@ -149,7 +149,7 @@ DOC-A.1-65/-116/-141/-167 document as the host API. This design gives the clause
 - Any change to the COBOL-to-COBOL activation boundary (`ICobolProgram`, `CobolArg`, `ProgramTable.CallProgram`),
   including group-formal aliasing (kb/Work PB2087).
 - A direct-IL backend (§3.9 says what it must emit; it is not started here).
-- Parametric polymorphism ("Parametric polymorphism is an optional feature", §2023:9.3.5.3 rule 7; A.4.10 item 3, not
+- Parametric polymorphism ("Parametric polymorphism is an optional feature", §2023:9.3.5.3 GR7; A.4.10 item 3, not
   claimed) and multiple inheritance (A.4.10 item 1). Parameterized classes are NOT this and are in scope (§10.5).
 - Implementing the plain-.NET provider of §4.6; the resolver and schema admit it, a later slice builds it.
 - Incremental builds or a compiled-program cache.
@@ -171,22 +171,22 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
 | §2023:12.3.8.3 SR1 | "all the specifications for that name shall be identical" | (group) `DataBinder.CheckRepositorySpecification` |
 | §2023:12.3.8.3 SR2 | literals "shall be alphanumeric literals or national literals and shall be neither figurative constants nor zero-length literals" | (group) `ExternalizedName.Screen` |
 | §2023:12.3.8.3 SR3, SR4/SR7 | EXPANDS placement; operands declared in the same REPOSITORY | (group) `OoExpansion`; across assemblies §10.5 |
-| §2023:12.3.8.3 SR5/SR8 | "references to object-class-name-1 are to that class definition and this class-specifier is ignored" | (group) `IdentityScope.Build`; the group is asked first |
+| §2023:12.3.8.3 SR5/SR8 | "references to object-class-name-1 are to that class definition and this class-specifier is ignored" | (group) `RepositoryScope.Build`; the group is asked first |
 | §2023:12.3.8.3 SR6 | "If literal-1 is specified, there shall be information in the external repository for the class literal-1"; "If literal-1 is not specified, there shall be information in the external repository for the class object-class-name-1" | §8.4; REPO-1 |
 | §2023:12.3.8.3 SR9 | "If literal-2 is specified, there shall be information in the external repository for the interface literal-2" (and the twin) | §8.4; REPO-1 |
 | §2023:12.3.8.3 SR10 | the name shall be a prototype in the group, "the name of a function definition specified previously in this compilation group", or "the name of a function for which information exists in the external repository" | §8.3 (legality: all three alternatives honored), REPO-1 |
-| §2023:12.3.8.3 SR11 | self-naming function specifier ignored | (group) `BinderDriver.UserFunctionsOf` (the `ContainingDefinitions` function member) |
+| §2023:12.3.8.3 SR11 | self-naming function specifier ignored | (group) `RepositoryPrototypeBinder.ResolveFunctions` (the `ContainingDefinitions` function member) |
 | §2023:12.3.8.3 SR14 | the name shall be a prototype in the group, "the name of a program definition specified previously in this compilation group", or "the name of a program for which information exists in the external repository" | §8.2, REPO-1 |
-| §2023:12.3.8.3 SR15 | self/containing-program specifier ignored | (group) `ProgramPrototypesOf` |
+| §2023:12.3.8.3 SR15 | self/containing-program specifier ignored | (group) `RepositoryPrototypeBinder.ResolvePrograms` |
 | §2023:12.3.8.3 SR16 | "there shall be information in the external repository for the property property-name-1 that is part of one of the classes or interfaces that are declared in this REPOSITORY paragraph" (and the literal twin; §19 T1) | §8.5; REPO-1 |
-| §2023:12.3.8.4 GR1/GR7 | "If object-class-name-1 is a class described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY paragraph" | (group) `OoNameResolution`; an imported skeleton likewise (§10.5) |
+| §2023:12.3.8.4 GR1/GR7 | "If object-class-name-1 is a class described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY paragraph" | (group) `ObjectClassNames`; an imported skeleton likewise (§10.5) |
 | §2023:12.3.8.4 GR2 ¶1 | "The implementor shall specify when the AS phrase is required" | §8.1 D-R2 |
-| §2023:12.3.8.4 GR2 ¶2 | the property literal "is the externalized name known to the operating environment for a method that implements the named property" | §8.5 D-R5 (§2023:11.7.4 GR1 a): "If the PROPERTY clause is specified, the name is implementor-defined") |
+| §2023:12.3.8.4 GR2 ¶2 | the property literal "is the externalized name known to the operating environment for a method that implements the named property" | §8.5 D-R5 (§2023:11.7.4 GR1a: "If the PROPERTY clause is specified, the name is implementor-defined") |
 | §2023:12.3.8.4 GR5/GR8 | "a class object-class-name-1 is created from the parameterized class object-class-name-2" | (group) `OoExpansion`; §10.5 |
 | §2023:12.3.8.4 GR6 / GR9 | "It is implementor-defined how the information in the class specifier and the external repository are used to determine which class is used" / the interface twin (A.1 161/162) | §8.4, §9.4 |
-| §2023:12.3.8.4 GR10 a) | IF "the externalized name of the program prototype is the externalized name of a program definition specified previously in the same compilation group" THEN "the details are taken from that program definition, which is the program that will be called, and the details in the external repository are ignored" | §8.2 step 1 (externalized name AND source order) |
-| §2023:12.3.8.4 GR10 b) | "the details are taken from that program prototype definition and the details in the external repository are ignored" | §8.2 step 2 |
-| §2023:12.3.8.4 GR10 c) | "the details are taken from the external repository for the program with the same name as the externalized name of the program prototype" | §8.2 step 3 — the record decoded from the entry's host-entry method (§5.3) |
+| §2023:12.3.8.4 GR10a | IF "the externalized name of the program prototype is the externalized name of a program definition specified previously in the same compilation group" THEN "the details are taken from that program definition, which is the program that will be called, and the details in the external repository are ignored" | §8.2 step 1 (externalized name AND source order) |
+| §2023:12.3.8.4 GR10b | "the details are taken from that program prototype definition and the details in the external repository are ignored" | §8.2 step 2 |
+| §2023:12.3.8.4 GR10c | "the details are taken from the external repository for the program with the same name as the externalized name of the program prototype" | §8.2 step 3 — the record decoded from the entry's host-entry method (§5.3) |
 | §2023:12.3.8.4 GR10 NOTE 1 | "Literal-3, if specified, is the externalized name of the program prototype; otherwise, the externalized name is program-prototype-name-1" | `ProgramSpecifier.ExternalizedName` |
 | §2023:12.3.8.4 GR11 a)–c) | the function twin: "if the externalized name of the function prototype is the externalized name of a function definition specified previously in the same compilation group" … "the details are taken from the external repository for the function with the same name as the externalized name of the function prototype" | §8.3 (externalized name; SR10's word alternative when all three miss — determination D-R3) |
 | §2023:12.3.8.4 GR12–GR14 | intrinsic precedence / keyword omission / ALL | (group) |
@@ -202,7 +202,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
 | §2023:14.2.3 GR13; A.1 141 | "When either the activating or the activated runtime element is other than a COBOL runtime element, the implementor shall specify the restrictions and mechanisms for all supported language products"; "Procedure division header rules when either the activating or the activated runtime element is not a COBOL element" | §4.3 (the host entry: parameter matching, representation, return of a value, omission, the refusals, the exception contract), §9.4 (DOC-A.1-141's text) |
 | §2023:14.2.2 SR2 | BY VALUE data "shall be defined as a data item of class numeric, message-tag, object, or pointer" | §4.3's host-type table (no OPTIONAL BY VALUE; message-tag has no item, §4.3) |
 | §2023:13.18.2.3 SR2/SR4 | ANY LENGTH only "in an elementary level 1 entry in the linkage section of a function, of a contained program, or of a method that is not a property method", and in a function "as a formal parameter with the BY REFERENCE phrase" | §4.3's host-type table (no ANY LENGTH RETURNING, ANY LENGTH only on a function's BY REFERENCE formal) |
-| §2023:8.8.4.4.4 GR3 n) | the NUMERIC class test: "consists entirely of a valid representation for the usage" (and the display/national arm) | §4.3 — the ONE validity rule for write-back and RETURNING at the host door (`CobolNum.IsNumericImage`) |
+| §2023:8.8.4.4.4 GR3n | the NUMERIC class test: "consists entirely of a valid representation for the usage" (and the display/national arm) | §4.3 — the ONE validity rule for write-back and RETURNING at the host door (`CobolNum.IsNumericImage`) |
 | §2023:9.3.12 | "Within a run unit, two classes with the same externalized object-class-name that are created by expanding the same parameterized class with the same actual parameters are the same class instance. If two classes expand a parameterized class with different actual parameters, they are not the same class instance and shall not have the same externalized object-class-name." | §10.5 (D3: one CLR type per (name, triple) by reuse of the expansion of the same `ExpansionKey`; a superseded key is a stale caller REPO-9 names; the "shall not" is reported where the two will necessarily share a run unit) |
 | A.1 66 / 67 / 161 / 162 | "External repository (mechanism for specifying whether checking and updating occur)"; "External repository information (other information beyond the required information)"; "how external repository and class-specifier determine which class is used"; "how interface specifier and external repository determine which interface is used" | §9 |
 
@@ -367,7 +367,7 @@ other reasons costs that backend's slices, not these.
 
 ### 4.1 The boundary (unchanged)
 A PROGRAM-ID becomes `internal sealed class {ClassName} : ICobolProgram` whose CALL entry is `void Call(CobolArg[]
-args, CobolArg? returning)` (`ProgramEmitter.EmitCallMethod`), adopting each positional carrier into a `__lnk{Uid}`
+args, CobolArg? returning)` (`ActivatedFormalEmitter.EmitCallMethod`), adopting each positional carrier into a `__lnk{Uid}`
 field (`FormalAdopt`; `ManagedPointer<T>`, the accessor carrier of `INTERPROGRAM_DESIGN` D1). Activation is
 `ProgramRegistry.CallProgram(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking)` →
 `ProgramTable.CallProgram`, which performs the whole §2023:14.9.4.4 GR3 boundary around `inst.Call`: locate b) (the §2023:8.4.6.3
@@ -394,7 +394,7 @@ enabled in both elements, the lenient positional adoption otherwise — and by R
 **A site whose callee is compiled elsewhere describes its operands (determination, 2026-10-27; it settles the question
 kb/Work PB2097 carried to PB2103).** GR3 d) — "If the resources are available and the program being called is a COBOL
 program, the rules for conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply" … "if checking for
-it is enabled in both the activated program and activating runtime element" (§2023:14.9.4.4 3) d), `cite.py --check` OK) — is
+it is enabled in both the activated program and activating runtime element" (§2023:14.9.4.4 GR3d, `cite.py --check` OK) — is
 a RUN-TIME rule about the program actually activated. The compile-time check ran against a record of that program, which
 the callee's later build can replace; only the activated program's own registered formals say what it is now. Today one
 flag, `BoundCallProgram.CalleeSignatureKnown`, answers two different questions — "did the bind check §2023:14.8.2 against a
@@ -419,7 +419,7 @@ program-specifier test answered rule 1 for every function, never reached until a
 Witnesses: `conformance:wiseowl/cases/14.9.4-CALL/pb2103_prototype_callee_compiled_elsewhere` (the CALL and RETURNING
 arms) and `FunctionCompiledElsewhereTests` (the fatal function arm).
 The DEFAULT is the lenient adoption: the activated program registers its formals' descriptions only when its own
-source enables EC-PROGRAM-ARG-MISMATCH checking (`>>TURN`, §2023:7.3.25; `ProgramEmitter.EmitEntryWrapper`), so without
+source enables EC-PROGRAM-ARG-MISMATCH checking (`>>TURN`, §2023:7.3.25; `ModuleRegistrarEmitter.EmitEntryWrapper`), so without
 that directive nothing is compared at run time and each argument is read through the callee's description. REPO-9
 at the callee's compile is then the only signal; the manual says so (`docs/manual/dotnet-interop.md`).
 
@@ -499,7 +499,7 @@ public static class ACCT_UPDATE
   store (`CobolNum.TryStore`/`TryStoreU`) under `CobolRounding.Prohibited` — so "exact" is the capacity rule every
   COBOL receiver of that description obeys, and an inexact transfer is refused — and returns the formal's unscaled carrier
   value; `HostLanding.LandText` (fixed length) and `LandVariable` (DYNAMIC LENGTH up to its LIMIT, ANY LENGTH) for a
-  string, through the MOVE's own alignment (`CobolString.Store`, space fill, zero fill for boolean, ISO §2023:13.18.32.4 2)).
+  string, through the MOVE's own alignment (`CobolString.Store`, space fill, zero fill for boolean, ISO §2023:13.18.32.4 GR2).
   An edited formal (numeric-edited, alphanumeric-edited) takes the host string as its character content under the
   same fit rule; a host that holds the number formats it.
 - **The arguments are the ones a COBOL CALL renders.** For each formal the entry renders the `CobolArg` that
@@ -537,7 +537,7 @@ public static class ACCT_UPDATE
   REFERENCE variable receives its storage's content decoded by the formal's description; after the try, the RETURNING
   receiver — allocated by the entry as an activating COBOL element allocates it (§2023:14.2.3 GR6 NOTE 1) — is decoded the
   same way and returned (`void` when the unit has none). A numeric content is decoded only when it is a valid
-  representation of its description: the class test NUMERIC (§2023:8.8.4.4.4 GR3 n)) is true of it, as the runtime's one
+  representation of its description: the class test NUMERIC (§2023:8.8.4.4.4 GR3n) is true of it, as the runtime's one
   implementation of that test (`CobolNum.IsNumericImage`) answers — the content a REDEFINES alias, a reference
   modification or a non-conforming caller can leave there (§2023:14.8.2.3.2 rule 1 lets a COBOL activator's argument carry
   it). Content that fails it leaves that variable unchanged (or returns no value), and after every other write-back the
@@ -550,7 +550,7 @@ public static class ACCT_UPDATE
   anywhere on the host surface exposes a fixed-point item's unscaled integer.
 - **CANCEL.** A program's class has `Cancel()`, which performs §2023:14.9.5's CANCEL of that program in the current run unit
   through `ProgramRegistry.Cancel(name, callerPath: null)` — the one boundary's CANCEL (EC-PROGRAM-CANCEL-ACTIVE for
-  an active program, §2023:14.9.5 GR5). A function has none: CANCEL names programs. With it the host has no reason to name
+  an active program, §2023:14.9.5.4 GR5). A function has none: CANCEL names programs. With it the host has no reason to name
   `ProgramRegistry` (r7-brk: `Cancel()` resets WORKING-STORAGE).
 - **The boundary is the registry's.** The entry passes `callerPath: null` — an activator outside every program, so
   only §2023:8.4.6.3's outermost-program rule applies — and `siteArgMismatchChecking: true`, so the ACTIVATING half of GR3
@@ -573,7 +573,7 @@ public static class ACCT_UPDATE
      CallProgram` marks every `CobolCallException` that crosses out of `inst.Call`, and only that type). `EcName`
      names it.
   3. The run-unit-ended result of owner decision R48 (DOC-A.1-167): a STOP RUN, or a fatal exception condition that
-     terminates the run unit (§2023:14.6.13.1.3 rule 7, "execution of the run unit is terminated abnormally"), performs the
+     terminates the run unit (§2023:14.6.13.1.3 GR7, "execution of the run unit is terminated abnormally"), performs the
      §2023:14.6.11 actions at the OUTERMOST activation boundary — `CallProgram` with `callerPath: null`, the host's
      counterpart of `ProgramTable.RunMain` — and leaves as the one documented exception carrying the exit status and
      whether the ending was normal or abnormal. `StopRun` and `CobolFatalException` (with its `CobolSizeError`) are
@@ -594,7 +594,7 @@ emitter (this slice) and the decoder (slice 4) hold the same input and nothing i
 
 | COBOL description | Host type |
 |---|---|
-| fixed-point numeric, no positions right of the decimal point (`Scale ≤ 0`) | the first of `long`, `Int128`, `UInt128` that holds EVERY value the item's storage can hold: for display, national and packed forms the PICTURE's 9 positions times its P positions' scaling (a P position stores no digit, ISO §2023:13.18.40.4 14)), so `long` to 18 value digits and `Int128` to 38; for a binary form whose truncation is by capacity (COMP-5, BINARY-CHAR … BINARY-DOUBLE) the container's exact range — a signed container of up to 8 bytes and an unsigned one of fewer are `long`, an unsigned 8-byte or a signed 16-byte one `Int128`, an unsigned 16-byte one (`PIC 9(20) COMP-5`, [0, 2^128)) `UInt128`; a 16-byte container with P positions is past 38 digits and takes `CobolDec` |
+| fixed-point numeric, no positions right of the decimal point (`Scale ≤ 0`) | the first of `long`, `Int128`, `UInt128` that holds EVERY value the item's storage can hold: for display, national and packed forms the PICTURE's 9 positions times its P positions' scaling (a P position stores no digit, ISO §2023:13.18.40.4 GR14), so `long` to 18 value digits and `Int128` to 38; for a binary form whose truncation is by capacity (COMP-5, BINARY-CHAR … BINARY-DOUBLE) the container's exact range — a signed container of up to 8 bytes and an unsigned one of fewer are `long`, an unsigned 8-byte or a signed 16-byte one `Int128`, an unsigned 16-byte one (`PIC 9(20) COMP-5`, [0, 2^128)) `UInt128`; a 16-byte container with P positions is past 38 digits and takes `CobolDec` |
 | fixed-point numeric with `Scale > 0` | `decimal` when the unscaled value has at most 28 digits (the PICTURE's for display, national and packed forms; the container's for a capacity-truncated binary form, so an 8-byte COMP-5 item's 19) and `Scale ≤ 28`; otherwise the runtime's `CobolDec`, exact for every signed storage (its significand is an `Int128`). ⚠ GR13 RESTRICTION: an UNSIGNED 16-byte capacity container with fraction or P positions reaches 2^128 units, past `CobolDec`'s significand; its content below 2^127 units decodes exactly and content at or above it is refused by the validity decode (`HostLanding.TryDec`, `FormatException`), never narrowed |
 | floating-point (COMP-1/COMP-2, FLOAT-*) | the item's own CLR carrier (`float` / `double` / the decimal-float carrier) |
 | alphanumeric, national, boolean, alphanumeric-edited, numeric-edited; DYNAMIC LENGTH | `string` |
@@ -603,9 +603,9 @@ emitter (this slice) and the decoder (slice 4) hold the same input and nothing i
 | POINTER / PROGRAM-POINTER / FUNCTION-POINTER | `ManagedPointer` / `ProgramPointer` / `FunctionPointer` |
 | OBJECT REFERENCE | the referenced class's or interface's public CLR type; `CobolObject` when universal |
 | message-tag (§2023:14.2.2 SR2 admits it BY VALUE) | none: the A.4 message-control facility is not provided and the DATA DIVISION refuses a message-tag item (`docs/CONFORMANCE.md` §4), so no formal has that class |
-| fixed group | the published record struct: one property per named subordinate (FILLER kept privately so `FromImage` → `AsImage` round-trips), nested record structs for subordinate groups, an array property for OCCURS (its length checked at `AsImage`); for OCCURS DEPENDING ON whose data-name-1 is in the record (where §2023:13.18.38.3 20) places it before the table), the array's length is the DEPENDING ON value, which §2023:13.18.38.4 7) makes "the current number of occurrences", and for one whose data-name-1 is outside the record the array is the table's whole area, every occurrence the storage holds (§2023:8.5.1.8); a REDEFINES subordinate is not a member (the record is the first description; its other views are the image's) |
+| fixed group | the published record struct: one property per named subordinate (FILLER kept privately so `FromImage` → `AsImage` round-trips), nested record structs for subordinate groups, an array property for OCCURS (its length checked at `AsImage`); for OCCURS DEPENDING ON whose data-name-1 is in the record (where §2023:13.18.38.3 SR20 places it before the table), the array's length is the DEPENDING ON value, which §2023:13.18.38.4 GR7 makes "the current number of occurrences", and for one whose data-name-1 is outside the record the array is the table's whole area, every occurrence the storage holds (§2023:8.5.1.8); a REDEFINES subordinate is not a member (the record is the first description; its other views are the image's) |
 | strongly-typed group with an object-reference or pointer leaf | the published record struct with those members; packed as the CALL lane's carrier for that shape (PB2087's cell area with managed slots) |
-| variable-length group — a dynamic-length elementary item or a dynamic-capacity table beneath it (§2023:8.5.1.12), whose current extent composes (`DataItem.CurrentExtentImageCapable`, the CALL lane's own gate) | the published record struct: a dynamic-length member is `string`, a dynamic-capacity table an array of its current capacity (never below its minimum capacity, "Integer-4 is the minimum capacity of the table", §2023:13.18.38.4 16)); crosses as the CALL lane's variable-length carrier (`CobolVarGroup`); no `AsImage`/`FromImage`, because its storage has no single image (a dynamic-length item "may be located elsewhere", §2023:8.5.1.10.3). A group holding both such a component and a pointer or object-reference member (its current extent composing with each reference a fixed placeholder of its reserved positions, `DataItem.CurrentExtentTransferImageCapable`) has the same record and crosses as the CALL lane's cell AREA of its description, the form the COBOL boundary carries it in (kb/Work PB3139): the host class declares the DESCRIPTION'S own fresh cell (`__hs<n>`, `DataEmitter.FreshArea`, the factory the program's area formal takes, with the description's `_P_` profiles it names, so a prototype-only unit needs no program class and a dynamic-capacity table the area holds is created and initialized by the description, §2023:8.5.1.9.5); the record's carrier is distributed into that cell (`StorageCell.StoreVarGroupAt`, the store a formal's copy-in makes) and each reference set in its managed slot, a dynamic-capacity table's element cells included (`__PutSlots`); the argument states the group's §2023:8.5.1.12 atoms (`Shape`, `DynBase`) so the activated program's formal is laid over it (§2023:14.2.3 8): "operates as if the formal parameter occupies the same storage area as the argument"), and the write-back reads the area back by the inverse walk (`__TryGetArea`). There is no GR13 restriction on this shape (kb/Work PB3273; `HostEntryShapeDriftTests` pins the area's four parts) |
+| variable-length group — a dynamic-length elementary item or a dynamic-capacity table beneath it (§2023:8.5.1.12), whose current extent composes (`DataItem.CurrentExtentImageCapable`, the CALL lane's own gate) | the published record struct: a dynamic-length member is `string`, a dynamic-capacity table an array of its current capacity (never below its minimum capacity, "Integer-4 is the minimum capacity of the table", §2023:13.18.38.4 GR16); crosses as the CALL lane's variable-length carrier (`CobolVarGroup`); no `AsImage`/`FromImage`, because its storage has no single image (a dynamic-length item "may be located elsewhere", §2023:8.5.1.10.3). A group holding both such a component and a pointer or object-reference member (its current extent composing with each reference a fixed placeholder of its reserved positions, `DataItem.CurrentExtentTransferImageCapable`) has the same record and crosses as the CALL lane's cell AREA of its description, the form the COBOL boundary carries it in (kb/Work PB3139): the host class declares the DESCRIPTION'S own fresh cell (`__hs<n>`, `DataEmitter.FreshArea`, the factory the program's area formal takes, with the description's `_P_` profiles it names, so a prototype-only unit needs no program class and a dynamic-capacity table the area holds is created and initialized by the description, §2023:8.5.1.9.5); the record's carrier is distributed into that cell (`StorageCell.StoreVarGroupAt`, the store a formal's copy-in makes) and each reference set in its managed slot, a dynamic-capacity table's element cells included (`__PutSlots`); the argument states the group's §2023:8.5.1.12 atoms (`Shape`, `DynBase`) so the activated program's formal is laid over it (§2023:14.2.3 GR8: "operates as if the formal parameter occupies the same storage area as the argument"), and the write-back reads the area back by the inverse walk (`__TryGetArea`). There is no GR13 restriction on this shape (kb/Work PB3273; `HostEntryShapeDriftTests` pins the area's four parts) |
 
 The published record struct is rendered from the DESCRIPTION by `PublishedRecordEmitter` (corrected 2026-10-15, kb/Work
 PB2099: this paragraph used to name a "published mode" of `RecordStructEmitter` and `GroupImageCodec`, but a group
@@ -637,7 +637,7 @@ to share; what IS shared is the storage geometry and the door rules):
   §2023:13.18.60.3 SR14) crosses as the CALL lane's cell area (kb/Work PB2087, `CallEmitter.AreaOf`): its storage is a
   `StorageCell` holding the image and each reference in its managed slot (`__Area`, `__PutSlots` through
   `CobolPtr.SlotWrite`), the argument states `Area: new CellPointer(cell, 0)` so the activated program's formal occupies
-  that storage (§2023:14.2.3 8)), and the write-back reads each slot back (`CobolPtr.SlotRead`). An image alone
+  that storage (§2023:14.2.3 GR8), and the write-back reads each slot back (`CobolPtr.SlotRead`). An image alone
   (`AsImage`/`FromImage`) holds no reference: `FromImage` leaves those members in their null state.
 - **The variable-length carrier.** A record holding dynamic-length items or dynamic-capacity tables (§2023:8.5.1.12) crosses
   as the CALL lane's carrier of its description, `CobolVarGroup` (`__Var`; `ManagedPointer<CobolVarGroup>`, the
@@ -821,7 +821,7 @@ a definition publish the same record shape from one `RepositoryRecord.Of(BoundUn
    answers from without opening a unit's attributes; it equals `[CobolUnit]`'s `name` argument, and §17.4's test
    asserts that too. `RepositoryIndex` is the one reader of this encoding and `RepositoryAttributeRenderer` its one
    writer.
-4. Data-names and the publishing unit's words: recorded for diagnostics, for the host surface and for `IdentityScope`
+4. Data-names and the publishing unit's words: recorded for diagnostics, for the host surface and for `RepositoryScope`
    decoding; no comparator reads them (§6.3).
 5. An expansion's triple, key and placement; a skeleton's source, resolutions and compile state (§10.5).
 6. Structure definitions and referenced prototypes' signatures (§6.4).
@@ -879,7 +879,7 @@ internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<boo
 /// EVERY compile-time input that changes what the skeleton's source MEANS (§10.5): the importer re-parses and re-binds under it.
 /// The three text members are DIRECTIVE LINES (free-form source), so the one directive processor that read them the first time reads
 /// them again (CompileInputs.At(line) is the one producer; CobolWordsMap.DirectiveText / FromDirectiveText its words half).
-internal sealed record CompileState(int Edition /* Options.DialectLevel */, bool Permissive, SignEncoding SignEncoding,
+internal sealed record CompileState(int Edition /* Options.Edition.Year */, bool Permissive, SignEncoding SignEncoding,
     bool FlagExtensions, RepositoryNumericDisplay NumericDisplay /* Options.NumericDisplay, PB3505: DISPLAY / ACCEPT's numeric form */,
     string CobolWordsMap /* >>COBOL-WORDS lines, BindSession.CobolWords */,
     string DirectiveFolds /* the >>TURN, >>PROPAGATE, >>REF-MOD-ZERO-LENGTH and >>LEAP-SECOND lines in force at the definition's first line */,
@@ -896,7 +896,7 @@ internal sealed record DescriptionRecord(
 internal sealed record OccursRecord(int Min, int Max, string? Depending, int? DependingEntry, bool Dynamic, string? Capacity,
     int? InitialCapacity, int? ExpectedMax, bool Initialized);
 /// PicInfo BY VALUE — every member. The two restriction NAMES are kept as written by the publishing element (words: an
-/// importer maps them through its IdentityScope, §8.7) beside what they resolve to (a type declaration, a referenced
+/// importer maps them through its RepositoryScope, §8.7) beside what they resolve to (a type declaration, a referenced
 /// prototype's full signature); DigitPositions is its nullable backing.
 internal sealed record PicRecord(
     RepositoryCategory Category, RepositoryUsage Usage, int Length, int Digits, int Scale, bool Signed, string SignKind, bool IsRecovery,
@@ -938,8 +938,8 @@ importer's mapping); `ObjectRefIdentity` the externalized name it resolved to in
 `ClassRecord` carries the base and implements identities, the properties and both rosters, the object methods then the
 factory methods, each in roster order (`RepositoryCodec.Of(OoClassUnit)`, `RepositoryCodec.Of(OoInterfaceSymbol,
 DataBinder)`, kb/Work PB2100). **Corrections the OO arm made.** A description's `TypeDeclaration` row is the declaration
-the BINDER resolved where the TYPE clause was written (`DataItem.TypeDeclaration`, set by `DataBinder.ExpandType` beside `TypeName`
-from the one lookup `DataBinder.TryFindTypeDecl`, and carried by the description copy), never a second lookup by name in
+the BINDER resolved where the TYPE clause was written (`DataItem.TypeDeclaration`, set by `TypeExpansion.ExpandType` beside `TypeName`
+from the one lookup, the symbol table's `TypeDeclarationOf`, and carried by the description copy), never a second lookup by name in
 the codec: a method's formal typed by a method-local TYPEDEF names that declaration (ISO §2023:11.7.4 GR5), and a referenced
 prototype's formal typed by the prototype's own TYPEDEF names the prototype's, which the publishing unit's scope does not
 hold (the codec's first form resolved it there and left the row out). An accessor's
@@ -980,8 +980,16 @@ The description fields (every `DescriptionRecord` and `PicRecord` field, flatten
 abstract `CobolDescriptionFieldsAttribute` that the three description carriers derive from, and a formal's on the abstract
 `CobolFormalFieldsAttribute` of the two formal carriers; neither base is ever applied, so "every attribute is `sealed`"
 holds of every attribute a module carries (`RepositorySchemaDriftTests`, kb/Work PB2100: a correction of this table, which
-had listed the fields per attribute). The same test holds that every settable property is written by the renderer and
-read by its reader, and that no property is a type a reader that loads nothing cannot decode.
+had listed the fields per attribute). The same test holds that every property, settable or initialized by the constructor, is
+written by the renderer and read by its reader, and that no property is a type a reader that loads nothing cannot decode.
+**The constructor states the positional half once** (kb/Work PB6295): each constructor parameter initializes the get-only
+property of its name (`externalizedName` → `ExternalizedName`), and the renderer and the reader name every constructor
+argument by that property (`nameof`), its position taken from the constructor by `SchemaConstructor`
+(`Binding/Model/SchemaConstructor.cs`, model data both halves read: the writer is code generation, which may not depend on the binder, DESIGN-architecture-review §8.1) — never an index literal on either side. The renderer's `Application` places the
+values it is given by name and refuses a missing, doubled or mistyped one, so a reordered or retyped constructor moves both
+halves or fails the compilation that writes it. The runtime's `RepositoryIndex`, which uses no reflection (§15.5), reads the
+assembly record's three arguments by position; `RepositorySchemaDriftTests` holds it to the constructor by a round trip of a
+distinct value per parameter.
 **Anchoring — one rule for programs and methods.** A formal's `[CobolFormal]` and its `[CobolDescription]` tree sit on
 ONE CLR parameter; the RETURNING tree on the return value (`[return: CobolReturning, CobolDescription…]`); `ordinal` is
 the preorder index within the tree, `parent` the parent's (`-1` at the root). The reader has one decoder keyed by
@@ -995,7 +1003,7 @@ prototype's formals and entries are joined by the prototype's index and the form
   `CellPointer? <area>`, `bool <omitted>` (`OoEmitter.OoSignatureOf` / `OoArgPair`) — and the attributes sit on the
   CARRIER, the triple's first parameter, the one that names the formal; the area and the omitted flag carry nothing
   (both are functions of the formal's description and mode). The trailing `int __retLen` of a method whose RETURNING
-  item is ANY LENGTH (`OoEmitter.RetLenParam`, §2023:13.18.2.4 GR1 b)) carries nothing either: it is a fact of the
+  item is ANY LENGTH (`OoEmitter.RetLenParam`, §2023:13.18.2.4 GR1b) carries nothing either: it is a fact of the
   RETURNING description, which the return value's tree records. Property accessors are methods and carry
   `[CobolMethod(Accessor, PropertyName)]` beside the same parameter attributes. An interface's members are emitted by the
   same `OoSignatureOf` and carry the same attributes on the interface's own CLR methods. The covariant-return adapters
@@ -1025,6 +1033,10 @@ is written) and the reader (the ONE decoder) are their two halves:
    every member of every compiler enum (`Enum.GetValues`) and round-trips it through the pair, so a member added
    without a persisted value is red before it can reach the discard. For `ObjectReferenceKind` the forward half already
    exists, `ObjectRefDescriptor.RuntimeKind`, and the vocabulary calls it rather than writing a second mapping.
+   The member names are persisted too: an attribute's named argument is written and read by its NAME, and an enum
+   member's name is the COBOL word it stands for (`Float`, `Double`, `Pointer`, `Decimal`, `Signed`), so no analyzer's
+   naming rule renames them. The runtime's `.editorconfig` turns CA1720 off for `Repository/**.cs` (kb/Work PB6300);
+   a name changes only with a `CobolRepositoryAttribute.CurrentSchemaVersion` bump.
 2. **Nullability is presence.** A named argument the renderer does not write decodes as null; so a nullable value
    (`Occurs`, `DigitPositions`, `DynStructure`, `TypeDeclaration`, `RestrictedTypeDeclaration`, `RestrictedPrototype`,
    `ClauseDecimalPointIsComma`, `CurrencyClass`, every nullable string) is written only when it has one, and attribute
@@ -1067,13 +1079,13 @@ enclosing comparison's `Comparison` assumption set (PB3120); `BitLayout.*`; `Dat
 |---|---|---|
 | `IsGroup`, `Children`, `IsElementary` | all walkers | `Children`, `Level`, `Pic` null-ness |
 | `RedefinesTargetName` on subordinates | `ByteWidth`, `ImageWidth`, `Atoms` (§2023:8.5.1.12.1: "any subordinate data items that specify the REDEFINES clause, and all data items subordinate to those data items, are ignored"), `BitLayout` | `RedefinesTarget` |
-| `Occurs`, `OccursSpec.DependingName`, `IsDynamicTable` | `ByteWidth`, `Atoms`, `VariableLengthCompatibility` | `Occurs`, `OccursDepending` (word inside the record, else `"<outside>"`) with `OccursDependingEntry` (its entry's preorder index, present exactly when the word is inside the record), `OccursDynamic` |
+| `Occurs`, `OccursSpec.DependingOperand`, `IsDynamicTable` | `ByteWidth`, `Atoms`, `VariableLengthCompatibility` | `Occurs`, `OccursDepending` (word inside the record, else `"<outside>"`) with `OccursDependingEntry` (its entry's preorder index, present exactly when the word is inside the record), `OccursDynamic` |
 | `IsDynamicLength`, `DynMaxSize`, `DynStructure` | `DescriptionClauses`, `Atoms`, `TierCIsland`, `IsImageCapable`, `ActivationDescriptions.Of` | `DynamicLength`, `DynMaxSize`, `DynStructure` → `StructureRecord` (definition) |
 | `IsAnyLength`; `IsAligned`, `Justified`, `BlankWhenZero`, `Synchronized` | `SignatureDifference`, `ActivationDescriptions.AnyLengthClausesOf`, `DescriptionClauses`, `ActivationDescriptions.ElementaryClauses`, `SameEssentialCharacteristics` | the five booleans |
 | `StrongType`, `TypeName`, `IsTypedef`, `DeclaresStrongType`, `IsExternalTypedef`, `ExternalFromType`, the TYPE anchor | `StrongTypeModel.*` | the six facts + `TypeDeclaration`; `TypeDeclarations` |
 | `GroupUsage`, `IsAsIfElementary`, `AsIfPic` | `ActivationDescriptions.Of` (as-if-elementary arm) | `GroupUsage` |
 | `HasBitDescendant`, bit positions; `IsImageCapable`, `BoundaryImageCapable`, `CurrentExtentImageCapable` | `ByteWidth`, `SameType`, `SameElementaryLayout`; Tier-C arms, `ActivationDescriptions.Of`, `LeafCarried` | derived at decode from the recorded tree |
-| `Pic` — every member, including `ObjectRef` (`Kind, Name, Factory, Only, Formal`), `RestrictedTypeName/Decl`, `RestrictedPrototypeName`, `_digitPositions`, `EditingRules`, `LocaleEdit`, `Clause` | `SameAnalyzedProfile`, `ActivationDescriptions.ElementaryClauses` arms (the object-reference and pointer clauses included), `ClrTypeName` | `PicRecord`: every member; the restriction names as written beside `RestrictedTypeDeclaration` and `RestrictedPrototype` (indexes, §6.2 rule 4); `ObjectRefName` beside `ObjectRefIdentity` (§6.4); `DigitPositions` nullable so the backing round-trips |
+| `Pic` — every member, including `ObjectRef` (`Kind, Name, Factory, Only, Formal`), `RestrictedTypeName/Decl`, `RestrictedPrototypeName`, `_digitPositions`, `EditingRules`, `LocaleEdit`, `Clause` | `SameAnalyzedProfile`, `ActivationDescriptions.ElementaryClauses` arms (the object-reference and pointer clauses included), `ClrTypeName` | `PicRecord`: every member; the restriction names as written beside `RestrictedTypeDeclaration` and `RestrictedPrototype` (indexes, §6.2 rule 4); `ObjectRefName` beside `ObjectRefIdentity` (§6.4); `DigitPositions` nullable so the backing round-trips (`SameAnalyzedProfile` and the key read the resolved `DigitPositions`, never the backing) |
 | `DataItem.RestrictedPrototype`, `PointerRestrictionIdentity` (a restricted program- / function-pointer's resolved prototype and the identity of its signature, PB2464 / PB2495 / PB4491) | `PrototypeSignatures.NamedRestriction`, `SignatureRestriction`, `StampContentRestrictions` | not recorded as such: rebuilt at decode from `RestrictedPrototype` → `ReferencedPrototypes` and stamped (§6.4) |
 | `Renames` | `AtomsOf` | not applicable (a formal is level 01/77, §2023:14.2.2 SR1) |
 | `CobolName` | diagnostics; REDEFINES/ODO targets inside the record | `Name` |
@@ -1109,7 +1121,7 @@ the group.
   of one hierarchy that can go stale against it. The decoder re-derives them through `OoClassTable.SetOperand` over the
   symbol the identity resolves to. In slice 4 the codec decodes only in the publishing element's own scope (the round
   trip), where every identity resolves. *Slice 7* decodes for other elements: an identity resolves through the
-  importer's `IdentityScope` to a group class or interface; one that resolves to nothing is REPO-11 (§14), because the
+  importer's `RepositoryScope` to a group class or interface; one that resolves to nothing is REPO-11 (§14), because the
   resolver's class arm is slice 8's. Source cannot reach that state with a conforming argument, since an argument of an
   external class needs the importer's own class specifier, which also needs slice 8 (§2023:12.3.8.3 SR6).
   *Slice 8* imports the class (`Origin`, §10.1); `ObjectRefDescriptor` gains `Target` (the resolved symbol) beside
@@ -1117,7 +1129,7 @@ the group.
   EXTERNALIZED names of their classes and interfaces instead of words, so two separately compiled groups describe one
   class with one spelling. That changes the text every module's descriptions carry and the run-time relations compare:
   a call-ABI bump (`scripts/abi_pin.py bump --call-abi`, §15.4) in slice 8. `ClrTypeName` is `Target.ClrName` with its
-  namespace. ACTIVE-CLASS carries its containing class's identity (excluded from equality by §2023:9.3.8.2.3 rule 2 d) as
+  namespace. ACTIVE-CLASS carries its containing class's identity (excluded from equality by §2023:9.3.8.2.3 GR2d as
   today). **Landed, slice 8 step 1 part 1 (kb/Work PB2104, wave 20261830):** the run-time description's class facts —
   `ActivationDescriptions.Of` reads `OoClassTable.DescribedOperand`, `SetOperand`'s one derivation with every class and
   interface spelled by its externalized name, while the compile-time SET table keeps the words of its one scope — under
@@ -1140,7 +1152,7 @@ the group.
   per-element word to decode a record into: an imported class's `Name` is its table key `class "<identity>"`
   (`OoClassTable.ImportedKey`; a quote and a space are in no COBOL word, so it is neither a group class's word nor another
   identity's), and `RepositoryCodec.Names` is the ONE derivation of what the importing group calls each identity a record names
-  (the resolver's provider and `--repository-check` both read it). `IdentityScope` (the renamed `OoRepositoryScope`) therefore
+  (the resolver's provider and `--repository-check` both read it). `RepositoryScope` (the renamed `OoRepositoryScope`) therefore
   maps a written word to an identity only; the reverse map and the program-prototype and structure rows this section's first
   text gave it have no reader — a restricted pointer's prototype is identified by its signature's identity (§6.4, slice 7), a
   structure by its definition — so they are not built.
@@ -1165,7 +1177,7 @@ the group.
   name and records the signature beside it, because the SET relation needs the signature and a written word is not an
   identity:
   - The record keeps the restriction NAME (`RestrictedPrototypeName`, the publisher's word, for diagnostics and
-    `IdentityScope` mapping; the code keeps it on `PicInfo` deliberately, because a new `PicInfo` field would change the
+    `RepositoryScope` mapping; the code keeps it on `PicInfo` deliberately, because a new `PicInfo` field would change the
     strong-type key text) and the prototype's FULL signature (`RestrictedPrototype` → a `PrototypeRecord` in
     `ReferencedPrototypes`, whose own restricted-pointer formals index other `ReferencedPrototypes` rows, so a recursive
     prototype records as a finite graph). The encoder writes one row per prototype and ORIGIN
@@ -1313,11 +1325,18 @@ is split once, by what each half needs:
   (`RunUnitStateDriftTests`). The named file is `<externalized name as formed>.dll`, opened by that name (a name no file
   can have, an AS literal holding `/`, skips step 1 and is found by its row); the extension is compared exactly (a
   Windows `*.dll` pattern also matches `x.dllx`). A schema other than the runtime's is no entry: a named file of one is
-  the reason "schema v1, this runtime reads v2; recompile it".
-- **Compiler:** `RepositoryReader`, which opens the same prefetched reader through `RepositoryIndex` (the header is
-  never decoded twice) and decodes the unit, description, type-declaration, structure, prototype, class, method,
+  the reason "it carries repository schema 1 and this build reads schema 2; recompile it". **Whether an entry is usable by this
+  build is judged in one place (kb/Work PB6297):** `RepositoryCompatibility.SchemaSkew` (the schema) and `RepositoryCompatibility.Skew`
+  (the schema, then `RuntimeAbi.Skew`: the runtime major and the call ABI), whose sentence the locator, `RepositoryReader`,
+  `RepositoryCheck` and `MetadataRepositoryProvider` all give. The locator asks only the schema half: a runtime-skewed file is an
+  entry, located and counted for a collision, whose reader reports it unusable (REPO-7), never a silent miss.
+- **Compiler:** `RepositoryReader`, which reads through the same prefetched `RepositoryIndex` and decodes the unit, description, type-declaration, structure, prototype, class, method,
   property and skeleton attributes into a `RepositoryRecord`, and the codec that binds a record into the throw-away
-  `DataItem` forest (§6.3). §17.3's "read only through" test names both halves (`RepositorySchemaDriftTests`).
+  `DataItem` forest (§6.3). §17.3's "read only through" test names both halves (`RepositorySchemaDriftTests`). **The located build is the read build (kb/Work PB6296):** the
+  locator lets the file go after its header (§7.5, no lingering handle), so `MetadataRepositoryProvider.Load` opens it again to
+  decode the signatures; a reopened index of another module version id is another build the locator never judged, so the file is
+  located again (`RepositoryLocator.FindInFile` reads the new build) and that entry is judged and loaded, and the hit's origin names
+  the build that answered. A file replaced a second time meanwhile is reported unreadable (REPO-3), to be compiled again.
   **Landed for programs, functions and prototypes (kb/Work PB2100):** `RepositoryReader.Read(RepositoryIndex)` returns
   every unit's record in the index's order, or a typed `RepositoryReadFailure` (`OtherSchemaVersion` for REPO-7,
   `NoSignatures` for REPO-8, `Malformed` with the reader's words for REPO-4: an argument of another type, an index naming
@@ -1369,7 +1388,7 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Metadata
 {
     public ProgramAnswer? ResolveProgram(string externalizedName, int position);                      // §8.2 steps 1–4
     public FunctionResolution? ResolveFunction(string word, string externalizedName, int position);  // D-R3 steps 1–3 (§8.3)
-    public GroupRepositoryProvider Group { get; }                                                     // FunctionsAt, below
+    public GroupRepositoryProvider Group { get; }                                                     // FunctionsVisibleAt, below
     …
 }
 ```
@@ -1380,10 +1399,11 @@ change (CLAUDE.md rule 4: no second class beside it, no forwarder): its `Find` (
 metadata by externalized name, step 2 the group then the metadata by word, step 3 looks for a different function under
 the word in either), so it lives once, in the resolver, and no provider repeats it. `FunctionResolution.Shadowed`, which
 drives COBOL2969 (REPO-13), becomes a `FunctionAnswer` (signature and origin) instead of a `BoundUnit`, so the warning
-can name a repository entry as well as a group unit. `FunctionsAt(position)` — every function the element sees by
-WORD without a specifier (`BinderDriver.UserFunctionsOf` registers them) — is the group's alone: a later-compiled unit
-reaches a repository function only through a REPOSITORY specifier (§2023:8.4.6.7), so the metadata provider has no
-counterpart, and `UserFunctionsOf` reads it from `resolver.Group` (no resolver member re-states it).
+can name a repository entry as well as a group unit. `FunctionsVisibleAt(position)` — every function the element sees by
+WORD without a specifier, in D-R3 step 2's order (the symbol table's `RepositoryPrototypeBinder.ResolveFunctions` keeps each word's first; listing
+step 6b slice 7 made it a sequence the table keys, where it was a name-keyed table, `FunctionsAt`) — is the group's alone: a
+later-compiled unit reaches a repository function only through a REPOSITORY specifier (§2023:8.4.6.7), so the metadata provider
+has no counterpart, and the table reads it from `resolver.Group` (no resolver member re-states it).
 `MetadataRepositoryProvider` opens nothing until the first specifier the group cannot answer; `ClrTypeProvider` is
 §4.6's slot.
 **Landed (kb/Work PB2103, slice 7 part 1):** `GroupRepositoryProvider` (`Binding/GroupRepositoryProvider.cs`, the rename,
@@ -1507,10 +1527,10 @@ specifier finds only its kinds. Two NEEDED class/interface/expansion assemblies 
 REPO-6 (one assembly per simple name per load context). Comparisons: `ExternalizedNames.Same`; file-system case is
 irrelevant (the locator compares folded names over the listing).
 
-### 8.7 Decoding into the importer's name space — the `IdentityScope`
+### 8.7 Decoding into the importer's name space — the `RepositoryScope`
 Words are per source element (§2023:8.4.6.4): P1 `CLASS ACCT AS "BankAccount"` and P2 `CLASS ACCT AS "Ledger"` are two
 words for two identities. `OoClassTable` therefore stores IMPORTED symbols by IDENTITY only (group-wide, one symbol per
-identity: `ImportClass`, `ImportedClasses`), and each source element's `IdentityScope` (the renamed `OoRepositoryScope`,
+identity: `ImportClass`, `ImportedClasses`), and each source element's `RepositoryScope` (the renamed `OoRepositoryScope`,
 built by the ancestor walk of its REPOSITORY paragraphs) maps a written word to the identity its specifier states
 (`literal ?? word`, §2023:12.3.8.4 GR2). **Landed (kb/Work PB2104), and corrected:** the names a description carries are the class
 table's keys, not per-element words (a description names the RESOLVED definition, `OoDataBinder.DescribeNamedReference`), so
@@ -1544,7 +1564,7 @@ PREVIOUS BUILD OF THIS OUTPUT (the file callers were compiled against; one prefe
 every entry in the search space that publishes the same `kind:name` as a prototype or a definition (a definition that
 differs from a published prototype, a prototype that differs from a published definition). A difference is **REPO-9,
 a warning** naming the entry and the first differing position ("callers compiled against that entry are checked at
-run time by §2023:14.9.4.4 GR3 d) when checking is enabled in both, and adopt the arguments positionally otherwise;
+run time by §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments positionally otherwise;
 recompile them"). An old-schema previous build is REPO-12 (informational) and skipped. Why a warning: a signature
 change is a normal event, this compile is the update, and §2023:10.6.2 SR2/SR3's "shall" is scoped to one compilation
 group. Cost: one header read per entry the resolver already opened, plus the previous output when it exists.
@@ -1681,7 +1701,7 @@ until step 2 imports them.
 `BackendOptions` gains `RepositoryReferences` (every assembly a class, interface, skeleton or expansion was taken from;
 not `ReferenceAssemblies`, which is `RoslynBackend`'s private framework-reference set) and `RoslynBackend.Compile` appends
 their `MetadataReference`s to that set. `OutputKind` landed in slice 3 differently from this design's first text, and
-the design adopts it: it is a parameter of `RoslynBackend.Compile(…, OutputKind)` chosen from `ProgramEmitter.MainUnit`
+the design adopts it: it is a parameter of `RoslynBackend.Compile(…, OutputKind)` chosen from `ModuleRegistrarEmitter.MainUnit`
 (a group with no main unit is a library), reported back as `BackendArtifact.Library`, so `BackendOptions` carries no
 `OutputKind`. Imported types are named by full name
 under `global::`, so a source `ACCOUNT` and an imported `ACCOUNT` never meet and two imports of one ClrName are
@@ -1968,7 +1988,7 @@ private bool LocateSiblingModule(string name, bool wantFunction)               /
         return Outermost(name, wantFunction) is not null || ProbeFailed(name, wantFunction, $"'{hit.Path}' did not register the {kind} {name}");
     }
     catch (Exception e) when (IsCodeLoadFailure(e) || e is IOException or UnauthorizedAccessException or TargetInvocationException or ArgumentException)
-    { return ProbeFailed(name, wantFunction, $"'{hit.Path}': {e.GetBaseException().Message}"); }   // never escapes the CALL (§2023:14.9.4.4 GR3 b))
+    { return ProbeFailed(name, wantFunction, $"'{hit.Path}': {e.GetBaseException().Message}"); }   // never escapes the CALL (§2023:14.9.4.4 GR3b)
 }
 ```
 The named file is loaded without a directory scan (`PAY.dll` beside `PAY - Copy.dll` keeps working); the index is read
@@ -1993,7 +2013,7 @@ of unit asked for (the same key as `_probedNames`): a program lookup and a funct
 with two reasons, and the second must not overwrite the first's.
 `--repository-update off` assemblies are reached (the index is unconditional).
 **Every fault on the way to an activation is one of the CALL's own conditions (determination, Mythos lane 2026-10-27;
-it answers the residual question kb/Work PB2101 carried from the R2 review).** §2023:14.9.4.4 GR3 b): "If the program cannot
+it answers the residual question kb/Work PB2101 carried from the R2 review).** §2023:14.9.4.4 GR3b: "If the program cannot
 be located or identifier-1 references a zero-length item, the EC-PROGRAM-NOT-FOUND exception condition is set to exist"
 (`cite.py --check` OK, located under 3)); GR3 c): "If the program is located but the resources necessary to execute the
 program are not available, the EC-PROGRAM-RESOURCES exception condition is set to exist … The runtime resources that are
@@ -2094,7 +2114,7 @@ still changes (the planner holds a group only where running work edits the same 
 
 | Today | Change | Callers updated in the same change |
 |---|---|---|
-| `ProgramEmitter.EmitEntryWrapper` (`public static class __CobolModule` in the global namespace with a public `Register()`; always `Main`) | **landed, slice 1 (the library form slice 3):** the one-segment `namespace Cobol.<S>` (§4.5); `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]` (`RuntimeApi.ModuleRecordAttribute`); `Register` private, `EnsureRegistered()` the one public member (through `RegisterModule`; the emitted `Main` calls it, so no path registers a module twice); `Main` only with a main unit (`ProgramEmitter.MainUnit`), a library otherwise; `global::` on every foreign name | `ProgramTable.ProbeSiblingModule`, `RoslynBackend.Compile`, `AssemblyPackager.Package` |
+| `ModuleRegistrarEmitter.EmitEntryWrapper` (`public static class __CobolModule` in the global namespace with a public `Register()`; always `Main`) | **landed, slice 1 (the library form slice 3):** the one-segment `namespace Cobol.<S>` (§4.5); `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]` (`RuntimeApi.ModuleRecordAttribute`); `Register` private, `EnsureRegistered()` the one public member (through `RegisterModule`; the emitted `Main` calls it, so no path registers a module twice); `Main` only with a main unit (`ModuleRegistrarEmitter.MainUnit`), a library otherwise; `global::` on every foreign name | `ProgramTable.ProbeSiblingModule`, `RoslynBackend.Compile`, `AssemblyPackager.Package` |
 | `RuntimeApi.ModuleRecordAttribute` (slice 1: the assembly record's C# text) | **landed, slice 4 (kb/Work PB2100):** MOVED into `RepositoryAttributeRenderer.ModuleRecord`, the one place attribute syntax is written (§3.9), and deleted from `RuntimeApi`; the record gained `Units` (`HostEntryEmitter.EntryUnits` through `RepositoryAttributeRenderer.IndexOf`), `CompilerVersion` and `Edition` (`BoundCompilation.Edition`), and every host entry its `[CobolUnit]` (`RepositoryAttributeRenderer.UnitRecord`); then (the fourth part) `HasSignatures` with `--repository-update`, and the signature attributes of every host entry: `UnitRecord` with the unit facts, `TableRecords` (type declarations, structures, referenced prototypes) on the class, `FormalRecord` on each `Call` parameter and `ReturningRecord` on its return value, each a transcription of `RepositoryCodec.Of`; then the OO arm: `[CobolUnit]` on every class and interface (and their rows in `Units`, `IndexOf`), and with signatures `UnitRecord`'s class facts, `MethodRecord` on each method, accessor and interface prototype (`OoEmitter.EmitMethodRecord`; the formals on the carriers through `OoEmitter.OoSignatureOf`) and `PropertyRecords` on the type of the accessors | `ProgramEmitter` (its one caller), `HostEntryEmitter`, `OoEmitter` |
 | `CobolRepositoryAttribute` (`CurrentSchemaVersion = 1`, `Registrar` only) | slice 8: `CobolSkeletonAttribute` and `CobolUnitAttribute`'s expansion properties. **Landed, slice 4 (kb/Work PB2100):** `CurrentSchemaVersion = 2` and the named properties `Units`, `HasSignatures`, `CompilerVersion`, `Edition` (§6.6); the schema enums of §6.2 rule 1 (`RepositoryEnums.cs`); `CobolUnitAttribute`; `RepositoryIndex` (§7.4: the header, the `Units` rows and the `AssemblyRef` names read without loading the assembly, the 65,536-unit cap as a typed `RepositoryReadFailure`). Then (the fourth part) the signature attributes of programs, functions and prototypes (`CobolSignatureAttributes.cs`: `CobolFormalAttribute`, `CobolReturningAttribute`, `CobolDescriptionAttribute`, `CobolTypeDeclarationAttribute`, `CobolStructureAttribute`, `CobolPrototypeAttribute`, `CobolPrototypeFormalAttribute`, `CobolPrototypeDescriptionAttribute`, over the two never-applied field bases `CobolDescriptionFieldsAttribute` and `CobolFormalFieldsAttribute`), `CobolUnitAttribute`'s signature properties, `RepositoryReadFailure.NoSignatures` / `OtherSchemaVersion`, and `RepositoryIndex.SchemaAttributeName` / `DecodeSchemaAttribute` (the one decoding provider the compiler's `RepositoryReader` shares); then the OO arm: `CobolMethodAttribute`, `CobolPropertyAttribute`, `CobolUnitAttribute`'s `Final`, `BaseIdentity`, `Implements`, `FactoryImplements` and `FactoryType`, and `RepositoryAccessor` | `PublicAPI.Unshipped.txt` |
 | `ProgramTable` (`_probedModules` keyed by name; `ProbeSiblingModule` loads `<name>.dll` and calls a global `__CobolModule.Register`; a linear `_order` scan for rule 4; `CallProgram`/`Cancel` take a non-null `callerPath`) | **landed, slice 5 (kb/Work PB2101):** `ProbeSiblingModule` over `RepositoryLocator` / `RepositoryIndex` (§11.2: no case-insensitive scan, no reflection read of the record); the per-kind `CallName` dictionaries (`_programs`, `_functions`, filled where `RegisterModule` commits; `_order` deleted); `RuntimeFeatures.DynamicProbe`; the §11.2 classification (`RegisterModule` makes every registrar fault EC-PROGRAM-NOT-FOUND and commits a module's static resets before its nodes; `Create` classifies a registered program whose class or a dependency cannot be loaded or initialized as EC-PROGRAM-NOT-FOUND with the loader's message, as DOC-A.1-14 / -89 classify a module that cannot be loaded). Slice 1: `RegisterModule(registrar, runtimeVersion, callAbi, register)` (one registration set per run unit, the version refusal, staged commit refusing a duplicate outermost name, §11.2); `_probedNames` / `_probeFailure` keyed by `ProbeKey` (the kind letter and the name, kb/Work PB2847); the probe reads `Registrar` from the record. Slice 3: `callerPath` is `string?` in `CallProgram` and `Cancel`, and the null arm (`CallFromHost`) is the outermost boundary that turns a STOP RUN or a run-unit-terminating fatal condition into R48's `RunUnitEndedException(ExitStatus, Abnormal)` after the §2023:14.6.11 actions | `ProgramRegistry`, `RuntimeFeatures` (new), `RunUnit` |
@@ -2105,12 +2125,12 @@ still changes (the planner holds a group only where running work edits the same 
 | `RecordStructEmitter` "published mode" with `GroupImageCodec` (this table's first text) | **landed differently, slice 3, and adopted:** a group FORMAL has no internal record struct (the program reads it through windows over its area), so there is no member walk to share; `PublishedRecordEmitter` renders the published record from the DESCRIPTION over the shared geometry (`BitLayout`) and the door rules (§4.3) | `HostEntryEmitter` |
 | — | **landed, slice 3:** `HostLanding` (runtime, `[EditorBrowsable(Never)]`): the exact landing that refuses every loss (`ArgumentOutOfRangeException`), the alias grouping (`ArgumentException`), the validity decode (`CobolNum.IsNumericImage`; `FormatException`) — one implementation of §4.3's door rules | `HostEntryEmitter`, `PublishedRecordEmitter` |
 | `BindSession.Repository : GroupRepository` (slice 6: the class holding the group's units, `ProgramDetails` / `ResolveFunction` / `FunctionsAt`, one `Find`) | **landed, slice 7 part 1 (kb/Work PB2103), §8.0's landed paragraph:** `: RepositoryResolver`; `GroupRepository` RENAMED AND MOVED to `GroupRepositoryProvider` (its `Find` answers the provider interface; `ProgramDetails` / `ResolveFunction` become the resolver's `ResolveProgram` / `ResolveFunction`, D-R3 written once there; `FunctionResolution.Shadowed` a `FunctionAnswer`), every caller changed, nothing left behind (§8.0) | `BinderDriver.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver`, `GroupRepositoryOrderDriftTests` |
-| `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature? Signature)`; `PrototypeSignatures.Same` null arm and its "the external repository is the RUN UNIT's registry" remark; the null-signature state PB3162 spread: `PrototypeSignatures.ExternalIdentity` / `UnclassifiedIdentity`'s external arm, `RestrictedPrototype(…, CalleeSignature? Signature)`, `ProgramRestrictionOf`'s external arm (the statement binder's), `PrototypeSignatures.FormalCount`'s unresolved zero, and in the runtime `ActivationDescription.ExternalRestrictionPrefix` / `IsExternalRestriction` and `ActivationRelations.SamePointerRestriction`'s external arm | **landed, slice 7 part 2 (kb/Work PB2103):** resolver-driven (a specifier no provider answers is REPO-1 and registers no prototype); `ProgramPrototype.Details` and `Signature` non-nullable; every listed null arm and remark DELETED (`PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault, `StatementBinder.SignaturesDiffer`), `PrototypeRecord.HasSignature` / `CobolPrototypeAttribute.HasSignature` deleted, the runtime members with the runtime-major bump to 22; the description text needed no call-ABI bump of its own: an old module's "EXTERNAL TO" text is refused by its runtime major first (§6.4; `scripts/abi_pin.py` raises the counters in `Directory.Build.props` and `RuntimeAbi.cs` and re-measures `RuntimeAbi.pin`; slice 8's call-ABI bump does the same) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationRelations.MaySet` |
+| `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature? Signature)`; `PrototypeSignatures.Same` null arm and its "the external repository is the RUN UNIT's registry" remark; the null-signature state PB3162 spread: `PrototypeSignatures.ExternalIdentity` / `UnclassifiedIdentity`'s external arm, `RestrictedPrototype(…, CalleeSignature? Signature)`, `ProgramRestrictionOf`'s external arm (the statement binder's), `PrototypeSignatures.FormalCount`'s unresolved zero, and in the runtime `ActivationDescription.ExternalRestrictionPrefix` / `IsExternalRestriction` and `ActivationRelations.SamePointerRestriction`'s external arm | **landed, slice 7 part 2 (kb/Work PB2103):** resolver-driven (a specifier no provider answers is REPO-1 and registers no prototype); `ProgramPrototype.Details` and `Signature` non-nullable; every listed null arm and remark DELETED (`PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault, `PrototypeSignatures.Differ`), `PrototypeRecord.HasSignature` / `CobolPrototypeAttribute.HasSignature` deleted, the runtime members with the runtime-major bump to 22; the description text needed no call-ABI bump of its own: an old module's "EXTERNAL TO" text is refused by its runtime major first (§6.4; `scripts/abi_pin.py` raises the counters in `Directory.Build.props` and `RuntimeAbi.cs` and re-measures `RuntimeAbi.pin`; slice 8's call-ABI bump does the same) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationRelations.MaySet` |
 | `BoundCallProgram.CalleeSignatureKnown` (one flag for "checked at bind time" and "cannot differ at run time"; `CallEmitter.DescribesOperands` / `LandsAtRunTime`) | **landed, slice 7 part 1 (kb/Work PB2103), §4.2's landed paragraph:** split into `CalleeSignatureKnown` and `CalleeCompiledHere`; a site whose callee is compiled elsewhere describes its operands for GR3 d) (§4.2) | `CallBinder`, `UdfBinder`, `CallEmitter` |
 | `ObjectRefDescriptor(Kind, Name, Factory, Only, Formal)`; `ActivationDescriptions.Of`'s `ObjectName` / `ObjectClasses` / `ObjectInterfaces` as folded WORDS (PB2463) | slice 8: `+ Target`; `ClrTypeName` over `Target`; the description's class facts become folded EXTERNALIZED names (a call-ABI bump, §6.4) | `PictureAnalyzer`/`DataBinder` (sets `Target`), `OoClassTable.SetOperand`, `OoEmitter.OoReturnClrType`, `OoConformance`, `SetBinder` Format 5 |
 | `DescriptionClauses` and `ActivationDescriptions` (the DYNAMIC LENGTH clause and phrase) compare a dynamic-length structure by its folded NAME; `ClassRaisingCovered` | slice 8: `RaisingTarget.Target`. **Landed, slice 7 part 1 (kb/Work PB2103):** the structure DEFINITION key (§6.4, `DynamicLengthStructure.DefinitionKey`), inside slice 7's call-ABI bump | `StrongTypeModel`, `OoConformance`, `RaisingTarget` |
 | **landed (kb/Work PB2464, PB2495, PB3120, PB3162, PB4491):** `DataItem.RestrictedPrototype` and `DataItem.PointerRestrictionIdentity` (attached by `DataBinder.ResolveRestrictedPrototypes` and stamped by `PrototypeSignatures.StampContentRestrictions` from `BinderDriver.ResolvePointerRestrictions`, before every signature check), `PrototypeSignatures.NamedRestriction`, `SignatureRestriction` and `Identity`, `StrongTypeModel.SameAnalyzedProfile`'s restriction arms — what a restricted program- or function-pointer may CONTAIN is its prototype's SIGNATURE (§2023:13.18.60.4 GR25 / GR26), read through `ActivationDescription.ContentRestriction` by the SET relation alone; every other relation, the signature itself included, reads the TO phrase by name through `ActivationDescription.Clauses`; `PicInfo.RestrictedPrototypeName` kept as the written name | slice 4 (kb/Work PB2100): the decoder, `RepositoryCodec.Decode`, rebuilds `RestrictedPrototype` from `ReferencedPrototypes` with a `PrototypeOrigin` per row, so a decoded pointer may contain what its decoded SIGNATURE allows (§6.4). **Slice 7 part 1 (kb/Work PB2103):** the content identity is canonical, `SIG <hex>`, group-independent, held to `Same` by `SignatureIdentityDriftTests`, under call-ABI 3. **PB4491:** a signature describes a pointer formal by the prototype it names, so the identity is a hash of the signature's own key and the partition refinement that minimized recursive signature graphs (`PrototypeSignatureClasses`, its decoded admission and `BindSession` / `BoundCompilation.SignatureClasses`) is deleted, under call-ABI 6 (§6.4). | `ActivationDescriptions` (`ElementaryClauses`, `OfAddress`), `OoConformance`, `OoBinder`, `BinderDriver`, `OoDriver` |
-| `OoClassTable.Build`; `OoClassSymbol.IsStandard` (`ctx is null`) and `Ctx`; `OoRepositoryScope` (classes/interfaces) | slice 8: `+ Import(symbol)` by identity, `IsParameterized` for imported skeletons; `IsStandard` → `Origin`; `OoRepositoryScope` → `IdentityScope`. **Landed, step 1 (kb/Work PB2104):** `OoClassTable.ImportClass` / `ImportedClasses` / `ImportedAssemblies` (the last now `ImportedTypes.Assemblies` on `BoundCompilation.Imported`, kb/Work PB2403), `OoSymbolOrigin`, `IdentityScope` (words → identities only, §8.7), `IOoImporter`; `IsParameterized` for imported skeletons is step 2's | `OoNameResolution`, `OoEmitter.EmitClassUnit` (skips imported), `ResolveOverrides`, `OoExpansion` |
+| `OoClassTable.Build`; `OoClassSymbol.IsStandard` (`ctx is null`) and `Ctx`; `OoRepositoryScope` (classes/interfaces) | slice 8: `+ Import(symbol)` by identity, `IsParameterized` for imported skeletons; `IsStandard` → `Origin`; `OoRepositoryScope` → `RepositoryScope`. **Landed, step 1 (kb/Work PB2104):** `ObjectClassNames.ImportClass` / `ImportedClasses` / `ImportedAssemblies` (the last now `ImportedTypes.Assemblies` on `BoundCompilation.Imported`, kb/Work PB2403), `OoSymbolOrigin`, `RepositoryScope` (words → identities only, §8.7), `IOoImporter`; `IsParameterized` for imported skeletons is step 2's | `ObjectClassNames`, `OoEmitter.EmitClassUnit` (skips imported), `ResolveOverrides`, `OoExpansion` |
 | `OoExpansion.Expand(tree, classes, interfaces, edition, words)` | slice 8: resolver-driven; imported skeletons re-parsed under their recorded `CompileState` with recorded resolutions; the `ExpansionKey`; import by key; placement (4a)/(4b); stale detection (REPO-9 with the referencing assemblies); publishes keys and skeleton records (§10.5) | `BinderDriver`, `FragmentParse.ParseTokens` (a `CompileState` parameter), the binder's option-dependent arms, `CompilerDriver`, `RepositoryIndex` (`AssemblyRef` listing) |
 | `DataBinder.BindDeclarations` REPOSITORY loop (never resolved) | **landed differently, slice 7 part 2 (kb/Work PB2103):** every PROGRAM and FUNCTION specifier resolves in `BinderDriver.ProgramPrototypesOf` / `UserFunctionsOf`, which `ResolvePointerRestrictions` asks for every forest before any signature is compared or any body binds, and REPO-1 is reported once per specifier (`RepositoryResolver.ReportUnanswered`, keyed by the specifier a contained program inherits); a separate `ResolveRepositorySpecifiers` pass would have been a second walk of the same tables. `ProgramSpecifier` carries its entry (`At`) as `FunctionSpecifier` does. Class and interface specifiers are slice 8's | `BinderDriver`, `OoDriver.BindClassData` |
 | `OoNameResolution.Resolve` message "no … is defined in this compilation group" | slice 8: adds "and no information exists for it in the external repository" | — |
@@ -2211,7 +2231,7 @@ guarded on both sides of the boundary, each by a recorded version and a fixture 
   branch's own bump and lets the test measure the merged tree (`abi_pin.py bump`, `repin` or `settle`) — a hash is a property
   of the merged tree no branch measured, and `RuntimeAbiPinDriftTests` is red on a wrong resolution.
 - **The compiler side — the call ABI.** The crossing of each boundary item is a COMPILER decision: its crossing arm
-  and carrier type (`CallEmitter.CrossingOf`, `ProgramEmitter.FormalCrossing`/`FormalCarrierType`), the
+  and carrier type (`ActivationCrossing.Of`, `ActivatedFormalEmitter.FormalCarrierType`), the
   `NumProfile`/width it registers (`CallEmitter.RegisteredFormal`, `RegisteredReturning`) and the BY VALUE landing
   (`LandForFormal`'s arguments). A compiler-only change there keeps the runtime's hash and major and still makes a new
   caller and an old callee disagree. So the runtime declares `RuntimeAbi.CallAbi`, an integer naming the boundary
@@ -2314,7 +2334,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   module reached again by the probe and the patched-metadata fixtures are C#, `RunTimeLocateFaultTests` and
   `ModuleRegistrationHostTests`); slices 7 and 8 add cases, not mechanism.
   Cases (slice 7 unless marked): program prototype resolved from a
-  prototype-only build (BY VALUE default from the formal, §2023:14.9.4.4 GR9 b); from a definition's build; the pb1115
+  prototype-only build (BY VALUE default from the formal, §2023:14.9.4.4 GR9b; from a definition's build; the pb1115
   shape split across two units (prototype names and grouping differ from the definition's: compiles, runs, no
   REPO-9); a caller's argument that does not conform to the repository formal → the §2023:14.8.2 argument diagnostic;
   function prototype (word and AS; the GR11 c)-hit order); a restricted program-pointer formal of a repository
@@ -2403,7 +2423,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   Decode(Of(definition)))` holds, and `Same` against the in-group bound pair agrees (landed:
   `RepositoryRoundTripCorpusTests.PrototypeDefinitionPairs`, over the one enumeration `RepositoryRoundTripCorpusTests.Corpus`).
 - **Boundary layout:** a fixture of (usage, picture, group shape) rows covering every byte form, width and crossing
-  arm is rendered by BOTH halves of the boundary — the compiler's `CrossingOf` / `FormalCrossing` arm,
+  arm is rendered by BOTH halves of the boundary — the compiler's `ActivationCrossing.Of` arm,
   `FormalCarrierType`, `RegisteredFormal`/`RegisteredReturning` profile and width, and the runtime codecs' image of a
   sample value; its hash is pinned beside `RuntimeAbi.CallAbi` and the runtime's major version, and the test fails
   when the hash changes without the matching bump (a compiler-side change → `CallAbi`; a codec change → the major,
@@ -2465,7 +2485,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   cannot be data-names), the internal and published record structs and the host class compile, every name is produced
   by `CsNames.Allocate`, and two compiles give the same names.
 - **One renderer** (`HostEntryShapeDriftTests.AHostEntryArgument_IsStatedByTheCallLanesRenderer`): what a host entry's
-  argument states for §2023:14.9.4.4 GR3 d) — its storage length and its description — is rendered by the CALL lane's
+  argument states for §2023:14.9.4.4 GR3d — its storage length and its description — is rendered by the CALL lane's
   `CallEmitter.Described`, from the builders a CALL argument's facts come from (`CallEmitter.ArgumentLength`,
   `ActivationDescriptions.Of`); the entry composes neither fact itself, and every described argument of the emitted
   fixture is in that renderer's form.
@@ -2591,7 +2611,7 @@ expansion assembly from two different expanding groups (slice 8).
 
 **Determinations this design makes under the standard's own latitude** (each derived from the cited clause, none an
 owner question): the host door's restrictions and its exception contract (§2023:14.2.3 GR13, §4.3); the one validity rule
-for write-back and RETURNING, `FormatException` (§2023:8.8.4.4.4 GR3 n), §4.3); one storage only for formals of one
+for write-back and RETURNING, `FormatException` (§2023:8.8.4.4.4 GR3n, §4.3); one storage only for formals of one
 description (§4.3); the forward-reference reading of SR14 — the output being produced is not repository information
 (§8.2); the one-segment namespace (§4.5); the call-ABI version (§15.4).
 
@@ -2614,7 +2634,7 @@ description (§4.3); the forward-reference reading of SR14 — the output being 
   PB2464 landed it): the record carries the full signature, and slice 7 makes the class identity a group-independent
   canonical key over the minimized signature graph rather than deleting the classes (§6.4); the approved text's
   "compared by identity" is withdrawn because it would have regressed GR25.
-- **A CALL whose callee is compiled elsewhere describes its operands for §2023:14.9.4.4 GR3 d)** — §2023:12.3.8.4 GR10 b) as well as c), and the
+- **A CALL whose callee is compiled elsewhere describes its operands for §2023:14.9.4.4 GR3d** — §2023:12.3.8.4 GR10b as well as c), and the
   function twin (§4.2; slice 7). It settles the question kb/Work PB2097 carried to PB2103.
 - **The schema's enums are the runtime's own persisted vocabulary**, structured values are flattened, nullability is
   presence, and a method's attributes sit on the carrier of PB2087's parameter triple (§6.2); `RepositoryIndex` and
@@ -2623,8 +2643,8 @@ description (§4.3); the forward-reference reading of SR14 — the output being 
 
 **Open:** none.
 
-**T1 (transcription, for the spec-reconcile lane):** §2023:12.3.8.3 SR16 a) prints "the property literal-5" where the
-specifier's literal is literal-4; §2023:12.3.8.4 GR11 c) is run into b)'s paragraph (cite.py reports 11) b)).
+**T1 (transcription, for the spec-reconcile lane):** §2023:12.3.8.3 SR16a prints "the property literal-5" where the
+specifier's literal is literal-4; §2023:12.3.8.4 GR11c is run into b)'s paragraph (cite.py reports 11) b)).
 
 ---
 
@@ -2639,7 +2659,7 @@ specifier's literal is literal-4; §2023:12.3.8.4 GR11 c) is run into b)'s parag
   the operand description of a CALL whose callee is compiled elsewhere (§4.2, slice 7); and the document gains the
   host entry as a caller of the D2 boundary (§4.3, slice 3). Its D1 (the `ManagedPointer` accessor carrier) and D2
   (`ICobolProgram`/`CobolArg` as the uniform ABI) stand as written.
-- `docs/OO_DESIGN.md`: an `OoClassSymbol` may be imported (`Origin`); words are per-element (`IdentityScope`);
+- `docs/OO_DESIGN.md`: an `OoClassSymbol` may be imported (`Origin`); words are per-element (`RepositoryScope`);
   descriptors compare identities, and the run-time description's class facts are externalized names (slice 8); a
   restricted program- or function-pointer's type is the canonical signature identity (slice 7, §6.4: OO_DESIGN's
   PB3162 sentence on exact identities and the external arm goes); every emitted type lives in `Cobol.<assembly>` and
@@ -2681,7 +2701,7 @@ needs 4, 5 and 6; 8 needs 7. Landed: 1, 2, 3, 4, 5, 6 and 7. Each open slice's l
 currency pass; a slice that finds it is not makes the restructuring and corrects this list (CLAUDE.md rule 5).
 
 1. **Namespace, registration and the version guard — LANDED (kb/Work PB2097).** `CsNames.ModuleNamespaceOf`;
-   `RuntimeApi.ModuleRecordAttribute` / `RegisterModule`; `ProgramEmitter.EmitModuleRegistrar`; `RuntimeAbi`
+   `RuntimeApi.ModuleRecordAttribute` / `RegisterModule`; `ModuleRegistrarEmitter.EmitModuleRegistrar`; `RuntimeAbi`
    (`Version`, `CallAbi`, `Skew`); `WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute`; `ProgramTable.RegisterModule`
    and the attribute-reading `ProbeSiblingModule` (the named-file probe; slice 5 moved it onto the locator), whose failure
    reasons the not-found messages carry; the tests `EmittedGlobalNameDriftTests`, `ModuleRegistrationTests`,
@@ -2721,7 +2741,7 @@ currency pass; a slice that finds it is not makes the restructuring and corrects
    and a reference included (the description's own cell area, kb/Work PB3273: the restriction this item once stated is
    gone, and `HostEntryShapeDriftTests.AGroupHoldingAComponentAndAReference_PublishesItsEntry_…` pins it); and a group
    with no main program
-   is a library (`ProgramEmitter.MainUnit` null: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no
+   is a library (`ModuleRegistrarEmitter.MainUnit` null: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no
    `runtimeconfig.json`, §7.2; witnessed in `HostEntryTests`); and the untyped host route is retired — every host test
    calls the generated entries, DOC-A.1-65/-116/-141/-167 describe the entry, and `OneHostSurfaceDriftTests`,
    `HostEntryShapeDriftTests`' one-renderer and names Facts are §17.3's remaining drift tests. Settled
@@ -2822,7 +2842,7 @@ currency pass; a slice that finds it is not makes the restructuring and corrects
    `RenameNamedArgument`, `RedirectRedefinition`, `BreakIndexRow`), and the cross-repository REPO-13, the word reaching a
    later-compiled unit, the pb1115 split and an 85 program called through a prototype are `wiseowl/cases/12.3.8-REPOSITORY/pb2103_*`.
 8. **OO across assemblies, in two steps** (kb/Work PB2104): `Origin` (replacing `OoClassSymbol.IsStandard`),
-   `IdentityScope`, class import, `ObjectRefDescriptor.Target` and the run-time description's class facts as
+   `RepositoryScope`, class import, `ObjectRefDescriptor.Target` and the run-time description's class facts as
    externalized names (a call-ABI bump, §6.4), REPO-6 and REPO-11's class arms, `BackendOptions.RepositoryReferences`
    and the §10.2 warning escalation; then interfaces, properties, skeletons with `CompileState` and its exhaustiveness
    drift test (§6.1, §17.2), the `ExpansionKey`, import by key (with the reference cycle), the two placements with the

@@ -1,16 +1,8 @@
 {
  "rule-id": "1985-SR-XVI.3.3.4-2",
- "rule-digest": "6cdf204a3cb2",
+ "rule-digest": "4ee94643065d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#CheckSegmentation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#CheckProcedures; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#RangeAllowed; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#RulesInForce; src/WiseOwl.Cobol.Compiler/Binding/Model/SegmentNumber.cs#IsIndependent",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#Segmentation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#CheckSegmentation",
  "test-ref": "conformance:cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-2",
- "notes": "§1985:XVI.3.3.4 SR2: a SORT in a non-independent segment may name a procedure \"Wholly contained in a single independent segment\". Segmentation.RangeAllowed, asked per procedure from SortBinder.SortBindFile/CheckSegmentation at 85, admits one independent segment and refuses two (COBOL6877); the witness INPUT PROCEDURE 60 THRU 70 from segment 0 is refused. Probes at --std 85 (work-rd-11): each procedure is checked on its own at its phrase (SortBinder.CheckSegmentation): s01 SORT in segment 0 with INPUT in 60 and OUTPUT in 70 accepted and ran (A B DONE), s02 SORT in 60 with INPUT in 60 and OUTPUT in fixed 20 ran (A B DONE), s03 SORT in 60 USING F1 OUTPUT in 70 refused COBOL6877, s07 SORT USING/GIVING (sequential files, no procedures) in 60 ran (A); c edition arm: a segment-number at 2002/2014/2023 is COBOL0902 and --permissive does not ask the rule (e01); a, d, f do not reach a procedure-placement rule. The procedures are the NAMED ones (docs/CONFORMANCE.md 3.8).",
- "next": {
-  "kind": "REMOVED",
-  "edition": 2023,
-  "to": [],
-  "bridge": true,
-  "reason": "1985: \"If a SORT statement appears in an independent segment, then any input procedures or output procedures ... must be contained\"; 2023: \"No 2023 clause holds the Segmentation feature; no candidate deals with independent segments\". Independent segments (Segmentation module) have no 2023 counterpart. The SORT/MERGE candidates restrict SORT statements and procedures but say nothing about segment placement.",
-  "source": "audit-1985/state-route"
- }
+ "notes": "Own witness from the read lineage-reads-1985/s-19.json, a reopened parent (a case of its id was placed before the mint and the reader wrote another), decided by the PB5453 rows pass (w20262131i): The row's own refused case (a SORT in section 0 whose INPUT PROCEDURE IA THRU IB spans segments 60 and 70, COBOL6877) is the bound of the item. The grant (a procedure wholly in one independent segment, the reader's accepted s19_p15) is unwitnessed in the suite: place_witnesses places one case per rule id and the row's id holds the refusal. The read: Reopened parent: what is left is item (2) of the first list, \"Wholly contained in a single independent segment\". The row's refusal case is a SORT in section 0 and still fits; the item grants a form, so the accepted s19_p15 joins it. No 2023 counterpart. Code location: SortBinder.CheckSegmentation cites 1985:XVI.3.3.4 (lines 152,164) for the SORT procedure segment check. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#CheckSegmentation (kb/Work PB2341 extracted the member out of src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs into src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs; the same rule, moved with its body unchanged)"
 }

@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// The PC dispatcher (DESIGN §5; a real collaborator since P7 Step 9n): each paragraph is a
@@ -16,7 +18,7 @@ using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
 /// <c>__MDispatch</c> swap rides <see cref="DispatchState.DispatchName"/> (the OO emit-into-a-type reuse).
 /// </summary>
 internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, EcState ecState,
-    AlterSwitchEmitter alterSwitch, ReportWriterEmitter reportWriter, SequentialIoEmitter seqIo,
+    ReportWriterEmitter reportWriter, SequentialIoEmitter seqIo,
     EcEmitter ec, StatementEmitter statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
     /// <summary>Emit the single program-counter dispatcher for a program class: the <c>__Activate</c> entry
@@ -33,7 +35,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // pc let ControlFlowEmitter derive each handler's __useActive id (DeclCount + pc − base). Null base ⇒ no F3.
         dispatchState.DeclCount = bound.Declaratives?.Count ?? 0;
         dispatchState.F3HandlerBasePc = bound.F3HandlerBasePc;
-        dispatchState.UnitHasResume = bound.Ec?.HasResume ?? false;   // §2023:14.9.33.4 GR2 b)'s PERFORM landing
+        dispatchState.UnitHasResume = bound.Ec?.HasResume ?? false;   // §2023:14.9.33.4 GR2b's PERFORM landing
         // §2023:14.9.18.4 GR6 (kb/Work PB409): the GLOBAL declaratives' __useActive slots, so a GOBACK can ask at run
         // time whether it is executing within one's RANGE. Empty for a program with no USE … GLOBAL, which keeps
         // such a program's generated source byte-identical.
@@ -55,8 +57,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // The dispatcher internals use a `__` prefix — COBOL data-names cannot contain a double underscore — so they
         // never collide with a program's fields (e.g. a COBOL `01 N` and the paragraph count `__N`).
         w.Line($"private const int __N = {n};   // paragraph count");
-        alterSwitch.EmitFields(bound, w);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
-        dispatchState.SegmentEntry = alterSwitch.EmitSegmentState(bound, w);   // an independent segment's initial state (§1985:XVI.1.4.3)
+        AlterSwitchEmitter.EmitFields(bound, w);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
+        dispatchState.SegmentEntry = AlterSwitchEmitter.EmitSegmentState(bound, w);   // an independent segment's initial state (§1985:XVI.1.4.3)
         reportWriter.EmitReportMembers(w);      // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
         if (dispatchState.DebugActive)
         {
@@ -68,7 +70,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             foreach (var sub in bound.DebugSubRegisters ?? [])
                 w.Line($"private static readonly NumProfile {sub.ProfileName} = {sub.Pic!.ProfileInitializer(ctx.SignEncoding)};   // {sub.CobolName}");
             w.Line("private DebugCause __dbgCause;   // the transfer-of-control cause of the next debug trigger (default Transfer → SPACES)");
-            w.Line("private int __dbgFrom = -1;   // the paragraph (pc) the transfer that set __dbgCause was made from, -1 for none: a section subject runs only for control reaching the section from outside it (§1985:XV.3.2.4 GR3 a)");
+            w.Line("private int __dbgFrom = -1;   // the paragraph (pc) the transfer that set __dbgCause was made from, -1 for none: a section subject runs only for control reaching the section from outside it (§1985:XV.3.2.4 GR3a)");
             w.Line("private bool __dbgStarted;   // this program instance has begun its first execution: START PROGRAM is the first execution only (§1985:XV.3.2.4 GR16)");
             w.Line("private int __dbgLine;   // the CAUSING statement's source line — DEBUG-LINE for a non-START-PROGRAM trigger");
             w.Line("private bool __dbgRaisedInSection;   // the statement last begun lies in a debugging section (recorded with __dbgLine where a debugging section monitors a USE procedure)");
@@ -78,7 +80,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         using (w.Block("public void __Activate()"))
         {
             if (ctx.Data.Configuration.Classification is { } cls)
-                // ISO §2023:12.3.6.4 GR8 / §2023:14.6.6 r2 — the classification is established at the module's activation.
+                // ISO §2023:12.3.6.4 GR8 / §2023:14.6.6 GR2 — the classification is established at the module's activation.
                 w.Line(ObjectComputerEmit.ClassificationPrologue(cls));
             // Register this program's SELECTed files at FIRST ACTIVATION (the IC114A lesson: connectors
             // belong to the program's entry, not the run-unit Main; a fresh instance after CANCEL / an
@@ -128,7 +130,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                     dispatchState.EmitDebugCause(w, "StartProgram");
                 }
                 using (w.Block("else"))
-                    w.Line("__dbgCause = DebugCause.Transfer; __dbgFrom = -1; __dbgLine = -1; __dbgInSection = false;");
+                    w.Line($"__dbgCause = {RuntimeApi.Access.DebugCauseTransfer}; __dbgFrom = -1; __dbgLine = -1; __dbgInSection = false;");
             }
             // The top-level run is bounded at the source element's LAST paragraph (the last MAIN paragraph,
             // F3HandlerBasePc − 1, when the unit has appended Format-3 handler pc-ranges above it): its completion is
@@ -136,7 +138,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // implicit-GOBACK arm (§2023:14.6.3; kb/Work PB3511) and never runs into the synthetic handlers. Every bounded
             // __RunUse / out-of-line PERFORM passes its own exit pc.
             int topExit = LastElementPc(bound);
-            w.Line($"try {{ __Dispatch({bound.EntryPc}, {topExit}); }} catch (ProgramReturn) {{ }}   // GOBACK (an implicit one too, §2023:14.6.3) / called-program EXIT PROGRAM returns to the activator here (ISO §2023:14.9.18.4 GR2/GR3; §2023:14.9.14.4 GR3)");
+            w.Line($"try {{ __Dispatch({bound.EntryPc}, {topExit}, {DispatchState.DirectParam}: true); }} catch (ProgramReturn) {{ }}   // GOBACK (an implicit one too, §2023:14.6.3) / called-program EXIT PROGRAM returns to the activator here (ISO §2023:14.9.18.4 GR2/GR3; §2023:14.9.14.4 GR3)");
         }
         w.Line();
         // The machinery also emits for a declarative-FREE program whose statements carry enabled EC-I-O checking
@@ -151,19 +153,14 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         int last = LastElementPc(bound);
         EmitDispatchMethod(bound, w,
             dispatchState.SegmentEntry
-                ? "private int __Dispatch(int __startPc, int __exitPc, bool __lastUsed = false)"   // __lastUsed: an implicit entry (§1985:XVI.1.4.3; kb/Work PB5380)
-                : "private int __Dispatch(int __startPc, int __exitPc)",
+                ? $"private int __Dispatch(int __startPc, int __exitPc, bool {DispatchState.DirectParam} = false, bool __lastUsed = false)"   // __lastUsed: an implicit entry (§1985:XVI.1.4.3; kb/Work PB5380)
+                : $"private int __Dispatch(int __startPc, int __exitPc, bool {DispatchState.DirectParam} = false)",
             0, last, inMethod: false, handlerFromPc: last + 1, handlerToPc: bound.Paragraphs.Count - 1);
     }
 
     /// <summary>The pc of a program's or function's LAST paragraph — the end of its source element's procedure
     /// division, below any appended Format-3 handler pc-range (−1 for a unit with no paragraphs).</summary>
     private static int LastElementPc(BoundProgram bound) => (bound.F3HandlerBasePc ?? bound.Paragraphs.Count) - 1;
-
-    /// <summary>The return signal of the source element being emitted — the one its GOBACK throws and its activation
-    /// entry catches: <c>MethodReturn</c> in a method (§2023:14.9.18.4 GR4), <c>ProgramReturn</c> in a program or a
-    /// function (GR2, GR3, GR5).</summary>
-    private static string ReturnSignal(bool inMethod) => inMethod ? "MethodReturn" : "ProgramReturn";
 
     // The dispatch-method NAME the statement emitters call for a bounded range is DispatchState.DispatchName
     // (Step 9b — see EmitterState.cs for the __Dispatch / __MDispatch contract).
@@ -196,7 +193,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // its debugging declarative just BEFORE its own body — populate DEBUG-ITEM from the
                 // transfer cause (__dbgCause, set by whatever transferred control here) and run the
                 // section over its bounded pc range.
-                // One procedure-name is one trigger (§1985:XV.3.2.4 GR3 a): a section subject and the paragraph subject
+                // One procedure-name is one trigger (§1985:XV.3.2.4 GR3a): a section subject and the paragraph subject
                 // of its first paragraph are two, the section first, each under its own name.
                 if (dispatchState.DebugActive)
                     foreach (var subj in dispatchState.DebugByPc[i].OrderByDescending(s => s.IsSection))
@@ -273,12 +270,13 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // is executed." A nested call (an out-of-line PERFORM, a SORT/MERGE procedure, a __RunUse) whose range
                 // a GO TO left, or whose THRU exit lies before its start (§2023:14.9.28.4 GR6), arrives here without the
                 // at-exit return above: returning __pc would read as its range COMPLETING and resume after the
-                // performing statement, although the return mechanism (§2023:14.9.28.4 GR5 b)) was never reached. It leaves
-                // by the element's return signal instead, the path an explicit GOBACK takes, which unwinds every nested
-                // frame to the activation entry. Fall-through, EXIT PARAGRAPH / SECTION and NEXT SENTENCE all arrive
-                // here, so the test sits after the transfer label, not in the paragraph epilogue. The activation's
-                // own call is bounded at the last paragraph, so its fall-off returns above and never throws.
-                w.Line($"if (__pc == {toPc + 1}) throw new {ReturnSignal(inMethod)}();   // the implicit GOBACK past the source element's last paragraph (ISO §2023:14.6.3)");
+                // performing statement, although the return mechanism (§2023:14.9.28.4 GR5b) was never reached. It leaves
+                // by the element's return to its activator instead (DispatchState.ReturnToActivator), the path an explicit
+                // GOBACK takes, which leaves every nested frame to the activation entry. Fall-through, EXIT PARAGRAPH /
+                // SECTION and NEXT SENTENCE all arrive here, so the test sits after the transfer label, not in the
+                // paragraph epilogue. The activation's own call is bounded at the last paragraph, so its fall-off
+                // returns above and never reaches it.
+                w.Line($"if (__pc == {toPc + 1}) {{ {dispatchState.ReturnToActivator(inMethod)} }}   // the implicit GOBACK past the source element's last paragraph (ISO §2023:14.6.3)");
             }
             w.Line("return __pc;");
         }
@@ -290,11 +288,11 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
     /// <see cref="EmitterState.EmitDebugCause"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does (kb/Work
     /// PB5292). Emitted ONLY for a debug-active program.</summary>
-    private void EmitDebugRunner(CodeWriter w)
+    private static void EmitDebugRunner(CodeWriter w)
     {
         using (w.Block("private void __RunDebug(string __nm, int __subjLine, int __ds, int __de, int __ss = 0, int __se = -1)"))
         {
-            w.Line("if (!RunUnit.Current.DebugMode) return;   // the X3.23-1985 object-time debug switch (default ON)");
+            w.Line($"if (!{RuntimeApi.Access.RunUnitCurrent}.DebugMode) return;   // the X3.23-1985 object-time debug switch (default ON)");
             // ⛔ THIS GUARD IS NOT §2023:14.9.49.4 GR2's, and deliberately raises no EC-FLOW-USE (kb/Work
             // PB368 asked the question of both guards). The two are EDITION-DISJOINT: USE FOR DEBUGGING is the
             // X3.23-1985 declarative ISO 2002 deleted (`use-for-debugging-removed-2002`, COBOL0902), and
@@ -308,11 +306,11 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // DEBUG-LINE: START PROGRAM has no causing statement — it is the subject's own first executable
             // statement (DB101A START-PROGRAM-TEST :257-264); every other cause is the causing (transferring)
             // statement, carried in __dbgLine by the transfer site.
-            w.Line("int __line = __dbgCause == DebugCause.StartProgram ? __subjLine : __dbgLine;");
+            w.Line($"int __line = __dbgCause == {RuntimeApi.Access.DebugCauseStartProgram} ? __subjLine : __dbgLine;");
             w.Line("__dbgItem.Populate(__line, __nm, __dbgCause);");
             // The debugging section's own PERFORMs and GO TOs set the cause of the transfer they make; the cause this
             // trigger found is the next trigger's too when one procedure-name pair shares the pc (a section and its
-            // first paragraph, §1985:XV.3.2.4 GR3 a), so it is restored.
+            // first paragraph, §1985:XV.3.2.4 GR3a, so it is restored.
             w.Line("var __savedCause = __dbgCause; int __savedLine = __dbgLine; int __savedFrom = __dbgFrom; bool __savedRaised = __dbgRaisedInSection;");
             w.Line("try { __Dispatch(__ds, __de); } finally { __dbgCause = __savedCause; __dbgLine = __savedLine; __dbgFrom = __savedFrom; __dbgRaisedInSection = __savedRaised; __dbgInSection = false; }");
         }
@@ -320,7 +318,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // The data-name, ALL REFERENCES OF and cd-name triggers (docs/CONTROL_FLOW_DESIGN.md D20), named __DebugReady so a fire evaluates its
         // DEBUG-CONTENTS operand only when the section will run. The planner gives a statement of a debugging section no fire (§1985:XV.3.2.4 GR1),
         // so no run-time guard stands in for it: a statement of a USE procedure the section PERFORMs does run the section that monitors what it changes.
-        w.Line("private bool __DebugReady => RunUnit.Current.DebugMode;   // the object-time switch");
+        w.Line($"private bool __DebugReady => {RuntimeApi.Access.RunUnitCurrent}.DebugMode;   // the object-time switch");
         using (w.Block("private void __RunDebugRef(int __line, string __nm, string __contents, int __ds, int __de, params long[] __occ)"))
         {
             w.Line("__dbgItem.PopulateReference(__line, __nm, __contents, __occ);");
@@ -342,7 +340,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <paramref name="asLocal"/> true, so every member below becomes a LOCAL FUNCTION of the emitted method —
     /// capturing the method's locals (its LINKAGE / LOCAL-STORAGE data, which its USE procedures reference) and
     /// shadowing any class-level funnel of the same name, which is how each raise site in the body reaches the
-    /// declaratives of the source element containing it (§2023:14.9.49.4 GR4 a)) and never a sibling method's.
+    /// declaratives of the source element containing it (§2023:14.9.49.4 GR4a) and never a sibling method's.
     /// <paramref name="f3Handlers"/> is the handler slot count above the declarative slots — the unit's own
     /// appended handlers for a program, the CLASS total for a method (the ONE <c>HandlerUseId</c> formula).</para></summary>
     public void EmitUseMachinery(IReadOnlyList<BoundDeclarative> decls, int f3Handlers, bool hasIoChecked,
@@ -379,12 +377,12 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // ⛔ THE HOOK REPORTS WHETHER A PROCEDURE RAN (kb/Work PB993). Every explicit I-O statement treats "no
         // declarative applied" and "a declarative completed normally" alike — both fall through — but the SORT/MERGE
         // implicit transfers do not: MERGE's rules turn on "an applicable USE procedure that completes normally"
-        // (§2023:14.9.24.4 GR7 a), GR12 a)/b)). So the EC-model form answers -3 (no procedure) apart from -1 (ran,
+        // (§2023:14.9.24.4 GR7a, GR12 a)/b)). So the EC-model form answers -3 (no procedure) apart from -1 (ran,
         // completed normally), exactly as __IoCheckEc and __EcDispatch already do, and the EC-free form answers a
         // bool (a void __RunUse that returns HAS completed normally — RESUME is an EC-model statement, and every
         // other not-normal completion unwinds by its own signal). Callers that do not need the answer discard it.
         bool ecInt = ecState.Active;
-        string none = ecInt ? "return DispatchResult.Normal;" : "return false;";
+        string none = ecInt ? $"return {RuntimeApi.Access.DispatchResultNormal};" : "return false;";
         using (w.Block($"{mod}{(ecInt ? "int" : "bool")} __IoCheck(string __f, bool __atEnd, bool __invKey)"))
         {
             w.Line($"string __st = {RuntimeApi.FileStatus("__f")};");
@@ -404,8 +402,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // DECLARING program's instance — its data (§2023:8.4.6.2) — via the container's __RunGlobalUse (whose
             // RESUME, if any, resolves in the DECLARING program's own dispatch, never this one's pc space).
             if (dispatchState.OuterGlobalUse)
-                w.Line(ecInt ? "if (__outer.__RunGlobalUse(__f)) return DispatchResult.Normal;" : "if (__outer.__RunGlobalUse(__f)) return true;");
-            w.Line(ecInt ? "return DispatchResult.NoHandler;   // no qualifying declarative (the __EcDispatch convention)" : "return false;");
+                w.Line(ecInt ? $"if (__outer.__RunGlobalUse(__f)) return {RuntimeApi.Access.DispatchResultNormal};" : "if (__outer.__RunGlobalUse(__f)) return true;");
+            w.Line(ecInt ? $"return {RuntimeApi.Access.DispatchResultNoHandler};   // no qualifying declarative (the __EcDispatch convention)" : "return false;");
         }
         w.Line();
     }
@@ -433,7 +431,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// method-local <c>__RunUse</c> is ALL handlers (DeclCount 0), so it emits the bare guard unchanged.</para></summary>
     internal void EmitRunUseBody(CodeWriter w, bool ecModel, bool inMethod)
     {
-        string ret = ecModel ? " DispatchResult.Normal" : "";
+        string ret = ecModel ? $" {RuntimeApi.Access.DispatchResultNormal}" : "";
         // The void form belongs to an EC-FREE group (EmitUseMachinery picks it on !ecState.Active), and enabling
         // EC-FLOW-USE checking anywhere makes the group EC-active by construction — EcBinder.EcWrap binds a
         // BoundEcChecked for it, which is EcFeatures.HasChecked. So the void arm provably cannot need the raise,
@@ -445,7 +443,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             {
                 // The id test is emitted only where handler slots exist; with none, every id is a declarative.
                 string only = dispatchState.F3HandlerBasePc is not null ? $"if (__id < {decls}) " : "";
-                w.Line($"{only}ExceptionState.FlowUseError(\"USE declarative \" + __id + \" is already active"
+                w.Line($"{only}{RuntimeApi.Access.ExceptionStateFlowUseError}(\"USE declarative \" + __id + \" is already active"
                     + " (ISO 14.9.49.4 GR2 - a USE procedure activated during its own execution)\");");
                 w.Line($"return{ret};   // not re-invoked — the §2023:14.6.13.1.3 #8 outcome when checking is off");
             }
@@ -461,7 +459,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             string useTest = dispatchState.F3HandlerBasePc is not null ? $"if (__id < {dispatchState.DeclCount}) " : "";
             // The statement that raised the procedure is a debugging section's or not (§1985:XV.3.2.4 GR1): StatementEmitter records it with the line
             // in a program with a debugging section on a USE procedure, the only one that can run for this cause.
-            w.Line($"{useTest}{{ __dbgCause = DebugCause.UseProcedure; __dbgFrom = -1; __dbgInSection = __dbgRaisedInSection; }}");
+            w.Line($"{useTest}{{ __dbgCause = {RuntimeApi.Access.DebugCauseUseProcedure}; __dbgFrom = -1; __dbgInSection = __dbgRaisedInSection; }}");
         }
         if (ecModel)
         {
@@ -469,8 +467,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // that statement's guard flags are still standing here — so the procedure starts from all-off and each
             // of its statements sets only what its own line enables (§2023:7.3.25.4 GR6; kb/Work PB891). This is also
             // §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for the F3 handlers imp-2/3/4, which run here.
-            w.Line("var __ckU = ExceptionState.PushAllCheckingOff();   // the procedure's checking baseline (§2023:7.3.25.4 GR6)");
-            // ⛔ THE FALL-OFF IS TWO-WAY (kb/Work PB1122 Task B). §2023:14.6.13.1.2 1): a declarative does not complete normally
+            w.Line($"var __ckU = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();   // the procedure's checking baseline (§2023:7.3.25.4 GR6)");
+            // ⛔ THE FALL-OFF IS TWO-WAY (kb/Work PB1122 Task B). §2023:14.6.13.1.2 GR1: a declarative does not complete normally
             // when a RESUME / GOBACK / EXIT PROGRAM / STOP it specifies is executed "or a fatal exception occurs within
             // the scope of the declarative". The statements unwind (a RESUME returns its action below; the others leave
             // through the finally), so what is left to record is the fatal exception — and a RESUME that GR1 made a
@@ -481,19 +479,19 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             if (decls > 0)
             {
                 w.Line(dispatchState.F3HandlerBasePc is not null
-                    ? $"int __tok = __id < {decls} ? ExceptionState.EnterDeclarative(__useActive) : -1;   // the declarative's activation record (§2023:14.6.13.1.2 1))"
-                    : "int __tok = ExceptionState.EnterDeclarative(__useActive);   // the declarative's activation record (§2023:14.6.13.1.2 1))");
+                    ? $"int __tok = __id < {decls} ? {RuntimeApi.Access.ExceptionStateEnterDeclarative}(__useActive) : -1;   // the declarative's activation record (§2023:14.6.13.1.2 1))"
+                    : $"int __tok = {RuntimeApi.Access.ExceptionStateEnterDeclarative}(__useActive);   // the declarative's activation record (§2023:14.6.13.1.2 1))");
                 w.Line("int __act;");
                 w.Line($"try {{ {dispatchState.DispatchName}(__startPc, __endPc);"
-                    + " __act = ExceptionState.DeclarativeNotNormal(__tok) ? DispatchResult.NotNormal : DispatchResult.Normal; }"
+                    + $" __act = {RuntimeApi.Access.ExceptionStateDeclarativeNotNormal}(__tok) ? {RuntimeApi.Access.DispatchResultNotNormal} : {RuntimeApi.Access.DispatchResultNormal}; }}"
                     + "   // fell off its end: normal completion unless a fatal exception occurred within its scope (§2023:14.6.13.1.2 1))");
                 w.Line("catch (ResumeSignal __rs) { __act = __rs.TargetPc; }   // RESUME (§2023:14.9.33) — the resume action");
                 // EXIT PROGRAM / GOBACK (and an automatic propagation's return) leave the declarative by the element's
-                // return signal — a completion that is not normal (§2023:14.6.13.1.2 1)) that the §2023:14.9.40.4 GR17 question
+                // return signal — a completion that is not normal (§2023:14.6.13.1.2 GR1) that the §2023:14.9.40.4 GR17 question
                 // below never sees. The filter asks it on the way out and declines (CobolSort.UseProcedureExited):
                 // another element's active SORT is then terminated once this activation has returned (kb/Work PB1177).
                 w.Line(UseProcedureExitFilter(inMethod, dispatchState.F3HandlerBasePc is not null ? $"__id < {decls} && " : ""));
-                w.Line("finally { ExceptionState.LeaveDeclarative(__tok); __useActive[__id] = false; ExceptionState.RestoreChecking(__ckU); }");
+                w.Line($"finally {{ {RuntimeApi.Access.ExceptionStateLeaveDeclarative}(__tok); __useActive[__id] = false; {RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckU); }}");
                 // ⛔ §2023:14.9.40.4 GR17 (kb/Work PB1177): "If a USE procedure invoked while a format 1 SORT statement is
                 // active does not complete normally, the SORT statement is terminated." A declarative invoked by a
                 // statement of the SORT's INPUT or OUTPUT PROCEDURE is in that procedure's range (GR10, GR13) and runs
@@ -504,7 +502,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // or INVOKEd it — and SortEmitter's landing ends the statement: one mechanism for every USE procedure
                 // the rule reaches, implicit transfers and other elements' declaratives included. Only
                 // a DECLARATIVE id asks: the exception-checking PERFORM's handlers are not USE procedures (§2023:14.9.28.4
-                // GR17 selects them), and their RESUME keeps the §2023:14.9.33.4 GR2 a) landing at the raise site.
+                // GR17 selects them), and their RESUME keeps the §2023:14.9.33.4 GR2a landing at the raise site.
                 string gr17 = RuntimeApi.SortAfterUseProcedure("__useActive", "__act");
                 w.Line(dispatchState.F3HandlerBasePc is not null
                     ? $"return __id < {decls} ? {gr17} : __act;   // §2023:14.9.40.4 GR17 — a SORT procedure's USE procedure that did not complete normally terminates the SORT"
@@ -516,8 +514,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // to record, the fall-off is the handler's completion.
                 w.Line($"try {{ {dispatchState.DispatchName}(__startPc, __endPc); }}");
                 w.Line("catch (ResumeSignal __rs) { return __rs.TargetPc; }   // RESUME (§2023:14.9.33) — the resume action");
-                w.Line("finally { __useActive[__id] = false; ExceptionState.RestoreChecking(__ckU); }");
-                w.Line("return DispatchResult.Normal;   // the handler completed (§2023:14.6.13.1.2: only declaratives carry the fatal-in-scope half)");
+                w.Line($"finally {{ __useActive[__id] = false; {RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckU); }}");
+                w.Line($"return {RuntimeApi.Access.DispatchResultNormal};   // the handler completed (§2023:14.6.13.1.2: only declaratives carry the fatal-in-scope half)");
             }
         }
         else if (ctx.Data.DialectLevel >= 2002)
@@ -536,11 +534,11 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
     /// <summary>The declining exception filter a declarative's <c>__RunUse</c> puts on its element's return signal —
     /// <c>MethodReturn</c> in a method, <c>ProgramReturn</c> otherwise — for §2023:14.9.40.4 GR17 (kb/Work PB1177): an EXIT
-    /// PROGRAM, EXIT METHOD or GOBACK leaves the declarative not normally (§2023:14.6.13.1.2 1)), and
+    /// PROGRAM, EXIT METHOD or GOBACK leaves the declarative not normally (§2023:14.6.13.1.2 GR1), and
     /// <c>CobolSort.UseProcedureExited</c> records it when another element's format 1 SORT is active, which is then
     /// terminated once this activation has returned. <paramref name="idTest"/> limits it to DECLARATIVE ids.</summary>
     private static string UseProcedureExitFilter(bool inMethod, string idTest) =>
-        $"catch ({ReturnSignal(inMethod)}) when ({idTest}{RuntimeApi.SortUseProcedureExited("__useActive")}) "
+        $"catch ({DispatchState.ReturnSignal(inMethod)}) when ({idTest}{RuntimeApi.SortUseProcedureExited("__useActive")}) "
         + "{ throw; }   // §2023:14.9.40.4 GR17 — the filter declines (never runs): the return goes on";
 
     /// <summary>Emit a paragraph body SENTENCE by sentence. When the paragraph contains a NEXT SENTENCE anywhere,

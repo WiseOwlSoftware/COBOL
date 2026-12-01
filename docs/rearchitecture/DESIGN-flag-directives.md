@@ -82,7 +82,7 @@ implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bo
 | a ALL | fan-out to b–m | directive parse | 0 | sets every FLAG-14 option; `ALL OFF` is the GR2 reset |
 | b COMPILE-TIME-ARITHMETIC-EXPRESSIONS | a compile-time arithmetic expr with a real operator, at EVERY site §2023:7.3.6.1 lists: the DEFINE / EVALUATE / DISPLAY directive operands, a constant conditional expression, and a CONSTANT entry's arithmetic-expression-1 | `[F]` `ConditionalCompilationProcessor` (the directive operands) + `[B]` `FlagConformancePass.VisitConstantEntryBody` (the constant entry) — both ask the ONE predicate `FlagOptions.IsFlaggableCompileTimeArithmetic` | 2 | E.2 item 6. Guard on operator present (sole literal not flagged) |
 | c EVALUATE | a `>>EVALUATE` directive with both a WHEN and a WHEN OTHER | `[F]` `ConditionalCompilationProcessor` Evaluate/When frames | 2 | E.2 item 8. NOT the EVALUATE statement |
-| d I-O-DECLARATIVE | an INVALID-KEY-capable I-O stmt (WRITE/START/random-READ on a keyed file; REWRITE except on a sequential-organization file or a relative file in sequential access, §2023:14.9.35.3 SR2; DELETE except on a file in sequential access mode, §2023:14.9.10.3 SR2) without INVALID KEY, or a sequential READ without AT END, while a USE INPUT/OUTPUT/I-O/EXTEND declarative is present | `[B]` DONE — `VisitRead/Write/Rewrite/Delete/StartStatement` + `unit.Bound.Declaratives` modes + `_currentData.Files` org and access mode through `AdmitsInvalidKey` | 4 | E.2 item 19. ⚠ A FLAG, NOT A GATE: §2023:7.3.15.4 GR4 d) is a normative FLAGGING obligation over Annex E.2's list, so the construct is flagged even though WiseOwl COBOL's own ANSWER for it does NOT vary by edition — the open-mode USE tier runs at 85/2002/2014/2023 alike (kb/Work PB344; VERSION_CHANGE_REFERENCE rows 25/26 are `ref-only`) |
+| d I-O-DECLARATIVE | an INVALID-KEY-capable I-O stmt (WRITE/START/random-READ on a keyed file; REWRITE except on a sequential-organization file or a relative file in sequential access, §2023:14.9.35.3 SR2; DELETE except on a file in sequential access mode, §2023:14.9.10.3 SR2) without INVALID KEY, or a sequential READ without AT END, while a USE INPUT/OUTPUT/I-O/EXTEND declarative is present | `[B]` DONE — `VisitRead/Write/Rewrite/Delete/StartStatement` + `unit.Bound.Declaratives` modes + `_currentData.Files` org and access mode through `AdmitsInvalidKey` | 4 | E.2 item 19. ⚠ A FLAG, NOT A GATE: §2023:7.3.15.4 GR4d is a normative FLAGGING obligation over Annex E.2's list, so the construct is flagged even though WiseOwl COBOL's own ANSWER for it does NOT vary by edition — the open-mode USE tier runs at 85/2002/2014/2023 alike (kb/Work PB344; VERSION_CHANGE_REFERENCE rows 25/26 are `ref-only`) |
 | e I-O-STATUS-04 | a reference testing a FILE STATUS item for `'04'` — a relation (including the abbreviated combined relation `FS = "00" OR "04"`), a level-88 whose VALUE is `'04'`, or an EVALUATE subject/object pair (value or partial-expression object) | `[B]` DONE — `FlagConformancePass.FileStatus.cs` (`VisitCondition` / `VisitEvaluateStatement`); the operand is RESOLVED in the current unit's scope and is the reference when it IS (reference identity) a visible file's `FileStatusItem`, or the conditional variable of the level-88 it names | 4 | E.2 item 15 |
 | f I-O-STATUS-07 | a reference testing a FILE STATUS item for `'07'` — a relation, or a level-88 whose VALUE is `'07'` | `[B]` DONE — same detector as e (only the literal differs) | 4 | E.2 item 16 |
 | g NUM-ED-ZERO-FIGCONST | figurative ZERO in a VALUE clause of a numeric-edited item (a numeric picture with BLANK WHEN ZERO is numeric-edited, §2023:13.18.8.4 GR2) | `[B]` `FlagConformancePass.VisitDataDescriptionEntry` + `PictureAnalyzer` (BLANK WHEN ZERO and the unit's CURRENCY SIGN set threaded to it) | 1 | E.2 item 28. **Same predicate as l** — one detector serves both |
@@ -100,7 +100,7 @@ implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bo
 | a ALL | fan-out to b–f | directive parse | 0 | |
 | b EC-PROGRAM-EXCEPTIONS | a `>>TURN` for EC-ALL/EC-PROGRAM/EC-PROGRAM-ARG-OMITTED/EC-PROGRAM-NOT-FOUND in a source element (§2023:3.164) that calls any function or invokes any method | `[B]` DONE — `TurnState.DirectiveLinesNaming` (post-walk) + the SOURCE-ELEMENT model (`_elements`) with calls from `VisitFunctionCall`/`VisitInvokeStatement`/`VisitInlineMethodInvocation` and the binder-recorded `DataBindState.ActivationSites` | 4 | GR4 normative (no Annex-E re-item); CALL of a program is NOT a trigger |
 | c I-O-STATUS-07 | a CLOSE with WITH NO REWIND or the UNIT phrase | `[B]` `BoundClose` — **needs a NoRewind model bit** (`BoundCloseKind` has ReelUnit but not NoRewind) | 3 | E.2 item 16. `CobolIO.g4 closeOption` already parses both |
-| d MOVE-TO-SAME-NAME | a MOVE whose send/receive resolve to the SAME DDE, and (1) the OPERANDS are category alphanumeric-edited (a reference-modified operand is alphanumeric, §2023:8.4.3.3.4 GR6 a), or (2) a subordinate OCCURS…DEPENDING whose DEPENDING item is subordinate to that DDE | `[B]` parse-tree visitor + per-unit `NameResolution.FindItem` (same-DDE = `ReferenceEquals`) | 3 | GR4 normative (no Annex-E re-item) |
+| d MOVE-TO-SAME-NAME | a MOVE whose send/receive resolve to the SAME DDE, and (1) the OPERANDS are category alphanumeric-edited (a reference-modified operand is alphanumeric, §2023:8.4.3.3.4 GR6a, or (2) a subordinate OCCURS…DEPENDING whose DEPENDING item is subordinate to that DDE | `[B]` parse-tree visitor + per-unit `ReferenceResolver.ProbeDeclaration` (the silent identification, `NameResolution.DataItemNamed` over `SymbolTable.IdentifyDataName`; same-DDE = `ReferenceEquals`) | 3 | GR4 normative (no Annex-E re-item) |
 | e RANGE-EXCEPTION-FOR-INDEX | an index-assignment/arithmetic SET whose receiver is an **index-name** (NOT a class-index DATA item — §2023:14.9.39.4 Format-1 GR2b copies it unchanged, no range check), when EC-RANGE-INDEX checking is enabled | `[B]` parse-tree visitor: `ForestSlice.IndexNames` + `TurnState` | 3 | GR4 normative |
 | f TERMINATE-WITH-VARYING | a TERMINATE of a report whose RD contains a VARYING clause | `[B]` `ReportWriterBinder` BindTerminate + ReportModel `Varyings` | 1 | GR4 normative |
 
@@ -126,10 +126,12 @@ bespoke switch — `feedback_path_a_leverage_tooling`). Options whose trigger is
 CLOSE NO REWIND/UNIT, WRITE-without-EOP, SET-index, the VALUE-clause data options, MOVE shape) are decided from
 the parse node directly; options needing a **resolved fact** (TERMINATE's report has a VARYING clause; a WRITE's file has a LINAGE
 clause; a MOVE's operands share a DDE; a condition tests a FILE STATUS item) **resolve the operand in the CURRENT
-unit's name scope** (`_currentUnit` / `_currentData` / `_currentRefs`, selected by `VisitUnit`; the same
+element's name scope** (`_currentData` / `_currentRefs`, selected by `VisitUnit` and `VisitMethodDefinition`; the same
 `ReferenceResolver` / `DataBinder` entries the binder uses, so qualification and §2023:8.4.6.2.1 visibility are the
 binder's) and read the **role off the resolved object** (the `FileModel.Linage`, the `ReportModel.HasVarying`, a
-`DataItem` that is reference-equal to a visible file's `FileStatusItem`) — never a re-run of operand binding, and
+`DataItem` that is reference-equal to a file's `FileStatusItem`). Every file question is the element's `SymbolTable`'s
+(`Identify` for a file-name, `FileWhoseRecordIs` for a record-name, `FilesOfContainingChain` for a FILE STATUS item), so a
+method finds its FACTORY or OBJECT half's files exactly as the binder does (kb/Work PB5932) — never a re-run of operand binding, and
 **never a name set**: the pass builds no group-wide set of names, because a spelling shared by an unrelated item of
 another program or another group would then carry the role (kb/Work PB3288).
 
@@ -208,11 +210,12 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     `PictureAnalyzer` (discard edition); figurative ZERO via `FirstDescendant<FigurativeConstantContext>`.
   * **1c (DONE)** m WRITE-END-OF-PAGE (WRITE + `FileModel.Linage` + no AT END-OF-PAGE phrase in its `conditionalPhrases`) + FLAG-02 f
     TERMINATE-WITH-VARYING (TERMINATE + a report whose fields carry `Varyings`) — scope-exact (kb/Work PB3288): the
-    WRITE's record-name (qualified or not, through `ResolveItem`) or `FILE file-name` resolves to a file among
-    `VisibleFiles()` (the unit's own, then its containers' GLOBAL ones, §2023:13.18.27.4 GR1), and each TERMINATE report-name
+    WRITE's record-name (qualified or not, through `ResolveItem`) or `FILE file-name` resolves to its file through the current
+    element's `SymbolTable` (`FileWhoseRecordIs` and `Identify`: the element's own files, then its containers' GLOBAL ones,
+    §2023:13.18.27.4 GR1; a method's element is its FACTORY or OBJECT half, kb/Work PB5932), and each TERMINATE report-name
     to a report among `ReportScope.Visible`; `Run` builds no lookup.
   * **1b (DONE for j)** j VALUE-EDITING — a numeric-edited VALUE that is a LITERAL (not figurative) with no
-    editing symbols (§2023:13.18.63 SR6/SR11 + E.2 item 29: numeric literals get editing auto-supplied, alphanumeric/
+    editing symbols (§2023:13.18.63.3 SR6/SR11 + E.2 item 29: numeric literals get editing auto-supplied, alphanumeric/
     national literals now require it). The literal is read as its VALUE (`CobolLiteral.Decode`, the one literal
     decoder: a doubled delimiter is one character, `X"2E"` is `.`; kb/Work PB3234). "Editing symbols" scanned via the unambiguous insertion set
     `{space / , . + - $ *}` + trailing CR/DB; `0`/`B` insertions are a documented rare false-negative.
@@ -223,7 +226,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     float/binary families imply one — CLI-verified that `USAGE DISPLAY VALUE SPACE` IS flagged and `USAGE COMP-2
     VALUE ZERO` is NOT), and **not a group** (`HasSubordinates` — the immediately-following sibling entry is a real
     subordinate, level 2–49; a group's figurative VALUE is filled to the subordinates' length so its length IS
-    specified, §2023:13.18.63 SR13). Restricted to real data levels (1–49, 77) — a level-88 condition-name reaches
+    specified, §2023:13.18.63.3 SR13). Restricted to real data levels (1–49, 77) — a level-88 condition-name reaches
     `VisitDataDescriptionEntry` via `valueClause` and is excluded (`IsRealDataLevel`). k reaches ANY item (not just
     numeric-edited); g/l/j remain numeric-edited-gated.
 * **Incr 2 (DONE)** the frontend-inline options b COMPILE-TIME-ARITHMETIC-EXPRESSIONS + c EVALUATE, emitted in
@@ -236,7 +239,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
 * **Incr 3 — the state-coupled options (COMPLETE).**
   * **i REF-MOD-ZERO-LENGTH** — tri-state `RefModZeroLengthState` extension + EC-BOUND-REF-MOD `TurnState` read.
   * **d MOVE-TO-SAME-NAME** — same-DDE by **exact `ReferenceEquals`** of the two operands resolved with
-    `NameResolution.FindItem` (the description entry — subscript/ref-mod-agnostic), then (1) alphanumeric-edited
+    `ReferenceResolver.ProbeDeclaration` (the description entry — subscript/ref-mod-agnostic), then (1) alphanumeric-edited
     `{ Category: PicCategory.Alphanumeric, EditMask: not null }` (there is **no** `PicCategory.AlphanumericEdited`
     member) or (2) `OdoModel.TableUnder(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
     Both MOVE forms; a literal/function sender is skipped. Introduced **per-unit name resolution** to the pass — a
@@ -250,8 +253,8 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     INDEX data-item receiver is **NOT** flagged (matching only `IndexFields` names realizes this exactly, and the
     shared SET grammar's pointer / capacity / dynamic-length / object receivers are intrinsically excluded).
   * **Scope note (d/e):** an OO **METHOD body** resolves through the method's own name scope over its class half's
-    forest (kb/Work PB1952, `VisitMethodDefinition`); `_currentUnit` stays null there (files and reports live in
-    program units). A contained program has its own entry: `_unitByIdentification` keys every program unit (outermost and contained) on its IDENTIFICATION
+    forest (kb/Work PB1952, `VisitMethodDefinition`), and its file questions are that half's `SymbolTable`'s (a FACTORY or
+    OBJECT declares files too; kb/Work PB5932). A contained program has its own entry: `_unitByIdentification` keys every program unit (outermost and contained) on its IDENTIFICATION
     DIVISION node, the one node a contained program shares with the synthetic `programUnit` its binder is built over
     (`BinderDriver.Reparent` adopts the children).
 * **Incr 4 — the new-analysis options.**
@@ -261,7 +264,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     and the nonnumeric literal '04'/'07' on the other); an **abbreviated combined relation** (`FS = "00" OR "04"`,
     `AND NOT = "04"` — §2023:8.8.4.12.4 GR1 inserts the last preceding stated subject, so the scan of a `condition`'s tiers
     carries the leftmost operand of the last relation in source order, and a parenthesised condition restarts it); a
-    bare **level-88 condition-name** (resolved through `DataBinder.QualifiedConditionCandidates`, the one
+    bare **level-88 condition-name** (resolved through `SymbolTable.IdentifyConditionName`, the one
     resolution the condition binder also reads) whose singleton `Condition88.Values` DECODE (`CobolLiteral.Decode`;
     `X"3034"` is '04', `"0'4"` is three characters) to '04'/'07' and whose conditional variable is the FILE-STATUS
     item; and an **EVALUATE** selection subject/object pair (§2023:14.9.13.3 SR2 pairs them by position, SR8 reads a
@@ -278,11 +281,13 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     §2023:14.9.35.3 SR2; DELETE unless the file is in sequential access mode, §2023:14.9.10.3 SR2)
     lacking its INVALID KEY phrase, when the unit has ANY open-mode USE declarative; (2) an AT-END-capable READ (a
     sequential retrieval — a NEXT/PREVIOUS direction, or AccessMode Sequential) lacking AT END, when the unit has an
-    INPUT or I-O declarative. Per-unit modes are read from the BOUND model (`unit.Bound.Declaratives` —
-    `BoundDeclarative.ModeIndex` is the `FileOpenMode` ordinal; null for a file-name / Format-3/4 declarative, which
-    GR4 d does not consider), set in `VisitProgramUnit` (order-independent, so it never depends on the declaratives
-    preceding the body). Per-statement file classification is from `_currentData.Files` (WRITE/REWRITE map their
-    record name to its file via `FileModel.Records`). A file that does not resolve stays unflagged.
+    INPUT or I-O declarative. The modes are read from the BOUND model (`BoundDeclarative.ModeIndex` is the
+    `FileOpenMode` ordinal; null for a file-name / Format-3/4 declarative, which GR4 d does not consider) by
+    `SelectModeDeclaratives`: a program unit's (`unit.Bound.Declaratives`) in `VisitUnit`, a method's own (its half's
+    `BoundProgram.Methods[i].Declaratives`, §2023:14.2.2 SR10 admits them in a method; kb/Work PB5932) in
+    `VisitMethodDefinition`, each restored on exit (order-independent, so it never depends on the declaratives preceding
+    the body). Per-statement file classification is the element's `SymbolTable`'s (WRITE/REWRITE map their record name
+    to its file via `FileWhoseRecordIs`). A file that does not resolve stays unflagged.
   * **FLAG-02 b EC-PROGRAM-EXCEPTIONS (DONE)** — a `>>TURN` for an EC-PROGRAM-family exception (EC-ALL, EC-PROGRAM,
     EC-PROGRAM-ARG-OMITTED, EC-PROGRAM-NOT-FOUND) is flagged when its **source element** (§2023:3.164: a source unit
     excluding its contained source units — a program, a function, a contained program, a class, an interface, a

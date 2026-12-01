@@ -19,7 +19,7 @@ public sealed class NumvalFDoubleTests
     [InlineData("1.5E-12", 1.5e-12)]
     [InlineData(" 1.5 ", 1.5)]
     [InlineData("0.1", 0.1)]                    // the decimal-clean identity, one rounding
-    [InlineData(" - 35E+0 ", -35d)]             // §2023:15.69.3 r5's legal spaces
+    [InlineData(" - 35E+0 ", -35d)]             // §2023:15.69.3 AR5's legal spaces
     [InlineData("12345678901234567890E-20", 0.12345678901234567890)]   // 20 digits ⇒ the nearest binary64
     public void NumvalFDouble_IsTheNearestBinary64(string text, double expected) =>
         Assert.Equal(expected, CobolIntrinsics.NumvalFDouble(text));
@@ -27,10 +27,37 @@ public sealed class NumvalFDoubleTests
     [Fact]
     public void NumvalFDouble_CommaMode_And_Rejects()
     {
-        Assert.Equal(1.5, CobolIntrinsics.NumvalFDouble("1,5", commaMode: true));    // §2023:15.69.3 r4
+        Assert.Equal(1.5, CobolIntrinsics.NumvalFDouble("1,5", commaMode: true));    // §2023:15.69.3 AR4
         Assert.Equal(0d, CobolIntrinsics.NumvalFDouble("1 2"));                        // r5's except-clause — the shared reject, checking off
         Assert.Equal(0d, CobolIntrinsics.NumvalFDouble("0E+9999"));                    // zero significand
         Assert.True(double.IsPositiveInfinity(CobolIntrinsics.NumvalFDouble("1E+9999")));   // past binary64 is +Infinity
+    }
+
+    /// <summary>kb/Work PB2658: the conversion is <c>CobolFloat.ScaledToDouble</c>, whose exact-operand path (a
+    /// significand within 2^53 and a scale within ±22) and whose integer cast at scale 0 must each give the SAME
+    /// correctly rounded binary64 as one parse of the text. A seeded sweep of significands of 1–31 digits at exponents
+    /// −39..+39 (0 among them) crosses all three paths, the 2^53 bound and the 10^22 bound, with both signs.</summary>
+    [Fact]
+    public void NumvalFDouble_IsTheParseOfItsText_OnEveryPathOfTheConversion()
+    {
+        var rng = new Random(2658);
+        int examined = 0;
+        for (int digits = 1; digits <= 31; digits++)
+        {
+            for (int trial = 0; trial < 8; trial++)
+            {
+                var significand = new System.Text.StringBuilder().Append((char)('1' + rng.Next(9)));
+                for (int d = 1; d < digits; d++) significand.Append((char)('0' + rng.Next(10)));
+                for (int exponent = -39; exponent <= 39; exponent += 3)
+                {
+                    string text = $"{(trial % 2 == 0 ? "" : "-")}{significand}E{(exponent < 0 ? "-" : "+")}{Math.Abs(exponent)}";
+                    double expected = double.Parse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture);
+                    Assert.True(BitConverter.DoubleToInt64Bits(expected) == BitConverter.DoubleToInt64Bits(CobolIntrinsics.NumvalFDouble(text)), text);
+                    examined++;
+                }
+            }
+        }
+        Assert.Equal(31 * 8 * 27, examined);
     }
 
     /// <summary>The binary64 carries the argument's DECIMAL IDENTITY: converted back through the shortest

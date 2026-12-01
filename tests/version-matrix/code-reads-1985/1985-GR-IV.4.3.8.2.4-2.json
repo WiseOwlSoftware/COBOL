@@ -1,0 +1,86 @@
+{
+ "rule-id": "1985-GR-IV.4.3.8.2.4-2",
+ "rule-digest": "01f25a13b485",
+ "read": {
+  "pin": "9bfe9e1c444328f51723cb7eec638fd5fff840f6",
+  "slice": "1985-c06",
+  "sources": {
+   "reader": "6663a4d30cff01eb759cada987e40c35faa80c95596c03d260ae31de2d65d26d",
+   "refuter": "2e5dc192920a901ac7fc66f0ae13fc962abc1ebd863e561c14c3320df91d04e5"
+  },
+  "imported": {
+   "reader": "01c28eb1ecc08c76e33f3285862ca40366551693a30345262b9b4923ac1831f3",
+   "refuter": "74f188ffe640a5b8039e3473566d44c6502c7c10f713a979ec6a57b408c1de85"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-IV.4.3.8.2.4-2",
+  "verdict": "CONFORMS",
+  "requirement": "The value an index-name holds must correspond to an occurrence number of an element of its table, the correspondence being the implementor's; the compiler must define one and apply it consistently wherever COBOL-85 lets an index be set, varied, compared, saved in an index data item or used as a subscript (direct and relative indexing), in one- and multi-dimensional and OCCURS DEPENDING ON tables.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexCellOf; src/WiseOwl.Cobol.Compiler/Binding/Model/Position.cs#PositionIndexCell; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs#Render; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#Emit; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Digits",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenCobol85SubscriptDataNames",
+    "switches": "ConstructRegistry subscript-arithmetic-expression-2002: at 85 a non-integer data-name subscript is refused; not on the index-name value path",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexNameInPositionError",
+    "switches": "only the cited rule in COBOL1637 text (IndexNameRule Cite 1985/2023)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of SubscriptBinder.cs, PositionRenderer.cs, Model/Position.cs and Runtime/Values/CobolPosition.cs for Edition|CobolVersion|IsAtLeast|Dialect: the index cell (a long holding the 1-based occurrence number, initialized 1 in RecordStructEmitter) and its rendering as a position consult no edition; only the 1985 subscript-shape gate (VersionConformancePass / ConstructRegistry) and diagnostic citations do",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: index_name_r7_windows covers SET TO, relative +, SET UP BY, relation and PERFORM VARYING FROM; SEARCH, SEARCH ALL, SET DOWN, relative -, index data items, multi-dimension and ODO tables are not exercised there",
+  "probes": [
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/c06ix.cob",
+    "printed": "A11 ZX (ODO table, V(VX) with VX=3 and V(VX - 2))",
+    "expected": "occurrence 3 then 1: ZX"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/c06ix.cob",
+    "printed": "A1 AA; A2 EE AA DD; A3 BB CC EE; A4 +0002 (SET M TO IX); A5 BB (via USAGE INDEX item); A6 DD (SET JX TO N); A7 REL-OK; A8 LT-OK; A9 +0005 DD (SEARCH VARYING M); A10 +0005 (SEARCH ALL); A12 J H (2-dim); A13 +0002 BB / +0004 DD; A14 +0006",
+    "expected": "each index value selects the element of that occurrence number; identical output at --std 2023"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/c06ixc.cob",
+    "printed": "COBOL0900 ... arithmetic-expression subscript IX * 1 requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "refused: §1985:IV.4.3.8.2.2 admits only index-name {+|-} integer-3"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/c06ix.cob",
+    "printed": "A14 +0006 (index one past the 5-entry table after PERFORM VARYING ends)",
+    "expected": "the index holds occurrence 6 (value after the last increment)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.2.4 GR2",
+    "check": "OK  §1985:IV.4.3.8.2.4 GR2  (4.3.8.2.4 General Rules)  the text is in GR2: This correspondence is defined by the implementor."
+   }
+  ],
+  "notes": "The implementor's correspondence is identity: an index-name is a C# long holding the 1-based occurrence number (docs/DESIGN.md and DATA_MODEL_DESIGN.md D3; docs/conformance/3/D-85-INDEX-IN-ANOTHER-DIMENSION.md states it for 85). ResolveSubscriptName returns the index cell (PositionIndexCell) and PositionRenderer emits the cell itself, so every use reads the same number; the removed OccScaled/RefModPosition members are now CobolPosition<TUse>.Read/Value plus CobolPosition.Digits, which carry numeric and non-numeric positions, not index cells. Every probe matched, and the 2023 run of the same program printed the same lines.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-IV.4.3.8.2.4-2",
+  "refutation": "UPHELD",
+  "classes": "c,d",
+  "evidence": "Probe probes-refute/src/r1ix.cob at --std 85 (runs/r1ix-001, EXIT 0) aimed at forms the reader did not try: SET UX TO IX across tables of different element size (C1 U4U4U4X), index-name of table A = index-name of table B (C2 EQ), USAGE INDEX item = index-name (C3 EQ), SEARCH U VARYING IX where IX indexes ANOTHER table (C4 DD U3U3U3X: IX advanced by the same occurrence count as UX), two USAGE INDEX items carried through a group MOVE and SET back (C5 DD U5U5U5X), a GLOBAL table's index set and read in a contained program (C8 AA, C6 EE after INNER sets 5), SET IX TO UX then UP BY 1 with relative - (C7 CC DD). Every value is the occurrence number, consistent at every use. cite.py: 'OK  §1985:IV.4.3.8.2.4 GR2  (4.3.8.2.4 General Rules)  the text is in GR2 ... This correspondence is defined by the implementor.' Members in code-location exist at 9bfe9e1c44 (grep). SubscriptBinder.cs edition consultations are the ConstructRegistry subscript-arithmetic-expression gate (line 144), the 2014 rightmost-ALL check (line 243) and diagnostic CiteRule text; none touches the index value.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

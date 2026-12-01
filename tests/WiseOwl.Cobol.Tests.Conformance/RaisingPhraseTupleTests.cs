@@ -108,21 +108,22 @@ public sealed class RaisingPhraseTupleTests
             END CLASS C{{pid}}.
             """;
 
-    /// <summary>§2023:14.9.14.3 SR5 a), the EXIT PROGRAM arm of the shared check: the header's FACTORY phrase and
+    /// <summary>§2023:14.9.14.3 SR5a, the EXIT PROGRAM arm of the shared check: the header's FACTORY phrase and
     /// identifier-1's agree (OF omitted on the header — it is an optional word).</summary>
     [Fact]
     public void ExitProgramRaising_FactoryOnBothEnds_Compiles()
         => Compiles(ExitProgramRaising("RPT4", "FACTORY CRPT4", "FACTORY OF CRPT4"));
 
-    /// <summary>§2023:14.9.14.3 SR5 a): "the presence or absence of the FACTORY phrase shall be the same" — the header
-    /// lists the class WITH FACTORY, identifier-1 is an INSTANCE reference of it.</summary>
+    /// <summary>§2023:14.9.14.3 SR5a: "the presence or absence of the FACTORY phrase shall be the same" — the header
+    /// lists the class WITH FACTORY, identifier-1 is an INSTANCE reference of it. Compiled at COBOL-2002, so the message cites that
+    /// edition's own rule, §2002:14.8.13.2 SR5a, which states the same FACTORY requirement (kb/Work PB6175).</summary>
     [Fact]
     public void ExitProgramRaising_FactoryPresenceDiffers_4211()
     {
         var errors = ErrorsOf(ExitProgramRaising("RPT5", "FACTORY OF CRPT5", "CRPT5")
             .Replace("SET F TO CRPT5.", "INVOKE CRPT5 \"NEW\" RETURNING F."));
         EditionHarness.AssertHasDiagnostic(errors, "COBOL4211");
-        Assert.Contains(errors, e => e.Contains("§2023:14.9.14.3 SR5a", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("§2002:14.8.13.2 SR5a", StringComparison.Ordinal));
     }
 
     /// <summary>A method IS a source element: each method's GOBACK is checked against ITS OWN header. The
@@ -150,4 +151,41 @@ public sealed class RaisingPhraseTupleTests
             END OBJECT.
             END CLASS CRPT6.
             """);
+
+    /// <summary>§2023:8.3.2.2: "Within a source element, a given user-defined word may be used as only one type of
+    /// user-defined word". The contained program declares the data-name and USES the same word as the object-class-name
+    /// its container's REPOSITORY declares (§2023:12.3.4 GR1), so its census refuses the RAISING operand COBOL2692. The
+    /// census records a referenced class-name as written, as the declaration funnel records a declared word, so the
+    /// message names the word in the programmer's spelling at the RAISING site (the wording is the implementor's; the
+    /// RAISING partition passed the upper-folded word before listing step 6b's OO lane, review round 1 R1-2).</summary>
+    [Fact]
+    public void ContainedHeaderRaising_ClassNameSpelledLikeOwnData_2692_NamesTheWordAsWritten()
+    {
+        var errors = ErrorsOf("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RPT7.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS Exc-A.
+            PROCEDURE DIVISION.
+            MAIN.
+                GOBACK.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RPT7I.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 exc-a PIC X.
+            PROCEDURE DIVISION RAISING Exc-a.
+            MAIN.
+                GOBACK.
+            END PROGRAM RPT7I.
+            END PROGRAM RPT7.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. Exc-A.
+            END CLASS Exc-A.
+            """);
+        EditionHarness.AssertHasDiagnostic(errors, "COBOL2692");
+        Assert.Contains(errors, e => e.Contains("COBOL2692", StringComparison.Ordinal) && e.Contains("'Exc-a'", StringComparison.Ordinal));
+    }
 }

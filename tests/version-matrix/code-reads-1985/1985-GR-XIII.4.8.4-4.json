@@ -1,0 +1,63 @@
+{
+ "rule-id": "1985-GR-XIII.4.8.4-4",
+ "rule-digest": "c458ad37989c",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-234",
+  "sources": {
+   "reader": "5e0b08c073caf5306a862a48971856ff2aa3fc72e06e7a1e3f13151f9242b82e",
+   "refuter": "dd1503825093059e4b10a3dc6d1f6906a81d04e32f50a044286696e8cc2c78e9"
+  },
+  "imported": {
+   "reader": "566e801d983c69b4523d09c42e465eb582fb0365f8f5fc70f459d4507675abc5",
+   "refuter": "93b5c1301eec3d2f183bfc3b6243933a2b00078e3e8e794a3a1c2c655869c7dc"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.4.8.4-4",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a file named explicitly as file-name-1 in a USE AFTER EXCEPTION statement is handled only by that declarative: no OUTPUT/EXTEND (or INPUT/I-O) open-mode USE runs for it, whatever its open mode, the failing statement, or a failed OPEN.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#UseModeOf",
+  "edition-consulted": [],
+  "edition-search": "UseTierEmitter consults no edition and records that both tiers are edition-invariant (kb/Work PB344); DeclBindUse uses ctx.Edition only as the diagnostic sink and for name resolution; grep for DialectLevel/DialectBehaviors in UseTierEmitter.cs, the F1 part of DeclBindUse and EmitIoCheckEc found no switch.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf28_04 covers OUTPUT mode (indexed WRITE 21, report file OPEN 41); not EXTEND, INPUT, I-O, a failed OPEN of a named file, or AT END without the phrase",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/p5use.cob",
+    "printed": "named SQ-A: OPEN INPUT missing 35, OPEN EXTEND twice 41, I-O REWRITE without READ 43, READ past end 10 then 46, OPEN OUTPUT twice 41 -> USE-FILE only each time; unnamed SQ-B: OPEN INPUT missing -> USE-INPUT, OPEN OUTPUT twice -> USE-OUTPUT",
+    "expected": "GR4 and GR5a-c: the explicit declarative alone for the named file; the open-mode declaratives for the other"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/g85_bf28_04.cob",
+    "printed": "witness read: an explicit USE on a report file and an indexed file excludes USE ON OUTPUT (its .out)",
+    "expected": "GR4"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.4.8.4 GR4",
+    "check": "OK  §1985:XIII.4.8.4 GR4  the text is in GR4"
+   }
+  ],
+  "notes": "EmitScopeTiers renders the file-name switch before the open-mode switch, and each case returns or breaks with its selection, so a named file never reaches the mode tier; the GLOBAL outward walk also excepts a container's explicitly named file (PB5821). Identical output at --std 2023. Nested-program GLOBAL precedence was not probed.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.4.8.4-4",
+  "refutation": "UPHELD",
+  "classes": "c,e",
+  "evidence": "Attacked the nested-program reach of GR4. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/r5nest.cob (run r5nest-001): the container has USE GLOBAL ON SQ-A, and the contained program has USE ON OUTPUT; the contained program's second OPEN OUTPUT SQ-A runs INNER USE ON OUTPUT (41). GR4 could be read to reach across programs, but kb/Work/PB5683/2026-11-16-rulings-open-readings.md already ruled it does not: §1985:X.5.5.4 GR1a selects the declarative of the program that holds the statement first. Under that ruling the output is correct. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/m5out.cob, the PB5821 report-module repro (a container's USE GLOBAL ON OUTPUT against its own non-GLOBAL USE ON RFX), now prints OPEN-3-IN-INNER 41 with no CONTAINER-GLOBAL-OUTPUT line. The fix (UseTierEmitter#EmitScopeTiers, the `excepted` list) is in this tree. cite.py: `OK  §1985:XIII.4.8.4 GR4  ... the text is in GR4`; `OK  §1985:X.5.5.4 GR1a  ... the text is in GR1a`.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

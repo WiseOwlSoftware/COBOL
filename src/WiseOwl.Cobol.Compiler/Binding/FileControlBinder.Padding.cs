@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -37,34 +37,33 @@ public sealed partial class FileControlBinder
             using var _ = Edition.At(dref);
             // A constant-name stands where the format specifies literal-1 (§2023:13.10.3 SR2; constant entries begin at 2002):
             // the word is literal-1 when the program declares it a constant, data-name-1 otherwise.
-            var reading = _host.LiteralEnv.ReadConstant(dref.GetText());
+            var reading = _host.LiteralEnv.ReadConstant(dref);
             if (reading.Kind is ConstantReadingKind.Refused)
                 return new PaddingCharacterSpec { Literal = dref.GetText(), At = Edition.Cursor };
             if (reading.Kind is not ConstantReadingKind.NotAConstant)
             {
                 string? one = reading.Value.Category is PicCategory.Alphanumeric && reading.Value.Value.Length == 1
                     ? reading.Value.Value : null;
-                if (one is null) ReportPaddingLiteral(dref.GetText(), $"the constant-name '{dref.GetText()}' stands for literal-1, ");
+                if (one is null) ReportPaddingLiteral(dref.GetText(), $"the constant-name '{WrittenSource.Of(dref)}' stands for literal-1, ");
                 return new PaddingCharacterSpec { Literal = one ?? dref.GetText(), At = Edition.Cursor };
             }
             // A symbolic-character is a figurative constant (§1985:IV.4.2.2.2.3 GR7; §2023:8.3.3.6.3 SR4), so it stands where the
             // format specifies literal-1 and is read before the word is tried as data-name-1 (kb/Work PB5420).
-            if (SymbolicCharacter(dref, dref.GetText(), _host.LiteralEnv) is { } symbolic)
+            if (SymbolicCharacter(dref, _host.LiteralEnv) is { } symbolic)
                 return new PaddingCharacterSpec { Literal = symbolic, At = Edition.Cursor };
             if (_host.LiteralEnv.IsSymbolicCharacter(dref.GetText()))   // a national symbolic-character: literal-1, but not alphanumeric
             {
                 ReportPaddingLiteral(dref.GetText(), "");
                 return new PaddingCharacterSpec { Literal = dref.GetText(), At = Edition.Cursor };
             }
-            var (name, quals) = _host.ClauseDataName(dref, "PADDING CHARACTER");
-            return new PaddingCharacterSpec { DataName = name, Qualifiers = quals, At = Edition.Cursor };
+            return new PaddingCharacterSpec { DataName = _host.ClauseDataName(dref, "PADDING CHARACTER", _host.OperandSubscriptRule("", "")), At = Edition.Cursor };
         }
         var lit = clause.literal();
         using var at = Edition.At(lit);
         if (lit.nonNumericLiteral()?.predefinedNull() is not null)
         {
             PredefinedNullRule.Report(Edition, "literal-1 of the PADDING CHARACTER clause, which shall be a one-character "
-                + "alphanumeric literal (ISO §1985:VII.2.7.3 SR1),");
+                + "alphanumeric literal (§1985:VII.2.7.3 SR1),");
             return new PaddingCharacterSpec { Literal = lit.GetText(), At = Edition.Cursor };
         }
         string? value = OneCharacter(lit, _host.LiteralEnv);
@@ -76,9 +75,9 @@ public sealed partial class FileControlBinder
     /// constant-name that stands for the literal.</summary>
     private void ReportPaddingLiteral(string written, string via) =>
         Edition.Error(DiagnosticCatalog.PaddingCharacterOperand, $"PADDING CHARACTER IS {written}: {via}literal-1 is not a "
-            + "one-character " + (Edition.DialectLevel < 2002
-                ? "nonnumeric literal (ISO §1985:VII.2.7.3 SR1: \"Literal-1 must be a one-character nonnumeric literal.\")"
-                : "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")"));
+            + "one-character " + (Edition.Edition.Cite(
+                "nonnumeric literal (§1985:VII.2.7.3 SR1: \"Literal-1 must be a one-character nonnumeric literal.\")",
+                "alphanumeric literal (ISO §2002:12.3.4.10.2 SR1: \"Literal-1 shall be a one-character alphanumeric literal.\")")));
 
     /// <summary>The one character literal-1 stands for, or null when it is not a one-character alphanumeric literal.</summary>
     private static string? OneCharacter(Core.LiteralContext lit, LiteralEnvironment env)
@@ -89,42 +88,41 @@ public sealed partial class FileControlBinder
             // Format 6, ALL literal-1 or ALL constant-name (§2023:8.3.3.6.3 SR2), is read by its one reader and stands for one
             // character when its literal is one alphanumeric character.
             // A numeric constant-name is no literal-1 of ALL (§2023:8.3.3.6.3 SR2): FoldAllLiteral's best-effort value for it must not stand.
-            if (fig.ALL() is not null && fig.cobolWord()?.GetText() is { } k && env.Constant(k) is { Category: not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean) })
+            if (fig.ALL() is not null && fig.cobolWord() is { } k && env.Constant(k) is { Category: not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean) })
                 return null;
             if (ConcatFolder.FoldAllLiteral(fig, env, report: null) is { } folded)
                 return folded.Category is PicCategory.Alphanumeric && folded.Value.Length == 1 ? folded.Value : null;
             // Format 7, ALL symbolic-character-1, one or more of the character the symbolic-character names (§1985:IV.4.2.2.2.3
             // GR7): one character here, so the ALL is redundant.
             if (fig.ALL() is not null && fig.cobolWord()?.GetText() is { } word)
-                return SymbolicCharacter(fig, word, env);
+                return SymbolicCharacter(fig.cobolWord(), env);
             return ConcatFolder.FigurativeChar(fig, PicCategory.Alphanumeric, env) is { } c ? c.ToString() : null;
         }
         // NULL is an identifier, not a literal (§2023:8.4.3.10.3 SR1): the one refusal, not the literal-shape verdict.
         if (nn.predefinedNull() is not null) return null;
-        if (nn.STRINGLIT() is null && nn.HEXLIT() is null) return null;   // a concatenation, national or boolean literal
-        string token = nn.GetText();
-        return CobolLiteral.ClassOf(token) == LiteralClass.Alphanumeric && CobolLiteral.Decode(token) is { Length: 1 } v ? v : null;
+        // A concatenation, national or boolean literal is none.
+        return QuotedLiteral.In(nn) is { Class: LiteralClass.Alphanumeric, Value: { Length: 1 } v } ? v : null;
     }
 
-    /// <summary>The one character <paramref name="word"/> stands for when it names an alphanumeric symbolic-character bound at
-    /// <paramref name="site"/>, else null (a symbolic-character is a figurative constant, §1985:IV.4.2.2.2.3 GR7; a national
-    /// one is no one-character alphanumeric literal, §2002:12.3.4.10.2 SR1).</summary>
-    private static string? SymbolicCharacter(Antlr4.Runtime.RuleContext site, string word, LiteralEnvironment env) =>
-        env.IsSymbolicCharacter(word) && env.SymbolicOf(site, word) is { National: false } sym ? sym.Value : null;
+    /// <summary>The one character the written <paramref name="word"/> stands for when it names an alphanumeric symbolic-character,
+    /// else null (a symbolic-character is a figurative constant, §1985:IV.4.2.2.2.3 GR7; a national one is no one-character
+    /// alphanumeric literal, §2002:12.3.4.10.2 SR1).</summary>
+    private static string? SymbolicCharacter(Antlr4.Runtime.ParserRuleContext word, LiteralEnvironment env) =>
+        env.IsSymbolicCharacter(word.GetText()) && env.SymbolicOf(word) is { National: false } sym ? sym.Value : null;
 
     /// <summary>Screen a resolved data-name-1 (an unresolved one was reported by its resolution).</summary>
     private void ScreenPaddingDataName(PaddingCharacterSpec pad)
     {
         if (pad.Item is not { } item) return;
         // A table element is not nameable here (kb/Work PB5499): "Data-name-1 may be qualified" is the clause's only reference form
-        // (§1985:VII.2.7.3 SR2), no subscript is written (CapturePadding refuses one, ScreenClauseOperandShape), and a table element
+        // (§1985:VII.2.7.3 SR2), no subscript is written (CapturePadding refuses one, DataBinder.ScreenDataNameShape), and a table element
         // reference "must be subscripted" (§1985:IV.4.3.8.2.3 SR4; §2002:8.4.1.2.2 SR5): an item under an OCCURS clause has no reading.
         bool table = RecordLayout.IsSubjectToOccurs(item);
         string? fault = table
             ? "is subject to an OCCURS clause, so every reference to it is a table element reference that shall be subscripted, "
               + "yet the clause's data-name-1 may be qualified and takes no subscript "
-              + (Edition.DialectLevel < 2002 ? "(ISO §1985:IV.4.3.8.2.3 SR4 and §1985:VII.2.7.3 SR2)" : "(ISO §2002:8.4.1.2.2 SR5)")
-            : !ItemCategory.IsAlphanumeric(item) ? $"is {ItemCategory.Face(item)}, not of the category alphanumeric"
+              + Edition.Edition.Cite("(§1985:IV.4.3.8.2.3 SR4 and §1985:VII.2.7.3 SR2)", "(ISO §2002:8.4.1.2.2 SR5)")
+            : !ItemCategory.IsAlphanumeric(item, Edition.Edition) ? $"is {ItemCategory.Face(item)}, not of the category alphanumeric"
             : item.ByteWidth != 1 || DataItem.HasOdoOnOrBeneath(item)
                 ? $"is {item.ByteWidth} character positions long, not a one-character data item"
             : item.Section is { } s and not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
@@ -133,12 +131,12 @@ public sealed partial class FileControlBinder
         if (fault is null) return;
         using var _ = Edition.At(pad.At);
         Edition.Error(DiagnosticCatalog.PaddingCharacterOperand, $"PADDING CHARACTER IS "
-            + $"{DataBinder.WrittenQualified(pad.DataName!, pad.Qualifiers)}: data-name-1 {fault} "
-            + (table ? "" : Edition.DialectLevel < 2002
-                ? "(ISO §1985:VII.2.7.3 SR3: \"Data-name-1 must be defined in the Data Division as a one-character data item of "
+            + $"{pad.DataName!.Value.Written}: data-name-1 {fault} "
+            + (table ? "" : Edition.Edition.Cite(
+                "(§1985:VII.2.7.3 SR3: \"Data-name-1 must be defined in the Data Division as a one-character data item of "
                   + "the category alphanumeric and must not be defined in the Communication Section, the File Section, or the "
-                  + "Report Section.\")"
-                : "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, "
-                  + "defined in the working-storage, local-storage, or linkage section.\")"));
+                  + "Report Section.\")",
+                "(ISO §2002:12.3.4.10.2 SR3: \"Data-name-1 shall be a one-character data item of category alphanumeric, "
+                  + "defined in the working-storage, local-storage, or linkage section.\")")));
     }
 }

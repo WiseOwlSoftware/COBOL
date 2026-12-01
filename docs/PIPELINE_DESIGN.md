@@ -83,21 +83,21 @@ Plus: a decomposed emitter (mirror the legacy CilArithmetic/Comparison/ControlFl
 
 **Rejected alternatives.** (a) Silent `// TODO` continue (current): rejected — produces silently-wrong programs that pass a naive 'it ran' check, the worst failure mode. (b) Throw on first unsupported construct: rejected for the bring-up phase — a tracked deferral diagnostic lets a partially-supported program still compile+run its supported parts (useful while coverage grows) while making the gap LOUD and counted.
 
-### D9. Assembly/runtime deploy: target an EXPLICITLY PINNED TFM — net10.0 today; the .NET 11 / C# 15 upgrade is pre-authorized whenever its features advance the goals (owner directive feedback_north_star_commercial_quality: bump the pin deliberately) — not Environment.Version-by-luck; one ConsoleApplication assembly per compilation with the main program as entry point; emit a PDB and map sequence points back to the .g.cs so COBOL→C#→step-through is debuggable; write the .g.cs next to the assembly; reference assemblies from the TPA set + WiseOwl.Cobol.Runtime.
+### D9. Assembly/runtime deploy: target an EXPLICITLY PINNED TFM — net11.0 today; a later .NET / C# upgrade is pre-authorized whenever its features advance the goals (owner directive feedback_north_star_commercial_quality: bump the pin deliberately) — not Environment.Version-by-luck; one ConsoleApplication assembly per compilation with the main program as entry point; emit a PDB and map sequence points back to the .g.cs so COBOL→C#→step-through is debuggable; write the .g.cs next to the assembly; reference assemblies from the TPA set + WiseOwl.Cobol.Runtime.
 
-**Rationale.** The current RoslynBackend derives the runtimeconfig TFM from Environment.Version, which is fragile (it happens to be 10.0 today). The owner directive is an explicit net10.0 target. The PDB+.g.cs mapping delivers the architecture doc's stated 'debuggable, inspectable' value — currently the .g.cs is written but not debug-mapped. One assembly per compilation matches the COBOL run-unit model.
+**Rationale.** The current RoslynBackend derives the runtimeconfig TFM from Environment.Version, which is fragile (it happens to be 11.0 today). The owner directive is an explicit net11.0 target. The PDB+.g.cs mapping delivers the architecture doc's stated 'debuggable, inspectable' value — currently the .g.cs is written but not debug-mapped. One assembly per compilation matches the COBOL run-unit model.
 
 **Rejected alternatives.** (a) Environment.Version TFM (current): rejected — implicit, breaks if the compiler is ever run on a different runtime. (b) No PDB: rejected — loses step-through debugging of generated code, a stated value. (c) Per-program assemblies: an open question (see openQuestions), default is one assembly per compilation.
 
 ## C# mapping
 
 PIPELINE TYPES (namespaces `WiseOwl.Cobol.*`, in the projects `src/WiseOwl.Cobol.{Frontend,Compiler,Runtime,Cli}` — see `PROJECT_ORG_DESIGN.md`):
-- WiseOwl.Cobol.Frontend.Frontend (exists) → parse tree.
-- WiseOwl.Cobol.Binding: DataBinder/DataItem/PicInfo (exist, data half) + NEW ProcedureBinder → a BoundProgram tree.
-- WiseOwl.Cobol.Binding.Bound (NEW): BoundProgram, BoundProcedure, BoundParagraph (carries int PcIndex), BoundStatement subtypes (BoundMove, BoundArith, BoundIf, BoundEvaluate, BoundPerform{Single|Thru|Times|Until|Varying}, BoundGoTo (resolved target PcIndex), BoundAlter, BoundStopRun, BoundGoback, BoundCall, BoundInvoke, ...), BoundExpression subtypes (BoundFieldRef (resolved DataItem + subscripts + refmod), BoundLiteral, BoundBinary, BoundCondition...). Mine legacy Semantics/Bound/ for WHICH nodes; build WiseOwl.Cobol's own.
+- WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver (exists) → parse tree.
+- WiseOwl.Cobol.Compiler.Binding: DataBinder/DataItem/PicInfo (exist, data half) + NEW ProcedureBinder → a BoundProgram tree.
+- WiseOwl.Cobol.Compiler.Binding.Bound (NEW): BoundProgram, BoundProcedure, BoundParagraph (carries int PcIndex), BoundStatement subtypes (BoundMove, BoundArith, BoundIf, BoundEvaluate, BoundPerform{Single|Thru|Times|Until|Varying}, BoundGoTo (resolved target PcIndex), BoundAlter, BoundStopRun, BoundGoback, BoundCall, BoundInvoke, ...), BoundExpression subtypes (BoundFieldRef (resolved DataItem + subscripts + refmod), BoundLiteral, BoundBinary, BoundCondition...). Mine legacy Semantics/Bound/ for WHICH nodes; build WiseOwl.Cobol's own.
 - VersionConformancePass (over the bound tree, between Bind and Desugar): the ONE edition-gating funnel — bound nodes carry a `.Syntax` back-reference it reads; the driver order is bind → pass → HALT on errors → emit.
-- WiseOwl.Cobol.Binding.Desugar (NEW): bound→bound passes (MoveCorrLowering, PerformVaryingAfterLowering, ConditionNameLowering). NOT a second tree type.
-- WiseOwl.Cobol.CodeGen: CSharpEmitter (orchestrator), + DataEmitter/DispatchEmitter/StatementEmitter/ExpressionEmitter/ConditionEmitter/ProgramEmitter, all sharing EmitContext; CodeWriter (exists), RoslynBackend (exists), NameTable/NameAllocator (NEW).
+- WiseOwl.Cobol.Compiler.Binding.Desugar (NEW): bound→bound passes (MoveCorrLowering, PerformVaryingAfterLowering, ConditionNameLowering). NOT a second tree type.
+- WiseOwl.Cobol.Compiler.CodeGen: CSharpEmitter (orchestrator), + DataEmitter/DispatchEmitter/StatementEmitter/ExpressionEmitter/ConditionEmitter/ProgramEmitter, all sharing EmitContext; CodeWriter (exists), RoslynBackend (exists), NameTable/NameAllocator (NEW).
 
 CONTROL-FLOW MAPPING (the centerpiece):
 COBOL:

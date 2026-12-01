@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// ⛔ THE REGION LOCKS OF A HOST WITH NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all (kb/Work PB2936). ISO §2023:9.1.16:
 /// <i>"While locked by a given file connector, a record is not accessible to another file connector in the same or a
-/// different run unit"</i>; §2023:9.1.13.8 1): the access answers I-O status 51. Before this class a record lock and the
+/// different run unit"</i>; §2023:9.1.13.8 GR1: the access answers I-O status 51. Before this class a record lock and the
 /// store mutex of a shared RELATIVE or INDEXED file had no expression off Linux and Windows, so two run units sharing
 /// such a file under <c>SHARING WITH ALL OTHER</c> both read '00' for a record one of them held, wrote over each other's
 /// store and lost updates, silently.
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// cannot wait for a release it cannot see — the run unit then has only its own protection for that statement, the
 /// same degradation a directory it may not write has. A lock directory this user may enter but not LIST hides every
 /// holder in it and is unobservable as a whole (the train 1056b review: read as a lock the host cannot hold, it gave a
-/// READ WITH LOCK the record §2023:9.1.13.8 1) refuses with '51').</para>
+/// READ WITH LOCK the record §2023:9.1.13.8 GR1 refuses with '51').</para>
 /// <para><b>Release and close.</b> A released byte's file is deleted before its descriptor closes
 /// (<see cref="SidecarLockFiles.LockFileHolder"/>), the endpoint's disposal releases every byte it still holds, and a
 /// run unit that is killed holds nothing — the kernel dropped its locks with its descriptors.</para>
@@ -207,7 +207,19 @@ internal sealed class SidecarRegionLocks : RegionLocks
                             return RegionLockResult.Unavailable;
                     }
                 }
-                switch (Look(offset, exclusive, holder!.Name))
+                // ⛔ A HOLDER PUBLISHED IS HELD OR GIVEN BACK ON EVERY PATH (kb/Work PB6548): a look that throws (a listing that fails
+                // mid-enumeration, a sharing or network error) must not leave the published, locked file in neither _holds nor
+                // _parked, where nothing could release it and every other run unit would see a live holder until this process
+                // ended; the shape SidecarColumnLockHost.Establish gives its own publication. The failure still reaches the
+                // catches below, which answer Unavailable.
+                Conflict seen;
+                try { seen = Look(offset, exclusive, holder!.Name); }
+                catch
+                {
+                    GiveBack(offset, holder!, published);
+                    throw;
+                }
+                switch (seen)
                 {
                     case Conflict.None:
                         _holds[offset] = new Held(holder, exclusive, published);
@@ -260,6 +272,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// A dead holder's file is swept on the way and conflicts with nothing.</summary>
     private Conflict Look(long offset, bool exclusive, string? ownName)
     {
+        ListingObserver.Value?.Invoke(ownName);
         string prefix = Prefix(offset);
         IEnumerable<string> entries;
         try { entries = Directory.EnumerateFileSystemEntries(_directory!, prefix + "*").ToList(); }
@@ -294,4 +307,10 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// <see cref="SidecarLockFiles.PauseObserver"/>, kb/Work PB3676). An <see cref="AsyncLocal{T}"/>: only the calling test's
     /// own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> BackoffObserver = new();
+
+    /// <summary>Test seam: when set, every <see cref="Look"/> first REPORTS the name of the holder file it excludes (null for a look
+    /// before any file of ours is published) and the action may throw, as a listing that fails mid-enumeration does, so a test
+    /// drives the post-publication look failing without a host that fails a directory listing on demand (kb/Work PB6548). An
+    /// <see cref="AsyncLocal{T}"/>: only the calling test's own flow observes.</summary>
+    internal static readonly AsyncLocal<Action<string?>?> ListingObserver = new();
 }

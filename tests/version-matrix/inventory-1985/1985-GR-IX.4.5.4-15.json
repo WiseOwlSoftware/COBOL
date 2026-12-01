@@ -1,6 +1,7 @@
 {
  "rule-id": "1985-GR-IX.4.5.4-15",
  "rule-digest": "70294bba6090",
+ "test-ref": "conformance:cases/IX.4.5@1985-READ-STATEMENT/g85_bf29_05",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
@@ -9,7 +10,7 @@
    "GR-14.9.30.4-21"
   ],
   "bridge": true,
-  "reason": "1985: the KEY phrase key of a random READ 'is established as the key of reference for this retrieval' and in dynamic mode serves later sequential READs until another is set. §2023:14.9.30.4 GR30 states the same; §2023:14.9.30.4 GR21 b) has a sequential READ use the last key of reference. record-key-name-1 is new syntax only.",
+  "reason": "1985: the KEY phrase key of a random READ 'is established as the key of reference for this retrieval' and in dynamic mode serves later sequential READs until another is set. §2023:14.9.30.4 GR30 states the same; §2023:14.9.30.4 GR21b has a sequential READ use the last key of reference. record-key-name-1 is new syntax only.",
   "source": "adjudicate-712/slice-07",
   "digests": {
    "GR-14.9.30.4-30": "f414a9331a35",

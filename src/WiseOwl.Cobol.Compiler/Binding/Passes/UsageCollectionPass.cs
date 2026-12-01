@@ -3,12 +3,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// PHASE-05 Step 5 (DESIGN-data-model §2.5 step 9): the single owner of the "which groups are referenced as a WHOLE
@@ -82,6 +82,7 @@ internal static class UsageCollectionPass
     {
         IAppends<DataItem> set = data.State.WholeGroupReferenced;
         IAppends<DataItem> channels = data.State.CharacterChannelItems;
+        IAppends<NumericStore> numericStores = data.State.NumericStores;
 
         // Boundary-copied program formals — a group formal crosses as its character image (§2023:14.2.3 GR8).
         foreach (var lf in data.Linkage.Formals)
@@ -110,7 +111,7 @@ internal static class UsageCollectionPass
             foreach (var g in extraFormalGroups)
                 if (g.IsGroup) set.Add(g);
 
-        var v = new Visitor(set, channels);
+        var v = new Visitor(set, channels, numericStores);
         foreach (var prog in programs)
             if (prog is not null)
                 foreach (var para in prog.Paragraphs)
@@ -123,7 +124,8 @@ internal static class UsageCollectionPass
     /// <see cref="BoundStatementTree.StatementChildren"/>. The per-leaf <c>Visit</c> collects ONLY the node's direct
     /// operands/conditions/init-actions — nested statements are the recursion's job, so containers whose only
     /// group-bearing content is nested statements have an empty <c>Visit</c>.</summary>
-    private sealed class Visitor(IAppends<DataItem> set, IAppends<DataItem> channels) : IBoundStatementVisitor<bool>
+    private sealed class Visitor(IAppends<DataItem> set, IAppends<DataItem> channels, IAppends<NumericStore> numericStores)
+        : IBoundStatementVisitor<bool>, IInitializeActionVisitor<bool>
     {
         public void Walk(BoundStatement s)
         {
@@ -142,6 +144,7 @@ internal static class UsageCollectionPass
             // receiver takes the sending CHARACTERS (kb/Work PB992). The node's own kind decides, per receiver.
             for (int i = 0; i < n.Targets.Count; i++)
                 if (n.Stores[i].Kind is MoveKind.GroupToElementary) Channel(n.Targets[i]);
+            SignStores(n);
             return false;
         }
         public bool Visit(BoundExceptionPerform n) => false;   // no direct data operands; imp-1..5 walked via StatementChildren
@@ -211,9 +214,9 @@ internal static class UsageCollectionPass
         public bool Visit(BoundKeyedStart n) { P(n.Operand); return false; }
         public bool Visit(BoundKeyedDeleteFile n) => false;
         public bool Visit(BoundReturn n) { P(n.RecordArea); return false; }
-        public bool Visit(BoundRelease n) { P(n.Record); return false; }   // RELEASE record FROM x ≡ MOVE x TO record (§2023:14.9.32 GR4) — the MOVE is a CHILD node now (PB348), so Visit(BoundMove) collects both sides
-        public bool Visit(BoundInitialize n) { foreach (var a in n.Actions) InitAct(a); return false; }
-        public bool Visit(BoundValidate n) { foreach (var e in n.Elements) Cond(e.FormatValid); return false; }
+        public bool Visit(BoundRelease n) { P(n.Record); return false; }   // RELEASE record FROM x ≡ MOVE x TO record (§2023:14.9.32.4 GR4) — the MOVE is a CHILD node now (PB348), so Visit(BoundMove) collects both sides
+        public bool Visit(BoundInitialize n) { foreach (var a in n.Actions) a.Accept(this); return false; }
+        public bool Visit(BoundValidate n) { foreach (var e in n.Elements()) Cond(e.FormatValid); return false; }
         public bool Visit(BoundCorresponding n)
         {
             // ONLY the whole-moved group-side pairs are whole-group operands; the two statement OPERANDS are
@@ -365,29 +368,40 @@ internal static class UsageCollectionPass
         public bool Visit(BoundAllocate n) => false;
         public bool Visit(BoundFree n) => false;
 
-        private void InitAct(InitializeAction a)
+        // ── the INITIALIZE expansion's steps, through the generated exhaustive action visitor (kb/Work PB6233) ──
+        public bool Visit(InitializeStore x) { P(x.Target); Op(x.Source); SignStores(x.Move); return false; }
+        public bool Visit(InitializeStoreValue x) { P(x.Target); return false; }
+        public bool Visit(InitializeSetNull x) { P(x.Target); return false; }
+        // §2023:14.9.20.4 GR4/GR6b's implicit SET — BOTH operands are data references (the receiver and
+        // identifier-2), so both are recorded.
+        public bool Visit(InitializeSetFrom x) { P(x.Target); P(x.Source); return false; }
+        // The loop's AllCount bound is deliberately NOT visited: this pass records WHOLE-GROUP image
+        // references, and an occurrence count is always an ELEMENTARY read (an OCCURS DEPENDING integer,
+        // a dynamic table's capacity register), which P() ignores by construction.
+        public bool Visit(InitializeLoop x) { foreach (var b in x.Body) b.Accept(this); return false; }
+        // Every arm of a Format-2 (table) VALUE select is a store into the SAME receiver at a different
+        // occurrence (ISO §2023:14.9.20.4 GR5c.1.c), so all of them are visited — the occurrence tests read only
+        // the enclosing loop variables, which are not data references at all.
+        public bool Visit(InitializeOccurrenceSelect x)
         {
-            switch (a)
-            {
-                case InitializeStore x: P(x.Target); Op(x.Source); break;
-                case InitializeStoreValue x: P(x.Target); break;
-                case InitializeSetNull x: P(x.Target); break;
-                // §2023:14.9.20.4 GR4/GR6b's implicit SET — BOTH operands are data references (the receiver and
-                // identifier-2), so both are recorded; only the receiver was, before the arm existed.
-                case InitializeSetFrom x: P(x.Target); P(x.Source); break;
-                // The loop's AllCount bound is deliberately NOT visited: this pass records WHOLE-GROUP image
-                // references, and an occurrence count is always an ELEMENTARY read (an OCCURS DEPENDING integer,
-                // a dynamic table's capacity register), which P() ignores by construction.
-                case InitializeLoop x: foreach (var b in x.Body) InitAct(b); break;
-                // Every arm of a Format-2 (table) VALUE select is a store into the SAME receiver at a different
-                // occurrence (ISO §2023:14.9.20.4 GR5c1c), so all of them are visited — the occurrence tests read only
-                // the enclosing loop variables, which are not data references at all.
-                case InitializeOccurrenceSelect x:
-                    foreach (var arm in x.Arms) InitAct(arm.Do);
-                    if (x.Otherwise is { } o) InitAct(o);
-                    break;
-                default: break;
-            }
+            foreach (var arm in x.Arms) arm.Do.Accept(this);
+            x.Otherwise?.Accept(this);
+            return false;
+        }
+        public bool Visit(InitializeErrorAction x) => false;   // no operand: the step fails loud at run time
+
+        /// <summary>Record each elementary numeric store of <paramref name="move"/> whose receiver is a SIGN HOLDER and whose
+        /// sender may be negative (<see cref="SendersSignStore"/>; kb/Work PB5852): the stores through the rules of the MOVE
+        /// statement that can place a negative sign over a zero result at 1985 and 2002 (§1985:VI.6.19.4 GR4b.1), the input
+        /// of <c>StorageFormPass</c>'s computed promotion. Every statement whose text stores by those rules is bound to a
+        /// <see cref="BoundMove"/> (the explicit MOVE, MOVE CORRESPONDING's pairs, READ and RETURN INTO, WRITE, REWRITE and
+        /// RELEASE FROM, INITIALIZE's REPLACING moves), so this one visit sees them all.</summary>
+        private void SignStores(BoundMove move)
+        {
+            for (int i = 0; i < move.Targets.Count; i++)
+                if (move.Stores[i] is { Kind: MoveKind.Convert, Sender: var sender } && move.Targets[i].DenotedItem is not null
+                    && SendersSignStore.IsSignHolder(move.Targets[i].Item) && SendersSignStore.SenderMayBeNegative(sender))
+                    numericStores.Add(new NumericStore(sender, move.Targets[i].Item));
         }
 
         private void Cond(BoundCondition? c)

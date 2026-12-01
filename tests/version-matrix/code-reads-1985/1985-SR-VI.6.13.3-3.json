@@ -1,0 +1,57 @@
+{
+ "rule-id": "1985-SR-VI.6.13.3-3",
+ "rule-digest": "d8079715d1cc",
+ "read": {
+  "pin": "8c46aa7c8f6382f8332db1227687bf386056688f",
+  "slice": "1985-fin-pb2338",
+  "sources": {
+   "reader": "b2c39fa705c170441fdc1cdc1b6c21a67fd75d5e38ad7a879446af685731dd5f",
+   "refuter": "28fa6114e1ee2cde79509228600dd4c1c2a9f2d8e8a21247d6f4d3e2d88bc52b"
+  },
+  "imported": {
+   "reader": "f1cdc111d9f73932cf8b93e617fc3f9346d891692bb651239e60e23ab7ce570e",
+   "refuter": "ac6e770e5c4a0449bd2073a36630b3131fd7952175d91ab85dcb9ab990d1f489"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.6.13.3-3",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 THROUGH and THRU must be the same word in an EVALUATE selection object: either spelling builds the same inclusive range object.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#valueRange; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateWhenItem; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindRangeObject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#ScreenRangeOperands; src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#Entries",
+  "edition-consulted": [],
+  "edition-search": "grep THRU|THROUGH in the grammar and the reserved-word table: one token pair, no edition arm; WhenPhraseBinder.cs#BindRangeObject reads the parse node, not the word",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "full: l1_evaluate_thru_through_equivalent writes both spellings",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_05bb8d55-c0a-8/runs/evpos-002/evpos.cob",
+    "printed": "R1 OK (WHEN 1 THRU 5 rejected, WHEN 6 THROUGH 9 selected), R10 OK (7 THRU 7 ALSO \"A\" THRU \"C\")",
+    "expected": "both spellings form the same inclusive range"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.13.3 SR3",
+    "check": "OK  §1985:VI.6.13.3 SR3  (║6.13.3 Syntax Rules║)  the text is in SR3"
+   }
+  ],
+  "notes": "Re-read after kb/Work PB2338: the range binder moved from EvaluateBinder to WhenPhraseBinder unchanged; the grammar's valueRange takes either token, and nothing downstream sees which was written.",
+  "seeded": false,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.6.13.3-3",
+  "refutation": "UPHELD",
+  "classes": "d",
+  "evidence": "rfthru-001 (exit 0): THROUGH in an ALSO set, after NOT, over a figurative LOW-VALUE and between arithmetic expressions (N - 1 THROUGH N + 1) behaves exactly as THRU in the same statement (T1, T2, T3 OK). 'OK  §1985:VI.6.13.3 SR3  (║6.13.3 Syntax Rules║)  the text is in SR3'",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

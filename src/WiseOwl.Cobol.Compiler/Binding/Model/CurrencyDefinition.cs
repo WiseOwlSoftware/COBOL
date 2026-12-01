@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// What one currency PICTURE SYMBOL of a source unit stands for (ISO §2023:12.3.7.3, the CURRENCY SIGN clause): the
@@ -24,11 +24,20 @@ public readonly record struct CurrencyDefinition(string Text, LiteralClass Liter
     /// <summary>The currency symbol <c>$</c> as SR25's implied clause defines it: the string "$", alphanumeric.</summary>
     public static CurrencyDefinition ImpliedDollar { get; } = new("$", LiteralClass.Alphanumeric);
 
+    /// <summary>The currency symbol <c>$</c> where no clause implies it (COBOL-2002; <c>DialectBehavior.ImpliedDollarCurrencyClause</c>): the
+    /// default currency sign, whose string "$" has no literal-7 and so no class for SR28 to ask (§2002:12.2.6.2 SR24 speaks only of a literal-7
+    /// that is written). <see cref="LiteralClass"/> is the class its string is stored in and is never read as a rule's input.</summary>
+    public static CurrencyDefinition DefaultDollar { get; } = new("$", LiteralClass.Alphanumeric) { IsDefaultSign = true };
+
+    /// <summary>True for <see cref="DefaultDollar"/>: a symbol no CURRENCY SIGN clause defined, so no literal-7 whose class
+    /// §2002:12.2.6.2 SR24 could confine to one usage (kb/Work PB5614).</summary>
+    public bool IsDefaultSign { get; init; }
+
     /// <summary>True when the clause that named this PICTURE SYMBOL was REFUSED for its currency string (literal-7
     /// broke SR18, SR23 a) or SR23 b)), so the string and its class are unknown (kb/Work PB1920). The symbol stays a
     /// currency symbol — a PICTURE that writes it is the program the user meant, and reading it as an invalid PICTURE
     /// character (COBOL0808 / COBOL0819) would bury the clause's one diagnostic under a cascade — but no rule that
-    /// reads the string or the class (SR21, SR28, §2023:15.68.3 r3) is asked of it.</summary>
+    /// reads the string or the class (SR21, SR28, §2023:15.68.3 AR3) is asked of it.</summary>
     public bool ClauseRefused { get; init; }
 
     /// <summary>The placeholder a refused clause registers for <paramref name="symbol"/>: the symbol as its own

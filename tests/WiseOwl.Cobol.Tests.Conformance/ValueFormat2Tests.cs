@@ -299,7 +299,7 @@ public sealed class ValueFormat2Tests
     }
 
     /// <summary>A TYPE reference assumes the template's description (ISO §2023:13.18.57.4 GR1), and the VALUE clause is
-    /// in neither that GR's nor §2023:13.18.49 GR1's exclusion list — in EITHER of its two formats. The clone used to
+    /// in neither that GR's nor §2023:13.18.49.4 GR1's exclusion list — in EITHER of its two formats. The clone used to
     /// copy only <c>RawValue</c>, so a template member's table VALUE was dropped silently and every occurrence
     /// came back VALUE-less (kb/Work PB505's sibling sweep).</summary>
     [Fact]
@@ -344,7 +344,7 @@ public sealed class ValueFormat2Tests
     /// <c>PIC 9(4) COMP VALUE "0012"</c> was COBOL1657 while
     /// <c>PIC 9(4) COMP OCCURS 2 VALUE "0012" FROM (1) TO (2)</c> compiled CLEAN at strict 2023 and seeded zeros.
     /// <para>This compares the two lanes' VERDICTS rather than asserting one code, which is the point: a rule added
-    /// to the funnel (<c>DataBinder.ScreenValueLiteral</c>) reaches both formats by construction, and a future rule
+    /// to the funnel (<c>ValueLiteralScreen.ScreenValueLiteral</c>) reaches both formats by construction, and a future rule
     /// wired into only one of them reds HERE without anyone having to remember to extend a list. Both the strict
     /// and the --permissive axis are compared — the permissive REWRITE (a class-mismatched literal stored as the
     /// number) has to reach the emitter's per-occurrence override exactly as it reaches item.RawValue.</para></summary>
@@ -410,7 +410,7 @@ public sealed class ValueFormat2Tests
     }
 
     /// <summary>⛔ THE FORMAT 2 VALUE ON THE CHARACTER-IMAGE STORAGE LANE (kb/Work PB208 half 2), in the fast gate;
-    /// the byte-level pin is <c>conformance:cases/13.18.63-VALUE/pb208_table_value_image_seed</c>. GroupImageCodec.ImageInitOf —
+    /// the byte-level pin is <c>conformance:cases/13.18.63-VALUE/pb208_table_value_image_seed</c>. ImageInitializer.ImageInitOf —
     /// THE seeder for every image-stored backing since the PB164 consolidation — read only <c>item.RawValue</c>,
     /// which is null for a table VALUE, and its <c>StrRepeat(one, Occurs)</c> then seeded every occurrence with the
     /// VALUE-LESS default, DISCARDING the table VALUE. The REDEFINES alias is what puts B on that lane

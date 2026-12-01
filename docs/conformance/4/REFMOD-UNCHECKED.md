@@ -9,13 +9,15 @@ order: 19
 > run unit ends, §2023:14.6.13.1.3 5)/7)). With checking NOT enabled the standard names no outcome for the violated
 > `shall`, so the owner's standing rule of 2026-07-28 decides — lenient wherever the standard names the outcome,
 > LOUD ABORT wherever it names none — and WiseOwl COBOL **terminates the run unit with a runtime error**
-> ("abnormal run-unit termination: EC-BOUND-REF-MOD (fatal): reference modification (1:10) out of range for a
-> 5-position item", exit 1): it never clamps the slice or pads it with spaces, because a reference modification that
+> ("abnormal run-unit termination: reference modification (1:10) out of range for a 5-position item (ISO §2023:8.4.3.3.4
+> GR5); checking for EC-BOUND-REF-MOD is not enabled, so no exception condition is raised and the run unit is terminated",
+> exit 1; the stop is a `CobolImplementorFatalException`, so an enclosing or activating element that DOES enable
+> EC-BOUND-REF-MOD never sees a condition that no element raised, §2023:14.6.13.1.1; kb/Work PB6298): it never clamps the slice or pads it with spaces, because a reference modification that
 > addresses positions no item owns has no result to return (GnuCOBOL, IBM and Micro Focus addressed the storage that
 > follows the item, for which there is no memory-safe behaviour to follow; before this determination the read
 > padded with spaces and the write clamped, so `DISPLAY CX(1:77777777777)` ended with "Out of memory."). The test is
 > ONE predicate for the read and the write (`CobolString.RefModOutOfRange`, through `CobolString.RefMod` and
-> `CobolString.SpliceInto`), it also covers a non-integer position (§2023:8.4.3.3.4 5) c), which is the same
+> `CobolString.SpliceInto`), it also covers a non-integer position (§2023:8.4.3.3.4 GR5c, which is the same
 > violation), and a LITERAL violation against a fixed-size item is refused at compile time before it can run (A.1 item 69).
 > Slices the COMPILER chooses — a REDEFINES view, an occurs-depending group's current extent, an INVOKE/CALL
 > boundary prefix, the current record of a READ … INTO — are not reference modifications the program wrote, go through

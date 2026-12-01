@@ -5,7 +5,8 @@ The unattended orchestrator loop: one fresh headless `claude -p` session per bou
 
 .DESCRIPTION
 Design: docs/rearchitecture/DESIGN-orchestrator-loop.md (kb/Work PB1981). Each iteration, in this order:
-  1. single instance (orchestrate.lock holds the PID; a dead PID's lock is stale and taken over)
+  1. single instance (orchestrate.lock holds the PID; a lock whose PID is gone, or was reused by a process that started
+     after the lock, is stale and taken over: LoopLock.psm1, kb/Work PB6564)
   2. STOP file in the coordination directory (or the owner's global scratch\STOP) ends the loop; during a unit it winds
      the unit down gracefully first (STOP-UNIT plus the LOOP's own fleet stop scratch\STOP-loop, so nothing is lost and
      no other session's agents are stopped; kb/Work PB2483), see stop.ps1
@@ -33,7 +34,7 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md (kb/Work PB1981). Each i
      (`review_lane.py tick`, kb/Work PB3608): one read-only reviewer per branch WAITING FOR REVIEW and one finisher per
      CONFLICT stop, each its own headless session, at most -ReviewAgents at once, charged to the budget; and the PROGRESS line every -ProgressSeconds (progress.py, in
      the background: groups running, done and reviewed, landings, the oldest waiting item; each new stall posted once
-     to the operator's mailbox), and past -UnitSoftMinutes the unit gets STOP-UNIT as at the context soft cap (the
+     to the mailbox of the lane that dispatched its group), and past -UnitSoftMinutes the unit gets STOP-UNIT as at the context soft cap (the
      owner's hand-off at about 60 minutes; kb/Work PB3638)
   7. validate handoff.json against handoff.schema.json
   8. append one line to units.jsonl
@@ -83,6 +84,8 @@ param(
     # The Claude account's config dir (default: account.py's resolution of CLAUDE_CONFIG_DIR, i.e. this process's account).
     [string]$ConfigDir = '',
     [int]$FastFailSeconds = 120,
+    # How long an idle choice waits before choosing again (the campaign-only steer with no ready note, kb/Work PB6570).
+    [int]$IdleSeconds = 600,
     [int]$IdleCloseSeconds = 20,
     [int]$CheckpointSeconds = 300,
     # THE LANDING LANE (kb/Work PB3103, PB3639; design section 4.9): for as long as the supervisor lives, `land_lane.py
@@ -121,6 +124,7 @@ $LoadedHead = [string](& git -C $RepoDir rev-parse HEAD 2>$null)
 if ($LASTEXITCODE -ne 0) { $LoadedHead = '' }
 
 $Here = $PSScriptRoot
+Import-Module (Join-Path $Here 'LoopLock.psm1') -Force
 $Schema = Join-Path $Here 'handoff.schema.json'
 $UnitModel = @{ wave = 'opus'; campaign = 'opus'; enqueue = 'opus'; resume = 'opus' }
 # A `campaign` unit is a `wave` unit whose plan_wave.py call carries --cluster: one prompt file, one placeholder.
@@ -140,6 +144,8 @@ $Handoff = Join-Path $CoordDir 'handoff.json'
 $LastHandoff = Join-Path $CoordDir 'handoff.last.json'
 # The operator's steer (steer.ps1, kb/Work PB2596; design section 4.8): wins the next choice, consumed when its unit starts.
 $OperatorHandoff = Join-Path $CoordDir 'handoff.operator.json'
+# The operator's campaign-only steer (steer.ps1 -CampaignOnly; next_unit.py CAMPAIGN_ONLY reads it at every choice, kb/Work PB6570).
+$CampaignOnly = Join-Path $CoordDir 'campaign-only.json'
 $Steer = Join-Path $Here 'steer.ps1'
 $UnitsLog = Join-Path $CoordDir 'units.jsonl'
 $Questions = Join-Path $CoordDir 'OWNER-QUESTIONS.md'
@@ -156,11 +162,11 @@ function Take-Lock {
         } catch [System.IO.IOException] {
             $held = $null
             try { $held = Get-Content $Lock -Raw | ConvertFrom-Json } catch { }
-            if ($held -and $held.pid -and (Get-Process -Id $held.pid -ErrorAction SilentlyContinue)) {
+            if ($held -and (Test-LoopLockHeld $held)) {
                 Say "another orchestrator is running (PID $($held.pid), since $($held.started_at)); refusing to start"
                 return $false
             }
-            Say "stale lock (PID $($held.pid) is gone): taking it over"
+            Say "stale lock (PID $($held.pid) is gone, or now names a process that started after the lock): taking it over"
             Remove-Item $Lock -Force -ErrorAction SilentlyContinue
         }
     }
@@ -242,7 +248,7 @@ function Start-PyBackground([string[]]$ArgList) {
 # THE PROGRESS LINE (kb/Work PB3638 defect 3; design section 4.3). The owner, 2026-10-24: "It's stupid to have work
 # running with no updates or progress for multiple hours." progress.py reads the dispatch ledger, the reports and the
 # landing records (no git, no GitHub), prints one PROGRESS line and a STALL line per item that stopped moving (kb/Work PB4944; an item past its size limit is only counted), and
-# posts each new stall once to the operator's mailbox (--post: the unit's log is the message's ref), and records each running
+# posts each new stall once to the mailbox of the lane that dispatched its group (--post: the unit's log is the message's ref), and records each running
 # group's run time in group_sizes.py's history, the planner's measure of a campaign's pace (--record). Background, one at
 # a time, never fatal, as the lane tick.
 $script:ProgressTick = $null
@@ -760,7 +766,7 @@ try {
             foreach ($lead in @($Clusters)) {
                 if ($campaigns.PSObject.Properties[$lead] -and $campaigns.$lead -eq 'landed') {
                     [void]$Clusters.Remove($lead)
-                    Say "campaign ${lead}: every note is landed or retired; the campaign lane ends$(if ($Clusters.Count) { " (campaigns $($Clusters -join ', ') go on)" } else { ' and the fix lane continues' })"
+                    Say "campaign ${lead}: every note is landed or retired; the campaign lane ends$(if ($Clusters.Count) { " (campaigns $($Clusters -join ', ') go on)" } elseif (Test-Path $CampaignOnly) { ' and the loop idles: the campaign-only steer keeps the fix lane frozen (steer.ps1 -EndCampaignOnly ends it)' } else { ' and the fix lane continues' })"
                 }
             }
             foreach ($s in @($choice.starved | Where-Object { $_ })) {
@@ -774,6 +780,21 @@ try {
             $choice = [pscustomobject]@{ unit = 'wave'; operator = [bool]($choice.PSObject.Properties['operator'] -and $choice.operator)
                 reason = "a campaign was named but no campaign lane runs$(if ($UnitCluster) { " for $UnitCluster" }) (no -Cluster, or its cluster landed): $($choice.reason)" }
             $UnitCluster = ''
+            if (Test-Path $CampaignOnly) {
+                # kb/Work PB6570 review R1-1: the campaign-only steer froze the fix lane, so the rewrite never becomes a fix-lane
+                # wave; the loop idles and says how to clear the pending steer.
+                $choice = [pscustomobject]@{ unit = 'idle'
+                    reason = "a campaign was named but no campaign lane runs, and the campaign-only steer froze the fix lane: withdraw the steer (steer.ps1 -Withdraw) or end campaign only (steer.ps1 -EndCampaignOnly)" }
+            }
+        }
+        if ($choice.unit -eq 'idle') {
+            # The operator's campaign-only steer (kb/Work PB6570, steer.ps1 -CampaignOnly): no campaign note is ready and the
+            # fix lane is frozen, so no unit starts. The landing and review lanes tick through the wait (Wait-Until), so the
+            # branches that will make a note ready keep moving; the next choice reads the register again.
+            Say "idle: $($choice.reason); choosing again in $IdleSeconds s"
+            if ($DryRun) { break }
+            if (-not (Wait-Until ((Get-Date).AddSeconds($IdleSeconds)))) { Say 'STOP while idle'; break }
+            continue
         }
         if ($choice.unit -eq 'owner-question') {
             $q = Get-Content $LastHandoff -Raw | ConvertFrom-Json
@@ -873,14 +894,14 @@ try {
                 # $ls is read on origin/main, fetched (kb/Work PB2987); when it says the checkout is behind, the
                 # publisher fast-forwards it before rendering, and mark-published refuses until then.
                 Say "LEDGER PUBLISH OWED ($ls): render with gen_ledger.py (it writes $CoordDir\ledger.html and prints this account's artifact URL), publish it there, then ledger_state.py mark-published (--url the first time an account publishes)"
-                # The attended operator session is woken by its mailbox, not by this log (kb/Work PB2482): one open
+                # The attended session of the account running the loop is woken by its mailbox (send --to account, kb/Work PB6094), not by this log (kb/Work PB2482): one open
                 # `publish` message per stamp (--unless-pending), pointing at this unit's log.
                 $stampOwed = ($ls -split ' ')[1]
-                try { [void](Invoke-Py @((Join-Path $Here 'mailbox.py'), '--coord', $CoordDir, 'send', '--to', 'operator', '--from', 'loop',
+                try { [void](Invoke-Py @((Join-Path $Here 'mailbox.py'), '--coord', $CoordDir, 'send', '--to', 'account', '--from', 'loop',
                     '--kind', 'publish', '--subject', "Ledger publish owed at $stampOwed ($($Account.name))",
                     '--body', "The supervisor found the ledger publish owed after unit '$($choice.unit)': $ls. Render with gen_ledger.py, publish to this account's artifact, then ledger_state.py mark-published.",
                     '--ref', "$logBase.jsonl", '--session', "orchestrate.ps1 pid $PID", '--unless-pending')) }
-                catch { Say "publish message not posted to the operator's mailbox (the loop continues): $_" }
+                catch { Say "publish message not posted to this account's mailbox (the loop continues): $_" }
             }
         } catch { Say "ledger state not read (the loop continues): $_" }
 

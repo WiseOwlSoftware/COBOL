@@ -69,7 +69,7 @@ public static class CobolSort
     /// the implicit <see cref="Release(string, string, int, int, int, RecordExtents?)"/>, <see cref="Sort"/>,
     /// <see cref="Merge"/> and the implicit <see cref="Return"/> — run their bodies under this exception FILTER, which
     /// sets <see cref="CobolFatalException.RaisedBySortMerge"/> and declines the catch, so the condition unwinds with its
-    /// stack intact. ISO §2023:14.6.13.1.3 2) ("If the executed statement is a MERGE or SORT statement, then the rules for
+    /// stack intact. ISO §2023:14.6.13.1.3 GR2) ("If the executed statement is a MERGE or SORT statement, then the rules for
     /// those statements apply") keys on the statement that EXECUTED, and only this code knows it: an EC-SORT-MERGE-*
     /// condition, but equally an EC-LOCALE-* condition a locale-collated key raises while the sequence phase compares
     /// records. The RELEASE and RETURN statements' OWN tests are deliberately not marked — the executed statement there
@@ -92,13 +92,13 @@ public static class CobolSort
 
     private static SortStore Get(string name) => Stores.Get(name);
 
-    /// <summary>Begin a SORT/MERGE statement on <paramref name="name"/>: a fresh, empty store (ISO §2023:14.9.40 GR9a — the
+    /// <summary>Begin a SORT/MERGE statement on <paramref name="name"/>: a fresh, empty store (ISO §2023:14.9.40.4 GR9a — the
     /// release phase starts; re-executing a SORT on the same SD reuses the connector with a clean store), ordered by
     /// <paramref name="keys"/> — the compile-time key descriptors (§2023:14.9.40.3 SR6e), given here rather than to the
     /// sequence phase because the store orders a run whenever the release phase fills its memory limit (kb/Work
     /// PB3339) — and by the statement's TWO GR5-resolved COLLATING SEQUENCES (the statement's own
     /// alphabet-name-1 / alphabet-name-2, else the program collating sequences, else null = native): each is
-    /// SNAPSHOTTED here, at statement start (ISO §2023:14.6.6 r5 — "A locale switch during execution of a SORT or MERGE
+    /// SNAPSHOTTED here, at statement start (ISO §2023:14.6.6 GR5 — "A locale switch during execution of a SORT or MERGE
     /// statement has no effect on the processing of that SORT or MERGE statement" — a SET LOCALE in an INPUT
     /// PROCEDURE must not move the sequence the sort phase uses), and <see cref="Sort"/> / <see cref="Merge"/> use
     /// the snapshots. §2023:14.9.40.4 GR5 determines the two SEPARATELY: <paramref name="collation"/> applies to key
@@ -133,6 +133,7 @@ public static class CobolSort
                 + "output procedure of an executing SORT/MERGE statement (ISO §2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8)");
         var f = Get(name);
         f.Begin(new SortWork(Stores.Memory, keys, collation?.Snapshot(), national?.Snapshot()));
+        f.LastReturnedImage = "";
         f.LastReturnedLength = 0;
         f.LastReturnedExtents = null;
         f.LastReturnedSlots = null;
@@ -155,7 +156,7 @@ public static class CobolSort
     /// format 1 SORT statement is active does not complete normally, the SORT statement is terminated." The generated
     /// <c>__RunUse</c> of every EC-model element hands every DECLARATIVE's action here, with its own declarative scope
     /// (<paramref name="useScope"/>), once the declarative has finished. When the action is a completion that is not
-    /// normal (<see cref="DispatchResult.CompletedNotNormally"/>: a RESUME, or a fall-off §2023:14.6.13.1.2 1) marks) and a
+    /// normal (<see cref="DispatchResult.CompletedNotNormally"/>: a RESUME, or a fall-off §2023:14.6.13.1.2 GR1 marks) and a
     /// format 1 SORT is active in the run unit (<see cref="RegisterFormat1Sort"/>), the SORT is terminated:
     /// <see cref="SortTerminationSignal"/> unwinds to the statement's landing, whatever invoked the procedure — an
     /// implicit USING/GIVING transfer, a statement of the input or output procedure, a statement of a program CALLed or a
@@ -177,7 +178,7 @@ public static class CobolSort
     }
 
     /// <summary>⛔ §2023:14.9.40.4 GR17 FOR A USE PROCEDURE THAT ENDS IN EXIT PROGRAM OR GOBACK (kb/Work PB1177) — a
-    /// completion that is not normal (§2023:14.6.13.1.2 1)) that leaves the declarative by its own signal, so
+    /// completion that is not normal (§2023:14.6.13.1.2 GR1) that leaves the declarative by its own signal, so
     /// <see cref="AfterUseProcedure"/> never sees it. The generated <c>__RunUse</c> asks this as a declining exception
     /// FILTER on the element's return signal, with its declarative scope (<paramref name="useScope"/>); always false.
     /// When the active format 1 SORT is the element's OWN (its registered scope), the return leaves the SORT statement
@@ -211,17 +212,17 @@ public static class CobolSort
     /// is set to exist." The test precedes the release, so a raise leaves the record unreleased; with checking off
     /// nothing is raised (§2023:14.6.13.1.1) and the record is released as GR2 describes — a store with no executing
     /// SORT is discarded by the next <see cref="Init(string, Key[], CobolCollation?, CobolCollation?)"/>. The implicit
-    /// USING transfer (§2023:14.9.40.4 GR12 b) is not a RELEASE statement and uses <see cref="Release"/> (kb/Work PB349).
+    /// USING transfer (§2023:14.9.40.4 GR12b) is not a RELEASE statement and uses <see cref="Release"/> (kb/Work PB349).
     /// <para>Two more tests precede the release (kb/Work PB1036). <b>EC-SORT-MERGE-ACTIVE</b>: a RELEASE within
     /// the range of any executing output procedure (§2023:14.9.40.4 GR13, §2023:14.9.24.4 GR8). ⚠ DETERMINATION: the same
     /// RELEASE also fails GR1, and §2023:14.6.13.1.1 leaves which one is set to exist undefined ("if more than one
     /// exception is detected during the execution of a statement, the one that is set to exist is undefined");
     /// -ACTIVE, the rule written for exactly this range, is tested first, and GR1's general "any other time" only
     /// when -ACTIVE is not raised (docs/CONFORMANCE.md §3 D-SMA). <b>EC-SORT-MERGE-RELEASE</b>: the record's
-    /// size — <paramref name="size"/>, the §2023:13.18.43.4 GR13 a) DEPENDING ON value, else the image's own length
+    /// size — <paramref name="size"/>, the §2023:13.18.43.4 GR13a DEPENDING ON value, else the image's own length
     /// (GR13 b)/c)) — outside <paramref name="min"/>..<paramref name="max"/>: "If a RELEASE statement is being
     /// executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the RELEASE
-    /// statement is unsuccessful" (§2023:13.18.43.4 GR14 b) / GR19 b)), so a raise releases nothing. The record is
+    /// statement is unsuccessful" (§2023:13.18.43.4 GR14b / GR19 b)), so a raise releases nothing. The record is
     /// sliced to <paramref name="size"/> HERE, after the test, never by an emitted reference modification — a
     /// DEPENDING ON value past the record area would otherwise raise EC-BOUND-REF-MOD, a condition no rule of the
     /// RELEASE names. With checking off, <paramref name="rangeFailsStatement"/> decides (kb/Work PB5124): when it
@@ -273,7 +274,7 @@ public static class CobolSort
         return true;
     }
 
-    /// <summary>The record area image at the §2023:13.18.43.4 GR13 a) length <paramref name="size"/> — the lenient
+    /// <summary>The record area image at the §2023:13.18.43.4 GR13a length <paramref name="size"/> — the lenient
     /// reference modification <c>(1:size)</c> this slicing replaced, kept byte-identical for checking off: a
     /// negative size is the whole area, zero is the zero-length record, and a size past the area space-extends.</summary>
     private static string Released(string image, int size) =>
@@ -316,7 +317,7 @@ public static class CobolSort
     }
 
     /// <summary>Mark the start of the next USING stream (MERGE only): records released after this call belong to
-    /// the next file-name-2/-3 in statement order — the tie-break order ISO §2023:14.9.24 GR4 prescribes.</summary>
+    /// the next file-name-2/-3 in statement order — the tie-break order ISO §2023:14.9.24.4 GR4 prescribes.</summary>
     public static void NextInput(string name) => Get(name).Work.NextStream();
 
     /// <summary>⛔ THE SHORT-RECORD FILL OF A SORT/MERGE TRANSFER (§2023:14.9.40.4 GR7 / GR16, §2023:14.9.24.4 GR2 / GR13; kb/Work
@@ -329,16 +330,16 @@ public static class CobolSort
     public static string FillTo(string image, int width, bool national, RecordExtents? extents = null) =>
         extents?.Layout is not null ? image : RecordFill.Fit(image, width, national);
 
-    /// <summary>RELEASE one record image at its released length (ISO §2023:14.9.32 GR2; §2023:14.9.40 GR12b for the implicit
+    /// <summary>RELEASE one record image at its released length (ISO §2023:14.9.32.4 GR2; §2023:14.9.40.4 GR12b for the implicit
     /// USING release) — the RELEASE STATEMENT's §2023:14.9.32.4 GR1 test lives in <see cref="ReleaseStatement"/>, and
-    /// this implicit release is not a RELEASE statement. Its one test is the size rule of §2023:14.9.40.4 GR12 b) /
-    /// §2023:14.9.24.4 GR7 b) (kb/Work PB1036): "If the size of the record read from the file referenced by file-name-2
+    /// this implicit release is not a RELEASE statement. Its one test is the size rule of §2023:14.9.40.4 GR12b /
+    /// §2023:14.9.24.4 GR7b (kb/Work PB1036): "If the size of the record read from the file referenced by file-name-2
     /// is larger than the largest record allowed in the file description entry for file-name-1, the
     /// EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the SORT statement is
     /// terminated", and the smaller-than-smallest twin when file-name-1 has variable-length records — so the
     /// caller passes <paramref name="min"/> 0 for a fixed-length sort-merge file. <paramref name="readSize"/> is
     /// the size the record had when it was READ, not the image's length after the fixed-length fit. A raise
-    /// releases nothing and the SORT/MERGE statement's guard terminates the statement (§2023:14.6.13.1.3 2)); with
+    /// releases nothing and the SORT/MERGE statement's guard terminates the statement (§2023:14.6.13.1.3 GR2); with
     /// checking off the store accepts the record as the transfer shaped it. <paramref name="extents"/> is the
     /// record's EXTENT TABLE when a variable-length group record is released (D-FRA (v); kb/Work PB1053). <paramref name="slots"/> are the
     /// managed-slot values of a record that holds a pointer or message tag (<see cref="ReleaseStatement"/>; kb/Work PB4838): the
@@ -374,7 +375,7 @@ public static class CobolSort
         FileConnector.AssociationFailure(assign, dynamic: true, out _) is null;
 
     /// <summary>The EC-SORT-MERGE-FILE-OPEN test for one USING or GIVING file (kb/Work PB1036), rendered where the
-    /// rule places it: SORT at the start of the phase that processes the file — §2023:14.9.40.4 GR9 a) "If the file
+    /// rule places it: SORT at the start of the phase that processes the file — §2023:14.9.40.4 GR9a "If the file
     /// referenced by file-name-2 is in an open mode when this phase commences" and its GR9 c) twin for
     /// file-name-3 — and MERGE for every USING and GIVING file "at the start of execution of the MERGE
     /// statement" (§2023:14.9.24.4 GR7 / GR12). The test precedes the implicit OPEN, so a raise leaves the program's
@@ -393,7 +394,7 @@ public static class CobolSort
                 + $"({mode}) (ISO §2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7 / GR12)");
     }
 
-    /// <summary>The sequence phase (ISO §2023:14.9.40 GR9b): a STABLE key sort (<see cref="SortWork.Sequence"/> — in memory
+    /// <summary>The sequence phase (ISO §2023:14.9.40.4 GR9b): a STABLE key sort (<see cref="SortWork.Sequence"/> — in memory
     /// when the records fit, else the merge of the sorted runs the release phase wrote; kb/Work PB3339). Stability
     /// realizes GR3's DUPLICATES IN ORDER (equal keys keep USING-file / RELEASE order); without the phrase the relative
     /// order is undefined (GR4), so the stable result is conformant there too — <paramref name="duplicatesInOrder"/> is
@@ -412,7 +413,7 @@ public static class CobolSort
         f.Work.Sequence();
     }
 
-    /// <summary>The merge operation (ISO §2023:14.9.24 GR1): a k-way merge of the pre-sorted USING streams. Equal keys
+    /// <summary>The merge operation (ISO §2023:14.9.24.4 GR1): a k-way merge of the pre-sorted USING streams. Equal keys
     /// take the record from the EARLIEST stream first, and within one stream the records keep their file order —
     /// exactly GR4a/GR4b (<see cref="SortWork"/>: from memory when the streams fit, else from their runs).
     /// <para>EC-SORT-MERGE-SEQUENCE (kb/Work PB1036): §2023:14.9.24.4 GR6 — "If the records in the file referenced by
@@ -421,8 +422,10 @@ public static class CobolSort
     /// set to exist, all files associated with the MERGE statement are closed, and the results of the merge
     /// operation are undefined." Each stream is checked as its records arrive, against the SAME key comparison the
     /// merge uses, so "ordered" means exactly what the merge assumes; the raise is here, before the merge, for the
-    /// first stream in statement order that is out of order. Every USING file was closed by its implicit CLOSE before
-    /// this phase and no GIVING file is opened until after it, so "all files … are closed" already holds. With checking
+    /// first stream in statement order that is out of order. Without an output procedure every USING file was closed by its
+    /// implicit CLOSE before this phase and no GIVING file is opened until after it, so "all files … are closed" already
+    /// holds; with one, §2023:14.9.24.4 GR7c defers that CLOSE past the procedure and the emitted statement closes the
+    /// still-open USING files as this raise unwinds (<c>SortEmitter.EmitMerge</c>, kb/Work PB5763). With checking
     /// off the check is skipped and the merge yields a deterministic stream-merge order, conformant within
     /// "undefined".</para></summary>
     public static void Merge(string name)
@@ -441,7 +444,7 @@ public static class CobolSort
         f.Work.Sequence();
     }
 
-    /// <summary>RETURN the next record in key order (ISO §2023:14.9.34 GR3): <see langword="true"/> with the record's
+    /// <summary>RETURN the next record in key order (ISO §2023:14.9.34.4 GR3): <see langword="true"/> with the record's
     /// image at its own length, or <see langword="false"/> at end — the UNCHECKED primitive the implicit GIVING
     /// transfer uses; the RETURN statement's GR1 / GR3 tests live in <see cref="ReturnStatement"/>. A post-end
     /// call deterministically reports at-end again (a conformant refinement of GR3's "undefined"). Reading the merge of
@@ -456,12 +459,14 @@ public static class CobolSort
         if (!got)
         {
             image = "";
+            f.LastReturnedImage = "";
             f.LastReturnedLength = 0;
             f.LastReturnedExtents = null;
             f.LastReturnedSlots = null;
             return false;   // at end — the record area's content is undefined (GR3); the caller leaves it as-is
         }
         image = returned.Image;
+        f.LastReturnedImage = image;
         f.LastReturnedLength = image.Length;
         f.LastReturnedExtents = returned.Extents;
         f.LastReturnedSlots = f.Work.CarriedAt(returned.Carried);
@@ -469,8 +474,12 @@ public static class CobolSort
     }
 
     /// <summary>The length of the most recently RETURNed record — the value a varying SD's RECORD VARYING
-    /// DEPENDING ON item receives (ISO §2023:13.18.43 GR15: each returned record restores its own length).</summary>
+    /// DEPENDING ON item receives (ISO §2023:13.18.43.4 GR15: each returned record restores its own length).</summary>
     public static int LastReturnedLength(string name) => Get(name).LastReturnedLength;
+
+    /// <summary>The most recently RETURNed record's image at its own length (kb/Work PB5785) — the current record a RETURN … INTO
+    /// sends when the SD's RECORD clause sizes the record larger than every record description (§2023:13.18.43.4 GR6/GR7, GR16).</summary>
+    public static string LastReturnedImage(string name) => Get(name).LastReturnedImage;
 
     /// <summary>The EXTENT TABLE the most recently RETURNed record was released with (docs/CONFORMANCE.md §3 D-FRA
     /// (v); kb/Work PB1053) — what an out-of-line variable-length group record decomposes it by, and what the
@@ -483,7 +492,7 @@ public static class CobolSort
     public static object?[]? LastReturnedSlots(string name) => Get(name).LastReturnedSlots;
 
     /// <summary>Rewind the return phase to the first record — emitted before EACH GIVING file's write-out, so
-    /// every file-name-3/-4 receives the FULL sorted/merged result (ISO §2023:14.9.40 GR15 / §2023:14.9.24 GR12).</summary>
+    /// every file-name-3/-4 receives the FULL sorted/merged result (ISO §2023:14.9.40.4 GR15 / §2023:14.9.24.4 GR12).</summary>
     public static void Rewind(string name) => Get(name).Work.Rewind();
 
     /// <summary>End the SORT/MERGE statement: drop the store, closing (and so deleting) every temporary run file it

@@ -84,25 +84,31 @@ public static class RuntimeConfig
         new(CldrLocaleLoader.EnvDirectory, "collation",
             "a directory of site CLDR collation files (<locale>.xml LDML or the documented <locale>.json mirror), searched before Collation/CLDR/ beside the application and the embedded CLDR pack",
             "a directory path; unset = no site directory",
-            typeof(CldrLocaleLoader), "Collation/CLDR/CldrLocaleLoader.cs"),
+            typeof(CldrLocaleLoader), "Collation/Cldr/CldrLocaleLoader.cs"),
         new(CacheConfig.SizeVariable, "collation",
             "the collation key cache per collator: disabled, or its maximum number of keys",
-            "off | 0 | false = disabled; a positive integer = max entries; unset or anything else = the default (8192)",
+            "off | 0 | false = disabled; a positive integer = max entries; unset or blank = the default (8192); any other value stops the run (kb/Work PB5918)",
             typeof(CacheConfig), "Collation/Cache/CacheConfig.cs"),
         new(CacheConfig.EvictionVariable, "collation",
             "the key cache's eviction strategy",
-            "lru (default) = least recently used; fifo | size = oldest first; unset or anything else = the default",
+            "lru (default) = least recently used; fifo | size = oldest first; unset or blank = the default; any other value stops the run (kb/Work PB5918)",
             typeof(CacheConfig), "Collation/Cache/CacheConfig.cs"),
         new(CollationRuntime.WarmupVariable, "collation",
-            "decode the collation, grapheme and CLDR tables and resolve the default locale EAGERLY when the first run unit is created (CollationRuntime.Warmup) instead of lazily on first use",
-            "any value except 0 | false | off | no = warm up; unset = lazy",
-            typeof(CollationRuntime), "Collation/CollationRuntime.cs"),
+            "decode the collation, grapheme and CLDR tables and resolve the default locale EAGERLY at the first run-unit activation boundary (CollationRuntime.Warmup) instead of lazily on first use",
+            "ON | 1 | TRUE | YES (case-insensitive) = warm up; OFF | 0 | FALSE | NO, unset or blank = lazy; any other value stops the run (kb/Work PB5918)",
+            typeof(CollationRuntime), "Control/CollationRuntime.cs"),
 
         // ── clock (IO/Clock.cs — the run unit's clock seam) ──
         new(SystemClock.PinVariable, "clock",
             "pin the run unit's clock (every ACCEPT temporal source and now-intrinsic) for a deterministic run across processes — the temporal conformance goldens' path",
-            "an invariant-culture date-time, optionally with a UTC offset (\"2026-06-10T14:30:45.67\", \"…+02:30\"); unset = the system clock",
+            "an invariant-culture date-time, optionally with a UTC offset (\"2026-06-10T14:30:45.67\", \"…+02:30\"); unset or empty = the system clock; any other value that does not parse stops the run (kb/Work PB5839)",
             typeof(SystemClock), "IO/Clock.cs"),
+
+        // ── the COBOL-85 debug facility (Control/RunUnit.cs — the object-time switch, §1985:XV.1.3.4; kb/Work PB4997) ──
+        new(RunUnit.DebugSwitchVariable, "debug",
+            "the object-time debug switch of a program compiled WITH DEBUGGING MODE at --std 85 (docs/CONFORMANCE.md D-DEBUG-SWITCH-85): off inhibits every effect of its USE FOR DEBUGGING sections with no recompilation",
+            "ON | OFF (case-insensitive); unset or empty = on; any other value stops the run; read at the switch's first use in the run unit, unless a host has set RunUnit.DebugMode",
+            typeof(RunUnit), "Control/RunUnit.cs"),
 
         // ── the communication facility (Mcs/ and Communication/MessageStore.cs — ISO/IEC 1989:2002 Annex A; kb/Work PB4677) ──
         new(Mcs.McsDirectory.Variable, "communication",
@@ -136,13 +142,13 @@ public static class RuntimeConfig
         // ── file I-O (IO/FileRegistry.cs — the §2023:14.9.27.4 GR10 / A.1 item 129 key-check opt-out) ──
         new(FileRegistry.KeyCheckVariable, "files",
             "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/CONFORMANCE.md DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
-            "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; unset or anything else = it is; read once per run unit (FileRegistry.Reset)",
+            "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run (kb/Work PB5918); read once per run unit, at the first keyed file's registration",
             typeof(FileRegistry), "IO/FileRegistry.cs"),
 
         // ── sort-merge store (IO/SortMemory.cs — the bounded memory and temporary runs, kb/Work PB3339) ──
         new(SortMemory.MemoryVariable, "files",
             "the most memory one SORT or MERGE statement keeps its records in (docs/CONFORMANCE.md §3 D-SWK; GnuCOBOL's COB_SORT_MEMORY) — what exceeds it is written as sorted runs to temporary files and merged",
-            "a byte count with an optional K | M | G suffix (powers of 1024, case-insensitive), at least 64K; unset or not a size = 128M; read once per run unit",
+            "a byte count with an optional K | M | G suffix (powers of 1024, case-insensitive), at least 64K; unset or blank = 128M; any other value stops the run (kb/Work PB5918); read once per run unit, at its first SORT or MERGE",
             typeof(SortMemory), "IO/SortMemory.cs"),
         new(SortMemory.DirectoryVariable, "files",
             "the directory a SORT or MERGE statement creates its temporary run files in (docs/CONFORMANCE.md §3 D-SWK); each file deletes itself when its handle closes",

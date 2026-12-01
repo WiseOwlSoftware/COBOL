@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -143,6 +143,77 @@ public sealed class PushPopAllPlacementTests
         Assert.Contains("inside a clause (valueClause)", mine[0]);
     }
 
+    /// <summary>kb/Work PB6387: a statement's own phrase (EVALUATE WHEN, SEARCH WHEN, SEARCH ALL WHEN, OPEN's file group)
+    /// is part of the statement, so a directive written before it is inside the statement (§2023:7.3.22.3 SR3,
+    /// §2023:7.3.15.3 SR1), and between statements it is not.</summary>
+    [Theory]
+    [InlineData("EVALUATE", "EVALUATE W\n>>PUSH ALL\nWHEN 1 DISPLAY \"A\"\nEND-EVALUATE")]
+    [InlineData("SEARCH", "SEARCH T\n>>POP ALL\nAT END DISPLAY \"E\"\nWHEN T (I) = 1 DISPLAY \"A\"\nEND-SEARCH")]
+    [InlineData("SEARCH", "SEARCH T\nWHEN\n>>PUSH ALL\nT (I) = 1 DISPLAY \"A\"\nEND-SEARCH")]
+    [InlineData("SEARCH", "SEARCH ALL T\nWHEN\n>>FLAG-14 ALL ON\nT (I) = 1 DISPLAY \"A\"\nEND-SEARCH")]
+    [InlineData("OPEN", "OPEN INPUT F1\n>>FLAG-14 ALL ON\nOUTPUT F2")]
+    public void StatementPhrases_AreInsideTheStatement(string verb, string statement)
+    {
+        string Program(string body) => $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6387.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT F1 ASSIGN TO "F1".
+                       SELECT F2 ASSIGN TO "F2".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD F1.
+                   01 R1 PIC X.
+                   FD F2.
+                   01 R2 PIC X.
+                   WORKING-STORAGE SECTION.
+                   01 W PIC 9 VALUE 1.
+                   01 TB.
+                       05 T PIC 9 OCCURS 3 INDEXED BY I.
+                   PROCEDURE DIVISION.
+                   {body}
+                       STOP RUN.
+            """;
+        var inside = Warnings(Program(statement)).Where(x => x.Contains(Code)).ToList();
+        Assert.Single(inside);
+        Assert.Contains($"inside the {verb} statement", inside[0]);
+        string between = statement.Replace(">>PUSH ALL\n", "").Replace(">>POP ALL\n", "").Replace(">>FLAG-14 ALL ON\n", "")
+            + "\n>>PUSH ALL\nDISPLAY W\n>>POP ALL";
+        Assert.DoesNotContain(Warnings(Program(between)), x => x.Contains(Code));
+    }
+
+    /// <summary>kb/Work PB6387 review R1-4: the procedure division header is in the procedure division and is no statement, so
+    /// a directive between its USING, RETURNING and RAISING phrases is between no two statements (§2023:7.3.22.3 SR3,
+    /// §2023:7.3.15.3 SR1); after the header's period, before the first statement, it is admitted.</summary>
+    [Theory]
+    [InlineData("USING L1\n>>PUSH ALL\nRETURNING L2.", true)]
+    [InlineData("USING L1\n>>FLAG-14 ALL ON\nRETURNING L2.", true)]
+    [InlineData("USING L1 RETURNING L2.\n>>PUSH ALL", false)]
+    public void ProcedureDivisionHeader_IsNoStatementBoundary(string header, bool inside)
+    {
+        var w = Warnings($"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6387H.
+                   DATA DIVISION.
+                   LINKAGE SECTION.
+                   01 L1 PIC 9.
+                   01 L2 PIC 9.
+                   PROCEDURE DIVISION
+                   {header}
+                       DISPLAY L1
+                       GOBACK.
+                   END PROGRAM PB6387H.
+            """).Where(x => x.Contains(Code)).ToList();
+        if (inside)
+        {
+            Assert.Single(w);
+            Assert.Contains("inside the procedure division header", w[0]);
+        }
+        else Assert.Empty(w);
+    }
+
     [Fact]
     public void NamedForm_HasNoPositionRule()
     {
@@ -166,7 +237,7 @@ public sealed class PushPopAllPlacementTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(2023);

@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 
@@ -94,7 +93,7 @@ public sealed class CobolLexerModeDriftTests
     }
 
     /// <summary>ISO §2023:8.3.5 1)/2) INSIDE a reference paren (kb/Work PB2113): the space and the comma-plus-space separate
-    /// subscripts, so the lexer keeps the §2023:8.3.5 2) separator as FNARG_SEPARATOR and retypes a sign that follows a
+    /// subscripts, so the lexer keeps the §2023:8.3.5 SR2 separator as FNARG_SEPARATOR and retypes a sign that follows a
     /// separator and touches its digits as the literal's own sign (§2023:8.3.3.3.2) — `T (I -1)` is two subscripts — while
     /// a space-surrounded sign stays the operator (§2023:8.7.1) — `T (I - 1)` is one. Outside every list region nothing
     /// changes: the same `I -1` after COMPUTE is the subtraction it always was.</summary>
@@ -114,8 +113,73 @@ public sealed class CobolLexerModeDriftTests
         if (expected is "MINUS" or "PLUS") Assert.DoesNotContain(names, n => n.StartsWith("SIGNED_", StringComparison.Ordinal));
     }
 
-    /// <summary>The DECIMAL-POINT IS COMMA fixed-point literal in a list region (kb/Work PB2506): §2023:8.3.3.3.2 2) puts the
-    /// sign inside the literal and §2023:8.3.5 2) makes a comma a separator only when a space follows it, so `-1,5`, `+1,5`
+    /// <summary>⛔ A LIST SEPARATOR IS KEPT ONLY AT A BOUNDARY BETWEEN TWO ITEMS (kb/Work PB5793). §2023:8.3.5 SR2 makes the
+    /// comma or semicolon followed by a space a separator "anywhere the separator space is used": after an opening
+    /// parenthesis, before a closing one, around an operator, after a qualifier connective, after another separator. There
+    /// it separates no items, so the lexer skips it as it skips the space; between an item that has ended and one that
+    /// begins it stays the boundary token (a '(' or a signed literal after it begins a new item).</summary>
+    [Theory]
+    [InlineData("MOVE T (, I) TO X", "REF_LPAREN IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (I, ) TO X", "REF_LPAREN IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (I; ) TO X", "REF_LPAREN IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (I +, 1) TO X", "REF_LPAREN IDENTIFIER PLUS INTEGERLIT REF_RPAREN")]
+    [InlineData("MOVE T (I, + 1) TO X", "REF_LPAREN IDENTIFIER PLUS INTEGERLIT REF_RPAREN")]
+    [InlineData("MOVE T (I, * 2) TO X", "REF_LPAREN IDENTIFIER STAR INTEGERLIT REF_RPAREN")]
+    [InlineData("MOVE T (I **, 2) TO X", "REF_LPAREN IDENTIFIER POWER INTEGERLIT REF_RPAREN")]
+    [InlineData("MOVE T (I, , J) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (I, -1) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR SIGNED_INTEGERLIT REF_RPAREN")]
+    [InlineData("MOVE T (I, (J)) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR LPAREN IDENTIFIER RPAREN REF_RPAREN")]
+    [InlineData("MOVE T (2:, 2) TO X", "REF_LPAREN INTEGERLIT COLON INTEGERLIT REF_RPAREN")]
+    [InlineData("MOVE T (E OF, G) TO X", "REF_LPAREN IDENTIFIER OF IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (E, OF G) TO X", "REF_LPAREN IDENTIFIER OF IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (E, in G) TO X", "REF_LPAREN IDENTIFIER IN IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (E, OFX) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (E, INDEX-1) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER REF_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (A, B-NOT B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR B_NOT IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (, A B)", "FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX ((, A) B)", "FNARG_LPAREN LPAREN IDENTIFIER RPAREN IDENTIFIER FNARG_RPAREN")]
+    public void ListSeparator_IsKeptOnlyBetweenTwoItems(string src, string expectedRegion)
+    {
+        string[] names = TokenNames(src);
+        int open = Array.FindIndex(names, n => n is "REF_LPAREN" or "FNARG_LPAREN");
+        int close = Array.FindLastIndex(names, n => n is "REF_RPAREN" or "FNARG_RPAREN");
+        Assert.Equal(expectedRegion, string.Join(' ', names[open..(close + 1)]));
+    }
+
+    /// <summary>Every token after which an operand must follow drops a separator written after it, in a list region —
+    /// the lexer's <c>ListOperandFollows</c>, asked member by member, so a token added to it or dropped from it is seen.</summary>
+    [Theory]
+    [InlineData("+ (", "LPAREN")] [InlineData("+", "PLUS")] [InlineData("-", "MINUS")] [InlineData("*", "STAR")]
+    [InlineData("/", "SLASH")] [InlineData("**", "POWER")] [InlineData("&", "AMPERSAND")] [InlineData(":", "COLON")]
+    [InlineData("OF", "OF")] [InlineData("IN", "IN")] [InlineData("B-AND", "B_AND")] [InlineData("B-OR", "B_OR")]
+    [InlineData("B-XOR", "B_XOR")] [InlineData("B-NOT", "B_NOT")] [InlineData("B-SHIFT-LC", "B_SHIFT_LC")]
+    [InlineData("B-SHIFT-RC", "B_SHIFT_RC")] [InlineData("B-SHIFT-L", "B_SHIFT_L")] [InlineData("B-SHIFT-R", "B_SHIFT_R")]
+    [InlineData(",", "COMMA")]
+    public void ListSeparator_AfterAnOperandOpener_IsSkipped(string written, string token)
+    {
+        string[] names = TokenNames($"MOVE T (I {written}, J) TO X");
+        int at = Array.IndexOf(names, token);
+        Assert.True(at > 0, $"'{written}' did not lex as {token}: {string.Join(' ', names)}");
+        Assert.NotEqual("FNARG_SEPARATOR", names[at + 1]);
+    }
+
+    /// <summary>The twin of the test above, BEFORE the word (review R1-1 of kb/Work PB5793): a separator written before a
+    /// qualifier connective or a binary boolean operator (the lexer's <c>InfixWords</c>, asked member by member) separates
+    /// no items, so it is skipped as the space before the word would be.</summary>
+    [Theory]
+    [InlineData("OF", "OF")] [InlineData("IN", "IN")] [InlineData("B-AND", "B_AND")] [InlineData("B-OR", "B_OR")]
+    [InlineData("B-XOR", "B_XOR")] [InlineData("B-SHIFT-LC", "B_SHIFT_LC")] [InlineData("B-SHIFT-RC", "B_SHIFT_RC")]
+    [InlineData("B-SHIFT-L", "B_SHIFT_L")] [InlineData("B-SHIFT-R", "B_SHIFT_R")]
+    public void ListSeparator_BeforeAnInfixWord_IsSkipped(string written, string token)
+    {
+        string[] names = TokenNames($"MOVE T (I, {written} J) TO X");
+        int at = Array.IndexOf(names, token);
+        Assert.True(at > 0, $"'{written}' did not lex as {token}: {string.Join(' ', names)}");
+        Assert.Equal("IDENTIFIER", names[at - 1]);
+    }
+
+    /// <summary>The DECIMAL-POINT IS COMMA fixed-point literal in a list region (kb/Work PB2506): §2023:8.3.3.3.2 SR2 puts the
+    /// sign inside the literal and §2023:8.3.5 SR2 makes a comma a separator only when a space follows it, so `-1,5`, `+1,5`
     /// and `-,5` are each ONE SIGNED_DECIMALLIT token — never SIGNED_INTEGERLIT(-1) plus a contiguous `,5` that the
     /// parser assembles into a second argument. Outside every list region the sign is cut off as the operator and the
     /// unsigned literal assembles in numericLiteralCore as it always has (no SIGNED_* token).</summary>
@@ -180,6 +244,62 @@ public sealed class CobolLexerModeDriftTests
         string[] names = TokenNames(src);
         Assert.Contains(paren, names);
         if (paren == "FNARG_LPAREN") Assert.DoesNotContain("REF_LPAREN", names);
+    }
+
+    /// <summary>kb/Work PB5652: the region exception holds only where a clause can BEGIN. Where the entry still owes an
+    /// operand — after an operator, inside a parenthesis, after the word that introduces a report clause's operand — a bare
+    /// `SUM (` can only be the keyword-omitted SUM intrinsic (§2002:12.2.7.3 GR13), so its '(' is the reference paren the
+    /// parser reads as its argument list; from 2014 the binder refuses that tree by §2023:13.18.54.3 SR9 (COBOL7933).</summary>
+    [Theory]
+    [InlineData("SOURCE SUM(1 2 3).")]
+    [InlineData("SOURCE IS SUM(1 2 3).")]
+    [InlineData("SOURCES ARE SUM(1 2 3).")]
+    [InlineData("SOURCE WA + SUM(WB WC).")]
+    [InlineData("SOURCE WA - SUM(WB WC).")]
+    [InlineData("SOURCE WA * SUM(WB WC).")]
+    [InlineData("SOURCE WA / SUM(WB WC).")]
+    [InlineData("SOURCE WA ** SUM(WB WC).")]
+    [InlineData("SOURCE (WA + SUM(WB WC)).")]
+    [InlineData("SOURCE FUNCTION MAX(WA SUM(WB WC)).")]
+    [InlineData("SUM OF WA + SUM(WB WC).")]
+    [InlineData("SUM OF SUM(WB WC).")]
+    [InlineData("SUM SUM(WB WC).")]
+    [InlineData("PRESENT WHEN SUM(WB WC) > 1.")]
+    [InlineData("PRESENT WHEN WA > SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA = SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA < SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA >= SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA <= SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA <> SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA IS GREATER THAN SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA IS LESS THAN SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA IS EQUAL TO SUM(WB WC).")]
+    [InlineData("PRESENT WHEN WA > 1 AND SUM(WB WC) > 1.")]
+    [InlineData("PRESENT WHEN WA > 1 OR SUM(WB WC) > 1.")]
+    [InlineData("PRESENT WHEN NOT SUM(WB WC) > 1.")]
+    [InlineData("VARYING V FROM SUM(WB WC) BY 1.")]
+    [InlineData("VARYING V FROM 1 BY SUM(WB WC).")]
+    public void ReportSum_WhereAnOperandIsOwed_IsTheKeywordOmittedFunction(string entry)
+    {
+        string[] names = TokenNames(ReportSectionHead + entry);
+        int sum = Array.LastIndexOf(names, "SUM");
+        Assert.Equal("REF_LPAREN", names[sum + 1]);
+    }
+
+    /// <summary>The other arm of PB5652: where a clause CAN begin — after a complete operand, after a separator comma —
+    /// a bare SUM is the clause keyword and its '(' opens a parenthesised addend, at every edition (§2023:13.18.54.3 SR9's
+    /// reading, and the reading §2002:13.16.52.2 SR1's repeated SUM keyword leaves open).</summary>
+    [Theory]
+    [InlineData("SUM WA SUM (WB * WC).")]
+    [InlineData("SUM WA, SUM (WB * WC).")]
+    [InlineData("SOURCE WA SUM (WB * WC).")]
+    [InlineData("SUM (WA) SUM (WB * WC).")]
+    public void ReportSum_WhereAClauseCanBegin_IsTheClauseKeyword(string entry)
+    {
+        string[] names = TokenNames(ReportSectionHead + entry);
+        int sum = Array.LastIndexOf(names, "SUM");
+        Assert.Equal("LPAREN", names[sum + 1]);
+        Assert.DoesNotContain("REF_LPAREN", names);
     }
 
     // ── The FUNCTION argument-list parenthesis, and the figurative ZERO it used to destroy (PB48) ────────────
@@ -282,7 +402,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.DoesNotContain("ZERO_ARITH", RewrittenTokenNames(src));
 
     /// <summary>kb/Work PB3962 — a sign TOUCHING the digits of the next literal is that literal's sign (§2023:8.7.1: a binary
-    /// operator is "preceded by a space and followed by a space"; §2023:8.3.3.3.2 2): the sign is "the leftmost character of
+    /// operator is "preceded by a space and followed by a space"; §2023:8.3.3.3.2 SR2: the sign is "the leftmost character of
     /// the literal"), so the ZERO before it is a list operand and keeps its figurative token, whatever the list is.</summary>
     [Theory]
     [InlineData("DISPLAY ZERO -1")]
@@ -333,7 +453,7 @@ public sealed class CobolLexerModeDriftTests
     }
 
     /// <summary>kb/Work PB1465 — the reference-paren trigger is narrowed PER COMPILE to the words the compile admits as
-    /// user-defined words (ISO §2023:8.3.2.1 GR1: "Reserved words shall not be used as user-defined words"). A '(' after
+    /// user-defined words (ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words"). A '(' after
     /// a boolean operator §2023:8.9 reserves (2002+) groups a boolean sub-expression, which §2023:8.8.2 Table 4 permits; at
     /// COBOL-85, where B-OR is a user word, the same '(' is still a subscript. A data-name and an intrinsic-function
     /// name (a keyword-omitted call, §2023:8.4.3.2.3 SR2 — SUM is reserved at every edition) keep their reference paren.</summary>

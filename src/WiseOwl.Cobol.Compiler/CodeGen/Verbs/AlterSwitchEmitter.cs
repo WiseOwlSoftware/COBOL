@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>The ALTER / alterable-GO-TO / SET-external-switch emitter (P7 Step 9c — a real collaborator over
 /// the per-unit <see cref="EmitContext"/>, extracted from the CSharpEmitter.AlterSwitches partial).</summary>
@@ -20,7 +21,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     /// paragraph bodies render, so the dispatcher cases can reference the fields. Default = the written GO TO
     /// target's pc, or −1 for a never-written target-less <c>GO TO.</c> (undefined until ALTERed; −1 exits the
     /// <c>while ((uint)__pc &lt; (uint)__N)</c> dispatcher loop — D4's run-unit-end realization).</summary>
-    public void EmitFields(BoundProgram bound, CodeWriter w)
+    public static void EmitFields(BoundProgram bound, CodeWriter w)
     {
         var fields = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var para in bound.Paragraphs)
@@ -45,7 +46,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     /// executed in the segment since control entered it. The table is a byte per pc because the range screen (COBOL6819, same editions)
     /// has refused every number above 99. Emitted only where an independent segment holds
     /// an alterable GO TO; returns whether it emitted.</summary>
-    public bool EmitSegmentState(BoundProgram bound, CodeWriter w)
+    public static bool EmitSegmentState(BoundProgram bound, CodeWriter w)
     {
         if (bound.Segments is not { } segments) return false;
         var bySegment = new SortedDictionary<int, Dictionary<string, int>>();
@@ -133,13 +134,13 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
             }
     }
 
-    // ── SET Format 3 — external switches (ISO §2023:14.9.39 F3 GR5; §2023:12.3.7 GR3) ──────────────────────────────────
+    // ── SET Format 3 — external switches (ISO §2023:14.9.39 F3 GR5; §2023:12.3.7.4 GR3) ──────────────────────────────────
 
     /// <summary>Each (switch, position) pair assigns the run-unit switch store in source order — the switch is
     /// modified so its associated condition-names evaluate per the ON/OFF phrase (GR5).</summary>
     public void EmitSetSwitches(BoundSetSwitches s)
     {
         foreach (var (name, on) in s.Switches)
-            ctx.Writer.Line($"ExternalSwitches.Set({CsLiteral(name)}, {(on ? "true" : "false")});");
+            ctx.Writer.Line($"{RuntimeApi.Access.ExternalSwitchesSet}({CsLiteral(name)}, {(on ? "true" : "false")});");
     }
 }

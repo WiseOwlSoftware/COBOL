@@ -1,0 +1,115 @@
+{
+ "rule-id": "1985-GR-X.4.6.4-2",
+ "rule-digest": "5d1c8aec1f32",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa03",
+  "sources": {
+   "reader": "b332fdaf7bb85bf07d63ace43dd0910be749f3bd6ed1468f72ccfa46eb3e8b7a",
+   "refuter": "21657d04a8cd61ea099221e595bdddddc95bdfb8e923f6cd80e4e9196ea8fd97"
+  },
+  "imported": {
+   "reader": "076234f1c2f1f935818bc1776fbc6443046ad23484cf2090ff3ea1007efeea32",
+   "refuter": "9217701e185ed2df48b4b82e6ee430c2908252ccff4dd3747282d2ca91867a4c"
+  }
+ },
+ "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-X.4.6.4-2",
+  "verdict": "CONFORMS",
+  "requirement": "A statement in any directly or indirectly contained program may reference a global data-name (with its subordinate data-names, condition-names and index-names), file-name (with its records) or report-name (with its groups and counters) of a containing program without describing it again; a non-global name (including an EXTERNAL one not declared GLOBAL) is not so referenceable.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#InheritGlobalItem; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#InheritContainerReports; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitGlobalClause",
+    "switches": "Constructs.LinkageGlobal2002: GLOBAL in the linkage section is refused below 2002 (§1985:X.4.6.3 SR1)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep for CobolVersion|EditionContext|Dialect in InheritStep.cs, DataBinder.InheritGlobalSubtree and SymbolTable.InheritGlobalItem: none; the inheritance itself is edition-blind.",
+  "behaviour-differs-by-edition": "yes: only in what may be GLOBAL (no linkage-section GLOBAL at 1985); the reference rule itself is the same",
+  "witnesses-cover": "part: no witnesses at the edition",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/gr3a.cob",
+    "printed": "Z of A1 displayed in B two levels down",
+    "expected": "global data-name referenced without redescription"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/gidx.cob",
+    "printed": "FOUND D AT IX / TV=XYZ EV3=Z RM=YZ / A IX-ELT D",
+    "expected": "B uses A's global index-name in SET/SEARCH, a global ODO table at its current length 3 and reference modification; the index set in B is seen in A"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/gfile2.cob",
+    "printed": "B WROTE FS=00 / A READ HELLO FS=00",
+    "expected": "global file and record written by B, read by A"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/gfail.cob",
+    "printed": "B FS=35 / B READ FS=47 / A FS=47",
+    "expected": "failed OPEN of A's global relative file from B sets A's global FILE STATUS; the READ after it gives 47"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/gr3cond.cob",
+    "printed": "F IS A1 F",
+    "expected": "global record's data visible in B"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/gext.cob",
+    "printed": "COBOL1639 'XE' is not defined",
+    "expected": "EXTERNAL does not imply global (X.4.5.4 GR3): refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/sepref.cob",
+    "printed": "COBOL1639 'X' is not defined",
+    "expected": "non-global container name: refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/glink.cob",
+    "printed": "COBOL0900 the GLOBAL clause in the linkage section requires COBOL-2002",
+    "expected": "2002 form refused at 1985"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdglob.cob",
+    "printed": "GENERATE DL of A's GLOBAL report from B wrote line 005",
+    "expected": "global report-name and its detail group referenced in B"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.4.6.4 GR2",
+    "check": "OK  §1985:X.4.6.4 GR2  (║4.6.4 General Rules║)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:X.4.6.4 GR1",
+    "check": "OK  §1985:X.4.6.4 GR1  (║4.6.4 General Rules║)  the text is in GR1"
+   }
+  ],
+  "notes": "The containment walk offers every container's GLOBAL roots, files and reports to the unit before its own clauses resolve; each inherited item keeps its depth, so the X.1.3.8.2 GR3 nearest-tier rule decides homonyms at reference time."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.4.6.4-2",
+  "refutation": "UPHELD",
+  "classes": "a,b,d,e",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/x1.cob: 01 X REDEFINES Y GLOBAL with subordinates X1 X2, and 01 W GLOBAL: B displays X=ABCD X1=AB X2=CD W=WXYZ. E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/x2.cob: B's DISPLAY Y (redefined, not global) and DISPLAY Z (REDEFINES W, no GLOBAL) both refused COBOL1639 (cite.py 'OK  §1985:X.4.6.4 GR3'). E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/x4.cob: GLOBAL 01 R under a non-global FD F: B moves to R1, and A writes it and reads it back ('A READ BBBBB'); E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/x5.cob: CLOSE F in B refused COBOL1639 (the file-name is not global). E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/x6.cob: B's own FILE STATUS IS FS and OCCURS ... DEPENDING ON N name A's GLOBAL items without describing them again; B's failed OPEN sets A's FS=35 and A's global 88 FS-NOTFOUND is true in B; T has length 3. Reading noted: E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/x3.cob, a 66 GR RENAMES G2 after A's GLOBAL 01 G, is referenceable in B (prints G2). §1985:X.4.6.4 GR1 names subordinate data-names and condition-names as global and is silent on a level-66 entry, which §1985:VI.5.11.3 SR3 lets be qualified only by its 01; treating it as part of the global record is the natural reading, and it is GR1's question, not GR2's. cite.py: 'OK  §1985:X.4.6.4 GR2 (║4.6.4 General Rules║) the text is in GR2'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "rule-id": "1985-SR-VI.5.11.3-4",
+ "rule-digest": "957122158ce4",
+ "read": {
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa01",
+  "sources": {
+   "reader": "de07a23750433d28f257125d781255da5ba5b7ca24d0a21c1d99848a96e3f733",
+   "refuter": "f619386efc36e71f12f933041b54da12dfcc70a4189cf930f9f899b984a0dc93"
+  },
+  "imported": {
+   "reader": "b915aecdb65f71a10fde4724e778c31e59e45872dd23f955437b962e6d0ec57f",
+   "refuter": "c53a6dc9a7f44fa50d052cfcfb4cf557a8ffced1f7fc789ed448e75f5b62151e"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.5.11.3-4",
+  "verdict": "CONFORMS",
+  "requirement": "RENAMES data-name-2 and data-name-3 must be elementary or group items of the same logical record and not the same data-name, and neither may be a 66, 77, 88 or 01 entry.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRenamesOperand; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRenamesWindowOrder; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#IsWithinRegion; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ClauseOperandsTakeImplicitQualifiers",
+    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (from 2002): at 1985 an OCCURS DEPENDING/KEY or RENAMES operand is counted over the whole scope, with no implicit qualification by the groups above the subject",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRenamesOperand",
+    "switches": "Edition.Cite: only the rule quoted (1985 SR4 against 2023 SR5)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry over Binding/NameTables/SymbolTable.cs, QualifierChains.cs, ProcedureNames.cs, NameResolution.cs, DataBinder.cs#UniqueOrReportAmbiguous and the three passes; EditionInfo.ConditionNamesShareTheDataNameSet traced to src/WiseOwl.Cobol.Editions/EditionInfo.cs (Year < 2002); DialectBehavior.EntryClauseImplicitQualifiers to src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs (from 2002)",
+  "behaviour-differs-by-edition": "yes: at 1985 the operand candidates are the whole scope (a level-66 is reachable and refused by ScreenRenamesOperand; an unqualified operand nonunique in the program is refused), from 2002 the record subtree",
+  "witnesses-cover": "part: no witnesses; probes cover each clause of SR4",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/renpos2.cob",
+    "printed": "run renpos2-001 EXIT 0: AA|BC|AABC|BCDDD|BCDDD|XXQ",
+    "expected": "elementary and group operands, THRU forms, qualified operands A OF R1 / A IN R1 / A OF R2 resolve with the right bytes"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/renneg.cob",
+    "printed": "renneg-001 EXIT 65: N1 (Z0 of another record) COBOL1655; N2 (A THRU A) COBOL2740; N3 (renames a 66) COBOL2740; N4 (renames a 77) COBOL1655; N5 (renames an 88) COBOL1655; N6 (renames the 01) COBOL2740; N7 (THRU an item of another record) COBOL1655",
+    "expected": "each clause of SR4 violated in turn is refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/renpos.cob",
+    "printed": "--std 85 renpos-001 EXIT 65: COBOL1639 'RA' RENAMES 'A' and 'RAC' RENAMES 'A' (A also in R2); --std 2023 renpos-002 EXIT 0",
+    "expected": "at 1985 an unqualified RENAMES operand that is nonunique in the program is ambiguous; at 2023 the record is the implicit qualifier"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.5.11.3 SR4",
+    "check": "OK  §1985:VI.5.11.3 SR4  (python scripts/spec/cite.py --check \"§1985:VI.5.11.3 SR4\" \"A 66 level entry cannot rename another 66 level entry nor can it rename a 77, 88, or 01 level entry\")"
+   },
+   {
+    "cite": "§1985:VI.5.11.3 SR8",
+    "check": "OK  §1985:VI.5.11.3 SR8  (python scripts/spec/cite.py --check \"§1985:VI.5.11.3 SR8\" \"The end of the area described by data-name-3 must be to the right of the end of the area described by data-name-2\")"
+   }
+  ],
+  "notes": "Every SR4 violation is refused: another record's item and a 77 or 88 as COBOL1655, a 66 and the 01 as COBOL2740, A THRU A by the SR8 window screen (COBOL2740). Legal elementary, group, THRU and qualified forms run with the right bytes.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.5.11.3-4",
+  "refutation": "UPHELD",
+  "classes": "b,d,e",
+  "evidence": "runs under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa01/runs, --std 85: renfd (FD with records R1 and R2 of identical names, 66 entries after R2): RENAMES A OF R1 COBOL1655 and A OF R2 THRU B OF R1 COBOL1655 (an item of the other record of the file is not the same logical record, the one the entry follows per SR2), RENAMES A OF F1 COBOL1639 (two records), A OF R2 THRU R2 COBOL2740 (data-name-3 a level-01); renfdpos (each FD's own record, qualified by record and file): EXIT 0 'AB|BC'. cite.py: OK §1985:VI.5.11.3 SR4 'in the same logical record'; OK §1985:VI.5.11.3 SR2 'must immediately follow the last data description entry of the associated record description entry'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

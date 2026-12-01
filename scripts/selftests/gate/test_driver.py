@@ -17,7 +17,7 @@ from standard_streams import ensure_utf8
 from scratch_repo import scratch_dir
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
-from gate_audits import CHANGE_SCOPED, SELF_TESTS_REUSE
+from gate_audits import BASE_SCOPED, CHANGE_SCOPED, SELF_TESTS_REUSE
 Gate = gate_mod.Gate
 from gate_host import Host, _no_slot
 from gate_runs import KEEP_RUNS, VERDICT_FILE, run_dirs
@@ -61,11 +61,14 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
     whole = HungSelfTests()
     whole.audits(_no_slot, lambda _: None, False, None)
     expect("a CHANGE_SCOPED audit (LINE ENDINGS) reads only the change the gate hands it, `--base <base> --tree "
-        "<measured tree>`, and the whole tree when the gate has no change; no other audit is told (kb/Work PB5225)",
-        CHANGE_SCOPED == ("LINE ENDINGS",)
+        "<measured tree>`, and the whole tree when the gate has no change (kb/Work PB5225); a BASE_SCOPED one (CODE READ "
+        "LANDING) is handed the base alone (kb/Work PB6401); no other audit is told",
+        CHANGE_SCOPED == ("LINE ENDINGS",) and BASE_SCOPED == ("CODE READ LANDING",)
         and ["scripts/line_endings.py", "--check", "--base", "base-1", "--tree", "tree-1"] in hung.commands
+        and ["scripts/spec/code_read_landing.py", "--base", "base-1"] in hung.commands
         and ["scripts/line_endings.py", "--check"] in whole.commands
-        and sum("--base" in c for c in hung.commands) == 1 and not any("--base" in c for c in whole.commands),
+        and ["scripts/spec/code_read_landing.py"] in whole.commands
+        and sum("--base" in c for c in hung.commands) == 2 and not any("--base" in c for c in whole.commands),
         f"{hung.commands} {whole.commands}")
     class FirstRedStops(Host):  # the real Host.audits over REAL processes: a slow audit with a child, and a red one
         def __init__(self, mark: Path):
@@ -76,9 +79,12 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
             return ()
 
         def audit_commands(self, tooling):
+            # The pid is written atomically (a temp file beside the name, then os.replace onto it): QUICK-RED's wait on
+            # the name and this arm's read after the audits stop both see the whole pid (kb/Work PB5131).
             slow = ("import pathlib, subprocess, sys; "
                     "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3600)']); "
-                    f"pathlib.Path({str(self.mark)!r}).write_text(str(p.pid), encoding='utf-8'); p.wait()")
+                    f"t = pathlib.Path({str(self.mark)!r} + '.tmp'); t.write_text(str(p.pid), encoding='utf-8'); "
+                    f"import os; os.replace(t, {str(self.mark)!r}); p.wait()")
             red = (f"import pathlib, time\nm = pathlib.Path({str(self.mark)!r})\n"
                    "while not m.exists():\n    time.sleep(0.05)\nraise SystemExit(1)")
             return (("SLOW", ["-c", slow]), ("QUICK-RED", ["-c", red]))
@@ -99,7 +105,7 @@ def case_01_defect_work_beside_critical_path_named_red(expect):
     o, h = gate("post-build-crash", plant={"post-build-crash", "tooling"})
     expect("a defect in work beside the critical path is a named RED with its traceback, and the hosts still ran",
         o.verdict == "RED" and o.exit_code == 1 and "POST BUILD SELF TESTS FAILED (RuntimeError" in o.line
-        and len(o.runs) == len(GATED_ASSEMBLIES) and said("planted: a defect in the post-build self-tests' runner"), o.line)
+        and fixtures.hosted_once(h) and said("planted: a defect in the post-build self-tests' runner"), o.line)
 
 
 def case_02_one_shape_kb_work_pb3022_every_gate(expect):

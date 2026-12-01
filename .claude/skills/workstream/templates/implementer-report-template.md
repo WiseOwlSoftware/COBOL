@@ -1,6 +1,6 @@
 # {PB} — implementer report (≤ 60 lines; the reviewer and a finisher read every line, so nothing decorative)
 
-**Status:** DONE | SPLIT | PAUSED | GATE-PENDING (+ `**Gate run:** <run directory>`, kb/Work PB3536) · **turns:** N of cap · **worktree:** `<path>` · **branch:** `<branch>` · **base:** `<sha>` · **HEAD:** `<sha>`
+**Status:** READY | DONE | SPLIT | PAUSED | GATE-PENDING (+ `**Gate run:** <run directory>`, kb/Work PB3536). READY (kb/Work PB6357): your targeted tests, cheap audits and `gate.py --audits-only` are green, the whole-population gate has NOT run, and the branch waits for a train (`train.py`); DONE only when a pred told you to gate and it is GREEN · **turns:** N of cap · **worktree:** `<path>` · **branch:** `<branch>` · **base:** `<sha>` · **HEAD:** `<sha>`
 **diffstat:** `git diff --stat <base>..HEAD` last line · **codes used:** COBOL#### (unused ones returned: ####)
 
 (The branch reviewer adds `**Review:** CLEAN <reviewer> <head>` under the Status line through `review_findings.py stamp`
@@ -37,8 +37,9 @@ For a change that reaches a SORT, MERGE or file I/O path: one line per test of a
 Notes flipped (id → status). Rows deliberately NOT closed, each with the residual and its owner.
 
 ## Gate
-The gate's run directory, its three `=== POPULATION` lines and the `=== BUILD-LOCAL GATE: … ===` line verbatim; each
-red on the way named and attributed in one line.
+READY: the `=== GATE AUDITS: GREEN — … ===` line of `python scripts/gate.py --audits-only` at your HEAD verbatim (kb/Work PB6401:
+no READY without it). DONE: the gate's run directory, its three `=== POPULATION` lines and the `=== BUILD-LOCAL GATE: … ===` line
+verbatim. Each red on the way named and attributed in one line.
 
 ## Self-review
 One line per lens — architecture · full code · performance · duplication — naming what was found and fixed, or "nothing".

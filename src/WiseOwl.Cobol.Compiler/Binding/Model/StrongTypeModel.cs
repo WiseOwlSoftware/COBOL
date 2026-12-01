@@ -3,9 +3,10 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// The strong-typing model over the <see cref="DataItem"/> tree (ISO/IEC 1989:2023 §2023:8.5.3 / §2023:13.18.58 STRONG
@@ -16,7 +17,7 @@ namespace WiseOwl.Cobol.Binding.Model;
 /// (<see cref="DataItem.StrongType"/>, <see cref="DataItem.TypeName"/>) that <c>ExpandTypes</c> writes.
 /// <para>⛔ THERE IS ONE "same type" IN THE STANDARD AND ONE PREDICATE HERE. §2023:8.5.3.1 defines it, and eight
 /// separate rules spend it — §2023:14.9.25.3 SR2 (MOVE), §2023:8.8.4.2.3 SR1 + §2023:8.8.4.2.12 (comparison), §2023:14.8.2.2
-/// (arguments), §2023:14.8.3.2 (returning items), §2023:9.3.8.2.3 rule 7 (interface conformance), §2023:8.5.1.12.1's
+/// (arguments), §2023:14.8.3.2 (returning items), §2023:9.3.8.2.3 GR7 (interface conformance), §2023:8.5.1.12.1's
 /// fixed-length sentence, §2023:14.9.30.3 SR2 / §2023:14.9.34.3 SR3 (the record area). Every one of them asks
 /// <see cref="SameType"/>; none of them re-derives the test (kb/Work PB427 — the predicate used to compare a
 /// type-NAME string plus a member-NAME PATH, which is neither of §2023:8.5.3.1's two halves and was wrong in BOTH
@@ -116,9 +117,9 @@ public static class StrongTypeModel
     }
 
     /// <summary>ISO §2023:8.5.3.1 — "Two type declarations are considered equivalent when …". Takes either form the
-    /// model has of a declaration: a TYPE-clause SUBJECT (whose subtree <c>DataBinder.ExpandType</c> cloned
+    /// model has of a declaration: a TYPE-clause SUBJECT (whose subtree <c>TypeExpansion.ExpandType</c> cloned
     /// from the template through the ONE <c>CopyEntryDescription</c>, so it IS the declaration, kb/Work PB522)
-    /// or the TYPEDEF TEMPLATE itself (<c>ForestSlice.TypeDecls</c>' entry — also fully expanded, because
+    /// or the TYPEDEF TEMPLATE itself (a <c>ForestSlice.TypeDeclarations</c> entry — also fully expanded, because
     /// <c>ExpandTypes</c> walks the templates too). <see cref="DeclaredTypeName"/> /
     /// <see cref="DeclaredStrong"/> / <see cref="DeclaredExternal"/> read the three level-1 identity facts from
     /// whichever form it is, so a restricted data-pointer's resolved declaration and a TYPE subject's anchor
@@ -234,7 +235,7 @@ public static class StrongTypeModel
         ReferenceEquals(open, decl) || (decl.IsTypedef && !open.IsTypedef && CobolNames.Same(open.TypeName, decl.CobolName));
 
     /// <summary><see cref="SameEssentialCharacteristics"/> as a key: the entry clauses, then the analyzed profile
-    /// (<see cref="PicInfo"/>'s own record text, every axis by construction, with the members
+    /// (<see cref="AnalyzedProfileKey"/>, the <see cref="AnalyzedProfile"/> members the relation compares, with the members
     /// <see cref="SameAnalyzedProfile"/> handles apart rendered apart — a restricted prototype-pointer by its USAGE
     /// clause's TO phrase, the prototype it names (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>), never
     /// the prototype's signature class, which only a compilation that holds the signature can compute (kb/Work PB4107);
@@ -243,9 +244,8 @@ public static class StrongTypeModel
     /// <para>⛔ THE KEY IS THE SAME TEXT ON EVERY HOST (kb/Work PB3257). It is compiled into the program and compared
     /// ordinally at run time against a key another compilation built (<c>ActivationRelations</c>), so a number in it
     /// is formatted with the invariant culture: a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212
-    /// under sv-SE, and two compilations of one type on two hosts keyed apart. The record text is rendered by
-    /// <see cref="InvariantRecordText"/>, because a record's synthesized <c>PrintMembers</c> formats its members with
-    /// the current culture and takes no format provider.</para></summary>
+    /// under sv-SE, and two compilations of one type on two hosts keyed apart. <see cref="AnalyzedProfileKey"/> renders
+    /// under the invariant culture for that reason.</para></summary>
     private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open)
     {
         string entry = string.Create(CultureInfo.InvariantCulture,
@@ -263,21 +263,147 @@ public static class StrongTypeModel
                  : open.FindIndex(o => IsOpenDeclaration(o, decl)) is var at and >= 0
                      ? string.Create(CultureInfo.InvariantCulture, $"@{open.Count - at}")
                      : $"[{TypeIdentityKey(decl, open)}]");
-        string profile = InvariantRecordText(p with { EditingRules = null, RestrictedTypeName = null, RestrictedTypeDecl = null, RestrictedPrototypeName = null, LocaleEdit = null });
-        return $"{entry}|{profile}|{rules}|{locale}|{PrototypeSignatures.NamedRestriction(x)}|{restricted}";
+        return $"{entry}|{AnalyzedProfileKey(p)}|{rules}|{locale}|{PrototypeSignatures.NamedRestriction(x)}|{restricted}";
     }
 
-    /// <summary>A record's synthesized text under the invariant culture: its <c>PrintMembers</c> formats each member
-    /// through <c>StringBuilder.Append(object)</c>, which reads <see cref="CultureInfo.CurrentCulture"/> and takes no
-    /// format provider, so the culture is set for the call (it is thread-local) and restored after it. Every member
-    /// the record has, and every one a later change adds, is then rendered the same on every host — the reason
-    /// <see cref="EssentialCharacteristicsKey"/> keys the analyzed profile by the record's own text (kb/Work PB3257).</summary>
-    private static string InvariantRecordText(object record)
+    /// <summary>How <see cref="SameAnalyzedProfile"/> compares one <see cref="AnalyzedProfile"/> member.</summary>
+    internal enum ProfileCompare
     {
-        var host = CultureInfo.CurrentCulture;
-        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-        try { return record.ToString() ?? ""; }
-        finally { CultureInfo.CurrentCulture = host; }
+        /// <summary>By value (<see cref="object.Equals(object, object)"/>, the record's own member equality).</summary>
+        Value,
+        /// <summary>By an arm of its own in <see cref="SameAnalyzedProfile"/> (element-wise, or by what it names).</summary>
+        OwnArm,
+        /// <summary>Not compared: a computed property (a function of the compared members), or a member §2023:8.5.3.1
+        /// does not make essential.</summary>
+        Not,
+    }
+
+    /// <summary>What one <see cref="AnalyzedProfile"/> member contributes to <see cref="AnalyzedProfileKey"/>.</summary>
+    internal enum ProfileKeySlot
+    {
+        /// <summary><c>Name = value</c>, the value under the invariant culture.</summary>
+        Value,
+        /// <summary><c>Name = </c> with no value: the member is keyed by a segment of its own in
+        /// <see cref="EssentialCharacteristicsKey"/>, or is not essential. The empty slot is kept so the key text stays
+        /// the one every earlier compilation emitted.</summary>
+        Empty,
+        /// <summary>No slot at all.</summary>
+        None,
+    }
+
+    /// <summary>⛔ THE ONE LIST OF THE ANALYZED PROFILE'S MEMBERS, READ BY BOTH THE RELATION AND THE KEY (kb/Work PB6369):
+    /// each value names the <see cref="PicInfo"/> member it stands for, and <see cref="ProfileMemberOf"/> says how the
+    /// relation compares it and how the key renders it. <see cref="SameAnalyzedProfile"/> compares each
+    /// <see cref="ProfileCompare.Value"/> member and <see cref="AnalyzedProfileKey"/> renders each slot from the same
+    /// answers, so a member joins the relation and the key together or not at all; a new <see cref="PicInfo"/> property
+    /// no longer joins every emitted key silently, and <c>AnalyzedProfileMembersDriftTests</c> fails until it is listed
+    /// here or in that test's not-essential list.
+    /// <para>The values are in <see cref="PicInfo"/>'s declaration order and spell the key text the record's synthesized
+    /// <c>ToString</c> gave before this list existed, the computed properties included, so every type-identity key a
+    /// program already carries is unchanged (§2023:14.8.2.2 compares keys across separately compiled programs). The
+    /// computed properties are functions of the compared members, so keying them keeps equal keys ⇔ equal relations.
+    /// <see cref="PicInfo.DigitPositions"/>, the digit-position count (the stored one, else <see cref="PicInfo.Digits"/>), is
+    /// both compared and keyed; <see cref="PicInfo.WrittenDigitPositions"/>, its backing, is neither (kb/Work PB6415, PB6492).</para></summary>
+    internal enum ProfileMember
+    {
+        Category, Usage, Length, Digits, Scale, Signed, SignKind, IsRecovery, BlankWhenZeroSigned, PictureIsSignedNumeric,
+        AnalyzedCategory, RestrictedTypeName, RestrictedTypeDecl, RestrictedPrototypeName, PackedNoSign, FloatLittleEndian,
+        IsFloatEdited, LocaleEdit, EditMask, CurrencyString, CurrencyClass, Clause, DecimalPointIsComma, EditingRules,
+        IsCharacterEdited, IsAlphabetic, IsWide, IsIntegerDescription, IsUnscaledInteger, TrailingPScaling, LeadingPScaling,
+        HasPScaling, IsClassNumericFixedPoint, IsClassNumeric, IsUnsignedWideBinary, IsUnsignedLongBinary, UnscaledDigitBound,
+        DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, ClrType, IsFloat, IsSingle, DefaultInitializer, ByteForm,
+        HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth,
+    }
+
+    /// <summary>Every <see cref="ProfileMember"/>, in key-slot order.</summary>
+    internal static readonly IReadOnlyList<ProfileMember> AnalyzedProfile = Enum.GetValues<ProfileMember>();
+
+    /// <summary>How the relation compares member <paramref name="m"/> of <paramref name="p"/>, how the key renders it, and
+    /// its value.</summary>
+    internal static (ProfileCompare Compare, ProfileKeySlot Key, object? Value) ProfileMemberOf(PicInfo p, ProfileMember m) => m switch
+    {
+        ProfileMember.Category => (ProfileCompare.Value, ProfileKeySlot.Value, p.Category),
+        ProfileMember.Usage => (ProfileCompare.Value, ProfileKeySlot.Value, p.Usage),
+        ProfileMember.Length => (ProfileCompare.Value, ProfileKeySlot.Value, p.Length),
+        ProfileMember.Digits => (ProfileCompare.Value, ProfileKeySlot.Value, p.Digits),
+        ProfileMember.Scale => (ProfileCompare.Value, ProfileKeySlot.Value, p.Scale),
+        ProfileMember.Signed => (ProfileCompare.Value, ProfileKeySlot.Value, p.Signed),
+        ProfileMember.SignKind => (ProfileCompare.Value, ProfileKeySlot.Value, p.SignKind),
+        ProfileMember.IsRecovery => (ProfileCompare.Value, ProfileKeySlot.Value, p.IsRecovery),
+        ProfileMember.BlankWhenZeroSigned => (ProfileCompare.Not, ProfileKeySlot.Value, p.BlankWhenZeroSigned),
+        ProfileMember.PictureIsSignedNumeric => (ProfileCompare.Not, ProfileKeySlot.Value, p.PictureIsSignedNumeric),
+        ProfileMember.AnalyzedCategory => (ProfileCompare.Not, ProfileKeySlot.Value, p.AnalyzedCategory),
+        // a restricted data-pointer: compared by SameRestriction, keyed by EssentialCharacteristicsKey's restricted segment
+        ProfileMember.RestrictedTypeName => (ProfileCompare.OwnArm, ProfileKeySlot.Empty, p.RestrictedTypeName),
+        ProfileMember.RestrictedTypeDecl => (ProfileCompare.OwnArm, ProfileKeySlot.Empty, p.RestrictedTypeDecl),
+        // a restricted program- or function-pointer: compared and keyed by the prototype it names (kb/Work PB4107)
+        ProfileMember.RestrictedPrototypeName => (ProfileCompare.OwnArm, ProfileKeySlot.Empty, p.RestrictedPrototypeName),
+        ProfileMember.PackedNoSign => (ProfileCompare.Value, ProfileKeySlot.Value, p.PackedNoSign),
+        ProfileMember.FloatLittleEndian => (ProfileCompare.Value, ProfileKeySlot.Value, p.FloatLittleEndian),
+        ProfileMember.IsFloatEdited => (ProfileCompare.Value, ProfileKeySlot.Value, p.IsFloatEdited),
+        // compared by value (LocaleEditSpec's equality IS the "Additionally" rule, kb/Work PB1475), keyed by its own segment
+        ProfileMember.LocaleEdit => (ProfileCompare.Value, ProfileKeySlot.Empty, p.LocaleEdit),
+        ProfileMember.EditMask => (ProfileCompare.Value, ProfileKeySlot.Value, p.EditMask),
+        ProfileMember.CurrencyString => (ProfileCompare.Value, ProfileKeySlot.Value, p.CurrencyString),
+        // not essential (kb/Work PB5614): exception 1 compares currency STRINGS, which Clause carries
+        ProfileMember.CurrencyClass => (ProfileCompare.Not, ProfileKeySlot.Empty, p.CurrencyClass),
+        ProfileMember.Clause => (ProfileCompare.Value, ProfileKeySlot.Value, p.Clause),
+        ProfileMember.DecimalPointIsComma => (ProfileCompare.Not, ProfileKeySlot.Value, p.DecimalPointIsComma),
+        // an IReadOnlyList, whose record equality is reference equality: compared element-wise, keyed by its own segment
+        ProfileMember.EditingRules => (ProfileCompare.OwnArm, ProfileKeySlot.Empty, p.EditingRules),
+        ProfileMember.IsCharacterEdited => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsCharacterEdited),
+        ProfileMember.IsAlphabetic => (ProfileCompare.Value, ProfileKeySlot.Value, p.IsAlphabetic),
+        ProfileMember.IsWide => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsWide),
+        ProfileMember.IsIntegerDescription => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsIntegerDescription),
+        ProfileMember.IsUnscaledInteger => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnscaledInteger),
+        ProfileMember.TrailingPScaling => (ProfileCompare.Not, ProfileKeySlot.Value, p.TrailingPScaling),
+        ProfileMember.LeadingPScaling => (ProfileCompare.Not, ProfileKeySlot.Value, p.LeadingPScaling),
+        ProfileMember.HasPScaling => (ProfileCompare.Not, ProfileKeySlot.Value, p.HasPScaling),
+        ProfileMember.IsClassNumericFixedPoint => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsClassNumericFixedPoint),
+        ProfileMember.IsClassNumeric => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsClassNumeric),
+        ProfileMember.IsUnsignedWideBinary => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnsignedWideBinary),
+        ProfileMember.IsUnsignedLongBinary => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnsignedLongBinary),
+        ProfileMember.UnscaledDigitBound => (ProfileCompare.Not, ProfileKeySlot.Value, p.UnscaledDigitBound),
+        // the count the key renders is the count the relation compares (kb/Work PB6415, PB6492): the resolved count, so a profile whose
+        // analyzer wrote no count and one that wrote a count equal to Digits are one PICTURE (§2023:13.18.40.3 SR14) and key alike
+        ProfileMember.DigitPositions => (ProfileCompare.Value, ProfileKeySlot.Value, p.DigitPositions),
+        // the backing of DigitPositions, a representation detail the codec persists: neither compared nor keyed
+        ProfileMember.WrittenDigitPositions => (ProfileCompare.Not, ProfileKeySlot.None, p.WrittenDigitPositions),
+        ProfileMember.HoldsSign => (ProfileCompare.Not, ProfileKeySlot.Value, p.HoldsSign),
+        ProfileMember.ObjectRef => (ProfileCompare.Value, ProfileKeySlot.Value, p.ObjectRef),
+        ProfileMember.ClrType => (ProfileCompare.Not, ProfileKeySlot.Value, p.ClrType),
+        ProfileMember.IsFloat => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsFloat),
+        ProfileMember.IsSingle => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsSingle),
+        ProfileMember.DefaultInitializer => (ProfileCompare.Not, ProfileKeySlot.Value, p.DefaultInitializer),
+        ProfileMember.ByteForm => (ProfileCompare.Not, ProfileKeySlot.Value, p.ByteForm),
+        ProfileMember.HasImageByteForm => (ProfileCompare.Not, ProfileKeySlot.Value, p.HasImageByteForm),
+        ProfileMember.IsCharacterFormNumeric => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsCharacterFormNumeric),
+        ProfileMember.Truncation => (ProfileCompare.Not, ProfileKeySlot.Value, p.Truncation),
+        ProfileMember.BytesPerPosition => (ProfileCompare.Not, ProfileKeySlot.Value, p.BytesPerPosition),
+        ProfileMember.StorageWidth => (ProfileCompare.Not, ProfileKeySlot.Value, p.StorageWidth),
+        _ => throw new ArgumentOutOfRangeException(nameof(m), m, "a profile member with no compare, key slot or value"),
+    };
+
+    /// <summary>The analyzed profile's segment of <see cref="EssentialCharacteristicsKey"/>: each
+    /// <see cref="AnalyzedProfile"/> slot as <c>Name = value</c> inside <c>PicInfo { … }</c>, the text the record's
+    /// synthesized <c>ToString</c> printed when the key was that text (kept so no emitted key changes). Rendered under
+    /// the invariant culture (kb/Work PB3257): <c>StringBuilder.Append(object)</c>, and the nested records'
+    /// own <c>ToString</c>, format numbers with the current culture and take no format provider.</summary>
+    private static string AnalyzedProfileKey(PicInfo p)
+    {
+        using var invariant = InvariantCultureScope.Enter();
+        var text = new System.Text.StringBuilder("PicInfo { ");
+        bool first = true;
+        foreach (var m in AnalyzedProfile)
+        {
+            var (_, slot, value) = ProfileMemberOf(p, m);
+            if (slot is ProfileKeySlot.None) continue;
+            if (!first) text.Append(", ");
+            first = false;
+            text.Append(m.ToString()).Append(" = ");
+            if (slot is ProfileKeySlot.Value) text.Append(value);
+        }
+        return text.Append(" }").ToString();
     }
 
     /// <summary>The SYNCHRONIZED clause's letter in <see cref="EssentialCharacteristicsKey"/> — one per form, because
@@ -342,9 +468,11 @@ public static class StrongTypeModel
 
     /// <summary>The PICTURE / SIGN / USAGE conjunct, with §2023:8.5.3.1's two exceptions and its "Additionally"
     /// paragraph.
-    /// <para>The comparison is <see cref="PicInfo"/>'s OWN record equality — every analyzed axis, and every axis
-    /// a later slice adds, is included by construction rather than by a hand-maintained member list. Some
-    /// members are handled apart from it (the exceptions below, and the two elided members after them):</para>
+    /// <para>The comparison is member by member over <see cref="AnalyzedProfile"/>, the ONE list the key reads too
+    /// (kb/Work PB6369): each <see cref="ProfileCompare.Value"/> member by its own equality, which is what the record's
+    /// equality compared; a member the record gains is refused by <c>AnalyzedProfileMembersDriftTests</c> until it is
+    /// classified there. Some members are handled apart (<see cref="ProfileCompare.OwnArm"/> — the exceptions below,
+    /// and the elided members after them):</para>
     /// <list type="bullet">
     ///   <item><b>Exceptions 1 and 2</b> — "Currency symbols match if and only if the corresponding currency
     ///   strings are the same", and the period / comma picture symbols match only when DECIMAL-POINT IS COMMA is
@@ -364,21 +492,21 @@ public static class StrongTypeModel
     /// <para>⛔ <see cref="PicInfo.EditingRules"/> is an <c>IReadOnlyList</c>, for which the record's synthesized
     /// equality uses the DEFAULT comparer — reference equality — so two separately-analyzed items with identical
     /// PICTURE EDITING phrases would compare unequal and legal source would be refused. It is elided from the
-    /// record compare and compared element-wise.</para>
+    /// member compare and compared element-wise.</para>
     /// <para>⛔ THE RESTRICTED-POINTER MEMBERS ARE ELIDED TOO, AND ASKED WHAT THEY NAME (kb/Work PB3120, PB4107). A
     /// restricted program- or function-pointer's USAGE clause names a prototype, and §2023:8.5.3.1's "the same … USAGE
     /// clauses" compares the TO phrase by the prototype it names — its folded EXTERNALIZED name
     /// (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>; docs/CONFORMANCE.md D-RP1), as an elementary
     /// pointer's description reads it (<c>ActivationDescriptions.ElementaryClauses</c>) — so
-    /// <see cref="PicInfo.RestrictedPrototypeName"/>, the word as written, leaves the record compare. Two pointers
+    /// <see cref="PicInfo.RestrictedPrototypeName"/>, the word as written, leaves the member compare. Two pointers
     /// restricted to differently named prototypes of one signature are two USAGE clauses; what each may CONTAIN, the
     /// signature class (§2023:13.18.60.4 GR25 / GR26), is the SET relation's and never this one's — a class only a compilation
     /// holding the signature can compute would key one declaration two ways across compilations. A restricted
     /// data-pointer is typed by the DECLARATION its type-name
     /// resolves to (GR23), so <see cref="PicInfo.RestrictedTypeName"/> and its resolution
-    /// <see cref="PicInfo.RestrictedTypeDecl"/> leave the record compare and the pair is asked
+    /// <see cref="PicInfo.RestrictedTypeDecl"/> leave the member compare and the pair is asked
     /// <see cref="SameRestriction(TypeRestriction, TypeRestriction)"/>, the relation the elementary arm spends. Neither
-    /// can stay in the record compare: the name decided what only the type may, and recursing into the declaration
+    /// can stay in the member compare: the name decided what only the type may, and recursing into the declaration
     /// would not terminate for a type whose pointer member is restricted back to it — which
     /// <paramref name="within"/> settles by assuming the declaration pairs under comparison equivalent.</para>
     /// </summary>
@@ -386,9 +514,11 @@ public static class StrongTypeModel
     {
         if (a.Pic is not { } x || b.Pic is not { } y) return a.Pic is null && b.Pic is null;
         if (ReferenceEquals(x, y)) return true;
-        if ((x with { EditingRules = null, RestrictedTypeName = null, RestrictedTypeDecl = null, RestrictedPrototypeName = null })
-            != (y with { EditingRules = null, RestrictedTypeName = null, RestrictedTypeDecl = null, RestrictedPrototypeName = null }))
-            return false;
+        // ⛔ CurrencyClass is not compared (ProfileCompare.Not, kb/Work PB5614): exception 1 compares currency STRINGS ("Currency symbols match if and only if the
+        // corresponding currency strings are the same"), which Clause carries, and SR28 ties a symbol's literal-7 class to the item's USAGE, which
+        // the member compare asks. Asked as a member it made the default '$' (no literal-7 at COBOL-2002) differ from a clause's "$" under another symbol.
+        foreach (var m in AnalyzedProfile)
+            if (ProfileMemberOf(x, m) is (ProfileCompare.Value, _, var xv) && !Equals(xv, ProfileMemberOf(y, m).Value)) return false;
         if ((x.RestrictedTypeName is not null || y.RestrictedTypeName is not null)
             && !SameRestriction(PointerRestriction(a), PointerRestriction(b), within)) return false;
         if ((x.RestrictedPrototypeName is not null || y.RestrictedPrototypeName is not null)
@@ -514,6 +644,30 @@ public static class StrongTypeModel
     /// <see cref="SameType"/>, whose second alternative answers the different question of whether two OPERANDS
     /// occupy corresponding positions within their declarations.</summary>
     public static bool SameRestriction(TypeRestriction a, TypeRestriction b) => SameRestriction(a, b, new Comparison());
+
+    /// <summary>What is wrong with storing a data-pointer restricted to <paramref name="sender"/> into one restricted to
+    /// <paramref name="receiver"/> (<see cref="DataPointerStoreFault"/>).</summary>
+    public enum DataPointerStoreFault
+    {
+        /// <summary>The store conforms.</summary>
+        None,
+        /// <summary>The receiver is restricted and the sender is not restricted to the same type (SR19, first sentence).</summary>
+        ReceiverRestricted,
+        /// <summary>The sender is restricted and the receiver is not restricted at all (SR19, third sentence).</summary>
+        SenderRestricted,
+    }
+
+    /// <summary>⛔ THE ONE §2023:14.9.39.3 SR19 VERDICT OVER A (RECEIVING, SENDING) DATA-POINTER PAIR (kb/Work PB2625): "If identifier-5
+    /// references a restricted data-pointer, identifier-6 shall be the predefined address NULL or shall reference a data-pointer
+    /// restricted to the same type", and, the other way, a restricted identifier-6 needs an identifier-5 restricted to the same
+    /// type. A SET Format 7 asks it per receiver (<c>PtrBinder.ScreenPointerReceiverRestriction</c>), and so does a
+    /// data-address-identifier argument (<c>PtrBinder.AddressConformanceReason</c>), whose §2023:14.8.2.3.2 rule ("If either is a
+    /// restricted pointer, both shall be restricted and of the same type") is the same relation over the formal (receiver) and
+    /// the argument (sender). The caller words the fault; TO NULL is admitted by SR19 and never asked.</summary>
+    public static DataPointerStoreFault DataPointerStore(TypeRestriction receiver, TypeRestriction sender) =>
+        receiver.IsRestricted && !SameRestriction(receiver, sender) ? DataPointerStoreFault.ReceiverRestricted
+        : sender.IsRestricted && !receiver.IsRestricted ? DataPointerStoreFault.SenderRestricted
+        : DataPointerStoreFault.None;
 
     private static bool SameRestriction(TypeRestriction a, TypeRestriction b, Comparison within) =>
         a.IsRestricted && b.IsRestricted

@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -46,6 +46,7 @@ public sealed class DirectiveStateStackTests
         [Constructs.LeapSecondDirective2002] = LeapSecondIsRestored,
         [Constructs.DefineDirective2002] = DefineIsRestored,
         [Constructs.SourceFormatDirective2002] = SourceFormatIsRestored,
+        [Constructs.ListingDirective2002] = ListingIsRestored,
     };
 
     public static TheoryData<string> CarriedRows()
@@ -190,22 +191,46 @@ public sealed class DirectiveStateStackTests
             >>IF V = 1
             AFTER-SAW-1
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("INSIDE-SAW-2", text);
         Assert.Contains("AFTER-SAW-1", text);
+    }
+
+    /// <summary>The LISTING state a PUSH saves (§2023:7.3.22.4 GR1) is restored by the POP (§2023:7.3.20.4 GR1): the driver,
+    /// which holds the state, records OFF in force inside (the control) and ON again at the POP, the change the source listing
+    /// replays (DESIGN-listing.md section 4.4). The listing's own end-to-end witness is <c>Listing2023Tests</c>.</summary>
+    private static void ListingIsRestored()
+    {
+        var trace = new TextStageTrace();
+        var copy = new CopyProcessor([], new DiagnosticBag(), dialectLevel: 2023, permissive: false, trace: trace);
+        ConditionalCompilationProcessor.ProcessWithCopy("""
+            >>LISTING ON
+            >>PUSH LISTING
+            >>LISTING OFF
+            INSIDE
+            >>POP LISTING
+            AFTER
+            """, copy, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+        Assert.Equal(
+            [
+                new TextListingSwitch(TextListingSwitchCause.Directive, true, null, 1),
+                new TextListingSwitch(TextListingSwitchCause.Directive, false, null, 3),
+                new TextListingSwitch(TextListingSwitchCause.Pop, true, null, 5),
+            ],
+            trace.ListingSwitches);
     }
 
     private static void SourceFormatIsRestored()
     {
         // FIXED, PUSH SOURCE, FREE, POP SOURCE: the last line carries a sequence number in columns 1-6, which the
         // fixed-form reading strips and a free-form reading keeps.
-        string text = ReferenceFormatProcessor.NormalizeToFreeForm(
+        string text = LogicalLineConverter.NormalizeToFreeForm(
             "       >>SOURCE FIXED\n"
             + "       >>PUSH SOURCE\n"
             + "       >>SOURCE FREE\n"
             + "FREE-LINE\n"
             + "       >>POP SOURCE\n"
-            + "000100     FIXED-LINE\n");
+            + "000100     FIXED-LINE\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob");
         Assert.Contains("FREE-LINE", text);
         Assert.Contains("FIXED-LINE", text);
         Assert.DoesNotContain("000100", text);
@@ -218,7 +243,7 @@ public sealed class DirectiveStateStackTests
     public void ANamedPopWithNothingStored_Warns_AndPopAllDoesNot()
     {
         var bag = new DiagnosticBag();
-        DirectiveSiteProcessor.Process("""
+        DirectiveSiteProcessor.Process(DirectiveLines.Read("""
             >>POP TURN
             >>POP ALL
             >>PUSH ALL
@@ -226,10 +251,10 @@ public sealed class DirectiveStateStackTests
             >>POP TURN
             >>POP LISTING
             >>POP LISTING
-            """, bag, "t.cob");
+            """), bag, "t.cob");
         // line 1: nothing stored; line 4: PUSH ALL stored TURN, so it succeeds; line 5: already restored;
         // line 6: PUSH ALL stored LISTING (a directive with no state still has a save to remove); line 7: gone.
-        var warned = bag.Diagnostics.Where(x => x.Code == "COBOL2297").Select(x => x.Location.Line + 1).ToList();
+        var warned = bag.Diagnostics.Where(x => x.Code == "COBOL2297").Select(x => x.Location!.Value.Line + 1).ToList();
         Assert.Equal([1, 5, 7], warned);
         Assert.All(bag.Diagnostics.Where(x => x.Code == "COBOL2297"),
             x => Assert.Equal(DiagnosticSeverity.Warning, x.Severity));
@@ -273,7 +298,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 1 AND W = 2
             BOTH-STILL-DEFINED
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("BOTH-STILL-DEFINED", text);   // every instance of DEFINE stays in force (GR3)
     }
 
@@ -305,7 +330,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 3
             STILL-3
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("STILL-3", text);
     }
 
@@ -370,7 +395,7 @@ public sealed class DirectiveStateStackTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);

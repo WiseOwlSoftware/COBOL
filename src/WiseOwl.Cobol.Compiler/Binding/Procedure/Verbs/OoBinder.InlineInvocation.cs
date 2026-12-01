@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -43,14 +43,14 @@ internal readonly record struct InvocationArg(
 {
     /// <summary>The INVOKE statement's <c>invokeArgument</c> reading (§2023:14.9.23.2). A KEYWORD-LESS expression
     /// (kb/Work PB1135) has no BY phrase to say it is BY CONTENT, so — like the inline form's bare argument —
-    /// it is marked <c>Expression</c>: §2023:14.9.23.3 SR9 cannot make it BY REFERENCE and §2023:14.9.23.4 GR6 a) 2 implies
+    /// it is marked <c>Expression</c>: §2023:14.9.23.3 SR9 cannot make it BY REFERENCE and §2023:14.9.23.4 GR6a 2 implies
     /// BY CONTENT. Written with a phrase, the phrase says so and <c>Expression</c> stays false.
     /// <para>⛔ EACH ARGUMENT IS READ ALONE: AN INVOKE BY PHRASE IS NOT TRANSITIVE (kb/Work PB5465, re-verdicted not a defect).
     /// The printed §2023:14.9.23.2 figure puts the ellipsis outside the BY REFERENCE / BY CONTENT / BY VALUE brace with no
     /// inner one, so each repetition is <c>[BY phrase] operand</c>, and an argument written without a phrase takes its
     /// mode from its formal (§2023:14.9.23.3 SR14, §2023:14.9.23.4 GR6): in <c>USING BY CONTENT G N</c>, N goes BY
     /// REFERENCE to a BY REFERENCE formal. CALL's carry-over, §2023:14.9.4.4 GR5, is a Format 1 rule with no INVOKE twin
-    /// (CallBinder.CarriedModeAfter), so never thread a carried mode through this reader.</para></summary>
+    /// (CallArgumentModes.CarriedAfter), so never thread a carried mode through this reader.</para></summary>
     public static InvocationArg OfInvokeArgument(Core.InvokeArgumentContext a)
     {
         bool keywordLess = a.VALUE() is null && a.REFERENCE() is null && a.CONTENT() is null;
@@ -112,7 +112,7 @@ internal sealed class InvocationSite
 
     /// <summary>The inline form: "a returning item is implicitly specified in the activating element when a
     /// function or inline method invocation is referenced" (ISO §2023:14.8.3.1), so the activation delivers into
-    /// §2023:8.4.3.4.4 GR1 c) temporary rather than into a written identifier.</summary>
+    /// §2023:8.4.3.4.4 GR1c temporary rather than into a written identifier.</summary>
     public bool ReturningImplicit { get; init; }
 
     /// <summary>How the site names itself in a diagnostic — <c>INVOKE</c> or
@@ -179,8 +179,8 @@ internal sealed class InvocationSite
 /// reached through <c>OoBindByReceiver</c> / <c>OoBindResolvedInvoke</c>.</para>
 ///
 /// <para><b>The hoist is the EXISTING one</b> — <c>ProcedureBindState.PendingPreOps</c>, drained by
-/// <c>UdfBinder.UdfWrapCalls</c> at the <c>StatementBinder.BindStatement</c> chokepoint and attached
-/// per-evaluation by <c>UdfAttachPerEvaluation</c> inside a conditionally-evaluated condition window. That
+/// <c>OperandEvaluationWindow.Hoist</c> at the <c>StatementBinder.BindStatement</c> chokepoint and attached
+/// per-evaluation by <c>OperandEvaluationWindow.AttachPerEvaluation</c> inside a conditionally-evaluated condition window. That
 /// list is documented as the ONE statement-scoped pre-op list precisely so a third client registers rather
 /// than grows a fourth ordering rule, and its two existing clients (a user-function activation, a
 /// function-bearing subscript's §2023:15.4 temp store) share this one's hoist rules exactly: §2023:8.4.3.4.3 SR1
@@ -200,7 +200,7 @@ internal sealed class InvocationSite
 internal sealed partial class OoBinder
 {
     /// <summary>Bind one inline method invocation and return the expression that READS its result — a
-    /// <see cref="BoundNumRef"/> over the §2023:8.4.3.4.4 GR1 c) temporary, the same carrier a user-defined
+    /// <see cref="BoundNumRef"/> over the §2023:8.4.3.4.4 GR1c temporary, the same carrier a user-defined
     /// function's result takes, so every general-operand chokepoint
     /// (<c>IntrinsicBinder.OperandOf</c> → <see cref="BoundFieldOperand"/>) already serves it.</summary>
     public BoundExpr OoBindInlineInvocation(Core.InlineMethodInvocationContext imi)
@@ -209,7 +209,7 @@ internal sealed partial class OoBinder
         // (VisitInlineMethodInvocation → Check(InlineMethodInvocation2002)), never here: a below-2002 inline
         // invocation is an edition violation independent of whether its method resolves.
         var target = imi.objectReferenceAtom();
-        // The plain term; null for an object-view receiver (§2023:8.4.3.1.4 GR1 c) applies the view first), which is bound
+        // The plain term; null for an object-view receiver (§2023:8.4.3.1.4 GR1c applies the view first), which is bound
         // below as a computed receiver — its SR2 screens are the view's own (§2023:8.4.3.5.3), asked of its description.
         var term = target.objectReferenceTerm();
 
@@ -225,7 +225,7 @@ internal sealed partial class OoBinder
         }
         if (term?.dataReference() is { } dr0 && ctx.Refs.Probe(dr0) is not null
             && host.Expr.ResolveSending(dr0).Place is { } r0   // a non-place answer is bound (and answered) below
-            && RefuseUniversalInlineReceiver(r0, dr0.GetText()) is { } refusedFirst)
+            && RefuseUniversalInlineReceiver(r0, WrittenSource.Of(dr0)) is { } refusedFirst)
             return refusedFirst;
 
         // §2023:8.4.3.1.3 SR1 recursion: each segment invokes on the temporary the previous one produced. A
@@ -239,7 +239,7 @@ internal sealed partial class OoBinder
             return BoundExprError.Refused(ctx.Edition, "inline method invocation through a non-object identifier-1");
         // The receiver AS WRITTEN (spaces kept), which every diagnostic about a chained receiver names — never the
         // compiler's temporary.
-        string written = DataBinder.WrittenText(target);
+        string written = WrittenSource.Of(target);
         foreach (var seg in imi.inlineInvocationSegment())
         {
             // §2023:8.4.3.4.3 SR2 binds EVERY segment's identifier-1, not only the written first one: identifier is
@@ -249,7 +249,7 @@ internal sealed partial class OoBinder
             if (chained is { } recv && RefuseUniversalInlineReceiver(recv, written) is { } refusedChained)
                 return refusedChained;
             string receiverText = written;
-            written += " " + DataBinder.WrittenText(seg);
+            written += " " + WrittenSource.Of(seg);
             // literal-1 as written, or spelled by a constant-name (§2023:13.10.3 SR2; kb/Work PB780) — a word that names no
             // literal-alias is no literal at all, and takes the same refusal.
             string? segmentMethod = seg.cobolWord() is { } methodWord
@@ -258,7 +258,7 @@ internal sealed partial class OoBinder
             if (segmentMethod is not { Length: > 0 } methodName)
             {
                 ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
-                    $"the inline method invocation '{seg.GetText()}': literal-1 (the method name) shall be a "
+                    $"the inline method invocation '{WrittenSource.Of(seg)}': literal-1 (the method name) shall be a "
                     + "non-zero-length literal of class alphanumeric or national, or a constant-name that stands for "
                     + "one (ISO §2023:8.4.3.4.2; §2023:8.4.3.4.3 SR3 → §2023:14.9.23.3 SR2; §2023:13.10.3 SR2)");
                 return BoundExprError.Refused(ctx.Edition, "inline method invocation method name");
@@ -280,13 +280,13 @@ internal sealed partial class OoBinder
         }
         if (chained is not { } place) return BoundExprError.Refused(ctx.Edition, "inline method invocation");
 
-        // §2023:8.4.3.1.4 GR1 g): a reference modifier applies to the identifier on the left — and the identifier
+        // §2023:8.4.3.1.4 GR1g: a reference modifier applies to the identifier on the left — and the identifier
         // on the left of the tail IS the invocation, whose value is the temporary. The ONE ref-mod reading
         // (ReferenceResolver) is asked for it, so §2023:8.4.3.3.3's rules screen the temp exactly as they screen
         // any other data item.
-        foreach (var rm in imi.refModPart())
+        if (imi.refModPart() is { Length: > 0 } refMods)
         {
-            if (ctx.Refs.RefMods.RefModOf(place, rm, imi.GetText()) is not { } modified)
+            if (ctx.Refs.RefMods.RefModOf(place, refMods, imi, imi.GetText()) is not { } modified)
                 return BoundExprError.Refused(ctx.Edition, "reference-modified inline method invocation");
             place = modified;
         }
@@ -312,7 +312,7 @@ internal sealed partial class OoBinder
         {
             if (roster is not { } r
                 || ProbedMethodName(seg.cobolWord() is { } word ? host.Expr.LiteralAliasOf(word) : null, seg.literal()) is not { } name
-                || r.Find(name) is not { } method)
+                || r.Find(new ExternalizedMethodName(name)) is not { } method)
                 break;
             methods.Add(method);
             roster = method.Binding?.Returning is { } returned ? ProbedRoster(returned) : null;
@@ -331,7 +331,7 @@ internal sealed partial class OoBinder
         var written = inv.invokeMethodName();
         return roster is { } r
                && ProbedMethodName(written.dataReference() is { } word ? host.Expr.LiteralAliasOf(word) : null, written.literal()) is { } name
-            ? r.Find(name)
+            ? r.Find(new ExternalizedMethodName(name))
             : null;
     }
 
@@ -361,7 +361,7 @@ internal sealed partial class OoBinder
         if (ctx.Refs.ObjectProperties.QualifiedSuperClass(dref) is { } qualifier)
             return ProbedPredefinedRoster(isSuper: true, dref.dataReferenceSuffix()[0].propertyObject().SUPER().Symbol, qualifier);
         if (ctx.Refs.Probe(dref) is { } probed) return ProbedRoster(probed.Item);
-        return Compiler.Oo.OoNameResolution.Lookup(host.OoClasses, dref, dref.GetText(), Compiler.Oo.OoNameResolution.Want.Class).Class
+        return host.OoClasses?.Names.Lookup(dref, dref, Compiler.Oo.OoNameWant.Class).Class
             is { } cls ? MethodRoster.Of(cls, factory: true) : null;
     }
 
@@ -381,23 +381,30 @@ internal sealed partial class OoBinder
             return null;
         // Re-looks-up a name the data description entry already scope-checked (COBOL0813), as OoBindInstanceInvoke does.
         return described.Kind is ObjectRefKind.Interface
-            ? host.OoClasses?.FindInterface(name) is { } iface ? MethodRoster.Of(iface) : null
-            : host.OoClasses?.Find(name) is { } cls ? MethodRoster.Of(cls, described.Factory) : null;
+            ? host.OoClasses?.Names.InterfaceOf(described) is { } iface ? MethodRoster.Of(host.OoClasses.Names.AllPrototypes(iface)) : null
+            : host.OoClasses?.Names.ClassOf(described) is { } cls ? MethodRoster.Of(cls, described.Factory) : null;
     }
 
     /// <summary>The roster an object-view selects: its LAST AS phrase's description, because each phrase views the identifier
-    /// on its left (§2023:8.4.3.1.4 GR1 c)) and the reference "is treated at compile-time as though it had the description
+    /// on its left (§2023:8.4.3.1.4 GR1c) and the reference "is treated at compile-time as though it had the description
     /// specified by the AS phrase" (§2023:8.4.3.5.4 GR1). Null for AS UNIVERSAL and for a name no roster answers. Diagnostic-free:
     /// the invocation probe and the property-object probe (<see cref="OoBindPropertyObject"/>) both read it.</summary>
-    internal MethodRoster? ViewRoster(Core.ObjectViewContext view)
+    internal MethodRoster? ViewRoster(Core.ObjectViewContext view) =>
+        ViewTarget(view) is not { } target ? null
+        : target.Interface is { } iface ? MethodRoster.Of(host.OoClasses!.Names.AllPrototypes(iface))
+        : MethodRoster.Of(target.Class!, target.Factory);
+
+    /// <summary>The class (with its FACTORY phrase) or interface an object-view's LAST AS phrase names, read without a diagnostic
+    /// (<see cref="ViewRoster"/>'s receiver, which the property-object probe reads too); null for AS UNIVERSAL and for a name
+    /// nothing answers.</summary>
+    internal (OoClassSymbol? Class, OoInterfaceSymbol? Interface, bool Factory)? ViewTarget(Core.ObjectViewContext view)
     {
         var last = view.objectViewPhrase()[^1];
         if (last.UNIVERSAL() is not null) return null;
-        var found = Compiler.Oo.OoNameResolution.Lookup(host.OoClasses, last, last.className().GetText(), Compiler.Oo.OoNameResolution.Want.Either);
+        var found = host.OoClasses?.Names.Lookup(last, last.className(), Compiler.Oo.OoNameWant.Either) ?? default;
         return !found.Ok ? null
-            : found.Interface is { } iface ? MethodRoster.Of(iface)
-            : found.Class is { } cls ? MethodRoster.Of(cls, last.FACTORY() is not null)
-            : null;
+            : found.Interface is { } iface ? (null, iface, false)
+            : (found.Class, null, last.FACTORY() is not null);
     }
 
     /// <summary>literal-1 of an invocation as the probe reads it — the written literal, or the constant-name spelling it

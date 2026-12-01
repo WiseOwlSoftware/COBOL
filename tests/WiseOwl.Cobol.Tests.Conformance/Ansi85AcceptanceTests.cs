@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -336,7 +336,7 @@ public sealed class Ansi85AcceptanceTests
                 DISPLAY {word}.
                 STOP RUN.
             """;
-        // 0901 at 85 strict (the '85 reservation, §2023:8.3.2.1 rule 1)…
+        // 0901 at 85 strict (the '85 reservation, §2023:8.3.2.1 SR1)…
         var (ok85, errors85, _) = EditionHarness.CompileFull(src, 85);
         Assert.False(ok85);
         EditionHarness.AssertHasDiagnostic(errors85, "COBOL0901");

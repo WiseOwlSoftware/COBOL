@@ -1,0 +1,63 @@
+{
+ "rule-id": "1985-GR-X.2.4.2-4",
+ "rule-digest": "8052fc6767f9",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
+  "sources": {
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+  },
+  "imported": {
+   "reader": "094a0979d52af7b4692159cc60da76e2a3f1f89ded2cdd5fe2fb6b628d18e2e2",
+   "refuter": "fea86d96b9aa71c41f26dc00e601cc959130dd12b0d6675fc7dfe3f123ed0410"
+  }
+ },
+ "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-X.2.4.2-4",
+  "verdict": "CONFORMS",
+  "requirement": "A program directly or indirectly contained in an INITIAL program is in its initial state (VALUE-initialized working storage, files closed, PERFORM and ALTER state reset) the first time it is called after each CALL of that INITIAL container, and keeps its last-used state across calls within one activation of the container.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Compiler/CodeGen/ModuleRegistrarEmitter.cs#EmitModuleRegistrar",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|DialectLevel|DialectBehavior in ProgramTable.cs (only Cancel's refusesEveryActiveProgram, which CancelContained passes as constant true), ModuleRegistrarEmitter.cs and BinderDriver.MakeUnit (none for INITIAL; RECURSIVE is refused at 85 by the version pass, COBOL0885)",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: l1c21 and l1c15 cover a directly contained program's data; not exercised: an indirectly contained program, ALTER state, files of a contained program, state kept across two calls inside one container activation",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/int2.cob",
+    "printed": "OUTER IS INITIAL called twice: NESTC 1 / NESTC 2 / INNER 6 A / INNER 7 B in each activation (INNER indirectly contained via MID; VALUE 5 and SW 'A' reset); NI (contained in INITIAL INITF): NI OPEN 00 CT 1 on each INITF call",
+    "expected": "contained programs re-initialized per container call and last-used within one call"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/lk4.cob",
+    "printed": "compile-only at 85: COBOL0885 PROGRAM-ID RECURSIVE requires COBOL-2002",
+    "expected": "the 2002 RECURSIVE attribute refused at 85"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.2.4.2 GR4",
+    "check": "OK  §1985:X.2.4.2 GR4  the text is in GR4: \"The first time the program is called after the execution of a CALL statement referencing a program that possesses the initial attribute\""
+   }
+  ],
+  "notes": "Activate calls CancelContained on every INITIAL activation (fresh instance) and EndInitialActivation does so again on return; CancelNode cascades in reverse order through grandchildren, closes their files and drops their instances, so the next call creates a fresh one. Within one activation the contained instance is cached, so its state persists as the rule requires."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.2.4.2-4",
+  "refutation": "UPHELD",
+  "classes": "e",
+  "evidence": "ini3-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/ini3-001): INITIAL program INI contains CC and calls separately compiled KSUB. Over three CALLs of INI: CC 1 each time (re-initialized per container call), KSUB 1 2 3 (not contained, so kept, which is correct), INI W 1 each time. No edition consultation in ProgramTable.Activate, CancelContained or EndInitialActivation for INITIAL. cite: OK §1985:X.2.4.2 GR4 \"that directly or indirectly contains the program\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

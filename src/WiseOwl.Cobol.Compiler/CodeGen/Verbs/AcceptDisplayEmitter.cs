@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>The ACCEPT / DISPLAY verb emitter (P7 Step 9c — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>; the DISPLAY half moved in from the orchestrator partial, making the Step-5
@@ -23,7 +24,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // A VARIABLE-LENGTH group operand displays in the implementor-defined format §2023:14.9.11.4 GR7 leaves to
         // us, documented as CONFORMANCE.md A.1 item 57 (kb/Work PB164): the generated CurrentImage() — fixed
         // members by the record-image member law, dynamic members at their CURRENT extent, following the
-        // §2023:15.50.4 r7 LENGTH-sum geometry, so LENGTH(G) equals the displayed width (a NATIONAL member contributes
+        // §2023:15.50.4 RV7 LENGTH-sum geometry, so LENGTH(G) equals the displayed width (a NATIONAL member contributes
         // the two bytes it occupies — D-N1; kb/Work PB327 dissolved the old one-character divergence. An ODO table
         // beside a dynamic member displays at its CURRENT count, and a table of variable-length elements - OCCURS
         // DEPENDING or dynamic-capacity, in a declared group or a CELL-BACKED one (kb/Work PB244) - shows each
@@ -98,14 +99,14 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
             // through the ONE reader, never re-spelled here as its PICTURE length (kb/Work PB3128: one position for a
             // DYNAMIC LENGTH or ANY LENGTH identifier-1, whose length is a run-time value, and one short of a SIGN
             // SEPARATE item). The slice write below raises EC-BOUND-REF-MOD for an out-of-range start or length
-            // (§2023:8.4.3.3.4 item 5c), naming the position's exact value.
+            // (§2023:8.4.3.3.4 GR5c), naming the position's exact value.
             string len = PlaceRenderer.SliceLength(rm);
-            w.Line(PlaceRenderer.Write(target, $"AcceptSource.Device({len})"));
+            w.Line(PlaceRenderer.Write(target, $"{RuntimeApi.Access.AcceptSourceDevice}({len})"));
             return;
         }
 
         // ⛔ THE TRANSFER SIZE IS THE RECEIVER'S, AT EXECUTION — §2023:14.9.1.4 GR3/GR4 are written over "the size of the
-        // receiving data item", and an ANY LENGTH receiver's size is its carrier's (§2023:13.18.2.4 GR1 b)), never the one
+        // receiving data item", and an ANY LENGTH receiver's size is its carrier's (§2023:13.18.2.4 GR1b), never the one
         // symbol its PICTURE spells (§2023:13.18.2.3 SR1). Every arm below, the group arm included, reads this ONE
         // expression (ReceivingStore.CharacterPositions — a group's is its character positions, a bit / national
         // group's its as-if positions); each used to read the declared width, so an ANY LENGTH receiver bound to a
@@ -121,8 +122,8 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
             // storage image (kb/Work PB1653: `ACCEPT NG` of "HELLO" into a national group stored five characters as
             // ten UTF-16BE bytes and read back as five CJK characters).
             string device = item.GroupUsage is GroupUsage.Bit
-                ? $"AcceptSource.DeviceBoolean({size})"
-                : $"AcceptSource.Device({size})";
+                ? $"{RuntimeApi.Access.AcceptSourceDeviceBoolean}({size})"
+                : $"{RuntimeApi.Access.AcceptSourceDevice}({size})";
             w.Line(PlaceRenderer.WriteGroupValue(target, device, "ACCEPT into group"));
             return;
         }
@@ -145,7 +146,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // sign), under `digits` the digit window decoded as the item's own display image.
                 string converted = ctx.NumericDisplay is NumericDisplayForm.Decimal
                     ? RuntimeApi.AcceptDeviceNumeric(item.ProfileName, size, num.UnitDecimalPointIsComma)
-                    : RuntimeApi.NumParseDisplay($"AcceptSource.Device({size})", item.ProfileName);
+                    : RuntimeApi.NumParseDisplay($"{RuntimeApi.Access.AcceptSourceDevice}({size})", item.ProfileName);
                 string value = ArithmeticEmitter.Narrow(converted, item);
                 w.Line(item.StoreAsImage || target is RedefViewPlace
                     ? PlaceRenderer.Write(target, RuntimeApi.NumFormatImage(value, item.ProfileName))
@@ -157,11 +158,11 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // DOC-A.1-1; kb/Work PB887 — this arm was a run-time LoudStmt that aborted the run unit): ONE
                 // record read as the inverse of the DISPLAY image (AcceptSource.DeviceFloat — the NUMVAL-F format;
                 // a non-conforming record is zero). The value lands in the receiver's carrier by a plain cast of a
-                // value already converted ONCE into the receiver's own format (§2023:14.6.8.3 rule 2; kb/Work PB1110:
+                // value already converted ONCE into the receiver's own format (§2023:14.6.8.3 GR2; kb/Work PB1110:
                 // DeviceFloat(single) — a binary32 receiver is never rounded through binary64). This is the device
                 // conversion, NOT a MOVE (GR1–GR4 are explicitly not the MOVE rules), so no EC-DATA-OVERFLOW; a
                 // WINDOWED receiver re-encodes its IEEE window bytes.
-                string fvalue = $"({fpic.ClrType})AcceptSource.DeviceFloat({(fpic.IsSingle ? "true" : "false")})";
+                string fvalue = $"({fpic.ClrType}){RuntimeApi.Access.AcceptSourceDeviceFloat}({(fpic.IsSingle ? "true" : "false")})";
                 w.Line(PlaceRenderer.Write(target, item.StoreAsImage
                     ? RuntimeApi.NumFormatImageFloat(fvalue, item.ProfileName, fpic.IsSingle)
                     : fvalue));
@@ -172,7 +173,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // character (a '0', a pad space, any device character) to boolean zero, so the §2023:13.18.40.4
                 // GR14 '0'/'1' representation invariant holds for any input (the old default-arm raw store put
                 // pad SPACES into boolean storage — kb/Work PB139).
-                w.Line(PlaceRenderer.Write(target, $"AcceptSource.DeviceBoolean({size})"));
+                w.Line(PlaceRenderer.Write(target, $"{RuntimeApi.Access.AcceptSourceDeviceBoolean}({size})"));
                 return;
             default:
                 // Alphanumeric / alphabetic / national / edited: the characters store as-is (GR3/GR4 — no
@@ -184,8 +185,8 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // single symbol (§2023:13.18.19.3 SR1) used to make every ACCEPT store one character. An ANY LENGTH
                 // receiver takes exactly its carrier's length of characters (kb/Work PB1013).
                 w.Line(PlaceRenderer.Write(target, item.IsDynamicLength
-                    ? ReceivingStore.Characters(item, $"AcceptSource.Device({size})", "")
-                    : $"AcceptSource.Device({size})"));
+                    ? ReceivingStore.Characters(item, $"{RuntimeApi.Access.AcceptSourceDevice}({size})", "")
+                    : $"{RuntimeApi.Access.AcceptSourceDevice}({size})"));
                 return;
         }
     }
@@ -203,12 +204,12 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         var item = conceptual.Item;
         string call = a.Kind switch
         {
-            AcceptKind.Date => "AcceptSource.Date()",                   // GR7 — YYMMDD
-            AcceptKind.DateYYYYMMDD => "AcceptSource.DateYYYYMMDD()",   // GR8 — YYYYMMDD (2002+)
-            AcceptKind.Day => "AcceptSource.Day()",                     // GR9 — YYDDD
-            AcceptKind.DayYYYYDDD => "AcceptSource.DayYYYYDDD()",       // GR10 — YYYYDDD (2002+)
-            AcceptKind.Time => "AcceptSource.Time()",                   // GR11 — HHMMSScc
-            _ => "AcceptSource.DayOfWeek()",                            // GR12 — 1=Monday … 7=Sunday
+            AcceptKind.Date => $"{RuntimeApi.Access.AcceptSourceDate}()",                   // GR7 — YYMMDD
+            AcceptKind.DateYYYYMMDD => $"{RuntimeApi.Access.AcceptSourceDateYYYYMMDD}()",   // GR8 — YYYYMMDD (2002+)
+            AcceptKind.Day => $"{RuntimeApi.Access.AcceptSourceDay}()",                     // GR9 — YYDDD
+            AcceptKind.DayYYYYDDD => $"{RuntimeApi.Access.AcceptSourceDayYYYYDDD}()",       // GR10 — YYYYDDD (2002+)
+            AcceptKind.Time => $"{RuntimeApi.Access.AcceptSourceTime}()",                   // GR11 — HHMMSScc
+            _ => $"{RuntimeApi.Access.AcceptSourceDayOfWeek}()",                            // GR12 — 1=Monday … 7=Sunday
         };
         // The clock value is an unsigned integer that fits the conceptual item by construction (each AcceptSource
         // reading is at most GR7–GR12's digit count), so the fill is the plain scale-0 numeric store.

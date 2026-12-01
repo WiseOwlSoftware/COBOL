@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 /// <summary>
 /// The Roslyn backend's sole renderer of a <see cref="Place"/> lvalue to C# read/write text
@@ -29,13 +32,14 @@ internal static class PlaceRenderer
     /// <summary>⛔ THE ONE CODEGEN-TIME INTEGER COUNT READ — data-name-1 of an OCCURS DEPENDING table (§2023:13.18.38.4
     /// GR7's "current number of occurrences"), a RECORD VARYING DEPENDING length, a report DEPENDING count — as the
     /// <c>long</c> the runtime positions by. A numeric item reads through its OWN profile
-    /// (<c>CobolTable.Occ(x, _P_n)</c>): the count is a numeric SENDING item referenced during item identification,
-    /// so §2023:14.6.13.2 rule 2's EC-DATA-INCOMPATIBLE check applies to a count stored as its character image exactly
+    /// (<c>CobolPosition&lt;PositionUse.Subscript&gt;.Read(x, _P_n)</c>): the count is a numeric SENDING item referenced during item identification,
+    /// so §2023:14.6.13.2 GR2's EC-DATA-INCOMPATIBLE check applies to a count stored as its character image exactly
     /// as it does to a subscript (kb/Work PB1117 — the profile-less read decoded that image through a tolerant
     /// digit scan, so the condition was unreachable and a signed image's sign was dropped). Every emitter that
-    /// needs a count calls THIS, never <c>RuntimeApi.TableOcc(Read(p), …)</c> by hand.</summary>
-    public static string CountRead(Place p) =>
-        RuntimeApi.TableOcc(Read(p), p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false } ? p.Item.ProfileName : null);
+    /// needs a count calls THIS, never <c>RuntimeApi.PositionRead(Read(p), …)</c> by hand.</summary>
+    public static string CountRead(Place p) => p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false }
+        ? RuntimeApi.PositionRead(Read(p), p.Item.ProfileName, refMod: false)
+        : RuntimeApi.PositionDigits(Read(p));
 
     /// <summary>A C# expression that reads <paramref name="p"/>'s current value.</summary>
     public static string Read(Place p) => p switch
@@ -53,7 +57,7 @@ internal static class PlaceRenderer
             ? NumericRenderer.ImageOfCarrier(Read(n.Inner), n.Inner.Item)
             : RuntimeApi.NumFormatImage(Read(n.Inner), n.Inner.Item.ProfileName),
         // A NATIONAL cell viewed as its STORAGE BYTES (a RENAMES THROUGH alias's leaf, §2023:13.18.45.4 GR2; kb/Work PB1665,
-        // PB2466): its characters serialized as UTF-16BE pairs (D-N1), the same CobolBits.NatBytes every other storage
+        // PB2466): its characters serialized as UTF-16BE pairs (D-N1), the same NationalImage.Bytes every other storage
         // image uses.
         NationalBytesPlace b => RuntimeApi.NatBytes(Read(b.Inner)),
         // A GROUP viewed as its character image for reference modification (ISO §2023:8.4.3.3.3 SR1 / §2023:8.4.3.3.4 GR6 —
@@ -67,7 +71,7 @@ internal static class PlaceRenderer
         GroupImagePlace g => GroupImageAs(g.Inner, AccessDir.Sending, "reference modification of group"),
         // A BIT GROUP reference-modified in BIT POSITIONS (ISO §2023:8.4.3.3.4 GR5a; §2023:8.4.3.3.3 SR1's last sentence;
         // §2023:13.18.29.4 GR1b's as-if PICTURE 1(m)) — kb/Work PB173. AsBits() is the generated unpacked boolean
-        // string (GroupImageCodec.EmitBitMethods, already emitted for every bit group); the RefModPlace above
+        // string (BitImageCodec.EmitBitMethods, already emitted for every bit group); the RefModPlace above
         // then slices IT, so GR5a's units are structural rather than a per-site adjustment. ⛔ THROUGH THE ONE
         // BIT READER, which carries §2023:13.18.38.4 GR8a's current-extent arm exactly as the GroupImagePlace arm
         // above does — the capability guard the image twin also carries is UNREACHABLE here and deliberately
@@ -88,7 +92,7 @@ internal static class PlaceRenderer
         OdoGroupPlace o => Read(o.Inner),
         // ⛔ A DYNAMIC-LENGTH LINKAGE item is read through a description that does not own its storage (kb/Work
         // PB1118): §2023:14.2.3 GR8 makes a formal occupy "the same storage area as the argument", which the caller wrote
-        // through ITS DYNAMIC LENGTH clause, so §2023:14.6.13.2 rule 5's agreement with THIS one is asked at every sending
+        // through ITS DYNAMIC LENGTH clause, so §2023:14.6.13.2 GR5's agreement with THIS one is asked at every sending
         // read. Every other dynamic-length item was stored only through its own description, whose store truncates
         // to the maximum, so it always agrees and renders the plain field (no scaffolding).
         MemberPlace m when ReadsForeignDynamicLength(m.Item) =>
@@ -124,7 +128,7 @@ internal static class PlaceRenderer
             v.ViewItem.ElementType, v.ViewItem.Pic!.DefaultInitializer),
         // A DYNAMIC-LENGTH member of a cell-backed class (kb/Work PB1026): its content rides the cell's dynamic
         // slot (§2023:8.5.1.10.3 — "located elsewhere"), so every description sharing the cell reads the same content —
-        // and any of them may have written it, so the read asks §2023:14.6.13.2 rule 5's agreement with THIS member's
+        // and any of them may have written it, so the read asks §2023:14.6.13.2 GR5's agreement with THIS member's
         // DYNAMIC LENGTH clause (kb/Work PB1118: an EXTERNAL record described LIMIT 20 in one program and LIMIT 5 in
         // another).
         RedefViewPlace { Coding: DynSlotWindow d } v => RuntimeApi.DynAgree(
@@ -136,7 +140,7 @@ internal static class PlaceRenderer
         // VarGroupCurrentImage through OdoGroupPlace — §2023:13.18.38.4 GR8.)
         RedefViewPlace { Coding: VarGroupWindow g } v => CellVarContiguous(v, g, g.Odo.Max.ToString()),
         RedefViewPlace v => ByteWindowRead(v),
-        // The OCCURS DYNAMIC CAPACITY register (§2023:13.18.38 GR15): a read-only view over the table's current capacity.
+        // The OCCURS DYNAMIC CAPACITY register (§2023:13.18.38.4 GR15): a read-only view over the table's current capacity.
         CapacityRegisterPlace c => $"{RenderPath(c.Table, AccessDir.Sending)}.Capacity",
         // A REPORT SECTION sum counter (§2023:13.18.54.4 GR1/GR4/GR12): RWCS engine state, read at the counter's own
         // scale and landed in the counter's own CLR carrier (kb/Work PB1666). The identity is the ENTRY's
@@ -194,7 +198,7 @@ internal static class PlaceRenderer
     public static string Write(Place p, string rhs) => p switch
     {
         // Splice the new slice back into the inner field, preserving its width. A BOOLEAN receiver pads with
-        // boolean-zero (§2023:14.6.8.6; §2023:8.4.3.3 GR5a); every other category keeps the space fill.
+        // boolean-zero (§2023:14.6.8.6; §2023:8.4.3.3.4 GR5a); every other category keeps the space fill.
         // ⛔ THE PAD READS OperandPic, NOT RAW Pic (kb/Work PB173 — one of the TWO arms of this defect; the other
         // is MoveEmitter.SliceStore's figurative fill, nine files away, which made the identical raw-`Pic` read).
         // `Pic` is NULL for any GROUP, so a BIT-GROUP slice padded with SPACE where §2023:14.6.8.6 requires the value
@@ -214,7 +218,7 @@ internal static class PlaceRenderer
             ? Write(n.Inner, NumericRenderer.CarrierOfImage(rhs, n.Inner.Item))
             : Write(n.Inner, RuntimeApi.NumStoreImage(rhs, n.Inner.Item.ProfileName, Read(n.Inner))),
         // The receiving twin of the national-bytes read above: the cell's positions decoded out of its byte image
-        // (CobolBits.NatReadWindow, the one inverse of NatBytes). A byte slice that split a character was spliced
+        // (NationalImage.ReadWindow, the one inverse of NatBytes). A byte slice that split a character was spliced
         // into the cell's WHOLE image first (the RefModPlace arm), so the decode always sees whole pairs.
         NationalBytesPlace b => Write(b.Inner, RuntimeApi.NatReadWindow(rhs, "0", b.Inner.Item.ImageWidth.ToString())),
         // The spliced group image goes back through the ONE group-image store (kb/Work PB70).
@@ -255,7 +259,7 @@ internal static class PlaceRenderer
         DynTablePlace d => $"{RenderPath(d.Path, AccessDir.Receiving)} = {rhs};",
         RedefViewPlace v => Received(v, WriteView(v, rhs)),
         // Unreachable: SET Format 14 routes to BoundSetCapacity, and any other store into the CAPACITY register is
-        // rejected COBOL1523 at bind time (§2023:13.18.38 SR30–32). The backstop for a receiver path that forgot the gate.
+        // rejected COBOL1523 at bind time (§2023:13.18.38.3 SR30–32). The backstop for a receiver path that forgot the gate.
         CapacityRegisterPlace => throw new System.InvalidOperationException(
             "the CAPACITY register is set only by SET Format 14 (ISO §2023:13.18.38.3 SR30-32); a direct store must be "
             + "rejected COBOL1523 at bind time and never reach PlaceRenderer.Write"),
@@ -375,7 +379,7 @@ internal static class PlaceRenderer
     // Unreachable: every concrete Place subtype has an explicit arm above (there is no Place.Read()/Write() to fall
     // back to since the structural-Place migration completed). A new subtype without an arm trips this at run time.
     private static System.InvalidOperationException Unhandled(Place p) =>
-        new($"CodeGen.PlaceRenderer has no arm for Place subtype '{p.GetType().Name}'");
+        new($"CodeGen.Roslyn.PlaceRenderer has no arm for Place subtype '{p.GetType().Name}'");
 
     /// <summary>The counter a sum counter place addresses, for the read and the write alike (kb/Work PB1271): its id,
     /// or — for an occurrence of a REPEATING entry's counter — the family's first id, the extent of each OCCURS level
@@ -540,7 +544,7 @@ internal static class PlaceRenderer
         {
             int w = n.Widths[i];
             sb.Append(' ').Append(Write(n.Leaves[i], $"__ren.Substring({off}, {w})"));
-            off += w;
+            off = RecordLayout.Advance(off, w);
         }
         return sb.Append(" }").ToString();
     }
@@ -574,27 +578,8 @@ internal static class PlaceRenderer
         _ => Read(inner),
     };
 
-    /// <summary>
-    /// ⛔ THE ONE STORE OF A CHARACTER IMAGE INTO A GROUP RECEIVER (ISO §2023:14.9.25.4 GR4 — a group receiver is
-    /// "filled without consideration for the individual elementary or group items", no conversion): the generated
-    /// <c>FromImage</c> distributes the image into the leaves; an occurs-depending group with data-name-1 OUTSIDE
-    /// takes only its CURRENT-count part (§2023:13.18.38 GR8a — the GR8a splice, positions past the count unmodified;
-    /// data-name-1 INSIDE uses the maximum length, GR8b — the plain FromImage); a Tier-B REDEFINES view's image IS
-    /// its character window; a group nested under an OCCURS DYNAMIC level distributes through the RECEIVING accessor
-    /// (RefReceiving grows-and-seeds past the current capacity, §2023:8.5.1.9.3 — never RefSending, which drops an
-    /// out-of-capacity write into scratch). A variable-length group or a group with a pointer/object-class leaf has no image
-    /// (<see cref="DataItem.IsImageCapable"/>; kb/Work PB164 + R40) and stays the loud Tier-C island (DESIGN §4.2) —
-    /// <paramref name="context"/> names the verb in that message.
-    /// <para>V59 residue (DA5), written ONCE: this is a POSITIONAL character transfer INTO the group's storage — the
-    /// same job a group MOVE does — so a COMP / PACKED group is admitted (its leaves decode their image slices) and
-    /// "BYTES ARE NOT TEXT" does not apply (that rule governs RENDERING a COMP leaf's value as text, not writing
-    /// characters positionally over its bytes). §2023:14.9.43.4 GR3a makes STRING's transfer the alphanumeric MOVE
-    /// rules, §2023:14.9.22.3 SR1 names "an alphanumeric or national group item" a valid INSPECT identifier-1, ACCEPT
-    /// and UNSTRING store by the same MOVE rules — so every verb that deposits an image into a group calls THIS
-    /// (kb/Work PB70 removed five copies of the rule, each carrying this paragraph).</para>
-    /// </summary>
     /// <summary>The FULL-image store into a group place — a STORAGE-BOUNDARY write (a file record area receiving a
-    /// READ, a FILE STATUS group, the CALL formal's copy-in / copy-out), never the §2023:13.18.38 GR8 sending/receiving
+    /// READ, a FILE STATUS group, the CALL formal's copy-in / copy-out), never the §2023:13.18.38.4 GR8 sending/receiving
     /// slice: an occurs-depending wrapper is unwrapped and its inner takes the whole image (kb/Work PB80 — an FD
     /// record holding an ODO table is now an <see cref="OdoGroupPlace"/> over a class-tier window, and a
     /// <c>Read(record).FromImage(…)</c> spelled at the call site was CS1061 on the string).</summary>
@@ -769,6 +754,25 @@ internal static class PlaceRenderer
     private static bool IsNativeImageWindow(Place p) =>
         p is RedefViewPlace { Coding: null } && p.Item is { StoreAsImage: false, Pic.HasImageByteForm: true };
 
+    /// <summary>
+    /// ⛔ THE ONE STORE OF A CHARACTER IMAGE INTO A GROUP RECEIVER (ISO §2023:14.9.25.4 GR4 — a group receiver is
+    /// "filled without consideration for the individual elementary or group items", no conversion): the generated
+    /// <c>FromImage</c> distributes the image into the leaves; an occurs-depending group with data-name-1 OUTSIDE
+    /// takes only its CURRENT-count part (§2023:13.18.38.4 GR8a — the GR8a splice, positions past the count unmodified;
+    /// data-name-1 INSIDE uses the maximum length, GR8b — the plain FromImage); a Tier-B REDEFINES view's image IS
+    /// its character window; a group nested under an OCCURS DYNAMIC level distributes through the RECEIVING accessor
+    /// (RefReceiving grows-and-seeds past the current capacity, §2023:8.5.1.9.3 — never RefSending, which drops an
+    /// out-of-capacity write into scratch). A variable-length group or a group with a pointer/object-class leaf has no image
+    /// (<see cref="DataItem.IsImageCapable"/>; kb/Work PB164 + R40) and stays the loud Tier-C island (DESIGN §4.2) —
+    /// <paramref name="context"/> names the verb in that message.
+    /// <para>V59 residue (DA5), written ONCE: this is a POSITIONAL character transfer INTO the group's storage — the
+    /// same job a group MOVE does — so a COMP / PACKED group is admitted (its leaves decode their image slices) and
+    /// "BYTES ARE NOT TEXT" does not apply (that rule governs RENDERING a COMP leaf's value as text, not writing
+    /// characters positionally over its bytes). §2023:14.9.43.4 GR3a makes STRING's transfer the alphanumeric MOVE
+    /// rules, §2023:14.9.22.3 SR1 names "an alphanumeric or national group item" a valid INSPECT identifier-1, ACCEPT
+    /// and UNSTRING store by the same MOVE rules — so every verb that deposits an image into a group calls THIS
+    /// (kb/Work PB70 removed five copies of the rule, each carrying this paragraph).</para>
+    /// </summary>
     public static string WriteGroupImage(Place group, string image, string context) => group switch
     {
         // A NATIONAL GROUP view's STORAGE image is its 2m-byte window; its Write is the m-position VALUE store
@@ -880,7 +884,7 @@ internal static class PlaceRenderer
                     $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt, g.DynTable, g.Odo, CellOdoCount(odo), g.DynElem, byReference),   // kb/Work PB1026, PB1042, PB2496, PB2690
             _ when odo is null || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow } || !inner.Item.CurrentExtentImageCapable =>
                 EmitText.LoudValue(RuntimeApi.VarGroupType, TierCIsland.Reason(inner.Item, context)),
-            // A STATEMENT's read asks a LINKAGE dynamic-length member to agree with its clause (§2023:14.6.13.2 rule 5,
+            // A STATEMENT's read asks a LINKAGE dynamic-length member to agree with its clause (§2023:14.6.13.2 GR5,
             // kb/Work PB1937); the boundary's own copy-out references nothing, so it passes no flag.
             _ => $"{Read(inner)}.AsVarImage({string.Join(", ", new[] { odo, maximum ? "" : "true", byReference ? "__byReference: true" : "" }.Where(a => a.Length > 0))})",
         };
@@ -904,7 +908,7 @@ internal static class PlaceRenderer
         : OdoModel.TableUnder(group.Item) is { } table
             // A place the resolver did not wrap (a LINKAGE formal's own root, a method's root group): the MAXIMUM
             // is a fact of the declaration, so a boundary needs no data-name-1; a current count has no source.
-            ? (group, maximum ? (table.Occurs ?? 1).ToString() : null)
+            ? (group, maximum ? RecordLayout.Occurrences(table).ToString() : null)
             : (group, "");
 
     /// <summary>Can a CELL-BACKED variable-length group window compose the operand's image (kb/Work PB244)? Its
@@ -926,7 +930,7 @@ internal static class PlaceRenderer
     /// <param name="formalStorage">True for the COPY-IN of a LINKAGE formal (§2023:14.2.3 GR8: the formal "occupies the
     /// same storage area as the argument"): a dynamic-length member keeps the argument's WHOLE content even when
     /// its own LIMIT is smaller, and a read through the formal's description then agrees with that LIMIT
-    /// (§2023:14.6.13.2 rule 5; kb/Work PB1937). Every other store — the copy-back into the caller's own item, a MOVE
+    /// (§2023:14.6.13.2 GR5; kb/Work PB1937). Every other store — the copy-back into the caller's own item, a MOVE
     /// receiver — is a store through the receiving description and truncates (§2023:8.5.1.10.4).</param>
     /// <param name="receivingOperand">True for a STATEMENT's receiving operand (the MOVE, §2023:14.9.25.4 GR9): an OCCURS
     /// DEPENDING table it holds is then used only to its CURRENT count when the DEPENDING item lies outside the group
@@ -948,7 +952,7 @@ internal static class PlaceRenderer
         // variable-length group formal's fresh area is a cell): no member LIMIT applies to that store.
         RedefViewPlace { Coding: VarGroupWindow g } v => $"{RuntimeApi.CellVarStoreCarrier(RenderPath(g.Cell, AccessDir.Receiving),
             $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt,
-            formalStorage ? g.DynMax.Select(_ => int.MaxValue) : g.DynMax, g.DynStructure, g.DynTable, g.Odo,
+            g.DynMax, g.DynStructure, g.DynTable, g.Odo,
             odoCount ?? g.Odo.Max.ToString(), value, g.DynElem, formalStorage)};",   // kb/Work PB1026, PB1042, PB244, PB2496
         _ when !group.Item.CurrentExtentImageCapable => EmitText.LoudStmt(TierCIsland.Reason(group.Item, context)),
         _ => $"{GroupTarget(group)}.FromVarImage({value}{(odoCount is null ? (formalStorage ? ", true" : "") : $", {(formalStorage ? "true" : "false")}, {odoCount}")});",
@@ -1137,7 +1141,7 @@ internal static class PlaceRenderer
     /// <para>Three readers used to spell this dispatch, and one of them did not (kb/Work PB944's sibling sweep):
     /// <c>OperandText.FieldAsString</c> had the bit and national arms, while <c>NumericRenderer.FieldNumCore</c>
     /// decoded EVERY group through the alphanumeric image — so <c>MOVE NG TO PIC 9(3)</c> over a GROUP-USAGE
-    /// NATIONAL group holding N"12" decoded the UTF-16BE BYTES 00 31 00 32 as digits, where §2023:14.9.25.4 GR6 d) 3
+    /// NATIONAL group holding N"12" decoded the UTF-16BE BYTES 00 31 00 32 as digits, where §2023:14.9.25.4 GR6d 3
     /// treats a national sender "as if it were an unsigned integer" of its character positions — and the
     /// GR1 zero-length-item test in <c>MoveEmitter</c> read a national group's STRUCT <c>.Length</c> (CS1061).</para></summary>
     /// <param name="transfer">True for a ONE-WAY consumer of the alphanumeric arm (the digit decode of a group in a numeric
@@ -1147,7 +1151,19 @@ internal static class PlaceRenderer
         : group.Item.GroupUsage is GroupUsage.Bit ? SendingBits(group)
         : SendingNat(group);
 
-    /// <summary>The SENDING character image of an occurs-depending GROUP operand (ISO §2023:13.18.38 GR8 — only the
+    /// <summary>⛔ THE READ TWIN OF <see cref="WriteGroupValue"/>: the value of a group operand that a verb reads, rewrites and
+    /// stores back through <see cref="WriteGroupValue"/> in the RECEIVING direction (STRING's identifier-3, ISO §2023:14.9.43.4
+    /// GR7 — every position the transfer does not touch keeps its content). The image is the one the store replaces, so it
+    /// follows the same <see cref="UsesCurrentExtent"/> law: an occurs-depending group whose data-name-1 lies INSIDE it is
+    /// read at its MAXIMUM length, as GR8b's second sentence sizes a receiving operand (§1985:VI.5.8.4 GR3b), and every other
+    /// group is read as <see cref="SendingGroupValue"/> reads it. Reading the current extent and storing at the maximum
+    /// left the stored image short (kb/Work PB5776).</summary>
+    public static string ReceivingGroupValue(Place group, string context = "whole-group image of") =>
+        !group.Item.IsAsIfElementary ? GroupImageAs(group, AccessDir.Receiving, context)
+        : group.Item.GroupUsage is GroupUsage.Bit ? BitsAs(group, AccessDir.Receiving)
+        : NatAs(group, AccessDir.Receiving);
+
+    /// <summary>The SENDING character image of an occurs-depending GROUP operand (ISO §2023:13.18.38.4 GR8 — only the
     /// current-count part: the maximum image truncated to the current extent, a prefix by SR22).</summary>
     public static string SendingImage(OdoGroupPlace p, string context = "whole-group image of", bool transfer = false) =>
         $"{GroupImage(p.Inner, context, transfer)}.Substring(0, {CharLengthExpr(p)})";
@@ -1235,7 +1251,7 @@ internal static class PlaceRenderer
     /// this face speaks national positions, so a consumer reaching for the image reader on a national group would
     /// compare UTF-16BE bytes against national literals.
     /// <para>The ODO extent arrives in BYTES (<see cref="CharLengthExpr"/> slices the AsImage channel), so the
-    /// national-position count is that extent over <c>CobolBits.BytesPerNational</c> — the ONE pinned size
+    /// national-position count is that extent over <c>NationalImage.BytesPerNational</c> — the ONE pinned size
     /// (§2023:13.18.60.4 GR8 leaves it to the implementor; D-N1 pins two), never a literal 2 written here.</para></summary>
     public static string SendingNat(Place group) => NatAs(group, AccessDir.Sending);
 
@@ -1280,7 +1296,7 @@ internal static class PlaceRenderer
     /// quantity a read of <c>G (n:m)</c> measures its leftmost position against, because the read slices the SENDING
     /// string (<see cref="SendingGroupValue"/>), whose length is exactly this: bit positions for a bit group
     /// (<see cref="LengthExpr"/>), national positions for a national group (<see cref="NatLengthExpr"/>), character
-    /// positions of the storage image otherwise (<see cref="CharLengthExpr"/>). §2023:8.4.3.3.4 5) tests a position against
+    /// positions of the storage image otherwise (<see cref="CharLengthExpr"/>). §2023:8.4.3.3.4 GR5 tests a position against
     /// "the area of identifier-1", and §2023:13.18.38.4 GR8 makes that area the group's current extent (kb/Work PB1969).
     /// The three arms are the three channels <see cref="SendingGroupValue"/> chooses between, so an operand that needs
     /// the SIZE and not the string — ADDRESS OF — cannot disagree with the read.</summary>
@@ -1289,7 +1305,7 @@ internal static class PlaceRenderer
         : p.Item.GroupUsage is GroupUsage.Bit ? LengthExpr(p)
         : NatLengthExpr(p);
 
-    /// <summary>⛔ THE C# <c>int</c> EXPRESSION OF A SLICE'S EVALUATED LENGTH — §2023:8.4.3.3.4 GR5 c): the specified length,
+    /// <summary>⛔ THE C# <c>int</c> EXPRESSION OF A SLICE'S EVALUATED LENGTH — §2023:8.4.3.3.4 GR5c: the specified length,
     /// through the ONE saturating narrowing of a reference modifier's length (kb/Work PB1033), or for the omitted form
     /// "up to and including the rightmost position of the data item referenced by identifier-1" from the leftmost one,
     /// computed in <c>long</c> so a saturated start cannot overflow it and floored at zero (the slice's own read or write
@@ -1297,7 +1313,7 @@ internal static class PlaceRenderer
     /// its static count (<see cref="RefModPlace.StaticInnerPositions"/>: a SIGN SEPARATE position and a bit group's
     /// as-if positions included) or, for an item whose length is a run-time value, its current one: a
     /// DYNAMIC LENGTH item's (§2023:8.5.1.10.4 "is treated as a fixed-length data item whose length is the dynamic-length
-    /// elementary item's current length") and an ANY LENGTH item's, its argument's (§2023:13.18.2.4 GR1 b)), both the length
+    /// elementary item's current length") and an ANY LENGTH item's, its argument's (§2023:13.18.2.4 GR1b), both the length
     /// of the read (the ANY LENGTH width idiom, <c>ReceivingStore.AnyLengthWidth</c>). The ACCEPT transfer and a CALL /
     /// INVOKE argument's area extent both take it, so the two cannot measure one slice two ways (kb/Work PB3128: ACCEPT
     /// re-spelled identifier-1's positions as its PICTURE length, one position for both run-time-length shapes and one
@@ -1314,7 +1330,7 @@ internal static class PlaceRenderer
 
     /// <summary>A receiving store over an occurs-depending GROUP operand's CURRENT extent (GR8a — depending-outside):
     /// splice the stored prefix over the live image, leaving positions past the count unmodified. A zero current
-    /// extent (OCCURS 0 TO n DEPENDING at count 0, §2023:13.18.38 GR8a) is a no-op store, NOT a reference-modification
+    /// extent (OCCURS 0 TO n DEPENDING at count 0, §2023:13.18.38.4 GR8a) is a no-op store, NOT a reference-modification
     /// violation — this is an image WINDOW the compiler chose (<see cref="RuntimeApi.StrWindowInto"/>), not a user
     /// ref-mod, so it never raises EC-BOUND-REF-MOD (review V48; kb/Work PB1707).</summary>
     public static string ReceiveInto(OdoGroupPlace p, string imageExpr) =>
@@ -1336,7 +1352,7 @@ internal static class PlaceRenderer
 
     /// <summary>True for an elementary DYNAMIC-LENGTH item described in the LINKAGE SECTION — whose storage the
     /// activating element owns and wrote through its own DYNAMIC LENGTH clause (ISO §2023:14.2.3 GR8), so a sending read
-    /// asks §2023:14.6.13.2 rule 5's agreement (kb/Work PB1118). A dynamic-length item cannot be BASED (§2023:13.18.5.3 SR2)
+    /// asks §2023:14.6.13.2 GR5's agreement (kb/Work PB1118). A dynamic-length item cannot be BASED (§2023:13.18.5.3 SR2)
     /// or redefined (§2023:13.18.44.3 SR17), so a LINKAGE one is a formal parameter's storage; the cell-backed twin is
     /// the <c>DynSlotWindow</c> read arm.</summary>
     private static bool ReadsForeignDynamicLength(DataItem item) =>

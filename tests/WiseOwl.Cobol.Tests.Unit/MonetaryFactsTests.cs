@@ -66,6 +66,24 @@ public sealed class MonetaryFactsTests
         Assert.Equal("Q1", MonetaryPlacement.Render(new(true, 2, 1), "Q", "", "1"));
     }
 
+    [Theory]
+    [InlineData(true, 0, 1)]
+    [InlineData(true, 1, 1)]
+    [InlineData(true, 2, 1)]
+    [InlineData(false, 1, 1)]
+    [InlineData(false, 2, 2)]
+    [InlineData(true, 1, 3)]
+    [InlineData(false, 1, 4)]
+    [InlineData(true, 1, 0)]
+    [InlineData(false, 1, 0)]
+    public void ForPicture_NoCurrencySymbol_AddsNoSeparatorSpace_PB5650(bool csPrecedes, int sep, int posn)
+    {
+        // §2002:13.16.38.3 GR17: with no currency symbol in the picture there is no currency string, so no
+        // sep_by_space slot is emitted, whatever the convention (kb/Work PB5650).
+        string r = MonetaryPlacement.Render(MonetaryPlacement.ForPicture(new(csPrecedes, sep, posn), false), "", "N", "1");
+        Assert.DoesNotContain(' ', r);
+    }
+
     [Fact]
     public void EveryDerivedConvention_RoundTripsItsPattern()
     {
@@ -137,7 +155,7 @@ public sealed class MonetaryFactsTests
     [Fact]
     public void GroupingAdmits_PinnedShapes_ThreeThenTwoAndThrees()
     {
-        // kb/Work PB835 — ISO §2023:15.68.3 r5b.6 "in accordance with locale fields mon_thousands_sep and mon_grouping".
+        // kb/Work PB835 — ISO §2023:15.68.3 AR5b.6 "in accordance with locale fields mon_thousands_sep and mon_grouping".
         var us = MonetaryFacts.Of(LocaleFacts.For("en-US"));                // {3} repeating
         Assert.True(us.GroupingAdmits([1, 3, 3], complete: true));          // 1,234,567
         Assert.True(us.GroupingAdmits([7], complete: true));                // no separator — r5b.6 "may"
@@ -209,7 +227,7 @@ public sealed class MonetaryFactsTests
             int d = culture.NumberFormat.CurrencyDecimalDigits;
             if (d is < 0 or > 6) continue;
             // Build the picture FROM the culture so the two digit strings are identical and only PLACEMENT can
-            // differ. ⚠ TEST CONSTRUCTION, not a rule: §2023:13.18.40.5 r12 hands the locale the separators and
+            // differ. ⚠ TEST CONSTRUCTION, not a rule: §2023:13.18.40.5 GR12 hands the locale the separators and
             // group sizes, never the fraction width — the width here is chosen to match ToString's.
             string frac = "891234"[..d];
             string picPos = "$" + new string('9', 7) + (d > 0 ? "." + new string('9', d) : "");

@@ -7,11 +7,11 @@ using System.IO;
 using System.Linq;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -38,7 +38,7 @@ public sealed class InvokeContentOperandChannelTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = edition }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }.Parse(path, diags);
             return (tree, diags);
         }
         finally { FileHarness.TryDelete(path); }
@@ -122,7 +122,7 @@ public sealed class InvokeContentOperandChannelTests
         var args = ArgsOf("INVOKE O \"M\" USING BY CONTENT B\"1010\".");
         Assert.Single(args);
         Assert.Null(args[0].booleanExpression());
-        Assert.NotNull(args[0].literal()?.nonNumericLiteral()?.BOOLLIT());
+        Assert.NotNull(args[0].literal()?.nonNumericLiteral()?.quotedLiteral()?.BOOLLIT());
     }
 
     /// <summary>BY VALUE does NOT gain the boolean arm — the §2023:14.9.23.2 format's BY VALUE branch is

@@ -1,0 +1,68 @@
+{
+ "rule-id": "1985-GR-IX.4.8.4-1",
+ "rule-digest": "0af3d17d273e",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe1",
+  "sources": {
+   "reader": "80ac9e85261f3ac7ea3539dd25e57b141e9381b71ae6e4723a6303113abeabac",
+   "refuter": "6619cf2b17fe7ade66410978d8c5d4988b063d511ff744493328fd78859b17ab"
+  },
+  "imported": {
+   "reader": "f2102bf809cebcd0989833ee600cd5d827313438be8be7f130429f1409cfec86",
+   "refuter": "b98e646687ae8df05444a9c100bcfdc56e1e6f8b9c47b69dde4461b2c2dec11e"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-IX.4.8.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "At 85, an I-O exception on a indexed file invokes a qualifying declarative only from the separately compiled program containing the failing statement (a containing or contained program may have declaratives); a separately compiled program with no qualifying declarative runs none, even when another program of the run unit has one for the same (even EXTERNAL) file.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#ChainHasGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#ContainerUsesOf",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+    "switches": "DialectLevel >= 2002 adds the SORT GR17 ProgramReturn exit filter to the EC-free __RunUse; a 1985 group takes the plain try/finally arm. It does not change which declarative is selected",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "only the edition citation text of the duplicate-open-mode diagnostic (EditionCite §1985:VII.4.6.3 SR6 / §2023:14.9.49.3 SR7); binding of file-name, mode and GLOBAL is edition-free",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior over UseTierEmitter.cs, DispatchEmitter.cs, ProgramClassEmitter.cs (ChainHasGlobalUse, EmitRunGlobalUse), UseStatementBinder.cs, ProcedureTableBuilder.cs and the FileConnector mode views: the selection tiers are edition-invariant by a recorded determination on UseTierEmitter (kb/Work PB344); the two hits listed do not change selection",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf10_12 covers a declarative of the program itself; the probes add contained and separately compiled programs",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u3.cob",
+    "printed": "A1 relative READ missing key, no phrase: MAINP-USE-RLF 23; A2 with INVALID KEY: phrase only; A3 indexed READ missing key: MAINP-USE-XF 23; A4 relative OPEN INPUT already open: MAINP-USE-RLF 41; A5 EXTERNAL EF in MAINP: MAINP-USE-EF 35; contained C1: relative OPEN INPUT 35, no USE (MAINP has no GLOBAL INPUT); indexed and relative OPEN I-O: MAINP-GLOBAL-IO; separately compiled SEP2: EXTERNAL EF OPEN INPUT 35 and indexed OPEN I-O 35, no declarative",
+    "expected": "relative and indexed exceptions select only declaratives of the failing statement's own separately compiled program; an EXTERNAL file shared with another separately compiled program does not reach that program's USE"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IX.4.8.4 GR1",
+    "check": "OK  §1985:IX.4.8.4 GR1  (4.8.4 General Rules)  the text is in GR1"
+   }
+  ],
+  "notes": "Indexed files share the relative path. u3: MAINP's USE ON XF runs for a READ 23; SEP2's indexed OPEN I-O 35 runs no declarative although MAINP has a GLOBAL I-O procedure.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-IX.4.8.4-1",
+  "refutation": "UPHELD",
+  "classes": "e",
+  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q1.cob (run q1-001): indexed file 02 statuses select no declarative while the program's own OUTPUT/I-O procedures exist; reader's u3 covers the separately compiled SEP2 indexed OPEN I-O 35 with no declarative. cite: OK  §1985:IX.4.8.4 GR1.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

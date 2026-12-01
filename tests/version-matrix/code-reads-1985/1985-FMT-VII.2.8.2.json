@@ -1,0 +1,92 @@
+{
+ "rule-id": "1985-FMT-VII.2.8.2",
+ "rule-digest": "98577947ea10",
+ "read": {
+  "pin": "ee6815f0e920cae98eaebf59fdec02b58ab7ce17",
+  "slice": "slice",
+  "sources": {
+   "reader": "3409715c4351c446ffa5179b36e4718b6d6fbbc9453e40281054f9763adc3b80",
+   "refuter": "1898d112fb567415885c57be5901100356e3ef014f0505666692f7af2ed7f59a"
+  },
+  "imported": {
+   "reader": "71e256aee0ccc395d5d3586ae3de26ed393e9899132edf6583292c35ce532237",
+   "refuter": "7992ed7e8867d48d29bd0d3e00ed7d5b72cad624eb5e6d891f2c38c4dc1d6a55"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-FMT-VII.2.8.2",
+  "verdict": "CONFORMS",
+  "requirement": "The file control entry of a sequential file accepts RECORD DELIMITER IS {STANDARD-1 | implementor-name-1} (RECORD, DELIMITER, STANDARD-1 required words, IS optional, the clause at most once, only in the sequential entry), and refuses a word that is no implementor-name.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordDelimiterClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#IsName; src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#TryMethod",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+    "switches": "only the citation text printed in the diagnostics (§1985 or §2023) through Edition.Declined/Error; STANDARD-1 accepted-inert at every edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "read the grammar rule, BindFileControl arm, RecordDelimiterNames; the clause code branches on no edition, only diagnostic text varies.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witnesses cover names and STANDARD-1; the probes below add IS omitted, DELIMITER omitted, duplicate clause and indexed organization",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd1.cob rd2.cob rd5.cob",
+    "printed": "IS LINE-SEQUENTIAL, no IS, IS BINARY-SEQUENTIAL: all compile and run, OK",
+    "expected": "IS optional, implementor-name accepted"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd3.cob",
+    "printed": "COBOL7598 FOO-BAR names no method (§1985:VII.2.8.4 GR3)",
+    "expected": "a word that is no implementor-name is refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd4.cob",
+    "printed": "COBOL1778 warning, STANDARD-1 accepted with no effect",
+    "expected": "STANDARD-1 is a format alternative, so accepted (hardware-dependent, declared in Annex A.3 item 26)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd7.cob",
+    "printed": "clause without DELIMITER refused (COBOL0863 parsed as RECORD KEY)",
+    "expected": "DELIMITER is underlined, required"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd6.cob",
+    "printed": "COBOL2423 clause written 2 times",
+    "expected": "bracket with no ellipsis allows it once"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd8.cob",
+    "printed": "COBOL2912 INDEXED file with RECORD DELIMITER refused",
+    "expected": "clause printed only in the sequential entry (§1985:VII.2.3.2)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd1.cob at --std 2023",
+    "printed": "OK",
+    "expected": "same arm"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.2.8.2",
+    "check": "cite.py cannot check the quoted text: the rule is a boxed diagram and every quotation fails (quote-too-short or text-not-found); the locator is the catalog's own (page 387, folio VII-13)"
+   }
+  ],
+  "notes": "Format row fully honoured: required words, optional IS, once only, sequential only, undefined names refused. The edition has no arm of its own; STANDARD-1 is accepted and inert with a warning.",
+  "seeded": true
+ },
+ "refuter": {
+  "rule-id": "1985-FMT-VII.2.8.2",
+  "refutation": "UPHELD",
+  "classes": "b,c,e",
+  "evidence": "Read VII.2.8.2-VII.2.8.4 (diagram: RECORD DELIMITER IS {STANDARD-1 | implementor-name-1}, only IS not underlined). Probes under E:/COBOL-coord/scratch/md85-coderead/probes-refute-c09: k5 (fixed-length RECORD CONTAINS 4 with the clause) refused COBOL7599 citing VII.2.8.3 SR1 (also warns COBOL1778 STANDARD-1 inert); k6 (RELATIVE file with clause) refused COBOL2912; k7 (clause before ORGANIZATION, RECORD VARYING FROM 1 TO 4, FILE STATUS) compiles and runs, so clause order is free. cite.py --check '§1985:VII.2.8.3 SR1' 'The RECORD DELIMITER clause may be specified only for variable length records' returned OK (SR1 is the clause the reader's record could name, the compiler enforces it). The format row itself still cannot be text-checked: cite.py --check '§1985:VII.2.8.2' 'RECORD DELIMITER IS' returned FAIL quote-too-short (boxed diagram); the locator is the catalog's. No edition-specific arm found missed: the clause code branches on no edition.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

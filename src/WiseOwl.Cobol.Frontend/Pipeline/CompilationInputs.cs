@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
-namespace WiseOwl.Cobol.Frontend;
+namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
 /// ⛔ THE ONE GATEWAY for every AMBIENT input a compilation reads — the files it opens, the paths it probes, the
@@ -37,7 +37,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// §2023:7.3.11.4 GR4: a <c>&gt;&gt;DEFINE … PARAMETER</c> value "is obtained from the operating environment".</summary>
     public IReadOnlyList<EnvironmentRead> EnvironmentReads => _environment;
 
-    /// <summary>True once the compilation read the wall clock — the WHEN-COMPILED stamp (§2023:15.99.3 r2) is baked
+    /// <summary>True once the compilation read the wall clock — the WHEN-COMPILED stamp (§2023:15.99.3 RV2) is baked
     /// into the program, so its output is a function of WHEN it was compiled, not only of its inputs.</summary>
     public bool ReadsCompilationTime { get; private set; }
 
@@ -53,6 +53,17 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <summary>Record that the compilation consulted the external repository (<see cref="ReadsRepository"/>).</summary>
     public void RecordRepositoryRead() => ReadsRepository = true;
 
+    /// <summary>Whether <see cref="ReadSourceText"/> records the SHA-256 digest of every file it reads
+    /// (<see cref="FileDigests"/>): set by a compilation that writes a listing, which names each file it lists by its digest
+    /// (DESIGN-listing.md section 4.2); no other compilation pays for the hash.</summary>
+    public bool DigestsFiles { get; init; }
+
+    private readonly Dictionary<string, string> _digests = new(StringComparer.Ordinal);
+
+    /// <summary>The lowercase hexadecimal SHA-256 digest of the bytes of every file read, by full path, when
+    /// <see cref="DigestsFiles"/> is set; empty otherwise.</summary>
+    public IReadOnlyDictionary<string, string> FileDigests => _digests;
+
     /// <summary>Read the text of a source or library text file, recording its full path. The bytes become characters in
     /// <see cref="SourceTextDecoder"/> and nowhere else (docs/CONFORMANCE.md §7, Annex A.1 items 25 and 26; kb/Work
     /// PB1397): a file read as ISO/IEC 8859-1 draws the warning COBOL5435 and a marked file that is not well-formed in its
@@ -60,8 +71,10 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// at the start of that file. Returns null for the malformed file (its error is reported) and the text otherwise.</summary>
     public string? ReadSourceText(string path, DiagnosticBag? diagnostics)
     {
-        var decoded = SourceTextDecoder.Decode(File.ReadAllBytes(path));
+        byte[] bytes = ReadShared(path);
+        var decoded = SourceTextDecoder.Decode(bytes);
         _filesRead.Add(Path.GetFullPath(path));
+        if (DigestsFiles) _digests[Path.GetFullPath(path)] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
         // The location names the file; the finding is once per file per bag, so a library text copied many times is one
         // finding and not one per COPY.
         var at = new SourceLocation(path, 0, 0, 0);
@@ -87,10 +100,27 @@ public sealed class CompilationInputs : IRepositoryInputs
         return decoded.Text;
     }
 
+    /// <summary>The bytes of <paramref name="path"/>, read through a handle that SHARES READ, WRITE AND DELETE (kb/Work PB6076): a
+    /// compilation reads its input as it is when it reads it, so another process's open of the file must not refuse the read.
+    /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access was refused with
+    /// "being used by another process" — the handle a <c>File.Move</c> that has just placed the file still holds after its name
+    /// is visible (a writer's write-then-rename, an editor's atomic save, the test harness's staged source): measured
+    /// 2026-11-29, 1,498 of 3,000 reads right after a move refused, none with this share. The repository reader takes the same
+    /// share (<c>RepositoryIndex.Open</c>). ONE mechanism: every other read of a file another process may place by a move (the
+    /// compiled-program cache's key, verify and store reads of a staged source, a test medium's snapshot of a file) calls
+    /// this one, so a reader that hashes what the compiler reads reads it as the compiler does.</summary>
+    public static byte[] ReadShared(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var bytes = new MemoryStream(stream.CanSeek ? (int)Math.Min(stream.Length, int.MaxValue) : 0);
+        stream.CopyTo(bytes);
+        return bytes.ToArray();
+    }
+
     private static void ReportOnce(DiagnosticBag? diagnostics, string code, DiagnosticSeverity severity, string message,
         SourceLocation at)
     {
-        if (diagnostics is not null && !diagnostics.Diagnostics.Any(d => d.Code == code && d.Location.FileName == at.FileName))
+        if (diagnostics is not null && !diagnostics.Diagnostics.Any(d => d.Code == code && d.Location?.FileName == at.FileName))
             diagnostics.Report(code, severity, message, at, default);
     }
 
@@ -158,12 +188,19 @@ public sealed class CompilationInputs : IRepositoryInputs
         return value;
     }
 
-    /// <summary>Read the compilation time through <paramref name="clock"/> (the injectable compile-clock seam),
-    /// recording that the output now depends on it.</summary>
+    /// <summary>THE compilation's one instant (DESIGN-listing.md section 5), once something has read it
+    /// (<see cref="ReadCompilationTime"/>): the WHEN-COMPILED constant, the listing heading and DATE-COMPILED's replacement
+    /// denote it (§1989:A.2.46.3 RV3, §2023:15.99.3 RV3). Null while nothing has read the clock.</summary>
+    public DateTimeOffset? CompilationTime { get; private set; }
+
+    /// <summary>Read the compilation time through <paramref name="clock"/> (the injectable compile-clock seam), recording
+    /// that the output now depends on it. The FIRST call of a compilation reads the clock and every later call answers the
+    /// same instant (<see cref="CompilationTime"/>), so whichever reader comes first (the emitter's WHEN-COMPILED, the
+    /// listing) captures it and the others agree with it.</summary>
     public DateTimeOffset ReadCompilationTime(Func<DateTimeOffset> clock)
     {
         ReadsCompilationTime = true;
-        return clock();
+        return CompilationTime ??= clock();
     }
 }
 

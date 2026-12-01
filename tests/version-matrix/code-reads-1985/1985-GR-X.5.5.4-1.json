@@ -1,0 +1,74 @@
+{
+ "rule-id": "1985-GR-X.5.5.4-1",
+ "rule-digest": "6f01a9000727",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe1",
+  "sources": {
+   "reader": "80ac9e85261f3ac7ea3539dd25e57b141e9381b71ae6e4723a6303113abeabac",
+   "refuter": "6619cf2b17fe7ade66410978d8c5d4988b063d511ff744493328fd78859b17ab"
+  },
+  "imported": {
+   "reader": "ebc86f92de16963159c09b7d12b0b9f141e7e2cc013b0ac2c25d4128c817a3df",
+   "refuter": "f2a735110fcea3766df770a48faccc3a99888724cbc194b673d201a1a23180f0"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-X.5.5.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "At 85, for an I-O exception in a contained program the declarative selected is the first qualifying one of: the program's own; then a GLOBAL declarative of each directly containing program in turn out to the outermost; a non-GLOBAL container declarative, or one whose conditions do not qualify, is skipped, and if none qualifies none runs.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#ChainHasGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#ContainerUsesOf",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+    "switches": "DialectLevel >= 2002 adds the SORT GR17 ProgramReturn exit filter to the EC-free __RunUse; a 1985 group takes the plain try/finally arm. It does not change which declarative is selected",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "only the edition citation text of the duplicate-open-mode diagnostic (EditionCite §1985:VII.4.6.3 SR6 / §2023:14.9.49.3 SR7); binding of file-name, mode and GLOBAL is edition-free",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior over UseTierEmitter.cs, DispatchEmitter.cs, ProgramClassEmitter.cs (ChainHasGlobalUse, EmitRunGlobalUse), UseStatementBinder.cs, ProcedureTableBuilder.cs and the FileConnector mode views: the selection tiers are edition-invariant by a recorded determination on UseTierEmitter (kb/Work PB344); the two hits listed do not change selection",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf10_13 covers one level of GLOBAL; the probes add two levels, a non-qualifying nearer GLOBAL, a non-GLOBAL container procedure and a named-file exception",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u2.cob",
+    "printed": "OUTER: O1 OUTER-GF 35; O2 OUTER-GLOBAL-INPUT; MID: M1 MID-IO-NONGLOBAL; INNER (no USE): I1 OUTER-GLOBAL-INPUT, I2 MID-GLOBAL-OUTPUT (41), I3 none (35; MID's I-O procedure is not GLOBAL), I4 none (35; GF is named in OUTER's non-GLOBAL USE), I5 OUTER-GLOBAL-EXTEND; INNER2 J1 INNER2-INPUT; separately compiled SEP: S1 35 and S2 35, no declarative",
+    "expected": "only declaratives of the separately compiled program containing the failing statement; none of OUTER's for SEP; the nearest qualifying GLOBAL one for contained programs"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u3.cob",
+    "printed": "A1 relative READ missing key, no phrase: MAINP-USE-RLF 23; A2 with INVALID KEY: phrase only; A3 indexed READ missing key: MAINP-USE-XF 23; A4 relative OPEN INPUT already open: MAINP-USE-RLF 41; A5 EXTERNAL EF in MAINP: MAINP-USE-EF 35; contained C1: relative OPEN INPUT 35, no USE (MAINP has no GLOBAL INPUT); indexed and relative OPEN I-O: MAINP-GLOBAL-IO; separately compiled SEP2: EXTERNAL EF OPEN INPUT 35 and indexed OPEN I-O 35, no declarative",
+    "expected": "relative and indexed exceptions select only declaratives of the failing statement's own separately compiled program; an EXTERNAL file shared with another separately compiled program does not reach that program's USE"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.5.4 GR1",
+    "check": "OK  §1985:X.5.5.4 GR1  (║5.5.4 General Rules║)  the text is in GR1"
+   }
+  ],
+  "notes": "__IoCheck runs the local tiers, then __outer.__RunGlobalUse, which runs the container's GLOBAL tiers (globalOnly) and continues outward while ChainHasGlobalUse(parent). u2: INNER's INPUT failure skips MID (GLOBAL OUTPUT only) and reaches OUTER's GLOBAL INPUT; its 41 stops at MID's GLOBAL OUTPUT; MID's non-GLOBAL I-O never serves INNER; INNER2's own INPUT procedure wins.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.5.5.4-1",
+  "refutation": "UPHELD",
+  "classes": "e",
+  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q2.cob (run q2-001): OUTER(GLOBAL USE ON GF, GLOBAL USE ON INPUT) > MID(non-GLOBAL USE ON GF2) > INNER(own USE ON INPUT), INNERB, INNERC (no USE). Printed: OUTER GF -> OUTER-GLOBAL-GF; OUTER GF2 -> OUTER-GLOBAL-INPUT; MID GF2 -> MID-NONGLOBAL-GF2; INNER GF -> INNER-OWN-INPUT (rule a first); INNERB GF2 -> OUTER-GLOBAL-INPUT (MID's non-GLOBAL skipped, rule b/c to OUTER); INNERC GF -> OUTER-GLOBAL-GF. The INNERB result rests on reading GR5b's 'another USE statement' as one in the same Procedure Division as the mode USE (§1985:VII.4.6.3 SR3, SR6 scope); under that reading it is right, and the reader's u2 I4 is the same reading. cite: OK  §1985:X.5.5.4 GR1.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

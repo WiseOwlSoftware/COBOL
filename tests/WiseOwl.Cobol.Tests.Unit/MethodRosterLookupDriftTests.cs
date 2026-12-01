@@ -18,7 +18,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// compared the externalized name (§2023:14.9.23.4 GR2a; §2023:11.7.4 GR1b), so <c>INVOKE I "Y"</c> of a prototype
 /// <c>METHOD-ID. X AS "Y"</c> was refused (COBOL0825) while the same call through the implementing class bound. This scan fails
 /// when a compiler file writes the selection again: a <c>FindFactoryMethod</c> and a <c>FindMethod</c> chosen by one conditional, or a
-/// search of <c>AllPrototypes()</c> by name.
+/// search of an interface's prototype surface (<c>ObjectClassNames.AllPrototypes</c>, or the roster's own <c>Prototypes</c>) by
+/// name.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class MethodRosterLookupDriftTests
@@ -29,10 +30,18 @@ public sealed class MethodRosterLookupDriftTests
 
     /// <summary>A search of an interface's prototype closure for ONE prototype (a predicate over all of them, such as
     /// <c>OoClassTable</c>'s accessor test, selects no method and is not a lookup).</summary>
-    private static readonly Regex PrototypeSearch = new(@"AllPrototypes\(\)\s*\.\s*(?:FirstOrDefault|First|SingleOrDefault|Single)\(",
+    private static readonly Regex PrototypeSearch = new(@"[Pp]rototypes(?:\([^()]*\))?\s*\.\s*(?:FirstOrDefault|First|SingleOrDefault|Single)\(",
         RegexOptions.Compiled);
 
+    /// <summary>Any use of a class's one-half lookup outside the roster (kb/Work PB6240): a call, or the method passed as a delegate
+    /// or method group (<c>Check(cls, cls.Methods, cls.FindMethod)</c>, <c>n => sym.Base!.FindFactoryMethod(n)</c>), which the
+    /// conditional pattern above cannot see. Comment lines are skipped: a cref names the member without selecting a method.</summary>
+    private static readonly Regex HalfLookup = new(@"\.Find(?:Factory)?Method\b", RegexOptions.Compiled);
+
     private static readonly string Home = Path.Combine("Binding", "Model", "MethodRoster.cs");
+
+    /// <summary>The type that declares the two one-half lookups; its own walks are their definitions.</summary>
+    private static readonly string Declarer = Path.Combine("Binding", "Model", "OoClassSymbol.cs");
 
     [Fact]
     public void EveryRosterLookup_IsMethodRosterFind()
@@ -52,6 +61,9 @@ public sealed class MethodRosterLookupDriftTests
                 continue;
             }
             int n = FactoryOrInstance.Matches(text).Count + PrototypeSearch.Matches(text).Count;
+            if (rel != Declarer)
+                n += text.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal))
+                    .Sum(l => HalfLookup.Matches(l).Count);
             if (n > 0) offenders.Add($"{rel} ({n})");
         }
         // The population: the home still writes both selections, so a rename fails here instead of passing vacuously.

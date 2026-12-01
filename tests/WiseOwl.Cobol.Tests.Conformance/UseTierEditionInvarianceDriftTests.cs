@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -23,8 +24,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// SQ138A, SQ148A — SQ137A's own remark is "INPUT DECLARATIVE NOT EXECUTED").</para>
 ///
 /// <para><b>Why it is not a golden.</b> The tier pair is rendered by THREE selectors —
-/// <c>DispatchEmitter.__IoCheck</c>, <c>EcEmitter.__IoCheckEc</c> and the §2023:14.9.49.4 GR4 b) outward GLOBAL
-/// walk <c>ProgramEmitter.__RunGlobalUse</c> — and only the first two are reachable from an observable output
+/// <c>DispatchEmitter.__IoCheck</c>, <c>EcEmitter.__IoCheckEc</c> and the §2023:14.9.49.4 GR4b outward GLOBAL
+/// walk <c>ProgramClassEmitter.__RunGlobalUse</c> — and only the first two are reachable from an observable output
 /// difference in a single program. Comparing the EMITTED TEXT covers all three at once, and it fails on the
 /// re-introduction of ANY per-edition condition, in any of them, whether or not a golden happens to exercise
 /// that arm. The complement is asserted too: a run in which a selector was never emitted FAILS, so the test
@@ -159,7 +160,7 @@ public sealed class UseTierEditionInvarianceDriftTests
             string src = Path.Combine(dir, "usetier.cob");
             src = CompiledProgramCache.StageSource(src, Source.Replace("{0}", directives));
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "usetier.dll"), DialectLevel: edition, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "usetier.dll"), SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, $"--std {edition}: " + string.Join("\n", r.Errors));
             Assert.NotNull(r.GeneratedCsPath);
             return File.ReadAllText(r.GeneratedCsPath!);

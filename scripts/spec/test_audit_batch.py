@@ -21,6 +21,7 @@ import dataclasses
 import io
 import json
 import pathlib
+import shutil
 import sys
 import tempfile
 
@@ -447,6 +448,114 @@ def main() -> int:
               "with why, and the rest are written; a SAME with no refuter record and a DIFFERENT write nothing",
               set(refused) == {v["rule-id"], g["rule-id"]} and "no own-edition witness" in refused[v["rule-id"]][0]
               and "lineage screen" in refused[g["rule-id"]][0] and x["rule-id"] not in written and d["rule-id"] not in written)
+        # THE OWN VERDICT FROM A POINTER (section 10.6): an upheld SAME of a rule no candidate pair pairs becomes the
+        # rule's own verdict once its pointer is witnessed at 2002; the writer is the imported run's step beside
+        # change-batch, and a run not imported from reads is refused.
+        paired_ids = {p["rule-id"] for p in pairs}
+        store_2002 = A.read_store(A.inventory_dir(inventory_schema.edition(2002), spec_pdf.REPO))
+        lone = [r for r in inventory_schema.edition(2002).rules() if r["id"] not in paired_ids and r["kind"] == "GR"
+                and not (store_2002.get(r["id"]) or {}).get("verdict")][:2]
+        own_reads = root / "own-reads"
+        own_reads.mkdir()
+        ptr = ["GR-14.9.11.4-1", "GR-14.9.11.4-2"]
+        (own_reads / "u-01-read.json").write_text(json.dumps({"slice": "u-01", "cases": [
+            {"rule-id": r["id"], "to": [t], "verdict": "SAME", "reason": "planted pointer SAME",
+             "citations": [{"cite": r["citation"], "check": "OK"}], "probe": None} for r, t in zip(lone, ptr)]}),
+            encoding="utf-8", newline="\n")
+        (own_reads / "u-01-refute.json").write_text(json.dumps({"slice": "u-01", "disputed-different": [], "cases": [
+            {"rule-id": r["id"], "verdict": "UPHELD", "reason": "planted", "citations": [], "class": None, "probe": None}
+            for r in lone]}), encoding="utf-8", newline="\n")
+        own_state = root / "own-imported"
+        code, out = run(["import-reads", "--edition", "2002", "--reads", str(own_reads), "--record",
+                         str(root / "own-records"), "--state", str(own_state)], fake)
+        own_w = lineage_reads.Witnesses(
+            {f"cases/X/{t}": lineage_reads.CaseInfo(f"cases/X/{t}", root, e, e, (), (t,), None)
+             for t, e in zip(ptr, (("2002", "2023"), ("2023",)))},
+            {t: [f"conformance:cases/X/{t}"] for t in ptr}, {t: ["2002", "2023"] for t in ptr},
+            {t: "CONFORMS" for t in ptr}, {t: ["src/WiseOwl.Cobol.Compiler/A.cs#M"] for t in ptr})
+        A.witnesses_of = lambda newer: own_w
+        try:
+            own_batch = root / "own.json"
+            code, out = run(["own-verdict-batch", "--edition", "2002", "--state", str(own_state), "--out",
+                             str(own_batch)], fake)
+            refused_run, _ = run(["own-verdict-batch", "--edition", "2002", "--state", str(state), "--out",
+                                  str(root / "x.json")], fake)
+        finally:
+            A.witnesses_of = real_witnesses
+        own_written = json.loads(own_batch.read_text(encoding="utf-8"))["records"]
+        own_refused = json.loads(own_batch.with_name("own.refused.json").read_text(encoding="utf-8"))["refused"]
+        check("own-verdict-batch writes the own verdict of the upheld pointer SAME whose pointer runs at 2002 (the "
+              "pointer's verdict, its code, only its 2002 case, notes naming the read) and refuses the one whose pointer "
+              "does not, with why",
+              code == 0 and len(lone) == 2 and [r["rule-id"] for r in own_written] == [lone[0]["id"]]
+              and own_written[0]["verdict"] == "CONFORMS" and own_written[0]["test-ref"] == f"conformance:cases/X/{ptr[0]}"
+              and own_written[0]["notes"].startswith("Own verdict from the read lineage-reads-2002/u-01.json")
+              and [r["rule-id"] for r in own_refused] == [lone[1]["id"]]
+              and "no own-edition witness" in own_refused[0]["reasons"][0])
+        check("own-verdict-batch refuses a run not imported from reads, by name",
+              isinstance(refused_run, str) and "not imported from reads" in refused_run)
+        # THE DERIVATION FROM A READ (kb/Work PB5453; section 10.6): a 1985 read that proposes a derivation its refuter
+        # UPHELD becomes, in one derivation-batch, its section 8 register row, its slice's refuter record file and its
+        # store record; the 1985 read's `compiler-at-1985` is read (until 2026-11-21 only `compiler-at-2002` was).
+        # The planted rules are any three GR rules of the 1985 catalog: derivation-batch writes into the scratch `repo`
+        # below, whose store starts empty, so no planted rule depends on the live store still holding unrecorded rows
+        # (until train-1985-c it took three GR rules the live store had no record of, and failed once 1985 had fewer).
+        ed85 = inventory_schema.edition(1985)
+        bare85 = [r for r in ed85.rules() if r["kind"] == "GR"][:3]
+        drv_reads = root / "drv-reads"
+        drv_reads.mkdir()
+        names = "defines a property of the user's program that no output of a compiler can show"
+        (drv_reads / "s-01-read.json").write_text(json.dumps({"slice": "s-01", "cases": [
+            {"rule-id": bare85[0]["id"], "to": [], "verdict": "DIFFERENT", "class": "definitional",
+             "reason": "planted definitional rule", "citations": [{"cite": bare85[0]["citation"], "check": "OK"}],
+             "probe": None, "compiler-at-1985": "not probed: no program can show it",
+             "derivation": {"arm": "definitional", "names": names,
+                            "code-location": "src/WiseOwl.Cobol.Compiler/A.cs#M"}},
+            {"rule-id": bare85[1]["id"], "to": [], "verdict": "DIFFERENT", "class": "definitional",
+             "reason": "planted, unrefuted", "citations": [{"cite": bare85[1]["citation"], "check": "OK"}],
+             "probe": None, "compiler-at-1985": "not probed", "derivation": {"arm": "definitional", "names": names}},
+            {"rule-id": bare85[2]["id"], "to": [], "verdict": "DIFFERENT", "class": "own-text",
+             "reason": "planted, proven correct", "citations": [{"cite": bare85[2]["citation"], "check": "OK"}],
+             "probe": "p.cob", "compiler-at-1985": "correct: p.cob"}]}), encoding="utf-8", newline="\n")
+        (drv_reads / "s-01-derivation-refute.json").write_text(json.dumps({"slice": "s-01", "cases": [
+            {"rule-id": bare85[0]["id"], "verdict": "UPHELD", "attempt": "w.cob, refused", "reason": "no program can show it",
+             "citations": [bare85[0]["citation"]], "probe": None}]}), encoding="utf-8", newline="\n")
+        drv_state = root / "drv-imported"
+        code, out = run(["import-reads", "--edition", "1985", "--reads", str(drv_reads), "--record",
+                         str(root / "drv-records"), "--state", str(drv_state)], fake)
+        drv_summary = json.loads((drv_state / "reads-decisions.json").read_text(encoding="utf-8"))["summary"]
+        check("import-reads at 1985 reads compiler-at-1985 (needs-own-witness, not undecided) and lists each proposed "
+              "derivation as the work item `derivation`",
+              code == 0 and drv_summary["work"] == {lineage_reads.DERIVATION: 2, lineage_reads.NEEDS_OWN_WITNESS: 1})
+        repo = root / "repo"
+        shutil.copytree(spec_pdf.REPO / "docs" / "conformance", repo / "docs" / "conformance")
+        (repo / "tests" / "version-matrix").mkdir(parents=True)
+        shutil.copy(spec_pdf.REPO / inventory_schema.SCHEMA_REL, repo / inventory_schema.SCHEMA_REL)
+        drv_batch = root / "drv.json"
+        unsigned, _ = run(["derivation-batch", "--edition", "1985", "--state", str(drv_state), "--out", str(drv_batch),
+                           "--signature", "claude: 1999-01-01", "--repo", str(repo)], fake)
+        check("derivation-batch refuses a signature that is no key of the schema's signatures, by name",
+              isinstance(unsigned, str) and "claude: 1999-01-01" in unsigned)
+        code, out = run(["derivation-batch", "--edition", "1985", "--state", str(drv_state), "--out", str(drv_batch),
+                         "--signature", "claude: 2026-11-16", "--repo", str(repo)], fake)
+        drv_written = json.loads(drv_batch.read_text(encoding="utf-8"))["records"]
+        drv_refused = json.loads(drv_batch.with_name("drv.refused.json").read_text(encoding="utf-8"))["refused"]
+        drv_key = f"DRV-{bare85[0]['id']}"
+        entry = repo / "docs" / "conformance" / "8" / f"{drv_key}.md"
+        jsonl = repo / lineage_reads.refutations_file(1985, "s-01")
+        extract = json.loads((repo / inventory_schema.REGISTER_EXTRACT_REL).read_text(encoding="utf-8"))
+        check("derivation-batch writes the upheld derivation's store record (CONFORMS, the read's code location, the "
+              "computed anchor), its register row signed and naming the slice's refuter record file, that file, and "
+              "the register's extract; the unrefuted one is refused with why",
+              code == 0 and [r["rule-id"] for r in drv_written] == [bare85[0]["id"]]
+              and drv_written[0]["verdict"] == "CONFORMS"
+              and drv_written[0]["derivation"] == f"docs/CONFORMANCE.md#{drv_key}"
+              and entry.is_file() and "claude: 2026-11-16" in entry.read_text(encoding="utf-8")
+              and lineage_reads.refutations_file(1985, "s-01") in entry.read_text(encoding="utf-8")
+              and json.loads(jsonl.read_text(encoding="utf-8").splitlines()[0])["outcome"] == "UPHELD"
+              and any(d["key"] == drv_key for d in extract["derivations"])
+              and [r["rule-id"] for r in drv_refused] == [bare85[1]["id"]]
+              and drv_refused[0]["reasons"][0].startswith(lineage_reads.NO_REFUTER))
         planted = {"1985-SR-VI.5.8.3-1": {"disposition": A.CARRIES, "rules_2023": ["SR-13.18.38.3-1"],
                                           "change": {"kind": "KEPT", "to": ["SR-13.18.38.3-1"]}},
                    "1985-SR-VI.5.8.3-2": {"disposition": A.DISPUTED, "rules_2023": ["SR-13.18.38.3-1"], "contested": True},

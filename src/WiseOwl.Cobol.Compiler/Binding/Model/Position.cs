@@ -1,19 +1,20 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ THE TYPED POSITION CARRIER (D10's second half, kb/Work PB2151; docs/rearchitecture/DESIGN-binder-bound-tree.md
 /// §2023:3.9): an integer-valued run-time address term — a subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>), a
 /// reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and the offsets and ordinals the place model
 /// computes from them. The binder builds STRUCTURE and the code generator renders it
-/// (<c>CodeGen.PositionRenderer</c>); no position travels between the two as C# text.
+/// (<c>CodeGen.Roslyn.PositionRenderer</c>); no position travels between the two as C# text.
 /// <para>The node set is the set of shapes that render DIRECTLY as an ordinal. Every other arithmetic expression (a
 /// function-identifier, <c>/</c>, <c>**</c>, a decimal literal, a scaled operand inside a compound) is bound by the
 /// ONE expression binder into the §2023:15.4 position temporary and is then a
-/// <see cref="PositionItemRead"/> of that temporary, so §2023:8.4.2.3.4 GR1 b)'s integrality rule is asked once, of the
+/// <see cref="PositionItemRead"/> of that temporary, so §2023:8.4.2.3.4 GR1b's integrality rule is asked once, of the
 /// result.</para>
 /// </summary>
+[OperandModel]
 public abstract record Position
 {
     /// <summary>The value when this position is a single integer constant within the host's <c>int</c> — the
@@ -40,8 +41,8 @@ public abstract record Position
     };
 
     /// <summary>True when this position evaluates to itself at any time — a non-negative integer constant, or an offset
-    /// with no subscript term over one. The structural test the §2023:14.6.4 7) evaluate-once identification asks before it
-    /// hoists a position into a statement local (<c>CodeGen.PlaceIdentification</c>); a term over a constant index
+    /// with no subscript term over one. The structural test the §2023:14.6.4 GR7 evaluate-once identification asks before it
+    /// hoists a position into a statement local (<c>CodeGen.Roslyn.PlaceIdentification</c>); a term over a constant index
     /// is still a term, so the identification keeps the address it would have computed.</summary>
     public bool IsSelfEvaluating => this switch
     {
@@ -51,7 +52,7 @@ public abstract record Position
     };
 
     /// <summary>⛔ TRUE WHEN THIS DIRECTLY RENDERED POSITION CANNOT BE EVALUATED IN THE HOST'S <c>long</c> (kb/Work
-    /// PB2616). <c>CodeGen.PositionRenderer</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
+    /// PB2616). <c>CodeGen.Roslyn.PositionRenderer</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
     /// 1) b) makes the subscript "the result of the evaluation of arithmetic-expression-1" — the expression's value,
     /// not a 64-bit machine product that wraps — so an expression whose worst case does not fit the host's
     /// <c>long</c> is not a shape this carrier may render. The worst case is a COMPILE-TIME digit bound: a
@@ -61,7 +62,7 @@ public abstract record Position
     /// <c>long</c> fast path; a position that answers true is bound through the ONE expression binder instead
     /// (<c>SubscriptBinder.MaterializePosition</c>), whose intermediate rule is the arithmetic statements'
     /// (§2023:8.8.1.3 native arithmetic, kb/Work PB1900) and whose result then meets the §2023:8.4.2.3.4 bound check.
-    /// <para>A bare leaf never answers true: an item read is a single <c>CobolTable.Occ</c> and does no arithmetic. Every
+    /// <para>A bare leaf never answers true: an item read is a single <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> and does no arithmetic. Every
     /// operator node answers for itself, and a leaf that is itself past <c>long</c> (a 19–38 digit item) makes its
     /// parent operator exceed, since a saturated read is not the value.</para></summary>
     public bool ExceedsLongArithmetic => Bound(this, out _);
@@ -120,7 +121,7 @@ public sealed record PositionConstant(long Value) : Position;
 
 /// <summary>⛔ A compile-time integer PAST THE HOST'S <c>long</c> (kb/Work PB2938): an integer literal or constant-name of
 /// 20 or more digits used as a subscript or a reference-modifier position. It is out of every table's and item's range
-/// whatever the table or item (ISO §2023:8.4.2.3.4 GR2, §2023:8.4.3.3.4 5)), but the value the program wrote is what the
+/// whatever the table or item (ISO §2023:8.4.2.3.4 GR2, §2023:8.4.3.3.4 GR5), but the value the program wrote is what the
 /// diagnostic must name, so the node keeps it exactly, signed, instead of the <c>long</c> clamp a
 /// <see cref="PositionConstant"/> would hold (saturated at ±<see cref="Int128.MaxValue"/> past 38 digits, the position
 /// temporary's own capacity). It renders as the runtime's saturating carrier of that value
@@ -135,16 +136,16 @@ public sealed record PositionIndexCell(string Cell) : Position;
 /// <summary>How a data item is read as an ordinal position — the overload of the runtime position read.</summary>
 public enum PositionReadForm
 {
-    /// <summary>A numeric item as an occurrence number, through its own profile (scale, sign and byte form):
-    /// <c>CobolTable.Occ(x, profile)</c>.</summary>
-    Occurrence,
+    /// <summary>A numeric item as a subscript, through its own profile (scale, sign and byte form):
+    /// <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read(x, profile)</c>.</summary>
+    Subscript,
 
     /// <summary>A numeric item as a reference-modifier position, through its own profile:
-    /// <c>CobolString.RefModPosition(x, profile)</c>.</summary>
-    RefModPosition,
+    /// <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read(x, profile)</c>.</summary>
+    RefMod,
 
     /// <summary>A NON-numeric item the <c>--permissive</c> lane admits (COBOL0844): its digit characters decoded
-    /// as an unsigned integer, <c>CobolTable.Occ(x)</c>.</summary>
+    /// as an unsigned integer, <c>CobolPosition.Digits(x)</c>.</summary>
     Digits,
 }
 
@@ -211,4 +212,13 @@ public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> T
 
 /// <summary>One subscript term of a <see cref="PositionOffset"/>: <c>(Index − 1) × Stride</c>, the displacement of the
 /// <paramref name="Index"/>-th occurrence of a level whose occurrences are <paramref name="Stride"/> units apart.</summary>
-public readonly record struct OffsetTerm(Position Index, long Stride);
+/// <param name="Bound">The range the subscript is tested against where the term locates a table element by arithmetic
+/// (a Tier-B view window, kb/Work PB5762); null for a term whose index is in range by construction.</param>
+[OperandModel]
+public readonly record struct OffsetTerm(Position Index, long Stride, OccurrenceBound? Bound = null);
+
+/// <summary>The checks a subscript term carries: ISO §2023:8.4.2.3.4 GR2 — the subscript lies within 1 through
+/// <paramref name="Highest"/>, "the highest permissible occurrence number" (EC-BOUND-SUBSCRIPT) — and, for an
+/// occurs-depending level when the compilation group can enable it, §2023:13.18.38.4 GR7's data-name-1 bound test
+/// (<paramref name="Odo"/>, EC-BOUND-ODO).</summary>
+public sealed record OccurrenceBound(int Highest, OdoReferenceCheck? Odo);

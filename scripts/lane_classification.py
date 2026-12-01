@@ -348,12 +348,25 @@ CLASSIFICATION = Classification(inert={
                                                    "tests (TraceabilityInventory.RowsOf and inventory_view.py --edition "
                                                    "read every held edition's catalog), Unit's EcRaiseSiteDriftTests, "
                                                    "and SuiteManifest's conformance-suite/harness/generate.py",
+    # The 2023 manifest of unharvested rule blocks: a citation's extent is read from the units the catalog's mint
+    # segments (cite.rule_book -> extract_rule_catalog.units_by_locator -> manifest_of, kb/Work PB6014), so every
+    # `cite.check` of a 2023 citation opens it. The 1985 and 2002 manifests are read the same way for their editions'
+    # citations, which no compiler test checks (the watch holds that).
+    "docs/rearchitecture/spec-unharvested-rule-blocks.json": "RepoDrift's ArchReviewFleetDriftTests (r2_collect.py "
+                                                             "--self-test checks its records' 2023 spec_refs through "
+                                                             "cite.check)",
     "specs/ANSI_COBOL_1985.md": "RecordClauseRuleDriftTests (the Since column's 1985 side, kb/Work PB5196)",  # spec_pdf: names-the-file
     "specs/ISO_COBOL_2002.md": "RecordClauseRuleDriftTests (the Since column's 2002 side, kb/Work PB5196) and "  # spec_pdf: names-the-file
-                               "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599)",
-    "specs/ISO_COBOL_2014.md": "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599)",  # spec_pdf: names-the-file
+                               "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599) and EcRaiseSiteDriftTests (the "
+                               "EXIT, GOBACK and RAISE syntax rules, kb/Work PB6175)",
+    "specs/ISO_COBOL_2014.md": "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599) and "  # spec_pdf: names-the-file
+                               "EcRaiseSiteDriftTests (the EXIT, GOBACK and RAISE syntax rules, kb/Work PB6175)",
     "specs/ISO_COBOL_2023.md": "the standard's text, the ORACLE (CLAUDE.md rule 1): ~45 Unit and Conformance classes derive their "  # spec_pdf: names-the-file
                           "expected tables from it",
+    "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Shipped.md": "the build's analyzers' release-tracking record, an AdditionalFile "
+        "of their build (RS2008, RS2000): every src project's build reads it, and RepoDrift's AnalyzerBuildsOnceDriftTests stages it "
+        "(kb/Work PB4950)",
+    "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Unshipped.md": "the same record's unshipped rows, read as the shipped ones are",
 }, tooling_under=("scripts/", ".github/", "tools/", ".claude/", ".gitattributes", "toolchain.env"),
    tooling_suffixes=(".py", ".ps1", ".sh"),
    # ⛔ TOOLING_READS: what the script self-tests read outside the scripts (module docstring), measured from the PASS store's
@@ -361,23 +374,27 @@ CLASSIFICATION = Classification(inert={
    # entry is a directory the readers read as data (its files, or its names through git). Narrow by design: a new
    # entry makes every change to its path a tooling change, which runs the self-tests.
    tooling_reads={
-       ".agent-fleet.json": "scripts/spec/ledger_plan.py, scripts/orchestrator/test_orchestrate_adopt.ps1 and _ledger.ps1",
+       ".agent-fleet.json": "scripts/orchestrator/test_orchestrate_adopt.ps1 and _ledger.ps1",
        ".gitmodules": "scripts/hooks/tooling_check.py (its PB2605 repro runs every registered hook), "
                      "scripts/hooks/test_forbidden_commands.py",
        "Directory.Build.props": "scripts/abi_pin.py (settling the ABI pin)",
        "LICENSE": "scripts/arch/census.py (read on Linux)",
        "WiseOwl.Cobol.sln": "scripts/arch/census.py, scripts/linux-gate.sh, scripts/orchestrator/test_orchestrate_account.ps1",
-       "conformance-suite/adapters/": "scripts/differential_fuzz.py (the GnuCOBOL and WiseOwl adapter files)",
+       "conformance-suite/adapters/": "scripts/differential_fuzz.py (the GnuCOBOL and WiseOwl adapter files), "
+                                      "scripts/orchestrator/run_probe.py (the WiseOwl adapter's environment)",
        "conformance-suite/fuzz-history.json": "scripts/test_fuzz_history.py (every record of the tracked history carries the "
                                               "night's date, kb/Work PB5371)",
-       "conformance-suite/harness/": "scripts/line_endings.py, live_tools.py, temp_names.py and the harness self-tests (the "
+       "conformance-suite/harness/": "scripts/line_endings.py, live_tools.py, temp_names.py, orchestrator/run_probe.py (it imports "
+                                     "run.py and config.py) and the harness self-tests (the "
                                      "names of the harness files)",
        "docs/rearchitecture/spec-rule-catalog.json": "scripts/spec/audit_annex_a1.py, audit_code_citations.py",
        "global.json": "scripts/toolchain_audit.py (the SDK pin global.json's version and rollForward must accept)",
        "specs/ISO_COBOL_2023.md": "scripts/spec/cite.py, audit_code_citations.py, audit_doc_citations.py, "  # spec_pdf: names-the-file
                              "scripts/differential_fuzz.py",
        "src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj": "scripts/guard-compiler.sh, guard-verify.sh, linux-gate.sh",
-       "src/WiseOwl.Cobol.Frontend/Grammar/": "scripts/spec/grammar_source.py (the grammar files, whole)",
+       "src/WiseOwl.Cobol.Editions/ImplementorNames.cs": "conformance-suite/harness/generate.py --self-test (it holds "
+                                                         "cobol_source.STDIN_DEVICES to the table's input devices)",
+       "src/WiseOwl.Cobol.Frontend/Grammar/":"scripts/spec/grammar_source.py (the grammar files, whole)",
        "src/WiseOwl.Cobol.Runtime/Control/RuntimeAbi.cs": "scripts/abi_pin.py (settling the ABI pin)",
        "src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin": "scripts/abi_pin.py (settling the ABI pin)",
        "tests/WiseOwl.Cobol.Benchmarks/GeneratedCode/GeneratedProgramBenchmarks.cs": "scripts/arch/perf_baseline.py",
@@ -386,15 +403,22 @@ CLASSIFICATION = Classification(inert={
        "tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.Unit/CarrierLandingFormTests.cs": "scripts/spec/audit_annex_a1.py",
+       "tests/WiseOwl.Cobol.Tests.Unit/Listing/citation-vectors.json": "scripts/spec/citation.py --self-test (the vectors it shares "
+                                                                     "with the listing's C# reader, DESIGN-listing.md section 7.3)",
        "tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj": "scripts/linux-gate.sh",
        "tests/_shared/SpecClauseText.cs": "scripts/spec/spec_headings.py",
        "tests/_shared/TestRepo.cs": "scripts/spec/drift_rules.py",
+       "tests/doc-facts/code-location-parity-cases.json": "scripts/spec/code_location.py and the code_reads self-test (the "
+                                                          "resolver's parity fixture, kb/Work PB5863)",
+       "tests/doc-facts/inventory-anchor-kinds.json": "scripts/spec/code_location.py (the document kinds the resolver leaves "
+                                                      "to the document audit) and the code_reads self-test",
        "tests/external/gnucobol-verdict-baseline.tsv": "scripts/corpus_sweep.py (the differential's committed cases)",
        "tests/nist/corpus.tsv": "scripts/guard-nist-audit.sh, guard-verify.sh, linux-gate.sh, "
                                 "scripts/orchestrator/test_orchestrate_account.ps1",
        "tests/nist/normalization-cases.json": "scripts/guard-verify.sh (the acceptance basis's parity table, kb/Work PB5460)",
+       "tests/nist/run-environment.tsv": "scripts/guard-verify.sh (the NIST run environment both legs read, kb/Work PB3199)",
        "tests/version-matrix/": "the inventory and its schema (and the evidence records beside them: derivation-refutations/, "
-                                "the lineage screen's fixture, the read records lineage-reads-<year>/): scripts/spec/audit_*.py, ledger_plan.py, "
+                                "the lineage screen's fixture, the read records lineage-reads-<year>/): scripts/spec/audit_*.py, the ledger's and edition_status's cases, "
                                 "scripts/orchestrator/land_lane.py, test_ledger_state.py, the rename audits and "
                                 "the eleven test_orchestrate_*.ps1 parts",
    },
@@ -414,6 +438,12 @@ CLASSIFICATION = Classification(inert={
                                      "and RepoDrift's GateLegDriftTests (the gated projects and the weights' assemblies, "
                                      "kb/Work PB5230)",
        "scripts/ci_workflow.py": "imported by scripts/test_population.py",
+       "scripts/csharp_modifiers.json": "scripts/csharp_modifiers.py (imported by scripts/spec/drift_rules.py and "
+                                        "code_location.py, which RepoDrift runs) and scripts/gen-vault-reference.ps1 (the "
+                                        "build's Exec step and VaultReferenceGeneratorDriftTests): the C# modifier words",
+       "scripts/csharp_modifiers.py": "imported by scripts/spec/drift_rules.py and code_location.py (RepoDrift's "
+                                      "TrackedTreeScopeDriftTests, TestRepoDriftTests, SpecTraceabilityInventoryDriftTests) "
+                                      "and scripts/arch/source_units.py",
        "scripts/detached.py": "imported by scripts/orchestrator/coord.py",
        "scripts/filter_population.py": "its self-test reads the built test assemblies",
        "scripts/gen-cobol-words.ps1": "a generator whose output a compiler drift test checks",
@@ -458,6 +488,10 @@ CLASSIFICATION = Classification(inert={
        "scripts/telemetry/usage_report.py": "imported by scripts/orchestrator/budget.py",
        "scripts/test_population.py": "every gate leg: it plans the population the compiler tests run",
        "toolchain.env": "every compiler test and the build: the SDK they run on (the toolchain manifest, kb/Work PB4007)",
+       "tools/ArchCensus/RuleFixtures.cs": "RepoDrift's ArchCensusDriftTests (CensusHost_DeclaresEveryRuleFixtureArm "
+                                           "holds the host's rule-fixture arms by name, kb/Work PB2744)",
+       "tools/ArchCensus/TestArtifacts.cs": "RepoDrift's ArchCensusDriftTests (CensusHost_NamesTheLocatorTheDriftTestsCall "
+                                            "pins its LocatorMetadataName to typeof(TestRepo), kb/Work PB3201)",
        "tools/rr/rr.war": "scripts/gen-grammar-diagrams.ps1 (the build's Exec and GrammarDiagramGeneratorDriftTests)",
    })
 

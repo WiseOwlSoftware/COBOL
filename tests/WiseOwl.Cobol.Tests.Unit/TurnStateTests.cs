@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -72,11 +72,25 @@ public sealed class TurnStateTests
     public void FileScopedEvent_AppliesOnlyToThatFile()
     {
         var ts = Build(new TurnEvent(5, [("EC-I-O-AT-END", "TF")], On: true, WithLocation: false));
-        Assert.True(ts.Enabled("EC-I-O-AT-END", "TF", 10));
-        Assert.True(ts.Enabled("EC-I-O-AT-END", "tf", 10));        // file-names compare case-insensitively
-        Assert.False(ts.Enabled("EC-I-O-AT-END", "OTHER", 10));
-        Assert.False(ts.Enabled("EC-I-O-AT-END", null, 10));       // an unscoped query does not match
+        Assert.True(ts.Enabled("EC-I-O-AT-END", File("TF"), 10));
+        Assert.True(ts.Enabled("EC-I-O-AT-END", File("tf"), 10));        // file-names compare by the Annex C fold (§2023:8.1.3.2 GR3)
+        Assert.False(ts.Enabled("EC-I-O-AT-END", File("OTHER"), 10));
+        Assert.False(ts.Enabled("EC-I-O-AT-END", null, 10));             // an unscoped query does not match
     }
+
+    [Fact]   // §2023:14.9.28.4 GR14: the implicit enable of a WHEN phrase's file-name applies to the file that file-name identified.
+    public void ImplicitEnable_OfAnIdentifiedFile_AppliesToThatFileAlone()
+    {
+        FileModel identified = File("TF"), other = File("TF");
+        var ts = Build().WithImplicitEnable([("EC-I-O-AT-END", identified)], withLocation: false, imp1Line: 10);
+        Assert.True(ts.Enabled("EC-I-O-AT-END", identified, 10));
+        Assert.False(ts.Enabled("EC-I-O-AT-END", other, 10));            // another file, though spelled the same
+        Assert.False(ts.Enabled("EC-I-O-AT-END", null, 10));
+        Assert.Same(EcCheckingProfile.None, ts.ProfileAt(11));           // a file-scoped event is no activating statement's
+    }
+
+    /// <summary>A file a statement references, named <paramref name="name"/>.</summary>
+    private static FileModel File(string name) => new() { CobolName = name, AssignTarget = name };
 
     [Fact]   // GR7: WITH LOCATION is a property of the ENABLING event.
     public void WithLocation_TracksTheEnablingEvent()
@@ -148,9 +162,9 @@ public sealed class ExceptionCatalogTests
         Assert.True(ExceptionCatalog.IsFatalIoStatus("48"));
         Assert.True(ExceptionCatalog.IsFatalIoStatus("90"));
         // ⛔ AND THE BOUNDARY OF THE CORRESPONDENCE (kb/Work PB526). '90' is this implementation's
-        // §2023:9.1.13.11 implementor-defined status, which it uses for the §2023:13.18.34.4 GR6 b) LINAGE
+        // §2023:9.1.13.11 implementor-defined status, which it uses for the §2023:13.18.34.4 GR6b LINAGE
         // value-rule violation — and the correspondence answers EC-I-O-IMP for it, because a '9' is
-        // all a status can say. The condition §2023:13.18.34.4 GR6 b) 2 NAMES is EC-I-O-LINAGE, which is
+        // all a status can say. The condition §2023:13.18.34.4 GR6b 2 NAMES is EC-I-O-LINAGE, which is
         // not in §2023:9.1.13.1's list at all, so the connector carries the name beside the status and
         // FileRegistry.IoConditionName is the ONE place the two are combined. This assertion is the
         // reason that override exists: delete it and every LINAGE violation raises EC-I-O-IMP.

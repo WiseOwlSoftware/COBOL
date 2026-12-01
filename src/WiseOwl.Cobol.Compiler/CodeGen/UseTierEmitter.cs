@@ -1,19 +1,19 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
-/// ⛔ THE ONE RENDERER OF THE FORMAT-1 USE SELECTION TIERS — ISO/IEC 1989:2023 §2023:14.9.49.4 GR3 a)/GR5 (the
+/// ⛔ THE ONE RENDERER OF THE FORMAT-1 USE SELECTION TIERS — ISO/IEC 1989:2023 §2023:14.9.49.4 GR3a)/GR5 (the
 /// FILE-NAME scope) followed by GR3 b)/GR6 b)–e) (the OPEN-MODE scope, "for any file open in the input mode or
 /// in the process of being opened in the input mode" and its three siblings).
 /// <para><b>Why it exists.</b> That switch pair was written THREE times — <c>DispatchEmitter.__IoCheck</c>,
-/// <c>EcEmitter.__IoCheckEc</c> and <c>ProgramEmitter.__RunGlobalUse</c> — differing only in the per-case
+/// <c>EcEmitter.__IoCheckEc</c> and <c>ProgramClassEmitter.__RunGlobalUse</c> — differing only in the per-case
 /// action text (<c>return X;</c> / <c>__sel = X; break;</c> / <c>X; return true;</c>) and in the precondition
 /// carried into the mode tier. Three copies of one rule is this repo's most reproducible defect shape. The
 /// callers now hand in their action text; the RULE is written once.</para>
@@ -33,7 +33,7 @@ using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
 /// 2002 and was refuted at 1985; the 2023 rule stands at every edition. (Annex E.2 item 22, the INDEXED
 /// after-OPEN READ PREVIOUS change, is the opposite case and IS gated —
 /// <see cref="DialectBehavior.IndexedReadPreviousAfterOpenAtEnd"/> — because the prior text is held and differs:
-/// the ordinary comparison against OPEN's lowest-ordinal position, §2002:14.8.29.3 GR18c2.)</para>
+/// the ordinary comparison against OPEN's lowest-ordinal position, §2002:14.8.29.3 GR18c.2.)</para>
 /// </summary>
 internal static class UseTierEmitter
 {
@@ -43,14 +43,14 @@ internal static class UseTierEmitter
     /// the mode tier (null = unconditional; it is never an EDITION condition — see the type remarks);
     /// <paramref name="modeTierNote"/> is the trailing generated-source comment that explains it.
     /// <paramref name="globalOnly"/> selects only <c>USE … GLOBAL</c>
-    /// declaratives (§2023:14.9.49.4 GR4 b)'s outward walk examines the container's GLOBAL ones alone).</summary>
+    /// declaratives (§2023:14.9.49.4 GR4b's outward walk examines the container's GLOBAL ones alone).</summary>
     public static void EmitScopeTiers(CodeWriter w, IReadOnlyList<BoundDeclarative> decls,
         Func<int, string> action, string? modeTierWhen = null, string? modeTierNote = null,
         bool globalOnly = false)
     {
         bool Qualifies(BoundDeclarative d) => !globalOnly || d.Global;
         if (decls.Any(d => Qualifies(d) && d.Files.Count > 0))
-            using (w.Block("switch (__f)"))   // file-name scope first (§2023:14.9.49.4 GR3 a)/GR5)
+            using (w.Block("switch (__f)"))   // file-name scope first (§2023:14.9.49.4 GR3a/GR5)
             {
                 for (int i = 0; i < decls.Count; i++)
                     if (Qualifies(decls[i]))
@@ -63,10 +63,28 @@ internal static class UseTierEmitter
                                 : $"case var _ when __f == {FileKeyExpr(f)}: {action(i)}");
             }
         if (!decls.Any(d => Qualifies(d) && d.ModeIndex is not null)) return;
-        string head = $"switch ({RuntimeApi.FileOpenModeOf("__f")})";   // open-mode scope (GR3 b)/GR6 b)–e))
-        if (modeTierWhen is not null)
-            head = $"if ({modeTierWhen}) {head}{(modeTierNote is null ? "" : $"   {modeTierNote}")}";
-        using (w.Block(head))
+        // A file the container names in a USE statement without GLOBAL is excepted from the container's open-mode procedures
+        // for the same condition (§1985:VIII.4.8.4 GR5b, §2023:14.9.49.4 GR6b: "except those files referenced by file-name-1
+        // in another USE statement specifying the same condition"), and that non-GLOBAL declarative is not selectable from a
+        // contained program (§1985:X.5.5.4 GR1b), so the outward walk finds no declarative of this container for the file.
+        // kb/Work PB5821.
+        string? excepted = globalOnly
+            ? string.Join(" && ", decls.Where(d => !d.Global).SelectMany(d => d.Files)
+                .Select(f => $"__f != {FileKeyExpr(f)}").Distinct())
+            : null;
+        string? when = modeTierWhen is not null && !string.IsNullOrEmpty(excepted) ? $"({modeTierWhen}) && {excepted}"
+            : modeTierWhen ?? (string.IsNullOrEmpty(excepted) ? null : excepted);
+        // Open-mode scope (GR3 b)/GR6 b)–e)): the mode the file IS open in when it has a declarative (an OPEN refused '41' leaves
+        // the file open as it was: §1985:XIII.4.8.4 GR5b/GR5c, §2023:14.9.49.4 GR6c: "open in the output mode"; kb/Work PB5825),
+        // else the mode the executing OPEN or CLOSE is scoped to ("in the process of being opened"). The runtime picks the one
+        // mode from the set this unit declares (ExceptionSelectionEmitter.OpenModeSelected, the WHEN arms' too), so the switch stays single:
+        // where both modes have a procedure the text names no order, and the open mode's runs, as GnuCOBOL's does (kb/Work PB5878).
+        int declared = ExceptionSelectionEmitter.DeclaredModes(
+            decls.Where(Qualifies).Select(d => d.ModeIndex).OfType<int>());
+        string switchHead = $"switch ({ExceptionSelectionEmitter.OpenModeSelected(declared)})";
+        if (when is not null)
+            switchHead = $"if ({when}) {switchHead}{(modeTierNote is null ? "" : $"   {modeTierNote}")}";
+        using (w.Block(switchHead))
         {
             for (int i = 0; i < decls.Count; i++)
                 if (Qualifies(decls[i]) && decls[i].ModeIndex is { } m)

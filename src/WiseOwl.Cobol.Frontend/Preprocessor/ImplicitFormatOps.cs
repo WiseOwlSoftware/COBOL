@@ -12,15 +12,15 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// exactly as a <c>&gt;&gt;DEFINE</c> there is.
 /// <para>THE DIRECTIVE STATE LIVES WHERE THE DIRECTIVE IS PROCESSED, and the reference format is the one state that is
 /// settled BEFORE any parse: the §2023:6.5 logical conversion reads the physical lines in order with the format in effect as
-/// state (<see cref="ReferenceFormatProcessor"/>), so the ops that restore it cannot be keyed to the conditional-
-/// compilation driver's directive encounters (<see cref="ConditionalCompilationResult.KeyImplicitOps"/> — the driver
+/// state (<see cref="LogicalLineConverter"/>), so the ops that restore it cannot be keyed to the conditional-
+/// compilation driver's state encounters (<see cref="ConditionalCompilationResult.KeyImplicitOps"/> — the driver
 /// runs on the already-normalized text) nor to the post-COPY resultant lines the line-scoped timelines use. They are
 /// keyed to PHYSICAL lines of the text they were written in: the parse places them in the resultant-line frame, and
 /// <see cref="Place"/> maps each through the source-line map to its file and physical line, because the format is read
 /// per physical line and each file — the compilation group and every library text — is converted by its own walker
 /// with its own format state (§2023:7.3.24.3 5: a library text's format reverts when it ends).</para>
 /// <para><b>Where each op falls, in the line frame</b> (a reference format is a per-line property, so each op is a
-/// BOUNDARY between physical lines; <see cref="ReferenceFormatProcessor"/> applies them): the PUSH takes effect after the
+/// BOUNDARY between physical lines; <see cref="LogicalLineConverter"/> applies them): the PUSH takes effect after the
 /// physical line that ends imperative-statement-1 ("at the end of"); the POP takes effect BEFORE the physical line that
 /// holds END-PERFORM ("immediately preceding the END PERFORM phrase") — so the END-PERFORM line itself is read in the
 /// RESTORED format, because the phrase is text that follows the POP (§2023:7.3.24.3 1: a format governs "the source text …
@@ -57,24 +57,15 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
         var at = new SourceOrigin[ops.Count];
         for (int i = 0; i < ops.Count; i++) at[i] = origins[Math.Clamp(ops[i].Line, 1, origins.Count) - 1].Origin;
 
-        // The ops nest (every exception-checking PERFORM contributes a PUSH then a POP, in token order): pair each POP
-        // with its PUSH and keep the pair only when a written format directive of their one file lies between them.
+        // Keep a pair (ExceptionPerformDirectiveScope.Pairs) only when a written format directive of their one file lies
+        // between them.
         var keep = new bool[ops.Count];
-        var open = new Stack<int>();
-        for (int i = 0; i < ops.Count; i++)
+        foreach (var (push, pop) in ExceptionPerformDirectiveScope.Pairs(ops))
         {
-            if (ops[i].Kind == DirectiveStackKind.Push) { open.Push(i); continue; }
-            if (open.Count == 0)
-                throw new InvalidOperationException(
-                    "§2023:14.9.28.4 GR14 implicit POP ALL without its PUSH ALL — ExceptionPerformDirectiveScope emits them in pairs");
-            int push = open.Pop();
-            if (at[push].File == at[i].File && formats.TryGetValue(at[i].File, out var map)
-                && map.DirectiveLines.Any(d => d > at[push].Line && d < at[i].Line))
-                keep[push] = keep[i] = true;
+            if (at[push].File == at[pop].File && formats.TryGetValue(at[pop].File, out var map)
+                && map.DirectiveLines.Any(d => d > at[push].Line && d < at[pop].Line))
+                keep[push] = keep[pop] = true;
         }
-        if (open.Count > 0)
-            throw new InvalidOperationException(
-                "§2023:14.9.28.4 GR14 implicit PUSH ALL without its POP ALL — ExceptionPerformDirectiveScope emits them in pairs");
 
         var byFile = new Dictionary<string, List<DirectiveStackOp>>(StringComparer.Ordinal);
         for (int i = 0; i < ops.Count; i++)

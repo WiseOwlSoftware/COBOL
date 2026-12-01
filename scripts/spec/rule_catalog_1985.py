@@ -31,11 +31,16 @@ RV, FMT for a general format), ordinal, `box` (none, part, whole: how much of th
 PDF page and printed folio it starts on, the printed band in effect, its text, and `provisional` (none, part, whole:
 how much of its text is a RECONSTRUCTION of a printed page the scan lacks, cite.RECONSTRUCTED, kb/Work PB4952; a
 provisional rule's text is the transcription's, not the standard's, and the inventory row and every verdict built on it
-carry the mark until the printed page's verbatim text replaces the reconstruction).
+carry the mark until the printed page's verbatim text replaces the reconstruction). A UNIT OF UNNUMBERED TEXT disposed
+a row kind in the content-keyed manifest is a row too (`mint`, kb/Work PB5452): `-p<n>`, `-T<t>.<r>`, `-T<t>`, an item's
+`-<n>`, with its `shape`; every row of a list a colon unit leads carries that unit's words as `lead`. A row carries no
+derivation arm: the arm that closes a row that obliges nothing (definitional, informative, ...) is its store record's
+derivation, decided and refuted on its own (DESIGN-spec-conformance-review.md section 1.1), never the disposition's guess.
 
 COMPLETENESS (design §7) is held the 2023 way: a rule-shaped heading no kind resolves, a recognised block that yields no
 rule, an ordinal that neither continues its list nor restarts it, a box inside a one-level module, an amendment change
-that names a rule this catalog cannot find, an adjudication
+that names a rule this catalog cannot find, a correction the transcription applied for an amendment whose row does not
+carry that amendment (`attribution_drift`), an adjudication
 (EXCLUDED_BLOCKS, KNOWN_EMPTY_BLOCKS) the transcription no longer has, a paragraph carrying a numbered list
 that the content-keyed scan's manifest does not record as measured (the 2023 arm's PB29 check), a rule of an admitted
 paragraph its kind map does not name, a row whose citation names no region of the transcription, and a disagreement
@@ -69,6 +74,7 @@ from extract_rule_catalog import (RULE_SHAPED, UNHARVESTED_OF, admitted_kinds, k
                                   unharvested_report)
 import citation  # noqa: E402  (THE validator of a citation against the transcription: every row's must name a region)
 import element_standing  # noqa: E402  (THE standing of a rule, from the edition's lists; kb/Work PB4993)
+import text_units  # noqa: E402  (THE units of unnumbered text and their dispositions, every edition; kb/Work PB5449)
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -162,6 +168,38 @@ CHANGE_FORMAT = re.compile(rf"(?<!after )\bthe {GENERAL_FORMAT_NOUN}\b|\b{GENERA
 #: X-27, XIV-26), "as new syntax rule 5", "as a new general rule 12" (never "as a new last paragraph for general rule 7", which amends rule 7).
 CHANGE_ADDS = re.compile(r"\b(?:as (?:the |a )?|add )new (?P<kind>syntax|general|arguments?|returned values?) rule (?P<n>\d+)",
                          re.IGNORECASE)
+#: A change that ADDS A WHOLE PARAGRAPH: "Add the following as new paragraph 4.3.8.3:" (X3.23a-1989 IV-22), "and add new
+#: paragraph 1.3.5 without boxing as follows" (VI-2), "Insert the following as the new paragraph 2.1A" (XVII-50). Every
+#: row the paragraph and its subparagraphs hold is the amendment's (kb/Work PB5063). "New paragraph 4.3.8.4, change ..."
+#: names a paragraph a renumbering moved, never one added, and is not this shape.
+CHANGE_ADDS_PARAGRAPH = re.compile(r"\b(?:as (?:the |a )?new paragraph|add (?:the following as )?new paragraph)\s+"
+                                   r"(?P<num>\d+(?:\.\d+)*[A-Z]?)(?![\w.])", re.IGNORECASE)
+#: A change that names an ITEM of a numbered list where the rules name a rule ("last paragraph, item 2", X3.23b-1993
+#: IV-27; "item 3b for I-O status 22", IX-4; "numbered item 3", II-14), or a restarted list's rule by its OCCURRENCE
+#: ("second occurrence of a paragraph numbered (3), subparagraph b", X3.23a-1989 IX-4): the item is the list's numbered
+#: rule, the occurrence its sub-list, and a lettered sub-item narrows which list's rule holds it (kb/Work PB5093).
+CHANGE_ITEM = re.compile(r"\b(?:(?P<occ>first|second|third|fourth|fifth) occurrence of a paragraph numbered \(?(?P<on>\d+)\)?"
+                         r"(?:,? subparagraphs? (?P<osub>[a-z])\b)?|(?:numbered )?item (?P<n>\d+)(?P<sub>[a-z])?\b)",
+                         re.IGNORECASE)
+OCCURRENCE = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
+#: A quoted text of a change's directive ("change in part to read: "If any identifier ...""), and the old text of a
+#: "change X to Y" (the quote a ` to "` follows), which the amended text no longer holds.
+QUOTED = re.compile(r'"(?P<a>[^"]+)"|“(?P<b>[^”]+)”')
+OLD_TEXT_AFTER = re.compile(r'\s*,?\s+to\s+["“]')
+#: The shortest new text that keys a row inside the paragraph the change names, and inside the whole section when the
+#: paragraph holds no such row ("Add the following before paragraph 4.2.2.2:", whose new paragraph is 4.2.2.1.4). Inside a
+#: paragraph a text is unique among a handful of rows; across a section only a long one is.
+KEY_IN_PARAGRAPH, KEY_IN_SECTION = 10, 40
+#: The printed paragraph a change names by its place in its clause ("second paragraph, last sentence, change
+#: "representative" to "representation"", X3.23a-1989 X-2): it settles a new text two paragraphs of the clause hold, as
+#: the unit row of that place (`-p2`). "the first paragraph after the general format" counts from elsewhere and is no
+#: such place.
+PLACE_PARAGRAPH = re.compile(r"\b(?P<place>first|second|third|fourth|fifth|sixth|last|penultimate) paragraph\b"
+                             r"(?! after| on page)", re.IGNORECASE)
+PLACES = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6}
+#: How much of a new text keys its row: its opening words (a long rule's text may differ further on in line breaks
+#: or a box the change itself does not print).
+KEY_LENGTH = 80
 
 
 def kind_of(title: str) -> str | None:
@@ -180,16 +218,40 @@ def running_header(line: str) -> bool:
 
 
 @dataclasses.dataclass
+class Paragraph:
+    """One paragraph of the transcription as `parse` walks it: its locator (`<section or appendix>.<number>`, or the bare
+    section or appendix for the text between its heading and its first paragraph), its title, the kind its title types
+    (`kind_of`; None for prose), and every body line the walk reads under it, skips applied (a repeated page, an editorial
+    note, a folio, a running header), each as (text, PDF page, printed folio, 1-based line: where a unit holds it,
+    `text_units.Unit.lines`). THE ONE WALK of the 1985 transcription:
+    `catalog_prose_holes.py` reads these, never a copy of the walk (kb/Work PB5924 review R1-3)."""
+    locator: str
+    title: str
+    kind: str | None
+    section: str                     # the Roman section, or "A" (Amendment 1's Section A)
+    appendix: str | None             # the appendix of Section XVII, whose letter leads the locator (`C.2`), else None
+    lines: list[tuple[str, int, str, int]] = dataclasses.field(default_factory=list)
+
+
+@dataclasses.dataclass
 class Catalog:
-    """The rows, and every finding `--check` fails on."""
+    """The rows, every paragraph the walk read, and every finding `--check` fails on."""
     rules: list[dict] = dataclasses.field(default_factory=list)
     blocks: list[tuple[str, str]] = dataclasses.field(default_factory=list)   # (locator, kind) of every block seen
+    #: every paragraph of a section or an appendix, by locator, in reading order (`Paragraph`)
+    paragraphs: dict[str, Paragraph] = dataclasses.field(default_factory=dict)
     empty: list[str] = dataclasses.field(default_factory=list)               # a recognised block with no rule
     unrecognised: list[tuple[str, str]] = dataclasses.field(default_factory=list)  # (locator, title)
     unexplained: list[tuple[str, int, int]] = dataclasses.field(default_factory=list)  # (locator, ordinal, after)
     one_level_boxes: list[str] = dataclasses.field(default_factory=list)     # a box in a module with one level
     changes: int = 0                                                          # amendment change rows read
+    #: every change row of the amendments' tables, (document, page cell, change), in reading order (`attribute`)
+    change_rows: list[tuple[str, str, str]] = dataclasses.field(default_factory=list)
     unresolved: list[tuple[str, str, str]] = dataclasses.field(default_factory=list)  # (document, page, change)
+    #: THE ATTRIBUTION CROSS-CHECK (kb/Work PB5093, `attribution_drift`): every correction the transcription records it
+    #: applied for an amendment, located in one row, whose row does not carry that amendment; and its tally.
+    misattributed: list[str] = dataclasses.field(default_factory=list)
+    attribution_tally: dict[str, int] = dataclasses.field(default_factory=dict)
     unread: list[str] = dataclasses.field(default_factory=list)   # a change row in neither row shape (CHANGE_UNREAD)
     stale: list[str] = dataclasses.field(default_factory=list)   # an adjudication the transcription no longer needs
     #: THE CONTENT-KEYED SCAN (kb/Work PB29): every paragraph whose heading names no rule block and whose body carries a
@@ -199,6 +261,18 @@ class Catalog:
     untyped: list[tuple[str, int, int]] = dataclasses.field(default_factory=list)  # (citation, sublist, ordinal)
     uncitable: list[str] = dataclasses.field(default_factory=list)  # a row whose citation names no region (cite_check)
     standing: list[str] = dataclasses.field(default_factory=list)   # the standing lists' data against the text
+    #: The dispositions audit of the units of unnumbered text (text_units.audit, kb/Work PB5449), and the units' count.
+    dispositions: list[str] = dataclasses.field(default_factory=list)
+    pending_units: int = 0
+    #: How many rows the units disposed a row kind made (`mint`, kb/Work PB5452).
+    minted: int = 0
+    #: The paragraphs after a rule held to the margin-level data (measure_margin_levels.refusals, kb/Work PB5449 item 3),
+    #: and the recorded paragraphs by what their level makes them (measure_margin_levels.tally).
+    margin_levels: list[str] = dataclasses.field(default_factory=list)
+    margin_tally: dict[str, int] = dataclasses.field(default_factory=dict)
+    #: The 1-based transcription line each numbered rule opens on, by row id: where `mint` places a unit's row among
+    #: its clause's rules, and where a unit's text ends (kb/Work PB5452).
+    row_line: dict[str, int] = dataclasses.field(default_factory=dict)
 
     def drift(self) -> tuple[list[str], int]:
         """The content-keyed check's report and its number of drifts: THE 2023 arm's, on this edition's manifest."""
@@ -219,7 +293,8 @@ class Catalog:
         return (len(self.empty) + len(self.unrecognised) + len(self.unexplained) + len(self.one_level_boxes)
                 + len(self.unresolved) + len(self.unread) + len(self.stale) + len(self.duplicates())
                 + len(self.shared_citations())
-                + self.drift()[1] + len(self.untyped) + len(self.uncitable) + len(self.standing))
+                + self.drift()[1] + len(self.untyped) + len(self.uncitable) + len(self.standing)
+                + len(self.dispositions) + len(self.margin_levels) + len(self.misattributed))
 
 
 def box_of(text: str, kind: str) -> str:
@@ -235,19 +310,90 @@ def box_of(text: str, kind: str) -> str:
     return "whole" if not re.sub(r"[\s.,;:]", "", rest) else "part"
 
 
-def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
-    """The 1985 catalog of a transcription's lines (the module docstring states the structure it reads), with the
-    content-keyed scan measured against `manifest`, the `blocks` of extract_rule_catalog.UNHARVESTED_OF[1985]: the
-    paragraphs it admits are rule blocks of their declared kind."""
-    cat = Catalog(declared=dict(manifest or {}))
-    admitted = admitted_kinds(cat.declared)
-    folio_of: dict[int, str] = {}
-    page = 0
-    for line in lines:
+#: What `furniture` says a line of the transcription is when it is no text: a page heading (`## Page 599`), a line of a
+#: page the scan prints twice (SCAN_REPEAT_85, its marker included), an editorial note, a folio, a running header.
+PAGE, REPEAT, NOTE, FOLIO, HEADER = "page", "repeat", "note", "folio", "header"
+
+
+def furniture(lines: list[str]) -> list[str | None]:
+    """THE ONE READING OF THE 1985 PAGE FURNITURE (kb/Work PB5998): for each line of the transcription, what it is when it
+    is no text (`PAGE`, `REPEAT`, `NOTE`, `FOLIO`, `HEADER`), else None; a blank line is None (it is the segmentation's
+    separator). Read ONCE over the whole transcription, in order, so every reader of a region (`parse`, `_bodies`) agrees
+    on it however the region starts: a region that opens on a `## Page` line or after a page the scan repeats still
+    sees that page's running header as furniture.
+      - ⛔ AN EDITORIAL NOTE IS NOT RULE TEXT (R66, kb/Work PB4972, PB4952): `> ⚠ **CORRECTED — see the Errata (Cn).**`
+        flags a correction where it was made and quotes the printed form, the rule's text being the corrected line above
+        it; a reconstruction's opening and closing notes name its folios, sources and confidence. The reconstruction is
+        no printed page, so it opens with no running header; the printed page after it resumes with one.
+      - A folio ends a printed page. It is the last line of a `## Page` but where printed pages from another scan stand
+        inside one (cite.SOURCE, kb/Work PB5789), and the next printed page opens with its running header."""
+    out: list[str | None] = [None] * len(lines)
+    page_top = repeat = in_note = False
+    for at, line in enumerate(lines):
+        if PAGE_HEADING.match(line):
+            out[at], page_top, repeat = PAGE, True, False
+            continue
+        if repeat:
+            out[at] = REPEAT
+            continue
+        if not line.strip():
+            in_note = False
+            continue
+        if EDITORIAL_NOTE.match(line) or (in_note and line.startswith(">")):
+            out[at], in_note = NOTE, True
+            if RECONSTRUCTED.match(line):
+                page_top = False
+            elif RECONSTRUCTED_END.match(line):
+                page_top = True
+            continue
+        in_note = False
+        if SCAN_REPEAT_85.match(line):
+            out[at], repeat = REPEAT, True
+            continue
+        if FOLIO_85.match(line):
+            out[at], page_top = FOLIO, True
+            continue
+        if page_top:
+            page_top = False
+            if running_header(line):
+                out[at] = HEADER
+    return out
+
+
+def folios_below(lines: list[str]) -> list[str]:
+    """For each line (0-based), the printed folio of the page it is on: a rule is on the printed page whose folio is the
+    first one below it on its `## Page`, one per page, but where printed pages from another scan stand inside a page
+    (cite.SOURCE, kb/Work PB5789) each closes with its own."""
+    folio_below: list[str] = [""] * len(lines)
+    below = ""
+    for at in range(len(lines) - 1, -1, -1):
+        if PAGE_HEADING.match(lines[at]):
+            below = ""
+        elif (f := FOLIO_85.match(lines[at])) is not None:
+            below = f.group(1)
+        folio_below[at] = below
+    return folio_below
+
+
+def pages_of(lines: list[str]) -> list[int]:
+    """For each 1-based line number (index 0 unused), the PDF page its `## Page` heading names."""
+    page_of, page = [0] * (len(lines) + 1), 0
+    for at, line in enumerate(lines, start=1):
         if PAGE_HEADING.match(line):
             page = int(line.split()[-1])
-        elif (f := FOLIO_85.match(line)) is not None:
-            folio_of[page] = f.group(1)
+        page_of[at] = page
+    return page_of
+
+
+def parse(lines: list[str], manifest: dict[str, dict] | None = None, carved: frozenset[int] = frozenset()) -> Catalog:
+    """The 1985 catalog of a transcription's lines (the module docstring states the structure it reads), with the
+    content-keyed scan measured against `manifest`, the `blocks` of extract_rule_catalog.UNHARVESTED_OF[1985]: the
+    paragraphs it admits are rule blocks of their declared kind. `carved` holds the 1-based lines of the decided margin
+    paragraphs (`carved_lines`): they leave the text of the rule they follow, each a unit of its own (decision PB5448
+    point 4; kb/Work PB5452)."""
+    cat = Catalog(declared=dict(manifest or {}))
+    admitted = admitted_kinds(cat.declared)
+    folio_below = folios_below(lines)
 
     section: str | None = None        # the Roman section, or "A"; None outside every section
     appendix: str | None = None       # the appendix of Section XVII being read, its letter the locator's (`§1985:C.2`)
@@ -260,7 +406,6 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
     sublist, last = 1, 0
     band = ""
     page = 0
-    page_top = False
     amendment: str | None = None       # the amendment whose part is being read
     change_rows: list[tuple[str, str, str]] = []   # (document, page cell, change)
     open_change = False                # the last change row's new text follows the table row as prose
@@ -273,13 +418,13 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
         loc, kind, para = block
         kind = start.get("kind", kind)   # a rule an admitted paragraph types by its ordinal (rule_kind)
         text = re.sub(r"[ \t]+", " ", "\n".join(buf)).strip() if kind != "FMT" else "\n".join(buf).strip()
-        year, folio = YEAR_OF[document], start["folio"] or folio_of.get(start["page"], "")
-        add_row(cat, document=document, section=section, paragraph=para, kind=kind, n=start["n"],
+        year, folio = YEAR_OF[document], start["folio"]
+        cat.row_line[add_row(cat, document=document, section=section, paragraph=para, kind=kind, n=start["n"],
                 sublist=start["sublist"], text=text, page=start["page"], folio=folio,
                 band=start["band"], subject=titles.get(para.rsplit(".", 1)[0], ""),
                 citation=f"§{year}:{loc}" + ("" if kind == "FMT" else
                                              f" {citation.rule_designator(kind, start['n'], start['sublist'])}"),
-                provisional=PROVISIONAL[frozenset(drawn_from)])
+                provisional=PROVISIONAL[frozenset(drawn_from)])["id"]] = start["line"]
         buf, drawn_from = [], set()
 
     def close_block() -> None:
@@ -299,14 +444,14 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
         """Record the paragraph the content-keyed scan is reading, if its body carries a numbered list."""
         nonlocal scan, scan_body
         if scan is not None and (shape := ordinal_shape(scan_body, ORDINAL)) is not None:
-            cat.unharvested[scan[0]] = {"title": scan[1], **shape}
+            # Its `digest` keys the refuter record a `not-rules` disposition names (text_units.block_refusals): the whole
+            # body's, as a unit's is its whole text's, so a changed text matches no record (kb/Work PB5452).
+            cat.unharvested[scan[0]] = {"title": scan[1], **shape, "digest": text_units.digest(" ".join(scan_body))}
         scan, scan_body = None, []
 
     spec: str | dict | None = None  # the open block's kind as the manifest admits it (rule_kind), or None
     scan: tuple[str, str] | None = None   # (citation, title) of the paragraph the content-keyed scan reads
     scan_body: list[str] = []
-    repeat = False                 # on a page the scan prints twice (SCAN_REPEAT_85): no rule is read from it
-    in_note = False                # inside an editorial note's blockquote paragraph (EDITORIAL_NOTE)
     met: set[str] = set()          # every adjudicated locator the transcription still has
     # ⛔ A RECONSTRUCTION IS READ AS TEXT, ITS ROWS MARKED (kb/Work PB4952): it stands where the scan lacks printed pages
     # and carries their headings and rules, so a rule continues across it as across a page break; `drawn_from` records
@@ -315,38 +460,19 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
     recon_folio = reconstructed(lines)
     inside = [f is not None for f in recon_folio]
     drawn_from: set[bool] = set()
+    para: Paragraph | None = None   # the paragraph the walk is in (Catalog.paragraphs), None outside every section
+    furn = furniture(lines)
     for at, line in enumerate(lines):
-        if PAGE_HEADING.match(line):
-            page, page_top, repeat = int(line.split()[-1]), True, False
+        if furn[at] == PAGE:
+            page = int(line.split()[-1])
             continue
-        if repeat or not line.strip():
-            in_note = False
+        if furn[at] is not None or not line.strip():
             continue
-        # ⛔ AN EDITORIAL NOTE IS NOT RULE TEXT (R66, kb/Work PB4972, PB4952): `> ⚠ **CORRECTED — see the Errata (Cn).**`
-        # flags a correction where it was made and quotes the printed form, the rule's text being the corrected line above
-        # it; a reconstruction's opening and closing notes name its folios, sources and confidence.
-        if EDITORIAL_NOTE.match(line) or (in_note and line.startswith(">")):
-            in_note = True
-            if RECONSTRUCTED.match(line):
-                page_top = False           # the reconstruction is no printed page: it carries no running header
-            elif RECONSTRUCTED_END.match(line):
-                page_top = True            # the printed page resumes with its running header
-            continue
-        in_note = False
-        if SCAN_REPEAT_85.match(line):
-            repeat = True
-            continue
-        if FOLIO_85.match(line):
-            continue
-        if page_top:
-            page_top = False
-            if running_header(line):
-                continue
         if AMENDMENT_85.match(line):
             close_block()
             close_scan()
             amendment = AMENDMENT_1 if line.split()[2].rstrip(":") == "1" else AMENDMENT_2
-            section, document, appendix = None, BASE, None
+            section, document, appendix, para = None, BASE, None, None
             continue
         if (head := SECTION_85.match(line) or APPENDIX_85.match(line)) is not None:
             close_block()
@@ -363,6 +489,8 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
             else:
                 appendix = name
             titles = {}
+            para = None if section is None else cat.paragraphs.setdefault(
+                appendix or section, Paragraph(appendix or section, "(section preamble)", None, section, appendix))
             continue
         if section is None:
             if amendment is None:
@@ -371,6 +499,14 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
                 open_change = CHANGE_PAGE.search(row["page"]) is not None
                 if open_change:
                     change_rows.append((amendment, row["page"], row["change"]))
+                elif (not row["page"].strip() and row["change"].strip() and "|" not in row["change"]
+                      and change_rows and change_rows[-1][0] == amendment):
+                    # A two-cell row with no page cell CONTINUES the change above it on the next table page
+                    # (X3.23b-1993, page 918: "| | (2) For the COBOL words LENGTH, RANDOM, and SUM: ..." ends the new
+                    # text of 4.2.2.1): its text is that change's (kb/Work PB5093). A row of more cells (the
+                    # transcription's own tables after the amendment) is no change row.
+                    doc_, cell, change = change_rows[-1]
+                    change_rows[-1] = (doc_, cell, f"{change}<br><br>{row['change']}")
                 open_change = open_change and row["change"].endswith(":") and "<br>" not in row["change"]
             elif CHANGE_UNREAD.match(line):
                 cat.unread.append(f"page {page}: {line.strip()[:90]}")
@@ -391,6 +527,8 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
             loc = f"{appendix or section}.{num}"
             titles[num] = title
             kind = kind_of(title)
+            para = cat.paragraphs.setdefault(loc, Paragraph(loc, title, kind, section, appendix))
+            para.kind = kind
             if kind is None:
                 # THE CONTENT-KEYED SCAN reads every paragraph a heading does not type, in every section and appendix:
                 # a guard keyed on what a block is CALLED cannot find one called something else (kb/Work PB29).
@@ -412,12 +550,15 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
             if kind is not None:
                 open_block(loc, kind, num, admitted_as)
                 if kind == "FMT":
-                    start = {"n": 0, "sublist": 1, "page": page, "band": "", "folio": recon_folio[at]}
+                    start = {"n": 0, "sublist": 1, "page": page, "band": "", "folio": recon_folio[at] or folio_below[at],
+                             "line": at + 1}
                     buf, drawn_from = [], set()
                     block_rules = 1
             elif RULE_SHAPED.search(title):
                 cat.unrecognised.append((loc, title))
             continue
+        if para is not None:
+            para.lines.append((line.strip(), page, recon_folio[at] or folio_below[at], at + 1))
         if scan is not None:
             if ANY_HEADING.match(line) and GROUP_LABEL.match(line) is None:
                 close_scan()
@@ -452,9 +593,10 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
             if kind is None:   # the manifest's map does not name this rule: reported, never guessed
                 cat.untyped.append((f"§{YEAR_OF[document]}:{block[0]}", sublist, n))
                 kind = block[1]
-            start = {"n": n, "sublist": sublist, "page": page, "band": band, "kind": kind, "folio": recon_folio[at]}
+            start = {"n": n, "sublist": sublist, "page": page, "band": band, "kind": kind,
+                     "folio": recon_folio[at] or folio_below[at], "line": at + 1}
             buf, drawn_from = [m.group("box") + m.group("text")], {inside[at]}
-        elif buf:
+        elif buf and at + 1 not in carved:
             buf.append(line.strip())
             drawn_from.add(inside[at])
     close_block()
@@ -462,9 +604,10 @@ def parse(lines: list[str], manifest: dict[str, dict] | None = None) -> Catalog:
     for declared in (*EXCLUDED_BLOCKS, *KNOWN_EMPTY_BLOCKS):
         if declared not in met:
             cat.stale.append(f"{declared}: adjudicated here, but the transcription no longer has it")
+    # The change rows are RESOLVED once every row exists (`attribute`): a change may name a row the mint makes (a
+    # paragraph of unnumbered text), so the walk only collects them (kb/Work PB5093).
+    cat.change_rows = change_rows
     cat.changes = len(change_rows)
-    for doc, cell, change in change_rows:
-        resolve_change(cat, doc, cell, change)
     return cat
 
 
@@ -487,10 +630,111 @@ def add_row(cat: Catalog, *, document: str, section: str | None, paragraph: str,
     return row
 
 
-def resolve_change(cat: Catalog, doc: str, cell: str, change: str) -> None:
-    """Record amendment `doc` on the rule one change row names, a rule it changes or one it adds ("add the following as
-    the new general rule 4"); a row naming a rule the catalog cannot find is reported. A row that names no rule (a
-    heading, a figure, a table of contents) changes no row and is left alone.
+def attribute(cat: Catalog, lines: list[str]) -> None:
+    """THE ATTRIBUTION OF THE AMENDMENTS (kb/Work PB5045, PB5063, PB5093): every change row of the amendments' tables
+    records its amendment on the rows it changes or adds (`resolve_change`), once EVERY row exists, the mint's among
+    them (a change may name a paragraph of unnumbered text: "Paragraph 6.4.7, change in part to read"); then the result
+    is held to the transcription's own record of what it applied, row by row (`attribution_drift`). It runs once, on
+    the final catalog (extract_rule_catalog.main_1985, after `mint`)."""
+    cat.unresolved = []
+    plain = {r["id"]: _plain(r["text"]) for r in cat.rules}
+    for doc, cell, change in cat.change_rows:
+        resolve_change(cat, doc, cell, change, plain)
+    cat.misattributed, cat.attribution_tally = attribution_drift(cat, lines, plain)
+
+
+def _plain(text: str) -> str:
+    """`text` as a change's new text is compared with a row's (`_keyed`): no markup (an underline, an emphasis, an escape,
+    a level-2 box side), one space for every run of white space and line break, case folded."""
+    text = re.sub(r"</?u>|\*+|\\|`", "", text).replace("<br>", " ").replace(BOX_SIDE, " ")
+    return re.sub(r"\s+", " ", text).strip().casefold()
+
+
+def _keys(pieces: list[str]) -> list[str]:
+    """The keys of new texts (`_keyed`): each piece cut at an ellipsis ("change in part to read: '...PICTURE clause or
+    function definition, then the result...'"), plain (`_plain`), its opening ordinal or letter dropped (a row's text
+    starts after its own)."""
+    keys = []
+    for piece in pieces:
+        for part in re.split(r"\.\.\.|…", piece):
+            if key := re.sub(r"^(?:\(?\d+\)|[a-z]\.)\s+", "", _plain(part)):
+                keys.append(key)
+    return keys
+
+
+def _new_texts(directive: str, body: str) -> list[str]:
+    """The keys of the text a change puts in the amended standard: the quoted texts of its directive (never the old text
+    of a "change X to Y", nor any quote of a change that deletes) and its new text (`body`, unless the change only
+    deletes: then the text it carries is the text deleted)."""
+    deletes = re.search(r"\bdelete\b", directive, re.IGNORECASE) is not None
+    only_deletes = deletes and re.search(r"\b(?:add|insert|replace|change)\b", directive, re.IGNORECASE) is None
+    pieces = [] if deletes else [m["a"] or m["b"] for m in QUOTED.finditer(directive)
+                                 if not OLD_TEXT_AFTER.match(directive, m.end())]
+    if body and not only_deletes:
+        # A body may itself be directives ("b. Change the first sentence in part to read: "Values are ..."", X3.23a-1989
+        # VI-62): its quoted texts are keys too.
+        pieces += body.split("<br><br>") + [m["a"] or m["b"] for m in QUOTED.finditer(body)]
+    return _keys(pieces)
+
+
+def _in_paragraph(r: dict, num: str) -> bool:
+    """Whether row `r` is of paragraph `num` or of a paragraph below it ("Paragraph 5.8 ..., general rule 4" names the
+    rules of 5.8.4)."""
+    return r["paragraph"] == num or r["paragraph"].startswith(num + ".")
+
+
+def _placed(rows: list[dict], num: str, place: str) -> list[dict]:
+    """The unit row of clause `num` at the printed place `place` names (PLACE_PARAGRAPH: `-p2` for "second", the last or
+    the one before it for "last" and "penultimate"), as a one-row list, or none."""
+    units = sorted((int(m[1]), r) for r in rows if r["paragraph"] == num
+                   and (m := re.search(r"-p(\d+)$", r["id"])) is not None)
+    place = place.lower()
+    at = len(units) if place == "last" else len(units) - 1 if place == "penultimate" else PLACES[place]
+    return [units[at - 1][1]] if 0 < at <= len(units) else []
+
+
+def _keyed(rows: list[dict], keys: list[str], plain: dict[str, str], num: str | None, folios: set[str],
+           place: str | None = None) -> list[dict]:
+    """THE ROWS A CHANGE'S NEW TEXT KEYS: for each key, the one row of the paragraph the change names (`num`, or the
+    rows on its page cell's folios when it names none) whose text holds it, else the one row of the whole section, a
+    key short enough to recur being tried only in the paragraph (KEY_IN_PARAGRAPH, KEY_IN_SECTION). A key two rows of
+    the paragraph hold keys the one of them at the printed place the change names (`place`, PLACE_PARAGRAPH), else
+    neither. The amended text is the row's own text (the transcription applies every change in place), so it locates
+    the row whatever number a rule had when the change was written: Amendment 1's "Paragraph 6.18.4, general rule 4"
+    is GR5 once Amendment 2 inserts a new GR1 (kb/Work PB5093)."""
+    scoped = [r for r in rows if (_in_paragraph(r, num) if num is not None else r["folio"] in folios)]
+    hits: dict[str, dict] = {}
+    for key in keys:
+        for scope, least in ((scoped, KEY_IN_PARAGRAPH), (rows, KEY_IN_SECTION)):
+            if len(key) < least:
+                continue
+            found = [r for r in scope if key[:KEY_LENGTH] in plain[r["id"]]]
+            if len(found) > 1 and scope is scoped and place is not None and num is not None:
+                found = [r for r in _placed(scoped, num, place) if any(r is f for f in found)] or found
+            if len(found) == 1:
+                hits[found[0]["id"]] = found[0]
+            if found:
+                break
+    return list(hits.values())
+
+
+def _record(doc: str, rows: list[dict]) -> None:
+    """Record amendment `doc` on every row of `rows`, once."""
+    for r in rows:
+        if doc not in r["amended_by"]:
+            r["amended_by"].append(doc)
+
+
+def resolve_change(cat: Catalog, doc: str, cell: str, change: str, plain: dict[str, str]) -> None:
+    """Record amendment `doc` on the rows one change row changes or adds; a row naming a rule the catalog cannot find is
+    reported. A row that names no rule and carries no new text a row holds (a heading, a figure, a table of contents,
+    a renumbering) changes no row and is left alone. In order:
+      1. a change that ADDS A WHOLE PARAGRAPH ("Add the following as new paragraph 4.3.8.3:") is every row of that
+         paragraph and its subparagraphs (kb/Work PB5063);
+      2. a change whose NEW TEXT one row holds is that row (`_keyed`): the amended text is the row's, whatever the rule's
+         number was when the change was written, or whether it names a rule, an item or "the second paragraph";
+      3. else its DESIGNATOR: a rule it adds ("add the following as the new general rule 4") or names ("general rule 4",
+         "rule (1)"), an item of a numbered list (`CHANGE_ITEM`), or a general format (`record_format_change`).
     The transcription applies every change in place (kb/Work PB5045), so a rule a change adds is already a row of the
     body (of Section A for an Amendment 1 page), at the number the amended text gives it: the change records itself on
     that row and adds none, an amended rule having one home (DESIGN-spec-conformance-review.md section 10.2).
@@ -498,8 +742,19 @@ def resolve_change(cat: Catalog, doc: str, cell: str, change: str) -> None:
     (`<br><br>`): the new text is the standard's own words, and a "(See 2.9.4, rule 2, ...)" inside an item it adds to an
     appendix list (X3.23a-1989 XVII-93) names no rule the change touches."""
     pages = [(m["folio"], bool(m["amd"])) for m in CHANGE_PAGE.finditer(cell)]
-    directive = change.split("<br><br>", 1)[0]
+    directive, _, body = change.partition("<br><br>")
     para = CHANGE_PARAGRAPH.search(directive)
+    sections = {"A" if in_amendment else folio.split("-")[0] for folio, in_amendment in pages}
+    home = [r for r in cat.rules if r["document"] in (BASE, AMENDMENT_1) and r["section"] in sections]
+    if (whole := CHANGE_ADDS_PARAGRAPH.search(directive)) is not None:
+        # A paragraph added where the catalog keeps no row (an appendix's) changes no row.
+        _record(doc, [r for r in home if _in_paragraph(r, whole["num"])])
+        return
+    place = PLACE_PARAGRAPH.search(directive)
+    if keyed := _keyed(home, _new_texts(directive, body), plain, para["num"] if para else None,
+                       {folio for folio, _ in pages}, place["place"] if place else None):
+        _record(doc, keyed)
+        return
     if (added := CHANGE_ADDS.search(directive)) is not None:
         if para is None:   # an added rule with no paragraph has no block to find it in: never read as a change to rule n
             cat.unresolved.append((doc, cell, change[:100]))
@@ -507,18 +762,20 @@ def resolve_change(cat: Catalog, doc: str, cell: str, change: str) -> None:
         kind = KINDS.get(canonical_title(f"{added['kind']} rule"))
         folio, in_amendment = pages[0]
         sec = "A" if in_amendment else folio.split("-")[0]
-        home = AMENDMENT_1 if in_amendment else BASE
-        found = [r for r in cat.rules if r["document"] == home and r["section"] == sec and r["kind"] == kind
+        document = AMENDMENT_1 if in_amendment else BASE
+        found = [r for r in cat.rules if r["document"] == document and r["section"] == sec and r["kind"] == kind
                  and r["ordinal"] == int(added["n"]) and r["sublist"] == 1
                  and para["num"] in (r["paragraph"], r["paragraph"].rsplit(".", 1)[0])]
         if len(found) == 1:
-            if doc not in found[0]["amended_by"]:
-                found[0]["amended_by"].append(doc)
+            _record(doc, found)
         else:
             cat.unresolved.append((doc, cell, change[:100]))
         return
     rule = CHANGE_RULE.search(directive)
     if rule is None:
+        if para is not None and (item := CHANGE_ITEM.search(re.sub(r'"[^"]*"', "", directive))) is not None:
+            resolve_item(cat, doc, cell, change, item, [r for r in home if _in_paragraph(r, para["num"])])
+            return
         if CHANGE_FORMAT.search(re.sub(r'"[^"]*"', "", directive)) is not None:
             record_format_change(cat, doc, cell, change, pages, para)
         return
@@ -539,9 +796,26 @@ def resolve_change(cat: Catalog, doc: str, cell: str, change: str) -> None:
                 continue
             found.append(r)
     if len(found) == 1:
-        if doc not in found[0]["amended_by"]:
-            found[0]["amended_by"].append(doc)
+        _record(doc, found)
     else:
+        cat.unresolved.append((doc, cell, change[:100]))
+
+
+def resolve_item(cat: Catalog, doc: str, cell: str, change: str, item: re.Match, rows: list[dict]) -> None:
+    """Record amendment `doc` on the numbered rule an ITEM designator names (`CHANGE_ITEM`) among `rows`, the rows of the
+    paragraph the change names: item n is the rule numbered n, its occurrence ("second occurrence of a paragraph
+    numbered (3)") the sub-list, and a lettered sub-item ("item 3b") keeps the rules that hold that letter's item. An
+    item of a paragraph the catalog keeps no row of (an appendix's list) changes no row; one the rows cannot settle to
+    one rule is reported."""
+    n = int(item["n"] or item["on"])
+    letter = item["sub"] or item["osub"]
+    found = [r for r in rows if r["kind"] != "FMT" and r.get("shape") in (None, "item") and r["ordinal"] == n
+             and (item["occ"] is None or r["sublist"] == OCCURRENCE[item["occ"].lower()])]
+    if letter and len(found) > 1:
+        found = [r for r in found if re.search(rf"(?m)^\W*{letter}\.\s", r["text"])]
+    if len(found) == 1:
+        _record(doc, found)
+    elif rows:
         cat.unresolved.append((doc, cell, change[:100]))
 
 
@@ -567,10 +841,67 @@ def record_format_change(cat: Catalog, doc: str, cell: str, change: str, pages: 
                 continue
             found.append(r)
     if len(found) == 1:
-        if doc not in found[0]["amended_by"]:
-            found[0]["amended_by"].append(doc)
+        _record(doc, found)
     elif found:
         cat.unresolved.append((doc, cell, change[:100]))
+
+
+#: THE TRANSCRIPTION'S RECORD OF THE AMENDMENTS IT APPLIED IN PLACE (kb/Work PB5045): its "Corrections applied" table, a
+#: row per correction (`| [C129](#errata-c129) | 328 | VI-96 | Section VI, paragraph 6.18.4 (INSPECT), general rule 4 |
+#: ... | amendment-1 |`), and each entry's text as applied (`| **This transcription** | `...` |`). The table's `where`
+#: is the transcriber's, written from the page; the change rows' directives are the amendment's own words: two readings
+#: of one change, which `attribution_drift` holds together.
+CORRECTION_ROW = re.compile(r"^\| \[(?P<id>C\d+)\]\(#errata-c\d+\) \|[^|]*\|[^|]*\| (?P<where>[^|]*?) \|.*"
+                            r"\| (?P<kind>amendment-[12]) \|$")
+CORRECTION_ENTRY = re.compile(r"^### (?P<id>C\d+) · ")
+CORRECTION_TEXT = re.compile(r"^\| \*\*This transcription\*\* \| `(?P<text>.*)` \|$")
+#: The paragraph a correction's `where` names: "Section VI, paragraph 6.18.4 (INSPECT), ...", "Section IV, a new
+#: paragraph 4.3.8.3 ...", "Section A, paragraph 2.2 (Arguments), ...". An appendix's or the table of contents' has none.
+CORRECTION_PLACE = re.compile(r"^Section (?P<sec>[IVX]+|A), (?:a new )?paragraphs? (?P<num>\d+(?:\.\d+)*)")
+CORRECTION_DOCUMENT = {"amendment-1": AMENDMENT_1, "amendment-2": AMENDMENT_2}
+
+
+def applied_corrections(lines: list[str]) -> list[tuple[str, str, str, str]]:
+    """Every amendment correction the transcription records it applied: (its id, the amendment, its `where`, its text
+    as applied), in the table's order (`CORRECTION_ROW`)."""
+    rows = [(m["id"], CORRECTION_DOCUMENT[m["kind"]], m["where"]) for ln in lines if (m := CORRECTION_ROW.match(ln))]
+    texts, entry = {}, None
+    for ln in lines:
+        if (m := CORRECTION_ENTRY.match(ln)) is not None:
+            entry = m["id"]
+        elif entry is not None and (m := CORRECTION_TEXT.match(ln)) is not None:
+            texts[entry], entry = m["text"], None
+    return [(cid, doc, where, texts.get(cid, "")) for cid, doc, where in rows]
+
+
+def attribution_drift(cat: Catalog, lines: list[str], plain: dict[str, str]) -> tuple[list[str], dict[str, int]]:
+    """THE ATTRIBUTION CROSS-CHECK (kb/Work PB5093): every amendment correction the transcription records it applied
+    (`applied_corrections`) whose text as applied lies in exactly ONE row of the paragraph its `where` names (the same
+    keys a change's new text is read by, `_keys`) must find that row carrying its amendment, else it is a finding: the
+    change rows' reading (`resolve_change`) missed or misplaced it. A correction with no paragraph (the table of
+    contents, an appendix, Section V's skeleton), a text that describes rather than quotes ("(deleted)", "each
+    renumbered ..."), or a text no row or several rows hold is not located, and is counted. A row an amendment ADDS
+    whole carries it on every row (CHANGE_ADDS_PARAGRAPH) though the table records the paragraph once, so the check
+    runs from the corrections to the rows and never back."""
+    tally: collections.Counter = collections.Counter()
+    out = []
+    for cid, doc, where, text in applied_corrections(lines):
+        place = CORRECTION_PLACE.match(where)
+        keys = [k for k in _keys(text.split("¶")) if len(k) >= KEY_IN_PARAGRAPH]
+        if place is None or not keys:
+            tally["not located: no paragraph, or no quoted text"] += 1
+            continue
+        rows = [r for r in cat.rules if r["section"] == place["sec"] and _in_paragraph(r, place["num"])]
+        found = {r["id"]: r for key in keys for r in rows if key[:KEY_LENGTH] in plain[r["id"]]}
+        if len(found) != 1:
+            tally[f"not located: its text is in {'no' if not found else 'more than one'} row"] += 1
+            continue
+        row = next(iter(found.values()))
+        if doc in row["amended_by"]:
+            tally["located, the row carries its amendment"] += 1
+        else:
+            out.append(f"{cid} ({doc}; {where}): its text is {row['id']}'s, which does not carry {doc}")
+    return out, dict(tally)
 
 
 def summary(cat: Catalog) -> list[str]:
@@ -590,7 +921,11 @@ def summary(cat: Catalog) -> list[str]:
     amended = collections.Counter(d for r in cat.rules for d in r["amended_by"])
     out.append(f"   amendment change rows read {cat.changes}; rules amended: "
                + (", ".join(f"{d} {amended[d]}" for d in sorted(amended)) or "none"))
+    out.append("   the corrections the transcription applied for an amendment, against the rows (attribution_drift): "
+               + ", ".join(f"{k} {v}" for k, v in sorted(cat.attribution_tally.items())))
     for label, items in (("recognised block(s) with no rule", cat.empty),
+                         ("amendment correction(s) the transcription applied whose row does not carry the amendment "
+                          "(attribution_drift: the change rows' reading missed or misplaced them)", cat.misattributed),
                          ("rule-shaped heading(s) no kind resolves (their rules are not harvested)", cat.unrecognised),
                          ("ordinal(s) that neither continue nor restart their list", cat.unexplained),
                          ("box(es) inside a module that has one level", cat.one_level_boxes),
@@ -606,7 +941,11 @@ def summary(cat: Catalog) -> list[str]:
                           "ordinal)", cat.untyped),
                          ("row(s) whose citation names no region of the transcription", cat.uncitable),
                          ("disagreement(s) of the standing lists' data with the text (element_standing.findings)",
-                          cat.standing)):
+                          cat.standing),
+                         ("refusal(s) of the dispositions of the units of unnumbered text (text_units.audit)",
+                          cat.dispositions),
+                         ("paragraph(s) after a rule the margin-level data does not hold (measure_margin_levels)",
+                          cat.margin_levels)):
         if items:
             out.append(f"⛔ {len(items)} {label}:")
             out.extend(f"      {i}" for i in items[:12])
@@ -624,8 +963,331 @@ def summary(cat: Catalog) -> list[str]:
                f"({sum(1 for r in cat.rules if r['citation'].split(' ')[0] in admitted)} rows), "
                f"{dispositions['not-rules']} recorded as not rules")
     out.extend(cat.drift()[0])
+    out.append(f"   units of unnumbered text awaiting a disposition (kb/Work PB5449): {cat.pending_units}; "
+               f"rows the units disposed a row kind make (kb/Work PB5452): {cat.minted}")
+    out.append("   paragraphs after a rule, by printed level (scripts/spec/data/margin-levels-1985.json): "
+               + ", ".join(f"{k} {v}" for k, v in cat.margin_tally.items()))
     out.append("✓ no findings" if not cat.findings() else f"FINDINGS: {cat.findings()}")
     return out
+
+
+#: The 1985 normative region whose unnumbered text holds units (decision PB5448): Sections IV and VI to XVI, and
+#: Amendment 1's Section A. Section II is explanatory, the counterpart of 2023's informative Annex D ("In this section
+#: each of these features is discussed", §1985:II.1); I, III and V are the introduction, the glossary and the
+#: composite language skeleton, and XVII the appendices.
+NORMATIVE_SECTIONS = ("IV", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI")
+
+
+def unit_kinds(clause: str) -> set[str]:
+    """The row kinds a unit of the 1985 paragraph `clause` (its citation) may take: SR and GR (§1985:IV.3.1, IV.3.2), and
+    AR and RV in Amendment 1's Intrinsic Function module, whose rule blocks are "Arguments" and "Returned Values"."""
+    return {"SR", "GR"} | ({"AR", "RV"} if clause.startswith("§1989:A.") else set())
+
+
+def unit_rule_id(kind: str, clause: str, label: str) -> str:
+    """The row id of the unit `label` of the 1985 paragraph `clause` (its citation, `§1985:VI.5.13.1`) disposed as `kind`:
+    `<year>-<kind>-<locator>-<label>` (decision PB5448 point 2: `1985-GR-VI.5.13.1-p3`), `add_row`'s form."""
+    year, _, loc = clause.removeprefix("§").partition(":")
+    return f"{year}-{kind}-{loc}-{label}"
+
+
+#: The sides of a level-2 box at either end of a line (`unboxed`).
+BOX_EDGE = re.compile(rf"^\s*{BOX_SIDE}\s*|\s*{BOX_SIDE}\s*$")
+#: A label inside a rule's text: a band naming formats ("<u>FORMATS 1 AND 3</u>:") or a figure's or table's caption
+#: ("Figure 4: ...", "Table 1. ..."). It is no paragraph of the clause: it is the rule's (`_rules_of`), as a table the
+#: rule's text holds is, in either markup (text_units.HTML_TABLE_OPEN for the sixteen the 1985 text holds in HTML).
+FORMAT_BAND = r"^\s*(?:<u>)?FORMATS?\s+\d+(?:\s*(?:,|AND)\s*\d+)*(?:</u>)?:?(?:</u>)?\s*$"
+RULE_LABEL = re.compile(rf"{FORMAT_BAND}|^\s*(?:<u>)?(?:Figure|Table)\s+\d+[.:]", re.I)
+#: A band naming a format on a line of its own ("<u>Format 1</u>:", page 182) is part of the general-format display it
+#: labels, in prose as in a rule's text: no unit (kb/Work PB5452, reader 85u-05's repair records).
+FORMAT_LABEL = re.compile(FORMAT_BAND, re.I)
+
+
+@dataclasses.dataclass(frozen=True)
+class BlockParagraph:
+    """A paragraph of a 1985 rule block that is no numbered rule (kb/Work PB5449 item 3): a LEAD-IN, before the block's
+    first `(n)` (`follows` empty), or a paragraph after a rule, inside the text the catalog gives that rule (`follows`
+    names it: `(9)`, or `L2.(3)` in a restarted list). `order` keys it among the clause's paragraphs after a rule whose
+    digest is equal, as a unit is keyed (text_units.keyed); `page` is the PDF page its first line is on."""
+    clause: str
+    follows: str
+    unit: text_units.Unit
+    order: int
+    page: int
+
+    @property
+    def key(self) -> tuple[str, str, int]:
+        """The key the margin-level data records it under: its clause, its text's digest and its order."""
+        return self.clause, self.unit.digest, self.order
+
+
+def _bodies(lines: list[str], rows: list[dict], whole: frozenset[str] = frozenset()
+            ) -> dict[str, list[tuple[int, str]]]:
+    """The body of every paragraph region of the normative region but a general format's, and of every clause of `whole`
+    wherever it lies (a clause its content-keyed block decides unit by unit, `text_units.UNITS`; kb/Work PB5452), by
+    citation, in the order of the text, with the 1985 page furniture removed (`furniture`, the reading `parse` makes: a page heading, a page the scan prints
+    twice, an editorial note, a folio and the running header that opens a printed page), every heading and every format
+    band (`FORMAT_LABEL`). A paragraph headed "Examples" is text like any other (§1985:VI.6.18.5: its prose and its
+    result tables are units, its code is a display; kb/Work PB6001): an example is disposed on its own words, never
+    kept out of the units unrecorded. A blank line stays, as the segmentation's separator."""
+    formats = {r["citation"].split(" ")[0] for r in rows if r["kind"] == "FMT"}
+    regions = [(f"§1985:{loc}", s, e) for loc, _t, s, e in citation.regions_1985(lines)
+               if (loc.split(".", 1)[0] in NORMATIVE_SECTIONS and "." in loc) or f"§1985:{loc}" in whole]
+    regions += [(f"§1989:{loc}", s, e) for loc, _t, s, e in citation.amendment_regions(lines, 1989)
+                if loc.startswith("A.")]
+    bodies: dict[str, list[tuple[int, str]]] = {}
+    furn = furniture(lines)
+    for clause, start, end in regions:
+        if clause in formats:
+            continue
+        body = bodies.setdefault(clause, [])
+        for at in range(start + 1, end):
+            line = lines[at]
+            if furn[at] is not None or ANY_HEADING.match(line) or FORMAT_LABEL.match(line):
+                continue
+            body.append((at + 1, unboxed(line) if line.strip() else line))
+    return bodies
+
+
+def unboxed(line: str) -> str:
+    """`line` without the sides of a level-2 box (BOX_SIDE): a boxed line is segmented as the line it boxes, so a boxed
+    lettered item is a lettered item. A unit's box is read from the transcription's lines, never from its text."""
+    return BOX_EDGE.sub("", line).replace(BOX_SIDE, " ")
+
+
+def _rules_of(body: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], list[tuple[str, list[tuple[int, str]]]]]:
+    """A rule block's body cut at its `(n)` lines: the lead-in's lines, and each rule's (`follows`, its lines, the
+    first with its ordinal removed). A printed band (GROUP_LABEL, "FORMAT 2") between rules is no text, as `parse`
+    reads it."""
+    lead: list[tuple[int, str]] = []
+    rules: list[tuple[str, list[tuple[int, str]]]] = []
+    sublist, last = 1, 0
+    in_table = False
+    for no, line in body:
+        if (m := ORDINAL.match(line)) is not None:
+            n = int(m.group("n"))
+            if n == 1 and last:
+                sublist += 1
+            last = n
+            rules.append((f"({n})" if sublist == 1 else f"L{sublist}.({n})", [(no, m.group("box") + m.group("text"))]))
+            in_table = False
+        elif not rules:
+            lead.append((no, line))
+        elif text_units.HTML_TABLE_OPEN.match(line) or in_table:
+            # A table a rule's text holds is the rule's (text_units.after_rule), whatever its markup: no candidate.
+            in_table = not text_units.HTML_TABLE_CLOSE.search(line)
+        elif GROUP_LABEL.match(line) is None and RULE_LABEL.match(line) is None:
+            rules[-1][1].append((no, line))
+    return lead, rules
+
+
+def block_paragraphs(lines: list[str], rows: list[dict]) -> tuple[list[BlockParagraph], list[BlockParagraph]]:
+    """THE PARAGRAPHS OF THE 1985 RULE BLOCKS THAT ARE NO NUMBERED RULE (kb/Work PB5449 item 3, decision PB5448 point 4):
+    every lead-in paragraph of a block (the margin-level measurement's calibration: a lead-in prints at the block's
+    margin by definition) and every paragraph the text of a numbered rule holds after the rule's own
+    (text_units.after_rule), each with its key and page. The second are the candidates whose printed level the 1985
+    margin-level data records (`measure_margin_levels.py`): level 0 is a margin paragraph of the clause, deeper a
+    continuation of the rule."""
+    numbered = {r["citation"].split(" ")[0] for r in rows if r["kind"] != "FMT" and "shape" not in r}
+    page_of = pages_of(lines)
+    leads: list[BlockParagraph] = []
+    after: list[BlockParagraph] = []
+    for clause, body in _bodies(lines, rows).items():
+        if clause not in numbered:
+            continue
+        lead, rules = _rules_of(body)
+        leads += [BlockParagraph(clause, "", u, order, page_of[u.line])
+                  for u, order in text_units.keyed([u for u in text_units.segment(lead, held=ORDINAL)
+                                                    if u.shape == "paragraph"])]
+        found = [(follows, u) for follows, rule in rules for u in text_units.after_rule(rule)]
+        after += [BlockParagraph(clause, follows, u, order, page_of[u.line])
+                  for (follows, _), (u, order) in zip(found, text_units.keyed([u for _, u in found]))]
+    return leads, after
+
+
+def units(lines: list[str], rows: list[dict], declared: dict[str, dict], margin: list[BlockParagraph]) -> dict[str, list]:
+    """THE UNITS OF 1985'S UNNUMBERED TEXT (kb/Work PB5449, decision PB5448 point 6), by paragraph citation
+    (`§1985:VI.5.13.1`, `§1989:A.2.1`: the key the content-keyed manifest's `blocks` already use), in the order of the
+    text: the ISO arm's segmentation (text_units.segment) over every paragraph region of the normative region
+    (citation.regions_1985, the reader cite.py searches), its furniture removed (`_bodies`).
+
+    ⛔ WHAT LIES IN A ROW'S TEXT IS NO UNIT, as in the ISO arm, with ONE exception: a general format's paragraph is its FMT
+    row; a paragraph whose numbered list the manifest records `not-rules` contributes its text but not the list's items;
+    a table a row of the paragraph names is that row's. A rule block contributes its LEAD-IN, the text before its first
+    `(n)`, and every paragraph after a rule that the 1985 PDF prints at the block's margin: `margin` holds those (the
+    paragraphs of `block_paragraphs` the margin-level data measures at level 0, `measure_margin_levels.at_margin`), each
+    a unit numbered on after the lead-in's paragraphs (decision PB5448 point 2: `n` counts every margin paragraph of the clause). While its
+    disposition is pending it ALSO stays in the rule's text, so the rule's words never leave the denominator undecided
+    (design point 4); a decided one leaves the rule when the 1985 rows are minted (kb/Work PB5452)."""
+    numbered = {r["citation"].split(" ")[0] for r in rows if r["kind"] != "FMT" and "shape" not in r}
+    named: dict[str, set[int]] = collections.defaultdict(set)
+    for r in (r for r in rows if "shape" not in r):
+        named[r["citation"].split(" ")[0]].update(text_units.tables_named(r["text"]))
+    glued: dict[str, list[text_units.Unit]] = collections.defaultdict(list)
+    for p in margin:
+        glued[p.clause].append(p.unit)
+    out: dict[str, list] = {}
+    whole = frozenset(c for c, info in declared.items() if info.get("disposition") == text_units.UNITS)
+    for clause, body in _bodies(lines, rows, whole).items():
+        lead = _rules_of(body)[0] if clause in numbered else body
+        # A list is held by its marker (kb/Work PB6001): a rule block's and a declared block's lists are the `(n)` lists
+        # the content-keyed scan measures (ORDINAL); a clause decided unit by unit holds none, nor does a prose clause.
+        prose = clause in whole or (clause not in numbered and clause not in declared)
+        found = [u for u in text_units.segment(lead, held=None if prose else ORDINAL)
+                 if not (u.table and u.table in named[clause])]
+        p = sum(u.shape == "paragraph" for u in found)
+        found += [dataclasses.replace(u, label=f"p{p + i}") for i, u in enumerate(glued[clause], start=1)]
+        if found:
+            out[clause] = found
+    return out
+
+
+# ── THE MINT (kb/Work PB5452, decision PB5448 points 2 and 4): a unit disposed a row kind is a row of the catalog ───────
+
+
+def _decided(blocks: dict[str, dict]) -> dict[str, dict[tuple[str, int], dict]]:
+    """The disposition entries of a `paragraph-blocks` map by clause and key (digest, order)."""
+    return {clause: {(e.get("digest"), e.get("order", 0)): e for e in es}
+            for clause, es in text_units.entries_of(blocks).items()}
+
+
+def _spans(lines: list[str], cat: Catalog, units: dict[str, list], after: list[BlockParagraph]
+           ) -> dict[tuple[str, int], tuple[int, ...]]:
+    """Where each unit's text lies in the transcription, by (clause, its first line): the 1-based lines from its first
+    up to the next thing the clause prints that is no part of it (another unit, a numbered rule, another paragraph after
+    a rule) or the clause's end, less every display among them (a table unit's are its own lines). A margin paragraph's span is what leaves its rule's text (`carved_lines`); a unit's span is
+    where its `box` is read (its text is segmented without the box sides, `unboxed`)."""
+    ends = {f"§1985:{loc}": e for loc, _t, _s, e in citation.regions_1985(lines)}
+    ends |= {f"§1989:{loc}": e for loc, _t, _s, e in citation.amendment_regions(lines, 1989)}
+    starts: dict[str, set[int]] = collections.defaultdict(set)
+    for r in cat.rules:
+        if r["id"] in cat.row_line:
+            starts[r["citation"].split(" ")[0]].add(cat.row_line[r["id"]])
+    for p in after:
+        starts[p.clause].add(p.unit.line)
+    for clause, us in units.items():
+        starts[clause].update(u.line for u in us)
+    out = {}
+    for clause, us in units.items():
+        marks = sorted(starts[clause])
+        for u in us:
+            end = min(next((m for m in marks if m > u.line), ends[clause] + 1), ends[clause] + 1)
+            if u.shape in ("table", "table-row"):
+                out[clause, u.line] = tuple(range(u.line, end))
+                continue
+            # A display among a paragraph's lines (a <pre> figure or code, a fence, a table) is no unit text
+            # (text_units.segment): it stays where it was, so §1985:VI.6.3.4's figures stay in rule (2)'s text when
+            # the paragraph naming them leaves it, and §1985:VI.6.4.6's code in rule (2)'s.
+            own = []
+            shown = text_units.display_mask(lines[u.line - 1:end - 1])
+            for i, display in zip(range(u.line, end), shown):
+                line = lines[i - 1]
+                if not display and not text_units.TABLE_LINE.match(line) and not FORMAT_LABEL.match(line):
+                    own.append(i)   # (a format band labels the display after it, and stays with it)
+            out[clause, u.line] = tuple(own)
+    return out
+
+
+def carved_lines(lines: list[str], cat: Catalog, units: dict[str, list], blocks: dict[str, dict],
+                 after: list[BlockParagraph], margin: list[BlockParagraph]) -> frozenset[int]:
+    """The 1-based lines of every DECIDED margin paragraph (a unit of `margin`, the paragraphs after a rule printed at
+    the block's margin, whose disposition is not pending): they leave the text of the rule they follow (decision PB5448
+    point 4; kb/Work PB5452), so `parse` reads the rule without them. A pending one stays in its rule's text."""
+    decided = _decided(blocks)
+    spans = _spans(lines, cat, units, after)
+    glued = {(p.clause, p.unit.line) for p in margin}
+    out: set[int] = set()
+    for clause, us in units.items():
+        for u, order in text_units.keyed(us):
+            e = decided.get(clause, {}).get((u.digest, order))
+            if (clause, u.line) in glued and e is not None and e.get("disposition") != text_units.PENDING:
+                out.update(spans[clause, u.line])
+    return frozenset(out)
+
+
+def _box(lines: list[str], span: tuple[int, ...], furn: list[str | None]) -> str:
+    """How much of a unit the level-2 box covers (none, part, whole), read on its printed lines (`_spans`)."""
+    printed = [lines[i - 1] for i in span if lines[i - 1].strip() and furn[i - 1] is None]
+    boxed = sum(BOX_SIDE in ln for ln in printed)
+    return "none" if not boxed else "whole" if boxed == len(printed) else "part"
+
+
+def mint(cat: Catalog, lines: list[str], units: dict[str, list], blocks: dict[str, dict],
+         after: list[BlockParagraph]) -> int:
+    """THE ROWS OF THE UNITS OF UNNUMBERED TEXT (kb/Work PB5452): every unit of `units` whose disposition in `blocks` is
+    a row kind becomes a row of `cat`, placed among its clause's rows in the order of the text (cite.py anchors a
+    clause's rows in that order), and returns how many. Its id is `<year>-<kind>-<locator>-<label>` (`unit_rule_id`:
+    `-p<n>`, `-T<t>.<r>`, `-T<t>`, an item `-<n>` or `-L<m>.<n>`), its citation the unit's designator (`p3`, `Table 1
+    row 2`), an item's the numbered rule's (`GR1`, `GRL2.1`: the id an item mints is the id a numbered rule of that
+    designator has, `citation.rule_designator`); `shape` the unit's; `box` read on its printed lines and `level` as a
+    numbered rule's (`add_row`). No arm: a row that obliges nothing closes through the derivation its store record
+    names (definitional, informative, ...; section 1.1), decided after the mint, so the row never pre-judges it. Every row a list holds, numbered rule or item, then takes the words of the
+    colon unit that leads its list as its `lead` (outside `text`, so no digest moves; design point 1)."""
+    from cite import unit_designator  # noqa: PLC0415
+    decided = _decided(blocks)
+    spans = _spans(lines, cat, units, after)
+    furn, page_of, below = furniture(lines), pages_of(lines), folios_below(lines)
+    recon = reconstructed(lines)
+    minted: list[tuple[int, dict]] = []
+    for clause, us in units.items():
+        year, _, loc = clause.removeprefix("§").partition(":")
+        section, _, paragraph = loc.partition(".")
+        parent = cat.paragraphs.get(loc.rsplit(".", 1)[0])
+        module, levels = MODULES.get(section, (None, 0))
+        for u, order in text_units.keyed(us):
+            e = decided.get(clause, {}).get((u.digest, order))
+            if e is None or (kind := e.get("disposition")) not in text_units.ROW_KINDS:
+                continue
+            span = spans[clause, u.line]
+            box = _box(lines, span, furn)
+            designator = (citation.rule_designator(kind, u.ordinal, u.sublist) if u.shape == "item"
+                          else unit_designator(u.label))
+            row = {"id": unit_rule_id(kind, clause, u.label), "citation": f"{clause} {designator}",
+                   "document": AMENDMENT_1 if year == "1989" else BASE, "section": section, "paragraph": paragraph,
+                   "locator": loc, "module": module, "subject": parent.title if parent else "", "kind": kind,
+                   "ordinal": u.ordinal, "sublist": u.sublist, "box": box,
+                   "level": None if module is None else (2 if box == "whole" and levels == 2 else 1),
+                   "amended_by": [], "status": element_standing.NORMAL, "page": page_of[u.line],
+                   "folio": recon[u.line - 1] or below[u.line - 1], "band": "", "text": u.text,
+                   "provisional": PROVISIONAL[frozenset(recon[i - 1] is not None for i in span
+                                                        if lines[i - 1].strip())], "shape": u.shape}
+            minted.append((u.line, row))
+    # In the order of the text: a minted row goes before the first row of the catalog that opens after it.
+    at_line = {r["id"]: cat.row_line.get(r["id"]) for r in cat.rules}
+    merged: list[dict] = []
+    pending = sorted(minted, key=lambda m: m[0])
+    for r in cat.rules:
+        line = at_line[r["id"]]
+        while pending and line is not None and pending[0][0] < line:
+            merged.append(pending.pop(0)[1])
+        merged.append(r)
+    merged += [row for _, row in pending]
+    for line, row in minted:
+        cat.row_line[row["id"]] = line
+    cat.rules[:] = merged
+    _leads(cat, units)
+    return len(minted)
+
+
+def _leads(cat: Catalog, units: dict[str, list]) -> None:
+    """Give every row of a list (a block's numbered rules of one sub-list, or a prose clause's items of one list) the
+    words of the colon unit that leads it, as `lead` (design point 1: "the colon unit's words before the list are also
+    each item's `lead` field"): the clause's paragraph unit printed last before the list's first row, with no row of
+    another list between, when it ends in a colon."""
+    by_list: dict[tuple[str, int], list[dict]] = collections.defaultdict(list)
+    for r in cat.rules:
+        if r["kind"] != "FMT" and r.get("shape") in (None, "item"):
+            by_list[r["citation"].split(" ")[0], r["sublist"]].append(r)
+    for (clause, _sub), rows in by_list.items():
+        first = min(cat.row_line[r["id"]] for r in rows)
+        before = [r for r in cat.rules if r["citation"].split(" ")[0] == clause and r["kind"] != "FMT"
+                  and r.get("shape") in (None, "item") and cat.row_line[r["id"]] < first]
+        floor = max((cat.row_line[r["id"]] for r in before), default=0)
+        lead = max((u for u in units.get(clause, []) if u.shape == "paragraph" and floor < u.line < first),
+                   key=lambda u: u.line, default=None)
+        if lead is not None and text_units.LEADS.search(lead.text):
+            for r in rows:
+                r["lead"] = lead.text
 
 
 def cite_check(cat: Catalog) -> None:
@@ -820,6 +1482,16 @@ Report Writer - TYPE
 
 (1) A planted TYPE rule.
 
+#### 3.21.4 General Rules
+
+(1) A planted first list.
+
+(1) A planted second list:
+
+a. its first item.
+
+b. its second item.
+
 XIII-56
 
 # SECTION XVII: APPENDICES
@@ -854,6 +1526,9 @@ XVII-87
 |---|---|
 | VI-25 | Paragraph 5.7 entitled *Level-Number*, syntax rule 2, change to read: planted. |
 | XVII-93 | Add the following after item 80:<br><br>(81) Planted. (See 5.7.3, rule 1, on page VI-25.) |
+| VI-27 | Add the following as new paragraph 6.4.3:<br><br>6.4.3 The CORRESPONDING Phrase, planted. |
+| VI-27 | Paragraph 6.2.3, rule 1, change in part to read: "A planted formation rule." |
+| XIII-56 | Paragraph 3.21.4, second occurrence of a paragraph numbered (1), subparagraph b, box "item". |
 
 ## Page 832
 
@@ -883,6 +1558,9 @@ A-33
 | VI-25 | Paragraph 5.7.4 of the level-number, add the following as the new general rule 3:<br><br>(3) A planted added rule. |
 | VI-25 | Paragraph 5.7.4 of the level-number, add the following as the new general rule 9:<br><br>(9) Planted, never applied in place. |
 | (A-33) | Paragraph 2.5.3 of the ACOS function, argument rule 1, change to read: planted. |
+| XIII-56 | Paragraph 3.21.4, item 1b, delete the last word. |
+| (A-33) | Paragraph 2.5.4, change to read: |
+| | (1) The planted value. |
 | x | Add an entry to the table of contents, planted. |
 | VI-25 | Paragraph 5.7.3 of the level-number, add the following as new syntax rule 3: |
 
@@ -897,6 +1575,37 @@ VI-26 — Paragraph 5.7.4 of the level-number, general rule 1, change to read: p
 **VI-25 thru VI-26** Renumber paragraphs 5.7 thru 5.8, planted.
 
 B-1
+
+## Corrections applied
+
+| | page | folio | where | printed | this transcription | kind |
+|---|---:|---|---|---|---|---|
+| [C1](#errata-c1) | 257 | VI-25 | Section VI, paragraph 5.7.3, syntax rule 1 | `frist` | `first` | damage |
+| [C2](#errata-c2) | 260 | VI-27 | Section VI, paragraph 6.2.3, rule 1 | `x` | `A planted formation rule.` | amendment-1 |
+| [C3](#errata-c3) | 258 | VI-26 | Section VI, paragraph 5.7.4 (LEVEL-NUMBER), general rule 2 | `x` | `A planted rule under a band.` | amendment-1 |
+| [C4](#errata-c4) | 7 | — | the table of contents | `x` | `an entry` | amendment-2 |
+| [C5](#errata-c5) | 258 | VI-26 | Section VI, paragraph 5.7.4, general rules renumbered | `x` | `(each renumbered)` | amendment-2 |
+
+### C2 · page 260 (folio VI-27) · Section VI, paragraph 6.2.3, rule 1 · `x` → `A planted formation rule.`
+
+| | |
+|---|---|
+| **Printed** | `x` |
+| **This transcription** | `A planted formation rule.` |
+
+### C3 · page 258 (folio VI-26) · Section VI, paragraph 5.7.4 (LEVEL-NUMBER), general rule 2 · `x` → `A planted rule…`
+
+| | |
+|---|---|
+| **Printed** | `x` |
+| **This transcription** | `(2) A planted rule under a band.` |
+
+### C5 · page 258 (folio VI-26) · Section VI, paragraph 5.7.4, general rules renumbered · `x` → `(each renumbered)`
+
+| | |
+|---|---|
+| **Printed** | `x` |
+| **This transcription** | `(each renumbered)` |
 """
 
 
@@ -924,6 +1633,9 @@ def self_test() -> int:
 
     cat = parse(PLANTED.splitlines(), PLANTED_MANIFEST)
     by = {r["id"]: r for r in cat.rules}
+    check("the walk collects the change rows and attributes none: `attribute` resolves them once every row exists",
+          not any(r["amended_by"] for r in cat.rules) and len(cat.change_rows) == cat.changes)
+    attribute(cat, PLANTED.splitlines())
     check("a rule is a column-0 (n) of a Syntax Rules paragraph, unheaded or headed",
           "1985-SR-VI.5.7.3-1" in by and "1985-GR-VI.5.7.4-1" in by)
     check("the row carries its citation, module and subject",
@@ -938,6 +1650,24 @@ def self_test() -> int:
           and "VI-25" not in r2["text"] and "Nucleus - Level-Number" not in r2["text"])
     check("a boxed span makes a part-boxed rule of level 1", r2["box"] == "part" and r2["level"] == 1)
     check("a rule boxed whole is level 2", by["1985-GR-VI.5.7.4-1"]["box"] == "whole" and by["1985-GR-VI.5.7.4-1"]["level"] == 2)
+    # THE ONE FURNITURE READING (kb/Work PB5998): `parse` and `_bodies` read the same lines as furniture, so a running
+    # header after a reconstruction, after a folio inside a page, or on a page a region opens with, is text of neither.
+    planted = PLANTED.splitlines()
+    body = [t for _, t in _bodies(planted, cat.rules).get("§1985:XIII.3.20.3", [])]
+    check("a running header after a reconstruction is no paragraph text either (both readers: `furniture`)",
+          "Report Writer - TYPE" not in body and "(2) A planted printed rule whose heading is reconstructed." in body)
+    pages = ["## Page 611", "", "Report Writer - Page Heading", "", "(1) A rule.", "", "XIII-30", "",
+             "Report Writer - Body Group", "", "More text.", "", "XIII-31", "", "## Page 612", "",
+             "<!-- PDF page 612 repeats PDF page 611 (folio XIII-31) -->", "", "(1) A rule.", "", "## Page 613", "",
+             "Report Writer - TYPE", "", "Text after the repeat."]
+    furn = furniture(pages)
+    check("the furniture: a page heading, its running header, a folio, the header after a folio inside a page, a "
+          "repeated page, and the header of the page after it",
+          [(t, furn[i]) for i, t in enumerate(pages) if furn[i] is not None] == [
+              ("## Page 611", PAGE), ("Report Writer - Page Heading", HEADER), ("XIII-30", FOLIO),
+              ("Report Writer - Body Group", HEADER), ("XIII-31", FOLIO), ("## Page 612", PAGE),
+              (pages[16], REPEAT), ("", REPEAT), ("(1) A rule.", REPEAT), ("", REPEAT), ("## Page 613", PAGE),
+              ("Report Writer - TYPE", HEADER)])
     check("a printed band scopes the rules after it and is not rule text",
           by["1985-GR-VI.5.7.4-2"]["band"] == "FORMAT 2" and "FORMAT 2" not in by["1985-GR-VI.5.7.4-1"]["text"])
     check("the page and folio a rule starts on", r2["page"] == 257 and r2["folio"] == "VI-25"
@@ -961,8 +1691,27 @@ def self_test() -> int:
           by["1989-AR-A.2.5.3-1"]["amended_by"] == [AMENDMENT_2])
     check("a change naming no rule is no finding, one naming an absent rule is, and so is one adding a rule the body "
           "lacks (a change not applied in place)",
-          cat.changes == 10 and [cell for _d, cell, _c in cat.unresolved] == ["VI-26", "VI-25"]
+          cat.changes == 15 and [cell for _d, cell, _c in cat.unresolved] == ["VI-26", "VI-25"]
           and "general rule 9" in cat.unresolved[1][2])
+    # kb/Work PB5063: a change that adds a whole paragraph is every row the paragraph holds.
+    check("a change that adds a whole paragraph records itself on every row of it (kb/Work PB5063)",
+          by["1985-GR-VI.6.4.3-1"]["amended_by"] == [AMENDMENT_1] and by["1985-GR-VI.6.4.3-2"]["amended_by"] == [AMENDMENT_1])
+    # kb/Work PB5093: the change path. The new text locates the row whatever number the rule had when the change was
+    # written; an item names a list's rule, its occurrence the sub-list, a lettered sub-item the list holding it; a row
+    # with no page cell continues the change above it.
+    check("a change's new text locates its row over the rule number it names (an earlier amendment's numbering)",
+          by["1985-SR-VI.6.2.3-3"]["amended_by"] == [AMENDMENT_1] and by["1985-GR-VI.6.2.3-1"]["amended_by"] == [])
+    check("'second occurrence of a paragraph numbered (1)' and 'item 1b' name the restarted list's rule 1, not the first's",
+          by["1985-GR-XIII.3.21.4-L2.1"]["amended_by"] == [AMENDMENT_1, AMENDMENT_2]
+          and by["1985-GR-XIII.3.21.4-1"]["amended_by"] == [])
+    check("a two-cell row with no page cell continues the change above it: its new text locates the row",
+          by["1989-RV-A.2.5.4-1"]["amended_by"] == [AMENDMENT_2])
+    check("THE ATTRIBUTION CROSS-CHECK: a correction applied for an amendment whose one row does not carry it is a "
+          "finding; one whose row does, and one it cannot locate, are counted",
+          [m.split(" ", 1)[0] for m in cat.misattributed] == ["C3"] and "1985-GR-VI.5.7.4-2" in cat.misattributed[0]
+          and cat.attribution_tally == {"located, the row carries its amendment": 1,
+                                        "not located: no paragraph, or no quoted text": 1,
+                                        "not located: its text is in no row": 1})
     check("a change row in neither row shape is a finding, never swallowed as the open row's new text (review R1-1, "
           "kb/Work PB5045)",
           len(cat.unread) == 1 and cat.unread[0].startswith("page 913: VI-26 — Paragraph 5.7.4")
@@ -1017,6 +1766,19 @@ def self_test() -> int:
           and by["1985-SR-XIII.3.20.3-1"]["text"] == "A planted reconstructed TYPE rule."
           and by["1985-GR-XIII.3.20.4-1"]["provisional"] == "none"
           and not any(loc.startswith("XIII") for loc, _n, _l in cat.unexplained))
+    # kb/Work PB5789: printed pages our scan lacks, transcribed from another scan after a SOURCE note, stand inside the
+    # `## Page` after the gap, each closed by its own folio: the note is no rule text, each running header is skipped,
+    # and each rule is on the folio below it.
+    sourced = {r["id"]: r for r in parse(
+        "# SECTION XIII: REPORT WRITER MODULE\n\n## Page 611\n\n#### 3.10.6 General Rules\n\n(1) A planted printed rule.\n\n"
+        "XIII-29\n\n## Page 612\n\n> ⚠ **SOURCE — folio XIII-30, not in our copy.** Planted: from another scan.\n\n"
+        "Report Writer - Planted\n\n(2) A planted rule from another scan.\n\nXIII-30\n\nReport Writer - Planted\n\n"
+        "(3) A planted printed rule.\n\nXIII-32\n".splitlines()).rules}
+    check("a page from another scan inside a PDF page: the SOURCE note and every running header are no rule text, and "
+          "each rule is on the folio below it",
+          [(r["text"], r["folio"], r["provisional"]) for r in sourced.values()]
+          == [("A planted printed rule.", "XIII-29", "none"), ("A planted rule from another scan.", "XIII-30", "none"),
+              ("A planted printed rule.", "XIII-32", "none")])
     check("an adjudication the text no longer has is reported, one it has is not",
           any(s.startswith("XIII.3.10:") for s in cat.stale) and not any(s.startswith("IV.3:") for s in cat.stale))
     check("THE shared measure counts lists, ascending items and the longest run, and no stray ordinal",

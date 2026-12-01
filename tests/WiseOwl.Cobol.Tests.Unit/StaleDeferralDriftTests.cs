@@ -114,7 +114,7 @@ public sealed class StaleDeferralDriftTests
         string code = CodeOnly(File.ReadAllText(Path.Combine(CodeGenDir, "Verbs", "InitializeEmitter.cs")));
 
         Assert.Single(Regex.Matches(code, @"\bmove\.Emit\("));
-        Assert.Single(Regex.Matches(code, @"\bcase InitializeStore\b"));
+        Assert.Single(Regex.Matches(code, @"\bVisit\(InitializeStore\b"));   // the generated action visitor's arm (kb/Work PB6233)
         Assert.DoesNotContain("IsFloat", code);
         Assert.DoesNotContain("Usage.", code);
 

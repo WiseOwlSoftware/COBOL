@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The identity of each append-only fact set of <see cref="DataBindState"/>
 /// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), kb/Work PB2352): the name a pass uses to DECLARE that it appends to, reads early or reads whole one of them
@@ -18,6 +18,10 @@ public enum FactSetKind
     CharacterChannelItems,
     /// <summary><see cref="DataBindState.ActivationSites"/>.</summary>
     ActivationSites,
+    /// <summary><see cref="DataBindState.NumericStores"/>.</summary>
+    NumericStores,
+    /// <summary><see cref="DataBindState.RangeCollations"/>.</summary>
+    RangeCollations,
 }
 
 /// <summary>When each fact set may be appended to, and when it is complete: the contract a pass's declared
@@ -39,6 +43,11 @@ public static class FactSetContract
         FactSetKind.ImageForcedItems => [PassPhase.RedefinesClassified, PassPhase.FilesResolved, PassPhase.ProcedureBound],
         FactSetKind.CharacterChannelItems => [PassPhase.UsageCollected],
         FactSetKind.ActivationSites => [PassPhase.ProcedureBound],
+        FactSetKind.NumericStores => [PassPhase.UsageCollected],
+        // The THROUGH range carriers (kb/Work PB3214): a level-88 VALUE THROUGH ... IN alphabet-name-1 makes one in the ENTRY
+        // WALK, before the first resolve pass (PassPhase.None: no pass runs there, so the walk declares no view), and an
+        // EVALUATE WHEN range in procedure binding; code generation reads the set whole, after binding.
+        FactSetKind.RangeCollations => [PassPhase.None, PassPhase.ProcedureBound],
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a fact set kind has no contract row"),
     };
 

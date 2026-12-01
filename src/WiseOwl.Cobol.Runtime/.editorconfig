@@ -1,0 +1,17 @@
+# The runtime's own analyzer rules, on top of the solution's (kb/Work PB2776; DESIGN-architecture-review section 8.7, R4 step 4:
+# one analyzer rule per modernize wave). The runtime's public surface is a recorded contract (PublicAPI.Shipped.txt), so a public
+# property that hands out its backing array lets any caller rewrite a shared table every program reads: CA1819 is an error, and the
+# surface exposes ImmutableArray<T> instead. It is an error in the folders whose surface has been converted; the rest of the runtime
+# (the activation descriptions, cell shapes, variable groups and record formats that generated programs construct) is the rule's
+# next wave, and each folder joins this section when its surface converts.
+[{Globalization,Collation}/**.cs]
+dotnet_diagnostic.CA1819.severity = error
+
+# The external repository's schema vocabulary is the PERSISTED FORMAT (kb/Work PB6300; DESIGN-external-repository section 6.2
+# Encoding rule 1): an attribute's named argument (CobolDescriptionFieldsAttribute.Signed) is written and read back by its NAME in
+# every module compiled with --repository-update, and the enum members (RepositoryCategory.Pointer, RepositoryUsage.Float, Double,
+# Pointer, RepositoryNumericDisplay.Decimal) are the COBOL words themselves, pinned by PublicAPI.Shipped.txt. CA1720's cure, a rename,
+# would make a previously published module read as unsigned at the same schema version, so the rule does not apply here: these
+# names change only with a CobolRepositoryAttribute.CurrentSchemaVersion bump.
+[Repository/**.cs]
+dotnet_diagnostic.CA1720.severity = none

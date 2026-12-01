@@ -1,0 +1,81 @@
+{
+ "rule-id": "1985-SR-XIII.3.20.3-3",
+ "rule-digest": "cc91db295163",
+ "read": {
+  "pin": "a05cc533dc71b8875b14f48db632f610014f78ec",
+  "slice": "1985-251",
+  "sources": {
+   "reader": "0153a19a0d59809b4d6da97ba41ad424947b03c4dcd9e8ad7e4fc89428bf98fe",
+   "refuter": "58f0cb94399d708290dc160eafffdfacc77db0f06e8a3a23a154823c5850dcc5"
+  },
+  "imported": {
+   "reader": "daecc14114790b87c703983615315a77ab97a60a4997c532f0f9fed864aaabe3",
+   "refuter": "90fd672bce0830c6390f74300ae8bc00a236aabbaeff9f879e8077707e8908ce"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-XIII.3.20.3-3",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 the compiler must refuse a PAGE HEADING or PAGE FOOTING report group (either spelling) in a report whose RD has no PAGE clause, and accept it when the PAGE clause is written (a 1985 PAGE clause always carries integer-1, so a PAGE clause always defines the page limit).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindGroupType; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupKindOf",
+  "edition-consulted": [],
+  "edition-search": "Read BindGroupType and the PAGE-clause arm that sets ReportModel.Paged (set when page.integerOperand() is written): no CobolVersion, EditionInfo or ConstructRegistry test on either; Edition.Error only records. A PAGE clause without integer-1 is refused by the parser at 85 (COBOL5506), so Paged equals 'a PAGE clause is specified' at this edition.",
+  "behaviour-differs-by-edition": "no: 2023 SR12 adds the OR PAGE phrase and states 'a PAGE clause that defines the page limit'; at 85 OR PAGE does not exist (refused COBOL0900) and every PAGE clause defines the limit, so the same test is exact.",
+  "witnesses-cover": "part: witnesses cover a page heading without PAGE; a page footing without PAGE and the legal page footing with PAGE were probed here.",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/ph_nopage.cob",
+    "printed": "error COBOL0899: RD 'R1': TYPE PageHeading requires a PAGE clause that defines the page limit",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/pf_nopage.cob",
+    "printed": "error COBOL0899: TYPE PageFooting requires a PAGE clause (plus COBOL2199 for its relative first LINE)",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/pf_page.cob",
+    "printed": "EXIT 0, DONE; report file 1 1 PF1",
+    "expected": "legal with PAGE clause; page footing presented"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/rh_nopage.cob",
+    "printed": "EXIT 0, DONE; RH1 1 1 RF1",
+    "expected": "RH/RF need no PAGE clause: legal"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/phnolimit.cob",
+    "printed": "error COBOL5506: unexpected 'HEADING' ... expected ARE, IS, LIMIT, LIMITS or an integer literal",
+    "expected": "1985 PAGE clause requires integer-1: refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.20.3 SR3",
+    "check": "OK  §1985:XIII.3.20.3 SR3  (3.20.3 Syntax Rules)  the text is in SR3"
+   }
+  ],
+  "notes": "BindGroupType refuses PH/PF when the RD is not paged, at every edition. The message names the enum (TYPE PageHeading) and cites §2023:13.18.57.3 SR12 rather than the 1985 rule; cosmetic only.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-XIII.3.20.3-3",
+  "refutation": "UPHELD",
+  "classes": "b,c",
+  "evidence": "Read the PAGE-clause arm of ResolveReports that sets ReportModel.Paged (line 219) and BindGroupType's PH/PF refusal; Paged is per model. Probe phleak.cob at --std 85: R1 paged with a PH, R2 with no PAGE clause and a PF: R2's PF refused COBOL0899 'RD R2: TYPE PageFooting requires a PAGE clause' (plus COBOL2199 for its relative LINE), R1 untouched, so a paged RD earlier in the section does not license a later unpaged one. tworpt.cob: PH and PF in two paged reports accepted and presented. The 1985 PAGE clause requires integer-1 (reader's phnolimit refusal), so Paged equals 'a PAGE clause is specified'. cite.py: 'OK  §1985:XIII.3.20.3 SR3  (3.20.3 Syntax Rules)  the text is in SR3'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

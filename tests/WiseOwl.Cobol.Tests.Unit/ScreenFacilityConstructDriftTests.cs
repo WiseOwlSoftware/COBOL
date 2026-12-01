@@ -5,7 +5,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Antlr4.Runtime;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -35,7 +36,7 @@ public sealed class ScreenFacilityConstructDriftTests
             string src = Path.Combine(dir, "prog.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "prog.dll"), DialectLevel: edition, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             return (r.Success, r.Success ? [] : [.. r.Errors]);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -291,11 +292,11 @@ public sealed class ScreenFacilityConstructDriftTests
 
     /// <summary>⛔ THE DRIFT GATE FOR THE WORDS, the twin of
     /// <see cref="EveryScreenClauseAlternative_HasAScreenFacilityRow"/> for the clauses.
-    /// <para>ISO §2023:8.3.2.1 rule 3 — "Context-sensitive words may be used as user-defined words and system-names in
+    /// <para>ISO §2023:8.3.2.1 SR3 — "Context-sensitive words may be used as user-defined words and system-names in
     /// contexts other than the language construct in which they are defined" — so the fifteen §2023:8.10 screen words
     /// (AUTO, BELL, BLINK, BACKGROUND-COLOR, EOL, EOS, ERASE, FOREGROUND-COLOR, FULL, HIGHLIGHT, LOWLIGHT,
     /// REQUIRED, REVERSE-VIDEO, SECURE, UNDERLINE) are legal user-defined words at EVERY edition, declining
-    /// Annex A.4.2 notwithstanding. ISO §2023:8.3.2.1 rule 1 — "Reserved words shall not be used as user-defined words
+    /// Annex A.4.2 notwithstanding. ISO §2023:8.3.2.1 SR1 — "Reserved words shall not be used as user-defined words
     /// or system-names" — so the seven §2023:8.9 screen words (COL, COLS, COLUMN, COLUMNS, CRT, CURSOR, SCREEN) are
     /// barred exactly where §2023:8.9 reserves them, and §2023:8.9 adds all but COLUMN in 2002, which leaves them legal
     /// COBOL-85 user words.</para>
@@ -349,7 +350,7 @@ public sealed class ScreenFacilityConstructDriftTests
     /// <summary>⛔ THE SCREEN ENTRY'S NAME SLOT IS THE DATA ENTRY'S (kb/Work PB4890). ISO §2023:13.17.2 prints
     /// <c>level-number [ entry-name-clause ]</c>, and the entry-name clause is §2023:13.18.20, the rule the data and report
     /// group description entries read too, so a word §2023:8.9 reserves draws the same COBOL0901 there as in WORKING-STORAGE
-    /// (§2023:8.3.2.1 1): "Reserved words shall not be used as user-defined words or system-names"). The screen arm had a
+    /// (§2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words or system-names"). The screen arm had a
     /// name rule of its own that admitted no reservation-gated word, so <c>01 SCREEN LINE 1.</c> left the section loop the
     /// constant entry as its one surviving reading and drew COBOL5506 "expected CONSTANT". Where §2023:8.9 leaves the word
     /// free (COBOL-85 for every member but COLUMN) it is the entry's name. ⚠ SCREEN at COBOL-85 names the item and the

@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -42,8 +42,8 @@ public sealed partial class DataBinder
             // refusal is the verdict, and a key named by its written spelling would only draw a second one.
             foreach (var k in kc.dataReference())
             {
-                var (keyName, keyQuals) = ClauseDataName(k, $"{where}: OCCURS KEY IS");
-                if (!State.Clauses.RefusedClauseOperands.Contains(keyName)) keys.Add(new OccursKey(keyName, keyQuals, descending));
+                var key = ClauseDataName(k, $"{where}: OCCURS KEY IS", OperandSubscriptRule("data-name-2 \"must be specified without the subscripting normally required\" (§1985:VI.5.8.3 SR4)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+                if (!State.Clauses.RefusedClauseOperands.Contains(key.Name)) keys.Add(new OccursKey(key, descending));
             }
         }
 
@@ -96,16 +96,14 @@ public sealed partial class DataBinder
         // data-name-1 — a QUALIFIED-DATA-NAME through the ONE data-name-n capture (kb/Work PB885). The whole
         // reference's GetText() stood here: `DEPENDING ON CNT OF G1` became the undefined name `CNTOFG1` (legal
         // source rejected), and `DEPENDING ON WS-TE (2)` drew "not defined" instead of §2023:13.18.38.3 SR2.
-        string? depName = null;
-        IReadOnlyList<string> depQuals = [];
+        WrittenDataName? dependingOperand = null;
         if (depending && occ.dataReference() is { } depRef)
-            (depName, depQuals) = ClauseDataName(depRef, $"{where}: OCCURS DEPENDING ON");
+            dependingOperand = ClauseDataName(depRef, $"{where}: OCCURS DEPENDING ON", OperandSubscriptRule("", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
         var spec = new OccursSpec
         {
             Min = min,
             Max = max,
-            DependingName = depName,
-            DependingQualifiers = depQuals,
+            DependingOperand = dependingOperand,
         };
         spec.Keys.AddRange(keys);
         return spec;
@@ -161,15 +159,19 @@ public sealed partial class DataBinder
         }
         if (occ.occursStepPhrase() is { } step)
             Refuse(step, "the STEP phrase belongs only to the report-writer format, which a report group "
-                + "description entry uses (ISO §2023:13.18.38.2 Format 3: OCCURS [ integer-1 TO ] integer-2 TIMES "
-                + "[ DEPENDING ON data-name-1 ] [ STEP integer-3 ])");
+                + "description entry uses (" + Edition.Edition.CiteRule(
+                    "§1985:VI.5.8.2: Format 1 is OCCURS integer-2 TIMES and Format 2 is OCCURS integer-1 TO integer-2 TIMES "
+                    + "DEPENDING ON data-name-1, with no STEP phrase)",
+                    "§2023:13.18.38.2 Format 3: OCCURS [ integer-1 TO ] integer-2 TIMES "
+                    + "[ DEPENDING ON data-name-1 ] [ STEP integer-3 ])"));
         bool hasTo = occ.TO() is not null, depending = occ.DEPENDING() is not null;
         if (hasTo != depending)
             Refuse(occ, (hasTo ? "integer-1 TO integer-2 is written without DEPENDING ON data-name-1"
                                : "DEPENDING ON data-name-1 is written without integer-1 TO")
                 + "; a data description entry's occurs-depending table is Format 2, which prints "
                 + "\"OCCURS integer-1 TO integer-2 TIMES DEPENDING ON data-name-1\" with no part optional, and a fixed "
-                + "table is Format 1, \"OCCURS integer-2 TIMES\" (ISO §2023:13.18.38.2)");
+                + "table is Format 1, \"OCCURS integer-2 TIMES\" ("
+                + Edition.Edition.CiteRule("§1985:VI.5.8.2", "§2023:13.18.38.2") + ")");
     }
 
     /// <summary>⛔ §2023:13.18.38.3 SR29 (kb/Work PB1264): "The implementor shall specify a maximum permissible value for
@@ -200,12 +202,12 @@ public sealed partial class DataBinder
     /// register spelled <c>CAP3(1)</c> (kb/Work PB885's sibling sweep).</summary>
     private string? CapacityRegisterName(Core.DataReferenceContext capRef, string where)
     {
-        var (name, quals) = ClauseDataName(capRef, $"{where}: OCCURS DYNAMIC CAPACITY IN");
+        var (name, quals) = ClauseDataName(capRef, $"{where}: OCCURS DYNAMIC CAPACITY IN", OperandSubscriptRule("", "\"Data-name-3 shall not be subscripted\" (ISO §2023:13.18.38.3 SR31)"));
         if (State.Clauses.RefusedClauseOperands.Contains(name)) return null;
         if (quals.Count == 0) return name;
         using var _ = Edition.At(capRef);
         Edition.Error(DiagnosticCatalog.ClauseOperandNotADataName, $"{where}: OCCURS DYNAMIC CAPACITY IN "
-            + $"'{WrittenText(capRef)}' is qualified; data-name-3 is DEFINED by the phrase (ISO §2023:13.18.38.3 SR30), "
+            + $"'{WrittenSource.Of(capRef)}' is qualified; data-name-3 is DEFINED by the phrase (ISO §2023:13.18.38.3 SR30), "
             + "and a defining occurrence is a bare data-name whose qualification SR30 itself supplies");
         return null;
     }
@@ -218,12 +220,12 @@ public sealed partial class DataBinder
             ? $" — part of the description '{site.CobolName ?? "FILLER"}' copies in through its TYPE or SAME AS clause"
             : "";
 
-    /// <summary>Is <paramref name="record"/> — and so every data-name subordinate to it — a global name? ISO
-    /// §2023:8.4.6.2.2: "A constant-name, file-name, record-name, report-name, screen-name, or type-name described with a
-    /// GLOBAL clause is a global name. All data-names and screen-names subordinate to a global name are global
-    /// names" — the record's own GLOBAL clause, or its file description's (§2023:13.18.27.3 SR1 b) and d)).</summary>
-    internal bool IsGlobalRecord(DataItem record) =>
-        record.HasGlobalClause || State.Files.Declared.Any(f => f.IsGlobal && f.Records.Contains(record));
+    /// <summary>Is <paramref name="item"/> described in the data division of a CONTAINING program rather than this unit's own
+    /// (§1985:VI.5.8.3 SR8/SR9; §2023:13.18.38.3 SR18/SR21: data-name-1 "shall reference a data item that is described in the
+    /// same data division")? A contained program's binder inherits its containers' GLOBAL names before the OCCURS DEPENDING
+    /// resolve (<see cref="InheritContainerGlobalData"/>), so data-name-1 can resolve to one (kb/Work PB5797).</summary>
+    internal bool IsDescribedInContainer(DataItem item) =>
+        State.Inherited.DataRoots.Any(r => ReferenceEquals(r.Root, item.Root));
 
 }
 
@@ -261,7 +263,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
     {
         if (ReferenceEquals(dep.Root, table.Root))
         {
-            var leaves = DataBinder.LeavesOf(table.Root).ToList();
+            var leaves = DataItem.LeavesOf(table.Root).ToList();
             int tableStart = leaves.FindIndex(l => OdoModel.IsWithin(l, table));
             int depLast = leaves.FindLastIndex(l => OdoModel.IsWithin(l, dep));
             return tableStart >= 0 && depLast >= tableStart;

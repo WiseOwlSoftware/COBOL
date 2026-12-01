@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Runtime;
 using Core = CobolParserCore;
@@ -31,15 +32,6 @@ using Core = CobolParserCore;
 /// </summary>
 public sealed partial class DataBinder
 {
-    /// <summary>Where one data description entry stands: the section run it belongs to (the same entry list the
-    /// section's walk binds), its index there, and the section.</summary>
-    private readonly record struct DataEntryLocation(
-        IReadOnlyList<Core.DataDescriptionEntryContext> Run, int Index, EntrySection Section);
-
-    /// <summary>Every data-name a data description entry of this unit declares (levels 01-49, 66 and 77; never a
-    /// constant or a condition-name), with each place it is declared.</summary>
-    private readonly Dictionary<string, List<DataEntryLocation>> _dataEntryLocations = new(CobolNames.Comparer);
-
     /// <summary>The entries whose bind has begun, in or out of source order — a record whose first entry is here is
     /// bound or being bound.</summary>
     private readonly HashSet<Core.DataDescriptionEntryContext> _entriesBound = [];
@@ -101,9 +93,7 @@ public sealed partial class DataBinder
             var e = run[i];
             if (e.dataDescriptionBody()?.constantEntryBody() is not null || EntryLevel(e) == 88) continue;
             if (e.dataName()?.GetText() is not { } name || CobolNames.Same(name, "FILLER")) continue;
-            if (!_dataEntryLocations.TryGetValue(name, out var list)) _dataEntryLocations[name] = list = [];
-            if (!list.Any(l => ReferenceEquals(l.Run[l.Index], e)))   // a scope declared twice adds nothing
-                list.Add(new DataEntryLocation(run, i, section));
+            Symbols.DataNames.DeclareDataEntry(name, new DataEntryPlace(run, i, section));
         }
     }
 
@@ -121,11 +111,11 @@ public sealed partial class DataBinder
 
     /// <summary>Is <paramref name="name"/> declared by a data description entry whose bind has not begun?</summary>
     internal bool IsDescribedLater(string name) =>
-        _dataEntryLocations.TryGetValue(name, out var locs) && locs.Any(l => !_entriesBound.Contains(l.Run[l.Index]));
+        Symbols.DataNames.DataEntriesDeclaring(name).Any(p => !_entriesBound.Contains(p.Entry));
 
     /// <summary>Is <paramref name="name"/> declared by an entry whose own description is being bound right now?</summary>
     internal bool IsBeingDescribed(string name) =>
-        _openDescriptions.Any(d => CobolNames.Same(d.Entry.dataName()?.GetText(), name));
+        _openDescriptions.Any(d => Symbols.Declared.EntryDeclares(d.Entry, name));
 
     /// <summary>Is <paramref name="item"/>'s description still open — the item of the entry being bound, or an ancestor
     /// of it, so a group whose subordinates are still being described?</summary>
@@ -170,9 +160,8 @@ public sealed partial class DataBinder
     /// already, or open — and an item later in an open record cannot be measured yet.</summary>
     internal bool BindLaterRecords(string name)
     {
-        if (!_dataEntryLocations.TryGetValue(name, out var locs)) return false;
         bool any = false;
-        foreach (var (run, index, section) in locs.ToList())
+        foreach (var (run, index, section) in Symbols.DataNames.DataEntriesDeclaring(name).ToList())   // a copy: a bind may declare more
         {
             int start = index;
             while (start > 0 && !EndsRecord(run[start])) start--;
@@ -210,9 +199,8 @@ public sealed partial class DataBinder
     /// <returns>True when at least one entry was bound.</returns>
     internal bool BindLaterEntriesOfOpenRecord(string name)
     {
-        if (!_dataEntryLocations.TryGetValue(name, out var locs)) return false;
         bool any = false;
-        foreach (var (run, index, section) in locs.ToList())
+        foreach (var (run, index, section) in Symbols.DataNames.DataEntriesDeclaring(name).ToList())   // a copy: a bind may declare more
         {
             if (_entriesBound.Contains(run[index])) continue;
             int start = index;
@@ -228,7 +216,7 @@ public sealed partial class DataBinder
                 if (!_entryItems.TryGetValue(run[j], out var bound)) break;   // the entry described no item (reported)
                 _preboundEntryItems[run[j]] = bound;
                 foreach (var subordinate in entries.Skip(1)) _preboundEntryItems[subordinate] = null;
-                if (j != index) _preboundGroups[bound] = new DataEntryLocation(run, j, section);
+                if (j != index) _preboundGroups[bound] = new DataEntryPlace(run, j, section);
                 parent = bound;
                 any = true;
             }
@@ -238,7 +226,7 @@ public sealed partial class DataBinder
 
     /// <summary>The group entries bound ALONE ahead of the walk (<see cref="BindLaterEntriesOfOpenRecord"/>) whose
     /// other subordinates are not bound yet, so whose description is not complete.</summary>
-    private readonly Dictionary<DataItem, DataEntryLocation> _preboundGroups = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<DataItem, DataEntryPlace> _preboundGroups = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Complete a group bound alone ahead of the walk before it is measured: bind its subordinate entries now,
     /// under it and in source order (an entry already bound ahead attaches at its position), so its description is
@@ -301,8 +289,9 @@ public sealed partial class DataBinder
     // ── The REPORT SECTION's entries (kb/Work PB1226, §2023:13.10.3 SR11) ─────────────────────────────────────────────
 
     /// <summary>Where one report group description entry stands: its RD's entry list, its index there and the
-    /// report-name. A report entry is no <see cref="DataItem"/> that <see cref="NameResolution.FindItem"/> sees, so
-    /// a constant's length phrase finds it here, and its description is read from here
+    /// report-name. A report entry is no <see cref="DataItem"/> that <see cref="NameResolution.DataItemNamed"/> sees, so
+    /// a constant's length phrase finds it through the symbol table (<see cref="ReportNames.DeclareReportEntries"/>,
+    /// <see cref="WiseOwl.Cobol.Compiler.Symbols.NameClass.ReportEntry"/>), and its description is read from here
     /// (<see cref="DescribeReportItem"/>) by the report walk and the length phrase alike.</summary>
     internal sealed record ReportEntryLocation(Core.ReportGroupEntryContext[] Entries, int Index, string ReportName)
     {
@@ -333,36 +322,6 @@ public sealed partial class DataBinder
 
     internal static int ReportEntryLevel(Core.ReportGroupEntryContext e) =>
         int.TryParse(e.levelNumber()?.GetText(), out int level) ? level : -1;
-
-    /// <summary>Every named report group description entry of this unit, by name.</summary>
-    private readonly Dictionary<string, List<ReportEntryLocation>> _reportEntryLocations = new(CobolNames.Comparer);
-
-    internal void DeclareReportEntries(Core.ReportDescriptionEntryContext rd)
-    {
-        if (rd.reportName()?.GetText() is not { } report) return;
-        var entries = rd.reportGroupEntry();
-        for (int i = 0; i < entries.Length; i++)
-        {
-            if (entries[i].dataName().NameOrNull() is not { } name) continue;
-            if (!_reportEntryLocations.TryGetValue(name, out var list)) _reportEntryLocations[name] = list = [];
-            if (!list.Any(l => ReferenceEquals(l.Entry, entries[i])))
-                list.Add(new ReportEntryLocation(entries, i, report));
-        }
-    }
-
-    /// <summary>The report group description entries <paramref name="name"/> OF/IN <paramref name="qualifiers"/>
-    /// names: each qualifier, in the order written, is a name the entry is subordinate to (§2023:8.4.2.2.3 SR4).</summary>
-    internal List<ReportEntryLocation> ReportEntryCandidates(string name, IReadOnlyList<string> qualifiers)
-    {
-        if (!_reportEntryLocations.TryGetValue(name, out var locs)) return [];
-        return [.. locs.Where(l =>
-        {
-            int q = 0;
-            foreach (var outer in l.Qualification)
-                if (q < qualifiers.Count && CobolNames.Same(outer, qualifiers[q])) q++;
-            return q == qualifiers.Count;
-        })];
-    }
 
     /// <summary>For the section walk: whether <paramref name="entry"/> belongs to a record already bound out of source
     /// order (skip it), and, at the record's first entry, the roots to place there.</summary>

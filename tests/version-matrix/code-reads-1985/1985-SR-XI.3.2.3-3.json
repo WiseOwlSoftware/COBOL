@@ -1,0 +1,75 @@
+{
+ "rule-id": "1985-SR-XI.3.2.3-3",
+ "rule-digest": "bb3e18d27a23",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-241",
+  "sources": {
+   "reader": "9db4f7c5d7dbf72cbfa3267006cfee1667d681ae12b6baa6dc9435216c71154b",
+   "refuter": "598865e6a2fcfa17a6c309c2a98c4298fe124dce14875e03b821d751dcc6daad"
+  },
+  "imported": {
+   "reader": "10cc0fd7e285c89d7b552824b9c3d986599dfe310da0e1b4770f27c57728da80",
+   "refuter": "345273eca6354b1ee1acd1586171f621fb473413f3de016027b53fbc3e39e960"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-XI.3.2.3-3",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 an SD must be followed by at least one record description entry (a record-less SD is refused), and no input-output statement (OPEN in every mode, CLOSE, READ, WRITE, REWRITE, START, DELETE) may name the sort or merge file; SORT/MERGE/RELEASE/RETURN remain legal.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenSortMergeFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#UnsupportedOrg; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDelete; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs#BindStatement; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenSortMergeRecordReferences",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenSortMergeRecordReferences",
+    "switches": "DialectLevel < 2002 returns: the 2002+ rule against naming an SD record's items as operands of another file's I-O statement is not asked at 1985 (1985 has no such rule)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "Read the SD arm of BindFileSection (record-less SD -> COBOL1837, unconditional) and ScreenSortMergeFile (unconditional, COBOL1692) and each caller (OPEN/READ/WRITE/REWRITE via UnsupportedOrg, CLOSE, DELETE, START); grepped DialectLevel/EditionContext in those members: only ScreenSortMergeRecordReferences consults the edition.",
+  "behaviour-differs-by-edition": "no: both halves refused identically at 85 and 2023 (only the sibling 2002+ SR4 record-operand screen is skipped at 85, correctly)",
+  "witnesses-cover": "part: g85_f26_04 exercises only the permitted form (two records, SORT/RELEASE/RETURN); the refusal halves (record-less SD, I-O statements on the SD) are not exercised by it",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/sd_norec.cob",
+    "printed": "error COBOL1837: sort-merge file description entry 'SRT': one or more record description entries shall be associated ... (exit 65)",
+    "expected": "refused: one or more record description entries must follow the SD"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/sd_io.cob",
+    "printed": "COBOL1692 on each of OPEN INPUT/OUTPUT/I-O/EXTEND, READ, WRITE, REWRITE, START, DELETE, CLOSE of SD SRT (10 errors, exit 65); same at --std 2023",
+    "expected": "no input-output statements may be executed for this sort or merge file: each refused"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/sd_odo.cob",
+    "printed": "[BB1Z  ] / [AA2XY ] (exit 0)",
+    "expected": "legal SD with RECORD VARYING DEPENDING ON and an ODO record sorts descending on SR-K and returns each record at its length"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XI.3.2.3 SR3",
+    "check": "OK  §1985:XI.3.2.3 SR3  (3.2.3 Syntax Rules)  the text is in SR3"
+   }
+  ],
+  "notes": "Both halves of SR3 are enforced at --std 85 by the same unconditional code the latest edition uses. The diagnostics at --std 85 cite ISO §2023:13.4.6.3 rather than §1985:XI.3.2.3 SR3 (a message-text matter, not a conformance failure).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "same refusals (COBOL1692 at each I-O statement)",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-XI.3.2.3-3",
+  "refutation": "UPHELD",
+  "classes": "b,c,e",
+  "evidence": "Probes under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-241 at --std 85. sd_io2.cob (SD in a multi-file OPEN INPUT F1 SRT / OPEN OUTPUT F1 SRT, READ SRT NEXT RECORD, bare READ SRT, WRITE SR-A FROM WS-R, CLOSE F1 SRT): COBOL1692 on every statement naming SRT, exit 65. sd_norec2.cob (SD directly followed by an FD with its own 01) and sd_norec3.cob (record-less SD carrying RECORD CONTAINS and DATA RECORD IS): COBOL1837 each, exit 65, so the following FD's record is not credited to the SD. sd_recops.cob (class c: the 2002+ ban on SD record items as operands of another file's I-O is no 1985 rule): WRITE F1-R FROM SR-A and READ F1 INTO SR-A compile and run at 85, printing 12AB, exit 0. cite.py: OK  §1985:XI.3.2.3 SR3  (3.2.3 Syntax Rules)  the text is in SR3.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

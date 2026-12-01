@@ -4,10 +4,10 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
-namespace WiseOwl.Cobol.Validation;
+namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// THE POSITION PASS for the placement rules of the §2023:7.3 directives that need the PARSE TREE (kb/Work PB1005,
@@ -51,7 +51,7 @@ namespace WiseOwl.Cobol.Validation;
 internal static class DirectivePlacementPass
 {
     public static void Run(CobolParserCore.CompilationUnitContext tree, IReadOnlyList<DirectiveSite> sites,
-        WiseOwl.Cobol.Binding.EditionContext sink)
+        WiseOwl.Cobol.Compiler.Binding.EditionContext sink)
     {
         List<(DirectiveSite Site, ConstructDialectStatus? Named, bool BetweenClauses, DirectivePlacement? Placement)>? judged = null;
         foreach (var s in sites)
@@ -102,16 +102,16 @@ internal static class DirectivePlacementPass
         if (site.AllForm)
         {
             var (rule, text) = CobolKeywords.Same(site.Word, "PUSH") ? PushRule : PopRule;
-            return $"the >>{site.Word} ALL directive on line {site.Line} is written {where} — \"{text}\" (ISO {rule}).";
+            return $"the >>{site.Word} ALL directive on line {site.Line} is written {where} — \"{text}\" ({EditionInfo.Designated(rule)}).";
         }
         if (named is not null)
         {
             var (rule, _) = CobolKeywords.Same(site.Word, "PUSH") ? PushNameRule : PopNameRule;
             return $"the >>{site.Word} {named.DirectiveWords[0]} directive on line {site.Line} is written {where}, where "
-                + $"{named.DirectiveWords[0]} must not be specified (ISO {rule}: \"the {site.Word} directive shall not be "
-                + $"specified where directive-name must not be specified\") — \"{placement!.Text}\" (ISO {placement.Citation}).";
+                + $"{named.DirectiveWords[0]} must not be specified ({EditionInfo.Designated(rule)}: \"the {site.Word} directive shall not be "
+                + $"specified where directive-name must not be specified\") — \"{placement!.Text}\" ({EditionInfo.Designated(placement.Citation)}).";
         }
-        return $"the >>{site.Word} directive on line {site.Line} is written {where} — \"{placement!.Text}\" (ISO {placement.Citation}).";
+        return $"the >>{site.Word} directive on line {site.Line} is written {where} — \"{placement!.Text}\" ({EditionInfo.Designated(placement.Citation)}).";
     }
 
     /// <summary>The two ALL-form rules, each in its own words (the PUSH sentence is printed without the POP sentence's commas).</summary>
@@ -198,16 +198,35 @@ internal static class DirectivePlacementPass
             if (IsContainer(a) && a.Stop?.TokenIndex == p) return null;
         }
         for (var a = lca; a is not null; a = a.Parent as ParserRuleContext)
+        {
             if (IsContainer(a)) return a;
+            // The procedure division header (PROCEDURE DIVISION, its USING, RETURNING and RAISING phrases, its period) is in
+            // the procedure division and is no statement, so a gap inside it is between no two statements (kb/Work PB6387
+            // review R1-4). The gap after its period is the boundary before the first statement, admitted.
+            if (a is CobolParserCore.ProcedureDivisionContext pd && n <= pd.DOT().Symbol.TokenIndex) return pd;
+        }
         return null;
     }
 
-    private static bool IsContainer(ParserRuleContext c) =>
-        c is CobolParserCore.StatementContext
-        || CobolParserCore.ruleNames[c.RuleIndex].EndsWith("Clause", StringComparison.Ordinal);
+    /// <summary>The ONE boundary predicate for both walks of <see cref="InnermostContainer"/> (kb/Work PB6387). A statement
+    /// is a container everywhere; a <c>…Clause</c> rule is a container only OUTSIDE the procedure division: there the rule
+    /// admits the directive only between STATEMENTS (§2023:7.3.22.3 SR3, §2023:7.3.15.3 SR1), so neither a statement's own
+    /// phrase (evaluateWhenClause, searchWhenClause, searchAllWhenClause, openClause) nor a phrase of the procedure division
+    /// header (usingClause, returningClause, raisingClause) is a clause boundary. Elsewhere (data, environment,
+    /// identification) a clause is the unit.</summary>
+    private static bool IsContainer(ParserRuleContext c)
+    {
+        if (c is CobolParserCore.StatementContext) return true;
+        if (!CobolParserCore.ruleNames[c.RuleIndex].EndsWith("Clause", StringComparison.Ordinal)) return false;
+        for (var a = c.Parent as ParserRuleContext; a is not null; a = a.Parent as ParserRuleContext)
+            if (a is CobolParserCore.StatementContext or CobolParserCore.ProcedureDivisionContext) return false;
+        return true;
+    }
 
-    private static string DescribeContainer(ParserRuleContext c) =>
-        c is CobolParserCore.StatementContext s
-            ? $"the {s.Start.Text.ToUpperInvariant()} statement starting on line {s.Start.Line}"
-            : $"a clause ({CobolParserCore.ruleNames[c.RuleIndex]}) starting on line {c.Start.Line}";
+    private static string DescribeContainer(ParserRuleContext c) => c switch
+    {
+        CobolParserCore.StatementContext s => $"the {s.Start.Text.ToUpperInvariant()} statement starting on line {s.Start.Line}",
+        CobolParserCore.ProcedureDivisionContext => $"the procedure division header starting on line {c.Start.Line}",
+        _ => $"a clause ({CobolParserCore.ruleNames[c.RuleIndex]}) starting on line {c.Start.Line}",
+    };
 }

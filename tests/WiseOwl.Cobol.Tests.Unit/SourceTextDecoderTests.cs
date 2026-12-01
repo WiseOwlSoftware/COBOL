@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -161,7 +161,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var w = Assert.Single(bag.Diagnostics);
         Assert.Equal("COBOL5435", w.Code);
         Assert.False(w.IsError);
-        Assert.Equal(path, w.Location.FileName);
+        Assert.Equal(path, w.Location!.Value.FileName);
         Assert.Contains("offset 10", w.Message);
         Assert.Contains(Path.GetFullPath(path), inputs.FilesRead);
     }
@@ -184,7 +184,7 @@ public sealed class SourceTextDecoderTests : IDisposable
     {
         string path = Write("bad2.cob", [0xEF, 0xBB, 0xBF, 0x41, 0xE9]);
         var bag = new DiagnosticBag();
-        Assert.Null(new CnFrontend { DialectLevel = 2023 }.Parse(path, bag));
+        Assert.Null(new FrontendDriver { DialectLevel = 2023 }.Parse(path, bag));
         Assert.Equal(["COBOL5434"], bag.Diagnostics.Select(d => d.Code));
     }
 
@@ -193,7 +193,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         string text = ConditionalCompilationProcessor.ProcessWithCopy(mainText, copy,
-            CnFrontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);
     }
 
@@ -206,7 +206,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         Assert.DoesNotContain('�', text);
         var w = Assert.Single(diags.Diagnostics);
         Assert.Equal("COBOL5435", w.Code);
-        Assert.EndsWith("lat.cpy", w.Location.FileName, StringComparison.OrdinalIgnoreCase);   // the library search probes the upper-case suffix first
+        Assert.EndsWith("lat.cpy", w.Location!.Value.FileName, StringComparison.OrdinalIgnoreCase);   // the library search probes the upper-case suffix first
     }
 
     [Fact] // A marked malformed library text is COBOL5434 once, and the COPY adds no second diagnostic and splices no text.

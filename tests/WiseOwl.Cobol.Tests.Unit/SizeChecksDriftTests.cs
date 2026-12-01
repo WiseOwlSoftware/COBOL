@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
@@ -38,7 +38,7 @@ public sealed class SizeChecksDriftTests
     [Fact]   // Each row's flag exists on the runtime facade, and setting it alone makes SizeChecksEnabled answer exactly its bit.
     public void EveryRow_FlagIsTheRuntimeSwitchOfItsBit()
     {
-        var engine = new ExceptionEngine();
+        var engine = new ExceptionEngine(new ModuleStack());
         foreach (var row in EcState.SizeCheckRows)
         {
             var prop = typeof(ExceptionEngine).GetProperty(row.Flag);

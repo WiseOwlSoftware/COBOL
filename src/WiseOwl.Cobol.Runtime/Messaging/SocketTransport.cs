@@ -72,6 +72,9 @@ internal sealed class SocketTransport : IPeerTransport
     /// <summary>The accept every listener awaits; a test replaces it to fail an accept the way the OS does, or to deliver a socket after the transport has ended (kb/Work PB4920).</summary>
     internal Func<Socket, CancellationToken, ValueTask<Socket>> AcceptSocketAsync { get; set; } = static (socket, token) => socket.AcceptAsync(token);
 
+    /// <summary>One read of a link's stream, as each <see cref="PeerLink"/> issues it; a test replaces it to leave a read pending the way the OS was seen to (kb/Work PB6486).</summary>
+    internal Func<Stream, Memory<byte>, CancellationToken, ValueTask<int>> ReadStreamAsync { get; set; } = static (stream, buffer, token) => stream.ReadAsync(buffer, token);
+
     public void Publish(PeerEndpoint endpoint)
     {
         ThrowIfDead();
@@ -154,6 +157,13 @@ internal sealed class SocketTransport : IPeerTransport
                 // design 5.4.1: a ring decides nothing, and a lost one costs one enumeration
             }
         }
+    }
+
+    /// <summary>Issues every link's pending read again (<see cref="PeerLink.Rearm"/>, kb/Work PB6486): the waiting run unit's cure for a read the OS left pending
+    /// after its link ended, which would otherwise leave the statement waiting for an end that is never posted. A read that is answered goes on as before.</summary>
+    internal void RearmReads()
+    {
+        foreach (var (_, link) in _links) link.Rearm();
     }
 
     public bool TryTake(out TransportEvent transportEvent)
@@ -271,7 +281,7 @@ internal sealed class SocketTransport : IPeerTransport
         {
             if (!_linksClosed)
             {
-                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post);
+                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post, ReadStreamAsync);
                 _links[link.Id.Value] = link;
                 return link;
             }
@@ -314,7 +324,7 @@ internal sealed class SocketTransport : IPeerTransport
     /// <summary>The one accept loop. It ends only when its listener is closed (<see cref="Listener.Stop"/> cancelled: Unpublish, Dispose or Abort, whatever exception the
     /// close surfaces as). Any other accept failure (resource exhaustion, a handshake the OS aborted) leaves a listener that is still published, so the loop waits
     /// <see cref="AcceptRetryDelay"/> and accepts again, rather than leave a requestor connecting to a socket nothing accepts from (kb/Work PB4920). A socket
-    /// accepted once the listener is closed is closed at once.</summary>
+    /// accepted once the listener is closed is closed at once, and one the loop cannot adopt is closed and the loop goes on (kb/Work PB6134).</summary>
     private async Task AcceptLoopAsync(Listener listener, Action<Socket> onAccepted)
     {
         var stop = listener.Stop.Token;
@@ -337,22 +347,37 @@ internal sealed class SocketTransport : IPeerTransport
                 accepted.Dispose();
                 return;
             }
-            onAccepted(accepted);
+            try
+            {
+                onAccepted(accepted);
+            }
+            catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
+            {
+                // A connection that cannot be adopted (a stream over a socket that is no longer connected is an IOException) is dropped alone. Leaving the loop here would leave
+                // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good (kb/Work PB6134).
+                accepted.Dispose();
+            }
         }
     }
 
     private async Task ReadRingAsync(Socket accepted, string spelling, CancellationToken stopped)
     {
-        using var stream = new NetworkStream(accepted, ownsSocket: true);
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stopped);
-        timeout.CancelAfter(RingTimeout);
+        // The stream is adopted inside the try, so a socket nothing can adopt (a stream over a socket that is not connected is an IOException) is a dropped
+        // connection, not an unobserved task fault that leaves the socket open (kb/Work PB6218); the socket is closed on every path.
         try
         {
-            if (await McsFrame.ReadAsync(stream, timeout.Token).ConfigureAwait(false) is { Kind: McsFrameKind.Ring }) Post(new BellRung(spelling));
+            using var stream = new NetworkStream(accepted, ownsSocket: true);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stopped);
+            timeout.CancelAfter(RingTimeout);
+            if (await McsFrame.ReadAsync(buffer => stream.ReadAsync(buffer, timeout.Token)).ConfigureAwait(false) is { Kind: McsFrameKind.Ring }) Post(new BellRung(spelling));
         }
         catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException or InvalidDataException or OperationCanceledException)
         {
             // a connection that does not ring is dropped
+        }
+        finally
+        {
+            accepted.Dispose();
         }
     }
 

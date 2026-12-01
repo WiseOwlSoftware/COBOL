@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  The PROCEDURE-DIVISION statement dispatch (PHASE-07 Step 6b; a real collaborator since Step 9n). This class
@@ -84,12 +86,6 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
         _oo = oo;
     }
 
-    /// <summary>Emit a statement list (a paragraph case, an IF branch, or an inline-PERFORM body), suppressing dead
-    /// code after an unconditional transfer; returns whether the list ends by transferring control out of the case.
-    /// <para>⛔ THE LIST IS A REGION BOUNDARY (kb/Work PB441). Every member is a source statement of its own and
-    /// carries its own <c>BoundEcChecked</c> — or none, because §2023:7.3.25.4 GR6 enables nothing at ITS line — so the
-    /// enclosing statement's EC region must not stay ambient across it. See
-    /// <see cref="EcEmitter.EnterNestedStatements"/> for what leaving it ambient cost §2023:14.9.28.4 GR14.</para></summary>
     /// <summary>Emit the bounded dispatch that runs ONE procedure range from inside a statement — an out-of-line
     /// PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE. The ONE caller of <see cref="DispatchState.DispatchCall"/>
     /// (<c>ProcedureRangeCheckingDriftTests</c> pins that): the range's paragraphs are OTHER source statements, so
@@ -102,6 +98,12 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
             _ctx.Writer.Line(_dispatchState.DispatchCall(range, comment, lastUsedFlag));
     }
 
+    /// <summary>Emit a statement list (a paragraph case, an IF branch, or an inline-PERFORM body), suppressing dead
+    /// code after an unconditional transfer; returns whether the list ends by transferring control out of the case.
+    /// <para>⛔ THE LIST IS A REGION BOUNDARY (kb/Work PB441). Every member is a source statement of its own and
+    /// carries its own <c>BoundEcChecked</c> — or none, because §2023:7.3.25.4 GR6 enables nothing at ITS line — so the
+    /// enclosing statement's EC region must not stay ambient across it. See
+    /// <see cref="EcEmitter.EnterNestedStatements"/> for what leaving it ambient cost §2023:14.9.28.4 GR14.</para></summary>
     internal bool EmitStatementList(IReadOnlyList<BoundStatement> stmts)
     {
         using var region = _ecEmit.EnterNestedStatements();
@@ -117,8 +119,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
     /// <summary>Emit one statement; returns true if it unconditionally transfers control out of the paragraph case.
     /// Dispatch is the generated exhaustive <see cref="IBoundStatementVisitor{T}"/> (PHASE-07 Step 6b): every bound
     /// statement leaf has a <c>Visit</c> below, so a missing arm is a COMPILE error — the former 79-arm switch and
-    /// its loud <c>default</c> are gone.</summary>
-    /// <summary>Emit one bound statement. An operand-evaluation step (<see cref="BoundStatement.OperandEvaluation"/>
+    /// its loud <c>default</c> are gone. An operand-evaluation step (<see cref="BoundStatement.OperandEvaluation"/>
     /// — kb/Work PB892, PB1432) is emitted inside <c>DispatchState</c>'s operand-evaluation scope, so every RESUME
     /// landing its raise sites write unwinds to the carrying statement's <see cref="BoundActivationSite"/> — one
     /// decision, here, for the hoisted step, the lambda-captured step (<c>ConditionRenderer.PreOpText</c>) and the
@@ -128,6 +129,8 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
         // A statement that leaves the sequence owes the after-statement debugging sections of the statements enclosing it first
         // (X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c; DebugTriggerEmitter.LandBeforeTransfer).
         if (s is IBoundTransfersControl) _debug.LandBeforeTransfer();
+        // DESIGN-listing.md section 6.9: the statement's code is mapped to where it is written, its sequence point at its first line of code.
+        using var mapped = _ctx.Writer.MapStatement(s.Span);
         // §1985:XV.3.2.4 GR21 a: the DEBUG-LINE of a USE procedure's debugging section is the statement that causes the procedure to run.
         if (_dispatchState.DebugActive && _dispatchState.DebugUseProcedure && s.DebugLine > 0)
             _ctx.Writer.Line($"__dbgLine = {s.DebugLine}; __dbgRaisedInSection = {(_dispatchState.InDebugSection ? "true" : "false")};");
@@ -198,7 +201,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
         F3Region.Finally => Emit($"goto __f3end{_dispatchState.F3Cur.Id};", terminated: true),
         // Ordinary inline PERFORM: EXIT PERFORM → goto __pexit (past the loop, leaving EVERY nested VARYING level,
         // §2023:14.9.14.4 GR5a); EXIT PERFORM CYCLE → goto __pcont (the loop-control boundary, so the VARYING augment +
-        // re-test still run, §2023:14.9.14.4 GR5 b) / §2023:14.9.28.4 GR13). A bare break/continue exits/cycles only the innermost
+        // re-test still run, §2023:14.9.14.4 GR5b / §2023:14.9.28.4 GR13). A bare break/continue exits/cycles only the innermost
         // C# loop, wrong for a multi-level VARYING (CA31/CA32). The __pexit/__pcont labels are emitted by EmitPerform.
         F3Region.Inline => Emit(n.Cycle ? $"goto __pcont{_dispatchState.F3Cur.Id};" : $"goto __pexit{_dispatchState.F3Cur.Id};", terminated: true),
         // ⛔ THE INVARIANT IS NOW ESTABLISHED, SO THIS ARM THROWS (kb/Work PB403). F3Region.None means "not inside
@@ -430,16 +433,16 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
         // catch(MethodReturn) still delivers the RETURNING local + copy-outs, so the INVOKE-site pickup sees the
         // exception only AFTER the result — the result-before-exception ordering for free (D-EO6).
         if (n.Raising is { } mrr) _call.EmitRaisingStage(mrr, "GOBACK");
-        _ctx.Writer.Line("throw new MethodReturn();   // terminate the METHOD only — caught at the method entry (ISO §2023:14.9.18.4 GR4)");
+        _ctx.Writer.Line($"{_dispatchState.ReturnToActivator(inMethod: true)}   // terminate the METHOD only — at the method entry (ISO §2023:14.9.18.4 GR4)");
         return true;
     }
 
     // ── Exception-condition model (ISO §2023:7.3.25 / §2023:14.9.29 / §2023:14.9.33 / §2023:14.9.39) ─────────────────────────────
     public bool Visit(BoundRaiseObject n) => _ecEmit.EmitRaiseObject(n);   // EC-OO (§2023:14.9.29; §2023:14.6.13.1.5)
     public bool Visit(BoundEcChecked n) => _ecEmit.EmitChecked(n);         // TURN scope (§2023:7.3.25)
-    public bool Visit(BoundActivationSite n) => _ecEmit.EmitActivationSite(n);   // §2023:14.9.33.4 GR2 a) 2. (PB892)
+    public bool Visit(BoundActivationSite n) => _ecEmit.EmitActivationSite(n);   // §2023:14.9.33.4 GR2a.2 (PB892)
     public bool Visit(BoundDebugTriggered n) => _debug.Emit(n, EmitStatement);   // X3.23-1985 USE FOR DEBUGGING general rules 5-8 (D20)
     public bool Visit(BoundRaise n) => _ecEmit.EmitRaise(n);               // RAISE (§2023:14.9.29)
     public bool Visit(BoundResume n) => _ecEmit.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE
-    public bool Visit(BoundSetLastException n) { _ctx.Writer.Line("ExceptionState.Clear();   // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 F13)"); return false; }
+    public bool Visit(BoundSetLastException n) { _ctx.Writer.Line($"{RuntimeApi.Access.ExceptionStateClear}();   // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 F13)"); return false; }
 }

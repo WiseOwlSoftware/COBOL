@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The §2023:12.4.5.3 GR1 identity of an EXTERNAL file connector's file control entry, built at the end of the bind
 /// (<c>BackendAnswers</c>) into <see cref="FileModel.SelectFingerprint"/>: it describes each record key with the binder's one
@@ -28,14 +28,14 @@ internal static class FileEntryIdentity
     // entry in the order specified, since that order IS the key (§2023:12.4.5.12.4 GR2).
     private static string ClauseKey(string name, RecordKeySource? source, DataItem? item, IReadOnlyList<int> subscripts) => source is null
         ? KeyEntry(name, item, subscripts)
-        : $"{CobolNames.UpperFold(source.Name)}=SOURCE[{string.Join("+", source.Operands.Select(o => KeyEntry(o.Name, o.Item, o.Subscripts)))}]";
+        : $"{CobolNames.UpperFold(source.Name)}=SOURCE[{string.Join("+", source.Operands.Select(o => KeyEntry(o.Operand.Name, o.Item, o.Subscripts)))}]";
     // k) "the same SUPPRESS WHEN phrase" — the operand as the literal position read it (form, class, characters,
     // figurative kind), so `SUPPRESS WHEN "XX"` and `SUPPRESS WHEN SPACE` differ and an absent phrase is empty.
     private static string Suppress(SuppressWhenOperand? s) => s is null ? ""
         : $"{s.Form}/{s.Class}/{s.FigurativeKind}/{s.Characters.Length}:{s.Characters}";
 
     private static string AlternateEntry(AlternateKeyClause a) =>
-        $"{ClauseKey(a.Name, a.Source, a.Item, a.Subscripts)}:{a.Duplicates}:{Suppress(a.SuppressWhen)}";
+        $"{ClauseKey(a.Operand.Name, a.Source, a.Item, a.Subscripts)}:{a.Duplicates}:{Suppress(a.SuppressWhen)}";
 
     /// <summary>⛔ THE ONE §2023:12.4.5.3 GR1 IDENTITY of an external file connector's file control entry — the string two
     /// describers' <c>ExternalStore.Describe</c> registrations compare for EC-EXTERNAL-FILE-MISMATCH (§2023:14.8.4.4: "the
@@ -63,7 +63,7 @@ internal static class FileEntryIdentity
         {
             if (k.Key is not null && ReferenceEquals(f.PrimeKey, k.Key)) return "P";
             int i = k.Key is null ? -1 : f.AlternateKeys.FindIndex(a => ReferenceEquals(a.Key, k.Key));
-            return i >= 0 ? $"A:{CobolNames.UpperFold(k.Key!.Face)}" : CobolNames.UpperFold(k.Name);
+            return i >= 0 ? $"A:{CobolNames.UpperFold(k.Key!.Face)}" : CobolNames.UpperFold(k.Operand.Name);
         }
         string fileColl = f.FileLevelCollating is { } fc ? $"{(fc.Alnum is { } an ? CobolNames.UpperFold(an) : null)}/{(fc.Nat is { } nn ? CobolNames.UpperFold(nn) : null)}" : "";
         string keyColl = string.Join(",", f.KeyLevelCollating
@@ -73,55 +73,87 @@ internal static class FileEntryIdentity
         // THREE operands, so the USING data-name is part of the identity, not just the TO target. Consistency rule
         // (the implementor's, GR1 b's second sentence; docs/CONFORMANCE.md §7 DOC-A.1-72): the same data-name
         // spelling, qualifiers included.
+        string? primeKey = f.RecordKeyOperand is { } rk ? ClauseKey(rk.Name, f.RecordKeySource, f.PrimeKey?.Item, f.RecordKeySubscripts) : null;
         return
         [
             new("OPT", "the OPTIONAL phrase", $"{f.Optional}"),
             new("ASSIGN", "the ASSIGN clause", f.AssignTarget.ToUpperInvariant()),
             new("USING", "the ASSIGN clause's USING phrase",
-                CobolNames.UpperFold(string.Join(" OF ", new[] { f.AssignUsingName ?? "" }.Concat(f.AssignUsingQualifiers)))),
-            // c) "Either the STANDARD-1 phrase or a consistent value of feature-name-1" — consistency rule: the same
-            // phrase (the clause is declined accept-inert, kb/Work PB292, so the written phrase is all there is).
-            // The entries are compared on what they SPECIFY for the connector, so an omitted clause is the implementor's value, not an absent one
-            // (kb/Work PB5311; docs/CONFORMANCE.md §3.7.1): an omitted RECORD DELIMITER is the implementor's one method, which STANDARD-1 names too
-            // (§1985:VII.2.8.4 GR4, A.1 item 151), and an omitted RESERVE is the implementor's one area, which RESERVE 1 AREA writes
-            // (§1985:VII.2.9.3 GR1, A.1 item 164). The organization and the access mode are read the same way.
-            new("DELIM", "the RECORD DELIMITER clause", f.RecordDelimiter ?? StandardDelimiter),
+                CobolNames.UpperFold(string.Join(" OF ", new[] { f.AssignUsingOperand?.Name ?? "" }.Concat(f.AssignUsingOperand?.Qualifiers ?? [])))),
+            // c) "Either the STANDARD-1 phrase or a consistent value of feature-name-1" (§1985:VII.2.8.4 GR6: "the same
+            // specifications"): the clause's WRITTEN arm, STANDARD-1 or the implementor-name, which names its method one to one
+            // (RecordDelimiterNames; docs/CONFORMANCE.md DOC-A.1-149, kb/Work PB5844), or null when the entry writes no clause.
+            // Its agreement is NOT an equality: an omitted clause agrees with every arm (kb/Work PB5311: it has the implementor's
+            // method, which STANDARD-1 leaves in force and BINARY-SEQUENTIAL names), while STANDARD-1 and an implementor-name
+            // disagree. So it is the one OmittedAgrees segment, compared pairwise by ExternalDescriptor.RecordDelimitersAgree and
+            // carried beside the fingerprint (Of leaves it out) as the descriptor's own RecordDelimiter. An omitted RESERVE is
+            // the implementor's one area, which RESERVE 1 AREA writes (§1985:VII.2.9.3 GR1, A.1 item 164): an equality, read as
+            // the effective value. The organization and the access mode are read the same way.
+            new("DELIM", "the RECORD DELIMITER clause", f.RecordDelimiter, OmittedAgrees: true),
             new("RESERVE", "the RESERVE clause", $"{f.ReserveAreas ?? DefaultReserveAreas}"),
             new("ORG", "the organization", $"{f.Organization}"),
             new("ACC", "the access mode", $"{f.AccessMode}"),
             new("COLL", "the COLLATING SEQUENCE clauses", $"{fileColl};{keyColl}"),
-            new("KEY", "the RECORD KEY clause", f.RecordKeyName is { } rk ? ClauseKey(rk, f.RecordKeySource, f.PrimeKey?.Item, f.RecordKeySubscripts) : ""),
+            // ⛔ A KEY CLAUSE REFUSED WHERE IT IS WRITTEN SPECIFIES NO KEY TO AGREE WITH (kb/Work PB6041 review R1-1): its entry is
+            // UNDECIDED (null in Entries), which agrees with any one entry of the other describer, so the refusal is not reported a
+            // second time as a disagreement, while every key the entry did specify is still compared.
+            new("KEY", "the RECORD KEY clause", primeKey ?? "", Entries: primeKey is null ? [] : [f.PrimeKeyClauseRefused ? null : primeKey]),
             new("ALT", "the ALTERNATE RECORD KEY clauses",
-                // §2023:12.4.5.3 GR1 k) and §1985:IX.2.3.4 GR1 name the alternate keys' number, descriptions and DUPLICATES
+                // §2023:12.4.5.3 GR1k and §1985:IX.2.3.4 GR1 name the alternate keys' number, descriptions and DUPLICATES
                 // phrases, not their order, and §1985:IX.2.3.3 SR1 lets the clauses appear in any order: sorted like COLL.
-                string.Join(",", f.AlternateKeyNames.Select(AlternateEntry).Order(StringComparer.Ordinal))),
+                string.Join(",", f.AlternateKeyNames.Select(AlternateEntry).Order(StringComparer.Ordinal)),
+                Entries: [.. f.AlternateKeyNames.Select(a => a.ClauseRefused ? null : AlternateEntry(a))]),
             new("SHARE", "the sharing mode", $"{f.Sharing}"),
             new("LOCK", "the lock mode", f.LockMode is { } lm ? $"{lm.Kind},{lm.Multiple}" : ""),
-            // §1985:VII.2.7.4 GR6 / §2002:12.3.4.3 GR1 h) "The same specification of the PADDING CHARACTER clause" (kb/Work
+            // §1985:VII.2.7.4 GR6 / §2002:12.3.4.3 GR1h) "The same specification of the PADDING CHARACTER clause" (kb/Work
             // PB5069): literal-1's character, or data-name-1's corresponding external data item (its identity, the
             // RELATIVE KEY rule's reading of "the same"). Empty where no clause is written, so the editions that have no
             // such clause (2014 and later) compare equal.
             new("PAD", "the PADDING CHARACTER clause", f.Padding switch
             {
                 null => "",
-                { DataName: { } pn } p => "@" + (p.Item?.ExternalItemIdentity() ?? CobolNames.UpperFold(pn)),
+                { DataName: { } pn } p => "@" + (p.Item?.ExternalItemIdentity()?.Key ?? CobolNames.UpperFold(pn.Name)),
                 { Literal: { } lit } => "=" + lit,
                 _ => "",
             }),
         ];
     }
 
-    /// <summary>The record-delimiting method an entry that writes no RECORD DELIMITER clause has (DOC-A.1-151: the clause is declined whole, so
-    /// every file takes the implementor's method, the one STANDARD-1 names).</summary>
-    private const string StandardDelimiter = "STANDARD-1";
-
     /// <summary>The number of input-output areas an entry that writes no RESERVE clause has (DOC-A.1-164: one area).</summary>
     private const int DefaultReserveAreas = 1;
 
-    /// <summary>The identity as one string (<see cref="FileModel.SelectFingerprint"/>), the segments joined in order.</summary>
-    public static string Of(FileModel f) => string.Join("|", Segments(f).Select(s => $"{s.Key}={s.Value}"));
+    /// <summary>The identity as one string (<see cref="FileModel.SelectFingerprint"/>): the segments whose agreement is an equality,
+    /// joined in order. The <see cref="FileEntrySegment.OmittedAgrees"/> segment is not in it: the descriptor carries it as its
+    /// own field (<c>ExternalDescriptor.RecordDelimiter</c>, the value <see cref="FileModel.RecordDelimiter"/>), compared pairwise.</summary>
+    public static string Of(FileModel f) =>
+        string.Join("|", Segments(f).Where(s => !s.OmittedAgrees).Select(s => $"{s.Key}={s.Value}"));
 }
 
 /// <summary>One §2023:12.4.5.3 GR1 item of an external file control entry's identity: its key in the fingerprint, the
-/// clause it is (for a diagnostic), and its value as the entry specifies it.</summary>
-internal readonly record struct FileEntrySegment(string Key, string Clause, string Value);
+/// clause it is (for a diagnostic), and its value as the entry specifies it. <paramref name="OmittedAgrees"/> marks the
+/// item whose clause, when the entry omits it (a null value), agrees with every specification of it: GR1 c), the RECORD
+/// DELIMITER clause (kb/Work PB5844). <paramref name="Entries"/>, when set, is the item as an unordered set of clause entries, one per
+/// key clause the entry writes, null for a clause refused where it is written (kb/Work PB6041 review R1-1): two sets agree when they
+/// have as many entries and every decided entry of each is matched by an equal entry of the other or by one of its undecided
+/// entries. Every other item agrees by equality.</summary>
+internal readonly record struct FileEntrySegment(string Key, string Clause, string? Value, bool OmittedAgrees = false,
+    IReadOnlyList<string?>? Entries = null)
+{
+    /// <summary>Whether this entry's item and <paramref name="other"/>'s (the same item of another entry) agree.</summary>
+    public bool Agrees(FileEntrySegment other) =>
+        OmittedAgrees ? WiseOwl.Cobol.Runtime.ExternalDescriptor.RecordDelimitersAgree(Value, other.Value)
+        : Entries is { } mine && other.Entries is { } theirs ? EntriesAgree(mine, theirs)
+        : string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    private static bool EntriesAgree(IReadOnlyList<string?> x, IReadOnlyList<string?> y)
+    {
+        if (x.Count != y.Count) return false;
+        if (!x.Contains(null) && !y.Contains(null)) return x.Order(StringComparer.Ordinal).SequenceEqual(y.Order(StringComparer.Ordinal), StringComparer.Ordinal);
+        // The decided entries each side has and the other lacks (as multisets) must each be covered by an undecided entry of the other.
+        var unmatchedX = x.OfType<string>().ToList();
+        var unmatchedY = new List<string>();
+        foreach (var e in y.OfType<string>())
+            if (!unmatchedX.Remove(e)) unmatchedY.Add(e);
+        return unmatchedX.Count <= y.Count(e => e is null) && unmatchedY.Count <= x.Count(e => e is null);
+    }
+}

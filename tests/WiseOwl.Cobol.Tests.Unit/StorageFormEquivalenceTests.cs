@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Passes;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -40,9 +40,11 @@ internal static class StorageFormEquivalence
     internal static (List<string> Divergences, bool Ok) Analyze(string path, int dialect, string? nistTestName = null)
     {
         var diags = new DiagnosticBag();
-        var frontend = new CnFrontend
+        var frontend = new FrontendDriver
         {
-            InitialFormat = InitialReferenceFormat.Auto, DialectLevel = dialect, NistTestName = nistTestName,
+            // A NIST CCVS program is fixed form; a crafted source is a test's own text (kb/Work PB1757).
+            InitialFormat = nistTestName is null ? TestSourceFormat.Inline : InitialReferenceFormat.Fixed,
+            DialectLevel = dialect, NistTestName = nistTestName,
         };
         // Resolve the NIST COPY library the SM/COPY suite needs (sibling copylib/, the CLI convention).
         if (Path.GetDirectoryName(Path.GetFullPath(path)) is { } srcDir

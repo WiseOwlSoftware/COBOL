@@ -1,15 +1,17 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// Builds the <see cref="OptionsModel"/> from a source unit's OPTIONS paragraph (ISO/IEC 1989:2023 §2023:11.9). The
@@ -26,8 +28,8 @@ internal static class OptionsBinder
             .Select(p => p.optionsParagraph()).FirstOrDefault(o => o is not null);
 
     /// <summary>Read a source element's OPTIONS paragraph into an <see cref="OptionsModel"/>. The OPTIONS
-    /// paragraph was introduced by ISO/IEC 1989:2002 (§2023:11.9 — with the ARITHMETIC clause; Annex E.2 item 21
-    /// back-derives the container from obsolete-in-2014 Standard Arithmetic): targeting 85 REJECTS it with an
+    /// paragraph was introduced by ISO/IEC 1989:2002 (§2002:11.8.1 `OPTIONS. [ arithmetic-clause ] [ entry-convention-clause ] .`, with
+    /// the ARITHMETIC clause; §2023:11.9; the edge quoted from the edition texts, kb/Work PB3965): targeting 85 REJECTS it with an
     /// edition diagnostic and the implied defaults (native arithmetic, nearest-away-from-zero bare ROUNDED)
     /// apply. The later clauses (DEFAULT ROUNDED, INTERMEDIATE ROUNDING, ENTRY-CONVENTION, FLOAT-BINARY/-DECIMAL,
     /// INITIALIZE; the STANDARD-BINARY/-DECIMAL keywords) carry per-clause edition rows in the pass (P10 Step 12) —
@@ -35,11 +37,11 @@ internal static class OptionsBinder
     /// <param name="baseline">The model the element's clauses override — the CONTAINING element's model (ISO
     /// §2023:11.9.4 GR1: the container's clauses apply "unless overridden by a clause in an OPTIONS paragraph in a
     /// contained source element"), null for an outermost element (the all-defaults model).</param>
-    /// <param name="constants">The element's constant-name lookup (<c>ConstantEntryBinder.FindConstant</c>): the INITIALIZE
+    /// <param name="constants">The element's symbol table, whose <c>Identify</c> reads a constant-name: the INITIALIZE
     /// clause's literal-1 may be written as a constant-name (§2023:13.10.3 SR2; kb/Work PB780), so the caller binds the
     /// paragraph only after the element's constant entries are declared.</param>
     public static OptionsModel BindParagraph(Core.OptionsParagraphContext? options, EditionContext? edition, OptionsModel? baseline,
-        Func<string, ConstantDef?> constants)
+        SymbolTable constants)
     {
         var start = baseline ?? OptionsModel.Default;
         if (options is null) return start;
@@ -59,7 +61,7 @@ internal static class OptionsBinder
     }
 
     private static OptionsModel Apply(OptionsModel m, Core.OptionsClauseContext c, EditionContext? edition,
-        Func<string, ConstantDef?> constants)
+        SymbolTable constants)
     {
         if (c.arithmeticClause()?.arithmeticMethod() is { } am)
             return m with { Arithmetic = ArithmeticOf(am, edition) };
@@ -86,7 +88,7 @@ internal static class OptionsBinder
     /// something other than the edition gate (kb/Work PB232).
     ///
     /// <para>⛔ THE CLAUSE HAS NO MODEL FIELD (kb/Work PB298). A clause that passes this screen says COBOL, which is
-    /// also the convention when the clause is absent (§2023:11.9.7.4 GR4 c), so it can change nothing; the field that
+    /// also the convention when the clause is absent (§2023:11.9.7.4 GR4c), so it can change nothing; the field that
     /// used to hold the written name was read by nobody. Should an entry-convention-name ever be defined, its field
     /// arrives WITH its consumer (<c>OptionsModelConsumerDriftTests</c>).</para>
     ///
@@ -197,7 +199,7 @@ internal static class OptionsBinder
     }
 
     private static OptionsInitialize InitializeOf(Core.OptionsInitializeClauseContext init, EditionContext? edition,
-        Func<string, ConstantDef?> constants)
+        SymbolTable constants)
     {
         var target = init.optionsInitializeTarget();
         OptionsSections sections = target.ALL() is not null ? OptionsSections.All : SectionsOf(target, edition);
@@ -216,7 +218,7 @@ internal static class OptionsBinder
         if (fill.cobolWord() is { } word)
         {
             string name = word.GetText();
-            if (constants(name) is { } k)
+            if (constants.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } k)
                 return LiteralFill(sections, k.WrittenLiteral, $"constant-name {name}, standing for {k.StandsFor} "
                     + "(ISO §2023:13.10.4 GR1),", figurative: false, edition);
             edition?.Error(DiagnosticCatalog.OptionsInitializeFillLiteral, $"the INITIALIZE clause's fill {name} is "
@@ -234,7 +236,7 @@ internal static class OptionsBinder
                 : lit.GetText();
             // A figurative constant reaches literal-1 only when it is NOT one of the clause's four fill keywords as
             // printed — the singular spellings (kb/Work PB510): the diagnostic names the keyword it missed.
-            return LiteralFill(sections, raw, $"literal {raw}", lit.nonNumericLiteral()?.figurativeConstant() is not null, edition);
+            return LiteralFill(sections, raw, $"literal {WrittenSource.Of(lit)}", lit.nonNumericLiteral()?.figurativeConstant() is not null, edition);
         }
         OptionsFill kind =
             fill.BINARY() is not null ? OptionsFill.BinaryZeroes
@@ -286,7 +288,7 @@ internal static class OptionsBinder
         if (raw[1] is not ('"' or '\'') || raw[4] != raw[1]) return null;
         // The ONE hexadecimal-alphanumeric decoder maps the byte to its character by the storage-byte law
         // (X"FF" is U+FFFF, kb/Work PB2919); a private (char)b here was a second copy of that mapping.
-        return WiseOwl.Cobol.Common.CobolLiteral.DecodeHex(raw) is { Length: 1 } one ? one[0] : null;
+        return WiseOwl.Cobol.Frontend.Common.CobolLiteral.DecodeHex(raw) is { Length: 1 } one ? one[0] : null;
     }
 
     /// <summary>The storage-section targets of the INITIALIZE clause. ISO §2023:11.9.10.2 encloses

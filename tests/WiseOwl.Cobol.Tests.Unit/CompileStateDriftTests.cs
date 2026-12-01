@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Repository;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -21,14 +22,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class CompileStateDriftTests
 {
-    /// <summary>Each <c>CompilerDriver.Options</c> member that decides what a source means → the <see cref="CompileState"/> field that holds it.</summary>
-    private static readonly Dictionary<string, string> OptionsMeaning = new()
+    /// <summary>Each <c>CompilerDriver.Options</c> member that decides what a source means → the <see cref="CompileState"/> fields that
+    /// hold it (the edition is two: its year and its strict/permissive axis).</summary>
+    private static readonly Dictionary<string, string[]> OptionsMeaning = new()
     {
-        [nameof(CompilerDriver.Options.DialectLevel)] = nameof(CompileState.Edition),
-        [nameof(CompilerDriver.Options.Permissive)] = nameof(CompileState.Permissive),
-        [nameof(CompilerDriver.Options.SignEncoding)] = nameof(CompileState.SignEncoding),
-        [nameof(CompilerDriver.Options.FlagExtensions)] = nameof(CompileState.FlagExtensions),
-        [nameof(CompilerDriver.Options.NumericDisplay)] = nameof(CompileState.NumericDisplay),
+        [nameof(CompilerDriver.Options.Edition)] = [nameof(CompileState.Edition), nameof(CompileState.Permissive)],
+        [nameof(CompilerDriver.Options.SignEncoding)] = [nameof(CompileState.SignEncoding)],
+        [nameof(CompilerDriver.Options.FlagExtensions)] = [nameof(CompileState.FlagExtensions)],
+        [nameof(CompilerDriver.Options.NumericDisplay)] = [nameof(CompileState.NumericDisplay)],
     };
 
     /// <summary>Each <c>CompilerDriver.Options</c> member that changes no meaning, and why not.</summary>
@@ -44,6 +45,9 @@ public sealed class CompileStateDriftTests
         [nameof(CompilerDriver.Options.RepositoryPaths)] = "where the build reads the repository, not what the source means",
         [nameof(CompilerDriver.Options.ReferencePaths)] = "where the build reads the repository, not what the source means",
         [nameof(CompilerDriver.Options.RepositoryCheck)] = "whether the build flags differences, not what the source means",
+        [nameof(CompilerDriver.Options.Suppress)] = "which warnings the build reports, not what the source means (kb/Work PB2652)",
+        [nameof(CompilerDriver.Options.ConformanceChecking)] = "which violations of the §2023:14.8.2 / 14.8.3 / 9.3.8.2.3 conformance rules the build reports, not what a conforming source means (kb/Work PB6127)",
+        [nameof(CompilerDriver.Options.Listing)] = "an output selection: which listing the build writes, not what the source means (DESIGN-listing.md section 8)",
         ["ClientWritten"] = "which words of an expansion's text the group already screened, so the expansion's own compilation does not report them again; it decides what is reported, not what the source means (kb/Work PB4721)",
         ["PublishAs"] ="the identity an expansion's own compilation publishes under; the expansion's key already states what it means",
     };
@@ -101,7 +105,7 @@ public sealed class CompileStateDriftTests
     [Fact]
     public void EveryCompileStateField_HoldsAnInput()
     {
-        var held = OptionsMeaning.Values.Concat(SessionMeaning.Values).ToHashSet();
+        var held = OptionsMeaning.Values.SelectMany(fields => fields).Concat(SessionMeaning.Values).ToHashSet();
         Assert.Equal([], typeof(CompileState).GetProperties().Select(p => p.Name).Where(n => n != "EqualityContract" && !held.Contains(n)).ToList());
     }
 

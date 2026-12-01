@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A CHARACTER POSITION IS ONE CHARACTER, NOT ONE UTF-16 CODE UNIT (kb/Work PB1966; docs/CONFORMANCE.md DOC-A.1-157;
-/// ISO/IEC 1989:2023 §2023:6.1 1) a) "Reference format is described in terms of character positions on a line", c) "The
+/// ISO/IEC 1989:2023 §2023:6.1 GR1a "Reference format is described in terms of character positions on a line", c) "The
 /// implementor shall specify the meaning of lines and character positions"). Every expectation here is a position
 /// COMPUTED from the rule — the characters written, one position each — never read off a run. A supplementary-plane
 /// character (<c>U+1000D</c>, a Linear B syllable; <c>U+1F600</c>) is two <see cref="char"/>s and one position, so a
@@ -126,7 +126,7 @@ public sealed class CharacterPositionsTests
     private static (string[] Lines, DiagnosticBag Bag) Normalize(string source, InitialReferenceFormat format, int std = 2023)
     {
         var bag = new DiagnosticBag();
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(std, false, bag), "t.cob",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(std, false, bag), "t.cob",
             format.InitialFixed(), out _);
         return (m.Text.Split('\n'), bag);
     }
@@ -150,7 +150,7 @@ public sealed class CharacterPositionsTests
         Assert.Equal(Wides(65), lines[0]);
     }
 
-    [Fact] // §2023:6.1 1) c) + §2023:6.3.5: a literal continued by the fixed indicator carries every position up to margin R
+    [Fact] // §2023:6.1 GR1c + §2023:6.3.5: a literal continued by the fixed indicator carries every position up to margin R
     public void FixedForm_ContinuedLiteral_CarriesPositionsToMarginR_AfterWideCharacters()
     {
         string first = "000100 01  " + Wides(20) + " PIC X(80) VALUE \"";
@@ -197,7 +197,7 @@ public sealed class CharacterPositionsTests
         Assert.Equal(4, line.Columns.ToPhysical(11));                         // X is physical position 5 (0-based 4)
     }
 
-    [Fact] // §2023:6.1 3) a): a free-form line has at most 255 character positions — 128 wide characters are 128, not 256
+    [Fact] // §2023:6.1 SR3a: a free-form line has at most 255 character positions — 128 wide characters are 128, not 256
     public void FreeForm_255Positions_AreCountedAsCharacters()
     {
         var (_, within) = Normalize("DISPLAY " + Wides(247) + "\n", InitialReferenceFormat.Free);   // 8 + 247 = 255
@@ -224,7 +224,7 @@ public sealed class CharacterPositionsTests
         string line = "000100 " + Wides(3) + "*> remark";
         var (_, bag) = Normalize(line + "\n", InitialReferenceFormat.Fixed, std: 2002);
         var diagnostic = Assert.Single(bag.Diagnostics, d => d.Message.Contains("separator space", StringComparison.Ordinal));
-        Assert.Equal(7 + 3, diagnostic.Location.Column);                      // 0-based position of the `*` in the line
+        Assert.Equal(7 + 3, diagnostic.Location!.Value.Column);                      // 0-based position of the `*` in the line
     }
 
     [Fact] // the Auto detector reads the same columns: a sequence area of supplementary DIGITS (U+1D7CE.., category Nd) is
@@ -233,6 +233,6 @@ public sealed class CharacterPositionsTests
     {
         string digits = string.Concat(Enumerable.Range(0, 6).Select(i => char.ConvertFromUtf32(0x1D7CE + i)));
         PhysicalLine[] lines = PhysicalLines.Read(digits + " DISPLAY \"A\".\n" + digits + "*  comment\n").Lines.ToArray();
-        Assert.True(ReferenceFormatProcessor.IsFixedForm(lines));
+        Assert.True(LogicalLineConverter.IsFixedForm(lines));
     }
 }

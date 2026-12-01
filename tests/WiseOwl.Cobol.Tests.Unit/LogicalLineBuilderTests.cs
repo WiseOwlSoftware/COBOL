@@ -21,7 +21,7 @@ public sealed class LogicalLineBuilderTests
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(std, permissive, bag);
-        return (ReferenceFormatProcessor.NormalizeToFreeFormMapped(source, gates, file, format.InitialFixed(), out _, ccvs), bag);
+        return (LogicalLineConverter.NormalizeToFreeFormMapped(source, gates, file, format.InitialFixed(), out _, ccvs), bag);
     }
 
     /// <summary>The same program-text lines as a fixed-form source (sequence area, a space indicator, the text at
@@ -33,7 +33,7 @@ public sealed class LogicalLineBuilderTests
 
     private static string[] Codes(DiagnosticBag bag) => bag.Diagnostics.Select(d => d.Code).ToArray();
 
-    [Theory] // §2023:6.5 4) + 8): the floating indicator ends the line's program text before it; the continuation line's
+    [Theory] // §2023:6.5 GR4 + 8): the floating indicator ends the line's program text before it; the continuation line's
              // content after its initial quotation symbol is appended to the latest logical line.
     [InlineData(true)]
     [InlineData(false)]
@@ -45,7 +45,7 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);
     }
 
-    [Theory] // §2023:6.5 4): trailing spaces BEFORE the indicator are literal content; "The continuation indicator may
+    [Theory] // §2023:6.5 GR4: trailing spaces BEFORE the indicator are literal content; "The continuation indicator may
              // optionally be followed by one or more spaces" (§2023:6.4.2).
     [InlineData(true)]
     [InlineData(false)]
@@ -107,7 +107,7 @@ public sealed class LogicalLineBuilderTests
     /// indicator column cases are separate, below).</summary>
     public static TheoryData<string, string, string, string> BothFormatsNegatives => new()
     {
-        // §2023:6.2.3.2 SR6 / §2023:6.4.2 / §2023:6.5 8): the first nonblank character of the continuation line is not the opening quote.
+        // §2023:6.2.3.2 SR6 / §2023:6.4.2 / §2023:6.5 GR8: the first nonblank character of the continuation line is not the opening quote.
         { "DISPLAY \"AB\"-", "    CD\".", "COBOL2684", "no quotation symbol" },
         { "DISPLAY \"AB\"-", "    'CD'.", "COBOL2684", "the other quotation symbol" },
         // §2023:6.3.7.3 / §2023:6.4.4.3: an inline comment on a line that holds a floating literal continuation indicator.
@@ -159,7 +159,7 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain("COBOL2687", Codes(Normalize(open + "\n000200-    \"CD\".\n", InitialReferenceFormat.Fixed, 2002).Bag));
     }
 
-    [Theory] // §2023:6.3.5 2): "National literals may be continued only with a floating literal continuation indicator."
+    [Theory] // §2023:6.3.5 SR2: "National literals may be continued only with a floating literal continuation indicator."
     [InlineData("N\"", true)]
     [InlineData("NX\"", true)]
     [InlineData("\"", false)]
@@ -173,7 +173,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal(diagnosed, Codes(bag).Contains("COBOL2685"));
     }
 
-    [Theory] // §2023:6.3.5 2): the join must not SPELL a multiple-character separator, invocation operator or indicator.
+    [Theory] // §2023:6.3.5 SR2: the join must not SPELL a multiple-character separator, invocation operator or indicator.
     [InlineData("000100     REPLACE =\n000200-    =A== BY ==B==.\n", "COBOL2688")]
     [InlineData("000100     INVOKE X :\n000200-    :M.\n", "COBOL2688")]
     [InlineData("000100     MOVE A TO X *\n000200-    > c\n", "COBOL2496")]
@@ -190,10 +190,10 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal(expected, Codes(bag).Count(c => c == "COBOL0900"));
     }
 
-    [Theory] // kb/Work R61, row debugging-line-removed-2014: the D indicator is accepted at 85, obsolete at 2002 (the
+    [Theory] // kb/Work R61, row debugging-line-removed-2014: the D indicator is accepted at 85 and obsolete from 85 (§1985:p.XVII-86 (obsolete list item 18); the
              // obsolete warning, COBOL0903), removed at 2014 (COBOL0902, an error strict, a warning permissive) —
              // once per compilation; the NIST S / Y debugging letters are the CCVS dialect and never gated.
-    [InlineData(85, false, "D", false, null, false)]
+    [InlineData(85, false, "D", false, "COBOL0903", false)]
     [InlineData(2002, false, "D", false, "COBOL0903", false)]
     [InlineData(2014, false, "D", false, "COBOL0902", true)]
     [InlineData(2023, false, "D", false, "COBOL0902", true)]
@@ -213,7 +213,7 @@ public sealed class LogicalLineBuilderTests
         }
         // A D line is CARRIED (DebuggingLineRewriter keeps it or hides it per source unit, kb/Work PB1705); the NIST S / Y
         // letters are excluded alternates: an empty line, whatever the SOURCE-COMPUTER paragraph says.
-        if (indicator is "D") Assert.StartsWith(ReferenceFormatProcessor.DebugLineCarrier, m.Text.Split('\n')[0]);
+        if (indicator is "D") Assert.StartsWith(TextCarrier.DebugLine.Text, m.Text.Split('\n')[0]);
         else Assert.Equal("", m.Text.Split('\n')[0]);
     }
 
@@ -272,7 +272,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Single(found);
         Assert.Equal(code, found[0].Code);
         Assert.Equal(isError, found[0].IsError);
-        Assert.Equal((1, 0), (found[0].Location.Line, found[0].Location.Column));   // 0-based: the first indicator, line 2, column 1
+        Assert.Equal((1, 0), (found[0].Location!.Value.Line, found[0].Location!.Value.Column));   // 0-based: the first indicator, line 2, column 1
         Assert.StartsWith(Carrier, m.Text.Split('\n')[1]);                          // carried at every edition: the gate reports, it never drops
     }
 
@@ -285,7 +285,7 @@ public sealed class LogicalLineBuilderTests
     {
         var (_, bag) = Normalize("000100     DISPLAY \"A\".\n000200" + fixedIndicator + "    >>D DISPLAY \"B\".\n", InitialReferenceFormat.Fixed, 2002);
         var d = Assert.Single(bag.Diagnostics, x => x.Code == "COBOL5770");
-        Assert.Equal((1, 11), (d.Location.Line, d.Location.Column));
+        Assert.Equal((1, 11), (d.Location!.Value.Line, d.Location!.Value.Column));
         Assert.True(d.IsError);
     }
 
@@ -297,6 +297,28 @@ public sealed class LogicalLineBuilderTests
     {
         var (_, bag) = Normalize("000100     DISPLAY \"A\".\n000200" + fixedIndicator + "    >>D DISPLAY \"B\".\n", InitialReferenceFormat.Fixed, 85);
         Assert.DoesNotContain(bag.Diagnostics, x => x.Code == "COBOL5770");
+    }
+
+    [Theory] // 2002 7.2.2 SR8 d): a compiler directive shall not be specified on a debugging line - COBOL8092, at the directive
+             // indicator (0-based column), for the fixed D line and the floating >>D spelling in either format; a 2002 rule only
+    [InlineData("000200D>>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 2002, 7, true)]
+    [InlineData("000200D  >>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 2002, 9, true)]
+    [InlineData("000200 >>D >>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 2002, 11, true)]
+    [InlineData(">>D >>DEFINE VV AS 1\n", InitialReferenceFormat.Free, 2002, 4, true)]
+    [InlineData("000200D>>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 2014, 7, false)]
+    [InlineData("000200D>>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 85, 7, false)]
+    [InlineData("000200D    DISPLAY \"B\".\n", InitialReferenceFormat.Fixed, 2002, 7, false)]
+    public void DirectiveOnADebuggingLine_IsRefusedAt2002(string line, InitialReferenceFormat format, int std, int column, bool refused)
+    {
+        var (_, bag) = Normalize((format == InitialReferenceFormat.Fixed ? "000100     DISPLAY \"A\".\n" : "DISPLAY \"A\".\n") + line, format, std);
+        if (!refused)
+        {
+            Assert.DoesNotContain(bag.Diagnostics, x => x.Code == "COBOL8092");
+            return;
+        }
+        var d = Assert.Single(bag.Diagnostics, x => x.Code == "COBOL8092");
+        Assert.Equal((1, column), (d.Location!.Value.Line, d.Location!.Value.Column));
+        Assert.True(d.IsError);
     }
 
     [Fact] // a fixed-form line with the space indicator is the legal home of >>D: no COBOL5770
@@ -312,11 +334,11 @@ public sealed class LogicalLineBuilderTests
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(2002, permissive: false, bag);
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped("MOVE \"AB\"-\n>>D DISPLAY \"X\".\n    \"CD\" TO V.\n", gates, "t.cob", false, out _, false);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped("MOVE \"AB\"-\n>>D DISPLAY \"X\".\n    \"CD\" TO V.\n", gates, "t.cob", false, out _, false);
         Assert.Equal("MOVE \"ABCD\" TO V.", m.Text.Split('\n')[0]);                 // the debugging line was passed over: the literal is joined
         gates.OnSourceDebuggingLines([m.Lines[1].Origin]);
         var d = Assert.Single(bag.Diagnostics, x => x.Code == "COBOL3473");
-        Assert.Equal((1, 0), (d.Location.Line, d.Location.Column));
+        Assert.Equal((1, 0), (d.Location!.Value.Line, d.Location!.Value.Column));
     }
 
     [Theory] // kb/Work PB1494 / PB1758: the comment-entry paragraph HEADER stays program text (with its terminating period
@@ -352,7 +374,7 @@ public sealed class LogicalLineBuilderTests
         var (m, bag) = Normalize(src, InitialReferenceFormat.Fixed, 85);
         var error = Assert.Single(bag.Diagnostics);
         Assert.Equal("COBOL7165", error.Code);
-        Assert.Equal((3, 6), (error.Location.Line, error.Location.Column));   // 0-based: line 4, the indicator column 7
+        Assert.Equal((3, 6), (error.Location!.Value.Line, error.Location!.Value.Column));   // 0-based: line 4, the indicator column 7
         Assert.Equal("", m.Text.Split('\n')[3]);                              // the entry is still discarded
     }
 
@@ -390,20 +412,20 @@ public sealed class LogicalLineBuilderTests
     }
 
     [Theory] // kb/Work PB1494: library text is converted in the division its COPY statement stands in — in a PROCEDURE
-             // DIVISION a paragraph named REMARKS is program text (§2023:6.5 5)), in an IDENTIFICATION DIVISION it is the
+             // DIVISION a paragraph named REMARKS is program text (§2023:6.5 GR5), in an IDENTIFICATION DIVISION it is the
              // comment-entry paragraph.
     [InlineData(true, "REMARKS. .", "")]
     [InlineData(false, "REMARKS.", "DISPLAY \"X\".")]
     public void LibraryText_IsConvertedInTheDivisionItsCopyStatementStandsIn(bool inIdentification, string header, string body)
     {
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped("000100 REMARKS.\n000200     DISPLAY \"X\".\n", null, "b.cpy",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100 REMARKS.\n000200     DISPLAY \"X\".\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "b.cpy",
             initialFixed: true, out _, startsInIdentificationDivision: inIdentification);
         string[] lines = m.Text.Split('\n');
         Assert.Equal(header, lines[0]);
         Assert.Equal(body, lines[1].Trim());
     }
 
-    [Theory] // §2023:7.3.3 1) (kb/Work PB1360): a compiler directive is specified on ONE line, so a continuation line after a
+    [Theory] // §2023:7.3.3 SR1 (kb/Work PB1360): a compiler directive is specified on ONE line, so a continuation line after a
              // directive line — fixed hyphen, or the line after a floating literal indicator — is diagnosed (COBOL2696),
              // NOT joined: the directive keeps what its own line says and the line takes a discarded slot.
     [InlineData(true, ">>DEFINE XX AS \"AB\"-", "    \"CD\"")]
@@ -415,10 +437,10 @@ public sealed class LogicalLineBuilderTests
     {
         var (m, bag) = Normalize(Lines(fixedForm, directive, next, "DISPLAY X."), Format(fixedForm), std: 2023);
         string[] lines = m.Text.Split('\n');
-        Assert.Equal(directive[..^2], lines[0].Trim());   // §2023:6.5 4): the program text ends before the indicator ("-)
+        Assert.Equal(directive[..^2], lines[0].Trim());   // §2023:6.5 GR4: the program text ends before the indicator ("-)
         Assert.Equal("", lines[1]);                       // the continuation line took a discarded slot
         Assert.Equal("DISPLAY X.", lines[2].Trim());
-        Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2696" && d.Location.Line == 1);
+        Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2696" && d.Location!.Value.Line == 1);
     }
 
     [Theory] // the fixed-form hyphen in column 7, with an interspersed comment line (never a join target), and a
@@ -435,7 +457,7 @@ public sealed class LogicalLineBuilderTests
         if (directive) Assert.Equal(head, lines[0].Trim());   // not extended
         else
         {
-            Assert.StartsWith("DISPLAY \"AB", lines[0].Trim());   // §2023:6.5 6) a): joined, the continued line space-filled to margin R
+            Assert.StartsWith("DISPLAY \"AB", lines[0].Trim());   // §2023:6.5 GR6a: joined, the continued line space-filled to margin R
             Assert.EndsWith("CD\".", lines[0].Trim());
         }
     }
@@ -446,7 +468,7 @@ public sealed class LogicalLineBuilderTests
     {
         string src = "000100 PROCEDURE DIVISION.\n       >>SOURCE FORMAT FREE\nDISPLAY \"A\".\n>>SOURCE FORMAT FIXED\n000200 REMARKS.\n"
                    + "000300     DISPLAY \"B\".\n";
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped(src, null, "t.cob", InitialReferenceFormat.Fixed);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed);
         string[] lines = m.Text.Split('\n');
         Assert.Equal("REMARKS.", lines[4]);              // a procedure paragraph: kept as written, with its body
         Assert.Equal("DISPLAY \"B\".", lines[5].Trim());
@@ -459,27 +481,27 @@ public sealed class LogicalLineBuilderTests
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(2023, false, bag);
         string hyphen = "000100     MOVE 1 TO X\n000200-    .\n";
-        ReferenceFormatProcessor.NormalizeToFreeFormMapped(hyphen, gates, "main.cob", InitialReferenceFormat.Fixed);
-        ReferenceFormatProcessor.NormalizeToFreeFormMapped(hyphen + "000300     MOVE A TO X*> c\n", gates, "book.cpy",
+        LogicalLineConverter.NormalizeToFreeFormMapped(hyphen, gates, "main.cob", InitialReferenceFormat.Fixed);
+        LogicalLineConverter.NormalizeToFreeFormMapped(hyphen + "000300     MOVE A TO X*> c\n", gates, "book.cpy",
             InitialReferenceFormat.Fixed);
         Assert.Single(bag.Diagnostics, d => d.Code == "COBOL0903");           // the first use, in the main source
         var unseparated = Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2495");
-        Assert.Equal("book.cpy", unseparated.Location.FileName);
-        Assert.Equal(2, unseparated.Location.Line);                              // 0-based: physical line 3 of the copybook
+        Assert.Equal("book.cpy", unseparated.Location!.Value.FileName);
+        Assert.Equal(2, unseparated.Location!.Value.Line);                              // 0-based: physical line 3 of the copybook
     }
 
     // ── kb/Work PB1914: a fixed-form debugging line (indicator D) and the continuation of a literal ──────────────
     // The line is CARRIED (DebuggingLineRewriter keeps or hides it per source unit, after this walk), so the walk reads it
     // so that both readings agree on every other line: docs/CONFORMANCE.md D-DEBUG.
 
-    private static readonly string Carrier = ReferenceFormatProcessor.DebugLineCarrier;
+    private static readonly string Carrier = TextCarrier.DebugLine.Text;
 
     /// <summary>A fixed-form line whose program text <paramref name="prefix"/> ends inside an open literal that runs to
     /// margin R (position 72), filled with <paramref name="fill"/> — the shape that REQUIRES a continuation line.</summary>
     private static string ToMarginR(string sequence, string indicator, string prefix, char fill)
         => sequence + indicator + prefix + new string(fill, 65 - prefix.Length);
 
-    [Fact] // §2023:6.3.5 2) "Comment lines and blank lines may be interspersed among lines containing the parts of a literal": a
+    [Fact] // §2023:6.3.5 SR2 "Comment lines and blank lines may be interspersed among lines containing the parts of a literal": a
            // debugging line is a comment line unless the program says WITH DEBUGGING MODE, so the continuation line after it
            // continues the literal the line BEFORE it left open (GnuCOBOL: the same, without -fdebugging-line).
     public void DebuggingLine_BetweenTheParts_OfAContinuedLiteral_LeavesTheContinuationToTheLiteral()
@@ -495,7 +517,7 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);
     }
 
-    [Fact] // the same when the literal was continued by a FLOATING indicator (§2023:6.5 8): the next line that is not a comment
+    [Fact] // the same when the literal was continued by a FLOATING indicator (§2023:6.5 GR8): the next line that is not a comment
            // or blank line is its continuation, and a comment-like debugging line is not it
     public void DebuggingLine_AfterAFloatingContinuationIndicator_LeavesTheContinuationToTheLiteral()
     {
@@ -522,7 +544,7 @@ public sealed class LogicalLineBuilderTests
 
     [Theory] // kb/Work PB2490: the walk cannot know whether the debugging line is a comment (no WITH DEBUGGING MODE) or
              // source, so it NOTES the line it passed over, and the line is diagnosed (COBOL3473) only when the rewriter
-             // reports it as source - a source line is outside §2023:6.3.5 2): only comment lines and blank lines may be there.
+             // reports it as source - a source line is outside §2023:6.3.5 SR2: only comment lines and blank lines may be there.
     [InlineData(false, false)]
     [InlineData(true, true)]
     public void DebuggingLine_PassedOverInALiteral_IsDiagnosedOnlyWhenItIsSource(bool isSource, bool diagnosed)
@@ -531,14 +553,14 @@ public sealed class LogicalLineBuilderTests
         string src = ToMarginR("000100", " ", prefix, 'A') + "\n000200D    DISPLAY \"X\".\n000300-    \"TAIL\" TO V.\n";
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(85, permissive: false, bag);
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped(src, gates, "t.cob", true, out _, false);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, gates, "t.cob", true, out _, false);
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);            // the walk itself reports nothing
         var debuggingLine = m.Lines[1].Origin;                              // the logical line the debugging line kept (physical line 2)
         Assert.Equal(2, debuggingLine.Line);
         gates.OnSourceDebuggingLines(isSource ? new[] { debuggingLine } : Array.Empty<SourceOrigin>());
         var d = bag.Diagnostics.Where(x => x.Code == "COBOL3473").ToArray();
         Assert.Equal(diagnosed ? 1 : 0, d.Length);
-        if (diagnosed) Assert.Equal((1, 6), (d[0].Location.Line, d[0].Location.Column));   // 0-based: line 2, the indicator column
+        if (diagnosed) Assert.Equal((1, 6), (d[0].Location!.Value.Line, d[0].Location!.Value.Column));   // 0-based: line 2, the indicator column
     }
 
     [Fact] // a debugging line the walk did NOT pass over (no literal awaits its continuation) is never diagnosed, source or not
@@ -546,7 +568,7 @@ public sealed class LogicalLineBuilderTests
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(85, permissive: false, bag);
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped("000100     STOP RUN.\n000200D    DISPLAY \"X\".\n", gates, "t.cob", true, out _, false);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100     STOP RUN.\n000200D    DISPLAY \"X\".\n", gates, "t.cob", true, out _, false);
         gates.OnSourceDebuggingLines([m.Lines[1].Origin]);
         Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL3473");
     }
@@ -561,7 +583,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal(Carrier + "    BC.", lines[1]);
     }
 
-    [Fact] // a debugging line of spaces is a blank line (§2023:6.5 2)): never the join target, its slot the BARE carrier (kb/Work PB4412)
+    [Fact] // a debugging line of spaces is a blank line (§2023:6.5 GR2): never the join target, its slot the BARE carrier (kb/Work PB4412)
     public void DebuggingLine_OfSpaces_IsABlankLine()
     {
         string src = "000100     MOVE A TO X\n000200D\n000300-    Y.\n";

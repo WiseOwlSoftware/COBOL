@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -30,12 +31,34 @@ public sealed class FileControlKeyRuleSpecTests
     {
         ["§2023:12.4.5.12.3 SR2"] = "§1985:IX.2.7.3 SR2",
         ["§2023:12.4.5.6.3 SR2"] = "§1985:IX.2.5.3 SR2",
+        // kb/Work PB5627: the OCCURS ban of each key clause is §1985:IV.4.3.8.2.3 SR4 (a table element is named subscripted), and the
+        // RELATIVE KEY's SR2 and SR3 are §1985:VIII.2.4.3 SR2 and SR3.
+        ["§2023:12.4.5.12.3 SR1"] = "§1985:IV.4.3.8.2.3 SR4",
+        ["§2023:12.4.5.6.3 SR1"] = "§1985:IV.4.3.8.2.3 SR4",
+        ["§2023:12.4.5.13.3 SR1"] = "§1985:IV.4.3.8.2.3 SR4",
+        ["§2023:12.4.5.13.3 SR2"] = "§1985:VIII.2.4.3 SR2",
+        ["§2023:12.4.5.13.3 SR3"] = "§1985:VIII.2.4.3 SR3",
+        // kb/Work PB4950: the alternate key's leftmost position is §1985:IX.2.5.3 SR4. The format-level rules have no numbered 1985
+        // rule: a RECORD KEY or ALTERNATE RECORD KEY clause is printed by the indexed entry alone (§1985:IX.2.3.2), a RELATIVE KEY by the
+        // relative entry (§1985:VIII.2.3.2), and RANDOM or DYNAMIC access prints it in the ACCESS MODE format (§1985:VIII.2.4.2).
+        ["§2023:12.4.5.6.3 SR4"] = "§1985:IX.2.5.3 SR4",
+        ["§2023:12.4.5.2 SR8"] = "§1985:IX.2.3.2",
+        ["§2023:12.4.5.2 SR9"] = "§1985:VIII.2.3.2",
+        ["§2023:12.4.5.2 SR10"] = "§1985:VIII.2.4.2",
+        // kb/Work PB4950: the required-clause rule cites the general format of the 1985 module that holds the file.
+        ["ISO §2023:12.4.5.1 Format 1"] = "§1985:IX.2.3.2",
         ["category alphanumeric or category national"] = "the category alphanumeric (ANSI §1985:IX.2.7.3 SR2)",
         ["category alphanumeric or national"] = "the category alphanumeric (ANSI §1985:IX.2.5.3 SR2)",
     };
 
     private static string CitationAt(string citation2023, int edition) =>
         edition < 2002 && Citations85.TryGetValue(citation2023, out string? c85) ? c85 : citation2023;
+
+    /// <summary>The citation of an OCCURS-ban row (§2023:12.4.5.12.3 SR1, §2023:12.4.5.6.3 SR1, §2023:12.4.5.13.3 SR1) at COBOL-2014 (kb/Work
+    /// PB6072): the 2014 key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1), so a key naming a table element is
+    /// §2014:8.4.1.2.2 SR5's unsubscripted table element reference; every other edition's citation is <see cref="CitationAt"/>'s.</summary>
+    private static string OccursBanCitationAt(string citation2023, int edition) =>
+        edition == 2014 ? "§2014:8.4.1.2.2 SR5" : CitationAt(citation2023, edition);
 
     private static IReadOnlyList<string> Diagnostics(string source, int edition)
     {
@@ -45,7 +68,7 @@ public sealed class FileControlKeyRuleSpecTests
             string src = Path.Combine(dir, "prog.cob");
             src = CompiledProgramCache.StageSource(src, source);
             var r = CompiledProgramCache.Compile(
-                new WiseOwl.Cobol.CompilerDriver.Options(src, Path.Combine(dir, "prog.dll"), DialectLevel: edition, SourceFormat: InitialReferenceFormat.Auto));
+                new WiseOwl.Cobol.Compiler.CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), SourceFormat: TestSourceFormat.Inline));
             return [.. r.Errors];
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -202,9 +225,14 @@ public sealed class FileControlKeyRuleSpecTests
             "WORKING-STORAGE SECTION.\n01 W-RK PIC 9(4).", EntryOnlyBody);
         foreach (int edition in AllEditions)
         {
-            int hits = Diagnostics(source, edition).Count(e => e.Contains(citation, StringComparison.Ordinal));
+            string cited = CitationAt(citation, edition);
+            // The edition gate is not the format rule: at --std 85 a RELATIVE KEY clause written outside the ACCESS MODE clause is the
+            // 2002 construct relative-key-clause-alone-2002, refused COBOL0900 citing the same §1985:VIII.2.3.2 (its rule1985, kb/Work
+            // PB6010) on every organization, so its line is not a hit of the format rule counted here.
+            int hits = Diagnostics(source, edition)
+                .Count(e => e.Contains(cited, StringComparison.Ordinal) && !e.Contains("COBOL0900", StringComparison.Ordinal));
             Assert.True(hits == (expectRefusal ? 1 : 0),
-                $"[{organization.Trim()} + {clauses.Trim()}] @ {edition}: {citation} reported {hits}×, expected "
+                $"[{organization.Trim()} + {clauses.Trim()}] @ {edition}: {cited} reported {hits}×, expected "
                 + (expectRefusal ? 1 : 0));
         }
     }
@@ -218,10 +246,11 @@ public sealed class FileControlKeyRuleSpecTests
         string record = "01 F-REC.\n   05 F-KEY PIC X(3).\n   05 F-D PIC X(4).";
         foreach (int edition in AllEditions)
         {
+            string cited = CitationAt("§2023:12.4.5.2 SR8", edition);
             int entryOnly = Diagnostics(Organized("", "        RECORD KEY IS F-KEY.", record, "", EntryOnlyBody), edition)
-                .Count(e => e.Contains("§2023:12.4.5.2 SR8", StringComparison.Ordinal));
+                .Count(e => e.Contains(cited, StringComparison.Ordinal));
             int withVerb = Diagnostics(Organized("", "        RECORD KEY IS F-KEY.", record, "", WithKeyedVerbBody), edition)
-                .Count(e => e.Contains("§2023:12.4.5.2 SR8", StringComparison.Ordinal));
+                .Count(e => e.Contains(cited, StringComparison.Ordinal));
             Assert.Equal(1, entryOnly);
             Assert.Equal(1, withVerb);
         }
@@ -238,7 +267,8 @@ public sealed class FileControlKeyRuleSpecTests
             // names a table element by its subscripts (§2002:5.1.3), so the unsubscripted element is §2002:8.4.1.2.2 SR5's omitted
             // subscript (kb/Work PB5602).
             string citation = edition == 2002 && name is "ix-record-key-occurs" or "ix-alternate-key-occurs"
-                ? "§2002:8.4.1.2.2 SR3, SR5" : CitationAt(citation2023, edition);
+                ? "§2002:8.4.1.2.2 SR3, SR5"
+                : name is "ix-record-key-occurs" or "ix-alternate-key-occurs" ? OccursBanCitationAt(citation2023, edition) : CitationAt(citation2023, edition);
             int entryOnly = Diagnostics(Indexed(p[0], p[1], p[2], EntryOnlyBody), edition)
                 .Count(e => e.Contains(citation, StringComparison.Ordinal));
             int withVerb = Diagnostics(Indexed(p[0], p[1], p[2], WithKeyedVerbBody), edition)
@@ -262,7 +292,7 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions)
         {
             var entryOnly = Diagnostics(Relative(access, "        .", "01 F-REC PIC X(8).", "", EntryOnlyBody), edition);
-            Assert.Contains(entryOnly, e => e.Contains("§2023:12.4.5.2 SR10", StringComparison.Ordinal));
+            Assert.Contains(entryOnly, e => e.Contains(CitationAt("§2023:12.4.5.2 SR10", edition), StringComparison.Ordinal));
             Assert.DoesNotContain(entryOnly, e => e.Contains("§2023:12.4.5.13 —", StringComparison.Ordinal));
         }
     }
@@ -281,7 +311,7 @@ public sealed class FileControlKeyRuleSpecTests
 
     /// <summary>§2023:12.4.5.13.3's three syntax rules, each on an entry-only program: SR1 (OCCURS), SR2 (an unsigned
     /// integer without 'P'), SR3 (not defined in a record description entry subordinate to the file-name).
-    /// SR2 and SR3 were cited as "§2023:12.4.5.13 SR2/SR3" before PB699 — a clause that carries no syntax rules.</summary>
+    /// SR2 and SR3 were cited as "§2023:12.4.5.13 SR2/SR3" before PB699 — a clause that carries no syntax rules. (citation-audit: example)</summary>
     [Theory]
     [InlineData("§2023:12.4.5.13.3 SR1", "01 F-REC PIC X(8).", "WORKING-STORAGE SECTION.\n01 W-T.\n   05 W-RK PIC 9(4) OCCURS 3 TIMES.")]
     [InlineData("§2023:12.4.5.13.3 SR2", "01 F-REC PIC X(8).", "WORKING-STORAGE SECTION.\n01 W-RK PIC S9(4).")]
@@ -295,7 +325,8 @@ public sealed class FileControlKeyRuleSpecTests
             // COBOL-2002 prints no OCCURS ban on the relative key (§2002:12.3.4.13.2 SR1 says only "may be qualified"), and its operand
             // names a table element by its subscripts (§2002:5.1.3): the unsubscripted element is §2002:8.4.1.2.2 SR5's omitted
             // subscript (kb/Work PB5602).
-            string expected = edition == 2002 && citation.EndsWith("SR1", StringComparison.Ordinal) ? "§2002:8.4.1.2.2 SR3, SR5" : citation;
+            string expected = edition == 2002 && citation.EndsWith("SR1", StringComparison.Ordinal) ? "§2002:8.4.1.2.2 SR3, SR5"
+                : citation.EndsWith("SR1", StringComparison.Ordinal) ? OccursBanCitationAt(citation, edition) : CitationAt(citation, edition);
             Assert.Contains(entryOnly, e => e.Contains(expected, StringComparison.Ordinal));
             Assert.DoesNotContain(entryOnly, e => e.Contains("§2023:12.4.5.13 SR", StringComparison.Ordinal));
         }
@@ -413,7 +444,9 @@ public sealed class FileControlKeyRuleSpecTests
             Assert.All(hits, hit =>
             {
                 Assert.Contains("file 'F' has no ASSIGN clause", hit, StringComparison.Ordinal);
-                Assert.Contains("ISO §2023:12.4.5.1", hit, StringComparison.Ordinal);
+                // At COBOL-85 the general format of the entry's module: §1985:VII.2.3.2, VIII.2.3.2, IX.2.3.2 or XI.2.3.2 (kb/Work PB4950).
+                if (edition < 2002) Assert.Matches(@"§1985:(VII|VIII|IX|XI)\.2\.3\.2", hit);
+                else Assert.Contains("ISO §2023:12.4.5.1", hit, StringComparison.Ordinal);
             });
         }
     }
@@ -537,7 +570,7 @@ public sealed class FileControlKeyRuleSpecTests
             foreach (string body in new[] { EntryOnlyBody, WithKeyedVerbBody })
             {
                 int hits = Diagnostics(Indexed(keyClauses, record, "", body), edition)
-                    .Count(e => e.Contains("§2023:12.4.5.6.3 SR4", StringComparison.Ordinal));
+                    .Count(e => e.Contains(CitationAt("§2023:12.4.5.6.3 SR4", edition), StringComparison.Ordinal));
                 Assert.True(hits == expected,
                     $"[{keyClauses.Replace('\n', ' ').Trim()}] @ {edition}: SR4 reported {hits}×, expected {expected}");
             }
@@ -628,8 +661,9 @@ public sealed class FileControlKeyRuleSpecTests
             // is not printed (kb/Work PB5602): an unsubscripted table element is §2002:8.4.1.2.2 SR5's omitted subscript (the golden
             // pb5602-record-key-source-unsubscripted-table-element), so the SR1 rows are the 2014 and later editions'.
             if (edition == 2002 && citation.EndsWith(" SR1", StringComparison.Ordinal)) continue;
-            var hits = Diagnostics(source, edition).Where(e => e.Contains(citation, StringComparison.Ordinal)).ToList();
-            Assert.True(hits.Count == 1, $"[{keyClauses.Replace('\n', ' ').Trim()}] @ {edition}: {citation} reported "
+            string cited = citation.EndsWith(" SR1", StringComparison.Ordinal) ? OccursBanCitationAt(citation, edition) : citation;
+            var hits = Diagnostics(source, edition).Where(e => e.Contains(cited, StringComparison.Ordinal)).ToList();
+            Assert.True(hits.Count == 1, $"[{keyClauses.Replace('\n', ' ').Trim()}] @ {edition}: {cited} reported "
                 + $"{hits.Count}×: {string.Join(" | ", hits)}");
             Assert.Contains(operand, hits[0], StringComparison.Ordinal);
         }
@@ -751,7 +785,7 @@ public sealed class FileControlKeyRuleSpecTests
     /// declared by two clauses of ONE entry (no Format 6 qualifier can separate them — the reference bound silently
     /// to the prime key), by two FILES (unqualified), or also declared as a data-name (§2023:8.3.2.2 rule 3 allows it).
     /// Each is refused naming SR1 and counting every declaration that matches; the complement — qualification that
-    /// leaves one reading — compiles. DATA2 is the review R2-1 shape: TWO same-spelled data items (§2023:8.4.2.2.1 rule 1,
+    /// leaves one reading — compiles. DATA2 is the review R2-1 shape: TWO same-spelled data items (§2023:8.4.2.2.1 SR1,
     /// "No other name has the identical spelling") must make the reference MORE ambiguous, never resolve it — the
     /// data-name readings used to be probed (unique only), so a second data item dropped both out of the count and
     /// the READ bound silently to the record key.</summary>
@@ -824,7 +858,7 @@ public sealed class FileControlKeyRuleSpecTests
             if (refused)
                 Assert.True(d.Count(e => e.Contains("does not uniquely identify a record key or data item", StringComparison.Ordinal)
                     && e.Contains($"{matches} declarations match", StringComparison.Ordinal)
-                    && e.Contains("ISO §2023:8.4.2.2.3 SR1", StringComparison.Ordinal)) == 1,
+                    && e.Contains(edition < 2002 ? "§1985:IV.4.3.8.1 SR3" : "ISO §2023:8.4.2.2.3 SR1", StringComparison.Ordinal)) == 1,
                     $"[{shape}: {statement}] @ {edition}: {string.Join(" | ", d)}");
             else
                 Assert.True(d.Count == 0, $"[{shape}: {statement}] @ {edition}: {string.Join(" | ", d)}");
@@ -868,6 +902,33 @@ public sealed class FileControlKeyRuleSpecTests
             var d = Diagnostics(source, edition);
             Assert.DoesNotContain(d, e => e.Contains("SOURCE phrase", StringComparison.Ordinal));
             Assert.DoesNotContain(d, e => e.Contains("COBOL0863", StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>⛔ A REFUSAL IS A FACT ABOUT THE OPERAND, NOT ABOUT ITS SPELLING (kb/Work PB5932, listing step 6b remainder slice 5;
+    /// docs/rearchitecture/DESIGN-listing.md section 6.7.1). Two records of one file each hold a <c>F-K</c>, so the unqualified operand of
+    /// one key clause is refused as ambiguous (§2023:8.4.2.2.3 SR1, COBOL1639) and the screen raises no cascade on it; the other clause's
+    /// <c>F-K OF NOSUCH</c> is spelled the same but is ANOTHER operand, which identifies no item of the file's records, so its own clause's
+    /// SR2 ("within a record description entry" associated with the file: §2023:12.4.5.6.3 SR2 for the alternate key, §2023:12.4.5.12.3 SR2
+    /// for the prime key) is reported on it. The screen used to skip by a set of refused NAMES, which silenced the second operand too;
+    /// both orders are measured, so skipping the wrong operand is red as well.</summary>
+    [Theory]
+    [InlineData("        RECORD KEY IS F-K\n        ALTERNATE RECORD KEY IS F-K OF NOSUCH.", "RECORD KEY", "ALTERNATE RECORD KEY", "§2023:12.4.5.6.3 SR2")]
+    [InlineData("        RECORD KEY IS F-K OF NOSUCH\n        ALTERNATE RECORD KEY IS F-K.", "ALTERNATE RECORD KEY", "RECORD KEY", "§2023:12.4.5.12.3 SR2")]
+    public void ARefusedKeyOperand_SilencesOnlyItself_NotAnotherOperandOfItsSpelling(string keyClauses, string refusedFace, string otherFace, string sr2)
+    {
+        string source = Indexed(keyClauses,
+            "01 F-R1.\n   05 F-K PIC X(4).\n   05 F-D1 PIC X(4).\n01 F-R2.\n   05 F-K PIC X(4).\n   05 F-D2 PIC X(4).", "", EntryOnlyBody);
+        foreach (int edition in AllEditions)
+        {
+            var d = Diagnostics(source, edition);
+            var ambiguous = d.Where(e => e.Contains("COBOL1639", StringComparison.Ordinal)).ToList();
+            Assert.True(ambiguous.Count == 1 && ambiguous[0].Contains($": {refusedFace} 'F-K'", StringComparison.Ordinal),
+                $"@ {edition}: expected one COBOL1639 on the {refusedFace} operand: {string.Join(" | ", d)}");
+            var missing = d.Where(e => e.Contains("COBOL0863", StringComparison.Ordinal)).ToList();
+            Assert.True(missing.Count == 1 && missing[0].Contains($": {otherFace} 'F-K'", StringComparison.Ordinal)
+                    && missing[0].Contains(CitationAt(sr2, edition), StringComparison.Ordinal),
+                $"@ {edition}: expected one COBOL0863 citing {CitationAt(sr2, edition)} on the {otherFace} operand: {string.Join(" | ", d)}");
         }
     }
 }

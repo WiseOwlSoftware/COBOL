@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing; // IntegerLiteralParts.Digits
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Symbols;
 using Core = CobolParserCore;
 
 /// <summary>
@@ -20,7 +22,7 @@ public sealed partial class FileControlBinder
 {
     /// <summary>Bind the I-O-CONTROL paragraph (ISO §2023:12.4.6). A record-area SAME clause (Format 2) makes the listed
     /// files "share a memory area for processing the current logical record … equivalent to an implicit redefinition
-    /// of the area with records aligned on the leftmost byte position" (§2023:12.4.6.4 GR2) — modeled by chaining each
+    /// of the area with records aligned on the leftmost byte position" (§2023:12.4.6.4.4 GR2) — modeled by chaining each
     /// listed file's FIRST record as a synthesized REDEFINES of the first LISTED file's first record, exactly the
     /// multi-01-under-one-FD mechanism (the singular-pattern rule): the tier machinery then aliases every record of
     /// every listed file over ONE backing, and READ/WRITE/RELEASE image distribution gives the
@@ -38,7 +40,7 @@ public sealed partial class FileControlBinder
     /// other arm that is not a no-op here: <see cref="BindApplyCommitClause"/> (kb/Work PB3338).
     /// EVERY SAME format also records its MEMBERSHIP on its files
     /// (<see cref="FileModel.SameClauses"/>, kb/Work PB1139), which the SORT and MERGE statements read for
-    /// §2023:14.9.40.3 SR10 / §2023:14.9.24.3 SR11 (<c>SortBinder.ScreenSameClauses</c>). The clause's OWN syntax rules —
+    /// §2023:14.9.40.3 SR10 / §2023:14.9.24.3 SR11 (<c>SortMergePhraseBinder.ScreenSameClauses</c>). The clause's OWN syntax rules —
     /// the arity its format prints and §2023:12.4.6.4.3 SR2, SR3 and SR5-SR10 — are <see cref="ScreenSameOperands"/> and
     /// <see cref="ScreenSameClauses"/> (kb/Work PB1087).</summary>
     internal void BindIoControl(Core.ProgramUnitContext program)
@@ -134,11 +136,15 @@ public sealed partial class FileControlBinder
     private FileModel? ResolveIoControlFile(Core.FileNameContext name, string clause)
     {
         string word = name.GetText();
-        if (_host.State.VisibleFiles.TryGetValue(word, out var file)) return file;
+        if (_host.Symbols.IdentifyFile(name, report: true) is { } file) return file;
         using var _ = Edition.At(name);
+        var hider = _host.Symbols.Declared.FileNameHiddenBy(word);   // §1985:X.1.3.8.2 GR3a (kb/Work PB5980)
         Edition.Error(DiagnosticCatalog.UndefinedReference,
-            $"{clause} names '{word}', which is not defined as a file: no SELECT clause of this program gives that name, so "
-            + "the reference identifies no resource (§1985:IV.4.3.8: \"a statement in a COBOL program must contain a reference "
+            $"{clause} names '{word}', which is not defined as a file: "
+            + (hider is null
+                ? "no SELECT clause of this program gives that name"
+                : NameResolution.HidingClause(hider.Value, word, "file-name", Edition.Edition))
+            + ", so the reference identifies no resource (§1985:IV.4.3.8: \"a statement in a COBOL program must contain a reference "
             + "which uniquely identifies that resource\")");
         return null;
     }
@@ -192,13 +198,13 @@ public sealed partial class FileControlBinder
             using var _ = Edition.At(rerun);
             var on = rerun.cobolWord();
             FileModel? onFile = null;
-            if (on is not null && _host.State.VisibleFiles.TryGetValue(on.GetText(), out var named))
+            if (on is not null && _host.Symbols.IdentifyFile(on, report: true) is { } named)
             {
                 onFile = named;
                 if (!IsSequentiallyOrganized(named))
                     using (Edition.At(on))
                         Edition.Error(DiagnosticCatalog.RerunFileNotSequential,
-                            $"the RERUN clause's ON phrase names '{named.CobolName}', whose organization is {named.OrganizationFace} "
+                            $"the RERUN clause's ON phrase names '{named.CobolName}', whose organization is {named.OrganizationFace(Edition.Edition)} "
                             + "(§1985:VII.2.12.3 SR1: \"File-name-1 must be a sequentially organized file.\")");
             }
             if (rerun.rerunEvery() is not { } every) continue;
@@ -210,7 +216,7 @@ public sealed partial class FileControlBinder
                 if (!IsSequentiallyOrganized(reel))
                     Edition.Error(DiagnosticCatalog.RerunFileNotSequential,
                         $"the RERUN clause's END OF {(every.REEL() is not null ? "REEL" : "UNIT")} phrase names '{reel.CobolName}', "
-                        + $"whose organization is {reel.OrganizationFace} (§1985:VII.2.12.3 SR2: \"The END OF REEL/UNIT phrase "
+                        + $"whose organization is {reel.OrganizationFace(Edition.Edition)} (§1985:VII.2.12.3 SR2: \"The END OF REEL/UNIT phrase "
                         + "may only be used if file-name-2 is a sequentially organized file.\")");
                 if (!reelFiles.Add(reel))
                     Edition.Error(DiagnosticCatalog.RerunPhraseRepeated,
@@ -249,7 +255,7 @@ public sealed partial class FileControlBinder
                             + "\"When multiple integer-1 RECORDS phrases are specified, no two of them may specify the same "
                             + "file-name-2.\")");
                     else if (on is not null && onFile is null)
-                        RecordRerunRecords(counted, on.GetText(), every.integerLiteral().GetText());
+                        RecordRerunRecords(counted, on.GetText(), every.integerLiteral().Digits());
                 }
             }
             else if (every.cobolWord() is { } condition)
@@ -259,19 +265,43 @@ public sealed partial class FileControlBinder
                         $"the RERUN clause's condition-name-1 phrase '{condition.GetText()}' has no ON phrase: the two forms of "
                         + "the clause that write condition-name-1 name implementor-name-1 or file-name-1 in the ON phrase "
                         + "(§1985:VII.2.12.4 GR2 f, g)");
-                if (!_host.State.Configuration.SwitchConditions.TryUse(condition, condition.GetText(), out var _))
+                if (_host.Symbols.Identify(condition, NameClasses.SwitchCondition, report: true) is null)
                     using (Edition.At(condition))
                         Edition.Error(DiagnosticCatalog.UndefinedReference,
                             $"the RERUN clause names '{condition.GetText()}', which is not a condition-name of a switch status: "
                             + "condition-name-1 is \"a particular status\" of a switch that \"must be defined in the SPECIAL-NAMES "
                             + "paragraph\" (§1985:VII.2.12.4 GR2 f, g)");
+                else
+                    _rerunConditions.Add(condition);
             }
         }
+    }
+
+    /// <summary>The RERUN clauses' condition-name-1 operands that identified a switch condition-name (<see cref="ScreenRerunClauses"/>),
+    /// whose COBOL-85 uniqueness against the data items of their spelling <see cref="ResolveRerunConditions"/> asks once the data
+    /// division is declared (kb/Work PB6497 review R1-1).</summary>
+    private readonly List<Core.CobolWordContext> _rerunConditions = [];
+
+    /// <summary>⛔ A RERUN CLAUSE'S condition-name-1 IS A SWITCH CONDITION-NAME REFERENCE LIKE ANY OTHER (kb/Work PB6497 review R1-1):
+    /// at COBOL-85 a data item of its spelling makes it nonunique (§1985:IV.4.2.2.1.1, §1985:IV.4.3.8.1 SRL2.1), refused by the one
+    /// reporter <see cref="DataBinder.ReportSwitchConditionRivalry"/>. Asked at the end of <see cref="ResolveFiles"/>, since the
+    /// I-O-CONTROL paragraph is screened before the working-storage, local-storage and linkage items are declared.</summary>
+    private void ResolveRerunConditions()
+    {
+        foreach (var condition in _rerunConditions)
+            if (_host.Symbols.DataItemsRivalingSwitch(condition.GetText()) is var rivals and > 0)
+                using (Edition.At(condition))
+                    _host.ReportSwitchConditionRivalry(condition.GetText(), rivals);
     }
 
     /// <summary>The source element's APPLY COMMIT clause (ISO §2023:12.4.6.3; kb/Work PB3338), or null when its I-O-CONTROL
     /// paragraph writes none. The code generator registers it at the runtime element's activation (§2023:12.4.6.3.4 GR5).</summary>
     public ApplyCommitModel? ApplyCommit { get; private set; }
+
+    /// <summary>The files a CONTAINER's APPLY COMMIT clause puts under commit control that this element names: its GLOBAL
+    /// file-names, visible here (<see cref="FileNames.VisibleFiles"/>) and never in its own files.</summary>
+    internal List<FileModel> ForeignCommitFiles() =>
+        [.. _host.Symbols.Files.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
 
     /// <summary>Bind one APPLY COMMIT clause (ISO §2023:12.4.6.3.2: <c>APPLY COMMIT ON [ [ file-name-1 ] [ identifier-1 ] ] …</c>)
     /// and the syntax rules that need no data division: SR1/SR2 (the files), SR4 (an operand at all), SR5 (a recursive
@@ -306,7 +336,7 @@ public sealed partial class FileControlBinder
         {
             using var at = Edition.At(operand);
             if (operand.cobolWord() is { } word && operand.dataReferenceSuffix().Length == 0
-                && _host.State.Files.FilesByName.TryGetValue(word.GetText(), out var file))
+                && _host.Symbols.IdentifyFile(word, report: true, NameReach.Own) is { } file)
             {
                 if (file.IsSortMerge || file.IsReportFile)
                 {
@@ -324,8 +354,7 @@ public sealed partial class FileControlBinder
                     + "MULTIPLE RECORDS applied automatically\"");
                 continue;
             }
-            var (name, quals) = _host.ClauseDataName(operand, "APPLY COMMIT identifier-1");
-            clause.Identifiers.Add((name, quals, Edition.Cursor));
+            clause.Identifiers.Add((_host.ClauseDataName(operand, "APPLY COMMIT identifier-1", _host.OperandSubscriptRule("", "")), Edition.Cursor));
         }
     }
 
@@ -340,10 +369,10 @@ public sealed partial class FileControlBinder
     {
         if (ApplyCommit is not { } clause) return;
         var listed = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        foreach (var (name, quals, at) in clause.Identifiers)
+        foreach (var (operand, at) in clause.Identifiers)
         {
-            if (ScreenEnclosingFileOperand(name, quals, at)) continue;
-            if (_host.ResolveClauseOperand(name, quals, "APPLY COMMIT identifier-1", at) is not { } item) continue;
+            if (ScreenEnclosingFileOperand(operand, at)) continue;
+            if (_host.ResolveClauseOperand(operand, "APPLY COMMIT identifier-1", at, out bool _) is not { } item) continue;
             using var _ = Edition.At(at);
             if (item.Level is not (1 or 77) || item.Section is not (EntrySection.WorkingStorage
                     or EntrySection.LocalStorage or EntrySection.Linkage))
@@ -423,13 +452,13 @@ public sealed partial class FileControlBinder
     /// <para>⛔ THE OPERAND IS DECIDED BY THE ELEMENT THAT DECLARES WHAT IT NAMES, never by whether a name table holds it
     /// (review R2-1): a container's GLOBAL record is inherited into this unit's data-name index with its depth
     /// (<see cref="DataBinder.InheritContainerGlobalData"/>), so "the lookup found it" no longer means "declared here". The one
-    /// data-name lookup (<see cref="DataBinder.QualifiedCandidates"/>, qualification first, then the nearest declaring element) and the
+    /// data-name lookup (<c>SymbolTable.IdentifyDataName</c>, qualification first, then the nearest declaring element) and the
     /// depths of the other declarations the word can name are set side by side, and the NEAREST is the referenced item
-    /// (§2023:8.4.6.2.1 3) a): "If the name is declared in source element B, the item in source element B is the referenced
+    /// (§2023:8.4.6.2.1 GR3a): "If the name is declared in source element B, the item in source element B is the referenced
     /// item"; b): otherwise the nearest containing element's):</para>
     /// <list type="bullet">
     /// <item>A data item this element declares, or another kind of name (a constant, an alphabet, an index, a
-    /// condition-name) declared no farther out than the GLOBAL file of the spelling (<see cref="NonDataDeclaration.Depth"/>,
+    /// condition-name) declared no farther out than the GLOBAL file of the spelling (<see cref="DeclarationFact.Depth"/>,
     /// kb/Work PB4219): identifier-1 as written.</item>
     /// <item>A report entry nearer than any data item or file of the spelling (this element's own, against a container's
     /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>; review R2-2, the
@@ -447,27 +476,28 @@ public sealed partial class FileControlBinder
     /// Anything else (a container's GLOBAL working-storage item, an ambiguous or undefined reference) resolves as written
     /// (<see cref="DataBinder.ResolveClauseOperand"/>).</summary>
     /// <returns>true after reporting — the operand is refused and goes no further.</returns>
-    private bool ScreenEnclosingFileOperand(string name, IReadOnlyList<string> quals, Editions.DiagnosticCursor at)
+    private bool ScreenEnclosingFileOperand(WrittenDataName operand, Editions.DiagnosticCursor at)
     {
-        var dataItems = _host.QualifiedCandidates(name, quals, Model.Scope.Program);
+        var (name, quals) = operand;
+        var dataItems = _host.Symbols.IdentifyDataName(operand, Model.Scope.Program);
         if (dataItems.Any(i => _host.State.Forest.DeclaringDepth(i) == 0)) return false;   // the nearest tier is this element's own
-        FileModel? global = quals.Count == 0 && _host.State.Inherited.Files.TryGetValue(name, out var g) ? g : null;
-        int fileDepth = global is null ? int.MaxValue : _host.State.Inherited.FileDepth(global);
-        // A constant-, index- or condition-name no farther than the GLOBAL file is the referenced item (§2023:8.4.6.2.1 3)), and
+        DeclarationFact? global = quals.Count == 0 ? _host.Symbols.Declared.InheritedFile(name) : null;
+        int fileDepth = global?.Depth ?? int.MaxValue;
+        // A constant-, index- or condition-name no farther than the GLOBAL file is the referenced item (§2023:8.4.6.2.1 GR3), and
         // the operand resolves as written to its own refusal; a farther one does not hide the file (kb/Work PB4219: a
         // container's GLOBAL table's INDEXED BY RELF used to beat a nearer container's GLOBAL file RELF).
-        if (_host.NonDataDeclarationOf(name, quals, Model.Scope.Program) is { } declared
-            && declared.Kind != NonDataDeclarationKind.FileName && declared.Depth <= fileDepth) return false;
-        string written = DataBinder.WrittenQualified(name, quals);
+        if (_host.Symbols.Declared.OtherThanData(name, quals, Model.Scope.Program) is { } declared
+            && declared.Kind != DeclarationKind.FileName && declared.Depth <= fileDepth) return false;
+        string written = operand.Written;
         using var reportAt = Edition.At(at);
-        if (_host.State.Reports.EntriesNamed(name, quals) is [var (report, _), ..] && _host.State.Reports.Depth(report) < fileDepth
-            && !dataItems.Any(i => _host.State.Forest.DeclaringDepth(i) <= _host.State.Reports.Depth(report)))
+        if (_host.Symbols.Declared.ReportEntriesNamed(name, quals) is [var entry, ..] && entry.Depth < fileDepth
+            && !dataItems.Any(i => _host.State.Forest.DeclaringDepth(i) <= entry.Depth))
             // At COBOL-85 a sum counter is a data-name, not refused (it returns false with its counter), and the operand then
             // resolves as written (kb/Work PB5361).
-            return _host.ReportSection.ReportItemOperandRefused(dataItems, $"APPLY COMMIT identifier-1 '{written}'", name, quals, out _);
+            return _host.ReportSection.ReportItemOperandRefused(dataItems, $"APPLY COMMIT identifier-1 '{written}'", operand, out _);
         if (global is not null && !dataItems.Any(i => _host.State.Forest.DeclaringDepth(i) < fileDepth))
         {
-            ApplyCommitRule($"'{global.CobolName}' is a file of a containing source element declared with the GLOBAL clause, "
+            ApplyCommitRule($"'{global.Value.Spelling}' is a file of a containing source element declared with the GLOBAL clause, "
                 + "and it is not specified in the FILE-CONTROL paragraph of this source element either (SR1)", "SR11", Sr11Text);
             return true;
         }
@@ -477,8 +507,7 @@ public sealed partial class FileControlBinder
                 + "containing source element", "SR11", Sr11Text);
             return true;
         }
-        if (dataItems.Count == 0 && quals.Count == 0
-            && _host.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => CobolNames.Same(f.CobolName, name)) is { } local)
+        if (dataItems.Count == 0 && _host.Symbols.Files.ContainerLocalFileSpelled(operand) is { } local)
         {
             ApplyCommitRule($"'{local.CobolName}' is a file of a containing source element, not specified in the "
                 + "FILE-CONTROL paragraph of this one (it has no GLOBAL clause, so it is not visible here)", "SR1",
@@ -587,46 +616,55 @@ public sealed partial class FileControlBinder
     /// REQUIRING a file-name-2, and §2023:12.4.6.4.4 GR1/GR2 define the clause over "two or more files referenced by
     /// file-name-1, file-name-2" — so a clause naming fewer than two distinct files is not a legal form (the
     /// grammar admits it, superset-parse / bind-narrow). SR2: each operand "shall be specified in the FILE-CONTROL
-    /// paragraph of the source element that contains this SAME clause" — <see cref="FileSlice.FilesByName"/> holds exactly
+    /// paragraph of the source element that contains this SAME clause" — <c>SymbolTable</c>'s own file-names holds exactly
     /// this unit's own files here (a containing program's GLOBAL files merge in after the unit's data binds, so a
     /// SAME clause cannot name one) — so a name that is no file, or a data-name, is refused rather than dropped.
     /// SR3: the operands "shall not reference an external file connector".</para></summary>
     private (List<FileModel> Members, bool Complete) ScreenSameOperands(Core.SameClauseContext same, string written)
     {
+        // COBOL-85 states the rules of a SAME clause in the sequential I-O module (SAME [RECORD] AREA, chapter VII) and, for
+        // the clause that names a sort or merge file, in the sort-merge module (SAME RECORD/SORT/SORT-MERGE AREA, chapter XI).
+        bool sortFamily = same.SORT() is not null || same.SORT_MERGE() is not null;
         var members = new List<FileModel>();
-        var seenNames = new HashSet<string>(CobolNames.Comparer);
         bool complete = true;
         foreach (var fn in same.fileName())
         {
             string name = fn.GetText();
-            seenNames.Add(name);
             using var _ = Edition.At(fn);
-            if (!_host.State.Files.FilesByName.TryGetValue(name, out var file))
+            if (_host.Symbols.IdentifyFile(fn, report: true, NameReach.Own) is not { } file)
             {
                 complete = false;
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{written}: '{name}' is not a file specified in the FILE-CONTROL paragraph of this source element "
-                    + "(ISO §2023:12.4.6.4.3 SR2: \"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL "
-                    + "paragraph of the source element that contains this SAME clause.\")");
+                    + "(" + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.3 SR1" : "§1985:VII.2.13.3 SR1",
+                        "§2023:12.4.6.4.3 SR2") + ": "
+                    + Edition.Edition.Cite("\"File-name-1 and file-name-2 must be specified in the FILE-CONTROL paragraph of the same program.\"",
+                        "\"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause.\"")
+                    + ")");
                 continue;
             }
             if (file.IsExternal)
             {
                 complete = false;
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{written}: file '{name}' references an external file connector (ISO §2023:12.4.6.4.3 SR3: "
-                    + "\"File-name-1 and file-name-2 shall not reference an external file connector.\")");
+                    $"{written}: file '{name}' references an external file connector ("
+                    + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.3 SR2" : "§1985:VII.2.13.3 SR2", "§2023:12.4.6.4.3 SR3") + ": "
+                    + Edition.Edition.Cite("\"File-name-1 and file-name-2 may not reference an external file connector.\"",
+                        "\"File-name-1 and file-name-2 shall not reference an external file connector.\"") + ")");
                 continue;
             }
             if (!members.Contains(file)) members.Add(file);
         }
-        if (seenNames.Count < 2)
+        if (FileNames.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
         {
             using var _ = Edition.At(same);
             Edition.Error(DiagnosticCatalog.SameClauseRule,
-                $"{written} names {(seenNames.Count == 0 ? "no file" : "only one file")}: every SAME format prints "
-                + "\"file-name-1 { file-name-2 } …\" (ISO §2023:12.4.6.4.2) and the clause is defined over \"two or more "
-                + "files referenced by file-name-1, file-name-2\" (ISO §2023:12.4.6.4.4 GR1, GR2)");
+                $"{written} names {(distinct == 0 ? "no file" : "only one file")}: every SAME format prints "
+                + "\"file-name-1 { file-name-2 } …\" ("
+                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.2" : "§1985:VII.2.13.2", "§2023:12.4.6.4.2")
+                + ") and the clause is defined over \"two or more "
+                + "files referenced by file-name-1, file-name-2\" ("
+                + Edition.Edition.CiteRule(sortFamily ? "§1985:XI.2.5.4 GR1" : "§1985:VII.2.13.4 GR1", "§2023:12.4.6.4.4 GR1, GR2") + ")");
         }
         return (members, complete);
     }
@@ -670,6 +708,27 @@ public sealed partial class FileControlBinder
             _ => throw new System.Diagnostics.UnreachableException(),
         }, "ISO §2023:12.4.6.4.3 SR5", "a given file-name that represents a report file may be specified in one file-area format SAME clause "
             + "and shall not be specified in a record-area format or sort-merge-area format SAME clause"),
+        SameFileKind.SortMerge when Edition.Edition.Year < 2002 => new(format switch
+        {
+            SameClauseKind.Area => 0,
+            SameClauseKind.RecordArea => 1,
+            SameClauseKind.SortMergeArea => 1,
+            _ => throw new System.Diagnostics.UnreachableException(),
+        }, format switch
+        {
+            SameClauseKind.Area => "§1985:XI.2.5.3 SR4",
+            SameClauseKind.RecordArea => "§1985:XI.2.5.3 SR5a",
+            SameClauseKind.SortMergeArea => "§1985:XI.2.5.3 SR5b",
+            _ => throw new System.Diagnostics.UnreachableException(),
+        }, format switch
+        {
+            SameClauseKind.Area => "a file-name that represents a sort or merge file must not appear in the SAME clause unless the "
+                + "SORT, SORT-MERGE, or RECORD phrase is used",
+            SameClauseKind.RecordArea => "a file-name must not appear in more than one SAME RECORD AREA clause",
+            SameClauseKind.SortMergeArea => "a file-name that represents a sort or merge file must not appear in more than one SAME "
+                + "SORT AREA or SAME SORT-MERGE AREA clause",
+            _ => throw new System.Diagnostics.UnreachableException(),
+        }),
         SameFileKind.SortMerge => new(format switch
         {
             SameClauseKind.Area => 0,
@@ -678,6 +737,26 @@ public sealed partial class FileControlBinder
             _ => throw new System.Diagnostics.UnreachableException(),
         }, "ISO §2023:12.4.6.4.3 SR6", "a given file-name that represents a sort or merge file may be specified in one record-area format SAME "
             + "clause and in one sort-merge-area SAME clause, and shall not be specified in a file-area format SAME clause"),
+        SameFileKind.Other when Edition.Edition.Year < 2002 => new(format switch
+        {
+            SameClauseKind.Area => 1,
+            SameClauseKind.RecordArea => 1,
+            SameClauseKind.SortMergeArea => int.MaxValue,
+            _ => throw new System.Diagnostics.UnreachableException(),
+        }, format switch
+        {
+            SameClauseKind.Area => "§1985:VII.2.13.3 SR3a",
+            SameClauseKind.RecordArea => "§1985:VII.2.13.3 SR3b",
+            SameClauseKind.SortMergeArea => "§1985:XI.2.5.3 SR5",
+            _ => throw new System.Diagnostics.UnreachableException(),
+        }, format switch
+        {
+            SameClauseKind.Area => "a file-name must not appear in more than one SAME AREA clause",
+            SameClauseKind.RecordArea => "a file-name must not appear in more than one SAME RECORD AREA clause",
+            SameClauseKind.SortMergeArea => "a file-name that does not represent a sort or merge file may appear in any number of "
+                + "SAME SORT AREA or SAME SORT-MERGE AREA clauses",
+            _ => throw new System.Diagnostics.UnreachableException(),
+        }),
         SameFileKind.Other => new(format switch
         {
             SameClauseKind.Area => 1,
@@ -741,9 +820,11 @@ public sealed partial class FileControlBinder
                 if (where is null) continue;
                 using var _ = Edition.At(site.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
-                    $"{site.Clause.Written}: the {where} of file '{f.CobolName}' includes the GLOBAL clause (ISO §2023:13.18.27.3 "
-                    + "SR2: \"If the SAME RECORD AREA clause is specified for several files, the record description "
-                    + "entries or the file description entries for these files shall not include the GLOBAL clause.\")");
+                    $"{site.Clause.Written}: the {where} of file '{f.CobolName}' includes the GLOBAL clause ("
+                    + Edition.Edition.CiteRule("§1985:X.4.6.3 SR3", "§2023:13.18.27.3 SR2")
+                    + ": \"If the SAME RECORD AREA clause is specified for several files, the record description "
+                    + "entries or the file description entries for these files "
+                    + Edition.Edition.Cite("must", "shall") + " not include the GLOBAL clause.\")");
             }
 
         foreach (var site in sites)
@@ -752,8 +833,11 @@ public sealed partial class FileControlBinder
                 || site.Clause.Members.Any(m => m.IsSortMerge)) continue;
             using var _ = Edition.At(site.Ctx);
             Edition.Error(DiagnosticCatalog.SameClauseRule,
-                $"{site.Clause.Written} names no sort or merge file (ISO §2023:12.4.6.4.3 SR8: \"At least one file-name "
-                + "specified in a sort-merge-area format SAME clause shall represent a sort or merge file.\")");
+                $"{site.Clause.Written} names no sort or merge file ("
+                + Edition.Edition.CiteRule("§1985:XI.2.5.4 GR2: \"If the SAME SORT AREA or SAME SORT-MERGE AREA clause is used, at least one "
+                        + "of the file-names must represent a sort or merge file.\"",
+                    "§2023:12.4.6.4.3 SR8: \"At least one file-name specified in a sort-merge-area format SAME clause shall represent "
+                        + "a sort or merge file.\"") + ")");
         }
 
         foreach (var area in sites.Where(s => s.Clause.Kind == SameClauseKind.Area))
@@ -764,9 +848,11 @@ public sealed partial class FileControlBinder
                 using var _ = Edition.At(record.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{record.Clause.Written} shares files with {area.Clause.Written} but omits {SameNames(missing)} "
-                    + "(ISO §2023:12.4.6.4.3 SR9: \"If one or more file-names specified in a file-area format SAME clause "
-                    + "are also specified in a record-area format SAME clause, all of the file-names specified in the "
-                    + "file-area format SAME clause shall also be specified in the record-area format SAME clause.\")");
+                    + "(" + Edition.Edition.CiteRule("§1985:VII.2.13.3 SR3c: \"If one or more file-names of a SAME AREA clause appear in a "
+                            + "SAME RECORD AREA clause, all of the file-names in that SAME AREA clause must appear in the SAME RECORD AREA clause.\"",
+                        "§2023:12.4.6.4.3 SR9: \"If one or more file-names specified in a file-area format SAME clause "
+                            + "are also specified in a record-area format SAME clause, all of the file-names specified in the "
+                            + "file-area format SAME clause shall also be specified in the record-area format SAME clause.\"") + ")");
             }
 
         // SR10 asks the file-area format only. §1985:XI.2.5.3 SR5c says "that SAME clause" and could be read to take in
@@ -783,10 +869,13 @@ public sealed partial class FileControlBinder
                     using var _ = Edition.At(sm.Ctx);
                     Edition.Error(DiagnosticCatalog.SameClauseRule,
                         $"{sm.Clause.Written} names '{f.CobolName}', which {area.Clause.Written} also names, but omits "
-                        + $"{SameNames(missing)} (ISO §2023:12.4.6.4.3 SR10: \"If a file-name that represents a file other "
-                        + "than a sort or merge file is specified in a file-area format SAME clause and in one or more "
-                        + "sort-merge-area format SAME clauses, all of the file-names specified in that file-area "
-                        + "format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\")");
+                        + $"{SameNames(missing)} (" + Edition.Edition.CiteRule("§1985:XI.2.5.3 SR5c: \"If a file-name that does not represent "
+                                + "a sort or merge file appears in a SAME clause (see page VII-19) and one or more SAME SORT AREA or SAME SORT-MERGE AREA clauses, all of "
+                                + "the files named in that SAME clause must be named in that SAME SORT AREA or SAME SORT-MERGE AREA clause(s).\"",
+                            "§2023:12.4.6.4.3 SR10: \"If a file-name that represents a file other "
+                                + "than a sort or merge file is specified in a file-area format SAME clause and in one or more "
+                                + "sort-merge-area format SAME clauses, all of the file-names specified in that file-area "
+                                + "format SAME clause shall also be specified in those sort-merge-area format SAME clause(s).\"") + ")");
                 }
         }
     }

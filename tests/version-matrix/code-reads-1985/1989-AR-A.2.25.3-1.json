@@ -1,0 +1,108 @@
+{
+ "rule-id": "1989-AR-A.2.25.3-1",
+ "rule-digest": "26bcf8aadcad",
+ "read": {
+  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
+  "slice": "1985-227",
+  "sources": {
+   "reader": "b5bca5c1a45856cc9b194daee49c9dc397461dd4edf21c4b94124ae14351cfc0",
+   "refuter": "53ee790252bee66d9070ea1b2579d9f3a461d5a872cba2633fb1f5aaddcd4e2c"
+  },
+  "imported": {
+   "reader": "0f624987e86550382128dde95b92ecd98efbef08874dd8f6fecdf8e19190d2a3",
+   "refuter": "48a91716d2683e75853460d21e57facf7493bd424e451826172444ab26bb8624"
+  }
+ },
+ "reader": {
+  "rule-id": "1989-AR-A.2.25.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 every argument-1 of FUNCTION MEDIAN must be class numeric, i.e. an arithmetic expression (§1989:A.2.2 AR1): numeric items of any usage and scale, numeric literals, expressions, numeric/integer function-identifiers and table(ALL) references are accepted, and an alphabetic, alphanumeric (including numeric-edited, alphanumeric-edited, group and reference-modified) argument, a nonnumeric literal or an alphanumeric function is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Admissible; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPic; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#TableTwoClass; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#OperandRef",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+    "switches": "ArgPredicate.AppliesAt(edition year) gates per-position predicates; the MEDIAN row carries none, so nothing switches for this rule",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#OperandRef",
+    "switches": "IndexDataItemAdmittedAt(DialectLevel): an index data item as a function argument is refused COBOL6979 at 85 (§1985:VI.5.14.3 SR5) where 2023 refuses it COBOL1627 through the class screen; both refuse",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep of IntrinsicBinder.cs for IsAvailable/DialectLevel/Edition.Edition/AppliesAt/DialectBehaviors and of IntrinsicArgumentRules.cs for Since/Edition/Version/1985: the MEDIAN Verified row (Uniform 'n') and the class lattice are edition-blind; the only edition consult on this path is the index-data-item context in ExpressionBinder#OperandRef.",
+  "behaviour-differs-by-edition": "no: the class screen is the same code at 85 and 2023; only the diagnostic for an index data item argument differs (COBOL6979 at 85, COBOL1627 at 2023), both refusals",
+  "witnesses-cover": "part: g85_f37_03 covers accepted numeric items and literals only; not exercised are the refusal half (alphanumeric, alphabetic, edited, group, ref-mod, nonnumeric literal, alphanumeric function), arithmetic-expression and function-identifier arguments, table(ALL) with OCCURS DEPENDING ON, COMP/COMP-3/P-scaled items and 18-digit extremes",
+  "probes": [
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-227/med_ok.cob",
+    "printed": "B[   3.0000] (TE(ALL) with ODO count 4: -3 1 5 9 -> mean of 1 and 5) C[   5.0000] (count 3)",
+    "expected": "§1989:A.2.25.4 RV2: odd count middle value, even count mean of the two middle; ALL ranges over the ODO object (§1989:A.2.2)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-227/med_bad.cob",
+    "printed": "COBOL1627 at each of X(3) item, \"123\" literal, ZZ9 item, A(3) item, group, (N1 X1) argument-2, FUNCTION CHAR(66), N1(1:1), SPACE; COBOL1637 for index-name IX; COBOL6979 for USAGE INDEX item",
+    "expected": "refused: none is an arithmetic expression (§1989:A.2.25.3 AR1, §1989:A.2.2 AR1)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-227/later_cls.cob",
+    "printed": "PIC 1(4) boolean item refused COBOL0900 (requires 2002) and COBOL1627 class boolean",
+    "expected": "no boolean class at 85; refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-227/med_ok.cob",
+    "printed": "A[   6.0000] (N1+1, 2*3, -1.25) D[   2.0000] (FUNCTION MAX(1 2) 5 0) E[  11.0000] (PIC 9PP 300, COMP -20, COMP-3 11) H[-  1.0000] (FUNCTION INTEGER(2.5), -4)",
+    "expected": "accepted, values per RV1/RV2: 6, 2, 11, -1"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-227/med_ok.cob",
+    "printed": "F[ 999999999999999999] (S9(18) max, -max, max) G[   0.0000] (all zeros)",
+    "expected": "999999999999999999 and 0"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.25.3 AR1",
+    "check": "OK  §1989:A.2.25.3 AR1  (2.25.3 Arguments)  the text is in AR1"
+   },
+   {
+    "cite": "§1989:A.2.2 AR1",
+    "check": "OK  §1989:A.2.2 AR1  (2.2 ARGUMENTS**)  the text is in AR1"
+   },
+   {
+    "cite": "§1989:A.2.25.4 RV2",
+    "check": "OK  §1989:A.2.25.4 RV2  (2.25.4 Returned Values)  the text is in RV2"
+   },
+   {
+    "cite": "§1985:IV.4.3.3",
+    "check": "OK  §1985:IV.4.3.3  (4.3.3 Concept of Classes of Data)  the text is in the clause"
+   },
+   {
+    "cite": "§1985:VI.5.14.3 SR5",
+    "check": "OK  §1985:VI.5.14.3 SR5  (5.14.3 Syntax Rules)  the text is in SR5"
+   }
+  ],
+  "notes": "The Verified row Uniform('n') screens every position, including table(ALL) and nested functions, against class numeric; numeric-edited is excluded by its Table-2 class (alphanumeric), which matches §1985:IV.4.3.3. All accept probes ran with correct values. Diagnostic nit: the refusal text cites §2023 clauses and calls SPACE 'alphanumeric or national' at 85, where no national class exists; not a rule failure. The 1985 form cite.py accepts for the Intrinsic Function module is §1989:A.x (the §1985:A.x form fails no-clause).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "same COBOL1627 refusals at --std 2023 (index data item there COBOL1627 instead of COBOL6979)",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1989-AR-A.2.25.3-1",
+  "refutation": "UPHELD",
+  "classes": "a,b,c,d",
+  "evidence": "Attacked the 1985 definition the reader's requirement leaned on: §1989:A.2.2 AR1 makes a numeric argument 'an arithmetic expression', and §1985:VI.6.2.1 admits the figurative constant ZERO (ZEROS, ZEROES) in one, a 1985 operand class the reader did not probe. refute-1985-227/zero_med.cob at --std 85: MEDIAN(ZERO 4 6) printed A[4.0000], MEDIAN(ZEROS + 3, 8, ZEROES) printed B[3.0000], both accepted and correct. tab2.cob: MEDIAN(C(ALL 2)) on a 3x2 table printed 7, MEDIAN(C(ALL ALL)) printed 3 (mean of 2 and 4, RV2 even count), ALL expanded left-to-right per §1989:A.2.2. bad_tbl.cob: MEDIAN(G(ALL)) with a group element refused COBOL1627; MEDIAN(ISONE) with a condition-name refused COBOL1639. later_lit.cob: MEDIAN(1.0E1 2) refused COBOL0900 (floating literal is 2002). IntrinsicBinder.cs edition greps found no other site on this path (NumericFunctionIdentifierOperand2002 screens only a function written where an identifier stands, not inside an argument list). cite.py: OK §1989:A.2.25.3 AR1 (the text is in AR1); OK §1989:A.2.2 AR1 (the text is in AR1); OK §1985:VI.6.2.1 (the text is in the clause); OK §1989:A.2.2 (the text is in the clause; it lies in AR4).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "rule-id": "1985-SR-VI.5.6.3-1",
+ "rule-digest": "b897480ed4e1",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-235",
+  "sources": {
+   "reader": "4fb59c7dee2bfd90d7da9fd052e20da4e4adc03242010c0c08b12cf3e52acf98",
+   "refuter": "941565f694152392a807690337899f49132bf6018cec07c01a9d85c2e2208b33"
+  },
+  "imported": {
+   "reader": "68fad544462275adb67912e8d9c741f2c93fded73279f971c4e6d22823d54354",
+   "refuter": "98721ef58d06cfc7660942cf09adf1243ef88a17d4499eac65b529fa34982e8b"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.5.6.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985 the JUSTIFIED clause is accepted only on an elementary data description entry (any section, any level 01-49 or 77, under OCCURS or not) and on an elementary report group entry (§1985:XIII.3.9.4 GR2 makes the Report Writer clause the Nucleus one); a JUSTIFIED written on any group entry (01 or subordinate, with OCCURS or REDEFINES, in WORKING-STORAGE, LINKAGE, FILE, COMMUNICATION or REPORT SECTION) is refused. The witnesses cover the elementary working-storage case and the report-section group and element; the other sections and group shapes are not exercised.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#CheckElementaryOnlyClauses; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#ElementaryOnlyClausesOn; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportEntryFormats",
+  "edition-consulted": [],
+  "edition-search": "grep for Year, DialectLevel, CobolVersion, EditionContext in CheckPictureRequiredPass.cs, DataBinder.ClausePlacement.cs (the ClausePlacementRules table) and ReportSectionBinder.ScreenReportEntryFormats' group-entry JUSTIFIED arm: none switches the rule (binder.Edition.Error is the diagnostic sink only); the nearby Edition.DialectLevel < 2002 test in ReportSectionBinder belongs to the SUM-clause rule, not this one.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: elementary JUSTIFIED in WORKING-STORAGE and the report-section group/element; group entries in WORKING-STORAGE, LINKAGE, FILE and COMMUNICATION SECTIONs, a group under OCCURS or REDEFINES, and the 77 level are not exercised",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c5-pos.cob",
+    "printed": "[   ABC][   ABC][   ABC][ ABC][   ABC] / [CDEFGH]",
+    "expected": "elementary JUSTIFIED on 01, 77, 05, an OCCURS element and an alphabetic item accepted and right-justified, truncating on the left when longer"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c5-n1-01group.cob",
+    "printed": "error COBOL2403: data item 'G': the JUSTIFIED clause may be specified only at the elementary level",
+    "expected": "01 group with JUSTIFIED refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c5-n2-05group.cob",
+    "printed": "error COBOL2403: data item 'H'",
+    "expected": "subordinate group with JUST refused"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c5-n3-occgroup.cob",
+    "printed": "error COBOL2403: data item 'H'",
+    "expected": "group under OCCURS with JUSTIFIED refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c5-n4-linkage.cob",
+    "printed": "error COBOL2403: data item 'G'",
+    "expected": "LINKAGE group refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c5-n5-redefgroup.cob",
+    "printed": "error COBOL2403: data item 'G'",
+    "expected": "REDEFINES group refused"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c5-n6-fdgroup.cob",
+    "printed": "error COBOL2403: data item 'R'",
+    "expected": "FILE SECTION record group refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c5-n7-cdgroup.cob",
+    "printed": "error COBOL2403: data item 'CDREC'",
+    "expected": "COMMUNICATION SECTION (a 1985-only section) record group refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb5850-report-group-justified.cob",
+    "printed": "error COBOL2247: RD 'RPT' entry 'FILLER' is a group entry and writes JUSTIFIED",
+    "expected": "report group entry with JUSTIFIED refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb5850-report-element-justified.cob",
+    "printed": "EXPECT: MATCH (pb5850-report-element-justified.out)",
+    "expected": "elementary report entry with JUSTIFIED accepted"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.5.6.3 SR1",
+    "check": "OK  §1985:VI.5.6.3 SR1  (5.6.3 Syntax Rules)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:XIII.3.9.4 GR2",
+    "check": "OK  §1985:XIII.3.9.4 GR2  (3.9.4 General Rules)  the text is in GR2"
+   }
+  ],
+  "notes": "One table row (ClausePlacementRules, ElementaryOnly: JUSTIFIED | BLANK WHEN ZERO) drives CheckElementaryOnlyClauses over every written data entry, and ReportSectionBinder.ScreenReportEntryFormats refuses a report group entry below 01 that writes JUSTIFIED (level 01 is refused by the format-1 screen). Every section and group shape probed is refused and every elementary form accepted at --std 85. Diagnostics cite §2023:13.16.3 SR11 for the data-entry case (wording only).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.5.6.3-1",
+  "refutation": "UPHELD",
+  "classes": "b,d,e",
+  "evidence": "r5-elem88.cob at --std 85 (EXIT 0): JUSTIFIED on elementary items that carry level-88 entries (01 E1 JUST with 88, 05 E2 JUSTIFIED with 88 and a 66 RENAMES of it, 77 E4 PIC A(4) JUST RIGHT with 88) and on an elementary 01 record of a FILE SECTION FD printed '[   ABC][    XY][  AB][    QQ]' and 'COND-OK'. An 88 subordinate does not make an entry a group, and the right-justification and condition values agree. r5-grp88.cob (01 G JUSTIFIED RIGHT with an 88 and a 05) is refused with COBOL2403 ('this entry has 1 subordinate entry'): the 88 is not counted and the 05 is. cite.py: 'OK §1985:VI.5.6.3 SR1 the text is in SR1' ('The JUSTIFIED clause can be specified only at the elementary item level').",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

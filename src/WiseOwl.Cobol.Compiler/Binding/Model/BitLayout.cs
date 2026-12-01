@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ THE ONE BIT-GRANULAR LAYOUT (ISO §2023:8.5.1.6.3 "Alignment of data items of usage bit"; design D19, fix-queue
@@ -57,11 +57,11 @@ internal static class BitLayout
     /// conjunct, and the round-up both callers already perform does the rest. <b>GR3</b> ("when an ALIGNED clause
     /// is not specified, bit data items are aligned in accordance with 8.5.1.6.3") is the false arm, unchanged.</para>
     ///
-    /// <para><b>§2023:13.18.57.4 GR2 d)</b>: a TYPE subject whose type describes a group "is aligned as though it were a
+    /// <para><b>§2023:13.18.57.4 GR2d</b>: a TYPE subject whose type describes a group "is aligned as though it were a
     /// level 1 item", and §2023:8.5.1.6.3 puts "a level 1 bit group … at the first bit of a byte" — the second conjunct
     /// (<see cref="DataItem.AlignedAsLevelOne"/>; kb/Work PB1569).</para>
     ///
-    /// <para>⛔ <b>A DYNAMIC-CAPACITY TABLE SHARES NO BYTE, NEITHER WAY (kb/Work PB2818).</b> §2023:8.5.1.9.1 3): "table data
+    /// <para>⛔ <b>A DYNAMIC-CAPACITY TABLE SHARES NO BYTE, NEITHER WAY (kb/Work PB2818).</b> §2023:8.5.1.9.1 SR3: "table data
     /// items are not required to be contiguous in physical memory. The size, location, and time of physical allocation
     /// of a dynamic-capacity table are implementor-defined", so its occurrences are out-of-line storage that cannot
     /// continue the bit position of the item before it, and the item after it cannot continue theirs. This
@@ -81,7 +81,7 @@ internal static class BitLayout
     /// alignment of the first item within that group, when the first item is a bit data item, are at the same bit
     /// position in storage" — so a first bit child begins wherever the group begins (mid-byte for a bit group that
     /// shares its predecessor's byte, kb/Work PB3158), unless it is ALIGNED (§2023:13.18.1.4 GR1), a group-typed TYPE
-    /// subject (§2023:13.18.57.4 GR2 d)) or a dynamic-capacity table (§2023:8.5.1.9.1 3)).
+    /// subject (§2023:13.18.57.4 GR2d) or a dynamic-capacity table (§2023:8.5.1.9.1 SR3).
     /// <para>⛔ The same sentence binds the OTHER direction (kb/Work PB3167): a bit group whose first item begins on a
     /// byte boundary begins on that boundary too, so a group keeps its position only when its first item does. Asking
     /// it of the subject alone put <c>05 BA PIC 1(2) USAGE BIT. 05 SUB GROUP-USAGE BIT. 10 TA PIC 1(5) USAGE BIT
@@ -93,7 +93,7 @@ internal static class BitLayout
     public static bool KeepsPosition(DataItem c) =>
         !c.IsDynamicTable                                       // §2023:8.5.1.9.1 — a dynamic-capacity table is out of line
         && !c.IsAligned                                         // §2023:13.18.1.4 GR1 — an ALIGNED subject never shares
-        && !c.AlignedAsLevelOne                                 // §2023:13.18.57.4 GR2 d) — nor does a group-typed subject
+        && !c.AlignedAsLevelOne                                 // §2023:13.18.57.4 GR2d — nor does a group-typed subject
         && IsBitItem(c)
         && (c.IsElementary || c.Children.Count == 0 || KeepsPosition(c.Children[0]));   // §2023:8.5.1.6.3 — a group begins where its first item does
 
@@ -117,7 +117,7 @@ internal static class BitLayout
     /// <para>⛔ A run CONTINUES only where <see cref="SharesByteWith"/> says the member shares its predecessor's
     /// byte — the same predicate the extent and offset walks read. The run's image packs its members' carriers
     /// back to back, so a member the placement walks start on a fresh byte (an ALIGNED one, §2023:13.18.1.4 GR1; a
-    /// group-typed TYPE subject, §2023:13.18.57.4 GR2 d)) must LEAD a new run: continuing the run on a same-level test
+    /// group-typed TYPE subject, §2023:13.18.57.4 GR2d) must LEAD a new run: continuing the run on a same-level test
     /// alone packed <c>05 F PIC 1 USAGE BIT. 05 G PIC 1 USAGE BIT ALIGNED.</c> into ONE byte while
     /// <c>FUNCTION BYTE-LENGTH</c> — the extent walk — counted two (kb/Work PB1569's sibling sweep).</para></summary>
     public static BitRunMap RunsOf(IEnumerable<DataItem> siblings)
@@ -169,11 +169,11 @@ internal static class BitLayout
     /// <see cref="DataItem.AsIfPic"/> reports as §2023:13.18.29.4 GR1b's <c>m</c>), and one spelling means the
     /// per-occurrence extent used as a WIDTH (the Tier-B bit window, kb/Work PB203) and the one used as a STRIDE
     /// (a subscripted bit member) cannot drift apart.</para></summary>
-    public static int RunBits(DataItem m) => RunBitsAt(m, PhaseOf(m));
+    public static int RunBits(DataItem m) => RecordLayout.ItemSize(RunBitsAt(m, PhaseOf(m)));
 
     /// <summary><see cref="RunBits"/> for an item whose first bit lies <paramref name="phase"/> bits into a byte of the
     /// record (see <see cref="PhaseOf"/>) — the form <see cref="Walk"/> reads, which already knows where it is.</summary>
-    private static int RunBitsAt(DataItem m, int phase) =>
+    private static long RunBitsAt(DataItem m, int phase) =>
         m.IsDynamicTable ? RoundUpToByte(WidthBitsAt(m, phase))
         : m.Occurs is not { } n || n <= 1 ? WidthBitsAt(m, phase)
         : TableBitsAt(m, n, phase);
@@ -188,10 +188,17 @@ internal static class BitLayout
     /// written out THREE times — here, in <c>FileModel.MinExtent</c> and in
     /// <c>SequentialIoEmitter.OdoRecordExceedsMaximum</c> — and the OCCURS DEPENDING LENGTH of a bit group needs it
     /// as a fourth, so it is one method now (kb/Work PB3156).</para></summary>
-    public static int TableBits(DataItem table, int occurrences) => TableBitsAt(table, occurrences, PhaseOf(table));
+    /// <para>⛔ An ITEM's size, so narrowed by <see cref="RecordLayout.ItemSize"/>: <paramref name="occurrences"/> is a count the table
+    /// can hold (at most its maximum). A count past it — a search for the largest count a record length admits — is no item's
+    /// size and asks <see cref="TableBitsAtCount"/>, which stays in 64 bits (kb/Work PB5695 review R2-2).</para>
+    public static int TableBits(DataItem table, int occurrences) => RecordLayout.ItemSize(TableBitsAt(table, occurrences, PhaseOf(table)));
 
-    private static int TableBitsAt(DataItem table, int occurrences, int phase) =>
-        occurrences <= 0 ? 0 : StrideBitsAt(table, phase) * (occurrences - 1) + WidthBitsAt(table, phase);
+    /// <summary><see cref="TableBits"/> at ANY count, a hypothetical one included, in 64 bits and never narrowed: the extent the
+    /// table would have at <paramref name="count"/> occurrences (kb/Work PB5695 review R2-2).</summary>
+    public static long TableBitsAtCount(DataItem table, long count) => TableBitsAt(table, count, PhaseOf(table));
+
+    private static long TableBitsAt(DataItem table, long occurrences, int phase) =>
+        occurrences <= 0 ? 0 : RecordLayout.Plus(RecordLayout.Product(StrideBitsAt(table, phase), occurrences - 1), WidthBitsAt(table, phase));
 
     /// <summary>The filler bits that pad the LAST occurrence of <paramref name="table"/> to its
     /// <see cref="StrideBits"/> and are not part of its <see cref="TableBits"/> extent: zero unless the table's
@@ -205,12 +212,12 @@ internal static class BitLayout
     /// byte). The ONE spelling, read by the physical-field walk (<c>PhysicalModel</c>: the run leader's slice width)
     /// and the §2023:8.5.1.12 atom builder (<c>VariableLengthCompatibility</c>: the run's place in the group's byte
     /// accounting), so the carrier and the atoms that position things inside it cannot disagree (kb/Work PB2691).</summary>
-    public static int RunCharacters(IReadOnlyList<DataItem> run)
-    {
-        int bits = 0;
-        foreach (var m in run) bits += RunBits(m);
-        return Characters(bits);
-    }
+    public static int RunCharacters(IReadOnlyList<DataItem> run) => Characters(RunBitsOf(run));
+
+    /// <summary>The bits a §2023:8.5.1.6.3 run's members occupy, back to back (<see cref="RunBits"/> summed through the one size
+    /// computation, kb/Work PB5695): what the run's carrier packs before its tail filler.</summary>
+    public static int RunBitsOf(IEnumerable<DataItem> run) =>
+        RecordLayout.ItemSize(run.Aggregate(0L, (bits, m) => RecordLayout.Plus(bits, RunBitsAt(m, PhaseOf(m)))));
 
     /// <summary>The stem of a stored implicit filler's CLR field name (<see cref="BitFiller.ClrName"/>): an
     /// emitter-fixed stem and a serial, never a COBOL word, so no user word can meet it
@@ -237,7 +244,7 @@ internal static class BitLayout
     ///     maximum extent, which no occurrence owns, and a receiving store moves it with the characters it lies in at every
     ///     count (<c>OdoTail.KeepUnused</c>). At a smaller count the bits that complete the current extent's last character
     ///     are NOT filler: §2023:8.5.1.6.3 puts the filler after "the last data item in a record", the table at its maximum, so
-    ///     those bits are the first unused occurrence's, which §2023:13.18.38.4 7) calls undefined (docs/CONFORMANCE.md USAGE BIT,
+    ///     those bits are the first unused occurrence's, which §2023:13.18.38.4 GR7) calls undefined (docs/CONFORMANCE.md USAGE BIT,
     ///     kb/Work PB3598).</item>
     ///   <item><see cref="BitFillerKind.TablePad"/> — the positions §2023:13.18.1.4 GR2 puts BETWEEN the occurrences of an
     ///     ALIGNED table, or of a table whose elements hold an ALIGNED member (<see cref="StrideBits"/> &gt;
@@ -298,10 +305,9 @@ internal static class BitLayout
             // The padding between the occurrences of a strided table (§2023:13.18.1.4 GR2).
             if (HasTablePad(c))
                 found.Add(new(BitFillerKind.TablePad, c, at + WidthBits(c), WidthBits(c),
-                    (c.Occurs!.Value - 1) * (StrideBits(c) - WidthBits(c))));
+                    RecordLayout.ItemSize(RecordLayout.Product(RecordLayout.Occurrences(c) - 1, StrideBits(c) - WidthBits(c)))));
             if (runs.RunLedBy(c) is not { } run) continue;
-            int runBits = 0;
-            foreach (var m in run) runBits += RunBits(m);
+            int runBits = RunBitsOf(run);
             int tail;
             if (bitOwner)
             {
@@ -312,7 +318,7 @@ internal static class BitLayout
                 int next = last + 1;
                 while (next < children.Count && children[next].RedefinesTargetName is not null) next++;
                 if (next >= children.Count) continue;
-                int end = starts![last] + RunBitsAt(children[last], (phase + starts[last]) % BitsPerCharacter);
+                int end = RecordLayout.ItemSize(starts![last] + RunBitsAt(children[last], (phase + starts[last]) % BitsPerCharacter));
                 tail = starts[next] - end;
             }
             else tail = RoundUpToByte(runBits) - runBits;
@@ -324,7 +330,7 @@ internal static class BitLayout
     /// <summary>⛔ THE IMPLICIT FILLER OF A GROUP A TIER-B CLASS STORES, AS THE ELEMENTARY BIT ITEMS IT IS (ISO §2023:8.5.1.6.3,
     /// kb/Work PB3564 review R2-1, PB3597). In a REDEFINES area, an EXTERNAL or BASED record or a LINKAGE area the group's bits,
     /// filler included, are bytes of the class's string backing, so <see cref="FillersOf"/> has no field for them; a
-    /// statement that treats the filler as the items §2023:8.5.1.6.3 says it is (INITIALIZE ... WITH FILLER, §2023:14.9.20.4 5) a) 2.)
+    /// statement that treats the filler as the items §2023:8.5.1.6.3 says it is (INITIALIZE ... WITH FILLER, §2023:14.9.20.4 GR5a.2)
     /// addresses it as a window of the backing (<see cref="BitFiller.GapItem"/>). A run's tail is one item; the pad between
     /// the occurrences of a strided table is one item per gap (n - 1 of them: each is its own item in the standard), listed
     /// as the FIRST gap and the count, so a statement walks them with the table's own occurrence displacement (one loop at
@@ -344,7 +350,7 @@ internal static class BitLayout
 
     /// <summary>Whether <paramref name="table"/> has stored padding BETWEEN its occurrences (§2023:13.18.1.4 GR2): more than one
     /// occurrence, each padded to a stride wider than its width. THE one predicate of the TablePad list entry, so the list
-    /// (<see cref="FillersOf"/>) and every composer that asks whether a table is strided (<c>GroupImageCodec.BitCarrierOf</c>)
+    /// (<see cref="FillersOf"/>) and every composer that asks whether a table is strided (<c>BitImageCodec.BitCarrierOf</c>)
     /// agree: a one-occurrence table has no gap to store, whatever its stride (kb/Work PB3564 review R1-1).</summary>
     public static bool HasTablePad(DataItem table) =>
         table.Occurs is > 1 && StrideBits(table) > WidthBits(table);
@@ -376,13 +382,7 @@ internal static class BitLayout
     public static int BitsBeforeInRun(DataItem item)
     {
         if (item.Parent is not { } parent || RunsOf(parent.Children).RunOf(item) is not { } run) return 0;
-        int bits = 0;
-        foreach (var m in run)
-        {
-            if (ReferenceEquals(m, item)) return bits;
-            bits += RunBits(m);
-        }
-        return 0;
+        return run.Any(m => ReferenceEquals(m, item)) ? RunBitsOf(run.TakeWhile(m => !ReferenceEquals(m, item))) : 0;
     }
 
     /// <summary>True when every member of a §2023:8.5.1.6.3 run spans a whole number of bytes per occurrence, so no two
@@ -402,11 +402,11 @@ internal static class BitLayout
     /// out by the same rules (§2023:8.5.1.6.3 applies "within that group" at every level).
     /// <para>⛔ This is a WIDTH, not a STRIDE. For an ALIGNED multiple-occurrence item the two differ — use
     /// <see cref="StrideBits"/> wherever the number multiplies a subscript.</para></summary>
-    public static int WidthBits(DataItem item) => WidthBitsAt(item, PhaseOf(item));
+    public static int WidthBits(DataItem item) => RecordLayout.ItemSize(WidthBitsAt(item, PhaseOf(item)));
 
-    private static int WidthBitsAt(DataItem item, int phase) =>
+    private static long WidthBitsAt(DataItem item, int phase) =>
         IsBitLeaf(item) ? item.Pic!.Length
-        : item.IsElementary ? item.ElementaryByteWidth * BitsPerCharacter
+        : item.IsElementary ? RecordLayout.Product(item.ElementaryByteWidth, BitsPerCharacter)
         : ExtentBitsAt(item, phase);
 
     /// <summary>
@@ -418,13 +418,13 @@ internal static class BitLayout
     /// (GR1), and the stride is the per-occurrence width rounded up to a byte.
     ///
     /// <para>⛔ <b>That includes an ALIGNED MEMBER of a table element</b> (kb/Work PB3167): an item subordinate to an
-    /// OCCURS entry has an occurrence per occurrence of the entry (§2023:13.18.63.4 9) speaks of "every occurrence" of
+    /// OCCURS entry has an occurrence per occurrence of the entry (§2023:13.18.63.4 GR9) speaks of "every occurrence" of
     /// such an item), so GR2 binds it too. A bit group <c>SUB OCCURS 3</c> holding <c>SA PIC 1. TA PIC 1(5) ALIGNED</c>
     /// that begins at bit 2 is 11 bits (SA 2, filler 3-7, TA 8-12); a stride of 11 started the second occurrence at
     /// bit 13 and its TA at bit 19, inside a byte. A whole-byte stride (16) starts every occurrence at the phase of the
     /// first, so every occurrence's TA is on a byte and every occurrence has the one length of "the subject of the
-    /// entry" (§2023:13.18.38.4 7)). The filler that pads an occurrence to the stride lies between occurrences, like the
-    /// implicit FILLER §2023:13.18.55.4 8) b) generates "for each occurrence" of a synchronized table — the DETERMINATION
+    /// entry" (§2023:13.18.38.4 GR7). The filler that pads an occurrence to the stride lies between occurrences, like the
+    /// implicit FILLER §2023:13.18.55.4 GR8b generates "for each occurrence" of a synchronized table — the DETERMINATION
     /// recorded in <c>docs/CONFORMANCE.md</c> (USAGE BIT).</para>
     ///
     /// <para>Because the two coincide for every item with no such member, converting a call site from
@@ -438,24 +438,24 @@ internal static class BitLayout
     /// occurrence. <see cref="RunBits"/> therefore counts <c>stride × (n−1) + width</c>, not <c>stride × n</c>;
     /// the group's own tail filler is rule 4's round-up, applied once by <see cref="ExtentBits"/>.</para>
     /// </summary>
-    public static int StrideBits(DataItem item) => StrideBitsAt(item, PhaseOf(item));
+    public static int StrideBits(DataItem item) => RecordLayout.ItemSize(StrideBitsAt(item, PhaseOf(item)));
 
-    private static int StrideBitsAt(DataItem item, int phase) =>
+    private static long StrideBitsAt(DataItem item, int phase) =>
         HoldsByteStart(item) ? RoundUpToByte(WidthBitsAt(item, phase)) : WidthBitsAt(item, phase);
 
     /// <summary>True when WHERE IN A BYTE an occurrence of <paramref name="item"/> begins changes its layout: the item,
     /// or a member of it at any depth, is placed at "the first bit position of the first available byte"
-    /// (§2023:8.5.1.6.3): an ALIGNED subject (§2023:13.18.1.4 GR1), a group-typed TYPE subject (§2023:13.18.57.4 GR2 d)), a group
+    /// (§2023:8.5.1.6.3): an ALIGNED subject (§2023:13.18.1.4 GR1), a group-typed TYPE subject (§2023:13.18.57.4 GR2d), a group
     /// whose first item is one (<see cref="KeepsPosition"/>), or a member that does not share its predecessor's byte.
     /// Such an occurrence is a whole number of bytes from its first bit to the same bit of the next one
     /// (<see cref="StrideBits"/>), so every occurrence begins at the same phase as the first and lays out as the first
     /// does (kb/Work PB3167). An item with no such member is packed bit by bit wherever it begins, so its stride is its
     /// width. A non-bit item answers false: its width is already a whole number of bytes. A dynamic-capacity table's
-    /// own flag is not asked: it places the table against its NEIGHBOURS (§2023:8.5.1.9.1 3)), not one occurrence against
+    /// own flag is not asked: it places the table against its NEIGHBOURS (§2023:8.5.1.9.1 SR3), not one occurrence against
     /// the next.</summary>
     private static bool HoldsByteStart(DataItem item)
     {
-        if (item.IsAligned || item.AlignedAsLevelOne) return true;   // §2023:13.18.1.4 GR1 / GR2; §2023:13.18.57.4 GR2 d)
+        if (item.IsAligned || item.AlignedAsLevelOne) return true;   // §2023:13.18.1.4 GR1 / GR2; §2023:13.18.57.4 GR2d
         if (!IsBitItem(item) || item.IsElementary) return false;
         DataItem? prev = null;
         foreach (var c in item.Children)
@@ -485,22 +485,26 @@ internal static class BitLayout
     ///         of bits to fill an integral number of characters." §2023:13.18.29.4 GR3 makes every group without a
     ///         GROUP-USAGE clause an alphanumeric group item, so this fires for all of them.</item>
     /// </list>
-    /// <para>⚠ Every filler bit counted above is REQUIRED to be counted by <b>§2023:15.50.4 r5</b> ("the returned
+    /// <para>⚠ Every filler bit counted above is REQUIRED to be counted by <b>§2023:15.50.4 RV5</b> ("the returned
     /// length shall include the number of implicit FILLER positions"). It is counted by construction — the cursor
     /// advances through filler rather than skipping it.</para>
     /// <para>⚠ The NOTE under the trailing-filler rule excludes "the end of a record that is entirely a bit group,
     /// the end of a level 77 item, or the end of a level 1 elementary item" — which is why an ELEMENTARY bit item
     /// never comes through here and keeps its exact bit count (see <see cref="WidthBits"/>).</para>
     /// </summary>
-    public static int ExtentBits(DataItem group) => ExtentBitsAt(group, PhaseOf(group));
+    public static int ExtentBits(DataItem group) => RecordLayout.ItemSize(ExtentBitsAt(group, PhaseOf(group)));
 
-    private static int ExtentBitsAt(DataItem group, int phase)
+    /// <summary><see cref="ExtentBits"/> in 64 bits, the form the size computation reads (<see cref="RecordLayout.ExactImageWidth"/>), so a
+    /// bit group past the limit is measured, never wrapped (kb/Work PB5695).</summary>
+    public static long ExactExtentBits(DataItem group) => ExtentBitsAt(group, PhaseOf(group));
+
+    private static long ExtentBitsAt(DataItem group, int phase)
     {
-        int cursor = Walk(group, phase, null);
+        long cursor = Walk(group, phase, null);
         // Rule 4 — the trailing filler: stated for "a record that is an alphanumeric group or strongly-typed group
         // item" (§2023:13.18.29.4 GR3 makes every group WITHOUT a GROUP-USAGE clause alphanumeric), and its NOTE excludes
         // "the end of a record that is entirely a bit group" — so a GROUP-USAGE BIT group (D20/PB79) keeps its EXACT
-        // bit extent (its PICTURE 1(m) length, §2023:15.50.4 r1); its character OCCUPANCY is still Characters(extent).
+        // bit extent (its PICTURE 1(m) length, §2023:15.50.4 RV1); its character OCCUPANCY is still Characters(extent).
         return group.GroupUsage is GroupUsage.Bit ? cursor : RoundUpToByte(cursor);
     }
 
@@ -542,17 +546,21 @@ internal static class BitLayout
             if (prev is null) return PhaseOf(parent);                                           // begins where its group does
         }
         int parentPhase = PhaseOf(parent);
-        var starts = new int[siblings.Count];
+        var starts = new long[siblings.Count];
         Walk(parent, parentPhase, starts);
-        return starts[at] < 0 ? 0 : (parentPhase + starts[at]) % BitsPerCharacter;
+        return starts[at] < 0 ? 0 : (int)((parentPhase + starts[at]) % BitsPerCharacter);
     }
 
     /// <summary>The start-bit offset of DIRECT child <paramref name="child"/> within <paramref name="group"/>,
     /// by the same four placement rules as <see cref="ExtentBits"/> — one walk, one law (kb/Work PB132;
     /// §2023:14.9.4.3 SR6/SR8 ask whether a BY REFERENCE bit argument "is aligned on a byte boundary"). A
-    /// redefining child overlays its target (§2023:13.18.44), so its offset IS the target's — resolved here by
-    /// name. Returns -1 when the child is not found (an unmodelled overlay chain — callers must not reject
-    /// on -1).</summary>
+    /// redefining child overlays its target (§2023:13.18.44.4 GR1), so its offset IS the target's: the one
+    /// <see cref="DataItem.RedefinesTarget"/> the LinkRedefinitions pass set, never the written data-name-2 matched again
+    /// here (DESIGN-listing.md section 6.7.1), so the link runs before any pass that measures an item. Returns -1 when the
+    /// child is not <paramref name="group"/>'s, and for a redefiner whose overlay chain does not reach a non-redefining
+    /// sibling: one read before the LinkRedefinitions pass linked it (no pass measures that early; the pass reports and clears
+    /// a clause whose data-name-2 it finds nowhere, so after it no redefiner is unlinked) or a chain longer than the walk
+    /// follows. Callers must not reject on -1.</summary>
     public static int StartBitWithin(DataItem group, DataItem child)
     {
         var children = group.Children;
@@ -568,9 +576,9 @@ internal static class BitLayout
     /// offset to each — it must not run a cursor of its own (kb/Work PB1572).</summary>
     public static int[] ChildStarts(DataItem group)
     {
-        var starts = new int[group.Children.Count];
+        var starts = new long[group.Children.Count];
         Walk(group, PhaseOf(group), starts);
-        return starts;
+        return [.. starts.Select(s => s < 0 ? -1 : RecordLayout.ItemSize(s))];
     }
 
     /// <summary>
@@ -588,10 +596,10 @@ internal static class BitLayout
     /// <para>When <paramref name="starts"/> is non-null it receives each child's start bit relative to the group;
     /// a child that REDEFINES a sibling takes its target's start, or -1 when the target is not among the siblings.
     /// Returns the cursor after the last non-redefining child, before rule 4's trailing filler.</para></summary>
-    private static int Walk(DataItem group, int phase, int[]? starts)
+    private static long Walk(DataItem group, int phase, long[]? starts)
     {
         var children = group.Children;
-        int cursor = phase;   // counted from a byte of the RECORD (PhaseOf), so RoundUpToByte is the record's byte boundary
+        long cursor = phase;   // counted from a byte of the RECORD (PhaseOf), so RoundUpToByte is the record's byte boundary
         DataItem? prev = null;
         for (int i = 0; i < children.Count; i++)
         {
@@ -601,7 +609,7 @@ internal static class BitLayout
             // Rule 1 vs 2 (and §2023:13.18.1.4 GR1) — ONE predicate.
             if (!Continues(prev, c)) cursor = RoundUpToByte(cursor);   // rules 2 and 3 — same advance, different reasons
             if (starts is not null) starts[i] = cursor - phase;
-            cursor += RunBitsAt(c, cursor % BitsPerCharacter);   // width, or the whole-byte stride × (n−1) + width (GR2)
+            cursor = RecordLayout.Plus(cursor, RunBitsAt(c, (int)(cursor % BitsPerCharacter)));   // width, or the whole-byte stride × (n−1) + width (GR2)
             prev = c;
         }
         if (starts is null) return cursor - phase;
@@ -610,11 +618,13 @@ internal static class BitLayout
         for (int i = 0; i < children.Count; i++)
         {
             if (children[i].RedefinesTargetName is null) continue;
-            int at = -1;
+            long at = -1;
             var c = children[i];
-            for (int hops = 0; hops < 64 && c.RedefinesTargetName is { } name; hops++)
+            for (int hops = 0; hops < 64 && c.RedefinesTargetName is not null; hops++)
             {
-                int t = IndexOfNamed(children, name);
+                // The target the LinkRedefinitions pass resolved (§2023:13.18.44.3 SR4: a preceding sibling), never the written name
+                // matched again here: the model reads the symbol the table resolved (DESIGN-listing.md section 6.7.1).
+                int t = c.RedefinesTarget is { } target ? IndexOf(children, target) : -1;
                 if (t < 0) break;
                 c = children[t];
                 if (c.RedefinesTargetName is null) at = starts[t];
@@ -624,18 +634,20 @@ internal static class BitLayout
         return cursor - phase;
     }
 
-    private static int IndexOfNamed(IReadOnlyList<DataItem> siblings, string name)
+    private static int IndexOf(IReadOnlyList<DataItem> siblings, DataItem sibling)
     {
         for (int i = 0; i < siblings.Count; i++)
-            if (CobolNames.Same(siblings[i].CobolName, name)) return i;
+            if (ReferenceEquals(siblings[i], sibling)) return i;
         return -1;
     }
 
     /// <summary>The next byte boundary at or after <paramref name="bits"/> — "the first bit position of the first
     /// available byte" (§2023:8.5.1.6.3), and equally the implicit-filler advance to a natural boundary. Already
     /// byte-aligned input is returned unchanged, so no phantom filler byte is generated.</summary>
-    public static int RoundUpToByte(int bits) =>
-        (bits + BitsPerCharacter - 1) / BitsPerCharacter * BitsPerCharacter;
+    public static int RoundUpToByte(int bits) => RecordLayout.ItemSize(RoundUpToByte((long)bits));
+
+    private static long RoundUpToByte(long bits) =>
+        bits == long.MaxValue ? bits : (bits + BitsPerCharacter - 1) / BitsPerCharacter * BitsPerCharacter;
 
     /// <summary>The bit offset of <paramref name="item"/> within <paramref name="ancestor"/> — the sum of each
     /// intervening level's <see cref="StartBitWithin"/> placement, so a DEEP descendant is located by the same four
@@ -654,16 +666,19 @@ internal static class BitLayout
             if (n?.Parent is not { } parent) return -1;
             int at = StartBitWithin(parent, n);
             if (at < 0) return -1;
-            off += at;
+            off = RecordLayout.Advance(off, at);
         }
         return off;
     }
 
     /// <summary>The character positions a bit extent occupies — the ceiling, which is also the shape
-    /// <b>§2023:15.50.4 r9</b> requires ("if argument-1 does not occupy an integral number of positions, the returned
+    /// <b>§2023:15.50.4 RV9</b> requires ("if argument-1 does not occupy an integral number of positions, the returned
     /// value is rounded to the next larger integer value"). With rule 4 above the extent is already integral for a
     /// group; the ceiling is what makes an ELEMENTARY bit item's character occupancy right.</summary>
-    public static int Characters(int bits) => (bits + BitsPerCharacter - 1) / BitsPerCharacter;
+    public static int Characters(int bits) => (int)Characters((long)bits);   // at most int.MaxValue / 8 + 1: always an int
+
+    /// <summary><see cref="Characters(int)"/> in 64 bits.</summary>
+    public static long Characters(long bits) => bits == long.MaxValue ? bits : (bits + BitsPerCharacter - 1) / BitsPerCharacter;
 }
 
 /// <summary>What kind of implicit filler a <see cref="BitFiller"/> is — see <see cref="BitLayout.FillersOf"/>.</summary>
@@ -688,7 +703,7 @@ internal sealed record BitFiller(BitFillerKind Kind, DataItem Subject, string Cl
     /// <summary>⛔ THE FILLER AS THE ELEMENTARY BIT DATA ITEM §2023:8.5.1.6.3 SAYS IT IS ("implicitly described as a filler
     /// elementary bit data item"): a nameless boolean item of <see cref="Bits"/> positions whose <see cref="DataItem.ClrName"/>
     /// is the filler's own hidden field (<see cref="ClrName"/>), so a statement that walks a group's elementary items
-    /// as receivers (INITIALIZE ... WITH FILLER, §2023:14.9.20.4 5) a) 2.) reaches it through the ordinary place cursor and the ordinary MOVE, with no
+    /// as receivers (INITIALIZE ... WITH FILLER, §2023:14.9.20.4 GR5a.2) reaches it through the ordinary place cursor and the ordinary MOVE, with no
     /// second storage law (kb/Work PB3564 review R1-4). It is in no <c>Children</c> list: the owner's layout is the
     /// <see cref="BitLayout.FillersOf"/> list's, never this item's.</summary>
     public DataItem Item => _item ??= new DataItem

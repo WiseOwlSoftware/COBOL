@@ -1,0 +1,74 @@
+{
+ "rule-id": "1985-GR-X.5.2.4-8",
+ "rule-digest": "720099307ec9",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
+  "sources": {
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+  },
+  "imported": {
+   "reader": "325c29ceac89dc04e5ecd4ac35db75ee661f9f42876e62607ab455a342bceadc",
+   "refuter": "74a408bd8c7feaba3808515e7dd7306034d364948c280d5de0cb06cd07824918"
+  }
+ },
+ "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-X.5.2.4-8",
+  "verdict": "CONFORMS",
+  "requirement": "Calling a program, exiting it (including an INITIAL program's exit, which is an implicit CANCEL) never closes, reopens or repositions a file of an EXTERNAL file connector.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+    "switches": "the edition stamped on the connector (Edition = edition) selects the I-O status vocabulary it reports; the sharing and keying logic (::EXT:: band, CloseDisplaced) is one arm for every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitFlowGlobalExit",
+    "switches": "EC-FLOW-GLOBAL-EXIT raise, emitted only where ec.EnabledHere is true (2002/2014); nothing at 85 or 2023",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep DialectLevel|Edition in ProgramClassEmitter.EmitProgramClass's CloseFiles loop (skips IsExternal at every edition) and FileRegistry.Register's ::EXT:: branch",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f02_06 covers a sequential read position across call and exit; not exercised: CANCEL and INITIAL exit, a describer that opens the file, relative and indexed positioning",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext1.cob",
+    "printed": "SUBOPEN opens EXTERNAL XF and exits: MAIN WRITE AFTER SUB OPEN 00; after CANCEL SUBOPEN: MAIN WRITE AFTER CANCEL 00; after INITIAL INITSUB exits: MAIN WRITE AFTER INITIAL EXIT 00; file reads S001 M001 M002 I001 N001 M003; relative and indexed positions continue across CALL and CANCEL (R001/R002/R003, 01AA/02BB/03CC)",
+    "expected": "the external file stays open and positioned through call, exit, CANCEL and INITIAL exit"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext8.cob",
+    "printed": "variable records written by main and SUBV through the external connector read back M1 / SUB2XX / M3",
+    "expected": "position and content unaffected by the call"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.2.4 GR8",
+    "check": "OK  §1985:X.5.2.4 GR8  the text is in GR8: \"does not alter the status or positioning of a file associated with any external file connector\""
+   }
+  ],
+  "notes": "CloseFiles is emitted only for files that are neither IsExternal nor SD, so CANCEL and the INITIAL return leave external connectors untouched; a re-registration by a fresh describer instance keeps the existing ::EXT:: connector."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.5.2.4-8",
+  "refutation": "UPHELD",
+  "classes": "e",
+  "evidence": "xmain-001 and xmainl-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/xmain-001): the EXTERNAL file was opened by a callee in another assembly. A CALL, an exit, and a CANCEL of that callee from the main left it open and positioned (MAIN WRITE2 00 after CANCEL; records S001 M001 S002 M002 in order). cite: OK §1985:X.5.2.4 GR8 \"does not alter the status or positioning of a file associated with any external file connector\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

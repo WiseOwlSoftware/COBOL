@@ -126,13 +126,13 @@ Packaging (runtimeconfig + runtime-dll deploy) is split out of the compile path 
 emitted assembly itself and the failed-emit cleanup of that partial output.
 
 **Output kind (DESIGN-external-repository §7.2, kb/Work PB2099):** a compilation group with a main program — its first
-top-level PROGRAM definition, `ProgramEmitter.MainUnit`, the one answer the entry wrapper's `Main` reads too — is
+top-level PROGRAM definition, `ModuleRegistrarEmitter.MainUnit`, the one answer the entry wrapper's `Main` reads too — is
 `OutputKind.ConsoleApplication` with a `runtimeconfig.json`; a group with none (functions, prototypes, classes only) is
 a LIBRARY: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no `runtimeconfig.json` (`AssemblyPackager.Package`'s
 `library`), reached through its host entries and, from a COBOL CALL, through the sibling probe's `EnsureRegistered()`.
 `BackendArtifact.Library` / `CompilerDriver.Result.Library` carry it, and `cobol --run` refuses a library.
 
-**Deterministic PE (kb/Work PB120, §2023:15.99.3 r3):** `RoslynBackend.Compile` sets `deterministic: true` — the COFF `TimeDateStamp` is a content hash and the MVID is content-derived, so the generated object code provides NO compilation date and time and §2023:15.99.3 r3's “if provided in … the generated object code” condition is not engaged (there is no listing facility either; the only compilation time a produced program carries is WHEN-COMPILED's own baked constant). Identical source + references → a byte-identical assembly (the module name embeds the output FILE name, so “identical” includes the output name). The WHEN-COMPILED stamp itself is COMPILATION-scoped, not process-scoped: `ProgramEmitter` captures it once per `EmitBound` through the injectable `IntrinsicBinder.CompileClock` seam and threads it via `EmitContext.WhenCompiledStamp`, so a container and its contained units bake the SAME constant (§2023:15.99.3 r2) while each successive compilation in a long-lived process gets its own.
+**Deterministic PE (kb/Work PB120, §2023:15.99.3 RV3):** `RoslynBackend.Compile` sets `deterministic: true` — the COFF `TimeDateStamp` is a content hash and the MVID is content-derived, so the generated object code provides NO compilation date and time and §2023:15.99.3 RV3's “if provided in … the generated object code” condition is not engaged (there is no listing facility either; the only compilation time a produced program carries is WHEN-COMPILED's own baked constant). Identical source + references → a byte-identical assembly (the module name embeds the output FILE name, so “identical” includes the output name). The WHEN-COMPILED stamp itself is COMPILATION-scoped, not process-scoped: `ProgramEmitter` captures it once per `EmitBound` through the injectable `IntrinsicBinder.CompileClock` seam and threads it via `EmitContext.WhenCompiledStamp`, so a container and its contained units bake the SAME constant (§2023:15.99.3 RV2) while each successive compilation in a long-lived process gets its own.
 
 ---
 
@@ -175,12 +175,11 @@ SyntaxFactory **nowhere**. Close the untyped-runtime-coupling smell with `Runtim
 ### 2.2 Decision B — `ICodeGenBackend`
 
 ```csharp
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// The one seam between the backend-neutral BoundCompilation and a target.
 public interface ICodeGenBackend
 {
-    BackendId Id { get; }                                   // Roslyn | Cil
     /// Render + build. NEVER binds — receives a fully-bound, desugared BoundCompilation.
     BackendArtifact Emit(BoundCompilation program, BackendOptions options);
 }
@@ -189,16 +188,19 @@ public enum BackendId { Roslyn, Cil }
 
 public sealed record BackendOptions(
     string OutputPath, string AssemblyName /* the output file's base name */, EditionInfo Edition,
-    bool EmitPdb = true, CompilationInputs? Inputs = null,
-    IReadOnlyList<string>? RepositoryReferences = null /* the external repository's assemblies the code names a type of */);
+    bool EmitPdb = true /* a portable PDB, one sequence point per COBOL statement (DESIGN-listing.md section 6.9) */,
+    CompilationInputs? Inputs = null,
+    IReadOnlyList<string>? RepositoryReferences = null /* the external repository's assemblies the code names a type of */,
+    string? DocumentRoot = null /* the directory the PDB names its documents relative to: the main source's */);
 
-/// One backend diagnostic; no Roslyn type crosses the seam (kb/Work PB4272, DESIGN-backend-abstraction §2.1).
-public sealed record BackendDiagnostic(string Code, DiagnosticSeverity Severity, string Message, SourceLocation? Location);
+/// A backend diagnostic is the front end's Diagnostic(Code, Severity, Message, SourceLocation? Location, Span): no Roslyn type
+/// crosses the seam (kb/Work PB4272, DESIGN-backend-abstraction §2.1), and one record serves every phase (DESIGN-listing.md
+/// section 6.3; the seam's former BackendDiagnostic, the same record without the span, was deleted by listing step 3).
 
 /// The result the driver consumes; backend-agnostic.
 public sealed record BackendArtifact(
     bool Success,
-    IReadOnlyList<BackendDiagnostic> Diagnostics,
+    IReadOnlyList<Diagnostic> Diagnostics,
     string? GeneratedSourcePath,               // .g.cs for Roslyn (always written); null for Cil
     string? AssemblyPath, IReadOnlyList<string> OutputFiles, bool Library);
 ```
@@ -259,7 +261,7 @@ See also DESIGN-data-model §2.3's Tier-B section: the window's "Read IS the ima
 `Place` loses `Read()/Write()`. It becomes a pure structural value the backend renders.
 
 ```csharp
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 public abstract record Place { public abstract DataItem Item { get; } public abstract PicInfo? Pic { get; } }
 
@@ -378,7 +380,7 @@ call is re-entrant), and `NumStatic/NumStaticExpr/StaticAdditive/StaticMul` are 
 |---|---|
 | `RoslynBackend` | `ICodeGenBackend` impl: drives `ProgramEmitter` per unit, packaging, `.g.cs` write |
 | `ProgramEmitter` | one program/class/interface unit → its C# type + `__Dispatch` + entry wrapper |
-| `DataEmitter` | DATA DIVISION facade in `CodeGen/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer` |
+| `DataEmitter` | DATA DIVISION facade in `CodeGen/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec` (with `BitImageCodec`)/`ImageInitializer`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer`/`FieldInitializer` |
 | `DispatchEmitter` | the PC dispatcher (`__Dispatch`, pc cases, ALTER fields) |
 | `StatementEmitter` | the `IBoundStatementVisitor<bool>` core + shared helpers |
 | per-verb emitters | `KeyedIoEmitter`, `SortEmitter`, `StringEmitter`, `InspectEmitter`, `ReportWriterEmitter`, `CallEmitter`, `OoEmitter`, … — real classes over `EmitContext`, invoked by `StatementEmitter` |
@@ -386,7 +388,7 @@ call is re-entrant), and `NumStatic/NumStaticExpr/StaticAdditive/StaticMul` are 
 | `ConditionRenderer` | `IBoundConditionVisitor<string>` |
 | `IntrinsicRenderer` | §15 FUNCTION dispatch — single channel |
 | `PlaceRenderer` | `Place`+`AccessSegment` → C# read/write |
-| `FigurativeConstants` | ONE figurative service (word/kind + PicCategory + collate → {runtime char, C# char literal, C# string literal}) — the string form is the SEED an ISO §2023:8.3.3.6.4 GR2 sizing repeats; it carries no width, because a figurative's width is the associated operand's and belongs to `CobolString.FigToWidth`/`CompareFig` at runtime (kb/Work PB297). It is also the ONE OPERAND CLASSIFIER (`Classify` → `FigurativeOperand{Kind, AllLiteral}`, kb/Work PB461): §2023:8.3.3.6.2's Formats 1–5, where the word `ALL` is OPTIONAL, versus Format 6 `ALL literal-1`, where it is required — in both the glued spelling `GetText()` produces and the spaced one. Every reader of a VALUE-clause / level-88 operand text asks it (the VALUE initializer, the group-VALUE slicer, the SET store, the condition test, the SR9 implied picture, the §2023:13.18.63.3 class validator, and — since kb/Work PB933 — `InitializeBinder.InitializeValueOperand`, the §2023:14.9.20.4 GR6a3 sender, whose private word map sent `NULL` to a pointer-class `'N'` where the shared one sends it to `'L'`); the five private ALL-strips that preceded it each recognized a different subset of the spellings, so the store and the test of ONE condition-name disagreed |
+| `FigurativeConstants` | ONE figurative service (word/kind + PicCategory + collate → {runtime char, C# char literal, C# string literal}) — the string form is the SEED an ISO §2023:8.3.3.6.4 GR2 sizing repeats; it carries no width, because a figurative's width is the associated operand's and belongs to `CobolString.FigToWidth`/`CompareFig` at runtime (kb/Work PB297). It is also the ONE OPERAND CLASSIFIER (`Classify` → `FigurativeOperand{Kind, AllLiteral}`, kb/Work PB461): §2023:8.3.3.6.2's Formats 1–5, where the word `ALL` is OPTIONAL, versus Format 6 `ALL literal-1`, where it is required — in both the glued spelling `GetText()` produces and the spaced one. Every reader of a VALUE-clause / level-88 operand text asks it (the VALUE initializer, the group-VALUE slicer, the SET store, the condition test, the SR9 implied picture, the §2023:13.18.63.3 class validator, and — since kb/Work PB933 — `InitializeBinder.InitializeValueOperand`, the §2023:14.9.20.4 GR6a.3 sender, whose private word map sent `NULL` to a pointer-class `'N'` where the shared one sends it to `'L'`); the five private ALL-strips that preceded it each recognized a different subset of the spellings, so the store and the test of ONE condition-name disagreed |
 | `RuntimeApi` | typed façade over the runtime API (§3) |
 | `NameAllocator` | C#-identifier generation (SSOT §2 — already planned) |
 | `GroupAtomTable` | the ONE place an ISO §2023:8.5.1.12 atom array enters emitted C# (kb/Work PB2690): one per run unit, on `EmitContext.Atoms`; each distinct array is a `static readonly` field of the module's `__GroupAtoms` class, every use names the field, and the runtime caches its pair plans on the arrays' references |
@@ -485,8 +487,10 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `CodeGen/` root) +
   `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState`/
   `CallUnitState` typed state model (`EmitterState.cs`). `FieldEmitter` is split five ways — the physical-field
-  model is a distinct 5th concern (`DataDivision/PhysicalModel`); the five are mutually recursive by design, wired
-  by the `DataEmitter` facade. `ProgramEmitter` owns run-unit orchestration + the LIVE `Current` root and re-creates
+  model is a distinct 5th concern (`DataDivision/PhysicalModel`), a DECLARATION-ONLY layout since kb/Work PB6279: a
+  field's initializer is `FieldInitializer`'s (asked where the field is written), so the layout sits below the VALUE
+  recipe (`ValueInitializer`), the image initializer, the group-area slicer and `FieldInitializer`, and the `DataEmitter`
+  facade constructs them in dependency order with no property-wired back-edge. `ProgramEmitter` owns run-unit orchestration + the LIVE `Current` root and re-creates
   it per unit switch (`BeginUnit`); `DispatchEmitter`; `StatementEmitter` (the `IBoundStatementVisitor<bool>`); the
   `UnitEmitters` PER-UNIT composition root constructs all collaborators in acyclic ctor order and property-wires the
   cyclic edges (verbs↔Statements↔Ec, KeyedIo↔SeqIo). Emission reads ZERO bind-host session state — `OoEmitter` takes

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -305,7 +305,8 @@ public sealed class UsageInheritanceDriftTests
     [InlineData("ExpandSameAsEntry")]
     public void TheDescriptionCopies_AskTheEntry_NotTheCompletedForm(string method)
     {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"));
+        // The three copies are the TYPE and SAME AS composition's (TypeExpansion, kb/Work PB6468).
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "TypeExpansion.cs"));
         var start = Regex.Match(text, $@"^    (?:private|internal) (?:bool|void) {method}\(", RegexOptions.Multiline);
         Assert.True(start.Success, $"{method} not found — the pin measured nothing");
         var end = Regex.Match(text[start.Index..], @"^    \}\s*$", RegexOptions.Multiline);

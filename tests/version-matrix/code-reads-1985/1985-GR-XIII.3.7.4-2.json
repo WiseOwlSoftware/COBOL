@@ -1,0 +1,61 @@
+{
+ "rule-id": "1985-GR-XIII.3.7.4-2",
+ "rule-digest": "dc906c521dbc",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-234",
+  "sources": {
+   "reader": "5e0b08c073caf5306a862a48971856ff2aa3fc72e06e7a1e3f13151f9242b82e",
+   "refuter": "dd1503825093059e4b10a3dc6d1f6906a81d04e32f50a044286696e8cc2c78e9"
+  },
+  "imported": {
+   "reader": "7f9bc900d07c872b1db16b2b90975d05b452a64959ad4913d3490a9d00701681",
+   "refuter": "53990ff9beaa044f7c7ef77495d01817df2e7a98b5774c35d1c37d18740e3a7f"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.3.7.4-2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 the first GENERATE for a report saves every control data item's value; each later GENERATE (detail or summary form) tests every control item for a change, and a change causes a control break at the highest (most major) level whose item changed; FINAL never breaks mid-report.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SaveCurrentRestorePriors; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+  "edition-consulted": [],
+  "edition-search": "GenerateCore's save (foreach c.Prior = c.Get() at the first GENERATE) and DetectBreakLevel (major to minor, first change wins, FINAL skipped) consult no edition; grep of ReportWriter.cs for DialectBehaviors/Edition shows no site on the save/test path; the emitter's AddControl arms switch on the item's usage, not the edition.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf35_01 exercises breaks; the save at the first GENERATE (not INITIATE) and the highest-level choice when two levels change at once are exercised by my probe",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/p4ctl.cob",
+    "printed": "KA changed X->Y between INITIATE and the first GENERATE: no break; KB -> C: CF-KB only (priors KA=Y KB=A); KA Z and KB D together: CF-KB then CF-KA (one break at KA, priors Y/C); TERMINATE CF-KB, CF-KA, CF-FINAL",
+    "expected": "GR2: save at the first GENERATE; the break is associated with the highest level noted; footings minor to major (§1985:XIII.4.3.4 GR6a)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.7.4 GR2",
+    "check": "OK  §1985:XIII.3.7.4 GR2  the text is in GR2"
+   },
+   {
+    "cite": "§1985:XIII.4.3.4 GR3",
+    "check": "OK  §1985:XIII.4.3.4 GR3  the text is in GR3"
+   }
+  ],
+  "notes": "The priors are replaced only at a break (GenerateCore), which is §1985:XIII.4.3.4 GR3's 'until a control break is detected ... utilizes this set of control values'; the probe's CF-KB at the KB break shows the first-GENERATE prior A although KB held B (collating-equal) at the previous GENERATE, consistent with that rule.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.3.7.4-2",
+  "refutation": "UPHELD",
+  "classes": "c,d",
+  "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/r4ctl.cob (run r4ctl-002). The summary form GENERATE R1 tests the control items just as GENERATE D1 does: A3 breaks at KE, and A4 breaks at KN (the highest level) with CF-KE and then CF-KN. The CF sees the prior set saved at the last break (§1985:XIII.4.3.4 GR3), which is consistent with how GR2 saves and tests. After TERMINATE and a re-INITIATE with KS changed 2->5, the first GENERATE makes no break. That is the per-INITIATE reading of 'chronologically first GENERATE', and it is the one §1985:XIII.4.3.4 GR5 needs, since RH, PH and CH print again at that GENERATE. cite.py: `OK  §1985:XIII.4.3.4 GR3  ... the text is in GR3`; `OK  §1985:XIII.4.3.4 GR5  ... the text is in GR5`.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

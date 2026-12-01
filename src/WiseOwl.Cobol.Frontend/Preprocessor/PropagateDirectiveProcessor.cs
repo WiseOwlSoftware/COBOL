@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -23,48 +22,28 @@ public sealed record PropagateEvent(int Line, bool On);
 /// compilation group; the default is <c>PROPAGATE OFF</c> (GR4). This stage COLLECTS the ON/OFF toggles into a
 /// <see cref="DirectiveTimeline{T}"/> (the PUSH/POP history of §2023:7.3.20 / §2023:7.3.22 replayed over them, like every other
 /// line-scoped directive) and blanks each line, line-count preserving (the <c>&gt;&gt;TURN</c> H3 discipline). The
-/// binder folds the timeline per source element (<c>PropagateState</c>) and the emitter applies §2023:14.6.13.1.3 6) and
+/// binder folds the timeline per source element (<c>PropagateState</c>) and the emitter applies §2023:14.6.13.1.3 GR6 and
 /// §2023:14.6.13.1.5's EXIT/GOBACK item 3 where the element's fatal default is decided (kb/Work PB1119).
 /// <para><b>§2023:7.3.21.3 SR1 (the directive shall not be specified WITHIN a compilation unit) is judged by the ONE
 /// placement pass</b> — the <c>propagate-directive-2002</c> row's <c>directivePlacement</c> data,
 /// <c>DirectivePlacementPass</c> (COBOL2652, kb/Work PB1378) — not here: this pre-parse, line-based stage has no
 /// compilation-unit-boundary model. For legal source the fold at an element's first line is also the state at its
 /// containing compilation unit's first line, because no directive may intervene.</para>
-/// <para>Its INTRODUCTION edition is PROVISIONAL COBOL-2002 (the roadmap decision-1 policy, as for TYPEDEF / the FLOAT
-/// trio): §2023:7.3.21 is live in the 2023 spec — Annex E lists no removal — and it belongs to the 2002-era EC /
-/// compiler-directive facility (the same era as <c>&gt;&gt;TURN</c>, gated at 2002).</para>
+/// <para>Its INTRODUCTION edition is COBOL-2002, QUOTED from the edition texts (kb/Work PB3965): §2002:7.2.17.2 SR1
+/// "A PROPAGATE directive shall not be specified within a compilation unit" is the 2002 directive, COBOL-85 has no
+/// compiler directives (§1985:IV.6.4.2.2.1), and §2002:F.2 lists the facility (its item 29: "to cause propagation
+/// of an exception condition to an activating runtime element"); §2023:7.3.21 keeps it.</para>
 /// </summary>
 public static class PropagateDirectiveProcessor
 {
-    /// <summary>Process <paramref name="text"/>: collect the toggle events and blank the directive lines.
+    /// <summary>Process <paramref name="lines"/>: collect the toggle events and blank the directive lines.
     /// ⛔ It takes NO diagnostic channel: the EDITION question was answered once at the directive-recognition point
     /// by the <c>propagate-directive-2002</c> registry row (kb/Work PB725) and the OPERAND question by that row's
     /// <c>directiveOperand</c> column (kb/Work PB794), so this stage needs neither a dialect nor a bag.
     /// <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
     /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
-    public static (string Text, DirectiveTimeline<PropagateEvent> Events) Process(
-        string text, IReadOnlyList<DirectiveStackOp>? stackOps = null)
-    {
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, DirectiveTimeline<PropagateEvent>.Empty);
-        var lines = text.Split('\n');
-        var events = new DirectiveEventLog<PropagateEvent>();
-        for (int i = 0; i < lines.Length; i++)
-        {
-            // The ONE compiler-directive line parse (kb/Work PB794) — which also removes the §2023:7.3.3 SR3/SR4
-            // inline comment, so `>>PROPAGATE ON *> on` is legal source.
-            if (!CompilerDirectiveLine.TryParse(lines[i], Keyword, out string operand)) continue;
-
-            // Neither the EDITION nor the OPERAND is decided here: the introduction gate fired at the ONE
-            // directive-recognition point (CompilerDirectiveCatalog, from the propagate-directive-2002 row — kb/Work
-            // PB725) and §2023:7.3.21.2's { ON | OFF } is that row's directiveOperand column (COBOL1911, kb/Work PB794).
-            // A malformed operand was reported there and changes no state here.
-            if (CompilerDirectiveCatalog.TryOperandWord(Keyword, operand, out string word)
-                && word is "" or "ON" or "OFF")
-                events.Add(Constructs.PropagateDirective2002, i + 1, new PropagateEvent(i + 1, word != "OFF"));
-            lines[i] = "";   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
-        }
-        return (string.Join('\n', lines), events.ToTimeline(stackOps ?? []));
-    }
+    public static DirectiveTimeline<PropagateEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
+        OnOffDirectiveStage.Collect(lines, Keyword, Constructs.PropagateDirective2002, (line, on) => new PropagateEvent(line, on), stackOps);
 
     /// <summary>The compiler-directive word this stage owns (ISO §2023:7.3.21; the <c>propagate-directive-2002</c>
     /// row's single <c>directiveWords</c> entry).</summary>

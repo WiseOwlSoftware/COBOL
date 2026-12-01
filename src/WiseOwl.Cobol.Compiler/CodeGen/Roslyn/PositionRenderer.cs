@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 /// <summary>
 /// ⛔ THE ONE RENDERING OF A <see cref="Position"/> (kb/Work PB2151; DESIGN-binder-bound-tree.md §3.9.3) — a typed
@@ -22,9 +22,9 @@ internal static class PositionRenderer
         PositionIndexCell ix => ix.Cell,
         PositionItemRead r => r.Form switch
         {
-            PositionReadForm.Occurrence => RuntimeApi.TableOcc(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending), r.Item.ProfileName),
-            PositionReadForm.RefModPosition => RuntimeApi.StrRefModPosition(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending), r.Item.ProfileName),
-            PositionReadForm.Digits => RuntimeApi.TableOcc(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending), null),
+            PositionReadForm.Subscript => RuntimeApi.PositionRead(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending), r.Item.ProfileName, refMod: false),
+            PositionReadForm.RefMod => RuntimeApi.PositionRead(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending), r.Item.ProfileName, refMod: true),
+            PositionReadForm.Digits => RuntimeApi.PositionDigits(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending)),
             _ => throw new System.InvalidOperationException($"PositionRenderer has no arm for read form {r.Form}"),
         },
         PositionLocal l => l.AsLong ? $"(long){LocalNames.Of(l.Local)}" : LocalNames.Of(l.Local),
@@ -35,9 +35,15 @@ internal static class PositionRenderer
         PositionPointerOffset ptr => RuntimeApi.PtrOffsetOf(ptr.PointerField),
         PositionPointerDynBase ptr => RuntimeApi.PtrDynBaseOf(ptr.PointerField),
         PositionOffset o => o.Terms.Aggregate(Render(o.Origin),
-            (text, t) => $"{text} + ({Render(t.Index)} - 1) * {t.Stride.ToString(CultureInfo.InvariantCulture)}"),
+            (text, t) => $"{text} + ({RenderIndex(t)} - 1) * {t.Stride.ToString(CultureInfo.InvariantCulture)}"),
         _ => throw new System.InvalidOperationException($"PositionRenderer has no arm for {p.GetType().Name}"),
     };
+
+    /// <summary>A term's one-based index, tested against the range its <see cref="OffsetTerm.Bound"/> carries (ISO §2023:8.4.2.3.4 GR2,
+    /// §2023:13.18.38.4 GR7; kb/Work PB5762, PB5605) — the window's twin of the <c>CobolTable.At</c> a table step renders.</summary>
+    private static string RenderIndex(OffsetTerm t) => t.Bound is { } b
+        ? RuntimeApi.WindowSubscript(Render(t.Index), b.Highest, b.Odo is { } o ? (PlaceRenderer.CountRead(o.Depending), o.MinOccurs, o.MaxOccurs) : null)
+        : Render(t.Index);
 
     /// <summary>The one-based occurrence <c>(local + 1)</c> of a zero-based loop local — the code generator's own
     /// enumerations (a table SORT's element loop) address the table through it.</summary>

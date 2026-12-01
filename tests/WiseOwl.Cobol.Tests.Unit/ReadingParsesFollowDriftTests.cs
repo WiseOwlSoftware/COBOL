@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -46,7 +45,7 @@ public sealed class ReadingParsesFollowDriftTests
         {
             int rule = Array.IndexOf(CobolParserCore.ruleNames, body);
             Assert.True(rule >= 0, $"{body} is not a parser rule");
-            Assert.Equal([CobolParserCore.DOT], CobolParserCoreBase.FollowSet(CobolParserCore._ATN, rule).ToList());
+            Assert.Equal([CobolParserCore.DOT], ParserGrammarFacts.FollowSet(rule).ToList());
         });
     }
 
@@ -54,11 +53,11 @@ public sealed class ReadingParsesFollowDriftTests
 
     /// <summary>The fact <c>noHeaderWrittenHere</c> rests on (kb/Work PB4706): no format follows a data-name with SECTION or
     /// DIVISION, so refusing the gated word before either loses no reading. And PROCEDURE is out of the rule: §2023:8.9 reserves it
-    /// at every edition, so a data-name that begins with it is §2023:8.3.2.1 1)'s violation.</summary>
+    /// at every edition, so a data-name that begins with it is §2023:8.3.2.1 SR1's violation.</summary>
     [Fact]
     public void ADataName_IsNeverFollowedByAHeadersClosingWord_AndNeverIsProcedure()
     {
-        var follow = CobolParserCoreBase.FollowSet(CobolParserCore._ATN, CobolParserCore.RULE_dataName);
+        var follow = ParserGrammarFacts.FollowSet(CobolParserCore.RULE_dataName);
         Assert.False(follow.Contains(CobolParserCore.SECTION), "SECTION must not follow a data-name");
         Assert.False(follow.Contains(CobolParserCore.DIVISION), "DIVISION must not follow a data-name");
         var first = CobolParserCore._ATN.NextTokens(CobolParserCore._ATN.ruleToStartState[CobolParserCore.RULE_dataName]);
@@ -68,7 +67,7 @@ public sealed class ReadingParsesFollowDriftTests
     [Fact]
     public void AStatement_EndsAtTheNextStatementOrATerminator_NeverAtAnOperandsContinuation()
     {
-        var follow = CobolParserCoreBase.FollowSet(CobolParserCore._ATN, CobolParserCore.RULE_statement);
+        var follow = ParserGrammarFacts.FollowSet(CobolParserCore.RULE_statement);
         Assert.All([CobolParserCore.DOT, CobolParserCore.DISPLAY, CobolParserCore.END_IF, CobolParserCore.ELSE],
             t => Assert.True(follow.Contains(t), $"{CobolParserCore.DefaultVocabulary.GetSymbolicName(t)} must follow a statement"));
         Assert.All([CobolParserCore.TO, CobolParserCore.EQUALS, CobolParserCore.GIVING, CobolParserCore.FROM],

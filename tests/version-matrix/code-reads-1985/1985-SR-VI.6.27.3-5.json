@@ -1,0 +1,81 @@
+{
+ "rule-id": "1985-SR-VI.6.27.3-5",
+ "rule-digest": "4b7073136e4b",
+ "read": {
+  "pin": "dda6929f2cfe6ad8d99c2566b40fe3b869b63dbd",
+  "slice": "1985-pb6395",
+  "sources": {
+   "reader": "1f8b3aab92d489b9f3ed1ef8f235b1316112d3e1e85efc32403854e339ddbb43",
+   "refuter": "b1e0e818d5d386ba6943e1662215c1246d1596185a2a8402b8f8d611f88c4256"
+  },
+  "imported": {
+   "reader": "2d7bb56751c5648c2bc48dc27f229b4508edfef8a1a3a9cf6312f4d38a4acebd",
+   "refuter": "30cff6dea8789cf4a15c1c5222c10d15e44233025bdb0880d12dff24503115aa"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.6.27.3-5",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 the UNSTRING POINTER operand identifier-7 must be an elementary numeric integer item with no P in its PICTURE, large enough to hold 1 plus the size of identifier-1; any other description (non-integer, P-scaled, alphanumeric, numeric-edited, group, too few digits for 1 + size of the sender, including the maximum size of a variable-length sender) is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#UnstringPointer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#ClassesOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#PointerTooSmall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#unstringWithPointer",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#Report",
+    "switches": "the diagnostic's cited rule (Rule1985 §1985:VI.6.27.3 SR5 at --std 85) and a reference-modified operand's wording; the decision does not consult the edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|CobolVersion|ConstructRegistry|DialectBehavior over OperandClassScreen.cs and StringUnstringBinder.cs#BindUnstring: ctx.Edition reaches only OperandClassScreen.Screen (wording) and the size half's Reject message; grammar unstringWithPointer carries no predicate.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witness pb88-unstring-pointer-not-integer covers the not-integer arm; the size arm, the P arm, edited/alphanumeric/group pointers, a binary pointer, a subscripted pointer and a variable-length sender are not exercised by it",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/223-u1bad.cob",
+    "printed": "COBOL1651 x7: P1 PIC 9 and PC PIC 9 COMP 'too small to contain 1 plus the size of identifier-1' (sender X(9)); PV 9V9 not an integer, PP integer whose picture contains the symbol P, PX class alphanumeric, PE numeric-edited, PG group item, each citing §1985:VI.6.27.3 SR5",
+    "expected": "every one refused by SR5 (pointer must be elementary numeric integer, no P, holding 1 + 9 = 10)"
+   },
+   {
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/223-u1ok.cob",
+    "printed": "A=CD   B=EFG  P=10 / A=AB   PS=+04 / A=AB   GN=04 / OVF P=10 / OVF0 P=00",
+    "expected": "PIC 99, signed binary S99 COMP and an elementary 05-level integer pointer accepted; pointer 10 (> size 9) and 0 give overflow with pointer unchanged"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/223-u1odo.cob",
+    "printed": "A=A    PT=03 / A=A    P1=3",
+    "expected": "subscripted pointer PT(2) accepted; PIC 9 pointer accepted for an ODO sender of max 8 (1+8=9 fits)"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/223-u1odo9.cob",
+    "printed": "error COBOL1651: UNSTRING WITH POINTER 'P1': identifier-7 is too small to contain 1 plus the size of identifier-1 'SRC' (§1985:VI.6.27.3 SR5)",
+    "expected": "ODO sender of max 9: PIC 9 cannot hold 10, refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.27.3 SR5",
+    "check": "OK  §1985:VI.6.27.3 SR5  (║6.27.3 Syntax Rules║)  the text is in SR5"
+   }
+  ],
+  "notes": "Re-read at dda6929f2c: BindUnstring's pointer arm now asks the OperandPositions.UnstringPointer row (UnscaledIntegerItem, Rule1985 §1985:VI.6.27.3 SR5) through one Screen call, then PointerTooSmall for the size half, which is unchanged. The earlier read's probes re-ran with identical accept/refuse results and run output.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.6.27.3-5",
+  "refutation": "UPHELD",
+  "classes": "a,b,c,d,f",
+  "evidence": "Equivalence of the moved screen: old StrUnstrIsInteger = IntrinsicResultType.IsIntegerOperand(BoundFieldOperand(p)) (RefModPlace false; non-group item.Pic IsIntegerDescription) AND p.Item.Pic.IsUnscaledInteger (git show e0616be6c1). New ClassesOf: DenotedItem null (only RefModPlace overrides it, Place.cs:1225) -> None; group -> OtherClassItem; Index -> IndexDataItem; Numeric -> UnscaledIntegerItem only when p.Pic.IsUnscaledInteger; every Place override has Pic == Item.Pic (Place.cs:210-1165), so the only widening is ClassOfItem null (a non-group item with Pic null) -> Undecidable. Probes np1-np7 (01 PN. / USAGE COMP / COMPUTATIONAL-3 / SIGN LEADING SEPARATE / BLANK WHEN ZERO / VALUE 3 / JUSTIFIED, no PICTURE) each give COBOL0881 (§1985:VI.5.3.3 SR3) at the declaration, so the fail-open arm is reached only after an error: no program compiles that the old predicate refused. RENAMES: r66one (66 RENAMES of PIC 99/999/99 used as STRING POINTER, UNSTRING COUNT IN, POINTER, TALLYING) ran '..AB.... 05' / 'D    001 07 01' (correct); r66bad refused RENAMES of 9V9, 9PP and a THRU alias at all four positions; r66thru refused a THRU alias as pointer. SR5-specific: bwz2.cob UNSTRING WITH POINTER QB (PIC 99 BLANK WHEN ZERO) refused 'numeric-edited'; sgn.cob qualified PB IN G2 SIGN TRAILING SEPARATE pointer 1 -> 'AB', pointer '04+'; PX S9(4) COMPUTATIONAL pointer 4 -> 'CD', '+0007'; usg.cob PIC 9(3) PACKED-DECIMAL pointer 4 -> '007'; gr5d.cob pointer 11 over X(10) -> 'OVF 77 11' (GR17a, pointer and COUNT IN unchanged). cite.py: OK §1985:VI.6.27.3 SR5.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,13 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen.Emit;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Emit;
 
 /// <summary>
 /// Renders a bound condition to a side-effect-free C# boolean expression (DESIGN §11): relational
@@ -16,7 +19,7 @@ namespace WiseOwl.Cobol.CodeGen.Emit;
 /// ONE deliberate exception to side-effect freedom: <see cref="BoundUdfEvaluated"/> — a per-evaluation
 /// user-function window — renders as an immediately-invoked <c>Func&lt;bool&gt;</c> whose body runs the
 /// activations then returns the inner predicate, so the activation executes exactly when (and only when) the
-/// containing condition text evaluates (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 r2 — loop headers re-evaluate it per
+/// containing condition text evaluates (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2 — loop headers re-evaluate it per
 /// iteration, a short-circuited <c>&amp;&amp;</c>/<c>||</c> operand skips it entirely).
 /// </summary>
 internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : IBoundConditionVisitor<string>
@@ -55,10 +58,10 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         : "(" + string.Join($" {n.Op} ", n.Operands.Select(Render)) + ")";
     public string Visit(BoundNot n) => $"!({Render(n.Operand)})";
     public string Visit(BoundCondition88 n) => RenderCondition88(n);
-    // A switch-status condition (ISO §2023:8.8.4.6 GR1): true when the external switch is at the posited position.
+    // A switch-status condition (ISO §2023:8.8.4.6.3 GR1): true when the external switch is at the posited position.
     public string Visit(BoundSwitchCondition n) => n.TestsOn
-        ? $"ExternalSwitches.Get({EmitText.CsLiteral(n.ImplementorName)})"
-        : $"!ExternalSwitches.Get({EmitText.CsLiteral(n.ImplementorName)})";
+        ? $"{RuntimeApi.Access.ExternalSwitchesGet}({EmitText.CsLiteral(n.ImplementorName)})"
+        : $"!{RuntimeApi.Access.ExternalSwitchesGet}({EmitText.CsLiteral(n.ImplementorName)})";
     public string Visit(BoundSignCondition n) =>
         SizeErrorGuarded(RenderSign(n), new BoundComputedOperand(n.Expr));
 
@@ -123,7 +126,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         ? $"(!{CallEmitter.OmittedTest(n.Probe)})"
         : $"({CallEmitter.OmittedTest(n.Probe)})";
     // A simple boolean condition (ISO §2023:8.8.4.3.4 GR1): true iff the boolean value is 1.
-    public string Visit(BoundBooleanCondition n) => $"CobolBool.IsTrue({BooleanRenderer.Render(n.Expr, num)})";
+    public string Visit(BoundBooleanCondition n) => RuntimeApi.BoolIsTrue(BooleanRenderer.Render(n.Expr, num));
     public string Visit(BoundClassCondition n) => RenderClass(n);
     // An EVALUATE WHEN alphanumeric/national THRU range (§2023:14.7.8): ThruMember sets EC-RANGE-INVALID (nonfatal) for an
     // inverted range (Lo collating after Hi) and returns false (empty range), else the inclusive-bound membership.
@@ -132,18 +135,18 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     // for every other range (kb/Work PB398).
     public string Visit(BoundRangeMembership n)
     {
-        // The range test is a PAIR of relation conditions (§2023:14.7.8 rule 2 over §2023:8.8.4.2), so its collating
+        // The range test is a PAIR of relation conditions (§2023:14.7.8 GR2 over §2023:8.8.4.2), so its collating
         // sequence comes from the ONE comparison-class rule over BOTH operands — not from a local "is either
         // side national" test, which read `Place.Item.Pic` and so missed a national GROUP (Pic null, the
         // §2023:13.18.29.4 GR2b as-if PICTURE lives on OperandPic), a national ref-mod slice and a national function
         // result, handing all three the alphanumeric 256-entry weight table (kb/Work PB741 sweep).
-        // §2023:14.7.8 rule 2 — an IN alphabet-name-1 phrase names the sequence OUTRIGHT ("the collating sequence used
+        // §2023:14.7.8 GR2 — an IN alphabet-name-1 phrase names the sequence OUTRIGHT ("the collating sequence used
         // for range evaluation is the collating sequence defined by that alphabet"), so it displaces the
         // categories' own answer, PROGRAM COLLATING SEQUENCE included: a range written `IN STANDARD-1` collates
         // natively inside a program whose PCS reorders the alphabet. An identity alphabet registers no carrier and
         // renders as the native two-argument overload, which IS its sequence.
         PicCategory? subjectCat = StringCategoryOf(n.Left);
-        string collate = RangeCollateArg(n.Alphabet, subjectCat, StringCategoryOf(n.Lo));
+        string collate = RangeCollateArg(n.Collation, subjectCat, StringCategoryOf(n.Lo));
         // ⛔ A FIGURATIVE RANGE END IS A SEED, NOT A VALUE (ISO §2023:8.3.3.6.4 GR2 — it is materialized to "the
         // associated data item"'s size, which for both ends of a range is the item being tested). It is rendered
         // through the SAME producer the figurative relation uses — <see cref="FigSeed"/>, so HIGH-/LOW-VALUE is
@@ -154,19 +157,22 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // checking or an IN phrase routed it here.
         static bool IsFigSeed(BoundOperand o) => o is BoundFigurative or BoundAllLiteral;
         bool loFig = IsFigSeed(n.Lo), hiFig = IsFigSeed(n.Hi);
-        // ⛔ deSign, EXACTLY AS THE DIRECT STRING RELATION DOES IT (kb/Work PB401 sweep). §2023:14.9.13.4 GR4 a) 5.
+        // ⛔ deSign, EXACTLY AS THE DIRECT STRING RELATION DOES IT (kb/Work PB401 sweep). §2023:14.9.13.4 GR4a.5
         // lowers this node to "selection-subject >= left-part AND selection-subject <= right-part", i.e. to the
         // very relation pair <see cref="RenderRelational"/> renders, and that pair drops a signed numeric
         // operand's operational sign when the comparison is alphanumeric (§2023:8.8.4.2.5 → §2023:14.9.25.4 GR6a). This arm
         // never did, so `EVALUATE S9-ITEM WHEN "A" THRU "Z"` compared an OVERPUNCHED image here and a plain one
         // one lowering over — the two-arm shape, and reachable the moment the EC gate stopped demanding a
         // literal pair. A no-op for every non-signed-numeric operand, which is why it is unconditional there too.
-        // At --std 85 a group end keeps the numeric operand's image (DropsOperationalSign, kb/Work PB5106).
-        string read = ComparisonText(n.Left, DropsOperationalSign(n.Left, n.Lo) && DropsOperationalSign(n.Left, n.Hi));
-        var lo = new MembershipOperand(loFig ? FigSeed(n.Lo, subjectCat)
-            : ComparisonText(n.Lo, DropsOperationalSign(n.Left, n.Lo)), loFig);
-        var hi = new MembershipOperand(hiFig ? FigSeed(n.Hi, subjectCat)
-            : ComparisonText(n.Hi, DropsOperationalSign(n.Left, n.Hi)), hiFig);
+        // ⛔ NO --std 85 ARM HERE, ON PURPOSE (kb/Work PB5133). A range membership is built only for an IN alphabet-name phrase
+        // or EC-RANGE-INVALID checking (EvaluateBinder), and both are COBOL-2002 constructs that --std 85 refuses with COBOL0900
+        // (pb1015-range-in-alphabet-85; the >>TURN directive), so this node never reaches DropsOperationalSign's 1985 case: the
+        // 85 EVALUATE range lowers to the relation pair, which RenderRelationalCore renders. The subject is read ONCE for both
+        // ends, so a per-end 1985 group exemption would be wrong for a mixed pair; if an 85 route ever appears, the range must
+        // read the subject per end first.
+        string read = ComparisonText(n.Left, deSign: true);
+        var lo = new MembershipOperand(loFig ? FigSeed(n.Lo, subjectCat) : ComparisonText(n.Lo, deSign: true), loFig);
+        var hi = new MembershipOperand(hiFig ? FigSeed(n.Hi, subjectCat) : ComparisonText(n.Hi, deSign: true), hiFig);
         return RenderStringRange(read, lo, hi, n.CheckInvalid, collate);
     }
 
@@ -177,13 +183,13 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
 
     /// <summary>⛔ THE ONE RENDERING OF AN ALPHANUMERIC / NATIONAL / BOOLEAN THROUGH-RANGE TEST — the EVALUATE
     /// WHEN range (<see cref="Visit(BoundRangeMembership)"/>) and the level-88 VALUE … THRU range
-    /// (<see cref="RenderMembershipTest"/>) are the same §2023:14.7.8 test, and §2023:8.8.4.5.3 GR2 compares a
+    /// (<see cref="RenderStringMembershipTest"/>) are the same §2023:14.7.8 test, and §2023:8.8.4.5.3 GR2 compares a
     /// condition-name value by the relation-condition rules, so the two may not size a figurative end, or raise
-    /// rule 2's EC-RANGE-INVALID, by two different spellings (kb/Work PB1477: the 88 folded a figurative end to
+    /// §2023:14.7.8 GR2's EC-RANGE-INVALID, by two different spellings (kb/Work PB1477: the 88 folded a figurative end to
     /// the variable's DECLARED width while the EVALUATE range sized it at run time).
     /// <para><paramref name="checkInvalid"/> selects <c>ThruMember</c> / <c>ThruMemberFig</c>, which add exactly
-    /// the §2023:14.7.8 rule 2 EC-set; unchecked, the test is the inclusive bound pair the relation lowering produces
-    /// (§2023:14.9.13.4 GR4 a) 5.) — emitting the carrier with checking off would set a nonfatal EC no >>TURN asked
+    /// the §2023:14.7.8 GR2 EC-set; unchecked, the test is the inclusive bound pair the relation lowering produces
+    /// (§2023:14.9.13.4 GR4a.5) — emitting the carrier with checking off would set a nonfatal EC no >>TURN asked
     /// for. <paramref name="weights"/> is the trailing pad / collation fragment.</para></summary>
     private static string RenderStringRange(string read, MembershipOperand lo, MembershipOperand hi, bool checkInvalid,
         string weights)
@@ -201,15 +207,15 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
 
     // A user-defined class (§2023:8.8.4.4 / §2023:12.3.7): operand consists entirely of the class's member characters.
     public string Visit(BoundUserClassCondition n) => n.Negated
-        ? $"!CobolClass.IsInClass({OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition)}, {EmitText.CsLiteral(n.Members)})"
-        : $"CobolClass.IsInClass({OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition)}, {EmitText.CsLiteral(n.Members)})";
+        ? "!" + RuntimeApi.ClassIsInClass(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), EmitText.CsLiteral(n.Members))
+        : RuntimeApi.ClassIsInClass(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), EmitText.CsLiteral(n.Members));
     // An alphabet-name class (§2023:8.8.4.4.4 GR3 a; kb/Work PB109): membership of the alphabet's coded character set
     // (routed through the RuntimeApi façade — the P7 Step 4b ratchet forbids NEW bare runtime accesses here).
     public string Visit(BoundCodedSetClassCondition n) => n.Negated
         ? $"!{RuntimeApi.ClassInCodedSet(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), n.Kind)}"
         : RuntimeApi.ClassInCodedSet(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), n.Kind);
     public string Visit(BoundConditionError n) => EmitText.LoudValue("bool", n.Feature);
-    // A per-evaluation user-function window (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 r2): the activations run each
+    // A per-evaluation user-function window (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2): the activations run each
     // time THIS condition text evaluates — an IIFE, so a while-header re-runs them per iteration and a
     // short-circuited &&/|| operand position skips them exactly when COBOL's rule 1 skips the operand.
     public string Visit(BoundUdfEvaluated n) =>
@@ -222,12 +228,12 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
 
     /// <summary>One pending PRE-op rendered for EXPRESSION position (inside the IIFE above), through the ONE
     /// statement emitter, captured as text — a user-function activation exactly as a hoisted one is emitted, with
-    /// its exception arms and its §2023:14.9.18.4 GR1 b) propagation pickup.
+    /// its exception arms and its §2023:14.9.18.4 GR1b propagation pickup.
     /// <para>⛔ THERE IS NO SECOND ACTIVATION TEXT ANY MORE (kb/Work PB892). A function activation used to render
     /// here through a dedicated single-statement text that emitted no propagation pickup, on the ground
     /// that a RESUME is a <c>__pc</c>-anchored statement surface a lambda cannot hold; so the registry's boundary
     /// default (since removed) DISCARDED every condition a function propagated from a PERFORM UNTIL, a SEARCH WHEN, an EVALUATE
-    /// object or a short-circuited operand, although §2023:14.9.18.4 GR1 b) raises it in the activating element. The
+    /// object or a short-circuited operand, although §2023:14.9.18.4 GR1b raises it in the activating element. The
     /// activation is marked <c>OperandEvaluation</c> at bind, so its pickup leaves by throwing to the carrying
     /// statement's <c>BoundActivationSite</c> — never by a <c>goto</c> — and it can run inside the lambda.</para>
     /// <para>The captured text keeps its line breaks: a trailing <c>//</c> comment in it would otherwise swallow
@@ -274,7 +280,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
                 BoundAddressOperand ao => Ptr.AddressOperandText(ao),
                 _ => "null",
             };
-            string core = $"ManagedPointer.SameTarget({PtrRead(r.Left)}, {PtrRead(r.Right)})";
+            string core = $"{RuntimeApi.Access.ManagedPointerSameTarget}({PtrRead(r.Left)}, {PtrRead(r.Right)})";
             return r.Op == "==" ? core : $"!({core})";
         }
         // Program-pointer relations (P10 Step 7; §2023:8.8.4.2.16 — ProgramPointer.SameTarget: both-NULL / the same
@@ -288,21 +294,21 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             {
                 BoundFieldOperand f => PlaceRenderer.Read(f.Place),
                 BoundAddressOperand ao => Ptr.AddressOperandText(ao),
-                _ => "ProgramPointer.Null",
+                _ => $"{RuntimeApi.Access.ProgramPointerNull}",
             };
-            string core = $"ProgramPointer.SameTarget({PpRead(r.Left)}, {PpRead(r.Right)})";
+            string core = $"{RuntimeApi.Access.ProgramPointerSameTarget}({PpRead(r.Left)}, {PpRead(r.Right)})";
             return r.Op == "==" ? core : $"!({core})";
         }
         // Function-pointer relations — the ProgramPointer arm's twin over the SEPARATE FunctionPointer carrier
-        // (§2023:8.8.4.2.16 compares pointers only within a category, and §2023:8.4.3.10 GR2/GR3 keep the predefined NULL
+        // (§2023:8.8.4.2.16 compares pointers only within a category, and §2023:8.4.3.10.4 GR2/GR3 keep the predefined NULL
         // function address distinct from the NULL program address). kb/Work PB452/PB817.
         static bool IsFp(BoundOperand o) =>
             o is BoundFieldOperand f && f.Place.Item.OperandPic?.Category == PicCategory.FunctionPointer;
         if (IsFp(r.Left) || IsFp(r.Right))
         {
             static string FpRead(BoundOperand o) =>
-                o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : "FunctionPointer.Null";
-            string core = $"FunctionPointer.SameTarget({FpRead(r.Left)}, {FpRead(r.Right)})";
+                o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : $"{RuntimeApi.Access.FunctionPointerNull}";
+            string core = $"{RuntimeApi.Access.FunctionPointerSameTarget}({FpRead(r.Left)}, {FpRead(r.Right)})";
             return r.Op == "==" ? core : $"!({core})";
         }
         // Message-tag relations (§2023:8.8.4.2.14: "The operands are equal if they reference the same message requestor or
@@ -313,8 +319,8 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         if (IsMt(r.Left) || IsMt(r.Right))
         {
             static string MtRead(BoundOperand o) =>
-                o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : "MessageTag.Null";
-            string core = $"MessageTag.SameParty({MtRead(r.Left)}, {MtRead(r.Right)})";
+                o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : $"{RuntimeApi.Access.MessageTagNull}";
+            string core = $"{RuntimeApi.Access.MessageTagSameParty}({MtRead(r.Left)}, {MtRead(r.Right)})";
             return r.Op == "==" ? core : $"!({core})";
         }
         // Boolean-EXPRESSION relations (ISO §2023:8.8.4.2.2 Format 2): when either side is a boolean expression
@@ -325,7 +331,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // below, which is the identical zero-extension under D-B1.)
         if (r.Left is BoundBoolOperand || r.Right is BoundBoolOperand)
         {
-            string core = $"CobolBool.Equal({BoolRead(r.Left)}, {BoolRead(r.Right)})";
+            string core = RuntimeApi.BoolEqual(BoolRead(r.Left), BoolRead(r.Right));
             return r.Op == "==" ? core : $"!({core})";
         }
         // ⛔ A VARIABLE-LENGTH GROUP HAS NO IMAGE TO COMPARE (kb/Work PB1467). The pair's comparison is asked of the
@@ -350,7 +356,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // GR1, one rule earlier in the same subclause, says "receiving operand" where GR3 says "the object of an
         // OPERATION", and §2023:8.8.4.2.1 calls the two operands of a relation its subject and its object — so the rule
         // reaches every operation in which the item is a SENDER, and a relation condition is the only one besides
-        // the de-editing MOVE that may take a numeric-edited sender at all (§2023:14.9.25.4 GR6 d) 1 legislates that
+        // the de-editing MOVE that may take a numeric-edited sender at all (§2023:14.9.25.4 GR6d) 1 legislates that
         // MOVE, and §2023:8.8.1.1 admits only "an identifier referencing a numeric data item" into an arithmetic
         // expression, which an edited item is not). It has to name numeric-edited objects for a reason, and the
         // only reason available is that THE COMPARISON IS BY VALUE there: giving the blanked item "the value
@@ -397,6 +403,11 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     /// object, so either being all spaces selects the value comparison.</summary>
     private bool BlankWhenZeroSenderTest(BoundRelational r, out string test)
     {
+        // ⛔ GR3 IS COBOL-2023's (kb/Work PB5771): §2002:13.16.8.3 and §2014:13.18.8.3 have two general rules and §1985:VI.5.4.4
+        // two, none of which makes an all-spaces item zero; there the item is numeric edited (§1985:VI.5.4.4 GR2: "the category of
+        // the item is considered to be numeric edited"), a nonnumeric operand, and the ordinary dispatch compares its characters.
+        test = "";
+        if (ctx.Data.DialectLevel < 2023) return false;
         // ⛔ NEITHER PREDICATE MAY READ THROUGH A REFERENCE MODIFICATION. §2023:8.4.3.3.4 GR5 makes the slice "a
         // unique data item", and GR6 c) gives it a category of its own — "the categories numeric and
         // numeric-edited are considered class and category national if the usage is national; otherwise they are
@@ -424,15 +435,15 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // shorter operand right-extended with boolean ZEROS — never the alphanumeric program collating
         // sequence (equality-only + class purity are bind-enforced, 0844).
         if (cmp is CollatingClass.Boolean)
-            return $"CobolString.Compare({OperandText.AsString(r.Left, num)}, {OperandText.AsString(r.Right, num)}, pad: '0') {r.Op} 0";
+            return $"{RuntimeApi.StrCompare(OperandText.AsString(r.Left, num), OperandText.AsString(r.Right, num), ", pad: '0'")} {r.Op} 0";
         // NATIONAL relations (§2023:8.8.4.2.9/.10): full ordering under the NATIONAL collating sequence — the
         // default is the UTF-16 code-unit ordinal (D-N3; NATIVE/UCS-4 are that same identity), and a
-        // NON-native ALPHABET … FOR NATIONAL sequence rides ctx.NatCollateArg (§2023:12.3.6 GR11). The
+        // NON-native ALPHABET … FOR NATIONAL sequence rides ctx.NatCollateArg (§2023:12.3.6.4 GR11). The
         // ALPHANUMERIC program collating sequence never applies (ctx.CollateArg — whose 256-entry weight
         // table would alias national chars through `& 0xFF` — is deliberately absent). A mixed alphanumeric
         // operand converts to national by the D-N4 Latin-1 identity (§2023:8.8.4.2.6).
         if (cmp is CollatingClass.National)
-            return $"CobolString.Compare({OperandText.AsString(r.Left, num, deSign: true)}, {OperandText.AsString(r.Right, num, deSign: true)}{ctx.NatCollateArg}) {r.Op} 0";
+            return $"{RuntimeApi.StrCompare(OperandText.AsString(r.Left, num, deSign: true), OperandText.AsString(r.Right, num, deSign: true), ctx.NatCollateArg)} {r.Op} 0";
         if (OperandText.IsString(r.Left) || OperandText.IsString(r.Right))
         {
             // An ALPHANUMERIC comparison (§2023:8.8.4.2.7) under the alphanumeric program collating sequence. `cmp` is
@@ -441,7 +452,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             // A signed numeric compared against an alphanumeric operand drops its sign (ISO §2023:8.8.4.2.5 → §2023:14.9.25.4 GR6a),
             // except where DropsOperationalSign says the pair is a 1985 numeric-with-group one (kb/Work PB5106).
             bool deSign = DropsOperationalSign(r.Left, r.Right);
-            return $"CobolString.Compare({ComparisonText(r.Left, deSign)}, {ComparisonText(r.Right, deSign)}{ctx.CollateArgFor(leftCat, rightCat)}) {r.Op} 0";
+            return $"{RuntimeApi.StrCompare(ComparisonText(r.Left, deSign), ComparisonText(r.Right, deSign), ctx.CollateArgFor(leftCat, rightCat))} {r.Op} 0";
         }
         return RenderNumericRelational(r);
     }
@@ -450,7 +461,8 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     /// relation, the figurative relation and the EVALUATE range): the operand's sending image, except at --std 85 where the
     /// numeric operand is "treated as though it were moved to an elementary alphanumeric data item of the same size as the
     /// numeric data item (in terms of standard data format characters)" (§1985:VI.6.3.1.1.2 GR1), which has no room for a
-    /// scaling position (<see cref="OperandText.AsItemCharacters"/>, kb/Work PB5187). From 2002 the temporary is the number
+    /// scaling position (kb/Work PB5187) and has one for a SIGN SEPARATE position (kb/Work PB5569):
+    /// <see cref="OperandText.AsComparisonTemporary1985"/>. From 2002 the temporary is the number
     /// of digits in the integer long (§2023:8.8.4.2.5), the sending image whole.
     /// <para>⛔ A NUMERIC LITERAL IS ITS DIGITS WHATEVER <paramref name="deSign"/> SAYS (kb/Work PB5419): <paramref name="deSign"/> keeps an
     /// ITEM's own sign character opposite a 1985 group (<see cref="DropsOperationalSign"/>), but a literal has no stored image to
@@ -460,19 +472,20 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     private string ComparisonText(BoundOperand op, bool deSign)
     {
         deSign |= op is BoundNumericLiteral;
-        return ctx.Data.DialectLevel < 2002 ? OperandText.AsItemCharacters(op, num, deSign) : OperandText.AsString(op, num, deSign);
+        return ctx.Data.DialectLevel < 2002 ? OperandText.AsComparisonTemporary1985(op, num, deSign) : OperandText.AsString(op, num, deSign);
     }
 
     /// <summary>⛔ WHETHER A CHARACTER COMPARISON OF THE PAIR (<paramref name="a"/>, <paramref name="b"/>) READS A SIGNED
-    /// NUMERIC OPERAND WITHOUT ITS OPERATIONAL SIGN — the ONE answer for every string-relation surface (the direct
-    /// relation and the EVALUATE range). True, §2023:8.8.4.2.5 → §2023:14.9.25.4 GR6a, except at --std 85 opposite a GROUP:
+    /// NUMERIC OPERAND WITHOUT ITS OPERATIONAL SIGN — the ONE answer for the direct string relation (the EVALUATE range
+    /// lowers to that relation at --std 85, and its own membership node has no 85 route, kb/Work PB5133). True, §2023:8.8.4.2.5 → §2023:14.9.25.4 GR6a, except at --std 85 opposite a GROUP:
     /// §1985:VI.6.3.1.1.2 GR2 moves the numeric operand "to a group item of the same size", and a move to a group is
     /// "exactly as if it were an alphanumeric to alphanumeric elementary move, except that there is no conversion of
     /// data" (§1985:VI.6.19.4 GR3 item 5), so the operand's own character image, a SEPARATE sign character
     /// included, is what is compared. From 2002 a group "shall be treated as an elementary alphanumeric data item"
     /// (§2002:8.8.4.1.1), so the elementary rule applies (kb/Work PB5106).</summary>
     private bool DropsOperationalSign(BoundOperand a, BoundOperand b) =>
-        !(ctx.Data.DialectLevel < 2002 && (RelationPair.GroupItemOf(a) is not null || RelationPair.GroupItemOf(b) is not null));
+        DialectBehaviors.IsActive(DialectBehavior.GroupComparisonIsElementaryAlphanumeric, ctx.Data.DialectLevel)
+        || (RelationPair.GroupItemOf(a) is null && RelationPair.GroupItemOf(b) is null);
 
     /// <summary>The comparison of NUMERIC operands (ISO §2023:8.8.4.2.4 — "a comparison is made with respect to the
     /// algebraic value of the operands regardless of the manner in which their usage is described"), reached by
@@ -496,10 +509,15 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         l = NumericRenderer.LowerWide(l);
         rr = NumericRenderer.LowerWide(rr);
         // A float operand under NATIVE arithmetic (D16): compare the algebraic values natively in IEEE double
-        // (§2023:8.8.4.2.4 — "when native arithmetic is in effect, comparison proceeds by the rules of native
-        // arithmetic"). IEEE NaN-unordered (every relation but != is false) and +0.0 == -0.0 fall out of C# —
+        // (§2023:8.8.4.2.4 — "When native arithmetic is in effect, comparison proceeds by the rules of native
+        // arithmetic."). IEEE NaN-unordered (every relation but != is false) and +0.0 == -0.0 fall out of C# —
         // spec-conformant, no epsilon. Under STANDARD-DECIMAL this branch is SKIPPED so the float lifts to SDIDI below.
-        if ((l.Real || rr.Real) && !num.StandardDecimal)
+        // ⛔ NATIVE ARITHMETIC IS A 2002+ RULE (kb/Work PB5835): §2002:8.8.4.1.1.3 says "the comparison proceeds by the rules of native
+        // arithmetic" of an operand "for which native arithmetic applies", §2014:8.8.4.1.1.3 and §2023:8.8.4.2.4 "comparison proceeds by
+        // the rules of native arithmetic" "when native arithmetic is in effect"; §1985:VI.6.3.1.1.1 knows only "a comparison is made
+        // with respect to the algebraic value of the operands", so at --std 85 a float operand is lifted and compared decimally below:
+        // a float item to its exact value, an engine-produced approximation to its shortest round-trip decimal (NumericRenderer.DecOperand).
+        if ((l.Real || rr.Real) && !num.StandardDecimal && DialectBehaviors.IsActive(DialectBehavior.NativeArithmeticComparison, ctx.Data.DialectLevel))
             return $"{NumericRenderer.Real(l)} {r.Op} {NumericRenderer.Real(rr)}";
         // Under standard-decimal, §2023:8.8.4.2.4 requires EACH operand converted to standard-decimal intermediate form
         // and compared decimally — a float lifts via the §2023:8.8.1.5.1 float→SDIDI conversion (DecOperand →
@@ -507,13 +525,18 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // PB1606) and a fixed operand lifts EXACTLY (CobolDec.From), preserving decimal precision that a
         // native (double)-rounded compare would lose. A native STANDARD-DECIMAL intermediate (.Dec) also lands here.
         if (l.Dec || rr.Dec || l.Real || rr.Real)
-            return $"CobolDec.Compare({num.SidiRounded(l, num.DecOperand(l))}, {num.SidiRounded(rr, num.DecOperand(rr))}) {r.Op} 0";   // §2002:8.8.1.3.1.3 situation 1
+            return $"{RuntimeApi.DecCompare(num.SidiRounded(l, num.DecOperand(l)), num.SidiRounded(rr, num.DecOperand(rr)))} {r.Op} 0";   // §2002:8.8.1.3.1.3 situation 1
         // An UNSIGNED-WIDE operand (a 16-byte unsigned COMP-5 read or the HIGHEST-ALGEBRAIC fold literal —
         // kb/Work R10) compares by algebraic VALUE over the full [0, 2^128) range: CobolNum.CompareU's overload
         // set covers U-vs-U and either mixed order, so the comparison never narrows through the Int128 funnel
         // (which would be loud for exactly the values this relation exists to test).
         if (l.U || rr.U)
-            return $"{RuntimeApi.NumCompareU(l.Expr, $"{l.Scale}", rr.Expr, $"{rr.Scale}")} {r.Op} 0";
+        {
+            // ⛔ THE SIGNED SIDE IS TYPED Int128 (kb/Work PB6256): a bare int literal (`IF U = 0`, `IF U = ZERO`) converts implicitly to
+            // BOTH Int128 and UInt128, so CompareU's (UInt128, Int128) and (UInt128, UInt128) overloads are CS0121-ambiguous.
+            static string Typed(NumX x) => x.U ? x.Expr : $"(Int128)({x.Expr})";
+            return $"{RuntimeApi.NumCompareU(Typed(l), $"{l.Scale}", Typed(rr), $"{rr.Scale}")} {r.Op} 0";
+        }
         int s = Math.Max(l.Scale, rr.Scale);
         // ⛔ DIFFERING SCALES COMPARE WITHOUT WIDENING (fix-queue PB65): aligning to the common scale first
         // wrapped silently past 38 aligned digits, and IF BIGV > SMLV over legal in-range items answered FALSE.
@@ -525,7 +548,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     }
 
     /// <summary>A relational comparison where one side is a figurative constant — it materializes to the other
-    /// operand's category and width (ISO §2023:8.3.3.6.4 r2 sizes it from the associated operand; §2023:8.8.4.2.1
+    /// operand's category and width (ISO §2023:8.3.3.6.4 GR2 sizes it from the associated operand; §2023:8.8.4.2.1
     /// treats a group anchor as an elementary alphanumeric item — kb/Work PB182 corrected the phantom
     /// §8.8.4.1.1 this used to cite): a numeric anchor → ZERO is 0; an alphanumeric/group anchor →
     /// the figurative is a string as long as the anchor's own value is.
@@ -599,11 +622,12 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
                    other = ComparisonText(anchor, deSign: true);
             return $"{RuntimeApi.StrCompareFig(figLeft ? fig : other, figLeft ? other : fig, figLeft, pad + collate)} {r.Op} 0";
         }
-        NumX l = FigOrNum(r.Left), rr = FigOrNum(r.Right);
-        if (l.Real || rr.Real)   // a float vs ZERO figurative — native IEEE compare (D16, §2023:8.8.4.2.4)
-            return $"{NumericRenderer.Real(l)} {r.Op} {NumericRenderer.Real(rr)}";
-        int s = Math.Max(l.Scale, rr.Scale);
-        return $"{NumericRenderer.Align(l, s)} {r.Op} {NumericRenderer.Align(rr, s)}";
+        // ⛔ ZERO OPPOSITE A NUMERIC ANCHOR IS THE NUMERIC LITERAL 0 — §2023:8.3.3.6.4 GR4 makes ZERO "the numeric value" 0 in a numeric
+        // context, and §2023:8.8.4.2.4 compares algebraic values, so `IF X = ZERO` and `IF X = 0` are ONE comparison and take the ONE
+        // numeric renderer: its exact-wide, SDIDI, unsigned-wide and native-arithmetic arms (kb/Work PB6256; this tail was a second,
+        // partial copy that raised EC-SIZE-OVERFLOW past the Int128 carrier and truncated an SDIDI operand to scale 0).
+        // The numeric renderer reads a ZERO operand as the unscaled integer 0 (NumericRenderer.Visit(BoundFigurative)).
+        return RenderNumericRelational(r);
     }
 
     /// <summary>An operand's STRING data category for the relation dispatch. ⛔ THE BODY MOVED to
@@ -682,16 +706,9 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         _ => EmitText.LoudValue("string", $"figurative seed for '{op.GetType().Name}'"),
     };
 
-    private NumX FigOrNum(BoundOperand op) => op switch
-    {
-        BoundFigurative { Kind: 'Z' } => EmitText.UnscaledLit("0"),
-        BoundFigurative f => new NumX(EmitText.LoudValue("long", $"figurative '{f.Kind}' in a numeric comparison"), 0),
-        _ => num.AsNum(op, ReceiverContext.None),
-    };
-
     private string RenderSign(BoundSignCondition s)
     {
-        // §2023:14.6.13.2 rule 3 dash-2: a float sending item referenced in a SIGN condition is EXEMPT from
+        // §2023:14.6.13.2 GR3 dash-2: a float sending item referenced in a SIGN condition is EXEMPT from
         // EC-DATA-NOT-FINITE — render the whole operand sub-tree with the finiteness wrap suppressed (a NaN/±Inf
         // sign test is well-defined: NaN is neither >0, <0, nor ==0, so a compound sibling like `AND Y > 0.0`
         // still raises on its own read).
@@ -729,10 +746,10 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     /// <summary>A class condition (ISO §2023:8.8.4.4). A typed-numeric operand IS NUMERIC folds to <c>true</c> ONLY
     /// when its storage is the native long/Int128 (it can only hold digits — DESIGN §6.6); a numeric item
     /// whose storage is a CHARACTER window (a REDEFINES view, or a whole-group-aliased StoreAsImage leaf) can hold
-    /// arbitrary characters and tests its image at run time — sign-aware for a signed zoned item (§2023:8.8.4.4.4 GR3 n)1.a,
+    /// arbitrary characters and tests its image at run time — sign-aware for a signed zoned item (§2023:8.8.4.4.4 GR3n.1)a,
     /// NC174A CLASS-TEST-GF-8/10: S9(18) REDEFINES X(18) holding letters is NOT numeric).
     /// <para>⛔ A WINDOWED numeric leaf tests through <c>CobolNum.IsNumericImage</c> over its RAW WINDOW — the ONE
-    /// §2023:8.8.4.4.4 GR3 n)1 predicate, which §2023:14.6.13.2 rule 2's checked sending read also calls, because the standard
+    /// §2023:8.8.4.4.4 GR3 n)1 predicate, which §2023:14.6.13.2 GR2's checked sending read also calls, because the standard
     /// defines rule 2's test BY REFERENCE to this one ("would evaluate to false in a numeric class condition").
     /// Writing that rule twice is how the two answers drift, so it is written once (kb/Work PB230).</para>
     /// <para>THE RAW WINDOW IS THE POINT, and it is what the previous form could not reach: <c>arg</c> is
@@ -746,7 +763,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     /// spell inline — so the sign-aware answer NC174A pins is the same code it always was.</para>
     /// <para>⛔ WHICH of GR3 n)'s two tests applies is decided by the OPERAND's category, read through THE ONE
     /// operand-category reader (<see cref="StringCategoryOf"/>), never by the ITEM's picture and never by a
-    /// place-kind exclusion (kb/Work PB823). §2023:8.4.3.3.4 GR6 c) makes a reference-modified numeric item "class and
+    /// place-kind exclusion (kb/Work PB823). §2023:8.4.3.3.4 GR6c makes a reference-modified numeric item "class and
     /// category alphanumeric" (national when its usage is national) and <c>RefModPlace.Category</c> is where that
     /// rewrite lives, so <c>S (1:4)</c> over <c>PIC S9(4)</c> reaches n) 2.'s all-digits test and the over-punched
     /// image "123M" is NOT numeric. The previous chain excluded the ref-mod shape from the WINDOWED arm only and
@@ -754,9 +771,9 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     /// StoreAsImage base, a sign-admitting n) 1. test — both answers about the item, not the operand.</para></summary>
     private string RenderClass(BoundClassCondition c)
     {
-        // §2023:8.8.4.4.4 GR3 n) 1. versus n) 2. is a question about the OPERAND's category (kb/Work PB823): a
-        // reference-modified slice answers alphanumeric / national here (§2023:8.4.3.3.4 GR6 c), whatever its base
-        // item is, and a bit / national group answers its as-if category (§2023:13.18.29.4 GR1 b)/GR2 b), never numeric.
+        // §2023:8.8.4.4.4 GR3n.1 versus n) 2. is a question about the OPERAND's category (kb/Work PB823): a
+        // reference-modified slice answers alphanumeric / national here (§2023:8.4.3.3.4 GR6c), whatever its base
+        // item is, and a bit / national group answers its as-if category (§2023:13.18.29.4 GR1b/GR2 b), never numeric.
         // ⛔ ASKED OF EVERY OPERAND SHAPE, NOT ONLY A DATA-ITEM REFERENCE (kb/Work PB1401 / PB1466): §2023:8.5.2.12 items
         // 3–7 make the three counter registers and every numeric / integer function category-numeric data items,
         // and they bind as COMPUTED operands. This renderer used to ask the category of a BoundFieldOperand only,
@@ -789,17 +806,17 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // on the very content it was asked to report would leave it unable to answer.
         string arg = OperandText.AsString(c.Operand, num, sending: SendingRef.ClassCondition);
         string numericTest = numericCategory
-            // §2023:8.8.4.4.4 GR3 n) 1. b. — "If the usage … is any standard floating-point usage, the condition is true
+            // §2023:8.8.4.4.4 GR3n.1.b — "If the usage … is any standard floating-point usage, the condition is true
             // only if the content … represents a finite numeric value" (kb/Work PB225): a FLOAT-BINARY-64 holding
             // an infinity or a NaN is NOT numeric, so the typed-field fold below would answer it wrongly.
             ? IsStandardFloat(fld!) ? FloatTest(fld!, WiseOwl.Cobol.Runtime.FloatClassTest.Finite)
             : windowedNumeric
                 ? RuntimeApi.NumIsNumericImage(PlaceRenderer.Read(fld!.Place), fld.Place.Item.ProfileName)
                 : "true"
-            // §2023:8.8.4.4.4 GR3 n) 2. — a NON-numeric-category operand (alphanumeric / edited / national, a ref-mod
+            // §2023:8.8.4.4.4 GR3n.2) — a NON-numeric-category operand (alphanumeric / edited / national, a ref-mod
             // slice included) is numeric iff its content "consists entirely of the characters 0, 1, 2, 3, …, 9",
             // with no operational sign admitted.
-            : $"CobolClass.IsNumeric({arg})";
+            : RuntimeApi.ClassIsNumeric(arg);
         // ALPHABETIC / -UPPER / -LOWER under a CHARACTER CLASSIFICATION (ISO §2023:8.8.4.4.4 GR3 b1/c1/d1 — the classification
         // locale's LC_CTYPE, resolved at the module's activation into __CLASSIFY; kb/Work PB64 T5); without one the
         // coded-character-set rule (b2/c2/d2 — the closed Latin set) stands, exactly as before.
@@ -809,15 +826,15 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         string test = c.ClassKind switch
         {
             'N' => numericTest,
-            'A' => $"CobolClass.IsAlphabetic({arg}{classify})",
-            'U' => $"CobolClass.IsAlphabeticUpper({arg}{classify})",
-            'L' => $"CobolClass.IsAlphabeticLower({arg}{classify})",
-            // §2023:8.8.4.4.4 GR3 e) — "If BOOLEAN is specified, the condition is true if the content of the data
+            'A' => RuntimeApi.ClassIsAlphabetic(arg, classify),
+            'U' => RuntimeApi.ClassIsAlphabeticUpper(arg, classify),
+            'L' => RuntimeApi.ClassIsAlphabeticLower(arg, classify),
+            // §2023:8.8.4.4.4 GR3e — "If BOOLEAN is specified, the condition is true if the content of the data
             // item referenced by identifier-1 consists entirely of the boolean values '0' and '1'." No
             // classification argument: LC_CTYPE governs the three ALPHABETIC forms (GR3 b1/c1/d1) and names no
             // boolean category, and the boolean values are the two characters of the D-B1 substrate, not a
             // locale's letters. CobolClass.IsBoolean is that scan, with §2023:8.8.4.4.4 GR1's zero-length FALSE on
-            // it — the same predicate §2023:14.6.13.2 rule 1 reads through HasNonBooleanPosition, which is why the
+            // it — the same predicate §2023:14.6.13.2 GR1 reads through HasNonBooleanPosition, which is why the
             // two do not share an answer at zero length (kb/Work PB590).
             'B' => RuntimeApi.ClassIsBoolean(arg),
             // §2023:8.8.4.4.4 GR3 h)–k) — the four IEEE special-value tests, over a standard floating-point operand
@@ -849,13 +866,13 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             ? RuntimeApi.FloatClassImage(PlaceRenderer.Read(f.Place), f.Place.Item.ProfileName, test)
             : RuntimeApi.FloatClass(PlaceRenderer.Read(f.Place), test);
 
-    /// <summary>ISO §2023:8.8.4.4.4 GR3 g) FARTHEST-FROM-ZERO — "the numeric value farthest from zero that may be
+    /// <summary>ISO §2023:8.8.4.4.4 GR3g FARTHEST-FROM-ZERO — "the numeric value farthest from zero that may be
     /// contained in that data item, whether that value is positive or negative" — and m) NEAREST-TO-ZERO, "the
     /// nonzero numeric value nearest to zero that may be contained in that data item, whether that value is positive
     /// or negative" (kb/Work PB225).
     /// <para>⛔ THE EXTREMES ARE <see cref="AlgebraicRanges"/>'s, NOT A THIRD COPY. The same quantity already has
     /// two surfaces — the §2023:15.43/§2023:15.83 HIGHEST-/SMALLEST-ALGEBRAIC intrinsics and SET Format 15's
-    /// FARTHEST-FROM-ZERO / NEAREST-TO-ZERO (§2023:14.9.39.4 GR32 a)/GR36 a), which Annex D.32 equates) — and the class
+    /// FARTHEST-FROM-ZERO / NEAREST-TO-ZERO (§2023:14.9.39.4 GR32a/GR36 a), which Annex D.32 equates) — and the class
     /// condition is the third question about the one value, so a SET CONTENT OF X TO FARTHEST-FROM-ZERO followed by
     /// IF X IS FARTHEST-FROM-ZERO is TRUE by construction. A float carrier is asked on its own bits instead
     /// (<see cref="WiseOwl.Cobol.Runtime.CobolFloatClass"/>), which are the same extremes AlgebraicRanges states for it.</para>
@@ -887,18 +904,18 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         return numericTest == "true" ? $"({equal})" : $"({numericTest} && ({equal}))";
     }
 
-    /// <summary>ISO §2023:8.8.4.4.4 GR3 l) IN-ARITHMETIC-RANGE — "the numeric content of the data item referenced by
+    /// <summary>ISO §2023:8.8.4.4.4 GR3l IN-ARITHMETIC-RANGE — "the numeric content of the data item referenced by
     /// identifier-1 is neither farther from zero nor closer to zero than is permitted for the form of an intermediate
     /// data item appropriate to the mode of arithmetic in effect" (kb/Work PB225).
     /// <para>The mode's intermediate extremes are <see cref="ArithmeticModes.IntermediateExtremes"/> — the table
-    /// SET Format 15's IN-ARITHMETIC-RANGE phrase (§2023:14.9.39.4 GR32 b)/GR36 b)) already clamps against — and the
+    /// SET Format 15's IN-ARITHMETIC-RANGE phrase (§2023:14.9.39.4 GR32b/GR36 b)) already clamps against — and the
     /// item's own are <see cref="AlgebraicRanges"/>'s. Where the item's whole range lies inside the intermediate's
     /// (compared EXACTLY, as scaled decimal text), every numeric value the item can hold is in range, and the rule
     /// reduces to "the content IS a numeric value": finite for a float carrier (zero is permitted — the
     /// intermediate holds zero exactly, so "closer to zero than is permitted" cannot be zero itself), the operand's
     /// own NUMERIC test for a fixed-point one. That containment holds for every description this compiler can
     /// declare under every mode it accepts — binary64 is the widest carrier and its extremes ARE the native
-    /// intermediate's — which is the same measurement SetBinder.ClampToArithmeticRange records. A description
+    /// intermediate's — which is the same measurement SetContentBinder.ClampToArithmeticRange records. A description
     /// that ever escapes it is rendered LOUD here rather than guessed at, so the day a wider carrier lands this arm
     /// says so instead of answering.</para></summary>
     private string RenderInArithmeticRange(BoundFieldOperand f, string numericTest)
@@ -923,7 +940,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     /// conditions over the operand would not guarantee.
     /// <list type="bullet">
     /// <item>A binary64 value (the float function family, DOC-A.1-92) is asked on its own bits by
-    /// <c>CobolFloatClass</c>, as a float data item is: NUMERIC is §2023:8.8.4.4.4 GR3 n) 1.'s "valid representation" (a
+    /// <c>CobolFloatClass</c>, as a float data item is: NUMERIC is §2023:8.8.4.4.4 GR3n) 1.'s "valid representation" (a
     /// finite value), FARTHEST-FROM-ZERO / NEAREST-TO-ZERO are binary64's extremes, and IN-ARITHMETIC-RANGE is
     /// finiteness because binary64's range lies inside every mode's intermediate (the containment
     /// <see cref="RenderInArithmeticRange"/> states for a float item).</item>
@@ -987,7 +1004,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         return RuntimeApi.ValueClassIsExtreme(dec, DecLiteral(positive), negative is null ? null : DecLiteral(negative));
     }
 
-    /// <summary>§2023:8.8.4.4.4 GR3 l) over a computed operand's decimal value, against the mode's intermediate.</summary>
+    /// <summary>§2023:8.8.4.4.4 GR3l over a computed operand's decimal value, against the mode's intermediate.</summary>
     private string ComputedInArithmeticRangeTest(string dec)
     {
         var (farthest, nearest) = ArithmeticModes.IntermediateExtremes(ctx.CurrentOptions.Arithmetic);
@@ -1020,17 +1037,19 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // character IMAGE rather than the record struct.
         bool isString = c.Parent.Item.IsGroup || cat is PicCategory.Alphanumeric
             or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean;
-        // ISO §2023:8.8.4.5 GR2: a condition-name test compares the conditional variable by the RELATION-CONDITION rules, so
+        // ISO §2023:8.8.4.5.3 GR2: a condition-name test compares the conditional variable by the RELATION-CONDITION rules, so
         // the variable is rendered as a comparison operand exactly as a relation condition renders it — an alphanumeric
         // GROUP is treated as an elementary alphanumeric data item (§2023:8.8.4.1), i.e. its character IMAGE, not the raw
-        // struct. (The numeric branch reads the scaled value directly; a numeric view stored as its image is a later
-        // slice.)
-        // A NUMERIC conditional variable goes through the ONE numeric read path (NumericRenderer.FieldNum) — a
-        // whole-group-aliased / Tier-B-view leaf is string-STORED (StoreAsImage) and must decode via ParseDisplay,
-        // never compare its raw image to an unscaled long (diagnosis B3).
-        string read = isString ? OperandText.AsString(subject, num) : num.FieldNum(c.Parent).Expr;
-        var tests = c.Condition.Values.Select(v => RenderMembershipTest(read, c.Parent.Item, cat, isString, v.Low, v.High,
-            c.CheckRangeInvalid, c.Condition.Alphabet)).ToList();
+        // struct.
+        // ⛔ A NUMERIC VALUE SET IS A SET OF RELATIONS, rendered by the ONE numeric comparison (kb/Work PB6265): the variable is a
+        // BoundFieldOperand, so it takes the ONE numeric read path (NumericRenderer.FieldNum — a whole-group-aliased / Tier-B-view
+        // leaf is string-STORED (StoreAsImage) and must decode via ParseDisplay, never compare its raw image to an unscaled long,
+        // diagnosis B3) and the test never reads the field raw. An unsigned 16-byte COMP-5 variable (UInt128) beside a wide VALUE
+        // (Int128) takes the same CompareU arm `IF U = literal` takes, and the float, SDIDI and scaled arms apply with no second
+        // copy of them here.
+        string? read = isString ? OperandText.AsString(subject, num) : null;
+        var tests = c.Condition.Values.Select(v => RenderMembershipTest(subject, read, c.Parent.Item, cat, isString, v.Low, v.High,
+            c.CheckRangeInvalid, c.Condition.Collation)).ToList();
         // ⛔ TOTAL OVER AN EMPTY VALUE SET (kb/Work PB501). §2023:13.16.2 formats 3 and 4 both print the value-clause
         // UNBRACKETED, so an entry with no values is nonconforming source and `LevelNumberPass` refuses it by
         // name (COBOL1747) — this renderer is never reached for one in a compilation that gets as far as
@@ -1045,109 +1064,108 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     }
 
     /// <summary>The trailing collation argument for a THROUGH range, when its clause named one with
-    /// <c>IN alphabet-name-1</c> (ISO §2023:14.7.8 rule 2 — "the collating sequence used for range evaluation is the
+    /// <c>IN alphabet-name-1</c> (ISO §2023:14.7.8 GR2 — "the collating sequence used for range evaluation is the
     /// collating sequence defined by that alphabet"): the alphabet's carrier, or nothing when it is an identity
     /// sequence, whose ordering IS the native one. ⛔ It DISPLACES the categories' own answer, PROGRAM COLLATING
-    /// SEQUENCE included — that default is precisely what rule 2's no-phrase arm gives and what the phrase is for.
+    /// SEQUENCE included — that default is precisely what §2023:14.7.8 GR2's no-phrase arm gives and what the phrase is for.
     /// The ONE reader, shared by the EVALUATE range and the level-88 VALUE range, because §2023:14.7.8's first sentence
     /// governs both clauses at once.</summary>
-    private string RangeCollateArg(string? alphabet, PicCategory? left, PicCategory? right) => alphabet is { } a
-        ? ctx.Data.RangeCollations.TryGetValue(a, out var c) && c.Field is { } f ? ", " + f : ""
+    private string RangeCollateArg(RangeCollationId? collation, PicCategory? left, PicCategory? right) => collation is { } id
+        ? ctx.RangeCollations.FieldOf(id) is { } f ? ", " + f : ""
         : ctx.CollateArgFor(left, right);
 
-    /// <summary>One VALUE-set membership test: equality for a singleton, an inclusive bound test for a THRU range.
-    /// When <paramref name="checkRangeInvalid"/> and the range is alphanumeric/national (§2023:14.7.8 rule 2), the range
+    /// <summary>One VALUE-set membership test, by the conditional variable's class: a string variable's compares by the
+    /// character-comparison rules (<see cref="RenderStringMembershipTest"/>), a numeric one's by the numeric relation
+    /// (<see cref="RenderNumericMembershipTest"/>) — ISO §2023:8.8.4.5.3 GR2.</summary>
+    private string RenderMembershipTest(BoundFieldOperand subject, string? read, DataItem parent, PicCategory? cat, bool isString,
+        string low, string? high, bool checkRangeInvalid, RangeCollationId? collation) =>
+        isString
+            ? RenderStringMembershipTest(read ?? throw new InvalidOperationException("a string VALUE test was given no operand image (RenderCondition88 reads one)"),
+                parent, cat, low, high, checkRangeInvalid, collation)
+            : RenderNumericMembershipTest(subject, low, high);
+
+    /// <summary>One STRING (alphanumeric, national, boolean) VALUE-set membership test: equality for a singleton, an inclusive bound test for a THRU range.
+    /// When <paramref name="checkRangeInvalid"/> and the range is alphanumeric/national (§2023:14.7.8 GR2), the range
     /// test routes through <c>CobolString.ThruMember</c> which sets the nonfatal EC-RANGE-INVALID for an inverted
     /// range (lo collating after hi) and treats it as empty.</summary>
-    private string RenderMembershipTest(string read, DataItem parent, PicCategory? cat, bool isString, string low,
-        string? high, bool checkRangeInvalid = false, string? alphabet = null)
+    private string RenderStringMembershipTest(string read, DataItem parent, PicCategory? cat, string low,
+        string? high, bool checkRangeInvalid = false, RangeCollationId? collation = null)
     {
-        if (isString)
-        {
-            // A level-88 VALUE compares against the conditional variable, so a figurative ALL "literal" is repeated to
-            // the variable's width (ISO §2023:8.3.3.6.4 GR2); a plain literal is decoded as-is. A BOOLEAN conditional
-            // variable compares by value with boolean-zero extension and never the alphanumeric PCS (§2023:8.8.4.2.8);
-            // a NATIONAL one orders under the NATIONAL sequence (§2023:8.8.4.2.9 — the D-N3 ordinal identity, or
-            // __COLLATE_NAT under a non-native ALPHABET … FOR NATIONAL; never the alphanumeric PCS weights).
-            // §2023:8.8.4.5.3 GR2 — "The rules for comparing a conditional variable with a condition-name value are
-            // the same as those specified for relation conditions" — so the collating sequence comes from the ONE
-            // comparison-class rule. A level-88 VALUE literal is always of the conditional variable's OWN
-            // category (§2023:13.18.63.3 SR2 numeric ⇒ numeric literals, SR4 alphabetic/alphanumeric/alphanumeric-
-            // edited ⇒ alphanumeric, SR5 national/national-edited ⇒ national, SR10 boolean ⇒ boolean), so the
-            // pair is the variable's category twice — this is a case where one category legitimately answers
-            // for both, and it is stated rather than assumed.
-            // ⛔ `cat` ARRIVES from RenderCondition88's ONE classification — it is NOT re-derived here, and in
-            // particular never from the parent's raw PICTURE, which is null for every group: that read handed a
-            // GROUP-USAGE NATIONAL 88 the ALPHANUMERIC weight table while its operand text was already
-            // `.AsNat()`, and lost a bit group's boolean-zero pad (kb/Work PB728 / PB741).
-            string collate = ctx.CollateArgFor(cat, cat);
-            // ⛔ THE `IN alphabet-name-1` PHRASE GOVERNS THE RANGES ONLY, and the split is the clause boundary,
-            // not a convenience: §2023:14.7.8 is the THROUGH phrase's specification and its rule 2 names "the collating
-            // sequence used for RANGE evaluation", while a SINGLETON value is compared by §2023:8.8.4.5.3 GR2's plain
-            // relation-condition rules, whose sequence is §2023:8.8.4.2.7's PROGRAM COLLATING SEQUENCE. Handing the
-            // alphabet to the equality tests as well would have made `88 X VALUE "A", "M" THRU "Z" IN AL` weigh
-            // its singleton on a sequence no rule puts there.
-            string rangeCollate = RangeCollateArg(alphabet, cat, cat);
-            string pad = cat is PicCategory.Boolean ? ", pad: '0'" : "";
-            // ⛔ A FIGURATIVE VALUE IS A SEED, SIZED BY THE RUNTIME AGAINST THE OPERAND AS READ — exactly as the
-            // relation condition sizes it (kb/Work PB1477). §2023:8.8.4.5.3 GR2 makes this comparison the relation
-            // condition's, and §2023:8.3.3.6.4 GR2 repeats a figurative to "the number of character positions in the
-            // associated data item": the conditional variable AS IT IS COMPARED, i.e. at its CURRENT extent
-            // (§2023:13.18.38.4 GR8 a) — an occurs-depending group item referenced as an operand uses "only that part
-            // of the table area that is specified by the value of the data item referenced by data-name-1"). A
-            // compile-time fold to the variable's declared width sized `88 GV-ALLX VALUE ALL "X"` on a group
-            // holding an OCCURS DEPENDING ON table to the MAXIMUM extent while `read` is the current one, so the
-            // 88 answered FALSE where `IF GV = ALL "X"` answered TRUE. The seed and the sizing are now the ones
-            // the relation (RenderFigurativeRelational) and the EVALUATE range (Visit(BoundRangeMembership)) use.
-            var lo = StringMembershipOperand(low, parent, cat);
-            if (high is null)
-                return lo.IsFigSeed
-                    ? $"{RuntimeApi.StrCompareFig(read, lo.Text, figIsLeft: false, pad + collate)} == 0"
-                    : $"{RuntimeApi.StrCompare(read, lo.Text, pad + collate)} == 0";
-            var hi = StringMembershipOperand(high, parent, cat);
-            // §2023:14.7.8 rule 2: an alphanumeric/national THRU range under checking routes through ThruMember (sets the
-            // nonfatal EC-RANGE-INVALID for an inverted range, then treats it as empty — the empty behaviour is
-            // otherwise emergent from the inclusive test). Boolean/other categories keep the inline form.
-            // The class that governs the COMPARISON, not the raw category — the same pair rule the collate
-            // argument above asks (§2023:8.8.4.5.3 GR2; the pair is the variable's category twice, as stated there).
-            // ForComparison(null, null) is the ALPHANUMERIC branch (an ordinary group item, ISO §2023:8.8.4.2.1), so
-            // an alphanumeric GROUP's 88 range now reaches §2023:14.7.8 rule 2's exception exactly as its elementary
-            // twin does. Boolean and numeric ranges keep the inline form (§2023:14.7.8 rule 1 sets no
-            // exception; a boolean subject may not carry THROUGH at all, §2023:13.18.63.3 SR29).
-            // ⛔ THE ONE §2023:14.7.8 rule-1/rule-2 predicate, the same call the EVALUATE range's EC gate and
-            // TryResolveRangeAlphabet's SR3 screen make (kb/Work PB401) — never a locally spelled-out class test.
-            bool checkedRange = checkRangeInvalid
-                && CollatingSelection.IsCollatedThroughRange(CollatingSelection.ForComparison(cat, cat));
-            return RenderStringRange(read, lo, hi, checkedRange, pad + rangeCollate);
-        }
-        // A float (COMP-1/2/FLOAT-*) conditional variable: `read` is the native double `(double)(X)`, so the VALUE
-        // literal must render as a native double too — NOT scaled-integer at the float item's Scale 0, which would
-        // DROP the fraction (88 IS-HALF VALUE 0.5 became `== 0L`, the exact-inverse membership bug). (D16 review.)
-        if (parent.OperandPic is { IsFloat: true })
-        {
-            string loF = FloatMembershipValue(low);
-            if (high is null) return $"{read} == {loF}";
-            return $"({read} >= {loF} && {read} <= {FloatMembershipValue(high)})";
-        }
-        int scale = parent.OperandPic?.Scale ?? 0;
-        string loN = NumericMembershipValue(low, scale);
-        if (high is null) return $"{read} == {loN}";
-        return $"({read} >= {loN} && {read} <= {NumericMembershipValue(high, scale)})";
+        // A level-88 VALUE compares against the conditional variable, so a figurative ALL "literal" is repeated to
+        // the variable's width (ISO §2023:8.3.3.6.4 GR2); a plain literal is decoded as-is. A BOOLEAN conditional
+        // variable compares by value with boolean-zero extension and never the alphanumeric PCS (§2023:8.8.4.2.8);
+        // a NATIONAL one orders under the NATIONAL sequence (§2023:8.8.4.2.9 — the D-N3 ordinal identity, or
+        // __COLLATE_NAT under a non-native ALPHABET … FOR NATIONAL; never the alphanumeric PCS weights).
+        // §2023:8.8.4.5.3 GR2 — "The rules for comparing a conditional variable with a condition-name value are
+        // the same as those specified for relation conditions" — so the collating sequence comes from the ONE
+        // comparison-class rule. A level-88 VALUE literal is always of the conditional variable's OWN
+        // category (§2023:13.18.63.3 SR2 numeric ⇒ numeric literals, SR4 alphabetic/alphanumeric/alphanumeric-
+        // edited ⇒ alphanumeric, SR5 national/national-edited ⇒ national, SR10 boolean ⇒ boolean), so the
+        // pair is the variable's category twice — this is a case where one category legitimately answers
+        // for both, and it is stated rather than assumed.
+        // ⛔ `cat` ARRIVES from RenderCondition88's ONE classification — it is NOT re-derived here, and in
+        // particular never from the parent's raw PICTURE, which is null for every group: that read handed a
+        // GROUP-USAGE NATIONAL 88 the ALPHANUMERIC weight table while its operand text was already
+        // `.AsNat()`, and lost a bit group's boolean-zero pad (kb/Work PB728 / PB741).
+        string collate = ctx.CollateArgFor(cat, cat);
+        // ⛔ THE `IN alphabet-name-1` PHRASE GOVERNS THE RANGES ONLY, and the split is the clause boundary,
+        // not a convenience: §2023:14.7.8 is the THROUGH phrase's specification and its GR2 names "the collating
+        // sequence used for RANGE evaluation", while a SINGLETON value is compared by §2023:8.8.4.5.3 GR2's plain
+        // relation-condition rules, whose sequence is §2023:8.8.4.2.7's PROGRAM COLLATING SEQUENCE. Handing the
+        // alphabet to the equality tests as well would have made `88 X VALUE "A", "M" THRU "Z" IN AL` weigh
+        // its singleton on a sequence no rule puts there.
+        string rangeCollate = RangeCollateArg(collation, cat, cat);
+        string pad = cat is PicCategory.Boolean ? ", pad: '0'" : "";
+        // ⛔ A FIGURATIVE VALUE IS A SEED, SIZED BY THE RUNTIME AGAINST THE OPERAND AS READ — exactly as the
+        // relation condition sizes it (kb/Work PB1477). §2023:8.8.4.5.3 GR2 makes this comparison the relation
+        // condition's, and §2023:8.3.3.6.4 GR2 repeats a figurative to "the number of character positions in the
+        // associated data item": the conditional variable AS IT IS COMPARED, i.e. at its CURRENT extent
+        // (§2023:13.18.38.4 GR8a) — an occurs-depending group item referenced as an operand uses "only that part
+        // of the table area that is specified by the value of the data item referenced by data-name-1"). A
+        // compile-time fold to the variable's declared width sized `88 GV-ALLX VALUE ALL "X"` on a group
+        // holding an OCCURS DEPENDING ON table to the MAXIMUM extent while `read` is the current one, so the
+        // 88 answered FALSE where `IF GV = ALL "X"` answered TRUE. The seed and the sizing are now the ones
+        // the relation (RenderFigurativeRelational) and the EVALUATE range (Visit(BoundRangeMembership)) use.
+        var lo = StringMembershipOperand(low, parent, cat);
+        if (high is null)
+            return lo.IsFigSeed
+                ? $"{RuntimeApi.StrCompareFig(read, lo.Text, figIsLeft: false, pad + collate)} == 0"
+                : $"{RuntimeApi.StrCompare(read, lo.Text, pad + collate)} == 0";
+        var hi = StringMembershipOperand(high, parent, cat);
+        // §2023:14.7.8 GR2: an alphanumeric/national THRU range under checking routes through ThruMember (sets the
+        // nonfatal EC-RANGE-INVALID for an inverted range, then treats it as empty — the empty behaviour is
+        // otherwise emergent from the inclusive test). Boolean/other categories keep the inline form.
+        // The class that governs the COMPARISON, not the raw category — the same pair rule the collate
+        // argument above asks (§2023:8.8.4.5.3 GR2; the pair is the variable's category twice, as stated there).
+        // ForComparison(null, null) is the ALPHANUMERIC branch (an ordinary group item, ISO §2023:8.8.4.2.1), so
+        // an alphanumeric GROUP's 88 range now reaches §2023:14.7.8 GR2's exception exactly as its elementary
+        // twin does. A boolean range keeps the inline form (§2023:14.7.8 GR1 sets no
+        // exception; a boolean subject may not carry THROUGH at all, §2023:13.18.63.3 SR29), and a numeric range is the relation pair
+        // RenderNumericMembershipTest builds, never reaching this method.
+        // ⛔ THE ONE §2023:14.7.8 GR1/GR2 predicate, the same call the EVALUATE range's EC gate and
+        // TryResolveRangeAlphabet's SR3 screen make (kb/Work PB401) — never a locally spelled-out class test.
+        bool checkedRange = checkRangeInvalid
+            && CollatingSelection.IsCollatedThroughRange(CollatingSelection.ForComparison(cat, cat));
+        return RenderStringRange(read, lo, hi, checkedRange, pad + rangeCollate);
     }
 
-    /// <summary>A numeric level-88 VALUE operand on a FLOAT conditional variable → a native C# <c>double</c> literal
-    /// (D16). A figurative ZERO → <c>0.0</c>; a floating-point literal (1.5E3) is already valid C# double syntax;
-    /// otherwise the fixed-point literal takes the <c>d</c> suffix. Keeps both sides of the membership test IEEE
-    /// doubles (§2023:8.8.4.2.4 algebraic compare), matching the direct relation-condition path.</summary>
-    private static string FloatMembershipValue(string raw) =>
-        FigurativeConstants.Classify(raw).Kind is 'Z' ? "0.0"
-        : raw.IndexOf('E') >= 0 || raw.IndexOf('e') >= 0 ? raw.Trim().TrimStart('+')
-        : $"{raw.Trim().TrimStart('+')}d";
+    /// <summary>One NUMERIC VALUE-set entry as the relation pair it is (ISO §2023:8.8.4.5.3 GR2 — "The rules for comparing a
+    /// conditional variable with a condition-name value are the same as those specified for relation conditions"): equality
+    /// for a singleton, <c>subject &gt;= low AND subject &lt;= high</c> for a THRU range, each relation rendered by
+    /// <see cref="RenderNumericRelational"/>. A figurative ZERO value is the numeric value 0 (§2023:8.3.3.6.4 GR4), the same
+    /// operand <c>IF X = ZERO</c> binds (kb/Work PB6265).</summary>
+    private string RenderNumericMembershipTest(BoundFieldOperand subject, string low, string? high)
+    {
+        static BoundOperand Value(string raw) =>
+            FigurativeConstants.Classify(raw).Kind is 'Z' ? new BoundFigurative('Z') : new BoundNumericLiteral(raw.Trim().TrimStart('+'));
+        if (high is null) return RenderNumericRelational(new BoundRelational(subject, "==", Value(low)));
+        return $"({RenderNumericRelational(new BoundRelational(subject, ">=", Value(low)))} && {RenderNumericRelational(new BoundRelational(subject, "<=", Value(high)))})";
+    }
 
     /// <summary>A string level-88 VALUE operand as a C# EXPRESSION, in the order the VALUE recipe reads it:
     /// <list type="bullet">
     /// <item>a format-2 (LOCALE) conditional variable's numeric VALUE composes its edited image AT RUNTIME under
-    /// the locale then current (§2023:13.18.40.5 r11 — no compile-time image exists; the ONE producer,
+    /// the locale then current (§2023:13.18.40.5 GR11 — no compile-time image exists; the ONE producer,
     /// <see cref="RuntimeApi.LocaleEditCompose"/>; comparing raw literal text is precisely the PB97 defect shape);</item>
     /// <item>a NUMERIC-EDITED conditional variable's numeric literal (or figurative ZERO at >= 2023) is its EDITED
     /// image — ISO §2023:13.18.63.3 SR6 converts a numeric-edited item's numeric VALUE literals "according to the rules
@@ -1184,16 +1202,6 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             : op.Kind is { } k ? new(FigurativeConstants.FillText(k, ctx.Data.Configuration.Collating, cat, ctx.Data.Configuration.NationalCollating), IsFigSeed: true)
             : new(EmitText.CsLiteral(CobolLiteral.Decode(raw)), IsFigSeed: false);
     }
-
-    /// <summary>A numeric level-88 VALUE operand → its unscaled-<c>long</c> text. A figurative ZERO maps to <c>0</c>
-    /// (ISO §2023:8.3.3.6.4 GR4 — "the zero format represents the numeric value '0' … depending on context"); otherwise
-    /// the literal is scaled. Without this a figurative VALUE word (e.g. <c>88 IS-ZERO VALUE ZERO</c>) would reach
-    /// <c>UnscaledAtScale("ZERO", …)</c> and emit a bare identifier — which is exactly what the ALL-prefixed
-    /// spelling did until this read the operand through THE one classifier (kb/Work PB461: the private word list
-    /// here spelled out three of the forms §2023:8.3.3.6.2 Format 1 admits, and `ALL ZEROS` — the same constant, ALL
-    /// being an optional word there — emitted `ALLZEROSL`, a C# CS0103 on legal COBOL).</summary>
-    private static string NumericMembershipValue(string raw, int scale) =>
-        FigurativeConstants.Classify(raw).Kind is 'Z' ? "0L" : EmitText.UnscaledAtScale(raw, scale);
 
     /// <summary>The statically known fraction-digit count of a relation operand — a numeric literal's digits
     /// right of the decimal point, a field's declared scale (a numeric-edited comparand cannot appear in a

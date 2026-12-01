@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN EXCEPTION-NAME (kb/Work R05). Before it, the unknown-name
@@ -58,7 +58,7 @@ internal static class EcNameResolution
         if (level3 is { } site && info.Level != 3)
         {
             edition.Error(DiagnosticCatalog.RaisedExceptionNameNotLevel3, $"{where}: exception-name '{info.Name}' is a level-{info.Level} "
-                + $"name; only a LEVEL-3 exception-name may be raised ({site.Cite(site.Level3Rule)})");
+                + $"name; only a LEVEL-3 exception-name may be raised ({site.Cite(edition.Edition, EcRaiseRule.Level3)})");
             return false;
         }
         if (ExceptionNameRule.Window(info, edition.DialectLevel, where) is { } later)
@@ -141,7 +141,7 @@ internal static class EcNameResolution
         return null;
     }
 
-    /// <summary>The §2023:15.33 width advisory (COBOL1636, Warning — legal source stays legal): §2023:15.33.3 r1 fixes
+    /// <summary>The §2023:15.33 width advisory (COBOL1636, Warning — legal source stays legal): §2023:15.33.3 RV1 fixes
     /// FUNCTION EXCEPTION-STATUS's value at 31 characters while COBOL-2023 words run to 63 (§2023:8.3.2.1) and the
     /// §2023:14.6.13.1.1 open-family suffixes are unbounded, so a level-3 name of 32..63 characters is LEGAL and
     /// indistinguishable from anything sharing its first 31 characters through that ONE function — checking,
@@ -187,8 +187,8 @@ internal static class EcNameResolution
                 + $"a name); {declined.Documentation} records the decline");
         }
         if (info.Level != 3 || info.Name.Length <= 31) return true;
-        if (edition.Warnings.Any(w =>
-                w.Contains(DiagnosticCatalog.EcNameWiderThanStatus.Code) && w.Contains(info.Name))) return true;
+        if (edition.Records.Any(d =>
+                d.Code == DiagnosticCatalog.EcNameWiderThanStatus.Code && d.Message.Contains(info.Name, StringComparison.Ordinal))) return true;
         edition.Warning(DiagnosticCatalog.EcNameWiderThanStatus,
             $"exception-name {info.Name} is {info.Name.Length} characters long; FUNCTION EXCEPTION-STATUS "
             + "returns a 31-character value (ISO §2023:15.33.3 r1), so this name and any other sharing its first 31 "

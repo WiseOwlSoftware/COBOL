@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -79,23 +79,32 @@ public sealed partial class DataBinder
     /// <param name="pic">The entry's analyzed PICTURE / usage profile, its usage already inherited.</param>
     /// <param name="pictureText">The picture character-string the entry WROTE (null when none).</param>
     /// <param name="entryKind">"data description entry" / "report group description entry", for the message.</param>
-    internal static string? SignClauseElementaryDefect(PicInfo? pic, string? pictureText, string entryKind)
+    /// <param name="reportGroup">Whether the entry is a report group description entry: COBOL-85 states the two rules once for the
+    /// Nucleus's data description entry (§1985:VI.5.12.3) and once for the Report Writer's (§1985:XIII.3.17.3), and the message
+    /// cites the one of the entry's own module (kb/Work PB5993).</param>
+    internal static string? SignClauseElementaryDefect(PicInfo? pic, string? pictureText, string entryKind, EditionInfo edition,
+        bool reportGroup)
     {
         if (pic is null || pic.IsRecovery) return null;
-        // SR1 — category numeric, with an S in a WRITTEN picture character-string (PicInfo.Signed is the S; a
-        // PICTURE-less signed usage such as BINARY-LONG SIGNED or FLOAT-LONG has no character-string to hold one).
-        if (pic.Category is not PicCategory.Numeric || !pic.Signed || pictureText is null)
+        // SR1 — the PICTURE character-string describes a signed numeric item, and it was WRITTEN (a PICTURE-less signed
+        // usage such as BINARY-LONG SIGNED or FLOAT-LONG has no character-string to hold an S). The rule asks the PICTURE,
+        // not the item's category: at --std 85 BLANK WHEN ZERO makes PIC S9(5) numeric edited (§1985:VI.5.4.4 GR2) and the
+        // PICTURE still contains the 'S', and Table 1 of §1985:XIII.3.9.3 SR11 marks SIGN and BLANK WHEN ZERO permitted
+        // together (kb/Work PB5790). The 2002 and later texts refuse that PICTURE under the BLANK WHEN ZERO rule first.
+        if (!pic.PictureIsSignedNumeric || pictureText is null)
             return $"the SIGN clause may be specified for an elementary {entryKind} only when it is numeric and its "
-                + "picture character-string contains the symbol 'S' (ISO §2023:13.18.52.3 SR1) — this entry "
+                + $"picture character-string contains the symbol 'S' ({edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR1" : "§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1")}) — this entry "
                 + (pictureText is null
                     ? $"has no PICTURE clause (USAGE {UsageFamilies.UsageWord(pic.Usage)})"
                     : pic.Category is PicCategory.Numeric
                         ? $"is numeric but PICTURE {pictureText} has no 'S'"
-                        : $"is of category {pic.Category.ToString().ToLowerInvariant()} (PICTURE {pictureText})");
+                        : $"is of category {ItemCategory.CategoryName(pic)} (PICTURE {pictureText})");
         // SR2 — the usage of the elementary subject, written or inherited (§2023:13.18.60.4 GR1).
         if (pic.Usage is not (Usage.Display or Usage.National))
-            return "the usage of an elementary item for which the SIGN clause is specified shall be display or "
-                + $"national (ISO §2023:13.18.52.3 SR2) — this entry's usage is {UsageFamilies.UsageWord(pic.Usage)}";
+            return "the usage of an elementary item for which the SIGN clause is specified shall be "
+                + edition.Cite("display", "display or national") + " ("
+                + edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR2" : "§1985:VI.5.12.3 SR2", "§2023:13.18.52.3 SR2")
+                + $") — this entry's usage is {UsageFamilies.UsageWord(pic.Usage)}";
         return null;
     }
 }

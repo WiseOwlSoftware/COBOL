@@ -1,0 +1,80 @@
+{
+ "rule-id": "1985-GR-XIII.3.16.4-4",
+ "rule-digest": "2ed8a4cc60fe",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-234",
+  "sources": {
+   "reader": "5e0b08c073caf5306a862a48971856ff2aa3fc72e06e7a1e3f13151f9242b82e",
+   "refuter": "dd1503825093059e4b10a3dc6d1f6906a81d04e32f50a044286696e8cc2c78e9"
+  },
+  "imported": {
+   "reader": "7caa536b30961773b5a511bee9c5871d9ffe9b63851f2a079f2d2a39c657cdad",
+   "refuter": "06f505a4be85a4e27e6ecd468618e5de31f36cd58730ca22bf354baf615c46c7"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.3.16.4-4",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a body group's NEXT GROUP sets LINE-COUNTER (or the saved next group integer) and so moves the next body group; a report heading's NEXT GROUP moves the page heading (absolute, relative, or NEXT PAGE = the RH alone on page 1); a page footing's NEXT GROUP moves a relative report footing.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (active from 2002): at 85 a saved absolute NEXT GROUP integer is read only after a failed fit test (3a/3b/3c) instead of forcing the page advance",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (active from 2002): at 85 TERMINATE keeps the saved next group integer for the control footings it produces",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "ApplyNextGroup consults no edition (read whole); the edition reaches the clause's effect only through the two saved-next-group DialectBehavior switches.",
+  "behaviour-differs-by-edition": "yes: only on the absolute NEXT GROUP saved-integer path (85: the next body group meets the saved integer after a failed fit test; TERMINATE keeps the save); the RH->PH and PF->RF effects are the same code at every edition",
+  "witnesses-cover": "part: g85_bf36_03 covers body NEXT GROUP PLUS, RH NEXT GROUP absolute -> PH, PF NEXT GROUP absolute -> RF; g85_bf36_02 covers body absolute/saved and NEXT PAGE. Not covered: RH relative and NEXT PAGE, PF relative.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/p3ng4.cob",
+    "printed": "R-1: RH1@1 NEXT GROUP PLUS 2 -> PH1@4; DE1@8; PF1@22 NEXT GROUP PLUS 3 -> RF1@26 (LC 26). R-2: RH2 alone on page 1 line 2 (NEXT GROUP NEXT PAGE); page 2 PH22@1, DE2@8 NEXT GROUP NEXT PAGE (LC 20); next DE2 -> PF2@21, page 3 PH23@1, DE2@8; TERMINATE PF2@21, RF2 page 4 line 3",
+    "expected": "§1985:XIII.3.10.6 GR5b/5c, §1985:XIII.3.10.10 GR3b, §1985:XIII.3.10.8 GR6c then fit test 3b"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/p6sav.cob",
+    "printed": "85 keeps the saved integer through a fitting CF (F1@25 page 1); 2023 advances",
+    "expected": "§1985:XIII.3.10.8 GR3b"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.16.4 GR4",
+    "check": "OK  §1985:XIII.3.16.4 GR4  the text is in GR4"
+   },
+   {
+    "cite": "§1985:XIII.3.10.6 GR4",
+    "check": "OK  §1985:XIII.3.10.6 GR4  the text is in GR4"
+   }
+  ],
+  "notes": "ApplyNextGroup is the one place the clause takes effect for RH, PF and body groups; its effect on the NEXT group is realized by FirstLineTarget reading LINE-COUNTER (PH with an RH on the page, RF after a PF) and by the save location for body groups. p3ng4 prints the same at --std 2023.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.3.16.4-4",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/r3ng.cob (run r3ng-001). R1: RH NEXT GROUP NEXT PAGE prints RH@2 alone on page 1, with no page footing on page 1 (§1985:XIII.3.10.6 GR4c). A body NEXT GROUP PLUS 15 from line 8 gives LC 23, and the next DE fails the fit. PF LINE 26 NEXT GROUP 27 then moves the relative RF to 27 + 2 = 29 on the last page. R2: RH LINE 2 NEXT GROUP 3 moves the relative PH to 4. CF KB NEXT GROUP 15 at its own break moves the next DE to 16. At the KA break, CF KB's NEXT GROUP is ignored because it is not the highest level (§1985:XIII.3.16.4 GR3): FB@17, FA@18, and FA's NEXT GROUP PLUS 3 gives LC 21, so the next DE advances to page 2 (PH@1, D2@6). r1sav covers the saved absolute integer through two page advances. Refusals at 85: c5 (WITH RESET) and c6 (NEXT GROUP + 2) give COBOL0900. cite.py: `OK  §1985:XIII.3.10.6 GR4c  ... the text is in GR4c`; `OK  §1985:XIII.3.16.4 GR3  ... the text is in GR3`.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports: Edition.DialectLevel < 2002 refuses a NEXT GROUP in a group with no LINE clause (§1985:XIII.3.16.3 SR1). It is a refusal and does not affect the effect GR4 describes."
+  ],
+  "corrected": ""
+ }
+}

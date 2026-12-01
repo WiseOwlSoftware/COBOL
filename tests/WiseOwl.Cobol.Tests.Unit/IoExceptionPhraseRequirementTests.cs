@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -15,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The one-verb-per-file goldens in <c>conformance-suite/cases</c> pin the refusal of each statement; THIS class pins the
 /// rule's SCOPE, the questions a golden cannot ask cheaply: which USE declarative is "applicable" to which verb
 /// (§1985:VII.4.6.4 GR5: the named file, or any open mode), a containing program's
-/// GLOBAL declarative (§1985:X.5.5.4 GR1 b), the access-mode qualification of DELETE and REWRITE, and which operands are "the
+/// GLOBAL declarative (§1985:X.5.5.4 GR1b), the access-mode qualification of DELETE and REWRITE, and which operands are "the
 /// same storage area" as the record area.</para>
 /// </summary>
 public sealed class IoExceptionPhraseRequirementTests
@@ -29,7 +30,7 @@ public sealed class IoExceptionPhraseRequirementTests
         {
             string src = Path.Combine(dir, "MAIN.cob");
             File.WriteAllText(src, string.Join("\n", lines.Select(L)) + "\n");
-            return CompilerDriver.Compile(new CompilerDriver.Options(src, DialectLevel: edition, CheckOnly: true,
+            return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true,
                 SourceFormat: InitialReferenceFormat.Fixed));
         }
         finally { ScratchDirectory.Remove(dir); }

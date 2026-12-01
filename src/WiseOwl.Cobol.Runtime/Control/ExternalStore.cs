@@ -17,13 +17,17 @@ public static class ExternalStore
 
     /// <summary>Register one external description at an activation entry and run the §2023:14.8.4 conformance check.
     /// The gate realizes §2023:14.8.4.1's both-elements rule: the ACTIVATING element's mask (latched by the activation
-    /// boundary into <c>ActivatorExternalMask</c>) ANDed with <paramref name="selfMask"/>, the activated element's
-    /// own before-Environment-division TURN mask — each EC-EXTERNAL condition pairs independently, bitwise.</summary>
+    /// boundary into the running activation's <see cref="Exceptions.ActivationContext.ActivatorExternalMask"/>, kb/Work PB6294)
+    /// ANDed with <paramref name="selfMask"/>, the activated element's own before-Environment-division TURN mask — each
+    /// EC-EXTERNAL condition pairs independently, bitwise.</summary>
     public static void Describe(string describer, string name, ExternalDescriptor desc, int selfMask)
-        => RunUnit.Current.External.Describe(describer, name, desc,
-            (ExternalChecks)(Exceptions.ExceptionState.ActivatorExternalMask & selfMask));
+    {
+        var unit = RunUnit.Current;
+        unit.External.Describe(describer, name, desc,
+            (Exceptions.ExternalChecks)(unit.Modules.Running.ActivatorExternalMask & selfMask));
+    }
 
-    /// <summary>⛔ THE METHOD ACTIVATION BOUNDARY's external-item check (ISO §2023:14.9.23.4 GR7 d); kb/Work PB1138) — the INVOKE
+    /// <summary>⛔ THE METHOD ACTIVATION BOUNDARY's external-item check (ISO §2023:14.9.23.4 GR7d; kb/Work PB1138) — the INVOKE
     /// twin of <c>ProgramTable.CallProgram</c>'s GR3e step, run by a generated method's prologue BEFORE control is
     /// transferred to it (GR7 e). A method has no external items of its own (§2023:13.4.3 SR1 keeps a FILE SECTION out of a
     /// method, and a method WORKING-STORAGE EXTERNAL item is refused), so <paramref name="describe"/> registers the
@@ -34,14 +38,17 @@ public static class ExternalStore
     /// division. A detected violation is "the method invocation is not successful" and GR7 g)'s exception processing:
     /// the condition leaves as a <see cref="Exceptions.CobolFatalException"/> carrying its Table 13 name, which the
     /// INVOKE statement's guard selects on exactly as it does EC-OO-METHOD and EC-OO-UNIVERSAL (an INVOKE has no
-    /// ON EXCEPTION phrase, so the CALL boundary's <see cref="CobolCallException"/> partition does not apply).</summary>
+    /// ON EXCEPTION phrase, so the CALL boundary's <see cref="CobolCallException"/> partition does not apply).
+    /// <para>⛔ The one activation fact set without a frame of its own (kb/Work PB6294): GR7d precedes GR7e, so the check runs
+    /// BEFORE the method's frame is pushed (no module-stack frame exists for an activation that is not successful), and the
+    /// activating half rides on the running context for the registrations alone and is handed back after them.</para></summary>
     public static void DescribeAtMethodActivation(Action<int> describe, int selfMask)
     {
-        var exc = RunUnit.Current.Exceptions;
-        int saved = exc.ActivatorExternalMask;
-        exc.ActivatorExternalMask = exc.ExternalActivatingMask;
+        var unit = RunUnit.Current;
+        var invoker = unit.Modules.Running;
+        unit.Modules.Running = invoker with { ActivatorExternalMask = unit.Exceptions.ExternalActivatingMask };
         try { describe(selfMask); }
         catch (CobolCallException x) { throw new Exceptions.CobolFatalException(x.EcName, x.Message); }
-        finally { exc.ActivatorExternalMask = saved; }
+        finally { unit.Modules.Running = invoker; }
     }
 }

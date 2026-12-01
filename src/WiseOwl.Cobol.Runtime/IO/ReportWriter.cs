@@ -140,7 +140,7 @@ public enum ReportNextGroupKind
 public sealed record ReportNextGroup(ReportNextGroupKind Kind, int Value, bool Reset = false);
 
 /// <summary>One report group (ISO §2023:13.15 report group description entry): its TYPE, name (referenced by GENERATE
-/// for a detail, §2023:14.9.16 SR1), control level (CH/CF — index into the report's control hierarchy, −1 otherwise),
+/// for a detail, §2023:14.9.16.3 SR1), control level (CH/CF — index into the report's control hierarchy, −1 otherwise),
 /// and its report lines in declaration order.</summary>
 public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLevel, ReportGroupLine[] lines)
 {
@@ -186,7 +186,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// presentation's snapshot at <paramref name="PresentSlot"/> (§2023:13.18.54.4 GR11; −1 = always present).</summary>
     /// <paramref name="CrossFoot"/> marks the additions that are the group's OWN sum-counter arithmetic — the addend is a
     /// sum counter of this group (roll forward) or the counter added into is defined in this group (crossfoot) — which
-    /// precede the group's USE BEFORE REPORTING declarative (§1985:XIII.3.20.4 GR10 a)/b); §2023:14.9.49.4 GR9 b)). Any
+    /// precede the group's USE BEFORE REPORTING declarative (§1985:XIII.3.20.4 GR10 a)/b); §2023:14.9.49.4 GR9b). Any
     /// other addition is a data entry's contribution into ANOTHER group's counter (a detail's SOURCE added into its
     /// control footing's total): it follows the declarative, which may compute the entry's source (kb/Work PB5127).</summary>
     internal readonly record struct RolledAddition(CobolReport Target, int SumId, int PresentSlot, Func<Int128, Int128> Apply, bool CrossFoot);
@@ -196,7 +196,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
 
     /// <summary>A control heading written with the OR PAGE phrase (ISO §2023:13.18.57.2): "The OR PAGE phrase causes the
     /// associated control heading to be printed in addition after each page advance, following any page heading"
-    /// (§2023:13.18.57.4 GR6 c)). Read by <see cref="CobolReport"/>'s page advance only; false for every other group.</summary>
+    /// (§2023:13.18.57.4 GR6c). Read by <see cref="CobolReport"/>'s page advance only; false for every other group.</summary>
     public bool OrPage { get; set; }
 
     /// <summary>⛔ ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION (kb/Work PB1272). ISO §2023:13.18.41.4 GR2: "condition-1
@@ -247,8 +247,14 @@ public sealed class CobolReport(
     private readonly int _lineWidth = lineWidth;
 
     /// <summary>The page width (ISO §2023:13.18.39.4 GR2b/GR5 — the PAGE clause's integer-2, else 999), supplied by the
-    /// binder: THE width §2023:13.18.14.4 GR5 measures a printable item against, in one place.</summary>
+    /// binder: THE width §2023:13.18.14.4 GR5 measures a printable item against, in one place. <see cref="NoPageWidth"/> for a
+    /// report that has none (COBOL-85).</summary>
     private readonly int _pageWidth = pageWidth;
+
+    /// <summary>The page width of a report that has none: ANSI X3.23-1985 gives a report no page width (§1985:XIII.3.8.2 prints no
+    /// width phrase; §1985:XIII.3.2.4 GR2 leaves the line's record to the implementor; DialectBehavior.ReportPageWidth, kb/Work
+    /// PB6024), so no item ends past it and only the report file's record cuts the line.</summary>
+    public const int NoPageWidth = int.MaxValue;
     private readonly bool _paged = paged;           // PAGE clause present (§2023:13.18.39.4 GR2a — absent ⇒ one page of indefinite length)
 
     // Page regions (§2023:13.18.39.4 GR2, binder-supplied GR3 defaults).
@@ -258,6 +264,9 @@ public sealed class CobolReport(
     private readonly int _lastControlHeading = lastControlHeading;
     private readonly int _lastDetail = lastDetail;
     private readonly int _footing = footing;
+
+    /// <summary>The regions the one line placement reads (<see cref="ReportLinePlacement"/>, kb/Work PB1003).</summary>
+    private readonly ReportPageRegions _regions = new(paged, heading, firstDetail, footing);
 
     /// <summary>The report's LINE-COUNTER (ISO §2023:8.4.3.15): an unsigned integer; 0 after INITIATE (GR3), set to
     /// each line's number as it is printed (§2023:13.18.35.4 GR6), reset to 0 at every page advance (GR3).</summary>
@@ -295,7 +304,7 @@ public sealed class CobolReport(
     public bool IsActive => _active;
     private bool _started;                 // a GENERATE has executed since INITIATE (§2023:14.9.46.4 GR2/GR3)
     private bool _firstBodySinceInitiate;  // the §2023:13.18.35.4 GR4 page-fit exemption
-    private bool _firstBodyOnPage;         // the §2023:13.18.35.4 GR5b3 FIRST DETAIL placement
+    private bool _firstBodyOnPage;         // the §2023:13.18.35.4 GR5b.3 FIRST DETAIL placement
     private bool _rhOnThisPage;            // a report heading printed on the current page (GR5b2)
     private bool _pfOnThisPage;            // a page footing printed on the current page (GR5b5)
     /// <summary>The <see cref="ReportGroup.Index"/> of the group whose USE BEFORE REPORTING declarative is running
@@ -304,7 +313,11 @@ public sealed class CobolReport(
 
     /// <summary>A SUPPRESS naming <see cref="_hookGroup"/> executed during that group's own hook (§2023:14.9.45.4 GR1/GR2).</summary>
     private bool _hookSuppressed;
-    private int _physLine;                 // physical line position on the current page (0 = top, nothing printed)
+    /// <summary>The page line number the device stands on (null = nothing printed on this page yet). ⛔ NOT 0 for "empty"
+    /// (kb/Work PB5853): line 0 is a real line of a report not divided into pages — INITIATE leaves LINE-COUNTER 0
+    /// (§1985:XIII.3.5.6 GR4) and a first LINE PLUS 0 adds zero to it (§1985:XIII.3.10.8 GR4d) — so the empty page
+    /// cannot share the value of a line.</summary>
+    private long? _physLine;
 
     // ── The CODE clause (ISO §2023:13.18.12) ──────────────────────────────────────────────────────────────────────
     private Func<string>? _codeRead;       // literal-1 (a constant) or identifier-1 (read at each evaluation); null = no CODE clause
@@ -318,7 +331,7 @@ public sealed class CobolReport(
     /// <summary>⛔ THE ONE EVALUATION OF THE CODE CLAUSE (§2023:13.18.12.4 GR3 — "If identifier-1 is specified, it is evaluated
     /// at the start of the processing for each body group, either during page advance processing, as detailed in the
     /// GENERATE statement, or whenever page advance processing is not performed. The resultant value is used until the
-    /// next evaluation."). It is called from exactly two places: <see cref="AdvancePage"/> at §2023:14.9.16.4 GR6 c), and
+    /// next evaluation."). It is called from exactly two places: <see cref="AdvancePage"/> at §2023:14.9.16.4 GR6c, and
     /// <see cref="PresentBody"/> for a body group whose presentation took NO page advance — plus the first GENERATE,
     /// whose report heading and page heading precede its first body group. A literal re-reads as the same constant.</summary>
     private void EvaluateCode() => _code = _codeRead?.Invoke() ?? "";
@@ -370,13 +383,16 @@ public sealed class CobolReport(
 
         /// <summary>⛔ THE BREAK TEST IS THE PROGRAM'S RELATION CONDITION, NOT AN ORDINAL IMAGE COMPARE (kb/Work
         /// PB1131). §2023:13.18.16.4 GR3 tests each control data item "for equality with the corresponding prior
-        /// control", and §2023:12.3.6.4 GR11 c) names that comparison — "Implicitly specified by the presence of a
+        /// control", and §2023:12.3.6.4 GR11c names that comparison — "Implicitly specified by the presence of a
         /// CONTROL clause in a report description entry" — among those whose truth value the alphanumeric and
         /// national PROGRAM COLLATING SEQUENCES determine. The compiler supplies the comparison the item's category
         /// takes under the program's sequence (the collated <c>CobolString.Compare</c> a relation condition over
-        /// the same item renders); null where that comparison IS code-unit equality of the two equal-length
-        /// images — no program collating sequence in effect, or a numeric / boolean item (§2023:8.8.4.2.4 / §2023:8.8.4.2.8
-        /// collate neither), whose image is a function of its value.</summary>
+        /// the same item renders); for an image-carried numeric item the comparison of two numeric operands
+        /// (<see cref="NumericControlEqual"/>, kb/Work PB5782: §2023:8.8.4.2.4 "Zero is considered a unique value
+        /// regardless of the sign"; §1985:XIII.3.7.4 GR3a, since -0 and +0 are two images of one value); null where
+        /// that comparison IS code-unit equality of the two equal-length images — no program collating sequence in
+        /// effect, or a boolean item (§2023:8.8.4.2.8 collates neither) or a numeric one that is not image-carried,
+        /// whose image is a function of its value.</summary>
         public Func<string, string, bool>? Equal { get; } = equal;
 
         public string? Prior { get; set; }   // saved at the first GENERATE (§2023:13.18.16.4 GR3); null until then
@@ -394,7 +410,7 @@ public sealed class CobolReport(
     // ── The floating-point prior-control channel (ISO §2023:13.18.16.4 GR3/GR4; kb/Work PB1234) ────────────────────
     // GR3 defines a prior control "having the same data description as the corresponding data item", and GR4 a)
     // stores the priors INTO the control items before the control footings print and restores the new current
-    // values afterwards — a same-usage copy each way, which §2023:14.9.25.4 GR6 c) makes a transfer "without change".
+    // values afterwards — a same-usage copy each way, which §2023:14.9.25.4 GR6c makes a transfer "without change".
     // A CONTROL entry saves its item as a string key, so a floating-point item's key is its BIT PATTERN: the
     // character (DISPLAY) image is a rounded rendering, and restoring through it would hand the program back a
     // value an ulp away from the one it held. The break test compares VALUES (−0 equals +0, as the program's own
@@ -414,6 +430,12 @@ public sealed class CobolReport(
     /// <summary>The binary64 value a <see cref="FloatControlKey(double)"/> key holds — the restore half.</summary>
     public static double FloatControlDouble(string key) =>
         BitConverter.Int64BitsToDouble(long.Parse(key, System.Globalization.NumberStyles.HexNumber));
+
+    /// <summary>The break test of an image-carried NUMERIC control item (§1985:XIII.3.7.4 GR3 a: "the relation test is
+    /// for the comparison of two numeric operands"; §2023:8.8.4.2.4): the two saved character images are decoded through
+    /// the item's profile and compared by value, so a signed zero equals zero (kb/Work PB5782).</summary>
+    public static bool NumericControlEqual(string a, string b, in NumProfile item) =>
+        CobolNum.ParseImage(a, item) == CobolNum.ParseImage(b, item);
 
     /// <summary>§2023:13.18.16.4 GR3's "equality with the corresponding prior control" for two keys of ONE floating-
     /// point control item (both from the same <c>FloatControlKey</c> overload, so of one width): equal bit
@@ -467,7 +489,7 @@ public sealed class CobolReport(
         /// identifier-1"), or a pre-2023 figurative fill — puts THOSE characters in it, a non-digit included, exactly
         /// as it would in a stored item. <see cref="Value"/> alone cannot hold them, so they are kept here, with
         /// <see cref="Value"/> the image's lenient decode, until a numeric store replaces the content. A reference to
-        /// the content while they are not a valid numeric image is §2023:14.6.13.2 rule 2's incompatible data (<see cref="Current"/>).</summary>
+        /// the content while they are not a valid numeric image is §2023:14.6.13.2 GR2's incompatible data (<see cref="Current"/>).</summary>
         public string? Image;
 
         /// <summary>The counter's GR1 profile <see cref="Image"/> was stored under (the decode it is read back with).</summary>
@@ -475,7 +497,7 @@ public sealed class CobolReport(
 
         /// <summary>⛔ ISO §2023:13.18.54.4 GR1 — "Each entry containing a SUM clause establishes an independent sum
         /// counter AND SIZE ERROR INDICATOR" (kb/Work PB1130). Set by an addition that is a size error (GR3);
-        /// unset with the counter's reset — at INITIATE (§2023:14.9.21.4 GR1 a)) and at the end of the group that
+        /// unset with the counter's reset — at INITIATE (§2023:14.9.21.4 GR1a) and at the end of the group that
         /// prints it or of its RESET level's control footing (GR2). While it is set the printable item is filled
         /// with spaces (GR4).</summary>
         public bool SizeError;
@@ -502,7 +524,7 @@ public sealed class CobolReport(
 
         /// <summary>The counter's content as the addition's first operand (GR3: "consistent with the general rules of
         /// the ADD statement"): its value, or — when a store left characters that are not a numeric image — their
-        /// decode through the ONE checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 rule 2: "the
+        /// decode through the ONE checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR2: "the
         /// content of a numeric sending item … would evaluate to false in a numeric class condition").</summary>
         private Int128 Current() => Image is null ? Value : CobolNum.ParseImageSending(Image, ImageProfile);
 
@@ -521,7 +543,7 @@ public sealed class CobolReport(
             ImageProfile = profile;
         }
 
-        /// <summary>GR2 / §2023:14.9.21.4 GR1 a) — the counter set to zero and its size error indicator unset.</summary>
+        /// <summary>GR2 / §2023:14.9.21.4 GR1a — the counter set to zero and its size error indicator unset.</summary>
         public void Reset()
         {
             Value = 0;
@@ -535,7 +557,7 @@ public sealed class CobolReport(
         public ReportGroup PrintedIn { get; } = printedIn;
 
         /// <summary>The SUM entry's slot in <see cref="PrintedIn"/>'s presence snapshot — its full PRESENT WHEN
-        /// chain (ISO §2023:13.18.41.4 GR3 g) / §2023:13.18.54.4 GR10); −1 = unconditional. The printable face reads its own
+        /// chain (ISO §2023:13.18.41.4 GR3g / §2023:13.18.54.4 GR10); −1 = unconditional. The printable face reads its own
         /// slot of the SAME snapshot, so the entry is printed exactly when it is reset (kb/Work PB1272).</summary>
         public int PresentSlot { get; } = presentSlot;
     }
@@ -572,7 +594,7 @@ public sealed class CobolReport(
     }
 
     /// <summary>Register one CONTROL operand, major→minor order (ISO §2023:13.18.16.4 GR1/GR2; FINAL first).
-    /// <paramref name="equal"/> is the program's equality comparison for the item (§2023:12.3.6.4 GR11 c); see
+    /// <paramref name="equal"/> is the program's equality comparison for the item (§2023:12.3.6.4 GR11c); see
     /// <see cref="ControlEntry.Equal"/>), null when that comparison is code-unit equality.</summary>
     public void AddControl(bool isFinal, Func<string> get, Action<string> set, Func<string, string, bool>? equal = null) =>
         _controls.Add(new ControlEntry(isFinal, get, set, equal));
@@ -580,7 +602,7 @@ public sealed class CobolReport(
     /// <summary>Register a SUM counter (ISO §2023:13.18.54.4 GR1 — one per ENTRY containing a SUM clause).
     /// <paramref name="resetLevel"/> is the RESET control level (GR2; −1 = reset at the end of the group it
     /// prints in); <paramref name="presentSlot"/> is the entry's slot in <paramref name="printedIn"/>'s presence
-    /// snapshot (§2023:13.18.41.4 GR3 g) — absent suppresses the end-of-group reset; −1 = unconditional). The counter's
+    /// snapshot (§2023:13.18.41.4 GR3g — absent suppresses the end-of-group reset; −1 = unconditional). The counter's
     /// capacity (GR1's digit count of the entry's PICTURE, past which an addition is the GR3 size error, kb/Work
     /// PB1130) is enforced by the store each term's addition ends in, through the counter's own profile.
     /// The addends arrive through <see cref="AddSumTerm"/>, one call per <c>SUM … [UPON …]</c> group.
@@ -619,7 +641,7 @@ public sealed class CobolReport(
     public void AddRolled(ReportGroup source, int sumId, int presentSlot, Func<Int128, Int128> apply, bool crossFoot) =>
         source.Rolled.Add(new ReportGroup.RolledAddition(this, sumId, presentSlot, apply, crossFoot));
 
-    /// <summary>One SUM group's UPON on a detail of ANOTHER report (ISO §2023:13.18.54.4 GR7 c) 2) — "whenever any GENERATE
+    /// <summary>One SUM group's UPON on a detail of ANOTHER report (ISO §2023:13.18.54.4 GR7c.2) — "whenever any GENERATE
     /// statement is executed for a detail referenced by the UPON phrase", the detail being of a different report
     /// description, SR7 permits only the report-name qualifier to say so): register, on THIS report's engine, whose
     /// GENERATE of <paramref name="detailName"/> is the event, the addition into counter <paramref name="sumId"/> of
@@ -636,15 +658,20 @@ public sealed class CobolReport(
     /// GENERATE-driven one fail identically.</summary>
     private void Accumulate(int sumId, Func<Int128, Int128> apply)
     {
-        if (!_sums[sumId].Add(apply))
+        // The addition always sets the entry's size error indicator (SumEntry.Add). Raising at the addition is the 2014 and
+        // later rule; §2002:13.16.52.3 GR3 stops at the indicator and GR4 raises when the item is presented (SumPresentable;
+        // kb/Work PB5643, DialectBehavior.SumSizeErrorRaisedAtAddition).
+        if (!_sums[sumId].Add(apply) && DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorRaisedAtAddition, Edition))
             ExceptionState.ReportSumSizeError($"report {Name}: an addition into sum counter {sumId + 1} is a size "
                 + "error (ISO §2023:13.18.54.4 GR3)");
     }
 
     /// <summary>Perform the additions <paramref name="group"/> owes when it is processed — its rolled totals — in the
-    /// order they were registered (the binder orders a chain of rolled totals so a counter's own additions precede
-    /// its being read, §2023:13.18.54.4 GR6: "The additions necessary to compute its value are completed before the adding
-    /// of the operand into the current sum counter"). An entry absent in THIS presentation's snapshot adds nothing.</summary>
+    /// order they were registered, which is the edition's (the emitter's <c>RegisterCrossEngineAdditions</c>): from 2002 a
+    /// chain of rolled totals is ordered so a counter's own additions precede its being read, §2023:13.18.54.4 GR6: "The
+    /// additions necessary to compute its value are completed before the adding of the operand into the current sum
+    /// counter"; at 1985 a group crossfoots counter by counter in the order the counters are defined, then rolls forward
+    /// (§1985:XIII.3.19.4 GR9a, §1985:XIII.3.20.4 GR10). An entry absent in THIS presentation's snapshot adds nothing.</summary>
     private static void ApplyRolled(ReportGroup group, bool crossFoot)
     {
         foreach (var r in group.Rolled)
@@ -656,7 +683,7 @@ public sealed class CobolReport(
     /// a signed USAGE DISPLAY item carried as its image (docs/CONFORMANCE.md A.4.11; kb/Work PB2553), read by the
     /// generated compose of the printable item the counter is the source of (ISO §2023:13.18.54.4 GR4), by a rolled total,
     /// and by a procedure division statement that names the counter (GR5 + GR12), each through the ordinary
-    /// image-carried numeric read (§2023:14.6.13.2 rule 2's checked decode included).</summary>
+    /// image-carried numeric read (§2023:14.6.13.2 GR2's checked decode included).</summary>
     public string SumImage(int id, in NumProfile profile) => _sums[id].ImageOf(profile);
 
     /// <summary>The image of one OCCURRENCE of a repeating SUM entry's counter, selected by a procedure division
@@ -691,7 +718,7 @@ public sealed class CobolReport(
     public static int DependingCount(int value, int minOccurs, int maxOccurs) =>
         value >= minOccurs && value <= maxOccurs - 1 ? value : maxOccurs;
 
-    /// <summary>⛔ A REPEATING ENTRY'S SUM COUNTER IS A TABLE (kb/Work PB1271). ISO §2023:13.18.54.4 GR8 a) adds each
+    /// <summary>⛔ A REPEATING ENTRY'S SUM COUNTER IS A TABLE (kb/Work PB1271). ISO §2023:13.18.54.4 GR8a adds each
     /// occurrence of a repeating addend "into the corresponding occurrence of the sum counter", so an entry that is
     /// subject to an OCCURS clause, a multiple LINE clause or a multiple COLUMN clause (§2023:13.18.38 Format 3;
     /// §2023:13.18.35.4 GR9 and §2023:13.18.14.4 GR12 make the latter two simple OCCURS levels) has one counter per
@@ -709,10 +736,9 @@ public sealed class CobolReport(
         {
             Occurrence subscript = subscripts[k];   // the detail names its exact value, even past long (kb/Work PB2695)
             long s = subscript.Value;
-            if (s < 1 || s > extents[k])
+            if (!CobolTable.Permissible(s, extents[k]))
             {
-                ExceptionState.SubscriptError($"report {Name}: sum counter subscript {subscript} is outside 1..{extents[k]} "
-                    + "(ISO 8.4.2.3.4 GR2)");
+                CobolTable.SubscriptOutOfRange(subscript, extents[k], subject: $"report {Name}: sum counter");
                 return -1;
             }
             linear = linear * extents[k] + (int)(s - 1);
@@ -827,7 +853,7 @@ public sealed class CobolReport(
         _rhOnThisPage = false;
         _pfOnThisPage = false;
         ArmGroupIndicate();                            // §2023:13.18.28.4 GR1a — every detail's next GENERATE indicates
-        _physLine = 0;
+        _physLine = null;
         _nextGroupSave = 0;                            // §2023:13.18.37.4 — no NEXT GROUP carries across an INITIATE
         _resetPageCounterAtAdvance = false;
         foreach (var c in _controls) c.Prior = null;   // priors are saved by the first GENERATE (§2023:13.18.16.4 GR3)
@@ -850,7 +876,7 @@ public sealed class CobolReport(
     /// data-name statement for the same report, except that no detail is printed"). <paramref name="detailName"/> is the
     /// detail group the report has when it has exactly one (§1985:XIII.3.20.4 GR11, "as though a GENERATE data-name
     /// statement were being executed"): its SUM ... UPON subtotalling is performed (kb/Work PB5249) and the detail is
-    /// processed — its USE BEFORE REPORTING procedure runs (§1985:XIII.3.20.4 GR11 b), kb/Work PB5337) — but its
+    /// processed — its USE BEFORE REPORTING procedure runs (§1985:XIII.3.20.4 GR11b, kb/Work PB5337) — but its
     /// presentation is not. Null for a report with no single named detail.</summary>
     public void GenerateSummary(string? detailName, Func<int, bool>? beforeReporting = null) =>
         GenerateWith(detailName, printDetail: false, beforeReporting);
@@ -933,7 +959,7 @@ public sealed class CobolReport(
                     Accumulate(k, t.Apply);
             }
         // …and for a SUM group whose UPON names THIS report's detail while its counter belongs to ANOTHER report
-        // (§2023:13.18.54.4 GR7 c) 2), SR4 g)'s twin for UPON): the event is this GENERATE, the counter the target's.
+        // (§2023:13.18.54.4 GR7c.2, SR4 g)'s twin for UPON): the event is this GENERATE, the counter the target's.
         if (detailName is not null)
             foreach (var (triggerDetail, target, sumId, apply) in _generateTriggers)
                 if (CobolNames.Same(triggerDetail, detailName))
@@ -944,7 +970,7 @@ public sealed class CobolReport(
         {
             // GR2 — summary reporting is "the same processing as for a GENERATE data-name statement for the same report,
             // except that no detail is printed": the sole detail is PROCESSED (§2023:14.9.49.4 GR9 runs its USE BEFORE
-            // REPORTING procedure "on each occasion that the named report group is processed"; §1985:XIII.3.20.4 GR11 b)
+            // REPORTING procedure "on each occasion that the named report group is processed"; §1985:XIII.3.20.4 GR11b
             // runs it, and GR11 d) ends the processing there), so it takes the one group prologue — its own sum
             // additions, the declarative, its end-of-group reset — and no presentation. It leaves the GROUP INDICATE
             // occasion owed: §1985:XIII.3.13.4 GR1 keys it to a presentation, and §2023:13.18.28.4 GR1 to the occasion
@@ -967,7 +993,7 @@ public sealed class CobolReport(
 
     /// <summary>⛔ THE ONE CONTROL-FOOTING SEQUENCE — a control break at <paramref name="breakLevel"/> (§2023:14.9.16.4
     /// GR5 a)) and TERMINATE's "as though a control break has been sensed in the most major control data item"
-    /// (§2023:14.9.46.4 GR3 b), <paramref name="breakLevel"/> 0) both process the footings minor → break level. Each
+    /// (§2023:14.9.46.4 GR3b, <paramref name="breakLevel"/> 0) both process the footings minor → break level. Each
     /// LEVEL is processed whether or not a control footing is DECLARED for it, because §2023:13.18.54.4 GR2 resets a
     /// RESET ON counter "at the end of the processing of the control footing for the specified level of control.
     /// If no such control footing is defined, it is assumed to be present and to consist of a 01-level entry
@@ -1043,7 +1069,7 @@ public sealed class CobolReport(
     /// GR2: with NO GENERATE since INITIATE, no report group is processed at all — the sole effect is
     /// active→inactive. GR3: otherwise the control items revert to their prior values (GR3a), each control
     /// footing prints minor→major as though a most-major break occurred (GR3b), the page footing of the last
-    /// page prints (§2023:13.18.57.4 GR6f — every page's last group; "immediately followed by the report footing"),
+    /// page prints (§2023:13.18.57.4 GR6 — every page's last group; "immediately followed by the report footing"),
     /// the report footing prints (GR3c), and the control items are restored (GR3d). GR6: the file is NOT closed.</summary>
     public void Terminate(Func<int, bool>? beforeReporting = null)
     {
@@ -1183,8 +1209,13 @@ public sealed class CobolReport(
         // The first line's position when the preceding body group's absolute NEXT GROUP filled the save location
         // (§2023:13.18.37.4 GR4a 3) — the ordinary GR5 placement otherwise.
         long? firstTarget = null;
-        bool advanced = false;   // a page advance was processed for THIS group (its §2023:14.9.16.4 GR6 c) evaluated the CODE)
-        if (_nextGroupSave != 0)
+        bool advanced = false;   // a page advance was processed for THIS group (its §2023:14.9.16.4 GR6c evaluated the CODE)
+        // From 2002 the save location forces the page advance whatever the page-fit test would say
+        // (DialectBehavior.SavedNextGroupForcesPageAdvance, kb/Work PB5823). §1985:XIII.3.10.8 GR3 consults the saved
+        // integer only AFTER a page advance: while a body group has been presented on the current page (the one whose
+        // NEXT GROUP filled the save) the ordinary fit test 3a/3b/3c decides, and only a group that does not fit takes
+        // the advance and meets the saved integer. An OR PAGE reprint is not a fit-tested group and keeps the save arm.
+        if (_nextGroupSave != 0 && (reprint || DialectBehaviors.IsActive(DialectBehavior.SavedNextGroupForcesPageAdvance, Edition)))
         {
             firstTarget = PlaceAfterSavedNextGroup(group, first, LowerLimit(group));   // always advances first (GR4a)
             advanced = true;
@@ -1216,7 +1247,10 @@ public sealed class CobolReport(
             }
             if (!fit)
             {
-                AdvancePage(group);   // §2023:13.18.35.4 GR4 tail → the §2023:14.9.16.4 GR6 sequence
+                // §2023:13.18.35.4 GR4 tail → the §2023:14.9.16.4 GR6 sequence; at --std 85 with the save location set,
+                // the page advance of rule 3a/3b/3c is followed by the saved-integer arm (PlaceAfterSavedNextGroup).
+                if (_nextGroupSave != 0) firstTarget = PlaceAfterSavedNextGroup(group, first, LowerLimit(group));
+                else AdvancePage(group);
                 advanced = true;
             }
         }
@@ -1242,7 +1276,9 @@ public sealed class CobolReport(
     /// preceding body group's integer-1 was not below LINE-COUNTER, so it went into the save location and
     /// LINE-COUNTER was set to the FOOTING integer, "causing a page advance to take place just before any other
     /// non-dummy body group is printed for the report" — the advance is the GR's stated effect, so it is taken
-    /// here unconditionally rather than re-derived from a page-fit test. Then:
+    /// here unconditionally rather than re-derived from a page-fit test — from 2002. At <c>--std 85</c> this method is reached only after
+    /// a page-fit test failed (§1985:XIII.3.10.8 GR3: the saved integer is read after the page advance; kb/Work PB5823,
+    /// <see cref="DialectBehavior.SavedNextGroupForcesPageAdvance"/>), and the advance it takes IS that test's. Then:
     /// <list type="number">
     /// <item>a first LINE clause that is absolute: "the save location is moved to LINE-COUNTER and the page fit
     /// test is re-applied before the first line of the body group is printed" (GR4a 1; the returned null lets
@@ -1298,8 +1334,9 @@ public sealed class CobolReport(
             case ReportGroupKind.ReportHeading:
                 switch (ng.Kind)
                 {
-                    case ReportNextGroupKind.Absolute: LineCounter = ng.Value; break;    // GR3a
-                    case ReportNextGroupKind.Relative: LineCounter += ng.Value; break;   // GR3b
+                    case ReportNextGroupKind.Absolute or ReportNextGroupKind.Relative:   // GR3a, GR3b
+                        LineCounter = ReportLinePlacement.AfterHeadingOrFootingNextGroup(ng, LineCounter);
+                        break;
                     default:
                         // GR3c — "the report heading is printed on the first page of the report as the only report
                         // group on that page and LINE-COUNTER is then set equal to zero"; §2023:14.9.16.4 GR4a — "an
@@ -1315,10 +1352,9 @@ public sealed class CobolReport(
                 break;
             case ReportGroupKind.PageFooting:
                 // GR5 — the clause "affects any report footing defined in the current report using only relative
-                // LINE clauses": the footing is placed from LINE-COUNTER (§2023:13.18.35.4 GR5b5), so moving it here IS
+                // LINE clauses": the footing is placed from LINE-COUNTER (§2023:13.18.35.4 GR5b.5), so moving it here IS
                 // the effect. (SR5 forbids NEXT PAGE in a page footing.)
-                if (ng.Kind == ReportNextGroupKind.Absolute) LineCounter = ng.Value;         // GR5a
-                else if (ng.Kind == ReportNextGroupKind.Relative) LineCounter += ng.Value;   // GR5b
+                LineCounter = ReportLinePlacement.AfterHeadingOrFootingNextGroup(ng, LineCounter);   // GR5a, GR5b
                 break;
             case ReportGroupKind.ControlHeading or ReportGroupKind.Detail or ReportGroupKind.ControlFooting:
                 switch (ng.Kind)
@@ -1351,20 +1387,8 @@ public sealed class CobolReport(
     /// heading/footing) reach it, so the STEP arm cannot be live in one of them and missing in the others —
     /// the two-arm dispatch this repo keeps paying for was here as FOUR copies of
     /// <c>LineCounter + l.Value</c>.</summary>
-    private long SubsequentTarget(ReportGroupLine l) => l.Kind switch
-    {
-        ReportLineKind.Absolute => l.Value,                                 // GR7a
-        // GR12c/GR12d — integer-3 lines beneath the line this one occupies in the preceding occurrence. An
-        // unseeded anchor means that occurrence was absent (GR2b), and RelativeValue then re-anchors here.
-        ReportLineKind.Step when Anchor(l.Anchor) > 0 => Anchor(l.Anchor) + l.Value,
-        _ => LineCounter + RelativeValue(l),                                // GR7b
-    };
-
-    /// <summary>The relative operand a line places by when it is measured from LINE-COUNTER: its own integer-2,
-    /// or — for a <see cref="ReportLineKind.Step"/> line whose anchor was never seeded — the integer-2 written
-    /// on the entry (see <see cref="ReportGroupLine.RelativeBase"/>).</summary>
-    private static int RelativeValue(ReportGroupLine l) =>
-        l.Kind == ReportLineKind.Step ? l.RelativeBase : l.Value;
+    private long SubsequentTarget(ReportGroupLine l) =>
+        ReportLinePlacement.SubsequentLine(l.Kind, l.Value, l.RelativeBase, LineCounter, Anchor(l.Anchor));
 
     /// <summary>The step anchors of the presentation in progress (ISO §2023:13.18.38.4 GR12), indexed by
     /// <see cref="ReportGroupLine.Anchor"/>; 0 = not yet seeded (a page line number is always ≥ 1). Cleared at
@@ -1387,11 +1411,11 @@ public sealed class CobolReport(
     /// runs here:
     /// <list type="bullet">
     /// <item>a group with no present line — no LINE clause at all, or every line absent under PRESENT WHEN /
-    /// OCCURS … DEPENDING. §2023:13.18.41.4 GR2 b) omits the ENTIRE group only when "the entry is a level-01 entry"
+    /// OCCURS … DEPENDING. §2023:13.18.41.4 GR2b omits the ENTIRE group only when "the entry is a level-01 entry"
     /// whose condition is false; an absent LINE entry is "as though the entry were omitted", which leaves a
     /// present 01-level entry alone — the very shape §2023:13.18.54.4 GR2 still treats as a control footing that is
     /// processed (kb/Work PB1272). A counter whose own entry is absent — which includes every counter of an absent
-    /// 01-level entry, since its chain carries the 01 condition — is not reset (§2023:13.18.41.4 GR3 g)). No line
+    /// 01-level entry, since its chain carries the 01 condition — is not reset (§2023:13.18.41.4 GR3g). No line
     /// prints, so nothing moves LINE-COUNTER or PAGE-COUNTER and no NEXT GROUP applies (§2023:8.4.3.15.4 GR5 — a dummy
     /// report group);</item>
     /// <item>a group whose declarative executed SUPPRESS (§2023:14.9.45.4 GR3 a)–d)): only the PRINTING half is
@@ -1407,7 +1431,7 @@ public sealed class CobolReport(
     private bool BeginGroup(ReportGroup group, out int first, bool reprint = false, bool print = true)
     {
         // ⛔ THE GROUP'S OWN SUM ADDITIONS PRECEDE ITS USE PROCEDURE. §1985:XIII.3.20.4 GR10 a)–c) orders a control
-        // footing's processing: a) crossfoot, b) roll forward, c) "the USE procedure is executed"; §2023:14.9.49.4 GR9 b)
+        // footing's processing: a) crossfoot, b) roll forward, c) "the USE procedure is executed"; §2023:14.9.49.4 GR9b
         // invokes the declarative "After incrementing sum counters defined in the report group". A USE procedure that
         // reads (or SUPPRESSes on) its group's crossfooted or rolled totals therefore sees them current, never the
         // previous instance's (kb/Work PB5127).
@@ -1425,7 +1449,7 @@ public sealed class CobolReport(
             group.SnapshotPresence();
             ApplyRolled(group, crossFoot: true);
         }
-        bool suppressed = RunBeforeReporting(group);   // §2023:14.9.49 GR8; true ⇒ a §2023:14.9.45 SUPPRESS executed
+        bool suppressed = RunBeforeReporting(group);   // §2023:14.9.49.4 GR8; true ⇒ a §2023:14.9.45 SUPPRESS executed
         first = BeginPresentation(group);
         // A data entry's contribution into ANOTHER group's counter follows the declarative (which may compute the entry's
         // SOURCE) and reads the presentation's ONE snapshot, taken after it (§2023:13.18.54.4 GR11).
@@ -1460,7 +1484,7 @@ public sealed class CobolReport(
     /// <summary>The §2023:14.9.16.4 GR6 page advance, in the GR's order: (a) the page footing, (b) the physical
     /// advance to the next page, (c) CODE evaluation (<see cref="EvaluateCode"/> — the new page's records carry
     /// the new value, and the page footing of step (a) was written with the old one), (d) PAGE-COUNTER + 1, or 1 after a NEXT GROUP NEXT PAGE WITH RESET, (e) LINE-COUNTER ←
-    /// 0, (f) the page heading — and then the control headings written with OR PAGE (§2023:13.18.57.4 GR6 c), see
+    /// 0, (f) the page heading — and then the control headings written with OR PAGE (§2023:13.18.57.4 GR6c), see
     /// <see cref="PresentOrPageHeadings"/>). <paramref name="causing"/> is the body group whose presentation needed
     /// the advance: the headings reprinted depend on it.</summary>
     private void AdvancePage(ReportGroup causing) =>
@@ -1470,13 +1494,13 @@ public sealed class CobolReport(
             PageFeed();                                                      // GR6b–e
             EvaluateCode();                                                  // GR6c — §2023:13.18.12.4 GR3
             if (_pageHeading is not null) PresentPageHeading();              // GR6f
-            PresentOrPageHeadings(causing);                                  // §2023:13.18.57.4 GR6 c)
+            PresentOrPageHeadings(causing);                                  // §2023:13.18.57.4 GR6c
         });
 
     /// <summary>⛔ WHICH CONTROL VALUES A PAGE GROUP SEES WHILE A CONTROL FOOTING'S PHASE HAS THE PRIORS IN PLACE (kb/Work
-    /// PB5128; <see cref="DialectBehavior.ControlFootingPageGroupsSeePriorControlValues"/>). §2023:13.18.16.4 GR4 a), and
+    /// PB5128; <see cref="DialectBehavior.ControlFootingPageGroupsSeePriorControlValues"/>). §2023:13.18.16.4 GR4a, and
     /// the 2002 text it carries forward, give "any reference to a control data item" while the footings print the PRIOR
-    /// value, and say so of a page heading or page footing a footing's page advance reaches. §1985:XIII.3.20.4 GR13 a)
+    /// value, and say so of a page heading or page footing a footing's page advance reaches. §1985:XIII.3.20.4 GR13a
     /// and b) give the prior values ONLY to a control footing's own USE procedure and SOURCE clauses (and, at TERMINATE,
     /// the report footing's); GR13 c): "All other data item references within report groups and their USE procedures
     /// access the current values that are contained within the data items at the time the report group is processed".
@@ -1501,7 +1525,7 @@ public sealed class CobolReport(
 
     /// <summary>The control values saved at a control break (or at TERMINATE's GR3a), non-null exactly while that break's
     /// control footings are being processed — the footing phase during which the control items hold their PRIORS
-    /// (§2023:13.18.16.4 GR4 a)). Read by <see cref="AdvancePage"/> through <see cref="WithPageGroupControlValues"/>.</summary>
+    /// (§2023:13.18.16.4 GR4a). Read by <see cref="AdvancePage"/> through <see cref="WithPageGroupControlValues"/>.</summary>
     private string[]? _footingPhaseCurrent;
 
     /// <summary>The ISO edition the program was compiled for (the CLI's <c>--std</c>: 85 / 2002 / 2014 / 2023), baked in
@@ -1509,7 +1533,7 @@ public sealed class CobolReport(
     /// <see cref="DialectBehaviors.IsActive"/> question of this engine is asked with.</summary>
     public int Edition { get; init; } = 2023;
 
-    /// <summary>⛔ ISO §2023:13.18.57.4 GR6 c) — "The OR PAGE phrase causes the associated control heading to be printed
+    /// <summary>⛔ ISO §2023:13.18.57.4 GR6c — "The OR PAGE phrase causes the associated control heading to be printed
     /// in addition after each page advance, following any page heading, provided that the page advance did not
     /// take place just before the printing of a control footing at a lower control level." (kb/Work PB1298.)
     /// The headings are presented major → minor, like every run of control headings (GR6 c) 1.), each as the FIRST
@@ -1551,16 +1575,16 @@ public sealed class CobolReport(
         // the file description entry format for a file with a REPORT clause and its clause list carries no
         // linage-clause at all (only Format 1, sequential, does). The Report Writer owns this file's page model
         // through the RD PAGE clause instead (§2023:13.16 / PAGE-COUNTER + LINE-COUNTER above), so there is nothing
-        // for §2023:13.18.34 GR6 to evaluate here (kb/Work PB673).
+        // for §2023:13.18.34.4 GR6 to evaluate here (kb/Work PB673).
         ClaimDevice();
         FlushPendingLine();                       // no line on the NEW page can overprint the old page's last one
         // ⛔ BEFORE, not AFTER (kb/Work PB1667): the feed carries no record, so the empty image is presented FIRST and
         // the feed ends its (empty) line. An AFTER write would leave the connector standing on an "open" line — a
         // record presented after the feed — and the device is then NOT at the start of the new page's empty line 1,
-        // which is what `_physLine == 0` tells PresentLine (CobolFile.DeviceOnOpenLine) and what makes a zero
-        // advance on it an overprint return (§2023:14.9.51.4 GR25 c)).
+        // which is what a null `_physLine` tells PresentLine (CobolFile.DeviceOnOpenLine) and what makes a zero
+        // advance on it an overprint return (§2023:14.9.51.4 GR25c).
         CobolFile.WriteAdvancing(_fileName, "", -1, before: true, page: null);   // GR6b — form feed
-        _physLine = 0;
+        _physLine = null;
         // GR6d — "If the page advance was preceded by the printing of a group whose description has a NEXT GROUP
         // clause with the NEXT PAGE and WITH RESET phrases, PAGE-COUNTER is set to 1; otherwise PAGE-COUNTER is
         // incremented by 1" (§2023:13.18.37.4 GR6 — "immediately after the page feed caused by the next page advance").
@@ -1573,7 +1597,7 @@ public sealed class CobolReport(
         ArmGroupIndicate();                                                  // §2023:13.18.28.4 GR1b — a page advance
     }
 
-    /// <summary>Present the page heading (placement ISO §2023:13.18.35.4 GR5b2: absolute → integer-1; relative with no
+    /// <summary>Present the page heading (placement ISO §2023:13.18.35.4 GR5b.2: absolute → integer-1; relative with no
     /// report heading on the page → HEADING + integer-2 − 1, with one → LINE-COUNTER + integer-2). "First" =
     /// the first PRESENT line (§2023:13.18.41.4 GR2/GR5); an all-absent PH prints nothing (GR2b).</summary>
     private void PresentPageHeading()
@@ -1586,7 +1610,7 @@ public sealed class CobolReport(
 
     /// <summary>Place every PRESENT line of a heading or footing group: the first by the one §2023:13.18.35.4 GR5 rule
     /// (<see cref="FirstLineTarget"/>, or <paramref name="firstTarget"/> when the caller owns that placement), the
-    /// rest by GR7. An absent line is skipped as though its entry were omitted (§2023:13.18.41.4 GR2 b)). False when a
+    /// rest by GR7. An absent line is skipped as though its entry were omitted (§2023:13.18.41.4 GR2b). False when a
     /// raised EC-REPORT-PAGE-LIMIT abandoned the rest of the group (<see cref="PresentLine"/>): the caller then
     /// resumes at the next report group, skipping the group's NEXT GROUP clause and its end-of-group reset.</summary>
     private bool PresentLines(ReportGroup group, long? firstTarget = null)
@@ -1602,7 +1626,7 @@ public sealed class CobolReport(
         return true;
     }
 
-    /// <summary>Present the page footing (placement ISO §2023:13.18.35.4 GR5b4: absolute → integer-1; relative →
+    /// <summary>Present the page footing (placement ISO §2023:13.18.35.4 GR5b.4: absolute → integer-1; relative →
     /// FOOTING + integer-2). "First" = the first PRESENT line (§2023:13.18.41.4 GR2/GR5); an all-absent PF prints
     /// nothing (GR2b).</summary>
     private void PresentPageFooting()
@@ -1616,7 +1640,7 @@ public sealed class CobolReport(
         EndOfGroupSumReset(pf);   // §2023:13.18.54.4 GR2 — a page total restarts with the page footing that printed it
     }
 
-    /// <summary>Present the report heading or report footing in flow (placement ISO §2023:13.18.35.4 GR5b1 for RH —
+    /// <summary>Present the report heading or report footing in flow (placement ISO §2023:13.18.35.4 GR5b.1 for RH —
     /// relative → HEADING + integer-2 − 1; GR5b5 for RF — relative → FOOTING + integer-2 unless a page footing
     /// printed on the same page, then LINE-COUNTER + integer-2; absolute → integer-1 for both; in a report NOT
     /// divided into pages, relative → LINE-COUNTER + integer-2 for both, GR5c — all in <see cref="FirstLineTarget"/>). "First" = the
@@ -1634,37 +1658,32 @@ public sealed class CobolReport(
         if (!BeginGroup(group, out int first)) return;
         bool ownPage = _paged && group.Kind == ReportGroupKind.ReportFooting && group.Lines[first].NextPage;
         if (ownPage) PageFeed();                                                                   // GR5a
-        // §2023:13.18.57.4 GR7f for a relative first line on a page by itself; §2023:13.18.35.4 GR5a / GR5b1 / GR5b5 / GR5c otherwise.
-        bool whole = PresentLines(group, ownPage && group.Lines[first].Kind != ReportLineKind.Absolute ? _heading : null);
+        // §2023:13.18.35.4 GR5a / GR5b1 / GR5b5 / GR5c, and §2023:13.18.57.4 GR7f for a relative first line on a page by
+        // itself: all in ReportLinePlacement.FirstLine.
+        bool whole = PresentLines(group);
         if (group.Kind == ReportGroupKind.ReportHeading) _rhOnThisPage = true;
         if (!whole) return;   // a raised EC-REPORT-PAGE-LIMIT — resume at the next report group
         ApplyNextGroup(group);   // §2023:13.18.37.4 GR3 (a report footing carries none — §2023:13.18.37.3 SR4)
         EndOfGroupSumReset(group);   // §2023:13.18.54.4 GR2 — a report footing's own counters (§2023:13.18.54.3 SR4)
     }
 
-    /// <summary>⛔ THE ONE §2023:13.18.35.4 GR5 RULE — the line number of a report group's FIRST (present) line, for
-    /// every group type (kb/Work PB1247). It was written out four times, once per presentation method, and the
-    /// UNPAGED arm (GR5 c)) existed only in the body-group copy, so an unpaged report's report heading and report
-    /// footing were placed by the PAGED formulas over the RD's zero page regions. The callers keep only what is
-    /// genuinely theirs: a body group's §2023:13.18.37.4 GR4a save-location placement and a report footing on a page by
-    /// itself (§2023:13.18.57.4 GR7f).</summary>
+    /// <summary>The line number of a report group's FIRST (present) line: the one §2023:13.18.35.4 GR5 rule
+    /// (<see cref="ReportLinePlacement.FirstLine"/>, which the binder's compile-time screens ask too, kb/Work PB1003),
+    /// asked with the final LINE-COUNTER of the group GR5 places this one after when that group is on the page: the
+    /// report heading before a page heading (GR5b2), the page footing before a report footing (GR5b5), an earlier body
+    /// group before a body group (GR5b3), and every earlier group of a report not divided into pages (GR5c). All four
+    /// presentation methods ask it (kb/Work PB1247); a body group's §2023:13.18.37.4 GR4a save-location placement stays
+    /// its caller's.</summary>
     private long FirstLineTarget(ReportGroup group, ReportGroupLine l)
     {
-        if (l.Kind == ReportLineKind.Absolute) return l.Value;                           // GR5a — integer-1
-        long relative = RelativeValue(l);
-        if (!_paged) return LineCounter + relative;                                       // GR5c — not divided into pages
-        return group.Kind switch
+        long? preceding = !_paged ? LineCounter : group.Kind switch
         {
-            ReportGroupKind.ReportHeading => _heading + relative - 1,                     // GR5b1
-            ReportGroupKind.PageHeading => _rhOnThisPage
-                ? LineCounter + relative                                                  // GR5b2, an RH on this page
-                : _heading + relative - 1,                                                // GR5b2
-            ReportGroupKind.PageFooting => _footing + relative,                           // GR5b4
-            ReportGroupKind.ReportFooting => _pfOnThisPage
-                ? LineCounter + relative                                                  // GR5b5, a PF on this page
-                : _footing + relative,                                                    // GR5b5
-            _ => _firstBodyOnPage ? _firstDetail : LineCounter + relative,                // GR5b3 — a body group
+            ReportGroupKind.PageHeading => _rhOnThisPage ? LineCounter : null,
+            ReportGroupKind.ReportFooting => _pfOnThisPage ? LineCounter : null,
+            ReportGroupKind.ReportHeading or ReportGroupKind.PageFooting => null,
+            _ => _firstBodyOnPage ? null : LineCounter,
         };
+        return ReportLinePlacement.FirstLine(group.Kind, l.Kind, l.Value, l.RelativeBase, l.NextPage, _regions, preceding);
     }
 
     /// <summary>The most recent report line, composed but NOT YET WRITTEN, and the physical page line it will
@@ -1684,8 +1703,8 @@ public sealed class CobolReport(
     private bool _drainRegistered;
 
     /// <summary>The physical page line the device stands on once any held-back line is written (0 = nothing on
-    /// this page yet) — where an overlap or an overprint is measured from.</summary>
-    private long DeviceLine => _pendingImage is null ? _physLine : _pendingLine;
+    /// this page yet, null) — where an overlap or an overprint is measured from.</summary>
+    private long? DeviceLine => _pendingImage is null ? _physLine : _pendingLine;
 
     /// <summary>Present ONE report line: LINE-COUNTER is set to the computed line number FIRST (ISO §2023:13.18.35.4
     /// GR6 — load-bearing: a <c>SOURCE IS LINE-COUNTER</c> item prints THIS line's number), then the line is
@@ -1712,7 +1731,12 @@ public sealed class CobolReport(
     /// <returns>False when the rest of the group is abandoned (a raised EC-REPORT-PAGE-LIMIT).</returns>
     private bool PresentLine(long target, ReportGroupLine line)
     {
-        if (target < 1) target = 1;
+        // ⛔ NO CLAMP TO LINE 1 (kb/Work PB5853). The rules compute the line, and 0 is one of them: in a report not
+        // divided into pages INITIATE leaves LINE-COUNTER 0 and a first LINE PLUS 0 adds zero to it — "The sum of the
+        // content of LINE-COUNTER and the integer of the first LINE NUMBER clause defines the line number on which the
+        // first print line is presented" (§1985:XIII.3.10.8 GR4d; §2023:13.18.35.4 GR5c, the same arithmetic) — and the
+        // final LINE-COUNTER is that line (§1985:XIII.3.10.8 GR6d). Where line 0 sits on the device is the travel's
+        // business below, never LINE-COUNTER's.
         if (_paged && target > _pageLimit
             && ExceptionState.ReportPageLimitError($"report {Name}: line {target} is past the page limit {_pageLimit} "
                 + "- the report group is split between two pages (ISO §2023:13.18.35.4 GR2)"))
@@ -1722,10 +1746,9 @@ public sealed class CobolReport(
         // occurrence was absent, §2023:13.18.41.4 GR2b) — otherwise its Value is the displacement FROM the seed, and
         // moving the seed would compound it.
         if (line.Anchor != 0 && (line.Kind != ReportLineKind.Step || Anchor(line.Anchor) == 0))
-            SeedAnchor(line.Anchor, target - (line.Kind == ReportLineKind.Step ? line.Value : 0));
-        long device = DeviceLine;
+            SeedAnchor(line.Anchor, ReportLinePlacement.AnchorSeed(line.Kind, line.Value, target));
         bool overprint = false;
-        if (device != 0 && target <= device)
+        if (DeviceLine is { } device && target <= device)
         {
             bool zeroRelative = target == device && line.Kind == ReportLineKind.Relative && line.Value == 0;
             // An abandoned line is never printed, so LINE-COUNTER keeps naming the line that was (GR1 — "the line
@@ -1754,19 +1777,23 @@ public sealed class CobolReport(
         // starts each page (INITIATE §2023:14.9.21.4 GR1b, and the §2023:14.9.16.4 GR6b form feed) positioned AT line 1
         // with nothing written there, so a record emitted with NO advance occupies line 1 and the travel to
         // line `target` is target − 1 while the page is still empty — target − _physLine only once a line has
-        // been printed. `_physLine == 0` IS that empty page, not a line zero to advance off; reading it as one
-        // put every report line of every report one line too low.
+        // been printed. A null `_physLine` IS that empty page, not a line zero to advance off; reading it as one
+        // put every report line of every report one line too low. Line 0 (a report not divided into pages, kb/Work
+        // PB5853) rests on the same first physical line as line 1 — the empty-page rest position of the ADVANCING
+        // ZERO determination (docs/conformance/4/ADVANCING-ZERO.md) — and every later line travels by its difference
+        // from it, so the page's physical shape is the one the relative spacing gives.
         // ⛔ …BUT ONLY WHILE THE DEVICE IS NOT ON A LINE ALREADY (kb/Work PB1667). The connector owns "the open
         // line" (CobolFile.DeviceOnOpenLine); a report file that stays open after a TERMINATE stands on that run's
-        // last line, and INITIATE's _physLine = 0 names an empty PAGE MODEL, not an empty device. The new page's
+        // last line, and INITIATE's null _physLine names an empty PAGE MODEL, not an empty device. The new page's
         // line 1 is then the line BELOW it, so the device stands at line 0 and the first line travels `target`
         // lines — one of which ends the open line. Reading it as "at line 1" gave a zero advance, which
-        // §2023:14.9.51.4 GR25 c) makes an overprint: the new run's first line landed ON the old run's last one.
-        long from = _physLine != 0 ? _physLine : CobolFile.DeviceOnOpenLine(_fileName) ? 0 : 1;
+        // §2023:14.9.51.4 GR25c makes an overprint: the new run's first line landed ON the old run's last one.
+        long firstPhysical = Math.Min(target, 1);   // the line number the page's first physical line carries
+        long from = _physLine ?? (CobolFile.DeviceOnOpenLine(_fileName) ? firstPhysical - 1 : firstPhysical);
         int advance = (int)(target - from);
         // An unchecked overlap (GR3 — "the results are undefined"), or an overprint whose preceding line was
         // already written out by a close: the line goes on the next physical line, and is recorded THERE.
-        if (advance < 1 && _physLine != 0) advance = 1;
+        if (advance < 1 && _physLine is not null) advance = 1;
         _pendingImage = image;
         _pendingAdvance = advance;
         _pendingLine = from + advance;
@@ -1796,7 +1823,7 @@ public sealed class CobolReport(
         // decision kb/Work R47), or a medium the host reports full ('34') — "does not take place" (§2023:14.9.51.4
         // GR15), advance included; leaving _physLine behind makes the NEXT line's travel cover the refused line's
         // slot, so every later line of the page still lands on its own LINE-COUNTER line (kb/Work PB690).
-        if (CobolFile.Status(_fileName) is [ '0', _ ]) _physLine = (int)_pendingLine;
+        if (CobolFile.Status(_fileName) is [ '0', _ ]) _physLine = _pendingLine;
     }
 
     /// <summary>ISO §2023:13.18.35.4 GR3 — "the non-space characters of a relative line specified with an integer-2 of
@@ -1812,7 +1839,7 @@ public sealed class CobolReport(
     /// <summary>Reset the SUM counters with no RESET phrase that <paramref name="group"/> prints: ISO §2023:13.18.54.4
     /// GR2 — "reset to zero and the size error indicator is unset at the end of the processing of the report group
     /// in which it is printed". A RESET ON counter resets with its LEVEL instead (<see cref="ProcessControlFootings"/>).
-    /// An entry absent in THIS presentation's snapshot is neither printed nor reset (§2023:13.18.41.4 GR3 g) /
+    /// An entry absent in THIS presentation's snapshot is neither printed nor reset (§2023:13.18.41.4 GR3g) /
     /// §2023:13.18.54.4 GR10): the compose reads the entry's printable face from the same snapshot, so the two halves
     /// cannot disagree (kb/Work PB1272).</summary>
     private void EndOfGroupSumReset(ReportGroup group)
@@ -1835,7 +1862,7 @@ public sealed class CobolReport(
     /// printed. If this rule is violated the EC-REPORT-COLUMN-OVERLAP exception condition is set to exist and the
     /// results are undefined." When it is RAISED, §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume "at the next report
     /// item": this item is not placed. With checking off it overwrites, as it always did. An ABSENT item never
-    /// reaches here (its compose guard), which is §2023:13.18.41.4 GR3 e) — the rule "not applied to items associated
+    /// reaches here (its compose guard), which is §2023:13.18.41.4 GR3e — the rule "not applied to items associated
     /// with absent data items".</item>
     /// <item>§2023:13.18.14.4 GR5 — an item whose final column exceeds the page width sets EC-REPORT-PAGE-WIDTH, and
     /// "the report line is truncated, and the report line is printed" — that outcome is stated, so it holds

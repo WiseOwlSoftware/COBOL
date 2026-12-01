@@ -1,85 +1,91 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Symbols;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// A configuration-section table tells the source element that declared a name from the ones it came down through
-/// (ISO §2023:8.4.6.1; §2023:8.4.6.2.1 3; kb/Work PB3347): a switch condition-name declared in the SAME element as a level-88 of
-/// the spelling competes with it under §2023:8.4.2.2.1, one declared in a nearer element hides it, one a tier farther out
-/// yields to it.
+/// The symbol table's configuration-section names tell the source element that declared a name from the ones it came down
+/// through (ISO §2023:8.4.6.1; §2023:8.4.6.2.1 3; kb/Work PB3347; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
+/// slice 4"): a switch condition-name declared in the SAME element as a level-88 of the spelling competes with it under
+/// §2023:8.4.2.2.1, one declared in a nearer element hides it, one a tier farther out yields to it. The expected depths are
+/// the containment distances §2023:8.4.6.2.1 GR3 counts: 0 for the element's own declaration, n for the n-th container's.
 /// </summary>
 public sealed class ConfigurationNamesTests
 {
-    private static ConfigurationNames<int> NewTable() => new(UserWordKind.ConditionName, static (_, _, _) => { });
+    private static SymbolTable NewTable() => new DataBinder().Symbols;
+
+    /// <summary>A declaring word as the parser reads it: a declaration takes its token, where the name's entry stands.</summary>
+    private static Antlr4.Runtime.IToken Word(string text) => new Antlr4.Runtime.CommonToken(0, text) { Line = 1, Column = 7 };
 
     [Fact]
     public void ADeclaredNameIsOwn_AnInheritedNameIsNot()
     {
         var container = NewTable();
-        container.TryAdd("S-ON", 1);
+        container.Configuration.DeclareSwitchCondition(Word("S-ON"), "SWITCH-1", isOn: true);
         var containee = NewTable();
-        containee.TryAdd("OWN", 2);
-        containee.InheritFrom(container);
+        containee.Configuration.DeclareSwitchCondition(Word("OWN"), "SWITCH-2", isOn: true);
+        containee.InheritConfigurationNames(container);
 
-        Assert.True(containee.Declares("S-ON"));
-        Assert.Equal(1, containee.ContainmentDepth("S-ON"));   // only the container declared it
-        Assert.Equal(0, containee.ContainmentDepth("OWN"));
-        Assert.Equal(0, container.ContainmentDepth("S-ON"));
-        Assert.Equal(-1, containee.ContainmentDepth("NOPE"));
+        Assert.True(containee.DeclaresConfigurationName(NameClasses.SwitchCondition, "S-ON"));
+        Assert.Equal(1, containee.Configuration.SwitchConditionDepth("S-ON"));   // only the container declared it
+        Assert.Equal(0, containee.Configuration.SwitchConditionDepth("OWN"));
+        Assert.Equal(0, container.Configuration.SwitchConditionDepth("S-ON"));
+        Assert.Equal(-1, containee.Configuration.SwitchConditionDepth("NOPE"));
     }
 
     [Fact]
     public void AContaineesOwnDeclarationWinsAndStaysOwn()
     {
         var container = NewTable();
-        container.TryAdd("S-ON", 1);
+        container.Configuration.DeclareSwitchCondition(Word("S-ON"), "SWITCH-1", isOn: true);
         var containee = NewTable();
-        containee.TryAdd("S-ON", 2);
-        containee.InheritFrom(container);   // the containee's own declaration wins (§2023:12.3.4 GR1)
+        containee.Configuration.DeclareSwitchCondition(Word("S-ON"), "SWITCH-2", isOn: false);
+        containee.InheritConfigurationNames(container);   // the containee's own declaration wins (§2023:12.3.4 GR1)
 
-        Assert.Equal(0, containee.ContainmentDepth("S-ON"));
-        Assert.True(containee.TryPeek("S-ON", out int value));
-        Assert.Equal(2, value);
-    }
-
-    [Fact]
-    public void SetReplacesAnInheritedEntryWithAnOwnOne()
-    {
-        var container = NewTable();
-        container.TryAdd("S-ON", 1);
-        var containee = NewTable();
-        containee.InheritFrom(container);
-        Assert.Equal(1, containee.ContainmentDepth("S-ON"));
-
-        containee.Set("S-ON", 3);
-
-        Assert.Equal(0, containee.ContainmentDepth("S-ON"));
+        Assert.Equal(0, containee.Configuration.SwitchConditionDepth("S-ON"));
     }
 
     [Fact]
     public void ADepthCountsEveryLevelADeclarationCameDown()
     {
         var outer = NewTable();
-        outer.TryAdd("S-ON", 1);
+        outer.Configuration.DeclareSymbolicCharacter(Word("S-ON"), "A", national: false);
         var middle = NewTable();
-        middle.InheritFrom(outer);
+        middle.InheritConfigurationNames(outer);
         var inner = NewTable();
-        inner.InheritFrom(middle);
+        inner.InheritConfigurationNames(middle);
 
-        Assert.Equal(0, outer.ContainmentDepth("S-ON"));
-        Assert.Equal(1, middle.ContainmentDepth("S-ON"));
-        Assert.Equal(2, inner.ContainmentDepth("S-ON"));
-        Assert.Equal(2, inner.InheritedDepths.Single(e => e.Key == "S-ON").Value);
+        Assert.Empty(outer.Configuration.InheritedSymbolicDepths);
+        Assert.Equal(1, middle.Configuration.InheritedSymbolicDepths.Single(e => e.Key == "S-ON").Value);
+        Assert.Equal(2, inner.Configuration.InheritedSymbolicDepths.Single(e => e.Key == "S-ON").Value);
     }
 
     [Fact]
     public void ANameIsCaseInsensitive_ForTheDepthQuestionToo()
     {
         var table = NewTable();
-        table.TryAdd("S-On", 1);
-        Assert.Equal(0, table.ContainmentDepth("s-ON"));
+        table.Configuration.DeclareSwitchCondition(Word("S-On"), "SWITCH-1", isOn: true);
+        Assert.Equal(0, table.Configuration.SwitchConditionDepth("s-ON"));
+    }
+
+    [Fact]
+    public void ANearerDeclarationHidesAnInheritedSymbolicCharacter_AndHidesNothingElse()
+    {
+        var container = NewTable();
+        container.Configuration.DeclareSymbolicCharacter(Word("SC-A"), "A", national: false);
+        container.Configuration.DeclareSymbolicCharacter(Word("SC-B"), "B", national: false);
+        var containee = NewTable();
+        containee.InheritConfigurationNames(container);
+
+        // A name declared at depth 0 hides one inherited from depth 1 (§2023:8.4.6.2.1 GR3a); SC-B has no nearer declaration.
+        containee.Configuration.HideShadowedSymbolics((name, depth) => name == "SC-A" && depth > 0);
+
+        Assert.True(containee.Configuration.HidesSymbolic("sc-a"));
+        Assert.False(containee.Configuration.HidesSymbolic("SC-B"));
+        Assert.True(containee.DeclaresConfigurationName(NameClasses.SymbolicCharacter, "SC-A"));   // hidden, never removed
     }
 }

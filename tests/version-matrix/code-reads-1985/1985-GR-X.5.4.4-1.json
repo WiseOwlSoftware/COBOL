@@ -1,0 +1,74 @@
+{
+ "rule-id": "1985-GR-X.5.4.4-1",
+ "rule-digest": "3490258c78b9",
+ "read": {
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
+  "sources": {
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+  },
+  "imported": {
+   "reader": "0107dfb4330955ef2f743bafcd4c3648f430359e83f45f53fe248fef5808dad1",
+   "refuter": "b67e627315fbd896b374db198de47170ec268cbbeac2a862a3d91b57e4d3b586"
+  }
+ },
+ "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-X.5.4.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "An EXIT PROGRAM executed in a program not under the control of a calling program (the run unit's main program) does nothing, and execution continues with the next executable statement wherever it appears (sentence, IF, PERFORMed paragraph).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitExitStatement",
+    "switches": "ExitProgramArchaic2023 (a warning at 2023 only) and ExitProgramNotLast2002; neither fires at 85 on a legal EXIT PROGRAM",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitFlowGlobalExit",
+    "switches": "EC-FLOW-GLOBAL-EXIT raise, emitted only where ec.EnabledHere is true (2002/2014); nothing at 85 or 2023",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel in CallEmitter.EmitExitProgram (none; only EmitFlowGlobalExit's EC gate) and VersionConformancePass VisitExitStatement",
+  "behaviour-differs-by-edition": "no: 2023 adds only the archaic-element warning",
+  "witnesses-cover": "part: g85_f26_02 covers a sentence-level EXIT PROGRAM in main; not exercised: inside IF, inside a PERFORMed paragraph, after a CALL has returned",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ep5.cob",
+    "printed": "main: BEFORE / AFTER 1 / IN IF / AFTER 2 / AFTER PERFORM K=2 / IN NEST / AFTER CALL / AFTER 3 / END",
+    "expected": "EXIT PROGRAM in main continues; the PERFORMed paragraph's EXIT PROGRAM falls through so PERFORM ran twice; a called contained program's EXIT PROGRAM returns"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ep5.cob",
+    "printed": "--std 2023: the same stdout, plus warning COBOL0903 EXIT PROGRAM archaic",
+    "expected": "the 85 behaviour with no 85-only arm"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.4.4 GR1",
+    "check": "OK  §1985:X.5.4.4 GR1  the text is in GR1: \"causes execution of the program to continue with the next executable statement\""
+   }
+  ],
+  "notes": "EmitExitProgram gates the return on the instance flag __asCalled, which only a CALL activation sets, so in the main program the statement is a no-op."
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.5.4.4-1",
+  "refutation": "UPHELD",
+  "classes": "b,c",
+  "evidence": "epi-002 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/epi-002): the main program is itself IS INITIAL. EXIT PROGRAM in the main continues (AFTER EP W 5); the WRITE that follows gives 00, so the file is not closed; the contained CN keeps its state (CN 1, then CN 2), so there is no implicit CANCEL. EXIT PROGRAM as the last statement of an inline PERFORM printed INLINE twice. EXIT PROGRAM in a USE procedure continued to the next sentence. Class c: epi-001 shows an EXIT PROGRAM followed by another statement in its sequence refused at 85 with COBOL0900 (§1985:X.5.4.3 SR1). cite: OK §1985:X.5.4.4 GR1 \"causes execution of the program to continue with the next executable statement\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

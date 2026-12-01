@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>Which row of the host-type table (<see cref="HostSurface.TypeOf"/>) a description takes — the row decides the
 /// C# type a .NET host sees and which <c>HostLanding</c> landing and decode the generated host entry calls for it.</summary>
@@ -45,7 +45,7 @@ public readonly record struct HostType(HostTypeKind Kind, string? CsType);
 /// kb/Work PB2099). A generated host entry presents every formal, RETURNING item and published record member to a .NET
 /// host as the type this function names, and lands and decodes it through <c>HostLanding</c> by the same row, so the
 /// emitter, the published record struct and (from slice 4) the repository record's decoder cannot disagree about it.
-/// ISO §2023:14.2.3 13): "When either the activating or the activated runtime element is other than a COBOL runtime element,
+/// ISO §2023:14.2.3 GR13: "When either the activating or the activated runtime element is other than a COBOL runtime element,
 /// the implementor shall specify the restrictions and mechanisms for all supported language products"; this table is
 /// that specification's type mapping for .NET.
 /// <para>⛔ <b>DECODING NEVER NARROWS:</b> the host type of a description holds EVERY value its storage can hold, so a
@@ -98,7 +98,7 @@ public static class HostSurface
     {
         bool capacity = pic.Truncation == NumericTruncation.BinaryCapacity;
         // The digits the UNSCALED value can have: a capacity item's container (UnscaledDigitBound), every other item its
-        // PICTURE's 9 positions — "The symbol 'P' is not counted in the size of the item" (ISO §2023:13.18.40.4 14)), so its P
+        // PICTURE's 9 positions — "The symbol 'P' is not counted in the size of the item" (ISO §2023:13.18.40.4 GR14), so its P
         // positions scale the value and are counted by Scale, never twice (UnscaledDigitBound counts them, an upper bound
         // for its own use, which at worst gives a capacity item with P positions the wider of two exact types).
         int unscaledDigits = capacity ? pic.UnscaledDigitBound : pic.Digits;

@@ -2,11 +2,11 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using System.Net.Sockets;
-using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
+using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.Mcs;
 
@@ -65,7 +65,7 @@ internal sealed class McsSocketDirectory
             return new McsSocketDirectory(Create(windows));
         }
         string? runtime = Environment.GetEnvironmentVariable(RuntimeDirectoryVariable);
-        uint uid = EffectiveUserId();
+        uint uid = LibC.Geteuid();
         string path = UnixDirectory(runtime is not null && Directory.Exists(runtime) ? runtime : null, uid, identity);
         return new McsSocketDirectory(Create(path));
     }
@@ -185,10 +185,4 @@ internal sealed class McsSocketDirectory
             throw new McsSocketDirectoryRefusedException($"the socket directory '{directory}' cannot be used: {e.Message}", e);
         }
     }
-
-    [DllImport("libc", EntryPoint = "geteuid")]
-    private static extern uint NativeGeteuid();
-
-    /// <summary>The effective user id; Unix only.</summary>
-    private static uint EffectiveUserId() => NativeGeteuid();
 }

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>What a MOVE does with a STATICALLY overlapping sender and receiver (kb/Work PB1907, PB1910;
 /// docs/CONFORMANCE.md §3 D-OVL2).</summary>
@@ -42,7 +42,7 @@ public readonly record struct OverlapStore(OverlapStoreKind Kind, int Positions 
         or OverlapStoreKind.AlphanumericToDisplay or OverlapStoreKind.DisplayToPacked;
 }
 
-/// <summary>⛔ <b>ISO §2023:14.6.10 1) — "operands … not described by the same data description entry … overlap: the
+/// <summary>⛔ <b>ISO §2023:14.6.10 GR1 — "operands … not described by the same data description entry … overlap: the
 /// result is undefined" (Annex A.2 item 36; §2023:4.4 makes a run unit that allows it a conforming one) — WHAT
 /// WISEOWL COBOL DOES, WRITTEN ONCE</b> (kb/Work PB1907, PB1910; docs/CONFORMANCE.md §3 D-OVL1/D-OVL2).
 /// <para>The standard defines no result, so the choice is the implementor's and CLAUDE.md rule 1 settles it: where
@@ -74,7 +74,7 @@ public readonly record struct OverlapStore(OverlapStoreKind Kind, int Positions 
 /// <para>⛔ It applies ONLY where the overlap is a COMPILE-TIME FACT (<see cref="StorageExtent"/>), so the
 /// ordinary MOVE — which cannot overlap — carries <see cref="OverlapStore.None"/> and emits exactly what it always
 /// did. Where the overlap is not provable (a run-time reference-modification bound, an OCCURS element) the
-/// snapshot stands. ISO §2023:14.6.10 2) makes operands described by the SAME entry behave as if disjoint, but Annex A.2
+/// snapshot stands. ISO §2023:14.6.10 GR2 makes operands described by the SAME entry behave as if disjoint, but Annex A.2
 /// item 36 b) — "When one or more of the operands is reference-modified" — makes a reference-modified operand's
 /// overlap undefined whatever its entry, so a move from a slice of the receiver itself is overlap like any other
 /// (GnuCOBOL measured: <c>MOVE JR(1:2) TO JR</c>, JR PIC X(4) JUSTIFIED RIGHT, leaves four spaces). An
@@ -152,8 +152,10 @@ public static class MoveOverlap
         p is RefModPlace r ? IsCharacterPositioned(r.Inner, StorageExtent.Of(r.Inner) ?? e)
                            : p.Item.ImageWidth == e.Length;
 
-    /// <summary>An alphanumeric-family sender: a reference-modified slice (always alphanumeric, §2023:8.4.3.3.4 GR6), an
-    /// unedited alphanumeric or alphabetic DISPLAY item, or a group.</summary>
+    /// <summary>An alphanumeric-family sender: a reference-modified slice of category alphanumeric or alphabetic (a numeric
+    /// or edited item's slice is alphanumeric, an alphabetic item's stays alphabetic, §2023:8.4.3.3.4 GR6; both carry
+    /// <see cref="PicCategory.Alphanumeric"/>, kb/Work PB5881), an unedited alphanumeric or alphabetic DISPLAY item, or a
+    /// group.</summary>
     private static bool IsCharacterSender(Place from) =>
         from is RefModPlace { Inner.Item: var inner } r
             ? r.Category is PicCategory.Alphanumeric && inner.OperandPic is null or { Usage: Usage.Display }
@@ -164,7 +166,7 @@ public static class MoveOverlap
     private static bool IsPackedItem(Place from) =>
         from.DenotedItem is not null && from.Item.Pic is { Category: PicCategory.Numeric, Usage: Usage.Packed, IsFloat: false };
 
-    /// <summary>A whole unedited numeric DISPLAY item (not a slice: a slice is alphanumeric, §2023:8.4.3.3.4 GR6).</summary>
+    /// <summary>A whole unedited numeric DISPLAY item (not a slice: a numeric item's slice is alphanumeric, §2023:8.4.3.3.4 GR6).</summary>
     private static bool IsNumericDisplayItem(Place from) =>
         from.DenotedItem is not null && from.Item.Pic is { Category: PicCategory.Numeric, Usage: Usage.Display };
 

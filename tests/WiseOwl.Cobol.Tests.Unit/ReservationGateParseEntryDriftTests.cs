@@ -7,39 +7,51 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY WHOLE-GROUP PARSE GOES THROUGH THE ONE §2023:8.9 GATE LOOP (kb/Work PB655; ISO §2023:8.3.2.1 1)).
-/// A reservation-gated word is not a <c>cobolWord</c> alternative, so a front end that calls
-/// <c>compilationUnit()</c> WITHOUT <c>ReservationGateRewriter.ParseToFixpoint</c> can never read a word §2023:8.9
-/// leaves free at its edition as a name: a program naming a table <c>COL</c> at COBOL-85 dies with "no viable
-/// alternative". This test makes the next front end automatic: a source file that starts a whole-group parse must
-/// also call the shared loop.
+/// ⛔ EVERY WHOLE-GROUP PARSE IS THE ONE PASS, AND ONLY THE §2023:8.9 GATE LOOP RUNS IT (kb/Work PB655, PB6253; ISO
+/// §2023:8.3.2.1 SR1). A reservation-gated word is not a <c>cobolWord</c> alternative, so a front end that calls
+/// <c>compilationUnit()</c> WITHOUT <c>ReservationGateRewriter.ParseToFixpoint</c> can never read a word §2023:8.9 leaves
+/// free at its edition as a name: a program naming a table <c>COL</c> at COBOL-85 dies with "no viable alternative". And
+/// which words a round frees depends on the offenders its error recovery reports, so a second copy of the pass under
+/// another error strategy reads the same text two ways (a recorded skeleton's re-parse once did, kb/Work PB6253). So the
+/// whole-group parse is written once, <c>CobolTokenStream.ParsePass</c>, and its one caller is the gate loop: a new front
+/// end that parses a compilation group gets the loop and the pass by calling the loop.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ReservationGateParseEntryDriftTests
 {
+    private const string ThePass = "src/WiseOwl.Cobol.Frontend/Parsing/CobolTokenStream.cs";
+    private const string TheLoop = "src/WiseOwl.Cobol.Frontend/Parsing/ReservationGateRewriter.cs";
+
     private static readonly Regex WholeGroupParse = new(@"\.compilationUnit\(\)", RegexOptions.Compiled);
-    private const string GateLoop = "ReservationGateRewriter.ParseToFixpoint(";
+    private static readonly Regex PassCall = new(@"\bCobolTokenStream\.ParsePass\(", RegexOptions.Compiled);
+
+    private static readonly TreeScope ProductSources = new(Under: ["src/"], Except: ["src/WiseOwl.Cobol.Frontend/Generated/"], Kinds: [".cs"]);
 
     [Fact]
-    public void EveryWholeGroupParse_RunsTheSharedReservationGateLoop()
+    public void EveryWholeGroupParse_IsTheOnePass_RunByTheGateLoop()
     {
-        var parsers = Directory.EnumerateFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}Generated{Path.DirectorySeparatorChar}")
-                        && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                        && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
-            .Where(f => WholeGroupParse.IsMatch(File.ReadAllText(f)))
-            .ToList();
+        var files = TrackedTree.Files(ProductSources);
+        // The population is asserted, never assumed: the pass and the loop must be found, or the scan is blind.
+        Assert.Contains(ThePass, files);
+        Assert.Contains(TheLoop, files);
+        Assert.Matches(WholeGroupParse, File.ReadAllText(TestRepo.Within("src/", ThePass)));
+        Assert.Matches(PassCall, File.ReadAllText(TestRepo.Within("src/", TheLoop)));
 
-        // The population is asserted, never assumed: the known front end must be found, or the scan is blind.
-        var names = parsers.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Assert.Contains("Frontend.cs", names);
-
-        var offenders = parsers.Where(f => !File.ReadAllText(f).Contains(GateLoop, StringComparison.Ordinal))
-            .Select(f => Path.GetRelativePath(TestRepo.Root, f))
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            $"{offenders.Count} source file(s) parse a whole compilation group without the §2023:8.9 gate loop "
-            + $"({GateLoop}…): {string.Join(", ", offenders)}. Route the parse through the shared loop "
-            + "(kb/Work PB655) so a word §2023:8.9 leaves free at the edition reads as a user-defined word.");
+        string[] parses = [.. Lines(files, WholeGroupParse, except: ThePass)];
+        Assert.True(parses.Length == 0,
+            "a whole compilation group is parsed outside CobolTokenStream.ParsePass (kb/Work PB655, PB6253): call "
+            + "ReservationGateRewriter.ParseToFixpoint, which runs the one pass, so a word §2023:8.9 leaves free at the "
+            + "edition reads as a user-defined word and every reading recovers from an error alike:\n  " + string.Join("\n  ", parses));
+        string[] passes = [.. Lines(files, PassCall, except: TheLoop)];
+        Assert.True(passes.Length == 0,
+            "CobolTokenStream.ParsePass is called outside the gate loop (kb/Work PB6253): a pass run without "
+            + "ReservationGateRewriter.ParseToFixpoint never frees a gated word:\n  " + string.Join("\n  ", passes));
     }
+
+    private static IEnumerable<string> Lines(IEnumerable<string> files, Regex pattern, string except) =>
+        files.Where(rel => rel != except)
+            .SelectMany(rel => File.ReadAllLines(TestRepo.Within("src/", rel))
+                .Select((line, i) => (rel, line, i))
+                .Where(x => pattern.IsMatch(x.line))
+                .Select(x => $"{x.rel}:{x.i + 1}: {x.line.Trim()}"));
 }

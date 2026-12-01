@@ -105,7 +105,7 @@ RC_EXACT, RC_RED, RC_ERROR = 0, 1, 2
 GATED_ASSEMBLIES = {t["assembly"]: t["project"].rstrip("/") for t in json.loads(
     (REPO / "scripts" / "build_targets.json").read_text(encoding="utf-8"))["targets"].values() if t.get("kind") == "test"}
 
-#: CI's weighted shards (kb/Work PB4329; tests/_shared/GateLegs.cs `GateShard`): the one narrowing a WORKFLOW may set,
+#: CI's weighted shards (kb/Work PB4329; tests/_shared/Gate/GateShard.cs `GateShard`): the one narrowing a WORKFLOW may set,
 #: because the workflow that sets it checks its shards' union with `check` (`audit_callers` holds it to that).
 SHARD = "WISEOWL_COBOL_SHARD"
 _SCRUBBED_PREFIXES = ("WISEOWL_COBOL_GATE_", "VSTEST")
@@ -190,10 +190,21 @@ def spelled_as_trx(names: Counter, source: str) -> Counter:
 
 def parse_listing(text: str, source: str) -> Counter:
     """The display names a `dotnet test --list-tests` output lists, as a multiset (xunit truncates long theory
-    arguments with `···`, so one name can cover several rows)."""
+    arguments with `···`, so one name can cover several rows).
+
+    ⛔ ONE LINE RULE WITH THE RETRY FILE (kb/Work PB5872 review, follow-up B): a listed name is written whole as one line
+    of a retry file (`gate_legs.Legs.plan`, ONLY_CASES), which the host reads with .NET's `File.ReadAllLines` and
+    matches by its exact display name (tests/_shared/Gate/GateOnly.cs `GateOnly`). That reader breaks a line at `\\n`, `\\r`
+    and `\\r\\n` only, so a listing line is too: never `str.splitlines`, which also breaks at U+0085, U+2028, U+2029,
+    `\\v`, `\\f` and U+001C-U+001E and would turn one display name holding one of them into two names that never run. A
+    name holding a carriage return of its own could not survive a retry file's line, so it is refused, named."""
     if LISTED_MARK not in text:
         raise PopulationError(f"{source}: no `{LISTED_MARK}` line — not a `dotnet test --list-tests` output")
-    return Counter(line[4:] for line in text.split(LISTED_MARK, 1)[1].splitlines() if LISTED_LINE.match(line))
+    lines = [line.removesuffix("\r") for line in text.split(LISTED_MARK, 1)[1].split("\n")]
+    if broken := [line for line in lines if "\r" in line and LISTED_LINE.match(line)]:
+        raise PopulationError(f"{source}: listed name(s) holding a carriage return, which no retry file line can carry: "
+                              + "; ".join(repr(b[4:])[:120] for b in broken[:3]))
+    return Counter(line[4:] for line in lines if LISTED_LINE.match(line))
 
 
 def list_population(project: str | Path, configuration: str | None = None,
@@ -282,7 +293,7 @@ def _red_definitions(paths: list[str | Path]):
 def red_classes(paths: list[str | Path]) -> set[str]:
     """THE CLASSES WITH A RED CASE in these trx files (kb/Work PB4328): the `className` of the test method of every
     definition one of whose results Failed — the spelling the weights file, the shards and the gate's orderer use
-    (tests/_shared/GateLegs.cs `GateShard.ClassOf`). A file that cannot be read raises `UnreadableTrx` naming it."""
+    (tests/_shared/Gate/GateShard.cs `GateShard.ClassOf`). A file that cannot be read raises `UnreadableTrx` naming it."""
     classes: set[str] = set()
     for u in _red_definitions(paths):
         method = u.find(TRX_NS + "TestMethod")
@@ -296,6 +307,28 @@ def red_cases(paths: list[str | Path]) -> set[str]:
     red is compared case by case with a local gate's record: the landing lane's classification, kb/Work PB4271). A file
     that cannot be read raises `UnreadableTrx` naming it."""
     return {u.get("name", "") for u in _red_definitions(paths)}
+
+
+#: The elements of a result's `<Output>` whose text a failure's judgement reads (`failed_texts`).
+_FAILURE_TEXT_TAGS = frozenset(TRX_NS + t for t in ("Message", "StackTrace", "StdOut", "StdErr"))
+
+
+def failed_texts(paths: list[str | Path]) -> dict[str, str]:
+    """EVERY FAILED CASE'S TEXT in these trx files (kb/Work PB5697), by the definition's `name` (`red_cases`' spelling):
+    each Failed result's error message, stack trace and standard output and error, joined; a case failed in several
+    results keeps every text. What `host_resources.judge` reads to tell a host's resource exhaustion from a test red. A
+    file that cannot be read raises `UnreadableTrx` naming it."""
+    texts: dict[str, list[str]] = defaultdict(list)
+    for path in paths:
+        root = trx_root(path)
+        names = {u.get("id", ""): u.get("name", "") for u in root.iter(TRX_NS + "UnitTest")}
+        for r in root.iter(TRX_NS + "UnitTestResult"):
+            if r.get("outcome") != "Failed":
+                continue
+            out = r.find(TRX_NS + "Output")
+            parts = [] if out is None else [e.text for e in out.iter() if e.text and e.tag in _FAILURE_TEXT_TAGS]
+            texts[names.get(r.get("testId", ""), r.get("testName", ""))].append("\n".join(parts))
+    return {n: "\n".join(t) for n, t in texts.items()}
 
 
 # ── RED AT THE PREVIOUS GATE MEANS ANY HOST'S (kb/Work PB3155, PB3184, PB3644): the sources of the first classes ──────
@@ -694,11 +727,13 @@ def shard_union_checks(workflow: str) -> list[str]:
 # ── the self-test ─────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def synthetic_trx(path: Path, cases: list[tuple[str, list[str]]], stray_results: list[tuple[str, str, str]] = ()) -> str:
+def synthetic_trx(path: Path, cases: list[tuple[str, list[str]]], stray_results: list[tuple[str, str, str]] = (),
+                  messages: dict[str, str] | None = None) -> str:
     """A minimal trx: each case is (definition name, [result outcomes]), its test method's `className` the name up to
     its last `.` before any `(`; a stray result is (definition name it belongs to, the RESULT's own name, outcome) —
-    the shape of a theory xunit could not serialize."""
-    from xml.sax.saxutils import quoteattr
+    the shape of a theory xunit could not serialize. `messages`: a failed case's error message, by name (kb/Work
+    PB5697: what `failed_texts` reads)."""
+    from xml.sax.saxutils import escape, quoteattr
     ids = {}
     defs, results = [], []
     for i, (name, outs) in enumerate(cases):
@@ -706,7 +741,10 @@ def synthetic_trx(path: Path, cases: list[tuple[str, list[str]]], stray_results:
         ids.setdefault(name, tid)
         cls = name.partition("(")[0].rpartition(".")[0]
         defs.append(f"<UnitTest name={quoteattr(name)} id=\"{tid}\"><TestMethod className={quoteattr(cls)} /></UnitTest>")
-        results += [f"<UnitTestResult testId=\"{tid}\" testName={quoteattr(name)} outcome=\"{o}\" />" for o in outs]
+        msg = (messages or {}).get(name)
+        body = f"<Output><ErrorInfo><Message>{escape(msg)}</Message></ErrorInfo></Output>" if msg is not None else ""
+        results += [f"<UnitTestResult testId=\"{tid}\" testName={quoteattr(name)} outcome=\"{o}\">"
+                    f"{body if o == 'Failed' else ''}</UnitTestResult>" for o in outs]
     for owner, result_name, outcome in stray_results:
         results.append(f"<UnitTestResult testId=\"{ids[owner]}\" testName={quoteattr(result_name)} "
                        f"outcome=\"{outcome}\" />")
@@ -718,7 +756,7 @@ def synthetic_trx(path: Path, cases: list[tuple[str, list[str]]], stray_results:
 
 
 def synthetic_listing(path: Path, names: list[str]) -> str:
-    path.write_text("Test run for X.dll (.NETCoreApp,Version=v10.0)\n" + LISTED_MARK + "\n"
+    path.write_text("Test run for X.dll (.NETCoreApp,Version=v11.0)\n" + LISTED_MARK + "\n"
                     + "".join(f"    {n}\n" for n in names), encoding="utf-8", newline="\n")
     return str(path)
 
@@ -880,6 +918,14 @@ def self_test() -> int:
         body = parse_listing(LISTED_MARK + "\n    A.B\n     \n  not a case\n    C.D  \n", "inline")
         arm("the listing parser keeps 4-space-indented names verbatim", body == Counter({"A.B": 1, "C.D  ": 1}),
             str(body))
+        odd = 'N.T.M(text: "a b\u0085c\x0cd")'
+        crlf = parse_listing(f"{LISTED_MARK}\r\n    {odd}\r\n    N.T.Plain\r\n", "crlf")
+        rc, why = rc_of(lambda: parse_listing(f"{LISTED_MARK}\n    N.T.M(text: \"a\rb\")\n", "cr"))
+        arm("ONE LINE RULE with the retry file (kb/Work PB5872 follow-up B): a listed name holding U+2028, U+0085 or a "
+            "form feed stays ONE name, as .NET's ReadAllLines reads its retry-file line, and a CRLF listing loses only its "
+            "line ends; a name holding a carriage return, which no retry line can carry, is refused, named",
+            crlf == Counter({odd: 1, "N.T.Plain": 1}) and rc == RC_ERROR and "carriage return" in why,
+            f"{crlf} {why}")
 
         scrubbed = ["WISEOWL_COBOL_GATE_FIRST", "wiseowl_cobol_gate_first", "WISEOWL_COBOL_GATE_ANYTHING", "VSTestTestCaseFilter",
                     "VSTestSetting", "vstest_host_debug", "RunSettingsFilePath"]

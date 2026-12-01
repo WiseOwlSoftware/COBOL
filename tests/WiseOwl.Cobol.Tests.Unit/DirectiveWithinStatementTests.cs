@@ -11,11 +11,11 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1384 — ISO §2023:7.3.3 SR8 b): a compiler directive may be specified anywhere in a compilation group EXCEPT
+/// kb/Work PB1384 — ISO §2023:7.3.3 SR8b: a compiler directive may be specified anywhere in a compilation group EXCEPT
 /// "within a source text manipulation statement". The merged driver ends its text block at every directive line, so the
 /// only place the violation is visible is there: the text since a COPY or REPLACE keyword has no separator period yet.
 /// <c>CopyProcessor.OpenStatementAt</c> is that question, asked once for both statements; every case here runs the real
-/// merged driver. kb/Work PB1353 adds the directive logical conversion consumes (<c>&gt;&gt;SOURCE FORMAT</c>, §2023:6.5 1)):
+/// merged driver. kb/Work PB1353 adds the directive logical conversion consumes (<c>&gt;&gt;SOURCE FORMAT</c>, §2023:6.5 GR1):
 /// it leaves a blank line, which the driver recognizes through the converted text's reference-format map, and inside a
 /// REPLACING operand's pseudo-text the diagnostic names §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 too.
 /// </summary>
@@ -31,7 +31,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         string text = ConditionalCompilationProcessor.ProcessWithCopy(mainText, copy,
-            WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);
     }
 
@@ -63,10 +63,10 @@ public sealed class DirectiveWithinStatementTests : IDisposable
     public void AFinishedStatementEarlierInTheBlock_IsNotCarried()
     {
         var (_, bag) = Run(" PROCEDURE DIVISION.\n COPY cb1.\n DISPLAY A. COPY cb1\n >>DEFINE VV AS 1\n .\n >>DEFINE WW AS 2\n");
-        Assert.Equal([3], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location.Line).ToArray());   // 0-based
+        Assert.Equal([3], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location!.Value.Line).ToArray());   // 0-based
     }
 
-    [Theory] // §2023:7.3.3 SR8 b): each is COBOL2697, at the directive's own line
+    [Theory] // §2023:7.3.3 SR8b: each is COBOL2697, at the directive's own line
     [InlineData(" PROCEDURE DIVISION.\n COPY\n >>DEFINE VV AS 1\n cb1.\n", "COPY")]
     [InlineData(" PROCEDURE DIVISION.\n COPY cb1\n >>DEFINE VV AS 1\n .\n", "COPY")]
     [InlineData(" PROCEDURE DIVISION.\n REPLACE ==AA== BY\n >>DEFINE VV AS 1\n ==BB==.\n DISPLAY \"AA\".\n", "REPLACE")]
@@ -77,14 +77,14 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         var (_, bag) = Run(source);
         var d = Assert.Single(bag.Diagnostics, x => x.Code == "COBOL2697");
         Assert.Contains(keyword + " statement", d.Message);
-        Assert.Equal(2, d.Location.Line);   // 0-based: the directive is the third physical line
+        Assert.Equal(2, d.Location!.Value.Line);   // 0-based: the directive is the third physical line
     }
 
     [Fact] // a statement split by TWO directives is reported at each
     public void StatementSplitByTwoDirectives_IsReportedAtEach()
     {
         var (_, bag) = Run(" PROCEDURE DIVISION.\n COPY\n >>DEFINE VV AS 1\n >>DEFINE WW AS 2\n cb1.\n");
-        Assert.Equal([2, 3], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location.Line).ToArray());
+        Assert.Equal([2, 3], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location!.Value.Line).ToArray());
     }
 
     [Theory] // the converse: a directive BETWEEN statements, or after a finished one, is anywhere else a directive may be
@@ -96,7 +96,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         => Assert.DoesNotContain(Run(source).Diags.Diagnostics, x => x.Code == "COBOL2697");
 
     /// <summary>The compilation group as the front end reads it: raw fixed-form text through the §2023:6.5 logical conversion
-    /// (which DISCARDS a <c>&gt;&gt;SOURCE FORMAT</c> line, §2023:6.5 1)), the conversion's reference-format map registered with
+    /// (which DISCARDS a <c>&gt;&gt;SOURCE FORMAT</c> line, §2023:6.5 GR1), the conversion's reference-format map registered with
     /// the COPY processor, then the merged driver over the converted text.</summary>
     private (string Text, DiagnosticBag Diags) RunConverted(string fixedFormText, string? copybook = null)
     {
@@ -104,14 +104,14 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         if (copybook is not null) File.WriteAllText(Path.Combine(_dir, "cb2.cpy"), copybook);
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
-        var converted = ReferenceFormatProcessor.NormalizeToFreeFormMapped(fixedFormText, null, "t.cob", true, out var formats);
+        var converted = LogicalLineConverter.NormalizeToFreeFormMapped(fixedFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", true, out var formats);
         copy.RegisterReferenceFormat("t.cob", formats);
         var text = ConditionalCompilationProcessor.ProcessWithCopyMapped(converted, copy,
-            WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, bag, "t.cob", 2023).Text;
+            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob", 2023).Text;
         return (text, bag);
     }
 
-    [Theory] // §2023:7.3.3 SR8 b) for the directive logical conversion consumes: the line is blank by the time the driver walks it
+    [Theory] // §2023:7.3.3 SR8b for the directive logical conversion consumes: the line is blank by the time the driver walks it
     [InlineData("       COPY cb1 REPLACING ==A\n       >>SOURCE FORMAT FIXED\n       == BY ==B==.\n", "COPY", "§2023:7.2.3.3 SR10")]
     [InlineData("       REPLACE ==A== BY ==B\n       >>SOURCE FORMAT FIXED\n       C==.\n", "REPLACE", "§2023:7.2.4.3 SR10")]
     [InlineData("       REPLACE LEADING ==A\n       >>SOURCE FORMAT FIXED\n       == BY ==B==.\n", "REPLACE", "§2023:7.2.4.3 SR10")]
@@ -122,7 +122,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         var (_, bag) = RunConverted("       PROCEDURE DIVISION.\n" + statement);
         var d = Assert.Single(bag.Diagnostics, x => x.Code == "COBOL2697");
         Assert.Contains(keyword + " statement", d.Message);
-        Assert.Equal(2, d.Location.Line);   // 0-based: the directive is the third physical line
+        Assert.Equal(2, d.Location!.Value.Line);   // 0-based: the directive is the third physical line
         if (pseudoTextRule is null) Assert.DoesNotContain("pseudo-text, which", d.Message);
         else Assert.Contains("inside pseudo-text, which " + pseudoTextRule + " also forbids", d.Message);
     }
@@ -131,7 +131,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
     public void StatementSplitByTwoSourceFormatDirectives_IsReportedAtEach()
     {
         var (_, bag) = RunConverted("       PROCEDURE DIVISION.\n       COPY\n       >>SOURCE FORMAT FIXED\n       >>SOURCE FORMAT FIXED\n       cb1.\n");
-        Assert.Equal([2, 3], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location.Line).ToArray());
+        Assert.Equal([2, 3], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location!.Value.Line).ToArray());
     }
 
     [Fact] // the discarded line of LIBRARY text is asked of the library text's own map

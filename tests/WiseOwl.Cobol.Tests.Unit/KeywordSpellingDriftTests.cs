@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -44,8 +45,7 @@ public sealed class KeywordSpellingDriftTests
     [Fact]
     public void FigurativeWordRules_AreTheSpecFamilies()
     {
-        var parser = new CobolParserCore(new Antlr4.Runtime.CommonTokenStream(new CobolLexer(new Antlr4.Runtime.AntlrInputStream(""))));
-        var families = CobolErrorStrategy.FigurativeFamilies(parser)
+        var families = ParserGrammarFacts.FigurativeFamilies
             .Select(f => string.Join("|", f.ToIntegerList().Select(t => CobolLexer.DefaultVocabulary.GetLiteralName(t)!.Trim('\''))
                 .Order(StringComparer.Ordinal)))
             .ToList();
@@ -144,7 +144,7 @@ public sealed class KeywordSpellingDriftTests
             string src = Path.Combine(dir, "prog.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "prog.dll"), DialectLevel: edition, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             return (r.Success, r.Success ? [] : [.. r.Errors]);
         }
         finally { ScratchDirectory.Remove(dir); }

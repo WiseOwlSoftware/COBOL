@@ -3,9 +3,10 @@
 using System.Collections.Frozen;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Frontend.Cst;
 
@@ -13,12 +14,21 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// One paragraph whose general format prints a SINGLE separator period after its entries, while the grammar
 /// superset-parses an optional period after every entry so the misplaced one can be refused by name.
 /// </summary>
-/// <param name="Clause">The general format's subclause in ISO/IEC 1989:2023.</param>
-/// <param name="Subject">The paragraph as the standard names it ("SPECIAL-NAMES").</param>
+/// <param name="Format">The paragraph's general format, as every table that screens it names and cites it
+/// (<see cref="GeneralFormat"/>, kb/Work PB6452).</param>
 /// <param name="Printed">What the format prints, completing "the general format prints …" in the diagnostic.</param>
 /// <param name="OwnSentence">The one clause the format prints as a SENTENCE OF ITS OWN, closed by its own period
 /// (§2023:12.4.6.2's APPLY COMMIT clause), or null where the paragraph is a single sentence.</param>
-public sealed record ParagraphPeriod(string Clause, string Subject, string Printed, Type? OwnSentence);
+/// <param name="Printed1985">What the 1985 format prints where it differs from <paramref name="Printed"/>, or null.</param>
+public sealed record ParagraphPeriod(GeneralFormat Format, string Printed, Type? OwnSentence, string? Printed1985 = null)
+{
+    /// <summary>What the format prints, completing "the general format prints …", in the edition in force.</summary>
+    public string PrintedIn(EditionInfo edition) => edition.Cite(Printed1985 ?? Printed, Printed);
+
+    /// <summary>The rule that binds the punctuation a format prints, in the edition in force: §2023:5.2.1, and at COBOL-85
+    /// §1985:IV.4.2.1 SR3 (the separator period "must be used only to indicate the end of a sentence, or as shown in formats").</summary>
+    public static string PunctuationRule(EditionInfo edition) => edition.Cite("§1985:IV.4.2.1 SR3", "§2023:5.2.1");
+}
 
 /// <summary>One sentence of a paragraph: its entries and the separator period that closes it (null when the
 /// paragraph ends without one).</summary>
@@ -50,26 +60,31 @@ public static class ParagraphPeriods
         new Dictionary<Type, ParagraphPeriod>
         {
             // §2023:12.4.6.2, rendered (PDF p363 / folio 333): `I-O-CONTROL. [[apply-commit-clause].] [[{same-clause}…].]`.
-            [typeof(Core.IoControlParagraphContext)] = new("12.4.6.2", "I-O-CONTROL",
+            [typeof(Core.IoControlParagraphContext)] = new(GeneralFormat.IoControlParagraph,
                 "one separator period after the run of SAME clauses, and one after the APPLY COMMIT clause, which is "
-                + "a sentence of its own", typeof(Core.ApplyCommitClauseContext)),
+                + "a sentence of its own", typeof(Core.ApplyCommitClauseContext),
+                Printed1985: "one separator period, closing the paragraph after its last clause"),
             // §2023:12.3.7.2: `SPECIAL-NAMES. [clauses] … .` — §2023:12.3.7.3 SR31 lets one period go only when no clause is written.
-            [typeof(Core.SpecialNamesParagraphContext)] = new("12.3.7.2", "SPECIAL-NAMES",
+            [typeof(Core.SpecialNamesParagraphContext)] = new(GeneralFormat.SpecialNamesParagraph,
                 "one separator period, after the last clause", null),
             // §2023:12.3.8.2: `REPOSITORY. [ { specifier } … . ]` — the period printed inside the bracket, once.
-            [typeof(Core.RepositoryParagraphContext)] = new("12.3.8.2", "REPOSITORY",
+            [typeof(Core.RepositoryParagraphContext)] = new(GeneralFormat.RepositoryParagraph,
                 "one separator period, after the last specifier", null),
             // §2023:12.3.5.2: `SOURCE-COMPUTER. [ computer-name-1 ] .` — §2023:12.3.5.3 SR1 lets the second period go only when
             // the name is not written; at 2002 the WITH DEBUGGING MODE clause holds the period too (§2002:12.2.4.2 SR1, kb/Work
             // PB5609). Superset-parsed so the name's prediction commits (kb/Work PB3370).
-            [typeof(Core.SourceComputerParagraphContext)] = new("12.3.5.2", "SOURCE-COMPUTER",
+            [typeof(Core.SourceComputerParagraphContext)] = new(GeneralFormat.SourceComputerParagraph,
                 "a second separator period after computer-name-1 and the WITH DEBUGGING MODE clause, which only a "
-                + "paragraph with neither may omit (§2023:12.3.5.3 SR1, §2002:12.2.4.2 SR1)", null),
+                + "paragraph with neither may omit (§2023:12.3.5.3 SR1, §2002:12.2.4.2 SR1)", null,
+                Printed1985: "its entries and the one separator period that closes them inside a single bracket, so the period comes "
+                    + "only with an entry"),
             // §2023:12.3.6.2: `OBJECT-COMPUTER. [ computer-name-1 ] [ clauses ] .` — §2023:12.3.6.3 SR4 lets the second period go
             // only when neither the name nor a clause is written (kb/Work PB3370, SOURCE-COMPUTER's twin).
-            [typeof(Core.ObjectComputerParagraphContext)] = new("12.3.6.2", "OBJECT-COMPUTER",
+            [typeof(Core.ObjectComputerParagraphContext)] = new(GeneralFormat.ObjectComputerParagraph,
                 "a second separator period after computer-name-1 and the clauses, which only a paragraph with neither "
-                + "may omit (§2023:12.3.6.3 SR4)", null),
+                + "may omit (§2023:12.3.6.3 SR4)", null,
+                Printed1985: "its entries and the one separator period that closes them inside a single bracket, so the period comes "
+                    + "only with an entry"),
         }.ToFrozenDictionary();
 
     /// <summary>The paragraph's sentences in source order: the entries between its header's period and each later

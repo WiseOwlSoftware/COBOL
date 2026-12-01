@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -78,11 +80,11 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         {
             // identifier-6 written as another identifier format (§2023:8.4.3.1.3 SR1): a function-identifier or an inline
             // method invocation references a temporary data item (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1), which SR17 asks to be of
-            // category data-pointer, exactly as SetBinder.BindSetPointer asks it of the identifier-5 route. SELF / SUPER,
+            // category data-pointer, exactly as SetPointerBinder.BindSetPointer asks it of the identifier-5 route. SELF / SUPER,
             // a literal and an arithmetic expression are no data-pointer at all.
             if (arithmeticSender is not { Predefined: null, TemporaryItem: { Item.Pic.Category: PicCategory.Pointer } temp })
             {
-                string written = arithmeticSender?.Text ?? DataBinder.WrittenText(send);
+                string written = arithmeticSender?.Text ?? WrittenSource.Of(send);
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"'{written}': identifier-6, the sending operand of SET Format 7, shall be of category "
                     + "data-pointer — the predefined address NULL, a USAGE POINTER data item, a function-identifier or "
@@ -104,8 +106,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                               : source is { } ptrSend ? StrongTypeModel.PointerRestriction(ptrSend.Item)
                               : default;
         string senderText = toNull ? "NULL"
-            : send.dataAddressIdentifier()?.dataReference() is { } daiRef ? DataBinder.WrittenText(daiRef)
-            : senderRef is not null ? DataBinder.WrittenText(senderRef)
+            : send.dataAddressIdentifier()?.dataReference() is { } daiRef ? WrittenSource.Of(daiRef)
+            : senderRef is not null ? WrittenSource.Of(senderRef)
             : arithmeticSender!.Text;
 
         var receivers = new List<BoundPointerReceiver>(sa.setToReceiver().Length);
@@ -144,7 +146,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // data-pointer, identifier-6 shall be the predefined address NULL or shall reference a data-pointer
             // restricted to the same type") and SR20's converse, which the ADDRESS OF sender supplies through
             // §2023:8.4.3.11.4 GR2. ⛔ TO NULL is admitted by SR19's own words and is screened by neither.
-            if (!toNull && !ScreenPointerReceiverRestriction(tp, DataBinder.WrittenText(dref), senderRestriction, senderText,
+            if (!toNull && !ScreenPointerReceiverRestriction(tp, WrittenSource.Of(dref), senderRestriction, senderText,
                                                             addressSender: address is not null))
                 return BoundRejected.Reported(ctx.Edition);
             receivers.Add(new BoundPointerReceiver(tp, null));
@@ -158,13 +160,14 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// several receivers — a per-statement screen would have answered for operand zero only.
     /// <para>⛔ ONE SCREEN, EVERY ARM THAT STORES INTO IDENTIFIER-5 (kb/Work PB548). Format 7 reaches the binder
     /// by TWO routes: <see cref="BindSetAddress"/> (a setToStatement that spells an <c>ADDRESS OF</c> on either side) and
-    /// <c>SetBinder.BindSetPointer</c> (every other setToStatement, re-routed on the
+    /// <c>SetPointerBinder.BindSetPointer</c> (every other setToStatement, re-routed on the
     /// receivers' category — the plain <c>SET p TO q</c>). The second route never asked this question, so an
     /// UNRESTRICTED pointer was stored into a RESTRICTED one and a based item rebased through it read another
     /// type's storage — exactly what §2023:13.18.60.4 GR23's last sentence ("A restricted data-pointer shall contain
     /// only the predefined address NULL or the address of a data item of the specified type") forbids. Both
-    /// routes now call THIS method; there is no second copy of the rule. A THIRD route, the implicit SET of
-    /// INITIALIZE … REPLACING (<c>SetBinder.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4; kb/Work PB3966), asks it too and
+    /// routes now call THIS method, which words the verdict of <see cref="StrongTypeModel.DataPointerStore"/>, the one predicate
+    /// the argument lane (<see cref="AddressConformanceReason"/>) asks too (kb/Work PB2625). A THIRD route, the implicit SET of
+    /// INITIALIZE … REPLACING (<c>SetPointerBinder.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4; kb/Work PB3966), asks it too and
     /// names the statement and the subordinate receiver through <paramref name="implicitSet"/> — the one place the
     /// receiver is not an operand the user wrote.</para></summary>
     /// <param name="implicitSet">The words that lead the diagnostic when the store is an implicit SET (the statement,
@@ -174,15 +177,15 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         string senderText, bool addressSender, string? implicitSet = null)
     {
         var receiverRestriction = StrongTypeModel.PointerRestriction(receiver.Item);
-        if (receiverRestriction.IsRestricted
-            && !StrongTypeModel.SameRestriction(receiverRestriction, sourceRestriction))
+        var fault = StrongTypeModel.DataPointerStore(receiverRestriction, sourceRestriction);
+        if (fault is StrongTypeModel.DataPointerStoreFault.ReceiverRestricted)
         {
             RejectRestriction(implicitSet ?? $"'{senderText}'",
                 $"the receiving data-pointer is restricted to type '{receiverRestriction}', so the sender shall "
                 + "be NULL or a data-pointer restricted to the same type (ISO §2023:14.9.39.3 SR19)");
             return false;
         }
-        if (sourceRestriction.IsRestricted && !receiverRestriction.IsRestricted)
+        if (fault is StrongTypeModel.DataPointerStoreFault.SenderRestricted)
         {
             RejectRestriction(implicitSet ?? $"'{receiverText}'",
                 $"{(addressSender ? $"ADDRESS OF '{senderText}'" : $"'{senderText}'")} is a RESTRICTED "
@@ -271,7 +274,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>⛔ THE ONE BINDER OF AN <c>addressIdentifier</c> OPERAND — ISO §2023:8.4.3.1.2 identifier FORMAT 9,
     /// either arm (kb/Work PB1021). The data arm goes through <see cref="BindDataAddress"/> (the cell-backing check,
-    /// §2023:8.4.3.11.3), the program arm through <c>SetBinder.BindProgramAddressOperand</c> (§2023:8.4.3.13.3 SR1–SR3), the
+    /// §2023:8.4.3.11.3), the program arm through <c>SetAddressBinder.BindProgramAddressOperand</c> (§2023:8.4.3.13.3 SR1–SR3), the
     /// same binders the SET senders use — so every surface that takes the identifier (the CALL argument, the INVOKE
     /// argument, the relation operand) states its operand rules once. <paramref name="site"/> names the surface in
     /// a diagnostic. Null having reported.</summary>
@@ -279,7 +282,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     {
         if (ai.dataAddressIdentifier() is { } dai)
             return BindDataAddress(dai) is { } addr ? new BoundAddressOperand(addr, null) : null;
-        return host.Set.BindProgramAddressOperand(ai.programAddressIdentifier(), site) is { } pa
+        return host.Set.Address.BindProgramAddressOperand(ai.programAddressIdentifier(), site) is { } pa
             ? new BoundAddressOperand(null, pa)
             : null;
     }
@@ -290,51 +293,84 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// diagnostic.</summary>
     internal BoundOperand AddressIdentifierOperand(Core.AddressIdentifierContext ai, string site) =>
         BindAddressIdentifier(ai, site) as BoundOperand
-        ?? BoundOperandError.Refused(ctx.Edition, $"address-identifier '{DataBinder.WrittenText(ai)}'");
+        ?? BoundOperandError.Refused(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
 
     /// <summary>§2023:14.8.2's verdict for ONE address-identifier ARGUMENT against its formal parameter — the CALL
-    /// argument (kb/Work PB239) and the INVOKE argument (kb/Work PB1021) alike, because §2023:14.9.23.3 SR5 c) sends
+    /// argument (kb/Work PB239) and the INVOKE argument (kb/Work PB1021) alike, because §2023:14.9.23.3 SR5c sends
     /// INVOKE to the same "14.8.2, Parameters" CALL reads. Both passing regimes reach the same law: BY REFERENCE is
     /// §2023:14.8.2.3.2's class-pointer paragraph — "If either the argument or the formal parameter is of class
     /// pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding
     /// items shall be of the same category. If either is a restricted pointer, both shall be restricted and of the
-    /// same type" — and BY CONTENT / BY VALUE is §2023:14.8.2.3.3's "as if a SET statement were performed … with the
+    /// same type" — and BY CONTENT / BY VALUE is §2023:14.8.2.3.3 GR2's "as if a SET statement were performed … with the
     /// argument as the sending operand", whose Format 7 / Format 9 rules (§2023:14.9.39.3 SR17/SR19, SR21/SR22) demand
-    /// the same category and the same restriction. The category is §2023:8.4.3.11.4 GR1 (data-pointer) or §2023:8.4.3.13.4
+    /// the category and the restriction each constrains. The category is §2023:8.4.3.11.4 GR1 (data-pointer) or §2023:8.4.3.13.4
     /// GR1 (program-pointer); the restriction is §2023:8.4.3.11.4 GR2 (the type of a strongly-typed identifier-1) or
-    /// §2023:8.4.3.13.4 GR3 (program-prototype-name-1). Null when conformant.</summary>
-    internal string? AddressConformanceReason(DataItem formal, BoundAddressOf? data, BoundProgramAddress? program)
+    /// §2023:8.4.3.13.4 GR3 (program-prototype-name-1). ⛔ THE TWO REGIMES DIFFER FOR A PROGRAM-POINTER (kb/Work PB6342): BY REFERENCE
+    /// refuses either side restricted alone, but SR22 constrains only a restricted RECEIVER (the formal), so BY CONTENT / BY VALUE
+    /// admit a restricted argument to an unrestricted formal. Both are asked of
+    /// <see cref="PrototypeSignatures.ProgramPointerStore"/>, in the regime <paramref name="mode"/> selects. (The data-pointer arm
+    /// is one relation in both: SR19's third sentence makes the SET symmetric too.) Null when conformant.</summary>
+    /// <param name="mode">How the argument is passed: <see cref="CobolPassMode.Reference"/> or a sending mode.</param>
+    internal string? AddressConformanceReason(DataItem formal, BoundAddressOf? data, BoundProgramAddress? program, CobolPassMode mode)
     {
         var fcat = formal.Pic?.Category;
+        // Every citation is the edition in force's own (kb/Work PB4950, PB6342 review R1-2); pointers and address-identifiers
+        // came with COBOL-2002, so CiteRuleFrom2002.
+        var edition = ctx.Edition.Edition;
         if (data is { } da)
         {
             if (fcat is not PicCategory.Pointer)
-                return "a data-address-identifier is a data item of category data-pointer (ISO §2023:8.4.3.11.4 GR1), "
-                    + "so the formal parameter shall be of category data-pointer (ISO §2023:14.8.2.3.2 / §2023:14.8.2.3.3)";
+                return "a data-address-identifier is a data item of category data-pointer ("
+                    + edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR1", "§2023:8.4.3.11.4 GR1", "§2014:8.4.2.11.3 GR1")
+                    + $"), so the formal parameter shall be of category data-pointer ({ByReferenceRule(edition)} / {SendingRule(edition)})";
             var argR = StrongTypeModel.AddressOfRestriction(da.Item);
             var formalR = StrongTypeModel.PointerRestriction(formal);
-            return (argR.IsRestricted || formalR.IsRestricted) && !StrongTypeModel.SameRestriction(argR, formalR)
+            return StrongTypeModel.DataPointerStore(formalR, argR) is not StrongTypeModel.DataPointerStoreFault.None
                 ? $"one is a RESTRICTED data-pointer and the other is not restricted to the same type (argument: "
                   + $"{argR}; formal: {formalR}) — if either is a restricted pointer, both shall be restricted and "
-                  + "of the same type (ISO §2023:14.8.2.3.2; §2023:8.4.3.11.4 GR2)"
+                  + $"of the same type ({ByReferenceRule(edition)}; "
+                  + edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR2", "§2023:8.4.3.11.4 GR2", "§2014:8.4.2.11.3 GR2") + ")"
                 : null;
         }
         if (program is { } pa)
         {
             if (fcat is not PicCategory.ProgramPointer)
-                return "a program-address-identifier is a data item of category program-pointer (ISO §2023:8.4.3.13.4 "
-                    + "GR1), so the formal parameter shall be of category program-pointer (ISO §2023:14.8.2.3.2 / §2023:14.8.2.3.3)";
+                return "a program-address-identifier is a data item of category program-pointer ("
+                    + edition.CiteRuleFrom2002("§2002:8.4.2.12.3 GR1", "§2023:8.4.3.13.4 GR1", "§2014:8.4.2.13.3 GR1")
+                    + $"), so the formal parameter shall be of category program-pointer ({ByReferenceRule(edition)} / {SendingRule(edition)})";
+            // The restriction relation is the ONE program-pointer store predicate, in the regime the passing mode selects
+            // (kb/Work PB6342): BY REFERENCE is symmetric — "If either is a restricted pointer, both shall be restricted"
+            // (§2023:14.8.2.3.2 GR4b) — while BY CONTENT and BY VALUE are the SET the standard names (§2023:14.8.2.3.3 GR2),
+            // whose SR22 constrains only a RESTRICTED receiver: an unrestricted formal takes a restricted argument.
             string? formalProto = formal.Pic?.RestrictedPrototypeName;
-            if (formalProto is null && pa.Prototype is null) return null;
-            return formalProto is null || pa.Prototype is null
-                   || StatementBinder.SignaturesDiffer(host.ProgramSignatureOf(formalProto), host.ProgramSignatureOf(pa.Prototype))
-                ? $"one is a RESTRICTED program-pointer and the other is not restricted to a program-prototype of "
-                  + $"the same signature (argument: {pa.Prototype ?? "unrestricted"}; formal: "
-                  + $"{formalProto ?? "unrestricted"}) — ISO §2023:14.8.2.3.2; §2023:8.4.3.13.4 GR3"
-                : null;
+            bool byReference = mode is CobolPassMode.Reference;
+            var fault = PrototypeSignatures.ProgramPointerStore(
+                byReference ? PrototypeSignatures.ProgramPointerRegime.ByReference : PrototypeSignatures.ProgramPointerRegime.Set,
+                formalProto, ctx.Symbols.Prototypes.ProgramSignatureOf(formal), pa.Prototype, ctx.Symbols.Prototypes.ProgramSignatureOf(pa));
+            if (fault is PrototypeSignatures.ProgramPointerStoreFault.None) return null;
+            string addressRule = edition.CiteRuleFrom2002("§2002:8.4.2.12.3 GR3", "§2023:8.4.3.13.4 GR3", "§2014:8.4.2.13.3 GR3");
+            return $"{(byReference ? "one is a RESTRICTED program-pointer and the other is not restricted to a program-prototype of "
+                                   + "the same signature" : "the formal parameter is a RESTRICTED program-pointer and the argument is not restricted to a "
+                                   + "program-prototype of the same signature")} (argument: {pa.Prototype ?? "unrestricted"}; formal: "
+                 + $"{formalProto ?? "unrestricted"}) — "
+                 + (byReference
+                     ? $"{ByReferenceRule(edition)}; {addressRule}"
+                     : $"{SendingRule(edition)}, which applies the SET rules; "
+                       + edition.CiteRuleFrom2002("§2002:14.8.35.2 SR21", "§2023:14.9.39.3 SR22", "§2014:14.9.35.2 SR22")
+                       + $"; {addressRule}");
         }
         return null;
     }
+
+    /// <summary>The class-pointer paragraph of an argument passed BY REFERENCE as the edition in force numbers it: COBOL-2002 and
+    /// COBOL-2014 state it as unnumbered prose of their clause, so the clause is cited there.</summary>
+    private static string ByReferenceRule(EditionInfo edition) =>
+        edition.CiteRuleFrom2002("§2002:14.7.1.2.1", "§2023:14.8.2.3.2 GR4b", "§2014:14.8.1.2.1");
+
+    /// <summary>The class-pointer paragraph of an argument passed BY CONTENT or BY VALUE ("as if a SET statement were performed") as the
+    /// edition in force numbers it; unnumbered prose of its clause at COBOL-2002 and COBOL-2014.</summary>
+    private static string SendingRule(EditionInfo edition) =>
+        edition.CiteRuleFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3 GR2", "§2014:14.8.1.2.2");
 
     /// <summary>The operand half of <see cref="BindDataAddress"/>: resolve (ISO §2023:8.4.3.11.3 SR1's sections, the
     /// subscripts, a reference modifier), screen the resolved operand once (<see cref="AddressOfOperandScreen"/> — SR1
@@ -346,7 +382,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // The resolver's own §2023:8.4.2.3.3 screen already named the rule (kb/Work PB681) — once per reference.
             if (ctx.Refs.WasDiagnosed(addrRef)) return null;
             ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                $"ADDRESS OF '{DataBinder.WrittenText(addrRef)}': identifier-1 shall reference a data item defined in the file, "
+                $"ADDRESS OF '{WrittenSource.Of(addrRef)}': identifier-1 shall reference a data item defined in the file, "
                 + "working-storage, local-storage or linkage section (ISO §2023:8.4.3.11.3 SR1) — the operand names "
                 + "none (an undeclared name, a SCREEN SECTION or REPORT SECTION entry, a constant-name or a special "
                 + "register) or is mis-subscripted (ISO §2023:8.4.2.3)");
@@ -378,7 +414,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 : $"record '{root.CobolName ?? root.ClrName}' was not claimed for a cell by the data pass; its storage "
                   + $"tier is {(root.Class is { } stored ? stored.Tier.ToString() : "unassigned")}";
             ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-                $"ADDRESS OF '{DataBinder.WrittenText(addrRef)}': the operand's record could not be placed on addressable "
+                $"ADDRESS OF '{WrittenSource.Of(addrRef)}': the operand's record could not be placed on addressable "
                 + $"cell storage ({why}; ISO §2023:8.4.3.11)");
             return null;
         }
@@ -444,7 +480,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // being half-enforced: Form 1 and Form 2 are separate code paths.
             if (StrongTypeModel.PointerRestriction(returning.Item) is { IsRestricted: true } charsRestriction)
             {
-                RejectRestriction($"'{DataBinder.WrittenText(returningRef!)}'",
+                RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
                     $"the RETURNING data item is a data-pointer restricted to type '{charsRestriction}', which "
                     + "ALLOCATE CHARACTERS cannot satisfy — it specifies no data-name-1 to supply that type "
                     + "(ISO §2023:14.9.3.3 SR4)");
@@ -479,17 +515,17 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             var basedType = StrongTypeModel.TypedItemType(based);
             if (strongType.IsRestricted && !StrongTypeModel.SameRestriction(strongType, returningRestriction))
             {
-                RejectRestriction($"'{DataBinder.WrittenText(returningRef!)}'",
-                    $"'{DataBinder.WrittenText(basedRef)}' is a strongly-typed group item of type '{strongType}', so the "
+                RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
+                    $"'{WrittenSource.Of(basedRef)}' is a strongly-typed group item of type '{strongType}', so the "
                     + "RETURNING data item shall be a data-pointer restricted to that type (ISO §2023:14.9.3.3 SR5)");
                 return BoundRejected.Reported(ctx.Edition);
             }
             if (returningRestriction.IsRestricted
                 && !StrongTypeModel.SameRestriction(returningRestriction, basedType))
             {
-                RejectRestriction($"'{DataBinder.WrittenText(returningRef!)}'",
+                RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
                     $"the RETURNING data item is a data-pointer restricted to type '{returningRestriction}', so "
-                    + $"'{DataBinder.WrittenText(basedRef)}' shall reference a typed data item of that type — it is "
+                    + $"'{WrittenSource.Of(basedRef)}' shall reference a typed data item of that type — it is "
                     + $"{(basedType.IsRestricted ? $"of type '{basedType}'" : "untyped")} (ISO §2023:14.9.3.3 SR4)");
                 return BoundRejected.Reported(ctx.Edition);
             }
@@ -504,7 +540,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         return new BoundSequence([alloc, host.Init.BindAllocateInitialized(basedRef)]);
     }
 
-    /// <summary>Bind FREE (ISO §2023:14.9.15 SR1 — every operand shall be category data-pointer; the vendor
+    /// <summary>Bind FREE (ISO §2023:14.9.15.3 SR1 — every operand shall be category data-pointer; the vendor
     /// <c>FREE based-item</c> form is rejected, never silently mis-freed).</summary>
     public BoundStatement BindFree(Core.FreeStatementContext fr)
     {
@@ -558,7 +594,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // such a restriction exists to prevent (Annex D.9.2.2); asked of EVERY receiver, like SR23 above.
             if (StrongTypeModel.IsRestrictedToStrongType(p.Item))
             {
-                RejectRestriction($"'{DataBinder.WrittenText(dref)}'",
+                RejectRestriction($"'{WrittenSource.Of(dref)}'",
                     $"identifier-9 is a data-pointer restricted to type '{StrongTypeModel.PointerRestriction(p.Item)}', "
                     + "which is described with the STRONG phrase, so SET UP BY / DOWN BY shall not change it "
                     + "(ISO §2023:14.9.39.3 SR24)");
@@ -572,14 +608,14 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>An INDEX-NAME among Format 10's receiving operands is a CATEGORY error, not an undefined name
     /// (kb/Work PB388): <c>ctx.Refs.Resolve</c> answers for a DATA ITEM only and would report COBOL1639 on a
-    /// name an INDEXED BY phrase legally declares. §2023:13.18.38.3 r7 closes the list of contexts that may reference
+    /// name an INDEXED BY phrase legally declares. §2023:13.18.38.3 SR7 closes the list of contexts that may reference
     /// an index-name and SET Format 1/2 is one of them — so the statement is still refused, for the real
     /// reason.</summary>
     private bool SetIndexNameOperand(Core.DataReferenceContext dref)
     {
         if (host.Expr.IndexFieldOf(dref) is null) return false;
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-            $"SET '{DataBinder.WrittenText(dref)}': an index-name cannot be a receiving operand of a data-pointer SET — "
+            $"SET '{WrittenSource.Of(dref)}': an index-name cannot be a receiving operand of a data-pointer SET — "
             + "identifier-9 shall be of category data-pointer (ISO §2023:14.9.39.2 Format 10, §2023:14.9.39.3 SR23). An "
             + "index-name operand belongs to Format 2, whose receiving operand is index-name-3");
         return true;
@@ -596,11 +632,11 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             is not { } p) return null;
         if (p.Item.Pic?.Category is PicCategory.Pointer) return p;
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-            $"'{DataBinder.WrittenText(dref)}': {what} shall be a USAGE POINTER data item");
+            $"'{WrittenSource.Of(dref)}': {what} shall be a USAGE POINTER data item");
         return null;
     }
 
-    /// <summary>Resolve a reference that must be a BASED 01/77 item (SR18 / §2023:14.9.3 SR1).
+    /// <summary>Resolve a reference that must be a BASED 01/77 item (SR18 / §2023:14.9.3.3 SR1).
     /// <para>⛔ THE LOOKUP IS THE RESOLVER'S, AND IT IS SCOPE-AWARE (kb/Work PB467). This used to read
     /// <c>ctx.Data.ByName</c> — the UNIT-WIDE multimap, which has no notion of the reference's scope — and the
     /// SR18 verdict then went wrong in BOTH directions inside a method definition: a legal method-local
@@ -609,20 +645,20 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// declaration in this method. The declaration in the containing object definition is inaccessible to this
     /// method"). It is <see cref="NameResolution.DeclarationOf"/> now, so every scope the resolver learns
     /// reaches this screen for free; a special-case "also look in <c>scope.Method.ByName</c>" written here would
-    /// have been <see cref="Model.SymbolTable.TryResolve"/>'s precedence copied into a second place.</para>
+    /// have been the symbol table's precedence (<see cref="SymbolTable.IdentifyDataName"/>) copied into a second place.</para>
     /// <para>The BARE-NAME guard stays, and it is SR18's rule rather than the resolver's: a based entry is
     /// level 01 or 77 (§2023:13.16.3 SR16), so no qualified, subscripted or reference-modified spelling of
     /// data-name-1 is legal here and none is turned away by refusing them.</para></summary>
     private DataItem? PtrResolveBased(Core.DataReferenceContext dref)
     {
-        DataItem? item = dref.ChildCount == 1 ? ctx.Refs.Names.DeclarationOf(dref, dref.GetText()) : null;
+        DataItem? item = dref.ChildCount == 1 ? ctx.Refs.Names.DeclarationOf(dref) : null;
         if (item is { IsBased: true }) return item;
         // A name no declaration in scope carries — or one several carry — is an §2023:8.4.2.1/§2023:8.4.2.2.1 failure the
         // resolver has already stated precisely. Adding "shall be a BASED level-01/77 item" on top of it would
         // send the reader hunting a BASED clause for a name that is not declared at all (the PB457 shape).
         if (item is null && ctx.Refs.WasDiagnosed(dref)) return null;
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
-            $"'{DataBinder.WrittenText(dref)}': the operand shall be a BASED level-01/77 item (ISO §2023:14.9.39.3 SR18 / "
+            $"'{WrittenSource.Of(dref)}': the operand shall be a BASED level-01/77 item (ISO §2023:14.9.39.3 SR18 / "
             + "§2023:14.9.3.3 SR1 — rebasing or allocating a non-BASED item is not ISO COBOL)");
         return null;
     }

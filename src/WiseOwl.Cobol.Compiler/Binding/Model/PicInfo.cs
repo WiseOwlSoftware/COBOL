@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The data category a PICTURE describes (ISO/IEC 1989:2023 §2023:8.4.2).</summary>
 public enum PicCategory
@@ -36,17 +36,17 @@ public enum PicCategory
     /// the Phase-3 OO spine: a PICTURE-less elementary item holding a .NET object reference (typed → the class's
     /// C# type, universal → <c>object?</c>; <see cref="PicInfo.ObjectRef"/>). Occupies NO character
     /// positions — it never participates in a group's character image (its size is implementor-defined storage,
-    /// not part of the §2023:13.18.60 GR4 image rules; a whole-group image over one is rejected loud).</summary>
+    /// not part of the §2023:13.18.60.4 GR4 image rules; a whole-group image over one is rejected loud).</summary>
     ObjectReference,
     /// <summary>Data pointer (USAGE POINTER, ISO §2023:8.5.2.6 / §2023:13.18.60) — LIVE as of Phase-4b increment 1: a
     /// PICTURE-less elementary item holding a data address, carried by the runtime <c>ManagedPointer</c>
     /// (feedback_one_mechanism_per_job — the ONE managed-ref carrier; never an 8-byte handle). Increment 1 holds
     /// only NULL (SET TO NULL / pointer, equality); ADDRESS OF / BASED / ALLOCATE are increment 2+.</summary>
     Pointer,
-    /// <summary>Program pointer (USAGE PROGRAM-POINTER, ISO §2023:8.5.2.15 / §2023:13.18.60 GR24) — LIVE (P10 Step 7): a
+    /// <summary>Program pointer (USAGE PROGRAM-POINTER, ISO §2023:8.5.2.15 / §2023:13.18.60.4 GR24) — LIVE (P10 Step 7): a
     /// PICTURE-less elementary item that may contain the address of a program — for a COBOL program, an
     /// OUTERMOST program's externalized identity — carried by the runtime <c>ProgramPointer</c> and resolved
-    /// through the ONE run-unit <c>ProgramTable</c> (SET … TO ENTRY §2023:8.4.3.13; CALL §2023:14.9.4 SR1; relations
+    /// through the ONE run-unit <c>ProgramTable</c> (SET … TO ENTRY §2023:8.4.3.13; CALL §2023:14.9.4.3 SR1; relations
     /// §2023:8.8.4.2.16). Occupies NO character positions (the Pointer/ObjectReference image posture).</summary>
     ProgramPointer,
     /// <summary>Function pointer (USAGE FUNCTION-POINTER TO function-prototype-name-1, ISO §2023:8.5.2.7 /
@@ -68,10 +68,9 @@ public enum PicCategory
 
 /// <summary>A SIGN clause's content (ISO §2023:13.18.52): position (LEADING/TRAILING) and SEPARATE CHARACTER mode.
 /// Captured per data-description entry — including on a GROUP item, whose clause applies to every subordinate
-/// signed numeric item with the NEAREST enclosing clause taking precedence (§2023:13.18.52 GR1–3).</summary>
+/// signed numeric item with the NEAREST enclosing clause taking precedence (§2023:13.18.52.4 GR1–3).</summary>
 public sealed record SignSpec(bool Leading, bool Separate);
 
-/// <summary>The physical representation a <c>USAGE</c> clause selects.</summary>
 /// <summary>The GROUP-USAGE clause (ISO §2023:13.18.29; data-model design D20; kb/Work PB79): None for an ordinary
 /// group — "an alphanumeric group item" (GR3) — Bit / National for a bit group / national group, declared by the
 /// clause or implied for every group subordinate to one (SR2/SR3).</summary>
@@ -87,6 +86,7 @@ public enum GroupUsage
     National,
 }
 
+/// <summary>The physical representation a <c>USAGE</c> clause selects.</summary>
 public enum Usage
 {
     /// <summary>USAGE DISPLAY (the default) — character form.</summary>
@@ -103,7 +103,7 @@ public enum Usage
     Double,
     /// <summary>USAGE INDEX — an index data item (class index, ISO §2023:13.18.60): holds an occurrence number, which in
     /// the typed-native model IS the index representation (a <c>long</c>, DESIGN §3.5). Only SET, SEARCH,
-    /// and relation conditions may reference it; SET copies it UNCHANGED (no PICTURE store, §2023:14.9.39 GR2b).</summary>
+    /// and relation conditions may reference it; SET copies it UNCHANGED (no PICTURE store, §2023:14.9.39.4 GR2b).</summary>
     Index,
     /// <summary>USAGE OBJECT REFERENCE (ISO §2023:13.18.60.4 / §2023:8.5.2.14) — LIVE (the Phase-3 OO spine): a .NET
     /// reference field (typed or universal — <see cref="PicInfo.ObjectRef"/>); zero character positions.</summary>
@@ -129,7 +129,7 @@ public enum Usage
     /// <summary>USAGE POINTER (ISO §2023:13.18.60 / §2023:8.5.2.6 data-pointer) — LIVE (Phase-4b increment 1): the
     /// ManagedPointer carrier (<see cref="PicCategory.Pointer"/>).</summary>
     Pointer,
-    /// <summary>USAGE PROGRAM-POINTER (ISO §2023:13.18.60 GR24 / §2023:8.5.2.15) — LIVE (P10 Step 7): the ProgramPointer
+    /// <summary>USAGE PROGRAM-POINTER (ISO §2023:13.18.60.4 GR24 / §2023:8.5.2.15) — LIVE (P10 Step 7): the ProgramPointer
     /// carrier (<see cref="PicCategory.ProgramPointer"/>); the restricted TO-prototype form (GR25) stages loud.</summary>
     ProgramPointer,
     /// <summary>USAGE FUNCTION-POINTER (ISO §2023:13.18.60) — recognized, STAGED LOUD (P10 Step 7): function
@@ -302,11 +302,12 @@ public static class UsageFamilies
     /// §2023:13.16.3 SR10, which names the class. One sentence for both sites that screen the rule (the entry's own
     /// USAGE clause in <c>BindEntry</c>, and the usage an elementary item ACQUIRES from its group under
     /// §2023:13.18.60.4 GR1 in <c>UsageInheritancePass</c>), so the two spellings of one item cannot cite differently.</summary>
-    public static string NoValueClauseRule(Usage u) => u switch
+    public static string NoValueClauseRule(Usage u, EditionInfo edition) => u switch
     {
         Usage.FunctionPointer or Usage.MessageTag or Usage.ObjectReference or Usage.ProgramPointer
             => "ISO §2023:13.18.63.3 SR9; §2023:13.16.3 SR10",
-        Usage.Index => "a data item of class index — ISO §2023:13.16.3 SR10",
+        // COBOL-85 states the index exclusion in the USAGE clause's own rules (kb/Work PB4950).
+        Usage.Index => "a data item of class index — " + edition.CiteRule("§1985:VI.5.14.3 SR6", "§2023:13.16.3 SR10"),
         _ => "a data item of class pointer — ISO §2023:13.16.3 SR10",
     };
 
@@ -382,6 +383,36 @@ public sealed record PicInfo(
     /// rule must agree. kb/Work PB495.</summary>
     public bool IsRecovery { get; init; }
 
+    /// <summary>⛔ THE 'S' A COBOL-85 BLANK WHEN ZERO PROMOTION TAKES OUT OF THE PROFILE (kb/Work PB5790). At --std 85 a
+    /// signed numeric PICTURE written with BLANK WHEN ZERO is "considered to be numeric edited" (§1985:VI.5.4.4 GR2), so
+    /// <see cref="Category"/> is numeric edited and <see cref="Signed"/> false, yet the PICTURE character-string still
+    /// describes a SIGNED NUMERIC item, and that is what the SIGN clause's subject rule asks ("may be specified only for a
+    /// numeric data description entry whose PICTURE contains the character 'S'", §1985:VI.5.12.3 SR1, and its Report
+    /// Writer twin §1985:XIII.3.17.3 SR1, whose Table 1 of §1985:XIII.3.9.3 SR11 permits SIGN beside BLANK WHEN ZERO). Read
+    /// from the recorded PICTURE (<see cref="Clause"/>), never stored beside it: a numeric edited profile whose written
+    /// character-string holds an 'S' is exactly such a promotion, because the composition rules refuse 'S' beside every
+    /// editing symbol and the 2002 and later texts refuse it beside the clause (§2023:13.18.40.3 SR22).</summary>
+    public bool BlankWhenZeroSigned =>
+        !IsRecovery && Category is PicCategory.NumericEdited && Clause is { } clause
+        && clause.CharacterString.AsSpan().IndexOfAny('S', 's') >= 0;
+
+    /// <summary>Whether the PICTURE character-string describes a signed numeric item — category numeric with an 'S', or a
+    /// COBOL-85 BLANK WHEN ZERO promotion of one (<see cref="BlankWhenZeroSigned"/>). The ONE question every SIGN clause
+    /// subject rule asks of a profile (the elementary screen, the 1985 group screen, the inherited-clause rule).</summary>
+    public bool PictureIsSignedNumeric => !IsRecovery && ((Category is PicCategory.Numeric && Signed) || BlankWhenZeroSigned);
+
+    /// <summary>The SEPARATE sign of a <see cref="BlankWhenZeroSigned"/> profile: the numeric edited image gains the sign's
+    /// own character position, leading or trailing (§1985:VI.5.12.4 GR6a: "The operational sign will be presumed to be
+    /// the leading (or, respectively, trailing) character position"), a fixed '+' insertion that shows '+' or '-' as the
+    /// separate sign does, and BLANK WHEN ZERO blanks it with the rest of the item (§1985:VI.5.4.4 GR1). Any other profile,
+    /// and a sign that is not SEPARATE (an embedded sign has no position of its own in an edited image), is returned
+    /// unchanged. Applied once where the clause reaches the profile: the analysis of the entry's own clause and
+    /// <c>DataBinder.WithInheritedSign</c> for one it did not write.</summary>
+    public PicInfo WithBlankWhenZeroSeparateSign(SignSpec? sign) =>
+        BlankWhenZeroSigned && sign is { Separate: true } && EditMask is { } mask
+            ? this with { EditMask = sign.Leading ? "+" + mask : mask + "+", Length = Length + 1 }
+            : this;
+
     /// <summary>⛔ THE CATEGORY AS AN ANALYSIS OF THE WRITTEN SOURCE — <see langword="null"/> for a
     /// <see cref="IsRecovery"/> profile, whose <see cref="Category"/> is a STORAGE placeholder that only keeps the
     /// doomed emit crash-free (kb/Work PB960). <see cref="Category"/> answers "what shape does the carrier have";
@@ -405,7 +436,7 @@ public sealed record PicInfo(
     /// <c>StrongTypeModel.AddressOfRestriction</c>. kb/Work PB153.</para></summary>
     public string? RestrictedTypeName { get; init; }
 
-    /// <summary>The TYPE DECLARATION <see cref="RestrictedTypeName"/> resolves to — the <c>ForestSlice.TypeDecls</c>
+    /// <summary>The TYPE DECLARATION <see cref="RestrictedTypeName"/> resolves to — the <c>ForestSlice.TypeDeclarations</c>
     /// entry, attached post-build by <c>ExpandTypesPass.ResolveRestrictedTypes</c> (inside the ONE <c>ExpandTypes</c>
     /// pass, so the template's own nested TYPE references are already expanded). Null when the item carries no
     /// restriction, and when the name resolves to no type declaration in this source element.
@@ -473,6 +504,22 @@ public sealed record PicInfo(
     /// parser (the analyzer validated the form; consumers read it through the runtime type).</summary>
     public bool IsFloatEdited { get; init; }
 
+    /// <summary>The 2002-introduction gate this PICTURE's SHAPE carries, or null when the shape is version-invariant: the
+    /// ONE answer every Analyze site asks (the forest and report printable items, <c>VersionConformancePass.GateDataItem</c>,
+    /// and the report SUM counter's scale picture, <c>ReportSumModel.SkeletonGate</c>, whose PicInfo is otherwise
+    /// discarded). The floating-point numeric-edited form (symbol E, data-model design D21, kb/Work PB66) keys on
+    /// <see cref="IsFloatEdited"/>; NATIONAL-EDITED (§2023:8.5.2.11, §2023:13.18.40.4 GR10, kb/Work PB492) on the
+    /// category-national picture's edit mask, which is what the category IS in this model (the same
+    /// <c>{ Category, EditMask: not null }</c> pair alphanumeric-edited uses). A fact of the analysed picture, so it
+    /// lives on the picture, and the binder asks it without reading the validation layer (kb/Work PB2421). A METHOD, never a
+    /// property: a property must be classified in <c>StrongTypeModel.AnalyzedProfile</c> (whose slots the type-identity
+    /// key compiled into the program renders) or <c>StrongTypeModel.NotEssentialProfileMembers</c> (kb/Work PB6369), and
+    /// this derived fact is neither compared nor keyed.</summary>
+    public string? ConstructId() =>
+        IsFloatEdited ? Constructs.PicExternalFloat2002
+        : this is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002
+        : null;
+
     /// <summary>The digit positions of a FLOATING-POINT numeric-edited item's significand (<c>CobolEdit.FloatMask.SigDigits</c>,
     /// §2023:13.18.40.3 SR15); 0 for every other item. The compile-time reader of the ONE mask parser, so a final-transfer
     /// quotient can ask whether the receiver is coarse enough for a 34-digit round-to-odd quotient (kb/Work PB4641).</summary>
@@ -483,7 +530,7 @@ public sealed record PicInfo(
     /// <summary>PICTURE format 2 — the LOCALE phrase (ISO §2023:13.18.40.2; kb/Work PB64 T6): the item is fixed-point
     /// numeric-edited (§2023:13.18.40.4 GR16) whose length is the SIZE phrase's integer-1 (GR17 — <see cref="Length"/>
     /// carries it; the picture contributes only the digit shape), whose editing/de-editing is the named-else-current
-    /// locale's LC_MONETARY at each use (§2023:13.18.40.5 r9–r15 — <c>CobolLocaleEdit</c>), and whose
+    /// locale's LC_MONETARY at each use (§2023:13.18.40.5 GR9–r15 — <c>CobolLocaleEdit</c>), and whose
     /// <see cref="EditMask"/> is NULL (there is no fixed mask — the currency string, separators and sign are
     /// runtime locale data). ⛔ Like <see cref="IsFloatEdited"/>, every edited store / read dispatches on THIS
     /// property inside the runtime entry helpers (<c>RuntimeApi.EditFormatFor</c> / <c>EditTryFormatFor</c> /
@@ -537,7 +584,7 @@ public sealed record PicInfo(
     public PictureClauseIdentity? Clause { get; init; }
 
     /// <summary>⛔ THE DECIMAL-POINT MODE BELONGS TO THE ITEM, NOT TO THE UNIT THAT HAPPENS TO EMIT IT
-    /// (kb/Work PB2554). ISO §2023:12.3.7.4 GR14 b) makes the comma the decimal separator in a PICTURE character-string
+    /// (kb/Work PB2554). ISO §2023:12.3.7.4 GR14b makes the comma the decimal separator in a PICTURE character-string
     /// and in an edited item "for the basic format of the PICTURE clause" — a property of the source element
     /// that DESCRIBES the item (§2023:12.3.4 GR1 hands it to a CONTAINED unit only), so a separately compiled
     /// class under DECIMAL-POINT IS COMMA keeps it for its formals no matter which unit INVOKEs them. Every editing,
@@ -572,7 +619,7 @@ public sealed record PicInfo(
         Category is PicCategory.Alphanumeric or PicCategory.National && EditMask is not null;
 
     /// <summary>True when every PICTURE position is <c>A</c> — category alphabetic (ISO §2023:8.5.2). INITIALIZE
-    /// category matching (§2023:14.9.20 GR5c/GR6c) must distinguish alphabetic from alphanumeric receivers; both map
+    /// category matching (§2023:14.9.20.4 GR5c/GR6c) must distinguish alphabetic from alphanumeric receivers; both map
     /// to <see cref="PicCategory.Alphanumeric"/> storage, so the category needs this flag.</summary>
     public bool IsAlphabetic { get; init; }
 
@@ -626,12 +673,31 @@ public sealed record PicInfo(
     /// <summary>True for a class-numeric, fixed-point description whose scale is exactly zero — an integer with no
     /// symbol 'P' and no digit position to the right of the radix point, the shape "an elementary numeric integer data
     /// item without the symbol P" asks of a STRING / UNSTRING POINTER, COUNT IN and TALLYING item (§2023:14.9.43.3 SR7,
-    /// §2023:14.9.48.3 SR5–SR6). ⛔ NOT the bare "integer" of a syntax rule (§2023:13.18.38.3 SR17, §2023:13.18.43.3 SR6): §2023:5.5 2) b)
+    /// §2023:14.9.48.3 SR5–SR6). ⛔ NOT the bare "integer" of a syntax rule (§2023:13.18.38.3 SR17, §2023:13.18.43.3 SR6): §2023:5.5 SR2b
     /// 2. admits a trailing-P description there, and that is <see cref="IsIntegerDescription"/>.
     /// ⛔ NEVER WRITTEN AS <c>Pic is { Category: Numeric, IsFloat: false, Scale: 0 }</c>: that pattern admits USAGE INDEX,
     /// whose storage profile is category Numeric at scale 0 (see <see cref="IsClassNumericFixedPoint"/>), so an index data
     /// item was accepted as an OCCURS DEPENDING ON object and as a STRING / UNSTRING pointer or tally (kb/Work PB543).</summary>
     public bool IsUnscaledInteger => IsClassNumericFixedPoint && Scale == 0;
+
+    /// <summary>True when an item of this unscaled-integer description can hold the non-negative <paramref name="value"/> — the
+    /// "of sufficient size to contain a value equal to 1 plus the size of the data item referenced" a STRING / UNSTRING POINTER asks
+    /// (§2023:14.9.43.3 SR7, §2023:14.9.48.3 SR6; kb/Work PB5607). A DISPLAY / PACKED / plain COMPUTATIONAL item holds the
+    /// <see cref="Digits"/> its PICTURE gives; a BinaryCapacity item (COMP-5, BINARY-CHAR ...) owns its whole container range
+    /// (§2023:13.18.60.4 GR12; DOC-A.1-208), so the larger of the two.</summary>
+    public bool CanHoldUnscaledValue(long value)
+    {
+        long pictured = Digits >= 19 ? long.MaxValue : (long)Math.Pow(10, Digits) - 1;
+        if (Truncation != NumericTruncation.BinaryCapacity) return value <= pictured;
+        long container = StorageWidth switch
+        {
+            1 => Signed ? sbyte.MaxValue : byte.MaxValue,
+            2 => Signed ? short.MaxValue : ushort.MaxValue,
+            4 => Signed ? int.MaxValue : uint.MaxValue,
+            _ => long.MaxValue,
+        };
+        return value <= Math.Max(pictured, container);
+    }
 
     /// <summary>The count of TRAILING symbol 'P' positions of a numeric PICTURE (ISO §2023:13.18.40.4 GR14: the assumed
     /// decimal point lies to the right of the digits, so the signed <see cref="Scale"/> is NEGATIVE — <c>PIC 99P</c>
@@ -743,8 +809,8 @@ public sealed record PicInfo(
     /// <see cref="Scale"/> is 0); everything else <see cref="Scale"/>. ⛔ A FLOATING-POINT edited receiver rides the
     /// mask arm too, and what it answers is a WORKING-SCALE HINT, not a decimal point location: the item has no fixed
     /// scale (its <see cref="Scale"/> is 0), its value is a significand at its own exponent, and the hint only sizes an
-    /// intermediate's landing (<see cref="WiseOwl.Cobol.CodeGen.ReceiverContext.FloatEdited"/>). A rule that needs the item's
-    /// SHAPE - DIVIDE ... REMAINDER's subsidiary quotient, §2023:14.9.12.4 6) c) - asks the form first
+    /// intermediate's landing (<see cref="WiseOwl.Cobol.Compiler.CodeGen.Roslyn.ReceiverContext.FloatEdited"/>). A rule that needs the item's
+    /// SHAPE - DIVIDE ... REMAINDER's subsidiary quotient, §2023:14.9.12.4 GR6c - asks the form first
     /// (<c>ArithmeticEmitter.SubsidiaryShapeOf</c>), never this scale (kb/Work PB2923).</summary>
     public int ReceiverScale() =>
         LocaleEdit is not null ? Scale
@@ -786,7 +852,7 @@ public sealed record PicInfo(
         { ObjectRef = desc };
 
     /// <summary>A USAGE POINTER item's representation (Phase-4b; PICTURE-less per §2023:13.18.60 — the IndexItem
-    /// synthesis pattern). Occupies NO character positions (never part of a group's §2023:13.18.60 GR4 image).
+    /// synthesis pattern). Occupies NO character positions (never part of a group's §2023:13.18.60.4 GR4 image).
     /// <para><paramref name="restrictedTypeName"/> is the <c>TO type-name-1</c> of the RESTRICTED data-pointer
     /// form (§2023:13.18.60.2 general format; §2023:13.18.60.4 GR23 — "If type-name-1 is specified, this data item is a
     /// restricted data-pointer. A restricted data-pointer shall contain only the predefined address NULL or the
@@ -799,7 +865,7 @@ public sealed record PicInfo(
         { RestrictedTypeName = restrictedTypeName };
 
     /// <summary>A USAGE PROGRAM-POINTER item's representation (P10 Step 7; PICTURE-less per §2023:13.16.3 SR8 —
-    /// the PointerItem synthesis pattern). Occupies NO character positions (§2023:13.18.60 GR24 leaves alignment/
+    /// the PointerItem synthesis pattern). Occupies NO character positions (§2023:13.18.60.4 GR24 leaves alignment/
     /// size/representation implementor-defined — this implementation's representation is the managed
     /// <c>ProgramPointer</c> identity carrier, never storage bytes).</summary>
     public static PicInfo ProgramPointerItem(string? restrictedPrototypeName = null) =>
@@ -905,7 +971,7 @@ public sealed record PicInfo(
         // A data pointer is the runtime ManagedPointer carrier; its COBOL initial state is NULL (the Null
         // singleton), so the field is non-nullable and always at least Null.
         PicCategory.Pointer => "ManagedPointer",
-        // A program pointer is the runtime ProgramPointer carrier (§2023:13.18.60 GR24 — the address of an
+        // A program pointer is the runtime ProgramPointer carrier (§2023:13.18.60.4 GR24 — the address of an
         // outermost program; a readonly identity struct whose default IS the NULL program address).
         PicCategory.ProgramPointer => "ProgramPointer",
         // A function pointer is the runtime FunctionPointer carrier (§2023:13.18.60.4 GR26 — the address of a
@@ -962,7 +1028,7 @@ public sealed record PicInfo(
         // .NET reference-default null matches exactly, no init needed beyond the explicit form.
         PicCategory.ObjectReference => "null",
         PicCategory.Pointer => "ManagedPointer.Null",   // the predefined NULL data pointer (§2023:8.4.3.10)
-        PicCategory.ProgramPointer => "ProgramPointer.Null",   // the NULL program address (§2023:8.4.3.10 GR3)
+        PicCategory.ProgramPointer => "ProgramPointer.Null",   // the NULL program address (§2023:8.4.3.10.4 GR3)
         PicCategory.FunctionPointer => "FunctionPointer.Null",   // the NULL function address (§2023:8.4.3.10.4 GR2)
         PicCategory.MessageTag => "MessageTag.Null",   // the null content (§2023:8.4.3.10.4 GR4; §2023:13.18.63.4 GR4)
         // Alphanumeric AND national default to spaces (the national space is U+0020 under the D-N4 Latin-1
@@ -1016,7 +1082,7 @@ public sealed record PicInfo(
         // makes each of those digits a NATIONAL character position rather than an alphanumeric one, and
         // §2023:13.18.60.4 GR8 pins what a national character position occupies (two bytes, D-N1). The doubling is
         // therefore a property of the CHARACTER→BYTE transform, applied once by the one national coding
-        // (NationalWindow / CobolBits.NatBytes) at every byte boundary, never a second numeric byte form: a
+        // (NationalWindow / NationalImage.Bytes) at every byte boundary, never a second numeric byte form: a
         // "NationalZoned" form would have to re-derive every digit, sign and de-edit rule Zoned already owns.
         // USAGE BIT and the carrier usages never reach this property.
         Usage.Display or Usage.National => NumericByteForm.Zoned,
@@ -1089,7 +1155,7 @@ public sealed record PicInfo(
     /// implicit or explicit USAGE NATIONAL clause specifies that a national coded character set shall be used to
     /// represent a data item in the storage of the computer") speaks of usage, and a usage-national item may be of
     /// category boolean, national, national-edited, numeric or numeric-edited — so a usage-national position is
-    /// <c>CobolBits.BytesPerNational</c> bytes (D-N1: UTF-16) and every other character position one. A byte count
+    /// <c>NationalImage.BytesPerNational</c> bytes (D-N1: UTF-16) and every other character position one. A byte count
     /// keyed on <c>PicCategory.National</c> sent a boolean usage-national slice one byte per position
     /// (<c>BYTE-LENGTH(BN(1:2))</c> = 2); <c>NationalUnitDriftTests</c> keeps this the only spelling. A usage-bit
     /// position is a BIT, not a byte fraction: <see cref="RefModPlace.PositionBits"/> owns that unit.</summary>
@@ -1098,7 +1164,7 @@ public sealed record PicInfo(
     /// <summary><see cref="BytesPerPosition"/> for a usage that is known without a picture — a national GROUP's
     /// as-if usage (§2023:13.18.29.4 GR2b), which <c>RecordLayout</c> asks before usage propagation has run.</summary>
     public static int BytesPerPositionOf(Usage usage) =>
-        usage is Usage.National ? WiseOwl.Cobol.Runtime.CobolBits.BytesPerNational : 1;
+        usage is Usage.National ? WiseOwl.Cobol.Runtime.NationalImage.BytesPerNational : 1;
 
     /// <summary>The item's storage width in BYTES for every usage that has one of its own — the width its
     /// <see cref="ByteForm"/> lays out, the width <c>FUNCTION BYTE-LENGTH</c> reports, and the width it
@@ -1154,7 +1220,7 @@ public sealed record PicInfo(
 
     /// <summary>The runtime <c>NumericSign</c> member name for a numeric item (DESIGN §6.4): binary/packed
     /// usages use a leading minus; the CHARACTER-FORM usages use over-punch (trailing by default, leading under
-    /// SIGN LEADING) or a separate <c>+</c>/<c>-</c> character under SIGN SEPARATE (ISO §2023:13.18.52 GR5/GR6). The ONE
+    /// SIGN LEADING) or a separate <c>+</c>/<c>-</c> character under SIGN SEPARATE (ISO §2023:13.18.52.4 GR5/GR6). The ONE
     /// computation of SignKind — also called by the binder's group-SIGN inheritance pass with the nearest-ancestor
     /// clause.
     /// <para>⛔ BOTH CHARACTER-FORM USAGES, not display alone (kb/Work PB646). §2023:13.18.52.3 SR2 names exactly the
@@ -1192,7 +1258,7 @@ public sealed record PicInfo(
 
     /// <summary>The synthesized profile of a PICTURE-less <c>USAGE INDEX</c> data item (ISO §2023:13.18.60): an
     /// elementary <c>long</c> holding an occurrence number. Digits/Scale are irrelevant — SET copies an index value
-    /// UNCHANGED (§2023:14.9.39 GR2b), never through a PICTURE store. Its IMAGE is the R40 pin — the occurrence
+    /// UNCHANGED (§2023:14.9.39.4 GR2b), never through a PICTURE store. Its IMAGE is the R40 pin — the occurrence
     /// number as 8 big-endian TWO'S-COMPLEMENT bytes (<see cref="ByteForm"/> Binary, <see cref="StorageWidth"/>
     /// 8) — so an INDEX-leaf group crosses images/CALL/MOVE/DISPLAY; §2023:13.18.60.3 SR10 still restricts what may
     /// REFERENCE the item. ⛔ <c>Signed: true</c> IS the two's-complement pin (the R40 review fleet): the
