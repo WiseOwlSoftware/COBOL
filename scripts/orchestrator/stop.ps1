@@ -54,6 +54,8 @@ if ($Status) {
         "; loop fleet stop (scratch/STOP-loop): " + (Test-Path $fleetStop) + "; GLOBAL stop (scratch/STOP): " + (Test-Path $globalStop))
     $steer = Join-Path $CoordDir 'handoff.operator.json'   # the operator's pending steer (steer.ps1, kb/Work PB2596)
     Write-Host ("operator steer: " + $(if (Test-Path $steer) { $s = Get-Content $steer -Raw | ConvertFrom-Json; "next unit '$($s.next_unit)' ($($s.next_unit_reason))" } else { 'none pending' }))
+    $only = Join-Path $CoordDir 'campaign-only.json'   # the campaign-only steer (steer.ps1 -CampaignOnly, kb/Work PB6570)
+    Write-Host ("campaign only: " + $(if (Test-Path $only) { $o = Get-Content $only -Raw | ConvertFrom-Json -DateKind String; "ON since $($o.set_at) ($($o.reason)); the fix lane is frozen" } else { 'off' }))
     Write-Host ("ledger: " + ((& python (Join-Path $PSScriptRoot 'ledger_state.py') owed --repo $RepoDir --coord $CoordDir) -join ' '))
     return
 }
