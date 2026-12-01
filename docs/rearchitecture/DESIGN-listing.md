@@ -883,10 +883,11 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   (minimum, maximum, the DEPENDING ON object), `Indexes`, `RedefinesTarget`, `Renames`, GLOBAL, EXTERNAL, BASED, the offset
   (`RecordLayout.OffsetInRootWithEveryIndexOne`: the first occurrence's, none in a table of dynamic capacity), the length
   (`ItemLength.Positions`) and the bytes (`RecordLayout.OccupiedBytes`).
-- **The .NET type has one spelling already (correction).** "Spelled by ONE function on `StorageForm`" is
-  `StorageFormPass.StorageElementType` (made internal for this), which `DataItem.ElementType` reproduces and
-  `DataItem.FieldType` wraps for a table; the data map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell
-  `StorageElementType(StorageForm.IndexCell)`. Both are the binder's decision, the same for every backend.
+- **The .NET type has one spelling already (correction).** It is `DataItem.ElementType` (over `DataItem.IsStringCarrier`
+  and `PicInfo.ClrType`, the one carrier decision, kb/Work PB3255), which `DataItem.FieldType` wraps for a table; the data
+  map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell `long`, the type the record struct's field and a
+  method's per-activation local are declared with (`SymbolTableFinish.IndexCellNativeType`). Both are the binder's decision,
+  the same for every backend; `StorageForm` carries no spelling of its own.
 - **What the table holds.** Every name a source element declared, in definition order: each record's entries in the order
   written (FILLER included, each level-88 under its conditional variable, each INDEXED BY index-name under its table, a named
   CAPACITY register after its table's subordinates, marked implicit, the level-66 entries after their record), the type
@@ -926,6 +927,12 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   condition-names and index-names stand on the same line. So a copy belongs to the program, the line and the margin of its
   reference, and the type declaration's lines carry only the declaration's own facts. `TypeExpansion.CloneRenamesOnto` now records
   `ClonedFrom` like every other copy, so a level-66 entry of a type is placed the same way.
+- **The data map is numbered once.** `DataMapBuilder` decides which entries it lists by one predicate, the entry's attribute
+  record (`DataMapBuilder.Listed`: data, condition, index, constant, report and cd attributes), and numbers them once
+  (`DataMapBuilder.ItemIds`); each item's `Id`, every link inside the data map and the file map (owner, DEPENDING ON, REDEFINES,
+  RENAMES, indexes, a file's records and keys) and the cross-reference's `ListingSymbol.DataItem` read that one numbering, which
+  `DataMapBuilder.Build` returns with the map (`DataMapBuilder.DataMap`) for `ListingBuilder` to hand to `CrossReferenceBuilder`
+  (kb/Work PB6325; `ListingDataMapTests.TheDataMapsIds_AreTheNumberingTheCrossReferenceLinks` holds it).
 - **The program a name belongs to is placed, not carried.** A data map entry's `Program` is the innermost program of the listing
   line its declaration stands on (`ListingLine.Program`), so the snapshot carries no unit and no name is compared.
 - **What is finished, and when.** `EditionContext.RecordsSymbols` (the driver sets it through `ListingFacts.ReadsSymbols`: the
