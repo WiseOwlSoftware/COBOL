@@ -38,7 +38,7 @@ leads, the records and the ledger.
    (`review_lane.py status` names its log), and either re-arm the branch (step 3, a stop resolved with no commit) or
    send a finisher (step 4); review FINDINGS finishers that ended twice with the head unchanged (the HOLD line says
    "handed back"): dispatch nothing, since the next wave's planner plans that branch's finisher with the findings file the
-   HOLD line names (`review_lane.handed_back`, kb/Work PB6578); read the two finishers' reports (`status` names their logs)
+   HOLD line names (`prune_worktrees.findings_handed_back`, kb/Work PB6578); read the two finishers' reports (`status` names their logs)
    and file what blocked them. Then `python scripts/orchestrator/review_lane.py collect <branch> ...` (until you collect, the
    lane starts no review of a held branch, so your reviewer is the only one of its round, even in the lane's own file once
    the operator has mended it, kb/Work PB4049). A branch whose

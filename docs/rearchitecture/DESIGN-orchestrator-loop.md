@@ -787,7 +787,8 @@ branch whose FINDINGS stamp covers its tip is a DECISION row; `land_lane.row_dic
 `review_findings.finisher_due` accepts, that is FINDINGS with blocking findings that is not the `capped` round). The tick
 launches ONE `cobol-finisher` per head for it (`plan_findings`; a finisher a loop stop cut off is started again, one that
 ended with the head unchanged is tried once more, then a FINDINGS HOLD posted to the mailbox that hands the branch back to
-the planner: `review_lane.handed_back` takes it out of `lane_findings`, so the next wave plans its finisher with the findings
+the planner: `prune_worktrees.findings_handed_back`, read by `lane_findings_file`, takes it out of the lane's rows and of
+`lane_findings`, so the next wave plans its finisher with the findings
 file the hold names), after the conflict finishers and
 before the reviews, with a prompt naming the findings file, the round and the stop files (`finisher-brief.md`'s REVIEW
 FINDINGS stop). The finisher's commits make the branch WAITING FOR REVIEW; the lane reviews that tip at once, skipping the
