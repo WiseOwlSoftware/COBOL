@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.2.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.2.3 GR5 (ARITHMETIC EXPRESSIONS). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -18,6 +17,7 @@
        01  Z    PIC 9 VALUE 0.
        01  R    PIC -9.
        01  S    PIC 9 VALUE 7.
+       01  S-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R ROUNDED = A ** 0.5
@@ -25,5 +25,6 @@
            COMPUTE S = Z ** 0
                ON SIZE ERROR DISPLAY "SIZE ERROR"
            END-COMPUTE
-           DISPLAY S
+           MOVE S TO S-E
+           DISPLAY S-E
            STOP RUN.

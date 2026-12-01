@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.8.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.8.4 GR2: "Within a declarative procedure, there
       *> must be no reference to any nondeclarative procedures." The

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.1.1.3-p1, 1985-SR-IV.4.2.2.1.1.4-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.1.3 p1; §1985:IV.4.2.2.1.1.4 p1 (User-Defined
       *> Words). An output test: the program must translate and run at

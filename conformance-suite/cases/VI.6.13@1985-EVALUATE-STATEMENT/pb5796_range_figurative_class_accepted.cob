@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.13.3-4, SR-14.9.13.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.13.3 SR4 - "Two operands connected by a THROUGH
       *> phrase must be of the same class." (cite.py --check OK.)

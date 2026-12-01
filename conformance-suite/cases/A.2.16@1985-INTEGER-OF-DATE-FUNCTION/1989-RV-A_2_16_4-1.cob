@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.16.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.16.4 RV1 (THE INTEGER-OF-DATE FUNCTION). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -16,10 +15,13 @@
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01  W PIC 9(6).
+       01  W-E PIC ZZZZZ9.
 000600 PROCEDURE DIVISION.
 000700 P1.
 000800     COMPUTE W = FUNCTION INTEGER-OF-DATE (16010101).
-000900     DISPLAY W.
+           MOVE W TO W-E
+000900     DISPLAY W-E.
 001000     COMPUTE W = FUNCTION INTEGER-OF-DATE (16020101).
-001100     DISPLAY W.
+           MOVE W TO W-E
+001100     DISPLAY W-E.
 001200     STOP RUN.

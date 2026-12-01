@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.4.4-18]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.4.4 GR18 - the record sizes of an indexed file are
       *> established when the file is created and are not changed by a
@@ -62,6 +61,7 @@
        01  MK-ST PIC XX.
        01  BG-ST PIC XX.
        01  N     PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT IX-MAKE.
@@ -104,4 +104,5 @@
            MOVE ALL "*" TO MK-REC.
            READ IX-MAKE AT END DISPLAY "S3-END=" MK-ST.
            IF MK-ST = "00"
-               DISPLAY "S3-READ" N "=" MK-ST " [" MK-REC "]".
+               MOVE N TO N-E
+               DISPLAY "S3-READ" N-E "=" MK-ST " [" MK-REC "]".

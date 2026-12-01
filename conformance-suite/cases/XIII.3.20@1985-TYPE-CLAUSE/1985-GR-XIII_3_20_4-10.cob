@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.20.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.20.4 GR10 (THE TYPE CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -38,6 +37,10 @@
        01  WS-EOF PIC X VALUE "N".
        01  WS-LINE PIC X(40) VALUE SPACES.
        01  WS-LEN PIC 99 VALUE 0.
+       01  V1-E PIC ZZ9.
+       01  V2-E PIC ZZ9.
+       01  V3-E PIC ZZZ9.
+       01  V4-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROLS ARE FINAL WS-K.
@@ -60,7 +63,11 @@
            MOVE S2 TO V2.
            MOVE XS TO V3.
            MOVE FS TO V4.
-           DISPLAY "USE " V1 " " V2 " " V3 " " V4.
+           MOVE V1 TO V1-E
+           MOVE V2 TO V2-E
+           MOVE V3 TO V3-E
+           MOVE V4 TO V4-E
+           DISPLAY "USE " V1-E " " V2-E " " V3-E " " V4-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
@@ -77,7 +84,8 @@
            MOVE 6 TO WS-B.
            GENERATE DL.
            MOVE S1 TO V1.
-           DISPLAY "AFTER " V1.
+           MOVE V1 TO V1-E
+           DISPLAY "AFTER " V1-E.
            TERMINATE RPT.
            CLOSE RPT-FILE.
            OPEN INPUT IN-FILE.

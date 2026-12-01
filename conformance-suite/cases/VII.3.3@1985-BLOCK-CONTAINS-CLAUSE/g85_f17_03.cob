@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.3.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.3.3 GR2 - the size of a physical record may be
       *> stated in terms of records. SQ-R states BLOCK CONTAINS 3

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.2.3-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.2.3 SR6 (THE FILE DESCRIPTION ENTRY). An output
       *> test: the program must translate and run at 85 and DISPLAY

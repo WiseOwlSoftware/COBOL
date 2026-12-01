@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.2.3.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.2.3.4 GR2 - OPTIONAL applies only to a report file
       *>   opened in the extend mode; required for a report file not

@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [pb5482tx.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.1 (cite.py --check: OK): "Within a given source
       *> program, but excluding any contained program, the user-defined

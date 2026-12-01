@@ -4,7 +4,6 @@
       *>    1985-GR-VII.3.8.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.8.4 GR8 - with DEPENDING ON data-name-1, the
       *> record's number of character positions is placed in it
@@ -59,6 +58,8 @@
        01  FS PIC XX.
        01  LC PIC 99.
        01  LS PIC 99.
+       01  LC-E PIC Z9.
+       01  LS-E PIC Z9.
        PROCEDURE DIVISION.
        P0 SECTION.
        P0-A.
@@ -66,34 +67,47 @@
            MOVE "ABCDEFGHIJ" TO RC.
            MOVE 4 TO LC.
            WRITE RC.
-           DISPLAY "W1 " FS " " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W1 " FS " " LC-E.
            MOVE 7 TO LC.
            WRITE RC.
-           DISPLAY "W2 " FS " " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W2 " FS " " LC-E.
            CLOSE FC.
            OPEN I-O FC.
            MOVE 0 TO LC.
-           READ FC AT END DISPLAY "R1 END".
-           DISPLAY "R1 " FS " " LC " " RC (1:LC).
+           READ FC AT END
+           DISPLAY "R1 END".
+           MOVE LC TO LC-E
+           DISPLAY "R1 " FS " " LC-E " " RC (1:LC).
            MOVE "WXYZ" TO RC (1:4).
            MOVE 4 TO LC.
            REWRITE RC.
-           DISPLAY "RW " FS " " LC.
+           MOVE LC TO LC-E
+           DISPLAY "RW " FS " " LC-E.
            MOVE 0 TO LC.
-           READ FC AT END DISPLAY "R2 END".
-           DISPLAY "R2 " FS " " LC " " RC (1:LC).
+           READ FC AT END
+           DISPLAY "R2 END".
+           MOVE LC TO LC-E
+           DISPLAY "R2 " FS " " LC-E " " RC (1:LC).
            MOVE 6 TO LC.
            REWRITE RC.
-           DISPLAY "RX " FS " " LC.
+           MOVE LC TO LC-E
+           DISPLAY "RX " FS " " LC-E.
            CLOSE FC.
            OPEN INPUT FC.
            MOVE 0 TO LC.
-           READ FC AT END DISPLAY "R3 END".
-           DISPLAY "R3 " FS " " LC " " RC (1:LC).
+           READ FC AT END
+           DISPLAY "R3 END".
+           MOVE LC TO LC-E
+           DISPLAY "R3 " FS " " LC-E " " RC (1:LC).
            MOVE 0 TO LC.
-           READ FC AT END DISPLAY "R4 END".
-           DISPLAY "R4 " FS " " LC " " RC (1:LC).
-           READ FC AT END DISPLAY "END " FS.
+           READ FC AT END
+           DISPLAY "R4 END".
+           MOVE LC TO LC-E
+           DISPLAY "R4 " FS " " LC-E " " RC (1:LC).
+           READ FC AT END
+           DISPLAY "END " FS.
            CLOSE FC.
            SORT SF ON ASCENDING KEY SK
                INPUT PROCEDURE IS S-IN
@@ -110,11 +124,18 @@
        S-OUT SECTION.
        S-OUT-A.
            MOVE 0 TO LS.
-           RETURN SF AT END DISPLAY "S1 END"
-               NOT AT END DISPLAY "S1 " LS " " SR (1:LS)
+           RETURN SF AT END
+           DISPLAY "S1 END"
+               NOT AT END
+               MOVE LS TO LS-E
+               DISPLAY "S1 " LS-E " " SR (1:LS)
            END-RETURN.
            MOVE 0 TO LS.
-           RETURN SF AT END DISPLAY "S2 END"
-               NOT AT END DISPLAY "S2 " LS " " SR (1:LS)
+           RETURN SF AT END
+           DISPLAY "S2 END"
+               NOT AT END
+               MOVE LS TO LS-E
+               DISPLAY "S2 " LS-E " " SR (1:LS)
            END-RETURN.
-           RETURN SF AT END DISPLAY "SORT END".
+           RETURN SF AT END
+           DISPLAY "SORT END".

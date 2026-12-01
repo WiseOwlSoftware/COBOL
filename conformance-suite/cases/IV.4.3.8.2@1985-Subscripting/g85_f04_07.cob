@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.8.2.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.2.4 GR3 - "The value of the index referenced by
       *> index-name-1 must be initialized before it is used as a subscript.
@@ -28,6 +27,7 @@
                10  EK  PIC X.
        01  BUF PIC X(5) VALUE SPACES.
        01  N   PIC 99 VALUE 0.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET IX TO 3.
@@ -44,13 +44,15 @@
                AT END DISPLAY "A NOT FOUND"
                WHEN EK (IX) = "B"
                    SET N TO IX
-                   DISPLAY "A " EK (IX) " " N
+                   MOVE N TO N-E
+                   DISPLAY "A " EK (IX) " " N-E
            END-SEARCH.
            SET IX TO 1.
            SEARCH E
                AT END DISPLAY "Q NOT FOUND"
                WHEN EK (IX) = "E"
                    SET N TO IX
-                   DISPLAY "Q " EK (IX) " " N
+                   MOVE N TO N-E
+                   DISPLAY "Q " EK (IX) " " N-E
            END-SEARCH.
            STOP RUN.

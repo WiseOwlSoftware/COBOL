@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.1.3.4-2, 1985-GR-VIII.1.3.4-L2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1985:VIII.1.3.4 GR2 - "A sequential READ statement was
       * unsuccessfully executed as a result of an at end condition": each
@@ -63,33 +62,54 @@
        01  FS-S PIC XX.
        01  FS-A PIC XX.
        01  FS-O PIC XX.
+       01  SK-E PIC X.
+       01  AK-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RW.
            MOVE 3 TO WK.
            MOVE "REC03" TO WREC.
-           WRITE WREC INVALID KEY DISPLAY "W3 INVALID " FS-W.
+           WRITE WREC INVALID KEY
+           DISPLAY "W3 INVALID " FS-W.
            MOVE 12 TO WK.
            MOVE "REC12" TO WREC.
-           WRITE WREC INVALID KEY DISPLAY "W12 INVALID " FS-W.
+           WRITE WREC INVALID KEY
+           DISPLAY "W12 INVALID " FS-W.
            CLOSE RW.
            OPEN INPUT RS.
-           READ RS AT END DISPLAY "S1 AT END " FS-S
-               NOT AT END DISPLAY "S1 READ " SREC " " FS-S " " SK.
-           READ RS AT END DISPLAY "S2 AT END " FS-S
-               NOT AT END DISPLAY "S2 READ " SREC " " FS-S " " SK.
+           READ RS AT END
+           DISPLAY "S1 AT END " FS-S
+               NOT AT END
+               MOVE SK TO SK-E
+               DISPLAY "S1 READ " SREC " " FS-S " " SK-E.
+           READ RS AT END
+           DISPLAY "S2 AT END " FS-S
+               NOT AT END
+               MOVE SK TO SK-E
+               DISPLAY "S2 READ " SREC " " FS-S " " SK-E.
            CLOSE RS.
            OPEN INPUT RA.
-           READ RA AT END DISPLAY "A1 AT END " FS-A
-               NOT AT END DISPLAY "A1 READ " AREC " " FS-A " " AK.
-           READ RA AT END DISPLAY "A2 AT END " FS-A
-               NOT AT END DISPLAY "A2 READ " AREC " " FS-A " " AK.
-           READ RA AT END DISPLAY "A3 AT END " FS-A
-               NOT AT END DISPLAY "A3 READ " AREC " " FS-A " " AK.
+           READ RA AT END
+           DISPLAY "A1 AT END " FS-A
+               NOT AT END
+               MOVE AK TO AK-E
+               DISPLAY "A1 READ " AREC " " FS-A " " AK-E.
+           READ RA AT END
+           DISPLAY "A2 AT END " FS-A
+               NOT AT END
+               MOVE AK TO AK-E
+               DISPLAY "A2 READ " AREC " " FS-A " " AK-E.
+           READ RA AT END
+           DISPLAY "A3 AT END " FS-A
+               NOT AT END
+               MOVE AK TO AK-E
+               DISPLAY "A3 READ " AREC " " FS-A " " AK-E.
            CLOSE RA.
            OPEN INPUT RO.
            DISPLAY "O0 OPEN " FS-O.
-           READ RO AT END DISPLAY "O1 AT END " FS-O
-               NOT AT END DISPLAY "O1 READ " FS-O.
+           READ RO AT END
+           DISPLAY "O1 AT END " FS-O
+               NOT AT END
+               DISPLAY "O1 READ " FS-O.
            CLOSE RO.
            STOP RUN.

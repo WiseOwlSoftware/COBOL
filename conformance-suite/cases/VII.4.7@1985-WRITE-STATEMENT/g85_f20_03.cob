@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.7.4 GR1 - a sequential WRITE executes only on a
       *> file open in the output or (level 2) extend mode: "must be

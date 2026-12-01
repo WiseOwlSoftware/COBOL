@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.37.2, 1989-AR-A.2.37.3-1, 1989-RV-A.2.37.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.37.2 - the general format FUNCTION REM ( argument-1
       *> argument-2 ): two arguments separated by a space (R1, R2, R4,

@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.21.1-p1, 1989-FMT-A.2.21.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Also the accepted witness of §1989:A.2.21.2, the general format
       *> FUNCTION LOG10 ( argument-1 ): each reference below writes that

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.6.1-p1, 1985-GR-VII.4.2.1-p1, 1985-GR-VII.4.2.4-p1, 1985-GR-VII.4.3.1-p1, 1985-GR-VII.4.7.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.6.1 p1; §1985:VII.4.2.1 p1; §1985:VII.4.2.4 p1;
       *> §1985:VII.4.3.1 p1; §1985:VII.4.7.1 p1 (THE LABEL RECORDS

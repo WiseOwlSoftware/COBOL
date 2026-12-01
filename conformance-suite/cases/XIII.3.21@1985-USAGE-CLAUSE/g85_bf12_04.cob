@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.21.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.21.4 GR2 - in the Report Writer module the USAGE
       *> clause "specifies the manner in which a data item is

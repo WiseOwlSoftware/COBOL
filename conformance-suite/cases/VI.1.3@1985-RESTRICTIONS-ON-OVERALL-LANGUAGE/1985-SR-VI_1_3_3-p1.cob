@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.1.3.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.1.3.3 p1 (RESTRICTIONS ON OVERALL LANGUAGE). An output
       *> test: the program must translate and run at 85 and DISPLAY

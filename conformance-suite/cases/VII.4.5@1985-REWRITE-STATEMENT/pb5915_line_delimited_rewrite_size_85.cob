@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.5.4-10, 1985-GR-VII.2.8.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5915 - the REWRITE of a file whose records the line
       *> delimiter frames (RECORD DELIMITER IS LINE-SEQUENTIAL) is the
@@ -58,6 +57,8 @@
        01  RL          PIC 99.
        01  GL          PIC 99.
        01  EOFF        PIC X VALUE "N".
+       01  GL-E PIC Z9.
+       01  RL-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
@@ -67,24 +68,31 @@
            MOVE "DELTA" TO R. MOVE 5 TO RL. WRITE R.
            CLOSE F.
            OPEN I-O F.
-           READ F AT END DISPLAY "EOF" END-READ.
+           READ F AT END
+           DISPLAY "EOF" END-READ.
            MOVE "XYZ" TO R. MOVE 3 TO RL.
            REWRITE R.
            DISPLAY "SHORTER " FS.
-           READ F AT END DISPLAY "EOF" END-READ.
+           READ F AT END
+           DISPLAY "EOF" END-READ.
            MOVE "LONGERX" TO R. MOVE 7 TO RL.
            REWRITE R.
            DISPLAY "LONGER " FS.
-           READ F AT END DISPLAY "EOF" END-READ.
+           READ F AT END
+           DISPLAY "EOF" END-READ.
            MOVE "SAMESIZEREPLACE" TO R. MOVE 15 TO RL.
            REWRITE R.
            DISPLAY "EQUAL " FS.
            CLOSE F.
            OPEN I-O G.
-           READ G AT END DISPLAY "EOF" END-READ.
-           READ G AT END DISPLAY "EOF" END-READ.
-           READ G AT END DISPLAY "EOF" END-READ.
-           DISPLAY "TRUNCATED READ " GS " " GL.
+           READ G AT END
+           DISPLAY "EOF" END-READ.
+           READ G AT END
+           DISPLAY "EOF" END-READ.
+           READ G AT END
+           DISPLAY "EOF" END-READ.
+           MOVE GL TO GL-E
+           DISPLAY "TRUNCATED READ " GS " " GL-E.
            MOVE "TENCHARSOK" TO GR. MOVE 10 TO GL.
            REWRITE GR.
            DISPLAY "AFTER TRUNCATION " GS.
@@ -93,7 +101,9 @@
            PERFORM UNTIL EOFF = "Y"
                MOVE SPACES TO R
                READ F AT END MOVE "Y" TO EOFF
-               NOT AT END DISPLAY FS " " RL " [" R "]"
+               NOT AT END
+               MOVE RL TO RL-E
+               DISPLAY FS " " RL-E " [" R "]"
                END-READ
            END-PERFORM.
            CLOSE F.

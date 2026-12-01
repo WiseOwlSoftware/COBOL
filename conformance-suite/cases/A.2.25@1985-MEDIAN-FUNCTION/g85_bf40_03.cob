@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.25.4-1, 1989-RV-A.2.25.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.25.4 RV1 - the content of the argument-1 with the
       *> middle value once all are sorted; §1989:A.2.25.4 RV3 - the sort

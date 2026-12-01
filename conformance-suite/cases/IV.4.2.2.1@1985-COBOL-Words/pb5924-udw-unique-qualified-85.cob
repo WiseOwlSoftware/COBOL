@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.1.1-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.2.2.1.1 (cite.py: OK): "all user-defined words within a given disjoint set must be unique"
       *> Duplicate data-names and paragraph-names are admitted where

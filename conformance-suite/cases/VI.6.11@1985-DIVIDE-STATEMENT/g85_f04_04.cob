@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.11.4-7, 1985-GR-VI.6.11.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.11.4 GR7 - "the accuracy of the REMAINDER data item
       *> (identifier-4) is defined by the calculation described above.
@@ -46,6 +45,10 @@
        01  R3  PIC 99 VALUE 22.
        01  Q4  PIC 9 VALUE 5.
        01  R4  PIC 9 VALUE 3.
+       01  Q3-E PIC Z9.
+       01  R3-E PIC Z9.
+       01  Q4-E PIC X.
+       01  R4-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE 13 INTO 1 GIVING Q1 REMAINDER R1.
@@ -58,15 +61,21 @@
                ON SIZE ERROR DISPLAY "D SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "D NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "D " Q3 " " R3.
+           MOVE Q3 TO Q3-E
+           MOVE R3 TO R3-E
+           DISPLAY "D " Q3-E " " R3-E.
            DIVIDE ZR INTO 5 GIVING Q3 REMAINDER R3
                ON SIZE ERROR DISPLAY "E SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "E NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "E " Q3 " " R3.
+           MOVE Q3 TO Q3-E
+           MOVE R3 TO R3-E
+           DISPLAY "E " Q3-E " " R3-E.
            DIVIDE 50 INTO 99 GIVING Q4 REMAINDER R4
                ON SIZE ERROR DISPLAY "F SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "F NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "F " Q4 " " R4.
+           MOVE Q4 TO Q4-E
+           MOVE R4 TO R4-E
+           DISPLAY "F " Q4-E " " R4-E.
            STOP RUN.

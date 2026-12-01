@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.13.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5246 - GROUP INDICATE after a GENERATE that SUPPRESS PRINTING kept from printing. Two editions, two rules:
       *>   §2023:13.18.28.4 GR1 (cite.py: OK; the 2002 text, 13.16.26.3 GR1, the same): GROUP INDICATE "has the same effect as a PRESENT WHEN

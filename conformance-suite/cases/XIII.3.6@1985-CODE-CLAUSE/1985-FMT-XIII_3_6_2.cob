@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XIII.3.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.6.2 (THE CODE CLAUSE). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its

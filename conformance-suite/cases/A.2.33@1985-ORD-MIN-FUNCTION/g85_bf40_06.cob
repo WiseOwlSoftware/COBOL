@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.33.4-2, 1989-RV-A.2.33.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.33.4 RV2 - ORD-MIN compares by the rules for simple
       *> conditions; §1989:A.2.33.4 RV3 - of equal least values the
@@ -28,14 +27,19 @@
        01 I PIC 9.
        01 A1 PIC X(4) VALUE "AZZZ".
        01 A2 PIC X(1) VALUE "B".
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE I = FUNCTION ORD-MIN (9 10.5 NEG20).
-           DISPLAY "OMIN1 " I.
+           MOVE I TO I-E
+           DISPLAY "OMIN1 " I-E.
            COMPUTE I = FUNCTION ORD-MIN (A2 A1 A2).
-           DISPLAY "OMIN2 " I.
+           MOVE I TO I-E
+           DISPLAY "OMIN2 " I-E.
            COMPUTE I = FUNCTION ORD-MIN (5 2 7 2).
-           DISPLAY "OMIN3 " I.
+           MOVE I TO I-E
+           DISPLAY "OMIN3 " I-E.
            COMPUTE I = FUNCTION ORD-MIN ("AB " "AB" "B").
-           DISPLAY "OMIN4 " I.
+           MOVE I TO I-E
+           DISPLAY "OMIN4 " I-E.
            STOP RUN.

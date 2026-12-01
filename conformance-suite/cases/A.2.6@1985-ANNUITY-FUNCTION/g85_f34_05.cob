@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.6.2, 1989-AR-A.2.6.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.6.2 - FUNCTION ANNUITY ( argument-1 argument-2 ), the
       *> two arguments separated by a space (all lines). §1989:A.2.6.3

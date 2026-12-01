@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.9.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.9.4 RV1 (THE CHAR FUNCTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

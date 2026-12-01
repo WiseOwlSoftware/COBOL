@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.7.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.7.4 GR2 (LEVEL-NUMBER). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
@@ -18,8 +17,10 @@
        01  WS-REC.
            05  WS-CODE PIC 9 VALUE 1.
                88  CODE-ONE VALUE 1.
+       01  WS-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF CODE-ONE DISPLAY "CODE-ONE TRUE".
-           DISPLAY WS-COUNT.
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY WS-COUNT-E.
            STOP RUN.

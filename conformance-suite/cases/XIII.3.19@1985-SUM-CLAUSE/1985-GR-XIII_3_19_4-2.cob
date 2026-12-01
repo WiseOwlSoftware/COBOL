@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.19.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.19.4 GR2 (THE SUM CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -24,6 +23,7 @@
        WORKING-STORAGE SECTION.
        01  WS-VAL PIC 9 VALUE 0.
        01  WS-TOT PIC 99 VALUE 0.
+       01  WS-TOT-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -38,7 +38,8 @@
            USE BEFORE REPORTING CFF.
        SHOW-SUM-PARA.
            MOVE TOT TO WS-TOT.
-           DISPLAY WS-TOT.
+           MOVE WS-TOT TO WS-TOT-E
+           DISPLAY WS-TOT-E.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.

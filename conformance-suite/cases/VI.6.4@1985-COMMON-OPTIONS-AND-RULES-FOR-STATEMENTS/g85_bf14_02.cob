@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.2 GR2 - division by zero terminates the arithmetic
       *> operation and causes a size error condition, in every DIVIDE
@@ -22,31 +21,45 @@
        01 D PIC 99 VALUE 88.
        01 Q PIC 99 VALUE 11.
        01 R PIC 99 VALUE 22.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
+       01  C-E PIC Z9.
+       01  D-E PIC Z9.
+       01  Q-E PIC Z9.
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            DIVIDE Z INTO A B
                ON SIZE ERROR DISPLAY "L1 SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "L1 NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "L2 " A " " B.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "L2 " A-E " " B-E.
            DIVIDE 60 BY Z GIVING C D
                ON SIZE ERROR DISPLAY "L3 SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "L3 NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "L4 " C " " D.
+           MOVE C TO C-E
+           MOVE D TO D-E
+           DISPLAY "L4 " C-E " " D-E.
            DIVIDE Z INTO 60 GIVING Q REMAINDER R
                ON SIZE ERROR DISPLAY "L5 SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "L5 NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "L6 " Q " " R.
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY "L6 " Q-E " " R-E.
            COMPUTE C = A + 60 / Z
                ON SIZE ERROR DISPLAY "L7 SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "L7 NO SIZE ERROR"
            END-COMPUTE.
-           DISPLAY "L8 " C.
+           MOVE C TO C-E
+           DISPLAY "L8 " C-E.
            DIVIDE 2 INTO A
                ON SIZE ERROR DISPLAY "L9 SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "L9 NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "L10 " A.
+           MOVE A TO A-E
+           DISPLAY "L10 " A-E.
            STOP RUN.

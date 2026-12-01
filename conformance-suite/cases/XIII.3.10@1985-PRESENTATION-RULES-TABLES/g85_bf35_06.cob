@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.10-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.10 GR3 - first print line position of the
       *> report footing: a) an absolute LINE: that line; b) relative:
@@ -86,6 +85,8 @@
        01  WS-TAG          PIC X     VALUE SPACE.
        01  WS-LINE         PIC X(20) VALUE SPACES.
        01  WS-TXT          PIC X(3)  VALUE "TXT".
+       01  WS-P-E PIC X.
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  RA PAGE LIMIT 10 LINES HEADING 1
                FIRST DETAIL 3 LAST DETAIL 6 FOOTING 7.
@@ -265,7 +266,9 @@
            END-IF.
        SHOW-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY WS-TAG " P" WS-P " L" WS-L " "
+               MOVE WS-P TO WS-P-E
+               MOVE WS-L TO WS-L-E
+               DISPLAY WS-TAG " P" WS-P-E " L" WS-L-E " "
                    WS-LINE (1:WS-E)
            END-IF.
            MOVE SPACES TO WS-LINE.

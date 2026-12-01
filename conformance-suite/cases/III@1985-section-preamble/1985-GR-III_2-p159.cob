@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p159, 1985-GR-III.2-p160]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p159; §1985:III.2 p160 ((section preamble)). An
       *> output test: the program must translate and run at 85 and
@@ -40,6 +39,8 @@
        01  WS-PG   PIC 9     VALUE 1.
        01  WS-N    PIC 9     VALUE 0.
        01  WS-LINE PIC X(40) VALUE SPACES.
+       01  WS-PG-E PIC X.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 6 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 5.
@@ -94,6 +95,8 @@
            END-IF.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "P" WS-PG " L" WS-LN " [" WS-LINE(1:8) "]".
+           MOVE WS-PG TO WS-PG-E
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "P" WS-PG-E " L" WS-LN-E " [" WS-LINE(1:8) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

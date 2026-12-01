@@ -1,6 +1,6 @@
-G1 PC 1 LC 003
-G2 PC 1 LC 004
-T  PC 1 LC 019
+G1 PC 1 LC   3
+G2 PC 1 LC   4
+T  PC 1 LC  19
 [PH]
 [DE]
 [DE]

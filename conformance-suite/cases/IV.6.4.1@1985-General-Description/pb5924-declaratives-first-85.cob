@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.6.4.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.6.4.1.1 (cite.py: OK): "Declarative sections must be grouped at the beginning of the Procedure Division"
       *> DECLARATIVES ... END DECLARATIVES at the beginning of the Procedure Division; execution begins

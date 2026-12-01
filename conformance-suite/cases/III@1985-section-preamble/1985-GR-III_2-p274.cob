@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p274]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p274 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -28,6 +27,7 @@
        01  FR         PIC X.
        WORKING-STORAGE SECTION.
        01  C          PIC 9 VALUE 0.
+       01  C-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
@@ -35,7 +35,8 @@
            PERFORM S-ONE.
            PERFORM S-TWO.
            PERFORM S-SEG.
-           DISPLAY "C=" C.
+           MOVE C TO C-E
+           DISPLAY "C=" C-E.
            STOP RUN.
        S-ZERO SECTION.
        S-ONE SECTION 5.

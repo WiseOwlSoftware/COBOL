@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.27.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.27.4 GR8 - a figurative constant delimiter stands for
       *> ONE character: SPACE (A) and ZERO (D) split at every single
@@ -25,21 +24,26 @@
        01  WS-D2   PIC X(3).
        01  WS-C1   PIC 9.
        01  WS-T    PIC 99.
+       01  WS-T-E PIC Z9.
+       01  WS-C1-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM CLEAR-PARA.
            UNSTRING WS-S1 DELIMITED BY SPACE
                INTO WS-R1 WS-R2 WS-R3 TALLYING IN WS-T.
-           DISPLAY "A [" WS-R1 "][" WS-R2 "][" WS-R3 "] " WS-T.
+           MOVE WS-T TO WS-T-E
+           DISPLAY "A [" WS-R1 "][" WS-R2 "][" WS-R3 "] " WS-T-E.
            PERFORM CLEAR-PARA.
            UNSTRING WS-S1 DELIMITED BY ALL SPACE
                INTO WS-R1 WS-R2 WS-R3 TALLYING IN WS-T.
-           DISPLAY "B [" WS-R1 "][" WS-R2 "][" WS-R3 "] " WS-T.
+           MOVE WS-T TO WS-T-E
+           DISPLAY "B [" WS-R1 "][" WS-R2 "][" WS-R3 "] " WS-T-E.
            PERFORM CLEAR-PARA.
            UNSTRING WS-S2 DELIMITED BY ALL "*"
                INTO WS-R1 DELIMITER IN WS-D1 COUNT IN WS-C1
                     WS-R2.
-           DISPLAY "C [" WS-R1 "][" WS-D1 "]" WS-C1 "[" WS-R2 "]".
+           MOVE WS-C1 TO WS-C1-E
+           DISPLAY "C [" WS-R1 "][" WS-D1 "]" WS-C1-E "[" WS-R2 "]".
            PERFORM CLEAR-PARA.
            UNSTRING WS-S3 DELIMITED BY ZERO
                INTO WS-R1 WS-R2 WS-R3.

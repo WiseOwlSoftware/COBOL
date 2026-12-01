@@ -3,7 +3,6 @@
       *> rules: [1985-SR-B.2.1-29]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:B.2.1 SR29 (SUBSTANTIVE CHANGES). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

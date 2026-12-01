@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.1.3.8.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.1.3.8.1 SR1 (Scope of Names). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

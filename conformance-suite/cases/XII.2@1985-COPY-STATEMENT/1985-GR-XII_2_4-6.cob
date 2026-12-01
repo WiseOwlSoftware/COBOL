@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [LB46.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.2.4 GR6 (THE COPY STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -18,11 +17,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-X PIC 9 VALUE 0.
+       01  WS-X-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COPY LB46 REPLACING ==MOVE 1
       *    PSEUDO-TEXT COMMENT
 
                TO WS-X== BY ==MOVE 2 TO WS-X==.
-           DISPLAY WS-X.
+           MOVE WS-X TO WS-X-E
+           DISPLAY WS-X-E.
            STOP RUN.

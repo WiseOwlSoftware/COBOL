@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.3.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.3.4 GR3 - OPTIONAL applies to a file opened INPUT, I-O
       *>   or EXTEND and is required for a file not necessarily present.

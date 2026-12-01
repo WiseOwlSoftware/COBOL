@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.14.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.14.2 - the general format "FUNCTION FACTORIAL
       *> ( argument-1 )": one parenthesised integer argument, given as a
@@ -25,14 +24,19 @@
        WORKING-STORAGE SECTION.
        01  W-I      PIC 9(2) VALUE 5.
        01  W-F      PIC 9(7).
+       01  W-F-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-F = FUNCTION FACTORIAL (0).
-           DISPLAY "F0=" W-F.
+           MOVE W-F TO W-F-E
+           DISPLAY "F0=" W-F-E.
            COMPUTE W-F = FUNCTION FACTORIAL (1).
-           DISPLAY "F1=" W-F.
+           MOVE W-F TO W-F-E
+           DISPLAY "F1=" W-F-E.
            COMPUTE W-F = FUNCTION FACTORIAL (W-I).
-           DISPLAY "F5=" W-F.
+           MOVE W-F TO W-F-E
+           DISPLAY "F5=" W-F-E.
            COMPUTE W-F = FUNCTION FACTORIAL (W-I + 5).
-           DISPLAY "F10=" W-F.
+           MOVE W-F TO W-F-E
+           DISPLAY "F10=" W-F-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.3.4-21]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.3.4 GR21 - an unavailable OPTIONAL sequential
       *> file opened EXTEND (OE) or I-O (OI) is created as if by OPEN

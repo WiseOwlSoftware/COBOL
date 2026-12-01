@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.12.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.12.2 - the general format "FUNCTION DATE-OF-INTEGER
       *> ( argument-1 )": one parenthesised argument, given here as an
@@ -28,18 +27,24 @@
        WORKING-STORAGE SECTION.
        01  W-N      PIC 9(6) VALUE 366.
        01  W-D      PIC 9(8).
+       01  W-D-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-D = FUNCTION DATE-OF-INTEGER (1).
-           DISPLAY "D1=" W-D.
+           MOVE W-D TO W-D-E
+           DISPLAY "D1=" W-D-E.
            COMPUTE W-D = FUNCTION DATE-OF-INTEGER (W-N).
-           DISPLAY "D366=" W-D.
+           MOVE W-D TO W-D-E
+           DISPLAY "D366=" W-D-E.
            MOVE 36524 TO W-N.
            COMPUTE W-D = FUNCTION DATE-OF-INTEGER (W-N).
-           DISPLAY "D36524=" W-D.
+           MOVE W-D TO W-D-E
+           DISPLAY "D36524=" W-D-E.
            MOVE 145792 TO W-N.
            COMPUTE W-D = FUNCTION DATE-OF-INTEGER (W-N).
-           DISPLAY "D145792=" W-D.
+           MOVE W-D TO W-D-E
+           DISPLAY "D145792=" W-D-E.
            COMPUTE W-D = FUNCTION DATE-OF-INTEGER (365 * 400 + 97).
-           DISPLAY "D146097=" W-D.
+           MOVE W-D TO W-D-E
+           DISPLAY "D146097=" W-D-E.
            STOP RUN.

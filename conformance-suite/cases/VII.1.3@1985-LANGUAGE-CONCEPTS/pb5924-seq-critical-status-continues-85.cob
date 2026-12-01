@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.1.3.5-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VII.1.3.5 (cite.py: OK): "any that begin with the digit 3 or 4"
       *> 3x and 4x statuses are critical; with a FILE STATUS clause and no USE

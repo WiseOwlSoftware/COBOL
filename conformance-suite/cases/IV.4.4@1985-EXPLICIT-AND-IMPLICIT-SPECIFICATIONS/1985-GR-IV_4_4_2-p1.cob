@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.4.2-p1, 1985-GR-IV.4.4.2-p4, 1985-GR-IV.4.4.2-p6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.4.2 p1; §1985:IV.4.4.2 p4; §1985:IV.4.4.2 p6
       *> (EXPLICIT AND IMPLICIT SPECIFICATIONS). An output test: the

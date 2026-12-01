@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.21.3-1, 1985-SR-XIII.3.21.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.21.3 SR1 - "The USAGE clause may be written in any
       *>   data description entry": USAGE on the 01 TYPE DE entry, on a

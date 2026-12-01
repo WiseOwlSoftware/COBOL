@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.2.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.2.2 SR3 - one decimal point, an assumed decimal
       *> point, anywhere but rightmost; no point means an integer; and a
@@ -32,6 +31,7 @@
        01  WS-X6               PIC X(6).
        01  WS-N4               PIC 9(4)  VALUE 12.
        01  WS-CNT              PIC 99    VALUE 0.
+       01  WS-CNT-E PIC Z9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE .5 TO WS-E1.
@@ -48,7 +48,8 @@
            MOVE "12.5" TO WS-X6.
            DISPLAY "Q-1 [" WS-X6 "]".
            INSPECT WS-X6 TALLYING WS-CNT FOR ALL ".".
-           DISPLAY "Q-2 " WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "Q-2 " WS-CNT-E.
       * Q-3: "0012" against "12  ": '0' differs from '1', NOT EQUAL.
            IF WS-N4 = "12"
                DISPLAY "Q-3 EQ"

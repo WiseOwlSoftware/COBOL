@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VIII.2.4.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.4.3 SR1 - the RELATIVE KEY phrase's data-name-1 is
       *> qualified (IN in the SELECT, OF in the procedure) and names one

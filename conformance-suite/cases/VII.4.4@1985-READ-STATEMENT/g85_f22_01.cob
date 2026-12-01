@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.4.4-5, 1985-GR-VII.4.4.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.4.4 GR5 - the record is available before
       *> imperative-statement-2 (NOT AT END) and, with no
@@ -32,6 +31,8 @@
            05  RB-2 PIC 9(4).
        WORKING-STORAGE SECTION.
        01  W PIC 9(4).
+       01  RB-2-E PIC ZZZ9.
+       01  W-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F.
@@ -41,16 +42,23 @@
            WRITE RA.
            CLOSE F.
            OPEN INPUT F.
-           READ F AT END DISPLAY "EOF-1"
-               NOT AT END DISPLAY "IN-NAE " RB-1 " " RB-2
+           READ F AT END
+           DISPLAY "EOF-1"
+               NOT AT END
+               MOVE RB-2 TO RB-2-E
+               DISPLAY "IN-NAE " RB-1 " " RB-2-E
            END-READ.
-           READ F AT END DISPLAY "EOF-2".
-           DISPLAY "AFTER " RB-1 " " RB-2.
+           READ F AT END
+           DISPLAY "EOF-2".
+           MOVE RB-2 TO RB-2-E
+           DISPLAY "AFTER " RB-1 " " RB-2-E.
            ADD 1 RB-2 GIVING W.
-           DISPLAY "SUM " W.
+           MOVE W TO W-E
+           DISPLAY "SUM " W-E.
            DISPLAY "RA " RA.
            MOVE "EF" TO RB-1.
            DISPLAY "RA2 " RA.
-           READ F AT END DISPLAY "EOF-3".
+           READ F AT END
+           DISPLAY "EOF-3".
            CLOSE F.
            STOP RUN.

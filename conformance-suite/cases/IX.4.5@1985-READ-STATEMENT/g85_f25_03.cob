@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.5.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.5.4 GR5 - the record read is available before
       *> imperative-statement-2 (NOT AT END, leg A) and imperative-

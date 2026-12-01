@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.40.2, 1989-AR-A.2.40.3-1, 1989-AR-A.2.40.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.40.2 - FUNCTION SQRT ( argument-1 ): one argument.
       *> §1989:A.2.40.3 AR1 - argument-1 must be class numeric: each argument

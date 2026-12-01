@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIV.3.6.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.6.3 SR5 (THE SEND STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

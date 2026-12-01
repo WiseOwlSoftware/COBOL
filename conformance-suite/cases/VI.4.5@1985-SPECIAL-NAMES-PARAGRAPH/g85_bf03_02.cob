@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.5.4-5, 1985-GR-VI.4.5.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.5.4 GR5 - when more than one character has the
       *> highest position in the program collating sequence, the LAST

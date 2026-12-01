@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.2-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.2 GR1 - "Violation of the rules for evaluation of
       *> exponentiation always terminates the arithmetic operation and
@@ -34,6 +33,7 @@
        01  G-R.
            05  R PIC 99V99 VALUE 12.34.
        01  R2    PIC 99 VALUE 77.
+       01  R2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = ZR ** E0
@@ -60,5 +60,6 @@
                ON SIZE ERROR DISPLAY "L5 SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "L5 NO SIZE ERROR"
            END-COMPUTE.
-           DISPLAY "L5 R2 " R2.
+           MOVE R2 TO R2-E
+           DISPLAY "L5 R2 " R2-E.
            STOP RUN.
