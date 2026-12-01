@@ -496,7 +496,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     /// <summary>The same through a token of no static answer type (a list of classes of several types).</summary>
     private static SymbolId UntypedAnswer(SymbolTable table, ParserRuleContext written, NameClassOf @class) => @class switch
     {
-        NameClassOf<NationalAlphabetDef> c => Answer(table, written, c),
+        NameClassOf<AlphabetDef> c => Answer(table, written, c),
         NameClassOf<LocaleSymbol> c => Answer(table, written, c),
         NameClassOf<string> c => Answer(table, written, c),
         NameClassOf<DynamicLengthStructure> c => Answer(table, written, c),

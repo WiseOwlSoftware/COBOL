@@ -450,7 +450,7 @@ public static class ConditionalPhraseAssociation
         for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
         {
             if (c is Core.ConditionalPhrasesContext open) candidates.Add(open);
-            for (var d = CobolErrorStrategy.LastRuleChild(c); d is not null; d = CobolErrorStrategy.LastRuleChild(d))
+            for (var d = ParseTreeTail.LastRuleChild(c); d is not null; d = ParseTreeTail.LastRuleChild(d))
                 if (d is Core.ConditionalPhrasesContext ended) candidates.Add(ended);
         }
         // Not this rule's error when a candidate may take the phrase: the parse failed for another reason.

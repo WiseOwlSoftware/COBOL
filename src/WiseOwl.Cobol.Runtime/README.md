@@ -83,19 +83,19 @@ keys whole texts.
         ▼
    ResolvedLocaleCollation (table · options · what came from where · Unsupported · Notes · IsAvailable · Collator) — cached per canonical tag (LocaleTag)
         │
-        ├──► CollationEngine.ForLocale / TableForLocale / GetKey / TryGetOrderingTable
+        ├──► LocaleCollationResolver.ForLocale / TableForLocale / GetKey / TryGetOrderingTable
         ├──► LocaleManager.GetLocale / SetLocale (writes RunUnit.Current.Locale — the ONE LocaleState)
         └──► LocaleCollation.Current (the IS LOCALE phrase: resolves the run unit's LC_COLLATE locale at each use)
 ```
 
-The default locale is the run unit's L2 user default (owner decision Q2: `COBOL_USER_LOCALE`, else the process
+The default locale is the run unit's L2 user default (owner decision Q2: `WISEOWL_COBOL_USER_LOCALE`, else the process
 culture, else the root), read once at run-unit activation; `LocaleManager.SetLocale(tag)` changes it for every
 category (the shape `SET LOCALE LC_ALL` will take in design increment T1); nothing else holds current-locale state.
 
 ## 5. CLDR integration
 
 `Collation/Cldr/README.md`. All 135 collation files of CLDR release-48-2 are embedded (with `bcp47/collation.xml`
-and `supplementalData.xml`'s parent locales), a site directory (`COBOL_CLDR_DIR`, `Collation/CLDR/`) may add or
+and `supplementalData.xml`'s parent locales), a site directory (`WISEOWL_COBOL_CLDR_DIR`, `Collation/CLDR/`) may add or
 override files (`.xml` LDML or the documented `.json` mirror), every construct of the pinned release's rule syntax is
 applied except `hiraganaQ` (reported, never dropped — kb/Work PB107), and 29
 locales are cross-checked pair-by-pair against the host's ICU. The hand-derived Spanish `.tailor` is kept in
@@ -103,10 +103,10 @@ agreement with the CLDR derivation by a test.
 
 ## 6. Cache integration
 
-`Collation/Cache/README.md`. One `CollationKeyCache` per collator (LRU or size-based eviction, `CacheConfig`,
-`COBOL_COLLATION_CACHE`, `COBOL_COLLATION_CACHE_EVICTION`). Where it is wired: `CobolSort` keys every record's
+`Collation/Cache/README.md`. One `CollationKeyCache` per collator (LRU or first-in-first-out eviction, `CacheConfig`,
+`WISEOWL_COBOL_COLLATION_CACHE`, `WISEOWL_COBOL_COLLATION_CACHE_EVICTION`). Where it is wired: `CobolSort` keys every record's
 alphanumeric key window under a LOCALE sequence once and sorts by keys (`KeyColumns`); `IndexedConnector` compares
-LOCALE-keyed file keys through `KeyOf`; `CollationEngine.GetKey(text, tag)` / `Collator.GetKeyCached` are the API
+LOCALE-keyed file keys through `KeyOf`; `LocaleCollationResolver.GetKey(text, tag)` / `CollationKeyCache.For(collator).GetKey(text)` are the API
 forms. Where it deliberately is not: `Collator.Compare` — the streaming comparison of two short operands is cheaper
 than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
 
@@ -115,7 +115,7 @@ than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
 - **Runtime.** Every run-unit activation boundary (`ProgramTable.RunOnThisThread` for a COBOL main, `CallFromHost`
   for a .NET host) calls `CollationRuntime.Initialize()` first, inside the boundary — cheap and idempotent: it reads
   the key-cache configuration from the environment (unless a host called `CollationRuntime.ConfigureCache(...)`
-  first) and, only when `COBOL_COLLATION_WARMUP` is on, warms up. A value it cannot read stops the run through the
+  first) and, only when `WISEOWL_COBOL_COLLATION_WARMUP` is on, warms up. A value it cannot read stops the run through the
   boundary's abnormal-termination report, naming the variable (`EnvironmentSetting`, kb/Work PB5918); the `RunUnit`
   constructor reads no setting, because no boundary encloses it. Everything else stays LAZY: the root table (~230 KB
   deflated), the grapheme table, the CLDR pack and every locale's collation decode on first use — a program that
@@ -125,15 +125,15 @@ than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
   `LocaleState` initializes the default locale from the environment when the run unit is created; a host that wants
   another calls `LocaleManager.SetLocale("…")` before the program's entry point — the compiled `Main` needs no change.
 - **Compiler.** `cobol.exe` does not initialize the subsystem: compiling never collates. It reaches it only to
-  VALIDATE names at compile time — an `ORDER TABLE` literal through `CollationEngine.TryGetOrderingTable`
+  VALIDATE names at compile time — an `ORDER TABLE` literal through `LocaleCollationResolver.TryGetOrderingTable`
   (COBOL1662 when it cannot resolve; a locale tag with CLDR data now resolves) — and that loads on demand. The
   emitted `__COLLATE` carrier is `LocaleCollation.Current` for the bare `IS LOCALE` phrase.
 - **Hosts / tools.** `CollationEngine.*`, `LocaleManager.*`, `UnicodeNormalizer.*`, `GraphemeBreaker.*`,
   `CollationKeyCache.*` are the public surfaces; `CollationRuntime.Status` reports versions and state.
 - **Environment variables — ONE registry.** `Control/RuntimeConfig.cs` enumerates every variable the runtime reads
-  (`RuntimeConfig.All`, `Describe()`, `Find(name)`): `COBOL_USER_LOCALE` / `COBOL_SYSTEM_LOCALE` (the run unit's
-  locale defaults), `COBOL_COLLATION_DIR` / `COBOL_CLDR_DIR` (site data), `COBOL_COLLATION_CACHE` /
-  `COBOL_COLLATION_CACHE_EVICTION` / `COBOL_COLLATION_WARMUP`, `WISEOWL_COBOL_CLOCK` (the clock pin), and the external
+  (`RuntimeConfig.All`, `Describe()`, `Find(name)`): `WISEOWL_COBOL_USER_LOCALE` / `WISEOWL_COBOL_SYSTEM_LOCALE` (the run unit's
+  locale defaults), `WISEOWL_COBOL_COLLATION_DIR` / `WISEOWL_COBOL_CLDR_DIR` (site data), `WISEOWL_COBOL_COLLATION_CACHE` /
+  `WISEOWL_COBOL_COLLATION_CACHE_EVICTION` / `WISEOWL_COBOL_COLLATION_WARMUP`, `WISEOWL_COBOL_CLOCK` (the clock pin), and the external
   switches' family `COBOL_<SWITCH-NAME>`. It is a DIAGNOSTIC registry, not a configuration system — each subsystem
   reads its own constant as before; the registry references those constants and `RuntimeConfigTests` scans the
   runtime sources in both directions (a new read or name literal that is not registered fails; a registered entry

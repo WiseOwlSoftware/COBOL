@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Unicode;
 
@@ -22,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Unicode;
 /// the design claims (clusters survive NFC/NFD, a cluster-safe truncation never changes how a text's kept prefix
 /// collates, and keys are NOT built per cluster — a contraction may cross a cluster boundary).
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read COBOL_CLDR_DIR / COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
 public sealed class GraphemeBreakerTests(ITestOutputHelper output)
 {
     private static readonly string DataDir = Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Runtime", "Unicode", "Segmentation", "Data");
@@ -257,7 +258,7 @@ public sealed class GraphemeBreakerTests(ITestOutputHelper output)
         var perCluster = Clusters(thai).SelectMany(c => CollationKey.Build(c).Primary).ToArray();
         Assert.NotEqual(perCluster, whole);                 // the contraction reorders the two primaries
         // Czech: "ch" is two clusters and, under cs, one primary.
-        var cs = CollationEngine.ForLocale("cs");
+        var cs = LocaleCollationResolver.ForLocale("cs");
         Assert.Equal(2, GraphemeBreaker.Count("ch"));
         Assert.Single(cs.GetKey("ch").Primary);
         Assert.Equal(2, Clusters("ch").Sum(c => cs.GetKey(c).Primary.Count));

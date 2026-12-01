@@ -1589,8 +1589,7 @@ internal static class RuntimeApi
     /// integer landing <c>NumericRenderer.Align(…, 0)</c> or a scale-0 field read. An expression that is already
     /// an <c>int</c> literal is emitted as written.</summary>
     public static string HostInt32(string integerExpr) =>
-        int.TryParse(integerExpr, System.Globalization.NumberStyles.AllowLeadingSign,
-            System.Globalization.CultureInfo.InvariantCulture, out _)
+        int.TryParse(integerExpr, System.Globalization.NumberStyles.AllowLeadingSign, provider: null, out _)
             ? integerExpr
             : $"{nameof(CobolNum)}.{nameof(CobolNum.Position32)}({integerExpr})";
 
@@ -1603,11 +1602,11 @@ internal static class RuntimeApi
     /// <see cref="CobolNum.Position32"/> the run-time narrowing uses — a C# <c>(int)(4294967297)</c> is not a
     /// wrap but a backend error (CS0221), and a 20-digit literal is CS1021.</summary>
     public static string HostInt32Literal(string literal) =>
-        CobolNum.Position32(CobolNum.IntegerLiteralValue(literal)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        CobolNum.Position32(CobolNum.IntegerLiteralValue(literal)).ToString();
 
     /// <summary>The <see cref="HostInt32Literal"/> twin for a host <c>long</c>.</summary>
     public static string HostInt64Literal(string literal) =>
-        CobolNum.Position(CobolNum.IntegerLiteralValue(literal)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "L";
+        CobolNum.Position(CobolNum.IntegerLiteralValue(literal)).ToString() + "L";
 
     // The ref-mod positions are integer-valued COBOL expressions and the runtime takes them as `Occurrence`, the
     // saturating long that carries the exact value of a position past it (kb/Work PB2938), so the range test names
@@ -2529,8 +2528,8 @@ internal static class RuntimeApi
     /// expressions over <c>ReadOnlySpan</c> parameters, so the access allocates nothing.</summary>
     public static string ReportSumAddress(int counterId, IReadOnlyList<int> extents, IReadOnlyList<string> subscripts) =>
         subscripts.Count == 0
-            ? counterId.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            : $"{counterId}, [{string.Join(", ", extents.Select(e => e.ToString(System.Globalization.CultureInfo.InvariantCulture)))}], "
+            ? counterId.ToString()
+            : $"{counterId}, [{string.Join(", ", extents.Select(e => e.ToString()))}], "
               + $"[{string.Join(", ", subscripts)}]";
 
     /// <summary>Read a SUM counter's content as its character image under its GR1 profile <paramref name="profile"/>
@@ -3274,11 +3273,11 @@ internal static class RuntimeApi
                 null => null,
                 string s => s.Length == 0 ? null : Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(s, quote: true),
                 bool b => b ? "true" : null,
-                int n => n == 0 ? null : n.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                int[] a => $"new int[] {{ {string.Join(", ", a.Select(x => x.ToString(System.Globalization.CultureInfo.InvariantCulture)))} }}",
+                int n => n == 0 ? null : n.ToString(),
+                int[] a => $"new int[] {{ {string.Join(", ", a.Select(x => x.ToString()))} }}",
                 string[] names => $"new string[] {{ {string.Join(", ", names.Select(x => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(x, quote: true)))} }}",
                 GroupAtom[] atoms => GroupAtomsNew(atoms),
-                Enum e =>Convert.ToInt32(e, System.Globalization.CultureInfo.InvariantCulture) == 0 ? null : $"{e.GetType().Name}.{e}",
+                Enum e =>Convert.ToInt32(e) == 0 ? null : $"{e.GetType().Name}.{e}",
                 _ => throw new InvalidOperationException(
                     $"ActivationDescription.{prop.Name} is of a type ({v.GetType().Name}) the renderer does not spell"),
             };
@@ -3411,10 +3410,12 @@ internal static class RuntimeApi
         internal const string AbsScaled = nameof(CobolIntrinsics.AbsScaled);
         internal const string AbsWide = nameof(CobolIntrinsics.AbsWide);
         internal const string Acos = nameof(CobolIntrinsics.Acos);
+        internal const string AcosWide = nameof(CobolIntrinsics.AcosWide);
         internal const string Annuity = nameof(CobolIntrinsics.Annuity);
         internal const string AnnuityDec = nameof(CobolIntrinsics.AnnuityDec);
         internal const string AnnuityExact = nameof(CobolIntrinsics.AnnuityExact);
         internal const string Asin = nameof(CobolIntrinsics.Asin);
+        internal const string AsinWide = nameof(CobolIntrinsics.AsinWide);
         internal const string Atan = nameof(CobolIntrinsics.Atan);
         internal const string BaseConvert = nameof(CobolIntrinsics.BaseConvert);
         internal const string BooleanOfInteger = nameof(CobolIntrinsics.BooleanOfInteger);
@@ -3427,6 +3428,7 @@ internal static class RuntimeApi
         internal const string Concat = nameof(CobolIntrinsics.Concat);
         internal const string Convert = nameof(CobolIntrinsics.Convert);
         internal const string Cos = nameof(CobolIntrinsics.Cos);
+        internal const string CosWide = nameof(CobolIntrinsics.CosWide);
         internal const string DisplayOf = nameof(CobolIntrinsics.DisplayOf);
         internal const string E = nameof(CobolIntrinsics.E);
         internal const string Exp = nameof(CobolIntrinsics.Exp);
@@ -3450,7 +3452,9 @@ internal static class RuntimeApi
         internal const string IntegerPartU = nameof(CobolIntrinsics.IntegerPartU);
         internal const string Length = nameof(CobolIntrinsics.Length);
         internal const string Log = nameof(CobolIntrinsics.Log);
+        internal const string LogWide = nameof(CobolIntrinsics.LogWide);
         internal const string Log10 = nameof(CobolIntrinsics.Log10);
+        internal const string Log10Wide = nameof(CobolIntrinsics.Log10Wide);
         internal const string LowerCase = nameof(CobolIntrinsics.LowerCase);
         internal const string MaxAt = nameof(CobolIntrinsics.MaxAt);
         internal const string MaxDec = nameof(CobolIntrinsics.MaxDec);
@@ -3528,6 +3532,7 @@ internal static class RuntimeApi
         internal const string SignOfU = nameof(CobolIntrinsics.SignOfU);
         internal const string SignWide = nameof(CobolIntrinsics.SignWide);
         internal const string Sin = nameof(CobolIntrinsics.Sin);
+        internal const string SinWide = nameof(CobolIntrinsics.SinWide);
         internal const string Sqrt = nameof(CobolIntrinsics.Sqrt);
         internal const string SqrtDec = nameof(CobolIntrinsics.SqrtDec);
         internal const string StandardCompare = nameof(CobolIntrinsics.StandardCompare);
@@ -3543,6 +3548,7 @@ internal static class RuntimeApi
         internal const string SumWhole = nameof(CobolIntrinsics.SumWhole);
         internal const string SumWide = nameof(CobolIntrinsics.SumWide);
         internal const string Tan = nameof(CobolIntrinsics.Tan);
+        internal const string TanWide = nameof(CobolIntrinsics.TanWide);
         internal const string TestNumval = nameof(CobolIntrinsics.TestNumval);
         internal const string TestNumvalC = nameof(CobolIntrinsics.TestNumvalC);
         internal const string TestNumvalCLocale = nameof(CobolIntrinsics.TestNumvalCLocale);

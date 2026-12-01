@@ -10,6 +10,11 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <para>A cached page is still read through its stamped pointer (2.2.1.6 R3): a hit counts only when the cached page's
 /// <c>self</c> and <c>generation</c> are the pointer's, so a page reused since it was cached is read from the medium
 /// again. The checksum is not recomputed on a hit: the bytes were verified when they entered.</para>
+/// <para>⛔ A CACHED TREE PAGE KEEPS ITS DECODED NODE (kb/Work PB6551). A tree walk asks for the node, not the bytes
+/// (<see cref="PagedFile.ReadNode"/>): the first read of a page decodes it once into <see cref="CachedPage.Node"/>, and every
+/// later read through the same stamp is served that node, with no page buffer and no key array allocated. The node is the
+/// page's at its generation and is never changed (<see cref="BTreeNode"/>: an edit copies it), so it leaves with its bytes —
+/// replaced when the page is written again, evicted with it, and dropped with the whole cache at an adoption.</para>
 /// <para>Its capacity is §2023:12.4.5.14.3 GR1's floor — <i>"If the RESERVE clause is specified, the number of input-output
 /// areas allocated is equal to the value of integer-1"</i> — at least one page per input-output area of the attached
 /// connectors, and never below <see cref="DefaultPages"/>, the run unit's default (1 MiB), which is above the engine's
@@ -19,8 +24,8 @@ internal sealed class PageCache
     /// <summary>The run unit's default capacity, in pages: 256 pages of 4 096 bytes, 1 MiB (2.2.1.13).</summary>
     public const int DefaultPages = 256;
 
-    private readonly Dictionary<uint, LinkedListNode<(uint Page, byte[] Bytes)>> _byPage = [];
-    private readonly LinkedList<(uint Page, byte[] Bytes)> _recency = new();
+    private readonly Dictionary<uint, LinkedListNode<CachedPage>> _byPage = [];
+    private readonly LinkedList<CachedPage> _recency = new();
 
     /// <summary>A cache of <paramref name="capacity"/> pages (at least <see cref="DefaultPages"/>).</summary>
     public PageCache(int capacity = DefaultPages) => Capacity = Math.Max(DefaultPages, capacity);
@@ -34,20 +39,22 @@ internal sealed class PageCache
     /// <summary>Raise the capacity to at least <paramref name="pages"/> (a connector attached with a larger RESERVE).</summary>
     public void Reserve(int pages) => Capacity = Math.Max(Capacity, pages);
 
-    /// <summary>The cached bytes of <paramref name="page"/>, made the most recently used; null when not cached.</summary>
-    public byte[]? Get(uint page)
+    /// <summary>The cached page <paramref name="page"/>, made the most recently used; null when not cached.</summary>
+    public CachedPage? Get(uint page)
     {
         if (!_byPage.TryGetValue(page, out var node)) return null;
         _recency.Remove(node);
         _recency.AddFirst(node);
-        return node.Value.Bytes;
+        return node.Value;
     }
 
-    /// <summary>Hold <paramref name="bytes"/> (owned by the cache from now on) as page <paramref name="page"/>.</summary>
-    public void Put(uint page, byte[] bytes)
+    /// <summary>Hold <paramref name="bytes"/> (owned by the cache from now on) as page <paramref name="page"/>, with no
+    /// decoded node yet; the entry.</summary>
+    public CachedPage Put(uint page, byte[] bytes)
     {
         if (_byPage.TryGetValue(page, out var node)) _recency.Remove(node);
-        node = _recency.AddFirst((page, bytes));
+        var entry = new CachedPage(page, bytes);
+        node = _recency.AddFirst(entry);
         _byPage[page] = node;
         while (_byPage.Count > Capacity)
         {
@@ -55,6 +62,7 @@ internal sealed class PageCache
             _recency.RemoveLast();
             _byPage.Remove(oldest.Value.Page);
         }
+        return entry;
     }
 
     /// <summary>Forget every page (another run unit's statement was adopted, or a witness asks for a cold cache).</summary>
@@ -63,4 +71,19 @@ internal sealed class PageCache
         _byPage.Clear();
         _recency.Clear();
     }
+}
+
+/// <summary>One page of a <see cref="PageCache"/>: the bytes a stamped read verified or a statement of the store wrote, and —
+/// for a tree page a walk has read — the node they decode to (<see cref="BTreeNodeCodec.Decode"/>), made at the first such
+/// read and never changed.</summary>
+internal sealed class CachedPage(uint page, byte[] bytes)
+{
+    /// <summary>The page number.</summary>
+    public uint Page { get; } = page;
+
+    /// <summary>The whole page as verified or written.</summary>
+    public byte[] Bytes { get; } = bytes;
+
+    /// <summary>The tree node the bytes decode to, once a walk has asked (<see cref="PagedFile.ReadNode"/>).</summary>
+    public BTreeNode? Node { get; set; }
 }
