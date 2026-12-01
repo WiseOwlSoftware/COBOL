@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-23]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR23 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -22,6 +21,7 @@
        01  DEF-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  MSG PIC X(10).
+       01  TERM-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  TERM-CD FOR I-O
            SYMBOLIC TERMINAL IS TERM-NAME
@@ -43,9 +43,11 @@
            MOVE "TERM01" TO TERM-NAME.
            MOVE ALL "*" TO MSG.
            RECEIVE TERM-CD MESSAGE INTO MSG
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            DISPLAY "MESSAGE  [" MSG "]".
            DISPLAY "TERMINAL [" TERM-NAME "]".
-           DISPLAY "LENGTH " TERM-LEN " END " TERM-END
+           MOVE TERM-LEN TO TERM-LEN-E
+           DISPLAY "LENGTH " TERM-LEN-E " END " TERM-END
                " STATUS " TERM-STATUS.
            STOP RUN.

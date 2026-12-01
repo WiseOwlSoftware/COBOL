@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5975 review R1-1. §1985:X.1.3.8.2 GR1 (cite.py: OK):
       *> over the set of program B's names and its containers' global
@@ -36,10 +35,12 @@
        01 T VALUE "ABC".
           02 E PIC X OCCURS 3 INDEXED BY X.
        01 Y PIC 9 VALUE 0.
+       01  Y-E PIC X.
        PROCEDURE DIVISION.
        I-1.
            MOVE X OF G TO Y
-           DISPLAY "Y=" Y
+           MOVE Y TO Y-E
+           DISPLAY "Y=" Y-E
            SET X TO 2
            DISPLAY "E=" E (X)
            EXIT PROGRAM.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-15]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4978. At COBOL-85 an elementary item under a table is
       *> referenced as a whole table by a function argument subscripted

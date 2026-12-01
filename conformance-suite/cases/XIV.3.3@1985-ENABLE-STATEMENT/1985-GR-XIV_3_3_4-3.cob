@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.3.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.3.4 GR3 (THE ENABLE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -28,6 +27,7 @@
        01  DEFS-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  MSG PIC X(5) VALUE "HELLO".
+       01  IN-CNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -93,19 +93,23 @@
            SEND COUT FROM MSG WITH EMI.
            MOVE "QA" TO IN-Q.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "QA      " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "QA      " IN-CNT-E.
            MOVE "QB" TO IN-Q.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "QB      " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "QB      " IN-CNT-E.
            MOVE "XX" TO IN-STAT.
            ENABLE INPUT TERMINAL CIN.
            DISPLAY "ENABLE  " IN-STAT.
            MOVE "QA" TO IN-Q.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "QA      " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "QA      " IN-CNT-E.
            MOVE "QB" TO IN-Q.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "QB      " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "QB      " IN-CNT-E.
            MOVE "XX" TO IN-STAT.
            ENABLE INPUT TERMINAL CIN.
            DISPLAY "ENABLE  " IN-STAT.

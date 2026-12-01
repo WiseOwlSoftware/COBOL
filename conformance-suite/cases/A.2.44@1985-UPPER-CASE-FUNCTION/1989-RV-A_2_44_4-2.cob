@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.44.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.44.4 RV2 (THE UPPER-CASE FUNCTION). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -16,10 +15,12 @@
        WORKING-STORAGE SECTION.
        01  WS-IN   PIC X(3) VALUE "abc".
        01  WS-LEN  PIC 9(2).
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-LEN =
                FUNCTION LENGTH (FUNCTION UPPER-CASE (WS-IN)).
-           DISPLAY WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY WS-LEN-E.
            DISPLAY "[" FUNCTION UPPER-CASE (WS-IN) "]".
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.8-4, 1985-GR-XIII.3.10.8-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5853a.txt,
       *>    expected: pb5853_unpaged_first_line_zero_85.exp}
       *>---
@@ -39,6 +38,7 @@
        FD  PRTF REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  W-LC PIC 9(3).
+       01  W-LC-E PIC ZZ9.
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DETAIL.
@@ -54,13 +54,16 @@
            OPEN OUTPUT PRTF.
            INITIATE R1.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "LC0 " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC0 " W-LC-E.
            GENERATE D1.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "LC1 " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC1 " W-LC-E.
            GENERATE D2.
            MOVE LINE-COUNTER TO W-LC.
-           DISPLAY "LC2 " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC2 " W-LC-E.
            TERMINATE R1.
            CLOSE PRTF.
            STOP RUN.

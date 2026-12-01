@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.2-p1, 1985-GR-VI.5.2.1-p1, 1985-GR-VI.5.3.1-p1, 1985-GR-VI.5.8.1-p1, 1985-SR-VI.5.11.1-p1, 1985-SR-VI.5.2.2-p1, 1985-SR-VI.5.2.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.2 p1; §1985:VI.5.2.1 p1; §1985:VI.5.3.1 p1;
       *> §1985:VI.5.8.1 p1; §1985:VI.5.11.1 p1; §1985:VI.5.2.2 p1;
@@ -37,16 +36,24 @@
        66  ALT2 RENAMES F2A THRU F2B.
        01  FLAG PIC 9 VALUE 1.
            88  IS-ON VALUE 1.
+       01  CNT-E PIC Z9.
+       01  SINGLE-E PIC ZZ9.
+       01  F2B-E PIC X.
        PROCEDURE DIVISION.
        P0.
-           DISPLAY CNT NAM.
-           DISPLAY SINGLE.
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E NAM.
+           MOVE SINGLE TO SINGLE-E
+           DISPLAY SINGLE-E.
            MOVE 1 TO TAB1 (1).
            MOVE 2 TO TAB1 (2).
            MOVE 3 TO TAB1 (3).
            DISPLAY REC.
            DISPLAY ALT1.
            DISPLAY ALT2.
-           DISPLAY F2B.
-           IF IS-ON DISPLAY "ON" ELSE DISPLAY "OFF".
+           MOVE F2B TO F2B-E
+           DISPLAY F2B-E.
+           IF IS-ON
+           DISPLAY "ON" ELSE
+           DISPLAY "OFF".
            STOP RUN.

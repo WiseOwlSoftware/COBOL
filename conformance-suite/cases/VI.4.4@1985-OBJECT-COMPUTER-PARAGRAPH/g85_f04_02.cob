@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.4.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.4.4 GR3 - "When the OBJECT-COMPUTER paragraph is not
       *> specified and the program is not contained within a program
@@ -20,10 +19,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-A PIC 99 VALUE 7.
+       01  W-A-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 5 TO W-A.
-           DISPLAY "OUTER " W-A.
+           MOVE W-A TO W-A-E
+           DISPLAY "OUTER " W-A-E.
            CALL "G85F0402I".
            DISPLAY "BACK".
            STOP RUN.
@@ -32,10 +33,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-B PIC 99 VALUE 30.
+       01  W-B-E PIC Z9.
        PROCEDURE DIVISION.
        INNER-PARA.
            SUBTRACT 4 FROM W-B.
-           DISPLAY "INNER " W-B.
+           MOVE W-B TO W-B-E
+           DISPLAY "INNER " W-B-E.
            EXIT PROGRAM.
        END PROGRAM G85F0402I.
        END PROGRAM G85F0402.

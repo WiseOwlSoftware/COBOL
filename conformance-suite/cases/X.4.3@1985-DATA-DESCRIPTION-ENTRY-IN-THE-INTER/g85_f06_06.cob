@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.4.3.3-4, 1985-GR-X.4.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.3.3 SR4 - the GLOBAL clause stands in a data
       *>   description entry whose level-number is 01 (WS-GRP); the
@@ -32,19 +31,25 @@
            05  WS-G-A   PIC X(4) VALUE "GRPA".
            05  WS-G-N   PIC 9(2) VALUE 12.
                88  G-TWELVE VALUE 12.
+       01  WS-EXT-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE "EXTA" TO WS-EXT-A.
            MOVE 5 TO WS-EXT-N.
            CALL "G85F0606X".
            CALL "G85F0606I".
-           DISPLAY "OUTER EXT=" WS-EXT-A " " WS-EXT-N.
+           MOVE WS-EXT-N TO WS-EXT-N-E
+           DISPLAY "OUTER EXT=" WS-EXT-A " " WS-EXT-N-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F0606I.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-G-N-E PIC Z9.
        PROCEDURE DIVISION.
        P-INNER.
-           DISPLAY "I GRP=" WS-G-A " " WS-G-N.
+           MOVE WS-G-N TO WS-G-N-E
+           DISPLAY "I GRP=" WS-G-A " " WS-G-N-E.
            IF G-TWELVE
                DISPLAY "I G-TWELVE YES"
            ELSE
@@ -59,9 +64,11 @@
        01  WS-EXT IS EXTERNAL.
            05  WS-X-A   PIC X(4).
            05  WS-X-N   PIC 9(3).
+       01  WS-X-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-X.
-           DISPLAY "X SEES " WS-X-A " " WS-X-N.
+           MOVE WS-X-N TO WS-X-N-E
+           DISPLAY "X SEES " WS-X-A " " WS-X-N-E.
            MOVE "XSET" TO WS-X-A.
            ADD 1 TO WS-X-N.
            EXIT PROGRAM.

@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.27.4-1, 1989-RV-A.2.27.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.27.4 RV1 - the content of the least argument-1,
       *> compared by the rules for simple conditions; §1989:A.2.27.4 RV2

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.4.4 GR1 (THE PURGE STATEMENT): "Execution of a PURGE
       *> statement causes the MCS to eliminate any partial message awaiting
@@ -31,6 +30,8 @@
        01  BUF PIC X(6).
        01  T-A PIC X(2) VALUE "AA".
        01  T-B PIC X(2) VALUE "BB".
+       01  IN-CNT-E PIC ZZZZZ9.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -80,11 +81,15 @@
            DISPLAY "AGAIN " OUT-STAT " " OUT-ERR (1) OUT-ERR (2).
            SEND COUT FROM T-B WITH EMI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "COUNT " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "COUNT " IN-CNT-E.
            PERFORM RCV-MSG 3 TIMES.
            STOP RUN.
        RCV-MSG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "MESSAGE " IN-LEN " [" BUF "]".
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "MESSAGE " IN-LEN-E " [" BUF "]".

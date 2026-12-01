@@ -4,7 +4,6 @@
       *>     1985-GR-XIV.3.5.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5377. §1985:XIV.3.5.4 GR3 transfers the message "to
       *> the receiving character positions of the area referenced by
@@ -38,6 +37,8 @@
        01  MSG9 PIC X(9) VALUE "5ABCDEFGH".
        01  MSG4 PIC X(4) VALUE "3ABC".
        01  MSG2 PIC X(2) VALUE "XY".
+       01  GN-E PIC X.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -82,8 +83,11 @@
            MOVE ALL "*" TO GOD.
            MOVE 3 TO GN.
            RECEIVE CIN MESSAGE INTO GOD
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "MESSAGE " IN-LEN " " IN-END " " GN.
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE GN TO GN-E
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY "MESSAGE " IN-LEN-E " " IN-END " " GN-E.
            MOVE 9 TO GN.
            MOVE GOD TO GSAVE.
            DISPLAY "GOD [" GSAVE(2:9) "]".
@@ -94,21 +98,28 @@
            MOVE ALL "*" TO GOD.
            MOVE 3 TO GN.
            RECEIVE CIN SEGMENT INTO GOD
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "SEGMENT " IN-LEN " " IN-END " " GN.
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE GN TO GN-E
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY "SEGMENT " IN-LEN-E " " IN-END " " GN-E.
            MOVE 9 TO GN.
            MOVE GOD TO GSAVE.
            DISPLAY "GOD [" GSAVE(2:9) "]".
            RECEIVE CIN SEGMENT INTO GSAVE
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            MOVE 4 TO OUT-LEN.
            SEND COUT FROM MSG4 WITH EMI.
            MOVE 9 TO GN.
            MOVE ALL "*" TO GOD.
            MOVE 1 TO GN.
            RECEIVE CIN MESSAGE INTO GOD
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "SHORT " IN-LEN " " IN-END " " GN.
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE GN TO GN-E
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY "SHORT " IN-LEN-E " " IN-END " " GN-E.
            MOVE 9 TO GN.
            MOVE GOD TO GSAVE.
            DISPLAY "GOD [" GSAVE(2:9) "]".

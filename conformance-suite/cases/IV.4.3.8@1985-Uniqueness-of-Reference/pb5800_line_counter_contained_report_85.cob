@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-L2.9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5800. §1985:IV.4.3.8.1 SRL2.9: LINE-COUNTER must be
       *> qualified "if more than one report description entry is
@@ -28,6 +27,7 @@
        FD  P1 REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  W PIC 99.
+       01  W-E PIC Z9.
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 30 LINES.
        01  D1 TYPE DETAIL LINE PLUS 1.
@@ -38,7 +38,8 @@
            INITIATE R1.
            GENERATE D1.
            MOVE LINE-COUNTER TO W.
-           DISPLAY "OUTER " W.
+           MOVE W TO W-E
+           DISPLAY "OUTER " W-E.
            CALL "PB5800C1IN".
            TERMINATE R1.
            CLOSE P1.

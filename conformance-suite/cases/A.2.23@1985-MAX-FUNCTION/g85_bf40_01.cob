@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.23.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.23.4 RV1 - MAX returns the content of the greatest
       *> argument-1, compared by the rules for simple conditions.

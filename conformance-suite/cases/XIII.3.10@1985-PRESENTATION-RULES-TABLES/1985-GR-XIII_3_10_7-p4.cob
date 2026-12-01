@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.7-p3, 1985-GR-XIII.3.10.7-p4, 1985-GR-XIII.3.10.9-p3, 1985-GR-XIII.3.10.9-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.7 p4; §1985:XIII.3.10.7 p5; §1985:XIII.3.10.9
       *> p4; §1985:XIII.3.10.9 p5 (PRESENTATION RULES TABLES). An output
@@ -45,6 +44,10 @@
        01  WS-ZERO PIC 9     VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
        01  WS-OK   PIC 9     VALUE 0.
+       01  WS-LC-E PIC Z9.
+       01  WS-OK-E PIC X.
+       01  WS-PG-E PIC X.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-T PAGE LIMIT 30 LINES HEADING 1 FIRST DETAIL 3
                 LAST DETAIL 15 FOOTING 20.
@@ -62,13 +65,15 @@
            USE BEFORE REPORTING DE-T.
        DD-1.
            MOVE LINE-COUNTER OF R-T TO WS-LC.
-           DISPLAY "BEFORE DE LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE DE LINE-COUNTER " WS-LC-E.
            IF WS-LC = 0 ADD 1 TO WS-OK.
        DT SECTION.
            USE BEFORE REPORTING RF-T.
        DT-1.
            MOVE LINE-COUNTER OF R-T TO WS-LC.
-           DISPLAY "BEFORE RF LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE RF LINE-COUNTER " WS-LC-E.
            IF WS-LC = 5 ADD 1 TO WS-OK.
        END DECLARATIVES.
        MAIN SECTION.
@@ -82,7 +87,8 @@
            IF WS-OK = 4
                DISPLAY "BLANK-ROW OK"
            ELSE
-               DISPLAY "BLANK-ROW FAIL " WS-OK
+               MOVE WS-OK TO WS-OK-E
+               DISPLAY "BLANK-ROW FAIL " WS-OK-E
            END-IF.
            STOP RUN.
        READ-BACK.
@@ -117,7 +123,10 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "PAGE " WS-PG " LINE " WS-LN " [" WS-LINE(1:4)
+               MOVE WS-PG TO WS-PG-E
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "PAGE " WS-PG-E " LINE " WS-LN-E " ["
+                   WS-LINE(1:4)
                    "]"
                IF WS-LN = 5 AND WS-LINE(1:3) = "DET" ADD 1 TO WS-OK
                END-IF
