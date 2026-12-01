@@ -723,7 +723,7 @@ a DEVLOG entry per landing on main (kb/Work PB2605); commit AND push every check
   (one documented CLDR-release difference); **PB106** `Runtime/Collation/Cache/` — the per-collator key cache
   (LRU / FIFO), wired where values recur (SORT/MERGE key columns decoded once per record; INDEXED LOCALE keys)
   and measured NOT to belong on `Collator.Compare` (streaming wins for one comparison; keys win 16.6× on
-  record-shaped case-different texts). Integration: `CollationEngine.ResolveLocale` (CLDR first, `.tailor` on top),
+  record-shaped case-different texts). Integration: `LocaleCollationResolver.ResolveLocale` (CLDR first, `.tailor` on top),
   `LocaleManager` over it, `CollationRuntime.Initialize` from every `RunUnit` (cheap; `Warmup` eager),
   `src/WiseOwl.Cobol.Runtime/README.md` (the pipelines overview), the benchmark harness's three new classes. The
   brief's "NFC + per-cluster keys before building keys" was NOT done — it is not how UCA works (contractions

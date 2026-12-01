@@ -83,7 +83,7 @@ keys whole texts.
         ▼
    ResolvedLocaleCollation (table · options · what came from where · Unsupported · Notes · IsAvailable · Collator) — cached per canonical tag (LocaleTag)
         │
-        ├──► CollationEngine.ForLocale / TableForLocale / GetKey / TryGetOrderingTable
+        ├──► LocaleCollationResolver.ForLocale / TableForLocale / GetKey / TryGetOrderingTable
         ├──► LocaleManager.GetLocale / SetLocale (writes RunUnit.Current.Locale — the ONE LocaleState)
         └──► LocaleCollation.Current (the IS LOCALE phrase: resolves the run unit's LC_COLLATE locale at each use)
 ```
@@ -106,7 +106,7 @@ agreement with the CLDR derivation by a test.
 `Collation/Cache/README.md`. One `CollationKeyCache` per collator (LRU or first-in-first-out eviction, `CacheConfig`,
 `WISEOWL_COBOL_COLLATION_CACHE`, `WISEOWL_COBOL_COLLATION_CACHE_EVICTION`). Where it is wired: `CobolSort` keys every record's
 alphanumeric key window under a LOCALE sequence once and sorts by keys (`KeyColumns`); `IndexedConnector` compares
-LOCALE-keyed file keys through `KeyOf`; `CollationEngine.GetKey(text, tag)` / `Collator.GetKeyCached` are the API
+LOCALE-keyed file keys through `KeyOf`; `LocaleCollationResolver.GetKey(text, tag)` / `CollationKeyCache.For(collator).GetKey(text)` are the API
 forms. Where it deliberately is not: `Collator.Compare` — the streaming comparison of two short operands is cheaper
 than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
 
@@ -125,7 +125,7 @@ than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
   `LocaleState` initializes the default locale from the environment when the run unit is created; a host that wants
   another calls `LocaleManager.SetLocale("…")` before the program's entry point — the compiled `Main` needs no change.
 - **Compiler.** `cobol.exe` does not initialize the subsystem: compiling never collates. It reaches it only to
-  VALIDATE names at compile time — an `ORDER TABLE` literal through `CollationEngine.TryGetOrderingTable`
+  VALIDATE names at compile time — an `ORDER TABLE` literal through `LocaleCollationResolver.TryGetOrderingTable`
   (COBOL1662 when it cannot resolve; a locale tag with CLDR data now resolves) — and that loads on demand. The
   emitted `__COLLATE` carrier is `LocaleCollation.Current` for the bare `IS LOCALE` phrase.
 - **Hosts / tools.** `CollationEngine.*`, `LocaleManager.*`, `UnicodeNormalizer.*`, `GraphemeBreaker.*`,

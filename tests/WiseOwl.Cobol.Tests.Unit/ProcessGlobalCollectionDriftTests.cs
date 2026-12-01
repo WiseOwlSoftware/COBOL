@@ -25,7 +25,7 @@ public sealed class ProcessGlobalCollectionDriftTests
     private static readonly string[] SiteVariables = [CldrLocaleLoader.EnvDirectory, TailoringRules.EnvDirectory];
 
     /// <summary>The types that resolve a locale through the site directories (they read the two variables, directly or
-    /// through <c>CollationEngine.ForLocale</c>). A test source calling a member of one is a reader.</summary>
+    /// through <c>LocaleCollationResolver.ForLocale</c>). A test source calling a member of one is a reader.</summary>
     private static readonly string[] ResolverTypes =
     [
         "CldrLocaleLoader", "CldrTailoringBuilder", "TailoringRules", "LocaleManager", "CollationEngine",

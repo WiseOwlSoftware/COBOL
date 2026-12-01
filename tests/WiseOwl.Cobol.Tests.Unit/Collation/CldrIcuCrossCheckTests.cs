@@ -4,6 +4,7 @@ using System.Globalization;
 using WiseOwl.Cobol.Runtime.Collation;
 using Xunit;
 using Xunit.Abstractions;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -81,7 +82,7 @@ public sealed class CldrIcuCrossCheckTests(ITestOutputHelper output)
         CompareInfo icu;
         try { icu = CultureInfo.GetCultureInfo(culture).CompareInfo; }
         catch (CultureNotFoundException) { return; }
-        var ours = CollationEngine.ForLocale(tag);
+        var ours = LocaleCollationResolver.ForLocale(tag);
         var known = KnownReleaseDifferences.TryGetValue(tag, out var k) ? k : [];
         var disagreements = new List<string>();
         for (int i = 0; i < corpus.Length; i++)

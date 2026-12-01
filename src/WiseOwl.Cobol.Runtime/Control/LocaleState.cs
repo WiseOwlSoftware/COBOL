@@ -4,6 +4,7 @@ using System.Globalization;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -103,7 +104,7 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 /// identification as WRITTEN (the compiler's <c>LocaleSymbol.SameExternalIdentificationAs</c>, kb/Work PB1166) and
 /// never this normalization.
 /// Availability is a RUN-TIME property (§2023:8.1.5 — the ordering "is determined at runtime"): the compiler never
-/// resolves a tag; <see cref="IsAvailable"/> is the one rule, <see cref="CollationEngine.IsKnownLocale"/>.</para>
+/// resolves a tag; <see cref="IsAvailable"/> is the one rule, <see cref="LocaleCollationResolver.IsKnownLocale"/>.</para>
 /// </summary>
 public static class LocaleIdentification
 {
@@ -152,9 +153,9 @@ public static class LocaleIdentification
 
     /// <summary>Is the locale available in this operating environment (§2023:14.9.39.4 GR24 — "If the locale specified by
     /// locale-name-1 is not available, the EC-LOCALE-MISSING exception condition is set to exist")? The ONE rule
-    /// (<see cref="CollationEngine.IsKnownLocale"/>): the root; a locale with CLDR collation data of its own; a
+    /// (<see cref="LocaleCollationResolver.IsKnownLocale"/>): the root; a locale with CLDR collation data of its own; a
     /// site <c>.tailor</c>; a culture .NET recognizes. A <c>-u-</c> extension is allowed.</summary>
-    public static bool IsAvailable(string? tag) => CollationEngine.IsKnownLocale(Normalize(tag));
+    public static bool IsAvailable(string? tag) => LocaleCollationResolver.IsKnownLocale(Normalize(tag));
 }
 
 /// <summary>

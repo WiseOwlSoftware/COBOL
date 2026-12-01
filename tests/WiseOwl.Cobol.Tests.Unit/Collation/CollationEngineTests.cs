@@ -3,6 +3,7 @@
 using System.Globalization;
 using WiseOwl.Cobol.Runtime.Collation;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -68,7 +69,7 @@ public sealed class CollationEngineTests
     [Fact]
     public void Requested_LocaleTailoring_ChangesTheOrder()
     {
-        var es = CollationEngine.ForLocale("es-ES");
+        var es = LocaleCollationResolver.ForLocale("es-ES");
         Assert.True(es.Compare("\U000000F1", "n") > 0);              // ñ after n
         Assert.True(es.Compare("\U000000F1", "o") < 0);              // …and before o
         Assert.True(es.Compare("\U000000F1u", "nz") > 0);            // a LETTER, not n + tilde
@@ -209,21 +210,21 @@ public sealed class CollationEngineTests
 
     /// <summary>kb/Work PB2763: STANDARD-COMPARE's ordering table and level are resolved once, not per call. The same
     /// literal answers the same table instance, each (table, level) the same collator, the root table's level 4 is
-    /// <see cref="CollationEngine.Standard"/> itself, and <see cref="CollationEngine.ClearLocaleCache"/> forgets the
+    /// <see cref="CollationEngine.Standard"/> itself, and <see cref="LocaleCollationResolver.ClearLocaleCache"/> forgets the
     /// literal's resolution with the locales.</summary>
     [Fact]
     public void OrderingTableAndLevel_ResolveOncePerName()
     {
-        Assert.True(CollationEngine.TryGetOrderingTable("es", out var es1));
-        Assert.True(CollationEngine.TryGetOrderingTable("es", out var es2));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es", out var es1));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es", out var es2));
         Assert.Same(es1, es2);
-        Assert.False(CollationEngine.TryGetOrderingTable("NO-SUCH-TABLE", out var none));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("NO-SUCH-TABLE", out var none));
         Assert.Same(CollationTable.Root, none);
         Assert.Same(CollationEngine.OrderingAtLevel(es1, 2), CollationEngine.OrderingAtLevel(es2, 2));
         Assert.Same(CollationEngine.Standard, CollationEngine.OrderingAtLevel(CollationTable.Root, 4));
         Assert.Throws<ArgumentOutOfRangeException>(() => CollationEngine.OrderingAtLevel(CollationTable.Root, 5));
-        CollationEngine.ClearLocaleCache();
-        Assert.True(CollationEngine.TryGetOrderingTable("es", out var es3));
+        LocaleCollationResolver.ClearLocaleCache();
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es", out var es3));
         Assert.NotSame(es1, es3);   // re-resolved from the sources after the cache was cleared
     }
 

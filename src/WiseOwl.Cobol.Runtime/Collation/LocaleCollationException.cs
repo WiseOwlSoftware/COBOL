@@ -10,11 +10,11 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// <see cref="Cldr.CldrLocaleLoader"/> (parsing a CLDR file), <see cref="TailoringRules"/> (parsing a <c>.tailor</c>),
 /// <see cref="CollationTable.WithTailoring"/> (a stale <c>@version</c>) and <see cref="Cldr.CldrTailoringBuilder"/>
 /// (numbering). A problem with ONE rule of a CLDR collation is not a failure of the locale: the builder skips the rule
-/// and lists it in <see cref="ResolvedLocaleCollation.Unsupported"/>.
-/// <para>The consumers each turn it into their defined outcome, never a crash: <see cref="CollationEngine.ResolveLocale"/>
-/// records it as <see cref="ResolvedLocaleCollation.Failure"/> over the root order (the nearest available order);
-/// <see cref="CollationEngine.TryGetOrderingTable"/> answers false with its message (the compiler's COBOL1662
-/// warning, EC-ORDER-NOT-SUPPORTED at run time, §2023:15.85.4 RV2); <see cref="CollationEngine.IsKnownLocale"/> answers
+/// and lists it in <see cref="Locale.ResolvedLocaleCollation.Unsupported"/>.
+/// <para>The consumers each turn it into their defined outcome, never a crash: <see cref="Locale.LocaleCollationResolver.ResolveLocale"/>
+/// records it as <see cref="Locale.ResolvedLocaleCollation.Failure"/> over the root order (the nearest available order);
+/// <see cref="Locale.LocaleCollationResolver.TryGetOrderingTable"/> answers false with its message (the compiler's COBOL1662
+/// warning, EC-ORDER-NOT-SUPPORTED at run time, §2023:15.85.4 RV2); <see cref="Locale.LocaleCollationResolver.IsKnownLocale"/> answers
 /// false (the locale is not available in this operating environment); <see cref="Locale.LocaleManager.GetLocale"/>
 /// throws it to its host caller; and <see cref="CollationRuntime.Warmup"/> reports it as its Warning.</para>
 /// </summary>

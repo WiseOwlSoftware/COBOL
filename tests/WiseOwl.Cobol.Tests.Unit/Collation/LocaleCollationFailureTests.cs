@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// <c>.tailor</c>, a collation the builder cannot number — is ONE type, <see cref="LocaleCollationException"/>, naming
 /// its file; a problem with one RULE (a circular <c>[import]</c>, a <c>[before n]</c> with nothing before it) is listed
 /// in <see cref="ResolvedLocaleCollation.Unsupported"/> and the rest of the collation is built. And every consumer
-/// reaches its defined outcome instead of dying: <see cref="CollationEngine.ResolveLocale"/> records the failure over the
-/// root order, <see cref="CollationEngine.TryGetOrderingTable"/> answers false, <see cref="CollationEngine.IsKnownLocale"/>
+/// reaches its defined outcome instead of dying: <see cref="LocaleCollationResolver.ResolveLocale"/> records the failure over the
+/// root order, <see cref="LocaleCollationResolver.TryGetOrderingTable"/> answers false, <see cref="LocaleCollationResolver.IsKnownLocale"/>
 /// answers false, <see cref="CollationRuntime.Warmup"/> reports a Warning, and the compiler warns COBOL1662 naming the
 /// file. Before, a malformed site <c>hu.xml</c> crashed the COMPILE of a legal ORDER TABLE program (FormatException) and a
 /// stale <c>de.tailor</c> killed the first run unit at start-up under WISEOWL_COBOL_COLLATION_WARMUP (InvalidOperationException).
@@ -38,15 +38,15 @@ public sealed class LocaleCollationFailureTests
         using var site = new SiteDirectory(CldrLocaleLoader.EnvDirectory);
         string file = site.Write("qaa.xml", Ldml("qaa", "[suppressContractions [^a]]"));
 
-        var resolved = CollationEngine.ResolveLocale("qaa");
+        var resolved = LocaleCollationResolver.ResolveLocale("qaa");
         Assert.NotNull(resolved.Failure);
         Assert.Equal(file, resolved.Failure!.DataSource);
         Assert.Contains("negated UnicodeSets", resolved.Failure.Reason);
         Assert.Same(CollationTable.Root, resolved.Table);                   // the nearest available order
         Assert.Contains(resolved.Failure.Message, resolved.Unsupported);
-        Assert.False(CollationEngine.TryGetOrderingTable("qaa", out var table));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("qaa", out var table));
         Assert.Same(CollationTable.Root, table);
-        Assert.False(CollationEngine.IsKnownLocale("qaa"));                 // not available in this environment
+        Assert.False(LocaleCollationResolver.IsKnownLocale("qaa"));                 // not available in this environment
         Assert.Equal(file, Assert.Throws<LocaleCollationException>(() => LocaleManager.GetLocale("qaa")).DataSource);
         Assert.False(LocaleManager.TryGetLocale("qaa", out _));
     }
@@ -57,12 +57,12 @@ public sealed class LocaleCollationFailureTests
         using var site = new SiteDirectory(CldrLocaleLoader.EnvDirectory);
         string file = site.Write("qaa.xml", "<ldml>\n<collations>\n<collation type=\"standard\">\n</ldml>\n");
 
-        var failure = CollationEngine.ResolveLocale("qaa").Failure;
+        var failure = LocaleCollationResolver.ResolveLocale("qaa").Failure;
         Assert.NotNull(failure);
         Assert.Equal(file, failure!.DataSource);
         Assert.NotNull(failure.Line);
         Assert.IsType<System.Xml.XmlException>(failure.InnerException);
-        Assert.False(CollationEngine.TryGetOrderingTable("qaa", out _));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("qaa", out _));
     }
 
     [Fact]
@@ -71,11 +71,11 @@ public sealed class LocaleCollationFailureTests
         using var site = new SiteDirectory(TailoringRules.EnvDirectory);
         string file = site.Write("qab.tailor", "@version 16.0.0\n");
 
-        var failure = CollationEngine.ResolveLocale("qab").Failure;
+        var failure = LocaleCollationResolver.ResolveLocale("qab").Failure;
         Assert.NotNull(failure);
         Assert.Equal(file, failure!.DataSource);
         Assert.Contains("UCA 16.0.0", failure.Reason);
-        Assert.False(CollationEngine.TryGetOrderingTable("qab", out _));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("qab", out _));
         Assert.Throws<LocaleCollationException>(() => CollationTable.Root.WithTailoring(TailoringRules.Load(file)));
 
         var status = CollationRuntime.Warmup("qab");                         // used to throw InvalidOperationException
@@ -89,8 +89,8 @@ public sealed class LocaleCollationFailureTests
         using var site = new SiteDirectory(TailoringRules.EnvDirectory);
         string file = site.Write("qad.tailor", "@locale qad\nU+00F1 [25718 0020 0002\n");
 
-        Assert.False(CollationEngine.IsKnownLocale("qad"));
-        var failure = CollationEngine.ResolveLocale("qad").Failure;
+        Assert.False(LocaleCollationResolver.IsKnownLocale("qad"));
+        var failure = LocaleCollationResolver.ResolveLocale("qad").Failure;
         Assert.NotNull(failure);
         Assert.Equal(file, failure!.DataSource);
         Assert.Equal(2, failure.Line);
@@ -109,9 +109,9 @@ public sealed class LocaleCollationFailureTests
         using var site = new SiteDirectory(TailoringRules.EnvDirectory);
         site.Write("qac.tailor", "@version 16.0.0\n");
 
-        Assert.NotNull(CollationEngine.ResolveLocale("qac").Failure);
-        Assert.False(CollationEngine.IsKnownLocale("qac"));
-        Assert.False(CollationEngine.TryGetOrderingTable("qac", out _));
+        Assert.NotNull(LocaleCollationResolver.ResolveLocale("qac").Failure);
+        Assert.False(LocaleCollationResolver.IsKnownLocale("qac"));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("qac", out _));
         Assert.False(LocaleManager.TryGetLocale("qac", out _));
     }
 
@@ -121,11 +121,11 @@ public sealed class LocaleCollationFailureTests
         using var site = new SiteDirectory(CldrLocaleLoader.EnvDirectory);
         site.Write("qac.xml", Ldml("qac", "&a<z [import qac-u-co-standard]"));
 
-        var resolved = CollationEngine.ResolveLocale("qac");
+        var resolved = LocaleCollationResolver.ResolveLocale("qac");
         Assert.Null(resolved.Failure);
         Assert.Contains(resolved.Unsupported, u => u.Contains("circular [import]") && u.Contains("nothing imported"));
         Assert.True(resolved.Collator.Compare("z", "b") < 0);                // the rest of the collation is built: &a<z
-        Assert.True(CollationEngine.TryGetOrderingTable("qac", out _));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("qac", out _));
     }
 
     [Fact]
@@ -224,7 +224,7 @@ public sealed class LocaleCollationFailureTests
             _saved = Environment.GetEnvironmentVariable(variable);
             Path = ScratchDirectory.Create("wiseowl-cobol-pb2773-");
             Environment.SetEnvironmentVariable(variable, Path);
-            CollationEngine.ClearLocaleCache();
+            LocaleCollationResolver.ClearLocaleCache();
         }
 
         public string Path { get; }
@@ -233,14 +233,14 @@ public sealed class LocaleCollationFailureTests
         {
             string file = System.IO.Path.Combine(Path, name);
             File.WriteAllText(file, content);
-            CollationEngine.ClearLocaleCache();
+            LocaleCollationResolver.ClearLocaleCache();
             return file;
         }
 
         public void Dispose()
         {
             Environment.SetEnvironmentVariable(_variable, _saved);
-            CollationEngine.ClearLocaleCache();
+            LocaleCollationResolver.ClearLocaleCache();
             ScratchDirectory.Remove(Path);
         }
     }
