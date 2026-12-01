@@ -1,4 +1,4 @@
-## PB1754 wave 20262246 group E: eight R2 restructurings (intake memo, wide bodies, alphabet record, zoned layout, locale resolver, culture rule, domain citation, implementor variables), PB3235 retired
+## Entry 4235 — 2026-12-01 09:04 PST — PB1754 wave 20262246 group E: eight R2 restructurings (intake memo, wide bodies, alphabet record, zoned layout, locale resolver, culture rule, domain citation, implementor variables), PB3235 retired
 
 Eight behavior-neutral R2 findings of the architecture review (cluster PB1754), one group, one branch; PB6267 is split to a
 successor and PB3235 was already fixed. Every mechanism was re-probed on the branch's own tree before it was changed.
@@ -53,3 +53,4 @@ number; `IntrinsicCitations.DomainRule` composes the paragraph from `Paragraph19
 (the seven notes through PB6268), re-run at the final head as the report records; targeted Unit filters green (collation/locale
 553, alphabet/collating 872, numeric/zoned 1717, intrinsic 937); RepoDrift 270 green after the ratchet and the witness batches;
 self-tests of the three changed scripts green; semgrep verify PASS.
+
