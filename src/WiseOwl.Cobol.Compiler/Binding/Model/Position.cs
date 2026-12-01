@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// result.</para>
 /// </summary>
 [OperandModel]
-public abstract record Position
+public closed record Position
 {
     /// <summary>The value when this position is a single integer constant within the host's <c>int</c> — the
     /// structural "is it a literal" question a static reader asks (a slice's extent, a conformance proof); null for
