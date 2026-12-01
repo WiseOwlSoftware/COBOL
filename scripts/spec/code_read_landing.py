@@ -27,6 +27,11 @@ ONE REVISION FOR BOTH (kb/Work PB6056 branch review R1-2). The store, the rows a
 read as committed at `--rev`, the same revision `moved_by` resolves the locations in, never from a working tree: an
 uncommitted edit of the store cannot change the verdict.
 
+A PURE MOVE NEEDS NO RE-READ (kb/Work PB6614). A member that moved with its text unchanged is kept by `code_reads.py resite`, which
+re-points the read's entry and records it (`resited`); the check judges the head's records, whose entries then resolve, and verifies every
+stored re-site against the read's pin and the head (`code_reads.resited_wrong`). The refusal says which rows are pure moves (one member of
+the files the change touched has the text the read saw) and which are owed the re-read.
+
 THE SECOND WAY, A CHANGED RULE TEXT (kb/Work PB6090). A read covers its row only while the row's `rule-digest` is the one the
 read recorded (`code_read_store.outcome`: otherwise `stale`, owed a read). A change that corrects a rule's catalog text changes
 the digest, so the stored read goes stale and `edition_status.py` gains a code-read term, again with every check green (PR #1953
@@ -63,8 +68,10 @@ Records = dict[str, dict[str, Any]]
 Reads = Callable[[pathlib.Path, str], Iterable[tuple[code_reads.Context, Records]]]
 #: (year, the repository root, the revision) -> the edition's context as committed at the revision; a self-test plants one.
 ContextAt = Callable[[int, pathlib.Path, str], code_reads.Context]
-#: What a refusal reports per edition: the rows whose read's code moved, and the rows whose read's rule text changed.
-Found = tuple[list[code_reads.ReRead], list[tuple[str, str, str]]]
+#: What a refusal reports per edition: the rows whose read's code moved, the rows whose read's rule text changed, what a
+#: re-site would do for each moved row's entries (kb/Work PB6614), and each stored re-site that does not hold at the head.
+Found = tuple[list[code_reads.ReRead], list[tuple[str, str, str]], dict[str, list[code_reads.SiteOption]],
+              list[tuple[str, str]]]
 
 
 class NotRun(Exception):
@@ -92,21 +99,42 @@ def stored_reads(root: pathlib.Path, rev: str, schema: inventory_schema.Schema |
             yield context(ed.year, root, rev), records
 
 
-def refusal(year: int, rows: list[code_reads.ReRead], staled: list[tuple[str, str, str]]) -> list[str]:
-    """The refusal's lines for one edition: each row whose code moved, each whose rule text changed, and the remedy."""
+def refusal(year: int, rows: list[code_reads.ReRead], staled: list[tuple[str, str, str]],
+            options: dict[str, list[code_reads.SiteOption]] | None = None,
+            broken: list[tuple[str, str]] | None = None) -> list[str]:
+    """The refusal's lines for one edition: each row whose code moved (the pure moves, which a re-site keeps, apart from the
+    rest), each whose rule text changed, each stored re-site that does not hold, and the remedy."""
+    options = options or {}
     out = []
     if rows:
         out.append(f"⛔ {TOOL}: this change moves the code {len(rows)} stored code read(s) of edition {year} name, so each "
                    "would be owed a re-read once landed (edition_status.py counts it), whatever the edition's status on main:")
         out += [f"    {r.rule_id}: " + "; ".join(r.moved) for r in rows]
+        pure = [r.rule_id for r in rows if options.get(r.rule_id) and all(o.to for o in options[r.rule_id])]
+        if pure:
+            out.append(f"  RE-SITE, no re-read ({len(pure)} row(s): every moved entry is one member whose text is unchanged, "
+                       "kb/Work PB6614):")
+            out += [f"    {rid}: " + "; ".join(f"{o.entry} -> {o.to}" for o in options[rid]) for rid in pure]
+            out.append("    run per row `python scripts/spec/code_reads.py resite --edition "
+                       f"{year} RULE-ID` (it checks the text at the read's pin against the new site) and commit the store")
+        rest = [r.rule_id for r in rows if r.rule_id not in pure]
+        if rest:
+            out.append(f"  RE-READ ({len(rest)} row(s): a member whose text changed, that left no unique member of that text, "
+                       "or that is no C# member):")
+            out += [f"    {rid}: " + "; ".join(f"{o.entry}: {o.why}" for o in options.get(rid, []) if o.to is None) for rid in rest]
+    if broken:
+        out.append(f"⛔ {TOOL}: {len(broken)} stored re-site(s) of edition {year} do not hold at the head (the member's text there is "
+                   "not the text the read saw): re-site them again or re-read the rows:")
+        out += [f"    {rid}: {why}" for rid, why in broken]
     if staled:
         out.append(f"⛔ {TOOL}: this change changes the rule text {len(staled)} stored code read(s) of edition {year} cover, "
                    "so each read goes stale and is owed a read once landed (edition_status.py counts it), whatever the "
                    "edition's status on main:")
         out += [f"    {rid}: the read covers rule-digest {was}, the row's text now digests to {now}" for rid, was, now in staled]
-    out.append(f"  REMEDY: re-read those rows on this branch (`python scripts/spec/code_reads.py plan --edition {year}` lists "
-               "them; a reader and a refuter read the code against the rule text now, then `code_reads.py import --replace`), "
-               "and re-gate; a branch that carries the re-read passes (kb/Work PB6056, PB6090).")
+    out.append(f"  REMEDY: a pure move is re-sited (above); every other row is re-read on this branch (`python "
+               f"scripts/spec/code_reads.py plan --edition {year}` lists them; a reader and a refuter read the code against the "
+               "rule text now, then `code_reads.py import --replace`), and the branch is re-gated; a branch that carries the "
+               "re-site or the re-read passes (kb/Work PB6056, PB6090, PB6614).")
     return out
 
 
@@ -120,13 +148,22 @@ def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = 
             if not pins.is_commit(ref):
                 raise NotRun(f"{ref} is no commit of the repository at {root}")
         head, before = pins.at(rev), pins.at(base)
+        files = None
         for ctx, records in reads(root, rev):
             moved = code_reads.moved_by(ctx, records, head, before)
             staled = code_reads.staled_by(ctx, context(ctx.ed.year, root, base), records)
-            if moved or staled:
-                found[ctx.ed.year] = (moved, staled)
-    for year, (moved, staled) in found.items():
-        for line in refusal(year, moved, staled):
+            broken = code_reads.resited_wrong(ctx, records, head)
+            options: dict[str, list[code_reads.SiteOption]] = {}
+            if moved:
+                files = code_reads.changed_paths(root, base, rev) if files is None else files
+                for r in moved:
+                    record = records[r.rule_id]
+                    moving = [e for e, _, _ in code_reads.moved_entries(ctx, record, head, before)]
+                    options[r.rule_id] = code_reads.resite_options(ctx, record, moving, head, pins.at(record["read"]["pin"]), files)
+            if moved or staled or broken:
+                found[ctx.ed.year] = (moved, staled, options, broken)
+    for year, (moved, staled, options, broken) in found.items():
+        for line in refusal(year, moved, staled, options, broken):
             say(line)
     if not found:
         say(f"{TOOL}: no stored code read names code this change moves or rule text this change changes")
