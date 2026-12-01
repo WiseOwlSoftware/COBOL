@@ -109,7 +109,7 @@ internal sealed record ConfigurationFacts(
     OptionsModel Options,
     ClassificationSpec? Classification,
     AlphabetDef? Collating,
-    NationalAlphabetDef? NationalCollating,
+    AlphabetDef? NationalCollating,
     bool DecimalPointIsComma,
     IReadOnlyList<string> ProgramSpecifierNames);
 
