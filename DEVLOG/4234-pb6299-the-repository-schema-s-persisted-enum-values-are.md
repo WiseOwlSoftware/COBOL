@@ -1,4 +1,4 @@
-## PB6299: the repository schema's persisted enum values are pinned under the schema version
+## Entry 4234 — 2026-12-01 09:03 PST — PB6299: the repository schema's persisted enum values are pinned under the schema version
 
 **Mechanism.** The repository schema persists enum members as `int`s in custom-attribute arguments
 (DESIGN-external-repository §6.2 "Encoding" rule 1), so a value that moves reads an old module as another fact. The
@@ -25,3 +25,4 @@ RepositoryUsage.Double = 5] ...". Reverted after the probe.
 
 **Self-review.** One rule, one home: the pin is the only guard of the values; the source-regex check stays as the
 authoring convention design §17.2 names. No production code changed; no behaviour changed.
+
