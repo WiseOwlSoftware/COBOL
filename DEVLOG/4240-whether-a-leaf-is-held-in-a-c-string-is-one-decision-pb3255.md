@@ -1,4 +1,4 @@
-## Whether a leaf is held in a C# string is one decision (PB3255)
+## Entry 4240 — 2026-12-01 09:41 PST — Whether a leaf is held in a C# string is one decision (PB3255)
 
 **The mechanism.** The fact "this elementary item is held in a C# `string`" had one producer, `PicInfo.ClrType`, and its
 category list (alphanumeric, numeric-edited, national, boolean) was hand-copied, with the `StoreAsImage` arm where
@@ -46,3 +46,4 @@ the fix, the predecessor's targeted filter had not matched the Architecture swee
 `Passed! - Failed: 0, Passed: 1450` (AnalyzedProfile|StrongType|TypeIdentity|StringCarrier|StorageForm|Listing|BackendContract|HostSurface|SameEssential),
 and `Passed: 121` (DescriptionCopyCompleteness|Architecture|PicInfo|DataItem). The branch also carries the PB6325 train
 (worktree-wf_769de4ce-022-3, merged unchanged).
+
