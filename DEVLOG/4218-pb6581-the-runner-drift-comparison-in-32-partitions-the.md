@@ -1,4 +1,4 @@
-## PB6581: the runner-drift comparison in 32 partitions, the merge group's next critical path
+## Entry 4218 — 2026-12-01 01:21 PST — PB6581: the runner-drift comparison in 32 partitions, the merge group's next critical path
 
 **What the re-probe showed.** The first PB6581 landing (DEVLOG 4212) is on main and did its job: the five `audits` legs
 ran 1.5-6.1 min in the four merge groups after it, and a docs-only merge group took 7.1 min (run 46597412824). A merge
@@ -24,3 +24,4 @@ class floors a shard.
 
 **Still open.** The Done (five merge groups under 12 min) is measured after this lands. Both train merge groups after the
 first landing ran every Windows shard (18-24 min), which the landing path decides (kb/Work PB6580), not this change.
+
