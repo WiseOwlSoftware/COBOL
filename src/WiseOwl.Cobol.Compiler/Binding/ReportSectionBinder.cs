@@ -726,7 +726,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         var open = new List<(int Level, string Name, int? MemberLevel)>();
         foreach (var ge in run)
         {
-            if (!int.TryParse(ge.levelNumber().GetText(), out int level) || level is < 1 or > 49) continue;
+            if (ge.levelNumber().Value() is not { } level || level is < 1 or > 49) continue;
             while (open.Count > 0 && open[^1].Level >= level) open.RemoveAt(open.Count - 1);
             string name = ge.dataName().NameOrNull() ?? "FILLER";
             if (open.Count > 0)
@@ -763,7 +763,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         var counters = _d.Symbols.Reports.VaryingCountersOf(model);
         foreach (var ge in entries)
         {
-            int.TryParse(ge.levelNumber().GetText(), out int level);
+            int level = ge.levelNumber().Value() ?? 0;
             counters.BeginEntry(level);
             var specs = ge.reportGroupBody().reportGroupClause().Select(c => c.reportVaryingClause()).OfType<Core.ReportVaryingClauseContext>()
                 .SelectMany(vc => vc.reportVaryingSpec()).ToList();
@@ -884,7 +884,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             Edition.Edition.Cite(rule1985, $"§2023:13.18.37.3 {rule2023}");
         foreach (var ge in entries)
         {
-            if (int.TryParse(ge.levelNumber().GetText(), out int level) && level == 1) continue;
+            int level = ge.levelNumber().Value() ?? 0;
+            if (level == 1) continue;
             foreach (var c in ge.reportGroupBody().reportGroupClause())
                 if (c.reportNextGroupClause() is { } misplaced)
                 {
@@ -1430,7 +1431,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         bool firstLineClause = true, orPageHeading = false;
         foreach (var ge in entries)
         {
-            if (int.TryParse(ge.levelNumber().GetText(), out int level) && level == 1)
+            if (ge.levelNumber().Value() is { } level && level == 1)
             {
                 kind = WrittenGroupKind(ge);
                 orPageHeading = kind == ReportGroupKindModel.ControlHeading && WrittenGroupType(ge)?.OR() is not null;
@@ -1536,10 +1537,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         for (int i = 0; i < entries.Length; i++)
         {
             if (!entries[i].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) continue;
-            if (!int.TryParse(entries[i].levelNumber().GetText(), out int level)) continue;
+            if (entries[i].levelNumber().Value() is not { } level) continue;
             for (int k = i + 1; k < entries.Length; k++)
             {
-                if (!int.TryParse(entries[k].levelNumber().GetText(), out int sub) || sub <= level) break;
+                if (entries[k].levelNumber().Value() is not { } sub || sub <= level) break;
                 if (!entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) continue;
                 using var _ = Edition.At(entries[k]);
                 Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.Name}': an entry that contains a LINE "
@@ -1586,7 +1587,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         for (int i = 0; i < entries.Length; i++)
         {
             var ge = entries[i];
-            int.TryParse(ge.levelNumber().GetText(), out int level);
+            int level = ge.levelNumber().Value() ?? 0;
             if (level == 1) groupKind = WrittenGroupKind(ge);
             bool elementary = !IsReportGroupEntry(entries, i);
             bool column = false, source = false, value = false, sum = false, picture = false, groupIndicate = false,
@@ -1816,7 +1817,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             // that parent; a format 3 entry is elementary (SR4 d), so a parent below level 01 is a format 2 entry.
             for (int j = self - 1; j >= 0; j--)
             {
-                if (!int.TryParse(entries[j].levelNumber().GetText(), out int parentLevel)) break;
+                if (entries[j].levelNumber().Value() is not { } parentLevel) break;
                 if (parentLevel >= level) continue;
                 if (parentLevel != 1)
                     Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a format 2 entry immediately "
@@ -1829,7 +1830,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             int childBound = int.MaxValue;
             for (int j = self + 1; j < entries.Length && !formatThreeChild; j++)
             {
-                if (!int.TryParse(entries[j].levelNumber().GetText(), out int childLevel) || childLevel <= level) break;
+                if (entries[j].levelNumber().Value() is not { } childLevel || childLevel <= level) break;
                 if (childLevel > childBound) continue;   // subordinate to an earlier child, so not an immediate one
                 childBound = childLevel;
                 formatThreeChild = entries[j].reportGroupBody().reportGroupClause().Any(c => c.pictureClause() is not null);
@@ -1853,7 +1854,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             bool printableBelow = false;
             for (int j = self + 1; j < entries.Length && !printableBelow; j++)
             {
-                if (!int.TryParse(entries[j].levelNumber().GetText(), out int below) || below <= level) break;
+                if (entries[j].levelNumber().Value() is not { } below || below <= level) break;
                 printableBelow = entries[j].reportGroupBody().reportGroupClause().Any(c => c.reportColumnClause() is not null);
             }
             if (!printableBelow)
@@ -1973,7 +1974,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         for (int i = start; i < end; i++)
         {
             var ge = entries[i];
-            int.TryParse(ge.levelNumber().GetText(), out int entryLevel);
+            int entryLevel = ge.levelNumber().Value() ?? 0;
             // ⛔ §2023:13.18.63.3 SR30 — "Condition-name and content-validation formats shall not be specified in
             // the report section" — NEEDS NO SCREEN OF ITS OWN HERE, and this comment is why (kb/Work PB558).
             // Both formats it names are level-88 formats: §2023:13.18.63.3 SR33, "Formats 3 and 5 may be specified
@@ -1992,7 +1993,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             // The entry's SUBTREE: itself plus every following entry of a higher level number (§2023:13.15 — the
             // level-number hierarchy). It is what a repeating entry replays.
             int subtreeEnd = i + 1;
-            while (subtreeEnd < end && int.TryParse(entries[subtreeEnd].levelNumber().GetText(), out int lv)
+            while (subtreeEnd < end && entries[subtreeEnd].levelNumber().Value() is { } lv
                    && lv > entryLevel) subtreeEnd++;
 
             // The entry's VARYING counters (§2023:13.18.64.1): made ONCE for this entry within the enclosing occurrence being
@@ -2140,7 +2141,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         using var _ = Edition.At(ge);
         string name = ge.dataName().NameOrNull() ?? "FILLER";
         string where = $"RD '{model.Name}' entry '{name}'";
-        int.TryParse(ge.levelNumber().GetText(), out int level);
+        int level = ge.levelNumber().Value() ?? 0;
 
         // The report-writer format has NO DYNAMIC, KEY or INDEXED BY phrase (§2023:13.18.38.2 Format 3, verified
         // against the printed general-format diagram); §2023:13.18.38.3 SR3/SR7/SR8 place those in Formats 1, 2 and 4.
@@ -2192,7 +2193,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         // SR27 — "A report group description entry that contains an OCCURS clause with a DEPENDING phrase may be
         // followed within that report group only by report group description entries that are subordinate to it."
         if (depending is not null && subtreeEnd < entries.Length
-            && int.TryParse(entries[subtreeEnd].levelNumber().GetText(), out int nextLevel) && nextLevel > 1)
+            && entries[subtreeEnd].levelNumber().Value() is { } nextLevel && nextLevel > 1)
         {
             Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: an entry with an OCCURS … DEPENDING clause may be "
                 + "followed within that report group only by entries subordinate to it (ISO §2023:13.18.38.3 SR27)");
@@ -2357,7 +2358,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         {
             var ge = at.Entry;
             using var _ = Edition.At(ge);
-            int.TryParse(ge.levelNumber().GetText(), out int level);
+            int level = ge.levelNumber().Value() ?? 0;
             string? entryName = ge.dataName().NameOrNull();
             // ⛔ A level-01 entry that repeats (the multiple LINE clause, the only vehicle a level-01 entry may carry:
             // §2023:13.18.38.3 SR1a refuses its OCCURS) is still ONE report group — one name, one TYPE, one set of lines
@@ -2972,19 +2973,19 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// ELEMENTARY. The ONE reader of that fact for the flat screens (<see cref="ScreenReportEntryClausePresence"/>,
     /// <see cref="DataBinder.ScreenReportSignClauses"/>), over one run of the flat entry array.</summary>
     internal static bool IsReportGroupEntry(Core.ReportGroupEntryContext[] entries, int self) =>
-        int.TryParse(entries[self].levelNumber().GetText(), out int level)
+        entries[self].levelNumber().Value() is { } level
         && self + 1 < entries.Length
-        && int.TryParse(entries[self + 1].levelNumber().GetText(), out int next) && next > level;
+        && entries[self + 1].levelNumber().Value() is { } next && next > level;
 
     /// <summary>True when <paramref name="self"/> "is subordinate to an entry with a LINE clause" — the
     /// qualifier ISO §2023:13.18.38.3 SR25 (the "is subordinate to an entry with a LINE clause" leg) and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. An ANCESTOR is a
     /// preceding entry with a strictly lower level-number, taken innermost-first (the §2023:13.15 level hierarchy).</summary>
     private static bool SubordinateToLineClause(Core.ReportGroupEntryContext[] entries, int self)
     {
-        if (!int.TryParse(entries[self].levelNumber().GetText(), out int level)) return false;
+        if (entries[self].levelNumber().Value() is not { } level) return false;
         for (int k = self - 1; k >= 0; k--)
         {
-            if (!int.TryParse(entries[k].levelNumber().GetText(), out int lv) || lv >= level) continue;
+            if (entries[k].levelNumber().Value() is not { } lv || lv >= level) continue;
             level = lv;
             if (entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) return true;
             if (lv == 1) break;

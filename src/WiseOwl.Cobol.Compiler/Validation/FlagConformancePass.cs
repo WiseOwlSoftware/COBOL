@@ -634,7 +634,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     }
 
     private static int Level(CobolParserCore.DataDescriptionEntryContext ctx)
-        => int.TryParse(ctx.levelNumber()?.GetText(), out int n) ? n : 0;
+        => ctx.levelNumber().Value() ?? 0;
 
     /// <summary>Whether the entry is a GROUP item — the immediately-following sibling entry is a real subordinate
     /// data item (level 2–49, deeper than this entry). A following 66/88 entry is NOT a subordinate.</summary>

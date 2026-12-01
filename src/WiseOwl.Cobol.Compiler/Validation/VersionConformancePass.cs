@@ -1593,7 +1593,7 @@ internal sealed class VersionConformancePass
                 _level01External.Clear();
                 _inExternalRecord = false;
             }
-            if (LevelOf(ctx) is int level and (1 or 77))
+            if (ctx.levelNumber().Value() is int level and (1 or 77))
             {
                 _inExternalRecord = HasClause(ctx, c => c.externalClause() is not null)
                     || (level == 1
@@ -1614,10 +1614,6 @@ internal sealed class VersionConformancePass
                 if (a is CobolParserCore.DataDescriptionEntryContext e) return e;
             return null;
         }
-
-        private static int? LevelOf(CobolParserCore.DataDescriptionEntryContext e) =>
-            int.TryParse(e.levelNumber()?.GetText(), System.Globalization.NumberStyles.None,
-                System.Globalization.CultureInfo.InvariantCulture, out int level) ? level : null;
 
         /// <summary>The one sibling scan over an entry's <c>dataDescriptionClauses</c> list.</summary>
         private static bool HasClause(CobolParserCore.DataDescriptionEntryContext e, Func<CobolParserCore.DataDescriptionClauseContext, bool> test) =>
@@ -1925,7 +1921,7 @@ internal sealed class VersionConformancePass
         {
             for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                 if (a is CobolParserCore.DataDescriptionEntryContext e)
-                    return e.levelNumber()?.GetText() is not ("66" or "88");
+                    return e.levelNumber().Value() is not (66 or 88);   // the value, as the binder reads it: `088` is a condition-name to both (kb/Work PB6392)
             return false;   // no dataDescriptionEntry ancestor — a report-group / screen-section clause the binder never gated
         }
 

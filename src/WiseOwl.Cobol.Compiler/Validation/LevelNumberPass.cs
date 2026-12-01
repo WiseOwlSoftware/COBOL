@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Compiler.Binding;               // EditionContext
 using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
@@ -318,7 +319,9 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             // A level-number too large to be an int (a twelve-digit literal parses as INTEGERLIT and used to
             // become a silent `lvl = 0` in DataBinder) is out of range for every arm by definition, so the
             // unparseable case takes the same diagnostic rather than a second mechanism.
-            bool known = int.TryParse(text, out int level);
+            int? value = ctx.Value();   // the ONE reader (kb/Work PB6392): null for a digit run beyond an int
+            bool known = value is not null;
+            int level = value ?? 0;
             var arm = LevelNumberRules.For(armKind);
             // ⛔ THE SPELLING IS PART OF THE RULE (kb/Work PB1246). §2023:8.3.2.2.13: "A level-number, expressed as a
             // one-digit or two-digit number" — and §2023:13.18.33.3 SR3 grants exactly one leading-zero form, "A
