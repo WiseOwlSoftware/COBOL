@@ -3,7 +3,7 @@
 The Target was built as commit f4d12b1b5e1f28e8ad1424801f405fc662878806 on branch `worktree-wf_31376f43-8da-2`. That commit adds
 `Binding/OperandClass.cs`, moves into it the class law from `IntrinsicArgumentRules` and the category and integer readers
 from `IntrinsicResultType`, and re-points every caller (72 files). It also re-points three drift tests, renames the
-tolerated edge pairs to the moved type, re-sites 28 inventory rows and amends the §8.3 design row. The build was 0/0, and
+tolerated edge pairs to the moved type, re-sites 28 inventory rows and amends the DESIGN-architecture-review §8.3 design row. The build was 0/0, and
 RepoDrift 271/271, Unit 31563/31563 and the conformance subset 2557/2557 all passed. `compare_oracle.py` on that head printed
 `9 of 24071 cases differ`, and all 9 were the wave's ADDED goldens.
 
