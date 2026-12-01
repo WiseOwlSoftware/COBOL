@@ -363,7 +363,7 @@ WiseOwl.Cobol.Runtime.Collation.Cache.CacheEntry.LastAccess.get -> long
 WiseOwl.Cobol.Runtime.Collation.Cache.CacheEntry.Text.get -> string!
 WiseOwl.Cobol.Runtime.Collation.Cache.CacheEvictionStrategy
 WiseOwl.Cobol.Runtime.Collation.Cache.CacheEvictionStrategy.LeastRecentlyUsed = 0 -> WiseOwl.Cobol.Runtime.Collation.Cache.CacheEvictionStrategy
-WiseOwl.Cobol.Runtime.Collation.Cache.CacheEvictionStrategy.SizeBased = 1 -> WiseOwl.Cobol.Runtime.Collation.Cache.CacheEvictionStrategy
+WiseOwl.Cobol.Runtime.Collation.Cache.CacheEvictionStrategy.FirstInFirstOut = 1 -> WiseOwl.Cobol.Runtime.Collation.Cache.CacheEvictionStrategy
 WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache
 WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache.Clear() -> void
 WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache.CollationKeyCache(WiseOwl.Cobol.Runtime.Collation.Collator! collator, WiseOwl.Cobol.Runtime.Collation.Cache.CacheConfig? config = null) -> void
@@ -2122,14 +2122,14 @@ const WiseOwl.Cobol.Runtime.CobolVarGroup.LayoutFixed = 0 -> int
 const WiseOwl.Cobol.Runtime.CobolVarGroup.LayoutOdoTable = 2 -> int
 const WiseOwl.Cobol.Runtime.CobolVarGroup.LayoutTable = 1 -> int
 const WiseOwl.Cobol.Runtime.CobolWide.MaxDigits = 77 -> int
-const WiseOwl.Cobol.Runtime.Collation.Cache.CacheConfig.EvictionVariable = "COBOL_COLLATION_CACHE_EVICTION" -> string!
-const WiseOwl.Cobol.Runtime.Collation.Cache.CacheConfig.SizeVariable = "COBOL_COLLATION_CACHE" -> string!
-const WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.EnvDirectory = "COBOL_CLDR_DIR" -> string!
+const WiseOwl.Cobol.Runtime.Collation.Cache.CacheConfig.EvictionVariable = "WISEOWL_COBOL_COLLATION_CACHE_EVICTION" -> string!
+const WiseOwl.Cobol.Runtime.Collation.Cache.CacheConfig.SizeVariable = "WISEOWL_COBOL_COLLATION_CACHE" -> string!
+const WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.EnvDirectory = "WISEOWL_COBOL_CLDR_DIR" -> string!
 const WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.PackResourceName = "Collation/CLDR/Data/cldr-collation.zip" -> string!
 const WiseOwl.Cobol.Runtime.Collation.CollationEngine.DefaultOrderingTableName = "ISO 14651_2020_TABLE1" -> string!
-const WiseOwl.Cobol.Runtime.CollationRuntime.WarmupVariable = "COBOL_COLLATION_WARMUP" -> string!
+const WiseOwl.Cobol.Runtime.CollationRuntime.WarmupVariable = "WISEOWL_COBOL_COLLATION_WARMUP" -> string!
 const WiseOwl.Cobol.Runtime.Collation.CollationTable.RootResourceName = "Collation/Data/root-collation.bin" -> string!
-const WiseOwl.Cobol.Runtime.Collation.TailoringRules.EnvDirectory = "COBOL_COLLATION_DIR" -> string!
+const WiseOwl.Cobol.Runtime.Collation.TailoringRules.EnvDirectory = "WISEOWL_COBOL_COLLATION_DIR" -> string!
 const WiseOwl.Cobol.Runtime.DebugItem.ContentsWidth = 30 -> int
 const WiseOwl.Cobol.Runtime.DebugItem.GroupWidth = 86 -> int
 const WiseOwl.Cobol.Runtime.DebugItem.LineWidth = 6 -> int
@@ -2197,8 +2197,8 @@ const WiseOwl.Cobol.Runtime.IO.RelativeConnector.HighestRelativeRecordNumber = 2
 const WiseOwl.Cobol.Runtime.IO.SystemClock.PinVariable = "WISEOWL_COBOL_CLOCK" -> string!
 const WiseOwl.Cobol.Runtime.IO.Table14.UnitStructuredOnly = WiseOwl.Cobol.Runtime.IO.CloseSymbol.PreviousUnits | WiseOwl.Cobol.Runtime.IO.CloseSymbol.NoRewindCurrentReel | WiseOwl.Cobol.Runtime.IO.CloseSymbol.UnitRemoval | WiseOwl.Cobol.Runtime.IO.CloseSymbol.Rewind -> WiseOwl.Cobol.Runtime.IO.CloseSymbol
 const WiseOwl.Cobol.Runtime.LiteralPhraseCollation.Repertoire = 65536 -> int
-const WiseOwl.Cobol.Runtime.LocaleState.SystemDefaultVariable = "COBOL_SYSTEM_LOCALE" -> string!
-const WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable = "COBOL_USER_LOCALE" -> string!
+const WiseOwl.Cobol.Runtime.LocaleState.SystemDefaultVariable = "WISEOWL_COBOL_SYSTEM_LOCALE" -> string!
+const WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable = "WISEOWL_COBOL_USER_LOCALE" -> string!
 const WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue = '\uffff' -> char
 const WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue = '\0' -> char
 const WiseOwl.Cobol.Runtime.PointerImage.NullImage = "\0\0\0\0\0\0\0\0" -> string!

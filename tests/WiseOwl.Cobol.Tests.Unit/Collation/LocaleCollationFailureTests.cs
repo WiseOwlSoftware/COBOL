@@ -23,11 +23,11 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// root order, <see cref="CollationEngine.TryGetOrderingTable"/> answers false, <see cref="CollationEngine.IsKnownLocale"/>
 /// answers false, <see cref="CollationRuntime.Warmup"/> reports a Warning, and the compiler warns COBOL1662 naming the
 /// file. Before, a malformed site <c>hu.xml</c> crashed the COMPILE of a legal ORDER TABLE program (FormatException) and a
-/// stale <c>de.tailor</c> killed the first run unit at start-up under COBOL_COLLATION_WARMUP (InvalidOperationException).
+/// stale <c>de.tailor</c> killed the first run unit at start-up under WISEOWL_COBOL_COLLATION_WARMUP (InvalidOperationException).
 /// <para>The site files use the private-use language codes qaa–qad (BCP 47), which no CLDR file and no other test names,
 /// so a test class running beside this one never resolves a real locale through a broken file of this one.</para>
 /// </summary>
-[Collection("process-globals")]   // sets COBOL_CLDR_DIR / COBOL_COLLATION_DIR and clears the process-global caches
+[Collection("process-globals")]   // sets WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR and clears the process-global caches
 public sealed class LocaleCollationFailureTests
 {
     private static readonly string PrivateUse = char.ConvertFromUtf32(0xE000);

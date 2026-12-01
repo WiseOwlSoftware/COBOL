@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// per-collator instances stay apart; and the consumers that compare the same values many times — SORT/MERGE key
 /// columns and the LOCALE key sequence — go through it and order exactly as the streaming comparison does.
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: mutates COBOL_COLLATION_CACHE (restored in a finally) and
+[Collection("process-globals")]   // kb/Work PB126: mutates WISEOWL_COBOL_COLLATION_CACHE (restored in a finally) and
                                   // identity-asserts the engine's shared key caches (CollationEngine.GetKey /
                                   // CollationKeyCache.Shared), which the locale tests' ClearCache flushes —
                                   // one collection for every process-global mutator/asserter.
@@ -79,9 +79,9 @@ public sealed class CollationKeyCacheTests
     }
 
     [Fact]
-    public void SizeBased_EvictsTheOldest()
+    public void FirstInFirstOut_EvictsTheOldest()
     {
-        var cache = new CollationKeyCache(Collator.Root, new CacheConfig(MaxEntries: 8, Eviction: CacheEvictionStrategy.SizeBased, EvictionFraction: 0.5));
+        var cache = new CollationKeyCache(Collator.Root, new CacheConfig(MaxEntries: 8, Eviction: CacheEvictionStrategy.FirstInFirstOut, EvictionFraction: 0.5));
         for (int i = 0; i < 8; i++) { cache.GetKey($"k{i}"); Thread.Sleep(1); }
         for (int i = 0; i < 4; i++) cache.GetKey($"k{i}");  // touching does not matter for FIFO
         cache.GetKey("k8");
@@ -120,7 +120,7 @@ public sealed class CollationKeyCacheTests
             var c = CacheConfig.FromEnvironment();
             Assert.True(c.Enabled);
             Assert.Equal(1234, c.MaxEntries);
-            Assert.Equal(CacheEvictionStrategy.SizeBased, c.Eviction);
+            Assert.Equal(CacheEvictionStrategy.FirstInFirstOut, c.Eviction);
             Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, "off");
             Assert.False(CacheConfig.FromEnvironment().Enabled);
             Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, " ");
@@ -141,8 +141,8 @@ public sealed class CollationKeyCacheTests
     [InlineData(null, null, true, 8192, CacheEvictionStrategy.LeastRecentlyUsed)]
     [InlineData("", "", true, 8192, CacheEvictionStrategy.LeastRecentlyUsed)]
     [InlineData("FALSE", null, false, 0, CacheEvictionStrategy.LeastRecentlyUsed)]
-    [InlineData("0", "size", false, 0, CacheEvictionStrategy.SizeBased)]
-    [InlineData(" 64 ", "Fifo", true, 64, CacheEvictionStrategy.SizeBased)]
+    [InlineData("0", "FIFO", false, 0, CacheEvictionStrategy.FirstInFirstOut)]
+    [InlineData(" 64 ", "Fifo", true, 64, CacheEvictionStrategy.FirstInFirstOut)]
     public void Config_Parse_ReadsTheVocabulary(string? size, string? eviction, bool enabled, int maxEntries, CacheEvictionStrategy strategy)
     {
         var c = CacheConfig.Parse(size, eviction);
@@ -152,11 +152,13 @@ public sealed class CollationKeyCacheTests
     }
 
     [Theory]
-    [InlineData("nonsense", null, "COBOL_COLLATION_CACHE='nonsense' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
-    [InlineData("-5", null, "COBOL_COLLATION_CACHE='-5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
-    [InlineData("+5", null, "COBOL_COLLATION_CACHE='+5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
-    [InlineData("99999999999", null, "COBOL_COLLATION_CACHE='99999999999' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
-    [InlineData(null, " lurr ", "COBOL_COLLATION_CACHE_EVICTION='lurr' is not lru, fifo or size; unset it to keep the default (lru)")]
+    [InlineData("nonsense", null, "WISEOWL_COBOL_COLLATION_CACHE='nonsense' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("-5", null, "WISEOWL_COBOL_COLLATION_CACHE='-5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("+5", null, "WISEOWL_COBOL_COLLATION_CACHE='+5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("99999999999", null, "WISEOWL_COBOL_COLLATION_CACHE='99999999999' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData(null, " lurr ", "WISEOWL_COBOL_COLLATION_CACHE_EVICTION='lurr' is not lru or fifo; unset it to keep the default (lru)")]
+    // kb/Work PB6429: "size" was a second spelling of fifo kept for the misnamed SizeBased value; it is no longer read.
+    [InlineData(null, "size", "WISEOWL_COBOL_COLLATION_CACHE_EVICTION='size' is not lru or fifo; unset it to keep the default (lru)")]
     public void Config_Parse_RefusesAnUnreadableValue_NamingTheVariable(string? size, string? eviction, string message)
     {
         var e = Assert.Throws<FormatException>(() => CacheConfig.Parse(size, eviction));

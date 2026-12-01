@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY UNIT-TEST CLASS THAT READS THE SITE-DIRECTORY ENVIRONMENT VARIABLES NAMES <c>[Collection("process-globals")]</c>
-/// (kb/Work PB3947). <c>COBOL_CLDR_DIR</c> and <c>COBOL_COLLATION_DIR</c> are process-wide and every locale resolution
+/// (kb/Work PB3947). <c>WISEOWL_COBOL_CLDR_DIR</c> and <c>WISEOWL_COBOL_COLLATION_DIR</c> are process-wide and every locale resolution
 /// reads them; <c>LocaleCollationFailureTests</c> sets them to a temporary site directory, so a class that resolves a
 /// locale in parallel with it (<c>CldrLocaleLoaderTests</c> was one) can read the other's directory: a race by
 /// construction that no local run reproduces. xUnit runs the classes of one collection one at a time, so the rule is
@@ -94,7 +94,7 @@ public sealed class ProcessGlobalCollectionDriftTests
                 .Order(StringComparer.Ordinal),
         ];
         Assert.True(outside.Length == 0,
-            "these test classes resolve locales (read COBOL_CLDR_DIR / COBOL_COLLATION_DIR) outside [Collection(\"process-globals\")] "
+            "these test classes resolve locales (read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR) outside [Collection(\"process-globals\")] "
             + "and can race LocaleCollationFailureTests' temporary site directory (kb/Work PB3947): " + string.Join(", ", outside));
     }
 }

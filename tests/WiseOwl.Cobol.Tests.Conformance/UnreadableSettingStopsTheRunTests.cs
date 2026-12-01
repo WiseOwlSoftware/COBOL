@@ -28,9 +28,9 @@ public sealed class UnreadableSettingStopsTheRunTests
 {
     private const string SortMemoryVariable = "WISEOWL_COBOL_SORT_MEMORY";
     private const string KeyCheckVariable = "WISEOWL_COBOL_KEYCHECK";
-    private const string CollationCacheVariable = "COBOL_COLLATION_CACHE";
-    private const string CollationEvictionVariable = "COBOL_COLLATION_CACHE_EVICTION";
-    private const string CollationWarmupVariable = "COBOL_COLLATION_WARMUP";
+    private const string CollationCacheVariable = "WISEOWL_COBOL_COLLATION_CACHE";
+    private const string CollationEvictionVariable = "WISEOWL_COBOL_COLLATION_CACHE_EVICTION";
+    private const string CollationWarmupVariable = "WISEOWL_COBOL_COLLATION_WARMUP";
 
     /// <summary>The report's prefix (<c>ProgramTable.AbnormalTerminationReport</c>).</summary>
     private const string Report = "abnormal run-unit termination: ";

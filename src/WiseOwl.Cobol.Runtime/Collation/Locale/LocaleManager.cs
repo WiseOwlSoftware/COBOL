@@ -71,13 +71,13 @@ public static class LocaleManager
     }
 
     /// <summary>The locales that carry TAILORING rules: the tailorings embedded in this assembly plus every
-    /// <c>.tailor</c> file in the searched directories (<c>COBOL_COLLATION_DIR</c>, <c>Collation/</c> and
+    /// <c>.tailor</c> file in the searched directories (<c>WISEOWL_COBOL_COLLATION_DIR</c>, <c>Collation/</c> and
     /// <c>Collation/Locales/</c> beside the application). Canonical tags, sorted, distinct.</summary>
     public static IReadOnlyList<string> TailoredLocales =>
         Canonical(TailoringRules.EmbeddedNames().Concat(TailoringRules.SearchDirectories().SelectMany(TailoringRules.TailoringsIn)));
 
     /// <summary>The locales with CLDR collation data of their own — every file in the embedded CLDR pack ("de-AT",
-    /// "sr-Latn", "zh-Hant") plus every <c>.xml</c>/<c>.json</c> in a site CLDR directory (<c>COBOL_CLDR_DIR</c>,
+    /// "sr-Latn", "zh-Hant") plus every <c>.xml</c>/<c>.json</c> in a site CLDR directory (<c>WISEOWL_COBOL_CLDR_DIR</c>,
     /// <c>Collation/CLDR/</c> beside the application); the root's own file is not listed. Canonical tags, sorted, distinct.</summary>
     public static IReadOnlyList<string> CldrLocales => Canonical(CldrLocaleLoader.AvailableLocales());
 
