@@ -1031,9 +1031,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         // (scaleUp 59) answered 0 under STANDARD-DECIMAL where 8.1E-25 is owed — wrong by 10^(scaleUp − 38).
         // ScaledQuotient applies it in full, in two exact steps.
         UInt128 num = UAbs(a.Sig);
-        int scaleUp = PreScale(num, den);
+        var (scaleUp, exp) = QuotientPlan(a, b, num, den);
         var (q, rem) = ScaledQuotient(num, scaleUp, den);
-        int exp = a.Exp - scaleUp - b.Exp;
 
         // ⛔ AN EXACT QUOTIENT IS HELD AT THE PREFERRED EXPONENT, NOT PADDED TO 34 DIGITS (kb/Work PB3954). ISO §2023:8.8.1.5.3
         // performs division as ISO/IEC 60559:2020 5.4.1 does, whose exact result takes the exponent nearest the preferred
@@ -1068,11 +1067,16 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     }
 
     /// <summary>The pre-scale <see cref="Div"/> gives the numerator so the integer quotient has 34–36 significant
-    /// digits.</summary>
-    private static int PreScale(UInt128 num, UInt128 den) => Math.Max(0, 34 + DecUnscaled.DigitCount(den) - DecUnscaled.DigitCount(num) + 1);
+    /// digits, and that quotient's exponent — the one plan <see cref="Div"/> and <see cref="DivTruncatedToOdd"/> share
+    /// (kb/Work PB6533), the second of which used to derive both again.</summary>
+    private static (int ScaleUp, int Exp) QuotientPlan(CobolDec a, CobolDec b, UInt128 num, UInt128 den)
+    {
+        int scaleUp = Math.Max(0, 34 + DecUnscaled.DigitCount(den) - DecUnscaled.DigitCount(num) + 1);
+        return (scaleUp, a.Exp - scaleUp - b.Exp);
+    }
 
     /// <summary>The integer quotient and remainder of <paramref name="num"/> × 10^<paramref name="up"/> by
-    /// <paramref name="den"/>, for any <paramref name="up"/> from 0 to <see cref="PreScale"/>'s (the quotient then has at
+    /// <paramref name="den"/>, for any <paramref name="up"/> from 0 to <see cref="QuotientPlan"/>'s pre-scale (the quotient then has at
     /// most 36 digits, inside <see cref="CobolWide.DivRem"/>'s bound).</summary>
     private static (UInt128 Quotient, UInt128 Remainder) ScaledQuotient(UInt128 num, int up, UInt128 den)
     {
@@ -1108,8 +1112,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         if (a.Sig == 0) return Zero(-(long)scale);
         bool negative = (a.Sig < 0) ^ (b.Sig < 0);
         UInt128 num = UAbs(a.Sig), den = UAbs(b.Sig);
-        int scaleUp = PreScale(num, den);
-        int exp = a.Exp - scaleUp - b.Exp;                  // the exponent of Div's 34–36-digit quotient
+        var (scaleUp, exp) = QuotientPlan(a, b, num, den);  // Div's 34–36-digit quotient: its pre-scale and its exponent
         if (exp >= -scale)
         {
             // The truncated quotient has at least as many digits as Div's: its 34-digit truncation is Div's, and it is
