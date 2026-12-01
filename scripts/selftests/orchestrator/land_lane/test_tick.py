@@ -118,7 +118,7 @@ def case_005_and_a_queued_head_the_queue_s_simulation_finds_c(expect):
 def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
     # PB6578: the survey row carries `findings_file` only for a DECISION whose review FINDINGS stamp covers its tip, with a
     # worktree and a report, and a verdict a review finisher can still answer (not the capped round): the one rule the planner
-    # (plan_wave `lane_findings`) and the review lane both read
+    # (plan_wave `findings_answerers`) and the review lane both read
     import json  # noqa: PLC0415
     import review_findings  # noqa: PLC0415
     from reports import IndexedReport, Review  # noqa: PLC0415
@@ -159,6 +159,58 @@ def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
                                                              row_for("f5", fp1, 1)], None, fdir)}
     expect("a FINDINGS hold at the tip hands the branch back (no findings file); one at another head, or a review hold, "
            "does not", got == {"f1": None, "f4": str(fp1), "f5": str(fp1)}, str(got))
+
+
+def case_005c_pb6578_r1_1_a_running_wave_answers_its_own_findings(expect):
+    # PB6578 review R1-1: a rolling wave's review loop (wf_rolling_wave.js `reviewed`) dispatches its own review finisher the
+    # moment its reviewer stamps FINDINGS in review-w<wave>-<letter>.jsonl. While an agent of that group acted after the
+    # file's last record and still holds the group (agent_evidence.holds_group: running and idle at most HOLD_IDLE_MIN, or
+    # ended at most ENDED_GRACE_MIN ago), the WAVE answers it: the row names no findings file (the lane starts no second
+    # finisher) and findings_answerer says WAVE (the planner plans none). A group whose agents left it is the lane's again.
+    import time  # noqa: PLC0415
+    import agent_evidence  # noqa: PLC0415
+    import review_findings  # noqa: PLC0415
+    from reports import IndexedReport, Review  # noqa: PLC0415
+    wdir = root / "pb6578-r1-1"
+    wdir.mkdir(exist_ok=True)
+    fp = wdir / "review-w9-b.jsonl"
+    review_findings.start(fp, 1, "wb", "1111111", "w9b-review-r1")
+    review_findings.finding(fp, 1, json.dumps({"file": "x.py", "line": 1, "category": "c", "severity": "high",
+                                               "summary": "s", "failure_scenario": "f"}))
+    review_findings.verdict(fp, 1, review_findings.BLOCKING_DEFAULT)
+    rep = IndexedReport(wdir / "w9b-PB1-report.md", "DONE", "PB1", False, 5.0,
+                        review=Review("FINDINGS", 1, "w9b-review-r1", "1111111", str(fp)), head="1111111", finished=True)
+    wrow = prune_worktrees.Row("wb", "UNLANDED", [], [], 1, str(root / "wt-wb"), None, 0, 5.0, "", rep, "DECISION",
+                               tip="1111111")
+    now = time.time()
+    os.utime(fp, (now - 3600, now - 3600))   # the verdict an hour ago: every planted agent acted after it
+    asked: list[float] = []
+
+    def agents(run: "agent_evidence.AgentRun | None", key: tuple[str, str] = ("9", "b")):
+        def read(since: float) -> dict:
+            asked.append(since)
+            return {key: run} if run and run.last_act >= since else {}
+        return read
+
+    def run(minutes_ago: float, ended: str | None) -> agent_evidence.AgentRun:
+        return agent_evidence.AgentRun("a1", wdir / "agent-a1.jsonl", now - minutes_ago * 60, ended, None)
+
+    cases = {
+        "the wave's finisher running, acted a minute ago": (run(1, None), prune_worktrees.WAVE),
+        "the wave's reviewer just returned (its finisher not started yet)": (run(2, "result"), prune_worktrees.WAVE),
+        "the group's newest agent returned past the grace": (run(agent_evidence.ENDED_GRACE_MIN + 1, "result"), prune_worktrees.LANE),
+        "the group's newest agent idle past the hold (its Workflow died)": (run(agent_evidence.HOLD_IDLE_MIN + 1, None), prune_worktrees.LANE),
+        "no agent of the group since the verdict": (None, prune_worktrees.LANE),
+    }
+    got = {why: (prune_worktrees.findings_answerer(wrow, wdir, agents(r)),
+                 row_dicts([wrow], None, wdir, agents(r))[0]["findings_file"]) for why, (r, _) in cases.items()}
+    want = {why: (who, None if who == prune_worktrees.WAVE else str(fp)) for why, (_, who) in cases.items()}
+    expect("a running wave's own findings are the wave's (no findings file, answerer WAVE); once its group's agents left "
+           "it, the lane's", got == want, f"{got} != {want}")
+    expect("the agents are asked from the findings file's last record on (minus a minute)",
+           asked and all(abs(s - (fp.stat().st_mtime - 60)) < 1 for s in asked), str(asked))
+    other = prune_worktrees.findings_answerer(wrow, wdir, agents(run(1, None), ("9", "c")))
+    expect("another group's running agent does not hold this wave's file", other == prune_worktrees.LANE, str(other))
 
 
 def case_006_exit_5_is_never_relaunched_at_the_same_head(expect):

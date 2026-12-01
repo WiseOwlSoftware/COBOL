@@ -61,14 +61,15 @@ BLOCKING_DEFAULT / BLOCKING_AT_CAP: a finding that cannot be answered any more b
 THE FINDINGS FINISHER (kb/Work PB6578, the owner 2026-11-30: "we should not require 1-2 hours for each review and merge to
 main"): a branch whose review FINDINGS stamp covers its tip is a DECISION row the survey gives a `findings_file`
 (prune_worktrees.lane_findings_file: a worktree, a report, and a last verdict a finisher can still answer,
-review_findings.finisher_due: blocking findings, not the capped round). The lane starts ONE `cobol-finisher` for it per
+review_findings.finisher_due: blocking findings, not the capped round; and not a rolling wave's file while that wave's
+own review loop still holds the group, prune_worktrees.wave_answers, review R1-1). The lane starts ONE `cobol-finisher` for it per
 head (`plan_findings`), before the reviews and after the conflict finishers, with the findings file and round in its
 prompt; one that ends with the head unchanged is tried once more, then a FINDINGS HOLD (the operator told once) that
 hands the branch back to the planner (`prune_worktrees.findings_handed_back`, read by lane_findings_file). The
 finisher's commits make the branch WAITING FOR REVIEW and the lane reviews that tip at once (no report grace: its own
 finisher wrote the report), the next round of the file whose verdict the finisher answered (`review_file`), until CLEAN
 or the capped round, which stays the planner's: it plans a finisher for a FINDINGS branch only when the lane does not
-answer it (plan_wave `lane_findings`, the same function), so the two never both dispatch.
+answer it (plan_wave `findings_answerers`, prune_worktrees.findings_answerer, the same function), so no two dispatch.
 
 THE CONFLICT FINISHER (kb/Work PB3640, PB3670 item 4): an exit-4 landing attempt, or a pull request the queue BOUNCED as
 DIRTY, or a QUEUED one whose head conflicts with an entry ahead of it (the survey's FORESEEN CONFLICT, kb/Work PB3723), gets
@@ -1116,7 +1117,9 @@ def self_test() -> int:
         # moment the verdict is judged; its new tip is reviewed again; the capped round and a failing finisher are not retried for ever.
         def findings_case(round_: int, severity: str = "high", blocking: str | None = None) -> tuple[pathlib.Path, pathlib.Path]:
             c = fresh()
-            fp = c / "scratch" / "review-w9-b.jsonl"   # a rolling wave's file: the verdict is not the lane's own
+            # a rolling wave's file whose wave has ENDED (the survey's findings_answerer said LANE: no agent of w9b holds the
+            # group, prune_worktrees.wave_answers; test_tick case_005c pins the running wave's arm): not the lane's own file
+            fp = c / "scratch" / "review-w9-b.jsonl"
             for k in range(1, round_ + 1):
                 review_findings.start(fp, k, "F1", f"a{k}a{k}a{k}a", "w9b-review")
                 review_findings.finding(fp, k, json.dumps({"file": "x.py", "line": 3, "category": "c", "severity": severity,
