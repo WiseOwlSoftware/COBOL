@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Unicode;
 
@@ -257,7 +258,7 @@ public sealed class GraphemeBreakerTests(ITestOutputHelper output)
         var perCluster = Clusters(thai).SelectMany(c => CollationKey.Build(c).Primary).ToArray();
         Assert.NotEqual(perCluster, whole);                 // the contraction reorders the two primaries
         // Czech: "ch" is two clusters and, under cs, one primary.
-        var cs = CollationEngine.ForLocale("cs");
+        var cs = LocaleCollationResolver.ForLocale("cs");
         Assert.Equal(2, GraphemeBreaker.Count("ch"));
         Assert.Single(cs.GetKey("ch").Primary);
         Assert.Equal(2, Clusters("ch").Sum(c => cs.GetKey(c).Primary.Count));

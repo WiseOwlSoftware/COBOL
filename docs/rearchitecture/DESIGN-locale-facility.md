@@ -266,7 +266,7 @@ defined and made available on a processor*" (`--check` OK). WiseOwl COBOL's spec
    POSIX half (`C` / `POSIX` / `INVARIANT`, `.codeset`, `@modifier`) and hands the rest to `LocaleTag`; the CLDR
    loader's tag (`CldrLocaleTag`, which reads the extension's collation keys), the `.tailor` lookup, the CLDR file
    names, `LocaleFacts`' culture lookup and the engine's cache all read `LocaleTag`, so no second spelling rule exists. The `.tailor` lookup walks the same CLDR inheritance chain as the data (`CldrLocaleLoader.Chain`, via `TailoringRules.Candidates`: `nb` → `no`, `es-MX` → `es-419` → `es`, script truncation), so a site `no.tailor` applies to `nb` and no second chain exists (kb/Work PB6137).
-   The engine resolves each canonical tag once (`CollationEngine.ResolveLocale` → `ResolvedLocaleCollation`, which also
+   The engine resolves each canonical tag once (`LocaleCollationResolver.ResolveLocale` → `ResolvedLocaleCollation`, which also
    carries the availability verdict and the collator), and the host's `LocaleManager` normalizes a name by this same
    L1 rule and returns that resolution: a host and a program select the same locale by the same spellings.
 
@@ -550,7 +550,7 @@ sealed class LocaleCollation(string? localeTag) : CobolCollation     // null = t
 {
     public static LocaleCollation Current { get; }                    // the `IS LOCALE` phrase without a locale-name
     public Collator Resolve() =>
-        CollationEngine.ForLocale(localeTag ?? RunUnit.Current.Locale.Current(LocaleCategory.Collate));
+        LocaleCollationResolver.ForLocale(localeTag ?? RunUnit.Current.Locale.Current(LocaleCategory.Collate));
     public override int Compare(string? l, string? r2)
     {
         string a = TrimForLocale(l), b = TrimForLocale(r2);            // §2023:8.8.4.2.11 sentence 1 — no padding
@@ -917,7 +917,7 @@ design is small and complete:
   strength; absent, level 4 (§2023:15.85.4 RV1: "the highest level defined in the ordering table"); 0 or > 4 is
   `EC-ORDER-NOT-SUPPORTED` (r2). `ORDER TABLE ordering-name-1 IS literal-9` (§2023:12.3.7.2 — ONE clause, the last of the
   paragraph; §2023:12.3.7.4 GR17: "*The implementor specifies the allowable content of literal-9*") is resolved by
-  `CollationEngine.TryGetOrderingTable`: a name in `CollationEngine.DefaultOrderingTableNames` — `"ISO 14651_2020_TABLE1"` in either spelling
+  `LocaleCollationResolver.TryGetOrderingTable`: a name in `LocaleCollationResolver.DefaultOrderingTableNames` — `"ISO 14651_2020_TABLE1"` in either spelling
   (§2023:15.85.3 AR5 writes a space, §2023:12.3.7.4 NOTE 5 an underscore), and the names the earlier editions' own texts give the default
   table, `"ISO14651_2002_TABLE1"` (§2002:15.69.2 AR4) and `"ISO14651_2010_TABLE1"` (§2014:15.79.2 AR5; the NOTE of §2014:12.3.6.3 GR17 spells it
   `ISO_14651_2010_TABLE1`), the implementor's literal-9 content being free in each edition (§2002:12.2.6.3 GR17, §2014:12.3.6.3 GR17) — compared

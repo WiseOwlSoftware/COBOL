@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Runtime.Collation.Locale;
 /// L1) — the rule a SPECIAL-NAMES <c>LOCALE</c> clause and <c>SET LOCALE</c> use — so <c>"es_ES.UTF-8"</c>,
 /// <c>"es-ES"</c> and <c>"es_es"</c> select the one locale <c>es-ES</c> here as they do in a program.</item>
 /// <item><b>One description, one cache.</b> What a locale is — its table, settings, CLDR collation, <c>.tailor</c>
-/// layer, availability — is the engine's <see cref="ResolvedLocaleCollation"/> (<see cref="CollationEngine.ResolveLocale"/>,
+/// layer, availability — is the engine's <see cref="ResolvedLocaleCollation"/> (<see cref="LocaleCollationResolver.ResolveLocale"/>,
 /// cached once per canonical tag); <see cref="GetLocale"/> returns it.</item>
-/// <item><b>One availability rule.</b> A locale is selectable when <see cref="CollationEngine.IsKnownLocale"/> says
+/// <item><b>One availability rule.</b> A locale is selectable when <see cref="LocaleCollationResolver.IsKnownLocale"/> says
 /// it is available: the root, a locale with a CLDR collation file of its own, a <c>.tailor</c> for the tag or its
 /// language, or a culture .NET recognizes ("es-419", "nb-NO" — it then collates by its CLDR parent chain); never the
 /// CLDR parent chain alone, or "no-Such-TABLE" would be Norwegian.</item>
@@ -54,7 +54,7 @@ public static class LocaleManager
     /// <exception cref="LocaleCollationException">The locale's site collation data cannot be used (kb/Work PB2773).</exception>
     public static ResolvedLocaleCollation GetLocale(string? localeName)
     {
-        var resolved = CollationEngine.ResolveLocale(LocaleIdentification.Normalize(localeName));
+        var resolved = LocaleCollationResolver.ResolveLocale(LocaleIdentification.Normalize(localeName));
         // Site data that cannot be used is its own failure, named by its file (kb/Work PB2773), not "no data".
         if (resolved.Failure is { } failure) throw failure;
         if (!resolved.IsAvailable)
@@ -83,7 +83,7 @@ public static class LocaleManager
 
     /// <summary>The locales <see cref="SetLocale"/> accepts BY NAME: the root (""), every CLDR locale, every tailored
     /// locale. Every culture .NET recognizes is selectable too; that set is large, so it is not listed here
-    /// (<see cref="CollationEngine.IsKnownLocale"/> is the rule).</summary>
+    /// (<see cref="LocaleCollationResolver.IsKnownLocale"/> is the rule).</summary>
     public static IReadOnlyList<string> SupportedLocales => [.. new[] { "" }.Concat(CldrLocales).Concat(TailoredLocales).Distinct(StringComparer.Ordinal)];
 
     private static string[] Canonical(IEnumerable<string> names) =>

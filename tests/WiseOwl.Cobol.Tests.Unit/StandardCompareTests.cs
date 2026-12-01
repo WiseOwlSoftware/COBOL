@@ -11,6 +11,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -25,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
 public sealed class StandardCompareTests
 {
-    private const string Default = CollationEngine.DefaultOrderingTableName;   // "ISO 14651_2020_TABLE1"
+    private const string Default = LocaleCollationResolver.DefaultOrderingTableName;   // "ISO 14651_2020_TABLE1"
 
     /// <summary>Run <paramref name="body"/> with EC-ORDER-NOT-SUPPORTED checking forced on, restoring it after —
     /// the flag is ambient run-unit state, so a leak would silently arm every later test in this class.</summary>

@@ -205,7 +205,7 @@ public static class CldrLocaleLoader
     }
 
     /// <summary>Forget every parsed file (a test that writes a site file at run time; a host that changed
-    /// <c>WISEOWL_COBOL_CLDR_DIR</c>). The engine's table cache is separate (<see cref="CollationEngine.ClearLocaleCache"/>).</summary>
+    /// <c>WISEOWL_COBOL_CLDR_DIR</c>). The engine's table cache is separate (<see cref="Locale.LocaleCollationResolver.ClearLocaleCache"/>).</summary>
     public static void ClearCache() => s_cache.Clear();
 
     /// <summary>Find and parse one locale file — a site directory's first, else the pack's. ⛔ THE ONE BOUNDARY where a

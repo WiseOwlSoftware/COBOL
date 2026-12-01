@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Collation;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -411,7 +412,7 @@ public sealed partial class SpecialNamesBinder
     /// outcome — §2023:15.85.4 RV2 sets EC-ORDER-NOT-SUPPORTED at every reference. Rejecting it would refuse a
     /// conforming program; saying nothing would let a program whose every STANDARD-COMPARE is inoperative compile
     /// clean. The resolver consulted here is the SAME one the runtime uses
-    /// (<c>CollationEngine.TryGetOrderingTable</c>), so bind-time advice and run-time behaviour cannot drift.</para>
+    /// (<c>LocaleCollationResolver.TryGetOrderingTable</c>), so bind-time advice and run-time behaviour cannot drift.</para>
     /// </summary>
     private void OrderTableBind(Core.OrderTableClauseContext ot)
     {
@@ -442,13 +443,13 @@ public sealed partial class SpecialNamesBinder
         // GR17's implementor half, checked against the ONE resolver the runtime uses (§2023:15.85.4 RV2 owns the outcome).
         // A site collation file that cannot be used is that resolver's typed failure, named here with its file, never
         // a crash of the compile (kb/Work PB2773).
-        if (CollationEngine.TryGetOrderingTable(text, out _)) return;
-        string? failure = CollationEngine.ResolveLocale(text).Failure?.Message;
+        if (LocaleCollationResolver.TryGetOrderingTable(text, out _)) return;
+        string? failure = LocaleCollationResolver.ResolveLocale(text).Failure?.Message;
         Edition.Warning(DiagnosticCatalog.OrderTableUnresolved, $"ORDER TABLE {name} IS {raw}: "
             + (failure is null
                 ? $"'{text}' does not name a cultural ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}"
                   + " leaves literal-9's allowable content to the implementor: the default table "
-                  + $"'{string.Join("', '", CollationEngine.DefaultOrderingTableNames)}' — the default table's name in COBOL 2002, "
+                  + $"'{string.Join("', '", LocaleCollationResolver.DefaultOrderingTableNames)}' — the default table's name in COBOL 2002, "
                   + "2014 and 2023 — case-insensitive, space and underscore ignored — or a CLDR locale tag naming a tailored collation)"
                 : $"the site collation data for '{text}' cannot be used ({failure}), so it names no cultural "
                   + "ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}" + " leaves literal-9's allowable "

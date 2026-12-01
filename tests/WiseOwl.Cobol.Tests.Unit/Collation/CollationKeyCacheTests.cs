@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -17,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// columns and the LOCALE key sequence — go through it and order exactly as the streaming comparison does.
 /// </summary>
 [Collection("process-globals")]   // kb/Work PB126: mutates WISEOWL_COBOL_COLLATION_CACHE (restored in a finally) and
-                                  // identity-asserts the engine's shared key caches (CollationEngine.GetKey /
+                                  // identity-asserts the engine's shared key caches (LocaleCollationResolver.GetKey /
                                   // CollationKeyCache.Shared), which the locale tests' ClearCache flushes —
                                   // one collection for every process-global mutator/asserter.
 public sealed class CollationKeyCacheTests
@@ -235,14 +236,14 @@ public sealed class CollationKeyCacheTests
     [Fact]
     public void PerCollatorCaches_StayApart_AndAreReused()
     {
-        var es = CollationEngine.ForLocale("es");
+        var es = LocaleCollationResolver.ForLocale("es");
         var esCache = CollationKeyCache.For(es);
         Assert.Same(esCache, CollationKeyCache.For(es));
         Assert.NotSame(esCache, CollationKeyCache.Shared);
         var k = esCache.GetKey("ñ");
         Assert.Throws<ArgumentException>(() => k.CompareTo(CollationKeyCache.Shared.GetKey("ñ")));   // different collators
-        Assert.Same(k, es.GetKeyCached("ñ"));
-        Assert.Same(k, CollationEngine.GetKey("ñ", "es"));
+        Assert.Same(k, CollationKeyCache.For(es).GetKey("ñ"));
+        Assert.Same(k, LocaleCollationResolver.GetKey("ñ", "es"));
     }
 
     // ---- integration: the LOCALE sequence, SORT/MERGE, the indexed key comparison --------------------------

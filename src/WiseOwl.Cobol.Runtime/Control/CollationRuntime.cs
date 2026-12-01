@@ -51,7 +51,7 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
 /// </list>
 /// The COMPILER (<c>cobol.exe</c>) does not call either: compiling never collates. It reaches the same subsystem
 /// only when it VALIDATES a name at compile time — an <c>ORDER TABLE</c> literal (COBOL1662 when
-/// <see cref="CollationEngine.TryGetOrderingTable"/> cannot resolve it) — and that resolution loads what it needs on
+/// <see cref="Collation.Locale.LocaleCollationResolver.TryGetOrderingTable"/> cannot resolve it) — and that resolution loads what it needs on
 /// demand.
 /// </summary>
 public static class CollationRuntime

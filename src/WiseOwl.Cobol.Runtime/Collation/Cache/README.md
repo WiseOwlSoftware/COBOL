@@ -43,7 +43,7 @@ integration follows:
 | a relation condition, `MAX/MIN`, `ORD/CHAR` (`Collator.Compare` / `LocaleCollation.Compare`) | **no** | one comparison per operand pair; streaming wins |
 | **SORT / MERGE** key columns (`CobolSort.KeyColumns`) | **yes** — every record's alphanumeric key window under a LOCALE sequence is keyed once (`CobolCollation.KeyOf` → the cache), the sort compares keys | n key builds instead of 2·n·log n element walks; records sharing a value share one key |
 | **INDEXED file** key comparison (`IndexedConnector.KeyCompare`) | **yes** — a LOCALE-keyed file compares `KeyOf(a).CompareTo(KeyOf(b))` | the file's stored key values are compared on every lookup and insert; after the first, all hits |
-| `CollationEngine.GetKey(text, locale)`, `Collator.GetKeyCached(text)` | yes | the explicit "key me this" API for hosts |
+| `LocaleCollationResolver.GetKey(text, locale)`, `CollationKeyCache.For(collator).GetKey(text)` | yes | the explicit "key me this" API for hosts |
 
 `CobolCollation.SupportsKeys` / `KeyOf` are the seam: the LOCALE arm answers true and keys through the cache of the
 collator in effect (the §8.8.4.2.11 trim applied first, EC-LOCALE-INCOMPATIBLE for an ill-formed operand, exactly as
