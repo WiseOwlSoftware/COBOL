@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (the sequential connector beside its kept handle, the keyed connector in its <see cref="KeptFile"/>), and every step of the
 /// lock's life is written once: a re-OPEN takes it over (<see cref="TakeOver"/>) and an unsuccessful one puts it back
 /// (<see cref="TryRestore"/>); a DELETE FILE suspends it for the removal and resumes it, or ends it once the removal lands
-/// (<see cref="RemovalGiveBack"/>); the COMMIT, the ROLLBACK and the run unit's end release it (<see cref="Release"/>).
+/// (<see cref="KeptHandleGiveBack"/>); the COMMIT, the ROLLBACK and the run unit's end release it (<see cref="Release"/>).
 /// <para>A slot is one object for the life of the kept state, shared by every copy of the <see cref="KeptFile"/> record that
 /// carries it, so a change made through one copy is the change every holder sees.</para>
 /// </summary>
@@ -36,7 +36,7 @@ internal sealed class KeptFileLockSlot(RunUnitFileLock? kept = null)
     }
 
     /// <summary>The slot no longer holds <paramref name="ended"/>: a DELETE FILE's removal landed, or the host would not publish
-    /// the column again after it (<see cref="RemovalGiveBack"/>). A lock the slot came to hold meanwhile stays.</summary>
+    /// the column again after it (<see cref="KeptHandleGiveBack"/>). A lock the slot came to hold meanwhile stays.</summary>
     internal void Forget(RunUnitFileLock? ended)
     {
         if (ended is not null && ReferenceEquals(Lock, ended)) Lock = null;
