@@ -465,11 +465,11 @@
       "from": "WiseOwl.Cobol.Compiler.Binding",
       "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
       "uses": 5,
-      "walkUses": 3,
+      "walkUses": 4,
       "removedBy": [
         "PB2395"
       ],
-      "plan": "PB2395 (extract: the figurative-constant classification and FillChar to compiler.model — DataBinder.cs:2435,2470,2850,4855; DataBinder.ImpliedPicture.cs:212); and the numeric-edited VALUE image compose, DataBinder.cs:4792 -> ValueInitializer.EditedImageOfNumericValue, which PB2395 also moves to compiler.model once the alphabet family is there (Draft 6, G1)",
+      "plan": "PB2395 (extract: the figurative-constant classification and FillChar to compiler.model — DataBinder.cs:2435,2470,2850,4855; DataBinder.ImpliedPicture.cs:212); and the numeric-edited VALUE image compose, DataBinder.cs:4792 -> ValueInitializer.EditedImageOfNumericValue, which PB2395 also moves to compiler.model once the alphabet family is there (Draft 6, G1); kb/Work PB6464 moved the VALUE-literal screen, text unchanged, from DataBinder to ValueLiteralScreen.cs with its figurative classification, so that pair moved with it and PB2395 removes it there",
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.DataBinder",
@@ -487,6 +487,13 @@
         },
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment",
+          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
+          "removedBy": [
+            "PB2395"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen",
           "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
           "removedBy": [
             "PB2395"
@@ -521,10 +528,10 @@
       "removedBy": [
         "PB2396"
       ],
-      "plan": "PB2396 (move: EmitText.RepeatToWidth to frontend.common — DataBinder.cs:2970)",
+      "plan": "PB2396 (move: EmitText.RepeatToWidth to frontend.common — ValueLiteralScreen.cs, the VALUE-literal screen kb/Work PB6464 moved out of DataBinder.cs)",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.Binding.DataBinder",
+          "from": "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen",
           "to": "WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText",
           "removedBy": [
             "PB2396"

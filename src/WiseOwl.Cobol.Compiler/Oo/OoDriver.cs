@@ -76,7 +76,7 @@ internal sealed class OoDriver(BindSession session)
             definition.environmentDivision(), session.Edition);
         var synthetic = OoReparent(definition.environmentDivision(), dataDivision: null);
         data.BindDeclarations(synthetic);
-        using (session.Edition.At(definition)) data.DeclareUserWord(iface.Name, UserWordKind.InterfaceName);
+        using (session.Edition.At(definition)) data.Words.DeclareUserWord(iface.Name, UserWordKind.InterfaceName);
         foreach (var proto in iface.Prototypes)
             data.Oo.BindMethodData(proto, session.Sources.Of(proto));
         data.BindResolve(synthetic);
@@ -126,7 +126,7 @@ internal sealed class OoDriver(BindSession session)
         ConfigurationStep.Produce(new ConfigurationSource.Own(classCtx.optionsParagraph()), classData);
         var classSynthetic = OoReparent(classCtx.environmentDivision(), dataDivision: null);
         classData.BindDeclarations(classSynthetic);
-        using (edition.At(classCtx)) classData.DeclareUserWord(cls.Name, UserWordKind.ObjectClassName);
+        using (edition.At(classCtx)) classData.Words.DeclareUserWord(cls.Name, UserWordKind.ObjectClassName);
         classData.BindResolve(classSynthetic);
         var classConfiguration = ConfigurationStep.ForClass(classData);   // what both halves inherit
 
