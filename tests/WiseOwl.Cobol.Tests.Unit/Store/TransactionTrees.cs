@@ -44,7 +44,7 @@ internal static class TransactionTrees
     {
         var entries = new List<(byte[], byte[])>();
         if (root.IsNone) return entries;
-        Assert.Equal(StoreStatus.Ok, new BTree(file, KeyOrders.Ordinal, root).First(out var cursor));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(file, KeyOrders.Ordinal, root).First(out var cursor));
         while (cursor.HasCurrent)
         {
             Assert.Equal(StoreStatus.Ok, cursor.ReadValue(out var value));

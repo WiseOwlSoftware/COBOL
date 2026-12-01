@@ -497,8 +497,14 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   chosen ONCE (`RunUnitFileLock.HostOfThisProcess`): `OfdColumnLockHost` where `OfdRegionLocks.Available` (Linux
   x86-64/arm64), `HandleColumnLockHost` where the share modes are mandatory (Windows,
   `HostFile.ShareModesAreMandatory`), `SidecarColumnLockHost` everywhere else. All three publish BEFORE they test and
-  never count the asker's own publication, which is the whole of the race-freedom argument. Adding a host is one class
-  and one line in the choice. A hold can be REPLACED by a new request (`Establish`'s `supersedes`;
+  never count the asker's own publication, which is the whole of the race-freedom argument — and they do it because the
+  protocol is written ONCE (kb/Work PB6546): `ColumnLockProtocol.Establish` (begin, publish, test, keep or abandon, every
+  host failure `Unavailable`) is the one implementation of `IColumnLockHost.Establish`, and a host derives from it and
+  supplies only a `ColumnRequest` — `Publish` (`Published`, `Conflict`, `Exhausted` or `Unavailable`), `OthersHold` (its own
+  publications left out), `Keep` (give back what the superseded hold published that the request replaced) and `Abandon`
+  (give back only what the request added). The supersede rule, the kept flag, the exhausted publication's test
+  (`ColumnLockProtocol.Unpublished`) and the exception mapping are no longer restated per host (`ColumnLockProtocolTests`
+  holds every arm of the mapping once). Adding a host is one `ColumnRequest` and one line in the choice. A hold can be REPLACED by a new request (`Establish`'s `supersedes`;
   `RunUnitFileLock.Amend`, `Revert`): the new column is published on the same hold (Linux: a second byte of the one
   description; sidecar: a second holder file; Windows: a second byte through the holder's own handle) while the old
   stays published, the test ignores both, and the old goes only when the request is admitted — the connector's re-OPEN
@@ -1122,7 +1128,7 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
     truncated from the operands except that an operand consisting of all spaces is truncated to a single space"* — so a
     key's padding counts for nothing. The marks live on the root because PATH COPYING rewrites the root at every change of
     the tree: they are crash-consistent with the root the meta names by the same shadow paging as every node, travel with
-    the root another run unit's statement left (`BTree.Adopt`, 2.2.1.7), and need no meta field and no wiring per tree.
+    the root another run unit's statement left (`PagedTree.Adopt`, 2.2.1.7), and need no meta field and no wiring per tree.
   - **The bound.** For a probe of k positions, m = max(0, k − g − (c − 1)), and B = the first min(m, |Pp|) level-1
     weights Pp of the probe's own key, cut before the first weight below a space's (`IKeyOrder.BoundOf`). Every stored
     key's first |B| level-1 weights are then the first level-1 weights of its truncation to k (the last cut s at or
@@ -1210,7 +1216,7 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   to its left, which R1 forbids doing in place. A cursor holds its root-to-leaf path and crosses leaves by climbing it to the
   first ancestor with a further child (so READ NEXT reads ≤ 1 page within a parent and ≤ d − 1 across one, 2.2.1.11); a cursor
   whose tree changed since it was positioned re-seeks from its current key: another statement replaced the root
-  (`BTree.Adopt` takes the root a coherent entry adopted, 2.2.1.7), so it never walks a superseded path whose pages may have
+  (`PagedTree.Adopt` takes the root a coherent entry adopted, 2.2.1.7), so it never walks a superseded path whose pages may have
   been reused, or the cursor's own run unit edited, flushed or discarded the tree — detected by the tree's CHANGE COUNTER,
   never by comparing roots, because a second edit of a node the pending edit already copied changes it in place under the
   same root (PB3332's branch review R1-2: the root comparison stepped through shifted lists, an entry returned twice or
@@ -1219,6 +1225,22 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   step 3 never rejects a DESCENDANT for a refusal (PB3331's R1-2 on the tree; the tree's every read point is a refused-read
   case, `BTreeCrashTests`). The LEDGER is a RESIDENT instance (every node in memory, read whole at each
   adoption, R6 step 3 needing all of it anyway); every other tree reads the pages a walk needs.
+- **The tree's types (kb/Work PB6545).** `BTree` is the edit engine both arrangements share (the path copy, split, rebalance,
+  root, flush and discard, `TryGet` and the cursor entry points); what differs is only the reference a flush leaves to a
+  written node (`BTree.Retained`): `PagedTree` keeps the page alone and adopts a root (`PagedTree.Adopt`), `ResidentTree`
+  keeps the node too and lists its own pages and entries and forks (`ResidentTree.Pages`, `Entries`, `Fork`), so no operation
+  of one arrangement can be called on the other. The page codec is `BTreeNodeCodec` (the INTERNAL and LEAF bodies of 2.2.1.4
+  and the entry sizes the split arithmetic reads), the node shapes `BTreeNode`, `BTreeSlot` and `BTreeChild`, a leaf's value
+  inline or as an overflow chain `ValueStore`, the binary search and its probes `KeySearch`, and the cursor `BTreeCursor`,
+  which reads the tree through its internal view (`ViewRoot`, `Order`, `Version`, `Load`, `ValueOf`) and no private field.
+- **A cached tree page keeps its decoded node (kb/Work PB6551).** A walk asks the store for a NODE (`PagedFile.ReadNode`), not for
+  bytes: the first read of a page through its stamp decodes it once (`BTreeNodeCodec.Decode`) into the page cache's entry beside
+  the verified bytes (`CachedPage.Node`), and every later read through the same stamp is served that node, so a warm TryGet or
+  cursor step allocates no page buffer and no key array (`BTreeShapeTests`' warm-read witness). This is sound because a node
+  that carries a page is never changed: an edit copies the nodes on its path (`BTreeNode.Clone`), and the resident load sets its
+  in-memory children on a copy. The node is the page's at its generation and leaves with its bytes — replaced when the store
+  writes the page again, evicted with it, dropped with the cache at an adoption (2.2.1.7) — and the key and value arrays a read
+  returns are the node's, which no caller changes (each frame is decoded into a new record).
 - **Free space.** A page leaves a tree in one of two ways and the LEDGER (2.2.1.6 R2) records which: a page the COMMITTED tree
   references is `freed` and quarantined until the promotion that makes its freeing durable (R4); a page allocated since the
   committed generation is `released` and reusable by any LATER statement (R1 keeps the work meta's own tree intact). At a
@@ -2057,7 +2079,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   The sibling attempt loop, the publication's bounded tries, answers `Unavailable` when every try collides, never a
   refusal for the failure itself (`HandleColumnLockHostDriftTests.APublicationThatEveryTryCollidesInIsUnavailableAndLeavesWhatWasHeldStanding`);
   but a column another run unit holds and Table 19 refuses the request is a conflict the host still sees, so
-  `HandleColumnLockHost.Unpublishable` tests the refused columns (the asker's own bytes left out) before it answers and
+  the protocol's `ColumnLockProtocol.Unpublished` tests the refused columns (the asker's own bytes left out) before it answers and
   an exhausted publication beside such a holder is `Refused`, '61' (`...IsRefusedByAHeldColumnTable19Refuses`; PB3518).
   `Publish` tells the two ways to fail apart (`RegionLockResult.Held`: every try collided; `Unavailable`: the handle or
   filesystem carries no byte-range lock) and only the first goes on to test the refused columns: a handle that cannot lock
@@ -2065,8 +2087,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   (`...AHandleThatCarriesNoLockIsUnavailable...`; PB3518 review round 1).
   **The lock-file host answers the same two ways (kb/Work PB3632).** `SidecarLockFiles.Publish` used to answer null for a
   host that takes no lock AND for twelve lost races; it now returns the same `RegionLockResult` vocabulary
-  (`Ok` with the holder, `Unavailable`: no lock here, `Held`: every try lost its race), so `SidecarColumnLockHost.Establish`
-  tests the refused columns after an exhausted publication (`Unpublishable`, the lock directory a user may not write takes the
+  (`Ok` with the holder, `Unavailable`: no lock here, `Held`: every try lost its race), so the lock-file host's request
+  answers `Exhausted` and the protocol tests the refused columns (`ColumnLockProtocol.Unpublished`, the lock directory a user may not write takes the
   same arm, PB2917) and answers `Refused` ('61') beside a holder Table 19 refuses, `Unavailable` otherwise; and
   `SidecarRegionLocks.Hold` looks at the holders after an exhausted publication, so a conflicting one is `Held` (a waiting hold
   goes on waiting for it) and not a lock this host cannot carry; a waiting hold that finds nothing in the way publishes one
@@ -2517,7 +2539,7 @@ crash matrix (in the tree: `src/WiseOwl.Cobol.Runtime/IO/Store/` — `PagedFile`
 `Ledger`, `HandlePageMedium` — used by no connector yet, and the simulator and its cases under
 `tests/WiseOwl.Cobol.Tests.Unit/Store/`; the LEDGER and the FREE set were serialized as overflow chains until
 PB3332's tree replaced both); PB3332 the B+ tree over it
-(in the tree: `BTree`, `BTreeCursor`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
+(in the tree: `BTree`, `PagedTree`, `ResidentTree`, `BTreeCursor`, `BTreeNodeCodec`, `ValueStore`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
 set the FREE tree, and its model, shape and crash cases beside the page layer's); PB3333 RELATIVE on the engine (its connector, its tests, the
 relative halves of DOC-A.1-107 and of DOC-A.1-75 — and, because it is the first connector that writes at every statement, the coherence
 condition of 2.2.1.7 for the connectors on the engine: `AdmitsAnotherRunUnit` with the mutex for every mode but NO OTHER,

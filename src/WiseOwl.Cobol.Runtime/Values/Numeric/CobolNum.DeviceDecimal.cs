@@ -43,29 +43,11 @@ public static partial class CobolNum
     public static string DisplayDecimal(string image, in NumProfile receiver, bool commaMode)
     {
         if (!receiver.Signed) return Compose(false, image, receiver, commaMode, padTo: false);
-        bool negative = false;
-        string digits = image;
-        switch (receiver.SignKind)
-        {
-            case NumericSign.BinaryMinus:
-                if (image.Length > 0 && image[0] == '-') { negative = true; digits = image[1..]; }
-                break;
-            case NumericSign.LeadingSeparate:
-                if (image.Length > 0) { negative = image[0] == '-'; digits = image[1..]; }
-                break;
-            case NumericSign.TrailingSeparate:
-                if (image.Length > 0) { negative = image[^1] == '-'; digits = image[..^1]; }
-                break;
-            case NumericSign.LeadingOverpunch:
-                if (image.Length > 0 && ZonedSign.TryUnpunch(receiver.SignEncoding, image[0], out int lead, out negative))
-                    digits = (char)('0' + lead) + image[1..];
-                break;
-            default:   // TrailingOverpunch, the USAGE DISPLAY default
-                if (image.Length > 0 && ZonedSign.TryUnpunch(receiver.SignEncoding, image[^1], out int tail, out negative))
-                    digits = image[..^1] + (char)('0' + tail);
-                break;
-        }
-        return Compose(negative, digits, receiver, commaMode, padTo: false);
+        var sign = new ZonedLayout(receiver.SignKind).Read(image, receiver.SignEncoding);   // kb/Work PB6556
+        string digits = sign.Index < 0 ? image
+            : sign.Separate ? image.Remove(sign.Index, 1)
+            : string.Concat(image.AsSpan(0, sign.Index), [(char)('0' + sign.Digit)], image.AsSpan(sign.Index + 1));
+        return Compose(sign.Negative, digits, receiver, commaMode, padTo: false);
     }
 
     /// <summary>The digits an <see cref="Int128"/> unscaled value holds: the widest capacity the device conversion

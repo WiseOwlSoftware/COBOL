@@ -33,6 +33,20 @@ internal static class IntrinsicCitations
     public static string ClauseSince2002(EditionInfo edition, string function, string clause2023) =>
         edition.Cite(clause2023, clause2023, OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
 
+    /// <summary>The argument-domain rule of a catalog row (<see cref="IntrinsicSig.Domain"/>) as the run-time screen's message prints it
+    /// (kb/Work PB6023, PB6345): through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85 — the paragraph
+    /// <see cref="IntrinsicCatalog.Paragraph1989"/> derives, with the row's rule number (<c>§1989:A.2.40.3 AR2</c>) — and the row's
+    /// COBOL-2023 rule (<see cref="IntrinsicSig.DomainRule"/>) after it. The 1989 paragraph is derived here, as <see cref="Clause"/>
+    /// derives it, so no row writes it a second time.</summary>
+    public static string DomainRule(EditionInfo edition, IntrinsicSig sig)
+    {
+        string rule2023 = sig.DomainRule ?? throw new InvalidOperationException($"FUNCTION {sig.Name} has no argument-domain rule");
+        string rule1985 = IntrinsicCatalog.Paragraph1989(sig.Name) is { } paragraph && sig.DomainRule1989 is { } number
+            ? $"§1989:A.2.{paragraph}.3 AR{number}"
+            : NotInEdition(edition, sig.Name, rule2023);
+        return edition.CiteRule(rule1985, rule2023);
+    }
+
     private static string Clause1985(EditionInfo edition, string function, string clause2023) =>
         IntrinsicCatalog.Paragraph1989(function) is { } paragraph ? $"§1989:A.2.{paragraph}.3" : NotInEdition(edition, function, clause2023);
 

@@ -4,6 +4,7 @@ using System.Globalization;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -103,7 +104,7 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 /// identification as WRITTEN (the compiler's <c>LocaleSymbol.SameExternalIdentificationAs</c>, kb/Work PB1166) and
 /// never this normalization.
 /// Availability is a RUN-TIME property (§2023:8.1.5 — the ordering "is determined at runtime"): the compiler never
-/// resolves a tag; <see cref="IsAvailable"/> is the one rule, <see cref="CollationEngine.IsKnownLocale"/>.</para>
+/// resolves a tag; <see cref="IsAvailable"/> is the one rule, <see cref="LocaleCollationResolver.IsKnownLocale"/>.</para>
 /// </summary>
 public static class LocaleIdentification
 {
@@ -152,9 +153,9 @@ public static class LocaleIdentification
 
     /// <summary>Is the locale available in this operating environment (§2023:14.9.39.4 GR24 — "If the locale specified by
     /// locale-name-1 is not available, the EC-LOCALE-MISSING exception condition is set to exist")? The ONE rule
-    /// (<see cref="CollationEngine.IsKnownLocale"/>): the root; a locale with CLDR collation data of its own; a
+    /// (<see cref="LocaleCollationResolver.IsKnownLocale"/>): the root; a locale with CLDR collation data of its own; a
     /// site <c>.tailor</c>; a culture .NET recognizes. A <c>-u-</c> extension is allowed.</summary>
-    public static bool IsAvailable(string? tag) => CollationEngine.IsKnownLocale(Normalize(tag));
+    public static bool IsAvailable(string? tag) => LocaleCollationResolver.IsKnownLocale(Normalize(tag));
 }
 
 /// <summary>
@@ -166,8 +167,8 @@ public static class LocaleIdentification
 /// so a callee's SET is not unwound (the callee restores, per the NOTE). Nothing else may hold current-locale state
 /// (one mechanism; <c>LocaleManager</c> and the <c>IS LOCALE</c> collating sequence read THIS).
 /// <para><b>⚖ DETERMINATION L2 (owner decision Q2, 2026-08-18):</b> the USER default locale is the environment variable
-/// <c>COBOL_USER_LOCALE</c>, else the process's <see cref="CultureInfo.CurrentCulture"/>, else the root; the SYSTEM
-/// default is <c>COBOL_SYSTEM_LOCALE</c>, else <see cref="CultureInfo.InstalledUICulture"/>, else the root. Both are
+/// <c>WISEOWL_COBOL_USER_LOCALE</c>, else the process's <see cref="CultureInfo.CurrentCulture"/>, else the root; the SYSTEM
+/// default is <c>WISEOWL_COBOL_SYSTEM_LOCALE</c>, else <see cref="CultureInfo.InstalledUICulture"/>, else the root. Both are
 /// read ONCE, when the state is created (L3 — a foreign <c>CurrentCulture</c> switch is never observed; §2023:8.2.1:
 /// a default switched by a non-COBOL module "is not utilized by COBOL unless a SET statement is executed"). §2023:8.2.1:
 /// "The capability of setting the system default locale from COBOL is not provided" — <see cref="SystemDefault"/>
@@ -185,15 +186,15 @@ public static class LocaleIdentification
 public sealed class LocaleState
 {
     /// <summary>The environment variable naming the user default locale (Q2).</summary>
-    public const string UserDefaultVariable = "COBOL_USER_LOCALE";
+    public const string UserDefaultVariable = "WISEOWL_COBOL_USER_LOCALE";
 
     /// <summary>The environment variable naming the system default locale (Q2).</summary>
-    public const string SystemDefaultVariable = "COBOL_SYSTEM_LOCALE";
+    public const string SystemDefaultVariable = "WISEOWL_COBOL_SYSTEM_LOCALE";
 
     private LocaleValue _current;
     private long _nextHandle = 1;
 
-    /// <summary>The L2 user default as a run unit created NOW would determine it — <c>COBOL_USER_LOCALE</c> when set
+    /// <summary>The L2 user default as a run unit created NOW would determine it — <c>WISEOWL_COBOL_USER_LOCALE</c> when set
     /// (L1-normalized; blank = root), else <see cref="CultureInfo.CurrentCulture"/>'s name, else the root. Read afresh on
     /// each call, so a host that changes the variable before creating a run unit sees the change; a run unit reads it
     /// ONCE, at its creation (determination L3).</summary>

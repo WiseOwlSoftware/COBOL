@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY UNIT-TEST CLASS THAT READS THE SITE-DIRECTORY ENVIRONMENT VARIABLES NAMES <c>[Collection("process-globals")]</c>
-/// (kb/Work PB3947). <c>COBOL_CLDR_DIR</c> and <c>COBOL_COLLATION_DIR</c> are process-wide and every locale resolution
+/// (kb/Work PB3947). <c>WISEOWL_COBOL_CLDR_DIR</c> and <c>WISEOWL_COBOL_COLLATION_DIR</c> are process-wide and every locale resolution
 /// reads them; <c>LocaleCollationFailureTests</c> sets them to a temporary site directory, so a class that resolves a
 /// locale in parallel with it (<c>CldrLocaleLoaderTests</c> was one) can read the other's directory: a race by
 /// construction that no local run reproduces. xUnit runs the classes of one collection one at a time, so the rule is
@@ -25,10 +25,10 @@ public sealed class ProcessGlobalCollectionDriftTests
     private static readonly string[] SiteVariables = [CldrLocaleLoader.EnvDirectory, TailoringRules.EnvDirectory];
 
     /// <summary>The types that resolve a locale through the site directories (they read the two variables, directly or
-    /// through <c>CollationEngine.ForLocale</c>). A test source calling a member of one is a reader.</summary>
+    /// through <c>LocaleCollationResolver.ForLocale</c>). A test source calling a member of one is a reader.</summary>
     private static readonly string[] ResolverTypes =
     [
-        "CldrLocaleLoader", "CldrTailoringBuilder", "TailoringRules", "LocaleManager", "CollationEngine",
+        "CldrLocaleLoader", "CldrTailoringBuilder", "TailoringRules", "LocaleManager", "LocaleCollationResolver",
         "LocaleCollation", "CollationRuntime", "LocaleState", "CldrImportExpander",
     ];
 
@@ -36,8 +36,8 @@ public sealed class ProcessGlobalCollectionDriftTests
     /// listing, the binder). <see cref="EveryRuntimeTypeNamingAResolver_IsClassified"/> requires every other one to be a resolver.</summary>
     private static readonly string[] NonResolvingTypes =
     [
-        "CldrLocaleData", "CobolIntrinsics", "CodePointKey", "CollationElement", "CollationTable", "Collator",
-        "LocaleCollationException", "LocaleFacts", "LocaleTag", "RuntimeConfig", "SpecialNamesBinder", "UnicodeNormalizer",
+        "CldrLocaleData", "CobolIntrinsics", "CodePointKey", "CollationElement", "CollationEngine", "CollationTable", "Collator",
+        "LocaleCollationException", "LocaleFacts", "LocaleTag", "ResolvedLocaleCollation", "RuntimeConfig", "SpecialNamesBinder", "UnicodeNormalizer",
     ];
 
     private static readonly Regex Reader = new(
@@ -94,7 +94,7 @@ public sealed class ProcessGlobalCollectionDriftTests
                 .Order(StringComparer.Ordinal),
         ];
         Assert.True(outside.Length == 0,
-            "these test classes resolve locales (read COBOL_CLDR_DIR / COBOL_COLLATION_DIR) outside [Collection(\"process-globals\")] "
+            "these test classes resolve locales (read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR) outside [Collection(\"process-globals\")] "
             + "and can race LocaleCollationFailureTests' temporary site directory (kb/Work PB3947): " + string.Join(", ", outside));
     }
 }

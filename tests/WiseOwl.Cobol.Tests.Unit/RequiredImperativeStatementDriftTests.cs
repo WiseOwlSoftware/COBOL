@@ -283,7 +283,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     /// prediction, not knowing what follows the statement, took the exit when the phrase's own alternative died later:
     /// at depth 0 the statement closed before the phrase word, and the report stood there with a period expected, "A
     /// period may be missing" (COBOL0307), while inside the open nest the same fault drew the named COBOL2072. The
-    /// report now stands where the closed statement's own parse dies (<c>CobolErrorStrategy.OffendingPosition.CarryForward</c>):
+    /// report now stands where the closed statement's own parse dies (<c>OffendingPosition.CarryForward</c>):
     /// the empty block names its statement, and a failing statement draws the lone statement's one diagnostic at OF.</summary>
     [Theory]
     [InlineData("PB3832PA", "ADD 1 TO X ON SIZE ERROR {0} END-ADD", "ADD")]

@@ -65,6 +65,8 @@ internal sealed class RoslynBackend : ICodeGenBackend
     /// can open from wherever the compiler ran. A HIDDEN diagnostic (Roslyn's severity for
     /// what is "not surfaced through normal means", such as an unnecessary using directive) is not a diagnostic of the
     /// compilation and is not carried.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1305:Specify IFormatProvider",
+        Justification = "The message is the user's, in the UI culture Roslyn's DiagnosticFormatter prints it in (RoslynFreeSeamDriftTests); InvariantCultureScope sets CurrentCulture only, and governs generated text, not this (kb/Work PB6282).")]
     internal static IReadOnlyList<Frontend.Diagnostics.Diagnostic> Neutral(IReadOnlyList<Diagnostic> diagnostics, string? documentRoot)
     {
         var neutral = new List<Frontend.Diagnostics.Diagnostic>(diagnostics.Count);

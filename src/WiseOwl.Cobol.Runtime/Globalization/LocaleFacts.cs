@@ -64,7 +64,7 @@ public sealed class LocaleFacts
     /// <summary>The root / invariant locale's facts.</summary>
     public static LocaleFacts Root => For("");
 
-    /// <summary>The L1-normalized tag — what LC_COLLATE resolves through <see cref="CollationEngine.ForLocale"/>.</summary>
+    /// <summary>The L1-normalized tag — what LC_COLLATE resolves through <see cref="Collation.Locale.LocaleCollationResolver.ForLocale"/>.</summary>
     public string Collate { get; }
 
     /// <summary>The .NET culture the LC_CTYPE / LC_MONETARY / LC_TIME data comes from (the invariant culture when
