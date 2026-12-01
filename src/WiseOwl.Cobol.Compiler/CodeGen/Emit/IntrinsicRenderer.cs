@@ -1640,7 +1640,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // IntrinsicCarrierRules.AlignmentMayLeaveCarrier does), and every argument counts toward the digits of the count.
         int sumDigits = xs.Select((x, i) => NumericRenderer.DigitBound(x) + (s - x.Scale)
                                             + (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace } ? 9 : 0)).Max()
-                        + xs.Count.ToString(System.Globalization.CultureInfo.InvariantCulture).Length;
+                        + xs.Count.ToString().Length;
 
         (NumX Value, int Work)? call = ic.ComparesStrings ? null : ic.Sig.Name switch
         {
@@ -1989,7 +1989,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             "EXCEPTION-LOCATION" => RuntimeApi.EcFn(RuntimeApi.EcBody.Location),                       // §2023:15.30
             "EXCEPTION-LOCATION-N" => RuntimeApi.EcFn(RuntimeApi.EcBody.LocationN),                     // §2023:15.31 — the national twin
             "EXCEPTION-STATEMENT" => RuntimeApi.EcFn(RuntimeApi.EcBody.Statement,                     // §2023:15.32.3 RV1 and RV2 (63), §2002:15.27.2 RV1 and RV2 (31)
-                EcFunctions.StatementLength(ctx.Data.DialectLevel).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                EcFunctions.StatementLength(ctx.Data.DialectLevel).ToString()),
             // §2023:15.28.4 / §2023:15.29.4: the no-argument form (r1) reads the last-exception register; the 2023
             // file-connector-argument form (r2) reads the NAMED connector — the SAME FileKeyExpr the file verbs use.
             "EXCEPTION-FILE" => ic.FileArg is { } eff

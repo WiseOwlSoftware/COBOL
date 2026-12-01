@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
@@ -30,7 +29,7 @@ internal static class LocalNames
     public static string Of(MethodLocal local) => local switch
     {
         CSharpLocal c => c.Name,
-        StatementLocal s => Stem(s.Role) + s.Ordinal.ToString(CultureInfo.InvariantCulture) + Suffix(s.Role),
+        StatementLocal s => Stem(s.Role) + s.Ordinal.ToString() + Suffix(s.Role),
         MethodDataLocal d => d.Root.ClrName,
         MethodRedefinesBackingLocal b => b.Class.BackingClrName,
         _ => throw new System.InvalidOperationException($"LocalNames has no arm for {local.GetType().Name}"),

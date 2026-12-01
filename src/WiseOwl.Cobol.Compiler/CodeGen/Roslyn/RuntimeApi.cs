@@ -1589,8 +1589,7 @@ internal static class RuntimeApi
     /// integer landing <c>NumericRenderer.Align(…, 0)</c> or a scale-0 field read. An expression that is already
     /// an <c>int</c> literal is emitted as written.</summary>
     public static string HostInt32(string integerExpr) =>
-        int.TryParse(integerExpr, System.Globalization.NumberStyles.AllowLeadingSign,
-            System.Globalization.CultureInfo.InvariantCulture, out _)
+        int.TryParse(integerExpr, System.Globalization.NumberStyles.AllowLeadingSign, provider: null, out _)
             ? integerExpr
             : $"{nameof(CobolNum)}.{nameof(CobolNum.Position32)}({integerExpr})";
 
@@ -1603,11 +1602,11 @@ internal static class RuntimeApi
     /// <see cref="CobolNum.Position32"/> the run-time narrowing uses — a C# <c>(int)(4294967297)</c> is not a
     /// wrap but a backend error (CS0221), and a 20-digit literal is CS1021.</summary>
     public static string HostInt32Literal(string literal) =>
-        CobolNum.Position32(CobolNum.IntegerLiteralValue(literal)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        CobolNum.Position32(CobolNum.IntegerLiteralValue(literal)).ToString();
 
     /// <summary>The <see cref="HostInt32Literal"/> twin for a host <c>long</c>.</summary>
     public static string HostInt64Literal(string literal) =>
-        CobolNum.Position(CobolNum.IntegerLiteralValue(literal)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "L";
+        CobolNum.Position(CobolNum.IntegerLiteralValue(literal)).ToString() + "L";
 
     // The ref-mod positions are integer-valued COBOL expressions and the runtime takes them as `Occurrence`, the
     // saturating long that carries the exact value of a position past it (kb/Work PB2938), so the range test names
@@ -2529,8 +2528,8 @@ internal static class RuntimeApi
     /// expressions over <c>ReadOnlySpan</c> parameters, so the access allocates nothing.</summary>
     public static string ReportSumAddress(int counterId, IReadOnlyList<int> extents, IReadOnlyList<string> subscripts) =>
         subscripts.Count == 0
-            ? counterId.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            : $"{counterId}, [{string.Join(", ", extents.Select(e => e.ToString(System.Globalization.CultureInfo.InvariantCulture)))}], "
+            ? counterId.ToString()
+            : $"{counterId}, [{string.Join(", ", extents.Select(e => e.ToString()))}], "
               + $"[{string.Join(", ", subscripts)}]";
 
     /// <summary>Read a SUM counter's content as its character image under its GR1 profile <paramref name="profile"/>
@@ -3274,11 +3273,11 @@ internal static class RuntimeApi
                 null => null,
                 string s => s.Length == 0 ? null : Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(s, quote: true),
                 bool b => b ? "true" : null,
-                int n => n == 0 ? null : n.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                int[] a => $"new int[] {{ {string.Join(", ", a.Select(x => x.ToString(System.Globalization.CultureInfo.InvariantCulture)))} }}",
+                int n => n == 0 ? null : n.ToString(),
+                int[] a => $"new int[] {{ {string.Join(", ", a.Select(x => x.ToString()))} }}",
                 string[] names => $"new string[] {{ {string.Join(", ", names.Select(x => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(x, quote: true)))} }}",
                 GroupAtom[] atoms => GroupAtomsNew(atoms),
-                Enum e =>Convert.ToInt32(e, System.Globalization.CultureInfo.InvariantCulture) == 0 ? null : $"{e.GetType().Name}.{e}",
+                Enum e =>Convert.ToInt32(e) == 0 ? null : $"{e.GetType().Name}.{e}",
                 _ => throw new InvalidOperationException(
                     $"ActivationDescription.{prop.Name} is of a type ({v.GetType().Name}) the renderer does not spell"),
             };
