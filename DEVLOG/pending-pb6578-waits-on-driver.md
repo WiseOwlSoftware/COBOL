@@ -14,3 +14,12 @@ addendum `kb/Work/PB6578/2026-12-01-landed-waits-on-the-driver.md` carries the e
 
 Sweep: two other open notes (PB2045, PB3160) also wait on evidence after landing. Each has its own reading and
 neither names a blocker it waits on, so neither changed.
+
+The train also carries one orchestrator fix found by its own gate. `Start-LaneTick` and `Start-ReviewTick` in
+`orchestrate.ps1` now finish the previous tick and then read STOP themselves. `Step-Lane` runs the landing driver's
+`ensure` (a Python start) between `Wait-Until`'s STOP check and the tick start, so a tick that wrote STOP inside that
+window was followed by one more tick (gate 000004-20261201T093943Z: `test_orchestrate_lane.ps1` 'backoff' counted 9 ticks
+where it wants 8). The train's own answer to PB6580 review R1-1 (the driver bound to its supervisor) was dropped at the
+merge with main. Main had already landed a fuller fix for the same finding (a745699e69: the binding takes the lock's
+`pid` and `started_at`, `ensure` reads the holder itself, and it also answers R1-2 and R1-3). Two mechanisms for one job
+would be a defect.
