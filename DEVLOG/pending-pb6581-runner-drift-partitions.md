@@ -12,9 +12,11 @@ against 660-753 s). The family is a third of every CI shard's work in 8 partitio
 family's share of the leg; it now states the CI-shard form (a shard is a host of 1/N of the population on T processors,
 so P >= N x T x share: 11 on Linux's 8 shards of 4, 15 on the 32-way gate host). `BothRunnersVerdictDriftTestsBase.Partitions`
 is 32 (24 one-line classes on the existing slot ladder; `TestPartitionAudit` proves the cover), held at a floor of 16 by
-`ConformancePartitioningDriftTests.TheRunnerDriftComparison_KeepsItsMeasuredPartitionFloor`. The weights file is
-regenerated from the two runs above, and the family's measured 4,637.9 s dealt over its 32 partitions (144.9 s each,
-stated in the file's `source`) so the deal balances until the next generate measures them.
+`ConformancePartitioningDriftTests.TheRunnerDriftComparison_KeepsItsMeasuredPartitionFloor`. The weights file keeps
+main's measurement and deals the family's 4,911.6 s over its 32 partitions (153.5 s each, stated in the file's `source`),
+four to each Linux shard, until the next generate measures them. A full regeneration from the two runs was tried first
+and refused by `gate.py --audits-only` (BUILD TARGETS: the preflight classes weighed 16.6 s against a 15 s budget), so it
+was dropped rather than the budget raised.
 
 **Sibling sweep.** Every class of both runs against the shard's ideal wall after the split: the heaviest is
 `SequencePointCoverageDriftTests` (258 s, Windows) against about 611 s (Windows) and 347 s (Linux), so no other family or
