@@ -9,11 +9,9 @@
       *> 2023 -- §2023:14.6.13.1.3 2) (cite.py --check): "If the executed statement is a MERGE or SORT
       *> statement, then the rules for those statements apply."  The verb's rule here says the statement
       *> terminates, so after the declarative the run unit CONTINUES after the statement.
-      *> 2014 and 2002 -- §2014:14.6.12.1.2 2) and §2002:14.5.12.1.2 2) (cite.py --check): "If execution of the
-      *> declarative completes normally the execution of the run unit is terminated abnormally"; neither edition
-      *> has an item for a MERGE or SORT statement, so the statement is not a special case.
-      *> Per edition: .out is the 2023 output; .2014.out and .2002.out end at the declarative (the run unit is
-      *> terminated abnormally; its stderr and exit status are not compared).
+      *> 2014 and 2002 have no item for a MERGE or SORT statement, so the statement is not a special case.
+      *> Per edition: .out is the 2023 output; .2014.out and .2002.out are empty (the run unit is terminated
+      *> abnormally before any DISPLAY; its stderr and exit status are not compared).
       *> The SORT's GIVING file cannot be created (its directory does not exist): the implicit OPEN
       *> leaves I-O status '30', a permanent error and so the fatal EC-I-O-PERMANENT-ERROR.
       *> §2023:14.9.40.4 GR15 (cite.py --check): "If a fatal exception condition exists for file-name-3 as a
