@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
+using System.Runtime.CompilerServices;
 
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -1096,22 +1097,50 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// </remarks>
     private NumX RawWideArg(BoundIntrinsicCall ic, int i)
     {
-        NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
-        x = StandardArgument(ic, x);
-        if (!(x.Real || x.Dec || x.Exact || x.Scale != 0) || !IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i)) return x;
-        var site = UndecidedIntegerSite(ic, i);
-        if (x.Wide)
+        // ⛔ ONE INTAKE PER ARGUMENT, HOWEVER MANY READERS ASK (kb/Work PB6268). The lane predicates (AnyDecRaw, AnyRealArgument,
+        // AlignedOperands, SelectionPastReceiverHeadroom, ...), RenderWide and the chosen arm each read the call's arguments, and a
+        // nested call was rendered whole by each, so the work multiplied per level of nesting (an ABS chain of depth d rendered
+        // its leaf 3*4^(d-1) times). The intake is a function of the argument node, its position and the context it is rendered
+        // in (ReceiverFor), and rendering has no effect but its text (a table(ALL) binding draws a fresh lambda-parameter name, and
+        // a repeated text keeps its own), so the first render is the answer for every later reader.
+        var key = new IntakeKey(ic, i, ReceiverFor(ic, i));
+        if (!_intakes.TryGetValue(key, out NumX taken)) _intakes.Add(key, taken = Take());
+        return taken;
+
+        NumX Take()
         {
-            string wide = site is { } w ? RuntimeApi.CheckedIntegerArgumentWide(x.Expr, x.Scale, w) : x.Expr;
-            return new NumX(RuntimeApi.IntegerArgWide(wide, x.Scale), 0, Wide: true,
-                Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale);
+            NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
+            x = StandardArgument(ic, x);
+            if (!(x.Real || x.Dec || x.Exact || x.Scale != 0) || !IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i)) return x;
+            var site = UndecidedIntegerSite(ic, i);
+            if (x.Wide)
+            {
+                string wide = site is { } w ? RuntimeApi.CheckedIntegerArgumentWide(x.Expr, x.Scale, w) : x.Expr;
+                return new NumX(RuntimeApi.IntegerArgWide(wide, x.Scale), 0, Wide: true,
+                    Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale);
+            }
+            if (x.Exact)
+                return new NumX(RuntimeApi.IntegerArgExact(site is { } e ? RuntimeApi.CheckedIntegerArgumentExact(x.Expr, e) : x.Expr), 0,
+                    Exact: true, Precision: 0);
+            return x.Dec
+                ? x with { Expr = RuntimeApi.IntegerArgUnboundedDec(site is { } d ? RuntimeApi.CheckedIntegerArgument(RuntimeApi.IntegerArgCarrier.Dec, x.Expr, 0, d) : x.Expr), WithPrecision = null }
+                : new NumX(IntegerIntake(x, wide: true, site), 0);
         }
-        if (x.Exact)
-            return new NumX(RuntimeApi.IntegerArgExact(site is { } e ? RuntimeApi.CheckedIntegerArgumentExact(x.Expr, e) : x.Expr), 0,
-                Exact: true, Precision: 0);
-        return x.Dec
-            ? x with { Expr = RuntimeApi.IntegerArgUnboundedDec(site is { } d ? RuntimeApi.CheckedIntegerArgument(RuntimeApi.IntegerArgCarrier.Dec, x.Expr, 0, d) : x.Expr), WithPrecision = null }
-            : new NumX(IntegerIntake(x, wide: true, site), 0);
+    }
+
+    /// <summary>The memo of <see cref="RawWideArg"/> (kb/Work PB6268): one intake per argument node, position and context.</summary>
+    private readonly Dictionary<IntakeKey, NumX> _intakes = [];
+
+    /// <summary>An intake's identity: the call NODE (by reference — two equal-looking calls of two statements are two intakes), the
+    /// argument's position and the context it is rendered in.</summary>
+    private readonly struct IntakeKey(BoundIntrinsicCall call, int index, ReceiverContext context) : IEquatable<IntakeKey>
+    {
+        public BoundIntrinsicCall Call { get; } = call;
+        public int Index { get; } = index;
+        public ReceiverContext Context { get; } = context;
+        public bool Equals(IntakeKey other) => ReferenceEquals(Call, other.Call) && Index == other.Index && Context.Equals(other.Context);
+        public override bool Equals(object? obj) => obj is IntakeKey k && Equals(k);
+        public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(Call), Index, Context);
     }
 
     /// <summary>⛔ THE SITE OF THE RUN-TIME INTEGER CHECK (kb/Work PB5889): non-null exactly when the argument at the integer position
