@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -342,27 +343,12 @@ internal static class AlgebraicRanges
 
     /// <summary>Decompose a decimal literal into (unsigned mantissa, power of ten) with value = mantissa·10^exp.
     /// Accepts the forms this file and <see cref="ArithmeticModes.IntermediateExtremes"/> produce: an optional
-    /// sign (ignored — magnitude only), digits, an optional '.', and an optional 'E'±exponent.</summary>
+    /// sign (ignored — magnitude only), digits, an optional '.', and an optional 'E'±exponent, split by the one
+    /// numeric-literal reader (<see cref="NumericLiteral.TryParse"/>, kb/Work PB6459).</summary>
     private static (BigInteger Mantissa, int Exp10) ParseMagnitude(string lit)
     {
-        ReadOnlySpan<char> s = lit.AsSpan().Trim();
-        if (s.Length > 0 && (s[0] == '+' || s[0] == '-')) s = s[1..];
-        int e = s.IndexOfAny('E', 'e');
-        int exp = 0;
-        if (e >= 0)
-        {
-            exp = int.Parse(s[(e + 1)..], System.Globalization.CultureInfo.InvariantCulture);
-            s = s[..e];
-        }
-        int dot = s.IndexOf('.');
-        if (dot >= 0)
-        {
-            exp -= s.Length - dot - 1;
-            Span<char> joined = s.Length <= 128 ? stackalloc char[s.Length - 1] : new char[s.Length - 1];
-            s[..dot].CopyTo(joined);
-            s[(dot + 1)..].CopyTo(joined[dot..]);
-            return (BigInteger.Parse(joined, provider: System.Globalization.CultureInfo.InvariantCulture), exp);
-        }
-        return (BigInteger.Parse(s, System.Globalization.CultureInfo.InvariantCulture), exp);
+        if (!NumericLiteral.TryParse(lit, out var parts) || !parts.TryExponent(out int exp))
+            throw new ArgumentException($"'{lit}' is not a decimal literal this file or IntermediateExtremes produces", nameof(lit));
+        return (BigInteger.Parse(parts.Digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture), exp - parts.Scale);
     }
 }

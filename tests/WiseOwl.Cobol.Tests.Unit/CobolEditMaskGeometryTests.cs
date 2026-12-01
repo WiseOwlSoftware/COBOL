@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// rightmost P run classified as LEADING and MaskScale answered +2 where the value is a multiple of 10^2,
 /// scale −2 — mis-shaping both the §2023:14.7.7 composite of operands and the §2023:13.18.63.3 VALUE window).
 /// <see cref="CobolEdit.MaskScale"/>/<see cref="CobolEdit.MaskCapacity"/> are the ONE canonical geometry
-/// (DataBinder.StoredShapeOf consumes them), so these facts are its drift pin.</summary>
+/// (ValueLiteralScreen.StoredShapeOf consumes them), so these facts are its drift pin.</summary>
 public class CobolEditMaskGeometryTests
 {
     [Theory]
