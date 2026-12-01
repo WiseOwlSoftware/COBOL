@@ -185,7 +185,7 @@ def case_050_a_run_past_its_timeout_is_killed_and_exits_124(expect):
 
 def case_055_the_run_has_the_suite_adapter_s_environment(expect):
     d = scratch_dir("run-probe-env-")
-    prog = _plant(d, "env.cob", "import os\nfor k in ('COBOL_USER_LOCALE', 'COBOL_SYSTEM_LOCALE', 'WISEOWL_COBOL_MCS'):\n"
+    prog = _plant(d, "env.cob", "import os\nfor k in ('WISEOWL_COBOL_USER_LOCALE', 'WISEOWL_COBOL_SYSTEM_LOCALE', 'WISEOWL_COBOL_MCS'):\n"
                                 "    print(k, os.environ.get(k))\n")
     status, printed, _ = _run("--root", str(d / "runs"), "--std", "85", "--exe", EXE, str(prog))
     run = _run_directory(printed)

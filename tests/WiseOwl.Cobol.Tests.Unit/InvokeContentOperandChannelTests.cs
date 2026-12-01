@@ -82,7 +82,7 @@ public sealed class InvokeContentOperandChannelTests
     {
         var args = ArgsOf("INVOKE O \"M\" USING BY CONTENT B1 B-AND B2.");
         Assert.Single(args);
-        Assert.NotNull(args[0].booleanExpression());
+        Assert.NotNull(args[0].expressionArgument()?.booleanExpression());
     }
 
     /// <summary>The predicate does NOT fire without a boolean operator: an arithmetic operand keeps its own
@@ -92,8 +92,8 @@ public sealed class InvokeContentOperandChannelTests
     {
         var args = ArgsOf("INVOKE O \"M\" USING BY CONTENT N + 1.");
         Assert.Single(args);
-        Assert.Null(args[0].booleanExpression());
-        Assert.NotNull(args[0].arithmeticExpression());
+        Assert.Null(args[0].expressionArgument()?.booleanExpression());
+        Assert.NotNull(args[0].expressionArgument()?.arithmeticExpression());
     }
 
     /// <summary>⛔ THE OVER-REACH ITSELF, ASSERTED. A boolean argument LATER in the same statement pulls the
@@ -109,8 +109,8 @@ public sealed class InvokeContentOperandChannelTests
     {
         var args = ArgsOf($"INVOKE O \"M\" USING {firstArg} BY CONTENT B1 B-AND B2.");
         Assert.Equal(2, args.Count);
-        Assert.NotNull(args[0].booleanExpression());   // the over-reach — real, and harmless by construction
-        Assert.NotNull(args[1].booleanExpression());
+        Assert.NotNull(args[0].expressionArgument()?.booleanExpression());   // the over-reach — real, and harmless by construction
+        Assert.NotNull(args[1].expressionArgument()?.booleanExpression());
     }
 
     /// <summary>A boolean LITERAL is literal-2, not boolean-expression-1: with no boolean OPERATOR present the
@@ -121,8 +121,8 @@ public sealed class InvokeContentOperandChannelTests
     {
         var args = ArgsOf("INVOKE O \"M\" USING BY CONTENT B\"1010\".");
         Assert.Single(args);
-        Assert.Null(args[0].booleanExpression());
-        Assert.NotNull(args[0].literal()?.nonNumericLiteral()?.quotedLiteral()?.BOOLLIT());
+        Assert.Null(args[0].expressionArgument()?.booleanExpression());
+        Assert.NotNull(args[0].expressionArgument()?.literal()?.nonNumericLiteral()?.quotedLiteral()?.BOOLLIT());
     }
 
     /// <summary>BY VALUE does NOT gain the boolean arm — the §2023:14.9.23.2 format's BY VALUE branch is
@@ -142,7 +142,7 @@ public sealed class InvokeContentOperandChannelTests
     {
         var byContent = ArgsOf("INVOKE O \"M\" USING BY CONTENT B1 B-AND B2.");
         Assert.Single(byContent);
-        Assert.NotNull(byContent[0].booleanExpression());
+        Assert.NotNull(byContent[0].expressionArgument()?.booleanExpression());
 
         var byValue = Parse(Prog("INVOKE O \"M\" USING BY VALUE B1 B-AND B2."));
         Assert.True(byValue.Diags.HasErrors,
@@ -166,7 +166,7 @@ public sealed class InvokeContentOperandChannelTests
         Assert.NotNull(r.Tree);
         Assert.False(r.Diags.HasErrors, string.Join("\n", r.Diags.Diagnostics.Select(d => d.ToString())));
         var args = Descendants<CobolParserCore.InvokeArgumentContext>(r.Tree!).ToList();
-        Assert.Null(args[0].booleanExpression());
+        Assert.Null(args[0].expressionArgument()?.booleanExpression());
         Assert.True(args.Count > 1,
             "at COBOL-85 B-AND is not reserved, so it stands as one more BY VALUE operand");
     }

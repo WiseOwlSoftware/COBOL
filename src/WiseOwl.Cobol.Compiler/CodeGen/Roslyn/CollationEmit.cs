@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 /// <summary>
 /// THE renderer of a runtime <see cref="CobolCollation"/> carrier from its bound description (kb/Work PB101;
-/// DESIGN-locale-facility §4.4): the ONE place that knows which runtime arm an <see cref="AlphabetDef"/> /
-/// <see cref="NationalAlphabetDef"/> becomes — an <see cref="AlphanumericCollation"/> / <see cref="NationalCollation"/>
+/// DESIGN-locale-facility §4.4): the ONE place that knows which runtime arm an <see cref="AlphabetDef"/> of either class
+/// becomes — an <see cref="AlphanumericCollation"/> / <see cref="NationalCollation"/>
 /// for a literal-phrase table (positions + the §2023:15.15.4 RV2 representative array + NextFree + the §2023:12.3.7.4 GR8/GR9
 /// extremes), a <see cref="LocaleCollation"/> for the LOCALE phrase. The program emitter renders the PROGRAM COLLATING
 /// SEQUENCE once as <c>__COLLATE</c> / <c>__COLLATE_NAT</c>; the SORT/MERGE and indexed-file emitters render a
@@ -17,15 +17,12 @@ namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 /// </summary>
 internal static class CollationEmit
 {
-    /// <summary>The C# expression constructing the carrier of a NON-identity alphanumeric alphabet.</summary>
-    public static string New(AlphabetDef def) => New(def.Table, def.Locale, national: false);
-
-    /// <summary>The C# expression constructing the carrier of a NON-identity national alphabet.</summary>
-    public static string New(NationalAlphabetDef def) => New(def.Table, def.Locale, national: true);
+    /// <summary>The C# expression constructing the carrier of a NON-identity alphabet of either class.</summary>
+    public static string New(AlphabetDef def) => New(def.Table, def.Locale, def.IsNational);
 
     /// <summary>⛔ THE carrier constructor, over the two components EVERY alphabet definition reduces to — the
-    /// §2023:12.3.7.4 GR7 k table or the LOCALE arm — and the ONE bit that chooses the runtime class. The two overloads
-    /// above differed by exactly that bit and were otherwise identical text; a third caller
+    /// §2023:12.3.7.4 GR7 k table or the LOCALE arm — and the ONE bit that chooses the runtime class. The overload
+    /// above reads all three from the one alphabet record (kb/Work PB6537); a second caller
     /// (<c>RangeCollationCarrier</c>, which holds the components rather than either def record — §2023:14.7.8 GR2's
     /// <c>IN alphabet-name-1</c> phrase) is what made the duplication a drift hazard instead of a curiosity.
     /// <para>⚠ ITS IN-PROCESS TWIN IS <c>CollatingTable.Collation(national)</c>, which constructs the SAME carrier

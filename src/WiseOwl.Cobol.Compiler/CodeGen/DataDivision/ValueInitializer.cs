@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -172,7 +171,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
             // an INITIALIZE ... TO VALUE reaches its own recipe, not this initial-state reader.
             if (effRaw is not { } dv || item.IsInFileSectionRecord) return "\"\"";
             if (FigurativeInitializer(dv, pic) is { } figFill) return figFill;
-            return RuntimeApi.DynStore(EmitText.CsLiteral(CobolLiteral.Decode(dv)), item.DynMaxSize.ToString(CultureInfo.InvariantCulture));
+            return RuntimeApi.DynStore(EmitText.CsLiteral(CobolLiteral.Decode(dv)), item.DynMaxSize.ToString());
         }
 
         // ⛔ THE NO-VALUE BRANCH — §2023:14.6.2.3.2 action 1, the BACKGROUND. `pic.DefaultInitializer` is the

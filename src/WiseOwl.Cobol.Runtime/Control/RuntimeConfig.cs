@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="RuntimeConfig"/>. <see cref="CurrentValue"/> is the only thing here that touches the process, and it
 /// only reads.
 /// </summary>
-/// <param name="Name">The variable name (<c>COBOL_USER_LOCALE</c>), or the family pattern (<c>COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
+/// <param name="Name">The variable name (<c>WISEOWL_COBOL_USER_LOCALE</c>), or the family pattern (<c>COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
 /// <param name="Subsystem">Which subsystem reads it ("locale", "collation", "switches", "clock").</param>
 /// <param name="Purpose">What it configures, in one sentence.</param>
 /// <param name="Values">The values it accepts, and what an unset variable means.</param>
@@ -73,7 +73,7 @@ public static class RuntimeConfig
             typeof(LocaleState), "Control/LocaleState.cs"),
         new(LocaleState.SystemDefaultVariable, "locale",
             "the run unit's SYSTEM-DEFAULT locale (LC_ALL SYSTEM-DEFAULT)",
-            "as COBOL_USER_LOCALE; unset = the installed UI culture",
+            "as WISEOWL_COBOL_USER_LOCALE; unset = the installed UI culture",
             typeof(LocaleState), "Control/LocaleState.cs"),
 
         // ── collation (Collation/ — site data directories, the key cache, the eager warm-up) ──
@@ -91,7 +91,7 @@ public static class RuntimeConfig
             typeof(CacheConfig), "Collation/Cache/CacheConfig.cs"),
         new(CacheConfig.EvictionVariable, "collation",
             "the key cache's eviction strategy",
-            "lru (default) = least recently used; fifo | size = oldest first; unset or blank = the default; any other value stops the run (kb/Work PB5918)",
+            "lru (default) = least recently used; fifo = oldest first; unset or blank = the default; any other value stops the run (kb/Work PB5918)",
             typeof(CacheConfig), "Collation/Cache/CacheConfig.cs"),
         new(CollationRuntime.WarmupVariable, "collation",
             "decode the collation, grapheme and CLDR tables and resolve the default locale EAGERLY at the first run-unit activation boundary (CollationRuntime.Warmup) instead of lazily on first use",

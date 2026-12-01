@@ -97,8 +97,8 @@ public sealed class MessagingProcessTests : IDisposable
     private LiveProcess Start(string module, string? serves = null, string? log = null)
     {
         var psi = new ProcessStartInfo("dotnet", $"\"{Path.Combine(_dir, module + ".dll")}\"") { WorkingDirectory = _dir };
-        psi.Environment["COBOL_USER_LOCALE"] = CutRunner.LocalePin;
-        psi.Environment["COBOL_SYSTEM_LOCALE"] = CutRunner.LocalePin;
+        psi.Environment["WISEOWL_COBOL_USER_LOCALE"] = CutRunner.LocalePin;
+        psi.Environment["WISEOWL_COBOL_SYSTEM_LOCALE"] = CutRunner.LocalePin;
         psi.Environment[CutRunner.McsDirectoryVariable] = _dir;
         if (serves is not null) psi.Environment["WISEOWL_COBOL_MCS_SERVER"] = serves;
         if (log is not null) psi.Environment[ServerActivation.LogVariable] = log;

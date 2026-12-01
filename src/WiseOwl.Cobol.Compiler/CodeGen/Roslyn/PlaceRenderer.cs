@@ -1325,7 +1325,7 @@ internal static class PlaceRenderer
     /// <summary>identifier-1's positions as a C# expression, at execution when its length is a run-time value (see
     /// <see cref="SliceLength"/>).</summary>
     private static string InnerPositionsExpr(RefModPlace r) =>
-        r.StaticInnerPositions is { } size ? size.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        r.StaticInnerPositions is { } size ? size.ToString()
         : $"{Read(r.Inner)}.Length";
 
     /// <summary>A receiving store over an occurs-depending GROUP operand's CURRENT extent (GR8a — depending-outside):

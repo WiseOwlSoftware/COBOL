@@ -230,11 +230,14 @@ public static class OverlappingMove
     /// <summary>A numeric DISPLAY operand laid in the arena: where its first stored byte is and what its profile says.</summary>
     private readonly record struct Zoned(int At, NumProfile P)
     {
-        public bool Separate => P.SignKind is NumericSign.LeadingSeparate or NumericSign.TrailingSeparate;
-        public bool Leading => P.SignKind is NumericSign.LeadingSeparate or NumericSign.LeadingOverpunch;
+        /// <summary>The sign's layout (kb/Work PB6556). A binary minus keeps the geometry this lane has always given it (no
+        /// separate character, the sign position last).</summary>
+        private ZonedLayout Layout => new(P.SignKind);
+        public bool Separate => Layout.AlwaysSeparate;
+        public bool Leading => Layout.Leading && P.SignKind is not NumericSign.BinaryMinus;
         public int Size => P.Digits + (Separate ? 1 : 0);
         /// <summary>The first DIGIT byte: past a leading separate sign character.</summary>
-        public int DataAt => At + (P.SignKind == NumericSign.LeadingSeparate ? 1 : 0);
+        public int DataAt => At + (Separate && Leading ? 1 : 0);
         public int SignAt => Leading ? At : At + Size - 1;
         public SignEncoding Encoding => P.SignEncoding;
     }

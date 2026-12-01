@@ -82,8 +82,8 @@ WHOLE_FILE_UNREADABLE = {
         "first failing member: UsageConstructId (line 790), a conditional chain of `is { } x && …` arms",
     "src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs":
         "line 137: `Expected explicit type`, a target-typed collection expression as one arm of a conditional",
-    "src/WiseOwl.Cobol.Runtime/IO/Store/BTree.cs":
-        "first failing member: TornPage (line 848), a nested class with a primary constructor and a base-initializer",
+    "src/WiseOwl.Cobol.Runtime/IO/Store/TornPage.cs":
+        "the class TornPage (line 9), a primary constructor with a base-initializer (it moved out of BTree.cs, kb/Work PB6545)",
 }
 
 #: The keys a TEXT rule may carry (check 0). `pattern-regex` is the one matcher; a `patterns:` block, a `pattern:`, a

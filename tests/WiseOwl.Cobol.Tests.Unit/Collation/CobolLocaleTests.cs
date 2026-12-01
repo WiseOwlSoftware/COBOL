@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// conformance-suite/cases/14.6.6-Locale-identification/pb64t4_locale_functions proves the same through compiled COBOL.
 /// </summary>
 [Collection("process-globals")]   // was "site-tailoring-directory"; widened (kb/Work PB126) — this class
-                                  // clears the process-global locale/collation caches (CollationEngine.ClearLocaleCache),
+                                  // clears the process-global locale/collation caches (LocaleCollationResolver.ClearLocaleCache),
                                   // which races any parallel identity-assert on the same caches.
 public sealed class CobolLocaleTests
 {
@@ -326,7 +326,7 @@ public sealed class CobolLocaleTests
         {
             File.WriteAllText(Path.Combine(dir, "zz-QQ.tailor"), "@locale zz-QQ\n");
             Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, dir);
-            CollationEngine.ClearLocaleCache();
+            LocaleCollationResolver.ClearLocaleCache();
             LocaleFacts.ClearCache();
             Assert.True(LocaleIdentification.IsAvailable("zz-QQ"));
             var facts = LocaleFacts.For("zz-QQ");
@@ -366,7 +366,7 @@ public sealed class CobolLocaleTests
         finally
         {
             Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, saved.Length == 0 ? null : saved);
-            CollationEngine.ClearLocaleCache();
+            LocaleCollationResolver.ClearLocaleCache();
             LocaleFacts.ClearCache();
             ScratchDirectory.Remove(dir);
         }

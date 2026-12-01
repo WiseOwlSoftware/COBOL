@@ -231,7 +231,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     ///     DISPLAY twin's (design D-N7, kb/Work PB646). §2023:13.18.63.3 SR14 does not screen a NATIONAL group,
     ///     and §2023:13.18.29.3 SR3 admits numeric national leaves under one by name, so that arm is live
     ///     source.</item>
-    ///   <item>A string-stored leaf (alphanumeric / edited / national / boolean / StoreAsImage) keeps the
+    ///   <item>A string-carried leaf (<see cref="DataItem.IsStringCarrier"/>, the ONE carrier decision — kb/Work PB3255) keeps the
     ///     characters (D-N4 identity) — a boolean leaf of a bit group keeps its boolean positions, its own
     ///     carrier.</item>
     ///   <item>Anything else is not a shape conforming source reaches: §2023:13.18.63.3 SR14 makes every item
@@ -250,8 +250,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         if (c.IsGroup) return (c.ClrName, sliceGroup(c, slice));
         if (!c.StoreAsImage && c.Pic is { IsCharacterFormNumeric: true })
             return (c.ClrName, $"({c.ElementType}){RuntimeApi.NumParseDisplay(EmitText.CsLiteral(slice.Text), c.ProfileName)}");
-        if (c.StoreAsImage || c.Pic?.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
-                or PicCategory.National or PicCategory.Boolean)
+        if (c.IsStringCarrier)
             return (c.ClrName, EmitText.CsLiteral(slice.Text));
         throw new InvalidOperationException(
             $"the group VALUE area over '{c.CobolName ?? "FILLER"}' cannot be placed in its storage form "

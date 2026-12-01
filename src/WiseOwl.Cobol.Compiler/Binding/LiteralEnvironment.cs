@@ -31,7 +31,7 @@ internal sealed class LiteralEnvironment
 {
     private readonly DataBinder? _data;
     private readonly AlphabetDef? _collate;
-    private readonly NationalAlphabetDef? _natCollate;
+    private readonly AlphabetDef? _natCollate;
     /// <summary>True inside the SPECIAL-NAMES paragraph, where §2023:12.3.7.4 GR10 makes HIGH-VALUE / LOW-VALUE the NATIVE
     /// extremes — "in the native national collating sequence, when the NATIONAL phrase is specified, or in the native
     /// alphanumeric collating sequence otherwise". Both native sequences are the 65,536 UTF-16 code units in code-unit
@@ -39,7 +39,7 @@ internal sealed class LiteralEnvironment
     /// decision kb/Work R52) and is not carried.</summary>
     private readonly bool _inSpecialNames;
 
-    private LiteralEnvironment(DataBinder? data, AlphabetDef? collate, NationalAlphabetDef? natCollate,
+    private LiteralEnvironment(DataBinder? data, AlphabetDef? collate, AlphabetDef? natCollate,
         bool inSpecialNames, bool refusesSymbolicCharacters)
     {
         _data = data;

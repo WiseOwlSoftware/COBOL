@@ -22,15 +22,15 @@ public sealed class ScreenReportingDriftTests
                         && !f.Contains($"{Path.DirectorySeparatorChar}Generated{Path.DirectorySeparatorChar}"))
             .Select(f => (Path.GetFileName(f), File.ReadAllText(f)));
 
-    /// <summary>Only the error strategy spells a diagnostic code into a message as a <c>[code]</c> prefix.</summary>
+    /// <summary>⛔ NO FRONT-END SOURCE SPELLS A DIAGNOSTIC CODE INTO A MESSAGE as a <c>[code]</c> prefix (kb/Work PB6461): the
+    /// error strategy hands its code typed (<see cref="ParseError"/>, <see cref="CobolParserCoreBase.NotifyParseError"/>),
+    /// and no listener parses one back out of a message.</summary>
     [Fact]
-    public void OnlyTheErrorStrategy_WritesACodePrefix()
+    public void NoFrontendSource_WritesACodePrefix()
     {
-        var prefix = new Regex(@"\$""\[\{[^}]*\.Code\}\]|""\[COBOL\d{4}\]");
-        var offenders = FrontendSources()
-            .Where(s => !s.File.StartsWith("CobolErrorStrategy", StringComparison.Ordinal) && prefix.IsMatch(s.Text))
-            .Select(s => s.File).ToList();
-        Assert.True(offenders.Count == 0, $"a [code] message prefix outside CobolErrorStrategy: [{string.Join(",", offenders)}]");
+        var prefix = new Regex(@"\$""\[\{[^}]*\}\]|""\[COBOL\d{4}\]");
+        var offenders = FrontendSources().Where(s => prefix.IsMatch(s.Text)).Select(s => s.File).ToList();
+        Assert.True(offenders.Count == 0, $"a [code] message prefix: [{string.Join(",", offenders)}]");
     }
 
     /// <summary>The cascade cap is the parse's: a listener drops the parse's syntax errors past
@@ -47,7 +47,7 @@ public sealed class ScreenReportingDriftTests
         for (int i = 0; i < written; i++)
         {
             var token = new Antlr4.Runtime.CommonToken(CobolLexer.IDENTIFIER, "W") { Line = i + 1, Column = 7 };
-            parseListener.SyntaxError(TextWriter.Null, null!, token, token.Line, token.Column, "[COBOL0001] cannot parse", null!);
+            parseListener.ParseError(null!, token, new ParseError("COBOL0001", "cannot parse"));
             screenListener.Report(new ScreenViolation(token, Editions.Diagnostics.DiagnosticCatalog.PictureTrailingSymbolNotLast, "SR7"));
         }
         Assert.Equal(CobolErrorListener.MaxErrors, parse.Diagnostics.Count);

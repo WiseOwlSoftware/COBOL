@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
@@ -425,7 +424,7 @@ internal static class RepositoryAttributeRenderer
     /// one-dimensional array of those (the only values an attribute argument of the schema holds, §6).</summary>
     private static string Value(object value) => value switch
     {
-        int number => number.ToString(CultureInfo.InvariantCulture),
+        int number => number.ToString(),
         bool flag => flag ? "true" : "false",
         string text => CsLiteral(text),
         char character => CsCharLiteral(character),
