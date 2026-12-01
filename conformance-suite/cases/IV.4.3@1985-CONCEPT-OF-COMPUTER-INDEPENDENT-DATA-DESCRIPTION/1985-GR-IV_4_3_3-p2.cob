@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.3-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.3 p2 (CONCEPT OF COMPUTER INDEPENDENT DATA
       *> DESCRIPTION). An output test: the program must translate and
@@ -23,6 +22,8 @@
        01  OUT-X             PIC X(8).
        01  N                 PIC 9(4).
        01  R                 PIC 9V9(4).
+       01  N-E PIC ZZZ9.
+       01  R-E PIC Z9.9999.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION UPPER-CASE(SRC) TO OUT-X.
@@ -30,11 +31,14 @@
            MOVE FUNCTION REVERSE(SRC)(2:3) TO OUT-X.
            DISPLAY "REFMOD=[" OUT-X "]".
            COMPUTE N = FUNCTION LENGTH(FUNCTION REVERSE(SRC)).
-           DISPLAY "LEN-ALNUM-FN=" N.
+           MOVE N TO N-E
+           DISPLAY "LEN-ALNUM-FN=" N-E.
            COMPUTE N = FUNCTION LENGTH(SRC) * 2 + 1.
-           DISPLAY "INT-FN-IN-EXPR=" N.
+           MOVE N TO N-E
+           DISPLAY "INT-FN-IN-EXPR=" N-E.
            COMPUTE R = FUNCTION SQRT(2).
-           DISPLAY "NUM-FN=" R.
+           MOVE R TO R-E
+           DISPLAY "NUM-FN=" R-E.
            IF FUNCTION UPPER-CASE(SRC) = "ABCDE"
                DISPLAY "ALNUM-FN-COMPARE OK".
            STOP RUN.

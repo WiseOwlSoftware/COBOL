@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.4.4-2, 1985-GR-VI.6.3.1.1.2-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5771 - at COBOL-85 a blanked BLANK WHEN ZERO item is
       *> a nonnumeric operand holding spaces. §1985:VI.5.4.4 GR1: "the
@@ -32,15 +31,27 @@
        01 WN  PIC S9(5) VALUE -3.
        01 WE  PIC ZZZ99.
        01 WX  PIC X(5).
+       01  WP-E PIC ZZZZ9 BLANK WHEN ZERO.
        PROCEDURE DIVISION.
        P1.
            MOVE 0 TO WP.
            MOVE WP TO WX.
            MOVE 0 TO WE.
-           DISPLAY "WP=[" WP "] WE=[" WE "]".
-           IF WP = WZ DISPLAY "EQ" ELSE DISPLAY "NE".
-           IF WP > WN DISPLAY "GT" ELSE DISPLAY "NOT GT".
-           IF WP < WZ DISPLAY "LT" ELSE DISPLAY "NOT LT".
-           IF WP = WE DISPLAY "E-EQ" ELSE DISPLAY "E-NE".
-           IF WX = WZ DISPLAY "X-EQ" ELSE DISPLAY "X-NE".
+           MOVE WP TO WP-E
+           DISPLAY "WP=[" WP-E "] WE=[" WE "]".
+           IF WP = WZ
+           DISPLAY "EQ" ELSE
+           DISPLAY "NE".
+           IF WP > WN
+           DISPLAY "GT" ELSE
+           DISPLAY "NOT GT".
+           IF WP < WZ
+           DISPLAY "LT" ELSE
+           DISPLAY "NOT LT".
+           IF WP = WE
+           DISPLAY "E-EQ" ELSE
+           DISPLAY "E-NE".
+           IF WX = WZ
+           DISPLAY "X-EQ" ELSE
+           DISPLAY "X-NE".
            STOP RUN.

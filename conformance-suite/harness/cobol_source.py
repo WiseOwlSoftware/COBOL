@@ -712,6 +712,8 @@ class _Entry:
     synchronized: bool = False
     blank_when_zero: bool = False
     sum_counter: bool = False  # a SUM clause makes the entry a sum counter
+    sign_position: str | None = None  # "LEADING" or "TRAILING": the SIGN clause of this entry, if any
+    is_global: bool = False
     redefines: str | None = None
     record_area: str | None = None  # the file-name of the FD or SD a level-1 record is subordinate to
     indexes: list[str] = field(default_factory=list)
@@ -772,6 +774,7 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             e.synchronized = True
         elif w in ("LEADING", "TRAILING") and e.sign is None:
             e.sign = "embedded"
+            e.sign_position = w
         elif w == "SEPARATE":
             e.sign = "separate"
         elif w == "CONSTANT":
@@ -791,6 +794,7 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
                 j += 1
     e.blank_when_zero = "BLANK" in words
     e.sum_counter = "SUM" in words
+    e.is_global = "GLOBAL" in words
     e.usage = _usage_class([w for w in words if w not in ("USAGE", "IS")])
     return e
 
@@ -882,11 +886,13 @@ class _Tree:
             stack.append(i)
         self.usage: list[str | None] = [None] * n
         self.sign: list[str | None] = [None] * n
+        self.sign_position: list[str | None] = [None] * n
         self.synchronized = [False] * n
         for i, e in enumerate(entries):  # a parent precedes its items
             p = self.parent[i]
             self.usage[i] = e.group_usage or e.usage or (self.usage[p] if p is not None else None)
             self.sign[i] = e.sign or (self.sign[p] if p is not None else None)
+            self.sign_position[i] = e.sign_position or (self.sign_position[p] if p is not None else None)
             self.synchronized[i] = e.synchronized or (p is not None and self.synchronized[p])
         self.storage = [self._own_storage(i) for i in range(n)]
         for i in range(n - 1, -1, -1):  # an item follows its group
@@ -1067,27 +1073,61 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
     return classes
 
 
-def unsigned_integer_items(tokens: list[Token]) -> dict[str, int | None]:
-    """`{data-name -> digit count}` of the elementary items of the data division `tokens` (one source unit, COPY already
-    expanded) that are unsigned integers of usage display, an item a numeric-edited item can show digit for digit: a
-    PICTURE of `9` positions only (no S, V or P), no BLANK WHEN ZERO clause, the items of a communication description
-    entry (§1985:XIV.2.2.4) and a 66-level entry renaming one such item alone (§1985:VI.5.11.4 GR2). A name declared
-    twice with different counts maps to None, so a reference to it is never guessed."""
-    tree = _Tree(_entries(tokens), ())
-    found: dict[str, int | None] = {}
+@dataclass(frozen=True)
+class EditableItem:
+    """A numeric display item a numeric-edited item can show character for character: the PICTURE of that edited item
+    (with BLANK WHEN ZERO as a clause when the item has it) and whether the item is GLOBAL."""
 
-    def note(name: str | None, digits: int) -> None:
+    picture: str
+    is_global: bool
+
+
+_NUMERIC_PICTURE = re.compile(r"^(S)?(9+)(?:V(9*))?$")
+
+
+def edited_picture(picture: str, sign: str | None, position: str | None) -> str | None:
+    """The numeric-edited PICTURE that shows an item of PICTURE `picture` as its own characters do: an unsigned item
+    through zero suppression (`Z` positions and a final `9`, its decimal point shown as the insertion `.`; one digit
+    and no decimal point through `X`, an
+    alphanumeric item an integer moves to, §1985:VI.6.19.4 GR3e), and an item with a SIGN SEPARATE clause through the
+    fixed insertion sign `+` ahead of its digits (LEADING) or after them (TRAILING), the sign and the digits as the item
+    holds them (a separate sign is "+" or "-", §1985:VI.5.12.4 GR6c). None for any other shape (scaling `P`, an
+    embedded sign)."""
+    expanded = re.sub(r"9\((\d+)\)", lambda m: "9" * int(m.group(1)), picture.upper())
+    m = _NUMERIC_PICTURE.match(expanded)
+    if m is None or (m.group(1) is not None) != (sign == "separate"):
+        return None
+    whole, fraction = m.group(2), m.group(3) or ""
+    decimal = "." + fraction if fraction else ""
+    if m.group(1):
+        if position == "LEADING":
+            return "+" + whole + decimal
+        return whole + decimal + "+" if position == "TRAILING" else None
+    if len(whole) == 1 and not fraction:
+        return "X"
+    return "Z" * (len(whole) - 1 if len(whole) > 1 else 1) + "9" + decimal
+
+
+def editable_items(tokens: list[Token]) -> dict[str, EditableItem | None]:
+    """`{data-name -> its edited form}` of the elementary items of the data division `tokens` (one source unit, COPY
+    already expanded) that a numeric-edited item can show character for character (`edited_picture`): items of usage
+    display with a PICTURE of `9` positions, an optional `V` (shown by an inserted `.`) and, with a SIGN SEPARATE clause, an `S`; the items of a
+    communication description entry (§1985:XIV.2.2.4) and a 66-level entry renaming one such item alone
+    (§1985:VI.5.11.4 GR2). A name declared twice in two forms maps to None, so a reference to it is never guessed."""
+    tree = _Tree(_entries(tokens), ())
+    found: dict[str, EditableItem | None] = {}
+
+    def note(name: str | None, item: EditableItem) -> None:
         if name is not None:
-            found[name] = digits if found.get(name, digits) == digits else None
+            found[name] = item if found.get(name, item) == item else None
 
     for i, e in enumerate(tree.entries):
-        if e.level == 88 or e.level == 66 or tree.is_group(i) or e.picture is None or e.blank_when_zero:
+        if e.level in (66, 88) or tree.is_group(i) or e.picture is None or tree.elementary_class(i) != NUMERIC_DISPLAY_CLASS:
             continue
-        if tree.elementary_class(i) != NUMERIC_DISPLAY_CLASS:
+        pic = edited_picture(e.picture, tree.sign[i], tree.sign_position[i])
+        if pic is None or (e.blank_when_zero and pic == "X"):
             continue
-        pic = re.sub(r"9\((\d+)\)", lambda m: "9" * int(m.group(1)), e.picture.upper())
-        if set(pic) == {"9"}:
-            note(e.name, len(pic))
+        note(e.name, EditableItem(pic + (" BLANK WHEN ZERO" if e.blank_when_zero else ""), e.is_global))
     for i, e in enumerate(tree.entries):
         if e.level == 66 and e.rename_thru is None:
             target = tree._renamed(i, e.rename_from)

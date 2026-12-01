@@ -104,6 +104,7 @@ def case_07_a_display_after_another_statement_on_its_line_moves_to_a_line_of_its
 def case_08_the_output_may_change_only_by_zero_suppression(expect):
     expect("leading zeros of a run become spaces", T.zero_suppressed("N=007\nA 00", "N=  7\nA  0"))
     expect("an identical output is accepted", T.zero_suppressed("N=7", "N=7"))
+    expect("a blank inserted beside a blank that leads a digit (Z9.9 for 9V9)", T.zero_suppressed("C2 0.3 OK", "C2  0.3 OK"))
     expect("a digit changed", not T.zero_suppressed("N=007", "N=  8"))
     expect("a zero inside the number is not suppressed", not T.zero_suppressed("N=070", "N= 7 "))
     expect("a different line count", not T.zero_suppressed("A\nB", "A"))
@@ -178,6 +179,33 @@ def case_14_a_program_without_working_storage_gets_one(expect):
     local = T.rewrite("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       DATA DIVISION.\n"
                       "       LOCAL-STORAGE SECTION.\n       01  A PIC 99.\n       PROCEDURE DIVISION.\n           DISPLAY A.\n")
     expect("WORKING-STORAGE precedes LOCAL-STORAGE", local.index("WORKING-STORAGE") < local.index("LOCAL-STORAGE"), local)
+
+
+def case_15_a_separate_sign_and_a_decimal_point_are_kept_by_the_edited_picture(expect):
+    lead = T.rewrite(_prog(["01  S PIC S9(4) SIGN LEADING SEPARATE."], ["DISPLAY S."]))
+    expect("a leading separate sign: the fixed insertion `+` and every digit (the item's own characters)",
+           "01  S-E PIC +9999." in lead, lead)
+    trail = T.rewrite(_prog(["01  S PIC S99V9 SIGN IS TRAILING SEPARATE CHARACTER."], ["DISPLAY S."]))
+    expect("a trailing separate sign and the decimal point", "01  S-E PIC 99.9+." in trail, trail)
+    dec = T.rewrite(_prog(["01  D PIC 9(3)V99.", "01  E PIC 9V9."], ["DISPLAY D E."]))
+    expect("an unsigned decimal item shows its point and suppresses the leading zeros of its integer part",
+           "01  D-E PIC ZZ9.99." in dec and "01  E-E PIC Z9.9." in dec, dec)
+    expect.equal("an embedded sign is the implementor's and no edited picture shows it",
+                 _skipped(_prog(["01  A PIC S9(4)."], ["DISPLAY A."])), "no numeric operand found")
+
+
+def case_16_blank_when_zero_is_kept_on_the_edited_item(expect):
+    got = T.rewrite(_prog(["01  W PIC 9(3) BLANK WHEN ZERO."], ["DISPLAY W."]))
+    expect("the edited item blanks a zero as the item did", "01  W-E PIC ZZ9 BLANK WHEN ZERO." in got, got)
+    expect.equal("a one-digit item cannot go through an alphanumeric item and keep BLANK WHEN ZERO",
+                 _skipped(_prog(["01  W PIC 9 BLANK WHEN ZERO."], ["DISPLAY W."])), "no numeric operand found")
+
+
+def case_17_a_global_item_is_edited_in_the_contained_program(expect):
+    outer = _prog(["01  G PIC 99 GLOBAL."], ["DISPLAY G."])
+    inner = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P2."]).replace("P1", "P2")
+    got = T.rewrite(outer + inner + "       END PROGRAM P1.\n")
+    expect("each unit gets its own edited item of G", got.count("01  G-E PIC Z9.") == 2, got)
 
 
 if __name__ == "__main__":

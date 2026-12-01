@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.7-1, 1985-GR-IV.4.3.7-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.7 GR1 - synchronization by the SYNCHRONIZED clause
       *> §1985:IV.4.3.7 GR2 - synchronization without the clause
@@ -55,33 +54,46 @@
            05 R5C PIC X VALUE "C".
        01 W-NUM PIC S9(4) SIGN LEADING SEPARATE.
        01 W-LEN PIC 9(4).
+       01  W-NUM-E PIC +9999.
+       01  W-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE 12345 TO R1B.
            MOVE R1B TO W-NUM.
-           DISPLAY "R1=" R1A " " W-NUM " " R1C.
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY "R1=" R1A " " W-NUM-E " " R1C.
            MOVE -17 TO R2B.
            MOVE R2B TO W-NUM.
-           DISPLAY "R2=" R2A " " W-NUM " " R2C.
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY "R2=" R2A " " W-NUM-E " " R2C.
            MOVE 999 TO R3B.
            ADD 1 TO R3B.
            MOVE R3B TO W-NUM.
-           DISPLAY "R3=" R3A " " W-NUM " " R3C.
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY "R3=" R3A " " W-NUM-E " " R3C.
            MOVE 4321 TO R4B R5B.
            MOVE R4B TO W-NUM.
-           DISPLAY "R4=" R4A " " W-NUM " " R4C.
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY "R4=" R4A " " W-NUM-E " " R4C.
            MOVE R5B TO W-NUM.
-           DISPLAY "R5=" R5A " " W-NUM " " R5C.
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY "R5=" R5A " " W-NUM-E " " R5C.
            COMPUTE W-LEN = FUNCTION LENGTH (R1B).
-           DISPLAY "ITEM=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "ITEM=" W-LEN-E.
            COMPUTE W-LEN = FUNCTION LENGTH (R1).
-           DISPLAY "LEN1=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "LEN1=" W-LEN-E.
            COMPUTE W-LEN = FUNCTION LENGTH (R2).
-           DISPLAY "LEN2=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "LEN2=" W-LEN-E.
            COMPUTE W-LEN = FUNCTION LENGTH (R3).
-           DISPLAY "LEN3=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "LEN3=" W-LEN-E.
            COMPUTE W-LEN = FUNCTION LENGTH (R4).
-           DISPLAY "LEN4=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "LEN4=" W-LEN-E.
            COMPUTE W-LEN = FUNCTION LENGTH (R5).
-           DISPLAY "LEN5=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "LEN5=" W-LEN-E.
            STOP RUN.

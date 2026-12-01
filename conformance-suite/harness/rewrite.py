@@ -69,43 +69,56 @@ def _code(line: str) -> bool:
     return len(line) > 7 and line[6] not in "*/"
 
 
-def numeric_items(lines: list[str]) -> dict[str, int | None]:
-    """name -> digit count, of every unsigned integer DISPLAY item of one source unit's `lines`, as the lint's own data
-    description reader (`cobol_source.unsigned_integer_items`) finds it: any layout, the items of a communication
-    description entry, a 66-level entry renaming one item. None marks a name declared twice with different counts."""
+def numeric_items(lines: list[str]) -> dict[str, cobol.EditableItem | None]:
+    """name -> its edited form, of every numeric DISPLAY item of one source unit's `lines` that a numeric-edited item can
+    show as the item shows itself, as the lint's own data description reader (`cobol_source.editable_items`) finds it:
+    any layout, the items of a communication description entry, a 66-level entry renaming one item. None marks a name
+    declared twice in two forms."""
     tokens = cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed"))
-    return cobol.unsigned_integer_items([t for u in cobol.source_units(tokens) for t in u.data])
+    items = cobol.editable_items([t for u in cobol.source_units(tokens) for t in u.data])
+    if re.search(r"DECIMAL-POINT\s+IS\s+COMMA", "\n".join(_body(x) for x in lines if _code(x)), re.I):
+        items = {k: v for k, v in items.items() if v is None or "." not in v.picture}  # there `.` is not the point
+    return items
 
 
 LINAGE = re.compile(r"\bFD\s+(" + NAME + r")\b[^.]*?\bLINAGE\s+(?:IS\s+)?(\d+|" + NAME + r")\b", re.I | re.S)
 
 
 class Numerics:
-    """The numeric names of one source unit and the digits each reference shows: its declared unsigned integer items and
-    the special register LINAGE-COUNTER, "an unsigned integer whose size is equal to the size of integer-1 or the data
-    item referenced by data-name-1 in the LINAGE clause" (§1985:VII.1.3.7) of the file it is qualified by, or of the one
-    file with a LINAGE clause when it is not qualified."""
+    """The numeric names of one source unit and the edited item each reference needs: its declared numeric display items,
+    the GLOBAL items of the units before it (`outer`) it does not declare itself, and the special register
+    LINAGE-COUNTER, "an unsigned integer whose size is equal to the size of integer-1 or the data item referenced by
+    data-name-1 in the LINAGE clause" (§1985:VII.1.3.7) of the file it is qualified by, or of the one file with a
+    LINAGE clause when it is not qualified."""
 
-    def __init__(self, lines: list[str]) -> None:
-        self.items = numeric_items(lines)
+    def __init__(self, lines: list[str], outer: dict[str, cobol.EditableItem | None]) -> None:
+        self.items = {**outer, **numeric_items(lines)}
         body = "\n".join(_body(x) for x in lines if _code(x))
-        self.linage: dict[str, int | None] = {}
+        self.linage: dict[str, cobol.EditableItem | None] = {}
         for file_name, size in LINAGE.findall(body):
-            digits = len(size) if size.isdigit() else self.items.get(size.upper())
-            self.linage[file_name.upper()] = digits
+            digits = len(size) if size.isdigit() else self._integer_digits(size.upper())
+            self.linage[file_name.upper()] = (
+                cobol.EditableItem(cobol.edited_picture("9" * digits, None, None) or "", False) if digits else None)
+
+    def _integer_digits(self, name: str) -> int | None:
+        """The digits of the unsigned integer item `name`, from its edited picture; None for any other."""
+        item = self.items.get(name)
+        if item is None or not re.fullmatch(r"Z*9|X", item.picture):
+            return None
+        return len(item.picture)
 
     def __contains__(self, name: str) -> bool:
         return name in self.items or (name == "LINAGE-COUNTER" and bool(self.linage))
 
-    def digits(self, name: str, qualifiers: list[str], at: int) -> int:
-        """The digit count of the reference `name` qualified by `qualifiers`; Skip when it is not one number."""
+    def item(self, name: str, qualifiers: list[str], at: int) -> cobol.EditableItem:
+        """The edited form of the reference `name` qualified by `qualifiers`; Skip when it is not one number."""
         if name in self.items:
             found = self.items[name]
         elif qualifiers:
             found = self.linage.get(qualifiers[0].upper())
         else:
             found = next(iter(self.linage.values())) if len(self.linage) == 1 else None
-        if not found:
+        if found is None:
             raise Skip(f"{name} at line {at} is not one number of known size")
         return found
 
@@ -167,7 +180,7 @@ def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tup
                     raise Skip(f"reference modification of {nm} at line {at}")
                 ref += " (" + " ".join(inner.split()) + ")"
                 end += close + 1
-            name = edited(nm, ref, nums.digits(nm, qualifiers, at))
+            name = edited(nm, ref, nums.item(nm, qualifiers, at))
             moves.append((ref, name))
             out.append(s[pos:m.start()] + name)
             pos = end
@@ -240,8 +253,10 @@ def rewrite(text: str) -> str:
         raise Skip("no PROGRAM-ID paragraph")
     out = lines[:starts[0]]
     reached = False
+    outer: dict[str, cobol.EditableItem | None] = {}   # the GLOBAL items of the units so far, a contained program's
     for a, b in zip(starts, starts[1:] + [len(lines)]):
-        unit = _rewrite_unit(lines[a:b], text)
+        outer.update({k: v for k, v in numeric_items(lines[a:b]).items() if v is not None and v.is_global})
+        unit = _rewrite_unit(lines[a:b], text, outer)
         reached = reached or unit is not None
         out += unit if unit is not None else lines[a:b]
     if not reached:
@@ -249,16 +264,16 @@ def rewrite(text: str) -> str:
     return nl.join(out)
 
 
-def _rewrite_unit(unit: list[str], text: str) -> list[str] | None:
+def _rewrite_unit(unit: list[str], text: str, outer: dict[str, cobol.EditableItem | None]) -> list[str] | None:
     """The lines of one source unit with each numeric DISPLAY operand routed through an edited item; None when the unit
     DISPLAYs no numeric item."""
-    nums = Numerics(unit)
+    nums = Numerics(unit, outer)
     lines = split_displays(unit)
     names: dict[str, str] = {}      # a reference's normalized text -> its edited item
-    used: dict[str, int] = {}       # edited item -> digits
+    used: dict[str, str] = {}       # edited item -> its PICTURE
     counts: dict[str, int] = {}
 
-    def edited(base: str, ref: str, digits: int) -> str:
+    def edited(base: str, ref: str, item: cobol.EditableItem) -> str:
         if ref not in names:
             if ref == base:
                 name = base + "-E"
@@ -270,7 +285,7 @@ def _rewrite_unit(unit: list[str], text: str) -> list[str] | None:
             if re.search(r"(?<![A-Z0-9-])" + re.escape(name) + r"(?![A-Z0-9-])", text, re.I):
                 raise Skip(f"edited name {name} already used")
             names[ref] = name
-            used[name] = digits
+            used[name] = item.picture
         return names[ref]
 
     out: list[str] = []
@@ -312,7 +327,7 @@ def _rewrite_unit(unit: list[str], text: str) -> list[str] | None:
         i += 1
     if not used:
         return None
-    items = [f"       01  {nm} PIC {'Z' * (n - 1) + '9' if n > 1 else 'X'}." for nm, n in used.items()]
+    items = [f"       01  {nm} PIC {picture}." for nm, picture in used.items()]
     ws = next((k for k, x in enumerate(out) if _code(x) and re.match(r"^.{6} +WORKING-STORAGE\s+SECTION", x, re.I)),
               None)
     if ws is not None:
@@ -344,7 +359,7 @@ def zero_suppressed(old: str, new: str) -> bool:
         if len(o) != len(n):
             ops = difflib.SequenceMatcher(None, o, n, autojunk=False).get_opcodes()
             if all(op == "equal"
-                   or (op == "insert" and n[j1:j2].strip() == "" and j2 < len(n) and n[j2].isdigit())
+                   or (op == "insert" and n[j1:j2].strip() == "" and n[j2:].lstrip()[:1].isdigit())
                    or (op == "replace" and set(o[i1:i2]) == {"0"} and set(n[j1:j2]) == {" "}
                        and j2 < len(n) and n[j2].isdigit())
                    for op, i1, i2, j1, j2 in ops):
