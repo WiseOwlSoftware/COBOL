@@ -676,8 +676,12 @@ enclosing type's generic parameter with its constraints, so the audit skips comp
 time over `Partitions` (P), and the leg's ideal wall is the leg's time over the host's T workers, so a partition stays under
 that wall while **P ≥ T × (the family's share of the leg's work)**. Neither side moves when a family grows with the leg. A
 family's `Partitions` is therefore chosen from the gate host's parallelism and the family's share, kept at its measured
-floor by a drift test (`ConformancePartitioningDriftTests`: a floor of 24 for the conformance suite, 8 for the optional-word sweep,
-kb/Work PB2527), and re-measured when the host or the shares change, never raised because rows were added. No test bounds
+floor by a drift test (`ConformancePartitioningDriftTests`: a floor of 24 for the conformance suite, 16 for the runner-drift comparison, 8 for the optional-word sweep,
+kb/Work PB2527, PB6581), and re-measured when the host or the shares change, never raised because rows were added.
+**The CI shard is a host too** (kb/Work PB6581): a merge-group shard runs a 1/N deal of the population on a runner of T
+processors, so its ideal wall is the population's time over N × T, and a partition stays under it while **P ≥ N × T × (the
+family's share of the population)**; the floor is the larger of the two hosts'. The runner-drift comparison at 8 partitions
+broke this (a third of the work, 8 shards of 4 processors: floor 11), and each partition was its shard's Conformance wall. No test bounds
 the rows a partition holds: an absolute bound guarded nothing the floor and the share check do not, and it turned every
 golden-adding branch red once the suite crossed it.
 - **A row is the smallest unit of work the theory can judge alone.** The share check balances rows, so it balances time only
@@ -695,7 +699,7 @@ golden-adding branch red once the suite crossed it.
 | `ConformanceSuiteTests_P0 … _P31` | 32 | one partition per processor of the 32-way gate host, held above its floor of 24 (kb/Work PB2527, PB4146) |
 | `OptionalWordSubsetDriftTests_P0 … _P7` | 8 | each an eighth of the SPELLINGS (kb/Work PB4146) |
 | `StorageFormNistEquivalenceTests_P0 … _P15` | 16 | slice-`[Fact]`s of the corpus (kb/Work PB4325) |
-| `BothRunnersVerdictDriftTests_P0 … _P7` | 8 | `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`) |
+| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); held above its floor of 16: at 8 each partition was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581) |
 | `RunUnitFileLockPairDriftTests_P0 … _P7` | 8 | 768 (sharing × open mode) pairs, 96 each |
 
 Four serial classes have no row set to slice (their cases are different programs), so they are split into classes along the
