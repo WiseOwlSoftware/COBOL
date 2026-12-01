@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.2 AR3 - an alphanumeric argument may be a data item of
       *> class alphabetic, a data item of class alphanumeric (an elementary

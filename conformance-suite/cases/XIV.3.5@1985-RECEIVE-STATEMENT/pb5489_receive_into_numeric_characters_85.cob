@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.5.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * X3.23-1985 XIV 3.5.4 GR3: the message "is transferred to the
       * receiving character positions of the area referenced by
@@ -11,7 +10,10 @@
       * characters AB land in the first two positions of a numeric
       * display item holding 1234 and leave the item AB34, whether
       * identifier-1 is the item or a reference-modified slice of it
-      * (kb/Work PB5489). Each leg can fail: a numeric carrier that
+      * (kb/Work PB5489). The item holds characters that are no number,
+      * so it is shown through K-NUM-X and K-REF-X, alphanumeric items
+      * of the same storage (§1985:VI.5.10.1), never moved to an edited
+      * item. Each leg can fail: a numeric carrier that
       * keeps only digits prints 0034 for either leg.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5489A.
@@ -26,7 +28,9 @@
        WORKING-STORAGE SECTION.
        01  T-A PIC X(2) VALUE "AB".
        01  K-NUM PIC 9(4) VALUE 1234.
+       01  K-NUM-X REDEFINES K-NUM PIC X(4).
        01  K-REF PIC 9(4) VALUE 1234.
+       01  K-REF-X REDEFINES K-REF PIC X(4).
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -69,9 +73,9 @@
            SEND COUT FROM T-A WITH EMI.
            RECEIVE CIN MESSAGE INTO K-NUM
                NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "WHOLE [" K-NUM "]".
+               WITH DATA DISPLAY "WHOLE [" K-NUM-X "]".
            SEND COUT FROM T-A WITH EMI.
            RECEIVE CIN MESSAGE INTO K-REF (1:2)
                NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "SLICE [" K-REF "]".
+               WITH DATA DISPLAY "SLICE [" K-REF-X "]".
            STOP RUN.

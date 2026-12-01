@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p124, 1985-SR-III.2-p115]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p124; §1985:III.2 p115 ((section preamble)). An
       *> output test: the program must translate and run at 85 and
@@ -27,6 +26,7 @@
                10  F       PIC X(4).
        01  W               PIC X(2).
        01  N               PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE "AAAABBBBCCCC" TO G1.
@@ -37,5 +37,6 @@
            DISPLAY "FN=" W.
            DISPLAY "FD=" FUNCTION UPPER-CASE ("xyz") (2:1).
            COMPUTE N = FUNCTION INTEGER (2.5) + FUNCTION MOD (7 3).
-           DISPLAY "AR=" N.
+           MOVE N TO N-E
+           DISPLAY "AR=" N-E.
            STOP RUN.

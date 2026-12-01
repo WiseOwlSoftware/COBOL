@@ -49,6 +49,22 @@ def case_copy_replacing_period_in_pseudo_text(expect):
     expect("the COPY is seen as REPLACING", T.copy_statements(cp)[0].replacing)
 
 
+def case_function_results_are_judged_by_their_standard_type(expect):
+    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X(3).", "       01 N PIC 99."]
+    shown = ['FUNCTION UPPER-CASE (W)', 'FUNCTION UPPER-CASE ("abc")', "FUNCTION REVERSE (W)", "FUNCTION MAX (W W)",
+             "FUNCTION CHAR (67)", "FUNCTION UPPER-CASE (W) (2:2)", "FUNCTION UPPER-CASE (FUNCTION REVERSE (W))",
+             "FUNCTION MAX (N N)", "FUNCTION LENGTH (W)", "FUNCTION UPPER-CASE (N)", "FUNCTION MIN (W 4)"]
+    expect.equal("an alphanumeric result passes (§2023:15.97.1, 15.15.1, 15.59.1); a numeric one, an unlisted function and "
+                 "a mixed argument list are refused", _issues(data, *shown),
+                 ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN"])
+
+
+def case_period_before_closing_pseudo_text_is_a_period(expect):
+    toks = _toks(*HEAD, '       REPLACE ==XXX== BY ==DISPLAY "B".', '           DISPLAY "D".==.', "           XXX",
+                 '           DISPLAY "C".', "           STOP RUN.")
+    expect.equal("the replaced DISPLAYs hold literals only", _operands(T.apply_replace_statements(toks)), [])
+
+
 def case_picture_comma_is_a_symbol_unless_a_space_follows_it(expect):
     data = ["       WORKING-STORAGE SECTION.", "       01 E PIC ,999.", "       01 F PICTURE , 9(2).",
             "       01 G PIC IS; 99.", "       01 H PIC 999,."]
@@ -70,6 +86,17 @@ def case_replace_period_in_pseudo_text(expect):
                   "           STOP RUN.")
     expect.equal("no period inside the pseudo-text", _operands(T.apply_replace_statements(plain)), ["N"])
     expect.equal("a period inside the second pair's pseudo-text", _operands(T.apply_replace_statements(holds)), ["N"])
+
+
+def case_replacing_operands_may_be_the_word_by_and_a_function_identifier(expect):
+    lib = _toks('           DISPLAY "A" BY.', "           DISPLAY FUNCTION LENGTH (N).")
+    by_word = _toks(*HEAD, '           COPY LIB REPLACING BY BY "B"', '               FUNCTION LENGTH (N) BY "7".',
+                    "           STOP RUN.")
+    expand = T.expand_copies(by_word, lambda n: lib)
+    expect.equal("BY is the first operand and the function-identifier the second: both replaced, nothing left refused",
+                 _operands(expand), [])
+    expect.equal("the replaced text holds the literals", [t.text for t in expand if t.kind == T.ALPHANUMERIC],
+                 ['"A"', '"B"', '"7"'])
 
 
 def case_special_registers_have_the_class_the_standard_gives(expect):

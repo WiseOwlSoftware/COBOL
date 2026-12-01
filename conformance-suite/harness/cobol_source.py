@@ -289,7 +289,7 @@ def tokenize(lines: Iterable[SourceLine], source: str | None = None) -> list[Tok
                 tokens.append(Token(NUMBER if word.isdigit() else WORD, word, number))
                 i = m.end()
                 continue
-            if ch == "." and (i + 1 == len(text) or text[i + 1].isspace()):
+            if ch == "." and (i + 1 == len(text) or text[i + 1].isspace() or text.startswith("==", i + 1)):  # a period closing pseudo-text
                 tokens.append(Token(PERIOD, ".", number))
                 i += 1
                 continue
@@ -393,35 +393,40 @@ def _statement_end(tokens: list[Token], start: int) -> int:
     return len(tokens)
 
 
+def _replacing_operand(tokens: list[Token], i: int) -> tuple[list[Token], int] | None:
+    """The operand of a REPLACING phrase or REPLACE statement that begins at `tokens[i]` and the index past it: the
+    tokens between a pair of `==` delimiters (pseudo-text), or one word or literal, or an identifier (a data-name with
+    its qualifiers, subscripts and reference modification) or a function-identifier (§1985:XII.2.2 format, ISO 7.2.3.2:
+    "identifier-1", "word-1", "literal-1"); None when a pseudo-text is not closed."""
+    tok = tokens[i]
+    if tok.kind == PUNCT and tok.text == "=" and i + 1 < len(tokens) and tokens[i + 1].text == "=":
+        close = next((k for k in range(i + 2, len(tokens) - 1) if tokens[k].text == "=" and tokens[k + 1].text == "="), None)
+        return None if close is None else (tokens[i + 2:close], close + 2)
+    j = i + 1
+    if tok.kind == WORD:
+        if tok.upper == "FUNCTION" and j < len(tokens):
+            j += 1
+        while j + 1 < len(tokens) and tokens[j].kind == WORD and tokens[j].upper in ("OF", "IN") and tokens[j + 1].kind == WORD:
+            j += 2
+        j, _ = _skip_parens(tokens, j)
+    return tokens[i:j], j
+
+
 def _split_on_by(tokens: list[Token]) -> list[Pair] | None:
-    """The `operand BY operand` pairs of a REPLACING phrase or a REPLACE statement's operands, each operand the tokens
-    between a pair of `==` delimiters (pseudo-text) or one word, literal or identifier (§1985:XII.2.2 format, ISO
+    """The `operand BY operand` pairs of a REPLACING phrase or a REPLACE statement's operands (§1985:XII.2.2 format, ISO
     7.2.3.2); None when the tokens are not of that shape, and the lint then classifies the text unreplaced, never
-    guessed."""
-    items: list[tuple[str, list[Token]]] = []
+    guessed. The word BY is an operand where an operand stands: `REPLACING BY BY "B"` replaces the word BY."""
+    pairs: list[Pair] = []
     i = 0
     while i < len(tokens):
-        tok = tokens[i]
-        if tok.kind == PUNCT and tok.text == "=" and i + 1 < len(tokens) and tokens[i + 1].text == "=":
-            close = next((k for k in range(i + 2, len(tokens) - 1) if tokens[k].text == "=" and tokens[k + 1].text == "="), None)
-            if close is None:
-                return None
-            items.append(("text", tokens[i + 2:close]))
-            i = close + 2
-        elif tok.kind == WORD and tok.upper == "BY":
-            items.append(("by", []))
-            i += 1
-        else:
-            items.append(("text", [tok]))
-            i += 1
-    if len(items) % 3 != 0:
-        return None
-    pairs: list[Pair] = []
-    for n in range(0, len(items), 3):
-        a, by, b = items[n:n + 3]
-        if a[0] != "text" or by[0] != "by" or b[0] != "text":
+        old = _replacing_operand(tokens, i)
+        if old is None or old[1] >= len(tokens) or not (tokens[old[1]].kind == WORD and tokens[old[1]].upper == "BY"):
             return None
-        pairs.append((a[1], b[1]))
+        new = _replacing_operand(tokens, old[1] + 1) if old[1] + 1 < len(tokens) else None
+        if new is None:
+            return None
+        pairs.append((old[0], new[0]))
+        i = new[1]
     return pairs
 
 
@@ -1184,6 +1189,76 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
     return issues
 
 
+#: The functions whose returned value is alphanumeric whatever their arguments (§2023:15.15 CHAR function, 15.21
+#: CURRENT-DATE function, 15.99 WHEN-COMPILED function: "The type of this function is alphanumeric").
+_ALPHANUMERIC_FUNCTIONS = frozenset({"CHAR", "CURRENT-DATE", "WHEN-COMPILED"})
+#: The functions whose type follows their arguments': alphanumeric for alphabetic and alphanumeric arguments, national
+#: for national ones (§2023:15.97 UPPER-CASE function, 15.78 REVERSE function, 15.59 MAX function: "The type of this
+#: function depends on the type of argument-1"; LOWER-CASE and MIN as they are). MAX and MIN are numeric for numeric
+#: arguments.
+_ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE", "MAX", "MIN"})
+
+
+def _argument_classes(args: list[Token], lookup: Callable[[str], set[str] | None]) -> set[str]:
+    """The classes of the arguments of one function: a literal's, an identifier's (a reference-modified one is
+    alphanumeric), a nested function's result, an arithmetic expression's numeric."""
+    classes: set[str] = set()
+    i = 0
+    while i < len(args):
+        t = args[i]
+        if t.kind == ALPHANUMERIC:
+            classes.add(ALPHANUMERIC_CLASS)
+        elif t.kind == NUMBER:
+            classes.add(NUMERIC_DISPLAY_CLASS)
+        elif t.kind in (NATIONAL, BOOLEAN):
+            classes.add(t.kind)
+        elif t.kind == WORD and t.upper == "FUNCTION":
+            result, i = _function_result(args, i, lookup)
+            classes.add(result)
+            continue
+        elif t.kind == WORD:
+            k = i + 1
+            while k + 1 < len(args) and args[k].upper in ("OF", "IN") and args[k + 1].kind == WORD:
+                k += 2
+            k, refmod = _skip_parens(args, k)
+            found = lookup(t.upper) or {UNKNOWN_CLASS}
+            classes |= {ALPHANUMERIC_CLASS} if refmod else found
+            i = k
+            continue
+        else:
+            classes.add(NUMERIC_DISPLAY_CLASS)  # an operator or parenthesis: an arithmetic expression
+        i += 1
+    return classes
+
+
+def _function_result(tokens: list[Token], j: int, lookup: Callable[[str], set[str] | None]) -> tuple[str, int]:
+    """The class a function-identifier at `tokens[j]` (the word FUNCTION) returns, and the index past it and its
+    reference modification: the function's own type from the standard, UNKNOWN_CLASS for a function not listed, and for
+    a function typed by its arguments alphanumeric only when every argument is alphanumeric."""
+    name = tokens[j + 1].upper if j + 1 < len(tokens) else ""
+    if j + 2 < len(tokens) and tokens[j + 2].kind == PUNCT and tokens[j + 2].text == "(":
+        end, refmod = _skip_parens(tokens, j + 2)
+        close = j + 2
+        depth = 0
+        while close < end:  # the closing parenthesis of the argument list
+            depth += 1 if tokens[close].text == "(" and tokens[close].kind == PUNCT else 0
+            depth -= 1 if tokens[close].text == ")" and tokens[close].kind == PUNCT else 0
+            close += 1
+            if depth == 0:
+                break
+        args = tokens[j + 3:close - 1]
+    else:
+        end, refmod, args = j + 2, False, []
+    if name in _ALPHANUMERIC_FUNCTIONS:
+        result = ALPHANUMERIC_CLASS
+    elif name in _ARGUMENT_TYPED_FUNCTIONS:
+        classes = _argument_classes(args, lookup)
+        result = ALPHANUMERIC_CLASS if classes == {ALPHANUMERIC_CLASS} else UNKNOWN_CLASS
+    else:
+        result = UNKNOWN_CLASS
+    return (ALPHANUMERIC_CLASS if refmod and result == ALPHANUMERIC_CLASS else result), end
+
+
 def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] | None]) -> list[DisplayIssue]:
     """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes."""
     issues: list[DisplayIssue] = []
@@ -1230,9 +1305,11 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] |
                 j += 1
                 continue
             if w == "FUNCTION":
-                name = tokens[j + 1].text if j + 1 < len(tokens) else ""
-                issues.append(DisplayIssue(t.line, t.source, f"FUNCTION {name}", "a function result"))
-                j, _ = _skip_parens(tokens, j + 2)
+                result, k = _function_result(tokens, j, lookup)
+                if result not in PORTABLE_CLASSES:
+                    name = tokens[j + 1].text if j + 1 < len(tokens) else ""
+                    issues.append(DisplayIssue(t.line, t.source, f"FUNCTION {name}", "a function result"))
+                j = k
                 continue
             # An identifier: a data-name with its qualifiers, subscripts and reference modification.
             k = j + 1
