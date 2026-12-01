@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XV.3.2.4-12, 1985-GR-XV.3.2.4-16]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5633. DEBUG-LINE when the subject is a section of
       *> no paragraphs (§1985:IV.6.4.1.2: "zero, one, or more

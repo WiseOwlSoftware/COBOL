@@ -101,8 +101,8 @@ def case_replacing_operands_may_be_the_word_by_and_a_function_identifier(expect)
 
 def case_special_registers_have_the_class_the_standard_gives(expect):
     shown = ["DEBUG-LINE", "DEBUG-NAME", "DEBUG-CONTENTS", "DEBUG-SUB-1", "LINAGE-COUNTER"]
-    expect.equal("alphanumeric DEBUG-ITEM items pass, the numeric ones are numeric, never unclassifiable",
-                 _issues([], *shown), ["DEBUG-SUB-1", "LINAGE-COUNTER"])
+    expect.equal("DEBUG-NAME and DEBUG-CONTENTS pass; DEBUG-LINE is the implementor's, the numeric ones are numeric",
+                 _issues([], *shown), ["DEBUG-LINE", "DEBUG-SUB-1", "LINAGE-COUNTER"])
     expect.equal("a declaration of the name decides before the special register",
                  _issues(["       WORKING-STORAGE SECTION.", "       01 DEBUG-NAME PIC 9."], "DEBUG-NAME"), ["DEBUG-NAME"])
 

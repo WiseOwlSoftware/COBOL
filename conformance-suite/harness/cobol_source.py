@@ -1161,8 +1161,12 @@ _FIGURATIVES = frozenset({"SPACE", "SPACES", "QUOTE", "QUOTES", "HIGH-VALUE", "H
 #: DEBUG-CONTENTS X(n), moved to as an alphanumeric item) and the counters, unsigned integers whose usage the
 #: implementor defines (§1985:VII.1.3.7 LINAGE-COUNTER; §1985:XIII.1.2.2 PAGE-COUNTER, and LINE-COUNTER beside it). A
 #: program's own declaration of the name decides first.
+#: "The content of DEBUG-LINE is the implementor-defined means of identifying a particular source statement"
+#: (§1985:XV.3.2.4 GR12), so what a DISPLAY of it shows is the implementor's whatever its PICTURE.
+DEBUG_LINE_CLASS = "DEBUG-LINE (its content is the implementor's, §1985:XV.3.2.4 GR12)"
 SPECIAL_REGISTERS: dict[str, set[str]] = {
-    **{name: {ALPHANUMERIC_CLASS} for name in ("DEBUG-LINE", "DEBUG-NAME", "DEBUG-CONTENTS")},
+    "DEBUG-LINE": {DEBUG_LINE_CLASS},
+    **{name: {ALPHANUMERIC_CLASS} for name in ("DEBUG-NAME", "DEBUG-CONTENTS")},
     **{f"DEBUG-SUB-{n}": {NUMERIC_DISPLAY_CLASS} for n in (1, 2, 3)},
     **{name: {NUMERIC_DISPLAY_CLASS} for name in ("LINAGE-COUNTER", "LINE-COUNTER", "PAGE-COUNTER")},
 }
