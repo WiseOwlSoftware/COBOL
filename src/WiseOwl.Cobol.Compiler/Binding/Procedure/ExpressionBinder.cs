@@ -621,7 +621,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             BareDataReference.LinageCounter { File: { } lcf } => new BoundLinageCounterRef(lcf),
             BareDataReference.LinageCounter l => BoundExprError.Refused(ctx.Edition, l.Refusal),
             // In the PROCEDURE DIVISION the LINE-COUNTER / PAGE-COUNTER registers may appear wherever an integer item may
-            // (§2023:8.4.3.15 SR1).
+            // (§2023:8.4.3.15.3 SR1).
             BareDataReference.ReportRegister rr => rr.Value,
             BareDataReference.IndexName ix => IndexNameExpr(dref, ix.Field, context),
             // A constant-name substitutes its literal (§2023:13.10.3 SR2 / §2023:13.10.4 GR1) — in a numeric-expression
