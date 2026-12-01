@@ -68,7 +68,7 @@ internal sealed record ClausePlacementRule(
     /// <summary>Why an entry at <paramref name="level"/> in <paramref name="section"/> breaks this
     /// <see cref="ClausePlacementKind.Residence"/> row, in words for the diagnostic — or null when it does not.
     /// ⛔ THE ONE residence test: <c>DataBinder.ScreenClausePlacement</c> asks it of a WRITTEN clause and
-    /// <c>DataBinder.ScreenComposedBased</c> of a BASED clause a TYPE or SAME AS clause composed into the entry, so
+    /// <c>TypeExpansion.ScreenComposedBased</c> of a BASED clause a TYPE or SAME AS clause composed into the entry, so
     /// the two arms cannot hold different halves of one sentence (kb/Work PB516: the SECTION half of SR16 was asked
     /// by neither). <paramref name="section"/> is null for an entry no section describes (a compiler temporary).</summary>
     public string? ResidenceFault(int level, EntrySection? section, bool isTypeDeclaration)
@@ -161,7 +161,7 @@ internal static class ClausePlacementRules
         // §2023:13.16.3 SR16 — kb/Work PB516. Both sentences in one row: the level half used to be a private arm of the
         // BASED block and the SECTION half was asked by nothing, so `FD F. 01 R BASED PIC X(10).` compiled — a
         // record area the file subsystem fills, described at once as an unallocated template. The TYPE / SAME AS
-        // composed BASED asks the same row (DataBinder.ScreenComposedBased, ResidenceFault).
+        // composed BASED asks the same row (TypeExpansion.ScreenComposedBased, ResidenceFault).
         new(DataClauseKind.Based, ClausePlacementKind.Residence, "§2023:13.16.3 SR16",
             "The BASED clause may be specified only in data description entries in the linkage section, in the "
             + "working-storage section, and in the local-storage section. The level number of such data description "

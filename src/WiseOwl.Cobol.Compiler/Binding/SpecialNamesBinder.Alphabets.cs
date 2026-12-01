@@ -222,7 +222,7 @@ public sealed partial class SpecialNamesBinder
         // and read here only to recover.
         var word = alpha.cobolWord().Start;   // the declaring word, where the name's entry stands
         string name = word.Text;
-        _host.DeclareUserWord(name, UserWordKind.AlphabetName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.AlphabetName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         var def = alpha.alphabetDefinition();
         bool national = ForPhraseIsNational(alpha.specialNamesForPhrase(), alpha.misplacedSpecialNamesForPhrase());
         // `IS LOCALE [locale-name-2]` — either branch (§2023:12.3.7.2): Annex A.4.9 item 10 ("LOCALE phrases in the

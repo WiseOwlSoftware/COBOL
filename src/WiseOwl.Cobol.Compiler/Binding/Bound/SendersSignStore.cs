@@ -59,7 +59,7 @@ internal static class SendersSignStore
     /// figurative ZERO or an alphanumeric sender is unsigned.</summary>
     public static bool SenderMayBeNegative(BoundOperand sender) => sender switch
     {
-        BoundNumericLiteral lit => lit.Text.StartsWith('-') && NonZeroDigitExponents(lit.Text).Any(),
+        BoundNumericLiteral lit => WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts) && parts.Negative && !parts.IsZero,
         // A reference-modified sender is alphanumeric (§1985:VI.6.19.4 GR4b.3's unsigned integer), whatever its item.
         BoundFieldOperand { Place.DenotedItem: not null, Place.Item.Pic: { Category: PicCategory.Numeric or PicCategory.NumericEdited, HoldsSign: true } } => true,
         BoundComputedOperand c => c.IsNumericFunctionValue,
@@ -100,27 +100,21 @@ internal static class SendersSignStore
         int lo = -r.Scale, hi = r.Digits - r.Scale - 1;
         return sender switch
         {
-            BoundNumericLiteral lit => lit.Text.AsSpan().IndexOfAny('E', 'e') >= 0
-                || NonZeroDigitExponents(lit.Text).All(e => e < lo || e > hi),
+            BoundNumericLiteral lit => !WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts) || parts.IsFloating
+                || NonZeroDigitExponents(parts).All(e => e < lo || e > hi),
             BoundFieldOperand { Place.Item.Pic: { Category: PicCategory.Numeric } s } => -s.Scale < lo || s.UnscaledDigitBound - s.Scale - 1 > hi,
             _ => true,
         };
     }
 
-    /// <summary>The decimal exponent of each non-zero digit of a fixed-point literal's text (<c>-100</c> → 2; <c>-0.4</c> → -1).</summary>
-    private static IEnumerable<int> NonZeroDigitExponents(string text)
+    /// <summary>The decimal exponent of each non-zero digit of a fixed-point literal (<c>-100</c> → 2; <c>-0.4</c> → -1), read
+    /// from the one numeric-literal split (kb/Work PB6459).</summary>
+    private static IEnumerable<int> NonZeroDigitExponents(WiseOwl.Cobol.Frontend.Common.NumericLiteralParts literal)
     {
-        var body = text.AsSpan().TrimStart("+-");
-        int point = body.IndexOf('.');
-        int integerDigits = point < 0 ? body.Length : point;
+        int integerDigits = literal.Digits.Length - literal.Scale;
         var exponents = new List<int>();
-        int position = 0;
-        foreach (char c in body)
-        {
-            if (c == '.') continue;
-            if (char.IsAsciiDigit(c) && c != '0') exponents.Add(integerDigits - 1 - position);
-            position++;
-        }
+        for (int position = 0; position < literal.Digits.Length; position++)
+            if (literal.Digits[position] != '0') exponents.Add(integerDigits - 1 - position);
         return exponents;
     }
 }
