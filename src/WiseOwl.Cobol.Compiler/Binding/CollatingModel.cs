@@ -232,16 +232,7 @@ public sealed record AlphabetDef(CodedSetClass Class, CollatingTable? Table, Loc
 {
     /// <summary>The identity (native-order) alphanumeric alphabet: NATIVE, STANDARD-1, STANDARD-2 (their <see cref="Phrase"/>
     /// differs — the coded character SETS differ per Table 6 even though the sequences are all the native order).</summary>
-    public static AlphabetDef Native { get; } = Alphanumeric(null, null, "NATIVE");
-
-    /// <summary>An <c>ALPHABET</c> clause without FOR NATIONAL: every alphanumeric alphabet is a collating sequence.</summary>
-    public static AlphabetDef Alphanumeric(CollatingTable? table, LocaleCollatingSpec? locale, string phrase, ImplementorCodeName? codeName = null) =>
-        new(CodedSetClass.Alphanumeric, table, locale, phrase, HasCollatingSequence: true, codeName);
-
-    /// <summary>An <c>ALPHABET … FOR NATIONAL</c> clause, with Table 6's collating-sequence column.</summary>
-    public static AlphabetDef National(CollatingTable? table, LocaleCollatingSpec? locale, bool hasCollatingSequence, string phrase,
-        ImplementorCodeName? codeName = null) =>
-        new(CodedSetClass.National, table, locale, phrase, hasCollatingSequence, codeName);
+    public static AlphabetDef Native { get; } = new(CodedSetClass.Alphanumeric, null, null, "NATIVE");
 
     /// <summary>True for an <c>ALPHABET … FOR NATIONAL</c> alphabet.</summary>
     public bool IsNational => Class == CodedSetClass.National;

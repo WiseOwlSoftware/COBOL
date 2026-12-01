@@ -28,7 +28,7 @@ public sealed class ProcessGlobalCollectionDriftTests
     /// through <c>LocaleCollationResolver.ForLocale</c>). A test source calling a member of one is a reader.</summary>
     private static readonly string[] ResolverTypes =
     [
-        "CldrLocaleLoader", "CldrTailoringBuilder", "TailoringRules", "LocaleManager", "CollationEngine",
+        "CldrLocaleLoader", "CldrTailoringBuilder", "TailoringRules", "LocaleManager", "LocaleCollationResolver",
         "LocaleCollation", "CollationRuntime", "LocaleState", "CldrImportExpander",
     ];
 
@@ -36,8 +36,8 @@ public sealed class ProcessGlobalCollectionDriftTests
     /// listing, the binder). <see cref="EveryRuntimeTypeNamingAResolver_IsClassified"/> requires every other one to be a resolver.</summary>
     private static readonly string[] NonResolvingTypes =
     [
-        "CldrLocaleData", "CobolIntrinsics", "CodePointKey", "CollationElement", "CollationTable", "Collator",
-        "LocaleCollationException", "LocaleFacts", "LocaleTag", "RuntimeConfig", "SpecialNamesBinder", "UnicodeNormalizer",
+        "CldrLocaleData", "CobolIntrinsics", "CodePointKey", "CollationElement", "CollationEngine", "CollationTable", "Collator",
+        "LocaleCollationException", "LocaleFacts", "LocaleTag", "ResolvedLocaleCollation", "RuntimeConfig", "SpecialNamesBinder", "UnicodeNormalizer",
     ];
 
     private static readonly Regex Reader = new(
