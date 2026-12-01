@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
 /// ⛔ THE ONE FAILURE OF LOCALE-COLLATION RESOLUTION (kb/Work PB2773): the collation DATA a locale resolves through
-/// cannot be used — a site CLDR file (<c>COBOL_CLDR_DIR</c>) or <c>.tailor</c> file (<c>COBOL_COLLATION_DIR</c>) that
+/// cannot be used — a site CLDR file (<c>WISEOWL_COBOL_CLDR_DIR</c>) or <c>.tailor</c> file (<c>WISEOWL_COBOL_COLLATION_DIR</c>) that
 /// is malformed, unreadable, written for another UCA version, or that asks for more than the builder can number.
 /// Every data problem on the resolution path raises THIS type, at the boundary where the data is read or applied:
 /// <see cref="Cldr.CldrLocaleLoader"/> (parsing a CLDR file), <see cref="TailoringRules"/> (parsing a <c>.tailor</c>),

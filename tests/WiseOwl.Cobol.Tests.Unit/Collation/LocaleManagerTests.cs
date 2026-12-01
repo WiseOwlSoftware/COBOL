@@ -197,7 +197,7 @@ public sealed class LocaleManagerTests
     }
 
     /// <summary>A site tailoring in a searched directory (Collation/Locales/ beside the application, or
-    /// COBOL_COLLATION_DIR) is discovered, listed and selectable — the owner's sample line shape
+    /// WISEOWL_COBOL_COLLATION_DIR) is discovered, listed and selectable — the owner's sample line shape
     /// (0x-prefixed code point) parses.</summary>
     [Fact]
     public void SiteTailoringDirectory_IsDiscoveredAndSelectable()

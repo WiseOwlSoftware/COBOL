@@ -155,7 +155,7 @@ A locale's order is built in TWO layers over the root table — never a mutation
    numeric weights in the root scale, applied on top through `table.WithTailoring(rules)` (translated through the
    CLDR-tailored table's `WeightMap`s when it renumbered). The shipped `es-ES` / `es` files reproduce the CLDR
    derivation (a drift test keeps them in agreement); `en-US` / `fr-FR` are header-only ("the root order is
-   valid"). A site drops an edited copy into `COBOL_COLLATION_DIR` (or `Collation/` / `Collation/Locales/` beside
+   valid"). A site drops an edited copy into `WISEOWL_COBOL_COLLATION_DIR` (or `Collation/` / `Collation/Locales/` beside
    the application) to override a weight without touching CLDR data.
 
 Both go through ONE table construction (`CollationTable.Rebuild(TailoringPlan)`); the result is cached per tag.
@@ -199,7 +199,7 @@ compile, a run unit's start-up or a comparison.
 
 **Locale lookup** (`TailoringRules.ForLocale`, `CollationEngine.ForLocale/TableForLocale`): `<tag>.tailor` is
 searched — the exact tag (`es_ES` → `es-ES`, case-insensitively), then the language subtag — first in the directory
-named by the environment variable **`COBOL_COLLATION_DIR`**, then in `Collation/` beside the running application,
+named by the environment variable **`WISEOWL_COBOL_COLLATION_DIR`**, then in `Collation/` beside the running application,
 then among the tailorings embedded in `WiseOwl.Cobol.Runtime.dll` (`Collation/Tailoring/*.tailor`). A locale with no
 file collates by the root order, which IS the CLDR order for English, French, German and most European languages
 (CLDR's `en.xml`/`fr.xml`: "The root collation order is valid for this language"); `en-US.tailor` and `fr-FR.tailor`
@@ -228,7 +228,7 @@ per the design's §12 table and kb/Work/PB101.md.) The consumers that compare th
 key columns and the indexed-file key comparison — key their values once through the **key cache**
 (`Cache/README.md`; `CobolCollation.SupportsKeys` / `KeyOf`); a relation condition streams (`Collator.Compare`),
 which is cheaper for one comparison. Nothing is initialized eagerly (`CollationRuntime`): the derived tables decode
-on first use, and `COBOL_COLLATION_WARMUP` or `CollationRuntime.Warmup()` loads them up front for a
+on first use, and `WISEOWL_COBOL_COLLATION_WARMUP` or `CollationRuntime.Warmup()` loads them up front for a
 latency-sensitive host.
 
 ## 7. Verification

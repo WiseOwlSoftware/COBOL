@@ -20,13 +20,13 @@ count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap,
   (never `ConcurrentDictionary.Count`/`ToArray`, which take every bucket lock — the count is an interlocked field),
   sorts them by access stamp and removes the oldest-used down to `(1 − EvictionFraction) × MaxEntries` (default:
   evict a quarter at once, so the O(n log n) batch is amortized over thousands of inserts — ≈150 ns per miss at 1,024
-  entries, measured); `SizeBased` does the same by insertion stamp (FIFO — right when values stream through once).
+  entries, measured); `FirstInFirstOut` does the same by insertion stamp (FIFO — right when values stream through once).
   Stamps are `Stopwatch` ticks (monotonic, high resolution; the runtime reads no wall clock outside the run unit's
   clock seam).
 - **Bounds**: `MaxEntries` (default 8,192 per collator), `MaxTextLength` (default 512 UTF-16 units — a longer text is
   keyed but not stored, so one huge key never displaces thousands of useful ones), `Enabled` (a disabled cache is a
-  pass-through). Environment: `COBOL_COLLATION_CACHE` = `off` | `false` | `0` | `<max entries>`;
-  `COBOL_COLLATION_CACHE_EVICTION` = `lru` | `fifo` | `size`; unset or blank is the default, and any other value stops
+  pass-through). Environment: `WISEOWL_COBOL_COLLATION_CACHE` = `off` | `false` | `0` | `<max entries>`;
+  `WISEOWL_COBOL_COLLATION_CACHE_EVICTION` = `lru` | `fifo`; unset or blank is the default, and any other value stops
   the run naming the variable (kb/Work PB5918). `CollationRuntime.Initialize()` (every run-unit activation boundary)
   reads them into `CollationKeyCache.DefaultConfig` unless a host called `CollationRuntime.ConfigureCache(...)` first.
 

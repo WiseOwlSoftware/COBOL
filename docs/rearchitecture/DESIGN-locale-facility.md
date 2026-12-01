@@ -7,8 +7,8 @@
 > - **Q1 — IMPLEMENT the A.4.9 locale module.** WiseOwl COBOL claims support for Annex A.4.9 items 1–13 as each
 >   increment of §12 lands — and EVERY increment HAS: T6 (2026-08-28) completed the claim, CONFORMANCE.md §5's
 >   A.4.9 row reads Claimed, and the COBOL1518 by-name refusal is DELETED (the code is never reallocated).
-> - **Q2 — the two defaults come from ENVIRONMENT VARIABLES** (DETERMINATION L2 as drafted): `COBOL_USER_LOCALE`
->   (else the process `CultureInfo.CurrentCulture`, else `INVARIANT`) and `COBOL_SYSTEM_LOCALE` (else
+> - **Q2 — the two defaults come from ENVIRONMENT VARIABLES** (DETERMINATION L2 as drafted): `WISEOWL_COBOL_USER_LOCALE`
+>   (else the process `CultureInfo.CurrentCulture`, else `INVARIANT`) and `WISEOWL_COBOL_SYSTEM_LOCALE` (else
 >   `CultureInfo.InstalledUICulture`, else `INVARIANT`), read ONCE at run-unit activation (L3).
 > - **Q3 — YES, a locale-based collating sequence IS offered for INDEXED file keys** (DETERMINATION L8 as
 >   drafted; the key locale is captured at OPEN and the cross-locale key-order caveat is documented).
@@ -356,8 +356,8 @@ COBOL is not provided*" (`--check` OK). WiseOwl COBOL:
 
 | Concept | Source, in precedence order | Rationale |
 |---|---|---|
-| user default | `COBOL_USER_LOCALE` env var → `CultureInfo.CurrentCulture.Name` at run-unit activation → `INVARIANT` | .NET already derives `CurrentCulture` from the user's regional settings (Windows) or `LC_ALL`/`LC_CTYPE`/`LANG` (POSIX), which is exactly ISO 9945's user default. The env override exists so a **golden test is reproducible on any host** (§10). |
-| system default | `COBOL_SYSTEM_LOCALE` env var → `CultureInfo.InstalledUICulture.Name` → `INVARIANT` | The OS-installed culture is the machine-wide value; COBOL cannot set it, matching the §2023:8.2.1 prohibition. |
+| user default | `WISEOWL_COBOL_USER_LOCALE` env var → `CultureInfo.CurrentCulture.Name` at run-unit activation → `INVARIANT` | .NET already derives `CurrentCulture` from the user's regional settings (Windows) or `LC_ALL`/`LC_CTYPE`/`LANG` (POSIX), which is exactly ISO 9945's user default. The env override exists so a **golden test is reproducible on any host** (§10). |
+| system default | `WISEOWL_COBOL_SYSTEM_LOCALE` env var → `CultureInfo.InstalledUICulture.Name` → `INVARIANT` | The OS-installed culture is the machine-wide value; COBOL cannot set it, matching the §2023:8.2.1 prohibition. |
 
 §2023:8.2.1 also fixes the non-COBOL interaction: a default switched by a non-COBOL module "*is not utilized by
 COBOL unless a SET statement is executed to make it the current runtime locale*", and it is implementor-defined
@@ -1204,8 +1204,8 @@ tests assert only non-blankness, so agreement there is weak evidence — the *fo
 by the differential.
 
 **T-F · Determinism — ✅ T1:** `CompilerUnderTest.RunExit` (the ONE process launcher) pins both variables to `INVARIANT`
-for every program it runs; a test that wants another default passes it in `env`. The whole conformance harness exports `COBOL_USER_LOCALE=INVARIANT` and
-`COBOL_SYSTEM_LOCALE=INVARIANT` by default, and each locale golden sets its own. Without this the goldens pass
+for every program it runs; a test that wants another default passes it in `env`. The whole conformance harness exports `WISEOWL_COBOL_USER_LOCALE=INVARIANT` and
+`WISEOWL_COBOL_SYSTEM_LOCALE=INVARIANT` by default, and each locale golden sets its own. Without this the goldens pass
 on the author's machine and fail in CI — a failure mode this repo has already paid for once with a BOM.
 
 **T-G · NIST.** The CCVS corpus contains no locale coverage; the NIST leg is a **guard** here, proving the
@@ -1261,7 +1261,7 @@ Then, if Q1 is answered "implement":
 
 | # | Increment | Closes |
 |---|---|---|
-| T1 | ✅ **LANDED 2026-08-19 (PB64 T1)** — `LocaleSymbol` + `LocaleRef` (`Binding/Model/LocaleSymbol.cs`; `LocaleCollatingSpec(LocaleRef)`); `LocaleState` on `RunUnit` in its full form (`LocaleValue` per category, `LocaleCategorySet`, the saved-locale `SavedLocalePointer` handle, `SetFrom*` / `SetUserDefaultFrom*` / `Save`); `LocaleIdentification.Normalize` (L1); the SPECIAL-NAMES LOCALE clause declares (`SpecialNamesBinder.LocaleBind`, SR10/SR11 through the ONE text-literal rule shared with ORDER TABLE, COBOL4250 duplicates, §2023:12.3.7.4 GR1 inheritance); `SET` formats 11/12 (`SetLocaleBinder.BindSetLocale` / `BindSaveLocale` → `BoundSetLocale` / `BoundSaveLocale` → `SetEmitter`); the NAMED `IS LOCALE locale-name-2` alphabet (T3's remainder); the EC-LOCALE ambient gates (MISSING / INVALID-PTR / INCOMPATIBLE — `CheckingFlags`, `ExceptionState.Locale*Error`, `EcBinder`, `EcEmitter.FatalAmbientGates`; the EC-LOCALE names legal again); the SORT/MERGE snapshot (§2023:14.6.6 GR5 — `CobolCollation.Snapshot`, `CobolSort.Init(name, keys, collation, national)` — BOTH GR5 sequences since kb/Work PB678, the key descriptors since kb/Work PB3339); COBOL1664–1668; construct rows `special-names-locale-2002` / `set-locale-2002` / `set-save-locale-2002`; goldens `tests/conformance/2002/pb64t1_*` + eight negatives; the harness pins `COBOL_USER_LOCALE` / `COBOL_SYSTEM_LOCALE` to the root (T-F). `LocaleFacts` (S5) is NOT part of T1 — it is the LC_CTYPE / LC_MONETARY / LC_TIME snapshot the T4–T6 consumers need and lands with T4. | item 9, 10 (clause half) |
+| T1 | ✅ **LANDED 2026-08-19 (PB64 T1)** — `LocaleSymbol` + `LocaleRef` (`Binding/Model/LocaleSymbol.cs`; `LocaleCollatingSpec(LocaleRef)`); `LocaleState` on `RunUnit` in its full form (`LocaleValue` per category, `LocaleCategorySet`, the saved-locale `SavedLocalePointer` handle, `SetFrom*` / `SetUserDefaultFrom*` / `Save`); `LocaleIdentification.Normalize` (L1); the SPECIAL-NAMES LOCALE clause declares (`SpecialNamesBinder.LocaleBind`, SR10/SR11 through the ONE text-literal rule shared with ORDER TABLE, COBOL4250 duplicates, §2023:12.3.7.4 GR1 inheritance); `SET` formats 11/12 (`SetLocaleBinder.BindSetLocale` / `BindSaveLocale` → `BoundSetLocale` / `BoundSaveLocale` → `SetEmitter`); the NAMED `IS LOCALE locale-name-2` alphabet (T3's remainder); the EC-LOCALE ambient gates (MISSING / INVALID-PTR / INCOMPATIBLE — `CheckingFlags`, `ExceptionState.Locale*Error`, `EcBinder`, `EcEmitter.FatalAmbientGates`; the EC-LOCALE names legal again); the SORT/MERGE snapshot (§2023:14.6.6 GR5 — `CobolCollation.Snapshot`, `CobolSort.Init(name, keys, collation, national)` — BOTH GR5 sequences since kb/Work PB678, the key descriptors since kb/Work PB3339); COBOL1664–1668; construct rows `special-names-locale-2002` / `set-locale-2002` / `set-save-locale-2002`; goldens `tests/conformance/2002/pb64t1_*` + eight negatives; the harness pins `WISEOWL_COBOL_USER_LOCALE` / `WISEOWL_COBOL_SYSTEM_LOCALE` to the root (T-F). `LocaleFacts` (S5) is NOT part of T1 — it is the LC_CTYPE / LC_MONETARY / LC_TIME snapshot the T4–T6 consumers need and lands with T4. | item 9, 10 (clause half) |
 | T2 | ✅ **LANDED 2026-08-18 (PB101)** — `CobolCollation` collapse; corpus/unit batteries green, ordinary programs' generated text unchanged | (enables T3) |
 | T3 | ✅ **LANDED (PB101 the current-locale form; PB64 T1 the NAMED form and the SORT snapshot)** — `LocaleCollation` + `ALPHABET … IS LOCALE [locale-name-2]` + PCS + SORT/MERGE + indexed keys + MAX/MIN + HIGH/LOW-VALUE + ORD/CHAR; the named form is the sequence of THAT locale (its L1-normalized tag in the carrier; EC-LOCALE-MISSING at use when unavailable); the SORT/MERGE sequence is snapshotted at statement start (§2023:14.6.6 GR5) | items 10 (alphabet half), §2023:8.8.4.2.11 |
 | T4 | ✅ **LANDED 2026-08-19 (PB64 T4)** — `Runtime/Intrinsics/CobolLocale.cs` (`Compare` over the ONE `LocaleCollation` carrier + the sign map; `Date` / `Time` / `TimeFromSeconds` over `LocaleFacts` — `Runtime/Globalization/LocaleFacts.cs`, the ONE place a `CultureInfo` is read, L10: `d_fmt` = ShortDatePattern, `t_fmt` = LongTimePattern, rendered over the pattern's tokens so §2023:15.53.3 AR3's hour 24 / seconds 99 and a scaled argument's fraction render); the catalog rows bind Runtime with the `'l'` locale-name kind (`IntrinsicArgumentRules.NonOperandArgumentKinds['l']`, `IntrinsicBinder.BindLocaleFunction`, `BoundIntrinsicCall.Locale` — the ONE `LocaleRef`), the Verified schemas screen the operands (the 8/6-position widths); EC-LOCALE-MISSING at use, **EC-LOCALE-INVALID** (§2023:8.2.1 — no culture data; a new ambient gate) ; `RuntimeDetermined` needed no enum member: the dynamic-length string every §15 string function already returns IS the run-time-determined length | items 2–5 |
@@ -1307,8 +1307,8 @@ feature that breaks them.
 
 - **Q1 — Does WiseOwl COBOL claim A.4.9 support?** ✅ **ANSWERED 2026-08-18: YES — implement.** Council decision 3
   (2026-07-03, documented non-support) is superseded. T0 landed first (PB78 / PB92 / PB100).
-- **Q2 — the default-locale mechanism.** ✅ **ANSWERED 2026-08-18: environment variables** — `COBOL_USER_LOCALE`
-  / `COBOL_SYSTEM_LOCALE` with the .NET culture fallbacks (DETERMINATION L2 as drafted; no compiler option, no
+- **Q2 — the default-locale mechanism.** ✅ **ANSWERED 2026-08-18: environment variables** — `WISEOWL_COBOL_USER_LOCALE`
+  / `WISEOWL_COBOL_SYSTEM_LOCALE` with the .NET culture fallbacks (DETERMINATION L2 as drafted; no compiler option, no
   configuration file).
 - **Q3 — locale-based collating for INDEXED file keys.** ✅ **ANSWERED 2026-08-18: YES** (DETERMINATION L8 as
   drafted, with the cross-locale key-order caveat documented).

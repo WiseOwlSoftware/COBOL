@@ -78,7 +78,7 @@ objects or plain rules strings, or an array of `{ "type": "…", "rules": "…" 
 ## 4. Sources and the fallback chain
 
 `CldrLocaleLoader` looks for `<tag>.xml` / `<tag>.json` (CLDR spelling: `de_AT`, `sr_Latn`) in the directory named
-by **`COBOL_CLDR_DIR`**, then in **`Collation/CLDR/`** beside the application, then in the **embedded pack**. Parsed
+by **`WISEOWL_COBOL_CLDR_DIR`**, then in **`Collation/CLDR/`** beside the application, then in the **embedded pack**. Parsed
 files are cached per process (`ClearCache()` forgets them).
 
 The **chain** of a tag follows CLDR locale inheritance: the tag itself; then its explicit parent when

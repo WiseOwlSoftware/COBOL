@@ -39,12 +39,12 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
 /// (kb/Work PB5918) instead of escaping a <see cref="RunUnit"/> constructor that no boundary encloses: reads the
 /// environment's cache configuration (<see cref="CacheConfig.FromEnvironment"/>)
 /// into <see cref="CollationKeyCache.DefaultConfig"/> unless a host already set one, and — only when
-/// <c>COBOL_COLLATION_WARMUP</c> is on — warms up. Nothing else is loaded eagerly: the derived tables decode
+/// <c>WISEOWL_COBOL_COLLATION_WARMUP</c> is on — warms up. Nothing else is loaded eagerly: the derived tables decode
 /// lazily on first use (a program that never collates under a locale never pays for them), which is the same
 /// behaviour every table had before this class existed.</item>
 /// <item><see cref="Warmup"/> — EAGER: decodes the root collation table, the grapheme table and the CLDR pack,
 /// resolves and builds the default locale's collation (the ambient run unit's LC_COLLATE — owner decision Q2's
-/// <c>COBOL_USER_LOCALE</c>, else the process culture, else the root) and touches the normalizer, so the first
+/// <c>WISEOWL_COBOL_USER_LOCALE</c>, else the process culture, else the root) and touches the normalizer, so the first
 /// comparison of a latency-sensitive host pays nothing. Reports what it did; a default locale that cannot be
 /// resolved is a <see cref="CollationRuntimeStatus.Warning"/>, never an exception — the program still runs, under
 /// the root order.</item>
@@ -58,7 +58,7 @@ public static class CollationRuntime
 {
     /// <summary>Set on (<see cref="EnvironmentSetting.Switch"/>'s vocabulary) to warm the subsystems up at the first run-unit
     /// activation boundary; unset or off, they load lazily; any other value stops the run.</summary>
-    public const string WarmupVariable = "COBOL_COLLATION_WARMUP";
+    public const string WarmupVariable = "WISEOWL_COBOL_COLLATION_WARMUP";
 
     // Guards the one-shot's WORK (kb/Work PB380): the latch s_initialized is published only after the cache
     // configuration is in place, and a concurrent caller blocks here until the winner has done it — a caller that
