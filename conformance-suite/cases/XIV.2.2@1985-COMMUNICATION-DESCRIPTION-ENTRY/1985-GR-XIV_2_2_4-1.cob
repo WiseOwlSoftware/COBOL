@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR1 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -22,6 +21,7 @@
        01  DEF-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  MSG PIC X(10).
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT
            SYMBOLIC QUEUE IS IN-QUEUE
@@ -51,9 +51,12 @@
            MOVE "ORDERS" TO IN-QUEUE.
            MOVE ALL "*" TO MSG.
            RECEIVE CDIN MESSAGE INTO MSG
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            DISPLAY "MESSAGE [" MSG "]".
            DISPLAY "QUEUE  [" IN-QUEUE "]".
            DISPLAY "SOURCE [" IN-SOURCE "]".
-           DISPLAY "LENGTH " IN-LEN " END " IN-END " STATUS " IN-STATUS.
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY "LENGTH " IN-LEN-E " END " IN-END " STATUS "
+               IN-STATUS.
            STOP RUN.

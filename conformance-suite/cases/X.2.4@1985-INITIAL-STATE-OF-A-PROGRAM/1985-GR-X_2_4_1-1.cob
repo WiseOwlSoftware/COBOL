@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.2.4.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.2.4.1 GR1 (INITIAL STATE OF A PROGRAM). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -36,6 +35,10 @@
        01  WS-G.
            05  WS-G1 PIC XX VALUE "G1".
            05  WS-G2 PIC 99 VALUE 45.
+       01  WS-N-E PIC ZZ9.
+       01  WS-G2-E PIC Z9.
+       01  CD-COUNT-E PIC ZZZ9.
+       01  CD-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CD-OUT FOR OUTPUT.
        01  CD-REC.
@@ -46,8 +49,13 @@
            05  CD-DEST PIC X(12) VALUE "DEST-INIT".
        PROCEDURE DIVISION.
        SUB-1.
-           DISPLAY "S WS " WS-A " " WS-N " " WS-G1 " " WS-G2.
-           DISPLAY "S CD " CD-COUNT " " CD-LEN " " CD-STAT " " CD-ERR
+           MOVE WS-N TO WS-N-E
+           MOVE WS-G2 TO WS-G2-E
+           DISPLAY "S WS " WS-A " " WS-N-E " " WS-G1 " " WS-G2-E.
+           MOVE CD-COUNT TO CD-COUNT-E
+           MOVE CD-LEN TO CD-LEN-E
+           DISPLAY "S CD " CD-COUNT-E " " CD-LEN-E " " CD-STAT " "
+               CD-ERR
                " " CD-DEST ".".
            MOVE "USED" TO WS-A.
            MOVE 999 TO WS-N.
@@ -67,6 +75,9 @@
        WORKING-STORAGE SECTION.
        01  WI-A PIC X(4) VALUE "INIT".
        01  WI-N PIC 9(3) VALUE 123.
+       01  WI-N-E PIC ZZ9.
+       01  CD-COUNT-E PIC ZZZ9.
+       01  CD-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CD-OUT FOR OUTPUT.
        01  CD-REC.
@@ -77,8 +88,12 @@
            05  CD-DEST PIC X(12) VALUE "DEST-INIT".
        PROCEDURE DIVISION.
        INI-1.
-           DISPLAY "I WS " WI-A " " WI-N.
-           DISPLAY "I CD " CD-COUNT " " CD-LEN " " CD-STAT " " CD-ERR
+           MOVE WI-N TO WI-N-E
+           DISPLAY "I WS " WI-A " " WI-N-E.
+           MOVE CD-COUNT TO CD-COUNT-E
+           MOVE CD-LEN TO CD-LEN-E
+           DISPLAY "I CD " CD-COUNT-E " " CD-LEN-E " " CD-STAT " "
+               CD-ERR
                " " CD-DEST ".".
            MOVE "USED" TO WI-A.
            MOVE 999 TO WI-N.

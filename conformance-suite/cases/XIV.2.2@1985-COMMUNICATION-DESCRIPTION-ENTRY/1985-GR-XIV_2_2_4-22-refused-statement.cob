@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-22]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR22 (THE COMMUNICATION DESCRIPTION ENTRY): when the
       *> MCS finds an error in DISABLE OUTPUT, ENABLE OUTPUT, PURGE or SEND,

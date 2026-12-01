@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.3.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.3.3 SR2 - the data-name-1 or FILLER clause first,
       *> the REDEFINES clause next (or right after the level-number when
@@ -37,14 +36,20 @@
        01  D USAGE DISPLAY VALUE 12 PIC 99.
        01  E SIGN LEADING SEPARATE VALUE -5 PIC S9.
        01  F JUST RIGHT PIC X(4).
+       01  B-E PIC ZZZ9.
+       01  D-E PIC Z9.
+       01  E-E PIC +9.
        PROCEDURE DIVISION.
        P1.
-           DISPLAY B.
+           MOVE B TO B-E
+           DISPLAY B-E.
            ADD 1 TO B.
            DISPLAY A.
            DISPLAY C.
-           DISPLAY D.
-           DISPLAY E.
+           MOVE D TO D-E
+           DISPLAY D-E.
+           MOVE E TO E-E
+           DISPLAY E-E.
            MOVE "Z" TO F.
            DISPLAY "[" F "]".
            STOP RUN.

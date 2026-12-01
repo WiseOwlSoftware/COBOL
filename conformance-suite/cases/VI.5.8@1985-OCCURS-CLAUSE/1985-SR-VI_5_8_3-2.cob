@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.8.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.8.3 SR2 (THE OCCURS CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -21,11 +20,13 @@
        01  TBL.
            05  ITEM PIC X OCCURS 1 TO 9 TIMES
                    DEPENDING ON CNT OF GRP-A.
+       01  CNT-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "A" TO ITEM (1).
            MOVE "B" TO ITEM (2).
            MOVE "C" TO ITEM (3).
-           DISPLAY CNT OF GRP-A.
+           MOVE CNT OF GRP-A TO CNT-E1
+           DISPLAY CNT-E1.
            DISPLAY TBL.
            STOP RUN.

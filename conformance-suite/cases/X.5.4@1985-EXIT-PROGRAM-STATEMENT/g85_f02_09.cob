@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.4.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.4.4 GR3 - EXIT PROGRAM in INITIAL G85F02IX acts as
       *> CANCEL "G85F02IX": the file it leaves open is implicitly closed
@@ -63,10 +62,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-IY.
            ADD 1 TO N.
-           DISPLAY "Y" N.
+           MOVE N TO N-E
+           DISPLAY "Y" N-E.
            EXIT PROGRAM.
        END PROGRAM G85F02IY.
        END PROGRAM G85F02IX.

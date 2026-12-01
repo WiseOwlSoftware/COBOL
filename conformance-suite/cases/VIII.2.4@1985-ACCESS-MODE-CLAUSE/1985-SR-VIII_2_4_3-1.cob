@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VIII.2.4.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.4.3 SR1 (THE ACCESS MODE CLAUSE). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -29,18 +28,24 @@
            05  REL-KEY PIC 9(4).
        01  KEY-GROUP-B.
            05  REL-KEY PIC 9(4).
+       01  REL-KEY-E1 PIC ZZZ9.
+       01  REL-KEY-E2 PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-FILE.
            MOVE "HELLO" TO REL-REC.
-           WRITE REL-REC INVALID KEY DISPLAY "BAD KEY".
+           WRITE REL-REC INVALID KEY
+           DISPLAY "BAD KEY".
            CLOSE REL-FILE.
            MOVE 0 TO REL-KEY OF KEY-GROUP-A.
            MOVE 9 TO REL-KEY OF KEY-GROUP-B.
            OPEN INPUT REL-FILE.
-           READ REL-FILE AT END DISPLAY "EOF".
+           READ REL-FILE AT END
+           DISPLAY "EOF".
            DISPLAY REL-REC.
-           DISPLAY REL-KEY OF KEY-GROUP-A.
-           DISPLAY REL-KEY OF KEY-GROUP-B.
+           MOVE REL-KEY OF KEY-GROUP-A TO REL-KEY-E1
+           DISPLAY REL-KEY-E1.
+           MOVE REL-KEY OF KEY-GROUP-B TO REL-KEY-E2
+           DISPLAY REL-KEY-E2.
            CLOSE REL-FILE.
            STOP RUN.

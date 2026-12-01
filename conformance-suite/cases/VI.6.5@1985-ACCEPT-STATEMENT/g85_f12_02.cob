@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.5.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.5.4 GR6 - format 2 ACCEPT stores DATE, DAY,
       *> DAY-OF-WEEK and TIME in identifier-2 by the MOVE rules, and the
@@ -83,6 +82,9 @@
        01  R-T10-R REDEFINES R-T10.
            05  R-T10-HI   PIC 99.
            05  R-T10-LO   PIC 9(8).
+       01  R-N4-E PIC ZZZ9.
+       01  R-ND-E PIC ZZ9.99.
+       01  R-T10-E PIC ZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM SAMPLE-PARA
@@ -102,7 +104,8 @@
            IF R-N4 = WS-D1-MMDD
                DISPLAY "NUMERIC HIGH-ORDER TRUNCATION OK"
            ELSE
-               DISPLAY "NUMERIC TRUNCATION BAD " R-N4.
+               MOVE R-N4 TO R-N4-E
+               DISPLAY "NUMERIC TRUNCATION BAD " R-N4-E.
            IF R-NE-YY = WS-D1-YY AND R-NE-S1 = "/"
               AND R-NE-MM = WS-D1-MM AND R-NE-S2 = "/"
               AND R-NE-DD = WS-D1-DD
@@ -124,7 +127,8 @@
            IF R-ND = WS-DW AND R-ND-INT = WS-DW AND R-ND-FRC = 0
                DISPLAY "DECIMAL ALIGNMENT OK"
            ELSE
-               DISPLAY "DECIMAL ALIGNMENT BAD " R-ND.
+               MOVE R-ND TO R-ND-E
+               DISPLAY "DECIMAL ALIGNMENT BAD " R-ND-E.
            IF R-DWX-1 = WS-DW-X AND R-DWX-2 = SPACES
                DISPLAY "DAY-OF-WEEK ALPHANUMERIC OK"
            ELSE
@@ -132,7 +136,8 @@
            IF R-T10-HI = 0 AND R-T10-LO NOT > 23595999
                DISPLAY "TIME ZERO FILL OK"
            ELSE
-               DISPLAY "TIME ZERO FILL BAD " R-T10.
+               MOVE R-T10 TO R-T10-E
+               DISPLAY "TIME ZERO FILL BAD " R-T10-E.
            STOP RUN.
        SAMPLE-PARA.
            ADD 1 TO WS-TRIES.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-23]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5217. X3.23-1985 USE FOR DEBUGGING general rule 23 c:
       *> "For READ, DEBUG-CONTENTS contains the entire record read." The

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.26.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.26.4 GR3 - 'data items in identifier-1 are
       *> subtracted from and stored into corresponding data items in
@@ -36,6 +35,11 @@
            05  R.
                10  Q  PIC 99.
            05  N  PIC XX.
+       01  X-E1 PIC ZZ9.
+       01  Y-E1 PIC ZZ9.
+       01  W-E1 PIC ZZ9.
+       01  V-E1 PIC Z9.
+       01  Q-E1 PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE 5 TO X OF A.
@@ -51,7 +55,12 @@
            MOVE 50 TO Q OF R OF B.
            MOVE "BB" TO N OF B.
            SUBTRACT CORRESPONDING A FROM B.
-           DISPLAY "B " X OF B " " Y OF B " " W OF B " " V OF G OF B
-               " " Q OF R OF B " " N OF B.
+           MOVE X OF B TO X-E1
+           MOVE Y OF B TO Y-E1
+           MOVE W OF B TO W-E1
+           MOVE V OF G OF B TO V-E1
+           MOVE Q OF R OF B TO Q-E1
+           DISPLAY "B " X-E1 " " Y-E1 " " W-E1 " " V-E1
+               " " Q-E1 " " N OF B.
            DISPLAY "A " A.
            STOP RUN.

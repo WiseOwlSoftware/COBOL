@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.9.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.9.4 GR1 - USE BEFORE REPORTING declaratives in
       *>   a containing program (G85F0608) AND in the program it
@@ -36,6 +35,7 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 9(2).
        01  WS-V  PIC X(4) VALUE "MAIN".
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  O-RPT
            PAGE LIMIT IS 20 LINES
@@ -50,7 +50,8 @@
            USE BEFORE REPORTING O-DET.
        O-USE-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "O USE LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "O USE LC=" WS-LC-E.
            MOVE "DECL" TO WS-V.
        END DECLARATIVES.
        O-MAIN SECTION.
@@ -59,10 +60,12 @@
            INITIATE O-RPT.
            GENERATE O-DET.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "O AFTER LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "O AFTER LC=" WS-LC-E.
            GENERATE O-DET.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "O AFTER LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "O AFTER LC=" WS-LC-E.
            TERMINATE O-RPT.
            CLOSE O-RPT-FILE.
            CALL "G85F0608I".
@@ -81,6 +84,7 @@
        WORKING-STORAGE SECTION.
        01  WS-ILC PIC 9(2).
        01  WS-IV  PIC X(4) VALUE "INNR".
+       01  WS-ILC-E PIC Z9.
        REPORT SECTION.
        RD  I-RPT
            PAGE LIMIT IS 20 LINES
@@ -95,7 +99,8 @@
            USE BEFORE REPORTING I-DET.
        I-USE-P.
            MOVE LINE-COUNTER TO WS-ILC.
-           DISPLAY "I USE LC=" WS-ILC.
+           MOVE WS-ILC TO WS-ILC-E
+           DISPLAY "I USE LC=" WS-ILC-E.
        END DECLARATIVES.
        I-MAIN SECTION.
        I-MAIN-P.
@@ -103,7 +108,8 @@
            INITIATE I-RPT.
            GENERATE I-DET.
            MOVE LINE-COUNTER TO WS-ILC.
-           DISPLAY "I AFTER LC=" WS-ILC.
+           MOVE WS-ILC TO WS-ILC-E
+           DISPLAY "I AFTER LC=" WS-ILC-E.
            TERMINATE I-RPT.
            CLOSE I-RPT-FILE.
            EXIT PROGRAM.

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VIII.4.8.3-5, 1985-SR-VIII.4.8.3-6, 1985-GR-VIII.4.8.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.8.3 SR5 - mixed organization in one USE
       *> §1985:VIII.4.8.3 SR6 - each mode phrase once in DECLARATIVES
@@ -103,33 +102,44 @@
        01  N-IO PIC 9 VALUE 0.
        01  N-OUT PIC 9 VALUE 0.
        01  N-EXT PIC 9 VALUE 0.
+       01  WS-STEP-E PIC X.
+       01  N-FILES-E PIC X.
+       01  N-IN-E PIC X.
+       01  N-IO-E PIC X.
+       01  N-OUT-E PIC X.
+       01  N-EXT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        USE-FILES SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON RL-A IX-B.
        USE-FILES-P.
            ADD 1 TO N-FILES.
-           DISPLAY "USE-FILES STEP " WS-STEP.
+           MOVE WS-STEP TO WS-STEP-E
+           DISPLAY "USE-FILES STEP " WS-STEP-E.
        USE-IN SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON INPUT.
        USE-IN-P.
            ADD 1 TO N-IN.
-           DISPLAY "USE-INPUT STEP " WS-STEP.
+           MOVE WS-STEP TO WS-STEP-E
+           DISPLAY "USE-INPUT STEP " WS-STEP-E.
        USE-IO SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON I-O.
        USE-IO-P.
            ADD 1 TO N-IO.
-           DISPLAY "USE-I-O STEP " WS-STEP.
+           MOVE WS-STEP TO WS-STEP-E
+           DISPLAY "USE-I-O STEP " WS-STEP-E.
        USE-OUT SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON OUTPUT.
        USE-OUT-P.
            ADD 1 TO N-OUT.
-           DISPLAY "USE-OUTPUT STEP " WS-STEP.
+           MOVE WS-STEP TO WS-STEP-E
+           DISPLAY "USE-OUTPUT STEP " WS-STEP-E.
        USE-EXT SECTION.
            USE AFTER EXCEPTION PROCEDURE ON EXTEND.
        USE-EXT-P.
            ADD 1 TO N-EXT.
-           DISPLAY "USE-EXTEND STEP " WS-STEP.
+           MOVE WS-STEP TO WS-STEP-E
+           DISPLAY "USE-EXTEND STEP " WS-STEP-E.
        END DECLARATIVES.
        MAIN-S SECTION.
        SETUP-P.
@@ -214,6 +224,12 @@
            DISPLAY "STEP 7 IX-G STATUS " ST-G.
            CLOSE IX-G.
        FINISH.
-           DISPLAY "COUNTS FILES " N-FILES " INPUT " N-IN " I-O " N-IO
-               " OUTPUT " N-OUT " EXTEND " N-EXT.
+           MOVE N-FILES TO N-FILES-E
+           MOVE N-IN TO N-IN-E
+           MOVE N-IO TO N-IO-E
+           MOVE N-OUT TO N-OUT-E
+           MOVE N-EXT TO N-EXT-E
+           DISPLAY "COUNTS FILES " N-FILES-E " INPUT " N-IN-E " I-O "
+               N-IO-E
+               " OUTPUT " N-OUT-E " EXTEND " N-EXT-E.
            STOP RUN.

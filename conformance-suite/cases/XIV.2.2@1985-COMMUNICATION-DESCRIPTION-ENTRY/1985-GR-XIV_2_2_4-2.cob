@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR2 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -13,6 +12,8 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDTEST.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CMC-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT
            SYMBOLIC QUEUE IS CQ
@@ -49,7 +50,8 @@
            MOVE "XY" TO CEK.
            MOVE "PQR" TO CSK.
            DISPLAY CQ.
-           DISPLAY CMC.
+           MOVE CMC TO CMC-E
+           DISPLAY CMC-E.
            DISPLAY CEK.
            DISPLAY CSK.
            MOVE ALL "-" TO CDSER-REC.

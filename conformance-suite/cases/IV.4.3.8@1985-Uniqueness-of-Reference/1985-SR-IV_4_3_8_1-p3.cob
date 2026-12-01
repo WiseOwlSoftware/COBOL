@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.1 p3 (Uniqueness of Reference). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -34,6 +33,9 @@
            05  K       PIC X.
                88  K-ON    VALUE "Y".
            05  FILLER  PIC X(9).
+       WORKING-STORAGE SECTION.
+       01  LINAGE-COUNTER-E1 PIC Z9.
+       01  LINAGE-COUNTER-E2 PIC Z9.
        PROCEDURE DIVISION.
        S1 SECTION.
        PX.
@@ -41,13 +43,17 @@
            MOVE SPACES TO R1 R2.
            MOVE "Y" TO K IN R1 IN F1.
            MOVE "N" TO K OF R2 OF F2.
-           IF K-ON IN K IN R1 IN F1 DISPLAY "F1-K-ON".
-           IF NOT K-ON OF F2 DISPLAY "F2-K-OFF".
+           IF K-ON IN K IN R1 IN F1
+           DISPLAY "F1-K-ON".
+           IF NOT K-ON OF F2
+           DISPLAY "F2-K-OFF".
            WRITE R1.
            WRITE R1.
            WRITE R2.
-           DISPLAY "LC1=" LINAGE-COUNTER IN F1.
-           DISPLAY "LC2=" LINAGE-COUNTER OF F2.
+           MOVE LINAGE-COUNTER IN F1 TO LINAGE-COUNTER-E1
+           DISPLAY "LC1=" LINAGE-COUNTER-E1.
+           MOVE LINAGE-COUNTER OF F2 TO LINAGE-COUNTER-E2
+           DISPLAY "LC2=" LINAGE-COUNTER-E2.
            CLOSE F1 F2.
            PERFORM PX IN S2.
            PERFORM PX OF S2.

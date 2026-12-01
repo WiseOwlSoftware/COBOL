@@ -63,9 +63,8 @@ def case_04_a_one_digit_item_goes_through_a_one_character_alphanumeric_item(expe
 
 
 def case_05_each_case_it_does_not_reach_is_skipped_with_its_reason(expect):
-    expect.equal("a program of two units", _skipped(_prog(["01  A PIC 99."], ["DISPLAY A."]) + HEAD + (
-        "       PROCEDURE DIVISION.\n")), "not a one-unit program")
-    expect("a qualified name", "qualified" in (_skipped(_prog(["01  A PIC 99."], ["DISPLAY A OF G."])) or ""))
+    expect.equal("a program with no PROGRAM-ID paragraph", _skipped("       PROCEDURE DIVISION.\n"),
+                 "no PROGRAM-ID paragraph")
     expect("a reference modification of the numeric item",
            "reference modification" in (_skipped(_prog(["01  A PIC 99."], ["DISPLAY A (1:1)."])) or ""))
     expect.equal("no numeric operand", _skipped(_prog(["01  A PIC X."], ['DISPLAY "X".'])), "no numeric operand found")
@@ -73,13 +72,15 @@ def case_05_each_case_it_does_not_reach_is_skipped_with_its_reason(expect):
                  _skipped(_prog(["01  A PIC S99."], ["DISPLAY A."])), "no numeric operand found")
     expect("an edited name the program already uses", "already used" in (_skipped(_prog(
         ["01  A PIC 99.", "01  A-E PIC X."], ["DISPLAY A."])) or ""))
-    expect("a line that would pass column 72", "column 72" in (_skipped(_prog(
-        ["01  AB PIC 99."], ['DISPLAY "' + "X" * 46 + '" AB.'])) or ""))
+    try:
+        T.fit("       " + chr(34) + "X" * 80 + chr(34))
+        unbreakable = None
+    except T.Skip as e:
+        unbreakable = str(e)
+    expect.equal("a line with no space outside a literal cannot be broken", unbreakable,
+                 "a line that cannot be broken before column 72")
     expect("a continuation line inside the DISPLAY", "continuation" in (_skipped(
         HEAD + "       01  A PIC 99.\n       PROCEDURE DIVISION.\n           DISPLAY A\n      -    \"X\".\n") or ""))
-    expect.equal("a numeric item and no WORKING-STORAGE SECTION (a FILE SECTION record)", _skipped(
-        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       DATA DIVISION.\n       FILE SECTION.\n"
-        "       01  A PIC 99.\n       PROCEDURE DIVISION.\n           DISPLAY A.\n"), "no WORKING-STORAGE SECTION")
 
 
 def case_06_a_display_upon_is_left_as_it_is(expect):
@@ -95,7 +96,7 @@ def case_07_a_display_after_another_statement_on_its_line_moves_to_a_line_of_its
         "COMPUTE K = 5.\n", "MOVE K TO K-E\n", "DISPLAY K-E.\n")) and got.index("COMPUTE") < got.index("MOVE K"), got)
     expect.equal("a DISPLAY in a literal or before the PROCEDURE DIVISION is not moved",
                  T.split_displays(["       01  A PIC X VALUE \"DISPLAY\".", "       PROCEDURE DIVISION.",
-                                   "           MOVE \"X DISPLAY Y\" TO A."]),
+                                   "           MOVE \"X DISPLAY Y\" TO A."])[0],
                  ["       01  A PIC X VALUE \"DISPLAY\".", "       PROCEDURE DIVISION.",
                   "           MOVE \"X DISPLAY Y\" TO A."])
 
@@ -103,6 +104,7 @@ def case_07_a_display_after_another_statement_on_its_line_moves_to_a_line_of_its
 def case_08_the_output_may_change_only_by_zero_suppression(expect):
     expect("leading zeros of a run become spaces", T.zero_suppressed("N=007\nA 00", "N=  7\nA  0"))
     expect("an identical output is accepted", T.zero_suppressed("N=7", "N=7"))
+    expect("a blank inserted beside a blank that leads a digit (Z9.9 for 9V9)", T.zero_suppressed("C2 0.3 OK", "C2  0.3 OK"))
     expect("a digit changed", not T.zero_suppressed("N=007", "N=  8"))
     expect("a zero inside the number is not suppressed", not T.zero_suppressed("N=070", "N= 7 "))
     expect("a different line count", not T.zero_suppressed("A\nB", "A"))
@@ -131,6 +133,106 @@ def case_09_a_proven_rewrite_is_written_and_a_differing_one_is_not(expect):
     case.write_text("*> stdin: in.txt\n" + src, encoding="utf-8", newline="")
     line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside: "x")
     expect("a test that declares stdin is skipped", line4.startswith("SKIP") and "stdin" in line4, line4)
+
+
+def case_10_a_qualified_name_keeps_its_qualification_in_the_move(expect):
+    got = T.rewrite(_prog(["01  G.", "    05 A PIC 99.", "01  H.", "    05 A PIC 99."], ["DISPLAY A OF G A IN H."]))
+    expect("each qualified reference has its own edited item, the qualifiers kept in the MOVE", all(s in got for s in (
+        "MOVE A OF G TO A-E1", "MOVE A IN H TO A-E2", "DISPLAY A-E1 A-E2.")), got)
+    expect("a name declared twice with different digit counts is never guessed",
+           "not one number" in (_skipped(_prog(["01  G.", "    05 A PIC 99.", "01  H.", "    05 A PIC 999."],
+                                               ["DISPLAY A OF G."])) or ""))
+
+
+def case_11_each_source_unit_gets_its_own_edited_items(expect):
+    first = _prog(["01  A PIC 99."], ["DISPLAY A.", "END PROGRAM P1."])
+    second = _prog(["01  B PIC 999."], ["DISPLAY B."]).replace("P1", "P2")
+    got = T.rewrite(first + second)
+    expect("the first unit edits A, the second B, each with its item in its own WORKING-STORAGE",
+           got.index("A-E PIC Z9") < got.index("PROGRAM-ID. P2") < got.index("B-E PIC ZZ9"), got)
+
+
+def case_12_a_communication_item_and_a_linage_counter_are_numeric(expect):
+    got = T.rewrite(_prog(["01  F-REC PIC X.", "COMMUNICATION SECTION.", "CD  C FOR INPUT", "    MESSAGE COUNT IS MC",
+                           "    STATUS KEY IS SK."], ["DISPLAY MC SK."]))
+    expect("the MESSAGE COUNT item has 6 digits (§1985:XIV.2.2.4 GR 2), the STATUS KEY item is not numeric",
+           "MOVE MC TO MC-E" in got and "01  MC-E PIC ZZZZZ9." in got and "SK-E" not in got, got)
+    file_section = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       DATA DIVISION.\n       FILE SECTION.\n"
+                    "       FD  F1 LINAGE IS 10 LINES.\n       01  R1 PIC X.\n       WORKING-STORAGE SECTION.\n"
+                    "       PROCEDURE DIVISION.\n           DISPLAY LINAGE-COUNTER IN F1.\n")
+    lc = T.rewrite(file_section)
+    expect("LINAGE-COUNTER has the digits of the LINAGE integer, here 2",
+           "MOVE LINAGE-COUNTER IN F1 TO LINAGE-COUNTER-E1" in lc and "LINAGE-COUNTER-E1 PIC Z9." in lc, lc)
+
+
+def case_13_a_line_past_column_72_is_broken_between_words(expect):
+    got = T.rewrite(_prog(["01  AB PIC 99."], ['DISPLAY "' + "X" * 46 + '" AB.']))
+    expect("every line ends by column 72 and the operand moved to a continuation line",
+           all(len(x) <= 72 for x in got.split("\n")) and "AB-E." in got, got)
+
+
+def case_14_a_program_without_working_storage_gets_one(expect):
+    got = T.rewrite("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       DATA DIVISION.\n       FILE SECTION.\n"
+                    "       01  A PIC 99.\n       PROCEDURE DIVISION.\n           DISPLAY A.\n")
+    expect("the section follows the FILE SECTION and holds the edited item",
+           "       WORKING-STORAGE SECTION.\n       01  A-E PIC Z9.\n       PROCEDURE DIVISION." in got, got)
+    local = T.rewrite("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       DATA DIVISION.\n"
+                      "       LOCAL-STORAGE SECTION.\n       01  A PIC 99.\n       PROCEDURE DIVISION.\n           DISPLAY A.\n")
+    expect("WORKING-STORAGE precedes LOCAL-STORAGE", local.index("WORKING-STORAGE") < local.index("LOCAL-STORAGE"), local)
+
+
+def case_15_a_separate_sign_and_a_decimal_point_are_kept_by_the_edited_picture(expect):
+    lead = T.rewrite(_prog(["01  S PIC S9(4) SIGN LEADING SEPARATE."], ["DISPLAY S."]))
+    expect("a leading separate sign: the fixed insertion `+` and every digit (the item's own characters)",
+           "01  S-E PIC +9999." in lead, lead)
+    trail = T.rewrite(_prog(["01  S PIC S99V9 SIGN IS TRAILING SEPARATE CHARACTER."], ["DISPLAY S."]))
+    expect("a trailing separate sign and the decimal point", "01  S-E PIC 99.9+." in trail, trail)
+    dec = T.rewrite(_prog(["01  D PIC 9(3)V99.", "01  E PIC 9V9."], ["DISPLAY D E."]))
+    expect("an unsigned decimal item shows its point and suppresses the leading zeros of its integer part",
+           "01  D-E PIC ZZ9.99." in dec and "01  E-E PIC Z9.9." in dec, dec)
+    expect.equal("an embedded sign is the implementor's and no edited picture shows it",
+                 _skipped(_prog(["01  A PIC S9(4)."], ["DISPLAY A."])), "no numeric operand found")
+
+
+def case_16_blank_when_zero_is_kept_on_the_edited_item(expect):
+    got = T.rewrite(_prog(["01  W PIC 9(3) BLANK WHEN ZERO."], ["DISPLAY W."]))
+    expect("the edited item blanks a zero as the item did", "01  W-E PIC ZZ9 BLANK WHEN ZERO." in got, got)
+    expect.equal("a one-digit item cannot go through an alphanumeric item and keep BLANK WHEN ZERO",
+                 _skipped(_prog(["01  W PIC 9 BLANK WHEN ZERO."], ["DISPLAY W."])), "no numeric operand found")
+
+
+def case_17_a_global_item_is_edited_in_the_contained_program(expect):
+    outer = _prog(["01  G PIC 99 GLOBAL."], ["DISPLAY G."])
+    inner = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P2."]).replace("P1", "P2")
+    got = T.rewrite(outer + inner + "       END PROGRAM P1.\n")
+    expect("each unit gets its own edited item of G", got.count("01  G-E PIC Z9.") == 2, got)
+
+
+
+def case_18_a_broken_line_keeps_its_text_out_of_the_sequence_and_indicator_areas(expect):
+    long = '001200     DISPLAY "THE VALUE OF THE COUNTER ITEM IS NOW EXACTLY " CNT-E " UNITS"'
+    got = T.fit(long)
+    expect.equal("the rest starts past column 7, four further than the program text's own indent",
+                 got, ['001200     DISPLAY "THE VALUE OF THE COUNTER ITEM IS NOW EXACTLY " CNT-E', '               " UNITS"'])
+    debug = T.fit("000100D" + long[7:])
+    expect.equal("a debugging line's rest is a debugging line", [x[6] for x in debug], ["D", "D"])
+
+
+def case_19_a_global_item_is_seen_only_where_the_standard_says(expect):
+    outer = _prog(["01  G PIC 99 GLOBAL."], ["DISPLAY G."])
+    shadow = _prog(["01  G PIC XX VALUE \"12\"."], ["DISPLAY G.", "END PROGRAM P2."]).replace("P1", "P2")
+    got = T.rewrite(outer + shadow + "       END PROGRAM P1.\n")
+    expect("the contained program's own alphanumeric G hides the global one: one edited item, in P1 only",
+           got.count("01  G-E PIC Z9.") == 1 and got.count("MOVE G TO G-E") == 1, got)
+    sibling = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P2."]).replace("P1", "P2")
+    got = T.rewrite(outer + "       END PROGRAM P1.\n" + sibling)
+    expect("a sibling program does not see P1's global G", got.count("01  G-E PIC Z9.") == 1, got)
+    mixed = _prog(["01  G PIC 99 GLOBAL."], ["DISPLAY G."])
+    middle = _prog(["01  G PIC XX GLOBAL."], ["DISPLAY G."]).replace("P1", "P2")
+    inner = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P3."]).replace("P1", "P3")
+    expect.equal("the nearest container's global G of another form is not guessed at",
+                 _skipped(mixed + middle + inner + "       END PROGRAM P2.\n       END PROGRAM P1.\n"),
+                 "G at line 21 is not one number of known size")
 
 
 if __name__ == "__main__":

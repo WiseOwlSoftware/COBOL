@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.5.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.5.4 GR5 (THE RECEIVE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

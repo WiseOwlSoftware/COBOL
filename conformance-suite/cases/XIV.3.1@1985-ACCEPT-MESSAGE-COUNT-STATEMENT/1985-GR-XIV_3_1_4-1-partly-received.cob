@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.1.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.1.4 GR1 (THE ACCEPT MESSAGE COUNT STATEMENT): the count is
       *> "the number of complete messages that exist in the queue structure".
@@ -26,6 +25,8 @@
        01  DEFS-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  BUF PIC X(5).
+       01  IN-CNT-E PIC ZZZZZ9.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -53,20 +54,27 @@
            MOVE "Q1" TO IN-Q.
            MOVE SPACES TO IN-S1 IN-S2 IN-S3.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "CNT0 " IN-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "CNT0 " IN-STAT " " IN-CNT-E.
            PERFORM RCV-ONE.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "CNT1 " IN-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "CNT1 " IN-STAT " " IN-CNT-E.
            PERFORM RCV-ONE.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "CNT2 " IN-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "CNT2 " IN-STAT " " IN-CNT-E.
            PERFORM RCV-ONE.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "CNT3 " IN-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "CNT3 " IN-STAT " " IN-CNT-E.
            STOP RUN.
        RCV-ONE.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "RCV " IN-STAT " " BUF " " IN-END
-                   " " IN-LEN.
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "RCV " IN-STAT " " BUF " " IN-END
+                   " " IN-LEN-E.

@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.23.2, 1989-RV-A.2.23.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.23.2 - FUNCTION MAX ( { argument-1 } ... ): one
       *> argument (M1), three integer arguments (M2) and three numeric
@@ -22,6 +21,16 @@
       *> ignores the tie away from position 1 fails T3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF3903.
+      * The alphanumeric comparisons MAX and MIN choose by follow the
+      * program collating sequence (§1989:A.2.23.4 RV1), the
+      * implementor's unless an ALPHABET clause names it: STANDARD-1
+      * fixes the order the expected output holds.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-A PIC X(3) VALUE "AB ".
@@ -29,11 +38,13 @@
        01 W-I PIC 99.
        01 W-S PIC S9V9.
        01 W-N PIC -9.9.
+       01  W-I-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            DISPLAY "M1=[" FUNCTION MAX ("Q") "]".
            COMPUTE W-I = FUNCTION MAX (11 3 7).
-           DISPLAY "M2=" W-I.
+           MOVE W-I TO W-I-E
+           DISPLAY "M2=" W-I-E.
            COMPUTE W-S = FUNCTION MAX (2.5 3 -1.5).
            MOVE W-S TO W-N.
            DISPLAY "M3=" W-N.
