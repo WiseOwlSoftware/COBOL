@@ -114,11 +114,11 @@ public sealed class RoslynBackend : TreePrinterBackend
         var neutral = new List<Frontend.Diagnostics.Diagnostic>(diagnostics.Count);
         foreach (Diagnostic d in diagnostics)
         {
-            Frontend.Diagnostics.DiagnosticSeverity? severity = d.Severity switch
+            Editions.Diagnostics.DiagnosticSeverity? severity = d.Severity switch
             {
-                DiagnosticSeverity.Error => Frontend.Diagnostics.DiagnosticSeverity.Error,
-                DiagnosticSeverity.Warning => Frontend.Diagnostics.DiagnosticSeverity.Warning,
-                DiagnosticSeverity.Info => Frontend.Diagnostics.DiagnosticSeverity.Info,
+                DiagnosticSeverity.Error => Editions.Diagnostics.DiagnosticSeverity.Error,
+                DiagnosticSeverity.Warning => Editions.Diagnostics.DiagnosticSeverity.Warning,
+                DiagnosticSeverity.Info => Editions.Diagnostics.DiagnosticSeverity.Info,
                 DiagnosticSeverity.Hidden => null,
                 _ => throw new System.Diagnostics.UnreachableException($"Roslyn diagnostic severity {d.Severity}"),
             };

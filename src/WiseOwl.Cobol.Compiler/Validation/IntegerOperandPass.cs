@@ -3,7 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;                // EditionContext
-using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource — the operand as written, for a message
 
@@ -83,7 +83,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkPart
         if (ctx.Sign() is not null)
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandSigned.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandSigned.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandSigned.Id,
                 IntegerOperandRules.SignMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandSigned.IsoSection));
@@ -92,7 +92,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkPart
             && IntegerOperandRules.Classify(ctx, edition.DialectLevel).Kind == IntegerSlotKind.NonZero)
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandZero.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandZero.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandZero.Id,
                 IntegerOperandRules.ZeroMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandZero.IsoSection));
@@ -100,7 +100,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkPart
         if (IntegerOperandRules.BeyondHostLimit(ctx))
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandBeyondLimit.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandBeyondLimit.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandBeyondLimit.Id,
                 IntegerOperandRules.BeyondLimitMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandBeyondLimit.IsoSection));

@@ -190,7 +190,7 @@ public static class FlagOptions
     {
         var info = Info(option);
         string directive = FlagDirectiveLine.DirectiveWord(info.Directive);
-        return new EditionDiagnostic(WarningCode(info.Directive), EditionSeverity.Warning, ConstructId(info, directive),
+        return new EditionDiagnostic(WarningCode(info.Directive), DiagnosticSeverity.Warning, ConstructId(info, directive),
             $"{info.Change} — flagged by >>{directive}" + (info.Word == directive ? "" : " " + info.Word),
             where, info.Citation);
     }

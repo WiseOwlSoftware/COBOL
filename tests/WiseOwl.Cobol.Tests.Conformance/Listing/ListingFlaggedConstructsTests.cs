@@ -166,7 +166,7 @@ public sealed class ListingFlaggedConstructsTests : IDisposable
         Assert.Equal(listing.Diagnostics.Where(d => flagCodes.Contains(d.Code)).Select(d => d.Id).Order(),
             listing.FlaggedConstructs.SelectMany(c => c.Diagnostics).Order());
         Assert.All(listing.Diagnostics.Where(d => flagCodes.Contains(d.Code)), d => Assert.Contains(
-            result.Diagnostics, r => r.Code == d.Code && r.Message == d.Message && r.Severity == Frontend.Diagnostics.DiagnosticSeverity.Warning));
+            result.Diagnostics, r => r.Code == d.Code && r.Message == d.Message && r.Severity == Editions.Diagnostics.DiagnosticSeverity.Warning));
 
         // The text listing's summary ends with the table, in the words FlaggedConstructText composes of the expected values.
         string text = File.ReadAllText(Path.Combine(_dir, "flags1.lst"));

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
@@ -39,7 +40,7 @@ public static partial class ConstructRegistry
     /// whose gates the version-conformance pass reports). It reads the one verdict <see cref="Check"/>
     /// reports (<see cref="VerdictAt"/>), so the two cannot disagree on whether the gate's report is an error.</summary>
     public static string? GateErrorCodeAt(EditionInfo edition, string id) =>
-        VerdictAt(edition, id) is { Severity: EditionSeverity.Error } verdict ? verdict.Code : null;
+        VerdictAt(edition, id) is { Severity: DiagnosticSeverity.Error } verdict ? verdict.Code : null;
 
     /// <summary>⛔ THE ONE VERDICT of construct <paramref name="id"/> at <paramref name="edition"/>, or null when it is in force and unflagged (an obsolete construct is in force and drawn a warning):
     /// the severity <see cref="EditionSeverityPolicy"/> dictates, the code (NotYetIntroduced: the 0900 band for a row whose
