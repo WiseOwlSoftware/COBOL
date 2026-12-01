@@ -5,8 +5,8 @@ next fires.
 
     python scripts/orchestrator/landing_driver.py drive  --supervisor-pid P --supervisor-started T [--repo R] ... # detached
     python scripts/orchestrator/landing_driver.py ensure [same arguments]   # start the driver when none runs (the supervisor)
-    python scripts/orchestrator/landing_driver.py status                    # the run record and the last steps
-    python scripts/orchestrator/landing_driver.py gaps [--since ISO]        # waits between steps above GAP_MIN minutes
+    python scripts/orchestrator/landing_driver.py status                    # the run record, the paths in flight, the last steps
+    python scripts/orchestrator/landing_measure.py gaps [--since ISO]       # waits between steps above a minute (its measure)
 
 WHY. The owner's rule (2026-11-30): "Each path to main should run sequentially, not wait indefinitely for some random
 other process to detect its waiting and pick it up". The lanes (land_lane.py, review_lane.py, train_lane.py) are
@@ -14,14 +14,16 @@ state machines that each advance one step per tick; the supervisor ticked them e
 ended one second after a tick waited 299 s for the release, the review that follows waited another tick, the finisher a
 third: a path of eight steps paid its waits eight times (PB6578 measured DONE -> clean p90 215 min).
 
-THE DRIVER keeps those state machines and owns their cadence. Its CYCLE is the steps of a path, in order, each a process of
-its own (so each runs the code on disk now, and a step that fails is said and the cycle goes on):
+THE DRIVER keeps those state machines and is the ONLY thing that runs them for the loop: the supervisor ticks no lane
+(orchestrate.ps1 Step-Lane only runs `ensure`). Its CYCLE is the steps of a path, in order, each a process of its own (so
+each runs the code on disk now, and a step that fails is said and the cycle goes on):
   1. `land`    `land_lane.py tick`: reap, survey, the queue watch (the merge watch, bounces to the finisher), the train
                lane's step (build, gate, release on GREEN, bisection on RED), the landings (`enqueue.py land` at once on a
                clean review);
   2. `review`  `review_lane.py tick`: the ONE reviewer of a branch the train released, and the ONE finisher of a FINDINGS or
-               CONFLICT stop (a finisher's new head is a new READY report, so the next cycle gates it: round k+1).
-After a cycle the driver waits only while it must: FAST_S when a path is in flight (`in_flight`: a step of it runs outside
+               CONFLICT stop (a finisher's new head is a new READY report, so the next cycle gates it: round k+1). A
+               supervisor run with -ReviewAgents 0 starts a driver with no review step (`cycle_steps`).
+After a cycle the driver waits only while it must: FAST_S when a path is in flight (`paths`: a step of it runs outside
 the driver, or the driver's next cycle can advance it), IDLE_S when nothing is. A step that ends GREEN or a gate that
 finishes is therefore picked up within FAST_S, not within a supervisor tick. A branch only the operator can move (a STOPPED
 landing, a queue watch that has ALERTED, a review lane hold at its tip) is no path in flight: polling it every FAST_S moves
@@ -38,15 +40,22 @@ ONE DRIVER, RESUMED WHEN DEAD. `<coord>/landing-driver/driver.lock` is an OS loc
 for its life: a second `drive` finds it taken and ends, and a killed driver's lock is released by the OS, so `ensure` (what
 the supervisor runs every lane period) starts a new one that continues from the lanes' own on-disk state (cycle.json, the
 attempt records, the review runs): a killed driver costs one step. `run.json` names the driver, its pid and the step it is
-in, written BEFORE the step starts; `steps.jsonl` records the start and end of every step, which `gaps` reads.
+in, written BEFORE the step starts; `steps.jsonl` records the start and end of every step (landing_measure.record_step,
+the measure's one writer), which `landing_measure.py gaps` and `summary` read.
 
-THE LANES' TICKS STILL RUN from the supervisor (a backstop at the slow cadence); each takes its own tick lock, so a tick
-that finds the driver's step running says so and does nothing. Under any stop (`land_lane.loop_stop`: the loop's STOP, its
-fleet stop, the owner's global stop) the driver ends, and the ticks start no work under them either.
+THE PATH RECORDS. The driver is one process per coordination directory, not one per path: the paths share one gate slot
+pool, one train cycle and one review-agent cap, and each lane already keeps a record PER PATH that names its step and head
+(a train's `cycle.json`, a landing's attempt, a reviewer's or finisher's run, a survey row). `paths` reads them into one
+list, a `PathStep` per path (its branch or train, the step that moves it next, its head, why), which `run.json` carries
+after every cycle and `status` prints: what each path waits on, and that a dead driver's successor resumes each at the
+step its own record names. An operator's or the enqueue unit's own `land_lane.py tick` still works beside the driver: each
+lane's tick lock makes a tick that meets the driver's step say so and do nothing. Under any stop (`land_lane.loop_stop`:
+the loop's STOP, its fleet stop, the owner's global stop) the driver ends, and the ticks start no work under them either.
 """
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import datetime as dt
 import json
 import os
@@ -61,12 +70,12 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import land_lane  # noqa: E402
+import landing_measure  # noqa: E402  (the step records' one writer and reader)
 from standard_streams import ensure_utf8  # noqa: E402
 
-DRIVER_DIR = "landing-driver"
+DRIVER_DIR = landing_measure.DRIVER_DIR   # the step records sit beside the run record
 LOCK = "driver.lock"
 RUN = "run.json"
-STEPS = "steps.jsonl"
 #: The wait between cycles while a path is in flight, and while nothing is.
 FAST_S = 30
 IDLE_S = 300
@@ -74,16 +83,16 @@ IDLE_S = 300
 STEP_TIMEOUT_S = 1800
 #: How often the driver's wait re-reads its end conditions (a stop, its supervisor gone).
 POLL_S = 5
-#: `gaps` prints a wait between one step's end and the next step's start above this many minutes as a defect.
-GAP_MIN = 1.0
 
 #: The survey states whose next step the driver's own cycle starts (the train lane builds a READY branch, the landing lane
-#: lands a WAITING TO LAND one, the review lane reviews or finishes the other two). STOPPED waits for the operator, and an
-#: ENQUEUED or NOT QUEUED branch is the queue watch's, which `in_flight` reads from its attempt (review R1-2).
+#: lands a WAITING TO LAND one, the review lane reviews or finishes the other two). STOPPED waits for the operator (but a
+#: CONFLICT stop the review lane finishes, which `paths` reads from the lane's own rule), and an ENQUEUED or NOT QUEUED
+#: branch is the queue watch's, which `paths` reads from its attempt (review R1-2).
 PATH_STATES = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "BOUNCED")
 
-#: The cycle's steps, in order (`cycle_steps`); `gaps` reads only the wait from one to the next within a cycle.
-STEP_NAMES = ("land", "review")
+#: The cycle's steps, in order (`cycle_steps`): the measure's own names (landing_measure.DRIVER_STEP_NAMES), whose gap rule
+#: reads only the wait from one to the next within a cycle.
+STEP_NAMES = landing_measure.DRIVER_STEP_NAMES
 
 Say = Callable[[str], None]
 #: One step of the cycle: (name, argv builder). The argv is run as its own process.
@@ -98,39 +107,87 @@ def now_iso(t: float | None = None) -> str:
     return dt.datetime.fromtimestamp(time.time() if t is None else t, dt.timezone.utc).isoformat(timespec="seconds")
 
 
-def cycle_steps(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str]) -> list[Step]:
+def cycle_steps(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], review: bool = True) -> list[Step]:
     """THE CYCLE (module doc): the steps of a path, in order. `lane_args` is what the review lane's tick is given beside
-    its repository (the supervisor's `--claude`, `--permission-mode`, `--max-agents`, `--borrow-days`, `--telemetry-dir`)."""
+    its repository (the supervisor's `--claude`, `--permission-mode`, `--max-agents`, `--borrow-days`, `--telemetry-dir`);
+    `review` False (the supervisor's -ReviewAgents 0) leaves the review step out."""
     py = sys.executable
-    return [("land", [py, str(HERE / "land_lane.py"), "--coord", str(cdir), "tick", "--repo", str(repo)]),
-            ("review", [py, str(HERE / "review_lane.py"), "--coord", str(cdir), "tick", "--repo", str(repo), *lane_args])]
+    steps: list[Step] = [("land", [py, str(HERE / "land_lane.py"), "--coord", str(cdir), "tick", "--repo", str(repo)])]
+    if review:
+        steps.append(("review", [py, str(HERE / "review_lane.py"), "--coord", str(cdir), "tick", "--repo", str(repo),
+                                 *lane_args]))
+    return steps
 
 
-def in_flight(cdir: pathlib.Path) -> str | None:
-    """Why a path is in flight now (the driver cycles at FAST_S), or None. Read from the lanes' own records: a train cycle,
-    a landing attempt, a reviewer or finisher still running, a queue watch not yet ended (merged, left or ALERTED), a
-    branch in a PATH_STATES survey state that no uncollected review lane hold at its tip gives to the operator."""
+@dataclasses.dataclass(frozen=True)
+class PathStep:
+    """One path to main as its lane's own record shows it: `path` (a branch, or `train <id>`), `step` (what moves it next,
+    one of STEP_OF's values), `head` (the commit the step is at, '' when the record names none) and `why` (the record)."""
+    path: str
+    step: str
+    head: str
+    why: str
+
+    def line(self) -> str:
+        return f"{self.path} @ {self.head[:10] or '?'}: {self.step} ({self.why})"
+
+
+#: The step that moves a branch in a PATH_STATES survey state next: the train lane builds and gates a READY branch, the
+#: review lane reviews a WAITING FOR REVIEW one and finishes a BOUNCED one, the landing lane lands a WAITING TO LAND one.
+STEP_OF = {"READY": "build", "WAITING FOR REVIEW": "review", "WAITING TO LAND": "land", "BOUNCED": "finish"}
+
+
+def paths(cdir: pathlib.Path) -> list[PathStep]:
+    """Every path in flight now, one PathStep each (module doc, THE PATH RECORDS), read from the lanes' own records: the
+    train cycle, a landing attempt running, a reviewer or finisher running, a queue watch not yet ended (merged, left or
+    ALERTED), a CONFLICT stop or FINDINGS verdict whose finisher the review lane starts next, and a branch in a PATH_STATES
+    survey state; a branch an uncollected review lane hold at its tip gives to the operator is none. A path the first of those already names is not listed again from a later one. Empty: nothing is in flight
+    (the driver waits IDLE_S)."""
     import review_lane  # noqa: PLC0415  (imports train: only the cadence needs them)
     import train_lane  # noqa: PLC0415
-    if train_lane.read_cycle(cdir) is not None:
-        return "a train cycle is in flight"
-    lane = land_lane.view(cdir)
-    running = [a["branch"] for a, c in lane.latest if c == "running"]
-    if running:
-        return f"landing running: {', '.join(running)}"
-    agents = [str(r.get("branch")) for r in review_lane.view(cdir).runs if not review_lane.finished(r)]
-    if agents:
-        return f"review lane agent running: {', '.join(agents[:5])}"
-    watched = [a["branch"] for a, c in lane.latest
-               if c == land_lane.DONE and (a.get("watch") or {}).get("state") not in land_lane.WATCH_DONE]
-    if watched:
-        return f"queue watch: {', '.join(watched[:5])}"
+    out: list[PathStep] = []
+    seen: set[str] = set()
+
+    def add(p: PathStep, *names: str) -> None:
+        if not seen.intersection(names or (p.path,)):
+            out.append(p)
+        seen.update(names or (p.path,))
+    c = train_lane.read_cycle(cdir)
+    if c is not None:
+        members = [str(m) for m in c.get("members") or []]
+        sub = f", bisecting ({c['bisect']})" if c.get("bisect") else ""
+        add(PathStep(f"train {c.get('train')}", "gate", str((c.get("gate") or {}).get("head") or ""),
+                     f"the train lane's cycle: {len(members)} member(s){sub}"), f"train {c.get('train')}", *members)
+    lane, rs = land_lane.view(cdir), review_lane.view(cdir).runs
+    for a, cls in lane.latest:
+        if cls == "running":
+            add(PathStep(str(a["branch"]), "land", str(a.get("head") or ""), "a landing attempt runs"))
+    for r in rs:
+        if not review_lane.finished(r):
+            kind = str(r.get("kind") or "review")
+            add(PathStep(str(r.get("branch")), "review" if kind == "review" else "finish", str(r.get("head") or ""),
+                         f"a review lane {kind} agent runs"))
+    for a, cls in lane.latest:
+        if cls == land_lane.DONE and (a.get("watch") or {}).get("state") not in land_lane.WATCH_DONE:
+            add(PathStep(str(a["branch"]), "merge watch", str(a.get("end_head") or a.get("head") or ""),
+                         f"enqueued, the queue watch reads {(a.get('watch') or {}).get('state') or 'nothing yet'}"))
     held = [(h["branch"], str(h.get("head") or "")) for h in coord.review_lane_holds(cdir) if not h.get("collected")]
-    waiting = [r["name"] for r in lane.rows if r.get("state") in PATH_STATES
-               and not any(b == r["name"] and review_lane.same_commit(head, str(r.get("tip") or "")) for b, head in held)]
-    if waiting:
-        return f"waiting in the survey: {', '.join(waiting[:5])}"
-    return None
+    atts = land_lane.by_branch(land_lane.attempts(cdir))
+    for r in lane.rows:
+        state, tip = r.get("state"), str(r.get("tip") or "")
+        if any(b == r["name"] and review_lane.same_commit(head, tip) for b, head in held):
+            continue
+        # The review lane's own finisher rules (one rule, never a copy): a CONFLICT stop or a FINDINGS verdict whose
+        # finisher its next tick starts is in flight, whatever survey state carries it (a FINDINGS row reads DECISION).
+        cause = review_lane.conflict_cause(r, atts.get(r["name"], []))
+        if cause and r.get("worktree") and review_lane.plan_conflict(r, rs).launch:
+            add(PathStep(str(r["name"]), "finish", tip, cause))
+        elif r.get("findings_file") and r.get("worktree") and r.get("report") \
+                and (plan := review_lane.plan_findings(r, rs)).launch:
+            add(PathStep(str(r["name"]), "finish", tip, f"review FINDINGS: {plan.why}"))
+        elif state in PATH_STATES:
+            add(PathStep(str(r["name"]), STEP_OF[state], tip, f"the survey reads {state}"))
+    return out
 
 
 def supervisor_of(cdir: pathlib.Path) -> dict[str, Any] | None:
@@ -166,28 +223,25 @@ def end_reason(cdir: pathlib.Path, sup: dict[str, Any]) -> str | None:
     return land_lane.loop_stop(cdir) or supervisor_gone(cdir, sup)
 
 
-def record_step(cdir: pathlib.Path, name: str, event: str, **fields: Any) -> None:
-    d = driver_dir(cdir)
-    d.mkdir(parents=True, exist_ok=True)
-    with (d / STEPS).open("a", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps({"at": now_iso(), "step": name, "event": event, **fields}) + "\n")
-
-
-def write_run(cdir: pathlib.Path, step: str | None, started: str) -> None:
+def write_run(cdir: pathlib.Path, step: str | None, started: str, flight: list[PathStep] | None = None) -> None:
+    """The run record: the driver, the step it is in (None between cycles) and, after a cycle, every path in flight."""
     driver_dir(cdir).mkdir(parents=True, exist_ok=True)
-    coord.write_json(driver_dir(cdir) / RUN, {"pid": os.getpid(), "started": started, "step": step, "at": now_iso()})
+    rec: dict[str, Any] = {"pid": os.getpid(), "started": started, "step": step, "at": now_iso()}
+    if flight is not None:
+        rec["paths"] = [dataclasses.asdict(p) for p in flight]
+    coord.write_json(driver_dir(cdir) / RUN, rec)
 
 
 def run_step(cdir: pathlib.Path, name: str, argv: list[str], say: Say,
              runner: Callable[[list[str], int], tuple[int, str]] | None = None) -> int:
     """One step as a process of its own: its start is recorded (run.json, steps.jsonl) BEFORE it runs, its end after."""
     run = runner or _run
-    record_step(cdir, name, "start")
+    landing_measure.record_step(cdir, name, "start")
     try:
         rc, out = run(argv, STEP_TIMEOUT_S)
     except (OSError, subprocess.SubprocessError) as exc:
         rc, out = 1, f"{type(exc).__name__}: {exc}"
-    record_step(cdir, name, "end", rc=rc)
+    landing_measure.record_step(cdir, name, "end", rc=rc)
     for line in out.splitlines():
         say(f"driver: {name}: {line}")
     if rc:
@@ -202,18 +256,26 @@ def _run(argv: list[str], timeout: int) -> tuple[int, str]:
 
 
 def cycle(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], started: str, sup: dict[str, Any], say: Say,
-          runner: Callable[[list[str], int], tuple[int, str]] | None = None) -> float:
+          runner: Callable[[list[str], int], tuple[int, str]] | None = None, review: bool = True) -> float:
     """One pass over the steps; -> the seconds to wait before the next (FAST_S while a path is in flight, else IDLE_S).
-    Before each step it ends the driver (SystemExit 0) under a stop or with its supervisor `sup` gone (`end_reason`)."""
-    for name, argv in cycle_steps(cdir, repo, lane_args):
+    Before each step it ends the driver (SystemExit 0) under a stop or with its supervisor `sup` gone (`end_reason`).
+    After the steps the run record names every path in flight (`paths`)."""
+    for name, argv in cycle_steps(cdir, repo, lane_args, review):
         if why := end_reason(cdir, sup):
             say(f"driver: {why}: the driver ends")
             raise SystemExit(0)
         write_run(cdir, name, started)
         run_step(cdir, name, argv, say, runner)
-    write_run(cdir, None, started)
-    why = in_flight(cdir)
-    return FAST_S if why else IDLE_S
+    try:
+        flight = paths(cdir)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        # A lane record the reader cannot read (a survey row missing a field, a record caught mid-write) must neither end
+        # the driver nor slow it to IDLE_S: it is said, and an unknown is treated as a path in flight.
+        say(f"driver: the paths in flight could not be read ({type(exc).__name__}: {exc}); the next cycle in {FAST_S} s")
+        write_run(cdir, None, started)
+        return FAST_S
+    write_run(cdir, None, started, flight)
+    return FAST_S if flight else IDLE_S
 
 
 def wait(cdir: pathlib.Path, seconds: float, sup: dict[str, Any], say: Say, sleep: Callable[[float], None]) -> None:
@@ -230,9 +292,9 @@ def wait(cdir: pathlib.Path, seconds: float, sup: dict[str, Any], say: Say, slee
 
 def drive(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], sup: dict[str, Any], say: Say = print, *,
           once: bool = False, runner: Callable[[list[str], int], tuple[int, str]] | None = None,
-          sleep: Callable[[float], None] = time.sleep) -> int:
+          sleep: Callable[[float], None] = time.sleep, review: bool = True) -> int:
     """THE DRIVER (module doc), bound to the supervisor `sup` (the {pid, started_at} of the loop lock `ensure` read).
-    `once` runs a single cycle (a self-test seam)."""
+    `once` runs a single cycle (a self-test seam); `review` False runs no review step (-ReviewAgents 0)."""
     from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
     d = driver_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
@@ -244,7 +306,7 @@ def drive(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], sup: dic
     with lock:
         try:
             while True:
-                pause = cycle(cdir, repo, lane_args, started, sup, say, runner)
+                pause = cycle(cdir, repo, lane_args, started, sup, say, runner, review)
                 if once:
                     return 0
                 wait(cdir, pause, sup, say, sleep)
@@ -284,37 +346,16 @@ def ensure(cdir: pathlib.Path, argv_tail: list[str], say: Say = print,
     return 0
 
 
-def read_steps(cdir: pathlib.Path) -> list[dict[str, Any]]:
-    path = driver_dir(cdir) / STEPS
-    out = []
-    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
-        try:
-            rec = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(rec, dict):
-            out.append(rec)
-    return out
-
-
-def gaps(recs: list[dict[str, Any]], since: str | None = None, limit_min: float = GAP_MIN) -> list[str]:
-    """Each wait between a step's end and the next step's start above `limit_min`: a defect (PB6580's measure). Between
-    cycles the driver waits by design, so only the gap between the two steps of ONE cycle counts."""
-    lines = []
-    for a, b in zip(recs, recs[1:]):
-        if a.get("event") != "end" or b.get("event") != "start" or (since and a["at"] < since) \
-                or STEP_NAMES.index(b["step"]) != STEP_NAMES.index(a["step"]) + 1:
-            continue
-        minutes = (dt.datetime.fromisoformat(b["at"]) - dt.datetime.fromisoformat(a["at"])).total_seconds() / 60
-        if minutes > limit_min:
-            lines.append(f"DEFECT: {minutes:.1f} min between the end of {a['step']} ({a['at']}) and the start of {b['step']}")
-    return lines
-
-
 def status(cdir: pathlib.Path, say: Say = print) -> int:
+    """The run record (the driver, its step) and every path in flight now, read from the lanes' own records (`paths`), so
+    the answer is current whether or not a driver runs."""
     run = coord.read_json(driver_dir(cdir) / RUN, None)
-    say(f"driver: {'no run record (not running)' if not run else json.dumps(run)}")
-    for rec in read_steps(cdir)[-6:]:
+    say(f"driver: {'no run record (not running)' if not run else json.dumps({k: v for k, v in run.items() if k != 'paths'})}")
+    flight = paths(cdir)
+    say(f"paths in flight: {len(flight) or 'none'}")
+    for p in flight:
+        say(f"  {p.line()}")
+    for rec in landing_measure.read_steps(cdir)[-6:]:
         say(f"  {json.dumps(rec)}")
     return 0
 
@@ -335,22 +376,17 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--supervisor-pid", type=int, required=True)
             p.add_argument("--supervisor-started", required=True)
     sub.add_parser("status")
-    g = sub.add_parser("gaps")
-    g.add_argument("--since")
     a = ap.parse_args(argv)
     cdir = coord.coord_dir(a.coord)
     if a.verb == "status":
         return status(cdir)
-    if a.verb == "gaps":
-        lines = gaps(read_steps(cdir), a.since)
-        print("\n".join(lines) or "no step waited more than a minute for the next")
-        return 1 if lines else 0
     lane_args = [f"--claude={c}" for c in (a.claude or [])] + ["--permission-mode", a.permission_mode, "--max-agents",
                  str(a.max_agents), "--borrow-days", str(a.borrow_days)] + (["--telemetry-dir", a.telemetry_dir] if a.telemetry_dir else [])
     if a.verb == "ensure":
         tail = ["--repo", str(a.repo.resolve()), *lane_args]
         return ensure(cdir, tail)
-    return drive(cdir, a.repo.resolve(), lane_args, {"pid": a.supervisor_pid, "started_at": a.supervisor_started})
+    return drive(cdir, a.repo.resolve(), lane_args, {"pid": a.supervisor_pid, "started_at": a.supervisor_started},
+                 review=a.max_agents > 0)
 
 
 if __name__ == "__main__":

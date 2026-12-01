@@ -7,11 +7,12 @@ in again if it moved meanwhile (no second gate: the merge group runs the whole p
 entry, runs the landing checks and hands the branch to GitHub's merge queue as one pull request. Main takes only queued
 pull requests, so while `ruleset.py check` does not report the queue ACTIVE the script refuses before it merges or
 gates anything (exit 8). THE LANDING LANE runs it, not this unit (kb/Work PB3103; DESIGN-orchestrator-loop.md section
-4.9): the supervisor ticks `python scripts/orchestrator/land_lane.py tick` beside every unit, which starts
-`enqueue.py land` for every branch WAITING TO LAND the moment it is ready and retries what a script can see end. THE
-REVIEW LANE reviews and finishes conflicts beside it (kb/Work PB3608; design section 4.9.1): right after each of those
-ticks the supervisor ticks `python scripts/orchestrator/review_lane.py tick`, which starts ONE read-only `cobol-reviewer`
-for every branch WAITING FOR REVIEW and ONE `cobol-finisher` for every CONFLICT stop, each its own headless session.
+4.9): the landing driver (`landing_driver.py`, kb/Work PB6580, which the supervisor keeps running beside every unit)
+ticks `python scripts/orchestrator/land_lane.py tick`, which starts `enqueue.py land` for every branch WAITING TO LAND the
+moment it is ready and retries what a script can see end. THE REVIEW LANE reviews and finishes beside it (kb/Work PB3608;
+design section 4.9.1): right after each of those ticks the driver ticks `python scripts/orchestrator/review_lane.py tick`,
+which starts ONE read-only `cobol-reviewer` for every branch WAITING FOR REVIEW and ONE `cobol-finisher` for every
+CONFLICT stop and review FINDINGS verdict, each its own headless session.
 This unit keeps the judgment the lanes cannot make: the review lane's holds, the finishers of every other stop, the
 leads, the records and the ledger.
 1. Load the `workstream` skill; read
