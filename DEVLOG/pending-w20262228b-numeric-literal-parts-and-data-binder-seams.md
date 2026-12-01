@@ -75,3 +75,11 @@ re-read (slice `1985-c11-pb6468`). The `BindEntry` split is PB6466's.
 **Not done.** PB6466 (`BindEntry`, 900 lines over some 50 locals, into a clause record, per-clause screens and a build
 step), PB3252 (C# text in the bound model: about 200 sites) and PB3289 (the imageless-group verdict moved from 14 emit-time
 guards to the binder) are each a restructuring wave of their own.
+
+**The audits' find.** `gate.py --audits-only` was RED on CITATIONS: the VALUE screen's floating-literal range message
+carried the unread designator `§2023:8.3.3.3.3 r3`, listed in the cite-resolve baseline at its old `DataBinder.cs` line, and
+the baseline may only shrink. The citation is §2023:8.3.3.3.3 SR3 (the exponent's range "is implementor-defined"), repaired
+at the three sites that wrote it (ValueLiteralScreen, ExpressionBinder, CompileTimeExpressionEvaluator); the baseline is
+1857 → 1854. Then `=== GATE AUDITS: GREEN` (37 audits). Targeted verdicts: Unit 43647/43647, RepoDrift 270/270,
+Conformance drift and VALUE/TYPE/SAME AS/user-word tests 1091 (3 anchors repointed, then 37/37), the pb99 and floating-literal
+cases 74/74, the pb6467 refusal Passed at 2002, 2014 and 2023; `semgrep/verify.py` PASS; `generate.py --check` GREEN.
