@@ -872,19 +872,75 @@ def findings_handed_back(cdir: pathlib.Path, branch: str, tip: str | None) -> bo
                for h in coord.review_lane_holds(cdir))
 
 
-def lane_findings_file(row: Row, cdir: pathlib.Path) -> str | None:
-    """The findings file the REVIEW LANE answers for `row` (kb/Work PB6578), or None: a DECISION whose review FINDINGS stamp
-    covers its tip (finisher_due), with a worktree and a report for the finisher to work in, and a last verdict a review
-    finisher can still answer (review_findings.finisher_due: not the capped round, which the next wave's finisher takes),
-    and not handed back to the planner at its tip (`findings_handed_back`: the coordination directory `cdir`'s holds).
-    THE one statement of who answers a FINDINGS branch: the survey row the lane reads (land_lane.row_dicts) and the
-    planner's `lane_findings` (plan_wave) both call it, so exactly one of them plans a finisher for a branch."""
+#: Which agents hold which dispatch group: {(wave, letter): that group's newest agent} over the transcripts modified at or
+#: after a time (agent_evidence.group_agents with its default directories; a self-test plants its own).
+GroupAgents = Callable[[float], dict]
+
+
+def group_agents_reader() -> GroupAgents:
+    """One survey's GroupAgents: the transcripts are scanned once, on the first call, and only those that acted within
+    agent_evidence.HOLD_IDLE_MIN (an agent idle longer holds no group, so an older transcript can change no answer);
+    each call keeps the groups whose newest agent acted at or after its `since`."""
+    import agent_evidence  # noqa: PLC0415
+    seen: list[dict] = []
+
+    def read(since: float) -> dict:
+        if not seen:
+            seen.append(agent_evidence.group_agents(time.time() - agent_evidence.HOLD_IDLE_MIN * 60))
+        return {k: run for k, run in seen[0].items() if run.last_act >= since}
+    return read
+
+
+def wave_answers(file: str, agents: GroupAgents | None = None, now: float | None = None) -> bool:
+    """Is a ROLLING WAVE still answering the findings in `file` (kb/Work PB6578 review R1-1)? Its own review loop
+    (wf_rolling_wave.js `reviewed`) dispatches the review finisher the moment its reviewer stamps FINDINGS in
+    `review-w<wave>-<letter>.jsonl`, then reviews that finisher's tip in the same file, up to `review_fix_rounds`; so
+    while an agent of that group (its reviewer, its finisher, the next round's reviewer: each prompt names the group's
+    dispatch spec, agent_evidence.SPEC_NAME) acted after the file's last record and still holds the group
+    (agent_evidence.holds_group), the wave answers it and no other finisher may. A file that is no wave's, or whose
+    group's agents all left it, is not the wave's."""
+    import agent_evidence  # noqa: PLC0415  (scripts/orchestrator: THE reader of a group's agents, kb/Work PB6495)
+    import review_findings  # noqa: PLC0415
+    m = review_findings.WAVE_FINDINGS.match(pathlib.Path(file).name)
+    if not m:
+        return False
+    try:
+        since = pathlib.Path(file).stat().st_mtime - 60   # the agents of the round recorded last, and every later one
+    except OSError:
+        return False
+    run = (agents or group_agents_reader())(since).get((m['wave'], m['letter'].lower()))
+    return agent_evidence.holds_group(run, time.time() if now is None else now)
+
+
+#: Who answers a FINDINGS branch other than the planner (findings_answerer): its rolling wave, or the review lane.
+WAVE = 'wave'
+LANE = 'lane'
+
+
+def findings_answerer(row: Row, cdir: pathlib.Path, agents: GroupAgents | None = None) -> str | None:
+    """Who answers `row`'s review FINDINGS when the planner does not (kb/Work PB6578), or None (the planner's, or nothing
+    to answer). For a DECISION whose review FINDINGS stamp covers its tip (finisher_due), with a worktree and a report for
+    a finisher to work in, and a last verdict a review finisher can still answer (review_findings.finisher_due: not the
+    capped round, which the next wave's finisher takes), not handed back to the planner at its tip
+    (`findings_handed_back`: the coordination directory `cdir`'s holds): WAVE while the rolling wave that recorded them
+    still answers them (`wave_answers` over `agents`, kb/Work PB6578 review R1-1: a second finisher there would work a
+    second branch and rewrite the same report), else LANE.
+    THE one statement of who answers a FINDINGS branch: the survey row the review lane reads (land_lane.row_dicts, through
+    lane_findings_file) and the planner's `findings_answerers` (plan_wave) both call it, so exactly one of the wave, the
+    lane and the planner dispatches a finisher for a branch."""
     import review_findings  # noqa: PLC0415  (scripts/orchestrator: the one reader of a findings file)
     if not (finisher_due(row) and row.worktree and row.report and row.report.review and row.report.review.file) \
             or findings_handed_back(cdir, row.name, row.tip):
         return None
     file = row.report.review.file
-    return file if review_findings.finisher_due(review_findings.last_verdict(pathlib.Path(file))) else None
+    if not review_findings.finisher_due(review_findings.last_verdict(pathlib.Path(file))):
+        return None
+    return WAVE if wave_answers(file, agents) else LANE
+
+
+def lane_findings_file(row: Row, cdir: pathlib.Path, agents: GroupAgents | None = None) -> str | None:
+    """The findings file the REVIEW LANE answers for `row` (findings_answerer says LANE), or None."""
+    return row.report.review.file if findings_answerer(row, cdir, agents) == LANE else None
 
 
 def foresee_queued(prs: dict[str, PullRequest] | None, repo=REPO) -> dict[str, git_merge.Foreseen]:

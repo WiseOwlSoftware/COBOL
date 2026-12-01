@@ -4186,15 +4186,17 @@ def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
 
 
 def case_234_pb6578_findings_the_review_lane_answers(expect):
-    # PB6578: a FINDINGS branch the review lane answers itself (prune_worktrees.lane_findings_file, passed as `lane_findings`)
-    # is planned NO finisher, and the planner says who answers; the same branch not named gets its finisher as before
-    for answers, planned in ((frozenset({"worktree-wf_dr-5"}), False), (frozenset(), True)):
+    # PB6578: a FINDINGS branch another runner answers (prune_worktrees.findings_answerer, passed as `findings_answerers`):
+    # the review lane, or (review R1-1) the rolling wave still running its own review finisher, is planned NO finisher, and
+    # the planner says who answers; the same branch with no answerer gets its finisher as before
+    for answerers, says in (({"worktree-wf_dr-5": "lane"}, "review lane's own finisher"),
+                            ({"worktree-wf_dr-5": "wave"}, "rolling wave's own review finisher"), ({}, None)):
         pl = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
-                     budget_points=100, carrier=DR_CARRIER.get, owned=set(), lane_findings=answers)
-        expect.equal(f"PB6578: a FINDINGS branch {'the review lane answers' if answers else 'no lane answers'} "
-                     f"{'is planned a finisher' if planned else 'waits for the lane and is planned none'}",
-                     (any(g.notes == ["PB79"] for g in pl["groups"]),
-                      "review lane's own finisher" in pl["waiting"].get("PB79", "")), (planned, not planned))
+                     budget_points=100, carrier=DR_CARRIER.get, owned=set(), findings_answerers=answerers)
+        expect.equal(f"PB6578: a FINDINGS branch answered by {says or 'no other runner'} "
+                     f"{'waits and is planned none' if says else 'is planned a finisher'}",
+                     (any(g.notes == ["PB79"] for g in pl["groups"]), bool(says) and says in pl["waiting"].get("PB79", "")),
+                     (not says, bool(says)))
 
 
 if __name__ == "__main__":

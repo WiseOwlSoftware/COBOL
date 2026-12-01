@@ -11,7 +11,7 @@ was planned a finisher by `plan_wave.plan`; both reproduced the note.
 Fix, one rule in one place. `review_findings.finisher_due` says whether a last verdict is one a finisher answers
 (FINDINGS, blocking findings, not the `capped` round). `prune_worktrees.lane_findings_file` adds the survey side (a
 DECISION whose stamp covers the tip, a worktree, a report) and is read twice: `land_lane.row_dicts` puts it on the row
-(`findings_file`) for the lane, and `plan_wave.plan_main` builds `lane_findings` from it, so the planner plans no finisher
+(`findings_file`) for the lane, and `plan_wave.plan_main` builds `findings_answerers` from it, so the planner plans no finisher
 for a branch the lane answers (waiting entry names the lane). In `review_lane.py`, `plan_findings` starts ONE
 `cobol-finisher` per head, ahead of the reviews and behind the conflict finishers; a finisher cut off by a loop stop is
 started again, one that ends with the head unchanged is tried once more (ATTEMPT_LIMIT), then a HOLD with the mailbox
@@ -35,7 +35,7 @@ root. R1-1: the findings HOLD had no resolver (`units/enqueue.md` By hold listed
 findings file instead of the FINDINGS file it was answering, and the planner kept skipping the branch. A hold now carries
 its `kind`; a `findings` hold names the answered file and hands the branch back to the planner
 (`prune_worktrees.findings_handed_back`, read by `lane_findings_file`, so the lane's row names no findings file and
-`plan_wave`'s `lane_findings` drops the branch). The first shape imported the lane from the planner; the fix gate's
+`plan_wave`'s `findings_answerers` drops the branch). The first shape imported the lane from the planner; the fix gate's
 `script_layering` self-test refused it (the script DAG), so the holds' reader moved to `coord.review_lane_holds`, beside
 `LAND_LANE_DIR`, and `units/enqueue.md` says the unit dispatches nothing
 for it. R1-2: after a findings finisher whose verdict sat in a rolling wave's file, the lane re-reviewed as round 1 of its
@@ -50,3 +50,16 @@ holding "400" failed it now and then (the member report's lead); it now counts t
 
 The landing driver (PB6580) is a separate mechanism (a sequential process replacing three lanes' polling) and is not
 built here.
+
+**Review round 1 of wave 20262238 (R1-1): a running wave answers its own findings.** The reviewer found the lane would hand
+a rolling wave's in-wave FINDINGS a second finisher: `wf_rolling_wave.js` dispatches its review finisher the moment its
+reviewer stamps `review-w<wave>-<letter>.jsonl`, but once the implementer's DONE report exists nothing in the survey saw
+that wave, and self-test 8b even planted a wave file. The rule of who answers a FINDINGS branch is now one function,
+`prune_worktrees.findings_answerer` (WAVE, LANE or None): WAVE while the group's newest agent, read from its transcript
+(`agent_evidence.group_agents`; every wave prompt names the group's `msg-w<wave>-<letter>.txt`), acted after the file's
+last record and holds the group (`agent_evidence.holds_group`: running and idle at most `HOLD_IDLE_MIN` (30), or ended at
+most `ENDED_GRACE_MIN` (10) minutes ago; the constant moved from `progress.py`, which now reads the same predicate). The
+lane's `findings_file` (`lane_findings_file`) and the planner's `findings_answerers` both read it, and the planner's
+waiting line names the wave or the lane. One transcript scan per survey (`group_agents_reader`, only transcripts that
+acted in the last 30 minutes). Tests: test_tick case_005c (five agent states, the `since` bound, another group's agent;
+RED with the wave arm removed), test_planner case_234 (lane, wave, none).
