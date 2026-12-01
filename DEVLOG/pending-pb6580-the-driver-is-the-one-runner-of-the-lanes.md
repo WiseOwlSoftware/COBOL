@@ -15,7 +15,8 @@ the driver's, which fetches the same ref every 30 s. A FINDINGS branch (survey s
 - The supervisor ticks no lane: `Step-Lane` starts `landing_driver.py ensure` in the background (`Start-DriverCall`), once
   per period; the driver is the lanes' one runner. `-ReviewAgents 0` gives the driver no review step.
 - `ledger_state.py` fetches into its own ref (`refs/ledger-state/<ref>`), as `adopt_main.py` does, so neither of the
-  supervisor's fetches shares a ref with a lane tick; `Wait-LaneTick` is gone.
+  supervisor's fetches shares a ref with a lane tick (a failed fetch reads its own ref's last fetch, said); `Wait-LaneTick`
+  is gone. The gate audits caught `test_orchestrate_ledger.ps1` still holding the shared ref's lock; it now holds the own ref's.
 - `landing_driver.paths`: one `PathStep` per path in flight (path, the step that moves it next, head, why), read from the
   lanes' own per-path records and the review lane's own finisher rules; `run.json` carries them, `status` prints them.
   DESIGN 4.9.2 records why the driver is one per coordination directory, not one per path.

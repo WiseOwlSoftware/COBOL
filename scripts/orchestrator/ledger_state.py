@@ -79,7 +79,8 @@ def fetch_ref(ref: str) -> str:
 def refresh(repo: pathlib.Path, ref: str) -> tuple[str, str]:
     """Fetch the remote branch `ref` names (`<remote>/<branch>`) into `fetch_ref(ref)`, so its stamp is main's now, not at
     the last fetch. Returns (the ref to read, "" or the failure's reason). A ref naming no configured remote is a local ref:
-    read as it is, no fetch. A failed fetch reads `ref` as it stands (the reason says so)."""
+    read as it is, no fetch. A failed fetch reads this routine's last fetch, `fetch_ref(ref)`, or `ref` itself when there
+    is none yet (the reason says so: the stamp may be stale)."""
     remote, sep, branch = ref.partition("/")
     if not sep or remote not in _git(repo, "remote").stdout.split():
         return ref, ""
@@ -88,7 +89,8 @@ def refresh(repo: pathlib.Path, ref: str) -> tuple[str, str]:
              f"+refs/heads/{branch}:{fetch_ref(ref)}")
     if r.returncode == 0:
         return fetch_ref(ref), ""
-    return ref, (r.stderr.strip().splitlines() or [f"git fetch exit {r.returncode}"])[-1]
+    last = fetch_ref(ref) if _git(repo, "rev-parse", "--verify", "-q", fetch_ref(ref)).returncode == 0 else ref
+    return last, (r.stderr.strip().splitlines() or [f"git fetch exit {r.returncode}"])[-1]
 
 
 def published(cdir: pathlib.Path, acct_name: str) -> dict:
