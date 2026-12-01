@@ -282,11 +282,11 @@ public readonly struct CobolWide
         product = default;
         if (a.IsZero || b.IsZero) return true;
         if (a._hi != 0 && b._hi != 0) return false;                       // both past 2^128: the product is past 2^256
-        var (hi, lo) = CobolDec.Mul128(a._lo, b._lo);
+        var (hi, lo) = Mul128(a._lo, b._lo);
         if (a._hi != 0 || b._hi != 0)
         {
             // (ah·2^128 + al)·bl = ah·bl·2^128 + al·bl — the cross term must itself fit 128 bits, and so must its sum.
-            var (crossHi, crossLo) = a._hi != 0 ? CobolDec.Mul128(a._hi, b._lo) : CobolDec.Mul128(a._lo, b._hi);
+            var (crossHi, crossLo) = a._hi != 0 ? Mul128(a._hi, b._lo) : Mul128(a._lo, b._hi);
             if (crossHi != 0) return false;
             UInt128 sum = hi + crossLo;
             if (sum < hi) return false;
@@ -393,29 +393,95 @@ public readonly struct CobolWide
         return new CobolWide(a._negative != b._negative, hi, lo);
     }
 
-    /// <summary>The truncated quotient of two 256-bit magnitudes (<paramref name="d"/> nonzero): the native divide when
-    /// both fit 128 bits, else binary shift-subtract from the dividend's top bit — clarity over speed until profiled, as
-    /// <c>CobolDec.DivRem256</c>. The partial remainder stays below <paramref name="d"/>, so after its one-bit shift it is
-    /// below 2^257: the bit shifted out of the top is carried, and a carried remainder is always at least the divisor.</summary>
+    /// <summary>The truncated quotient of two 256-bit magnitudes (<paramref name="d"/> nonzero) — <see cref="DivRemMagnitude"/>'s
+    /// quotient.</summary>
     private static (UInt128 Hi, UInt128 Lo) DivideMagnitude(CobolWide n, CobolWide d)
     {
-        if (n._hi == 0 && d._hi == 0) return (0, n._lo / d._lo);
-        if (CompareMagnitude(n, d) < 0) return (0, 0);
+        var (qHi, qLo, _, _) = DivRemMagnitude(n._hi, n._lo, d._hi, d._lo);
+        return (qHi, qLo);
+    }
+
+    // ── ⛔ THE 256-BIT MAGNITUDE PRIMITIVES (kb/Work PB6555): the one home of the product, the division and the decimal-digit
+    // division of an unsigned 256-bit magnitude held as a UInt128 hi:lo pair. The decimal types read them here (CobolDec's
+    // exact product and quotient, the carrier landing) and keep only their decimal rounding; until PB6555 CobolDec kept its
+    // own 256 ÷ 128 division beside this type's 256 ÷ 256 one, and this type called back into CobolDec for its product.
+
+    /// <summary>The exact 256-bit product of two 128-bit magnitudes: schoolbook over 64-bit limbs via <see cref="Math.BigMul(ulong, ulong, out ulong)"/>.</summary>
+    internal static (UInt128 Hi, UInt128 Lo) Mul128(UInt128 a, UInt128 b)
+    {
+        ulong a0 = (ulong)a, a1 = (ulong)(a >> 64);
+        ulong b0 = (ulong)b, b1 = (ulong)(b >> 64);
+        UInt128 p00 = (UInt128)Math.BigMul(a0, b0, out ulong p00lo) << 64 | p00lo;
+        // p00 = a0*b0 (exact 128); cross terms shift 64; top term shifts 128.
+        UInt128 cross1 = (UInt128)a0 * b1;
+        UInt128 cross2 = (UInt128)a1 * b0;
+        UInt128 top = (UInt128)a1 * b1;
+
+        UInt128 lo = p00;
+        UInt128 hi = top;
+        UInt128 mid = cross1 + cross2;
+        bool midCarry = mid < cross1;                     // 129th bit of the cross sum
+        UInt128 midLoPart = mid << 64;
+        lo += midLoPart;
+        if (lo < midLoPart) hi += 1;
+        hi += (mid >> 64) + (midCarry ? (UInt128)1 << 64 : 0);
+        return (hi, lo);
+    }
+
+    /// <summary>⛔ THE ONE 256-BIT DIVISION: the truncated quotient and the remainder of <paramref name="nHi"/>:<paramref name="nLo"/>
+    /// by <paramref name="dHi"/>:<paramref name="dLo"/> (nonzero). The native divide when both fit 128 bits, else binary
+    /// shift-subtract from the dividend's top bit. The partial remainder stays below the divisor, so after its one-bit shift it
+    /// is below 2^257: the bit shifted out of the top is carried, and a carried remainder is always at least the divisor.</summary>
+    internal static (UInt128 QHi, UInt128 QLo, UInt128 RHi, UInt128 RLo) DivRemMagnitude(UInt128 nHi, UInt128 nLo, UInt128 dHi, UInt128 dLo)
+    {
+        if (nHi == 0 && dHi == 0)
+        {
+            var (q, r) = UInt128.DivRem(nLo, dLo);
+            return (0, q, 0, r);
+        }
+        if (nHi < dHi || (nHi == dHi && nLo < dLo)) return (0, 0, nHi, nLo);
         UInt128 qHi = 0, qLo = 0, rHi = 0, rLo = 0;
-        int top = n._hi != 0 ? 255 - (int)UInt128.LeadingZeroCount(n._hi) : 127 - (int)UInt128.LeadingZeroCount(n._lo);
+        int top = nHi != 0 ? 255 - (int)UInt128.LeadingZeroCount(nHi) : 127 - (int)UInt128.LeadingZeroCount(nLo);
         for (int i = top; i >= 0; i--)
         {
             bool carried = (rHi >> 127) != 0;
-            UInt128 bit = (i >= 128 ? n._hi >> (i - 128) : n._lo >> i) & 1;
+            UInt128 bit = (i >= 128 ? nHi >> (i - 128) : nLo >> i) & 1;
             rHi = (rHi << 1) | (rLo >> 127);
             rLo = (rLo << 1) | bit;
-            if (!carried && (rHi < d._hi || (rHi == d._hi && rLo < d._lo))) continue;
-            UInt128 borrow = rLo < d._lo ? 1u : 0u;
-            rLo -= d._lo;
-            rHi = rHi - d._hi - borrow;                 // wraps back into range when the remainder was carried
+            if (!carried && (rHi < dHi || (rHi == dHi && rLo < dLo))) continue;
+            UInt128 borrow = rLo < dLo ? 1u : 0u;
+            rLo -= dLo;
+            rHi = rHi - dHi - borrow;                 // wraps back into range when the remainder was carried
             if (i >= 128) qHi |= (UInt128)1 << (i - 128); else qLo |= (UInt128)1 << i;
         }
-        return (qHi, qLo);
+        return (qHi, qLo, rHi, rLo);
+    }
+
+    /// <summary><see cref="DivRemMagnitude"/> of a 256-bit magnitude by a 128-bit one whose quotient the caller has bounded
+    /// below 2^128 (an aligned dividend over a divisor it exceeds by less than 2^128, a value reduced modulo the divisor's high
+    /// half first). ⛔ A quotient past 2^128 is a caller's broken bound, raised, never a dropped bit.</summary>
+    internal static (UInt128 Quotient, UInt128 Remainder) DivRem(UInt128 hi, UInt128 lo, UInt128 den)
+    {
+        var (qHi, qLo, _, rLo) = DivRemMagnitude(hi, lo, 0, den);
+        return qHi == 0 ? (qLo, rLo)
+            : throw new System.Diagnostics.UnreachableException("CobolWide.DivRem: the quotient passes 2^128, past its caller's bound");
+    }
+
+    /// <summary>The quotient and the remainder of a 256-bit magnitude by a divisor below 2^64 — a power of ten up to 10^19, the
+    /// one step of a decimal-digit walk (kb/Work PB6535): three native 128-by-64 divisions over the 64-bit limbs, one when
+    /// <paramref name="hi"/> is zero, where the walk used to take six per digit.</summary>
+    internal static (UInt128 Hi, UInt128 Lo, ulong Remainder) DivRemSmall(UInt128 hi, UInt128 lo, ulong divisor)
+    {
+        if (hi == 0)
+        {
+            var (q, r) = UInt128.DivRem(lo, divisor);
+            return (0, q, (ulong)r);
+        }
+        var (qHi, rHi) = UInt128.DivRem(hi, divisor);
+        // lo with the carried remainder, as two 64-bit limbs: each partial dividend is below divisor × 2^64.
+        var (q1, r1) = UInt128.DivRem((rHi << 64) | (lo >> 64), divisor);
+        var (q0, r0) = UInt128.DivRem((r1 << 64) | (ulong)lo, divisor);
+        return (qHi, (q1 << 64) | q0, (ulong)r0);
     }
 
     private static int CompareMagnitude(CobolWide a, CobolWide b) =>
