@@ -158,11 +158,11 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
         sub = f", bisecting ({c['bisect']})" if c.get("bisect") else ""
         add(PathStep(f"train {c.get('train')}", "gate", str((c.get("gate") or {}).get("head") or ""),
                      f"the train lane's cycle: {len(members)} member(s){sub}"), f"train {c.get('train')}", *members)
-    lane = land_lane.view(cdir)
+    lane, rs = land_lane.view(cdir), review_lane.view(cdir).runs
     for a, cls in lane.latest:
         if cls == "running":
             add(PathStep(str(a["branch"]), "land", str(a.get("head") or ""), "a landing attempt runs"))
-    for r in review_lane.view(cdir).runs:
+    for r in rs:
         if not review_lane.finished(r):
             kind = str(r.get("kind") or "review")
             add(PathStep(str(r.get("branch")), "review" if kind == "review" else "finish", str(r.get("head") or ""),
@@ -172,7 +172,7 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
             add(PathStep(str(a["branch"]), "merge watch", str(a.get("end_head") or a.get("head") or ""),
                          f"enqueued, the queue watch reads {(a.get('watch') or {}).get('state') or 'nothing yet'}"))
     held = [(h["branch"], str(h.get("head") or "")) for h in coord.review_lane_holds(cdir) if not h.get("collected")]
-    rs, atts = review_lane.view(cdir).runs, land_lane.by_branch(land_lane.attempts(cdir))
+    atts = land_lane.by_branch(land_lane.attempts(cdir))
     for r in lane.rows:
         state, tip = r.get("state"), str(r.get("tip") or "")
         if any(b == r["name"] and review_lane.same_commit(head, tip) for b, head in held):
@@ -188,14 +188,6 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
         elif state in PATH_STATES:
             add(PathStep(str(r["name"]), STEP_OF[state], tip, f"the survey reads {state}"))
     return out
-
-
-def in_flight(cdir: pathlib.Path) -> str | None:
-    """Why a path is in flight now (the driver cycles at FAST_S), or None: the first `paths` entries, said."""
-    ps = paths(cdir)
-    if not ps:
-        return None
-    return "; ".join(p.line() for p in ps[:5]) + (f"; and {len(ps) - 5} more" if len(ps) > 5 else "")
 
 
 def supervisor_of(cdir: pathlib.Path) -> dict[str, Any] | None:
@@ -274,7 +266,14 @@ def cycle(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], started:
             raise SystemExit(0)
         write_run(cdir, name, started)
         run_step(cdir, name, argv, say, runner)
-    flight = paths(cdir)
+    try:
+        flight = paths(cdir)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        # A lane record the reader cannot read (a survey row missing a field, a record caught mid-write) must neither end
+        # the driver nor slow it to IDLE_S: it is said, and an unknown is treated as a path in flight.
+        say(f"driver: the paths in flight could not be read ({type(exc).__name__}: {exc}); the next cycle in {FAST_S} s")
+        write_run(cdir, None, started)
+        return FAST_S
     write_run(cdir, None, started, flight)
     return FAST_S if flight else IDLE_S
 

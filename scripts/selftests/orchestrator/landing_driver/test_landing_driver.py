@@ -217,7 +217,7 @@ def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
     atts = land_lane.lane_dir(c) / land_lane.ATTEMPTS
     atts.mkdir(parents=True)
     coord.write_json(atts / "000001-n.json", {"branch": "n", "id": "1", "rc": 0, "watch": {"state": land_lane.ALERTED}})
-    expect.equal("operator-held rows only: nothing in flight", ld.in_flight(c), None)
+    expect.equal("operator-held rows only: nothing in flight", ld.paths(c), [])
     coord.write_json(holds / "h.json", {"branch": "h", "head": "c" * 40, "why": "round cap", "collected": True})
     expect.equal("a collected hold gives the branch back to the review lane",
                  [(x.path, x.step) for x in ld.paths(c)], [("h", "review")])
@@ -233,7 +233,8 @@ def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
     _survey(c, ("s", "STOPPED", "a" * 40), ("w", "READY", "d" * 40))
     expect.equal("a READY branch the train lane builds next is in flight", [(x.path, x.step) for x in ld.paths(c)],
                  [("w", "build")])
-    expect("in_flight says the path, its head and its step", "w @ dddddddddd: build" in (ld.in_flight(c) or ""), ld.in_flight(c))
+    expect.equal("a path's line names it, its head and its step", ld.paths(c)[0].line(),
+                 "w @ dddddddddd: build (the survey reads READY)")
 
 
 def _findings(c: Path, branch: str, head: str) -> Path:
@@ -342,6 +343,19 @@ def case_140_a_released_train_is_reviewed_in_the_same_cycle_and_a_clean_review_l
     wait2 = ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, runner)
     expect.equal("CLEAN -> enqueue: the branch WAITING TO LAND is the next land step's, still within FAST_S",
                  ([(x.path, x.step) for x in ld.paths(c)], wait2), ([("train-T", "land")], ld.FAST_S))
+
+
+def case_150_a_lane_record_the_reader_cannot_read_is_said_and_read_as_a_path_in_flight(expect):
+    """Silent-failure lens: a survey row with no name (a record the reader cannot read) neither ends the driver nor slows
+    it to IDLE_S; it is said, and the next cycle comes within FAST_S."""
+    c = _cdir()
+    d = land_lane.lane_dir(c)
+    d.mkdir(parents=True, exist_ok=True)
+    coord.write_json(d / land_lane.SURVEY, {"at": "2026-12-01T10:00:00+00:00", "rows": [{"state": "READY", "tip": "a"}]})
+    said: list[str] = []
+    wait = ld.cycle(c, Path("repo"), [], "t0", _sup(c), said.append, Runner(c))
+    expect.equal("an unreadable record: the fast wait", wait, ld.FAST_S)
+    expect("it is said with its cause", any("could not be read (KeyError" in s for s in said), said)
 
 
 if __name__ == "__main__":
