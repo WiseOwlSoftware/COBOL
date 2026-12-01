@@ -169,14 +169,18 @@ public sealed record LocaleCollatingSpec(LocaleRef Locale)
 /// <param name="National">The national alphabet the name declares, or null.</param>
 /// <param name="DeclarationRefused">The word names no alphabet because the ALPHABET clause that declared it failed its own
 /// screens (that clause reported; a second "not declared" would be false about the source).</param>
-public sealed record CollatingAlphabet(string Name, AlphabetDef? Alphanumeric, NationalAlphabetDef? National, bool DeclarationRefused)
+public sealed record CollatingAlphabet(string Name, AlphabetDef? Alphanumeric, AlphabetDef? National, bool DeclarationRefused)
 {
     /// <summary>The name declares an alphabet of either class.</summary>
-    public bool IsAlphabetName => Alphanumeric is not null || National is not null;
+    public bool IsAlphabetName => Declared is not null;
+
+    /// <summary>The alphabet the name declares, the alphanumeric one first (the two classes are disjoint, so at most one is
+    /// set for a name declared once).</summary>
+    public AlphabetDef? Declared => Alphanumeric ?? National;
 }
 
 /// <summary>
-/// One SPECIAL-NAMES ALPHANUMERIC alphabet (an <c>ALPHABET</c> clause without FOR NATIONAL, ISO §2023:12.3.7): what the
+/// One SPECIAL-NAMES alphabet of either class (an <c>ALPHABET</c> clause, ISO §2023:12.3.7): what the
 /// name references — the compile-time twin of the runtime's ONE <c>CobolCollation</c> carrier. Exactly one of the
 /// arms is set for a NON-identity sequence: <paramref name="Table"/> for a literal phrase, <paramref name="Locale"/>
 /// for the LOCALE phrase; both null for the identity sequences NATIVE / STANDARD-1 / STANDARD-2 (ISO/IEC 646
@@ -185,40 +189,7 @@ public sealed record CollatingAlphabet(string Name, AlphabetDef? Alphanumeric, N
 /// computed by the binder; a LOCALE sequence's are U+FFFF / U+0000 under EVERY CLDR/UCA table (U+FFFF carries the
 /// maximum primary, U+0000 is completely ignorable — the runtime's <c>LocaleCollation</c> materializes the same
 /// answer, DESIGN-locale-facility L7), so the figurative constants can still fold at compile time.
-/// </summary>
-/// <param name="Table">The non-identity collating table, or null for a native-order (identity) sequence.</param>
-/// <param name="Locale">The LOCALE phrase's arm, or null.</param>
-/// <param name="Phrase">The defining phrase, for diagnostics ("NATIVE", "STANDARD-1", "STANDARD-2",
-/// "literal-phrase", "LOCALE", or a supported code-name's own spelling).</param>
-/// <param name="CodeName">The <c>ImplementorCodeNames</c> row when the definition is a code-name-1 (ISO
-/// §2023:12.3.7.3 SR15 / §2023:12.3.7.4 GR7i, else null. It is what carries GR7 i's OTHER two obligations — the set's
-/// ordinal count and its correspondence with the native set — which <see cref="CodedCharacterSet"/> reads;
-/// the collating half is already in <paramref name="Table"/>.</param>
-public sealed record AlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Locale, string Phrase,
-    ImplementorCodeName? CodeName = null)
-{
-    /// <summary>The identity (native-order) alphabet: NATIVE, STANDARD-1, STANDARD-2 (their <see cref="Phrase"/>
-    /// differs — the coded character SETS differ per Table 6 even though the sequences are all the native order).</summary>
-    public static AlphabetDef Native { get; } = new(null, null, "NATIVE");
-
-    /// <summary>True when the alphabet IS the native order — no runtime carrier is emitted for it.</summary>
-    public bool IsIdentity => Table is null && Locale is null;
-
-    /// <summary>The sequence's HIGH-VALUE character (§2023:12.3.7.4 GR8 / §2023:8.3.3.6.4 GR6).</summary>
-    public char HighValue => Table?.HighValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
-
-    /// <summary>The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9 / §2023:8.3.3.6.4 GR7).</summary>
-    public char LowValue => Table?.LowValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue;
-
-    /// <summary>The CODED CHARACTER SET this alphabet defines (ISO §2023:12.3.7.4 GR7 Table 6; kb/Work PB110), or null
-    /// for a LOCALE alphabet — Table 6's one blank coded-character-set row (the reference sites raise COBOL1669
-    /// through <c>SpecialNamesBinder.CodedCharacterSetOf</c>, the ONE resolver).</summary>
-    public CodedCharacterSet? CodedSet => Locale is not null ? null : new CodedCharacterSet(Phrase, National: false, Table, CodeName);
-}
-
-/// <summary>
-/// One SPECIAL-NAMES national alphabet (an <c>ALPHABET … FOR NATIONAL</c> clause, ISO §2023:12.3.7): what the name
-/// references per Table 6 — a coded character set, a collating sequence, or both.
+/// <para>A national alphabet references per Table 6 a coded character set, a collating sequence, or both:</para>
 /// <list type="bullet">
 /// <item><c>NATIVE</c> — the native national coded character set AND collating sequence (GR7 d2): identity,
 /// no table.</item>
@@ -242,37 +213,69 @@ public sealed record AlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Loc
 /// D-N1 substrate, so the same runtime <c>LocaleCollation</c> is emitted.</item>
 /// </list>
 /// </summary>
-/// <param name="Table">The non-identity collating table (literal phrase), or null (NATIVE/UCS-4/UTF-16/UTF-8/LOCALE
-/// — identity, not-a-collating-sequence, or the locale arm).</param>
+/// <param name="Class">Which of the two disjoint alphabet classes the ALPHABET clause declared (FOR ALPHANUMERIC, the
+/// default, or FOR NATIONAL — kb/Work PB6537: one record, the class a value, not a second type).</param>
+/// <param name="Table">The non-identity collating table (a literal phrase or a code-name's), or null (an identity
+/// sequence, a coded-character-set-only national alphabet, or the LOCALE arm).</param>
 /// <param name="Locale">The LOCALE phrase's arm, or null.</param>
-/// <param name="HasCollatingSequence">Table 6's collating-sequence column: false for UTF-8/UTF-16 (coded
-/// character set only) — referencing such an alphabet as a collating sequence is the SR violation.</param>
-/// <param name="Phrase">The defining phrase, for diagnostics ("NATIVE", "UCS-4", "UTF-8", "UTF-16",
-/// "literal-phrase", "LOCALE").</param>
-/// <param name="CodeName">The <c>ImplementorCodeNames</c> row when the definition is a code-name-2 (ISO
-/// §2023:12.3.7.3 SR15 / §2023:12.3.7.4 GR7j, else null. ⚠ This implementation supports no code-name-2 spelling today,
-/// so the component is always null in practice — it exists because SR15 states ONE rule for both classes and the
-/// binder asks the SAME table for both, so a national row would work the moment one is added (CLAUDE.md rule 5).</param>
-public sealed record NationalAlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Locale, bool HasCollatingSequence, string Phrase,
-    ImplementorCodeName? CodeName = null)
+/// <param name="Phrase">The defining phrase, for diagnostics ("NATIVE", "STANDARD-1", "STANDARD-2", "UCS-4", "UTF-8",
+/// "UTF-16", "literal-phrase", "LOCALE", or a supported code-name's own spelling).</param>
+/// <param name="HasCollatingSequence">Table 6's collating-sequence column: false only for the national UTF-8 / UTF-16
+/// alphabets (coded character set only) — referencing such an alphabet as a collating sequence is the SR violation.
+/// Every alphanumeric alphabet has one.</param>
+/// <param name="CodeName">The <c>ImplementorCodeNames</c> row when the definition is a code-name-1 / code-name-2 (ISO
+/// §2023:12.3.7.3 SR15 / §2023:12.3.7.4 GR7 i and j), else null. It is what carries GR7 i's OTHER two obligations — the
+/// set's ordinal count and its correspondence with the native set — which <see cref="CodedCharacterSet"/> reads; the
+/// collating half is already in <paramref name="Table"/>.</param>
+public sealed record AlphabetDef(CodedSetClass Class, CollatingTable? Table, LocaleCollatingSpec? Locale, string Phrase,
+    bool HasCollatingSequence = true, ImplementorCodeName? CodeName = null)
 {
-    /// <summary>A national alphabet without a locale arm (the pre-PB101 constructor shape).</summary>
-    public NationalAlphabetDef(CollatingTable? Table, bool HasCollatingSequence, string Phrase)
-        : this(Table, null, HasCollatingSequence, Phrase) { }
+    /// <summary>The identity (native-order) alphanumeric alphabet: NATIVE, STANDARD-1, STANDARD-2 (their <see cref="Phrase"/>
+    /// differs — the coded character SETS differ per Table 6 even though the sequences are all the native order).</summary>
+    public static AlphabetDef Native { get; } = Alphanumeric(null, null, "NATIVE");
 
-    /// <summary>True when the alphabet is an identity sequence or no sequence at all — no runtime carrier.</summary>
+    /// <summary>An <c>ALPHABET</c> clause without FOR NATIONAL: every alphanumeric alphabet is a collating sequence.</summary>
+    public static AlphabetDef Alphanumeric(CollatingTable? table, LocaleCollatingSpec? locale, string phrase, ImplementorCodeName? codeName = null) =>
+        new(CodedSetClass.Alphanumeric, table, locale, phrase, HasCollatingSequence: true, codeName);
+
+    /// <summary>An <c>ALPHABET … FOR NATIONAL</c> clause, with Table 6's collating-sequence column.</summary>
+    public static AlphabetDef National(CollatingTable? table, LocaleCollatingSpec? locale, bool hasCollatingSequence, string phrase,
+        ImplementorCodeName? codeName = null) =>
+        new(CodedSetClass.National, table, locale, phrase, hasCollatingSequence, codeName);
+
+    /// <summary>True for an <c>ALPHABET … FOR NATIONAL</c> alphabet.</summary>
+    public bool IsNational => Class == CodedSetClass.National;
+
+    /// <summary>True when the alphabet IS the native order of its class, or no sequence at all — no runtime carrier is emitted.</summary>
     public bool IsIdentity => Table is null && Locale is null;
 
-    /// <summary>The national HIGH-VALUE character (§2023:12.3.7.4 GR8): the table's, else U+FFFF (a LOCALE sequence's
-    /// maximum and the native national pin alike).</summary>
+    /// <summary>This alphabet when it needs a runtime carrier; null for an identity sequence, whose comparison IS the native
+    /// order of its class (the fast path every collating slot keeps: D-N3).</summary>
+    public AlphabetDef? NonIdentity => IsIdentity ? null : this;
+
+    /// <summary>The sequence's HIGH-VALUE character (§2023:12.3.7.4 GR8 / §2023:8.3.3.6.4 GR6): the table's, else U+FFFF (a
+    /// LOCALE sequence's maximum and the native pin of both classes alike).</summary>
     public char HighValue => Table?.HighValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
 
-    /// <summary>The national LOW-VALUE character (§2023:12.3.7.4 GR9): the table's, else U+0000.</summary>
+    /// <summary>The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9 / §2023:8.3.3.6.4 GR7): the table's, else U+0000.</summary>
     public char LowValue => Table?.LowValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue;
 
-    /// <summary>The CODED CHARACTER SET this alphabet defines (Table 6; null for LOCALE — see the alphanumeric twin).</summary>
-    public CodedCharacterSet? CodedSet => Locale is not null ? null : new CodedCharacterSet(Phrase, National: true, Table, CodeName);
+    /// <summary>The CODED CHARACTER SET this alphabet defines (ISO §2023:12.3.7.4 GR7 Table 6; kb/Work PB110), or null
+    /// for a LOCALE alphabet — Table 6's one blank coded-character-set row (the reference sites raise COBOL1669
+    /// through <c>SpecialNamesBinder.CodedCharacterSetOf</c>, the ONE resolver).</summary>
+    public CodedCharacterSet? CodedSet => Locale is not null ? null : new CodedCharacterSet(Phrase, IsNational, Table, CodeName);
 }
+
+/// <summary>The two disjoint alphabet classes an ALPHABET clause declares (ISO §2023:12.3.7: FOR ALPHANUMERIC, the default,
+/// and FOR NATIONAL).</summary>
+public enum CodedSetClass
+{
+    /// <summary>An alphanumeric alphabet (code-name-1, STANDARD-1/2, NATIVE, a literal phrase, LOCALE).</summary>
+    Alphanumeric,
+    /// <summary>A national alphabet (code-name-2, NATIVE, UCS-4, UTF-8, UTF-16, a literal phrase, LOCALE).</summary>
+    National,
+}
+
 
 /// <summary>
 /// The CODED CHARACTER SET an alphabet-name references (ISO §2023:12.3.7.4 GR7 + Table 6; kb/Work PB110 — the model
@@ -613,7 +616,7 @@ public static class CollatingSelection
 /// ordinary group keys, §2023:8.8.4.2.1 — "an alphanumeric group item shall be treated as an elementary alphanumeric
 /// data item").</param>
 /// <param name="National">The GR5-resolved sequence for keys of class national.</param>
-public sealed record SortCollation(AlphabetDef? Alphanumeric, NationalAlphabetDef? National)
+public sealed record SortCollation(AlphabetDef? Alphanumeric, AlphabetDef? National)
 {
     /// <summary>Both halves native — no carrier is emitted for either.</summary>
     public static SortCollation Native { get; } = new(null, null);

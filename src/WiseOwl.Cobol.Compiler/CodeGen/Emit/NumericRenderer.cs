@@ -68,7 +68,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// non-native sequence is declared, in which case <c>FigurativeConstants.Fill</c> returns the native pin
     /// (the byte-stable common case). The MOVE and relation paths already thread the same tables.</summary>
     internal AlphabetDef? Collating => ctx.Data.Configuration.Collating;
-    internal NationalAlphabetDef? NationalCollating => ctx.Data.Configuration.NationalCollating;
+    internal AlphabetDef? NationalCollating => ctx.Data.Configuration.NationalCollating;
 
     /// <summary>The EMITTING unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14 a; a contained program inherits it,
     /// §2023:12.3.4 GR1) — for what the unit ITSELF evaluates and spells, never for an item's PICTURE (that is
