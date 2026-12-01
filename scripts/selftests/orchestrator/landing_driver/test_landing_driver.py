@@ -2,7 +2,9 @@
 """Cases of landing_driver.py (kb/Work PB6580): the driver's cycle runs the landing step and the review step back to back
 (the run record names the step BEFORE it runs), waits FAST_S while a path is in flight and IDLE_S when none is, ends under a
 stop, is ONE per coordination directory (an OS lock a dead process releases, so `ensure` resumes a dead driver and never
-starts a second), measures a wait between steps as a defect, and is started by the supervisor.
+starts a second), measures a wait between steps as a defect, names every path in flight with the step that moves it next
+(`paths`, from the lanes' own records), takes each step transition of a path within one cycle or one FAST_S, and is the
+only thing that runs the lanes for the supervisor (which only ensures it).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_driver/test_landing_driver.py"""
 from __future__ import annotations
 
@@ -19,6 +21,8 @@ from standard_streams import ensure_utf8
 ld = selftest_cases.subject(__file__)   # scripts/orchestrator/landing_driver.py
 import coord  # noqa: E402
 import land_lane  # noqa: E402
+import landing_measure  # noqa: E402
+import review_findings  # noqa: E402
 
 ORCH = Path(ld.__file__).resolve().parent
 
@@ -65,7 +69,7 @@ def case_010_a_cycle_runs_land_then_review_and_names_each_step_before_it_runs(ex
     wait = ld.cycle(c, Path("repo"), ["--max-agents", "1"], "t0", _sup(c), said.append, r)
     expect.equal("the landing tick, then the review tick, each with the run record already naming its step",
                  r.seen, [("land_lane.py", "land"), ("review_lane.py", "review")])
-    steps = [(s["step"], s["event"]) for s in ld.read_steps(c)]
+    steps = [(s["step"], s["event"]) for s in landing_measure.read_steps(c)]
     expect.equal("each step's start and end are recorded in order",
                  steps, [("land", "start"), ("land", "end"), ("review", "start"), ("review", "end")])
     expect.equal("nothing in flight: the idle wait", wait, ld.IDLE_S)
@@ -123,22 +127,24 @@ def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(exp
     expect.equal("the resumed driver runs the cycle from the lanes' own state", len(r2.seen), 2)
 
 
-def case_060_a_wait_between_two_steps_of_one_cycle_above_a_minute_is_a_defect(expect):
-    recs = [{"at": "2026-12-01T10:00:00+00:00", "step": "land", "event": "end"},
-            {"at": "2026-12-01T10:00:20+00:00", "step": "review", "event": "start"},
-            {"at": "2026-12-01T10:01:00+00:00", "step": "review", "event": "end"},
-            {"at": "2026-12-01T10:06:00+00:00", "step": "land", "event": "start"},
-            {"at": "2026-12-01T10:06:30+00:00", "step": "land", "event": "end"},
-            {"at": "2026-12-01T10:09:00+00:00", "step": "review", "event": "start"}]
-    lines = ld.gaps(recs)
-    expect.equal("the 20 s step gap is fine and the 5 min wait BETWEEN cycles is by design, the 2.5 min one is a defect",
-                 len(lines), 1)
-    expect("it names the steps and the gap", "2.5 min between the end of land" in lines[0] and "start of review" in lines[0], lines)
+def case_060_the_cycle_s_steps_are_the_measure_s_steps_in_its_order(expect):
+    """The gap rule (landing_measure.step_gaps, its self-test's arm) measures the wait from one step to the next of ONE
+    cycle by the measure's own step names: the driver's cycle must be exactly those, in that order."""
+    expect.equal("the cycle's steps are landing_measure.DRIVER_STEP_NAMES, in order",
+                 tuple(n for n, _ in ld.cycle_steps(Path("c"), Path("r"), [])), landing_measure.DRIVER_STEP_NAMES)
+    c = _cdir()
+    ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, Runner(c))
+    expect.equal("the driver's step records are the measure's, read back by its reader",
+                 [(r["step"], r["event"]) for r in landing_measure.read_steps(c)],
+                 [("land", "start"), ("land", "end"), ("review", "start"), ("review", "end")])
 
 
 def case_070_the_supervisor_starts_the_driver_and_the_cycle_is_the_lanes_own_ticks(expect):
     ps1 = (ORCH / "orchestrate.ps1").read_text(encoding="utf-8")
-    expect("the supervisor's lane step ensures the driver", "Ensure-LandingDriver" in ps1 and "'landing_driver.py'" in ps1)
+    expect("the supervisor's lane step ensures the driver, in the background", "'landing_driver.py'" in ps1
+           and "'ensure'" in ps1 and "Start-DriverCall" in ps1)
+    expect("the supervisor ticks no lane itself: the driver is the one thing that runs them (no step waits for its timer)",
+           "'land_lane.py'" not in ps1 and "'review_lane.py'" not in ps1 and "Wait-LaneTick" not in ps1)
     steps = dict(ld.cycle_steps(Path("c"), Path("r"), []))
     expect.equal("the cycle's steps are the landing lane's tick and the review lane's tick",
                  [Path(steps[k][1]).name for k in ("land", "review")], ["land_lane.py", "review_lane.py"])
@@ -211,20 +217,145 @@ def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
     atts = land_lane.lane_dir(c) / land_lane.ATTEMPTS
     atts.mkdir(parents=True)
     coord.write_json(atts / "000001-n.json", {"branch": "n", "id": "1", "rc": 0, "watch": {"state": land_lane.ALERTED}})
-    expect.equal("operator-held rows only: nothing in flight", ld.in_flight(c), None)
+    expect.equal("operator-held rows only: nothing in flight", ld.paths(c), [])
     coord.write_json(holds / "h.json", {"branch": "h", "head": "c" * 40, "why": "round cap", "collected": True})
-    expect("a collected hold gives the branch back to the review lane", "waiting in the survey: h" in (ld.in_flight(c) or ""))
+    expect.equal("a collected hold gives the branch back to the review lane",
+                 [(x.path, x.step) for x in ld.paths(c)], [("h", "review")])
     coord.write_json(holds / "h.json", {"branch": "h", "head": "c" * 40, "why": "round cap"})
     coord.write_json(atts / "000002-q.json", {"branch": "q", "id": "2", "rc": 0, "watch": {"state": land_lane.IN_QUEUE}})
-    expect("a queue watch not yet ended is in flight", "queue watch: q" in (ld.in_flight(c) or ""))
+    expect.equal("a queue watch not yet ended is in flight", [(x.path, x.step) for x in ld.paths(c)], [("q", "merge watch")])
     (atts / "000002-q.json").unlink()
     runs = c / coord.REVIEW_LANE_DIR / "runs"
     runs.mkdir(parents=True)
     coord.write_json(runs / "000001-r.json", {"branch": "r", "id": "1", "kind": "review"})
-    expect("a reviewer still running is in flight", "review lane agent running: r" in (ld.in_flight(c) or ""))
+    expect.equal("a reviewer still running is in flight", [(x.path, x.step) for x in ld.paths(c)], [("r", "review")])
     (runs / "000001-r.json").unlink()
     _survey(c, ("s", "STOPPED", "a" * 40), ("w", "READY", "d" * 40))
-    expect("a READY branch the train lane builds next is in flight", "waiting in the survey: w" in (ld.in_flight(c) or ""))
+    expect.equal("a READY branch the train lane builds next is in flight", [(x.path, x.step) for x in ld.paths(c)],
+                 [("w", "build")])
+    expect.equal("a path's line names it, its head and its step", ld.paths(c)[0].line(),
+                 "w @ dddddddddd: build (the survey reads READY)")
+
+
+def _findings(c: Path, branch: str, head: str) -> Path:
+    """A review FINDINGS file whose round-1 verdict has one blocking finding (a finisher is due: review_findings.finisher_due)."""
+    fp = c / "scratch" / f"review-lane-{branch}.jsonl"
+    fp.parent.mkdir(parents=True, exist_ok=True)
+    review_findings.start(fp, 1, branch, head, "lane-review")
+    review_findings.finding(fp, 1, json.dumps({"file": "x.py", "line": 3, "category": "c", "severity": "high",
+                                               "summary": "s", "failure_scenario": "f"}))
+    review_findings.verdict(fp, 1)
+    return fp
+
+
+def case_110_every_path_in_flight_is_named_once_with_the_step_that_moves_it_next(expect):
+    """THE PATH RECORDS (module doc): each lane's own per-path record, read into one list the run record carries after
+    every cycle and `status` prints; a train's members are its path, never listed again from the survey."""
+    c = _cdir()
+    (c / "train-lane").mkdir()
+    coord.write_json(c / "train-lane" / "cycle.json", {"train": "T1", "members": ["m1", "m2"], "gate": {"head": "e" * 40}})
+    atts = land_lane.lane_dir(c) / land_lane.ATTEMPTS
+    atts.mkdir(parents=True)
+    coord.write_json(atts / "000001-y.json", {"branch": "y", "id": "1", "head": "f" * 40})   # no rc: running
+    runs = c / coord.REVIEW_LANE_DIR / "runs"
+    runs.mkdir(parents=True)
+    coord.write_json(runs / "000001-z.json", {"branch": "z", "id": "1", "kind": "conflict", "head": "1" * 40})
+    _survey(c, ("m1", "READY", "2" * 40), ("x", "WAITING TO LAND", "3" * 40), ("y", "WAITING TO LAND", "f" * 40),
+            ("b", "BOUNCED", "4" * 40), ("s", "STOPPED", "5" * 40))
+    got = [(x.path, x.step, x.head[:1]) for x in ld.paths(c)]
+    expect.equal("one entry per path, each at the step its own record names", got,
+                 [("train T1", "gate", "e"), ("y", "land", "f"), ("z", "finish", "1"), ("x", "land", "3"), ("b", "finish", "4")])
+    ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, Runner(c))
+    run = coord.read_json(ld.driver_dir(c) / ld.RUN, {})
+    expect.equal("the run record names every path in flight after the cycle, with its step and head",
+                 [(x["path"], x["step"], x["head"][:1]) for x in run.get("paths", [])], got)
+    said: list[str] = []
+    ld.status(c, said.append)
+    expect("status prints the paths in flight, one line each", "paths in flight: 5" in said
+           and any(s.strip().startswith("train T1 @ eeeeeeeeee: gate") for s in said), said)
+
+
+def case_120_findings_and_conflict_finishers_due_are_paths_in_flight_by_the_review_lane_s_own_rule(expect):
+    """FINDINGS -> finisher and CONFLICT -> finisher: a branch whose finisher the review lane's next tick starts is in
+    flight (FAST_S) whatever survey state carries it (a FINDINGS branch reads DECISION, a CONFLICT stop STOPPED); one whose
+    finisher already ran at this head is the operator's."""
+    c = _cdir()
+    fp = _findings(c, "F", "a" * 40)
+    d = land_lane.lane_dir(c)
+    d.mkdir(parents=True, exist_ok=True)
+    coord.write_json(d / land_lane.SURVEY, {"at": "2026-12-01T10:00:00+00:00", "rows": [
+        {"name": "F", "state": "DECISION", "tip": "a" * 40, "findings_file": str(fp), "worktree": "w", "report": "r.md"},
+        {"name": "K", "state": "STOPPED", "tip": "b" * 40, "worktree": "w2"}]})
+    atts = d / land_lane.ATTEMPTS
+    atts.mkdir(parents=True)
+    coord.write_json(atts / "000001-K.json", {"branch": "K", "id": "1", "rc": land_lane.EXIT_CONFLICT, "head": "9" * 40,
+                                              "end_head": "b" * 40})
+    expect.equal("a FINDINGS verdict and a CONFLICT stop: each a path whose next step is its finisher",
+                 [(x.path, x.step) for x in ld.paths(c)], [("F", "finish"), ("K", "finish")])
+    runs = c / coord.REVIEW_LANE_DIR / "runs"
+    runs.mkdir(parents=True)
+    coord.write_json(runs / "000001-K.json", {"branch": "K", "id": "1", "kind": "conflict", "head": "b" * 40, "rc": 0,
+                                              "ended": "2026-12-01T10:05:00+00:00"})
+    expect.equal("a conflict finisher that already ran at this head: the CONFLICT stop waits for the operator",
+                 [(x.path, x.step) for x in ld.paths(c)], [("F", "finish")])
+
+
+def case_130_minus_review_agents_0_gives_the_driver_no_review_step(expect):
+    steps = [n for n, _ in ld.cycle_steps(Path("c"), Path("r"), [], review=False)]
+    expect.equal("-ReviewAgents 0 (review False): the landing step only", steps, ["land"])
+    c = _cdir()
+    r = Runner(c)
+    ld.drive(c, Path("repo"), [], _sup(c), lambda s: None, once=True, runner=r, review=False)
+    expect.equal("a driver started so runs no review lane tick", [n for n, _ in r.seen], ["land_lane.py"])
+    src = Path(ld.__file__).read_text(encoding="utf-8")
+    expect("`drive` is started with the review step only when the supervisor gives it agents",
+           "review=a.max_agents > 0" in src)
+
+
+def case_140_a_released_train_is_reviewed_in_the_same_cycle_and_a_clean_review_landed_in_the_next(expect):
+    """The step transitions a path takes through the driver's own cycle: the land step's train lane releases a GREEN train
+    (its branch reads WAITING FOR REVIEW) and the review step of the SAME cycle, the same driver, reads that survey; a
+    reviewer still running keeps the driver at FAST_S, so its CLEAN verdict (WAITING TO LAND) is landed by the next cycle's
+    land step within FAST_S, never a supervisor period."""
+    c = _cdir()
+    seen: list[tuple[str, list[str]]] = []
+
+    def runner(argv: list[str], timeout: int) -> tuple[int, str]:
+        name = Path(argv[1]).name
+        survey = coord.read_json(land_lane.lane_dir(c) / land_lane.SURVEY, {"rows": []})
+        seen.append((name, [f"{r['name']}={r['state']}" for r in survey["rows"]]))
+        if name == "land_lane.py" and len(seen) == 1:      # cycle 1: the train lane's step released train T (GREEN)
+            _survey(c, ("train-T", "WAITING FOR REVIEW", "a" * 40))
+        elif name == "review_lane.py" and len(seen) == 2:  # the review lane starts the ONE reviewer
+            runs = c / coord.REVIEW_LANE_DIR / "runs"
+            runs.mkdir(parents=True, exist_ok=True)
+            coord.write_json(runs / "000001-T.json", {"branch": "train-T", "id": "1", "kind": "review", "head": "a" * 40})
+        elif name == "land_lane.py" and len(seen) == 3:    # cycle 2: the reviewer stamped CLEAN; the survey reads it
+            coord.write_json(c / coord.REVIEW_LANE_DIR / "runs" / "000001-T.json",
+                             {"branch": "train-T", "id": "1", "kind": "review", "head": "a" * 40, "rc": 0,
+                              "ended": "2026-12-01T10:05:00+00:00", "verdict": "CLEAN"})
+            _survey(c, ("train-T", "WAITING TO LAND", "a" * 40))
+        return 0, ""
+    wait1 = ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, runner)
+    expect.equal("GREEN -> review: the review step of the same cycle reads the released branch", seen[1],
+                 ("review_lane.py", ["train-T=WAITING FOR REVIEW"]))
+    expect.equal("a reviewer running: the driver cycles again within FAST_S", wait1, ld.FAST_S)
+    wait2 = ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, runner)
+    expect.equal("CLEAN -> enqueue: the branch WAITING TO LAND is the next land step's, still within FAST_S",
+                 ([(x.path, x.step) for x in ld.paths(c)], wait2), ([("train-T", "land")], ld.FAST_S))
+
+
+def case_150_a_lane_record_the_reader_cannot_read_is_said_and_read_as_a_path_in_flight(expect):
+    """Silent-failure lens: a survey row with no name (a record the reader cannot read) neither ends the driver nor slows
+    it to IDLE_S; it is said, and the next cycle comes within FAST_S."""
+    c = _cdir()
+    d = land_lane.lane_dir(c)
+    d.mkdir(parents=True, exist_ok=True)
+    coord.write_json(d / land_lane.SURVEY, {"at": "2026-12-01T10:00:00+00:00", "rows": [{"state": "READY", "tip": "a"}]})
+    said: list[str] = []
+    wait = ld.cycle(c, Path("repo"), [], "t0", _sup(c), said.append, Runner(c))
+    expect.equal("an unreadable record: the fast wait", wait, ld.FAST_S)
+    expect("it is said with its cause", any("could not be read (KeyError" in s for s in said), said)
 
 
 if __name__ == "__main__":
