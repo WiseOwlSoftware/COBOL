@@ -27,7 +27,7 @@ leads, the records and the ledger.
    `land_lane.py tick` ONCE (step 3's tick, taking the survey the review lane reads). Then run `python
    scripts/orchestrator/review_lane.py tick` ONCE (the same deterministic lane: it starts exactly what a supervisor tick
    would; on a survey older than `land_lane.SURVEY_MAX_AGE_MIN` it starts nothing and says so) and read `status` again. A CLEAN stamp makes the row WAITING TO LAND for step
-   3; a FINDINGS stamp makes it a DECISION row whose finisher the next wave plans (plan_wave.py). Never fix a finding
+   3; a FINDINGS stamp makes it a DECISION row whose finisher the review lane starts at once (review_lane.py, kb/Work PB6578), or the next wave plans (plan_wave.py) for the capped round. Never fix a finding
    here. By hold: reviewers that ended with no verdict at one head (STALLED at the ceiling, killed, a stalled model),
    or a findings file torn other than by a cut-off append: dispatch ONE read-only `cobol-reviewer` yourself (Agent
    tool, model opus) whose prompt gives the branch, its worktree, its tip, its report, the findings file (the
@@ -36,7 +36,10 @@ leads, the records and the ledger.
    replaced by one `-`; a torn one is mended first, by the remedy the hold names), the reviewer's own scratch directory (the findings file's name without `.jsonl`, `<coord>/scratch/review-<branch>/`: it creates it and keeps every probe and log it writes outside the worktree there, never in the session scratchpad, MANDATORY-PRACTICES P16), the reviewer label `enqueue-review-<branch>-r1`, the round, both stop files, and says: follow "The branch
    form" of `.claude/skills/review/SKILL.md`; a conflict finisher that ended with the head unchanged: read its report
    (`review_lane.py status` names its log), and either re-arm the branch (step 3, a stop resolved with no commit) or
-   send a finisher (step 4). Then `python scripts/orchestrator/review_lane.py collect <branch> ...` (until you collect, the
+   send a finisher (step 4); review FINDINGS finishers that ended twice with the head unchanged (the HOLD line says
+   "handed back"): dispatch nothing, since the next wave's planner plans that branch's finisher with the findings file the
+   HOLD line names (`prune_worktrees.findings_handed_back`, kb/Work PB6578); read the two finishers' reports (`status` names their logs)
+   and file what blocked them. Then `python scripts/orchestrator/review_lane.py collect <branch> ...` (until you collect, the
    lane starts no review of a held branch, so your reviewer is the only one of its round, even in the lane's own file once
    the operator has mended it, kb/Work PB4049). A branch whose
    lane attempt stopped `UNREVIEWED` (exit 11) reads STOPPED, not WAITING FOR REVIEW, so the lane does not review it:
