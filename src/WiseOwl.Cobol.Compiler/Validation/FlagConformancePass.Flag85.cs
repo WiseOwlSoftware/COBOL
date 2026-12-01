@@ -68,10 +68,12 @@ internal sealed partial class FlagConformancePass
     }
 
     /// <summary>§2002:7.2.11.3 GR4 e: "a function that allows multiple arithmetic expressions as arguments" — an
-    /// intrinsic function whose catalog row admits more than one argument and types its first two as numeric/integer
-    /// (§2023:15.3 kinds <c>n</c>, <c>i</c>, or the category-polymorphic <c>p</c> of the MAX/MIN family).</summary>
+    /// intrinsic function whose catalog row admits more than one argument and whose argument schema makes its first two
+    /// arithmetic operands (<see cref="IntrinsicArgumentRules.FlagsAsArithmetic"/>: numeric, integer, or the
+    /// category-polymorphic MAX/MIN family).</summary>
     private static bool AllowsMultipleArithmeticArguments(CobolParserCore.FunctionCallContext call) =>
-        IntrinsicOf(call) is { MaxArgs: >= 2 } sig && IsArithmeticKind(sig.ArgKind(0)) && IsArithmeticKind(sig.ArgKind(1));
+        IntrinsicOf(call) is { MaxArgs: >= 2 } sig
+        && IntrinsicArgumentRules.FlagsAsArithmetic(sig, 0) && IntrinsicArgumentRules.FlagsAsArithmetic(sig, 1);
 
     /// <summary>The catalog row of the intrinsic function a call names (the <c>FUNCTION</c> form, the reserved-word
     /// forms LENGTH / SIGN / SUM and RANDOM), or null for a user-defined function.</summary>
@@ -80,10 +82,6 @@ internal sealed partial class FlagConformancePass
         string? name = call.functionName()?.GetText() ?? call.reservedIntrinsicArgFn()?.GetText() ?? call.RANDOM()?.GetText();
         return name is not null && IntrinsicCatalog.TryGet(name, out var sig) ? sig : null;
     }
-
-    /// <summary>§2023:15.3 argument kinds that are arithmetic expressions: numeric, integer, and the MAX/MIN family's
-    /// category-polymorphic kind.</summary>
-    private static bool IsArithmeticKind(char kind) => kind is 'n' or 'i' or 'p';
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a
@@ -309,7 +307,7 @@ internal sealed partial class FlagConformancePass
     //     operator. For example, IF (A = 1)"; §2002:8.8.4.1.1.3 "the comparison proceeds by the rules of native arithmetic" when
     //     an operand is a native item) or is an argument of a function;
     //   - a numeric or integer function outside them (VisitFunctionCall → FlagNativeArithmeticFunction), asked over the
-    //     arguments the catalog types as arithmetic expressions (§2023:15.3 kinds n, i, p).
+    //     arguments the function's argument schema makes arithmetic operands (IntrinsicArgumentRules.FlagsAsArithmetic).
     // A sole operand written as a subscript or reference-modification position selects an occurrence or a character and
     // performs no arithmetic, so it is no operation. The outermost operation asks for all of its nested operands.
 
@@ -367,14 +365,14 @@ internal sealed partial class FlagConformancePass
 
     /// <summary>Whether a <c>functionArgument</c> (the grammar's one operand rule for function arguments, subscripts and
     /// reference-modification positions) is an operand of arithmetic. An argument of an intrinsic function is one when the
-    /// catalog types its position as an arithmetic expression (a user-defined function's, never typed by the catalog, is
+    /// function's argument schema makes its WRITTEN position an arithmetic operand (a user-defined function's, never typed by the catalog, is
     /// assumed one: "has the potential", §2002:7.2.12.3 GR2); a subscript or reference-modification position is one only
     /// when it carries an operator.</summary>
     private static bool IsArithmeticOperand(CobolParserCore.FunctionArgumentContext arg)
     {
         (CobolParserCore.FunctionCallContext? call, int position) = ArgumentPosition(arg);
         if (call is null) return HasOperator(arg);
-        return IntrinsicOf(call) is not { } sig || IsArithmeticKind(sig.ArgKind(position));
+        return IntrinsicOf(call) is not { } sig || IntrinsicArgumentRules.FlagsAsArithmetic(sig, position);
     }
 
     /// <summary>The function call a <c>functionArgument</c> is the Nth argument of — through its argument list, or through
