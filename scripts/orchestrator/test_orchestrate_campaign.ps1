@@ -220,6 +220,41 @@ $r = Run-Orch 'campstarved' 'good' (@('-DryRun', '-Cluster', 'CAMP') + $camp) {
         (@{ unit = 'enqueue'; started_at = $t.AddHours(-6).ToString('o'); campaigns = @{ CAMP = 'ready' } } | ConvertTo-Json -Compress),
         (@{ unit = 'wave'; started_at = $t.AddHours(-5).ToString('o'); campaigns = @{ CAMP = 'ready' } } | ConvertTo-Json -Compress)) }
 Check 'a starved campaign is announced' ($r.out -match 'campaign CAMP ready for 9\.\d h \(2 wave-type unit\(s\)\), last campaign wave at \d{4}-\d\d-\d\d \d\d:\d\d') $true
+# 8f. THE CAMPAIGN-ONLY STEER (steer.ps1 -CampaignOnly, kb/Work PB6570): an owner priority freezes the fix lane. While
+# <coord>/campaign-only.json exists no fix-lane wave runs between campaign waves, a campaign with no ready note idles, a
+# loop with no campaign lane idles too, and resume, enqueue and an owner question still outrank it. A malformed steer
+# fails loudly; ending it restores the alternation. The steer is written and ended through steer.ps1 itself.
+$Steer = Join-Path $Here 'steer.ps1'
+$co = Join-Path $Root 'nextunit-only'
+New-Item -ItemType Directory -Force -Path $co | Out-Null
+& $fresh $co
+& pwsh -NoProfile -File $Steer -CampaignOnly 'the owner: suite 85 Stage 2 first' -CoordDir $co | Out-Null
+Check 'steer.ps1 -CampaignOnly writes the steer with its reason' ((Get-Content (Join-Path $co 'campaign-only.json') -Raw | ConvertFrom-Json).reason) 'the owner: suite 85 Stage 2 first'
+Set-Content -Path (Join-Path $co 'units.jsonl') -Encoding utf8 -Value '{"unit":"campaign","cluster":"CAMP"}'
+$o1 = Next-Unit $co @('--cluster', 'CAMP', '--work', $fxWork) | ConvertFrom-Json
+Check 'campaign only: after a campaign wave, the campaign again (no fix-lane wave)' "$($o1.unit) $($o1.campaign) $($o1.cluster)" 'campaign run CAMP'
+$o2 = Next-Unit $co @('--cluster', 'HELD', '--work', $fxWork) | ConvertFrom-Json
+Check 'campaign only: no ready note idles, naming the steer' "$($o2.unit) $($o2.campaign) $($o2.reason -match 'campaign only \(the owner: suite 85 Stage 2 first\)')" 'idle waiting True'
+$o3 = Next-Unit $co @('--cluster', 'DONE', '--work', $fxWork) | ConvertFrom-Json
+Check 'campaign only: a landed cluster idles (never the fix lane)' "$($o3.unit) $($o3.campaign)" 'idle landed'
+$o4 = Next-Unit $co @() | ConvertFrom-Json
+Check 'campaign only with no campaign lane: idle, saying how to end it' "$($o4.unit) $($o4.reason -match 'steer.ps1 -EndCampaignOnly')" 'idle True'
+$or = Set-Handoff $co 'resume' @{ next_unit = 'resume'; next_unit_reason = 'finish the gates' }
+Check 'campaign only: a handoff naming resume still outranks it' ((Next-Unit $co @('--handoff', $or, '--cluster', 'HELD', '--work', $fxWork)) | ConvertFrom-Json).unit 'resume'
+$oq = Set-Handoff $co 'owner' @{ outcome = 'owner-question'; next_unit = 'wave'; owner_question = @{ question = 'A or B?'; context = 'fixture' } }
+Check 'campaign only: an owner question still outranks it' ((Next-Unit $co @('--handoff', $oq, '--cluster', 'HELD', '--work', $fxWork)) | ConvertFrom-Json).unit 'owner-question'
+Check 'steer.ps1 -Show names the campaign-only steer' ((& pwsh -NoProfile -File $Steer -Show -CoordDir $co) -join ' ' -match 'campaign only: \{') $true
+$r = Run-Orch 'camponly' 'good' (@('-DryRun', '-Cluster', 'HELD') + $camp) { param($c) & $fresh $c
+    & pwsh -NoProfile -File $Steer -CampaignOnly 'the owner: suite 85 Stage 2 first' -CoordDir $c | Out-Null }
+Check 'campaign only, supervisor: no ready note idles and starts no unit' "$($r.out -match 'idle: .*campaign only \(the owner: suite 85 Stage 2 first\).*choosing again in 600 s') $($r.runs)" 'True 0'
+Check 'stop.ps1 -Status says the fix lane is frozen' ((& pwsh -NoProfile -File (Join-Path $Here 'stop.ps1') -Status -RepoDir $FxRepo -CoordDir $co) -join ' ' -match 'campaign only: ON since \S+ \(the owner: suite 85 Stage 2 first\); the fix lane is frozen') $true
+Set-Content -Path (Join-Path $co 'campaign-only.json') -Encoding utf8 -Value '[1]'
+& python $NextUnit --repo $fxRepo --coord $co 2>$null | Out-Null
+Check 'a malformed campaign-only steer fails loudly' ($LASTEXITCODE -ne 0) $true
+& pwsh -NoProfile -File $Steer -EndCampaignOnly -CoordDir $co | Out-Null
+Check 'steer.ps1 -EndCampaignOnly removes it' (Test-Path (Join-Path $co 'campaign-only.json')) $false
+Check 'ended: after a campaign wave, the fix-lane wave again' ((Next-Unit $co @('--cluster', 'CAMP', '--work', $fxWork)) | ConvertFrom-Json).unit 'wave'
+
 $r = Run-Orch 'wavedefault' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0')
 $inv = Get-Content (Join-Path $r.coord 'fake-invocations.txt') -Raw
 Check 'the fix lane''s wave prompt is unchanged (no --cluster, no placeholder)' (($inv -match 'STOP-loop''` plans the wave') -and ($inv -notmatch '--cluster') -and ($inv -notmatch 'CLUSTER_ARG')) $true
