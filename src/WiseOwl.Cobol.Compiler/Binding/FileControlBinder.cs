@@ -610,7 +610,7 @@ public sealed partial class FileControlBinder
     /// legal WRITE), and <c>FOR NATIONAL IS alphabet-name-2</c> was stored and never read, silently.</para>
     /// <para>An ALPHANUMERIC alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
     /// owner decision Q3 (determination L8), a LOCALE sequence. A NATIONAL alphabet that is the native national
-    /// sequence (NATIVE, UCS-4 — <see cref="NationalAlphabetDef.IsIdentity"/>) resolves to native, which is exactly
+    /// sequence (NATIVE, UCS-4 — <see cref="AlphabetDef.IsIdentity"/>) resolves to native, which is exactly
     /// GR3. One defined by literals or LOCALE is Annex A.3 item 41's processor-dependent capability, which this
     /// implementation does not provide: it is DECLINED by name (COBOL1584), and refused rather than accepted
     /// inert because an inert compile would order the key — and judge its uniqueness — by a different sequence
@@ -630,7 +630,7 @@ public sealed partial class FileControlBinder
         if (alphabet is null) return null;                                                       // GR5 / GR4
 
         if (!national)
-            return alphabet.Alphanumeric is { IsIdentity: false } def ? def : null;   // used at capture
+            return alphabet.Alphanumeric?.NonIdentity;   // used at capture
         using var _ = Edition.At(where);
         if (alphabet.National is { HasCollatingSequence: true, IsIdentity: false } nd)
             Edition.Declined(DiagnosticCatalog.FileCollatingNationalUnsupported, $"file '{file.CobolName}': national "

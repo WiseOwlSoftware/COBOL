@@ -272,7 +272,7 @@ def case_04_no_product_variable_of_the_shell_reaches_a_test_host(expect):
     case, stands for a run under an environment its key does not name; the gate's own channels are added after."""
     import os
     from gate_host import host_env, product_clear_env
-    planted = {"WISEOWL_COBOL_SORT_MEMORY": "1", "COBOL_COLLATION_DIR": "x", "WiseOwl_Cobol_Clock": "2026"}
+    planted = {"WISEOWL_COBOL_SORT_MEMORY": "1", "WISEOWL_COBOL_COLLATION_DIR": "x", "WiseOwl_Cobol_Clock": "2026"}
     saved = {k: os.environ.get(k) for k in planted}
     os.environ.update(planted)
     try:

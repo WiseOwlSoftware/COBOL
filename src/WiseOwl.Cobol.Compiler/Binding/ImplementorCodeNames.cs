@@ -50,7 +50,7 @@ public sealed record ImplementorCodeName(string Name, bool National, int Ordinal
 /// if any.</i>" Adding the next supported code-name is A ROW HERE and nothing else: the binder looks the word up
 /// (<c>SpecialNamesBinder.AlphabetCodeName</c>), the coded-character-set reference sites read the row's ordinal count and
 /// correspondence through <see cref="CodedCharacterSet"/>, the collating-sequence reference sites read its
-/// <see cref="ImplementorCodeName.Table"/> through <see cref="AlphabetDef"/>/<see cref="NationalAlphabetDef"/>,
+/// <see cref="ImplementorCodeName.Table"/> through <see cref="AlphabetDef"/>/<see cref="AlphabetDef"/>,
 /// and the CODE-SET clause reads its <see cref="ImplementorCodeName.MediumCorrespondence"/>. There is no second
 /// place, and no <c>if (word == "EBCDIC")</c> anywhere (kb/Work PB793; CLAUDE.md rule 5).
 /// <para><b>The set — owner decision, kb/Work PB793 (2026-09-06):</b> <c>ASCII</c> and <c>EBCDIC</c> as
