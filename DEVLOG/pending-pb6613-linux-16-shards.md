@@ -4,5 +4,5 @@ kb/Work PB6613. After PB6592, merge groups 46646002841 and 46694281132 took 13.4
 The shards' trx show a `BothRunnersVerdictDriftTests_P*` partition at 195 s in a shard running two of them and 375-383 s in
 shards running three, so the partitions are not a fixed floor (the earlier "64 partitions" plan would not help): the shard's
 processors are shared. Linux goes from 12 to 16 shards, two partitions each; the committed weights deal 16 within 1.10x.
-DESIGN-test-build-ci.md §1.4, §3.11.1 and §3.17.6 updated with the measurement and the job budget (about 56 of 60 for two full
+DESIGN-test-build-ci.md sections 1.4, 3.11.1 and 3.17.6 updated with the measurement and the job budget (about 56 of 60 for two full
 groups).
