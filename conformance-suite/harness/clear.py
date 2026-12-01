@@ -105,9 +105,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.report:
         args.report.mkdir(parents=True, exist_ok=True)
         rel = lambda p: p.relative_to(root).as_posix()  # noqa: E731
-        (args.report / "cleared.txt").write_text("\n".join(rel(p) for p in cleared), encoding="utf-8")
+        (args.report / "cleared.txt").write_text("\n".join(rel(p) for p in cleared), encoding="utf-8", newline="\n")
         (args.report / "refused.txt").write_text(
-            "\n".join(f"{rel(p)}\t{why}" for p, why in reasons.items()), encoding="utf-8")
+            "\n".join(f"{rel(p)}\t{why}" for p, why in reasons.items()), encoding="utf-8", newline="\n")
     return 0
 
 
