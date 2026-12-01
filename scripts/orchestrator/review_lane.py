@@ -1138,7 +1138,7 @@ def self_test() -> int:
         end(c14, r14, 0, end_head="b2b2b2b")
         f14.live.clear()
         f14.rows[0].update(state="WAITING FOR REVIEW", tip="b2b2b2b", findings_file=None)
-        os.utime(f14.rows[0]["report"], None) if os.path.exists(f14.rows[0]["report"]) else pathlib.Path(f14.rows[0]["report"]).write_text("", encoding="utf-8")
+        os.utime(f14.rows[0]["report"], None) if os.path.exists(f14.rows[0]["report"]) else pathlib.Path(f14.rows[0]["report"]).write_text("", encoding="utf-8", newline="\n")
         survey(c14, f14.rows)
         expect("the finisher's new head is reviewed again at once, round 1 of the lane's own file (its report is minutes old)",
                f14.tick() == [(REVIEW, "F1")], str(f14.said))
