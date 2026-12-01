@@ -71,12 +71,10 @@ public sealed class IntrinsicRealArgDriftTests
         [.. Regex.Matches(RealArgsSource(), @"public static (?:double|long|Int128) (?<m>\w+)\(")
             .Select(m => m.Groups["m"].Value)];
 
-    /// <summary>The functions of catalog rows declaring a general NUMERIC ('n') argument.</summary>
+    /// <summary>The functions whose argument schema declares a NUMERIC or INTEGER position.</summary>
     /// <remarks>
-    /// ⚠ This reads the catalog's <c>ArgKinds</c> hint column, which PB1 established is UNAUDITED — and that is
-    /// acceptable HERE for a reason worth stating, because it would not be acceptable in the compiler. This use
-    /// only SCOPES A TEST: a wrong hint leaves a gap in what is asserted, or asserts one body too many. PB1's use
-    /// would have REJECTED SOURCE, where a wrong hint turns legal COBOL away. Same column, opposite blast radius.
+    /// The positions are read from the function's ONE argument schema (<c>IntrinsicArgumentRules.Verified</c>; kb/Work
+    /// PB6475 deleted the catalog's unaudited <c>ArgKinds</c> hint column this scope used to read).
     /// <para>
     /// ⛔ <b>'i' IS INCLUDED, AND ITS EXEMPTION WAS THE BUG (fix-queue PB21).</b> This used to scope on <c>'n'</c>
     /// alone, reasoning that "an integer-argument function ('i' — DATE-OF-INTEGER, FACTORIAL) … cannot receive a
@@ -118,38 +116,36 @@ public sealed class IntrinsicRealArgDriftTests
     /// <summary>Does a float reach this function only through §2023:15.3 type-6 positions — every operand position up to
     /// its maximum argument count (or <see cref="IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition"/>
     /// for an unbounded one) typed integer by its verified schema?</summary>
-    private static bool EveryPositionIsType6(string name, string max)
+    private static bool EveryPositionIsType6(string name, int max)
     {
-        int positions = int.TryParse(max, out int m)
-            ? Math.Min(m, IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition)
-            : IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition;
+        int positions = Math.Min(max, IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition);
         return Enumerable.Range(0, positions).All(p => IntrinsicArgumentRules.IsIntegerPosition(name, p));
     }
 
     /// <summary>The catalog rows that can receive a float at a numeric position: (function, max argument count).</summary>
-    private static List<(string Name, string Max)> NumericArgumentRows()
+    private static List<(string Name, int Max)> NumericArgumentRows()
     {
-        string catalog = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var rx = new Regex("Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,"
-                           + "\\s*[-\\w]+,\\s*(?<max>[-\\w]+),\\s*\"(?<k>[a-z ]*)\",\\s*IntrinsicBind\\.(?<bind>\\w+)");
-        return [.. rx.Matches(catalog)
-            // A zero-argument function can never receive a float — SECONDS-PAST-MIDNIGHT is 0/0 and its empty
-            // ArgKinds would otherwise read as "numeric" through the empty-means-'n' default.
-            .Where(m => m.Groups["max"].Value != "0")
-            // 'n' AND 'i' — both resolve to Admissible == [CobolClass.Numeric], which admits a float item.
-            .Where(m => m.Groups["k"].Value.Contains('n') || m.Groups["k"].Value.Contains('i')
-                     || m.Groups["k"].Value.Length == 0)
+        var rows = new List<(string Name, int Max)>();
+        foreach (var (key, schema) in IntrinsicArgumentRules.Verified)
+        {
+            Assert.True(IntrinsicCatalog.TryGet(key.Word, out var sig), $"Verified names '{key.Word}', which the catalog does not");
+            // A zero-argument function can never receive a float (SECONDS-PAST-MIDNIGHT is 0/0).
+            if (sig.MaxArgs == 0) continue;
+            // NUMERIC AND INTEGER — both resolve to Admissible == [CobolClass.Numeric], which admits a float item.
+            ArgRule[] declared = schema.Tail is { } tail ? [.. schema.Positions, tail] : schema.Positions;
+            if (!declared.Any(r => r.Class is ArgClass.Numeric or ArgClass.Integer)) continue;
             // …and the float LANE has to be reachable for the row at all: a function with a non-numeric §2023:15.3
             // argument position renders on its own arm whatever its operands are (PB635), so it owes no …Real
             // body. This is the SAME predicate the renderer dispatches on, so the two cannot disagree about who
             // is in the set — which is precisely how FIND-STRING slipped through a hand-written `EndsWith
             // ("String")` filter that stood here with no reason attached.
-            .Where(m => IntrinsicArgumentRules.ArgumentRunIsAllNumeric(m.Groups["n"].Value,
-                        IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition))
-            // A row the binder always folds (the ALGEBRAIC family) never reaches the renderer; LENGTH and BYTE-LENGTH fold too,
-            // but a run-time length does reach it.
-            .Where(m => m.Groups["bind"].Value == nameof(IntrinsicBind.Runtime) || m.Groups["n"].Value is "LENGTH" or "BYTE-LENGTH")
-            .Select(m => (m.Groups["n"].Value, m.Groups["max"].Value))];
+            if (!IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Name, IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition)) continue;
+            // A row the binder always folds never reaches the renderer.
+            if (sig.Bind != IntrinsicBind.Runtime) continue;
+            rows.Add((sig.Name, sig.MaxArgs));
+        }
+        Assert.True(rows.Count >= 20, $"only {rows.Count} numeric-argument rows found — this guard has gone blind");
+        return rows;
     }
 
     /// <summary>
