@@ -109,7 +109,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (at.EndsARunBeforeTheNextSentence && ClosedFormatResidue(recognizer, at, predictionFailedAt: false) is { Format: var runFormat }
             && ResidueRefusal(recognizer, at, runFormat) is { Subject: { } opening } refusal && NoteRunRefused(opening))
         {
-            recognizer.NotifyErrorListeners(opening, BuildMessage(opening, ErrorKind.UnwantedToken, [refusal]), e);
+            Notify(recognizer, opening, BuildMessage(opening, ErrorKind.UnwantedToken, [refusal]), e);
         }
         var hints = GuessCobolIntent(recognizer, at);
         if (!HasStructuralHint(hints) && at.Carried is { } carried)
@@ -163,8 +163,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // A refusal about an earlier token stands at that token (DiagnosticHint.Subject, kb/Work PB4301).
         var subject = violation is null ? hints.OrderBy(h => h.Priority).FirstOrDefault().Subject : null;
         if (!repeatedProcedureWord && (subject is null || NoteRunRefused(subject)))
-            recognizer.NotifyErrorListeners(subject ?? named,
-                violation is not null ? $"[{EditionCodes.ReservedWord}] {violation}"
+            Notify(recognizer, subject ?? named,
+                violation is not null ? new ParseError(EditionCodes.ReservedWord, violation)
                     // ⛔ ONE FAULT, ONE WORDING (kb/Work PB4818): which decision met the word after a dangling level-number is the
                     // grammar's shape (a data entry's optional name, a section's entry loop) and tells the user nothing.
                     : BuildMessage(subject ?? at.Token, at.EntrySlotYields ? ErrorKind.InputMismatch : kind, hints), e);
@@ -1397,7 +1397,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
 
     private enum ErrorKind { NoViableAlternative, InputMismatch, MissingToken, UnwantedToken }
 
-    private static string BuildMessage(IToken token, ErrorKind kind, List<DiagnosticHint> hints)
+    /// <summary>Report <paramref name="error"/> at <paramref name="token"/> through the parser's one typed report
+    /// (<see cref="CobolParserCoreBase.NotifyParseError"/>, kb/Work PB6461).</summary>
+    private static void Notify(Parser recognizer, IToken token, ParseError error, RecognitionException? e)
+        => ((CobolParserCoreBase)recognizer).NotifyParseError(token, error, e);
+
+    /// <summary>The report of a fault at <paramref name="token"/>: the generic sentence of its <paramref name="kind"/>, and
+    /// the first two hints of distinct codes in priority order after it, filed under the first one's code; with no hint,
+    /// the generic COBOL0001 sentence alone.</summary>
+    private static ParseError BuildMessage(IToken token, ErrorKind kind, List<DiagnosticHint> hints)
     {
         // ⛔ The word the SOURCE wrote: a >>COBOL-WORDS synonym of a word the lexer has a token for carries its original's
         // Text (CobolWordsRewriter.Plan.Apply, ISO §2023:7.3.10.4 GR2, GR4), and a sentence naming SECTION where the source
@@ -1413,7 +1421,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         };
 
         if (hints.Count == 0)
-            return baseMsg;
+            return new ParseError(Diagnostics.DiagnosticDescriptors.COBOL0001.Code, baseMsg);
 
         // Deduplicate by code prefix (first 8 chars), sort by priority, cap at 2
         var seen = new HashSet<string>();
@@ -1427,7 +1435,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
 
         string code = filtered[0].Code;
         string hintText = string.Join(" ", filtered.Select(h => h.Message));
-        return $"[{code}] {baseMsg}. {hintText}";
+        return new ParseError(code, $"{baseMsg}. {hintText}");
     }
 
     // ── COBOL-specific heuristics ──
