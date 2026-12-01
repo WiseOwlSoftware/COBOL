@@ -271,7 +271,7 @@ public abstract class StorageFormNistEquivalenceTestsBase<TSlot>
         TestPartitioning.SliceRows<TSlot>(AllNistPrograms(), Partitions);
 
     [Fact]
-    public void NistCorpus_StorageFormEqualsLegacy()
+    public void NistCorpus_StorageFormAgreesWithCarrier()
     {
         var slice = NistPrograms().Select(r => (string)r[0]).ToList();
         int total = AllNistPrograms().Count();
