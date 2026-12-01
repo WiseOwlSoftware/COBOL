@@ -14,9 +14,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// refused outright (the former COBOL1531 stage) for the same reason.</para></summary>
 /// <param name="Name">The index-name as declared (compared case-insensitively, §2023:8.1.3.2 GR3a).</param>
 /// <param name="Table">The OCCURS entry whose INDEXED BY phrase declares it — the first qualifier SR6 admits.</param>
-/// <param name="Cell">The C# <c>long</c> member holding the occurrence number (DESIGN §3.5).</param>
+/// <param name="Cell">The C# <see cref="CellType"/> member holding the occurrence number (DESIGN §3.5).</param>
 public sealed record IndexDeclaration(string Name, DataItem Table, string Cell)
 {
+    /// <summary>The .NET type of every index-name's <see cref="Cell"/>: the ONE spelling the record struct's field, a method's
+    /// per-activation local and the listing's symbol table read (kb/Work PB3255).</summary>
+    public const string CellType = "long";
+
     /// <summary>Every INDEX-NAME declaration under <paramref name="root"/> (its subtree's <c>INDEXED BY</c> declarations, each
     /// with its own cell — kb/Work PB919). The ONE subtree walk every cell router, bridge and emitter reads; a model query, so
     /// a backend asks it without the binder (kb/Work PB2361).</summary>

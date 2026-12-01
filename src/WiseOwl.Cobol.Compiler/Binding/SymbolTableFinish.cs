@@ -166,7 +166,7 @@ internal static class SymbolTableFinish
             var ix = index;
             DeclareEntered(into, entries, ix, NameClass.Index, ix.Name, at,
                 ids => new IndexAttributes(ids(ix.Table) ?? 0, type ? null : ix.Cell,
-                    type ? null : Passes.StorageFormPass.StorageElementType(IndexCellForm), type), required: true);
+                    type ? null : IndexDeclaration.CellType, type), required: true);
         }
         foreach (var child in item.Children) DeclareTree(into, entries, child, implicitly);
         // §2023:13.18.38.3 SR30: data-name-3 of CAPACITY IN "shall be treated as though implicitly defined at the same level as the
@@ -206,9 +206,6 @@ internal static class SymbolTableFinish
     /// declaration's, whose own entries are listed where they are written. A copy's condition-names and index-names stand on the
     /// same line (<see cref="DeclareTree"/>).</summary>
     private static SymbolPosition WrittenAt(DataItem item) => PositionOf(item.ReferenceSite.DeclaredAt);
-
-    /// <summary>An index-name's cell: the storage form every index-name has (a USAGE INDEX cell).</summary>
-    private static readonly StorageForm IndexCellForm = new StorageForm.IndexCell(8);
 
     private static SymbolPosition PositionOf(WiseOwl.Cobol.Editions.DiagnosticCursor at) => new(at.Line, at.Column);
 
