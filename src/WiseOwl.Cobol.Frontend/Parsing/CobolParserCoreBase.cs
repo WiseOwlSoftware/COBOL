@@ -1579,7 +1579,7 @@ public abstract class CobolParserCoreBase : Parser
     protected bool nextEntryOpensHere()
         => AreaAOpenings.Count != 0 && TokenStream.LT(1) is { } token && OpensTheNextEntry(token, atLookahead: true);
 
-    /// <summary>The same fact for the error recovery (<c>CobolErrorStrategy.OffendingPosition.OpensTheNextEntry</c>): does
+    /// <summary>The same fact for the error recovery (<c>OffendingPosition.OpensTheNextEntry</c>): does
     /// <paramref name="token"/>, where the parse stands now, begin the next entry or procedure header
     /// (<see cref="nextEntryOpensHere"/>)? The follower is the next token on the default channel.</summary>
     internal bool OpensTheNextEntry(IToken token)
