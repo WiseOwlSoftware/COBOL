@@ -144,12 +144,15 @@ commits are ancestors of main and MERGED decides; the rest stays for the branche
            Also LANDED when its own merge would change main but its work reached main as OTHER commits (carried(), kb/Work
            PB2708): a commit of the retired train applier on origin/main brought in exactly its head (a lander that edits a cluster in
            the train changes the merge), or every one of its commits is patch-equivalent to one on main (`git cherry`, a
-           finisher's cherry-pick) and it declares no name main lacks. The row's evidence says which.
+           finisher's cherry-pick) and it declares no name main lacks. The row's evidence says which. carried() is
+           asked even when an added file is absent from main: a carried commit's file reached main once, and main moved
+           it since (the landing's stamp renames every DEVLOG/pending-<slug>.md, kb/Work PB3318).
   CHECK    every added file exists, but merging it would still change main: an unlanded fix to existing files, a
            train's re-resolved landing, a rename or a deliberate redesign (the PB1683 derived test filter was replaced
            on 2026-09-28) all look alike. The C# names it declared that main lacks are listed as evidence: read them,
            and the branch's kb/Work notes, before removing.
-  UNLANDED an added file is absent from origin/main: preserved work that never landed (PB1210's golden, found this way).
+  UNLANDED an added file is absent from origin/main and the branch is not carried: preserved work that never landed
+           (PB1210's golden, found this way).
            Never removed.
 
 --apply unlocks and removes the worktree, then deletes the branch, of exactly the LANDED rows: never an IN FLIGHT branch,
@@ -487,7 +490,11 @@ def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path 
                 declared.add(m.group(1))
     lost = sorted(n for n in declared if n not in names)
     if absent:
-        return 'UNLANDED', absent, lost, ''
+        # A file only a carried commit added reached main once; absent now, main moved or deleted it after the landing,
+        # as `devlog.py stamp` renames every DEVLOG/pending-<slug>.md. carried() is asked first, or such a branch could
+        # never read LANDED (kb/Work PB3318: worktree-wf_31376f43-8da-8, PB3255, landed by #2263 and read UNLANDED).
+        how = carried(branch, lost, graph, repo, coord_dir)
+        return ('LANDED', absent, lost, how) if how else ('UNLANDED', absent, lost, '')
     if merges_to_main_unchanged(branch, graph, repo):
         return 'LANDED', absent, lost, ''
     how = carried(branch, lost, graph, repo, coord_dir)
@@ -2013,6 +2020,12 @@ def self_test() -> int:
                            ('tools-only', 'tools/Extra/New.cs', 'ToolsOnly')):
             scratch.git('switch', '-q', '-c', b, 'main')
             commit(f, f'class {name} {{}}\n', b)
+        # kb/Work PB3318: `picked-stamped` adds a file and its pending DEVLOG entry; main cherry-picks it and the
+        # landing's stamp renames the entry, so the entry is absent from main and the branch is still LANDED
+        scratch.git('switch', '-q', '-c', 'picked-stamped', 'main')
+        scratch.write({'src/S2.cs': 'class SierraStamped {}\n', 'DEVLOG/pending-sierra.md': '## Sierra\n\nWhy.\n'})
+        scratch.git('add', 'src/S2.cs', 'DEVLOG/pending-sierra.md')
+        scratch.git('commit', '-q', '-m', 'picked-stamped')
         scratch.git('switch', '-q', '-c', 'add-del', 'main')
         commit('src/A.cs', 'class Alpha {}\nclass TransientName {}\n', 'a WIP name')
         commit('src/A.cs', 'class Alpha { int Kept() => 2; }\n', 'the WIP name deleted, a body fix kept')
@@ -2037,6 +2050,9 @@ def self_test() -> int:
                            ('picked-lost', 'src/Q.cs', 'class QuebecRenamed {}\n')):
             scratch.git('cherry-pick', b)
             commit(f, text, f'main edits the file {b} added')
+        scratch.git('cherry-pick', 'picked-stamped')
+        scratch.git('mv', 'DEVLOG/pending-sierra.md', 'DEVLOG/0001-sierra.md')
+        scratch.git('commit', '-q', '-m', 'DEVLOG 1: stamp the entry')
         scratch.git('switch', '-q', 'carried-moved')
         commit('src/M.cs', 'class MikeMoved { int AfterTheTrain; }\n', 'a commit after the head the train took')
         # a pushed branch that lands is deleted on origin too; a remote that moved on is kept
@@ -2291,7 +2307,7 @@ def self_test() -> int:
                 'stale-done': 'DECISION', 'resumed': 'DECISION',
                 'dirty-merged': 'DECISION', 'agent-live': 'IN FLIGHT', 'agent-dead': 'LANDED', 'agent-held': 'IN FLIGHT', '(detached) pin': 'DECISION',
                 'modified-only': 'DECISION', 'unreadable': 'DECISION',
-                'carried': 'LANDED', 'carried-moved': 'DECISION', 'add-del': 'DECISION', 'picked': 'LANDED',
+                'carried': 'LANDED', 'carried-moved': 'DECISION', 'add-del': 'DECISION', 'picked': 'LANDED', 'picked-stamped': 'LANDED',
                 'picked-lost': 'DECISION', 'tools-only': 'DECISION', 'unlanded-train': 'DECISION', 'ejected': 'DECISION',
                 'unreviewed': 'WAITING FOR REVIEW', 'review-findings': 'DECISION', 'reviewed-moved': 'WAITING FOR REVIEW',
                 'pred': 'IN FLIGHT', 'succ': 'WAITING TO LAND', 'fnd-pred': 'IN FLIGHT', 'fnd-fix': 'WAITING TO LAND',
@@ -2671,6 +2687,9 @@ def self_test() -> int:
               f'a branch that adds only a file under tools/ is UNLANDED work, its file named, not an unnamed CHECK (kb/Work PB3474): '
               f'{rows["tools-only"].content} {rows["tools-only"].absent}')
         check('patch-equivalent' in rows['picked'].why, f'a cherry-picked branch says so: {rows["picked"].why}')
+        check(rows['picked-stamped'].content == 'LANDED' and rows['picked-stamped'].absent == ['DEVLOG/pending-sierra.md'],
+              f'a cherry-picked branch whose pending DEVLOG entry the stamp renamed is LANDED (kb/Work PB3318): '
+              f'{rows["picked-stamped"].content} {rows["picked-stamped"].absent}')
         check(rows['picked-lost'].content == 'CHECK' and rows['picked-lost'].lost == ['QuebecLost'],
               f'a cherry-picked branch with a name main lacks stays CHECK: {rows["picked-lost"].lost}')
         # THE PULL-REQUEST STATES (kb/Work PB3023, PB3024, PB3527): ONE reader (queue_facts.read); a PR in the queue is
@@ -2854,9 +2873,9 @@ def self_test() -> int:
         check([r['report']['path'] for r in printed['rows']] == ['w1a-PB4-report.md', 'w1a-PB3-report.md']
               and printed['landing_order'] == ['b3', 'b5'],
               f'--json prints each row with its report path as a string (kb/Work PB4055): {printed["rows"][:1]}')
-        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 87 · 27 in flight · 7 waiting for review · '
+        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 88 · 27 in flight · 7 waiting for review · '
                                                       '14 waiting to land · 1 stopped · 2 enqueued · 0 not queued · '
-                                                      '0 bounced · 7 landed'),
+                                                      '0 bounced · 8 landed'),
               f'verdict line: {verdict(list(rows.values()))}')
         # the pure rule: a lock with no pid is honoured; a ledger slug matches only at a word boundary
         r0 = dataclasses.replace(rows['orphan'], lock='')
@@ -2896,7 +2915,7 @@ def self_test() -> int:
         n = apply(list(rows.values()), repo=repo, abandon=['orphan', 'split-branch', 'fresh', 'dirty-merged'],
                   work_dir=notes, say=out.append)
         left = set(scratch.git('branch', '--format=%(refname:short)').split())
-        check(n == 7, f'--apply removed {n}, want 7 (5 LANDED + orphan + the origin-only ro-landed): {out}')
+        check(n == 8, f'--apply removed {n}, want 8 (6 LANDED + orphan + the origin-only ro-landed): {out}')
         # kb/Work PB3413: a branch of origin whose work is on main is deleted on origin, with no local branch to remove;
         # an unlanded one and one origin moved on past stay, and the merge queue's are no rows at all
         on_origin = set(git('ls-remote', '--heads', 'origin', cwd=repo).stdout.replace('refs/heads/', '').split()[1::2])
@@ -2946,7 +2965,7 @@ def self_test() -> int:
             scratch.git('branch', '-q', '-D', qn)
         check(not any('gh-readonly-queue' in name for name in rows),
               f'the merge queue\'s own branches are no one\'s work and get no row: {sorted(rows)}')
-        check(not {'merged', 'landed-content', 'agent-dead', 'orphan', 'carried', 'picked'} & left, f'LANDED/abandoned branches remain: {sorted(left)}')
+        check(not {'merged', 'landed-content', 'agent-dead', 'orphan', 'carried', 'picked', 'picked-stamped'} & left, f'LANDED/abandoned branches remain: {sorted(left)}')
         check('merged-own' in left and any('LANDED, kept: merged-own touched' in l for l in out),
               f'--apply keeps a LANDED branch touched inside --min-age, and says so (kb/Work PB3609): {out}')
         check({b for b, s in want.items() if s != 'LANDED' and b != 'orphan' and not b.startswith('(')
