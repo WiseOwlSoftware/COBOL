@@ -37,11 +37,27 @@ def _cdir(supervised: bool = True) -> Path:
 SUP = os.getpid()
 
 
-def _lock(c: Path, pid: int, days: int = 0) -> None:
-    """The loop lock naming `pid`, written `days` ago (a lock older than its PID's process is a reused PID: stale)."""
-    at = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)
+def _lock(c: Path, pid: int, before_start: bool = False) -> None:
+    """The loop lock naming `pid`, dated from THIS process's real start (never the Python clock, which the runner's clock
+    proof moves): a second after it (its writer), or a day before it (`before_start`: the PID was reused, so the lock is
+    stale, `coord.lock_held`)."""
+    born = coord.process_start_time(SUP)
+    if born is None:
+        raise RuntimeError(f"the start time of this process (PID {SUP}) cannot be read; the lock fixtures need it")
+    at = born + (-dt.timedelta(days=1) if before_start else dt.timedelta(seconds=1))
     (c / coord.LOOP_LOCK).write_text(json.dumps({"pid": pid, "started_at": at.isoformat()}),
                                      encoding="utf-8", newline="\n")
+
+
+def _no_wait(limit: int = 1000):
+    """A sleep seam that returns at once and fails after `limit` waits: a driver that does not end is a RED, never a hang."""
+    calls = [0]
+
+    def nap(_s: float) -> None:
+        calls[0] += 1
+        if calls[0] > limit:
+            raise AssertionError(f"the driver did not end after {limit} waits")
+    return nap
 
 
 class Runner:
@@ -90,7 +106,7 @@ def case_040_a_stop_ends_the_driver_and_starts_no_step(expect):
     c = _cdir()
     (c / "STOP").write_text("x", encoding="utf-8", newline="\n")
     r, said = Runner(c), []
-    rc = ld.drive(c, Path("repo"), [], SUP, said.append, runner=r, sleep=lambda s: None)
+    rc = ld.drive(c, Path("repo"), [], SUP, said.append, runner=r, sleep=_no_wait())
     expect.equal("no step ran under the loop's STOP and the driver returned 0", (r.seen, rc), ([], 0))
     expect("it ended with no run record left", not (ld.driver_dir(c) / ld.RUN).exists())
 
@@ -122,14 +138,14 @@ def case_055_the_driver_ends_once_its_supervisor_is_gone_by_any_exit_or_restart(
     the lock) each end the driver, before a step and during its wait, and `ensure` starts none for a supervisor gone."""
     dead = 2 ** 22 + 3   # no process: process ids stay far below this on Windows and Linux hosts the gate runs on
     exits = {"its lock removed (every orderly exit)": lambda c: (c / coord.LOOP_LOCK).unlink(),
-             "its lock stale (a killed supervisor whose PID another process now has)": lambda c: _lock(c, SUP, days=30),
+             "its lock stale (a killed supervisor whose PID another process now has)": lambda c: _lock(c, SUP, before_start=True),
              "its lock naming the restarted successor": lambda c: _lock(c, SUP + 1)}
     for why, end in exits.items():
         c = _cdir()
         expect.equal(f"alive while the lock names it ({why})", ld.supervisor_gone(c, SUP), None)
         end(c)
         r, said = Runner(c), []
-        rc = ld.drive(c, Path("repo"), [], SUP, said.append, runner=r, sleep=lambda s: None)
+        rc = ld.drive(c, Path("repo"), [], SUP, said.append, runner=r, sleep=_no_wait())
         expect.equal(f"{why}: no step ran and the driver returned 0", (r.seen, rc), ([], 0))
         expect(f"{why}: it says it ends and why", any("the driver ends" in s and str(SUP) in s for s in said), said)
         started: list[list[str]] = []
