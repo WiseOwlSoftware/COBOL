@@ -407,7 +407,7 @@ public sealed record PicInfo(
     /// separate sign does, and BLANK WHEN ZERO blanks it with the rest of the item (§1985:VI.5.4.4 GR1). Any other profile,
     /// and a sign that is not SEPARATE (an embedded sign has no position of its own in an edited image), is returned
     /// unchanged. Applied once where the clause reaches the profile: the analysis of the entry's own clause and
-    /// <c>DataBinder.WithInheritedSign</c> for one it did not write.</summary>
+    /// <c>DescriptionInheritance.WithInheritedSign</c> for one it did not write.</summary>
     public PicInfo WithBlankWhenZeroSeparateSign(SignSpec? sign) =>
         BlankWhenZeroSigned && sign is { Separate: true } && EditMask is { } mask
             ? this with { EditMask = sign.Leading ? "+" + mask : mask + "+", Length = Length + 1 }

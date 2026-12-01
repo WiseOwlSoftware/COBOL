@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// moment it is measured, through the SAME bodies those passes run (one rule in one place): the subtree's implied
 /// PICTUREs, its TYPE / SAME AS expansions (a type declaration or SAME AS source described later is bound on demand,
 /// as a length operand is), and the usage and SIGN walks started at the operand with what its ancestors hand down
-/// (<see cref="InheritedUsageAt"/>, <see cref="InheritedSignAt"/>). The subtree is recorded, and the pipeline's walks
-/// pass over it (<see cref="UsageInheritanceWalk"/>, <see cref="InheritSignWalk"/>); the other two passes are
+/// (<see cref="DescriptionInheritance.InheritedUsageAt"/>, <see cref="DescriptionInheritance.InheritedSignAt"/>). The subtree is recorded, and the pipeline's walks
+/// pass over it (<see cref="DescriptionInheritance.UsageInheritanceWalk"/>, <see cref="DescriptionInheritance.InheritSignWalk"/>); the other two passes are
 /// idempotent. A subtree inside a record whose description is still OPEN (an entry bound ahead of the walk,
 /// kb/Work PB1941) completes the same way: its ancestors' clauses are already bound, and they are what it inherits.</para>
 /// </summary>
@@ -32,6 +32,10 @@ public sealed partial class DataBinder
 {
     /// <summary>The subtrees completed ahead of the pipeline — each the operand of a constant's length phrase.</summary>
     private readonly HashSet<DataItem> _completedAhead = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Was <paramref name="item"/> completed ahead of the pipeline (<see cref="CompleteDescriptionAhead"/>)? The inheritance
+    /// walks skip such a subtree: it was walked then, and walking it again would screen it twice.</summary>
+    internal bool CompletedAhead(DataItem item) => _completedAhead.Contains(item);
 
     /// <summary>The PICTURE profile each entry of a subtree completed ahead had before its ancestors' USAGE and SIGN
     /// reached it — what a clause copy of that entry reads (<see cref="CopyEntryDescription"/>).</summary>
@@ -89,8 +93,8 @@ public sealed partial class DataBinder
         // The walks below replace each entry's PICTURE profile with the effective one; a later TYPE or SAME AS clause
         // that names an entry of this subtree copies the profile as written (CopyEntryDescription).
         foreach (var d in DataItem.SelfAndDescendantsOf(item)) _picAsWrittenAhead.TryAdd(d, new PictureAsWritten(d.Pic, d.PicIsUsageSynthesized, d.Pending));
-        UsageInheritanceWalk(item, InheritedUsageAt(item));
-        InheritSignWalk(item, InheritedSignAt(item));
+        Inheritance.UsageInheritanceWalk(item, DescriptionInheritance.InheritedUsageAt(item));
+        Inheritance.InheritSignWalk(item, DescriptionInheritance.InheritedSignAt(item));
         _completedAhead.Add(item);
     }
 

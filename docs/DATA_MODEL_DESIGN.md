@@ -548,7 +548,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
     the count §2023:13.18.40.4 GR1 defines and §2023:15.50.4 RV2 returns) plus `NationalImage.Bytes`/`NatReadWindow`.
     `GroupImageCodec` COMPOSES it over the carrier codec (`CarrierImageOf` / `CarrierFromChars`); the two used to
     be mutually exclusive arms, sound only while the shape was staged loud and could not reach emit.
-  - the **SIGN CLAUSE an item INHERITS** reaches its `SignKind` through ONE method, `DataBinder.ApplyEffectiveSign`
+  - the **SIGN CLAUSE an item INHERITS** reaches its `SignKind` through ONE method, `DescriptionInheritance.ApplyEffectiveSign`
     — the SIGN twin of `ApplyEffectiveUsage` — because there are TWO routes by which an item acquires a clause its
     own entry did not write: §2023:13.18.52.4 GR1 group inheritance and the §2023:13.18.49.4 GR5 SAME-AS ancestor transform
     ("If an alphanumeric group item, national group item, or strongly-typed group item to which data-name-1 is

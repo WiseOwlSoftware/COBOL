@@ -777,7 +777,7 @@ internal sealed class VersionConformancePass
 
     /// <summary>The 2002-introduction USAGE / PICTURE-category of a resolved item, or null when version-invariant.
     /// Keyed on the resolved <c>(OwnUsage, Pic.Category, Pic.Usage)</c>: <see cref="DataItem.OwnUsage"/> is mandatory
-    /// because a group-header USAGE sheds <c>Pic</c> to null (<c>DataBinder.UsageInheritanceWalk</c>), leaving only the
+    /// because a group-header USAGE sheds <c>Pic</c> to null (<c>DescriptionInheritance.UsageInheritanceWalk</c>), leaving only the
     /// own keyword; the <c>Pic.Usage</c> member (never <c>IsFloat</c>/<c>ClrType</c>) carries the identity for the
     /// picture-less usages — <c>FloatLong</c>/<c>FloatExtended</c> share a <c>double</c> ClrType with COMP-2.</summary>
     private static string? UsageConstructId(DataItem item)

@@ -464,7 +464,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// reproduces a description that was screened where it is WRITTEN (ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1: "as
     /// though … coded in place"), so a defect INSIDE the copy is the declaration's, reported once, at the declaration;
     /// the copy's own screens would repeat it at every reference, naming the subject where the declaration is named.
-    /// The walk that screens and applies in one body (<c>DataBinder.UsageInheritanceWalk</c>) opens this scope around the
+    /// The walk that screens and applies in one body (<c>DescriptionInheritance.UsageInheritanceWalk</c>) opens this scope around the
     /// screens of such an entry and keeps the application. <see cref="ErrorsRecorded"/> still counts the call, and a
     /// muted fact is never one nobody reports: the caller shows that the declaration's own walk asks the same question.
     /// A struct, like <see cref="DiagnosticCursorScope"/>: the walk is per entry and must not allocate.</summary>
