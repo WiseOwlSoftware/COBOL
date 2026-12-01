@@ -31,7 +31,7 @@ population.
 
 **The weights.** `shard_weights.py generate` weighs the family on its own leg's observations only (the file is one, so the
 Linux deal sees Linux seconds), and `report` leaves it out of the other leg's unweighted share. The spread was already per
-OS. The committed weights were regenerated from run 46613831547 alone (the only run with the 32 partitions; the earlier file
+OS. The committed weights were regenerated from the newest three merge groups, 46613831547, 46614763224 and 46616598935 (all at 32 partitions; the earlier file
 carried the family at a hand-set 153.5 s a class against a measured 325 to 414 s), source line naming the family's leg.
 
 **The shard arithmetic** (the trx of run 46613831547; a test host runs about 3.9 test-seconds per second: Conformance

@@ -215,6 +215,63 @@ jobs:
           name: nightly-differential
           path: battery-out/
 
+  # ── THE RUNNER-DRIFT FAMILY ON WINDOWS (kb/Work PB6591, PB6592). The merge group runs `BothRunnersVerdictDriftTests_P*`
+  # on the Linux leg only (tests/_shared/one-leg-families.json): it is about 70 % of each leg's Conformance time. Its
+  # Windows run per change is the local gate at the branch's head; the MERGED tree's is this job, once a day on main, so
+  # a merge that breaks the two runners' agreement on Windows alone is a red run within a day, never silence. No
+  # WISEOWL_COBOL_SHARD is set, so the host runs every class the filter names; the filter's population is checked after
+  # the run (a vstest filter that matches nothing is a silent green). ──
+  runner-drift-windows:
+    name: Runner drift on Windows (the family the merge group runs on Linux only)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 90   # the family is about 12,900 test-seconds on Windows, about 55 min at a host's 3.9 per second, plus the build
+    steps:
+      - id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        with:
+          submodules: false
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Restore main's NuGet packages (saved by package-cache alone, kb/Work PB4324)
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - name: Build the solution (Debug, the local gate's configuration)
+        run: dotnet build WiseOwl.Cobol.sln --configuration Debug
+      - name: The runner-drift family, whole
+        shell: bash
+        run: >-
+          dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build
+          --configuration Debug --filter "FullyQualifiedName~.BothRunnersVerdictDriftTests_P"
+          --logger "trx;LogFileName=runner-drift.trx" --results-directory runner-drift-out
+      - name: The filter ran the family (one case per partition class the assembly declares)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          declared=$(grep -c '^public sealed class BothRunnersVerdictDriftTests_P[0-9]* ' tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRunnerDriftTests.cs)
+          ran=$(grep -o 'testName="[^"]*BothRunnersVerdictDriftTests_P[0-9]*[^"]*"' runner-drift-out/runner-drift.trx | grep -c . || true)
+          echo "declared partition classes: $declared; cases in the trx: $ran"
+          if [ "$declared" -lt 1 ] || [ "$ran" -ne "$declared" ]; then
+            echo "::error::the runner-drift filter ran $ran case(s) against $declared declared partition class(es)"
+            exit 1
+          fi
+      - name: Upload the trx
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: nightly-runner-drift-windows
+          path: runner-drift-out/
+
   # ── How evenly the merge group divided the work (scripts/shard_weights.py report): the slowest shard's wall over the
   # mean shard wall of one OS in one run, the worst of the newest 8 shard runs of the last 24 hours (one run's artifacts
   # are about 200 MB, so it downloads one run at a time and deletes it). Red above 1.5x, and red as STALE when the work of
