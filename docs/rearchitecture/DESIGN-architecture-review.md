@@ -1471,7 +1471,7 @@ the metadata walk §8.1's edges test uses, recording which outermost types name 
 `tests/WiseOwl.Cobol.Tests.Unit/Architecture/binder-member-readers.json`, which lists every non-private member of
 `DataBinder` and of the six binders carved from it (`ConstantEntryBinder`, `FileControlBinder`, `LinkageBinder`,
 `OoDataBinder`, `ReportSectionBinder`, `SpecialNamesBinder`) and of the services carved from it since
-(`ValueLiteralScreen`, `TypeExpansion`) with its readers. A member no other type reads is refused (make
+(`ValueLiteralScreen`, `TypeExpansion`, `UserWordDeclarations`) with its readers. A member no other type reads is refused (make
 it private), and so is a reader the file does not list, so a new reader of a binder's member is a decision written in the
 change that adds it; a stale entry is refused too. A nested type is one member, and a test is not a reader. The landing made
 the fifteen members no other type read private (among them the constant binder's `ConstantScope`, `DeclaredConstant` and `ConstantBindState`, the
@@ -1576,6 +1576,14 @@ the restrictions the two clauses share through one screen each (`CompositionClau
 `LinkageBinder` does; the description copy itself (`CopyEntryDescription`, which the compiler temporaries share), the
 clause-copy wrapper and the late-binding entry points of the description completion stay with the binder, and
 `InTypeDeclaration`, the model predicate a dozen readers ask, stays a static of `DataBinder`. `TypeExpansion` is an owner of
+`binder-member-readers.json`.
+*`UserWordDeclarations` (kb/Work PB6468, as built).* `Binding/UserWordDeclarations.cs`, reached as `DataBinder.Words`, is
+the one declaration funnel of a user-defined word (§2023:8.3.2.2): `DeclareUserWord` and the rules it asks of a word as
+declared (one type per word, at least one letter, a second unqualifiable declaration, a REPOSITORY intrinsic-function-name
+used as a user-defined word), the recorder of a configuration name's use, the unit's own name, the COPY words below 2002,
+and the REPOSITORY intrinsic membership (`IsRepositoryIntrinsic`, `TryIntrinsicOfThisCompilation`). Every binder, pass and
+driver that declares a word calls `Words.DeclareUserWord`. The census itself (`OwnWords`, `WordCensus`) and the COPY words
+the driver hands over (`CopyWords`) are init-time facts of the binder and stay there. `UserWordDeclarations` is an owner of
 `binder-member-readers.json`.
 *Seam:* `IBindPass` over its declared views (value slices and fact sets), `ProcedureBindState`'s three shapes, and
 `DataBindResult`; step 1 (PB2296) carries every field named above.
@@ -1966,7 +1974,7 @@ suffix is the house form the nested tables already use, and each name is the nam
   namespace calls no diagnostic sink and hands no `EditionContext` to a callee, with no classified exception.
   *One thing is not a report and stays:* a recording point records the USE of a word in the §2023:8.3.2.2 census of the element
   it is written in (`ObjectClassNames.Lookup` through `OoClassTable.RecordReferenceUse`, `SymbolTable.Identify` through
-  `DataBinder.RecordConfigurationNameUse`), and the census's owner, outside the namespace, reports a conflict. The table calls
+  `UserWordDeclarations.RecordConfigurationNameUse`), and the census's owner, outside the namespace, reports a conflict. The table calls
   no sink there.
 - *The element's handle on the group's entries.* `ElementEntries`: enter a declaration, the entry of a symbol, join a later answer,
   record an occurrence (the four `SymbolTable.Record` overloads, `SymbolTable.RecordData`, `SymbolTable.OccurrenceOf`,

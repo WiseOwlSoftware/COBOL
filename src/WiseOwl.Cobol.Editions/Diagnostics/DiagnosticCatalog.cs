@@ -3861,7 +3861,7 @@ public static class DiagnosticCatalog
     /// of user-defined word" — with three exceptions the compiler holds as data (<c>UserWordKinds.MayBeOneWord</c>): a
     /// compilation-variable-name, a level-number beside a paragraph- or section-name, and the constant-name /
     /// data-name / property-name / record-key-name / record-name group. Decided at the ONE declaration funnel
-    /// (<c>DataBinder.DeclareUserWord</c>), so every declaring construct is covered.</summary>
+    /// (<c>UserWordDeclarations.DeclareUserWord</c>), so every declaring construct is covered.</summary>
     public static readonly DiagnosticDescriptor UserWordTypeConflict = new(
         "COBOL2692", "user-word-type-conflict", EditionSeverity.Error,
         "A user-defined word is used as two different types of user-defined word in one source element — for example "
@@ -3879,7 +3879,7 @@ public static class DiagnosticCatalog
     /// description entry (kb/Work PB5541; reported by <c>FileControlBinder.DescriptionRepeated</c>, the SELECT half being
     /// COBOL2634). §2023:8.4.2.1: "In order to use a resource, a statement shall contain a
     /// reference that uniquely identifies that resource" — and none of these has a qualifier to identify one of two.
-    /// Every name but a file-name is decided at the ONE declaration funnel (<c>DataBinder.DeclareUserWord</c>,
+    /// Every name but a file-name is decided at the ONE declaration funnel (<c>UserWordDeclarations.DeclareUserWord</c>,
     /// <c>UserWordKinds.DeclaredUnqualifiable</c>), so every declaring clause, and the next one added, is covered; a
     /// file-name's description entries are not declarations through it and are decided by
     /// <c>FileControlBinder.DescriptionRepeated</c> (kb/Work PB5631). The first declaration in source stands.</summary>
@@ -3895,7 +3895,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2693 — a user-defined word with no letter (kb/Work PB1403). §2023:8.3.2.2: "With the exception of
     /// section-names, paragraph-names, and level-numbers, each user-defined word shall contain at least one basic
     /// letter or extended letter." The lexer must admit a letterless token (<c>1-2</c> is a legal paragraph-name), so
-    /// the rule is asked at the ONE declaration funnel (<c>DataBinder.DeclareUserWord</c>), for every type but
+    /// the rule is asked at the ONE declaration funnel (<c>UserWordDeclarations.DeclareUserWord</c>), for every type but
     /// those three.</summary>
     public static readonly DiagnosticDescriptor UserWordWithoutLetter = new(
         "COBOL2693", "user-word-without-letter", EditionSeverity.Error,
