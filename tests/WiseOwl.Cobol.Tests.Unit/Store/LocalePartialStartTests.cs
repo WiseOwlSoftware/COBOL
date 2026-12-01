@@ -139,11 +139,11 @@ public sealed class LocalePartialStartTests
         }
         var (_, _, store) = StoreKit.NewStore(coherent: false);
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         foreach (var key in sorted.OrderBy(_ => random.Next())) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[120], out _));
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
         var keys = sorted.ToList();
-        var read = new BTree(store, order, store.Meta.PrimeRoot);
+        var read = new PagedTree(store, order, store.Meta.PrimeRoot);
         Assert.Equal(StoreStatus.Ok, read.ReadMarks(out var marks));
         var expectedMarks = keys.Aggregate(default(TreeMarks), (m, k) => m.Max(order.MarksOf(k)));
         Assert.Equal(expectedMarks, marks);
@@ -256,10 +256,10 @@ public sealed class LocalePartialStartTests
     {
         var (_, _, store) = StoreKit.NewStore(coherent: false);
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         foreach (var key in keys.OrderBy(_ => random.Next())) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[120], out _));
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
-        var read = new BTree(store, order, store.Meta.PrimeRoot);
+        var read = new PagedTree(store, order, store.Meta.PrimeRoot);
         Assert.Equal(StoreStatus.Ok, read.ReadMarks(out var marks));
         return (read, keys.ToList(), marks);
     }
@@ -284,11 +284,11 @@ public sealed class LocalePartialStartTests
         }
         var (_, _, store) = StoreKit.NewStore(coherent: false);
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         foreach (var key in sorted.OrderBy(_ => random.Next())) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[100], out _));
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
         var keys = sorted.ToList();
-        var read = new BTree(store, order, store.Meta.PrimeRoot);
+        var read = new PagedTree(store, order, store.Meta.PrimeRoot);
         for (int k = 1; k < keyLength; k++)
             for (int p = 0; p < 20; p++)
             {
@@ -337,7 +337,7 @@ public sealed class LocalePartialStartTests
     public void A_partial_START_over_ordinary_text_reads_the_depth_and_the_leaves_of_its_run()
     {
         var (medium, _, store, order, keys) = LoadTree(6, 3000, 3365, letters: "abcdefgh", variants: "");
-        Assert.Equal(StoreStatus.Ok, new BTree(store, order, store.Meta.PrimeRoot).ReadMarks(out var marks));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).ReadMarks(out var marks));
         Assert.Equal(default, marks);
         var leaves = LeafOf(medium, store, keys.Count);
         int depth = Depth(medium, store, order);
@@ -355,7 +355,7 @@ public sealed class LocalePartialStartTests
         Assert.True(widest < leaves.Max() / 4, $"a partial START read {widest} pages of a tree of {leaves.Max() + 1} leaves");
         store.DropCache();   // cold (2.2.1.11 witness (c)'s seam): the seek's own reads, not the page cache's (2.2.1.13)
         long before = store.Counters.PagesRead;
-        Assert.Equal(StoreStatus.Ok, new BTree(store, order, store.Meta.PrimeRoot).Seek(Latin1("zzz"), SeekRelation.GreaterThan, out var none, prefix: true));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(Latin1("zzz"), SeekRelation.GreaterThan, out var none, prefix: true));
         Assert.False(none.HasCurrent);
         Assert.Equal(depth, store.Counters.PagesRead - before);
     }
@@ -367,7 +367,7 @@ public sealed class LocalePartialStartTests
     public void A_partial_START_over_accent_and_case_variants_reads_the_variants_ahead_of_its_answer()
     {
         var (medium, _, store, order, keys) = LoadTree(6, 1600, 3367, letters: "abcdefgh", variants: "áàâÁA");
-        Assert.Equal(StoreStatus.Ok, new BTree(store, order, store.Meta.PrimeRoot).ReadMarks(out var marks));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).ReadMarks(out var marks));
         Assert.Equal(default, marks);
         var leaves = LeafOf(medium, store, keys.Count);
         int depth = Depth(medium, store, order);
@@ -403,7 +403,7 @@ public sealed class LocalePartialStartTests
         int crossings = seat < 0 || stop < 0 ? 0 : Math.Abs(leafOf[stop] - leafOf[seat]);
         store.DropCache();   // cold (2.2.1.11 witness (c)'s seam): the seek's own reads, not the page cache's (2.2.1.13)
         long before = store.Counters.PagesRead;
-        Assert.Equal(StoreStatus.Ok, new BTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out var cursor, prefix: true));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out var cursor, prefix: true));
         int read = (int)(store.Counters.PagesRead - before);
         Assert.Equal(expected >= 0, cursor.HasCurrent);
         if (expected >= 0) Assert.True(keys[expected].AsSpan().SequenceEqual(cursor.Key));
@@ -427,7 +427,7 @@ public sealed class LocalePartialStartTests
             })));
         var (medium, handle, store) = StoreKit.NewStore(coherent: false);
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         foreach (var key in sorted.OrderBy(_ => random.Next())) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[60], out _));
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
         return (medium, handle, store, order, sorted.ToList());
@@ -467,7 +467,7 @@ public sealed class LocalePartialStartTests
         var order = new WeightedKeyOrder(null, new LocaleCollation("cs"), 8);
         var (medium, _, store) = StoreKit.NewStore();
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         Assert.Equal(StoreStatus.Ok, tree.ReadMarks(out var empty));
         Assert.Equal(default, empty);
         Assert.Equal(StoreStatus.Ok, tree.Insert(Latin1("abc"), [1], out _));
@@ -487,17 +487,17 @@ public sealed class LocalePartialStartTests
         Assert.Equal(StoreStatus.Ok, store.Close());
         var (_, opened, reopened) = StoreKit.OpenAs(medium, "B");
         Assert.Equal(StoreStatus.Ok, opened);
-        Assert.Equal(StoreStatus.Ok, new BTree(reopened!, order, reopened!.Meta.PrimeRoot).ReadMarks(out var after));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(reopened!, order, reopened!.Meta.PrimeRoot).ReadMarks(out var after));
         Assert.Equal(new TreeMarks(2, 1), after);
         // A DELETE never lowers them (they bound every key the tree was given); the last key's DELETE leaves no tree.
         Assert.Equal(StoreStatus.Ok, reopened.Enter());
-        var edit = new BTree(reopened, order, reopened.Meta.PrimeRoot);
+        var edit = new PagedTree(reopened, order, reopened.Meta.PrimeRoot);
         Assert.Equal(StoreStatus.Ok, edit.Delete(Latin1("x\u0001\u0001y"), out bool deleted));
         Assert.True(deleted);
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(reopened, edit));
         AssertMarksOnTheRootOnly(medium, reopened, new TreeMarks(2, 1));
         Assert.Equal(StoreStatus.Ok, reopened.Enter());
-        var drain = new BTree(reopened, order, reopened.Meta.PrimeRoot);
+        var drain = new PagedTree(reopened, order, reopened.Meta.PrimeRoot);
         Assert.Equal(StoreStatus.Ok, drain.First(out var walk));
         var all = new List<byte[]>();
         for (; walk.HasCurrent; Assert.Equal(StoreStatus.Ok, walk.Next())) all.Add(walk.Key);
@@ -534,7 +534,7 @@ public sealed class LocalePartialStartTests
         {
             var (medium, _, store) = StoreKit.NewStore();
             Assert.Equal(StoreStatus.Ok, store.Enter());
-            var tree = new BTree(store, order, store.Meta.PrimeRoot);
+            var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
             foreach (var key in baseKeys) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[50], out _));
             Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
             Assert.Equal(StoreStatus.Ok, store.Close());
@@ -545,7 +545,7 @@ public sealed class LocalePartialStartTests
         StoreStatus Statement(PagedFile store)
         {
             if (store.Enter() != StoreStatus.Ok) return StoreStatus.PermanentError;
-            var tree = new BTree(store, order, store.Meta.PrimeRoot);
+            var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
             foreach (var key in added)
                 if (tree.Insert(key, new byte[50], out _) != StoreStatus.Ok) return StoreStatus.PermanentError;
             return StoreKit.Commit(store, tree);
@@ -565,7 +565,7 @@ public sealed class LocalePartialStartTests
             else Assert.Throws<SimulatedDeath>(() => Statement(store));
             var (_, status, next) = StoreKit.OpenAs(medium, "C");
             Assert.Equal(StoreStatus.Ok, status);
-            var tree = new BTree(next!, order, next!.Meta.PrimeRoot);
+            var tree = new PagedTree(next!, order, next!.Meta.PrimeRoot);
             Assert.Equal(StoreStatus.Ok, tree.First(out var walk));
             var present = new List<byte[]>();
             for (; walk.HasCurrent; Assert.Equal(StoreStatus.Ok, walk.Next())) present.Add(walk.Key);
@@ -593,18 +593,18 @@ public sealed class LocalePartialStartTests
         {
             store.DropCache();   // cold: every page of the search is a read the medium can refuse (the page cache, 2.2.1.13, would serve them)
             int start = medium.ReadsPerformed;
-            Assert.Equal(StoreStatus.Ok, new BTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out _, prefix: true));
+            Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out _, prefix: true));
             int reads = medium.ReadsPerformed - start;
             Assert.True(reads >= 2, $"{relation}: {reads} reads");
             for (int n = 1; n <= reads; n++)
             {
                 store.DropCache();
                 medium.FaultAtRead(n, Fault.Refuse);
-                Assert.Equal(StoreStatus.PermanentError, new BTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out var refused, prefix: true));
+                Assert.Equal(StoreStatus.PermanentError, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out var refused, prefix: true));
                 Assert.False(refused.HasCurrent);
                 medium.Heal();
             }
-            AssertSeek(new BTree(store, order, store.Meta.PrimeRoot), order, keys, probe, relation, $"{relation} after the refusals");
+            AssertSeek(new PagedTree(store, order, store.Meta.PrimeRoot), order, keys, probe, relation, $"{relation} after the refusals");
         }
     }
 
@@ -617,7 +617,7 @@ public sealed class LocalePartialStartTests
         var order = new WeightedKeyOrder(null, new LocaleCollation("root"), 6);
         var (medium, _, store) = StoreKit.NewStore();
         Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         foreach (var i in Enumerable.Range(0, 300)) Assert.Equal(StoreStatus.Ok, tree.Insert(Latin1($"b{i:D3}"), new byte[50], out _));
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
         Assert.Equal(StoreStatus.Ok, store.Close());
@@ -626,7 +626,7 @@ public sealed class LocalePartialStartTests
         Assert.Equal(StoreStatus.Ok, sa);
         Assert.Equal(StoreStatus.Ok, sb);
         Assert.Equal(StoreStatus.Ok, a!.Enter());
-        var mine = new BTree(a, order, a.Meta.PrimeRoot);
+        var mine = new PagedTree(a, order, a.Meta.PrimeRoot);
         Assert.Equal(StoreStatus.Ok, mine.Seek(Latin1("b0"), SeekRelation.GreaterOrEqual, out var cursor, prefix: true));
         Assert.Equal(Latin1("b000"), cursor.Key);
         // B's statement adds a key whose two leading controls raise the deficit to 2.
@@ -646,7 +646,7 @@ public sealed class LocalePartialStartTests
         Assert.Equal(new TreeMarks(3, 0), raised);
         Assert.Equal(StoreStatus.Ok, StoreKit.Commit(a, mine));
         Assert.Equal(StoreStatus.Ok, b!.Enter());
-        Assert.Equal(StoreStatus.Ok, new BTree(b, order, b.Meta.PrimeRoot).ReadMarks(out var seen));
+        Assert.Equal(StoreStatus.Ok, new PagedTree(b, order, b.Meta.PrimeRoot).ReadMarks(out var seen));
         Assert.Equal(new TreeMarks(3, 0), seen);
         StoreKit.AssertR1(medium);
         StoreKit.AssertNoStampReused(medium);

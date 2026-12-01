@@ -108,7 +108,7 @@ internal sealed class McsStore : IDisposable
         List<Written> written = [];
         try
         {
-            var tables = new McsTables(new BTree(file, KeyOrders.Ordinal, before));
+            var tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, before));
             if (!_prepared)
             {
                 tables = Prepare(file, tables, definitions);
@@ -203,7 +203,7 @@ internal sealed class McsStore : IDisposable
                 throw new McsRefusalException("the store did not land the seeding");
             if (file.Promote() != StoreStatus.Ok)
                 throw new McsRefusalException("the store did not promote the seeding");
-            tables = new McsTables(new BTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot));
+            tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot));
         }
         foreach (var (device, end) in tables.DeviceEnds()) CutDevice(device, end);
         return tables;
