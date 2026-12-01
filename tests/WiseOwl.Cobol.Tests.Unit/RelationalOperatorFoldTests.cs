@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -95,11 +96,15 @@ public sealed class RelationalOperatorFoldTests
         _ => throw new ArgumentOutOfRangeException(nameof(op)),
     };
 
-    /// <summary>The bound tree's spelling is total and one-to-one over the six relations.</summary>
+    /// <summary>The Roslyn backend's spelling is total and one-to-one over the six relations and the three logical operations; the
+    /// bound tree carries the enums and spells nothing (kb/Work PB6490).</summary>
     [Fact]
-    public void TheBoundSpelling_IsOneToOne()
+    public void TheBackendSpelling_IsOneToOne()
     {
-        var spelled = Enum.GetValues<RelationalOperator>().Select(ConditionBinder.BoundOperatorOf).ToList();
+        var spelled = Enum.GetValues<RelationalOperator>().Select(WiseOwl.Cobol.Compiler.CodeGen.Emit.CSharpOperators.Spell).ToList();
         Assert.Equal(["==", "!=", "<", "<=", ">", ">="], spelled);
+        var logical = Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.Bound.LogicalOperator>()
+            .Select(WiseOwl.Cobol.Compiler.CodeGen.Emit.CSharpOperators.Spell).ToList();
+        Assert.Equal(["&&", "||", "^"], logical);
     }
 }

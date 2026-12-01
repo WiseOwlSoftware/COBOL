@@ -304,7 +304,8 @@ internal static class BackendContract
         ]),
         new("L9", [],
         [
-            "Bound.BoundRelational.Op", "Bound.BoundLogical.Op", "Bound.BoundKeyedStart.Op",
+            // (kb/Work PB6490 removed BoundRelational.Op, BoundLogical.Op and BoundKeyedStart.Op: they carry the relation and the
+            // logical operation as enums, which CodeGen.Emit.CSharpOperators spells.)
             "Bound.BoundCodedSetClassCondition.Kind",
         ]),
     ]);

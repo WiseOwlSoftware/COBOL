@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -357,7 +358,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             // organizations — the connector answers GR11/GR12 (relative), GR18/GR19 (indexed) or GR20/GR21
             // (sequential) on the ONE CobolFile.StartFirstLast entry.
             return new BoundKeyedStart(file, st.LAST() is not null ? KeyedStartMode.Last : KeyedStartMode.First,
-                "==", -1, null, null, invalid);
+                RelationalOperator.Equal, -1, null, null, invalid);
         }
 
         // ── The organization-INDEPENDENT syntax rules, ALL of them, before any arm bails ────────────────────
@@ -477,7 +478,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     + "entry has no RELATIVE KEY clause, so there is no key to compare. Add a RELATIVE KEY "
                     + "clause to the SELECT, or write an explicit KEY phrase.");
             }
-            return new BoundKeyedStart(file, KeyedStartMode.Key, ConditionBinder.BoundOperatorOf(op), -1, operand, null, invalid) { OperandImplied = operandImplied };
+            return new BoundKeyedStart(file, KeyedStartMode.Key, op, -1, operand, null, invalid) { OperandImplied = operandImplied };
         }
 
         int keyIndex = -1;
@@ -526,7 +527,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             return BoundRejected.OnRefusedClause(ctx.Edition);   // GR15's prime key was refused where it is written (kb/Work PB6041)
         if (operand is null && namedKey is null)
             return new BoundUnsupported($"START on '{name}' with no resolvable RECORD KEY item");
-        return new BoundKeyedStart(file, KeyedStartMode.Key, ConditionBinder.BoundOperatorOf(op), keyIndex, operand, length, invalid)
+        return new BoundKeyedStart(file, KeyedStartMode.Key, op, keyIndex, operand, length, invalid)
             { NamedKey = namedKey, OperandImplied = primeKeyImplied };
     }
 

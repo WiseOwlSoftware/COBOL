@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Frontend.Common;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -1024,11 +1025,23 @@ public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = fal
 [BoundNode]
 public closed record BoundCondition;
 
-/// <summary>A relational comparison <c>left op right</c> (<paramref name="Op"/> is the mapped C# operator).</summary>
-public sealed record BoundRelational(BoundOperand Left, string Op, BoundOperand Right) : BoundCondition;
+/// <summary>A relational comparison <c>left op right</c>: <paramref name="Op"/> is the relation (ISO §2023:8.8.4.2.2), never a
+/// backend's spelling of it; the emitter spells it (kb/Work PB6490).</summary>
+public sealed record BoundRelational(BoundOperand Left, RelationalOperator Op, BoundOperand Right) : BoundCondition;
 
-/// <summary>A logical combination (<c>&amp;&amp;</c> / <c>||</c> / <c>^</c>) of sub-conditions.</summary>
-public sealed record BoundLogical(string Op, IReadOnlyList<BoundCondition> Operands) : BoundCondition;
+/// <summary>The combination a <see cref="BoundLogical"/> makes of its operands: the logical operators AND and OR of a
+/// combined condition (ISO §2023:8.8.5) and the exclusive OR the boolean conditions and the EVALUATE desugar use. The bound
+/// tree carries the operation, never a backend's operator text (kb/Work PB6490).</summary>
+public enum LogicalOperator
+{
+    And,
+    Or,
+    Xor,
+}
+
+/// <summary>A logical combination (<see cref="LogicalOperator"/>) of sub-conditions; an <see cref="LogicalOperator.And"/> of no
+/// operands is true.</summary>
+public sealed record BoundLogical(LogicalOperator Op, IReadOnlyList<BoundCondition> Operands) : BoundCondition;
 
 /// <summary>Logical negation.</summary>
 public sealed record BoundNot(BoundCondition Operand) : BoundCondition;

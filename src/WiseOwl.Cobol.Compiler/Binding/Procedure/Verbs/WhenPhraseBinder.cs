@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -47,7 +48,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         }
         for (int i = paired; i < objects.Length; i++)
             BindSurplusObject(objects[i]);
-        return terms.Count == 1 ? terms[0] : new BoundLogical("&&", terms);
+        return terms.Count == 1 ? terms[0] : new BoundLogical(LogicalOperator.And, terms);
     }
 
     /// <summary>Whether a selection object references a function anywhere in its operands (subscripts and reference modifiers
@@ -482,7 +483,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             if (pair.Object is EvaluateObjectOperand.Condition)
             {
                 if (ObjectAsCondition(item, pair, classifyMark) is { } objCond2)
-                    return new BoundNot(new BoundLogical("^", [subjCond, objCond2]));
+                    return new BoundNot(new BoundLogical(LogicalOperator.Xor, [subjCond, objCond2]));
             }
             return host.Cond.Refused($"EVALUATE condition-subject paired with non-boolean WHEN '{WrittenSource.Of(item)}'");
         }
@@ -614,8 +615,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 return host.Window.AttachPerEvaluation(
                     host.Cond.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation),
                     objMark);
-            return host.Window.AttachPerEvaluation(new BoundLogical("&&",
-                [host.Cond.CheckedRelational(left, ">=", lo), host.Cond.CheckedRelational(left, "<=", hi)]),
+            return host.Window.AttachPerEvaluation(new BoundLogical(LogicalOperator.And,
+                [host.Cond.CheckedRelational(left, RelationalOperator.GreaterOrEqual, lo), host.Cond.CheckedRelational(left, RelationalOperator.LessOrEqual, hi)]),
                 objMark);
         }
         // boolean-expression-2 (§2023:14.9.13.4 GR4a.6): "selection-subject [NOT] = selection-object" with the object a
@@ -624,20 +625,20 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // ONCE, by the classification, so this reads that node.
         if (BooleanOperatorBearing(item) is not null && pair.ObjectBare.Boolean is { } objectBoolean)
             return host.Window.AttachPerEvaluation(
-                host.Cond.CheckedRelational(left, "==", new BoundBoolOperand(objectBoolean)), classifyMark);
+                host.Cond.CheckedRelational(left, RelationalOperator.Equal, new BoundBoolOperand(objectBoolean)), classifyMark);
         // An address-identifier object (kb/Work PB1060): "selection-subject = selection-object" over two data
         // items of class pointer — §2023:8.8.4.2's pointer relation, screened by the ONE relation checkpoint.
         if (item.addressIdentifier() is { } oai)
         {
             var objMark = host.Window.Mark;
-            return host.Window.AttachPerEvaluation(host.Cond.CheckedRelational(left, "==",
+            return host.Window.AttachPerEvaluation(host.Cond.CheckedRelational(left, RelationalOperator.Equal,
                 host.Ptr.AddressIdentifierOperand(oai, "an EVALUATE selection object")), objMark);
         }
         if (BareOperand(item) is { } v)
         {
             var objMark = host.Window.Mark;
             return host.Window.AttachPerEvaluation(
-                host.Cond.CheckedRelational(left, "==", EvaluateOperands.BindValueOperand(host, v)), objMark);
+                host.Cond.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v)), objMark);
         }
         return host.Cond.Refused($"EVALUATE WHEN object '{WrittenSource.Of(item)}'");
     }
@@ -733,5 +734,5 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// <summary>A pair whose truth value is known at bind time: the empty conjunction is true (it renders as the
     /// constant true), its negation false.</summary>
     private static BoundCondition Constant(bool value) =>
-        value ? new BoundLogical("&&", []) : new BoundNot(new BoundLogical("&&", []));
+        value ? new BoundLogical(LogicalOperator.And, []) : new BoundNot(new BoundLogical(LogicalOperator.And, []));
 }
