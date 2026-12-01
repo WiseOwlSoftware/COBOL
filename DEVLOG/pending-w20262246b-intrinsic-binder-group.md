@@ -2,7 +2,8 @@
 
 Wave 20262246 group B (PB1754 campaign lane) took the intrinsic-binder group: PB6331, PB6375, PB6376, PB6377, PB6380, PB6381,
 PB6391, PB6392, PB6393, PB6423 and PB6538. The predecessor (w20262225g) had stopped at its first step, so the work started
-fresh on main 6b9d926a63. Ten notes landed or were discharged. PB6380 (the generic intrinsic tail) is open for a successor.
+fresh on main 6b9d926a63. Nine notes landed or were discharged. PB6375 was built but held, because it owes 1985 code
+re-reads. PB6380 (the generic intrinsic tail) is open for a successor.
 
 **PB6376 (defect).** Re-probe: a FUNCTION-ID returning an alphanumeric 01 group, `MOVE FUNCTION GRPF () (2:3) TO X`, was
 COBOL1629, because ResultRefMod read the category from `Item.Pic` and a group has no picture. ResultRefMod now asks the one
@@ -47,15 +48,16 @@ in a refused SORT's resolved input procedure is now COBOL1572 at 2023. Golden:
 parses, including the six CA1806 discards. `InGatedDataEntry` now compares the value. A new drift test,
 `LevelNumberReaderDriftTests`, refuses `levelNumber().GetText()` anywhere under `src/`.
 
-**PB6375.** `Binding/OperandClass` is now the operand-classification law: Table-2 class, class spelling, category and
-integer. It moved unchanged from IntrinsicArgumentRules and IntrinsicResultType, and every caller changed in the same
-change. Three drift tests were re-pointed, the tolerated edge pairs were renamed to the moved type, 28 inventory
-code-locations were re-sited, and the §8.3 design row was amended.
+**PB6375: built, then held.** `Binding/OperandClass` was built as the operand-classification law (commit f4d12b1b5e):
+Table-2 class, category and integer, moved unchanged out of the intrinsic types with every caller re-pointed. Its targeted
+tests were green and its oracle run was identical apart from the ADDED goldens. `gate.py --audits-only` was then RED on
+CODE READ LANDING: 23 stored COBOL-85 code reads name a moved member, and each would be owed a re-read. Those re-reads belong
+to the 1985 lane, so the commit was reverted (dfd44fa044). The note stays open with an addendum telling the next owner how
+to cherry-pick it.
 
 **Oracle.** On 5c7fd5b491 (everything above except PB6375), `compare_oracle.py` printed
 `=== ARCH-ORACLE: DIFFERENT — 9 of 24071 cases differ`. All 9 are the ADDED goldens of this change, and every existing case
-is identical. On f4d12b1b5e (with PB6375) the verdict is the same: 9 of 24071 differ, all 9 ADDED goldens. No existing
-case's C# or diagnostic stream changed.
+is identical. On f4d12b1b5e (with the since-reverted PB6375) the verdict was the same.
 
 **Self-review.** One mechanism per job: each moved member has one home and no forwarder. No year comparison was moved into
 a new type. The per-program caches are reference-keyed and built on demand, and the run-time paths gained no allocations.
