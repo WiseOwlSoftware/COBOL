@@ -654,7 +654,7 @@ internal sealed class TypeExpansion(DataBinder data)
                     // ⛔ THE SAME transform §2023:13.18.60.4 GR1 applies to a subordinate leaf — one method, so this
                     // third acquisition route cannot drift from the other two (before PB495 it carried its own
                     // copy of the `Binary or Packed or Comp5` hand-list and silently dropped every other usage).
-                    data.ApplyEffectiveUsage(item, au);
+                    data.Inheritance.ApplyEffectiveUsage(item, au);
                     // ⛔ A PICTURE-LESS data-name-1 (`01 G USAGE BINARY-LONG. 05 E.`) has no profile to rewrite: its
                     // representation IS the group's clause, so the subject takes what the usage walk hands E — the profile
                     // entry bind synthesized for the group and its deferred NATIONAL / BIT mark (§2023:13.18.60.4 GR1; the
@@ -682,7 +682,7 @@ internal sealed class TypeExpansion(DataBinder data)
                     // (it did: it kept a DISPLAY-only guard after PB646 widened the SR2 pair — see
                     // ApplyEffectiveSign). §2023:13.18.49.4 GR5 names "an alphanumeric group item, national group
                     // item, or strongly-typed group item to which data-name-1 is subordinate".
-                    DataBinder.ApplyEffectiveSign(item, asg);
+                    DescriptionInheritance.ApplyEffectiveSign(item, asg);
                     break;
                 }
         // GR2: a group data-name-1 → the subject becomes a group with the same subordinate names, descriptions,

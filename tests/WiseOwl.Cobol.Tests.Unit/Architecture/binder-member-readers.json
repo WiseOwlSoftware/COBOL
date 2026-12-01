@@ -4,6 +4,7 @@
   "owners": [
     "WiseOwl.Cobol.Compiler.Binding.DataBinder",
     "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance",
     "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
     "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
@@ -87,12 +88,6 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::AlreadyInACell": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ApplyEffectiveSign": [
-      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ApplyEffectiveUsage": [
-      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::AssignClassOffsets": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.ClassifyRedefinesClassesPass"
@@ -201,6 +196,9 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::CompletePreboundGroup": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::CompletedAhead": [
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ComposePendingSubjectsAhead": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder"
     ],
@@ -257,9 +255,6 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckValueLiteralClassesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ExpandTypesPass"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::DeclaredUsageOf": [
-      "WiseOwl.Cobol.Compiler.Binding.Passes.SynthesizeImpliedPicturesPass"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::DescribeReportItem": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
@@ -269,6 +264,7 @@
       "WiseOwl.Cobol.Compiler.Binding.CommunicationSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
       "WiseOwl.Cobol.Compiler.Binding.CounterResolver",
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance",
       "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
@@ -348,15 +344,14 @@
       "WiseOwl.Cobol.Compiler.Binding.SymbolTableFinish",
       "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::InheritSignWalk": [
-      "WiseOwl.Cobol.Compiler.Binding.Passes.InheritSignClausesPass"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::InheritSynchronized": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.ExpandTypesPass",
       "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::InheritedUsage": [
-      "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass"
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::Inheritance": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.InheritSignClausesPass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass",
+      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsBeingDescribed": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder"
@@ -652,6 +647,9 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::Spelled": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::Sr8PicturelessVerdict": [
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::Sr9ImpliedFor": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.SynthesizeImpliedPicturesPass"
     ],
@@ -663,6 +661,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ConfigurationStep",
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
       "WiseOwl.Cobol.Compiler.Binding.CounterResolver",
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance",
       "WiseOwl.Cobol.Compiler.Binding.ElementBinders",
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.InheritStep",
@@ -831,9 +830,6 @@
       "WiseOwl.Cobol.Compiler.Binding.BindSession",
       "WiseOwl.Cobol.Compiler.Binding.Passes.RouteStaticUnitStoragePass"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::UsageInheritanceWalk": [
-      "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ValueLiterals": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckGroupValueDeclarationsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckValueLiteralClassesPass",
@@ -865,6 +861,35 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::WrittenQualified": [
       "WiseOwl.Cobol.Compiler.Binding.NameResolution"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::ApplyEffectiveSign": [
+      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::ApplyEffectiveUsage": [
+      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::DeclaredUsageOf": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.SynthesizeImpliedPicturesPass"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::InheritSignWalk": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.InheritSignClausesPass"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::InheritedSignAt": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::InheritedUsage": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::InheritedUsageAt": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::UsageInheritanceWalk": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance::WithInheritedSign": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.FileControlBinder::ApplyCommit": [
       "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder",

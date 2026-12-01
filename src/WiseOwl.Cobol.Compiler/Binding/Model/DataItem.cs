@@ -17,7 +17,7 @@ public enum EntrySection
 }
 
 /// <summary>The deferred declaration verdict <see cref="DataItem.Pending"/> carries between entry bind and the
-/// <c>DataBinder.UsageInheritanceWalk</c> adjudication (P5.11c — the explicit discriminant replacing the former
+/// <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudication (P5.11c — the explicit discriminant replacing the former
 /// reference-identity sentinel PicInfos <c>NationalUsagePending</c>/<c>BitUsagePending</c>/<c>RecoveryItem</c>).</summary>
 public enum PicPending
 {
@@ -117,7 +117,7 @@ public sealed class DataItem
 
     /// <summary>GROUP-USAGE (ISO §2023:13.18.29; data-model design D20; kb/Work PB79) — <see cref="Model.GroupUsage.None"/>
     /// for an ordinary (alphanumeric) group (GR3); Bit / National for a declared bit / national group AND for every
-    /// group subordinate to one (SR2/SR3 "explicitly or implicitly" — propagated by <c>DataBinder.UsageInheritanceWalk</c>,
+    /// group subordinate to one (SR2/SR3 "explicitly or implicitly" — propagated by <c>DescriptionInheritance.UsageInheritanceWalk</c>,
     /// the usage-inheritance walk). Never set on an elementary item.</summary>
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "GROUP-USAGE (ISO §2023:13.18.29) — in neither GR-1 exclusion list. ⛔ kb/Work PB522: the clause BOTH hand lists lost, so a TYPE / SAME AS copy of a bit or national group bound as an ordinary alphanumeric group")]
@@ -161,7 +161,7 @@ public sealed class DataItem
     /// <summary>The DEFERRED adjudication mark of a PICTURE-less <c>USAGE NATIONAL</c>/<c>BIT</c> entry
     /// (ISO §2023:13.18.60.4): whether it is a legal GROUP header (the usage sheds to subordinates, GR1) or an illegal
     /// picture-less elementary item (COBOL0881) is unknowable until the forest is complete —
-    /// <c>DataBinder.BindEntry</c> writes it, <c>DataBinder.UsageInheritanceWalk</c> adjudicates and CLEARS it
+    /// <c>DataBinder.BindEntry</c> writes it, <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudicates and CLEARS it
     /// (P5.11c; <see cref="Pic"/> stays null meanwhile, never a sentinel shape).</summary>
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "the deferred ISO §2023:13.18.60.4 GR1 adjudication of the copied USAGE clause — it travels with the clause it defers")]
@@ -195,7 +195,7 @@ public sealed class DataItem
     /// 05 EG PIC 9(4).</c> MEASURED 3 bytes (the SIGNED layout) against 2 for the elementary spelling, and
     /// <c>05 W1 PIC S9(4).</c> under the same header compiled clean where §2023:13.18.40.3 SR31 forbids the 'S'
     /// (kb/Work PB570). Carrying the clause fact here lets the ONE §2023:13.18.60.4 GR1 walk adjudicate BOTH
-    /// spellings through one site (<c>DataBinder.ApplyEffectiveNoSign</c>).</para></summary>
+    /// spellings through one site (<c>DescriptionInheritance.ApplyEffectiveNoSign</c>).</para></summary>
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "the WITH NO SIGN phrase of the USAGE clause (ISO §2023:13.18.60.2) — it travels with the clause it is part of")]
     public bool OwnNoSign { get; set; }
