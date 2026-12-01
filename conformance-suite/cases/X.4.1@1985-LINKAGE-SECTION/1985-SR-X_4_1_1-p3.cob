@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.4.1.1-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.1.1 p3 (LINKAGE SECTION). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
@@ -31,6 +30,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. X411B.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-Z-E PIC ZZ9 BLANK WHEN ZERO.
+       01  L-G-E PIC +999.
        LINKAGE SECTION.
        77 L-C PIC S9(4) USAGE IS COMPUTATIONAL SYNCHRONIZED.
           88 L-C-NEG VALUE -12.
@@ -42,12 +44,16 @@
           05 L-E PIC X OCCURS 3 INDEXED BY LX.
        PROCEDURE DIVISION USING L-C L-J L-Z L-G L-I L-T.
        P-1.
-           IF L-C-NEG DISPLAY "L-C NEG".
+           IF L-C-NEG
+           DISPLAY "L-C NEG".
            DISPLAY "L-J=[" L-J "]".
-           DISPLAY "L-Z=[" L-Z "]".
-           DISPLAY "L-G=" L-G.
+           MOVE L-Z TO L-Z-E
+           DISPLAY "L-Z=[" L-Z-E "]".
+           MOVE L-G TO L-G-E
+           DISPLAY "L-G=" L-G-E.
            SET LX TO L-I.
-           IF LX = 2 DISPLAY "L-I=2".
+           IF LX = 2
+           DISPLAY "L-I=2".
            EXIT PROGRAM.
        END PROGRAM X411B.
        END PROGRAM X411A.

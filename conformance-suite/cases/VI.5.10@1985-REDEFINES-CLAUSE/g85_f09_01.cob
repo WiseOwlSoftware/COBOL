@@ -4,7 +4,6 @@
       *>    1985-SR-VI.5.10.3-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.10.3 SR8 - two redefinitions (RD1, RD2) of ORIG,
       *>   both naming ORIG, the entry that originally defined the
@@ -47,9 +46,11 @@
                10  Q3 REDEFINES Q2.
                    15  Q3A   PIC X.
                    15  Q3B   PIC X(3).
+       01  RD1-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "SR8-RD1=" RD1 " RD2A=" RD2A " RD2B=" RD2B.
+           MOVE RD1 TO RD1-E
+           DISPLAY "SR8-RD1=" RD1-E " RD2A=" RD2A " RD2B=" RD2B.
            ADD 1 TO RD1.
            DISPLAY "SR8-ORIG=" ORIG " RD2B=" RD2B " AFTER=" AFTER8.
            DISPLAY "SR10-TGT=" TGT.

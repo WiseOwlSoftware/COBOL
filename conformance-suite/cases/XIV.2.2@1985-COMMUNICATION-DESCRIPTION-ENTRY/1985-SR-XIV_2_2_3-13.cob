@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIV.2.2.3-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.3 SR13 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -15,6 +14,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  MSG PIC X(5) VALUE "HELLO".
+       01  DEST-CNT-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD OUT-CD FOR OUTPUT
            DESTINATION COUNT IS DEST-CNT
@@ -34,5 +34,6 @@
                DISPLAY "COUNT 2 REFUSED"
            ELSE
                DISPLAY "COUNT 2 ACCEPTED".
-           DISPLAY DEST-CNT.
+           MOVE DEST-CNT TO DEST-CNT-E
+           DISPLAY DEST-CNT-E.
            STOP RUN.

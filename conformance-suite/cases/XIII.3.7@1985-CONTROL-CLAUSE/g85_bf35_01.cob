@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.7.4-1, 1985-GR-XIII.3.7.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.7.4 GR1 - FINAL is the highest control, the first
       *> data-name the major and the last the minor control;
@@ -89,6 +88,9 @@
        01  KEYS.
            05  K1          PIC X     VALUE "Z".
            05  K2          PIC S9 SIGN LEADING SEPARATE VALUE +0.
+       01  K2-E PIC +9.
+       01  WS-P-E PIC X.
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  R CONTROLS ARE FINAL K1 K2.
        01  CHF TYPE CONTROL HEADING FINAL LINE PLUS 1.
@@ -128,35 +130,43 @@
        U-CHF SECTION.
            USE BEFORE REPORTING CHF.
        U-CHF-P.
-           DISPLAY "CHF " K1 K2.
+           MOVE K2 TO K2-E
+           DISPLAY "CHF " K1 K2-E.
        U-CH1 SECTION.
            USE BEFORE REPORTING CH1.
        U-CH1-P.
-           DISPLAY "CH1 " K1 K2.
+           MOVE K2 TO K2-E
+           DISPLAY "CH1 " K1 K2-E.
        U-CH2 SECTION.
            USE BEFORE REPORTING CH2.
        U-CH2-P.
-           DISPLAY "CH2 " K1 K2.
+           MOVE K2 TO K2-E
+           DISPLAY "CH2 " K1 K2-E.
        U-DTL SECTION.
            USE BEFORE REPORTING DTL.
        U-DTL-P.
-           DISPLAY "DE  " K1 K2.
+           MOVE K2 TO K2-E
+           DISPLAY "DE  " K1 K2-E.
        U-CF2 SECTION.
            USE BEFORE REPORTING CF2.
        U-CF2-P.
-           DISPLAY "CF2 " K1 K2.
+           MOVE K2 TO K2-E
+           DISPLAY "CF2 " K1 K2-E.
        U-CF1 SECTION.
            USE BEFORE REPORTING CF1.
        U-CF1-P.
-           DISPLAY "CF1 " K1 K2.
+           MOVE K2 TO K2-E
+           DISPLAY "CF1 " K1 K2-E.
        U-CFF SECTION.
            USE BEFORE REPORTING CFF.
        U-CFF-P.
-           DISPLAY "CFF " K1 K2.
+           MOVE K2 TO K2-E
+           DISPLAY "CFF " K1 K2-E.
        U-RFT SECTION.
            USE BEFORE REPORTING RFT.
        U-RFT-P.
-           DISPLAY "RF  " K1 K2.
+           MOVE K2 TO K2-E
+           DISPLAY "RF  " K1 K2-E.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
@@ -227,7 +237,9 @@
            END-IF.
        SHOW-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY WS-TAG " P" WS-P " L" WS-L " "
+               MOVE WS-P TO WS-P-E
+               MOVE WS-L TO WS-L-E
+               DISPLAY WS-TAG " P" WS-P-E " L" WS-L-E " "
                    WS-LINE (1:WS-E)
            END-IF.
            MOVE SPACES TO WS-LINE.

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.2.1.4-p1, 1985-SR-IV.2.1.5-p2, 1985-SR-IV.2.1.5-p3, 1985-SR-IV.4.1-p1, 1985-SR-IV.4.2.1-p2, 1985-SR-IV.4.2.1-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.2.1.4 p1; §1985:IV.2.1.5 p2; §1985:IV.2.1.5 p3;
       *> §1985:IV.4.1 p1; §1985:IV.4.2.1 p2; §1985:IV.4.2.1 p3
@@ -27,17 +26,25 @@
        01  C   PIC 9(3) VALUE 3.
        01  E   PIC Z,ZZ9.99.
        01  F   PIC 9(3)V99.
+       01  A-E PIC ZZ9.
+       01  B-E PIC ZZ9.
+       01  C-E PIC ZZ9.
+       01  F-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        P1.
            ADD 1 TO A.
            ADD 1 TO A ROUNDED.
            ADD 10 TO A B C.
            ADD 1.5 TO A ROUNDED B C ROUNDED.
-           DISPLAY A " " B " " C.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE C TO C-E
+           DISPLAY A-E " " B-E " " C-E.
            MOVE 1234.5 TO E.
            DISPLAY E.
            MOVE 1.25 TO F.
-           DISPLAY F.
+           MOVE F TO F-E
+           DISPLAY F-E.
            DISPLAY "a,b;c. d ~@#{}[]|^".
            DISPLAY "X" " " "Y".
            STOP RUN.

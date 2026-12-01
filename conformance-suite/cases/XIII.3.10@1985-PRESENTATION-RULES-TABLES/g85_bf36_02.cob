@@ -4,7 +4,6 @@
       *>    1985-GR-XIII.3.10.8-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *  §1985:XIII.3.10.8 GR4 - body group first print line: a.
       *    absolute integer; b. LC >= FIRST DETAIL and no body group yet
@@ -72,6 +71,10 @@
        01  WS-LC   PIC 99    VALUE 0.
        01  WS-ZERO PIC 9     VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-G-E PIC Z9.
+       01  WS-LC-E PIC Z9.
+       01  WS-PG-E PIC X.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-1 PAGE LIMIT 30 LINES HEADING 1 FIRST DETAIL 5
                 LAST DETAIL 20 FOOTING 25.
@@ -186,10 +189,14 @@
            STOP RUN.
        SHOW-LC-1.
            MOVE LINE-COUNTER OF R-1 TO WS-LC.
-           DISPLAY "G" WS-G " LINE-COUNTER " WS-LC.
+           MOVE WS-G TO WS-G-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "G" WS-G-E " LINE-COUNTER " WS-LC-E.
        SHOW-LC-2.
            MOVE LINE-COUNTER OF R-2 TO WS-LC.
-           DISPLAY "G" WS-G " LINE-COUNTER " WS-LC.
+           MOVE WS-G TO WS-G-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "G" WS-G-E " LINE-COUNTER " WS-LC-E.
        READ-BACK.
            MOVE "N" TO WS-EOF.
            MOVE 0 TO WS-LN.
@@ -227,7 +234,10 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "PAGE " WS-PG " LINE " WS-LN " [" WS-LINE(1:4)
+               MOVE WS-PG TO WS-PG-E
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "PAGE " WS-PG-E " LINE " WS-LN-E " ["
+                   WS-LINE(1:4)
                    "]"
            END-IF.
            MOVE SPACES TO WS-LINE.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.3.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.3.4 GR3 (THE ENABLE STATEMENT). An output test.
       * X3.23-1985 XIV 3.3.4 general rule 3: ENABLE INPUT TERMINAL
@@ -25,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  MSG PIC X(5) VALUE "HELLO".
        01  KEYX PIC X(10) VALUE SPACES.
+       01  IN-CNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -82,8 +82,10 @@
            SEND COUT FROM MSG WITH EMI.
            MOVE "Q1" TO IN-Q.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "Q1      " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "Q1      " IN-CNT-E.
            MOVE "Q2" TO IN-Q.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "Q2      " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "Q2      " IN-CNT-E.
            STOP RUN.

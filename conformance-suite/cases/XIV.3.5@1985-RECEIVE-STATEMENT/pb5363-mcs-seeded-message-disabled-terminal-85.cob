@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.5.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5363. "The conditions under which data is not made
       *> available are defined by the implementor" (§1985:XIV.3.5.4 GR5,

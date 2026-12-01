@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.5.3.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.3.2 (THE DATA DESCRIPTION ENTRY). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -29,17 +28,22 @@
            05  R5 PIC X(5) JUSTIFIED RIGHT.
            05  R6 PIC 9(3) BLANK WHEN ZERO.
        66  R23 RENAMES R2 THRU R3.
+       01  R4-E PIC +999.
+       01  R6-E PIC ZZ9 BLANK WHEN ZERO.
        PROCEDURE DIVISION.
        P1.
            MOVE "XYZ" TO T.
            DISPLAY C.
            DISPLAY E (2).
            DISPLAY R23.
-           IF R2-MID DISPLAY "MID".
+           IF R2-MID
+           DISPLAY "MID".
            MOVE -12 TO R4.
-           DISPLAY R4.
+           MOVE R4 TO R4-E
+           DISPLAY R4-E.
            MOVE "AB" TO R5.
            DISPLAY "[" R5 "]".
            MOVE ZERO TO R6.
-           DISPLAY "[" R6 "]".
+           MOVE R6 TO R6-E
+           DISPLAY "[" R6-E "]".
            STOP RUN.

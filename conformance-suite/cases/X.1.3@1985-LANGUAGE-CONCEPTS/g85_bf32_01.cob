@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.6-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.1.3.6 GR3 - a parameter passed by reference
       *> establishes a common data item: the called program refers to
@@ -21,15 +20,20 @@
        01  WR.
            05  WR1 PIC X(2) VALUE "RR".
            05  WR2 PIC 9(2) VALUE 5.
+       01  WN-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            CALL "BF32S01" USING WA WN WR.
-           DISPLAY "M WA=" WA " WN=" WN " WR=" WR.
+           MOVE WN TO WN-E
+           DISPLAY "M WA=" WA " WN=" WN-E " WR=" WR.
            STOP RUN.
        END PROGRAM G85BF3201.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BF32S01.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LY-E PIC ZZ9.
+       01  LG2-E PIC Z9.
        LINKAGE SECTION.
        01  LX  PIC X(4).
        01  LY  PIC 9(3).
@@ -38,7 +42,9 @@
            05  LG2 PIC 9(2).
        PROCEDURE DIVISION USING LX LY LG.
        S1.
-           DISPLAY "S LX=" LX " LY=" LY " LG1=" LG1 " LG2=" LG2.
+           MOVE LY TO LY-E
+           MOVE LG2 TO LG2-E
+           DISPLAY "S LX=" LX " LY=" LY-E " LG1=" LG1 " LG2=" LG2-E.
            MOVE "XNEW" TO LX.
            ADD 1 TO LY.
            MOVE "GG" TO LG1.

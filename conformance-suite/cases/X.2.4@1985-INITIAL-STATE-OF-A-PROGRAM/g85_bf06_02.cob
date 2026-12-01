@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.2.4.1-2, 1985-GR-X.2.4.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1985:X.2.4.1 GR2 - initial state: "Files with internal file
       * connectors associated with the program are not in the open
@@ -53,10 +52,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  CCNT PIC 9 VALUE 0.
+       01  CCNT-E PIC X.
        PROCEDURE DIVISION.
        C-PARA.
            ADD 1 TO CCNT.
-           DISPLAY "C" CCNT.
+           MOVE CCNT TO CCNT-E
+           DISPLAY "C" CCNT-E.
            CALL "BF06F2".
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
@@ -74,16 +75,19 @@
        WORKING-STORAGE SECTION.
        01  FCNT PIC 9 VALUE 0.
        01  FST PIC XX VALUE SPACES.
+       01  FCNT-E PIC X.
        PROCEDURE DIVISION.
        F-PARA.
            ADD 1 TO FCNT.
            IF FCNT = 1
                OPEN OUTPUT FF
-               DISPLAY "F" FCNT " OPEN " FST
+               MOVE FCNT TO FCNT-E
+               DISPLAY "F" FCNT-E " OPEN " FST
            ELSE
                MOVE "REC1" TO FREC
                WRITE FREC
-               DISPLAY "F" FCNT " WRITE " FST.
+               MOVE FCNT TO FCNT-E
+               DISPLAY "F" FCNT-E " WRITE " FST.
            EXIT PROGRAM.
        END PROGRAM BF06F2.
        END PROGRAM BF06C2.

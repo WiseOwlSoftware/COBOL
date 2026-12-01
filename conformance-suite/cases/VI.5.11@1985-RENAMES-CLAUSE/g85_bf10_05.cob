@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.11.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.11.3 SR5 - "Data-name-2 and data-name-3 may be qualified."
       *> FA and FB each occur twice in REC (under S1 and under S2), so every

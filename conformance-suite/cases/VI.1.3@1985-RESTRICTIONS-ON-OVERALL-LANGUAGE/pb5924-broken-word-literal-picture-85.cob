@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.1.3.7-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.1.3.7 (cite.py: OK):
       *> "In level 2 a word, numeric literal, or PICTURE character-string can be broken"
@@ -15,12 +14,15 @@
        WORKING-STORAGE SECTION.
        01 WS-LONG                                                 PIC 9(
       -    6) VALUE ZERO.
+       01  WS-LONG-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        P1.
                                                      MOVE 123450 TO WS-L
       -    ONG.
-           DISPLAY WS-LONG.
+           MOVE WS-LONG TO WS-LONG-E
+           DISPLAY WS-LONG-E.
                                                                   ADD 12
       -    34 TO WS-LONG.
-           DISPLAY WS-LONG.
+           MOVE WS-LONG TO WS-LONG-E
+           DISPLAY WS-LONG-E.
            STOP RUN.

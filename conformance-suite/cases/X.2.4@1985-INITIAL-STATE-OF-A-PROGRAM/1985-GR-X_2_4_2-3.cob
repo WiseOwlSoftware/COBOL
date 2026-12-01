@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.2.4.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.2.4.2 GR3 (INITIAL STATE OF A PROGRAM). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -23,9 +22,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        P1.
            ADD 1 TO CNT.
-           DISPLAY CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY CNT-E.
            EXIT PROGRAM.
        END PROGRAM SUBPROG.

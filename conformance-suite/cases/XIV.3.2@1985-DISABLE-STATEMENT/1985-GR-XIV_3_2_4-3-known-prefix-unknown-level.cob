@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.2.4-3, 1985-GR-XIV.3.3.4-2, 1985-GR-XIV.2.2.4-34]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:B.2.2: "The new communication status key value of 80 is
       *> also returned in the case of an ENABLE or DISABLE statement where
