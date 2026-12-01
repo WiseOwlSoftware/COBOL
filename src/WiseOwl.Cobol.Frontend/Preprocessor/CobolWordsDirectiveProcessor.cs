@@ -139,7 +139,7 @@ public static class CobolWordsDirectiveProcessor
         var diagnostics = new DiagnosticBag();
         var (map, _) = Process(lines, diagnostics, "<recorded>");
         // Every line is a directive this stage consumed: a line left standing is not one the map's own text writes.
-        return diagnostics.HasErrors || !string.IsNullOrWhiteSpace(lines.Text) ? null : map;
+        return diagnostics.HasErrors || !CobolSpace.IsBlank(lines.Text) ? null : map;
     }
 
     /// <summary>The words a directive contributes to the SR5 uniqueness multiset (both operands).</summary>
