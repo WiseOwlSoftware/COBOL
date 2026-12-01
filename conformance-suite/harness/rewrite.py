@@ -15,18 +15,23 @@ exactly that rule (`zero_suppressed`); a test that differs is left alone (verdic
 written (`--apply`), with its `.out` replaced by the new output; the `portable: unverified` mark stays for clear.py,
 which removes it and lets the lint judge the rewritten text.
 
-THE CASES IT REACHES: an unsigned DISPLAY numeric elementary item of `9` positions (a single position cannot be edited
-and stay a digit, so a one-digit item goes through a one-character alphanumeric item: the move of an integer item to an
-alphanumeric one is legal, §1985:VI.6.19.4 GR3e, and gives its digit, the sign not moved, GR4a, so the output is the old
-one exactly), declared on one line, as an operand of a DISPLAY; a SUBSCRIPTED reference to such an
-item (`CNT (1)`, any subscripts on the one line, a table item of an OCCURS group or its own OCCURS), each distinct
-reference given its own edited item (`CNT-E` for the plain item, `CNT-E1`, `CNT-E2` for its subscripted references); and a
-DISPLAY that spans lines (it ends at a period, or where the next line begins a statement). It NEVER GUESSES: a program of
-more than one unit, a continuation or debugging line inside the DISPLAY, a qualified name (`X OF G`), a reference
-modification, a subscript that spans lines, a name too long for its edited item, an edited name the program already
-uses, a line that would pass column 72 and a program with no WORKING-STORAGE SECTION are SKIPped with the reason (a
-DISPLAY with UPON is left as it is); an item it does not recognise is left for the lint to refuse. Each verdict is one
-line: `OK`, `SKIP <reason>`, `DIFF` or `FAIL`.
+THE CASES IT REACHES. The items are read by the lint's own data description reader (`cobol_source.editable_items`), so the
+rewrite and the lint agree on what a numeric item is. A numeric DISPLAY item that a numeric-edited item shows as the item
+shows itself: an unsigned integer (zero suppression; a single position cannot be edited and stay a digit, so a one-digit
+item goes through a one-character alphanumeric item, the move of an integer item to an alphanumeric one being legal,
+§1985:VI.6.19.4 GR3e, with the digit as the output), a decimal item (the point shown as `.`), an item with a SIGN SEPARATE
+clause (`+9999`, `99.9+`: the sign and digits as the item holds them, §1985:VI.5.12.4 GR6c), BLANK WHEN ZERO kept on the
+edited item; the items of a communication description entry (§1985:XIV.2.2.4), a 66-level entry renaming one item, the
+special registers DEBUG-SUB-n and LINAGE-COUNTER (the digits of the LINAGE integer); and GLOBAL items in a contained
+program. Each PROGRAM-ID paragraph to the next is a unit with its own edited items. An operand may be qualified
+(`A OF G`, each reference its own edited item, the qualifiers kept in the MOVE) and SUBSCRIPTED (`CNT (1)`, any subscripts
+on the one line), a DISPLAY may span lines (it ends at a period, or where the next line begins a statement), a line the
+rewrite makes pass column 72 is broken between words, and a unit with no WORKING-STORAGE SECTION is given one.
+It NEVER GUESSES: a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
+lines, a reference modification, a subscript that spans lines, a name declared in two forms, a name too long for its edited
+item, an edited name the program already uses and a line that cannot be broken are SKIPped with the reason (a DISPLAY with
+UPON is left as it is); a signed item whose sign is not separate and any other item it does not recognise is left for the
+lint to refuse. Each verdict is one line: `OK`, `SKIP <reason>`, `DIFF` or `FAIL`.
 """
 from __future__ import annotations
 
@@ -81,7 +86,8 @@ def numeric_items(lines: list[str]) -> dict[str, cobol.EditableItem | None]:
     return items
 
 
-LINAGE = re.compile(r"\bFD\s+(" + NAME + r")\b[^.]*?\bLINAGE\s+(?:IS\s+)?(\d+|" + NAME + r")\b", re.I | re.S)
+LINAGE = re.compile(r"\bFD\s+(" + NAME + r")\b(?:[^.\"']|\"[^\"]*\"|'[^']*')*?\bLINAGE\s+(?:IS\s+)?(\d+|" + NAME + r")\b",
+                    re.I | re.S)
 
 
 #: The special registers a program names without declaring that a numeric-edited item shows as they show themselves:
@@ -122,7 +128,8 @@ class Numerics:
         elif qualifiers:
             found = self.linage.get(qualifiers[0].upper())
         else:
-            found = next(iter(self.linage.values())) if len(self.linage) == 1 else None
+            sizes = set(self.linage.values())   # unqualified: the nearest container's, the same form when all agree
+            found = next(iter(sizes)) if len(sizes) == 1 else None
         if found is None:
             raise Skip(f"{name} at line {at} is not one number of known size")
         return found
