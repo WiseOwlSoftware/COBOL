@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///
 /// <para>A SYNTAX rule scoped to "under" or "within the range of" asks this model, never its own walk:
 /// §2023:14.9.28.3 SR8 (<see cref="UntilExitPlacement"/>) does, and kb/Work PB812 records the SORT/MERGE-procedure
-/// bans (<c>VersionConformancePass.GateSortMergeProcedures</c>) as the next reader.</para>
+/// bans (<c>ProcedureRangeRules.GateSortMergeProcedures</c>) as the next reader.</para>
 /// </summary>
 internal static class ProcedureReach
 {
@@ -38,9 +38,7 @@ internal static class ProcedureReach
         foreach (var s in statements)
         {
             if (s is BoundOutOfLinePerform perform) yield return perform.Range;
-            if (s is BoundSort { InputProcedure: { } input }) yield return input;
-            if (s is BoundSort { OutputProcedure: { } sortOutput }) yield return sortOutput;
-            if (s is BoundMerge { OutputProcedure: { } mergeOutput }) yield return mergeOutput;
+            foreach (var procedure in SortMergeProcedureRanges.Of(s)) yield return procedure.Range;   // kb/Work PB6393: the one reader
             if (s is BoundExceptionPerform f3)
             {
                 foreach (var when in f3.Whens) yield return PcRange.At(when.Imp2Pc);

@@ -412,7 +412,7 @@
       "reason": "groups EXTERNAL records by externalized name across the compilation group's elements (§2023:8.3.2.2), identity across source elements, not a reference written in one"
     },
     {
-      "site": "SAME Validation/VersionConformancePass.cs WiseOwl.Cobol.Compiler.Validation.VersionConformancePass.CalledFromRange CobolNames.Same(u.ExternalizedName, name)",
+      "site": "SAME Validation/ProcedureRangeRules.cs WiseOwl.Cobol.Compiler.Validation.ProcedureRangeRules.CalledFromRange CobolNames.Same(u.ExternalizedName, name)",
       "class": "EXTERNAL",
       "reason": "a CALL literal against the programs' externalized names (§2023:8.3.2.2), identity across compilations, not a name the program declares"
     },
