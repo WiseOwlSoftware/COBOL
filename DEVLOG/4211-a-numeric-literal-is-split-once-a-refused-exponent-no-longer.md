@@ -1,4 +1,4 @@
-## A numeric literal is split once; a refused exponent no longer crashes the binder; the VALUE-literal screen and the TYPE and SAME AS composition leave DataBinder; the CLDR builder splits along its concerns
+## Entry 4211 — 2026-11-30 22:22 PST — A numeric literal is split once; a refused exponent no longer crashes the binder; the VALUE-literal screen and the TYPE and SAME AS composition leave DataBinder; the CLDR builder splits along its concerns
 
 Wave 20262228 group B (kb/Work PB1754's fix lane) landed six of its eleven notes: PB6467, PB6459, PB6430, PB6449,
 PB6469 and PB6424, and returned SPLIT. Wave 20262237 group A replayed its eight commits onto main d6fd139405 (a clean
@@ -83,3 +83,4 @@ at the three sites that wrote it (ValueLiteralScreen, ExpressionBinder, CompileT
 1857 → 1854. Then `=== GATE AUDITS: GREEN` (37 audits). Targeted verdicts: Unit 43647/43647, RepoDrift 270/270,
 Conformance drift and VALUE/TYPE/SAME AS/user-word tests 1091 (3 anchors repointed, then 37/37), the pb99 and floating-literal
 cases 74/74, the pb6467 refusal Passed at 2002, 2014 and 2023; `semgrep/verify.py` PASS; `generate.py --check` GREEN.
+
