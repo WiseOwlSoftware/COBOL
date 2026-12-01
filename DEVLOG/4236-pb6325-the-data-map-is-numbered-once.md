@@ -1,4 +1,4 @@
-## PB6325: the data map is numbered once
+## Entry 4236 — 2026-12-01 09:04 PST — PB6325: the data map is numbered once
 
 **Mechanism.** `DataMapBuilder.ItemIds` numbered the data map's entries by name class (Data, Condition, Index, Constant, Report,
 CommunicationDescription, TypeName, CapacityRegister) while `DataMapBuilder.Build` gave each listed item `items.Count + 1` by
@@ -27,3 +27,4 @@ Targeted: Conformance listing filter `Passed! - Failed: 0, Passed: 101`; Unit li
 **Self-review.** Architecture: one predicate, one numbering, one caller path. Performance: the extra `ItemIds` pass per listing
 is gone. Duplication: the NameClass list is no longer written in the listing. The `Id()` local function captures the loop entry
 without a delegate allocation.
+
