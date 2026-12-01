@@ -1303,11 +1303,11 @@ public sealed class DataItem
         // width. Either makes a group CONTAINING it a variable-length group — it drops out via Children.All below.
         !IsDynamicTable && !IsDynamicLength && (
         IsElementary
-            // National and boolean leaves are string-stored (D-N1/D-B1). An elementary item's ImageWidth is its
-            // CARRIER positions (a national item's Length); the group that holds it counts a national position as
-            // the storage characters it occupies (RecordLayout.ImageWidth — kb/Work PB1665).
-            ? Pic?.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
-                or PicCategory.National or PicCategory.Boolean || StoreAsImage
+            // A leaf is a character image exactly when it is string-carried (the ONE carrier decision, kb/Work
+            // PB3255). An elementary item's ImageWidth is its CARRIER positions (a national item's Length); the group
+            // that holds it counts a national position as the storage characters it occupies (RecordLayout.ImageWidth
+            // — kb/Work PB1665).
+            ? IsStringCarrier
             : IsGroup && Children.All(c => c.IsCharacterImage));
 
     /// <summary>
@@ -1343,11 +1343,10 @@ public sealed class DataItem
     public bool ElementImageCapable =>
         IsElementary
             // P5.7: the leaf arm is defined DIRECTLY on Pic (a pure declared-shape fact, phase-stable at every
-            // point of the pipeline — resolve, procedure bind, emit). The numeric arm is PicInfo's ONE derived
-            // image predicate (HasImageByteForm — kb/Work PB164), never a hand-rolled usage union.
-            ? Pic?.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
-                or PicCategory.National or PicCategory.Boolean
-                || Pic is { HasImageByteForm: true }
+            // point of the pipeline — resolve, procedure bind, emit). The character arm is the carrier decision's
+            // category half (PicInfo.IsStringCarrier — kb/Work PB3255), the numeric arm PicInfo's ONE derived image
+            // predicate (HasImageByteForm — kb/Work PB164); never a hand-rolled category or usage union.
+            ? Pic is { IsStringCarrier: true } or { HasImageByteForm: true }
             : IsGroup && Children.All(c => c.IsImageCapable);
 
     /// <summary>⛔ THE ONE-WAY TRANSFER IMAGE capability (kb/Work PB244): true when this item's STORAGE can be
@@ -1733,9 +1732,18 @@ public sealed class DataItem
         }
     }
 
+    /// <summary>⛔ THE ONE CARRIER DECISION'S ITEM HALF (kb/Work PB3255): true when this ELEMENTARY item (one occurrence of
+    /// it) is held in a C# <see cref="string"/> — its PICTURE/USAGE is a string carrier (<see cref="PicInfo.IsStringCarrier"/>:
+    /// alphanumeric, numeric-edited, national, boolean) or it is a numeric leaf the binder stores as its character image
+    /// (<see cref="StoreAsImage"/>). <see cref="ElementType"/> answers <c>"string"</c> for an elementary item exactly when
+    /// this is true, and every "is this leaf string-carried" consumer (the character-image codec, the activation-boundary
+    /// crossing form, the CALL marshaling, the group VALUE distribution) reads it, keeping only its own extra arms (a group,
+    /// a REDEFINES view, a character-form numeric). A group answers false: it is carried as its record struct.</summary>
+    public bool IsStringCarrier => IsElementary && (StoreAsImage || Pic is { IsStringCarrier: true });
+
     /// <summary>The C# type of a single occurrence (a record-struct type name for a group, a <see cref="string"/> for
-    /// a <see cref="StoreAsImage"/> numeric leaf, else the PIC's CLR type).</summary>
-    public string ElementType => IsGroup ? StructName : StoreAsImage ? "string" : Pic?.ClrType ?? "object";
+    /// a <see cref="IsStringCarrier"/> leaf, else the PIC's CLR type).</summary>
+    public string ElementType => IsGroup ? StructName : IsStringCarrier ? "string" : Pic?.ClrType ?? "object";
 
     /// <summary>The C# type name for this item's field — <c>CobolDynTable&lt;T&gt;</c> for a DYNAMIC table (D9), an
     /// array of <see cref="ElementType"/> for a fixed OCCURS table, else the scalar <see cref="ElementType"/>.</summary>
