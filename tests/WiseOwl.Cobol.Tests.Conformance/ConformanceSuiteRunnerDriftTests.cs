@@ -135,10 +135,10 @@ public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
     where TSlot : ITestPartitionSlot
 {
     /// <summary>Partition count: the suite's in-suite tests in 32 shares, the slot ladder's whole length. At eight shares
-    /// (89 tests in 2026-10, about 11 a partition) the suite's growth to 1,639 in-suite tests (2026-12-01, suite 85 Stage
-    /// 2) made each partition about 205 tests and 405 to 759 s, one class the merge group's slowest shard could not
+    /// (89 tests in 2026-10, about 11 a partition) the suite's growth to 1,696 in-suite tests (2026-12-01, suite 85 Stage
+    /// 2) made each partition about 212 tests and 405 to 759 s, one class the merge group's slowest shard could not
     /// divide: the Windows shard holding two of them ran its Conformance step 16.6 min against 8.5 for its neighbour
-    /// (run 46596279186; kb/Work PB6582). At 32 a share is about 51 tests and 150 to 190 s, small enough for the
+    /// (run 46596279186; kb/Work PB6582). At 32 a share is about 53 tests and 101 to 190 s, small enough for the
     /// weighted dealer to even the shards. The stride gives each partition its share whatever the suite's size
     /// (kb/Work PB4146); when the suite outgrows 32 shares, the slot ladder grows, not this family's share.</summary>
     public const int Partitions = 32;
