@@ -391,8 +391,10 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
            tick_src.index("if why:") < tick_src.index("step_trains(") < tick_src.index("candidates("))
     expect("its step is the train lane's real one, which runs `step`",
            "train_lane.real_step" in inspect.getsource(land_lane.step_trains) and "step" in _calls(tl.real_step))
-    ps1 = (ORCH / "orchestrate.ps1").read_text(encoding="utf-8")
-    expect("the supervisor ticks the landing lane", "'land_lane.py'), '--coord', $CoordDir, 'tick'" in ps1)
+    import landing_driver  # noqa: PLC0415  (the one runner of the landing lane's tick, kb/Work PB6580)
+    land_step = dict(landing_driver.cycle_steps(Path("c"), Path("r"), []))["land"]
+    expect("the landing driver's `land` step ticks the landing lane, so the train lane steps within its cycle",
+           Path(land_step[1]).name == "land_lane.py" and "tick" in land_step)
 
 
 if __name__ == "__main__":
