@@ -19,7 +19,12 @@ the operator dispatched its reviewer by hand (CLEAN in 187 s). The landing lane 
 branch within its tick; this lane does the same for the two steps before it that need a model. The enqueue unit keeps
 the finishers of every other stop, the leads and the records; it no longer starts reviews or CONFLICT finishers.
 
-THE TICK is chained after the landing lane's (orchestrate.ps1 starts it when a land tick completes), because it reads
+WHAT THIS LANE STILL OWNS (kb/Work PB6580): the state machine of a branch's review, one step per tick: which branch gets a
+reviewer or a finisher, the agents' runs, holds and stamps. Its cadence is the landing driver's (landing_driver.py): the
+driver's `review` step runs this tick right after its `land` step, again within 30 s while a path is in flight, and reads
+this lane's own finisher rules (`conflict_cause`, `plan_conflict`, `plan_findings`) to know a finisher is due.
+
+THE TICK follows the landing lane's (the landing driver runs it right after its `land` step), because it reads
 the survey that tick wrote (`<coord>/land-lane/survey.json`; a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing)
 and no second survey is taken. In order:
   1. REAP: a run whose runner is gone without an rc is DIED. Every finished run is JUDGED once: a CONFLICT finisher
