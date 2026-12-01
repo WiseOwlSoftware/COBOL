@@ -211,7 +211,7 @@ public sealed class RepositorySchemaDriftTests
     /// previous-build check, each with its own sentence, and the runtime and call-ABI test beside two of them; no other source
     /// file compares a schema version with <see cref="CobolRepositoryAttribute.CurrentSchemaVersion"/> or asks
     /// <c>RuntimeAbi.Skew</c> of an entry. The one other caller of <c>RuntimeAbi.Skew</c> judges a MODULE that registers itself
-    /// in the run unit (<c>ProgramTable.RegisterModule</c>), which carries no repository schema.</summary>
+    /// in the run unit (<c>ProgramCatalog.RegisterModule</c>), which carries no repository schema.</summary>
     [Fact]
     public void EntryCompatibility_IsJudgedInOnePlace()
     {
@@ -225,7 +225,7 @@ public sealed class RepositorySchemaDriftTests
             .ToList();
         Assert.Equal(3, sites.Count);   // the schema half, the whole judgment's runtime half, and the module registration
         Assert.Equal(2, sites.Count(s => s.StartsWith("RepositoryCompatibility.cs: ", StringComparison.Ordinal)));
-        Assert.Single(sites, s => s.StartsWith("ProgramTable.cs: if (RuntimeAbi.Skew(runtimeVersion, callAbi)", StringComparison.Ordinal));
+        Assert.Single(sites, s => s.StartsWith("ProgramCatalog.cs: if (RuntimeAbi.Skew(runtimeVersion, callAbi)", StringComparison.Ordinal));
         Assert.Null(RepositoryCompatibility.Skew(CobolRepositoryAttribute.CurrentSchemaVersion,
             WiseOwl.Cobol.Runtime.RuntimeAbi.Version.ToString(), WiseOwl.Cobol.Runtime.RuntimeAbi.CallAbi));
         Assert.Contains("schema 1", RepositoryCompatibility.Skew(1, WiseOwl.Cobol.Runtime.RuntimeAbi.Version.ToString(),
