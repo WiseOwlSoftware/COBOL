@@ -2161,8 +2161,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ THE TYPED LANE'S VERDICT ON ONE BY REFERENCE ARGUMENT — the universal switch's relations over the
     /// SAME descriptions (kb/Work PB2077, decision PB3098; OO_DESIGN D6 item 6). §2023:14.9.23.4 GR7b locates the
     /// method for every INVOKE by §2023:9.3.6, and §2023:14.9.23.3 SR5c with §2023:14.8.1 asks §2023:14.8.2's conformance at compile time
-    /// of a typed receiver: so the MATCH (<see cref="ActivationRelations.MatchViolation"/>, §2023:9.3.6 rule 3) and then the
-    /// CONFORMANCE (<see cref="ActivationRelations.ParameterViolation"/>, without GR7 c)'s universal-only ANY LENGTH
+    /// of a typed receiver: so the MATCH (<see cref="ActivationMatch.MatchViolation"/>, §2023:9.3.6 rule 3) and then the
+    /// CONFORMANCE (<see cref="ArgumentConformance.ParameterViolation"/>, without GR7 c)'s universal-only ANY LENGTH
     /// ban). An ACTIVE-CLASS formal's 3 d) 4./5. is a condition on the invocation, answered statically by §2023:14.8.2.3.2
     /// rule 4 with <paramref name="invokedWith"/> (<see cref="OoConformance.ActiveClassFormalMismatch"/>), where the
     /// universal switch asks it of the run-time object. Null when the argument matches and conforms, else the reason.
@@ -2175,12 +2175,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
             return ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter");
-        if (WiseOwl.Cobol.Runtime.ActivationRelations.MatchViolation(a, f) is { } noMatch) return noMatch;
+        if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f) is { } noMatch) return noMatch;
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass)
             return OoConformance.ActiveClassFormalMismatch(null, activeClass,
                 argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true,
                 setRules);
-        return WiseOwl.Cobol.Runtime.ActivationRelations.ParameterViolation(a, f);
+        return WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f);
     }
 
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────

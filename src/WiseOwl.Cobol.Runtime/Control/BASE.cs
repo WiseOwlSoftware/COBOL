@@ -165,5 +165,5 @@ internal static class StandardMethodCrossing
 
     public static bool Matches(CobolInvokeArg[] args, CobolInvokeArg? returning, ActivationDescription methodReturning) =>
         args.Length == 0 && returning is not null
-        && ActivationRelations.ReturningMatches(returning.Description, methodReturning);
+        && ActivationMatch.ReturningMatches(returning.Description, methodReturning);
 }

@@ -412,7 +412,7 @@ public static class OoConformance
     /// <summary>⛔ THE PAIR-MODE ENTRY (kb/Work PB3101; OO_DESIGN D6 item 7): are <paramref name="first"/> and
     /// <paramref name="second"/> described the same, as ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 ask of two interfaces'
     /// corresponding items? It describes both through the ONE builder (<see cref="ActivationDescriptions.Of"/>) and asks
-    /// the ONE relation over the descriptions (<see cref="ActivationRelations.SignatureDifference"/>), the description
+    /// the ONE relation over the descriptions (<see cref="ActivationSignature.SignatureDifference"/>), the description
     /// identity the §2023:9.3.6 match and the activation conformance read too, so a pair-mode rule cannot mean one thing here
     /// and another there. An item with no description (a group with no crossing form, a PICTURE-less item) is the same
     /// description as nothing (<see cref="ActivationDescriptions.NoDescriptionReason"/>). Asked by every pair-mode asker:
@@ -430,7 +430,7 @@ public static class OoConformance
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.Of(second, classes: null) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
-        return ActivationRelations.SignatureDifference(a, b, firstRole, secondRole);
+        return ActivationSignature.SignatureDifference(a, b, firstRole, secondRole);
     }
 
     // ══ ACTIVE-CLASS — CONFORMANCE THAT DEPENDS ON HOW THE METHOD IS INVOKED (kb/Work PB1112) ═══════════════════════

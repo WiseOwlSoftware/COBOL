@@ -358,7 +358,7 @@ public sealed class PrototypePointerTypeDriftTests
     }
 
     /// <summary>⛔ NO DESCRIPTION OF A SIGNATURE READS WHAT A POINTER MAY CONTAIN (kb/Work PB4442, PB4491). The pair-mode
-    /// relation (<c>ActivationRelations.SignatureDifference</c>: an override, IMPLEMENTS, an interface pair, a property
+    /// relation (<c>ActivationSignature.SignatureDifference</c>: an override, IMPLEMENTS, an interface pair, a property
     /// accessor pair AND §2023:13.7.3 SR2's prototype / definition pair) compares a restricted pointer's USAGE clause, its TO
     /// phrase by the prototype it names, and the signature's key (<c>PrototypeSignatures.SignatureKey</c> /
     /// <c>DescriptionKey</c>) writes the same; <c>ActivationDescription.ContentRestriction</c> is the SET relation's alone.
@@ -366,7 +366,7 @@ public sealed class PrototypePointerTypeDriftTests
     /// prototype <c>USING TO Q1</c> would be admitted for a definition <c>USING TO Q2</c> — every caller checked against the
     /// prototype then passing the definition a pointer its formal refuses (§2023:14.8.2.3.2).</summary>
     [Theory]
-    [InlineData("WiseOwl.Cobol.Runtime", "ActivationRelations", "SignatureDifference")]
+    [InlineData("WiseOwl.Cobol.Runtime", "ActivationSignature", "SignatureDifference")]
     [InlineData("WiseOwl.Cobol.Compiler", "PrototypeSignatures", "SignatureKey")]
     [InlineData("WiseOwl.Cobol.Compiler", "PrototypeSignatures", "DescriptionKey")]
     [InlineData("WiseOwl.Cobol.Compiler", "PrototypeSignatures", "SameDescription")]
@@ -393,7 +393,7 @@ public sealed class PrototypePointerTypeDriftTests
     public void TheContentPin_FiresOnThePB4491Defect()
     {
         static MethodDeclarationSyntax Method(string body) => CSharpSyntaxTree.ParseText(
-                "static class ActivationRelations { static string? SignatureDifference(ActivationDescription first, ActivationDescription second) { " + body + " } }")
+                "static class ActivationSignature { static string? SignatureDifference(ActivationDescription first, ActivationDescription second) { " + body + " } }")
             .GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
         Assert.Equal("ContentRestriction", ContentRead(Method(
             "return (pointersBySignature && IsPointerClass(first) && IsPointerClass(second) ? string.Equals(first.ContentRestriction, second.ContentRestriction, StringComparison.Ordinal) : SameElementaryClauses(first, second)) ? null : \"differ\";")));

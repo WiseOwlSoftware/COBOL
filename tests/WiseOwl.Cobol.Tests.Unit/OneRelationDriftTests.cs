@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// item 7). ISO §2023:9.3.5.3 GR6 writes the description identity once (the eight clauses) and the standard asks it from five
 /// places — the §2023:9.3.6 match, §2023:14.8.2.3.2 rule 2, §2023:9.3.8.2.3 GR3, §2023:11.7.3 SR3 and §2023:13.7.3 SR2. The compiler answered
 /// them twice, in two currencies: a <c>DataItem</c> comparator family re-derived each rule from the items' fields while the
-/// run-time relation (<c>ActivationRelations</c>) read the <c>ActivationDescription</c> the compiler builds from the same
+/// run-time relations (<c>ActivationMatch</c>, <c>ActivationSignature</c>, <c>ArgumentConformance</c>, <c>ReturningConformance</c>) read the <c>ActivationDescription</c> the compiler builds from the same
 /// fields, and the two disagreed exactly where one copy was corrected and the other was not (a reference-modified argument,
 /// a group opposite a <c>PIC X(n)</c>, an ANY LENGTH clause). The comparators are deleted; every activation and pair-mode
 /// question describes its items through <c>ActivationDescriptions</c> and asks the relation.
@@ -98,7 +98,7 @@ public sealed class OneRelationDriftTests
         }
         Assert.True(offenders.Count == 0,
             "A conformance-layer member compares two items' description facts itself instead of asking the relation over "
-            + "their descriptions (ActivationRelations through ActivationDescriptions; kb/Work PB3101):\n  "
+            + "their descriptions (the run-time relations through ActivationDescriptions; kb/Work PB3101):\n  "
             + string.Join("\n  ", offenders));
     }
 
