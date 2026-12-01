@@ -924,7 +924,7 @@ class _Tree:
         if usage not in (None, _USAGE_DISPLAY):
             return usage
         if pic == NUMERIC_DISPLAY_CLASS and ("S" in e.picture.upper() and self.sign[i] != "separate" or e.sum_counter):
-            return NUMERIC_SIGNED_CLASS  # a sum counter "is a numeric data item with an operational sign" (§1985:XIII.3.19.4 GR1)
+            return NUMERIC_SIGNED_CLASS  # "a compiler-generated numeric data item with an operational sign" (§1985:XIII.3.19.4 GR1)
         return pic
 
     def _own_storage(self, i: int) -> set[str]:
@@ -1138,6 +1138,14 @@ def editable_items(tokens: list[Token]) -> dict[str, EditableItem | None]:
     return found
 
 
+def global_names(tokens: list[Token]) -> set[str]:
+    """The data-names of the data division `tokens` (one source unit, COPY already expanded) that are global, in any form:
+    an entry with a GLOBAL clause and every item a GLOBAL group holds; each "may be referenced in the program in which it
+    is declared or in any programs which are directly or indirectly contained within that program" (§1985:X.1.3.8.2)."""
+    tree = _Tree(_entries(tokens), ())
+    return {e.name for i, e in enumerate(tree.entries) if e.name is not None and tree.is_global[i]}
+
+
 # ── DISPLAY operands ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 #: Words that end a DISPLAY statement's operand list: its own phrases (ISO 14.9.11.2) and the statements and scope
@@ -1231,9 +1239,10 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
     issues: list[DisplayIssue] = []
     for unit, classes in zip(units, own):
         symbolic = symbolic_characters(unit.environment)
+        portable = PORTABLE_CLASSES | ({COLLATED_CLASS} if standard_collating(unit.environment) else set())
         issues.extend(_unit_display_issues(
             unit.procedure, lambda name, c=classes, y=symbolic: c.get(name) or every.get(name) or (
-                {SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name))))
+                {SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name)), portable))
     return issues
 
 
@@ -1271,14 +1280,59 @@ def symbolic_characters(environment: list[Token]) -> set[str]:
 _SPECIAL_NAMES_CLAUSES = frozenset({"CLASS", "ALPHABET", "CURRENCY", "DECIMAL-POINT", "SYMBOLIC", "ON", "OFF"})
 
 
-#: The functions whose returned value is alphanumeric whatever their arguments (§2023:15.15 CHAR function, 15.21
-#: CURRENT-DATE function, 15.99 WHEN-COMPILED function: "The type of this function is alphanumeric").
-_ALPHANUMERIC_FUNCTIONS = frozenset({"CHAR", "CURRENT-DATE", "WHEN-COMPILED"})
+#: The functions whose returned value is alphanumeric whatever their arguments (§2023:15.21 CURRENT-DATE function,
+#: 15.99 WHEN-COMPILED function: "The type of this function is alphanumeric").
+_ALPHANUMERIC_FUNCTIONS = frozenset({"CURRENT-DATE", "WHEN-COMPILED"})
+#: An alphanumeric result the program collating sequence chooses: the CHAR function's, "the character in the alphanumeric
+#: program collating sequence having the ordinal position specified by argument-1" (§2023:15.15.4 RV1), and that of MAX
+#: and MIN of alphanumeric arguments, where "The comparisons used to determine the greatest value are made according to
+#: the rules for simple conditions" (§2023:15.59.4 RV1), and of a function of one of them. "If the current program
+#: collating sequence was not specified by an ALPHABET clause, the implementor determines the value" (§1989:A.2.9.4 RV2),
+#: so the character DISPLAY shows is the implementor's, as a symbolic-character's is (SYMBOLIC_CLASS), unless the unit's
+#: sequence is STANDARD-1 (`standard_collating`).
+COLLATED_CLASS = ("a character the program collating sequence chooses (the implementor's unless it is STANDARD-1, "
+                  "§1989:A.2.9.4 RV2)")
 #: The functions whose type follows their arguments': alphanumeric for alphabetic and alphanumeric arguments, national
-#: for national ones (§2023:15.97 UPPER-CASE function, 15.78 REVERSE function, 15.59 MAX function: "The type of this
-#: function depends on the type of argument-1"; LOWER-CASE and MIN as they are). MAX and MIN are numeric for numeric
-#: arguments.
-_ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE", "MAX", "MIN"})
+#: for national ones (§2023:15.97 UPPER-CASE function, 15.78 REVERSE function: "The type of this function depends on
+#: the type of argument-1"; LOWER-CASE as they are).
+_ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE"})
+#: The functions that choose one argument by comparing them (COLLATED_CLASS for alphanumeric arguments, numeric for
+#: numeric ones).
+_COMPARING_FUNCTIONS = frozenset({"MAX", "MIN"})
+#: The alphanumeric argument classes; a result made of a COLLATED_CLASS one is COLLATED_CLASS.
+_ALPHANUMERIC_RESULTS = frozenset({ALPHANUMERIC_CLASS, COLLATED_CLASS})
+
+
+def standard_collating(environment: list[Token]) -> bool:
+    """Is a unit's alphanumeric program collating sequence STANDARD-1, "as specified in ISO/IEC 646 International
+    Reference Version" (§2023:12.3.7.4 GR7c)? Its OBJECT-COMPUTER paragraph's PROGRAM COLLATING SEQUENCE clause names an
+    alphabet-name (the first, or the one FOR ALPHANUMERIC) that its SPECIAL-NAMES paragraph's ALPHABET clause defines as
+    STANDARD-1 (§1985:VI.4.4.2, VI.4.5.2 formats)."""
+    words = [t.upper for t in environment]
+    named = None
+    for k in range(len(words) - 2):
+        if words[k:k + 3] == ["PROGRAM", "COLLATING", "SEQUENCE"]:
+            i = k + 3
+            while i < len(words):
+                if words[i] == "FOR" and i + 1 < len(words):
+                    alphanumeric = words[i + 1] == "ALPHANUMERIC"
+                    i += 3 if i + 2 < len(words) and words[i + 2] == "IS" else 2
+                    if alphanumeric and i < len(words):
+                        named = words[i]
+                    i += 1
+                    continue
+                if words[i] == "IS":
+                    i += 1
+                if named is None and i < len(words) and environment[i].kind == WORD:
+                    named = words[i]
+                break
+    if named is None:
+        return False
+    for k in range(len(words) - 2):
+        if words[k] == "ALPHABET" and words[k + 1] == named:
+            rest = [w for w in words[k + 2:k + 6] if w not in ("FOR", "ALPHANUMERIC", "IS")]
+            return bool(rest) and rest[0] == "STANDARD-1"
+    return False
 
 
 def _argument_classes(args: list[Token], lookup: Callable[[str], set[str] | None]) -> set[str]:
@@ -1331,18 +1385,26 @@ def _function_result(tokens: list[Token], j: int, lookup: Callable[[str], set[st
         args = tokens[j + 3:close - 1]
     else:
         end, refmod, args = j + 2, False, []
-    if name in _ALPHANUMERIC_FUNCTIONS:
+    if name == "CHAR":
+        result = COLLATED_CLASS
+    elif name in _ALPHANUMERIC_FUNCTIONS:
         result = ALPHANUMERIC_CLASS
     elif name in _ARGUMENT_TYPED_FUNCTIONS:
         classes = _argument_classes(args, lookup)
-        result = ALPHANUMERIC_CLASS if classes == {ALPHANUMERIC_CLASS} else UNKNOWN_CLASS
+        result = (UNKNOWN_CLASS if not classes or not classes <= _ALPHANUMERIC_RESULTS else
+                  COLLATED_CLASS if COLLATED_CLASS in classes else ALPHANUMERIC_CLASS)
+    elif name in _COMPARING_FUNCTIONS:
+        classes = _argument_classes(args, lookup)
+        result = COLLATED_CLASS if classes and classes <= _ALPHANUMERIC_RESULTS else UNKNOWN_CLASS
     else:
         result = UNKNOWN_CLASS
     return (ALPHANUMERIC_CLASS if refmod and result == ALPHANUMERIC_CLASS else result), end
 
 
-def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] | None]) -> list[DisplayIssue]:
-    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes."""
+def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] | None],
+                         portable: frozenset[str] | set[str] = PORTABLE_CLASSES) -> list[DisplayIssue]:
+    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes and
+    `portable` the classes of function results it may DISPLAY."""
     issues: list[DisplayIssue] = []
     i = 0
     while i < len(tokens):
@@ -1388,9 +1450,10 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] |
                 continue
             if w == "FUNCTION":
                 result, k = _function_result(tokens, j, lookup)
-                if result not in PORTABLE_CLASSES:
+                if result not in portable:
                     name = tokens[j + 1].text if j + 1 < len(tokens) else ""
-                    issues.append(DisplayIssue(t.line, t.source, f"FUNCTION {name}", "a function result"))
+                    issues.append(DisplayIssue(t.line, t.source, f"FUNCTION {name}", "a function result" + (
+                        "" if result == UNKNOWN_CLASS else f": {result}")))
                 j = k
                 continue
             # An identifier: a data-name with its qualifiers, subscripts and reference modification.

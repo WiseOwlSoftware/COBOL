@@ -16,6 +16,16 @@
       *> §1989:A.2.27.1) and selects the 3-char alphabetic one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F3801.
+      * The alphanumeric comparisons MAX and MIN choose by follow the
+      * program collating sequence (§1989:A.2.27.4 RV1), the
+      * implementor's unless an ALPHABET clause names it: STANDARD-1
+      * fixes the order the expected output holds.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-LONG      PIC X(6) VALUE "ZEBRAS".

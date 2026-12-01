@@ -40,6 +40,32 @@ def case_cd_second_option_names_follow_the_implicit_order(expect):
                  _issues(cd, "MD", "MT", "ST", "TL", "EK", "SK"), ["MD", "MT", "TL"])
 
 
+def case_collated_results_are_portable_only_under_standard_1(expect):
+    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X."]
+    shown = ["FUNCTION CHAR (67)", "FUNCTION UPPER-CASE (FUNCTION CHAR (67))", 'FUNCTION MAX ("A" W)',
+             'FUNCTION MIN ("A" "B") (1:1)', "FUNCTION MAX (FUNCTION CHAR (67) W)"]
+    refused = [(f"FUNCTION {n}", "a function result: " + T.COLLATED_CLASS) for n in ("CHAR", "UPPER-CASE", "MAX", "MIN", "MAX")]
+
+    def why(*environment):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *environment, "       DATA DIVISION.", *data,
+                    "       PROCEDURE DIVISION.", *("           DISPLAY " + x for x in shown), "           STOP RUN.")
+        return [(i.operand, i.why) for i in T.display_issues(got)]
+
+    config = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION."]
+    expect.equal("no PROGRAM COLLATING SEQUENCE: the character CHAR, MAX and MIN choose is the implementor's "
+                 "(§1989:A.2.9.4 RV2, §2023:15.59.4 RV1), and so is a function of one", why(), refused)
+    expect.equal("a sequence that is STANDARD-1 fixes each (§2023:12.3.7.4 GR7c)", why(
+        *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
+        "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1."), [])
+    expect.equal("the FOR ALPHANUMERIC form names it too", why(
+        *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE",
+        "           FOR NATIONAL IS N1 FOR ALPHANUMERIC S1.",
+        "       SPECIAL-NAMES. ALPHABET S1 FOR ALPHANUMERIC IS STANDARD-1."), [])
+    expect.equal("a NATIVE alphabet, and a STANDARD-1 one the clause does not name, leave it the implementor's", why(
+        *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S2.",
+        "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1 ALPHABET S2 IS NATIVE."), refused)
+
+
 def case_copy_replacing_period_in_pseudo_text(expect):
     lib = _toks("           SHOW.")
     cp = _toks(*HEAD, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==",
@@ -54,9 +80,10 @@ def case_function_results_are_judged_by_their_standard_type(expect):
     shown = ['FUNCTION UPPER-CASE (W)', 'FUNCTION UPPER-CASE ("abc")', "FUNCTION REVERSE (W)", "FUNCTION MAX (W W)",
              "FUNCTION CHAR (67)", "FUNCTION UPPER-CASE (W) (2:2)", "FUNCTION UPPER-CASE (FUNCTION REVERSE (W))",
              "FUNCTION MAX (N N)", "FUNCTION LENGTH (W)", "FUNCTION UPPER-CASE (N)", "FUNCTION MIN (W 4)"]
-    expect.equal("an alphanumeric result passes (§2023:15.97.1, 15.15.1, 15.59.1); a numeric one, an unlisted function and "
-                 "a mixed argument list are refused", _issues(data, *shown),
-                 ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN"])
+    expect.equal("an alphanumeric result passes (§2023:15.97.1); a collated one (MAX of alphanumeric arguments, CHAR), "
+                 "a numeric result, an unlisted function and a mixed argument list are refused", _issues(data, *shown),
+                 ["FUNCTION MAX", "FUNCTION CHAR", "FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE",
+                  "FUNCTION MIN"])
 
 
 def case_period_before_closing_pseudo_text_is_a_period(expect):

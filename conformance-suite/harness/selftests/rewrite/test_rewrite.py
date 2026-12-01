@@ -96,7 +96,7 @@ def case_07_a_display_after_another_statement_on_its_line_moves_to_a_line_of_its
         "COMPUTE K = 5.\n", "MOVE K TO K-E\n", "DISPLAY K-E.\n")) and got.index("COMPUTE") < got.index("MOVE K"), got)
     expect.equal("a DISPLAY in a literal or before the PROCEDURE DIVISION is not moved",
                  T.split_displays(["       01  A PIC X VALUE \"DISPLAY\".", "       PROCEDURE DIVISION.",
-                                   "           MOVE \"X DISPLAY Y\" TO A."]),
+                                   "           MOVE \"X DISPLAY Y\" TO A."])[0],
                  ["       01  A PIC X VALUE \"DISPLAY\".", "       PROCEDURE DIVISION.",
                   "           MOVE \"X DISPLAY Y\" TO A."])
 
@@ -206,6 +206,33 @@ def case_17_a_global_item_is_edited_in_the_contained_program(expect):
     inner = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P2."]).replace("P1", "P2")
     got = T.rewrite(outer + inner + "       END PROGRAM P1.\n")
     expect("each unit gets its own edited item of G", got.count("01  G-E PIC Z9.") == 2, got)
+
+
+
+def case_18_a_broken_line_keeps_its_text_out_of_the_sequence_and_indicator_areas(expect):
+    long = '001200     DISPLAY "THE VALUE OF THE COUNTER ITEM IS NOW EXACTLY " CNT-E " UNITS"'
+    got = T.fit(long)
+    expect.equal("the rest starts past column 7, four further than the program text's own indent",
+                 got, ['001200     DISPLAY "THE VALUE OF THE COUNTER ITEM IS NOW EXACTLY " CNT-E', '               " UNITS"'])
+    debug = T.fit("000100D" + long[7:])
+    expect.equal("a debugging line's rest is a debugging line", [x[6] for x in debug], ["D", "D"])
+
+
+def case_19_a_global_item_is_seen_only_where_the_standard_says(expect):
+    outer = _prog(["01  G PIC 99 GLOBAL."], ["DISPLAY G."])
+    shadow = _prog(["01  G PIC XX VALUE \"12\"."], ["DISPLAY G.", "END PROGRAM P2."]).replace("P1", "P2")
+    got = T.rewrite(outer + shadow + "       END PROGRAM P1.\n")
+    expect("the contained program's own alphanumeric G hides the global one: one edited item, in P1 only",
+           got.count("01  G-E PIC Z9.") == 1 and got.count("MOVE G TO G-E") == 1, got)
+    sibling = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P2."]).replace("P1", "P2")
+    got = T.rewrite(outer + "       END PROGRAM P1.\n" + sibling)
+    expect("a sibling program does not see P1's global G", got.count("01  G-E PIC Z9.") == 1, got)
+    mixed = _prog(["01  G PIC 99 GLOBAL."], ["DISPLAY G."])
+    middle = _prog(["01  G PIC XX GLOBAL."], ["DISPLAY G."]).replace("P1", "P2")
+    inner = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P3."]).replace("P1", "P3")
+    expect.equal("the nearest container's global G of another form is not guessed at",
+                 _skipped(mixed + middle + inner + "       END PROGRAM P2.\n       END PROGRAM P1.\n"),
+                 "G at line 21 is not one number of known size")
 
 
 if __name__ == "__main__":

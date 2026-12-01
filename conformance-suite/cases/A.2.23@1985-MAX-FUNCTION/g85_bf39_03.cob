@@ -21,6 +21,16 @@
       *> ignores the tie away from position 1 fails T3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF3903.
+      * The alphanumeric comparisons MAX and MIN choose by follow the
+      * program collating sequence (§1989:A.2.23.4 RV1), the
+      * implementor's unless an ALPHABET clause names it: STANDARD-1
+      * fixes the order the expected output holds.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-A PIC X(3) VALUE "AB ".

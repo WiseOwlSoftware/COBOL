@@ -74,13 +74,23 @@ def _code(line: str) -> bool:
     return len(line) > 7 and line[6] not in "*/"
 
 
+def _data(lines: list[str]) -> list[cobol.Token]:
+    """The data division tokens of the source units in `lines`, as the lint reads them."""
+    tokens = cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed"))
+    return [t for u in cobol.source_units(tokens) for t in u.data]
+
+
+def global_names(lines: list[str]) -> set[str]:
+    """The global data-names one source unit's `lines` declare, in any form (`cobol_source.global_names`)."""
+    return cobol.global_names(_data(lines))
+
+
 def numeric_items(lines: list[str]) -> dict[str, cobol.EditableItem | None]:
     """name -> its edited form, of every numeric DISPLAY item of one source unit's `lines` that a numeric-edited item can
     show as the item shows itself, as the lint's own data description reader (`cobol_source.editable_items`) finds it:
     any layout, the items of a communication description entry, a 66-level entry renaming one item. None marks a name
     declared twice in two forms."""
-    tokens = cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed"))
-    items = cobol.editable_items([t for u in cobol.source_units(tokens) for t in u.data])
+    items = cobol.editable_items(_data(lines))
     if re.search(r"DECIMAL-POINT\s+IS\s+COMMA", "\n".join(_body(x) for x in lines if _code(x)), re.I):
         items = {k: v for k, v in items.items() if v is None or "." not in v.picture}  # there `.` is not the point
     return items
@@ -97,13 +107,17 @@ SPECIAL_REGISTERS = {f"DEBUG-SUB-{n}": cobol.EditableItem("+9999", False) for n 
 
 class Numerics:
     """The numeric names of one source unit and the edited item each reference needs: its declared numeric display items,
-    the GLOBAL items of the units before it (`outer`) it does not declare itself, and the special register
+    the global items of the programs that contain it (`outer`) it does not declare itself, and the special register
     LINAGE-COUNTER, "an unsigned integer whose size is equal to the size of integer-1 or the data item referenced by
     data-name-1 in the LINAGE clause" (§1985:VII.1.3.7) of the file it is qualified by, or of the one file with a
     LINAGE clause when it is not qualified."""
 
     def __init__(self, lines: list[str], outer: dict[str, cobol.EditableItem | None]) -> None:
-        self.items = {**SPECIAL_REGISTERS, **outer, **numeric_items(lines)}
+        declared = set(cobol.data_classes(_data(lines)))
+        # a name the unit declares itself, in any form, hides a containing program's global one: "If the name is
+        # declared in program B, the object in program B is the referenced object" (§1985:X.1.3.8.2)
+        self.items = {**SPECIAL_REGISTERS, **{n: v for n, v in outer.items() if n not in declared},
+                      **numeric_items(lines)}
         body = "\n".join(_body(x) for x in lines if _code(x))
         self.linage: dict[str, cobol.EditableItem | None] = {}
         for file_name, size in LINAGE.findall(body):
@@ -202,8 +216,10 @@ def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tup
 
 
 def fit(line: str) -> list[str]:
-    """`line` as lines that end by column 72: a line that passes it is broken at a space outside a literal, the rest on
-    a line indented four further (a text is separated freely between words, §1985:IV.7.2.2). Skip when it cannot be."""
+    """`line` (a fixed-form line: sequence area, indicator area, program text) as lines that end by column 72: a line
+    that passes it is broken at a space outside a literal, the rest on a line with a blank sequence area, the line's own
+    indicator when it is a debugging line's `D` (blank otherwise) and its program text indented four further than the
+    line's (a text is separated freely between words, §1985:IV.7.2.2). Skip when it cannot be."""
     out = []
     while len(line) > 72:
         spans = [(m.start(), m.end()) for m in LITERAL.finditer(line)]
@@ -212,20 +228,24 @@ def fit(line: str) -> list[str]:
         if not cuts or not line[cuts[0]:].strip():
             raise Skip("a line that cannot be broken before column 72")
         cut = cuts[0]
-        indent = len(line) - len(line.lstrip())
+        text = line[7:]
+        indent = len(text) - len(text.lstrip())   # the program text's, columns 8 on: never the sequence area's
         out.append(line[:cut].rstrip())
-        line = " " * (indent + 4) + line[cut:].strip()
+        line = " " * 6 + ("D" if line[6] in "dD" else " ") + " " * (indent + 4) + line[cut:].strip()
     return out + [line]
 
 
-def split_displays(lines: list[str]) -> list[str]:
+def split_displays(lines: list[str]) -> tuple[list[str], list[int]]:
     """The lines of the PROCEDURE DIVISION with every DISPLAY that follows another statement on its line (`COMPUTE K = 1.
     DISPLAY K.`) moved to a line of its own at the same indent, so the MOVE the rewrite needs can precede it and follow
-    the statements before it. A text is separated freely between statements (§1985:IV.7.2.2); only a DISPLAY outside a
+    the statements before it, and for each line the index of the line of `lines` it comes from (so a Skip names the
+    test's own line). A text is separated freely between statements (§1985:IV.7.2.2); only a DISPLAY outside a
     literal and outside a continuation or debugging line is moved."""
     out: list[str] = []
+    origin: list[int] = []
     in_procedure = False
-    for line in lines:
+    for number, line in enumerate(lines):
+        origin.extend([number - 1] * (len(out) - len(origin)))
         if re.match(r"^.{6} +PROCEDURE\s+DIVISION", line, re.I):
             in_procedure = True
         if not (in_procedure and _code(line) and line[6] not in "-D"):
@@ -247,7 +267,8 @@ def split_displays(lines: list[str]) -> list[str]:
         out.append(line[:7] + body[:cut[0]].rstrip() + line[72:])
         for a, b in zip(cut, bounds[2:]):
             out.append(" " * 7 + " " * indent + body[a:b].rstrip())
-    return out
+    origin.extend([len(lines) - 1] * (len(out) - len(origin)))
+    return out, origin
 
 
 UNIT = re.compile(r"^.{6} +PROGRAM-ID\b", re.I)
@@ -265,10 +286,21 @@ def rewrite(text: str) -> str:
         raise Skip("no PROGRAM-ID paragraph")
     out = lines[:starts[0]]
     reached = False
-    outer: dict[str, cobol.EditableItem | None] = {}   # the GLOBAL items of the units so far, a contained program's
-    for a, b in zip(starts, starts[1:] + [len(lines)]):
-        outer.update({k: v for k, v in numeric_items(lines[a:b]).items() if v is not None and v.is_global})
-        unit = _rewrite_unit(lines[a:b], text, outer)
+    spans = list(zip(starts, starts[1:] + [len(lines)]))
+    ends = [_program_end(lines, a) for a in starts]
+    own = [numeric_items(lines[a:b]) for a, b in spans]
+    globals_ = [global_names(lines[a:b]) for a, b in spans]
+    for k, (a, b) in enumerate(spans):
+        # The global names a unit sees are those of the programs that contain it, the units still open at its
+        # PROGRAM-ID (their END PROGRAM after it), the nearest container's deciding; a sibling's are not: "A global
+        # name may be referenced in the program in which it is declared or in any programs which are directly or
+        # indirectly contained within that program" (§1985:X.1.3.8.2). A global name of another form is None, so a
+        # reference to it is never rewritten as a number.
+        outer: dict[str, cobol.EditableItem | None] = {}
+        for j in range(k):
+            if ends[j] > a:
+                outer.update({n: own[j].get(n) for n in globals_[j]})
+        unit = _rewrite_unit(lines[a:b], a, text, outer)
         reached = reached or unit is not None
         out += unit if unit is not None else lines[a:b]
     if not reached:
@@ -276,11 +308,25 @@ def rewrite(text: str) -> str:
     return nl.join(out)
 
 
-def _rewrite_unit(unit: list[str], text: str, outer: dict[str, cobol.EditableItem | None]) -> list[str] | None:
-    """The lines of one source unit with each numeric DISPLAY operand routed through an edited item; None when the unit
-    DISPLAYs no numeric item."""
+def _program_end(lines: list[str], start: int) -> int:
+    """The index of the END PROGRAM header naming the program whose PROGRAM-ID paragraph is at `start`, or len(lines)
+    when there is none (the last program of the text)."""
+    head = " ".join(_body(x) for x in lines[start:start + 3] if _code(x))
+    m = re.search(r"PROGRAM-ID\s*\.?\s*(" + NAME + ")", head, re.I)
+    if m:
+        end = re.compile(r"^\s*END\s+PROGRAM\s+" + re.escape(m.group(1)) + r"\s*\.", re.I)
+        for k in range(start + 1, len(lines)):
+            if _code(lines[k]) and end.match(_body(lines[k])):
+                return k
+    return len(lines)
+
+
+def _rewrite_unit(unit: list[str], first: int, text: str,
+                  outer: dict[str, cobol.EditableItem | None]) -> list[str] | None:
+    """The lines of one source unit, its first the line at index `first` of the text, with each numeric DISPLAY operand
+    routed through an edited item; None when the unit DISPLAYs no numeric item."""
     nums = Numerics(unit, outer)
-    lines = split_displays(unit)
+    lines, origin = split_displays(unit)
     names: dict[str, str] = {}      # a reference's normalized text -> its edited item
     used: dict[str, str] = {}       # edited item -> its PICTURE
     counts: dict[str, int] = {}
@@ -320,10 +366,10 @@ def _rewrite_unit(unit: list[str], text: str, outer: dict[str, cobol.EditableIte
                 b = _body(x)
                 if n == 0:
                     head = re.match(r"(\s*DISPLAY)(.*)", b, re.I | re.S)
-                    nb, mv = _operands(head.group(2), nums, i + 1, edited)
+                    nb, mv = _operands(head.group(2), nums, first + origin[i] + 1, edited)
                     nb = head.group(1) + nb
                 else:
-                    nb, mv = _operands(b, nums, i + n + 1, edited)
+                    nb, mv = _operands(b, nums, first + origin[i + n] + 1, edited)
                 moves += mv
                 new_block.extend(fit(x[:7] + nb) if mv else [x])
             ind = re.match(r"\s*", _body(line)).group(0)

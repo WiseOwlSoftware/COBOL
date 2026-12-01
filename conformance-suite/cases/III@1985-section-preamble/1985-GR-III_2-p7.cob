@@ -11,7 +11,7 @@
       *> lineage-reads-1985/g-01.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
       * 1985-GR-III.2-p7: an alphanumeric function's value is a string
-      * of one or more characters. Expect: F1 ABC 3 OK / F2 B 1 OK
+      * of one or more characters. Expect: F1 ABC 3 OK / F2 1 OK
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P7AF.
        DATA DIVISION.
@@ -31,11 +31,11 @@
                DISPLAY "F1 " S " " L-E " BAD"
            END-IF.
            COMPUTE L = FUNCTION LENGTH (FUNCTION CHAR (67)).
-           IF FUNCTION CHAR (67) = "B" AND L = 1
+           IF FUNCTION ORD (FUNCTION CHAR (67)) = 67 AND L = 1
                MOVE L TO L-E
-               DISPLAY "F2 " FUNCTION CHAR (67) " " L-E " OK"
+               DISPLAY "F2 " L-E " OK"
            ELSE
                MOVE L TO L-E
-               DISPLAY "F2 " FUNCTION CHAR (67) " " L-E " BAD"
+               DISPLAY "F2 " L-E " BAD"
            END-IF.
            STOP RUN.
