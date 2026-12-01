@@ -1088,12 +1088,12 @@ public sealed class FileRegistry
     /// <para>A RELATIVE or INDEXED file is captured the same way (2.2.2.14): its keyed transaction lives in the file's own pages,
     /// so the before file holds it as it stood, and a ROLLBACK restores the file and rolls it back there
     /// (<see cref="RollbackKeyed"/>); the kept handle goes first, the transaction's liveness byte with it, and the transaction ends
-    /// with the removal (<see cref="KeyedConnector.GiveBackForRemoval"/>).</para></summary>
+    /// with the removal (<see cref="FileConnector.GiveBackForRemoval"/> over <c>KeyedConnector.KeptGiveBack</c>).</para></summary>
     private string DeleteCovered(string name, FileConnector covered, FileRetryKind retryKind, long retryAmount)
     {
         string path = Path.GetFullPath(covered.HostPath);
         RegionLocks? mutex = null;
-        RemovalGiveBack? givenBack = null;
+        KeptHandleGiveBack? givenBack = null;
         try
         {
             string sharing = RetryLoop(() =>
@@ -1412,7 +1412,7 @@ public sealed class FileRegistry
 
     /// <summary>⛔ COMMIT a RELATIVE or INDEXED file's transaction that a creation or a capture journaled (2.2.2.14; kb/Work PB3492):
     /// first the run unit's keyed transaction in the file as it stands now, promoted (2.2.1.10) — a transaction that lived in a
-    /// file the capture removed or replaced ended with it (a DELETE FILE's removal, <see cref="RemovalGiveBack.Removed"/>; an OPEN
+    /// file the capture removed or replaced ended with it (a DELETE FILE's removal, <see cref="KeptHandleGiveBack.Removed"/>; an OPEN
     /// OUTPUT's creation, which ends the kept state), and one whose store holds no writable file is REFUSED, never forgotten
     /// (review finding R1-1: a store left without its handle is not a removed file) — then the journal's own three regions
     /// (2.2.2.6), through a handle of the run unit on the file. The order is what makes the COMMIT atomic: a death between the
