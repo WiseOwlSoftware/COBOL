@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "families": [
+    {
+      "assembly": "Conformance",
+      "stem": "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests_P",
+      "leg": "Linux"
+    }
+  ]
+}
