@@ -1,4 +1,4 @@
-## File PB6642: the loop starts wave units the planner empties
+## Entry 4248 — 2026-12-01 14:02 PST — File PB6642: the loop starts wave units the planner empties
 
 The seventh consecutive campaign unit for PB6561 at main fd7fb9f2e1 planned 0 groups. `next_unit.py` counts PB6581
 ready from the register alone, while `plan_wave.py` refuses it for same-member collisions with in-flight trains and
@@ -15,3 +15,4 @@ A later resume unit decided the one new DECISION row: `worktree-wf_af12e80d-f4b-
 finisher `worktree-wf_b1c3551b-824-1` (both its commits patch-equivalent there; PB6475 addendum). The finisher's harness
 lead, `TheWorkflow_DryRunDrivesEveryArm` killed at 120 s with 0.2 s of processor time on a saturated host, is filed as
 PB6644, a sibling of PB6641.
+
