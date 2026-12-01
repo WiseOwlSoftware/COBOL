@@ -2,8 +2,8 @@
  "rule-id": "SR-13.18.29.3-1",
  "rule-digest": "49f1aee6188c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceGroup",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceGroup",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb79-group-usage-not-a-group; conformance-test:UsageInheritanceDriftTests.ATypedefDefect_IsReportedOnce_AtTheDeclaration",
  "editions": "2002,2014,2023",
- "notes": "LANDED 2026-08-18 (PB79). COBOL1653 on an entry with a PICTURE (elementary), an entry with no subordinates, a strongly-typed group (StrongTypeModel.IsStrongGroup) or a variable-length group (ReferenceResolver.HasVariableLengthSubordinate)."
+ "notes": "LANDED 2026-08-18 (PB79). COBOL1653 on an entry with a PICTURE (elementary), an entry with no subordinates, a strongly-typed group (StrongTypeModel.IsStrongGroup) or a variable-length group (ReferenceResolver.HasVariableLengthSubordinate). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceGroup (the usage and sign inheritance walks moved off DataBinder.cs into DescriptionInheritance.cs (kb/Work PB6465); the same member, re-sited)"
 }

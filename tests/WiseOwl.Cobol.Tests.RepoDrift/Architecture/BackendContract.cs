@@ -20,6 +20,8 @@ internal static class BackendContract
             "Bound.BoundMethod.CobolName", "Bound.BoundNumLiteral.FoldedFunction", "Bound.BoundNumericLiteral.FoldedFunction",
             "Bound.BoundParagraph.CobolName", "Bound.BoundProgramAddress.Prototype", "Bound.BoundSendToServer.ServerName",
             "Bound.BoundSetSwitches.Switches", "Bound.BoundSwitchCondition.ImplementorName",
+            // the EC-EXTERNAL exception-names (§2023:14.8.4), one table the binder, the checking fold and the emitter read (kb/Work PB6536)
+            "Model.ExternalConditions.All", "Model.ExternalConditions.Names",
             "Bound.InitializeCategories.Spelling()", "Bound.SetCapacityKinds.Text()",
             // intrinsic-function-names as their catalog rows spell them (kb/Work PB4370)
             "Bound.IntrinsicCarrierRules.CrossAligningFunctions", "Bound.IntrinsicCarrierRules.ExactParseFunctions",

@@ -1836,14 +1836,14 @@ public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) 
 /// §2023:14.9.7.3/§2023:14.9.36.3 SR2's SORT/MERGE procedure ban is enforceable in the cross-pass, and <paramref name="Files"/>:
 /// the files of THIS element's clause, every one under commit control (<see cref="ApplyCommitModel.Files"/>).
 /// A COMMIT or ROLLBACK the medium refuses raises EC-I-O-PERMANENT-ERROR for the refused file (docs/CONFORMANCE.md §5,
-/// A.4.3 (a)), so these are the statement's I-O files: <c>EcBinder.IoFilesOf</c> gives each its (EC-I-O, file) pairs,
+/// A.4.3 (a)), so these are the statement's I-O files: <c>StatementRaiseDeclarations.IoFilesOf</c> gives each its (EC-I-O, file) pairs,
 /// and checking enabled for one of them reaches the statement's exception processing (kb/Work PB3338, review finding
 /// w1154a R1-3: with no entry there the mask was always 0, PB1036's shape).
 /// <para><paramref name="ForeignFiles"/>: the files of ANOTHER element's clause that this element can name — the
 /// GLOBAL file-names of its containers (§2023:13.18.27.4 GR1, <c>FileNames.VisibleFiles</c>) under commit control there. Their refusal
 /// is told by the describing element, but a TURN directive of THIS element that names one enables checking "only for
 /// exception conditions associated with that file-name" (§2023:7.3.25.4 GR6, GR8), so each is an I-O file of the statement
-/// for <c>EcBinder.IoFilesOf</c> too (kb/Work PB3554, review finding w20261712a R1-1).</para></summary>
+/// for <c>StatementRaiseDeclarations.IoFilesOf</c> too (kb/Work PB3554, review finding w20261712a R1-1).</para></summary>
 public sealed record BoundCommitRollback(bool IsCommit, IReadOnlyList<FileModel> Files, IReadOnlyList<FileModel> ForeignFiles)
     : BoundStatement;
 
