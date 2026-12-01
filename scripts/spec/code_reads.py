@@ -71,7 +71,10 @@ the reader named it, digests (`code_location.CSharpSymbols.member_digest`: the t
 text at the new location in the tree, that the member is declared once at the pin and no longer at the old location, and, when it
 finds the new location itself, that exactly one member of the files the change touched has that text. Every consumer of a read's
 locations (`moved_since`, `moved_by`, the plan, `edition_status.py`) asks `sited_entries`, so the one location resolver is unchanged.
-`--check` and the landing check verify every recorded re-site against the pin and the tree (`resite_record_problems`).
+The move conditions belong to the change that records the re-site: `resite` asks them, and so does the landing check of a re-site
+new since its base (`resited_wrong`). `--check` and the landing verify every stored re-site only in what depends on the record and
+the pin (`resite_record_problems`: its shape, its entries, the member's digest at the pin); once landed, its `to` is an ordinary
+location, owed a re-read when it stops resolving and kept while it resolves (kb/Work PB6614 review R1-1).
 
 THE LANDING, NOT THE AUDIT, REFUSES A MOVE OF A READ'S CODE OR A CHANGE OF ITS RULE TEXT (kb/Work PB6056, PB6090). The audit holds one tree, so a read owed a re-read
 is information to it; `edition_status.py` counts the same row, so a landing that moves a member a read names re-opens the edition with
@@ -547,7 +550,7 @@ def record_problems(record: Any, ctx: Context) -> list[str]:
                 if not pins.is_commit(read["pin"]):
                     out.append(f"`resited` cannot be verified: the pin {read['pin']} is no commit of the repository at {ctx.root}")
                 else:
-                    out += resite_record_problems(record, ctx, code_location.working_tree(ctx.root), pins.at(read["pin"]))
+                    out += resite_record_problems(record, ctx, pins.at(read["pin"]))
     if (adj := record.get("adjudication")) is not None:
         if not isinstance(adj, dict) or set(adj) != {"verdict", "reason", "ref"}:
             out.append(f"`adjudication` is {{verdict, reason, ref}}, not {adj!r}")
@@ -776,11 +779,9 @@ def sited_entries(record: dict[str, Any], ctx: Context) -> list[str]:
     return [moved.get(e, e) for e in entries_of(record, ctx)]
 
 
-def resite_check(entry: str, to: str, tree: code_location.Tree, at_pin: code_location.Tree,
-                 pattern: re.Pattern[str]) -> tuple[str | None, str | None]:
-    """The digest of the member `entry` named at the read's pin and, when `to` is not a re-site of it, why not: `(digest, None)`
-    when the member declared once at the pin has the same text as the member `to` declares in `tree` and `tree` no longer
-    declares it at `entry`. Anything else is `(digest or None, the reason)`: the read is owed a re-read."""
+def pin_digest(entry: str, at_pin: code_location.Tree) -> tuple[str | None, str | None]:
+    """The text digest of the member `entry` names at the read's pin, or why it has none of its own: `(digest, None)` when the
+    pin declares the member once in that file, else `(None, the reason)`. It depends on the pin alone, so it never changes."""
     path, _, symbol = entry.partition("#")
     if not symbol or pathlib.PurePosixPath(path).suffix.lower() != ".cs":
         return None, (f"{entry}: only a declared C# member has a text of its own to compare (a bare path, a grammar rule and a "
@@ -791,7 +792,19 @@ def resite_check(entry: str, to: str, tree: code_location.Tree, at_pin: code_loc
     if len(keys) != 1:
         return None, (f"{entry}: {at_pin.label} declares '{symbol}' {'nowhere (it is only mentioned)' if not keys else f'as {keys}'} "
                       "in that file, so there is no one member whose text moved")
-    digest = at_pin.member_digest(path, symbol)
+    return at_pin.member_digest(path, symbol), None
+
+
+def resite_check(entry: str, to: str, tree: code_location.Tree, at_pin: code_location.Tree,
+                 pattern: re.Pattern[str]) -> tuple[str | None, str | None]:
+    """THE MOVE CONDITIONS, asked only by the change that records the re-site (`resite`, and the landing check of a re-site new
+    since its base): the digest of the member `entry` named at the read's pin and, when `to` is not a re-site of it, why not:
+    `(digest, None)` when the member declared once at the pin has the same text as the member `to` declares in `tree` and `tree`
+    no longer declares it at `entry`. Anything else is `(digest or None, the reason)`: the read is owed a re-read."""
+    digest, why = pin_digest(entry, at_pin)
+    if why:
+        return None, why
+    path, _, symbol = entry.partition("#")
     if not pattern.match(to) or "#" not in to:
         return digest, f"{to!r} is not '<repo-relative-path>#Symbol'"
     if to == entry:
@@ -838,7 +851,7 @@ def resite_options(ctx: Context, record: dict[str, Any], entries: Iterable[str],
         path, _, symbol = entry.partition("#")
         digest = at_pin.member_digest(path, symbol) if symbol else None
         if digest is None:
-            out.append(SiteOption(entry, None, resite_check(entry, entry, tree, at_pin, pattern)[1] or "no member text"))
+            out.append(SiteOption(entry, None, pin_digest(entry, at_pin)[1] or "no member text"))
             continue
         found = list(dict.fromkeys(c for f in files for c in tree.equal_members(f, digest) if c != entry))
         if not found:
@@ -852,11 +865,12 @@ def resite_options(ctx: Context, record: dict[str, Any], entries: Iterable[str],
     return out
 
 
-def resite_record_problems(record: dict[str, Any], ctx: Context, tree: code_location.Tree,
-                           at_pin: code_location.Tree) -> list[str]:
-    """Why a record's `resited` list does not hold in `tree` (the audit, with the working tree; the landing, with the head):
-    its shape, its entries, and for each item that the member's text at the read's pin, at its new site and as recorded are
-    one digest."""
+def resite_record_problems(record: dict[str, Any], ctx: Context, at_pin: code_location.Tree) -> list[str]:
+    """Why a record's `resited` list is malformed, in what depends on the record and the read's pin alone (the audit, and the
+    landing for every stored re-site): its shape, its entries, a `to` of the location shape, and that each item's digest is the
+    text of the member its `from` names at the pin. No tree is asked: once a re-site has landed, its `to` is an ordinary
+    location, owed a re-read when it stops resolving (`moved_since`) and kept while it resolves, like an entry that never moved
+    (kb/Work PB6614 review R1-1). The move conditions are the recording change's (`resite_check`, `resited_wrong`)."""
     held = record.get("resited")
     if not isinstance(held, list) or not held:
         return [f"`resited` is a non-empty list of {{{', '.join(RESITED_KEYS)}}}, not {held!r}"]
@@ -872,19 +886,25 @@ def resite_record_problems(record: dict[str, Any], ctx: Context, tree: code_loca
             out.append(f"re-site of {entry}: listed twice")
         elif not SHA256.match(item["digest"]):
             out.append(f"re-site of {entry}: digest {item['digest']!r} is no SHA-256")
+        elif not ctx.schema.code_location_re.match(item["to"]) or "#" not in item["to"] or item["to"] == entry:
+            out.append(f"re-site of {entry}: {item['to']!r} is no other '<repo-relative-path>#Symbol'")
         else:
-            digest, why = resite_check(entry, item["to"], tree, at_pin, ctx.schema.code_location_re)
+            digest, why = pin_digest(entry, at_pin)
             if why:
-                out.append(f"re-site of {entry} to {item['to']} does not hold: {why}")
+                out.append(f"re-site of {entry} does not hold: {why}")
             elif digest != item["digest"]:
                 out.append(f"re-site of {entry}: the record's digest {item['digest'][:12]} is not the member's text digest "
-                           f"{(digest or '')[:12]}")
+                           f"{(digest or '')[:12]} at the read's pin")
         seen.add(entry)
     return out
 
 
-def resited_wrong(ctx: Context, records: dict[str, dict[str, Any]], head: code_location.Tree) -> list[tuple[str, str]]:
-    """Each `(rule-id, problem)` of the records' `resited` lists in the tree `head` (the landing check's)."""
+def resited_wrong(ctx: Context, records: dict[str, dict[str, Any]], head: code_location.Tree,
+                  base_records: dict[str, dict[str, Any]]) -> list[tuple[str, str]]:
+    """Each `(rule-id, problem)` of the records' `resited` lists (the landing check's): every stored re-site is checked as the
+    audit checks it (`resite_record_problems`), and a re-site this change RECORDS (an item the base's record of the row does not
+    hold) must also meet the move conditions in `head` (`resite_check`). One the base already holds landed with its move proven;
+    a later edit, removal or new namesake is that location's ordinary business (kb/Work PB6614 review R1-1)."""
     out = []
     with pins_open(ctx.root) as pins:
         for rid in ctx.rows:
@@ -892,8 +912,16 @@ def resited_wrong(ctx: Context, records: dict[str, dict[str, Any]], head: code_l
                 pin = record["read"]["pin"]
                 if not pins.is_commit(pin):
                     out.append((rid, f"the pin {pin} is no commit of the repository at {ctx.root}"))
-                else:
-                    out += [(rid, e) for e in resite_record_problems(record, ctx, head, pins.at(pin))]
+                    continue
+                at_pin = pins.at(pin)
+                if problems := resite_record_problems(record, ctx, at_pin):
+                    out += [(rid, e) for e in problems]
+                    continue
+                landed = (base_records.get(rid) or {}).get("resited") or []
+                for item in record["resited"]:
+                    if item not in landed and (why := resite_check(item["from"], item["to"], head, at_pin,
+                                                                    ctx.schema.code_location_re)[1]):
+                        out.append((rid, f"re-site of {item['from']} to {item['to']} does not hold: {why}"))
     return out
 
 
