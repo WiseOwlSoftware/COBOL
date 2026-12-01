@@ -699,7 +699,7 @@ def case_18_a_glob_is_read_as_a_glob(expect):
 def case_19_a_held_note_must_claim_what_its_block_names(expect):
     new = W.SITES_REQUIRED_FROM
     guard = [{"_file": f"PB{n}.md", "id": f"PB{n}", "kind": "defect", "status": "open", "cluster": ["C"], "_body": b}
-             for n, b in [(new, "**Sites:** `kb/Work/PB1.md` and `conformance-suite/cases/x.cob`."),
+             for n, b in [(new, "**Sites:** `kb/Work/PB1.md` and `specs/x.md`."),
                           (new + 1, "**Sites:** none (a golden only)"),
                           (new + 2, "**Sites:** every `scripts/spec/work*.py` that reads the register"),
                           (new + 3, "**Sites:** `scripts/spec/work.py` (`sites_problems`) and `scripts/nothing-here/**/*.zz`"),

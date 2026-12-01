@@ -617,11 +617,16 @@ def _self_test() -> int:
     fails = []
     with tempfile.TemporaryDirectory() as d:
         lock = pathlib.Path(d) / LOOP_LOCK
-        now = datetime.datetime.now(datetime.timezone.utc)
+        # the lock times come from this process's own start time, never the wall clock: the gate shifts the clock
+        # (self_test_clock.py) and a real start time does not move with it
+        born = process_start_time(os.getpid())
+        if born is None:
+            fails.append("process_start_time cannot read this process's own start time")
+            born = datetime.datetime.now(datetime.timezone.utc)
         cases = [(None, "stopped"), ({"pid": os.getpid(), "started_at": "t"}, "running"),
-                 ({"pid": os.getpid(), "started_at": now.isoformat()}, "running"),
+                 ({"pid": os.getpid(), "started_at": (born + datetime.timedelta(seconds=1)).isoformat()}, "running"),
                  # kb/Work PB6564: a live PID whose process started after the lock was written is a reused id
-                 ({"pid": os.getpid(), "started_at": (now - datetime.timedelta(days=30)).isoformat()}, "stopped"),
+                 ({"pid": os.getpid(), "started_at": (born - datetime.timedelta(days=30)).isoformat()}, "stopped"),
                  ({"pid": 2 ** 22 + 12345}, "stopped"), ("{not json", "running")]
         for content, want in cases:
             if content is None:
