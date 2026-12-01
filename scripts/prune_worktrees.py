@@ -201,7 +201,8 @@ from queue_facts import PullRequest  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 # THE fleet-report reader (scripts/orchestrator/reports.py, kb/Work PB3728): the survey's index of the reports, the
 # newest report about a branch, the review stamp and a file's age, read there and never here
-from reports import FINISH_STATUSES, IndexedReport, Review, age_minutes, newest_report, report_index  # noqa: E402
+from reports import (FINISH_STATUSES, IndexedReport, Review, age_minutes, newest_report, report_index,  # noqa: E402
+                     same_commit)
 if TYPE_CHECKING:
     from land_lane import Lane  # noqa: E402  (likewise: land_lane imports this module back)
 
@@ -863,14 +864,24 @@ def finisher_due(row: Row) -> bool:
     return row.state == 'DECISION' and findings_open(row)
 
 
-def lane_findings_file(row: Row) -> str | None:
+def findings_handed_back(cdir: pathlib.Path, branch: str, tip: str | None) -> bool:
+    """Has the review lane handed `branch`'s review findings back to the planner at `tip`: ATTEMPT_LIMIT of its findings
+    finishers ended there with the head unchanged, recorded as a FINDINGS hold (review_lane.plan_findings, kb/Work PB6578
+    review R1-1)? It lasts while the branch is at that head, collected or not: the planner plans that finisher."""
+    return any(h.get("kind") == coord.REVIEW_LANE_FINDINGS and h["branch"] == branch and same_commit(h.get("head"), tip)
+               for h in coord.review_lane_holds(cdir))
+
+
+def lane_findings_file(row: Row, cdir: pathlib.Path) -> str | None:
     """The findings file the REVIEW LANE answers for `row` (kb/Work PB6578), or None: a DECISION whose review FINDINGS stamp
     covers its tip (finisher_due), with a worktree and a report for the finisher to work in, and a last verdict a review
-    finisher can still answer (review_findings.finisher_due: not the capped round, which the next wave's finisher takes).
+    finisher can still answer (review_findings.finisher_due: not the capped round, which the next wave's finisher takes),
+    and not handed back to the planner at its tip (`findings_handed_back`: the coordination directory `cdir`'s holds).
     THE one statement of who answers a FINDINGS branch: the survey row the lane reads (land_lane.row_dicts) and the
     planner's `lane_findings` (plan_wave) both call it, so exactly one of them plans a finisher for a branch."""
     import review_findings  # noqa: PLC0415  (scripts/orchestrator: the one reader of a findings file)
-    if not (finisher_due(row) and row.worktree and row.report and row.report.review and row.report.review.file):
+    if not (finisher_due(row) and row.worktree and row.report and row.report.review and row.report.review.file) \
+            or findings_handed_back(cdir, row.name, row.tip):
         return None
     file = row.report.review.file
     return file if review_findings.finisher_due(review_findings.last_verdict(pathlib.Path(file))) else None

@@ -426,8 +426,8 @@ def plan_held(s: PlanState) -> None:
             # THE REVIEW LANE ANSWERS THESE FINDINGS (kb/Work PB6578): it starts one cobol-finisher for the branch the moment
             # its verdict is judged (review_lane.plan_findings), the same rule through prune_worktrees.lane_findings_file,
             # so a finisher planned here would be a second one on the same branch. A branch the lane HANDED BACK (its
-            # finishers ended twice with the head unchanged, review_lane.handed_back) is not in lane_findings: planned here
-            # (kb/Work PB6578 review R1-1)
+            # finishers ended twice with the head unchanged, prune_worktrees.findings_handed_back) is not in lane_findings:
+            # planned here (kb/Work PB6578 review R1-1)
             waiting[nid] = (f"its review findings are answered by the review lane's own finisher (branch {r.branch}, "
                             f"review {r.review.sha[:12]}): a finisher planned here would be a second one")
         elif s.findings(r, cls) and s.answered and (by := s.answered(r)):
@@ -1228,9 +1228,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         import prune_worktrees  # noqa: PLC0415
         rows = prune_worktrees.live_survey(coord_dir=cdir, reports_dir=reports_dir, terminal=terminal)
         states, owned, locked = survey_states(rows), prune_worktrees.owned(rows), prune_worktrees.locked(rows)
-        import review_lane  # noqa: PLC0415  (its FINDINGS holds: a branch the lane handed back is the planner's again)
-        lane_findings = frozenset(r.name for r in rows if prune_worktrees.lane_findings_file(r)
-                                  and not review_lane.handed_back(cdir, r.name, r.tip))
+        lane_findings = frozenset(r.name for r in rows if prune_worktrees.lane_findings_file(r, cdir))
         coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules, kb/Work PB3394, PB3446
 
         def review_covers(rep: Report) -> bool:

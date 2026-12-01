@@ -306,6 +306,14 @@ STALE_STOP_S = 24 * 3600
 #: finds the HALT without importing the lane.
 LAND_LANE_DIR = "land-lane"
 LAND_HALT = "HALT"
+#: The review lane's directory (review_lane.py, kb/Work PB3608), its holds, and the kind of a FINDINGS hold: the lane's
+#: findings finishers ended ATTEMPT_LIMIT times with the head unchanged, so it hands the branch's review findings back to
+#: the planner (kb/Work PB6578 review R1-1). Their home is here so the survey's `prune_worktrees.lane_findings_file`, which
+#: the planner reads, finds that hold without importing the lane: the script DAG (scripts/script_layering.py) lets neither
+#: the survey nor the planner import it.
+REVIEW_LANE_DIR = "review-lane"
+REVIEW_LANE_HOLDS = "holds"
+REVIEW_LANE_FINDINGS = "findings"
 
 
 def stop_signals(override: str | None = None, now: float | None = None) -> list[tuple[pathlib.Path, float]]:
@@ -363,6 +371,22 @@ def porcelain_work(lines: Iterable[str]) -> list[str]:
 # Every coordination read and write goes through sharedfile.py: a reader holding a coordination file open on Windows
 # makes a writer's os.replace or unlink fail for milliseconds, and that one refusal is retried there (kb/Work PB2537,
 # PB2564).
+def review_lane_holds(cdir: pathlib.Path) -> list[dict[str, Any]]:
+    """Every hold record of the review lane (`<coord>/review-lane/holds/<branch slug>.json`), its path as `_path`; a file
+    that is no hold record (unreadable, or naming no branch) is left out."""
+    d = cdir / REVIEW_LANE_DIR / REVIEW_LANE_HOLDS
+    out = []
+    for p in sorted(d.glob("*.json")) if d.is_dir() else []:
+        try:
+            rec = read_json(p, None)
+        except ValueError:
+            rec = None
+        if isinstance(rec, dict) and rec.get("branch"):
+            rec["_path"] = str(p)
+            out.append(rec)
+    return out
+
+
 def read_json(path: pathlib.Path, default: Any) -> Any:
     text = sharedfile.read_text(path)
     return default if text is None else json.loads(text)
