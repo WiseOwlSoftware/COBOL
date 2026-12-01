@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.23.3-6",
+ "rule-digest": "dfe2634e832e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#VerbDisposes; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#RaisedByTheStatement",
+ "test-ref": "conformance:cases/14.8.23@2002-MERGE-STATEMENT/pb5612_merge_sequence_normal_completion_2002; conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrgs6-merge-sequence-closes",
+ "notes": "USING records out of KEY order: \"the EC-SORT-MERGE-SEQUENCE exception condition is set to exist, all files associated with the MERGE statement are closed\" (§2002:14.8.23.3 GR6; cite.py --check). EC-SORT-MERGE-SEQUENCE is Fatal, so §2002:14.5.12.1.2 decides the run unit: with checking enabled the declarative runs and \"If execution of the declarative completes normally the execution of the run unit is terminated abnormally\" (item 2; cite.py --check). There is no 2002 item for a MERGE or SORT statement (§2023:14.6.13.1.3 GR2 is new in 2023), so at --std 2002 the MERGE guard does not hand the marked condition to the verb: DialectBehavior.SortMergeStatementDisposesItsFatalConditions (VCR row 7.133, kb/Work PB5612). pb5612_merge_sequence_normal_completion_2002 prints the declarative and ends the run unit; g2mrgs6-merge-sequence-closes resumes from the declarative and shows the GR6 closes (each CLOSE afterwards 42)."
+}
