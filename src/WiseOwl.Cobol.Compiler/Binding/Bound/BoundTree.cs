@@ -1029,9 +1029,10 @@ public closed record BoundCondition;
 /// backend's spelling of it; the emitter spells it (kb/Work PB6490).</summary>
 public sealed record BoundRelational(BoundOperand Left, RelationalOperator Op, BoundOperand Right) : BoundCondition;
 
-/// <summary>The combination a <see cref="BoundLogical"/> makes of its operands: the logical operators AND and OR of a
-/// combined condition (ISO §2023:8.8.5) and the exclusive OR the boolean conditions and the EVALUATE desugar use. The bound
-/// tree carries the operation, never a backend's operator text (kb/Work PB6490).</summary>
+/// <summary>The combination a <see cref="BoundLogical"/> makes of its operands: the logical operators AND, OR and XOR of a
+/// complex condition ("The logical operators are the words AND, NOT, OR, EXCLUSIVE-OR, and XOR", ISO §2023:8.7.6; NOT is
+/// <see cref="BoundNot"/>), and the exclusive OR the EVALUATE desugar also uses. The bound tree carries the operation, never a
+/// backend's operator text (kb/Work PB6490).</summary>
 public enum LogicalOperator
 {
     And,
