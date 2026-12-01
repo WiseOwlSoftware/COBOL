@@ -223,7 +223,7 @@ def case_20_the_check_names_every_changed_test_and_every_stale_point(expect):
     with tempfile.TemporaryDirectory() as d:
         T.INPUTS = Path(d) / "points-inputs.json"
         T.INPUTS.write_text(json.dumps({"catalog": "c", "reading": "r", "tests": {c.test_id: "old" for c in tests}}),
-                            encoding="utf-8")
+                            encoding="utf-8", newline="\n")
         T.accepted = lambda edition: tests
         T.inputs_of = lambda cat, digest, ts: want
         out = io.StringIO()
@@ -233,7 +233,7 @@ def case_20_the_check_names_every_changed_test_and_every_stale_point(expect):
                 rc = T.check("85")
             expect("six changed tests are exit 1", rc == 1, f"{rc}")
             expect("every one of six changed tests is named", all(f"'t{n}'" in out.getvalue() for n in range(6)), out.getvalue())
-            T.INPUTS.write_text(json.dumps(want), encoding="utf-8")
+            T.INPUTS.write_text(json.dumps(want), encoding="utf-8", newline="\n")
             T.read_record = lambda edition: {c.test_id: {f"1985-FMT-Z.9.{c.test_id}/planted"} for c in tests}
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
