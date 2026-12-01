@@ -362,7 +362,7 @@ internal abstract class KeyedStore
     {
         owner = 0;
         if (File is not { } file || file.Meta.HoldingsRoot.IsNone) return StoreStatus.Ok;
-        var status = new BTree(file, file.HoldingsOrder, file.Meta.HoldingsRoot).TryGet(key, out var value);
+        var status = new PagedTree(file, file.HoldingsOrder, file.Meta.HoldingsRoot).TryGet(key, out var value);
         if (value is not null) owner = TransactionKeys.TransactionOf(value);
         return status;
     }
@@ -458,7 +458,7 @@ internal abstract class KeyedStore
     private static StoreStatus TransactionIds(PagedFile file, out List<ulong> ids)
     {
         ids = [];
-        var status = new BTree(file, KeyOrders.Ordinal, file.Meta.TransactionsRoot).First(out var cursor);
+        var status = new PagedTree(file, KeyOrders.Ordinal, file.Meta.TransactionsRoot).First(out var cursor);
         while (status == StoreStatus.Ok && cursor.HasCurrent)
         {
             ids.Add(TransactionKeys.TransactionOf(cursor.Key));
@@ -527,7 +527,7 @@ internal abstract class KeyedStore
         {
             holdings = null;
             var meta = file.Meta;
-            var transactions = new BTree(file, KeyOrders.Ordinal, meta.TransactionsRoot);
+            var transactions = new PagedTree(file, KeyOrders.Ordinal, meta.TransactionsRoot);
             var undoRoot = PagePointer.None;
             if (!firstChange)
             {
@@ -537,8 +537,8 @@ internal abstract class KeyedStore
                 if (found != StoreStatus.Ok || entry is null) return StoreStatus.PermanentError;
                 undoRoot = TransactionKeys.PointerOf(entry);
             }
-            var undo = new BTree(file, file.HoldingsOrder, undoRoot);
-            var held = new BTree(file, file.HoldingsOrder, meta.HoldingsRoot);
+            var undo = new PagedTree(file, file.HoldingsOrder, undoRoot);
+            var held = new PagedTree(file, file.HoldingsOrder, meta.HoldingsRoot);
             byte[] owner = TransactionKeys.Transaction(id);
             var status = Hold(undo, held, TransactionKeys.Record(work.Identity), TransactionKeys.BeforeImage(work.BeforeImage), owner);
             foreach (var value in work.FreedValues)
@@ -594,7 +594,7 @@ internal abstract class KeyedStore
 
     /// <summary>The record a cursor stands on, in two parts: its key and, when <paramref name="withValue"/>, its value
     /// bytes (null with no current entry).</summary>
-    private protected static StoreStatus Current(BTree.Cursor cursor, bool withValue, out byte[]? key, out byte[]? value)
+    private protected static StoreStatus Current(BTreeCursor cursor, bool withValue, out byte[]? key, out byte[]? value)
     {
         key = null;
         value = null;
@@ -650,7 +650,7 @@ internal sealed class RelativeStore : KeyedStore
         return status == StoreStatus.Ok ? Number(cursor, withValue: false, out rrn, out _) : status;
     }
 
-    private static StoreStatus Number(BTree.Cursor cursor, bool withValue, out long? rrn, out byte[]? value)
+    private static StoreStatus Number(BTreeCursor cursor, bool withValue, out long? rrn, out byte[]? value)
     {
         var status = Current(cursor, withValue, out var key, out value);
         rrn = key is null ? null : (long)BinaryPrimitives.ReadUInt64BigEndian(key);
@@ -681,7 +681,7 @@ internal sealed class RelativeStore : KeyedStore
             return new Edit(status, applied, [new TreeChange(tree, TreeChange.PrimeRoot)]);
         }, out done, work);
 
-    private BTree Tree() => new(File!, KeyOrders.Ordinal, File!.Meta.PrimeRoot);
+    private BTree Tree() => new PagedTree(File!, KeyOrders.Ordinal, File!.Meta.PrimeRoot);
 
     /// <summary>A record's identity in the transaction trees and its key in the record-number tree: the 8-byte big-endian
     /// relative record number (2.2.1.4).</summary>
@@ -690,7 +690,7 @@ internal sealed class RelativeStore : KeyedStore
     /// <summary>⛔ A ROLLBACK's view of a relative file (2.2.1.10): ONE tree, a before-image written back under its record
     /// number, the ABSENT marker a delete.</summary>
     public static RestoringTreesFactory Restoring { get; } =
-        (file, meta) => new RecordNumberRestoring(new BTree(file, KeyOrders.Ordinal, meta.PrimeRoot));
+        (file, meta) => new RecordNumberRestoring(new PagedTree(file, KeyOrders.Ordinal, meta.PrimeRoot));
 
     private sealed class RecordNumberRestoring(BTree tree) : IRestoringTrees
     {
@@ -735,8 +735,8 @@ internal sealed class IndexedStore : KeyedStore
     public BTree? Tree(int key, IndexedKeyOrders orders)
     {
         if (File is not { } file) return null;
-        if (key == TreeChange.PrimeRoot) return new BTree(file, orders.Prime, file.Meta.PrimeRoot);
-        return key < file.Meta.AlternateRoots.Count ? new BTree(file, orders.Trees[key], file.Meta.AlternateRoots[key]) : null;
+        if (key == TreeChange.PrimeRoot) return new PagedTree(file, orders.Prime, file.Meta.PrimeRoot);
+        return key < file.Meta.AlternateRoots.Count ? new PagedTree(file, orders.Trees[key], file.Meta.AlternateRoots[key]) : null;
     }
 
     /// <summary>The frame of the record whose prime key is <paramref name="prime"/>; null when the file holds none.</summary>
@@ -758,7 +758,7 @@ internal sealed class IndexedStore : KeyedStore
     /// partial key, §2023:14.9.41.4 GR17 c) to e); an alternate tree's whole key value, which leaves out the ordinal) — or null
     /// when there is no such tree.</summary>
     public StoreStatus Seek(int key, IndexedKeyOrders orders, ReadOnlySpan<byte> probe, SeekRelation relation, bool prefix,
-        out BTree.Cursor? cursor)
+        out BTreeCursor? cursor)
     {
         cursor = null;
         if (Tree(key, orders) is not { } tree) return StoreStatus.Ok;
@@ -769,7 +769,7 @@ internal sealed class IndexedStore : KeyedStore
 
     /// <summary>A cursor on the first (<paramref name="last"/> false) or last entry of tree <paramref name="key"/>; null
     /// when there is no such tree.</summary>
-    public StoreStatus Edge(int key, IndexedKeyOrders orders, bool last, out BTree.Cursor? cursor)
+    public StoreStatus Edge(int key, IndexedKeyOrders orders, bool last, out BTreeCursor? cursor)
     {
         cursor = null;
         if (Tree(key, orders) is not { } tree) return StoreStatus.Ok;
@@ -873,7 +873,7 @@ internal sealed class IndexedStore : KeyedStore
         Func<int, byte[], IReadOnlyList<(int Key, byte[] Entry)>?> entriesOf) : IRestoringTrees
     {
         private readonly int _frameSlots = meta.Kind.RequireAttributes().Keys.Count;
-        private readonly BTree _prime = new(file, orders.Prime, meta.PrimeRoot);
+        private readonly BTree _prime = new PagedTree(file, orders.Prime, meta.PrimeRoot);
         private readonly SortedDictionary<int, BTree> _alternates = [];
 
         public IReadOnlyList<(BTree Tree, int Root)> Edited =>
@@ -885,7 +885,7 @@ internal sealed class IndexedStore : KeyedStore
         {
             if (key >= meta.AlternateRoots.Count) return null;
             if (!_alternates.TryGetValue(key, out var tree))
-                _alternates[key] = tree = new BTree(file, orders.Trees[key], meta.AlternateRoots[key]);
+                _alternates[key] = tree = new PagedTree(file, orders.Trees[key], meta.AlternateRoots[key]);
             return tree;
         }
 

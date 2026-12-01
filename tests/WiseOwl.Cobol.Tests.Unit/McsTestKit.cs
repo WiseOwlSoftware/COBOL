@@ -90,7 +90,7 @@ internal static class McsInspector
         using var stream = new FileStream(Path.Combine(directory, "mcs.store"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         Assert.Equal(StoreStatus.Ok, PagedFile.Open(new HandlePageMedium(stream.SafeFileHandle), writable: false, coherent: true, KeyOrders.Ordinal, out var file,
             messageStore: true));
-        var tree = new BTree(file!, KeyOrders.Ordinal, file!.Meta.PrimeRoot);
+        var tree = new PagedTree(file!, KeyOrders.Ordinal, file!.Meta.PrimeRoot);
         var rows = new List<(byte[], byte[])>();
         Assert.Equal(StoreStatus.Ok, tree.First(out var cursor));
         while (cursor.HasCurrent)
