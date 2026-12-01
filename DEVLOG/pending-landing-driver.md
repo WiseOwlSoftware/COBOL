@@ -12,4 +12,12 @@ slow backstop (each lane's tick lock turns a tick that meets the driver's step i
 Not done, recorded in the PB6580 addendum: per-path driver records, the rolling wave starting a driver in place of its in-wave
 review, `landing_measure.py summary` printing the gaps, DESIGN 4.9 and 17.6 rewritten around the driver.
 
-Self-test: `landing_driver/test_landing_driver.py`, 7 cases, GREEN; `train_lane` self-test GREEN.
+The train's branch review (train-20261201T081124Z) found that the driver outlived its supervisor (R1-1, blocking): it
+ended only under a stop file, so a circuit-breaker exit, an owner question, `-MaxUnits` or Ctrl+C left it starting
+reviewers, finishers and landings unattended, and a restarted supervisor never replaced it (R1-3). `ensure` now binds the
+driver to the supervisor holding `orchestrate.lock` (pid and `started_at`, `coord.lock_held`), and the driver ends before
+each step and within 5 s of its wait once that lock is gone or names another supervisor. A live probe with a pwsh stand-in
+for the supervisor showed the driver end when the stand-in was killed. R1-2: `in_flight` no longer counts STOPPED, NOT QUEUED
+or held rows (only the operator moves them), and newly counts a running reviewer or finisher and an unended queue watch.
+
+Self-test: `landing_driver/test_landing_driver.py`, 11 cases, 38 expectations, GREEN; `train_lane` self-test GREEN.
