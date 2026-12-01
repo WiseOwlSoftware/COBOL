@@ -41,7 +41,7 @@ cannot change. `Binding/Procedure/SortMergeProcedureRanges.Of` is the one per-st
 procedures, and it includes a refused statement's resolved procedures. ProcedureReach and all three rules read it. Each
 program's procedures and closures are now built once. The one behaviour change is the disagreement PB6393 reported: a MERGE
 in a refused SORT's resolved input procedure is now COBOL1572 at 2023. Golden:
-`pb6393-merge-in-refused-sort-input-procedure`. The design doc §8.3 (6) was amended, and the inline-comparison ratchet
+`pb6393-merge-in-refused-sort-input-procedure`. DESIGN-architecture-review §8.3 (6) was amended, and the inline-comparison ratchet
 (6→5) and the two-arm-cite ratchet (663→662) were lowered.
 
 **PB6392.** `LevelNumberCst.Value` is the one level-number reader; `088` reads as 88. It replaced about thirty token-text
