@@ -14,6 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>new BackendOptions(</c> in <c>src/</c> to a statement under a <c>using (InvariantCultureScope.Enter())</c>, and holds the
 /// rule's statement in the folder's analyzer configuration. <see cref="EmittedTextCultureTests"/> proves the behaviour end to end.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class EmitScopeDriftTests
 {
     private static readonly Regex ScopeThenEmit = new(
