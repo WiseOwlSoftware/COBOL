@@ -20,9 +20,9 @@ UNIT: wave.
 3. Check {STOP_UNIT} IMMEDIATELY before the call; if it exists, do not launch: hand off naming the args file (the
    specs are reusable by the next unit). Otherwise start `.claude/skills/workstream/templates/wf_rolling_wave.js` with
    the args file it wrote ({SCRATCH}\wf-args-w<wave>.json), and run stall_watch.py beside it as the skill says.
-4. Stay in this session until the Workflow returns (it starts no lander: the supervisor's landing lane lands each
-   branch reviewed CLEAN as it comes back, beside this unit, kb/Work PB3103, PB3023; the Workflow dies with this
-   process). The supervisor keeps this session alive and wakes you when a background task finishes, but do not rely on
+4. Stay in this session until the Workflow returns (it starts no lander and no reviewer: it wakes the loop's landing
+   driver for each READY or DONE return, whose lanes gate, review and land the branch beside this unit, kb/Work PB3103,
+   PB3023, PB6580; the Workflow dies with this process). The supervisor keeps this session alive and wakes you when a background task finishes, but do not rely on
    being woken: wave 1017's one-shot session was terminated 600 s after its model ended a turn with the Workflow
    running, and an eight-agent fleet died. Prefer waiting by tool calls: repeat, as separate foreground Bash calls,
    `timeout 580 bash -c 'until grep -q totalToolCalls "{TASKS_DIR}/<workflow task id>.output"; do sleep 20; done'`
@@ -39,7 +39,7 @@ UNIT: wave.
    attended session publishes `{COORD}\ledger.html` to the owner's artifact. Do not look for a way around that.
 6. Write the handoff: `workflow.state`, and every branch the wave finished in `branches_pending` (DONE: the review and
    landing lanes take it from there, and `next_unit.py` starts an enqueue unit only for agent work, kb/Work PB4180);
-   `next_unit` null unless you know better. A branch the Workflow returned in `ready` was reviewed CLEAN
-   and the landing lane lands it as it comes back, a same-file predecessor too: nothing is held for its successor
-   (kb/Work PB3381). The Workflow's `leads` are the reviews' non-blocking findings (each report lists them under
-   `## Review findings`): the enqueue unit's clerk files them (units/enqueue.md step 5).
+   `next_unit` null unless you know better. The Workflow returns `staged` (READY: the train lane's) and `handed` (DONE:
+   the review lane's); the landing driver already has each, a same-file predecessor too: nothing is held for its
+   successor (kb/Work PB3381, PB6580). A review's non-blocking findings are listed in each report under
+   `## Review findings`: the enqueue unit's clerk files them (units/enqueue.md step 5).

@@ -100,22 +100,15 @@ BRIEFS = {
     # final StructuredOutput reminder (three agents in waves 65-67 ended without it and stranded finished branches).
     # PB1703 / PB1704: a dead agent (rejection) and a hung agent (ceiling) must not hold the wave.
     'wf_rolling_wave.js': [r'args\.stop_file', r'args\.global_stop', r"agentType: 'cobol-implementer'", r'StructuredOutput',
-                           # PB3381: no hold; a (dependency) successor starts once its predecessor's review loop settled, every
-                           # finished result is reviewed in its slot, round 2+ reviews the diff, a severity threshold
-                           r'g\.after', r'settled\(g\.after\)', r'if \(r\.finished\) r = await reviewed\(g, r\)',
-                           r'reviewed_head', r'BLOCKING_AT_CAP', r'status_delta\.py', r'withCeiling\(',
-                           r"status: 'NO-RESULT', error", r'starts no lander',  # PB3023, PB3103: the landing lane lands
-                           # PB3027 (I10): a DONE branch is reviewed on the branch by one read-only reviewer, findings go
-                           # to a review finisher, and only a branch reviewed CLEAN reaches a train
-                           r"agentType: 'cobol-reviewer'", r'review_findings\.py', r"r\.review === 'CLEAN'",
-                           r'REVIEW FINISHER', r'REVIEW_FIX_ROUNDS',
-                           # PB3359: a campaign's standing requirements and the group's dispatch spec reach the reviewer
-                           r'g\.requirements', r'reviewerRequirements\(g\)', r'msg-w\$\{W\}-\$\{g\.letter\.toLowerCase\(\)\}\.txt: read it',
-                           # PB4466 (P16): each branch reviewer writes in its own scratch directory, never the shared scratchpad
-                           r'YOUR SCRATCH DIRECTORY is \$\{reviewScratch\(g\)\} \(MANDATORY-PRACTICES P16',
-                           # PB4888 (I12): the gate finisher's prompt (first in the file) and the review finisher's BOTH carry
-                           # FIX_GATE_LINE, the targeted tests first and the fix gate
-                           r'(?s)GATE FINISHER.*?FIX_GATE_LINE \+ `Re-gate.*?REVIEW FINISHER.*?FIX_GATE_LINE \+ `Re-gate',
+                           # PB3381: no hold; a (dependency) successor starts once its predecessor's result is in
+                           r'g\.after', r'!!byLetter\[g\.after\]', r'status_delta\.py', r'withCeiling\(',
+                           r"status: 'NO-RESULT', error",
+                           # PB6580 (PB3023, PB3103): the wave starts no lander and no reviewer; each READY or DONE return
+                           # wakes the loop's landing driver, whose lanes gate, review and land it
+                           r'STARTS NO LANDER AND NO REVIEWER', r'landing_driver\.py wake',
+                           r"HANDED = \['READY', 'DONE', 'DISCHARGED'\]", r'r = await handOff\(g, await runGroup\(g\)\)',
+                           # PB4888 (I12): the gate finisher's prompt carries FIX_GATE_LINE, the targeted tests first and the fix gate
+                           r'(?s)GATE FINISHER.*?FIX_GATE_LINE \+ `Re-gate',
                            FIX_GATE_PRACTICE, FIX_GATE_ENV],
     # O8: every fleet workflow runs with the stall watchdog beside it (PB1704).
     'MANDATORY-PRACTICES.md': [r'stall_watch\.py', r'linux-gate\.sh', r'I9', r'dispatch_guard\.py', r'prune_worktrees\.py',  # O8; PB1732; I9, O9, O10
@@ -132,8 +125,8 @@ BRIEFS = {
                                r'\| P18 \|.*?Stop-Process -Id'],  # PB6034: no kill by process name
 }
 # Prompts that live in code, not in a template (kb/Work PB4473): the loop's review lane builds its agents' prompts in
-# review_lane.py (its reviewer, conflict finisher and findings finisher), and each must tell the agent its own scratch directory in the rolling
-# wave's reviewer wording (the BRIEFS pin above), so the two reviewers are bound by one rule. Path (from the repo root) -> patterns.
+# review_lane.py (its reviewer, conflict finisher and findings finisher, the loop's only branch reviewer and review finisher since
+# kb/Work PB6580), and each must tell the agent its own scratch directory (MANDATORY-PRACTICES P16). Path (from the repo root) -> patterns.
 CODE_PROMPTS = {
     # PB4888 (I12): the planner's review-FINDINGS finisher is told its targeted tests and its fix gate by groups.FINDINGS_ANSWER
     'scripts/orchestrator/groups.py': [r'MANDATORY-PRACTICES I12', r'run the targeted tests', FIX_GATE_ENV],

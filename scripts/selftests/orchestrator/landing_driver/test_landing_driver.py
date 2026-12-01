@@ -358,6 +358,55 @@ def case_150_a_lane_record_the_reader_cannot_read_is_said_and_read_as_a_path_in_
     expect("it is said with its cause", any("could not be read (KeyError" in s for s in said), said)
 
 
+
+def case_160_a_wake_ends_the_idle_wait_within_a_poll_and_starts_the_next_cycle(expect):
+    """The rolling wave's hand-off (module doc, A NEW PATH WAKES THE DRIVER): an implementer's READY or DONE return runs
+    `wake`; an idle driver's next cycle then starts within POLL_S, not after the rest of IDLE_S."""
+    c = _cdir()
+    runner, slept, said = Runner(c), [], []
+
+    def sleep(s: float) -> None:
+        slept.append(s)
+        if len(slept) == 1:
+            ld.wake(c, "w9 A DONE bA", said.append)   # the wave's return lands during the first slice of the idle wait
+        else:
+            (c / "STOP").write_text("x", encoding="utf-8", newline="\n")   # after the second cycle: end the drive
+
+    rc = ld.drive(c, Path("repo"), [], _sup(c), said.append, runner=runner, sleep=sleep)
+    expect.equal("one POLL_S slice of the idle wait, the woken cycle, then its own wait ended by the stop",
+                 (slept, [n for n, _ in runner.seen], rc),
+                 ([ld.POLL_S, ld.POLL_S], ["land_lane.py", "review_lane.py"] * 2, 0))
+    expect("the wake is said with the path it names", any("woken (w9 A DONE bA)" in s for s in said), said)
+    expect("wake says the running driver takes it", any("its next cycle starts within" in s for s in said), said)
+
+
+def case_170_a_wake_during_a_cycle_leaves_no_wait_after_it_and_wake_alone_starts_no_driver(expect):
+    c = _cdir()
+    said: list[str] = []
+
+    class WakingRunner(Runner):
+        def __call__(self, argv: list[str], timeout: int) -> tuple[int, str]:
+            if not self.seen:
+                ld.wake(c, "w9 B READY bB", said.append)   # a path that started after the cycle's survey read the tree
+            return super().__call__(argv, timeout)
+
+    slept: list[float] = []
+
+    def sleep(s: float) -> None:
+        slept.append(s)
+        (c / "STOP").write_text("x", encoding="utf-8", newline="\n")
+
+    runner = WakingRunner(c)
+    ld.drive(c, Path("repo"), [], _sup(c), said.append, runner=runner, sleep=sleep)
+    expect.equal("the wake inside cycle 1 starts cycle 2 with no wait between them", len(runner.seen), 4)
+    expect.equal("only cycle 2's own wait slept", slept, [ld.POLL_S])
+    bare, out = _cdir(), []
+    ld.wake(bare, "w9 C DONE bC", out.append)
+    expect("with no driver, wake writes its record, starts nothing and names the supervisor's ensure",
+           (ld.driver_dir(bare) / ld.WAKE).exists() and not (ld.driver_dir(bare) / ld.RUN).exists()
+           and any("none runs; the supervisor's `ensure` starts one" in s for s in out), out)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

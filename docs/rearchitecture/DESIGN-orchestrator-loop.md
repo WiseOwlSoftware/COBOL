@@ -604,9 +604,9 @@ the wait ends and no further call starts), and `landing_rules.py --self-test` ho
    review stamp names (`reports.parse_report`, the one reader: the reviewer stamps the head it reviewed, so a header whose
    HEAD gives no sha, "see the trailing commit", no longer strands a branch reviewed CLEAN at its tip, kb/Work PB3476).
    A report that names neither, or that a later non-mechanical commit outdates, is a
-   DECISION with that evidence: its author rewrites it. The rolling wave asks the same predicate before it reviews a
-   return (`plan_wave.py --finished <report>`, through one mechanical `cobol-locator`, since a workflow script runs no
-   process), and `review_findings.py stamp` refuses an unfinished report.
+   DECISION with that evidence: its author rewrites it. `review_findings.py stamp` refuses an unfinished report (the
+   rolling wave no longer asks the predicate itself: it reviews nothing and hands every READY or DONE return to the
+   landing driver, 4.9.2, kb/Work PB6580).
 3. LAUNCHES, unless `HALT`, the loop's `STOP` or its fleet stop `scratch\STOP-loop` (the hard context cap), or the
    owner's global `scratch\STOP` exists, never for `STOP-UNIT` alone (the soft cap's signal to the unit, which a
    landing's own process does not touch: kb/Work PB3402); a running `enqueue.py land` finishes either way, it is
@@ -723,7 +723,8 @@ waves after the lane, against wave 1069's landings, which went through the enque
 #### 4.9.1 The review lane beside the landing lane (`review_lane.py`, kb/Work PB3608)
 
 **Why.** The landing lane starts every WAITING TO LAND branch within its tick, but a branch DONE outside a rolling wave
-(an attended branch, a finisher's new tip, a lane's notes branch) was WAITING FOR REVIEW until the loop's next `enqueue`
+(an attended branch, a finisher's new tip, a lane's notes branch; since kb/Work PB6580 every DONE branch, a rolling wave's
+too) was WAITING FOR REVIEW until the loop's next `enqueue`
 unit ran its step 2, and units run one at a time: the units of 2026-10-23 ran 3,308 s, 4,579 s and (the wave from 14:13)
 over two hours. `fix-self-test-wall-leads` was DONE at ~14:00 and still WAITING FOR REVIEW at 16:00, until the operator
 dispatched its reviewer by hand (CLEAN in 187 s). The review is a model's work, so it cannot be a script step like the
@@ -751,17 +752,18 @@ survey (`land_lane.py tick`) before it ticks the review lane. The tick:
    inbox Stop hook never holds its turn end for a watcher, and the SessionStart hook names it no skill. Unmarked, the
    agents read as the attended operator, armed the operator's watcher and idled past their result, each holding a slot to
    its ceiling and re-woken by every message (kb/Work PB4070). The runner kills the agent at the role's ceiling
-   (`reviewer_ceiling_min` 90, the finisher's 240: STALLED) or on a loop stop (STOPPED), and records rc, the end head and
+   (`REVIEWER_CEILING_MIN` 90, the finisher's 240: STALLED) or on a loop stop (STOPPED), and records rc, the end head and
    the verdict the findings file holds.
 
 **The lease, per branch head.** A reviewer is reviewing a head when the lane's runner for it is alive, or ANY findings
-file that names the branch holds a `start` at the head with no verdict younger than the reviewer ceiling (a rolling
-wave's reviewer: the survey reads one WAITING FOR REVIEW, kb/Work PB3283); a verdict at the head in any file means
-reviewed: its reviewer stamps the report within 5 minutes, and a verdict older than that whose stamp never came (a
-reviewer killed between the two, a wave stopped before its step 5), in the lane's own file or a wave's, is stamped by the
-lane (only the file's newest round; `review_findings.stamp`); and a report younger than 5 minutes waits, because a wave's reviewer writes its `start` only
-after the implementer's return is checked and nothing on disk says it is coming. `review_findings.rounds` is the one
-reader. The lane's own file is `scratch/review-<branch slug>.jsonl`. A HOLD at the head that the unit has not collected
+file that names the branch holds a `start` at the head with no verdict younger than the reviewer ceiling (another
+reviewer: an enqueue unit's or an operator's; the survey reads one WAITING FOR REVIEW, kb/Work PB3283); a verdict at the
+head in any file means reviewed: its reviewer stamps the report within `STAMP_GRACE_MIN` (5 minutes), and a verdict older
+than that whose stamp never came (a reviewer killed between the two), in the lane's own file or another, is stamped by the
+lane (only the file's newest round; `review_findings.stamp`). A fresh report waits for nothing: until kb/Work PB6580 a
+report younger than 5 minutes waited, because a rolling wave's own reviewer wrote its `start` only after the implementer's
+return was checked; no wave reviews its own branch now (4.9.2, the wave's hand-off), so the lane reviews a DONE branch in
+the tick that first reads it. `review_findings.rounds` is the one reader. The lane's own file is `scratch/review-<branch slug>.jsonl`. A HOLD at the head that the unit has not collected
 (`review_lane.py collect`) is a lease too, and the one that covers the unit's hand-dispatched reviewer: after a torn-file
 hold it records into the lane's OWN file, where `standing` grants no lease to an open round, so once the operator mends the
 file the lane would read the unit's open round as its own killed one and start a second reviewer of the round (kb/Work
@@ -777,32 +779,32 @@ loop stop ended (STOPPED) is not one of the two, for reviewer and finisher alike
 came.
 
 **Rounds.** Round 1 reviews the whole branch; a later round (the lane's file holds the previous round's verdict at an
-older head) reviews the diff since that head. Blocking severities are `critical,high,medium` up to the wave's
-`review_fix_rounds` (2), `critical,high` after (a finding no finisher can answer any more is a lead).
+older head) reviews the diff since that head. Blocking severities are `critical,high,medium` up to
+`review_lane.REVIEW_FIX_ROUNDS` (2), `critical,high` after (a finding no finisher can answer any more is a lead).
 
 **The findings finisher (kb/Work PB6578).** Measured over 109 landings (2026-11-28 to 2026-11-30), DONE to review CLEAN
 had a median of 22 minutes and a p90 of 215 (up to 35 hours): a branch whose review stamped FINDINGS waited for the next
-wave's planner to plan its finisher (a rolling wave answers findings while it runs; a lane review, a train or a finisher's
-tip comes after its wave, and the campaign-only steer, PB6570, plans no finisher of another lane). The lane now starts it. A
+wave's planner to plan its finisher (a lane review, a train or a finisher's tip comes after its wave, and the campaign-only
+steer, PB6570, plans no finisher of another lane). The lane now starts it, and since kb/Work PB6580 it is the ONLY review
+finisher: no rolling wave reviews or answers findings of its own. A
 branch whose FINDINGS stamp covers its tip is a DECISION row; `land_lane.row_dicts` gives it a `findings_file`
 (`prune_worktrees.lane_findings_file`: the DECISION, a worktree and a report, and a last verdict
-`review_findings.finisher_due` accepts, that is FINDINGS with blocking findings that is not the `capped` round), unless
-the rolling wave that recorded the findings still answers them: `prune_worktrees.findings_answerer` says WAVE while the
-newest agent whose prompt names the group's dispatch spec (`agent_evidence.group_agents`) acted after the file's last record
-and holds the group (`agent_evidence.holds_group`: running and idle at most 30 minutes, or ended at most 10 minutes ago,
-since the wave starts the group's next agent at once), and LANE otherwise (PB6578 review R1-1). The tick
+`review_findings.finisher_due` accepts, that is FINDINGS with blocking findings that is not the `capped` round). (PB6578
+review R1-1's WAVE arm, `prune_worktrees.wave_answers`, which left a running wave's own findings to that wave, went with
+the in-wave review, kb/Work PB6580.) The tick
 launches ONE `cobol-finisher` per head for it (`plan_findings`; a finisher a loop stop cut off is started again, one that
 ended with the head unchanged is tried once more, then a FINDINGS HOLD posted to the mailbox that hands the branch back to
 the planner: `prune_worktrees.findings_handed_back`, read by `lane_findings_file`, takes it out of the lane's rows and of
-`findings_answerers`, so the next wave plans its finisher with the findings
+the planner's `lane_findings`, so the next wave plans its finisher with the findings
 file the hold names), after the conflict finishers and
 before the reviews, with a prompt naming the findings file, the round and the stop files (`finisher-brief.md`'s REVIEW
-FINDINGS stop). The finisher's commits make the branch WAITING FOR REVIEW; the lane reviews that tip at once, skipping the
-report grace (its own finisher wrote the report), no reviewer starts while the branch's finisher runs, and round k+1 is the
-diff since the head round k reviewed, recorded in the file whose verdict the finisher answered (`review_lane.review_file`:
-a rolling wave's `review-w<wave>-<letter>.jsonl` continues as that file's next round, so the cap counts on). The rounds cap holds: the capped round's FINDINGS (blocking `critical,high`) is left to
-the planner, which plans a finisher for a FINDINGS branch only when `findings_answerers` (`findings_answerer`, the same
-function over the same survey rows: WAVE or LANE) does not name it, so a branch is never dispatched twice.
+FINDINGS stop). The finisher's commits make the branch WAITING FOR REVIEW; the lane reviews that tip at once, no reviewer
+starts while the branch's finisher runs, and round k+1 is the diff since the head round k reviewed, recorded in the file
+whose verdict the finisher answered (`review_lane.review_file`: an older rolling wave's `review-w<wave>-<letter>.jsonl`
+continues as that file's next round, so the cap counts on). The rounds cap holds: the capped round's FINDINGS (blocking
+`critical,high`) is left to the planner, which plans a finisher for a FINDINGS branch only when its `lane_findings`
+(`prune_worktrees.lane_findings_file`, the same function over the same survey rows) does not name it, so a branch is never
+dispatched twice.
 
 **The conflict finisher.** An exit-4 landing attempt (the branch still at its end head), or a pull request the survey
 reads BOUNCED with `conflicts` (merge state DIRTY), gets ONE `cobol-finisher` per head, its prompt carrying
@@ -879,10 +881,25 @@ and starts no step.
 `test_orchestrate_adopt.ps1` case 6 holds that a run which adopts and checks the ledger leaves the shared ref where it was.
 Self-test: `scripts/selftests/orchestrator/landing_driver/test_landing_driver.py`.
 
-**Not yet driver steps (kb/Work PB6580 stays open for them).** A rolling wave still reviews a DONE branch in-wave
-(`wf_rolling_wave.js`, `review_fix_rounds`) instead of handing it to the driver, so the review lane keeps its report grace
-and its lease for a wave reviewer (`review_lane.REPORT_GRACE_MIN`); and the decision's `Done when` measure (a day of
-landings, DONE -> main p90 under 45 minutes) is read only after this lands.
+**The rolling wave hands each path to the driver (kb/Work PB6580).** A path starts when an implementer returns READY or
+DONE. The wave (`wf_rolling_wave.js`) reviews nothing and answers no findings: for each READY, DONE or DISCHARGED return
+(a handed gate that settled GREEN, or a gate finisher's return, included) ONE mechanical `cobol-locator` runs
+`landing_driver.py wake --why "w<wave> <letter> <status> <branch>"`, which writes `landing-driver/wake.json`; the driver's
+wait re-reads that record every POLL_S and starts its next cycle once it changed after the cycle before began
+(`wake_mark`, read before each cycle, so a wake during a cycle leaves no wait after it). A branch returned to an idle
+driver is therefore built (READY: the train lane) or reviewed (DONE: the review lane) within 5 s, not after the rest of
+an IDLE_S. `wake` starts no driver (the supervisor's `ensure` is the one caller bound to the loop's lock); with none
+running it says so, and the supervisor's next `ensure` starts one whose first cycle reads the branch. A wake that fails is
+logged by the wave and costs only the idle wait. Until PB6580 the wave reviewed a DONE branch in its own slot, with its
+own review finishers up to `review_fix_rounds` (kb/Work PB3027, PB3381): a second runner of the same steps, which made the
+review lane wait 5 minutes on every fresh report for a wave reviewer that might be coming (`REPORT_GRACE_MIN`), and the
+survey and the planner tell a running wave's findings from the lane's by reading the agents' transcripts
+(`prune_worktrees.wave_answers`); all three are gone. A same-file successor starts once its predecessor's result is in
+(no review loop to wait for) and merges that branch; the survey's own rules order the two (`contained`,
+`carrying_findings`). The wave returns `staged` (READY, the train's) and `handed` (DONE or DISCHARGED, the review lane's).
+`test_rolling_wave.py` runs the wave under node with the real `wake` against a scratch coordination directory, and
+`test_landing_driver.py` cases 160 and 170 hold the driver's side. The decision's `Done when` measure (a day of landings,
+DONE -> main p90 under 45 minutes, `landing_measure.py summary`) is PB6579's to read after this lands.
 
 ### 4.10 The loop adopts what landed (`adopt_main.py`, kb/Work PB2699)
 
@@ -1421,8 +1438,8 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
 - **Dependencies become successors, or one group.** A group whose notes wait on notes planned in this wave is
   absorbed into the blocker's group when their claims meet (one step per file, kb/Work PB4396: the combination
   answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. Otherwise it joins
-  the TAIL of the blocker group's successor chain (`after:`), so it starts once that chain's tail has SETTLED
-  (returned, and its review loop ended), merges that tail's reviewed branch and builds on it. Nothing in a
+  the TAIL of the blocker group's successor chain (`after:`), so it starts once that chain's tail has returned
+  (no review loop to wait for: the landing driver reviews it, kb/Work PB6580), merges that tail's branch and builds on it. Nothing in a
   dependency chain is held: its links are other files' steps, and each link reviewed CLEAN lands as it comes, its
   successor's pull request merging on top (kb/Work PB3381, owner 2026-10-18: "Make the changes now and land the clean
   links as they come."). A chain stays linear because a group names one `after:`, so it merges one predecessor's
@@ -1439,12 +1456,13 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   campaign member, and a finisher of a campaign branch, carry the requirement exactly as a `--cluster` wave does (the
   campaign that wave runs binds all its groups). The planner writes each requirement, verbatim, into that group's spec
   `body` (under one `OWNER REQUIREMENTS` lead-in per campaign, each requirement numbered; a spec says each rule once, PB3777,
-  so the lead-in is never repeated before every requirement), its `groups.json` entry and its args entry (`requirements`: `{campaign
-  lead: [requirement]}`); `check_practices.py` refuses a rendered spec that lacks one its own group declares; and
-  `wf_rolling_wave.js` hands the branch reviewer the group's dispatch spec and the requirements
-  (`reviewerRequirements(g)`), so a branch lacking one is a finding (category `requirement`) instead of a CLEAN. A prose section rather than a frontmatter list, because a requirement is a sentence with commas
+  so the lead-in is never repeated before every requirement) and its `groups.json` entry (`requirements`: `{campaign
+  lead: [requirement]}`); `check_practices.py` refuses a rendered spec that lacks one its own group declares; and the
+  branch reviewer (the review lane's, `review_lane.review_prompt`, the only one since kb/Work PB6580) is told the group's
+  dispatch spec and to check the branch against each of its campaigns' standing requirements, so a branch lacking one is
+  a finding (category `requirement`) instead of a CLEAN. A prose section rather than a frontmatter list, because a requirement is a sentence with commas
   and the frontmatter list grammar (`work._split_list`, with its C# parity twin) splits on them. The plan_wave cases
-  (former section 9a) pin the parse, the body, the practices check, the args file and the reviewer prompt, and that a
+  (former section 9a) pin the parse, the body, the practices check and the reviewer prompt, and that a
   real PB3330 member is bound by that lead's own bullets.
   The owner's SORT and file I/O test sentence (2026-10-17 ~22:25) is NOT a campaign requirement: its one home is
   MANDATORY-PRACTICES I11, which every rendered implementer spec and finisher brief points at (`check_practices.py`
