@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.4.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.1 p1 (PROCEDURE DIVISION IN THE INDEXED I-O MODULE).
       *> An output test: the program must translate and run at 85 and

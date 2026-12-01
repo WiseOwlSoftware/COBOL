@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.5.8.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.8.2 (THE OCCURS CLAUSE). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
@@ -36,18 +35,24 @@
                                INDEXED BY IX-V.
                10  WS-ITEM-KEY PIC X.
                10  WS-ITEM-VAL PIC X.
+       01  WS-DIGIT-E1 PIC X.
+       01  WS-RANK-E1 PIC X.
+       01  WS-SEQ-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "AABBCCDD" TO WS-FIXED.
            DISPLAY WS-CELL (3).
            MOVE "123" TO WS-BARE.
-           DISPLAY WS-DIGIT (2).
+           MOVE WS-DIGIT (2) TO WS-DIGIT-E1
+           DISPLAY WS-DIGIT-E1.
            MOVE "AA91ONEBB52TWOCC51TRIDD10FOR" TO WS-KEYED.
            SET IX-A TO 2.
            DISPLAY WS-NAME (IX-A).
            SET IX-B TO IX-A.
            SET IX-B UP BY 2.
-           DISPLAY WS-CODE (IX-B) WS-RANK (IX-B) WS-SEQ (IX-B).
+           MOVE WS-RANK (IX-B) TO WS-RANK-E1
+           MOVE WS-SEQ (IX-B) TO WS-SEQ-E1
+           DISPLAY WS-CODE (IX-B) WS-RANK-E1 WS-SEQ-E1.
            SEARCH ALL WS-ENTRY
                AT END DISPLAY "NOT FOUND"
                WHEN WS-CODE (IX-A) = "CC"

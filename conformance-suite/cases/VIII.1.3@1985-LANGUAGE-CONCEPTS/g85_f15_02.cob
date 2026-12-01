@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.1.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.1.3.4 GR4 - permanent error: any specified exception
       *> procedures are executed. Legs: (a) CLOSE WITH LOCK then OPEN
@@ -57,18 +56,22 @@
        01  WS-RK2 PIC 9(4) VALUE 0.
        01  WS-USES1 PIC 9 VALUE 0.
        01  WS-USES2 PIC 9 VALUE 0.
+       01  WS-USES1-E PIC X.
+       01  WS-USES2-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR1-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
        ERR1-PARA.
            ADD 1 TO WS-USES1.
-           DISPLAY "USE F1 " WS-USES1 " STATUS " WS-STAT1.
+           MOVE WS-USES1 TO WS-USES1-E
+           DISPLAY "USE F1 " WS-USES1-E " STATUS " WS-STAT1.
        ERR2-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F2.
        ERR2-PARA.
            ADD 1 TO WS-USES2.
-           DISPLAY "USE F2 " WS-USES2 " STATUS " WS-STAT2.
+           MOVE WS-USES2 TO WS-USES2-E
+           DISPLAY "USE F2 " WS-USES2-E " STATUS " WS-STAT2.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -79,11 +82,15 @@
            CLOSE F1 WITH LOCK.
            DISPLAY "CLOSE F1 " WS-STAT1.
            OPEN INPUT F1.
-           DISPLAY "OPEN F1 #1 " WS-STAT1 " USES " WS-USES1.
+           MOVE WS-USES1 TO WS-USES1-E
+           DISPLAY "OPEN F1 #1 " WS-STAT1 " USES " WS-USES1-E.
            OPEN INPUT F1.
-           DISPLAY "OPEN F1 #2 " WS-STAT1 " USES " WS-USES1.
+           MOVE WS-USES1 TO WS-USES1-E
+           DISPLAY "OPEN F1 #2 " WS-STAT1 " USES " WS-USES1-E.
            OPEN INPUT F2.
-           DISPLAY "OPEN F2 #1 " WS-STAT2 " USES " WS-USES2.
+           MOVE WS-USES2 TO WS-USES2-E
+           DISPLAY "OPEN F2 #1 " WS-STAT2 " USES " WS-USES2-E.
            OPEN INPUT F2.
-           DISPLAY "OPEN F2 #2 " WS-STAT2 " USES " WS-USES2.
+           MOVE WS-USES2 TO WS-USES2-E
+           DISPLAY "OPEN F2 #2 " WS-STAT2 " USES " WS-USES2-E.
            STOP RUN.

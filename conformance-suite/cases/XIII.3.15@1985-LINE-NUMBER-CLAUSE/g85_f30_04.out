@@ -1,5 +1,5 @@
-G1 PC 1 LC 006
-G2 PC 2 LC 006
+G1 PC 1 LC   6
+G2 PC 2 LC   6
 [N1]
 [N2]
 [N3]

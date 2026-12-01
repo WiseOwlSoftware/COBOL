@@ -1,6 +1,6 @@
-G1 PC 1 LC 003
-G2 PC 1 LC 006
-T  PC 1 LC 007
+G1 PC 1 LC   3
+G2 PC 1 LC   6
+T  PC 1 LC   7
 [L1]
 [L2]
 [L1]

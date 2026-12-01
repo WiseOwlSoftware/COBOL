@@ -4,7 +4,6 @@
       *>     1989-AR-A.2.12.3-1, 1989-AR-A.2.13.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5130 - the 1989 intrinsic function module bounds
       *> the year of the integer date conversions BELOW only.
@@ -31,26 +30,39 @@
        01  WS-DAYS             PIC 9(8).
        01  WS-W                PIC 9(9).
        01  WS-D8               PIC 9(8).
+       01  WS-DAYS-E PIC ZZZZZZZ9.
+       01  WS-W-E PIC ZZZZZZZZ9.
+       01  WS-D8-E PIC ZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DATE (16010101).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DATE (99991231).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DATE (WS-DATE).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DATE (100001231).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DAY (10000001).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-DAYS = FUNCTION INTEGER-OF-DAY (10000366).
-           DISPLAY WS-DAYS.
+           MOVE WS-DAYS TO WS-DAYS-E
+           DISPLAY WS-DAYS-E.
            COMPUTE WS-W = FUNCTION DATE-OF-INTEGER (3067672).
-           DISPLAY WS-W.
+           MOVE WS-W TO WS-W-E
+           DISPLAY WS-W-E.
            COMPUTE WS-W = FUNCTION DAY-OF-INTEGER (3068037).
-           DISPLAY WS-W.
+           MOVE WS-W TO WS-W-E
+           DISPLAY WS-W-E.
            COMPUTE WS-W = FUNCTION DATE-OF-INTEGER (3068037).
-           DISPLAY WS-W.
+           MOVE WS-W TO WS-W-E
+           DISPLAY WS-W-E.
            COMPUTE WS-D8 = FUNCTION DAY-OF-INTEGER (3067672).
-           DISPLAY WS-D8.
+           MOVE WS-D8 TO WS-D8-E
+           DISPLAY WS-D8-E.
            STOP RUN.

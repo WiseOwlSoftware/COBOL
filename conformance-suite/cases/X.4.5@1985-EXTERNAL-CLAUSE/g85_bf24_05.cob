@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.4.5.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.5.4 GR4 - "The file connector associated with this
       *> description entry is an external file connector." G85BF2405

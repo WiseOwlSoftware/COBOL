@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.6.4.2.4-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.4 p1 (Statements and Sentences). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -44,6 +43,7 @@
        01 TT VALUE "ABC".
           05 TE PIC X OCCURS 3 INDEXED BY IX.
        01 MSG  PIC X(10).
+       01  K-E PIC X.
        COMMUNICATION SECTION.
        CD CDIN FOR INPUT.
        01 CDIN-REC PIC X(87).
@@ -85,7 +85,8 @@
            SORT SRT ON ASCENDING KEY SRT-REC
                INPUT PROCEDURE IS IN-P
                OUTPUT PROCEDURE IS OUT-P.
-           DISPLAY "R=" R(1:5) " K=" K " S2=" S2 " S3=" S3.
+           MOVE K TO K-E
+           DISPLAY "R=" R(1:5) " K=" K-E " S2=" S2 " S3=" S3.
            STOP RUN.
        IN-P.
            MOVE "SRT1" TO SRT-REC.

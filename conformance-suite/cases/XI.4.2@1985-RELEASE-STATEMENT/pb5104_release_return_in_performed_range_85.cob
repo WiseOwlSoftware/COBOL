@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.4.2.3-2, 1985-SR-XI.4.3.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5104. The range of an input or output procedure
       *>   "includes all statements that are executed as the result of

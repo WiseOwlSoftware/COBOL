@@ -5,7 +5,6 @@
       *>    1985-GR-VII.1.3.5-p5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.1.3.5 gives "a list of the values placed in the I-O
       *> status for the previously named conditions" and makes a
@@ -67,6 +66,7 @@
        01  FSL         PIC XX.
        01  FSR         PIC XX.
        01  LL          PIC 99.
+       01  LL-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        LSF-ERR SECTION.
@@ -92,13 +92,16 @@
            OPEN INPUT LSF.
            READ LSF AT END DISPLAY "EOF"
                NOT AT END DISPLAY "NAE".
-           DISPLAY "R1 " FSL " " LL " " LREC (1:2) LREC (4:1).
+           MOVE LL TO LL-E
+           DISPLAY "R1 " FSL " " LL-E " " LREC (1:2) LREC (4:1).
            READ LSF AT END DISPLAY "EOF"
                NOT AT END DISPLAY "NAE".
-           DISPLAY "R2 " FSL " " LL " " LREC (1:5).
+           MOVE LL TO LL-E
+           DISPLAY "R2 " FSL " " LL-E " " LREC (1:5).
            READ LSF AT END DISPLAY "EOF"
                NOT AT END DISPLAY "NAE".
-           DISPLAY "R3 " FSL " " LL " " LREC.
+           MOVE LL TO LL-E
+           DISPLAY "R3 " FSL " " LL-E " " LREC.
            CLOSE LSF.
            OPEN OUTPUT LSF.
            MOVE 5 TO LL.
@@ -114,7 +117,8 @@
            CLOSE LSF.
            OPEN INPUT LSF.
            READ LSF AT END DISPLAY "EOF".
-           DISPLAY "R4 " FSL " " LL " " LREC (1:4).
+           MOVE LL TO LL-E
+           DISPLAY "R4 " FSL " " LL-E " " LREC (1:4).
            READ LSF AT END DISPLAY "EOF".
            DISPLAY "R5 " FSL.
            CLOSE LSF.

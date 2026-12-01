@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.30.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.30.4 RV1 - NUMVAL-C returns the numeric value its
       *> argument represents, over §1989:A.2.30.3 AR1's two formats:

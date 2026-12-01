@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.17.2, 1989-AR-A.2.17.3-1, 1989-RV-A.2.17.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.17.2 - the format FUNCTION INTEGER-OF-DAY
       *> (argument-1) with a data item, a literal and an arithmetic
@@ -19,17 +18,23 @@
        WORKING-STORAGE SECTION.
        01  D  PIC 9(7) VALUE 1604366.
        01  W  PIC 9(7).
+       01  W-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE W = FUNCTION INTEGER-OF-DAY (D).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            COMPUTE W = FUNCTION INTEGER-OF-DAY (2000060).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            COMPUTE W = FUNCTION INTEGER-OF-DAY (1988000 + 213).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            COMPUTE W = FUNCTION INTEGER-OF-DAY (1601001).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            COMPUTE W = FUNCTION INTEGER-OF-DAY (2000060)
                      - FUNCTION INTEGER-OF-DAY (2000001).
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            STOP RUN.

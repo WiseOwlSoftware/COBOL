@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.4.4-1, 1985-GR-VII.3.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.4.4 GR1 - with CODE-SET, the character set on the
       *> external media is alphabet-name-1's (a) and the clause is the
@@ -38,6 +37,8 @@
        WORKING-STORAGE SECTION.
        01  I  PIC 9.
        01  N3 PIC 999.
+       01  I-E PIC X.
+       01  N3-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT FE.
@@ -66,4 +67,6 @@
            STOP RUN.
        P2.
            COMPUTE N3 = FUNCTION ORD(RR(I:1)).
-           DISPLAY "MEDIUM-" I "=" N3.
+           MOVE I TO I-E
+           MOVE N3 TO N3-E
+           DISPLAY "MEDIUM-" I-E "=" N3-E.

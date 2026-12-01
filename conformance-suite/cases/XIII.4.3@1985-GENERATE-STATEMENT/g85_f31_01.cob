@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.4.3.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.3.3 SR1 - GENERATE data-name-1 names a TYPE DETAIL report
       *> group, qualified by its report-name (OF and IN): the detail name DTL is

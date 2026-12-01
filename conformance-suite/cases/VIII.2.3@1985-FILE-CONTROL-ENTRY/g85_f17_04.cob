@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.3.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.3.4 GR6 - the FILE STATUS clause of a relative file
       *> is the Sequential I-O clause, its content the relative I-O status

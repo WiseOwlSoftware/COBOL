@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.9.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.9.3 SR1 (cite.py --check OK): "The CONTINUE statement
       *> may be used anywhere a conditional statement or an
@@ -33,6 +32,8 @@
        01  T.
            02  E PIC X OCCURS 3 TIMES INDEXED BY IX.
        01  O   PIC X(2).
+       01  S-E PIC X.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        P1.
            IF N = 1 CONTINUE ELSE DISPLAY "L1-ELSE".
@@ -41,12 +42,14 @@
            DISPLAY "L2".
            ADD 1 TO S ON SIZE ERROR CONTINUE
                NOT ON SIZE ERROR DISPLAY "L3-NOT" END-ADD.
-           DISPLAY "L3 " S.
+           MOVE S TO S-E
+           DISPLAY "L3 " S-E.
            EVALUATE N WHEN 1 CONTINUE
                WHEN OTHER DISPLAY "L4-OTHER" END-EVALUATE.
            DISPLAY "L4".
            PERFORM 2 TIMES ADD 1 TO K CONTINUE END-PERFORM.
-           DISPLAY "L5 " K.
+           MOVE K TO K-E
+           DISPLAY "L5 " K-E.
            MOVE "ABC" TO T.
            SET IX TO 1.
            SEARCH E AT END CONTINUE
@@ -56,7 +59,8 @@
            SEARCH E AT END DISPLAY "L7-END"
                WHEN E (IX) = "B" CONTINUE.
            SET K TO IX.
-           DISPLAY "L7 " K.
+           MOVE K TO K-E
+           DISPLAY "L7 " K-E.
            MOVE SPACES TO O.
            STRING "AB" "CD" DELIMITED BY SIZE INTO O
                ON OVERFLOW CONTINUE END-STRING.

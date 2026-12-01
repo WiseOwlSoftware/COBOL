@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.5.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.5.3 SR1 (THE ALTERNATE RECORD KEY CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY

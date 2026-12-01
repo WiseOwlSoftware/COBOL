@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.3.4-3, 1985-GR-VIII.4.3.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.3.4 GR3 - random (RND-FILE) and dynamic (DYN-FILE)
       *> access: DELETE removes the record whose relative record number

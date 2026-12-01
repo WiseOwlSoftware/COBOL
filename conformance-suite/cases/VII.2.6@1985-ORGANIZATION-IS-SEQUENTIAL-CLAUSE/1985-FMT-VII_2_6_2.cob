@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VII.2.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.6.2 (THE ORGANIZATION IS SEQUENTIAL CLAUSE). An
       *> output test: the program must translate and run at 85 and

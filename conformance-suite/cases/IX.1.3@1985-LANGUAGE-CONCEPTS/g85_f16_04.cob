@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.1.3.4-3, 1985-GR-IX.1.3.4-L2.3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.1.3.4 GR3 - the invalid key class: the statement is
       *> unsuccessful as a result of an invalid key condition, so every

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.21.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.21.4 GR9 - a set of statements reached other
       *> than by PERFORM passes through its last statement to the
@@ -20,6 +19,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM P-A.
@@ -29,7 +29,8 @@
            GO TO P-A.
        P-A.
            ADD 1 TO N.
-           DISPLAY "A" N.
+           MOVE N TO N-E
+           DISPLAY "A" N-E.
        P-B.
            DISPLAY "B".
        P-C.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.12.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.12.4 GR6 - with SEPARATE CHARACTER: a. the sign is
       *> the leading (or trailing) character position, "this character

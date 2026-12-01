@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.4.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.4.4 GR11 - OPEN EXTEND positions an indexed file
       *> immediately after its last logical record, the CURRENTLY

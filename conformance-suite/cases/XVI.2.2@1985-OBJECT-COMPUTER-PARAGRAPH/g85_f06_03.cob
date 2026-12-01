@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XVI.2.2.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XVI.2.2.4 GR1 - the Segmentation module's
       *>   OBJECT-COMPUTER paragraph (with its SEGMENT-LIMIT clause)

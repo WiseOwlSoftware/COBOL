@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XVI.1.6-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:XVI.1.6 (cite.py: OK): "The implementor must also provide all controls necessary for a segment to operate whenever the segment is used"
       *> Independent segments operate every time they are used: an iterated PERFORM THRU, a PERFORM
@@ -13,6 +12,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
@@ -20,14 +20,17 @@
            PERFORM J2.
            GO TO J3.
        M2.
-           DISPLAY "END " N.
+           MOVE N TO N-E
+           DISPLAY "END " N-E.
            STOP RUN.
        IND SECTION 55.
        I1.
            ADD 1 TO N.
-           DISPLAY "I1 " N.
+           MOVE N TO N-E
+           DISPLAY "I1 " N-E.
        I2.
-           DISPLAY "I2 " N.
+           MOVE N TO N-E
+           DISPLAY "I2 " N-E.
        IND2 SECTION 77.
        J1.
            DISPLAY "J1".

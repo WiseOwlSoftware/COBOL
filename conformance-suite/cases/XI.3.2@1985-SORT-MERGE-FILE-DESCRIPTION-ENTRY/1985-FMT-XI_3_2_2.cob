@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XI.3.2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.3.2.2 (THE SORT-MERGE FILE DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and

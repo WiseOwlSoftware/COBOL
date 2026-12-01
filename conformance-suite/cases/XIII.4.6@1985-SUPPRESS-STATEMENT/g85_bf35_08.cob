@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XIII.4.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.6.2 - the general format SUPPRESS PRINTING,
       *> written in a USE BEFORE REPORTING procedure (§1985:XIII.4.6.3
@@ -47,6 +46,10 @@
        01  WS-LINE         PIC X(20) VALUE SPACES.
        01  WS-N            PIC 9     VALUE 0.
        01  WS-LC           PIC 99    VALUE 0.
+       01  WS-N-E PIC X.
+       01  WS-LC-E PIC Z9.
+       01  WS-P-E PIC X.
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  R.
        01  DTL TYPE DETAIL LINE PLUS 1.
@@ -69,7 +72,9 @@
                ADD 1 TO WS-N
                GENERATE DTL
                MOVE LINE-COUNTER TO WS-LC
-               DISPLAY "GENERATE " WS-N " LINE-COUNTER " WS-LC
+               MOVE WS-N TO WS-N-E
+               MOVE WS-LC TO WS-LC-E
+               DISPLAY "GENERATE " WS-N-E " LINE-COUNTER " WS-LC-E
            END-PERFORM.
            TERMINATE R.
            CLOSE PRT.
@@ -117,7 +122,9 @@
            END-IF.
        SHOW-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY WS-TAG " P" WS-P " L" WS-L " "
+               MOVE WS-P TO WS-P-E
+               MOVE WS-L TO WS-L-E
+               DISPLAY WS-TAG " P" WS-P-E " L" WS-L-E " "
                    WS-LINE (1:WS-E)
            END-IF.
            MOVE SPACES TO WS-LINE.

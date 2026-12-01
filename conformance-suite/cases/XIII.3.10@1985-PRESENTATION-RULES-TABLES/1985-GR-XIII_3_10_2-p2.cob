@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.2-p2, 1985-GR-XIII.3.10.3-1, 1985-GR-XIII.3.10.3-2, 1985-GR-XIII.3.10.3-3, 1985-GR-XIII.3.10.3-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.2 p2; §1985:XIII.3.10.3 GR1; §1985:XIII.3.10.3
       *> GR2; §1985:XIII.3.10.3 GR3; §1985:XIII.3.10.3 p2 (PRESENTATION
@@ -40,6 +39,8 @@
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-PG   PIC 9     VALUE 1.
        01  WS-LINE PIC X(10) VALUE SPACES.
+       01  WS-PG-E PIC X.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-1 PAGE LIMIT 30 LINES HEADING 1 FIRST DETAIL 6
            LAST DETAIL 20 FOOTING 25.
@@ -92,7 +93,9 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "P" WS-PG " L" WS-LN " " WS-LINE(1:3)
+               MOVE WS-PG TO WS-PG-E
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "P" WS-PG-E " L" WS-LN-E " " WS-LINE(1:3)
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

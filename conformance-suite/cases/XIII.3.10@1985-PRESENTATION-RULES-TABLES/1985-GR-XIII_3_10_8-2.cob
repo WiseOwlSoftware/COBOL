@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.8-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.8 GR2 (PRESENTATION RULES TABLES). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -23,6 +22,8 @@
        WORKING-STORAGE SECTION.
        01  WS-PAGE PIC 9.
        01  WS-LINE PIC 99.
+       01  WS-PAGE-E PIC X.
+       01  WS-LINE-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL
@@ -53,4 +54,6 @@
        SHOW-POSITION.
            MOVE PAGE-COUNTER TO WS-PAGE.
            MOVE LINE-COUNTER TO WS-LINE.
-           DISPLAY "PAGE " WS-PAGE " LINE " WS-LINE.
+           MOVE WS-PAGE TO WS-PAGE-E
+           MOVE WS-LINE TO WS-LINE-E
+           DISPLAY "PAGE " WS-PAGE-E " LINE " WS-LINE-E.

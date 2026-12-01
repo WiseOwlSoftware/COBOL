@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3.3-p5, 1985-SR-VI.6.3.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.3.3 p5; §1985:VI.6.3.3 p1 (CONDITIONAL EXPRESSIONS).
       *> An output test: the program must translate and run at 85 and
@@ -30,6 +29,11 @@
        01  T2      PIC 9.
        01  BADS.
            05  BAD PIC 99 OCCURS 5 TIMES.
+       01  BAD-E1 PIC Z9.
+       01  BAD-E2 PIC Z9.
+       01  BAD-E3 PIC Z9.
+       01  BAD-E4 PIC Z9.
+       01  BAD-E5 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 0 TO BAD (1) BAD (2) BAD (3) BAD (4) BAD (5).
@@ -42,8 +46,13 @@
              END-PERFORM
             END-PERFORM
            END-PERFORM.
-           DISPLAY "X1 " BAD (1) "  X2 " BAD (2) "  X3 " BAD (3)
-               "  X4 " BAD (4) "  X5 " BAD (5).
+           MOVE BAD (1) TO BAD-E1
+           MOVE BAD (2) TO BAD-E2
+           MOVE BAD (3) TO BAD-E3
+           MOVE BAD (4) TO BAD-E4
+           MOVE BAD (5) TO BAD-E5
+           DISPLAY "X1 " BAD-E1 "  X2 " BAD-E2 "  X3 " BAD-E3
+               "  X4 " BAD-E4 "  X5 " BAD-E5.
            STOP RUN.
        CHECK-ALL.
            MOVE 0 TO T1 T2.

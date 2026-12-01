@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.15.5-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.15.5 GR1 - "In a condition-name entry, the VALUE
       *> clause is required. The VALUE clause and the condition-name
@@ -32,10 +31,12 @@
            88  S-NEG VALUE -3.
        01  WS-X PIC X(3).
            88  X-A VALUE "A".
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET N-SEVEN TO TRUE.
-           DISPLAY "N=[" WS-N "]".
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=[" WS-N-E "]".
            IF N-SEVEN DISPLAY "N7-T" ELSE DISPLAY "N7-F".
            MOVE 15 TO WS-N.
            IF N-RANGE DISPLAY "NR-T" ELSE DISPLAY "NR-F".

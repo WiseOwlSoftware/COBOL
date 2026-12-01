@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.9.4-17, 1985-GR-IX.4.9.4-18]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.9.4 GR17 - the invalid key condition of WRITE:
       *>  SQ21  a. sequential access, open OUTPUT, A001 is not greater

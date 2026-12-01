@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.3.2.4-1, 1985-GR-VIII.3.2.4-2, 1985-GR-VIII.3.2.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Two relative files. §1985:VIII.3.2.4 GR1 - each FD associates its
       *> file-name with its own connector: line READ RA 1 shows RA's record
@@ -45,6 +44,7 @@
        01  RA-KEY PIC 9(4).
        01  RB-KEY PIC 9(4).
        01  RB-LEN PIC 99.
+       01  RB-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT RA RB.
@@ -67,10 +67,12 @@
            MOVE 2 TO RB-KEY.
            MOVE 99 TO RB-LEN.
            READ RB INVALID KEY DISPLAY "RB READ 2 FAILED".
-           DISPLAY "READ RB 2 " RB-LONG " LEN " RB-LEN.
+           MOVE RB-LEN TO RB-LEN-E
+           DISPLAY "READ RB 2 " RB-LONG " LEN " RB-LEN-E.
            MOVE 1 TO RB-KEY.
            MOVE 99 TO RB-LEN.
            READ RB INVALID KEY DISPLAY "RB READ 1 FAILED".
-           DISPLAY "READ RB 1 " RB-SHORT " LEN " RB-LEN.
+           MOVE RB-LEN TO RB-LEN-E
+           DISPLAY "READ RB 1 " RB-SHORT " LEN " RB-LEN-E.
            CLOSE RA RB.
            STOP RUN.

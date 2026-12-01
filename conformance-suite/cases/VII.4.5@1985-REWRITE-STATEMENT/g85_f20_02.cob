@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.5.4 GR1 - a sequential REWRITE executes only on a
       *> mass storage file open in the I-O mode: "must be a mass

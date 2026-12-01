@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.3 GR3: "The description of D1 and D2 must not contain
       *> level-number 66, 77, or 88 or the USAGE IS INDEX clause." The USAGE

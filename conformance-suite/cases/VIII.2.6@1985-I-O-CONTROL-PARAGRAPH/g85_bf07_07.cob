@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.6.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.6.3 GR2 - "The SAME clause for the Relative I-O
       *> module is the same as the SAME clause for the Sequential I-O

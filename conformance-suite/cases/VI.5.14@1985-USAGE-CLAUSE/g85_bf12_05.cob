@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.14.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.14.4 GR3 - USAGE IS BINARY: radix 2; the implementor
       *> specifies alignment and representation, sign included; and
@@ -50,6 +49,8 @@
        01  O2   PIC 999.
        01  FLG  PIC X(3).
        01  FL2  PIC X(3).
+       01  O1-E PIC ZZ9.
+       01  O2-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "NO" TO FLG.
@@ -97,5 +98,7 @@
            DISPLAY "WIDTH=" FLG.
            COMPUTE O1 = FUNCTION ORD(XB(2:1)).
            COMPUTE O2 = FUNCTION ORD(XB(3:1)).
-           DISPLAY "BE=" O1 " " O2.
+           MOVE O1 TO O1-E
+           MOVE O2 TO O2-E
+           DISPLAY "BE=" O1-E " " O2-E.
            STOP RUN.

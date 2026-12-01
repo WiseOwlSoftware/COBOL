@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.19.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5474. §1985:XIII.3.19.3 SR2: "Data-name-1 must be
       *> the name of a detail report group described in the same report
@@ -33,6 +32,7 @@
        WORKING-STORAGE SECTION.
        01  WS-AMT PIC 9(3) VALUE 5.
        01  WS-OUT PIC 9(5).
+       01  WS-OUT-E PIC ZZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -58,9 +58,11 @@
            GENERATE DET.
            GENERATE DET2.
            MOVE TOT TO WS-OUT.
-           DISPLAY WS-OUT.
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E.
            MOVE TOT2 TO WS-OUT.
-           DISPLAY WS-OUT.
+           MOVE WS-OUT TO WS-OUT-E
+           DISPLAY WS-OUT-E.
            TERMINATE RPT RPT2.
            CLOSE RPT-FILE RPT-FILE2.
            STOP RUN.

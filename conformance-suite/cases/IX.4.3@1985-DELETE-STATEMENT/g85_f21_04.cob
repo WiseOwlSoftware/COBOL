@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.3.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.3.4 GR9 - "The END-DELETE phrase delimits the scope
       *> of the DELETE statement": an indexed file in random access

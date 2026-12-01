@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.3.4.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5202 - the accepted twin of
       *> pb5202-report-code-set-signed-item-refused: with SIGN IS LEADING

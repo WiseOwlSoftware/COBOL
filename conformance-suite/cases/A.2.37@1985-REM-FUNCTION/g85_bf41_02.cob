@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.37.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.37.3 AR2 - "The value of argument-2 must not be
       *> zero": every reference below keeps argument-2 nonzero over

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.3.2.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.2.3 SR2 - the clauses after file-name-1 in any order
       *> (sequential file). RULE (cite.py OK): "The clauses which follow
@@ -56,6 +55,7 @@
        01  PRT-F-REC PIC X(6).
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 9(4).
+       01  WS-LC-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT SF.
@@ -77,6 +77,7 @@
            MOVE "LINE-2" TO PRT-F-REC.
            WRITE PRT-F-REC.
            MOVE LINAGE-COUNTER TO WS-LC.
-           DISPLAY "LC=" WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC=" WS-LC-E.
            CLOSE PRT-F.
            STOP RUN.

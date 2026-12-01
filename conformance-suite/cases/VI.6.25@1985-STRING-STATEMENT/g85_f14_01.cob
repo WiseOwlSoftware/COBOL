@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.25.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.25.4 GR5 - the POINTER item 'must be set to an
       *> initial value greater than zero prior to the execution of the
@@ -24,6 +23,7 @@
        WORKING-STORAGE SECTION.
        01  X  PIC X(5).
        01  P  PIC 99.
+       01  P-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE ALL "*" TO X.
@@ -32,26 +32,30 @@
                ON OVERFLOW DISPLAY "L1 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "L1 NO OVERFLOW"
            END-STRING.
-           DISPLAY "L1 [" X "] " P.
+           MOVE P TO P-E
+           DISPLAY "L1 [" X "] " P-E.
            MOVE ALL "*" TO X.
            MOVE 1 TO P.
            STRING "ABCDE" DELIMITED BY SIZE INTO X WITH POINTER P
                ON OVERFLOW DISPLAY "L2 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "L2 NO OVERFLOW"
            END-STRING.
-           DISPLAY "L2 [" X "] " P.
+           MOVE P TO P-E
+           DISPLAY "L2 [" X "] " P-E.
            MOVE ALL "*" TO X.
            MOVE 5 TO P.
            STRING "XY" DELIMITED BY SIZE INTO X WITH POINTER P
                ON OVERFLOW DISPLAY "L3 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "L3 NO OVERFLOW"
            END-STRING.
-           DISPLAY "L3 [" X "] " P.
+           MOVE P TO P-E
+           DISPLAY "L3 [" X "] " P-E.
            MOVE ALL "*" TO X.
            MOVE 0 TO P.
            STRING "AB" DELIMITED BY SIZE INTO X WITH POINTER P
                ON OVERFLOW DISPLAY "L4 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "L4 NO OVERFLOW"
            END-STRING.
-           DISPLAY "L4 [" X "] " P.
+           MOVE P TO P-E
+           DISPLAY "L4 [" X "] " P-E.
            STOP RUN.

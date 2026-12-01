@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.17.3-1, 1985-SR-XIII.3.9.3-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5790r.txt, expected: pb5790-report-sign-separate-blank-when-zero-85.exp}
       *>---
       *> kb/Work PB5790. Table 1 of §1985:XIII.3.9.3 SR11 ("Table 1

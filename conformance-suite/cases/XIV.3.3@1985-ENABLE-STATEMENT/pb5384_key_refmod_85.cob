@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIV.3.3.3-4, 1985-SR-XIV.3.2.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * X3.23-1985 XIV 3.3.3 SR4 (ENABLE) and XIV 3.2.3 SR4 (DISABLE):
       * "Literal-1 or the content of the data item referenced by

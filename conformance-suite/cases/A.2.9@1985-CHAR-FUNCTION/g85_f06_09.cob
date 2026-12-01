@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.9.3-2, 1989-RV-A.2.9.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The program collating sequence is MY-ALPHA (§1985:VI.4.4.4
       *> GR5): "M" ALSO "K" ALSO "Q" share position 1, "D" ALSO "C"
@@ -40,6 +39,7 @@
        01  WS-C PIC X.
        01  WS-H PIC X.
        01  WS-L PIC X.
+       01  WS-N-E PIC ZZZZZZZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE 1 TO WS-K.
@@ -52,10 +52,12 @@
            DISPLAY "CHAR(3)=" WS-C.
            MOVE "Q" TO WS-L.
            COMPUTE WS-N = FUNCTION ORD (WS-L).
-           DISPLAY "ORD(Q)=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "ORD(Q)=" WS-N-E.
            MOVE "C" TO WS-L.
            COMPUTE WS-N = FUNCTION ORD (WS-L).
-           DISPLAY "ORD(C)=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "ORD(C)=" WS-N-E.
            MOVE HIGH-VALUE TO WS-H.
            COMPUTE WS-N = FUNCTION ORD (WS-H).
            IF WS-N > 3

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.8.4-1, 1985-GR-VI.5.10.4-1, 1985-GR-VII.4.4.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3256, the 1985 twin of
       *> pb3256_fd_record_size_redefiners_add_nothing. FD F has no

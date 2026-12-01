@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.23.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.23.2 (THE SET STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -26,25 +25,32 @@
            88  FLAG-ON VALUE 1.
        01  COLOR PIC X VALUE SPACE.
            88  RED VALUE "R" "S".
+       01  N-E PIC Z9.
+       01  FLAG-E PIC X.
        PROCEDURE DIVISION.
        P1.
            SET IX TO 3.
            SET IX UP BY 2.
            SET N TO IX.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            SET IX DOWN BY 1.
            SET N TO IX.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            SET IY IX TO M.
            SET IX IY UP BY M.
            SET IY TO IX.
            SET IX DOWN BY 3.
            SET N TO IX.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            SET N TO IY.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            SET FLAG-ON RED TO TRUE.
-           DISPLAY FLAG COLOR.
+           MOVE FLAG TO FLAG-E
+           DISPLAY FLAG-E COLOR.
            SET SW1 TO ON.
            IF SW1-ON DISPLAY "ON" ELSE DISPLAY "NOT ON".
            SET SW1 TO OFF.

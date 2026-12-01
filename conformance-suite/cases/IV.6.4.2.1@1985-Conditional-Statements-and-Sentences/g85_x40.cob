@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.4.2.1.1-5, 1985-GR-IV.6.4.2.1.1.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.1.1 GR5 (1985-GR-IV.6.4.2.1.1-5) and
       *> §1985:IV.6.4.2.1.1.1 GR4 (1985-GR-IV.6.4.2.1.1.1-4). An output
@@ -19,48 +18,60 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        P0.
            PERFORM
-               ADD 1 TO N ON SIZE ERROR DISPLAY "ADD SIZE ERROR " N
+               ADD 1 TO N ON SIZE ERROR
+               MOVE N TO N-E
+               DISPLAY "ADD SIZE ERROR " N-E
                END-ADD
                MOVE 1 TO N
                ADD 1 TO N
                    NOT ON SIZE ERROR
-                       DISPLAY "ADD NOT SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "ADD NOT SIZE ERROR " N-E
                END-ADD
                COMPUTE N = N * 5
                    ON SIZE ERROR
-                       DISPLAY "COMPUTE SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "COMPUTE SIZE ERROR " N-E
                END-COMPUTE
                COMPUTE N = N + 1
                    NOT ON SIZE ERROR
-                       DISPLAY "COMPUTE NOT SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "COMPUTE NOT SIZE ERROR " N-E
                END-COMPUTE
                DIVIDE 0 INTO N
                    ON SIZE ERROR
-                       DISPLAY "DIVIDE SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "DIVIDE SIZE ERROR " N-E
                END-DIVIDE
                DIVIDE 3 INTO N
                    NOT ON SIZE ERROR
-                       DISPLAY "DIVIDE NOT SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "DIVIDE NOT SIZE ERROR " N-E
                END-DIVIDE
                MULTIPLY 10 BY N
                    ON SIZE ERROR
-                       DISPLAY "MULTIPLY SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "MULTIPLY SIZE ERROR " N-E
                END-MULTIPLY
                MULTIPLY 4 BY N
                    NOT ON SIZE ERROR
-                       DISPLAY "MULTIPLY NOT SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "MULTIPLY NOT SIZE ERROR " N-E
                END-MULTIPLY
                SUBTRACT 1 FROM N
                    NOT ON SIZE ERROR
-                       DISPLAY "SUBTRACT NOT SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "SUBTRACT NOT SIZE ERROR " N-E
                END-SUBTRACT
                SUBTRACT 20 FROM N
                    ON SIZE ERROR
-                       DISPLAY "SUBTRACT SIZE ERROR " N
+                       MOVE N TO N-E
+                       DISPLAY "SUBTRACT SIZE ERROR " N-E
                END-SUBTRACT
            END-PERFORM.
            DISPLAY "END".

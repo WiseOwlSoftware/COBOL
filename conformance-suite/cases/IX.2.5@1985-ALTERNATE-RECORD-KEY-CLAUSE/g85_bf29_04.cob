@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1985:IX.2.5.4 GR1 - "An ALTERNATE RECORD KEY clause specifies an
       * alternate record key for the file with which this clause is
@@ -35,31 +34,45 @@
        WORKING-STORAGE SECTION.
        01  FS PIC XX.
        01  N  PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
            MOVE "01DD" TO R.
-           WRITE R INVALID KEY DISPLAY "W01 INVALID " FS.
+           WRITE R INVALID KEY
+           DISPLAY "W01 INVALID " FS.
            MOVE "02CC" TO R.
-           WRITE R INVALID KEY DISPLAY "W02 INVALID " FS.
+           WRITE R INVALID KEY
+           DISPLAY "W02 INVALID " FS.
            MOVE "03BB" TO R.
-           WRITE R INVALID KEY DISPLAY "W03 INVALID " FS.
+           WRITE R INVALID KEY
+           DISPLAY "W03 INVALID " FS.
            MOVE "04AA" TO R.
-           WRITE R INVALID KEY DISPLAY "W04 INVALID " FS.
+           WRITE R INVALID KEY
+           DISPLAY "W04 INVALID " FS.
            CLOSE F.
            OPEN INPUT F.
            MOVE "BB" TO R-ALT.
-           READ F KEY IS R-ALT INVALID KEY DISPLAY "K1 INVALID " FS
-               NOT INVALID KEY DISPLAY "K1 " FS " " R.
+           READ F KEY IS R-ALT INVALID KEY
+           DISPLAY "K1 INVALID " FS
+               NOT INVALID KEY
+               DISPLAY "K1 " FS " " R.
            MOVE "ZZ" TO R-ALT.
-           READ F KEY IS R-ALT INVALID KEY DISPLAY "K2 INVALID " FS
-               NOT INVALID KEY DISPLAY "K2 " FS " " R.
+           READ F KEY IS R-ALT INVALID KEY
+           DISPLAY "K2 INVALID " FS
+               NOT INVALID KEY
+               DISPLAY "K2 " FS " " R.
            MOVE "AA" TO R-ALT.
            START F KEY IS EQUAL TO R-ALT
-               INVALID KEY DISPLAY "ST INVALID " FS.
+               INVALID KEY
+               DISPLAY "ST INVALID " FS.
            PERFORM WALK-ONE VARYING N FROM 1 BY 1 UNTIL N > 5.
            CLOSE F.
            STOP RUN.
        WALK-ONE.
-           READ F NEXT AT END DISPLAY "W" N " AT END " FS
-               NOT AT END DISPLAY "W" N " " FS " " R.
+           READ F NEXT AT END
+           MOVE N TO N-E
+           DISPLAY "W" N-E " AT END " FS
+               NOT AT END
+               MOVE N TO N-E
+               DISPLAY "W" N-E " " FS " " R.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.1.3.4-5, 1985-GR-IX.1.3.5-L2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.1.3.4 GR5 - the logic error class of an indexed
       *> file. File SQF (sequential access) makes the improper

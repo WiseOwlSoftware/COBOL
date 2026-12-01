@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.9.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6019 - at COBOL-85 a function whose result is
       *> alphanumeric takes the same one path as a numeric one when

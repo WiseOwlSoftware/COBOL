@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.3.1-p1, 1985-GR-VI.4.4.1-p1, 1985-GR-VI.4.5.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.3.1 p1; §1985:VI.4.4.1 p1; §1985:VI.4.5.1 p1 (THE
       *> SOURCE-COMPUTER PARAGRAPH). An output test: the program must

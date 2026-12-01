@@ -457,8 +457,13 @@ denominator is fixed first.
   the catalog's digest, the reading's (the rules the parse is read through, the row-to-frame mapping and the matcher,
   `coverage.reading_of`), and each test's text digest. `coverage.unmet` raises, never counts, when a test accepted at
   the edition has no record or changed since, or the catalog or the reading changed. `coverage.py --edition 85 --record` rewrites it
-  (about a minute); `suite_status.py` prints `points N owed`. A change to the grammar that moves a credit is not seen by the digest:
-  the record is re-run with the grammar's own gates (kb/Work PB6050 lead).
+  (about 30 s on a built tree); `suite_status.py` prints `points N owed`. `coverage.py --check`, a gate audit and a landing check
+  (kb/Work PB6563), is `unmet` and needs no build, so it cannot see a compiler change (grammar, preprocessor, reserved words)
+  that moves an unchanged test's credit. No digest of the compiler's source is recorded for it: the grammar and the diagnostic
+  catalog are edited by most landings, so such a digest would re-record on nearly every compiler change and conflict in every
+  train merging two of them. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
+  whose credit differs from the record, writing nothing; the nightly runs it after its solution build, so a stale record is
+  red within a day (kb/Work PB6565).
 
 ### 3.5 Placing a test at each edition
 
@@ -1019,7 +1024,14 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    The cost is in `kb/Work/PB3178/2026-11-23-pilot-measurement.md`.
 2. **Clear the existing tests.** A test clears when the portability lint passes, WiseOwl passes it at 85, its expected
    output is the one the 1985 reads recorded for its row, and its GnuCOBOL verdict is recorded; two compilers agreeing
-   clear it with no agent. The residue is bucketed by cause, one fix train per bucket.
+   clear it with no agent. The residue is bucketed by cause, one fix train per bucket. Two harness tools do the
+   mechanical part (kb/Work PB6562): `harness/rewrite.py` routes each DISPLAY of an unsigned numeric item (plain,
+   subscripted, in a multi-line DISPLAY or after another statement on its line) through a numeric-edited item, or for a
+   one-digit item through a one-character alphanumeric one (§1985:VI.6.19.4 GR3e, GR4a), and writes the rewrite only when a
+   run at 85 gives the old `.out` under zero suppression; `harness/clear.py` removes `portable: unverified` from every
+   test accepted at 85 and restores each test `generate.py --check` refuses with the lint's reason, which is the
+   residue's cause. Both run at the repository root over `cases/*@1985-*`; their self-tests are
+   `harness/selftests/rewrite/` and `harness/selftests/clear/`.
 3. **Write what is missing**, only for a measured obligation (§6.1's authoring lane, PB4697).
 4. **NIST-85 subsumed** (§6.3, PB4696): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    leaves the gate and the nightly guard.

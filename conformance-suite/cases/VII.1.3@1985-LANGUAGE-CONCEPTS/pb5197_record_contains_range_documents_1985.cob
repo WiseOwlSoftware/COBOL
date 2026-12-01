@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.1.3.5-L2.4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5197 - at COBOL-85 RECORD CONTAINS integer-4 TO integer-5 bounds no WRITE; the _2002 twin states the 2002 edge.
       *>
@@ -35,6 +34,7 @@
        01  ST PIC XX VALUE "XX".
        01  SG PIC XX VALUE "XX".
        01  LG PIC 99.
+       01  LG-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT FX.
@@ -47,11 +47,14 @@
            CLOSE FX.
            OPEN INPUT GX.
            READ GX AT END CONTINUE END-READ.
-           DISPLAY "G " SG " L=" LG " [" RG (1:LG) "]".
+           MOVE LG TO LG-E
+           DISPLAY "G " SG " L=" LG-E " [" RG (1:LG) "]".
            READ GX AT END CONTINUE END-READ.
-           DISPLAY "G " SG " L=" LG " [" RG (1:LG) "]".
+           MOVE LG TO LG-E
+           DISPLAY "G " SG " L=" LG-E " [" RG (1:LG) "]".
            READ GX AT END CONTINUE END-READ.
-           DISPLAY "G " SG " L=" LG " [" RG (1:LG) "]".
+           MOVE LG TO LG-E
+           DISPLAY "G " SG " L=" LG-E " [" RG (1:LG) "]".
            READ GX AT END CONTINUE END-READ.
            DISPLAY "G " SG.
            CLOSE GX.

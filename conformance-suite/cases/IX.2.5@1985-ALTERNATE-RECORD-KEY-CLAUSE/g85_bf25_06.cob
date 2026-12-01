@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.5.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.5.4 GR2 - the alternate record keys presented when
       *> an indexed file is opened are those it was created with.

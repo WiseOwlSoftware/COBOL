@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.34.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.34.2 - FUNCTION PRESENT-VALUE ( argument-1 { argument-2 } ... ):
       *> one rate and one or more amounts. Values from §1989:A.2.34.4 RV1:

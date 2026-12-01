@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.10-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.10 GR4 - final LINE-COUNTER setting rules of
       *> the report footing: "a. The final LINE-COUNTER setting is the
@@ -51,6 +50,8 @@
        01  WS-LC           PIC 99    VALUE 0.
        01  WS-TAG          PIC X(4)  VALUE "TAG2".
        01  WS-LINE         PIC X(20) VALUE SPACES.
+       01  WS-LC-E PIC Z9.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DE LINE PLUS 1.
@@ -71,7 +72,8 @@
            USE BEFORE REPORTING RF2.
        D-RF2-P.
            MOVE LINE-COUNTER IN R2 TO WS-LC.
-           DISPLAY "RF2 USE LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RF2 USE LC " WS-LC-E.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
@@ -82,10 +84,12 @@
            GENERATE D2.
            TERMINATE R1.
            MOVE LINE-COUNTER IN R1 TO WS-LC.
-           DISPLAY "R1 LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 LC " WS-LC-E.
            TERMINATE R2.
            MOVE LINE-COUNTER IN R2 TO WS-LC.
-           DISPLAY "R2 LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 LC " WS-LC-E.
            CLOSE PRT1 PRT2.
            OPEN INPUT CHK.
            PERFORM UNTIL WS-EOF = "Y"
@@ -111,7 +115,8 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:4) "]"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:4) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

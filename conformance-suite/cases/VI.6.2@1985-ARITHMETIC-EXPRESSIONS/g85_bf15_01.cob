@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.2.3-4, GR-8.8.1.2-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.2.3 SR4 - "An arithmetic expression may only begin
       *> with the symbol '(', '+', '-', an identifier, or a literal and

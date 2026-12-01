@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.17.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.17.4 GR3 (THE INITIALIZE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -25,6 +24,7 @@
        01  WS-TAB.
            05  WS-E        PIC X OCCURS 3 TIMES INDEXED BY WS-IX.
        01  WS-K            PIC 9    VALUE 0.
+       01  WS-K-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET WS-IX TO 2.
@@ -36,5 +36,6 @@
            SET WS-K TO WS-IX.
            DISPLAY "[" WS-GRP "]".
            DISPLAY "[" WS-C "]".
-           DISPLAY WS-K.
+           MOVE WS-K TO WS-K-E
+           DISPLAY WS-K-E.
            STOP RUN.

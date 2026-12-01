@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p245, 1985-GR-III.2-p320, 1985-GR-III.2-p327]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p245; §1985:III.2 p320; §1985:III.2 p327 ((section
       *> preamble)). An output test: the program must translate and run
@@ -32,6 +31,7 @@
        01 STS PIC X(12) VALUE SPACES.
        01 SEQ PIC X(12) VALUE SPACES.
        01 FAILS PIC 99 VALUE 0.
+       01  FAILS-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT SF.
@@ -63,5 +63,6 @@
            IF FAILS = 0
                DISPLAY "REEL PASS"
            ELSE
-               DISPLAY "REEL FAIL " FAILS.
+               MOVE FAILS TO FAILS-E
+               DISPLAY "REEL FAIL " FAILS-E.
            STOP RUN.

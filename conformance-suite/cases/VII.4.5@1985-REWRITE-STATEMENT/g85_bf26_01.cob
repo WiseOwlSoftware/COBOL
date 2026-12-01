@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.5.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.5.4 GR7 - every execution of a sequential REWRITE
       *> updates the file's I-O status: an unsuccessful one with no

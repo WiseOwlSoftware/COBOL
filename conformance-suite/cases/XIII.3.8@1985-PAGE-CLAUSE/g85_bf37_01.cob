@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.8.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.8.3 SR1 - the HEADING, FIRST DETAIL, LAST DETAIL
       * and FOOTING phrases written in reverse order (FOOTING 9, LAST
@@ -40,6 +39,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
        01  WS-PC PIC 99.
+       01  WS-LC-E PIC Z9.
+       01  WS-PC-E PIC Z9.
        REPORT SECTION.
        RD  R
            PAGE LIMIT IS 12 LINES
@@ -62,7 +63,8 @@
            USE BEFORE REPORTING D1.
        D1-USE-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE " WS-LC-E.
        END DECLARATIVES.
        MAIN SECTION.
        P1.
@@ -84,4 +86,6 @@
        SHOW-POSITION.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "PAGE " WS-PC " LINE " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "PAGE " WS-PC-E " LINE " WS-LC-E.

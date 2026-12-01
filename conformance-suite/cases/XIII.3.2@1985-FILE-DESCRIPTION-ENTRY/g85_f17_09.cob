@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.2.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.2.4 GR1 - a report file's FD associates file-name-1
       *> with a file connector. Two report files, each with its own FD,

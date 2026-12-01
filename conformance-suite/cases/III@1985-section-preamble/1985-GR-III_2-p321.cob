@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p321]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p321 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -32,19 +31,26 @@
        01  W-KEY        PIC 9(4).
        01  W-FS         PIC XX.
        01  W-OK         PIC 9 VALUE 0.
+       01  W-KEY-E PIC ZZZ9.
+       01  W-OK-E PIC X.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT RELF.
            MOVE 3 TO W-KEY.
            MOVE "AAAA" TO R-REC.
-           WRITE R-REC INVALID KEY DISPLAY "FIRST WRITE FAILED".
+           WRITE R-REC INVALID KEY
+           DISPLAY "FIRST WRITE FAILED".
            MOVE "BBBB" TO R-REC.
            WRITE R-REC INVALID KEY ADD 1 TO W-OK.
-           DISPLAY "FS=" W-FS " REC=" R-REC " KEY=" W-KEY.
+           MOVE W-KEY TO W-KEY-E
+           DISPLAY "FS=" W-FS " REC=" R-REC " KEY=" W-KEY-E.
            IF W-FS = "22" ADD 1 TO W-OK.
            IF R-REC = "BBBB" ADD 1 TO W-OK.
            IF W-KEY = 3 ADD 1 TO W-OK.
            CLOSE RELF.
-           IF W-OK = 4 DISPLAY "UNSUCC PASS"
-               ELSE DISPLAY "UNSUCC FAIL " W-OK.
+           IF W-OK = 4
+           DISPLAY "UNSUCC PASS"
+               ELSE
+               MOVE W-OK TO W-OK-E
+               DISPLAY "UNSUCC FAIL " W-OK-E.
            STOP RUN.

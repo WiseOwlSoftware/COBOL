@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.3.1.1-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.6.3.1.1 (cite.py: OK): "A space must
       *> precede and follow each reserved word comprising the relational

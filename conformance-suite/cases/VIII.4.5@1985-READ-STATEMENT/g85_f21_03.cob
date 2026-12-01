@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VIII.4.5.3-2, 1985-SR-VIII.4.5.3-4, 1985-GR-VIII.4.5.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> One relative file, G85F2103.DAT, under three file-names, one
       *> for each access mode, opened one at a time.

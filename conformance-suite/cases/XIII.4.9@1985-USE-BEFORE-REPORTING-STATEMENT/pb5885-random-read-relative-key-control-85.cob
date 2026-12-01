@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.4.9.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.9.3 SR4: "A USE BEFORE REPORTING procedure must
       *> not alter the value of any control data item." RK, a control

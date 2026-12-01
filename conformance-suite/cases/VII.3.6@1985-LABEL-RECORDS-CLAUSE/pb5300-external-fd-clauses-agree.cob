@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.6.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5300. The agreement rules of an external connector's file
       *> description entries speak of the clauses the entries WRITE ("all LABEL

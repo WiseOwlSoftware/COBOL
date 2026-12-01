@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.4.6.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.6.3 SR1 - SUPPRESS PRINTING written where the rule grants
       *> it: in a USE BEFORE REPORTING procedure (a declarative section).
@@ -40,6 +39,7 @@
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LINE PIC X(30) VALUE SPACES.
+       01  WS-CALLS-E PIC X.
        REPORT SECTION.
        RD  RPT.
        01  DTL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -68,7 +68,8 @@
            GENERATE DTL.
            TERMINATE RPT.
            CLOSE PRT.
-           DISPLAY "CALLS " WS-CALLS.
+           MOVE WS-CALLS TO WS-CALLS-E
+           DISPLAY "CALLS " WS-CALLS-E.
            PERFORM READ-BACK.
            STOP RUN.
        READ-BACK.

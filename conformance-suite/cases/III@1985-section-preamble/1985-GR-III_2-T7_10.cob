@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-T7.10, 1985-GR-III.2-T7.11, 1985-GR-III.2-T7.12, 1985-GR-III.2-T7.13, 1985-GR-III.2-T7.14, 1985-GR-III.2-T7.15, 1985-GR-III.2-T7.6, 1985-GR-III.2-T7.8, 1985-GR-III.2-T7.9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 Table 7 row 10; §1985:III.2 Table 7 row 11;
       *> §1985:III.2 Table 7 row 12; §1985:III.2 Table 7 row 13;
@@ -28,6 +27,8 @@
        01  W-STR        PIC X(6) VALUE "AB""CDE".
        01  W-N          PIC 99 VALUE 0.
        01  W-OK         PIC 99 VALUE 0.
+       01  W-N-E PIC Z9.
+       01  W-OK-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE W-AMT TO W-CUR; MOVE 1.5 TO W-DEC.
@@ -40,7 +41,11 @@
            IF W-N < 17 ADD 1 TO W-OK.
            IF W-STR (3:1) = """" ADD 1 TO W-OK.
            IF W-STR (4:3) = "CDE" ADD 1 TO W-OK.
-           DISPLAY "CUR=" W-CUR " DEC=" W-DEC " N=" W-N.
-           IF W-OK = 7 DISPLAY "SPECCHAR PASS"
-               ELSE DISPLAY "SPECCHAR FAIL " W-OK.
+           MOVE W-N TO W-N-E
+           DISPLAY "CUR=" W-CUR " DEC=" W-DEC " N=" W-N-E.
+           IF W-OK = 7
+           DISPLAY "SPECCHAR PASS"
+               ELSE
+               MOVE W-OK TO W-OK-E
+               DISPLAY "SPECCHAR FAIL " W-OK-E.
            STOP RUN.

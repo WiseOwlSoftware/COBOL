@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.3.4-5, 1985-GR-VII.4.3.4-17, 1985-GR-VII.4.3.4-24]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.3.4 GR5 - one sequential file, SA, opened
       *> OUTPUT, INPUT, EXTEND, I-O and INPUT in one run unit, each

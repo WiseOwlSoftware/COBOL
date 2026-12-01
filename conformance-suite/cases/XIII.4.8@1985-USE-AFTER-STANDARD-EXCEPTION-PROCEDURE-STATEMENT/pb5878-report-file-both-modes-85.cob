@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.8.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5878. §1985:XIII.4.8.4 GR5b runs the OUTPUT procedure
       *>   "for any file open in the output mode or in the process of being

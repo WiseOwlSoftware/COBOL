@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.4.5.3-3, 1985-SR-IX.4.5.3-4, 1985-SR-IX.4.5.3-6, 1985-GR-IX.4.5.4-19]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> One indexed file, G85F2105.DAT (prime key cols 1-2, alternate
       *> key cols 3-5), under three file-names, one per access mode,

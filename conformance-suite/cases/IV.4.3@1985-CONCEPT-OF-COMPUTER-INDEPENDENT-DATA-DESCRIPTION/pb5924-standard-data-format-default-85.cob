@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.4-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.3.4 (cite.py: OK): "the standard data format must be used for data items other than integer and numeric functions"
       *> With no USAGE a numeric item is held in standard data format:

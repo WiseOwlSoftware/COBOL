@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.1.3.5-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VII.1.3.5 (cite.py: OK): "the implementor determines what action is taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure"
       *> After the USE procedure for a critical status (35, 47), control returns

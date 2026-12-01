@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.28.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.28.3 AR1 - argument-1 and argument-2 integers: signed
       *> integer data items (lines 1-4, the four rows of the §1989:A.2.28.4

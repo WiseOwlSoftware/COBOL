@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.4.4-19]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.4.4 GR19 (THE OPEN STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -36,6 +35,7 @@
        01  B-STATUS PIC XX VALUE "??".
        01  B-KEY PIC 9(4) VALUE 1.
        01  USE-COUNT PIC 9 VALUE ZERO.
+       01  USE-COUNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        A-ERR SECTION.
@@ -93,5 +93,6 @@
            MOVE "??" TO A-STATUS.
            OPEN INPUT RA-FILE.
            DISPLAY "OPEN INPUT RA LOCKED STATUS " A-STATUS.
-           DISPLAY "USE ON RA-FILE RAN " USE-COUNT " TIMES".
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE ON RA-FILE RAN " USE-COUNT-E " TIMES".
            STOP RUN.

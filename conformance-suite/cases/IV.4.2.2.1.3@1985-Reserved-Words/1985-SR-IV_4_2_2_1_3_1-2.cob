@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.1.3.1-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.3.1 SR2 (Reserved Words). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -17,10 +16,12 @@
 000500 77  A  PIC 99 VALUE 3.
 000600 77  B  PIC 99 VALUE 4.
 000700 77  C  PIC 99 VALUE 0.
+       01  C-E PIC Z9.
 000800 PROCEDURE DIVISION.
 000900 MAIN-PARA.
 001000     COMPUTE C = (A + B) * 2 - 4 / 2 ** 1.
-001100     DISPLAY C.
+           MOVE C TO C-E
+001100     DISPLAY C-E.
 001200     IF C > 10 DISPLAY "GT".
 001300     IF C = 12 DISPLAY "EQ".
 001400     IF C < 13 DISPLAY "LT".
