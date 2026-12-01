@@ -182,9 +182,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// <summary>The user-defined word a unit's own identification paragraph declares, and its type — null for a
     /// unit with no PROGRAM-ID / FUNCTION-ID paragraph (a class, interface or method reaches this binder as a synthetic
     /// context; <see cref="DeclareUnitName"/> names who declares those). The IS PROTOTYPE format declares a prototype-name instead (§2023:11.10.2
-    /// Format 2, §2023:11.5.2 Format 2). ONE reading, asked by <see cref="DeclareUnitName"/> and by the REPOSITORY
-    /// walk, which must not declare a specifier that names the unit itself (§2023:12.3.8.3 SR11 / SR15: "this specifier
-    /// is ignored").</summary>
+    /// Format 2, §2023:11.5.2 Format 2). Its one reader is <see cref="DeclareUnitName"/>.</summary>
     private static (Antlr4.Runtime.ParserRuleContext At, string Word, UserWordKind Kind)? UnitOwnName(Core.ProgramUnitContext program)
     {
         var id = program.identificationDivision()?.identificationBody();
