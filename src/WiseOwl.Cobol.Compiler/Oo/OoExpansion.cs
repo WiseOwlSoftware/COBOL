@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
@@ -419,7 +420,7 @@ internal static class OoExpansion
             if (importer.Skeleton(identity, isInterface) is not { } found) return null;
             using var _ = edition.At(specifier);
             var state = found.Record.State;
-            var wordsMap = CobolWordsMap.FromDirectiveText(state.CobolWordsMap);
+            var wordsMap = CobolWordsDirectiveProcessor.ReadRecorded(state.CobolWordsMap);
             var unit = wordsMap is null ? null : FragmentParse.ParseUnit(found.Record.Source, EditionInfo.Of(state.Edition, state.Permissive), wordsMap);
             ParserRuleContext? definition = isInterface
                 ? unit?.compilationGroup().SelectMany(g => g.interfaceDefinition()).FirstOrDefault(d => d.ooParameterName().Length > 0)

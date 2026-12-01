@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// named a kind in two shapes only ("a data-name is expected here, not a literal" where no literal was expected, and
 /// its converse). The parse at the token knows what it expects: the tokens its configurations take, with their
 /// predicates evaluated there, and the context words the refusing text predicates tested
-/// (<c>CobolErrorStrategy.ResimulationWalk.AdmittedAt</c>). This names both sides in the standard's terms — keywords and
+/// (<c>ResimulationWalk.AdmittedAt</c>). This names both sides in the standard's terms — keywords and
 /// context words, the literal categories of §2023:8.3.3.1 ("alphanumeric, boolean, national, or numeric", with the integer
 /// literal of §2023:8.3.3.3.2 among the numeric ones), a figurative constant — so every position of every general format is
 /// named the same way, and a format added tomorrow is named the day it is added, with no table of statements or
@@ -164,7 +164,7 @@ internal static class AdmittedKinds
         // position is named above. statementOpenAtAPeriod is the statement the parser is inside when the token is the period (null
         // for any other token, and where no statement is open), so a period ending a data entry or a header says nothing here.
         bool aPeriodEndsAnOperandList = token.Type == CobolLexer.DOT && statementOpenAtAPeriod is not null;
-        if (!named.Statement && (CobolErrorStrategy.IsReservedWord(token) || aPeriodEndsAnOperandList)
+        if (!named.Statement && (CobolKeywordTokens.IsReservedWord(token) || aPeriodEndsAnOperandList)
             && (takesAWord || named.Literals.Count > 0))
         {
             // ⛔ THE GROUPING '(' OPENS AN ARITHMETIC OPERAND (kb/Work PB6119; GROUPING-PAREN-ONLY: the plain LPAREN is meant). Where the period stands in an operand list, a '(' the

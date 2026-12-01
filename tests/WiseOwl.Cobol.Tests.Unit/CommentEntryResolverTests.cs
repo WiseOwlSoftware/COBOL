@@ -82,7 +82,7 @@ public sealed class CommentEntryResolverTests
         const string source = ">>COBOL-WORDS EQUATE \"DIVISION\" WITH \"DIV\"\nIDENTIFICATION DIV.\nPROGRAM-ID. P.\nPROCEDURE DIV.\nREMARKS. DISPLAY \"HI\".\n";
         string[] converted = Converted(source);
         Assert.True(TextCarrier.CommentEntry.IsLine(converted[4]));
-        var map = CobolWordsMap.FromDirectiveText(">>COBOL-WORDS EQUATE \"DIVISION\" WITH \"DIV\"\n")!;
+        var map = CobolWordsDirectiveProcessor.ReadRecorded(">>COBOL-WORDS EQUATE \"DIVISION\" WITH \"DIV\"\n")!;
         string[] lines = Finished(source, map);
         Assert.Contains("REMARKS. DISPLAY \"HI\".", lines);   // PROCEDURE DIV left the identification division
     }
@@ -91,7 +91,7 @@ public sealed class CommentEntryResolverTests
     public void RespelledDivisionWord_KeepsACommentEntryInTheIdentificationDivision()
     {
         const string source = ">>COBOL-WORDS EQUATE \"DIVISION\" WITH \"DIV\"\nIDENTIFICATION DIV.\nPROGRAM-ID. P.\nAUTHOR. Pat O'Brien.\nPROCEDURE DIV.\n";
-        var map = CobolWordsMap.FromDirectiveText(">>COBOL-WORDS EQUATE \"DIVISION\" WITH \"DIV\"\n")!;
+        var map = CobolWordsDirectiveProcessor.ReadRecorded(">>COBOL-WORDS EQUATE \"DIVISION\" WITH \"DIV\"\n")!;
         string[] lines = Finished(source, map);
         Assert.Contains("AUTHOR. .", lines);
         Assert.DoesNotContain(lines, l => l.Contains("Brien", StringComparison.Ordinal));
