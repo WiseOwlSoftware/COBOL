@@ -117,6 +117,8 @@ class Step:
     stdout: bytes = b""
     stderr: bytes = b""
     timed_out: bool = False
+    #: it wrote more standard output or error than the harness keeps (run.py OUTPUT_LIMIT) and was ended.
+    overflowed: bool = False
     #: why it could not start, when it could not.
     error: str | None = None
 

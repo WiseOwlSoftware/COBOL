@@ -85,10 +85,10 @@ def _statement_end(lines: list[str], i: int) -> int:
         if nxt is None:
             break
         first = re.match(r"\s*([A-Z0-9-]+)", _body(lines[nxt]), re.I)
-        if not first or first.group(1).upper() in VERBS:
-            break
         if lines[nxt][6] in "-D":
             raise Skip(f"continuation or debugging line {nxt + 1} inside the DISPLAY at {i + 1}")
+        if lines[nxt][7] != " " or (first and first.group(1).upper() in VERBS):
+            break   # a paragraph or section header (area A) or a statement begins
         j = nxt
     return j
 
@@ -133,6 +133,38 @@ def _operands(text: str, nums: dict[str, int], at: int, edited) -> tuple[str, li
     return "".join(parts), moves
 
 
+def split_displays(lines: list[str]) -> list[str]:
+    """The lines of the PROCEDURE DIVISION with every DISPLAY that follows another statement on its line (`COMPUTE K = 1.
+    DISPLAY K.`) moved to a line of its own at the same indent, so the MOVE the rewrite needs can precede it and follow
+    the statements before it. A text is separated freely between statements (§1985:IV.7.2.2); only a DISPLAY outside a
+    literal and outside a continuation or debugging line is moved."""
+    out: list[str] = []
+    in_procedure = False
+    for line in lines:
+        if re.match(r"^.{6} +PROCEDURE\s+DIVISION", line, re.I):
+            in_procedure = True
+        if not (in_procedure and _code(line) and line[6] not in "-D"):
+            out.append(line)
+            continue
+        body = _body(line)
+        indent = len(body) - len(body.lstrip())
+        cut = []
+        parts = LITERAL.split(body)
+        for k in range(0, len(parts), 2):
+            for m in re.finditer(r"(?<![A-Z0-9-])DISPLAY(?![A-Z0-9-])", parts[k], re.I):
+                at = sum(len(x) for x in parts[:k]) + m.start()
+                if body[:at].strip():
+                    cut.append(at)
+        if not cut:
+            out.append(line)
+            continue
+        bounds = [0] + cut + [len(body)]
+        out.append(line[:7] + body[:cut[0]].rstrip() + line[72:])
+        for a, b in zip(cut, bounds[2:]):
+            out.append(" " * 7 + " " * indent + body[a:b].rstrip())
+    return out
+
+
 def rewrite(text: str) -> str:
     """The rewritten program; raises Skip with the reason when the rewrite does not reach it."""
     nl = "\r\n" if "\r\n" in text else "\n"
@@ -140,6 +172,7 @@ def rewrite(text: str) -> str:
     if sum(1 for line in lines if re.match(r"^.{6} +PROCEDURE\s+DIVISION", line, re.I)) != 1:
         raise Skip("not a one-unit program")
     nums = numeric_items(lines)
+    lines = split_displays(lines)
     names: dict[str, str] = {}      # a reference's normalized text -> its edited item
     used: dict[str, int] = {}       # edited item -> digits
     subscripted = {n: 0 for n in nums}
