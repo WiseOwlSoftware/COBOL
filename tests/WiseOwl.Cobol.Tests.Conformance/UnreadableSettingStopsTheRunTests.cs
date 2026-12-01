@@ -156,7 +156,7 @@ public sealed class UnreadableSettingStopsTheRunTests
     /// (<c>CollationRuntime.Initialize</c>), before the program's first statement.</summary>
     [Theory]
     [InlineData(CollationCacheVariable, "many", "is not off, false, 0 or a positive number of keys; unset it to keep the default (")]
-    [InlineData(CollationEvictionVariable, "random", "is not lru, fifo or size; unset it to keep the default (lru)")]
+    [InlineData(CollationEvictionVariable, "random", "is not lru or fifo; unset it to keep the default (lru)")]
     [InlineData(CollationWarmupVariable, "soon", "is not " + SwitchVocabulary + "; unset it to leave it off")]
     public void ACollationSettingOutsideItsVocabulary_StopsTheRunBeforeItsFirstStatement(string variable, string value, string rest)
     {
