@@ -12,7 +12,7 @@ bookkeeping, the unit-tail discard and the hint chain (GrammarFacts had left alr
 **PB6422.** `CobolWordsDirectiveProcessor.ReadRecorded` reads a skeleton's recorded map with the one directive parser
 (`OoExpansion` and four tests call it; `FromDirectiveText` is deleted). The withdrawn-word sentence is
 `Editions.Diagnostics.WithdrawnWordNote` (`Cause`, `OfSyntax`), called by the listener's note and the DECIMAL-POINT and
-CURRENCY SIGN binders; it is a type beside `DiagnosticCatalog`, whose rows §8.3 (2) means to generate.
+CURRENCY SIGN binders; it is a type beside `DiagnosticCatalog`, whose rows DESIGN-architecture-review §8.3 (2) means to generate.
 
 **PB6461.** `ParseError(Code, Message)` is the strategy's report; `CobolParserCoreBase.NotifyParseError` counts it (its own
 count in `NumberOfSyntaxErrors`, reset by `Reset`) and hands it typed to an `IParseErrorSink` (`CobolErrorListener`), with
