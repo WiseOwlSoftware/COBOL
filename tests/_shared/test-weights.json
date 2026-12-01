@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "scripts/shard_weights.py generate: the median over 4 observation(s) (a run on one OS) of merge-group run(s) 46573727449, 46573833195, 46585195167; BothRunnersVerdictDriftTests_P0..P31 at the 8-partition family's 4911.6 s over 32 (kb/Work PB6582) until the next generate measures them",
+  "source": "scripts/shard_weights.py generate: the median over 4 observation(s) (a run on one OS) of merge-group run(s) 46573727449, 46573833195, 46585195167; BothRunnersVerdictDriftTests_P0..P31 at the 8-partition family's 4911.6 s dealt evenly over 32, 153.5 s each (kb/Work PB6581, PB6582) until the next generate measures them",
   "default_seconds": 0.2,
   "assemblies": {
     "Characterization": {
