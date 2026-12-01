@@ -55,7 +55,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     // An EMPTY logical is the tautology (EVALUATE's ANY object composes as an AND over zero terms).
     public string Visit(BoundLogical n) => n.Operands.Count == 0
         ? "true"
-        : "(" + string.Join($" {n.Op} ", n.Operands.Select(Render)) + ")";
+        : "(" + string.Join($" {CSharpOperators.Spell(n.Op)} ", n.Operands.Select(Render)) + ")";
     public string Visit(BoundNot n) => $"!({Render(n.Operand)})";
     public string Visit(BoundCondition88 n) => RenderCondition88(n);
     // A switch-status condition (ISO §2023:8.8.4.6.3 GR1): true when the external switch is at the posited position.
@@ -261,7 +261,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         {
             static string ObjRead(BoundOperand o) => o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : "null";
             string core = $"object.ReferenceEquals({ObjRead(r.Left)}, {ObjRead(r.Right)})";
-            return r.Op == "==" ? core : $"!({core})";
+            return r.Op == RelationalOperator.Equal ? core : $"!({core})";
         }
         // Data-pointer relations (Phase-4b; §2023:8.8.4.2.16 — ManagedPointer.SameTarget: both-NULL / same-storage;
         // the NULL figurative renders as the null carrier). Before the figurative branch (NULL must not
@@ -281,7 +281,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
                 _ => "null",
             };
             string core = $"{RuntimeApi.Access.ManagedPointerSameTarget}({PtrRead(r.Left)}, {PtrRead(r.Right)})";
-            return r.Op == "==" ? core : $"!({core})";
+            return r.Op == RelationalOperator.Equal ? core : $"!({core})";
         }
         // Program-pointer relations (P10 Step 7; §2023:8.8.4.2.16 — ProgramPointer.SameTarget: both-NULL / the same
         // program's identity; the NULL figurative renders as the Null carrier — a struct, never C# null).
@@ -297,7 +297,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
                 _ => $"{RuntimeApi.Access.ProgramPointerNull}",
             };
             string core = $"{RuntimeApi.Access.ProgramPointerSameTarget}({PpRead(r.Left)}, {PpRead(r.Right)})";
-            return r.Op == "==" ? core : $"!({core})";
+            return r.Op == RelationalOperator.Equal ? core : $"!({core})";
         }
         // Function-pointer relations — the ProgramPointer arm's twin over the SEPARATE FunctionPointer carrier
         // (§2023:8.8.4.2.16 compares pointers only within a category, and §2023:8.4.3.10.4 GR2/GR3 keep the predefined NULL
@@ -309,7 +309,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             static string FpRead(BoundOperand o) =>
                 o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : $"{RuntimeApi.Access.FunctionPointerNull}";
             string core = $"{RuntimeApi.Access.FunctionPointerSameTarget}({FpRead(r.Left)}, {FpRead(r.Right)})";
-            return r.Op == "==" ? core : $"!({core})";
+            return r.Op == RelationalOperator.Equal ? core : $"!({core})";
         }
         // Message-tag relations (§2023:8.8.4.2.14: "The operands are equal if they reference the same message requestor or
         // message server of the same name or one is NULL and the other is NULL" — MessageTag.SameParty; the NULL
@@ -321,7 +321,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             static string MtRead(BoundOperand o) =>
                 o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : $"{RuntimeApi.Access.MessageTagNull}";
             string core = $"{RuntimeApi.Access.MessageTagSameParty}({MtRead(r.Left)}, {MtRead(r.Right)})";
-            return r.Op == "==" ? core : $"!({core})";
+            return r.Op == RelationalOperator.Equal ? core : $"!({core})";
         }
         // Boolean-EXPRESSION relations (ISO §2023:8.8.4.2.2 Format 2): when either side is a boolean expression
         // (a B-op tier, BoundBoolOperand), render BOTH sides as '0'/'1' strings and compare by VALUE with
@@ -332,7 +332,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         if (r.Left is BoundBoolOperand || r.Right is BoundBoolOperand)
         {
             string core = RuntimeApi.BoolEqual(BoolRead(r.Left), BoolRead(r.Right));
-            return r.Op == "==" ? core : $"!({core})";
+            return r.Op == RelationalOperator.Equal ? core : $"!({core})";
         }
         // ⛔ A VARIABLE-LENGTH GROUP HAS NO IMAGE TO COMPARE (kb/Work PB1467). The pair's comparison is asked of the
         // ONE classifier the binder's screen asked (RelationPair — which also lowered every strongly-typed pair to
@@ -394,7 +394,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // alphanumeric program collating sequence §2023:8.8.4.2.7 names.
         var (leftCat, rightCat) = RelationCategories(r.Left, r.Right);
         string collate = ctx.CollateArgFor(leftCat, rightCat);
-        return $"{RuntimeApi.VarGroupCompare(lc, ctx.Atoms.Ref(ls), rc, ctx.Atoms.Ref(rs), collate)} {r.Op} 0";
+        return $"{RuntimeApi.VarGroupCompare(lc, ctx.Atoms.Ref(ls), rc, ctx.Atoms.Ref(rs), collate)} {CSharpOperators.Spell(r.Op)} 0";
     }
 
     /// <summary>GR3's content test for whichever operand is the subject of a BLANK WHEN ZERO entry and has a
@@ -435,7 +435,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // shorter operand right-extended with boolean ZEROS — never the alphanumeric program collating
         // sequence (equality-only + class purity are bind-enforced, 0844).
         if (cmp is CollatingClass.Boolean)
-            return $"{RuntimeApi.StrCompare(OperandText.AsString(r.Left, num), OperandText.AsString(r.Right, num), ", pad: '0'")} {r.Op} 0";
+            return $"{RuntimeApi.StrCompare(OperandText.AsString(r.Left, num), OperandText.AsString(r.Right, num), ", pad: '0'")} {CSharpOperators.Spell(r.Op)} 0";
         // NATIONAL relations (§2023:8.8.4.2.9/.10): full ordering under the NATIONAL collating sequence — the
         // default is the UTF-16 code-unit ordinal (D-N3; NATIVE/UCS-4 are that same identity), and a
         // NON-native ALPHABET … FOR NATIONAL sequence rides ctx.NatCollateArg (§2023:12.3.6.4 GR11). The
@@ -443,7 +443,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // table would alias national chars through `& 0xFF` — is deliberately absent). A mixed alphanumeric
         // operand converts to national by the D-N4 Latin-1 identity (§2023:8.8.4.2.6).
         if (cmp is CollatingClass.National)
-            return $"{RuntimeApi.StrCompare(OperandText.AsString(r.Left, num, deSign: true), OperandText.AsString(r.Right, num, deSign: true), ctx.NatCollateArg)} {r.Op} 0";
+            return $"{RuntimeApi.StrCompare(OperandText.AsString(r.Left, num, deSign: true), OperandText.AsString(r.Right, num, deSign: true), ctx.NatCollateArg)} {CSharpOperators.Spell(r.Op)} 0";
         if (OperandText.IsString(r.Left) || OperandText.IsString(r.Right))
         {
             // An ALPHANUMERIC comparison (§2023:8.8.4.2.7) under the alphanumeric program collating sequence. `cmp` is
@@ -452,7 +452,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             // A signed numeric compared against an alphanumeric operand drops its sign (ISO §2023:8.8.4.2.5 → §2023:14.9.25.4 GR6a),
             // except where DropsOperationalSign says the pair is a 1985 numeric-with-group one (kb/Work PB5106).
             bool deSign = DropsOperationalSign(r.Left, r.Right);
-            return $"{RuntimeApi.StrCompare(ComparisonText(r.Left, deSign), ComparisonText(r.Right, deSign), ctx.CollateArgFor(leftCat, rightCat))} {r.Op} 0";
+            return $"{RuntimeApi.StrCompare(ComparisonText(r.Left, deSign), ComparisonText(r.Right, deSign), ctx.CollateArgFor(leftCat, rightCat))} {CSharpOperators.Spell(r.Op)} 0";
         }
         return RenderNumericRelational(r);
     }
@@ -505,7 +505,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         NumX l = num.AsNum(r.Left, ReceiverContext.None with { Scale = StaticScaleOf(r.Right) }, keepWide: true),
              rr = num.AsNum(r.Right, ReceiverContext.None with { Scale = StaticScaleOf(r.Left) }, keepWide: true);
         if (num.CompareWide(l, rr) is { } wideCompare)
-            return $"{wideCompare} {r.Op} 0";
+            return $"{wideCompare} {CSharpOperators.Spell(r.Op)} 0";
         l = NumericRenderer.LowerWide(l);
         rr = NumericRenderer.LowerWide(rr);
         // A float operand under NATIVE arithmetic (D16): compare the algebraic values natively in IEEE double
@@ -518,14 +518,14 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // with respect to the algebraic value of the operands", so at --std 85 a float operand is lifted and compared decimally below:
         // a float item to its exact value, an engine-produced approximation to its shortest round-trip decimal (NumericRenderer.DecOperand).
         if ((l.Real || rr.Real) && !num.StandardDecimal && DialectBehaviors.IsActive(DialectBehavior.NativeArithmeticComparison, ctx.Data.DialectLevel))
-            return $"{NumericRenderer.Real(l)} {r.Op} {NumericRenderer.Real(rr)}";
+            return $"{NumericRenderer.Real(l)} {CSharpOperators.Spell(r.Op)} {NumericRenderer.Real(rr)}";
         // Under standard-decimal, §2023:8.8.4.2.4 requires EACH operand converted to standard-decimal intermediate form
         // and compared decimally — a float lifts via the §2023:8.8.1.5.1 float→SDIDI conversion (DecOperand →
         // CobolDec.FromBinary64: its exact value, so a COMP-2 holding 0.1 is NOT equal to the literal 0.1, kb/Work
         // PB1606) and a fixed operand lifts EXACTLY (CobolDec.From), preserving decimal precision that a
         // native (double)-rounded compare would lose. A native STANDARD-DECIMAL intermediate (.Dec) also lands here.
         if (l.Dec || rr.Dec || l.Real || rr.Real)
-            return $"{RuntimeApi.DecCompare(num.SidiRounded(l, num.DecOperand(l)), num.SidiRounded(rr, num.DecOperand(rr)))} {r.Op} 0";   // §2002:8.8.1.3.1.3 situation 1
+            return $"{RuntimeApi.DecCompare(num.SidiRounded(l, num.DecOperand(l)), num.SidiRounded(rr, num.DecOperand(rr)))} {CSharpOperators.Spell(r.Op)} 0";   // §2002:8.8.1.3.1.3 situation 1
         // An UNSIGNED-WIDE operand (a 16-byte unsigned COMP-5 read or the HIGHEST-ALGEBRAIC fold literal —
         // kb/Work R10) compares by algebraic VALUE over the full [0, 2^128) range: CobolNum.CompareU's overload
         // set covers U-vs-U and either mixed order, so the comparison never narrows through the Int128 funnel
@@ -535,7 +535,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             // ⛔ THE SIGNED SIDE IS TYPED Int128 (kb/Work PB6256): a bare int literal (`IF U = 0`, `IF U = ZERO`) converts implicitly to
             // BOTH Int128 and UInt128, so CompareU's (UInt128, Int128) and (UInt128, UInt128) overloads are CS0121-ambiguous.
             static string Typed(NumX x) => x.U ? x.Expr : $"(Int128)({x.Expr})";
-            return $"{RuntimeApi.NumCompareU(Typed(l), $"{l.Scale}", Typed(rr), $"{rr.Scale}")} {r.Op} 0";
+            return $"{RuntimeApi.NumCompareU(Typed(l), $"{l.Scale}", Typed(rr), $"{rr.Scale}")} {CSharpOperators.Spell(r.Op)} 0";
         }
         int s = Math.Max(l.Scale, rr.Scale);
         // ⛔ DIFFERING SCALES COMPARE WITHOUT WIDENING (fix-queue PB65): aligning to the common scale first
@@ -543,8 +543,8 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         // A comparison has a defined answer for every legal pair (§2023:8.8.4.2.4), so it rides the exact
         // sign-split/magnitude compare — the same shape the unsigned lane above always used.
         if (l.Scale != rr.Scale)
-            return $"{RuntimeApi.NumCompareScaled(NumericRenderer.Align(l, l.Scale), $"{l.Scale}", NumericRenderer.Align(rr, rr.Scale), $"{rr.Scale}")} {r.Op} 0";
-        return $"{NumericRenderer.Align(l, s)} {r.Op} {NumericRenderer.Align(rr, s)}";
+            return $"{RuntimeApi.NumCompareScaled(NumericRenderer.Align(l, l.Scale), $"{l.Scale}", NumericRenderer.Align(rr, rr.Scale), $"{rr.Scale}")} {CSharpOperators.Spell(r.Op)} 0";
+        return $"{NumericRenderer.Align(l, s)} {CSharpOperators.Spell(r.Op)} {NumericRenderer.Align(rr, s)}";
     }
 
     /// <summary>A relational comparison where one side is a figurative constant — it materializes to the other
@@ -603,7 +603,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             // Each side is seeded in ITS OWN category: §2023:8.3.3.6.3 SR2 gives ALL literal-1 its literal's class,
             // and a plain figurative word takes its context's, which RelationCategories resolved.
             if (IsFig(r.Left) && IsFig(r.Right))
-                return $"{RuntimeApi.StrCompare(FigSeed(r.Left, leftCat), FigSeed(r.Right, rightCat), pad + collate)} {r.Op} 0";
+                return $"{RuntimeApi.StrCompare(FigSeed(r.Left, leftCat), FigSeed(r.Right, rightCat), pad + collate)} {CSharpOperators.Spell(r.Op)} 0";
             // Exactly one side figurative — GR2 repeats its seed to the ASSOCIATED operand's own character-position
             // count, which the runtime reads off that operand's rendered value (§2023:8.4.3.3.4 GR5: a ref-modified
             // operand's positions are the slice's, and with computed bounds they exist only at runtime).
@@ -620,7 +620,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             // §2023:8.8.4.2.1 NOTE — national, boolean), which is why it is unconditional here as it is above.
             string fig = FigSeed(figLeft ? r.Left : r.Right, figLeft ? leftCat : rightCat),
                    other = ComparisonText(anchor, deSign: true);
-            return $"{RuntimeApi.StrCompareFig(figLeft ? fig : other, figLeft ? other : fig, figLeft, pad + collate)} {r.Op} 0";
+            return $"{RuntimeApi.StrCompareFig(figLeft ? fig : other, figLeft ? other : fig, figLeft, pad + collate)} {CSharpOperators.Spell(r.Op)} 0";
         }
         // ⛔ ZERO OPPOSITE A NUMERIC ANCHOR IS THE NUMERIC LITERAL 0 — §2023:8.3.3.6.4 GR4 makes ZERO "the numeric value" 0 in a numeric
         // context, and §2023:8.8.4.2.4 compares algebraic values, so `IF X = ZERO` and `IF X = 0` are ONE comparison and take the ONE
@@ -900,7 +900,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             ? [range.Farthest, range.FarthestNegative]
             : [range.Nearest, range.FarthestNegative is null ? null : "-" + range.Nearest];
         string equal = string.Join(" || ", values.OfType<string>().Select(v =>
-            RenderRelational(new BoundRelational(f, "==", new BoundNumericLiteral(v)))));
+            RenderRelational(new BoundRelational(f, RelationalOperator.Equal, new BoundNumericLiteral(v)))));
         return numericTest == "true" ? $"({equal})" : $"({numericTest} && ({equal}))";
     }
 
@@ -1158,8 +1158,8 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     {
         static BoundOperand Value(string raw) =>
             FigurativeConstants.Classify(raw).Kind is 'Z' ? new BoundFigurative('Z') : new BoundNumericLiteral(raw.Trim().TrimStart('+'));
-        if (high is null) return RenderNumericRelational(new BoundRelational(subject, "==", Value(low)));
-        return $"({RenderNumericRelational(new BoundRelational(subject, ">=", Value(low)))} && {RenderNumericRelational(new BoundRelational(subject, "<=", Value(high)))})";
+        if (high is null) return RenderNumericRelational(new BoundRelational(subject, RelationalOperator.Equal, Value(low)));
+        return $"({RenderNumericRelational(new BoundRelational(subject, RelationalOperator.GreaterOrEqual, Value(low)))} && {RenderNumericRelational(new BoundRelational(subject, RelationalOperator.LessOrEqual, Value(high)))})";
     }
 
     /// <summary>A string level-88 VALUE operand as a C# EXPRESSION, in the order the VALUE recipe reads it:

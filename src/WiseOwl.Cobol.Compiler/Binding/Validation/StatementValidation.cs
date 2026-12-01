@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using System.Diagnostics.CodeAnalysis;
 using Antlr4.Runtime.Tree;
 
@@ -2291,7 +2292,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// rule is owed to it; the two-arm shape is fixed by moving the rule to the arm both sides share, never by
     /// copying it. It was also written TWICE there, once per class, which is why the two copies disagreed about
     /// the same category (only the object copy screened its operands' identity at all).</para></summary>
-    public void CheckRelationalOperands(BoundOperand left, string op, BoundOperand right)
+    public void CheckRelationalOperands(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         CheckFormat3Relation(left, op, right);
         // ISO §2023:8.3.3.6.3 SR3 — a multi-character ALL literal shall not be ASSOCIATED with a numeric or
@@ -2326,7 +2327,7 @@ internal sealed class StatementValidation(DataBinder data)
                 data.Edition.Error(DiagnosticCatalog.BooleanRelationForm, "a boolean operand may be compared only with another "
                     + "boolean operand or the figurative constant ZERO (ISO §2023:8.8.4.2.2; §2023:8.8.4.2.3 "
                     + "SR2/SR3 exclude class boolean from the general relation)");
-            else if (op is not ("==" or "!="))
+            else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
                 data.Edition.Error(DiagnosticCatalog.BooleanRelationForm, "boolean operands compare for equality only — an ordering "
                     + "relation is not defined for class boolean (ISO §2023:8.8.4.2.2 Format 2)");
         }
@@ -2345,7 +2346,7 @@ internal sealed class StatementValidation(DataBinder data)
             // relation on such a group is a syntax error. Every other same-type ordering is LEGAL and is compared
             // element by element (§2023:8.8.4.2.12 — ConditionBinder.CheckedRelational lowers it; kb/Work PB1469
             // retired the signed-leaf stage that stood here while the relation was a whole-group image).
-            else if (op is not ("==" or "!=") && (ContainsNonOrderableLeaf(sl) || ContainsNonOrderableLeaf(sr)))
+            else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual) && (ContainsNonOrderableLeaf(sl) || ContainsNonOrderableLeaf(sr)))
                 data.Edition.Error(DiagnosticCatalog.StrongCompareOrdering, "a strongly-typed group containing a boolean, message-tag, object-reference, "
                     + "or pointer element may be compared only for equality or inequality "
                     + "(ISO §2023:8.8.4.2.3 SR4 — no ordering relation is defined for such a group)");
@@ -2448,7 +2449,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// spelling "class object and category object reference", and §2023:8.4.3.10.3 SR1a admits it "in a
     /// pointer-or-object-reference relation condition" by name. It has no category of its own, so it is exempt
     /// from SR5's same-category test as well.</para></summary>
-    private void CheckFormat3Relation(BoundOperand left, string op, BoundOperand right)
+    private void CheckFormat3Relation(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         // ⛔ CLASS IS ASKED OF THE ONE ISO §2023:8.5.2.1 TABLE-2 LATTICE (IntrinsicArgumentRules), never of a local
         // `Pic?.Category == …` test. That local test is what the two old copies used, and it is one of the
@@ -2498,7 +2499,7 @@ internal sealed class StatementValidation(DataBinder data)
         string code = obj ? DiagnosticCatalog.ObjectRelationShape.Code : DiagnosticCatalog.PointerOperandShape.Code;
         string band = obj ? "an object-reference"
             : lc is CobolClass.MessageTag || rc is CobolClass.MessageTag ? "a message-tag" : "a data-pointer";
-        if (op is not ("==" or "!="))
+        if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
         {
             data.Edition.Error(code, $"{band} relation admits only [NOT] EQUAL / '=' / '<>' — ISO §2023:8.8.4.2.2 "
                 + "Format 3 (message-tag-object-or-pointer-reference) prints no ordering operator, and no "

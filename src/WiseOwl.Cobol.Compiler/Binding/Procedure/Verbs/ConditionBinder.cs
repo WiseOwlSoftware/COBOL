@@ -358,7 +358,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (opCtx is not null && be.Length >= 2)
         {
             BoundOperand left = BindBoolOrValueOperand(be[0]);
-            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
+            RelationalOperator op = RelationalOperators.Of(opCtx);
             BoundOperand right = BindBoolOrValueOperand(be[1]);
             // A relation of boolean expressions is a boolean relation (§2023:8.8.4.2.2 Format 2): no abbreviation follows
             // it (§2023:8.8.4.12.3 SR1; kb/Work PB1391). The carry holds no subject — the relation is not one an
@@ -511,7 +511,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     private sealed class AbbrevCarry
     {
         public BoundOperand? Subject;
-        public string? Op;
+        public RelationalOperator? Op;
         /// <summary>ISO §2023:14.9.13.3 SR8 — the EVALUATE SELECTION SUBJECT that the leftmost, elided portion of a
         /// partial-expression is spliced from ("condition-2 is the conditional expression that results from
         /// preceding partial-expression-1 by the selection subject"). Null in every ordinary condition context,
@@ -768,17 +768,17 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // simple condition, never abbreviated) and their SUCCEEDING spelling (every connective's operand, whose
         // leftmost element may be §2023:8.8.4.12's abbreviated relation — kb/Work PB1390). Both fold with the ONE
         // sequence binder, which threads the abbreviation carry through the whole sequence in source order.
-        Core.LogicalOrExpressionContext orExpr => BindFlatSequence(orExpr, "||", carry),
-        Core.LogicalXorExpressionContext xorExpr => BindFlatSequence(xorExpr, "^", carry),
-        Core.LogicalAndExpressionContext andExpr => BindFlatSequence(andExpr, "&&", carry),
-        Core.SucceedingXorExpressionContext sXor => BindFlatSequence(sXor, "^", carry),
-        Core.SucceedingAndExpressionContext sAnd => BindFlatSequence(sAnd, "&&", carry),
+        Core.LogicalOrExpressionContext orExpr => BindFlatSequence(orExpr, LogicalOperator.Or, carry),
+        Core.LogicalXorExpressionContext xorExpr => BindFlatSequence(xorExpr, LogicalOperator.Xor, carry),
+        Core.LogicalAndExpressionContext andExpr => BindFlatSequence(andExpr, LogicalOperator.And, carry),
+        Core.SucceedingXorExpressionContext sXor => BindFlatSequence(sXor, LogicalOperator.Xor, carry),
+        Core.SucceedingAndExpressionContext sAnd => BindFlatSequence(sAnd, LogicalOperator.And, carry),
         Core.SucceedingConditionContext sc => BindCondition(sc.GetChild(0), carry),
         // §2023:14.9.13.3 SR5's spine — the SAME three logical tiers with only the leading element elided, so they
         // fold with the SAME sequence binder and inherit its short-circuit / user-function cardinality rules.
-        Core.PartialExpressionContext pOr => BindFlatSequence(pOr, "||", carry),
-        Core.PartialXorExpressionContext pXor => BindFlatSequence(pXor, "^", carry),
-        Core.PartialAndExpressionContext pAnd => BindFlatSequence(pAnd, "&&", carry),
+        Core.PartialExpressionContext pOr => BindFlatSequence(pOr, LogicalOperator.Or, carry),
+        Core.PartialXorExpressionContext pXor => BindFlatSequence(pXor, LogicalOperator.Xor, carry),
+        Core.PartialAndExpressionContext pAnd => BindFlatSequence(pAnd, LogicalOperator.And, carry),
         Core.PartialComparisonContext pc => BindPartialComparison(pc, carry),
         Core.UnaryLogicalExpressionContext u => u.NOT() is not null
             ? new BoundNot(BindCondition(u.primaryCondition(), carry)) : BindCondition(u.primaryCondition(), carry),
@@ -850,7 +850,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// short-circuit reaches it. The FIRST operand always evaluates — its activations stay statement-hoisted
     /// (exact) unless an ENCLOSING repeated window drains them. XOR is exempt: both operands are always
     /// required (§2023:8.8.4.9), so a hoist is exact for every XOR operand.</summary>
-    private BoundCondition BindFlatSequence(IParseTree ctx, string op, AbbrevCarry carry)
+    private BoundCondition BindFlatSequence(IParseTree ctx, LogicalOperator op, AbbrevCarry carry)
     {
         var parts = new List<BoundCondition>();
         for (int i = 0; i < ctx.ChildCount; i++)
@@ -860,7 +860,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             if (ch is ITerminalNode or Core.XorOperatorContext) continue;
             var udfMark = host.Window.Mark;
             parts.Add(BindCondition(ch, carry));
-            if (parts.Count > 1 && op != "^")
+            if (parts.Count > 1 && op != LogicalOperator.Xor)
                 parts[^1] = host.Window.AttachPerEvaluation(parts[^1], udfMark);
         }
         return parts.Count == 1 ? parts[0] : new BoundLogical(op, parts);
@@ -943,7 +943,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             return Refused("abbreviated relation with no preceding relation subject");
         }
         RelationalOperator written = RelationalOperators.Of(ar.comparisonOperator());
-        string op = BoundOperatorOf(negateOperator ? written.Negated() : written);
+        RelationalOperator op = negateOperator ? written.Negated() : written;
         carry.Op = op;
         statedObject = ComparisonOperand(ar.comparisonOperand());
         return WrittenRelational(subject, op, statedObject);
@@ -1304,7 +1304,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the
             // sequence (ISO §2023:8.8.4.12.4 GR1 — "the last preceding stated subject … and the last stated operator").
             BoundOperand subject = ComparisonOperand(operands[0]);
-            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
+            RelationalOperator op = RelationalOperators.Of(opCtx);
             carry.Subject = subject;
             carry.Op = op;
             BoundOperand right = ComparisonOperand(operands[1]);
@@ -1380,7 +1380,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         {
             BareObjectRole.AbbreviationAfterBooleanRelation =>
                 RefuseAbbreviationAfterBooleanRelation(vo is null ? "operand" : WrittenSource.Of(vo), bindOperand),
-            BareObjectRole.ObjectOfRelation => WrittenRelational(carry.Subject!, carry.Op!, bindOperand()),
+            BareObjectRole.ObjectOfRelation => WrittenRelational(carry.Subject!, carry.Op!.Value, bindOperand()),
             _ => RefuseNonCondition(vo),
         };
     }
@@ -1668,7 +1668,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// kb/Work PB1470), of the operands as WRITTEN (an EVALUATE subject's intermediate reads through to the operand it
     /// holds) — then builds the node through <see cref="CheckedRelational"/>. EVALUATE's subject/object pairs and
     /// ranges reach <see cref="CheckedRelational"/> directly: §2023:14.9.13.3 SR10's Table 15 governs them.</summary>
-    private BoundCondition WrittenRelational(BoundOperand left, string op, BoundOperand right)
+    private BoundCondition WrittenRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         ctx.Validation.CheckRelationHasNonLiteralOperand(Written(left), Written(right));
         return CheckedRelational(left, op, right);
@@ -1681,7 +1681,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// on boolean operands is COBOL5995; an EVALUATE THRU range over a boolean subject trips the same check,
     /// §2023:14.9.13.3 SR4). Figurative ZERO is boolean zeros by context (§2023:8.3.3.6.4 GR4); every other figurative
     /// against a boolean operand is non-boolean.</summary>
-    public BoundCondition CheckedRelational(BoundOperand left, string op, BoundOperand right)
+    public BoundCondition CheckedRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
         // The edition-invariant §2023:8.8.4.2.2 / §2023:8.8.4.2.3 SR band (class-boolean comparability + the
         // strongly-typed-group rules) is the ONE StatementValidation home (10t/3 — the 10o deviation-(b)
@@ -1712,8 +1712,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     public BoundCondition CheckedRangeMembership(BoundOperand subject, BoundOperand lo, BoundOperand hi, bool checkInvalid,
         RangeCollationId? collation)
     {
-        ctx.Validation.CheckRelationalOperands(Written(subject), ">=", lo);
-        ctx.Validation.CheckRelationalOperands(Written(subject), "<=", hi);
+        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
+        ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
         return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation);
     }
 
@@ -2082,21 +2082,6 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
 
     // ── Helpers ─────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The spelling a relation takes in the bound tree: the comparison <see cref="BoundRelational.Op"/> and
-    /// <see cref="BoundKeyedStart.Op"/> carry (the tolerated L9 leak of DESIGN-backend-abstraction §1.3: a C# operator on
-    /// the bound tree). The relation itself is decided once, by <see cref="RelationalOperators.Of"/> (kb/Work PB6334);
-    /// this is the one place the binder spells it.</summary>
-    public static string BoundOperatorOf(RelationalOperator op) => op switch
-    {
-        RelationalOperator.Equal => "==",
-        RelationalOperator.NotEqual => "!=",
-        RelationalOperator.Less => "<",
-        RelationalOperator.LessOrEqual => "<=",
-        RelationalOperator.Greater => ">",
-        RelationalOperator.GreaterOrEqual => ">=",
-        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a relational operator"),
-    };
 
     public static Core.DataReferenceContext? SoleDataRef(Core.ArithmeticExpressionContext expr) =>
         SolePrimary(expr)?.dataReference();
