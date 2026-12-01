@@ -385,17 +385,10 @@ public static class CobolFloat
     {
         if (double.IsNaN(v)) return Int128.Zero;
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
-        throw BeyondCarrier();
+        // §2023:14.7.5 case 3 for a float→fixed FINAL TRANSFER no fixed-point receiver can hold because the carrier
+        // cannot (kb/Work PB2967): the SDIDI lane's CobolDec.ToUnscaledChecked raises the same condition for the same fact.
+        throw CobolSizeError.BeyondCarrier("a float result");
     }
-
-    /// <summary>The §2023:14.7.5 case-3 size error of a float→fixed FINAL TRANSFER whose value no fixed-point receiver can
-    /// hold because the <see cref="Int128"/> carrier cannot (kb/Work PB2967) — the ONE raise
-    /// <see cref="ToScaled"/> and the checked <c>CobolIntrinsics.FromDouble</c> landing share.
-    /// EC-SIZE-TRUNCATION is the condition no-phrase rule 4 names; the SDIDI lane's
-    /// <c>CobolDec.ToUnscaledChecked</c> raises the same one for the same fact.</summary>
-    internal static CobolSizeError BeyondCarrier() =>
-        new("a float result is further from zero than any fixed-point receiver permits "
-            + "(ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)", "EC-SIZE-TRUNCATION");
 
     /// <summary>The INTERMEDIATE landing of a binary64 — for a consumer that has no store and so no capacity check of
     /// its own to refuse a value: an alignment, an argument, a subscript, a count (kb/Work PB77, PB2967, PB3019).
@@ -417,9 +410,7 @@ public static class CobolFloat
     {
         if (double.IsNaN(v)) return Int128.Zero;
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
-        throw new CobolSizeError("a float intermediate is further from zero than the native Int128 carrier holds at this scale "
-            + "(ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: EC-SIZE-OVERFLOW)",
-            "EC-SIZE-OVERFLOW");
+        throw CobolSizeError.IntermediateOverflow("a float intermediate is further from zero than the native Int128 carrier holds at this scale");
     }
 
     /// <summary>The UNCHECKED landing of a binary64 into a fixed-point receiver (kb/Work PB77) — a MOVE (§2023:14.6.8.2
@@ -508,11 +499,11 @@ public static class CobolFloat
     public static double InBinary64Range(double r, bool nonzero, string what, SizeChecks taken)
     {
         if (double.IsInfinity(r) && (taken & SizeChecks.Overflow) != 0)
-            throw new CobolSizeError($"{what}: the result is farther from zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow($"{what}: the result is farther from zero than the binary64 intermediate "
+                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)");
         if (r == 0 && nonzero && (taken & SizeChecks.Underflow) != 0)
-            throw new CobolSizeError($"{what}: the nonzero result is nearer to zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)", "EC-SIZE-UNDERFLOW");
+            throw CobolSizeError.Underflow($"{what}: the nonzero result is nearer to zero than the binary64 intermediate "
+                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)");
         return r;
     }
 
