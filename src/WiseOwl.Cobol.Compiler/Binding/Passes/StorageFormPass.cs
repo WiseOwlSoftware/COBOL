@@ -19,10 +19,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <see cref="DataBindState.ImageForcedItems"/> carries the Tier-B/CALL-cell/file-record/print-item/figurative/ref-mod
 /// records at the same instants the legacy writes fired, and the bind-time <c>NumericImagePlace</c> wrap decision
 /// reads it with identical mid-bind timing (<c>DataBindState.ImageForcedItems.RecordedSoFar</c>).
-/// <para><b>Prove-then-delete lineage:</b> D0 classified FROM the final flag and <see cref="Verify"/> proved the
-/// derived facts equal corpus-wide; P5.7a re-derived the promotion from the collected facts IN PARALLEL with the
-/// flag and the same corpus gate proved the two equal (identity #1's one real run); P5.7b then deleted the flag
-/// writes (DEVLOG 777).</para>
+/// <para>⛔ THE FORM IS THE CARRIER'S INPUT, NEVER A SECOND SPELLING OF IT (kb/Work PB3255): the .NET type an item is
+/// held in is decided once, by <see cref="DataItem.ElementType"/> over <see cref="DataItem.IsStringCarrier"/> and
+/// <see cref="PicInfo.ClrType"/>, which read the form through <see cref="DataItem.StoreAsImage"/>. The pass keeps no
+/// derivation of the type or of the character-image fact of its own; <c>StorageFormEquivalenceTests</c> pins, over
+/// the NIST corpus and crafted cases, that every elementary item is classified and that its form agrees with the
+/// carrier decision.</para>
 /// </summary>
 internal static class StorageFormPass
 {
@@ -231,10 +233,11 @@ internal static class StorageFormPass
         !item.IsGroup && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, HasImageByteForm: true } p
         && p.Usage is not Usage.Index;
 
-    /// <summary>The STORAGE-level twin of <see cref="HarmonizeOverrideCrossings"/> (P5.7): the identical
-    /// override-chain + implements-pair fixed point, deciding string-carriage off the just-classified
-    /// <see cref="DataItem.Storage"/> and flipping the native side's Storage to <c>CharImage(Numeric)</c>
-    /// directly. Runs AFTER <see cref="Compute"/> so interface prototypes carry Storage too.</summary>
+    /// <summary>The override-chain + implements-pair crossing-form fixed point (P5.7): two signatures that must agree
+    /// cross each formal and the returning item in the form <see cref="ActivationCrossing.StringCarried"/> answers, the
+    /// ONE crossing predicate the emitter's signature and marshaling renders read too (kb/Work PB3255), and where the
+    /// two sides disagree the native side's Storage flips to <c>CharImage(Numeric)</c>. Runs AFTER
+    /// <see cref="Compute"/> so interface prototypes carry Storage too.</summary>
     private static void HarmonizeStorageCrossings(OoClassTable classes)
     {
         bool changed = true;
@@ -266,11 +269,12 @@ internal static class StorageFormPass
             return changed;
         }
 
-        // Mirrors the legacy UnifyCrossing exactly, at the Storage level: string-carried = group or ANY
-        // CharImage form (string categories are CharImage(non-numeric); a promoted numeric is CharImage(Numeric)).
+        // The crossing form is the emitter's own (ActivationCrossing.StringCarried, read live off the Storage being
+        // flipped): a formal or returning item is never a table, so its string-carriage is its CharImage form or its
+        // string category, and only a byte-form numeric side can be reconciled.
         static bool UnifyCrossing(DataItem a, DataItem b)
         {
-            if (StringCarried(a) == StringCarried(b)) return false;
+            if (ActivationCrossing.StringCarried(a) == ActivationCrossing.StringCarried(b)) return false;
             var native = a.Storage is StorageForm.CharImage { Category: PicCategory.Numeric } ? b : a;
             // ⛔ EVERY BYTE-FORM NUMERIC, not the DISPLAY pair alone (kb/Work PB187). "Only the display-numeric pair
             // can diverge" was true while ComputeTier refused every float / COMP-5 / BINARY-* / INDEX leaf in a
@@ -286,9 +290,6 @@ internal static class StorageFormPass
             native.Storage = new StorageForm.CharImage(native.ImageWidth, PicCategory.Numeric);
             return true;
         }
-
-        static bool StringCarried(DataItem item) =>
-            item.IsGroup || item.Storage is StorageForm.CharImage;
     }
 
 
@@ -393,81 +394,4 @@ internal static class StorageFormPass
             _ => new StorageForm.CharImage(item.ImageWidth, pic.Category),
         };
     }
-
-    // ── The item-level facts DERIVED from Storage (what Verify compares against the legacy recursive props) ──
-
-    /// <summary>Reproduces <c>DataItem.IsCharacterImage</c> off <see cref="StorageForm"/> instead of the string-category
-    /// test + <c>StoreAsImage</c>. Leaf = its form's flag; group = every child is character-image; dynamic = no.</summary>
-    public static bool IsCharacterImageOf(DataItem item) =>
-        !item.IsDynamicTable && (item.IsElementary
-            ? item.Storage!.IsCharacterImage
-            : item.IsGroup && item.Children.All(IsCharacterImageOf));
-
-    /// <summary>Reproduces <c>DataItem.ElementType</c> off <see cref="StorageForm"/> (a group is its record-struct
-    /// name; an elementary is its form's CLR type — a promoted numeric leaf is "string", not its Pic.ClrType).</summary>
-    public static string ElementTypeOf(DataItem item) =>
-        item.IsGroup ? item.StructName : StorageElementType(item.Storage!);
-
-    /// <summary>⛔ THE ONE SPELLING OF THE .NET TYPE A STORAGE FORM IS HELD IN (the field of an elementary item, an index-name's
-    /// cell): the binder's decision, the same for every backend, which <see cref="DataItem.ElementType"/> reproduces and the
-    /// listing's symbol table reads (docs/rearchitecture/DESIGN-listing.md section 6.6).</summary>
-    internal static string StorageElementType(StorageForm f) => f switch
-    {
-        StorageForm.CharImage => "string",
-        StorageForm.NativeInt ni => ni.Wide ? "Int128" : "long",
-        StorageForm.NativeFloat nf => nf.Single ? "float" : "double",
-        StorageForm.IndexCell => "long",
-        StorageForm.ObjectRef o => o.Desc.ClrTypeName + "?",   // ONE derivation, shared with PicInfo.ClrType (PB389)
-        StorageForm.PointerRef => "ManagedPointer",
-        StorageForm.ProgramPointerRef => "ProgramPointer",
-        StorageForm.FunctionPointerRef => "FunctionPointer",
-        StorageForm.MessageTagRef => "MessageTag",
-        StorageForm.TierBWindow => "string",       // a Tier-B window is a string slice (a numeric Tier-B leaf is CharImage)
-        StorageForm.DynamicTable dt => StorageElementType(dt.Element),
-        StorageForm.DynamicString => "string",      // a DYNAMIC LENGTH item IS a native string (§2023:8.5.1.10)
-        _ => "object",
-    };
-
-    /// <summary>The corpus-wide PROVE assert (DESIGN Phase D0 / exit criterion 3): for every item under a binder, the
-    /// StorageForm identities (#1–#4) between the new <see cref="StorageForm"/> and the legacy computation, PLUS the
-    /// PHASE-05 §2.6 <see cref="RecordLayout"/> physical-width identity (#5). Returns the list of divergences (empty =
-    /// proven equal). #1 is tautological in D0 (Storage is promoted FROM StoreAsImage) — it is the guard for the later
-    /// delete phase; the value here is #2/#3/#4 (the derived recursive facts still hold once Storage, not the scattered
-    /// flag, is the source) and #5 (the RecordLayout width authority reproduces the legacy tier-aware physical extent —
-    /// the Step-9 drift guard).</summary>
-    public static List<string> Verify(DataBindResult data)
-    {
-        var d = new List<string>();
-        var visited = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        void Check(DataItem item)
-        {
-            if (!visited.Add(item)) return;
-            if (item.IsElementary)
-            {
-                if (item.Storage is null) { d.Add($"NO-STORAGE: {Desc(item)}"); return; }
-                // (identity #1 — Storage-promotion == StoreAsImage — RETIRED at P5.7b: the flag is a projection
-                //  OF Storage now, so the comparison is tautological; its one real run was the P5.7a parity gate.)
-                if (ElementTypeOf(item) != item.ElementType)
-                    d.Add($"#4 ElementType: {Desc(item)} derived={ElementTypeOf(item)} legacy={item.ElementType}");
-            }
-            if (IsCharacterImageOf(item) != item.IsCharacterImage)
-                d.Add($"#2 IsCharacterImage: {Desc(item)} derived={IsCharacterImageOf(item)} legacy={item.IsCharacterImage}");
-            // (identity #3 — RecordLayout.ImageWidth == DataItem.ImageWidth — RETIRED at kb/Work PB1665: the copy
-            //  is deleted, DataItem.ImageWidth IS RecordLayout.ImageWidth, so the comparison became tautological.)
-            // #5 (PHASE-05 Step 4): the RecordLayout §2.6 width authority reproduces the legacy tier-aware physical
-            // (identity #5 — RecordLayout.PhysicalWidth == OdoModel.PhysicalWidth — RETIRED at P5.9: the last
-            //  duplicate copy is deleted; RecordLayout is the single width/offset authority.)
-            foreach (var c in item.Children) Check(c);
-        }
-        foreach (var root in data.Forest.Roots) Check(root);
-        foreach (var report in data.Reports.Declared)
-            foreach (var group in report.Groups)
-                foreach (var line in group.Lines)
-                    foreach (var field in line.Fields)
-                    Check(field.PrintItem);
-        return d;
-    }
-
-    private static string Desc(DataItem item) =>
-        $"{item.CobolName ?? "FILLER"}#{item.Uid} (pic={item.Pic?.Category.ToString() ?? "group"}/{item.Pic?.Usage.ToString() ?? "-"})";
 }

@@ -883,10 +883,11 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   (minimum, maximum, the DEPENDING ON object), `Indexes`, `RedefinesTarget`, `Renames`, GLOBAL, EXTERNAL, BASED, the offset
   (`RecordLayout.OffsetInRootWithEveryIndexOne`: the first occurrence's, none in a table of dynamic capacity), the length
   (`ItemLength.Positions`) and the bytes (`RecordLayout.OccupiedBytes`).
-- **The .NET type has one spelling already (correction).** "Spelled by ONE function on `StorageForm`" is
-  `StorageFormPass.StorageElementType` (made internal for this), which `DataItem.ElementType` reproduces and
-  `DataItem.FieldType` wraps for a table; the data map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell
-  `StorageElementType(StorageForm.IndexCell)`. Both are the binder's decision, the same for every backend.
+- **The .NET type has one spelling already (correction).** It is `DataItem.ElementType` (over `DataItem.IsStringCarrier`
+  and `PicInfo.ClrType`, the one carrier decision, kb/Work PB3255), which `DataItem.FieldType` wraps for a table; the data
+  map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell `long`, the type the record struct's field and a
+  method's per-activation local are declared with (`SymbolTableFinish.IndexCellNativeType`). Both are the binder's decision,
+  the same for every backend; `StorageForm` carries no spelling of its own.
 - **What the table holds.** Every name a source element declared, in definition order: each record's entries in the order
   written (FILLER included, each level-88 under its conditional variable, each INDEXED BY index-name under its table, a named
   CAPACITY register after its table's subordinates, marked implicit, the level-66 entries after their record), the type

@@ -311,7 +311,7 @@ public static class StrongTypeModel
         IsFloatEdited, LocaleEdit, EditMask, CurrencyString, CurrencyClass, Clause, DecimalPointIsComma, EditingRules,
         IsCharacterEdited, IsAlphabetic, IsWide, IsIntegerDescription, IsUnscaledInteger, TrailingPScaling, LeadingPScaling,
         HasPScaling, IsClassNumericFixedPoint, IsClassNumeric, IsUnsignedWideBinary, IsUnsignedLongBinary, UnscaledDigitBound,
-        DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, ClrType, IsFloat, IsSingle, DefaultInitializer, ByteForm,
+        DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, IsStringCarrier, ClrType, IsFloat, IsSingle, DefaultInitializer, ByteForm,
         HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth,
     }
 
@@ -371,6 +371,9 @@ public static class StrongTypeModel
         ProfileMember.WrittenDigitPositions => (ProfileCompare.Not, ProfileKeySlot.None, p.WrittenDigitPositions),
         ProfileMember.HoldsSign => (ProfileCompare.Not, ProfileKeySlot.Value, p.HoldsSign),
         ProfileMember.ObjectRef => (ProfileCompare.Value, ProfileKeySlot.Value, p.ObjectRef),
+        // a function of Category alone (the carrier decision ClrType reads, kb/Work PB3255), listed after the key text
+        // was fixed: neither compared nor keyed, so no emitted type-identity key changes
+        ProfileMember.IsStringCarrier => (ProfileCompare.Not, ProfileKeySlot.None, p.IsStringCarrier),
         ProfileMember.ClrType => (ProfileCompare.Not, ProfileKeySlot.Value, p.ClrType),
         ProfileMember.IsFloat => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsFloat),
         ProfileMember.IsSingle => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsSingle),
