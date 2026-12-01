@@ -156,7 +156,7 @@ golden-less programs), and both derive their population AND expected verdict fro
 `pending` rows, neither guard hard-coding a CLI path); `guard-nist-audit.sh` asserts it dynamically, per program.
 
 ### 1.4 CI (`.github/workflows/build-and-test.yml`) — a gated matrix behind ONE required check
-Ten jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of five legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `selftests`, `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit; kb/Work PB6581) runs in every merge group and on no pull request or verified push (kb/Work PB4330); then, concurrently, `linux-shard` (ubuntu, 12 weighted shards,
+Ten jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of five legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `selftests`, `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit; kb/Work PB6581) runs in every merge group and on no pull request or verified push (kb/Work PB4330); then, concurrently, `linux-shard` (ubuntu, 16 weighted shards,
 Release, INV-1-strong a step of each) · `windows-shard` (windows, 8 weighted shards, Debug, each target skipped where the store ref holds the merged tree's pass, §3.14.14) ·
 `linux-built-self-tests` (`self_tests.py --built` after a build) · `windows-self-tests` (every script self-test
 on a Windows checkout, no build, kb/Work PB3581, in two shards dealt by `self_tests.py --shard K/N`, kb/Work PB6581); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
@@ -266,11 +266,16 @@ the audits out of the compiler's test assembly).
 **⛔ The tests run as weighted shards, and `ci-gate` proves they ran the population (kb/Work PB4329, step 6 of PB4323;
 `GateLegDriftTests` `Shard_*`, `test_population.py --self-test`'s filtered-run audit).** Each shard job builds the solution and runs every
 test assembly (`scripts/build_targets.json`'s targets, and on Linux INV-1-strong's `FullyQualifiedName~NistProgram_MatchesGolden`
-under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 5 on Linux and 7 on Windows. The
+under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 16 on Linux and 8 on Windows (§1.4). The
 test framework of each host (`tests/_shared/Gate/`: `GateShard`, `TestWeights`) runs the cases of the test classes
 the DEAL gives shard k: every class `tests/_shared/test-weights.json` names, of every assembly, heaviest first to the
 lightest shard so far (ties to the lowest), then the run's classes the file does not name, in ordinal order, at its
-`default_seconds`. The deal is a function of the file (embedded in every test assembly by `tests/Directory.Build.props`,
+`default_seconds`. A PARTITIONED FAMILY is dealt by count (kb/Work PB6613): a partition (`X_P<k>`, `TestWeights.PartitionStem`)
+goes to the lightest of the shards holding the fewest of its family so far, so every shard holds the floor or the ceiling
+of the family over N whatever the weights say, because a shard runs its partitions at once and a partition's wall, and
+so its measured weight, follows how many of its family share the shard (§1.4); the weights balance the shards only
+within that (`Shard_Deal_SpreadsEveryPartitionedFamilyByCount_WhateverItsWeights`,
+`Shard_TheCommittedWeights_DealEveryPartitionedFamilyByCount`). The deal is a function of the file (embedded in every test assembly by `tests/Directory.Build.props`,
 so a host deals by the weights it was built with), N and the classes present, and every shard of one run sees the same
 three, so the shards partition the population; discovery never sees the variable, so `--list-tests` stays the whole
 population. A malformed value, or a shard variable beside the local gate's leg handshake, refuses every case (an
@@ -305,9 +310,16 @@ seconds), and `report` leaves it out of the other leg's unweighted share; the sp
 over Unit, RepoDrift, Characterization and the rest of Conformance, and Linux 17,142; about 280 s of a Windows shard
 and 210 s of a Linux one is setup, build and INV-1-strong, and the Windows `generate` job and `changes` add 168 s before
 the shards start, so for a merge-group wall under 900 s a Windows shard's tests must stay near 310 s (8 shards, dealt
-within 1.06x) and a Linux shard's near 390 s (12 shards): an estimated 13 to 14 minutes of wall (measured only after landing, PB6581) in place of 24, at about 16,700
-runner-seconds weighted by price against 21,600. A Linux Conformance step cannot go under the longest partition of the
-family (330 to 414 s) at 32 partitions; fewer than 5 minutes needs 64 partitions (§3.11, a separate piece of work).
+within 1.06x) and a Linux shard's near 390 s (12 shards then): an estimated 13 to 14 minutes of wall, in place of 24, at about 16,700
+runner-seconds weighted by price against 21,600. **Measured after landing (kb/Work PB6613):** merge groups 46646002841 and
+46694281132 took 13.4 and 14.5 minutes, Linux the critical path (shards 8.3 to 12.2 min; Conformance steps 198 to 416 s). The
+family's partitions are NOT a fixed floor: in run 46694281132 a partition took 195 s in a shard that ran two of them and 375
+to 383 s in a shard that ran three (each Linux runner's processors are shared by every partition and class its shard runs
+at once, and a partition's `cobol` compile and run processes compete for them), so a shard's Conformance wall follows how
+many partitions it holds. Linux therefore has **16 shards**, two partitions each (32 / 16; the deal spreads a partitioned
+family by count, never by its weights alone, which put three in one shard and one in another), for a Conformance step near 200 s
+and a shard near 8 minutes; more partitions would not help (64 dealt to 12 shards still leaves about 2.7 partitions' work a
+shard).
 
 `WISEOWL_COBOL_SHARD` is a scrubbed variable (`test_population.is_scrubbed`), so no local caller of `dotnet test` can run
 a part of an assembly through it, and `audit-callers` allows a workflow to set it only where the same workflow runs the
@@ -727,7 +739,7 @@ golden-adding branch red once the suite crossed it.
 | `ConformanceSuiteTests_P0 … _P31` | 32 | one partition per processor of the 32-way gate host, held above its floor of 24 (kb/Work PB2527, PB4146) |
 | `OptionalWordSubsetDriftTests_P0 … _P7` | 8 | each an eighth of the SPELLINGS (kb/Work PB4146) |
 | `StorageFormNistEquivalenceTests_P0 … _P15` | 16 | slice-`[Fact]`s of the corpus (kb/Work PB4325) |
-| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16 |
+| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16; a share's wall follows how many shares its shard runs at once, so the Linux leg's 16 shards hold two each (kb/Work PB6613) |
 | `RunUnitFileLockPairDriftTests_P0 … _P7` | 8 | 768 (sharing × open mode) pairs, 96 each |
 
 Four serial classes have no row set to slice (their cases are different programs), so they are split into classes along the
@@ -2631,8 +2643,9 @@ demand and not committed.
   hosted runners run **60 jobs at once**. `max_entries_to_build` stays **5**, measured against 60 on 2026-10-31 over the day's
   60 merge-group runs: a full group is 23 jobs with a peak of 18-19 running at once, an inert-lane group (§3.18) 13 jobs; five
   groups at once peaked at 40 running jobs, every job started within a second of its run's creation, and a full group's wall
-  was 13-16 minutes, its unthrottled time. Since PB6592 (8 Windows and 12 Linux shards, 2026-12-01) a full group is about
-  29 jobs with a peak near 24, so the budget holds two full groups at once with room (about 48 of 60), not three; the day's landings never put more than
+  was 13-16 minutes, its unthrottled time. Since PB6613 (8 Windows and 16 Linux shards, 2026-12-01) a full group is about
+  33 jobs with a peak near 28, so the budget holds two full groups at once (about 56 of 60), not three; a group whose
+  Windows shards are covered by the local gate's published passes (most of them) peaks near 20; the day's landings never put more than
   two in flight. Narrow the width to 3 only if a measured day shows full groups waiting for runners; `ruleset.py check` binds
   the committed value.
 - `guard` (12.8 min) was the long pole of a merge-group run; kb/Work PB4329 moved it to the nightly (owner decision, kb/Work
