@@ -959,9 +959,22 @@ public sealed record PicInfo(
             { SignKind = SignKindFor(Usage.Display, signed: true, sign: null) };
     }
 
+    /// <summary>⛔ THE CATEGORY HALF OF THE ONE CARRIER DECISION (kb/Work PB3255): true when an item of this PICTURE/USAGE is
+    /// held in a C# <see cref="string"/> — alphanumeric, numeric-edited, national (one UTF-16 char per position, D-N1) and
+    /// boolean (one '0'/'1' char per position, D-B1). <see cref="ClrType"/> answers <c>"string"</c> exactly for these, by
+    /// reading this predicate; the item half (a numeric leaf the binder stores as its character image) is
+    /// <see cref="DataItem.IsStringCarrier"/>. Every consumer that asks "is this leaf string-carried" reads one of the two,
+    /// never a category list of its own, so a change of carrier (a packed boolean, say) is made here and nowhere else
+    /// (<c>StringCarrierDriftTests</c>).</summary>
+    public bool IsStringCarrier => Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
+        or PicCategory.National or PicCategory.Boolean;
+
     /// <summary>The C# type used to store this item's value.</summary>
     public string ClrType => Category switch
     {
+        // National (one UTF-16 char per national position, D-N1) and boolean (one '0'/'1' char per boolean
+        // position, D-B1) ride the same fixed-width string substrate as alphanumeric: the ONE category list.
+        _ when IsStringCarrier => "string",
         // A typed object reference is the class's emitted C# type (nullable — COBOL initial state is NULL,
         // §2023:13.18.63); universal → CobolObject? (D-U1: CobolObject IS the runtime universal type — every
         // emitted class derives from it (D2), GR2b defers non-COBOL interop, dispatch sites need no cast,
@@ -981,10 +994,6 @@ public sealed record PicInfo(
         // A message tag is the runtime MessageTag carrier (§2023:13.18.60.4 GR9 — a readonly struct whose default IS the
         // null content, §2023:8.4.3.10.4 GR4; DOC-A.1-212).
         PicCategory.MessageTag => "MessageTag",
-        // National (one UTF-16 char per national position, D-N1) and boolean (one '0'/'1' char per boolean
-        // position, D-B1 — §2023:13.18.40.4 GR14 R14) ride the same fixed-width string substrate as alphanumeric.
-        PicCategory.Alphanumeric or PicCategory.NumericEdited
-            or PicCategory.National or PicCategory.Boolean => "string",
         // Fixed-point numerics (DISPLAY/COMP/COMP-3/COMP-5) are stored as a native integer holding the UNSCALED
         // value (all digits; the decimal point is implied by Scale, compile-time metadata) — long up to 18 digits,
         // Int128 for the 19–31-digit 2002+ tier. COMP-1/COMP-2 are hardware floats. (No decimal/BigInteger.)
