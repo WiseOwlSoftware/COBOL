@@ -89,7 +89,7 @@ def case_003_the_survey_s_rows_map_to_the_tick_s_dicts_a_repo(expect):
                                    IndexedReport(rep_path, "DONE", "PB1", False, 5.0), "WAITING FOR REVIEW",
                                    tip="a1"),
                prune_worktrees.Row("w1b", "UNLANDED", [], [], 1, None, None, 0, 5.0, "", None, "DECISION")]
-    mapped = row_dicts(planted, None)
+    mapped = row_dicts(planted, None, root)
     expect("the survey's rows map to the tick's dicts: a reported row carries its report's path and lead, an "
            "unreported one None for both",
            [(d["name"], d["report"], d["lead"], d["conflicts"]) for d in mapped]
@@ -103,7 +103,7 @@ def case_004_with_github_observed_a_pull_request_github_canno(expect):
              "w1b": queue_facts.PullRequest(2, "u2", "b1", True, merge_state="DIRTY")}
     expect("... with GitHub observed, a pull request GitHub cannot merge (DIRTY, not queued) is a conflict, a queued "
            "one is not (PullRequest.conflicts read through the real mapping)",
-           [d["conflicts"] for d in row_dicts(planted, dirty)] == [True, False], str(row_dicts(planted, dirty)))
+           [d["conflicts"] for d in row_dicts(planted, dirty, root)] == [True, False], str(row_dicts(planted, dirty, root)))
 
 
 def case_005_and_a_queued_head_the_queue_s_simulation_finds_c(expect):
@@ -111,8 +111,8 @@ def case_005_and_a_queued_head_the_queue_s_simulation_finds_c(expect):
                                        foreseen=(("w1a", "a1"),))
     expect("... and a queued head the queue's simulation finds conflicting with an entry ahead of it (kb/Work PB3723) "
            "is a conflict too, naming that entry's branch and head for the brief",
-           [(d["conflicts"], d["foreseen"]) for d in row_dicts([foreseen_row], {})]
-           == [(True, [{"branch": "w1a", "head": "a1"}])], str(row_dicts([foreseen_row], {})))
+           [(d["conflicts"], d["foreseen"]) for d in row_dicts([foreseen_row], {}, root)]
+           == [(True, [{"branch": "w1a", "head": "a1"}])], str(row_dicts([foreseen_row], {}, root)))
 
 
 def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
@@ -143,10 +143,22 @@ def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
 
     fp1, fp3 = findings("f1", 1), findings("f3", 3)
     got = {d["name"]: d["findings_file"] for d in row_dicts([row_for("f1", fp1, 1), row_for("f3", fp3, 3),
-                                                             row_for("f2", fp1, 1, worktree=None)], None)}
+                                                             row_for("f2", fp1, 1, worktree=None)], None, fdir)}
     expect("the survey row names the findings file of a DECISION whose FINDINGS stamp covers its tip; the capped round (the "
            "next wave's finisher's) and a row with no worktree name none",
            got == {"f1": str(fp1), "f3": None, "f2": None}, str(got))
+    # PB6578 review R1-1: a FINDINGS hold of the review lane at the tip (its finishers ended twice with the head unchanged)
+    # hands the branch back to the planner: the row names no findings file, so the lane starts none and plan_wave plans it;
+    # a hold at an older head, or a review/conflict hold, does not
+    holds = fdir / coord.REVIEW_LANE_DIR / coord.REVIEW_LANE_HOLDS
+    holds.mkdir(parents=True, exist_ok=True)
+    coord.write_json(holds / "f1.json", {"branch": "f1", "head": "1111111", "kind": coord.REVIEW_LANE_FINDINGS, "why": "w"})
+    coord.write_json(holds / "f4.json", {"branch": "f4", "head": "0000000", "kind": coord.REVIEW_LANE_FINDINGS, "why": "w"})
+    coord.write_json(holds / "f5.json", {"branch": "f5", "head": "1111111", "kind": "review", "why": "w"})
+    got = {d["name"]: d["findings_file"] for d in row_dicts([row_for("f1", fp1, 1), row_for("f4", fp1, 1),
+                                                             row_for("f5", fp1, 1)], None, fdir)}
+    expect("a FINDINGS hold at the tip hands the branch back (no findings file); one at another head, or a review hold, "
+           "does not", got == {"f1": None, "f4": str(fp1), "f5": str(fp1)}, str(got))
 
 
 def case_006_exit_5_is_never_relaunched_at_the_same_head(expect):

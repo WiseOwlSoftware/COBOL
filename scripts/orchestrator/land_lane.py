@@ -575,19 +575,20 @@ def survey_rows(repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list[dict[str, 
     rows = prune_worktrees.live_survey(repo, coord_dir=cdir, prs=prs)
     # the surveyed checkout's own register ranks its notes, as live_survey reads it (kb/Work PB5227)
     order = [r.name for r in prune_worktrees.landing_order(rows, prune_worktrees.note_rank(repo / "kb" / "Work"))]
-    return row_dicts(rows, prs), order, prs
+    return row_dicts(rows, prs, cdir), order, prs
 
 
-def row_dicts(rows: list, prs: dict | None) -> list[dict[str, Any]]:
+def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str, Any]]:
     """The surveyed rows (prune_worktrees.Row) as the tick and the review lane read them. Pure, so the self-test runs
     it on a planted Row: the tick's own survey is a fake there, and a field this mapping read that the survey's report
     lacks crashed every tick on main (kb/Work PB4055). `findings_file`: the findings file of a branch whose review
-    FINDINGS stamp covers its tip (prune_worktrees.finisher_due), the review lane's to answer (kb/Work PB6578)."""
+    FINDINGS stamp covers its tip (prune_worktrees.lane_findings_file over `cdir`'s holds), the review lane's to answer
+    (kb/Work PB6578)."""
     import prune_worktrees  # noqa: PLC0415  (scripts/: the survey's own rule, as survey_rows imports it)
     return [{"name": r.name, "state": r.state, "content": r.content, "tip": r.tip, "worktree": r.worktree,
              "why": r.why, "lead": r.report.lead if r.report else None,
              "report": str(r.report.path) if r.report else None,
-             "findings_file": prune_worktrees.lane_findings_file(r),
+             "findings_file": prune_worktrees.lane_findings_file(r, cdir),
              # GitHub cannot create the pull request's merge commit (DIRTY), or the queue's simulation finds its head
              # conflicting with an entry ahead of it (foreseen, kb/Work PB3723): a CONFLICT finisher's, as an exit 4 is
              "conflicts": bool(prs and r.name in prs and prs[r.name].conflicts) or bool(r.foreseen),
