@@ -59,7 +59,7 @@ public sealed class ReportScope
         return nearest;
     }
 
-    /// <summary>This unit's own report <paramref name="model"/>, declared by its RD entry (through <see cref="SymbolTable.Declare(ReportModel)"/>,
+    /// <summary>This unit's own report <paramref name="model"/>, declared by its RD entry (through <see cref="NameTables.ReportNames.Declare(ReportModel)"/>,
     /// which keys its report-name).</summary>
     internal void Declare(ReportModel model) => _declared.Add(model);
 

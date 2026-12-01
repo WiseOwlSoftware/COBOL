@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// ⛔ EVERY STORE OCCURRENCE CARRIES ITS TRUE STORE KIND, WHATEVER HOLDS THE STORE (docs/rearchitecture/DESIGN-listing.md sections 6.7
 /// and 6.7.1, "Store kind", kb/Work PB5925 step 7b review round 1, R1-1). A store position stands at a SITE the bound tree holds: a
 /// <c>Place</c>, or, for an index-name (whose cell is a field name, no place), the receiver node itself; and a whole-table store (a table
-/// SORT, INITIALIZE of a whole dynamic table) at the whole-table place its resolver built. <c>BoundStores.StorePositionsOf</c> asks every
+/// SORT) at the whole-table place its resolver built. <c>BoundStores.StorePositionsOf</c> asks every
 /// site the tree holds and every site the table linked, so a store position with NO linked occurrence is still seen, and the pairing
 /// (<c>EntryStore.UnpairedStorePositions</c>) is red for it. The NIST corpus's 1985 verbs cannot show the 2002-and-later stores, so this
 /// planted program does: each statement's expected use is written from the general rules of its verb.
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// indexes it names (§2023:14.9.28.4 GR12): MODIFIED; its UNTIL condition reads it. SEARCH's VARYING index-name is the index the search
 /// varies (§2023:14.9.37.4 GR3): MODIFIED, whether it is an index of the searched table or another table's. A table SORT places the sorted
 /// elements in the table (§2023:14.9.40.4 GR24), so the table and each key data-name it writes are MODIFIED; INITIALIZE's identifier-1 is its
-/// receiving operand (§2023:14.9.20.3 SR7), and a whole OCCURS DYNAMIC table is stored into whole: WRITTEN.</item>
+/// receiving operand (§2023:14.9.20.3 SR7): WRITTEN.</item>
 /// </list>
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -50,7 +50,7 @@ public sealed class ReferenceStoreKindDriftTests : WiseOwlCobolTestBase
         "           SEARCH TE VARYING IX WHEN V (IX) = 1 CONTINUE END-SEARCH.",     // 18
         "           SEARCH TE VARYING JX WHEN V (IX) = 2 CONTINUE END-SEARCH.",     // 19
         "           SORT TE ON ASCENDING KEY K.",                                   // 20
-        "           INITIALIZE DT.",                                                // 21
+        "           INITIALIZE DT (1).",                                            // 21
         "           STOP RUN.",                                                     // 22
         "       P1.",                                                               // 23
         "           EXIT.",                                                         // 24
@@ -87,7 +87,7 @@ public sealed class ReferenceStoreKindDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>The next whole-table store is linked the day it is written: a statement that names a whole table (SEARCH, a table SORT and
-    /// its keys, INITIALIZE of a dynamic table) asks <c>ReferenceResolver.WholeTable</c>, which links the place to the occurrence at the
+    /// its keys) asks <c>ReferenceResolver.WholeTable</c>, which links the place to the occurrence at the
     /// reference's head, and never <c>PlaceBuilder.WholeTable</c>, which builds an unlinked one. Red on any other caller.</summary>
     [Fact]
     public void NoWholeTableIsBuiltOutsideTheResolver()

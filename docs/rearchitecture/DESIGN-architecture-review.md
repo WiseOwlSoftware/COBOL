@@ -1913,7 +1913,7 @@ does not own them.
   (`SymbolTable.NearestInNameSet`, as built by PB6278) and the inherit and hide sweeps a contained element runs.
 - **The recording funnel**: `SymbolTable.Identify` (two overloads) and the typed data-name, condition-name, index-name, file and
   report questions beside it, which record the occurrence and make the `IdentifiedName`.
-- **The declaration facts**: `SymbolTable.Declarations`, which answers only `DeclarationFact`.
+- **The declaration facts**: `Declarations` (its own type since step 13, the instance `SymbolTable.Declared`), which answers only `DeclarationFact`.
 
 *The ownership unit is the namespace, and its name is `NameTables`.* `NameTableOwnershipDriftTests` rules (1), (2) and (5) define
 "inside the one store" as lexically inside the type, so a table, a `CobolName` or a name comparison can only be a member or a
