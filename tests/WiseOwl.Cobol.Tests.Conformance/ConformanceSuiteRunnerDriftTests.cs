@@ -134,13 +134,17 @@ public sealed class ConformanceSuiteRunnerDriftTests
 public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
     where TSlot : ITestPartitionSlot
 {
-    /// <summary>Partition count: the suite's in-suite tests in 32 shares, the slot ladder's whole length. At eight shares
-    /// (89 tests in 2026-10, about 11 a partition) the suite's growth to 1,696 in-suite tests (2026-12-01, suite 85 Stage
-    /// 2) made each partition about 212 tests and 405 to 759 s, one class the merge group's slowest shard could not
-    /// divide: the Windows shard holding two of them ran its Conformance step 16.6 min against 8.5 for its neighbour
-    /// (run 46596279186; kb/Work PB6582). At 32 a share is about 53 tests and 101 to 190 s, small enough for the
-    /// weighted dealer to even the shards. The stride gives each partition its share whatever the suite's size
-    /// (kb/Work PB4146); when the suite outgrows 32 shares, the slot ladder grows, not this family's share.</summary>
+    /// <summary>Partition count: 32, by the rule of DESIGN-test-build-ci.md section 3.11 (P ≥ T × the family's share of
+    /// the leg), never by the row total: the stride gives each partition a 32nd of the rows whatever the suite's size, so
+    /// the suite grows with no edit here (kb/Work PB4146). At eight shares (89 tests in 2026-10, about 11 a partition)
+    /// the suite's growth to 1,696 in-suite tests (2026-12-01, suite 85 Stage 2) made each partition about 212 tests and
+    /// the wall of its CI shard's Conformance step (merge-group run 46596561547: Linux partitions 301-583 s, each
+    /// shard's step 305-591 s; Windows 653-748 s, steps 660-753 s; run 46596279186: a Windows shard holding two of them
+    /// ran its step 16.6 min against 8.5 for its neighbour), the merge group's critical path (kb/Work PB6581, PB6582).
+    /// At 32 a share is about 53 tests and 101 to 190 s, small enough for the weighted dealer to even the shards. The
+    /// family is a third of a CI shard's work and 44 % of the Conformance leg, so the floor is 15 on the 32-way gate
+    /// host and 11 on a 4-way CI runner of eight shards; <c>ConformancePartitioningDriftTests</c> holds it at 16. When
+    /// the suite outgrows 32 shares, the slot ladder grows, not this family's share.</summary>
     public const int Partitions = 32;
 
     [PartitionedRowSource(nameof(Tests))]
