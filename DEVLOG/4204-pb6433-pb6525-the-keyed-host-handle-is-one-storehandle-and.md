@@ -1,4 +1,4 @@
-## PB6433, PB6525: the keyed host handle is one StoreHandle, and what a CLOSE under commit control kept is asked through one seam
+## Entry 4204 — 2026-11-30 19:36 PST — PB6433, PB6525: the keyed host handle is one StoreHandle, and what a CLOSE under commit control kept is asked through one seam
 
 Wave 20262233 group A finished the commit-control kept-state pair its predecessor (w20262228a) left unstarted. Both notes are
 R2 findings of the PB1754 review (`process_only`, behavior-neutral restructurings, no inventory row).
@@ -36,3 +36,4 @@ organization `_fileRemoved`, one `StoreHandle` field and no stream, safe handle 
 **Leads found in review** (not fixed: each changes behavior): the sequential kept handle is never retired for an ABSENT file
 (`SequentialConnector.RetireWhatWasKeptOfAnotherFile` asks Present only, the keyed one both), and a refused keyed re-creation
 answers '30' where the sequential one maps the host's refusal through `FileStatusCode.ForWriteFailure`.
+
