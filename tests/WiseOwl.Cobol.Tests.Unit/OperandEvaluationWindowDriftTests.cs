@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>Every step drained off <c>ProcedureBindState.PendingPreOps</c> is stamped an operand evaluation of the statement
 /// now binding, with its checking profile (kb/Work PB892, PB1432); a binder that drains the list itself must remember the
 /// stamp by hand, and the one that forgets ships steps without either. So the only <c>DrainFrom</c> of the pre-op list or
-/// of <c>PropertyOps</c> is <c>OperandEvaluationWindow</c>'s, save the two hand-offs §8.3 names, which stamp nothing:
+/// of <c>PropertyOps</c> is <c>OperandEvaluationWindow</c>'s, save the two hand-offs DESIGN-architecture-review §8.3 names, which stamp nothing:
 /// <c>SendingValueTemp.Positioned</c>'s reorder and the property prelude of
 /// <c>ObjectPropertyResolver.ResolveObjectProperty</c>. <c>ReceiverIdentifications</c> is another list, drained by the
 /// statement funnel.</para>
