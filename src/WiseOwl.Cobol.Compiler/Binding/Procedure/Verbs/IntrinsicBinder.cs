@@ -232,12 +232,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         var spec = ctx.Refs.RefMods.ReadRefMod(modifier);
         if (call is BoundExprError) return call;                    // already loud — do not stack a second report
-        PicCategory? category = call switch
-        {
-            BoundIntrinsicCall c => c.ResultCategory,
-            BoundNumRef { Place.Item.Pic: { } pic } => pic.Category,
-            _ => null,
-        };
+        // The result's category through the ONE operand-category reader (kb/Work PB6376): a user function's temporary is the
+        // RETURNING item's clone (§2023:8.4.3.2.4 GR1), so an alphanumeric group answers alphanumeric (§2023:8.5.2.1) and a national
+        // or bit group its as-if picture's category — the Item.Pic this arm read is null for every group. A strongly-typed group's
+        // class is its type-name (§2023:8.5.2.1), none of SR2's three, and is refused as MoveBinder.ScreenFromFunctionClass names it.
+        var operand = OperandOf(call, functionValue: true);
+        PicCategory? category = operand is BoundFieldOperand { Place.Item: var returningItem }
+                && StrongTypeModel.StrongGroupType(returningItem).Name is not null
+            ? null
+            : IntrinsicResultType.OperandCategory(operand);
         // §2023:8.4.3.3.3 SR2. NumericEdited is NOT admitted: SR2 names the three FUNCTION types (§2023:15.2), and no
         // intrinsic is numeric-edited — the category exists here only for a user-function RETURNING item.
         if (category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
@@ -263,8 +266,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return call switch
         {
             BoundIntrinsicCall c => c with { RefMod = rm },
-            BoundNumRef r => new BoundNumRef(new RefModPlace(r.Place, rm.Start, rm.Length)
-                { AllowZeroLength = rm.AllowZeroLength }),
+            // THE ONE view builder a data reference takes (RefModBinder.RefModView, kb/Work PB205): a group RETURNING item is sliced
+            // through its character, national or bit image exactly as `GRP (1:3)` is (kb/Work PB6376).
+            BoundNumRef r when ctx.Refs.RefMods.RefModView(r.Place.Item, r.Place, rm) is { } view => new BoundNumRef(view),
             _ => BoundExprError.Refused(ctx.Edition, $"reference modification of {display}"),
         };
     }
