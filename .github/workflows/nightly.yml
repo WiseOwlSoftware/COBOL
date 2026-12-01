@@ -281,9 +281,8 @@ jobs:
       - name: The runner-drift partitions of this leg
         shell: bash
         run: >-
-          python scripts/test_population.py scrubbed dotnet test
-          tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build
-          --configuration Debug --filter "${{ steps.slice.outputs.filter }}"
+          python scripts/test_population.py scrubbed dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj
+          --no-build --configuration Debug --filter "${{ steps.slice.outputs.filter }}"
           --logger "trx;LogFileName=runner-drift.trx" --results-directory runner-drift-out
       - name: The filter ran this leg's partitions, one case each
         if: ${{ !cancelled() }}
