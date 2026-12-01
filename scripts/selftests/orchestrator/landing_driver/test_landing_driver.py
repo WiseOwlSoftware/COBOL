@@ -149,7 +149,7 @@ def case_055_the_driver_ends_once_its_supervisor_is_gone_by_any_exit_or_restart(
     _lock(c, dead)
     expect("a lock whose supervisor PID no longer runs is stale: gone", "stale" in (ld.supervisor_gone(c, dead) or ""))
     c = _cdir()
-    (c / coord.LOOP_LOCK).write_text("", encoding="utf-8")
+    (c / coord.LOOP_LOCK).write_text("", encoding="utf-8", newline="\n")
     expect.equal("a lock being written (Take-Lock creates, then writes) is no proof of an exit",
                  ld.supervisor_gone(c, SUP), None)
 
