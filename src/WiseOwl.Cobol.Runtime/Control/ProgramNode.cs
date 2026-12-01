@@ -11,7 +11,7 @@ internal sealed class ProgramNode
     public required string Name;        // program-name-1 / user-function-name-1 AS WRITTEN — what FUNCTION
                                         // MODULE-NAME reports (§2023:15.65.4 RV4 determination, CONFORMANCE DOC-A.1-135)
                                         // and what a diagnostic names. NEVER the AS literal.
-    public required string CallName;    // the name externalized to the operating environment (§2023:8.3.2.2 2): the
+    public required string CallName;    // the name externalized to the operating environment (§2023:8.3.2.2 GRL2.2: the
                                         // PROGRAM-ID/FUNCTION-ID `AS literal-1` when one is written, else Name.
                                         // §2023:14.9.4.4 GR3b routes CALL/CANCEL/ENTRY resolution through §2023:8.3.2.2, so
                                         // THIS is the name they match (per-outermost unique, §2023:8.4.6.3). PB303.

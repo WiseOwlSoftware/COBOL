@@ -43,7 +43,7 @@ public sealed class ProgramTable
 
     /// <summary>⛔ THE path of an OUTERMOST unit — the run-unit key every <see cref="Register"/>, CALL, CANCEL and
     /// <see cref="RunMain"/> names a unit by, formed here ONCE for the compiler that emits it (kb/Work PB2843). It is
-    /// rooted at the unit's EXTERNALIZED name, never its declared one: §2023:8.3.2.2 2) makes the externalized name the one
+    /// rooted at the unit's EXTERNALIZED name, never its declared one: §2023:8.3.2.2 GRL2.2 makes the externalized name the one
     /// that identifies an outermost program within a run unit ("Within a run unit, all instances of a given name that
     /// is externalized to the operating environment shall identify the same kind of entity or item"), and
     /// <see cref="RegisterModule"/> refuses a second module carrying one, so the root is unique run-unit-wide. Two
@@ -65,7 +65,7 @@ public sealed class ProgramTable
     /// <summary>⛔ THE run-unit ROOT of a CLASS's keys — the root of its factory and object file connectors, of its
     /// EXTERNAL describers and of its SORT stores — formed here ONCE, the class sibling of <see cref="OutermostPath"/>
     /// (kb/Work PB2920). It is rooted at the class's EXTERNALIZED name (CLASS-ID <c>AS literal-1</c>, §2023:11.3.4 GR1), never
-    /// its declared one: §2023:8.3.2.2 2) makes the externalized name the one that identifies a class within a run unit, so
+    /// its declared one: §2023:8.3.2.2 GRL2.2 makes the externalized name the one that identifies a class within a run unit, so
     /// two separately compiled modules that each DECLARE <c>CLASS-ID. ACCT</c> (one of them <c>AS "LEDGER-ACCT"</c>) must
     /// not share a file connector or an EXTERNAL describer, and two that SHARE an externalized name are one class. The
     /// leading <c>/</c> is the namespace: <see cref="OutermostPath"/> escapes every <c>/</c> it holds, so no program's
@@ -88,7 +88,7 @@ public sealed class ProgramTable
     /// §2023:14.6.2.3.2 case 3).</summary>
     /// <param name="externalizedName">The PROGRAM-ID / FUNCTION-ID <c>AS literal-1</c> value (§2023:11.10.4 GR1 /
     /// §2023:11.5.4 GR1) — the name CALL, CANCEL and the program-address-identifier resolve. OMITTED (null) when the
-    /// unit wrote no AS phrase, which §2023:8.3.2.2 2) makes the declared name itself.</param>
+    /// unit wrote no AS phrase, which §2023:8.3.2.2 GRL2.2 makes the declared name itself.</param>
     /// <param name="returning">The unit's RETURNING item's description (<see cref="BoundaryItem"/>; kb/Work PB1040) —
     /// what the activating CALL's receiver is checked against at §2023:14.9.4.4 GR3d; null for a unit with no RETURNING
     /// item.</param>
@@ -121,7 +121,7 @@ public sealed class ProgramTable
     ///     argument images the two sides lay out differently;</item>
     ///   <item><paramref name="register"/> runs into a STAGING list, committed only when none of the module's
     ///     outermost programs or functions is already registered by another module: within a run unit one externalized
-    ///     name identifies one instance, of one kind (ISO §2023:8.3.2.2 2), so a second module carrying it is refused whole, naming both
+    ///     name identifies one instance, of one kind (ISO §2023:8.3.2.2 GRL2.2, so a second module carrying it is refused whole, naming both
     ///     modules, and nothing of it is registered.</item>
     /// </list>
     /// A refusal is a <see cref="CobolCallException"/> with EC-PROGRAM-NOT-FOUND and the reason: the condition the
@@ -839,7 +839,7 @@ public sealed class ProgramTable
     /// <summary>
     /// Resolve a CALL/CANCEL program-name from the calling program per ISO §2023:8.4.6.3. The name matched is the
     /// EXTERNALIZED one (<see cref="ProgramNode.CallName"/>): §2023:14.9.4.4 GR3b makes literal-1 "the program-name of the
-    /// program being called, as described in 8.3.2.2, User-defined words", and §2023:8.3.2.2 2) makes an AS phrase's
+    /// program being called, as described in 8.3.2.2, User-defined words", and §2023:8.3.2.2 GRL2.2 makes an AS phrase's
     /// literal that name (kb/Work PB303). Without an AS phrase CallName IS Name, so every AS-less program keeps
     /// the identical behaviour. — the scope arms: (1) a program DIRECTLY
     /// contained in the caller; (2) the caller itself when RECURSIVE (self-call); (3) a COMMON program contained
