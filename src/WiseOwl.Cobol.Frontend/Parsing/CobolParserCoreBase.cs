@@ -1218,7 +1218,7 @@ public abstract class CobolParserCoreBase : Parser
     /// <summary>The canonical word of the keyword <paramref name="token"/> when this implementation reserves it for a
     /// nonstandard extension (§2023:4.2.10 GR3), else null.</summary>
     internal string? ExtensionReservedWord(IToken token)
-        => CobolErrorStrategy.IsReservedWord(token) && CobolWordsRewriter.CanonicalWordOf(token, CobolWords) is { } w
+        => CobolKeywordTokens.IsReservedWord(token) && CobolWordsRewriter.CanonicalWordOf(token, CobolWords) is { } w
            && NonstandardExtensionRegister.ReservesWord(w)
             ? w
             : null;
@@ -1252,7 +1252,7 @@ public abstract class CobolParserCoreBase : Parser
         {
             WordScope.Gated => CobolLexerWordSet.IsReservationGated(token.Type),
             WordScope.GatedOrVerb => CobolLexerWordSet.IsReservationGated(token.Type) || ParserGrammarFacts.StatementOpeners.Contains(token.Type),
-            _ => CobolErrorStrategy.IsReservedWord(token),
+            _ => CobolKeywordTokens.IsReservedWord(token),
         };
         if (!inScope) return null;
         // ReservedWordSet.Default is the generated §2023:8.9 table with no >>COBOL-WORDS overlay — the right set here:
