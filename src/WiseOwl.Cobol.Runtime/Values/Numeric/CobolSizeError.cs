@@ -37,11 +37,64 @@ namespace WiseOwl.Cobol.Runtime;
 /// there is no default name: a defaulted EC-SIZE-OVERFLOW is how the outermost-quotient PROHIBITED raise
 /// (then <c>CobolNum.DivideOrThrow</c>) latched the wrong level-3 name, so a USE AFTER EC-SIZE-TRUNCATION declarative
 /// never saw it (kb/Work PB1147). Every raise site now says which Table 13 condition it is.</para>
+/// <para>⛔ THE NAME IS WRITTEN ONLY HERE (kb/Work PB6557): the constructor is private, and every raise is one of the named
+/// factories below, each of which carries its Table 13 name as an <see cref="ExceptionCatalog"/> constant. A raise site names
+/// the CONDITION (<see cref="Overflow"/>, <see cref="Truncation"/>, …), so a mistyped EC name no longer compiles; and a fact
+/// several lanes raise has ONE wording here (<see cref="AlignmentTruncation"/>, <see cref="BeyondCarrier"/>,
+/// <see cref="IntermediateOverflow"/>, <see cref="QuotientOverflow"/>), so its diagnosis reads the same in every lane.</para>
 /// </summary>
-[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
-public sealed class CobolSizeError(string detail, string ecName) : CobolFatalException(ecName, detail)
+public sealed class CobolSizeError : CobolFatalException
 {
+    private CobolSizeError(string detail, string ecName) : base(ecName, detail) { }
+
+    /// <summary>EC-SIZE-OVERFLOW, §2023:14.7.5 case 5: an intermediate further from zero than its implementor-defined range
+    /// (checked, DOC-A.1-179), in the words of <paramref name="detail"/>.</summary>
+    internal static CobolSizeError Overflow(string detail) => new(detail, ExceptionCatalog.SizeOverflow);
+
+    /// <summary>EC-SIZE-UNDERFLOW: a nonzero intermediate nearer to zero than its range (§2023:8.8.1.5.2 GR2).</summary>
+    internal static CobolSizeError Underflow(string detail) => new(detail, ExceptionCatalog.SizeUnderflow);
+
+    /// <summary>EC-SIZE-TRUNCATION: a value the receiving item, or the rounding mode, cannot keep (§2023:14.7.5 case 3,
+    /// §2023:11.9.11.2 GR3d).</summary>
+    internal static CobolSizeError Truncation(string detail) => new(detail, ExceptionCatalog.SizeTruncation);
+
+    /// <summary>EC-SIZE-EXPONENTIATION, §2023:14.7.5 case 1. Raised only by <c>CobolPower</c>, the one owner of the
+    /// §2023:8.8.1.2 rule-6 screen (kb/Work PB2628).</summary>
+    internal static CobolSizeError Exponentiation(string detail) => new(detail, ExceptionCatalog.SizeExponentiation);
+
+    /// <summary>EC-DATA-INCOMPATIBLE: an operand the standard-decimal lane cannot take, a NaN (§2023:8.8.1.5.1), raised
+    /// as a size error so the arithmetic statement's own catch takes it.</summary>
+    internal static CobolSizeError IncompatibleData(string detail) => new(detail, ExceptionCatalog.DataIncompatible);
+
+    /// <summary>A radix-point alignment to <paramref name="toScale"/> fraction digits past what the receiving item permits:
+    /// §2023:14.7.5 case 3, EC-SIZE-TRUNCATION, the receiver unchanged. The ONE wording of the checked alignment of the
+    /// scaled carrier, signed and unsigned (<c>CobolNum.RescaleChecked</c>, <c>CobolNum.RescaleCheckedU</c>).</summary>
+    internal static CobolSizeError AlignmentTruncation(int toScale) =>
+        Truncation($"radix point alignment to {toScale} fraction digits is further from zero "
+            + "than permitted for the receiving data item (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the "
+            + "receiver is left unchanged)");
+
+    /// <summary>A checked final transfer of <paramref name="value"/> (a phrase: "the product", "a float result") that no
+    /// fixed-point receiver can hold because the <see cref="Int128"/> carrier cannot: §2023:14.7.5 case 3, EC-SIZE-TRUNCATION.
+    /// The ONE raise of the value-past-the-carrier landing (<c>CarrierLanding</c>) and of the float lane's
+    /// (<c>CobolFloat.ToScaled</c>).</summary>
+    internal static CobolSizeError BeyondCarrier(string value) =>
+        Truncation($"{value} is further from zero than any fixed-point receiver permits (ISO §2023:14.7.5 "
+            + "case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)");
+
+    /// <summary>An intermediate (<paramref name="what"/> says which, and past what) further from zero than the native carrier
+    /// holds: §2023:14.7.5 case 5, EC-SIZE-OVERFLOW, checked because the implementor defines the intermediate's range to be
+    /// checked (DOC-A.1-179). The ONE wording of the scaled, standard-decimal, float and 256-bit lanes' intermediate raise.</summary>
+    internal static CobolSizeError IntermediateOverflow(string what) =>
+        Overflow($"{what} (ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: "
+            + "EC-SIZE-OVERFLOW)");
+
+    /// <summary>A quotient past the native <see cref="Int128"/> carrier at its result scale (<see cref="IntermediateOverflow"/>):
+    /// the scaled lane's division (<c>CobolNum</c>) and the standard-decimal one (<c>CobolDec</c>) raise this one.</summary>
+    internal static CobolSizeError QuotientOverflow() =>
+        IntermediateOverflow("the quotient exceeds the native Int128 carrier at the result scale");
+
     /// <summary>⛔ THE COBOL-85 CONDITION WHOSE ARITHMETIC EXPRESSION RAISES A SIZE ERROR (kb/Work PB5501). A condition has no
     /// resultant identifier and no ON SIZE ERROR phrase, and COBOL-85 defines the size error condition only through "an
     /// arithmetic statement" (§1985:VI.6.4.2 p3) while the change record says "If a size error condition occurs and an ON SIZE
@@ -77,7 +130,7 @@ public sealed class CobolSizeError(string detail, string ecName) : CobolFatalExc
     /// a value it cut (a Try form answers false instead).</summary>
     public static CobolSizeError ProhibitedInexact() =>
         new("ROUNDED MODE IS PROHIBITED and the value cannot be represented exactly in the resultant identifier "
-            + "(ISO §2023:14.7.4.3 GR7 — EC-SIZE-TRUNCATION; the resultant identifier is unchanged)", "EC-SIZE-TRUNCATION")
+            + "(ISO §2023:14.7.4.3 GR7 — EC-SIZE-TRUNCATION; the resultant identifier is unchanged)", ExceptionCatalog.SizeTruncation)
         { IsProhibitedInexact = true };
 
     /// <summary>The zero divisor — §2023:14.7.5 case 2, "if the divisor in a divide operation or in a DIVIDE statement is
@@ -91,7 +144,7 @@ public sealed class CobolSizeError(string detail, string ecName) : CobolFatalExc
     /// ends and the program continues (§1985:VI.6.4.2 p3, kb/Work PB5484). Until then the scaled lane
     /// answered 0 and the binary64 lane ±Infinity (or NaN), and the run went on with that value.</summary>
     public static CobolSizeError ZeroDivide() =>
-        new("a zero divisor in a divide operation (ISO §2023:14.7.5 case 2)", "EC-SIZE-ZERO-DIVIDE");
+        new("a zero divisor in a divide operation (ISO §2023:14.7.5 case 2)", ExceptionCatalog.SizeZeroDivide);
 
     /// <summary>A value further from zero than a FLOATING-POINT receiving item's format permits, with no SIZE ERROR
     /// phrase to offer — §2023:14.7.5 case 3, EC-SIZE-TRUNCATION by no-phrase rule 4, the float twin of the fixed-point
@@ -99,5 +152,5 @@ public sealed class CobolSizeError(string detail, string ecName) : CobolFatalExc
     /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>; kb/Work PB1114).</summary>
     public static CobolSizeError FloatTruncation(bool single) =>
         new($"the value is further from zero than the {(single ? "binary32" : "binary64")} floating-point receiving item "
-            + "permits (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)", "EC-SIZE-TRUNCATION");
+            + "permits (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)", ExceptionCatalog.SizeTruncation);
 }

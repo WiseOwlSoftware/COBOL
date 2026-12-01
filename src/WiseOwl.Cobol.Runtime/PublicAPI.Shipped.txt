@@ -305,7 +305,6 @@ WiseOwl.Cobol.Runtime.CobolRounding.TowardGreater = 6 -> WiseOwl.Cobol.Runtime.C
 WiseOwl.Cobol.Runtime.CobolRounding.TowardLesser = 7 -> WiseOwl.Cobol.Runtime.CobolRounding
 WiseOwl.Cobol.Runtime.CobolRounding.Truncation = 0 -> WiseOwl.Cobol.Runtime.CobolRounding
 WiseOwl.Cobol.Runtime.CobolSizeError
-WiseOwl.Cobol.Runtime.CobolSizeError.CobolSizeError(string! detail, string! ecName) -> void
 WiseOwl.Cobol.Runtime.CobolString
 WiseOwl.Cobol.Runtime.CobolStringOps
 WiseOwl.Cobol.Runtime.CobolTable

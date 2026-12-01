@@ -266,9 +266,7 @@ public readonly struct CobolWide
         return a;
     }
 
-    private static CobolSizeError Overflow() => new("a native intermediate exceeds the exact 256-bit range "
-        + "(ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: EC-SIZE-OVERFLOW)",
-        "EC-SIZE-OVERFLOW");
+    private static CobolSizeError Overflow() => CobolSizeError.IntermediateOverflow("a native intermediate exceeds the exact 256-bit range");
 
     [GeneratedCodeCallable]
     public static CobolWide Negate(CobolWide a) => new(!a._negative, a._hi, a._lo);

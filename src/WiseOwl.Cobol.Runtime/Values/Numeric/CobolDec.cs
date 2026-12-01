@@ -194,11 +194,11 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     internal static void RejectNonFinite(double d)
     {
         if (double.IsNaN(d))
-            throw new CobolSizeError("NaN floating-point operand in standard-decimal arithmetic (ISO §2023:8.8.1.5.1 — "
-                + "the IEC 60559 invalid-operation state)", "EC-DATA-INCOMPATIBLE");
+            throw CobolSizeError.IncompatibleData("NaN floating-point operand in standard-decimal arithmetic (ISO §2023:8.8.1.5.1 — "
+                + "the IEC 60559 invalid-operation state)");
         if (double.IsInfinity(d))
-            throw new CobolSizeError("infinite floating-point operand exceeds the decimal128 range "
-                + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("infinite floating-point operand exceeds the decimal128 range "
+                + "(ISO §2023:8.8.1.5.2 r2)");
     }
 
     /// <summary>True when the VALUE has a nonzero digit right of the decimal point — the SDIDI spelling of
@@ -282,11 +282,11 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         if (cut.Sig == 0) return cut;
         int adjusted = cut.AdjustedExponent;
         if (adjusted > SidiMaxAdjustedExp)
-            throw new CobolSizeError("standard intermediate data item exceeds its magnitude range "
-                + "(ISO §2002:8.8.1.3.1.1, §2002:8.8.1.3.1 r2)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("standard intermediate data item exceeds its magnitude range "
+                + "(ISO §2002:8.8.1.3.1.1, §2002:8.8.1.3.1 r2)");
         if (adjusted < SidiMinAdjustedExp)
-            throw new CobolSizeError("standard intermediate data item is below its magnitude range "
-                + "(ISO §2002:8.8.1.3.1.1, §2002:8.8.1.3.1 r2)", "EC-SIZE-UNDERFLOW");
+            throw CobolSizeError.Underflow("standard intermediate data item is below its magnitude range "
+                + "(ISO §2002:8.8.1.3.1.1, §2002:8.8.1.3.1 r2)");
         return cut;
     }
 
@@ -307,8 +307,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         var (q, rem, den) = DivRemPow10(Sig, drop);
         var rounded = new CobolDec(RoundFromRemainder(q, rem, den, mode), Exp + drop);
         if (rounded.AdjustedExponent > SidiMaxAdjustedExp)
-            throw new CobolSizeError("standard intermediate data item exceeds its magnitude range after rounding "
-                + "(ISO §2002:8.8.1.3.1.3 situation 3)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("standard intermediate data item exceeds its magnitude range after rounding "
+                + "(ISO §2002:8.8.1.3.1.3 situation 3)");
         return rounded;
     }
 
@@ -541,10 +541,10 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         // screens (which see the exact q) own the verdict, so this adds no second range authority.
         if (lnB.Sig != 0 && Order(p) + Order(lnB) > 6)
             throw lnB.Sig > 0
-                ? new CobolSizeError("standard-decimal exponentiation exceeds the decimal128 range "
-                    + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-OVERFLOW")
-                : new CobolSizeError("standard-decimal exponentiation is below the decimal128 range "
-                    + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-UNDERFLOW");
+                ? CobolSizeError.Overflow("standard-decimal exponentiation exceeds the decimal128 range "
+                    + "(ISO §2023:8.8.1.5.2 r2)")
+                : CobolSizeError.Underflow("standard-decimal exponentiation is below the decimal128 range "
+                    + "(ISO §2023:8.8.1.5.2 r2)");
         return Exponential(Mul(p, lnB, mode), ln10, mode);
     }
 
@@ -672,11 +672,11 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         // n = nearest integer to q. Beyond the decimal128 exponent range the result cannot exist; say so with
         // r2's OWN names before the exponent arithmetic below could wrap.
         if (Compare(q, new CobolDec(MaxAdjustedExp + 2, 0)) > 0)
-            throw new CobolSizeError("standard-decimal intermediate exceeds the decimal128 range "
-                + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("standard-decimal intermediate exceeds the decimal128 range "
+                + "(ISO §2023:8.8.1.5.2 r2)");
         if (Compare(q, new CobolDec(MinExp - 36, 0)) < 0)
-            throw new CobolSizeError("standard-decimal intermediate is below the decimal128 range "
-                + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-UNDERFLOW");
+            throw CobolSizeError.Underflow("standard-decimal intermediate is below the decimal128 range "
+                + "(ISO §2023:8.8.1.5.2 r2)");
         int n = (int)ToRoundedIntegerValue(q);
         var r = Sub(x, Mul(new CobolDec(n, 0), ln10, mode), mode);
         CobolDec term = One, sum = One;
@@ -932,8 +932,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         }
         if (hi == 0 && lo <= limit) return negative ? -(Int128)lo : (Int128)lo;
         if (checkedTransfer)
-            throw new CobolSizeError("the product is further from zero than any fixed-point receiver permits (ISO §2023:14.7.5 "
-                + "case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)", "EC-SIZE-TRUNCATION");
+            throw CobolSizeError.BeyondCarrier("the product");
         UInt128 kept = LowOrder38(hi, lo);                                 // the digits a ≤38-digit store could use
         return negative ? -(Int128)kept : (Int128)kept;
     }
@@ -950,19 +949,13 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         bool negative = (a < 0) ^ (b < 0);
         UInt128 den = UAbs(b);
         var (hi, lo) = Mul128(UAbs(a), (UInt128)Pow10.AsWide(exp));
-        if (hi >= den) throw QuotientOverflow();             // the quotient would be 2^128 or more
+        if (hi >= den) throw CobolSizeError.QuotientOverflow();             // the quotient would be 2^128 or more
         var (q, rem) = DivRem256(hi, lo, den);
         // The rounding and the landing in Int128 are CobolNum.LandQuotient's: on MAGNITUDES, so a divisor of exactly
         // Int128.MinValue (magnitude 2^127, kb/Work PB2641's family) is a divisor like any other, and PROHIBITED with a
         // nonzero remainder raises from its one rounding decision (§2023:14.7.4.3 GR7, kb/Work PB3990).
         return CobolNum.LandQuotient(q, rem, den, negative, mode);
     }
-
-    /// <summary>The §2023:14.7.5 case-5 size error of a quotient the native <see cref="Int128"/> carrier cannot hold at the
-    /// result scale — the one error value of <see cref="QuotientAtScale"/> and <see cref="CobolNum.LandQuotient"/>.</summary>
-    internal static CobolSizeError QuotientOverflow() => new("the quotient exceeds the native Int128 carrier at the result scale "
-        + "(ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: EC-SIZE-OVERFLOW)",
-        "EC-SIZE-OVERFLOW");
 
     /// <summary>Does <c>a × 10^exp / b</c> leave a remainder — the exact test <see cref="CobolNum.Divide"/>'s PROHIBITED
     /// check needs when the aligned dividend does not fit <c>Int128</c> and the quotient is formed on the SDIDI.</summary>
@@ -1230,13 +1223,9 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
             if (!CobolNum.WideningFits(sig, shift))
             {
                 if (intermediate)
-                    throw new CobolSizeError("an intermediate value exceeds the native Int128 carrier at this scale "
-                        + "(ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: EC-SIZE-OVERFLOW)",
-                        "EC-SIZE-OVERFLOW");
+                    throw CobolSizeError.IntermediateOverflow("an intermediate value exceeds the native Int128 carrier at this scale");
                 if (checkedTransfer)
-                    throw new CobolSizeError("standard-decimal result is further from zero than any fixed-point "
-                        + "receiver permits (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)",
-                        "EC-SIZE-TRUNCATION");
+                    throw CobolSizeError.BeyondCarrier("standard-decimal result");
                 // Widening: keep only digits a ≤38-digit store could ever use; the store's own capacity rules apply.
                 sig %= Pow10.AsWide(Math.Max(0, 38 - shift));
             }
@@ -1352,8 +1341,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
             // undefined. The level-3 NAME travels with the raise (kb/Work PB74's sweep): a >>TURN EC-SIZE program
             // selecting on EXCEPTION-STATUS saw the default EC-SIZE-OVERFLOW here.
             if (mode == CobolRounding.Prohibited)
-                throw new CobolSizeError("INTERMEDIATE ROUNDING IS PROHIBITED: inexact standard-decimal intermediate "
-                    + "(ISO §2023:11.9.11.2 r3d — EC-SIZE-TRUNCATION)", "EC-SIZE-TRUNCATION");
+                throw CobolSizeError.Truncation("INTERMEDIATE ROUNDING IS PROHIBITED: inexact standard-decimal intermediate "
+                    + "(ISO §2023:11.9.11.2 r3d — EC-SIZE-TRUNCATION)");
             // Every other mode is the ONE rounding decision (kb/Work PB2644): this walk was its own copy of the table and
             // rounded every mode but TRUNCATION and NEAREST-EVEN as NEAREST-AWAY-FROM-ZERO. Every caller passes the
             // INTERMEDIATE ROUNDING mode (§2023:11.9.11.1: NEAREST-AWAY-FROM-ZERO, NEAREST-EVEN, PROHIBITED or TRUNCATION,
@@ -1399,8 +1388,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     {
         if (sig == 0) return Zero(exp);
         if (DecUnscaled.DigitCount(UAbs(sig)) + exp - 1 > MaxAdjustedExp)
-            throw new CobolSizeError("standard-decimal intermediate exceeds the decimal128 range "
-                + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow("standard-decimal intermediate exceeds the decimal128 range "
+                + "(ISO §2023:8.8.1.5.2 r2)");
         if (exp < MinExp)
         {
             // Re-round onto the 10^−6176 quantum (drop exp − MinExp digits with the true remainder).
@@ -1417,12 +1406,12 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
             // step, so `0.5 ** 600000` under PROHIBITED reports EC-SIZE-TRUNCATION and never gets far enough
             // to be out of range — correct, and not a breach of the rule this comment states.
             if (mode == CobolRounding.Prohibited && rem != 0)
-                throw new CobolSizeError("standard-decimal intermediate is below the decimal128 range "
-                    + "(ISO §2023:8.8.1.5.2 r2; INTERMEDIATE ROUNDING IS PROHIBITED)", "EC-SIZE-UNDERFLOW");
+                throw CobolSizeError.Underflow("standard-decimal intermediate is below the decimal128 range "
+                    + "(ISO §2023:8.8.1.5.2 r2; INTERMEDIATE ROUNDING IS PROHIBITED)");
             Int128 r = RoundFromRemainder(q, rem, den, mode);
             if (r == 0)
-                throw new CobolSizeError("standard-decimal intermediate is below the decimal128 range "
-                    + "(ISO §2023:8.8.1.5.2 r2)", "EC-SIZE-UNDERFLOW");
+                throw CobolSizeError.Underflow("standard-decimal intermediate is below the decimal128 range "
+                    + "(ISO §2023:8.8.1.5.2 r2)");
             return new CobolDec(r, MinExp);
         }
         return new CobolDec(sig, exp);
