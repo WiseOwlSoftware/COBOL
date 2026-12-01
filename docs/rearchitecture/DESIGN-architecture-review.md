@@ -1152,7 +1152,7 @@ concerns and the member-name subjects, its `measure` the sizes and fan), the res
 members and partials, the target types are named, and the seam each exposes is named. That is all this section holds.
 The order of extraction and what blocks each one are register content: each candidate is one Extract note
 (PB2296–PB2347, `census_ids:` naming its finding), and the note carries its sites, its measures, its order code and
-its `blocked_by`. Where this section designs an extraction ORDER (the ten entries below), the candidate's note is
+its `blocked_by`. Where this section designs an extraction ORDER (the entries below), the candidate's note is
 step 1 and every later step is its own note, blocked by the step before it, because `plan_wave.py` groups NOTES
 (`plan_wave.py:217-221`): one note is one wave, so a decomposition the planner must run as eleven waves is eleven
 notes. The steps, their sites and their blockers are records in the targets file and the notes it renders
@@ -2216,6 +2216,32 @@ Steps 5, 6 and 8 to 12 are pinned by the ratchet of step 2 and by the drift test
 `ReferenceIdentificationDriftTests`, `GlobalNameClassDriftTests`), each moved to the new type in the step that moves its subject.
 PB6278 is not a step: it landed (wave 20262194) and step 13 keeps its one enumeration and its one tie rule.
 *Steps:* PB6258, PB6291, PB6274, PB6275, PB6477–PB6485.
+
+**(11) `WiseOwl.Cobol.Frontend.Parsing.CobolErrorStrategy`** — no entry of the R0 record's nine (the R2 pin's census names it
+R0-0006, a different record's id from (6)'s); the R2 review found it (kb/Work PB6453, PB6455, PB6456, PB6457, PB6461), after
+PB6454 and PB6458 had lifted its grammar facts into `ParserGrammarFacts`. **Built (wave 20262246 group F).**
+*Responsibilities, from the members* (as it stood: one file of about 3,500 lines and 12 nested types, one private state bag):
+the ANTLR `DefaultErrorStrategy` overrides (the report entry points, `Recover`, `Sync`, `ConsumeUntil`, the single-token
+repairs); the left-statement bookkeeping of the recovery (`LeftStatement`, the `Note*`/`TakenBy*`/`Ends*` methods); the
+discard of a unit's tail (`UnitTailDiscard`); the speculative ATN re-simulation (`ResimulationWalk`, `ResidueProbe`,
+`Admitted`); the lazily computed facts about the fault (`OffendingPosition`); the hint catalogue (`GuessCobolIntent`, about 27
+numbered arms in one method ordered by line and by hand-typed priorities, and the GO TO, CORRESPONDING, SEARCH, mnemonic,
+figurative and sign-condition sentence builders); the report's text, flattened into a `[COBOLnnnn] text` string the listener
+parsed back.
+*Target types, built:* `CobolErrorStrategy` keeps the overrides, the one report path (`Report`) and the per-fault verdict
+the recovery reads (`ReportedFault`, one record); `RecoveryLedger` (the statements the recovery left, what is due to each);
+`UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (still in
+`CobolErrorStrategy.cs`: eight stored 1985 code reads name its members at that file, so its file move waits for their re-read; the
+`DiagnosticHint` record ranked by `HintRank`, the ordered `Arms` table whose runner applies the structural-hint rule once,
+the sentence builders, `BuildMessage`); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
+others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParserCoreBase.NotifyParseError`), and
+`SyntaxErrorCauseNotes` (the listener's three cause readers, one location mapping, one once-per-cause set).
+*Seams:* `ParseErrorDiagnoses.GuessCobolIntent(Parser, OffendingPosition)` and `BuildMessage`; `RecoveryLedger`'s
+`NoteLeft`/`TakesTheTerminatorAhead`/`EndsAStatementTheRecoveryLeft`; `ResimulationWalk.To`/`After`/`AdmittedAt`;
+`IParseErrorSink.ParseError`. `ErrorStrategyDecompositionDriftTests` pins them: the strategy nests no concern but its
+verdict, every arm is one row of the table, no arm asks the structural rule itself, and every rank is a `HintRank`.
+*Steps:* PB6453, PB6455, PB6456, PB6457, PB6461 (one wave); the file move of `ParseErrorDiagnoses` (and `UnownedScopeTerminator`
+with it), blocked by the 1985 re-read of its eight stored reads, is the wave report's lead (the PB6502/PB6510 case).
 
 **The other 44**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
 carries its order and blockers):
