@@ -922,39 +922,22 @@ public static partial class CobolNum
     private static string FormatZoned(Int128 unscaled, bool neg, int digits, NumericSign kind, SignEncoding encoding)
     {
         if (digits < 0) digits = 0;
-        int length = kind switch
-        {
-            NumericSign.LeadingSeparate or NumericSign.TrailingSeparate => digits + 1,
-            NumericSign.BinaryMinus => neg ? digits + 1 : digits,
-            _ => digits,
-        };
+        var layout = new ZonedLayout(kind);   // where the sign sits and how wide it is (kb/Work PB6556)
+        int length = digits + layout.ExtraWidth(neg);
         if (length == 0) return "";
-        return string.Create(length, (Magnitude: LowDigits(unscaled, digits), Neg: neg, Kind: kind, Encoding: encoding),
+        return string.Create(length, (Magnitude: LowDigits(unscaled, digits), Neg: neg, Layout: layout, Encoding: encoding),
             static (image, z) =>
             {
-                switch (z.Kind)
+                int at = z.Layout.SignIndex(image.Length);
+                if (z.Layout.ExtraWidth(z.Neg) == 1)
                 {
-                    case NumericSign.LeadingSeparate:
-                        image[0] = z.Neg ? '-' : '+';
-                        WriteDigits(image[1..], z.Magnitude);
-                        break;
-                    case NumericSign.TrailingSeparate:
-                        WriteDigits(image[..^1], z.Magnitude);
-                        image[^1] = z.Neg ? '-' : '+';
-                        break;
-                    case NumericSign.BinaryMinus:
-                        if (z.Neg) image[0] = '-';
-                        WriteDigits(z.Neg ? image[1..] : image, z.Magnitude);
-                        break;
-                    case NumericSign.LeadingOverpunch:
-                        WriteDigits(image, z.Magnitude);
-                        image[0] = ZonedSign.Punch(z.Encoding, image[0] - '0', z.Neg);
-                        break;
-                    default:   // TrailingOverpunch (the no-SIGN-clause default)
-                        WriteDigits(image, z.Magnitude);
-                        image[^1] = ZonedSign.Punch(z.Encoding, image[^1] - '0', z.Neg);
-                        break;
+                    // A separate sign, or a binary minus of a negative value: a character of its own beside the digits.
+                    image[at] = z.Neg ? '-' : '+';
+                    WriteDigits(z.Layout.Leading ? image[1..] : image[..^1], z.Magnitude);
+                    return;
                 }
+                WriteDigits(image, z.Magnitude);
+                if (z.Layout.Overpunch) image[at] = ZonedSign.Punch(z.Encoding, image[at] - '0', z.Neg);
             });
     }
 
@@ -1239,24 +1222,10 @@ public static partial class CobolNum
         ReadOnlySpan<char> s = image;
         if (!receiver.Signed) return DigitMagnitude(s);
 
-        switch (receiver.SignKind)
-        {
-            case NumericSign.LeadingSeparate:
-            case NumericSign.BinaryMinus:
-                negative = s[0] == '-';
-                return DigitMagnitude(s);
-            case NumericSign.TrailingSeparate:
-                negative = s[^1] == '-';
-                return DigitMagnitude(s);
-            case NumericSign.LeadingOverpunch:
-                return ZonedSign.TryUnpunch(receiver.SignEncoding, s[0], out int first, out negative)
-                    ? DigitMagnitude(first, s[1..])
-                    : DigitMagnitude(s);
-            default:   // TrailingOverpunch (the no-SIGN-clause default)
-                return ZonedSign.TryUnpunch(receiver.SignEncoding, s[^1], out int last, out negative)
-                    ? DigitMagnitude(s[..^1]) * 10 + last
-                    : DigitMagnitude(s);
-        }
+        var sign = new ZonedLayout(receiver.SignKind).Read(s, receiver.SignEncoding);   // kb/Work PB6556
+        negative = sign.Negative;
+        if (sign.Digit < 0) return DigitMagnitude(s);   // no punched digit: a separate sign or minus is no digit, and the scan passes it
+        return sign.Index == 0 ? DigitMagnitude(sign.Digit, s[1..]) : DigitMagnitude(s[..^1]) * 10 + sign.Digit;
     }
 
     /// <summary>The guard digits a NESTED native quotient carries past its precision (numeric design D2): rounding happens
