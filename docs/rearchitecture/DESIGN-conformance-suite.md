@@ -324,7 +324,15 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
   items and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
   national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
-  CHAR, CURRENT-DATE, WHEN-COMPILED always, UPPER-CASE, LOWER-CASE, REVERSE, MAX and MIN by their arguments, §2023:15.97.1; WiseOwl
+  CURRENT-DATE, WHEN-COMPILED always, UPPER-CASE, LOWER-CASE and REVERSE by their arguments, §2023:15.97.1; but a
+  character the program collating sequence chooses is the implementor's, as a symbolic-character's is: CHAR's, "the
+  character in the alphanumeric program collating sequence having the ordinal position specified by argument-1"
+  (§2023:15.15.4 RV1), MAX's and MIN's of alphanumeric arguments, whose "comparisons used to determine the greatest value
+  are made according to the rules for simple conditions" (§2023:15.59.4 RV1), and a function of one of them, since "If
+  the current program collating sequence was not specified by an ALPHABET clause, the implementor determines the value"
+  (§1989:A.2.9.4 RV2). The lint passes them only in a unit whose PROGRAM COLLATING SEQUENCE clause names an alphabet
+  that is STANDARD-1 (§2023:12.3.7.4 GR7c); a test without one proves CHAR by `FUNCTION ORD (FUNCTION CHAR (n)) = n`
+  and DISPLAYs the outcome; WiseOwl
   prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming). A number is MOVEd to a numeric-edited item
   first; a national test compares inside the program and DISPLAYs a literal naming the outcome. DISPLAY shows "the
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
