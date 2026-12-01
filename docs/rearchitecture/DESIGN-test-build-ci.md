@@ -286,7 +286,9 @@ runner and `run.py` agree on every in-suite test's verdict, PB3176: a compile pr
 each) was 71.4 % of the Windows Conformance assembly's test-seconds and 74.9 % of Linux's in run 46613831547 (12,858 of
 18,008 and 10,516 of 14,039), and 24 minutes of merge-group wall. It checks the harnesses' agreement, not the compiler on
 a user's program (`ConformanceSuiteTests` asserts the in-process verdicts on both legs), and the local gate runs it on
-Windows at every branch head, so the merge group runs it on the **Linux leg only**. The nightly runs both. The exemption
+Windows at every branch head, so the merge group runs it on the **Linux leg only**. The MERGED tree's Windows run is the nightly job
+`runner-drift-windows` (nightly.yml: the family whole, Debug, its population checked after the run), so a merge that
+breaks the runners' agreement on Windows alone is a red nightly within a day. The exemption
 is declared ONCE, in `tests/_shared/one-leg-families.json` (assembly key, the STEM of the partition classes, the leg;
 a partition added later matches with no edit), read by `tests/_shared/Gate/OneLegFamilies.cs` and by
 `scripts/one_leg_families.py`, and a malformed declaration is refused in both. (1) The DEALER: `TestWeights.Deal` takes
@@ -2623,7 +2625,8 @@ demand and not committed.
   hosted runners run **60 jobs at once**. `max_entries_to_build` stays **5**, measured against 60 on 2026-10-31 over the day's
   60 merge-group runs: a full group is 23 jobs with a peak of 18-19 running at once, an inert-lane group (§3.18) 13 jobs; five
   groups at once peaked at 40 running jobs, every job started within a second of its run's creation, and a full group's wall
-  was 13-16 minutes, its unthrottled time. The budget holds three full groups at once; the day's landings never put more than
+  was 13-16 minutes, its unthrottled time. Since PB6592 (8 Windows and 12 Linux shards, 2026-12-01) a full group is about
+  29 jobs with a peak near 24, so the budget holds two full groups at once with room (about 48 of 60), not three; the day's landings never put more than
   two in flight. Narrow the width to 3 only if a measured day shows full groups waiting for runners; `ruleset.py check` binds
   the committed value.
 - `guard` (12.8 min) was the long pole of a merge-group run; kb/Work PB4329 moved it to the nightly (owner decision, kb/Work
