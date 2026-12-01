@@ -1,4 +1,4 @@
-## PB6578 waits on the landing driver: its fix is on main, its close is PB6580's
+## Entry 4223 — 2026-12-01 02:48 PST — PB6578 waits on the landing driver: its fix is on main, its close is PB6580's
 
 Wave 20262241 group A was the fourth dispatch of PB6578 (review findings wait hours for a wave to plan their finisher).
 The re-probe found nothing to fix. The lane-started findings finisher landed with pull request #2236 (2026-12-01 07:12
@@ -23,3 +23,4 @@ where it wants 8). The train's own answer to PB6580 review R1-1 (the driver boun
 merge with main. Main had already landed a fuller fix for the same finding (a745699e69: the binding takes the lock's
 `pid` and `started_at`, `ensure` reads the holder itself, and it also answers R1-2 and R1-3). Two mechanisms for one job
 would be a defect.
+
