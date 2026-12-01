@@ -285,7 +285,10 @@ function Complete-DriverCall {
 }
 
 function Start-DriverCall {
+    # STOP is read HERE, after the previous call is seen finished (PB6580): a call that wrote STOP after its caller's check
+    # is then either still running (skipped below) or finished with STOP on disk (refused), so no window remains
     Complete-DriverCall
+    if (Test-Stop) { return }
     if ($script:DriverCall) { return }   # the previous call still runs: this one is skipped, the next carries it
     $exe, $pre = Resolve-Launch $ClaudeExe
     $argList = @((Join-Path $Here 'landing_driver.py'), '--coord', $CoordDir, 'ensure', '--repo', $RepoDir, '--permission-mode', $PermissionMode,
