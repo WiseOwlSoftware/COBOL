@@ -48,6 +48,23 @@ Check 'stale lock taken over' $r.runs 1
 $r = Run-Orch 'reused' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0') {
     param($c) Set-Content -Path (Join-Path $c 'orchestrate.lock') -Value (@{ pid = $PID; started_at = (Get-Process -Id $PID).StartTime.AddDays(-30).ToString('o') } | ConvertTo-Json -Compress) }
 Check 'reused-PID lock taken over' $r.runs 1
+# ...and the holder test reads started_at the same under every culture (kb/Work PB6564 review R1-1): ConvertFrom-Json
+# makes the ISO text a DateTime, and a round trip through the current culture's text read 2026-12-01 as 12 January
+# (en-GB) or failed to parse at all (de-DE). Each lock is read as the readers read it (ConvertFrom-Json) and as a string.
+Import-Module (Join-Path $PSScriptRoot 'LoopLock.psm1') -Force
+$born = [DateTimeOffset](Get-Process -Id $PID).StartTime
+$saved = [Globalization.CultureInfo]::CurrentCulture
+try {
+    foreach ($culture in 'en-GB', 'de-DE', 'en-US') {
+        [Globalization.CultureInfo]::CurrentCulture = [Globalization.CultureInfo]::GetCultureInfo($culture)
+        $got = foreach ($at in $born.AddSeconds(1), $born.AddHours(-1)) {
+            $json = @{ pid = $PID; started_at = $at.ToString('o', [Globalization.CultureInfo]::InvariantCulture) } | ConvertTo-Json -Compress
+            Test-LoopLockHeld ($json | ConvertFrom-Json)
+            Test-LoopLockHeld ($json | ConvertFrom-Json -DateKind String)
+        }
+        Check "lock holder under $culture`: live held, reused not (as DateTime and as string)" ($got -join ' ') 'True True False False'
+    }
+} finally { [Globalization.CultureInfo]::CurrentCulture = $saved }
 
 # 7. the HARD context cap sends STOP-UNIT and the loop's fleet stop, and the unit hands off gracefully (no kill)
 $r = Run-Orch 'cap' 'bigcontext' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0', '-MaxContextTokens', '1000')
