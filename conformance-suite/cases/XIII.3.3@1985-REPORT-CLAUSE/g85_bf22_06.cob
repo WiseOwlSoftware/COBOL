@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.3.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.3.4 GR3 - an external report file connector, every
       *> FD for it a report file. RULE (cite.py OK): "If the associated
@@ -36,6 +35,7 @@
            REPORT IS RM.
        WORKING-STORAGE SECTION.
        01  WS-PC PIC 99.
+       01  WS-PC-E PIC Z9.
        REPORT SECTION.
        RD  RM.
        01  RM-D TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -45,7 +45,8 @@
            OPEN OUTPUT REP-F.
            INITIATE RM.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "M-PC=" WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "M-PC=" WS-PC-E.
            GENERATE RM-D.
            CALL "G85BF226S".
            TERMINATE RM.
@@ -65,6 +66,7 @@
            REPORT IS RS.
        WORKING-STORAGE SECTION.
        01  WS-PC PIC 99.
+       01  WS-PC-E PIC Z9.
        REPORT SECTION.
        RD  RS.
        01  RS-D TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -73,7 +75,8 @@
        S1.
            INITIATE RS.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "S-PC=" WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "S-PC=" WS-PC-E.
            GENERATE RS-D.
            TERMINATE RS.
            DISPLAY "SUB-DONE".

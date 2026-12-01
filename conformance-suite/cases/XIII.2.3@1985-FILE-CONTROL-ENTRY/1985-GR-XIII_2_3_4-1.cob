@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.2.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.2.3.4 GR1 (THE FILE CONTROL ENTRY). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -49,6 +48,7 @@
            REPORT IS RPT-I.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT-I.
        01  DL-I TYPE IS DETAIL LINE PLUS 1.
@@ -58,7 +58,8 @@
            INITIATE RPT-I.
            GENERATE DL-I.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "INNER LINE " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "INNER LINE " WS-LC-E.
            TERMINATE RPT-I.
            EXIT PROGRAM.
        END PROGRAM INNERP.

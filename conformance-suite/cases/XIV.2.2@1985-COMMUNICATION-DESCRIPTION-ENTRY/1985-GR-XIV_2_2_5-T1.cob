@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.5-T1, 1985-GR-XIV.2.2.5-p1, 1985-GR-XIV.2.2.6-T2, 1985-GR-XIV.2.2.6-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.5 Table 1; §1985:XIV.2.2.5 p1; §1985:XIV.2.2.6
       *> Table 1; §1985:XIV.2.2.6 p1 (THE COMMUNICATION DESCRIPTION

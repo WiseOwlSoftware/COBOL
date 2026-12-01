@@ -3,5 +3,5 @@ D1 B 00
 D2 A 00
 D2 B 00
 D1 D2 IDENTICAL
-D1 05 [AAAAA     ]
-D1 05 [BBBBB     ]
+D1  5 [AAAAA     ]
+D1  5 [BBBBB     ]

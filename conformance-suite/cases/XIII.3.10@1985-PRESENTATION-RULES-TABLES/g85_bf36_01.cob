@@ -5,7 +5,6 @@
       *>    1985-GR-XIII.3.10.7-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *  §1985:XIII.3.10.6 GR3 - report heading first print line: a.
       *    absolute "on the line number specified by the integer of its
@@ -91,6 +90,9 @@
        01  WS-PG   PIC 9     VALUE 1.
        01  WS-LC   PIC 99    VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LC-E PIC Z9.
+       01  WS-PG-E PIC X.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-A PAGE LIMIT 20 LINES HEADING 2 FIRST DETAIL 8
                 LAST DETAIL 15 FOOTING 17.
@@ -157,27 +159,32 @@
            USE BEFORE REPORTING PH-A.
        DA-1.
            MOVE LINE-COUNTER OF R-A TO WS-LC.
-           DISPLAY "BEFORE PH-A LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE PH-A LINE-COUNTER " WS-LC-E.
        DB SECTION.
            USE BEFORE REPORTING PH-B.
        DB-1.
            MOVE LINE-COUNTER OF R-B TO WS-LC.
-           DISPLAY "BEFORE PH-B LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE PH-B LINE-COUNTER " WS-LC-E.
        DC SECTION.
            USE BEFORE REPORTING PH-C.
        DC-1.
            MOVE LINE-COUNTER OF R-C TO WS-LC.
-           DISPLAY "BEFORE PH-C LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE PH-C LINE-COUNTER " WS-LC-E.
        DD SECTION.
            USE BEFORE REPORTING PH-D.
        DD-1.
            MOVE LINE-COUNTER OF R-D TO WS-LC.
-           DISPLAY "BEFORE PH-D LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE PH-D LINE-COUNTER " WS-LC-E.
        DG SECTION.
            USE BEFORE REPORTING PH-G.
        DG-1.
            MOVE LINE-COUNTER OF R-G TO WS-LC.
-           DISPLAY "BEFORE PH-G LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE PH-G LINE-COUNTER " WS-LC-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-1.
@@ -221,7 +228,8 @@
            INITIATE R-E.
            GENERATE DE-E.
            MOVE LINE-COUNTER OF R-E TO WS-LC.
-           DISPLAY "AFTER DE-E LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER DE-E LINE-COUNTER " WS-LC-E.
            TERMINATE R-E.
            CLOSE PRT.
            PERFORM READ-BACK.
@@ -230,7 +238,8 @@
            INITIATE R-F.
            GENERATE DE-F.
            MOVE LINE-COUNTER OF R-F TO WS-LC.
-           DISPLAY "AFTER DE-F LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER DE-F LINE-COUNTER " WS-LC-E.
            TERMINATE R-F.
            CLOSE PRT.
            PERFORM READ-BACK.
@@ -272,7 +281,10 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "PAGE " WS-PG " LINE " WS-LN " [" WS-LINE(1:4)
+               MOVE WS-PG TO WS-PG-E
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "PAGE " WS-PG-E " LINE " WS-LN-E " ["
+                   WS-LINE(1:4)
                    "]"
            END-IF.
            MOVE SPACES TO WS-LINE.

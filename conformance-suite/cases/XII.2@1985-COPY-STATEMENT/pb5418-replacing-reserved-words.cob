@@ -4,7 +4,6 @@
       *> files: [PB5418LB.cpy]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.2.3 SR6 (cite.py --check: OK): "Word-1 or word-2 may be any
       *> single COBOL word except 'COPY'." BY, TRAILING and LEADING are COBOL

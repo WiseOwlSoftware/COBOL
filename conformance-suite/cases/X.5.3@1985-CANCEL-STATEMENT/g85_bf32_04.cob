@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.3.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.3.4 GR3 - a program named in a CANCEL statement in
       *> another program must be callable by that program. BF32C04 is
@@ -40,10 +39,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        C1.
            ADD 1 TO CNT.
-           DISPLAY "C CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "C CNT=" CNT-E.
            EXIT PROGRAM.
        END PROGRAM BF32C04.
        END PROGRAM G85BF3204.

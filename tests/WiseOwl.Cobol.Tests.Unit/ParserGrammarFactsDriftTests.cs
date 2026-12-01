@@ -95,4 +95,36 @@ public sealed class ParserGrammarFactsDriftTests : WiseOwlCobolTestBase
         }
         Assert.Contains(ParserGrammarFacts.StatesOf(CobolParserCore.RULE_sentence), s => s is RuleStopState);
     }
+
+    /// <summary>kb/Work PB6539: the token edges <c>FirstTokenEdges</c> reads from a rule's start belong to that rule. A rule
+    /// that can match empty reaches its stop state, whose epsilon edges return into every caller's follow; the walk stops there.</summary>
+    [Fact]
+    public void FirstTokenEdges_NeverLeavesTheRuleItStartsIn()
+    {
+        for (int rule = 0; rule < CobolParserCore.ruleNames.Length; rule++)
+        {
+            var start = CobolParserCore._ATN.ruleToStartState[rule];
+            foreach (var t in ParserGrammarFacts.FirstTokenEdges(start))
+                Assert.Equal(rule, t.target.ruleIndex);
+            Assert.All(ParserGrammarFacts.Closure(start, ClosureEdges.Predicates), s => Assert.Equal(rule, s.ruleIndex));
+        }
+    }
+
+    /// <summary>kb/Work PB6540: a NOT set's label is the set it excludes, so a rule saying "any token but X" does not spell X.</summary>
+    [Fact]
+    public void RuleSpells_CountsNoNotSetLabelAsSpelling()
+    {
+        int checkedRules = 0;
+        for (int rule = 0; rule < CobolParserCore.ruleNames.Length; rule++)
+            foreach (var state in ParserGrammarFacts.StatesOf(rule))
+                for (int i = 0; i < state.NumberOfTransitions; i++)
+                    if (state.Transition(i) is Antlr4.Runtime.Atn.NotSetTransition { Label: { } excluded })
+                        foreach (int type in excluded.ToIntegerList())
+                        {
+                            bool spelledElsewhere = ParserGrammarFacts.StatesOf(rule).Any(s => ParserGrammarFacts.TokenEdges(s).Any(e => e.Label.Contains(type)));
+                            Assert.Equal(spelledElsewhere, ReservationGateRewriter.RuleSpells(rule, type));
+                            checkedRules++;
+                        }
+        Assert.True(checkedRules > 0, "the grammar has a NOT set (~DOT+) for this test to see");
+    }
 }
