@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR10 (THE COMMUNICATION DESCRIPTION ENTRY): data-name-7
       *> receives the symbolic name of the source of the message, and "if the

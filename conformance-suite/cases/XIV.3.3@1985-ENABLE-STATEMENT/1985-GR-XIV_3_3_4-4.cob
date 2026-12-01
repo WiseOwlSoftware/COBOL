@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.3.4 GR4 (THE ENABLE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

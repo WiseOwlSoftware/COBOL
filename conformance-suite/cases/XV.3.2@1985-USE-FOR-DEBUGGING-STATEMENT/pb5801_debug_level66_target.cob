@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801 review R1-1. The target X66 is a level 66 entry
       *>   renaming G-X; no syntax rule of the statement excludes one.

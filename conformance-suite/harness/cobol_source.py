@@ -692,6 +692,8 @@ class _Entry:
     group_usage: str | None = None
     constant: str | None = None  # the class of a constant entry's literal
     renames: bool = False
+    rename_from: str | None = None  # the data-name-2 of a RENAMES clause, and data-name-3 (THRU) when written
+    rename_thru: str | None = None
     screen: bool = False
     sign: str | None = None  # "separate" or "embedded": the SIGN clause of this entry, if any
     synchronized: bool = False
@@ -715,8 +717,11 @@ def _entries(tokens: list[Token]) -> list[_Entry]:
             section, record_area = words[0], None
         elif words[:1] in (["FD"], ["SD"]) and len(words) > 1:
             record_area = words[1]
-        elif words[:1] in (["RD"], ["CD"]):
+        elif words[:1] == ["RD"]:
             record_area = None  # a report's level-1 groups do not redefine one another (ISO 13.18.33.4 GR 3)
+        elif words[:1] == ["CD"]:
+            record_area = None
+            entries.extend(_communication_items(sentence))
         elif sentence and sentence[0].kind == NUMBER and sentence[0].text.isdigit():
             e = _entry(sentence, section == "SCREEN")
             if e.level == 1:
@@ -743,6 +748,9 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             e.picture = tok.text
         elif w == "RENAMES":
             e.renames = True
+            e.rename_from = words[i + 1] if i + 1 < len(words) else None
+            thru = [j for j in range(i + 2, len(words)) if words[j] in ("THRU", "THROUGH")]
+            e.rename_thru = words[thru[0] + 1] if thru and thru[0] + 1 < len(words) else None
         elif w == "REDEFINES" and i + 1 < len(words):
             e.redefines = words[i + 1]
         elif w in ("SYNC", "SYNCHRONIZED"):
@@ -768,6 +776,53 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
                 j += 1
     e.usage = _usage_class([w for w in words if w not in ("USAGE", "IS")])
     return e
+
+
+#: The data items a communication description entry's clauses define, each with the PICTURE the standard gives its
+#: implicit description (§1985:XIV.2.2.4 GR 2, 16 and 24 (an input, output and input-output CD), carried forward by the 2002 communication module): the
+#: clause's words, then the PICTURE.
+_CD_CLAUSES: dict[tuple[str, ...], str] = {
+    ("SYMBOLIC", "QUEUE"): "X(12)", ("SYMBOLIC", "SUB-QUEUE-1"): "X(12)", ("SYMBOLIC", "SUB-QUEUE-2"): "X(12)",
+    ("SYMBOLIC", "SUB-QUEUE-3"): "X(12)", ("SYMBOLIC", "SOURCE"): "X(12)", ("SYMBOLIC", "TERMINAL"): "X(12)",
+    ("SYMBOLIC", "DESTINATION"): "X(12)", ("MESSAGE", "DATE"): "9(6)", ("MESSAGE", "TIME"): "9(8)",
+    ("MESSAGE", "COUNT"): "9(6)", ("TEXT", "LENGTH"): "9(4)", ("END", "KEY"): "X", ("STATUS", "KEY"): "XX",
+    ("DESTINATION", "COUNT"): "9(4)", ("ERROR", "KEY"): "X",
+}
+#: The implicit descriptions' order, which the second option (a series of data-names) follows, by the CD's kind.
+_CD_ORDER = {
+    "INPUT": [("SYMBOLIC", "QUEUE"), ("SYMBOLIC", "SUB-QUEUE-1"), ("SYMBOLIC", "SUB-QUEUE-2"),
+              ("SYMBOLIC", "SUB-QUEUE-3"), ("MESSAGE", "DATE"), ("MESSAGE", "TIME"), ("SYMBOLIC", "SOURCE"),
+              ("TEXT", "LENGTH"), ("END", "KEY"), ("STATUS", "KEY"), ("MESSAGE", "COUNT")],
+    "OUTPUT": [("DESTINATION", "COUNT"), ("TEXT", "LENGTH"), ("STATUS", "KEY"), ("ERROR", "KEY"),
+               ("SYMBOLIC", "DESTINATION")],
+    "I-O": [("MESSAGE", "DATE"), ("MESSAGE", "TIME"), ("SYMBOLIC", "TERMINAL"), ("TEXT", "LENGTH"), ("END", "KEY"),
+            ("STATUS", "KEY")],
+}
+
+
+def _communication_items(sentence: list[Token]) -> list[_Entry]:
+    """The data items one CD entry's sentence defines (§1985:XIV.2.2.4 GR 2, 16, 24): a clause `STATUS KEY IS name`
+    names an elementary item whose PICTURE the standard fixes, and the second option's series of data-names takes the
+    implicit descriptions in order. A name neither gives stays undefined, and so unclassifiable."""
+    words = [t.upper for t in sentence]
+    kind = next((k for k in _CD_ORDER if k in words[2:]), None)
+    items: list[_Entry] = []
+    i = 2
+    while i < len(words):
+        key = next((c for c in _CD_CLAUSES if tuple(words[i:i + len(c)]) == c), None)
+        if key is None:
+            i += 1
+            continue
+        j = i + len(key)
+        if j < len(words) and words[j] == "IS":
+            j += 1
+        if j < len(words):
+            items.append(_Entry(77, words[j], picture=_CD_CLAUSES[key]))
+        i = j + 1
+    if not items and kind is not None:
+        tail = [w for w in words[words.index(kind, 2) + 1:] if w not in ("INITIAL", "TERMINAL")]
+        items = [_Entry(77, name, picture=_CD_CLAUSES[key]) for key, name in zip(_CD_ORDER[kind], tail)]
+    return items
 
 
 _CLAUSE_WORDS = frozenset({
@@ -924,6 +979,34 @@ class _Tree:
             for k in self.kids[i]:
                 self.shared[i] |= self.shared[k]
 
+    def _renamed(self, before: int, name: str | None) -> int | None:
+        """The entry `name` names in the record above entry `before`: the last earlier one of that name."""
+        for j in range(before - 1, -1, -1):
+            if self.entries[j].name == name and 1 <= self.entries[j].level <= 49:
+                return j
+        return None
+
+    def _renamed_classes(self, i: int) -> set[str]:
+        """What a DISPLAY of the 66-level entry `i` shows: without THRU "all of the data attributes of data-name-2
+        become the data attributes for data-name-1", with it a group holding the elementary items from data-name-2
+        through data-name-3 (§1985:VI.5.11.4 GR 1-2), so what that storage holds."""
+        e = self.entries[i]
+        first = self._renamed(i, e.rename_from)
+        if first is None:
+            return {UNKNOWN_CLASS}
+        if e.rename_thru is None:
+            return self.display_classes(first) or {UNKNOWN_CLASS}
+        last = self._renamed(i, e.rename_thru)
+        if last is None:
+            return {UNKNOWN_CLASS}
+        end = last
+        while end + 1 < len(self.entries) and (self.entries[end + 1].level == 88 or
+                                               self.entries[end + 1].level > self.entries[last].level
+                                               and self.entries[end + 1].level <= 49):
+            end += 1
+        held = set().union(*(self._own_storage(k) for k in range(first, end + 1)))
+        return {_HOLDING + d for d in held} or {ALPHANUMERIC_CLASS}
+
     def display_classes(self, i: int) -> set[str] | None:
         """What a DISPLAY of entry `i` shows: its class, or for a group (ISO 13.18.29.4 GR 3: alphanumeric unless a
         GROUP-USAGE clause applies) what its storage holds; with what the storage it shares holds. None for a
@@ -931,6 +1014,8 @@ class _Tree:
         e = self.entries[i]
         if e.level == 88:
             return None
+        if e.level == 66:
+            return self._renamed_classes(i)
         if self.is_group(i):
             if e.group_usage is not None:
                 found = {e.group_usage}
@@ -981,6 +1066,18 @@ _DISPLAY_STOP = frozenset({
 #: Figurative constants DISPLAY shows as their alphanumeric representation (ISO 14.9.11.4 GR 3).
 _FIGURATIVES = frozenset({"SPACE", "SPACES", "QUOTE", "QUOTES", "HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE",
                           "LOW-VALUES", "ZERO", "ZEROS", "ZEROES"})
+
+
+#: The special registers a program names without declaring, and the class the standard gives each: DEBUG-ITEM's
+#: subordinates (§1985:XV.3.2.4 GR10: DEBUG-LINE X(6), DEBUG-NAME X(30), DEBUG-SUB-1..3 S9999 SIGN IS LEADING SEPARATE,
+#: DEBUG-CONTENTS X(n), moved to as an alphanumeric item) and the counters, unsigned integers whose usage the
+#: implementor defines (§1985:VII.1.3.7 LINAGE-COUNTER; §1985:XIII.1.2.2 PAGE-COUNTER, and LINE-COUNTER beside it). A
+#: program's own declaration of the name decides first.
+SPECIAL_REGISTERS: dict[str, set[str]] = {
+    **{name: {ALPHANUMERIC_CLASS} for name in ("DEBUG-LINE", "DEBUG-NAME", "DEBUG-CONTENTS")},
+    **{f"DEBUG-SUB-{n}": {NUMERIC_DISPLAY_CLASS} for n in (1, 2, 3)},
+    **{name: {NUMERIC_DISPLAY_CLASS} for name in ("LINAGE-COUNTER", "LINE-COUNTER", "PAGE-COUNTER")},
+}
 
 
 @dataclass(frozen=True)
@@ -1041,7 +1138,8 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
             every.setdefault(name, set()).update(found)
     issues: list[DisplayIssue] = []
     for unit, classes in zip(units, own):
-        issues.extend(_unit_display_issues(unit.procedure, lambda name, c=classes: c.get(name) or every.get(name)))
+        issues.extend(_unit_display_issues(
+            unit.procedure, lambda name, c=classes: c.get(name) or every.get(name) or SPECIAL_REGISTERS.get(name)))
     return issues
 
 

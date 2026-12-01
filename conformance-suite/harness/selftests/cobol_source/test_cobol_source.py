@@ -19,6 +19,26 @@ def _toks(*lines):
 def _operands(tokens):
     return [i.operand for i in T.display_issues(tokens)]
 
+def _issues(data, *shows, environment=()):
+    """The operands refused in a one-unit program with `data` and one DISPLAY per `shows` item."""
+    return _operands(_toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *environment, "       DATA DIVISION.",
+                           *data, "       PROCEDURE DIVISION.", *("           DISPLAY " + s for s in shows),
+                           "           STOP RUN."))
+
+
+def case_cd_clauses_define_items_with_the_standard_pictures(expect):
+    cd = ["       COMMUNICATION SECTION.", "       CD C FOR INPUT", "           SYMBOLIC QUEUE IS Q", "           MESSAGE COUNT IS MC",
+          "           STATUS KEY IS SK", "           TEXT LENGTH IS TL.", "       CD O FOR OUTPUT", "           ERROR KEY IS EK",
+          "           SYMBOLIC DESTINATION IS SD."]
+    expect.equal("XIV.2.2.4 pictures: X(12), 9(6), XX, 9(4), X, X(12): only the counts are numeric",
+                 _issues(cd, "Q", "MC", "SK", "TL", "EK", "SD"), ["MC", "TL"])
+
+
+def case_cd_second_option_names_follow_the_implicit_order(expect):
+    cd = ["       COMMUNICATION SECTION.", "       CD C FOR INITIAL I-O MD MT ST TL EK SK."]
+    expect.equal("an I-O CD's series is date, time, terminal, text length, end key, status key",
+                 _issues(cd, "MD", "MT", "ST", "TL", "EK", "SK"), ["MD", "MT", "TL"])
+
 
 def case_copy_replacing_period_in_pseudo_text(expect):
     lib = _toks("           SHOW.")
@@ -29,12 +49,28 @@ def case_copy_replacing_period_in_pseudo_text(expect):
     expect("the COPY is seen as REPLACING", T.copy_statements(cp)[0].replacing)
 
 
+def case_renames_takes_the_class_of_what_it_renames(expect):
+    data = ["       WORKING-STORAGE SECTION.", "       01 G.", "          05 A PIC XX.", "          05 B PIC S99.",
+            "          05 C PIC X.", "       66 R1 RENAMES A.", "       66 R2 RENAMES B.", "       66 R3 RENAMES A THRU C.",
+            "       66 R4 RENAMES C THRU C."]
+    expect.equal("one item: its own class; THRU: a group holding what the range holds; a missing name stays unclassifiable",
+                 _issues(data, "R1", "R2", "R3", "R4"), ["R2", "R3"])
+
+
 def case_replace_period_in_pseudo_text(expect):
     plain = _toks(*HEAD, "       REPLACE ==SHOW== BY ==DISPLAY N==.", "           SHOW.", "           STOP RUN.")
     holds = _toks(*HEAD, "       REPLACE ==SHOW== BY ==DISPLAY N==", "           ==Q== BY ==P2. CONTINUE==.", "           SHOW.",
                   "           STOP RUN.")
     expect.equal("no period inside the pseudo-text", _operands(T.apply_replace_statements(plain)), ["N"])
     expect.equal("a period inside the second pair's pseudo-text", _operands(T.apply_replace_statements(holds)), ["N"])
+
+
+def case_special_registers_have_the_class_the_standard_gives(expect):
+    shown = ["DEBUG-LINE", "DEBUG-NAME", "DEBUG-CONTENTS", "DEBUG-SUB-1", "LINAGE-COUNTER"]
+    expect.equal("alphanumeric DEBUG-ITEM items pass, the numeric ones are numeric, never unclassifiable",
+                 _issues([], *shown), ["DEBUG-SUB-1", "LINAGE-COUNTER"])
+    expect.equal("a declaration of the name decides before the special register",
+                 _issues(["       WORKING-STORAGE SECTION.", "       01 DEBUG-NAME PIC 9."], "DEBUG-NAME"), ["DEBUG-NAME"])
 
 
 if __name__ == "__main__":
