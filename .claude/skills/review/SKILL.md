@@ -72,12 +72,13 @@ step's work.
 ## The branch form — one DONE branch, one reviewer, the findings file (kb/Work PB3027)
 
 Every finished fix-lane branch is reviewed ON THE BRANCH before it may land (DESIGN-test-build-ci.md §3.17.2 step 2;
-MANDATORY-PRACTICES I10): the rolling wave dispatches ONE read-only `cobol-reviewer` when an implementer returns DONE,
-and a session dispatches one by hand for a branch it finished itself or one `python scripts/prune_worktrees.py --brief`
-lists WAITING FOR REVIEW. The landing step never reviews and never fixes. The prompt gives the branch, its worktree, its
-head, the implementer's report, the findings file (`<scratch>\review-w<wave>-<letter>.jsonl`; any path without a
-space for a hand dispatch), the reviewer label and the round. A wave's prompt also names YOUR SCRATCH DIRECTORY
-(`<scratch>\review-w<wave>-<letter>\`, MANDATORY-PRACTICES P16, kb/Work PB4466): every probe program, copied script or log you keep
+MANDATORY-PRACTICES I10): the loop's review lane (`review_lane.py`, run by the landing driver, which the rolling wave
+wakes when an implementer returns DONE: kb/Work PB6580) starts ONE read-only `cobol-reviewer`, and a session dispatches
+one by hand for a branch it finished itself or one `python scripts/prune_worktrees.py --brief` lists WAITING FOR REVIEW
+while the loop is stopped. The landing step never reviews and never fixes. The prompt gives the branch, its worktree, its
+head, the implementer's report, the findings file (the lane's `<coord>\scratch\review-<branch slug>.jsonl`; any path
+without a space for a hand dispatch), the reviewer label and the round. The lane's prompt also names YOUR SCRATCH DIRECTORY
+(`<coord>\scratch\review-<branch slug>\`, MANDATORY-PRACTICES P16, kb/Work PB4466): every probe program, copied script or log you keep
 outside the worktree goes there, never in the session scratchpad that every agent of the session shares. A probe program runs
 through `python scripts/orchestrator/run_probe.py --root <that directory>\runs --std <edition> --tree <the branch's worktree>
 <program.cob>`, a new directory per run, so nothing is ever deleted first (MANDATORY-PRACTICES P17, kb/Work PB5764). It also names the group's DISPATCH SPEC
