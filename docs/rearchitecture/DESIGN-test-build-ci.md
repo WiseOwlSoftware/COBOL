@@ -266,11 +266,16 @@ the audits out of the compiler's test assembly).
 **⛔ The tests run as weighted shards, and `ci-gate` proves they ran the population (kb/Work PB4329, step 6 of PB4323;
 `GateLegDriftTests` `Shard_*`, `test_population.py --self-test`'s filtered-run audit).** Each shard job builds the solution and runs every
 test assembly (`scripts/build_targets.json`'s targets, and on Linux INV-1-strong's `FullyQualifiedName~NistProgram_MatchesGolden`
-under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 5 on Linux and 7 on Windows. The
+under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 16 on Linux and 8 on Windows (§1.4). The
 test framework of each host (`tests/_shared/Gate/`: `GateShard`, `TestWeights`) runs the cases of the test classes
 the DEAL gives shard k: every class `tests/_shared/test-weights.json` names, of every assembly, heaviest first to the
 lightest shard so far (ties to the lowest), then the run's classes the file does not name, in ordinal order, at its
-`default_seconds`. The deal is a function of the file (embedded in every test assembly by `tests/Directory.Build.props`,
+`default_seconds`. A PARTITIONED FAMILY is dealt by count (kb/Work PB6613): a partition (`X_P<k>`, `TestWeights.PartitionStem`)
+goes to the lightest of the shards holding the fewest of its family so far, so every shard holds the floor or the ceiling
+of the family over N whatever the weights say, because a shard runs its partitions at once and a partition's wall, and
+so its measured weight, follows how many of its family share the shard (§1.4); the weights balance the shards only
+within that (`Shard_Deal_SpreadsEveryPartitionedFamilyByCount_WhateverItsWeights`,
+`Shard_TheCommittedWeights_DealEveryPartitionedFamilyByCount`). The deal is a function of the file (embedded in every test assembly by `tests/Directory.Build.props`,
 so a host deals by the weights it was built with), N and the classes present, and every shard of one run sees the same
 three, so the shards partition the population; discovery never sees the variable, so `--list-tests` stays the whole
 population. A malformed value, or a shard variable beside the local gate's leg handshake, refuses every case (an
@@ -311,7 +316,8 @@ runner-seconds weighted by price against 21,600. **Measured after landing (kb/Wo
 family's partitions are NOT a fixed floor: in run 46694281132 a partition took 195 s in a shard that ran two of them and 375
 to 383 s in a shard that ran three (each Linux runner's processors are shared by every partition and class its shard runs
 at once, and a partition's `cobol` compile and run processes compete for them), so a shard's Conformance wall follows how
-many partitions it holds. Linux therefore has **16 shards**, two partitions each (32 / 16), for a Conformance step near 200 s
+many partitions it holds. Linux therefore has **16 shards**, two partitions each (32 / 16; the deal spreads a partitioned
+family by count, never by its weights alone, which put three in one shard and one in another), for a Conformance step near 200 s
 and a shard near 8 minutes; more partitions would not help (64 dealt to 12 shards still leaves about 2.7 partitions' work a
 shard).
 
