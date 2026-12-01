@@ -63,7 +63,7 @@ public sealed class ProgramTable
 
     private readonly RunUnit _owner;
     private readonly Dictionary<string, Node> _byPath = new(ExternalizedNames.Comparer);
-    /// <summary>The run unit's OUTERMOST programs and functions by <see cref="Node.CallName"/> (§2023:8.4.6.3 rule 4, one
+    /// <summary>The run unit's OUTERMOST programs and functions by <see cref="Node.CallName"/> (§2023:8.4.6.3 SR3, the outermost-program rule; one
     /// dictionary per kind: a program-name is not a function-name, §2023:8.4.6.3's first paragraph), filled where
     /// <see cref="RegisterModule"/> commits a module's nodes and never otherwise (DESIGN-external-repository §11.2). Rule 4,
     /// <see cref="EntryOf"/> and <see cref="FunctionAddressOf"/> are lookups, not scans of every registered unit.</summary>
@@ -259,7 +259,7 @@ public sealed class ProgramTable
         // environment shall identify the same kind of entity or item", and two source elements naming one externalized
         // name "refer to the same instance". A second module defining an outermost program or function under a name
         // another module already registered (as a program or as a function) is a second definition of that one
-        // instance, so the module is refused WHOLE: never a second node rule 4 would shadow, nor a half-registered module.
+        // instance, so the module is refused WHOLE: never a second node the outermost lookup would shadow, nor a half-registered module.
         var names = new HashSet<string>(ExternalizedNames.Comparer);
         foreach (var n in staged)
         {
@@ -530,7 +530,7 @@ public sealed class ProgramTable
         try
         {
             CollationRuntime.Initialize();   // inside the boundary, as RunOnThisThread does (kb/Work PB5918)
-            Activate(name, callerPath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
+            Activate(name, scopePath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
                 siteSizeTruncationChecking, asFunction);
             // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own (kb/Work PB1177,
             // PB3246: the emitted sites ask it after their pickup, CallEmitter.EmitActivationReturned).
@@ -548,8 +548,13 @@ public sealed class ProgramTable
     }
 
     /// <summary>The §2023:14.9.4.4 GR3 activation boundary every CALL, function activation and host activation crosses
-    /// (<see cref="CallProgram"/>, whose parameters it takes; <paramref name="callerPath"/> null for a host).</summary>
-    private void Activate(string name, string? callerPath, CobolArg[] args, CobolArg? returning,
+    /// (<see cref="CallProgram"/>, whose parameters it takes).</summary>
+    /// <param name="scopePath">The path whose §2023:8.4.6.3 scope locates <paramref name="name"/>: the activating program's
+    /// (<see cref="CallProgram"/>'s <c>callerPath</c>), or null to locate an OUTERMOST unit alone (§2023:8.4.6.3 SR3): for a .NET host,
+    /// whose activator is in no program, and for a call through a program-pointer or a function-pointer, whose content is
+    /// the address of an outermost program (§2023:13.18.60.4 GR24, kb/Work PB6608) or of a function, never a name the
+    /// activator's own scope re-resolves.</param>
+    private void Activate(string name, string? scopePath, CobolArg[] args, CobolArg? returning,
         string notFoundEc, bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction)
     {
         // The ACTIVATING element's EC-EXTERNAL half (§2023:14.8.4.1 / §2023:14.9.4.4 GR3e): the CALL statement guard's
@@ -559,7 +564,7 @@ public sealed class ProgramTable
         var excState = _owner.Exceptions;
         int activatingExternalMask = excState.ExternalActivatingMask;
         bool activatingApplyCommit = excState.FlowApplyCommitChecking;   // §2023:12.4.6.3.4 GR3/GR4's activating half (kb/Work PB3338)
-        var n = ResolveVisible(name, callerPath, wantFunction: asFunction)
+        var n = ResolveVisible(name, scopePath, wantFunction: asFunction)
             ?? throw new CobolCallException(
                 asFunction
                     ? $"FUNCTION '{ExternalizedNames.Form(name)}': the user-defined function could not be located in the run unit"
@@ -839,7 +844,7 @@ public sealed class ProgramTable
 
     /// <summary>Resolve a program-address-identifier's ENTRY operand (ISO §2023:8.4.3.13): locate the OUTERMOST
     /// program <paramref name="name"/> names (GR1/GR2 — "the address is that of the outermost program
-    /// identified by the externalized program-name"; the §2023:8.4.6.3 rule-4 scope, including the separately-
+    /// identified by the externalized program-name"; the §2023:8.4.6.3 SR3 outermost-program scope, including the separately-
     /// compiled sibling-module probe). Not locatable → GR4: <paramref name="notFound"/> is set (the emitted
     /// site raises EC-PROGRAM-NOT-FOUND per its checking state) and the result is the NULL program address.
     /// The returned pointer carries the CANONICAL registered name, so pointer equality (§2023:8.8.4.2.16) holds
@@ -905,8 +910,13 @@ public sealed class ProgramTable
     /// program-pointer item; GR at :26177 — the item "contains the location of the program being called").
     /// A NULL pointer has no program to call: §2023:14.9.4.4's "invalid program address" execution is undefined —
     /// this implementation defines it as the EC-PROGRAM-NOT-FOUND loud failure (never a silent no-op). The
-    /// held name is an OUTERMOST program's identity, so the §2023:8.4.6.3 rule-4 leg of the SAME
-    /// <see cref="CallProgram"/> resolution finds it from any caller (the singular-pattern rule).</summary>
+    /// held name is an OUTERMOST program's identity (§2023:13.18.60.4 GR24: "For a COBOL program, the address is for an
+    /// outermost program"; <see cref="EntryOf"/> forms it from the outermost table alone), so the activation locates it by
+    /// the outermost table ALONE (§2023:8.4.6.3 SR3, <see cref="Activate"/> with no scope path); asked through the activator's scope, a program
+    /// it contains, the activator itself or a COMMON program of the same name shadowed the outermost program the pointer
+    /// addresses, and a different program ran (kb/Work PB6608).
+    /// <para><paramref name="callerPath"/> locates nothing here, for that reason; it stays because the member is shipped
+    /// public surface, whose change raises the runtime major (RuntimeAbiPinDriftTests).</para></summary>
     public void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args, CobolArg? returning,
         bool siteArgMismatchChecking = false, string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false)
     {
@@ -923,8 +933,8 @@ public sealed class ProgramTable
                 "CALL through a NULL program-pointer: the pointer contains the predefined address NULL "
                 + "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL)", "EC-PROGRAM-PTR-NULL");
         }
-        CallProgram(target.Name!, callerPath, args, returning, siteArgMismatchChecking: siteArgMismatchChecking,
-            programSpecifiers: programSpecifiers, siteSizeTruncationChecking: siteSizeTruncationChecking);
+        Activate(target.Name!, scopePath: null, args, returning, "EC-PROGRAM-NOT-FOUND", siteArgMismatchChecking,
+            programSpecifiers, siteSizeTruncationChecking, asFunction: false);
     }
 
     /// <summary>Activate the function a FUNCTION-POINTER holds — a function-identifier written with
@@ -933,9 +943,10 @@ public sealed class ProgramTable
     /// address pointed to by function-pointer-name-1. If function-pointer-name-1 is NULL, the EC-FUNCTION-PTR-NULL
     /// exception condition is set to exist, no function is activated" (Table 13: Fatal). A non-NULL pointer holds
     /// the function's externalized name (<see cref="FunctionPointer"/>), so the activation is the SAME function
-    /// resolution a function-prototype reference takes — <see cref="CallProgram"/> with GR6b's
-    /// EC-FUNCTION-NOT-FOUND as the locate-miss name — never a second lookup path. The program-pointer twin is
-    /// <see cref="CallPointer"/>.</summary>
+    /// activation a function-prototype reference takes — <see cref="Activate"/> with GR6b's EC-FUNCTION-NOT-FOUND as the
+    /// locate-miss name — never a second lookup path, located as the program-pointer twin <see cref="CallPointer"/> locates
+    /// its program: by the outermost table alone, since the pointer holds an address, not a name the activator's scope
+    /// re-resolves (kb/Work PB6608). <paramref name="callerPath"/> locates nothing, and stays as shipped public surface.</summary>
     public void CallFunctionPointer(FunctionPointer target, string callerPath, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false)
     {
@@ -946,8 +957,8 @@ public sealed class ProgramTable
                 + "NULL, so no function is activated (ISO §2023:8.4.3.2.4 GR6c — EC-FUNCTION-PTR-NULL)",
                 "EC-FUNCTION-PTR-NULL");
         }
-        CallProgram(target.Name!, callerPath, args, returning, notFoundEc: "EC-FUNCTION-NOT-FOUND",
-            siteArgMismatchChecking: siteArgMismatchChecking, asFunction: true);
+        Activate(target.Name!, scopePath: null, args, returning, "EC-FUNCTION-NOT-FOUND", siteArgMismatchChecking,
+            programSpecifiers: null, siteSizeTruncationChecking: false, asFunction: true);
     }
 
     /// <summary>
@@ -1104,13 +1115,13 @@ public sealed class ProgramTable
                 (n, _) => n.IsFunction == wantFunction && ExternalizedNames.Same(n.CallName, target),
                 n => n.Children, ParentOf, n => n.Recursive, n => n.Common) is { } scoped)
             return scoped;
-        if (Outermost(target, wantFunction) is { } outermost) return outermost;     // rule 4 — outermost programs
+        if (Outermost(target, wantFunction) is { } outermost) return outermost;     // arm 4 — outermost programs (§2023:8.4.6.3 SR3)
 
-        // Rule-4 fallthrough: the run unit may be composed of SEPARATELY COMPILED modules ("a run unit contains
+        // Arm-4 fallthrough: the run unit may be composed of SEPARATELY COMPILED modules ("a run unit contains
         // one or more runtime modules", ISO §2023:14.6.1; §2023:14.9.4.4 GR3b — the runtime system "attempts to locate"
         // the called program; the locating mechanics beyond the §2023:8.4.6.3 name scope are implementor-defined).
         // Probe the application directory for a sibling compiled module named after the program, register it through
-        // its one registration member, and retry rule 4 once.
+        // its one registration member, and retry arm 4 once.
         return probe && ProbeSiblingModule(target, wantFunction) ? Outermost(target, wantFunction) : null;
     }
 

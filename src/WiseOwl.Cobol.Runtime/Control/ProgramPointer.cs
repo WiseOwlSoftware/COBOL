@@ -6,9 +6,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// The program-pointer carrier (ISO §2023:13.18.60.4 GR24 / §2023:8.5.2.15; P10 Step 7): "may contain the address of a
 /// program … For a COBOL program, the address is for an outermost program." GR24 leaves alignment, size, and
 /// representation implementor-defined — this implementation's representation is the OUTERMOST program's
-/// externalized identity (its per-run-unit-unique PROGRAM-ID name, §2023:8.4.6.3 rule 4), resolved and activated
-/// through the ONE run-unit <see cref="ProgramTable"/> exactly as a CALL-by-name is (the singular-pattern
-/// rule; never a second lookup path). The default value IS the predefined NULL program address (§2023:8.4.3.10
+/// externalized identity (its per-run-unit-unique PROGRAM-ID name, §2023:8.4.6.3 SR3), resolved and activated
+/// through the ONE run-unit <see cref="ProgramTable"/> by its outermost table (never a second lookup path), and never
+/// re-resolved through the activator's scope as a CALL by name is: the address is the outermost program's (kb/Work PB6608). The default value IS the predefined NULL program address (§2023:8.4.3.10
 /// GR3 — "guaranteed not to represent the address of any program": no program has a null name).
 /// </summary>
 public readonly record struct ProgramPointer(string? Name)
