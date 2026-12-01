@@ -2230,7 +2230,8 @@ figurative and sign-condition sentence builders); the report's text, flattened i
 parsed back.
 *Target types, built:* `CobolErrorStrategy` keeps the overrides, the one report path (`Report`) and the per-fault verdict
 the recovery reads (`ReportedFault`, one record); `RecoveryLedger` (the statements the recovery left, what is due to each);
-`UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (the
+`UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (still in
+`CobolErrorStrategy.cs`: eight stored 1985 code reads name its members at that file, so its file move waits for their re-read; the
 `DiagnosticHint` record ranked by `HintRank`, the ordered `Arms` table whose runner applies the structural-hint rule once,
 the sentence builders, `BuildMessage`); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
 others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParserCoreBase.NotifyParseError`), and
@@ -2239,7 +2240,8 @@ others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParse
 `NoteLeft`/`TakesTheTerminatorAhead`/`EndsAStatementTheRecoveryLeft`; `ResimulationWalk.To`/`After`/`AdmittedAt`;
 `IParseErrorSink.ParseError`. `ErrorStrategyDecompositionDriftTests` pins them: the strategy nests no concern but its
 verdict, every arm is one row of the table, no arm asks the structural rule itself, and every rank is a `HintRank`.
-*Steps:* PB6453, PB6455, PB6456, PB6457, PB6461 (one wave).
+*Steps:* PB6453, PB6455, PB6456, PB6457, PB6461 (one wave); the file move of `ParseErrorDiagnoses` (and `UnownedScopeTerminator`
+with it), blocked by the 1985 re-read of its eight stored reads, is the wave report's lead (the PB6502/PB6510 case).
 
 **The other 44**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
 carries its order and blockers):

@@ -50,7 +50,7 @@ internal sealed class RecoveryLedger
     {
         // Only a terminator no open statement owns (hint 13's test): one an open statement takes is that statement's, and
         // a fault reported at it (the empty block it ends, COBOL2072) is that statement's own.
-        if (_left.Count == 0 || ParserGrammarFacts.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not { } terminator)
+        if (_left.Count == 0 || ParseErrorDiagnoses.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not { } terminator)
             return false;
         if (!TakenByALeftStatement(recognizer, at.Token, left => terminator.Statements.Contains(recognizer.RuleNames[left.Rule]), consume: true, out _))
             return false;

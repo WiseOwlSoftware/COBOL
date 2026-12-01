@@ -24,11 +24,14 @@ one once-per-cause set.
 `ResidueProbe`, and the `MaxResimulatedTokens` bound), `OffendingPosition`, `UnitTailDiscard`, `RecoveryLedger` (the
 statements the recovery left, its suppressed terminator; the strategy consumes the terminator it says is due), and the
 shared `StatementNames` and `ParseTreeTail`. `CobolKeywordTokens.IsReservedWord` and
-`ParserGrammarFacts.UnownedScopeTerminator` take the two helpers other files reached into the strategy for. The four
-per-fault facts are one record, `ReportedFault`. The strategy is 1,900 lines of overrides and the report path.
+`ParseErrorDiagnoses.UnownedScopeTerminator` take the two helpers other files reached into the strategy for. The four
+per-fault facts are one record, `ReportedFault`. The strategy class is about 1,000 lines of overrides and the report path.
 DESIGN-architecture-review §8.3 gains entry (11).
 
-**PB6456.** `ParseErrorDiagnoses` holds the catalogue: 24 arm methods of `(Fault, List<DiagnosticHint>)` in the ordered
+**PB6456.** `ParseErrorDiagnoses` holds the catalogue, declared in `CobolErrorStrategy.cs` beside the strategy: eight
+stored 1985 code reads name `GuessCobolIntent`, `ClosedFormatResidue`, `FigurativeSpellingMessage` and
+`UnownedScopeTerminator` at that file, and `code_read_landing.py` refuses a branch that moves them without their re-read,
+which an implementer cannot run (PB6510). Its file move is a lead. The catalogue: 24 arm methods of `(Fault, List<DiagnosticHint>)` in the ordered
 `Arms` table, each row saying whether the arm yields to a structural hint; `GuessCobolIntent` reads the fault once and
 applies that rule once. `HintRank` replaces the integer priority with the six values the arms used. The note's
 "one descriptor, one arm" drift test is not true of the design (COBOL2269, COBOL2072 and COBOL5506 each have several arms);

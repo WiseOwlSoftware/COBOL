@@ -606,16 +606,4 @@ internal static class ParserGrammarFacts
         set.SetReadonly(true);
         return set;
     }
-
-    /// <summary>The explicit scope terminator (ISO §2023:14.5.3.2) a token TYPE is when no open statement owns it: keyed on
-    /// the type and on the statement rules the ATN says can match it (kb/Work PB2770), never on the word's spelling, so
-    /// END-SEARCH closes both SEARCH rules and a word that closes no statement (END-OF-PAGE, a user word spelled END-…)
-    /// is no terminator at all. Null where the type is no terminator, an open rule (<paramref name="openRules"/>, the
-    /// position's <see cref="OffendingPosition.OpenRules"/>) owns it, or the open rules are unknown. The one question
-    /// hint 13 (COBOL0306) and the §2023:8.9 decision (<c>CobolErrorStrategy.ReservedWordUse</c>, kb/Work PB4132) ask.</summary>
-    public static ScopeTerminatorInfo? UnownedScopeTerminator(int tokenType, string[]? openRules)
-        => ScopeTerminator(tokenType) is { } terminator && openRules is not null
-           && !openRules.Any(terminator.Statements.Contains)
-            ? terminator
-            : null;
 }
