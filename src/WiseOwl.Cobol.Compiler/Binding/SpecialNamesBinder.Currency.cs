@@ -170,8 +170,7 @@ public sealed partial class SpecialNamesBinder
             // (kb/Work PB4573).
             if (cur.PIC_STRING()?.GetText() is { } sym && !_host.CobolWords.Is(sym, "SYMBOL"))
                 Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, _host.CobolWords.RemovedBy("SYMBOL") is { } withdrawn
-                    ? $"CURRENCY SIGN: PICTURE {sym}: {withdrawn.Withdrew("SYMBOL")}; "
-                      + withdrawn.WithdrawnSyntax("the WITH PICTURE SYMBOL phrase", "SYMBOL")
+                    ? $"CURRENCY SIGN: PICTURE {sym}: " + WithdrawnWordNote.OfSyntax(withdrawn, "the WITH PICTURE SYMBOL phrase", "SYMBOL")
                     : $"CURRENCY SIGN: expected 'WITH PICTURE SYMBOL', found 'PICTURE {sym}' (ISO §2023:12.3.7)");
             // The currency string and its class (SR28's input), or null when literal-7 was refused.
             CurrencyDefinition? stringDefinition = operand7 is { } literal7 && CurrencyStringAdmitted(literal7)
