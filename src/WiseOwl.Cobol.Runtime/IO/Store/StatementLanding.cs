@@ -75,7 +75,7 @@ internal static class StatementLanding
     /// <summary>⛔ THE ONE FLUSH OF A STATEMENT'S EDITED TREES (kb/Work PB6611): each of <paramref name="trees"/> flushed into
     /// <paramref name="statement"/> in order and its meta root set (<see cref="PageStatement.SetRoot"/>); after the first refused
     /// flush every later tree's pending edit is discarded, and that refusal is the answer. <see cref="Complete"/>, a COMMIT's
-    /// retirement or reversal (<c>PagedFile.Retire</c>) and a ROLLBACK (<c>KeyedStore.RollBack</c>) flush through it.</summary>
+    /// retirement or reversal (<c>StorePromotion.Retire</c>) and a ROLLBACK (<c>KeyedStore.RollBack</c>) flush through it.</summary>
     public static StoreStatus Flush(IReadOnlyList<TreeChange> trees, PageStatement statement)
     {
         var flushed = StoreStatus.Ok;
