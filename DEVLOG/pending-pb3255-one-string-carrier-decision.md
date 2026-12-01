@@ -35,3 +35,14 @@ item has a form and that the form holds characters exactly when the item is stri
 bound item of each carrier kind. Adding a `Boolean => "ulong"` arm to `ClrType` alone made 26 rows red.
 
 **Behavior-neutral**, by the §4 oracle (see the report). No inventory row; codes COBOL8662-8664 returned unused.
+
+**The train's red, fixed (wave 20262251 A).** Train 20261201T143152Z's gate went RED on one Unit case,
+`AnalyzedProfileMembersDriftTests.EveryPicInfoMember_IsInTheProfileList_OrDeclaredNotEssential`: "PicInfo member(s)
+IsStringCarrier are in neither StrongTypeModel.ProfileMember nor this test's NotEssential list". The new public property was
+never classified on the one profile-member list (kb/Work PB6369). It is now a `ProfileMember` with `(ProfileCompare.Not,
+ProfileKeySlot.None)`. It is a function of `Category`, so comparing it would be a second, hand-kept compare. A key slot would
+change every type-identity key a compiled program already carries (§2023:14.8.2.2 compares keys across compilations). Before
+the fix, the predecessor's targeted filter had not matched the Architecture sweep. The re-run filter names it:
+`Passed! - Failed: 0, Passed: 1450` (AnalyzedProfile|StrongType|TypeIdentity|StringCarrier|StorageForm|Listing|BackendContract|HostSurface|SameEssential),
+and `Passed: 121` (DescriptionCopyCompleteness|Architecture|PicInfo|DataItem). The branch also carries the PB6325 train
+(worktree-wf_769de4ce-022-3, merged unchanged).
