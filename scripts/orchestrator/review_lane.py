@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """review_lane.py — THE LOOP'S REVIEW LANE: every branch the survey lists WAITING FOR REVIEW gets ONE read-only
-`cobol-reviewer` in its own headless session, and every CONFLICT stop gets ONE `cobol-finisher`, the moment each is
-ready and while whatever unit runs keeps running (kb/Work PB3608; DESIGN-orchestrator-loop.md section 4.9.1). The
+`cobol-reviewer` in its own headless session, and every CONFLICT stop and review FINDINGS verdict gets ONE `cobol-finisher`, the moment each
+is ready and while whatever unit runs keeps running (kb/Work PB3608; DESIGN-orchestrator-loop.md section 4.9.1). The
 sibling of land_lane.py (the landing lane) and built the same way: deterministic, state on disk, a detached runner per
 agent. The lane DISPATCHES agents; it decides nothing a script cannot.
 
@@ -57,6 +57,16 @@ ROUNDS (the review skill's branch form): round 1 reviews the whole branch (origi
 committed on a branch the lane reviewed) reviews the diff since the head the previous round reviewed. The blocking
 severities are `critical,high,medium` for rounds 1..REVIEW_FIX_ROUNDS and `critical,high` after (review_findings.
 BLOCKING_DEFAULT / BLOCKING_AT_CAP: a finding that cannot be answered any more becomes a lead).
+
+THE FINDINGS FINISHER (kb/Work PB6578, the owner 2026-11-30: "we should not require 1-2 hours for each review and merge to
+main"): a branch whose review FINDINGS stamp covers its tip is a DECISION row the survey gives a `findings_file`
+(prune_worktrees.lane_findings_file: a worktree, a report, and a last verdict a finisher can still answer,
+review_findings.finisher_due: blocking findings, not the capped round). The lane starts ONE `cobol-finisher` for it per
+head (`plan_findings`), before the reviews and after the conflict finishers, with the findings file and round in its
+prompt; one that ends with the head unchanged is tried once more, then a HOLD (the operator told once). The finisher's
+commits make the branch WAITING FOR REVIEW and the lane reviews that tip at once (no report grace: its own finisher wrote
+the report), the next round, until CLEAN or the capped round, which stays the planner's: it plans a finisher for a FINDINGS
+branch only when the lane does not answer it (plan_wave `lane_findings`, the same function), so the two never both dispatch.
 
 THE CONFLICT FINISHER (kb/Work PB3640, PB3670 item 4): an exit-4 landing attempt, or a pull request the queue BOUNCED as
 DIRTY, or a QUEUED one whose head conflicts with an entry ahead of it (the survey's FORESEEN CONFLICT, kb/Work PB3723), gets
@@ -118,9 +128,9 @@ PROMPTS = "prompts"
 HOLDS = "holds"
 TICK_LOCK = "tick.lock"
 LAST_TICK = "last-tick.json"
-REVIEW, CONFLICT = "review", "conflict"
+REVIEW, CONFLICT, FINDINGS = "review", "conflict", "findings"
 #: The agent each kind runs: `.claude/agents/<role>.md` (its model, effort, hooks and turn cap are the role's own).
-ROLE = {REVIEW: "cobol-reviewer", CONFLICT: "cobol-finisher"}
+ROLE = {REVIEW: "cobol-reviewer", CONFLICT: "cobol-finisher", FINDINGS: "cobol-finisher"}
 #: The loop-session mark (coord.LOOP_UNIT_ENV) every session the lane starts carries, as orchestrate.ps1 marks a unit's: a
 #: lane agent is the loop's, so it answers no inbox (mailbox.lane), inbox_guard never holds its turn end for a watcher, and
 #: session_start names it no attended lane's skills. Unmarked, it read as the attended operator, armed the operator's
@@ -133,11 +143,12 @@ MAX_AGENTS = 3
 #: has run this long is STALLED, and so a foreign `start` that old is a dead reviewer's, not a running one's.
 REVIEWER_CEILING_MIN = 90
 FINISHER_CEILING_MIN = 240
-CEILING_MIN = {REVIEW: REVIEWER_CEILING_MIN, CONFLICT: FINISHER_CEILING_MIN}
+CEILING_MIN = {REVIEW: REVIEWER_CEILING_MIN, CONFLICT: FINISHER_CEILING_MIN, FINDINGS: FINISHER_CEILING_MIN}
 #: A report this young may belong to a rolling wave whose reviewer has not started (module doc, THE LEASE): the lane waits.
 REPORT_GRACE_MIN = 5
-#: Reviews that may END WITH NO VERDICT at one head before the lane stops trying (a HOLD). A review the loop's own stop
-#: ended (STOPPED) is not one: it was cut off from outside, and the next tick starts the round again.
+#: Reviews that may END WITH NO VERDICT at one head before the lane stops trying (a HOLD), and review finishers that may
+#: END WITH THE HEAD UNCHANGED at one head. A run the loop's own stop ended (STOPPED) is not one: it was cut off from
+#: outside, and the next tick starts it again.
 ATTEMPT_LIMIT = 2
 #: Review finisher rounds the rolling wave allows (review_fix_rounds): rounds above it block on BLOCKING_AT_CAP.
 REVIEW_FIX_ROUNDS = 2
@@ -223,6 +234,7 @@ class Plan:
     prev_head: str | None = None
     hold: bool = False   # not a wait: only the enqueue unit or the operator resolves it
     stamp: pathlib.Path | None = None   # a findings file holds the verdict at the head, the report lacks its stamp
+    findings: str | None = None   # a findings finisher's: the file whose FINDINGS verdict it answers
 
 
 def blocking_for(rnd: int) -> str:
@@ -264,6 +276,8 @@ def plan_review(row: dict[str, Any], cdir: pathlib.Path, rs: list[dict[str, Any]
     ours = mine(rs, branch, REVIEW)
     if any(not finished(r) and same_commit(r["head"], tip) for r in ours):
         return Plan(False, "its reviewer is running")
+    if any(not finished(r) and r["branch"] == branch and r["kind"] != REVIEW for r in rs):
+        return Plan(False, "its finisher is running: its commits are reviewed when it returns")
     own = findings_path(cdir, branch)
     other = standing(row, cdir, now, own)
     if other:
@@ -282,7 +296,9 @@ def plan_review(row: dict[str, Any], cdir: pathlib.Path, rs: list[dict[str, Any]
         age = now.timestamp() / 60 - os.stat(row["report"]).st_mtime / 60
     except OSError:
         age = None
-    if age is not None and age < REPORT_GRACE_MIN:
+    # A tip the lane's own finisher ended at (a conflict's, or a findings') has no wave reviewer coming: it is reviewed now.
+    own_tip = any(finished(r) and r["kind"] != REVIEW and same_commit(r.get("end_head"), tip) for r in rs if r["branch"] == branch)
+    if age is not None and age < REPORT_GRACE_MIN and not own_tip:
         return Plan(False, f"its report was written {max(age, 0):.0f} min ago: a rolling wave's reviewer may be about to start "
                            f"(the lane waits {REPORT_GRACE_MIN} min)")
     # A reviewer ended by a loop stop (STOPPED) failed at nothing: the stop restarts the round, however often it came (R1-3).
@@ -342,6 +358,26 @@ def plan_conflict(row: dict[str, Any], rs: list[dict[str, Any]]) -> Plan:
         return Plan(False, f"its conflict finisher ({started[-1]['id']}) "
                            f"{'is running' if not finished(started[-1]) else 'already ran at this head'}")
     return Plan(True, "a conflict finisher")
+
+
+def plan_findings(row: dict[str, Any], rs: list[dict[str, Any]]) -> Plan:
+    """What the lane does about a branch whose review FINDINGS stamp covers its tip (the survey's `findings_file`, kb/Work
+    PB6578): ONE finisher per head at once, a second where the first ended with the head unchanged, then a HOLD. The
+    verdict must be one a finisher can still answer (`review_findings.finisher_due`: FINDINGS with blocking findings, not
+    the round after the last finisher): the capped round is the next wave's finisher's, as before."""
+    file, branch, tip = row["findings_file"], row["name"], row["tip"]
+    v = review_findings.last_verdict(pathlib.Path(file))
+    if not review_findings.finisher_due(v):
+        return Plan(False, f"{file} holds no verdict a review finisher answers ({(v or {}).get('verdict') or 'none'}"
+                           f"{', capped' if v and v.get('capped') else ''}): the planner's")
+    # a loop stop that cut a finisher off is no failure (R1-3): started again, like a reviewer
+    here = [r for r in mine(rs, branch, FINDINGS) if same_commit(r["head"], tip) and r.get("outcome") != "STOPPED"]
+    if any(not finished(r) for r in here):
+        return Plan(False, "its findings finisher is running")
+    if len(here) >= ATTEMPT_LIMIT:
+        return Plan(False, f"{len(here)} findings finishers ended at {tip[:12]} with the head unchanged "
+                           f"({here[-1].get('outcome') or 'exit ' + str(here[-1].get('rc'))})", hold=True)
+    return Plan(True, f"{v['blocking']} blocking finding(s) of round {v['round']}", v["round"], findings=file)
 
 
 # ── the prompts ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -409,6 +445,20 @@ def finisher_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, s
             "This is a headless session with no StructuredOutput tool: your LAST message is the line `FINISHER RESULT: "
             "<DONE|SPLIT|BLOCKED|GATE-PENDING> <head> <gate verdict line>`, the same details in your report. "
             "THE CONFLICT BRIEF (`land_lane.py conflict-brief`, verbatim):\n\n" + brief)
+
+
+def findings_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path) -> str:
+    return (AUTH + f"You are the REVIEW-FINDINGS FINISHER for branch {r['branch']} (kb/Work PB3027, PB6578). Your brief is "
+            f"{repo / '.claude' / 'skills' / 'workstream' / 'templates' / 'finisher-brief.md'}: read it WHOLE and follow it, "
+            f"the REVIEW FINDINGS stop first. Branch {r['branch']}; worktree {r['worktree']}; its report {r['report']}; head "
+            f"{r['head']}; its branch review round {r['round']} found blocking findings, recorded in {r['findings']} "
+            f"(`python scripts/orchestrator/review_findings.py show {r['findings']} --round {r['round']}`). {stop_line(cdir)}"
+            "checkpoint-commit, write STATUS.md NEXT and your report, and stop with SPLIT. " + scratch_line(r)
+            + "Answer EVERY blocking finding of that round by its id in your report's `## Review findings` section: fix it at its "
+              "root (a regression test or golden with it) or answer `no_change_needed` with the reason, one line each. This lane "
+              "reviews your new tip again (the diff since this head) when you return DONE. "
+              "This is a headless session with no StructuredOutput tool: your LAST message is the line `FINISHER RESULT: "
+              "<DONE|SPLIT|BLOCKED|GATE-PENDING> <head> <gate verdict line>`, the same details in your report.")
 
 
 def claude_argv(claude: list[str], kind: str, mode: str) -> list[str]:
@@ -492,7 +542,7 @@ def launch(cdir: pathlib.Path, repo: pathlib.Path, kind: str, row: dict[str, Any
     log = cdir / "logs" / f"review-lane-{rid}.log"
     rec = {"id": rid, "kind": kind, "branch": row["name"], "head": row["tip"], "worktree": row["worktree"],
            "report": row.get("report"), "round": plan.round, "prev_head": plan.prev_head, "restart": "again" in plan.why,
-           "findings": str(findings_path(cdir, row["name"])), "scratch": str(scratch_path(cdir, kind, row["name"])),
+           "findings": plan.findings or str(findings_path(cdir, row["name"])), "scratch": str(scratch_path(cdir, kind, row["name"])),
            "label": f"lane-{kind}-{land_lane.slug(row['name'])}-r{plan.round}-{n}",
            "why": plan.why, "argv": argv, "cwd": str(repo), "log": str(log), "prompt": str(lane_dir(cdir) / PROMPTS / f"{rid}.md"),
            "ceiling_min": CEILING_MIN[kind], "started": now.isoformat(timespec="seconds"), "pid": None, "collected": False}
@@ -563,6 +613,16 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                 plan = plan_conflict(row, rs)
                 if plan.launch:
                     cands.append((CONFLICT, row, plan, cause))
+        for row in rows:   # the findings finishers after the conflict ones, before the reviews: a branch past its gate and review
+            if not row.get("findings_file") or not row.get("worktree") or not row.get("report"):
+                continue
+            plan = plan_findings(row, rs)
+            if plan.hold:
+                hold(cdir, row, plan.why, say)
+            elif plan.launch:
+                cands.append((FINDINGS, row, plan, ""))
+            else:
+                say(f"review lane: {row['name']}: {plan.why}")
         for row in rows:
             if row.get("state") != "WAITING FOR REVIEW" or not row.get("worktree") or not row.get("report"):
                 continue
@@ -599,7 +659,8 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             argv = (argv_for or (lambda k: claude_argv(list(claude), k, mode)))(kind)
             try:
                 rec = launch(cdir, repo, kind, row, plan,
-                             lambda r: review_prompt(r, cdir, repo) if kind == REVIEW else finisher_prompt(r, cdir, repo, cause, brief),
+                             lambda r: {REVIEW: lambda: review_prompt(r, cdir, repo), FINDINGS: lambda: findings_prompt(r, cdir, repo),
+                                        CONFLICT: lambda: finisher_prompt(r, cdir, repo, cause, brief)}[kind](),
                              argv, start)
             except OSError as exc:
                 failed += 1
@@ -678,7 +739,7 @@ def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str]:
     surveyed = land_lane.view(cdir)
     fresh = surveyed.survey_age_min(now)
     if (age is None or age > LANE_STALE_MIN) and fresh is not None and fresh <= land_lane.SURVEY_MAX_AGE_MIN:
-        waiting = [r["name"] for r in surveyed.rows if r.get("state") == "WAITING FOR REVIEW"
+        waiting = [r["name"] for r in surveyed.rows if r.get("state") == "WAITING FOR REVIEW" or r.get("findings_file")
                    or (r.get("state") == "BOUNCED" and r.get("conflicts"))]
         if waiting:
             out.append(f"the review lane is not ticking and branches wait for it: {', '.join(waiting)}")
@@ -1047,6 +1108,85 @@ def self_test() -> int:
         expect("status counts the running reviewer and names the branch",
                "1 running" in status_lines(c11)[0] and any("W1" in ln and "RUNNING" in ln for ln in status_lines(c11)), "\n".join(status_lines(c11)))
         expect("status says a lane that is not ticking", "never ticked" in status_lines(fresh())[0])
+
+        # 8b. THE FINDINGS FINISHER (kb/Work PB6578): a branch whose review FINDINGS stamp covers its tip gets ONE finisher the
+        # moment the verdict is judged; its new tip is reviewed again; the capped round and a failing finisher are not retried for ever.
+        def findings_case(round_: int, severity: str = "high", blocking: str | None = None) -> tuple[pathlib.Path, pathlib.Path]:
+            c = fresh()
+            fp = c / "scratch" / "review-w9-b.jsonl"   # a rolling wave's file: the verdict is not the lane's own
+            for k in range(1, round_ + 1):
+                review_findings.start(fp, k, "F1", f"a{k}a{k}a{k}a", "w9b-review")
+                review_findings.finding(fp, k, json.dumps({"file": "x.py", "line": 3, "category": "c", "severity": severity,
+                                                           "summary": "s", "failure_scenario": "f"}))
+                review_findings.verdict(fp, k, tuple((blocking or (",".join(review_findings.BLOCKING_DEFAULT) if k <= REVIEW_FIX_ROUNDS
+                                                                    else ",".join(review_findings.BLOCKING_AT_CAP))).split(",")))
+            return c, fp
+
+        c14, fp14 = findings_case(1)
+        f14 = Fake(c14, [row("F1", "DECISION", f"a1a1a1a", findings_file=str(fp14))])
+        expect("a FINDINGS branch starts ONE cobol-finisher at once (the planner is not waited for)", f14.tick() == [(FINDINGS, "F1")], str(f14.said))
+        r14 = runs_of(c14, "F1", FINDINGS)[0]
+        p14 = prompt_of(r14)
+        expect("it runs the finisher's own definition, and its prompt names the findings file, round, report, worktree, head, "
+               "its own scratch directory, both stop files and the result line",
+               r14["argv"][:4] == ["claude", "-p", "--agent", "cobol-finisher"] and r14["findings"] == str(fp14) and r14["round"] == 1
+               and all(s in p14 for s in (str(fp14), "round 1", r14["report"], r14["worktree"], r14["head"], "REVIEW FINDINGS",
+                                          f"YOUR SCRATCH DIRECTORY is {r14['scratch']}", "STOP-loop", "FINISHER RESULT", "## Review findings"))
+               and pathlib.Path(r14["scratch"]).name == "findings-F1", p14[:400])
+        expect("a second tick while it runs starts no second finisher and no reviewer", f14.tick() == [], str(f14.said))
+        # the finisher's commits: the branch reads WAITING FOR REVIEW at the new head, and the lane reviews it NOW (no 5 min grace)
+        end(c14, r14, 0, end_head="b2b2b2b")
+        f14.live.clear()
+        f14.rows[0].update(state="WAITING FOR REVIEW", tip="b2b2b2b", findings_file=None)
+        os.utime(f14.rows[0]["report"], None) if os.path.exists(f14.rows[0]["report"]) else pathlib.Path(f14.rows[0]["report"]).write_text("", encoding="utf-8")
+        survey(c14, f14.rows)
+        expect("the finisher's new head is reviewed again at once, round 1 of the lane's own file (its report is minutes old)",
+               f14.tick() == [(REVIEW, "F1")], str(f14.said))
+        # while a finisher runs, a reviewer is not started over its WIP commits
+        c14b, fp14b = findings_case(1)
+        f14b = Fake(c14b, [row("F2", "DECISION", "a1a1a1a", findings_file=str(fp14b))])
+        f14b.tick()
+        f14b.rows[0].update(state="WAITING FOR REVIEW", tip="c3c3c3c", findings_file=None)
+        survey(c14b, f14b.rows)
+        os.utime(f14b.rows[0]["report"], (0, 0)) if os.path.exists(f14b.rows[0]["report"]) else None
+        expect("no reviewer starts while the branch's finisher is still running", f14b.tick() == [] and any("finisher is running" in s for s in f14b.said), str(f14b.said))
+        # the cap: the round after the last finisher belongs to the planner; a CLEAN or non-blocking verdict has no finisher
+        c15, fp15 = findings_case(REVIEW_FIX_ROUNDS + 1)
+        f15 = Fake(c15, [row("F3", "DECISION", f"a{REVIEW_FIX_ROUNDS + 1}a{REVIEW_FIX_ROUNDS + 1}a{REVIEW_FIX_ROUNDS + 1}a", findings_file=str(fp15))])
+        expect("the capped round starts no lane finisher (the planner's, as before)", f15.tick() == [] and not holds(c15), str(f15.said))
+        expect("review_findings.finisher_due: uncapped FINDINGS yes, capped no, CLEAN no, none no",
+               review_findings.finisher_due(review_findings.last_verdict(fp14)) and not review_findings.finisher_due(review_findings.last_verdict(fp15))
+               and not review_findings.finisher_due(None))
+        # a finisher that ends with the head unchanged is retried once, then HELD (the operator told), never a silent wait
+        c16, fp16 = findings_case(1)
+        f16 = Fake(c16, [row("F4", "DECISION", "a1a1a1a", findings_file=str(fp16))])
+        for i in range(ATTEMPT_LIMIT):
+            expect(f"findings finisher attempt {i + 1} starts", f16.tick() == [(FINDINGS, "F4")], str(f16.said))
+            end(c16, runs_of(c16, "F4", FINDINGS)[-1], 1)
+            f16.live.clear()
+        expect("after ATTEMPT_LIMIT findings finishers that moved nothing the lane HOLDS, starts none, and asks for the unit",
+               f16.tick() == [] and any(h["branch"] == "F4" for h in holds(c16)) and any(w.startswith("review lane holds: F4") for w in agent_work(c16, t0)),
+               f"{f16.said} {agent_work(c16, t0)}")
+        # a loop stop that cut a finisher off failed at nothing
+        c17, fp17 = findings_case(1)
+        f17 = Fake(c17, [row("F5", "DECISION", "a1a1a1a", findings_file=str(fp17))])
+        for i in range(ATTEMPT_LIMIT + 1):
+            expect(f"findings finisher {i + 1} after {i} loop stops starts again", f17.tick() == [(FINDINGS, "F5")] and not holds(c17), str(f17.said))
+            end(c17, runs_of(c17, "F5", FINDINGS)[-1], 1, outcome="STOPPED")
+            f17.live.clear()
+        # a branch with no findings_file (the survey's lane_findings_file said no: carried, no worktree, capped) is not the lane's
+        c18 = fresh()
+        f18 = Fake(c18, [row("F6", "DECISION", "a1a1a1a", findings_file=None), row("F7", "DECISION", "b1b1b1b", findings_file=str(fp14), worktree=None)])
+        expect("a DECISION row the survey names no findings file for, or one with no worktree, starts nothing", f18.tick() == [], str(f18.said))
+        # conflict finishers go before findings finishers, which go before reviews (the cap's slots)
+        c19, fp19 = findings_case(1)
+        f19 = Fake(c19, [row("G1", "WAITING FOR REVIEW", "1a1a1a1"), row("F8", "DECISION", "a1a1a1a", findings_file=str(fp19)),
+                         row("G2", "BOUNCED", "2a2a2a2", conflicts=True)], max_agents=2)
+        expect("a conflict finisher, then a findings finisher, then reviews: two slots go to the first two kinds",
+               f19.tick() == [(CONFLICT, "G2"), (FINDINGS, "F8")], str(f19.said))
+        expect("agent_work names a FINDINGS branch while the lane is not ticking",
+               any("F9" in w for w in agent_work(
+                   (lambda c: (survey(c, [row("F9", "DECISION", "a1a1a1a", findings_file=str(fp14))]), c)[1])(fresh()), t0)))
 
         # 9. THE RUNNER: rc and the verdict recorded; the CEILING and a loop stop each end a hung agent.
         c12 = fresh()
