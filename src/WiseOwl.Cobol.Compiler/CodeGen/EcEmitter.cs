@@ -71,7 +71,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
 
     /// <summary>Emit the processing of an exception condition an emitted raise site has just set to exist: the
     /// §2023:14.9.49 / §2023:14.9.28 selection (<see cref="EcDispatchExpr"/>), the RESUME landing, and — for a FATAL
-    /// condition — the default ISO §2023:14.6.13.1.3 5) and 7) prescribe: "If execution of the declarative completes
+    /// condition — the default ISO §2023:14.6.13.1.3 GR5 and 7) prescribe: "If execution of the declarative completes
     /// normally the execution of the run unit is terminated abnormally", and with no handler at all "If checking
     /// for the exception condition is enabled, execution of the run unit is terminated abnormally as specified in
     /// 14.6.12". Only RESUME (NOTE 2 — <c>ResumeNext</c>, or a <c>IsTransfer</c> result the landing already took) lets
@@ -104,9 +104,9 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // §2023:14.6.13.1.3 GR6 sits between 5) (a declarative ran: Normal terminates below) and 7): with NO handler (NoHandler) and
         // the element under >>PROPAGATE ON, the condition propagates as if GOBACK RAISING LAST EXCEPTION.
         if (PropagationReturn(ecNameExpr) is { } propagate)
-            w.Line($"if ({r} == {RuntimeApi.Access.DispatchResultNoHandler}{when}) {propagate}   // no handler: automatic propagation (§2023:14.6.13.1.3 6); §2023:7.3.21.4 GR2)");
+            w.Line($"if ({r} == {RuntimeApi.Access.DispatchResultNoHandler}{when}) {propagate}   // no handler: automatic propagation (§2023:14.6.13.1.3 GR6; §2023:7.3.21.4 GR2)");
         w.Line($"if ({r} != {RuntimeApi.Access.DispatchResultResumeNext}{when}) {terminate}"
-            + "   // fatal, not resumed → abnormal run-unit termination (§2023:14.6.13.1.3 5)/7))");
+            + "   // fatal, not resumed → abnormal run-unit termination (§2023:14.6.13.1.3 GR5/7))");
         return r;
     }
 
@@ -644,7 +644,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 // continues after it (VerbDisposes; kb/Work PB1036), so on that guard the fatal default applies only
                 // to an unmarked condition.
                 EmitSelection(ecExpr, $"{{ __af{id}.Dispatched = true; throw; }}",
-                    fatalWhen: VerbDisposes(ec.Inner) ? $"!__af{id}.RaisedBySortMerge" : null);
+                    fatalWhen: VerbDisposes(ec.Inner, ctx.Data.DialectLevel) ? $"!__af{id}.RaisedBySortMerge" : null);
             }
         }
         return false;   // conservative: the catch can resume past an inner transfer
@@ -659,8 +659,20 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// decides, because the rule keys on the statement that EXECUTED: <c>CobolSort</c> sets it on whatever its
     /// statement entries raise (an EC-SORT-MERGE-* condition, an EC-LOCALE-* one from a locale-collated key), while a
     /// condition from a statement of an input or output procedure — or the same EC-SORT-MERGE names raised by a
-    /// RELEASE or RETURN — arrives unmarked and keeps 5)/7).</summary>
-    internal static bool VerbDisposes(BoundStatement inner) => inner is BoundSort or BoundMerge;
+    /// RELEASE or RETURN — arrives unmarked and keeps 5)/7).
+    /// <para>⛔ ONLY FROM 2023 (kb/Work PB5612; VCR row 7.133, <see cref="DialectBehavior.SortMergeStatementDisposesItsFatalConditions"/>):
+    /// §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no such item — a fatal exception condition runs the applicable declarative
+    /// and "If execution of the declarative completes normally the execution of the run unit is terminated abnormally", so at
+    /// <c>--std 2002</c> and <c>2014</c> the SORT/MERGE guard keeps the general fatal disposition like every other statement's.
+    /// <see cref="SortEmitter"/>'s implicit-transfer hooks ask this one predicate too
+    /// (<see cref="SortMergeDisposesFatalConditions"/>).</para></summary>
+    internal static bool VerbDisposes(BoundStatement inner, int dialectLevel) =>
+        inner is BoundSort or BoundMerge && SortMergeDisposesFatalConditions(dialectLevel);
+
+    /// <summary>Does the edition compiled for hand a SORT/MERGE's own fatal conditions (its raises and the fatal status of
+    /// an implicit transfer) to the verb's rules — §2023:14.6.13.1.3 GR2 — rather than to the general fatal procedure?</summary>
+    internal static bool SortMergeDisposesFatalConditions(int dialectLevel) =>
+        DialectBehaviors.IsActive(DialectBehavior.SortMergeStatementDisposesItsFatalConditions, dialectLevel);
 
     // ── RAISE (§2023:14.9.29) ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -997,7 +1009,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             // applies here exactly as at EmitSelection: no procedure qualified (NoHandler) under >>PROPAGATE ON (kb/Work PB1119).
             if (PropagationReturn("__ec!") is { } propagate)
                 w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en && !__verbRule && {IoStatusClass.Fatal("__st")}) {propagate}"
-                    + "   // automatic propagation (§2023:14.6.13.1.3 6))");
+                    + "   // automatic propagation (§2023:14.6.13.1.3 GR6)");
             // ⛔ §2023:14.6.13.1.3 GR2 PRECEDES 5) and 7): "If the executed statement is a MERGE or SORT statement, then
             // the rules for those statements apply." A SORT/MERGE implicit transfer passes __verbRule, and the fatal
             // disposition is then the verb's own (SortEmitter.EmitTransferDisposition — terminate the statement,
