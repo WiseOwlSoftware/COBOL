@@ -308,7 +308,7 @@ public sealed class SymbolTable
         if (answer.Symbol is null) return null;
         // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in
         // (kb/Work PB3153); a probe uses nothing, and records no occurrence (below).
-        if (wanted.Use is { } use && report) _data.RecordConfigurationNameUse(written, key.Word, use);
+        if (wanted.Use is { } use && report) _data.Words.RecordConfigurationNameUse(written, key.Word, use);
         Entries.Record(ElementEntries.OneEntry(answer.Symbol, answer.Id), written, report);
         return new IdentifiedName<T>(wanted.Class, answer.Symbol, answer.Id);
     }

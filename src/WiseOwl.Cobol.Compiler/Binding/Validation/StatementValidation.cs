@@ -1470,7 +1470,7 @@ internal sealed class StatementValidation(DataBinder data)
             switch (e)
             {
                 case BoundNumRef { Place.Item.Pic: { } p } when InComposite(p):
-                    var (d, s) = data.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
+                    var (d, s) = ValueLiteralScreen.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
                     Shape(d, s);
                     break;
                 // §2023:14.7.7 rule 2a/2b: a FLOATING-POINT literal is excluded from the composite — counting the
@@ -1481,10 +1481,12 @@ internal sealed class StatementValidation(DataBinder data)
                 // by the digits of its significand (kb/Work PB5642).
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014
                                               || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(lit.Text):
-                    string t = lit.Text.TrimStart('+', '-');
-                    if (t.IndexOfAny(['E', 'e']) is >= 0 and var exponentAt) t = t[..exponentAt];
-                    int dot = t.IndexOf('.');
-                    Shape(t.Count(char.IsAsciiDigit), dot < 0 ? 0 : t.Length - dot - 1);
+                    // The significand's written digits and scale, from the one numeric-literal split (kb/Work PB6459).
+                    // A bound numeric literal's text is canonical (ExpressionBinder.CheckLiteral, the folds' FormatFunctionText),
+                    // so one that does not split is a binder defect, reported here rather than left out of the composite.
+                    if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts))
+                        throw new InvalidOperationException($"bound numeric literal '{lit.Text}' is not a canonical numeric literal");
+                    Shape(parts.Digits.Length, parts.Scale);
                     break;
             }
         }
@@ -1493,7 +1495,7 @@ internal sealed class StatementValidation(DataBinder data)
         foreach (var r in receivers)
             if (r.Place.Item.Pic is { } rp && InComposite(rp))
             {
-                var (rd, rs) = data.StoredShapeOf(rp);
+                var (rd, rs) = ValueLiteralScreen.StoredShapeOf(rp);
                 Shape(rd, rs);
             }
 

@@ -174,7 +174,7 @@ public sealed class RunUnitStateDriftTests
         ["WiseOwl.Cobol.Runtime.Collation.CollationEngine::s_generation"] =
             "the generation of the process-wide locale caches, moved by ClearLocaleCache so a resolution held across uses "
             + "(a named IS LOCALE sequence's) is resolved again; it names a cache state, never a run unit's (kb/Work PB2763)",
-        ["WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache::s_defaultConfig"] =
+        ["WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache::<DefaultConfig>k__BackingField"] =
             "process-wide cache sizing for collation keys derived from immutable collators",
         ["WiseOwl.Cobol.Runtime.CobolTable+Scratch`1::s_cell"] =
             "the out-of-range reference scratch cell: [ThreadStatic] (one per thread, so concurrent run units never "

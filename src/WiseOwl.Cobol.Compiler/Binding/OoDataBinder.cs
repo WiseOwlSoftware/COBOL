@@ -328,7 +328,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // (§2023:8.4.6.1; kb/Work PB2921): a method-name, or for a GET/SET PROPERTY method the property-name it names.
             // The accessors a PROPERTY clause synthesizes carry no METHOD-ID and never come here.
             using (Edition.At(definition))
-                data.DeclareUserWord(m.PropertyName ?? m.Name,
+                data.Words.DeclareUserWord(m.PropertyName ?? m.Name,
                     m.PropertyName is null ? UserWordKind.MethodName : UserWordKind.PropertyName);
             // The method's constant entries are declared before its OPTIONS paragraph and its sections bind, so one may be
             // referenced before the entry that defines it (kb/Work PB1231); BindRemainingConstants below binds what
@@ -527,7 +527,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subjName}': {fault}");
                 continue;
             }
-            data.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+            data.Words.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
             // §2023:13.18.42.3 SR4 (a superclass's property-name) is asked by OoClassTable.ResolveOverrides once EVERY roster of
             // the group is complete — asked here, it saw a base's clause accessors only when the base was bound first.
 

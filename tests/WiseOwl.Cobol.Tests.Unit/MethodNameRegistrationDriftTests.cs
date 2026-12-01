@@ -64,7 +64,9 @@ public sealed class MethodNameRegistrationDriftTests
         string text = File.ReadAllText(Path.Combine(BindingDir, "DataBinder.cs"));
         foreach (var funnel in new[] { "RegisterName", "RegisterCondition", "RegisterIndexes", "RegisterTypeDecl" })
         {
-            int at = text.IndexOf($"private void {funnel}(", StringComparison.Ordinal);
+            // A funnel is private, or internal when a binder carved from the data binder registers through it (the TYPE and
+            // SAME AS composition's clones, TypeExpansion; kb/Work PB6468).
+            int at = Regex.Match(text, $@"(?:private|internal) void {funnel}\(").Index;
             Assert.True(at > 0, $"{funnel} is gone — the pin measured nothing");
             int end = text.IndexOf("\n    }", at, StringComparison.Ordinal);
             string body = text[at..end];

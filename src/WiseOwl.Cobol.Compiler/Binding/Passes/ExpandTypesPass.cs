@@ -52,15 +52,15 @@ internal sealed class ExpandTypesPass : IBindPass
             if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
                 decl.ReferencedByTypeClause = true;
         foreach (var template in binder.AllTypeDecls().ToList())
-            binder.ExpandTemplate(template);
+            binder.Expansion.ExpandTemplate(template);
         foreach (var item in binder.AllItems().Where(i => i.TypeRefName is not null).ToList())
-            binder.ExpandType(item);
+            binder.Expansion.ExpandType(item);
         // SAME AS (ISO §2023:13.18.49; P10 Step 16) — expanded AFTER every TYPE reference, so a data-name-1 that
         // was itself declared with a TYPE clause copies its fully-EXPANDED description (GR1 — "as though the
         // data description identified by data-name-1 had been coded in place"). Chains (a target with its own
         // pending SAME AS) recurse inside ExpandSameAs; cycles are the §2023:13.18.49.3 SR3 rejection.
         foreach (var item in binder.AllItems().Where(i => i.SameAs is not null).ToList())
-            binder.ExpandSameAs(item, []);
+            binder.Expansion.ExpandSameAs(item, []);
         // §2023:13.18.55.4 GR1 over the composed storage forest — a TYPE subject or SAME AS subject that writes the clause
         // reaches the leaves it copied (DataBinder.SynchronizedClause.cs; the templates took it in ExpandTemplate).
         foreach (var root in binder.State.Forest.Roots) binder.InheritSynchronized(root);

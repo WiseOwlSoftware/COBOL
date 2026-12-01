@@ -89,7 +89,7 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   `FieldValueSource`, passing through neither `ScreenValueLiteral` nor `ValidateValueCategory`, so
   `03 COLUMN 1 PIC ZZ9.99 VALUE 10.` compiled clean at `--std 85` and PRINTED ` 10.00` while
   `01 X PIC ZZ9.99 VALUE 10.` was refused there. The bind now asks the ONE screen,
-  `DataBinder.ScreenNumericEditedNumericLiteral`, once per operand and once the printable item's picture is
+  `ValueLiteralScreen.ScreenNumericEditedNumericLiteral`, once per operand and once the printable item's picture is
   settled (a multi-operand format-4 clause — SR35 — gates each of its literals). `NumericEditedValueEditionGateDriftTests`
   carries the report spelling beside the three data-division ones, so the property is one property.
 - **Physical output** goes through the report file's ordinary connector (`CobolFile.WriteAdvancing` — the
