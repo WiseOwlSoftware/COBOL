@@ -2359,19 +2359,37 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         IntrinsicArgumentRules.CandidateClasses(op) is { Length: > 1 } candidates
         && candidates.Contains(CobolClass.Numeric);
 
-    /// <summary>FUNCTION LENGTH (§2023:15.50.4): the argument's length in character positions. A literal or a
+    /// <summary>⛔ FUNCTION LENGTH (§2023:15.50.4) AND FUNCTION BYTE-LENGTH (§2023:15.14.4) ARE ONE FOLD (kb/Work PB6381): which
+    /// argument shapes fold at compile time, which route to the run-time body and how an inadmissible argument is reported is one
+    /// rule with two units, positions (<paramref name="bytes"/> false) and bytes (true). The two used to be parallel switches
+    /// listing the same thirteen shapes in the same order, and every repair to one had to be re-found in the other (PB25's
+    /// figurative arms, PB61's run-time channel, PB1398's function-identifier arm). An arm asks the unit only where the count
+    /// differs; the literal admission is the one per-function rule (§2023:15.50.3 AR1 admits a boolean literal, §2023:15.14.3 AR1
+    /// does not).
+    /// <para>LENGTH: the argument's length in character positions. A literal or a
     /// fixed-size item folds to its compile-time size — <c>DataItem.ImageWidth</c> IS the character-position
     /// count (digits + a separate-sign position for numerics, §2023:13.18.52; PICTURE length otherwise; the leaf-sum
     /// for groups; P positions occupy none). A nested string-function argument keeps a RUNTIME <c>.Length</c>
     /// over its rendered fixed-width image (the image length IS the count — equivalent to the legacy's
     /// length-recursion). Reference-modified and occurs-depending arguments have RUNTIME lengths (§2023:15.50.4
-    /// rules 4/7) — staged loud by name until a consumer exists (none in the NIST corpus; loud-failure §1.4).</summary>
-    private BoundExpr BindLengthFold(IntrinsicSig sig, List<BoundOperand> args) => args[0] switch
+    /// rules 4/7) — staged loud by name until a consumer exists (none in the NIST corpus; loud-failure §1.4).</para>
+    /// <para>BYTE-LENGTH (§2023:15.14.4 RV1): the same shapes counted in BYTES (D7): an alphanumeric literal is 1 byte per
+    /// character, a national literal 2 (D-N1), a fixed data item its <see cref="DataItem.ByteWidth"/> (the pinned per-usage
+    /// widths), and the run-time shapes take the run-time body, whose ByteLength arm counts bytes.</para></summary>
+    private BoundExpr BindLengthFold(IntrinsicSig sig, List<BoundOperand> args, bool bytes) => args[0] switch
     {
         // A zero-length literal has length ZERO (§2023:8.5.4 — "a data item or a literal whose … length at runtime is
-        // zero"; §2023:15.50.4 RV2/r3 count its positions): the former Math.Max(1, …) clamp answered 1 for `""` and
-        // `N""` (kb/Work PB61 / RV-15.50.4-2).
-        BoundStringLiteral s => new BoundNumLiteral(s.Value.Length.ToString()),
+        // zero"; §2023:15.50.4 RV2/r3 count its positions, §2023:15.14.4 RV1 its bytes): the former Math.Max(1, …) clamp answered 1
+        // for `""` and `N""` (kb/Work PB61 / RV-15.50.4-2, RV-15.14.4-1).
+        BoundStringLiteral s when !bytes => new BoundNumLiteral(s.Value.Length.ToString()),
+        BoundStringLiteral { Category: PicCategory.National } s => new BoundNumLiteral((PicInfo.BytesPerPositionOf(Usage.National) * s.Value.Length).ToString()),
+        BoundStringLiteral { Category: PicCategory.Alphanumeric } s => new BoundNumLiteral(s.Value.Length.ToString()),
+        // A BYTE-LENGTH literal of any OTHER class — in practice a BOOLEAN literal. §2023:15.14.3 AR1 admits "an alphanumeric or
+        // national literal" and stops there, where §2023:15.50.3 AR1 admits "an alphanumeric, national, or BOOLEAN literal": the one
+        // admission the two functions do not share.
+        BoundStringLiteral => InadmissibleArgument(sig,
+            $"is a literal of a class {ArgumentClause(sig, "§2023:15.14.3 AR1")} does not admit — it takes an alphanumeric or national literal "
+            + "(a boolean literal is admissible to FUNCTION LENGTH, " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.3 AR1") + ", but not here)", ArgumentClause(sig, "§2023:15.14.3 AR1")),
         // ⛔ A REFERENCE-MODIFIED ARGUMENT IS LEGAL AND ITS LENGTH IS THE RUNTIME CHANNEL'S ANSWER (fix-queue
         // PB24). §2023:15.50.3 AR1 admits "a data item of any class or category", and §2023:8.4.3.3.3 SR5 makes a
         // reference-modified item a data item — so `FUNCTION LENGTH(WS-NAME(1:5))` is conforming source. It used
@@ -2393,7 +2411,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // group works too, and names the ONE shape it will not sum (a runtime-length item INSIDE a table
         // element — a per-occurrence loop) instead of miscounting it.
         BoundFieldOperand g when g.Place.Item.IsGroup && HasRuntimeLength(g.Place.Item) =>
-            VariableLengthGroupSum(sig, g, bytes: false),
+            VariableLengthGroupSum(sig, g, bytes),
         // An ANY LENGTH item's length exists only at RUNTIME (ISO §2023:13.18.2.4 GR1 — n = the length of the
         // corresponding argument): never the compile-time fold, always the runtime .Length over the carrier
         // (the same BoundIntrinsicCall channel a nested string-function argument uses).
@@ -2408,8 +2426,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // §2023:15.50.4 RV6 — a DYNAMIC LENGTH item's length is its current length in BYTES: a national item's is
         // 2 × its positions (D-N1), read from the storage channel (kb/Work PB61 / RV-15.50.4-6 — it staged loud
         // where the alphanumeric sibling one line below already rode the runtime channel).
+        // BYTE-LENGTH's run-time body (the renderer's ByteLength arm) counts the storage bytes already (§2023:15.14.4 RV5), so only
+        // LENGTH asks the doubling.
         BoundFieldOperand { Place.Item: { IsDynamicLength: true, Pic.Usage: Usage.National } } =>
-            new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic, LengthInBytes = true },
+            new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic, LengthInBytes = !bytes },
         BoundFieldOperand { Place.Item.IsDynamicLength: true } =>
             new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
         // ⛔ §2023:15.50.4 RV1 — AN ELEMENTARY BOOLEAN ITEM'S LENGTH IS IN BOOLEAN POSITIONS, NOT IN THE CHARACTER
@@ -2424,7 +2444,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // real occupancy separates the two rules, and the separation is what makes r1 need its own arm.
         // Both usages come here: a DISPLAY-form boolean item (§2023:13.18.60.3 SR13(b)) is equally "an elementary
         // boolean data item", and for it the answer is unchanged because occupancy IS the boolean-position count.
-        BoundFieldOperand { Place.Item: { IsElementary: true, Pic.Category: PicCategory.Boolean } b } =>
+        // BYTE-LENGTH counts the bytes the item occupies (§2023:15.14.4 RV1), the fixed fold below.
+        BoundFieldOperand { Place.Item: { IsElementary: true, Pic.Category: PicCategory.Boolean } b } when !bytes =>
             new BoundNumLiteral(b.Pic!.Length.ToString()),
         // The fixed fold — LengthPositions (kb/Work PB61 / RV-15.50.4-3): §2023:15.50.4 RV2 gives an elementary
         // usage-national item its NATIONAL positions; r3 gives everything else — an alphanumeric group, a
@@ -2432,7 +2453,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // character positions", which under the 1-byte-per-position model IS its byte width. The former
         // Math.Max(1, ImageWidth) answered 1 for every carrier (a POINTER is 8) and undercounted a group holding a
         // national or carrier child (X(3)+N(2) is 7, not 5).
-        BoundFieldOperand f => new BoundNumLiteral(ItemLength.Positions(f.Place.Item).ToString()),
+        BoundFieldOperand f => new BoundNumLiteral((bytes ? f.Place.Item.ByteWidth : ItemLength.Positions(f.Place.Item)).ToString()),
         // A FUNCTION-IDENTIFIER IS THE DATA ITEM ITS §2023:15.2 TYPE DESCRIBES, WHATEVER THAT TYPE IS (kb/Work PB1398):
         // §2023:15.50.3 AR1's "a data item of any class or category" admits it (§2023:8.4.3.2.1). This arm used to cover only the
         // three string types and let every other result — integer, numeric, index — fall to the catch-all below, which
@@ -2444,7 +2465,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // OperandOf only for a function written unparenthesized (IsSoleFunctionIdentifier), whatever tree the call lowered to: the BoundBinary a
         // variable-length group's LENGTH lowers to is a function-identifier too, and its temporary is the run-time LENGTH's (kb/Work PB4764).
         BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true } =>
-            FunctionResultLength(sig, args, bytes: false),
+            FunctionResultLength(sig, args, bytes),
         // An ADDRESS-IDENTIFIER creates "a unique data item of class pointer" (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1), so
         // r1's "a data item of any class or category" admits it, and its length is the pointer item's r3 length —
         // the same carrier width a USAGE POINTER / PROGRAM-POINTER item folds to above (kb/Work PB1060).
@@ -2480,10 +2501,17 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // A boolean EXPRESSION (a B-operator argument, kb/Work PB65) is neither an identifier nor a literal —
         // §2023:15.50.3 AR1 admits an item, a literal, a based entry or a type-name; name what was written, never
         // "a numeric literal" (the misattributed default that once covered a group ref-mod too, kb/Work PB70).
+        BoundBoolOperand when bytes => InadmissibleArgument(sig,
+            $"is a boolean expression, which {ArgumentClause(sig, "§2023:15.14.3 AR1")} does not admit — it takes an alphanumeric or national "
+            + "LITERAL, a based entry, a type-name, or a DATA ITEM of any class", ArgumentClause(sig, "§2023:15.14.3 AR1")),   // kb/Work PB65
         BoundBoolOperand => InadmissibleArgument(sig,
             $"is a boolean expression, which {ArgumentClause(sig, "§2023:15.50.3 AR1")} does not admit — it takes an alphanumeric, national or "
             + "boolean LITERAL, a based entry, a type-name, or a DATA ITEM of any class (write the expression's "
             + "result to a boolean item and take its LENGTH)", ArgumentClause(sig, "§2023:15.50.3 AR1")),
+        _ when bytes => InadmissibleArgument(sig,
+            $"is {WrittenForm(args[0])}, which {ArgumentClause(sig, "§2023:15.14.3 AR1")} does not admit — it takes an alphanumeric or national "
+            + "literal, a based entry, a type-name, or a DATA ITEM of any class (a numeric ITEM is fine)",
+            ArgumentClause(sig, "§2023:15.14.3 AR1")),
         _ => InadmissibleArgument(sig,
             $"is {WrittenForm(args[0])}, which {ArgumentClause(sig, "§2023:15.50.3 AR1")} does not admit — it takes "
             + ctx.Edition.Edition.Cite("a nonnumeric literal or a data item of any class or category (a numeric ITEM is fine)",
@@ -2640,7 +2668,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // ⛔ THROUGH Folded, LIKE EVERY FOLD (kb/Work PB4830): a folded literal carries its function's §2023:15.2 type and name, which the
         // function-identifier screens (IntrinsicArgumentRules.NumericFunctionResult, §2023:8.4.3.2.3 SR11/SR12) read. This binder returns
         // before the generic path's LENGTH / BYTE-LENGTH arms, which were therefore never reached and are gone.
-        return Folded(sig, operands, isByte ? BindByteLengthFold(sig, operands) : BindLengthFold(sig, operands));
+        return Folded(sig, operands, BindLengthFold(sig, operands, bytes: isByte));
     }
 
     /// <summary>Does this group have a DYNAMIC LENGTH elementary item somewhere beneath it? (§2023:15.50.4 r7b.)
@@ -2898,80 +2926,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             $"FUNCTION {sig.Name} argument-1 {why} ({EditionInfo.Designated(clause)})");
         return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} argument ({why}, {EditionInfo.Designated(clause)})");
     }
-
-    /// <summary>FUNCTION BYTE-LENGTH (§2023:15.14.4 RV1): the argument's length in BYTES — the compile-time twin of the
-    /// LENGTH fold, counting bytes instead of character positions (D7). §2023:15.14.3 AR1 restricts a LITERAL argument
-    /// to an ALPHANUMERIC or NATIONAL literal (unlike LENGTH, a boolean/numeric literal is NOT valid): an
-    /// alphanumeric literal is 1 byte/char, a national literal 2 bytes/char (D-N1). A fixed data item folds to
-    /// <see cref="DataItem.ByteWidth"/> (the pinned per-usage widths). Runtime-length shapes — a reference-modified
-    /// view, a variable-length (OCCURS DEPENDING) group, or an ANY LENGTH item (§2023:15.14.4 RV2/r5) — have a byte
-    /// length known only at runtime; with no runtime BYTE-LENGTH body (the §2023:15.14 CONSTANT-entry path aside) they
-    /// stage LOUD by name, the LENGTH discipline (§1.4).</summary>
-    private BoundExpr BindByteLengthFold(IntrinsicSig sig, List<BoundOperand> args) => args[0] switch
-    {
-        // A zero-length literal is ZERO bytes (§2023:8.5.4; §2023:15.14.4 RV1) — the Max(1, …) clamp is gone (kb/Work PB61 / RV-15.14.4-1).
-        BoundStringLiteral { Category: PicCategory.National } s => new BoundNumLiteral((PicInfo.BytesPerPositionOf(Usage.National) * s.Value.Length).ToString()),
-        BoundStringLiteral { Category: PicCategory.Alphanumeric } s => new BoundNumLiteral(s.Value.Length.ToString()),
-        // A literal of any OTHER class — in practice a BOOLEAN literal, since the alphanumeric and national
-        // arms matched above. §2023:15.14.3 AR1 admits "an alphanumeric or national literal" and stops there.
-        // ⚠ THE SIBLING CLAUSE DIFFERS AND THE TWO MUST NOT BE UNIFIED: §2023:15.50.3 AR1 admits "an alphanumeric,
-        // national, or BOOLEAN literal", so `FUNCTION LENGTH(B"101")` is legal where BYTE-LENGTH's is not.
-        BoundStringLiteral => InadmissibleArgument(sig,
-            $"is a literal of a class {ArgumentClause(sig, "§2023:15.14.3 AR1")} does not admit — it takes an alphanumeric or national literal "
-            + "(a boolean literal is admissible to FUNCTION LENGTH, " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.3 AR1") + ", but not here)", ArgumentClause(sig, "§2023:15.14.3 AR1")),
-        // ⛔ THE RUNTIME SHAPES ROUTE TO THE RUNTIME BODY, EXACTLY AS LENGTH's DO (kb/Work PB61 — every one of
-        // these was a BoundExprError that COMPILED CLEAN and threw NotImplementedCobolFeatureException at run time,
-        // the wrong-stage family, while the LENGTH twin one method up had been given its runtime channel). The
-        // body is the STORAGE image's length: a reference-modified view (§2023:8.4.3.3.4 GR6 — a national slice keeps
-        // category national and its bytes are UTF-16BE), an ANY LENGTH or DYNAMIC LENGTH item's current bytes
-        // (§2023:15.14.4 RV5); an OCCURS DEPENDING group's current extent in bytes (§2023:15.14.4 RV2b) is the group arm
-        // below — VariableLengthGroupSum builds it from data-name-1's clamped value and the byte widths.
-        BoundFieldOperand { Place: RefModPlace } => new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
-        // §2023:15.14.4 RV2b + r6 — a group whose length is a runtime value (an OCCURS DEPENDING table, dynamic-length
-        // items, dynamic-capacity tables beneath it): the ONE builder LENGTH uses, in bytes (kb/Work PB61).
-        BoundFieldOperand g when g.Place.Item.IsGroup && HasRuntimeLength(g.Place.Item) =>
-            VariableLengthGroupSum(sig, g, bytes: true),
-        BoundFieldOperand { Place.Item.IsAnyLength: true } => new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
-        BoundFieldOperand { Place.Item.IsDynamicLength: true } => new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
-        BoundFieldOperand f => new BoundNumLiteral(f.Place.Item.ByteWidth.ToString()),
-        // A FUNCTION-IDENTIFIER is a data item of its §2023:15.2 type (§2023:8.4.3.2.1), admitted by §2023:15.14.3 AR1's "a data item
-        // of any class or category" — the LENGTH twin's arm, ONE builder for both (kb/Work PB1398). BYTE-LENGTH had
-        // NO arm for it, so every function argument fell to the catch-all below and was called "a numeric literal".
-        BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true } =>
-            FunctionResultLength(sig, args, bytes: true),
-        // An ADDRESS-IDENTIFIER's unique pointer item (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1) — a data item of class
-        // pointer, admitted by r1 — occupies the pointer carrier's bytes (the LENGTH twin's arm; kb/Work PB1060).
-        BoundAddressOperand => new BoundNumLiteral(DataItem.PointerByteWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-        // A COUNTER REGISTER is a data item (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1), admitted by §2023:15.14.3 AR1's
-        // "a data item of any class or category"; its implicit description occupies the LENGTH twin's byte count
-        // above (kb/Work PB1153, PB1746).
-        BoundComputedOperand { CounterRegisterValue: true, Expr: var reg } when AlgebraicRanges.CounterRegisterByteLength(reg) is { } regBytes =>
-            new BoundNumLiteral(regBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-        BoundOperandError e => BoundExprError.Carry(e.Feature, e.IsUnbuilt),   // already loud (kb/Work PB63)
-        // ⛔ THE FIGURATIVE HALF OF THE ARM BELOW WAS FALSE, AND IT IS PB25's OWN DEFECT IN THE ADJACENT METHOD
-        // (fix-queue PB48 sweep). PB25 gave BindLengthFold its §2023:8.3.3.6.4 GR3 arms and cited the reasoning in
-        // full; BYTE-LENGTH — the neighbouring fold, with the same rule shape — kept a default arm that named
-        // "a numeric/FIGURATIVE literal" as invalid on the authority of §2023:15.14.3. §2023:15.14.3 AR1 says the opposite:
-        // "Argument-1 shall be an alphanumeric or national literal, a based entry, a type-name, or a data item of
-        // any class or category", and §2023:8.3.3.6.4 GR1 makes a figurative in a character context an ALPHANUMERIC
-        // character value — exactly what r1 admits. §2023:8.3.3.6.3 SR1 bars a figurative only where the literal is
-        // restricted to NUMERIC (a) or a syntax rule prohibits it (b); neither applies. So
-        // `FUNCTION BYTE-LENGTH(SPACE)` is legal source that aborted at RUN TIME, and it did so before PB48 as
-        // well — ZERO merely joined it once the figurative stopped being rewritten (feedback_scan_all_similar).
-        // The byte count follows §2023:8.3.3.6.4 GR3: (b) one character for a figurative other than ALL literal-1,
-        // (c) the length of literal-1 otherwise; both are alphanumeric here, so one byte per character (D-N1).
-        BoundFigurative => new BoundNumLiteral("1"),                                        // §2023:8.3.3.6.4 GR3b
-        BoundAllLiteral a => new BoundNumLiteral(a.Literal.Length.ToString()),              // §2023:8.3.3.6.4 GR3c
-        // A NUMERIC literal remains invalid — §2023:15.14.3 AR1 admits only "an alphanumeric or national literal"
-        // (a numeric DATA ITEM is "a data item of any class or category" and folds on the arm above).
-        BoundBoolOperand => InadmissibleArgument(sig,
-            $"is a boolean expression, which {ArgumentClause(sig, "§2023:15.14.3 AR1")} does not admit — it takes an alphanumeric or national "
-            + "LITERAL, a based entry, a type-name, or a DATA ITEM of any class", ArgumentClause(sig, "§2023:15.14.3 AR1")),   // kb/Work PB65
-        _ => InadmissibleArgument(sig,
-            $"is {WrittenForm(args[0])}, which {ArgumentClause(sig, "§2023:15.14.3 AR1")} does not admit — it takes an alphanumeric or national "
-            + "literal, a based entry, a type-name, or a DATA ITEM of any class (a numeric ITEM is fine)",
-            ArgumentClause(sig, "§2023:15.14.3 AR1")),
-    };
 
     /// <summary>A compile-time fold keeps its function's §2023:15.2 type (§15.x.1 through the ONE resolver), because the
     /// folded literal's text cannot say whether an integer or a numeric function produced it and the ONE integer
