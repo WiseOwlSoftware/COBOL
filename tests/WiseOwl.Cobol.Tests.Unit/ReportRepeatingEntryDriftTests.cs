@@ -34,8 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class ReportRepeatingEntryDriftTests
 {
-    private static string BinderText() => File.ReadAllText(
-        Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "ReportSectionBinder.cs"));
+    private static string BinderText() => TestRepo.ReportSectionText();
 
     private static string ModelText() => File.ReadAllText(
         Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "ReportModel.cs"));

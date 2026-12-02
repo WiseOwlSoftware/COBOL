@@ -12,6 +12,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
+using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
+
 using Core = CobolParserCore;
 using ReportEntryLocation = WiseOwl.Cobol.Compiler.Binding.DataBinder.ReportEntryLocation;
 using ReportNextGroup = WiseOwl.Cobol.Runtime.IO.ReportNextGroup;
@@ -32,19 +35,11 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// reaches the data binder's shared helpers (clause-operand resolution, picture screens, unique ids) through
 /// <paramref name="host"/>, the <see cref="DataBinder"/> that owns it.
 /// </summary>
-internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
+internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
-    private readonly DataBinder _d = host;
-    private readonly ReportScope _scope = scope;
-    private readonly EditionContext Edition = host.Edition;
-
     /// <summary>The syntax rule that CODE's literal-1 shall be an alphanumeric literal (§2023:13.18.12.3 SR1), in the edition in force; at
     /// COBOL-85 it is the rule that asks for a two-character nonnumeric literal (kb/Work PB4950).</summary>
     private string CodeLiteralRule => Edition.Edition.CiteByChain("§2023:13.18.12.3 SR1");
-
-    /// <summary>What a message of a clause COBOL-2002 introduced (PRESENT WHEN, VARYING) adds below 2002: the clause has no COBOL-85
-    /// rule, so it names the edition where it begins and the edition in force, the words of an edition gate (kb/Work PB4950).</summary>
-    private string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "");
 
     /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL REPORTS BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2):
     /// the end of <see cref="DataBinder.BindDeclarations"/> — after this unit's own report-name and data-names are declared, so
@@ -324,18 +319,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
 
     /// <summary>ISO §2023:13.18.39.3 SR5 — "Integer-1 shall not exceed 9999."</summary>
     private const int MaxPageLimit = 9999;
-
-    /// <summary>⛔ THE COBOL-85 DIGIT LIMIT OF THE REPORT SECTION'S VERTICAL INTEGERS, ASKED BY EVERY CLAUSE THAT HAS IT
-    /// (kb/Work PB5252): "must not exceed three significant digits in length" — the PAGE clause's integer-1
-    /// (§1985:XIII.3.8.3 SR2), the LINE NUMBER clause's integer-1 and integer-2 (§1985:XIII.3.15.3 SR1) and the NEXT GROUP
-    /// clause's (§1985:XIII.3.16.3 SR2). A leading zero is not a significant digit, so the value is what is bounded: 999.
-    /// COBOL-2002 replaced the digit count with the page limit, or 9999 (<see cref="ReportModel.VerticalLimit"/>), so the
-    /// test is true only below 2002.</summary>
-    private bool ExceedsThreeSignificantDigits85(int value) =>
-        !DialectBehaviors.IsActive(DialectBehavior.ReportVerticalIntegerLimit, Edition.DialectLevel) && value > MaxThreeSignificantDigits85;
-
-    /// <summary>999, the largest integer of three significant digits.</summary>
-    private const int MaxThreeSignificantDigits85 = 999;
 
     /// <summary>Capture the RD's CODE clause (ISO §2023:13.18.12.2 — <c>CODE IS {literal-1 | identifier-1}</c>; kb/Work
     /// PB1129). literal-1 is screened here (SR1 — "Literal-1 shall be an alphanumeric literal": a numeric, national or
@@ -1007,201 +990,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         }
     }
 
-    /// <summary>The MINIMUM LAST LINE NUMBER of a report group (ISO §2023:13.18.37.3 SR6a/SR6c/SR7): the placement of
-    /// §2023:13.18.35.4 GR5/GR7 and §2023:13.18.38.4 GR12c/GR12d walked over the group's UNCONDITIONAL lines only, each line
-    /// placed by <see cref="ReportLinePlacement"/>, the arithmetic the run-time engine places the same lines by (kb/Work
-    /// PB1003), the anchors seeded as the engine seeds them. Null when every line can be absent and there is no
-    /// <paramref name="seed"/>. <paramref name="present"/> names the lines to walk instead — the §2023:13.18.35.3 SR6d
-    /// screen asks it for a presentation in which a chosen set of conditional lines is present (null: the
-    /// unconditional lines, the floor no presentation can lift). <paramref name="seed"/> is the final LINE-COUNTER of the
-    /// group GR5 places this one after, when the description fixes it: an OR PAGE control heading above a control
-    /// heading (§2023:13.18.57.4 GR7d.2), and at COBOL-85 the report heading before the page heading and the page
-    /// footing before the report footing (<see cref="Cobol85FinalLineCounter"/>); with no walked line the seed is
-    /// the answer.</summary>
-    private static int? MinimumLastLine(ReportGroupModel g, ReportModel model, Func<ReportLineModel, bool>? present = null, int? seed = null)
-    {
-        long? pos = null;
-        var anchors = new Dictionary<int, long>();
-        var regions = new ReportPageRegions(model.Paged, model.Heading, model.FirstDetail, model.Footing);
-        var groupKind = g.Kind.ToRuntime();
-        foreach (var l in g.Lines)
-        {
-            if (present is null ? l.PresentWhenCtxs.Count > 0 || l.RepetitionGuards.Count > 0 : !present(l)) continue;   // may be absent
-            var kind = l.Kind.ToRuntime();
-            long target = pos is null
-                ? ReportLinePlacement.FirstLine(groupKind, kind, l.Value, l.RelativeBase, l.NextPage, regions, seed)
-                : ReportLinePlacement.SubsequentLine(kind, l.Value, l.RelativeBase, pos.Value, anchors.GetValueOrDefault(l.Anchor));
-            if (l.Anchor != 0 && (kind != ReportLineKind.Step || !anchors.ContainsKey(l.Anchor)))
-                anchors[l.Anchor] = ReportLinePlacement.AnchorSeed(kind, l.Value, target);
-            pos = target;
-        }
-        return pos is { } last ? (int)last : seed;
-    }
-
-    /// <summary>THE lower limit a heading or footing of relative lines is held to, with the words of the rule that sets it —
-    /// ONE answer, so the screen refuses a group by the same limit and rule it then names (kb/Work PB1003 review R1-1).
-    /// <paramref name="lower"/> is <see cref="GroupLimits"/>' lower limit. At COBOL-85 each group type's printed rule:
-    /// a report heading with NEXT GROUP NEXT PAGE, alone on the first page, the page limit (§1985:XIII.3.10.6 GR2b); any
-    /// other report heading and a page heading, the line before FIRST DETAIL (§1985:XIII.3.10.6 GR2a, §1985:XIII.3.8.4
-    /// GR1c); a page footing and a report footing, the page limit (§1985:XIII.3.10.9 GR2, §1985:XIII.3.10.10 GR2), each
-    /// line past it presented outside the vertical subdivision of the page (§1985:XIII.3.15.3 SR1). Every group from
-    /// COBOL-2002 takes the §2023:13.18.57.4 GR8 limit and §2023:13.18.39.4's words.</summary>
-    private static (int Limit, string Words) RelativeGroupLowerLimit(ReportGroupModel g, ReportModel model, int year, int lower)
-    {
-        const string Sr1 = "; neither integer-1 nor integer-2 may be specified in such a way as to cause any line of a report "
-            + "group to be presented outside the vertical subdivision of the page";
-        string headingWords(string rules) => $"line {model.FirstDetail - 1}, the line before the FIRST DETAIL integer "
-            + $"{model.FirstDetail}: report heading (without NEXT GROUP NEXT PAGE) and page heading report groups may not be "
-            + $"presented on or beyond the line number specified by integer-3 ({EditionInfo.Designated(rules)})";
-        if (!DialectBehaviors.IsActive(DialectBehavior.ReportGroupVerticalLimits, year))
-            switch (g.Kind)
-            {
-                case ReportGroupKindModel.ReportHeading when g.NextGroup?.Kind == ReportNextGroupKind.NextPage:
-                    return (model.PageLimit, $"the page limit {model.PageLimit}, the last line on which a report heading "
-                        + "with NEXT GROUP NEXT PAGE, presented by itself on the first page, can be presented ("
-                        + "§1985:XIII.3.10.6 GR2b)" + Sr1 + " (§1985:XIII.3.15.3 SR1)");
-                case ReportGroupKindModel.ReportHeading:
-                    return (lower, headingWords("§1985:XIII.3.8.4 GR1c; §1985:XIII.3.10.6 GR2a"));
-                case ReportGroupKindModel.PageHeading:
-                    return (lower, headingWords("§1985:XIII.3.8.4 GR1c"));
-                case ReportGroupKindModel.PageFooting:
-                    return (model.PageLimit, $"the page limit {model.PageLimit}, the last line on which the page footing can "
-                        + "be presented (§1985:XIII.3.10.9 GR2)" + Sr1 + " (§1985:XIII.3.15.3 SR1)");
-                case ReportGroupKindModel.ReportFooting:
-                    return (model.PageLimit, $"the page limit {model.PageLimit}, the last line on which the report footing can "
-                        + "be presented (§1985:XIII.3.10.10 GR2; a relative first line follows the page footing's final "
-                        + "LINE-COUNTER, GR3b)" + Sr1 + " (§1985:XIII.3.15.3 SR1)");
-            }
-        return (lower, $"the group's lower limit {lower}, on every page "
-            + (g.Kind is ReportGroupKindModel.PageFooting or ReportGroupKindModel.ReportFooting
-                ? "(ISO §2023:13.18.39.4 GR1, GR2 a): no report line will appear below the page limit"
-                : "(ISO §2023:13.18.39.4 GR1, GR2 d): each report group shall be confined within its region of the page")
-            + "; limits per §2023:13.18.57.4 GR8)");
-    }
-
-    /// <summary>The final LINE-COUNTER setting of the report group a COBOL-85 page heading or report footing is placed after,
-    /// which at COBOL-85 the description fixes: 1985 has no PRESENT WHEN, so the report heading always precedes the page
-    /// heading on the first page and the page footing always precedes the report footing on the last. A relative report
-    /// footing is placed from "the final LINE-COUNTER setting established by the page footing report group"
-    /// (§1985:XIII.3.10.10 GR3b), which the page footing's NEXT GROUP clause sets (§1985:XIII.3.10.9 GR5); a relative page
-    /// heading after the report heading is placed from the report heading's (§1985:XIII.3.10.6 GR5; §1985:XIII.3.16.4 GR4:
-    /// "The NEXT GROUP clause of a report heading report group can affect the location at which the page heading report
-    /// group is presented"), as the engine places it (§2023:13.18.35.4 GR5b.2). The arithmetic is
-    /// <see cref="ReportLinePlacement.AfterHeadingOrFootingNextGroup"/>, the engine's. Null for any other group, for a
-    /// report heading alone on its page (its NEXT GROUP NEXT PAGE), and from
-    /// COBOL-2002, where PRESENT WHEN makes the preceding group conditional and an over-long group is a run-time
-    /// EC-REPORT-PAGE-LIMIT matter (§2023:13.18.35.4 GR2).</summary>
-    private static int? Cobol85FinalLineCounter(ReportGroupModel g, ReportModel model, int year)
-    {
-        if (DialectBehaviors.IsActive(DialectBehavior.ReportGroupVerticalLimits, year)) return null;
-        var before = g.Kind switch
-        {
-            ReportGroupKindModel.PageHeading => model.Groups.FirstOrDefault(x => x.Kind == ReportGroupKindModel.ReportHeading),
-            ReportGroupKindModel.ReportFooting => model.Groups.FirstOrDefault(x => x.Kind == ReportGroupKindModel.PageFooting),
-            _ => null,
-        };
-        if (before is null || before.NextGroup?.Kind == ReportNextGroupKind.NextPage) return null;
-        return MinimumLastLine(before, model) is { } last
-            ? (int)ReportLinePlacement.AfterHeadingOrFootingNextGroup(before.NextGroup, last) : null;
-    }
-
-    /// <summary>⛔ THE UPPER AND LOWER LIMIT OF A REPORT GROUP (ISO §2023:13.18.57.4 GR7 and GR8), computed once the whole
-    /// report is bound — the compile-time consumer of §2023:13.18.35.3 SR6c, and the same numbers the run-time page-fit
-    /// test reads for a body group (<c>CobolReport.LowerLimit</c>, GR8 d)–f)). GR7: "the uppermost permitted line on
-    /// the page that may be occupied by the report group's first line"; GR8: "the lowermost permitted line … that
-    /// may be occupied by the report group's last line".
-    /// <list type="bullet">
-    /// <item>UPPER. a) report heading, and page heading where no report heading shares the page: the HEADING integer —
-    /// on page 1 a page heading follows the report heading (b), on every later page it does not, so the HEADING integer
-    /// is its widest. c) a body group with no OR PAGE control heading: FIRST DETAIL. d) with one: a control heading at
-    /// the highest OR PAGE level or above, FIRST DETAIL; a lower control heading, the line after the next higher-level
-    /// control heading; a detail, the line after the lowest-level OR PAGE control heading; a control footing, the line
-    /// after the lowest OR PAGE heading at its own level or above, else FIRST DETAIL. e) page footing: FOOTING + 1.
-    /// f)/g) report footing: on a page by itself (its first LINE clause has the NEXT PAGE phrase, §2023:13.18.35.4 GR5a)
-    /// the HEADING integer, else the line after the page footing's last line, or FOOTING + 1 with none.</item>
-    /// <item>LOWER. a)/b) report heading: on a page by itself (its NEXT GROUP clause is NEXT PAGE, §2023:13.18.37.4 GR3c
-    /// — the first body group takes no page-fit test, so nothing else separates it) the page limit; else the line before
-    /// the page heading's first line, or FIRST DETAIL − 1 with no page heading (at COBOL-85 FIRST DETAIL − 1 whatever the
-    /// page heading, §1985:XIII.3.10.6 GR2a; kb/Work PB5981). c) page heading: FIRST DETAIL − 1.
-    /// d) control heading: LAST CONTROL HEADING. e) detail: LAST DETAIL. f) control footing: FOOTING. g) page footing
-    /// and report footing: the page limit.</item>
-    /// </list>
-    /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md, the report group limits block): a limit that depends on how far a
-    /// heading REACHES — "the line after the last line of" an OR PAGE control heading or the page footing — is taken
-    /// at that group's MINIMUM reach (<see cref="MinimumLastLine"/>: its unconditional lines, placed as the engine
-    /// places them), the widest region the group's own PRESENT WHEN clauses leave open. The screen is a syntax-rule
-    /// screen: a line outside the widest region is outside every presentation's. A heading's last line is walked
-    /// from the last line of the nearest OR PAGE heading ABOVE it (every page advance prints those first, GR6 c)),
-    /// so the d) 2./3./4. limits of a group below two OR PAGE headings sit below both of them (kb/Work PB2513).</para>
-    /// <para>⚖ EDITION (kb/Work PB5244): at COBOL-85 the report footing's f)/g) upper limit is "one greater than the final
-    /// LINE-COUNTER setting established by the page footing report group" (§1985:XIII.3.10.10 GR1 a.), and the page
-    /// footing's NEXT GROUP clause sets that LINE-COUNTER (<see cref="Cobol85FinalLineCounter"/>); from COBOL-2002 it is
-    /// the line after the page footing's last line (§2002:13.16.55.3 GR7g), the NEXT GROUP clause reaching only a report
-    /// footing of relative lines (§2002:13.16.35.3 GR5). <paramref name="year"/> is the edition.</para></summary>
-    private static (int Upper, int Lower) GroupLimits(ReportGroupModel g, ReportModel model, int year)
-    {
-        var controlHeadings = model.Groups.Where(x => x.Kind == ReportGroupKindModel.ControlHeading && x.ControlLevel >= 0).ToList();
-        var orPage = controlHeadings.Where(x => x.OrPage).ToList();
-        // The last line of a control heading at its UPPERMOST: every OR PAGE heading above it is printed before it on
-        // every page advance (§2023:13.18.57.4 GR6c), so its first line follows the nearest such heading's last line
-        // instead of standing at FIRST DETAIL (§2023:13.18.35.4 GR5b.3 — the first body group on a page), and so on up the
-        // chain (the d) 2./d) 3. limits "the line following the last line of" a heading below another one).
-        int? HeadingReach(ReportGroupModel h)
-        {
-            var above = orPage.Where(x => x.ControlLevel < h.ControlLevel).OrderByDescending(x => x.ControlLevel).FirstOrDefault();
-            return MinimumLastLine(h, model, null, above is null ? null : HeadingReach(above));
-        }
-        int AfterHeading(ReportGroupModel h) => HeadingReach(h) is { } last ? last + 1 : model.FirstDetail;
-        // GR7 d) 1.–4.: the OR PAGE headings push the body groups below them down; absent any, GR7 c) is FIRST DETAIL.
-        int BodyUpper()
-        {
-            if (orPage.Count == 0 || g.ControlLevel < 0 && g.Kind != ReportGroupKindModel.Detail) return model.FirstDetail;
-            switch (g.Kind)
-            {
-                case ReportGroupKindModel.ControlHeading:
-                    if (g.ControlLevel <= orPage.Min(x => x.ControlLevel)) return model.FirstDetail;
-                    var higher = controlHeadings.Where(x => x.ControlLevel < g.ControlLevel)
-                        .OrderByDescending(x => x.ControlLevel).FirstOrDefault();
-                    return higher is null ? model.FirstDetail : AfterHeading(higher);
-                case ReportGroupKindModel.Detail:
-                    return AfterHeading(orPage.OrderByDescending(x => x.ControlLevel).First());
-                default:   // control footing
-                    var atOrAbove = orPage.Where(x => x.ControlLevel <= g.ControlLevel)
-                        .OrderByDescending(x => x.ControlLevel).FirstOrDefault();
-                    return atOrAbove is null ? model.FirstDetail : AfterHeading(atOrAbove);
-            }
-        }
-        switch (g.Kind)
-        {
-            case ReportGroupKindModel.ReportHeading:
-            {
-                if (g.NextGroup?.Kind == WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind.NextPage) return (model.Heading, model.PageLimit);
-                // ⚖ EDITION (kb/Work PB5981): COBOL-85 bounds a report heading not on a page by itself by FIRST DETAIL
-                // alone — "The last line number on which the report heading report group can be presented is the line
-                // number that is obtained by subtracting 1 from the value of integer-3 of the FIRST DETAIL phrase"
-                // (§1985:XIII.3.10.6 GR2a; §1985:XIII.3.8.3 SR8a, "to the line number specified by integer-3 minus 1").
-                // From COBOL-2002 a page heading's first absolute line bounds it instead (§2023:13.18.57.4 GR8b, "the line preceding the first line of the page heading").
-                var pageHeading = model.Groups.FirstOrDefault(x => x.Kind == ReportGroupKindModel.PageHeading);
-                bool absoluteFirst = DialectBehaviors.IsActive(DialectBehavior.ReportGroupVerticalLimits, year) && pageHeading is { Lines: [{ Kind: ReportLineKindModel.Absolute } first, ..] }
-                    && first.PresentWhenCtxs.Count == 0;
-                return (model.Heading, absoluteFirst ? pageHeading!.Lines[0].Value - 1 : model.FirstDetail - 1);
-            }
-            case ReportGroupKindModel.PageHeading: return (model.Heading, model.FirstDetail - 1);
-            case ReportGroupKindModel.ControlHeading: return (BodyUpper(), model.LastControlHeading);
-            case ReportGroupKindModel.Detail: return (BodyUpper(), model.LastDetail);
-            case ReportGroupKindModel.ControlFooting: return (BodyUpper(), model.Footing);
-            case ReportGroupKindModel.PageFooting: return (model.Footing + 1, model.PageLimit);
-            default:   // report footing
-            {
-                if (g.Lines is [{ NextPage: true }, ..]) return (model.Heading, model.PageLimit);
-                var pageFooting = model.Groups.FirstOrDefault(x => x.Kind == ReportGroupKindModel.PageFooting);
-                int? below = !DialectBehaviors.IsActive(DialectBehavior.ReportGroupVerticalLimits, year) ? Cobol85FinalLineCounter(g, model, year)
-                    : pageFooting is not null ? MinimumLastLine(pageFooting, model) : null;
-                return ((below ?? model.Footing) + 1, model.PageLimit);
-            }
-        }
-    }
-
     /// <summary>⛔ THE CENSUS OF A REPORT'S GROUPS (ISO §2023:13.18.57.3 SR13–SR15; kb/Work PB1299), asked once every CH/CF
     /// has its control level (<see cref="ControlLevelOf"/>, SR10/SR11):
     /// <list type="bullet">
@@ -1246,16 +1034,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 + $"({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR7", "§2023:13.18.57.3 SR15", "§2002:13.16.55.2 SR15", "§2014:13.18.57.2 SR15")})");
         }
     }
-
-    /// <summary>The upper limit a RELATIVE first line is held to (§2023:13.18.57.4 GR7 a), b), e), f)): the HEADING integer for
-    /// a heading (and for a report footing on a page by itself); FOOTING + 1 for a page footing and a report footing
-    /// with no page footing before it. A report footing printed after the page footing has the longer reach — the line
-    /// after the page footing's last — but its first line is then that last line plus integer-2, so the question
-    /// "does integer-2 put the first line above the limit" is answered by the same difference against the lower seed
-    /// (<see cref="MinimumLastLine"/>), which <see cref="GroupLimits"/>'s reach-dependent upper limit would mis-state.</summary>
-    private static int RelativeFirstLineFloor(ReportGroupModel g, ReportModel model) =>
-        g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageHeading
-        || g.Lines is [{ NextPage: true }, ..] ? model.Heading : model.Footing + 1;
 
     /// <summary>⛔ THE LINE SET OF EACH REPORT GROUP (ISO §2023:13.18.35.3 SR6 a)–e); kb/Work PB1222, PB1270), asked once
     /// the group is complete and the page regions are known:
@@ -3994,94 +3772,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             ScreenRolledChains();
     }
 
-    /// <summary>One PLACEMENT of a printable item on a report line, in the line's NOMINAL walk: the field, which of
-    /// its COLUMN operands it is, the operand, its printable-size and the leftmost column the walk puts it in.</summary>
-    private readonly record struct NominalPlacement(
-        ReportFieldModel Field, int Operand, ReportColumnSpec Spec, int Size, int Left)
-    {
-        /// <summary>The rightmost column — the value that becomes the horizontal counter (§2023:13.18.14.4 GR9).</summary>
-        public int Right => Left + Size - 1;
-    }
-
-    /// <summary>⛔ THE ONE NOMINAL HORIZONTAL WALK OF A REPORT LINE (ISO §2023:13.18.14.4 GR6–GR9), read by the line-width
-    /// computation and by <see cref="ScreenReportColumnArrangement"/>, so the two cannot place an item in different
-    /// columns: absolute operands at the leftmost column <see cref="ReportColumnSpec.AbsoluteLeftmost"/> gives,
-    /// relative (PLUS) operands against the line's horizontal counter, a step anchor's later repetitions at the
-    /// anchor plus their displacement (§2023:13.18.38.4 GR12). Every field of <paramref name="ln"/> is present unless
-    /// <paramref name="included"/> says otherwise — presentation-time absence only shrinks what is occupied, so the
-    /// all-present walk is the bound, and the walk over the unconditional fields alone is the floor.</summary>
-    private static List<NominalPlacement> NominalPlacements(ReportLineModel ln, Func<ReportFieldModel, bool>? included = null)
-    {
-        var placements = new List<NominalPlacement>();
-        int hc = 0;
-        var anchors = new Dictionary<int, int>();
-        foreach (var f in ln.Fields)
-        {
-            if (included is not null && !included(f)) continue;
-            int size = f.PrintItem.DisplayTextWidth;   // the printable-size (§2023:13.18.14.4 GR3)
-            for (int op = 0; op < f.Columns.Count; op++)
-            {
-                var spec = f.Columns[op];
-                int left = spec.Kind switch
-                {
-                    ReportColumnKindModel.Absolute => spec.AbsoluteLeftmost(size),   // GR6 b)-d), the ONE computation
-                    ReportColumnKindModel.Relative => hc + spec.Value,
-                    ReportColumnKindModel.AnchorSeed => anchors[spec.AnchorId] = hc + spec.Value,
-                    _ => anchors.GetValueOrDefault(spec.AnchorId) + spec.Value,
-                };
-                var placement = new NominalPlacement(f, op, spec, size, left);
-                placements.Add(placement);
-                hc = placement.Right;   // GR9 — the rightmost column becomes the counter
-            }
-        }
-        return placements;
-    }
-
-    /// <summary>The PRESENT WHEN clauses a printable item is subject to BELOW its report line — the line's own chain
-    /// gates every item on it alike and so tells two of them apart never (§2023:13.18.41.4 GR2b). A GROUP INDICATE clause
-    /// "has the same effect as a PRESENT WHEN clause" (§2023:13.18.28.4 GR1, from §2002:13.16.26.3 GR1): its entry stands
-    /// as that clause. At COBOL-85 it stands as none: the 1985 language has no PRESENT WHEN clause, and its column rule
-    /// has no exception — "Within a given print line, the printable items must be defined in ascending column number
-    /// order such that each printable item defined occupies a unique sequence of contiguous character positions"
-    /// (§1985:XIII.3.11.3 SR2; kb/Work PB5251). <paramref name="year"/> is the edition.</summary>
-    private static List<object> PresentWhenClausesOf(ReportFieldModel f, int year)
-    {
-        var clauses = new List<object>(f.PresentWhenCtxs);
-        if (f.GroupIndicate && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, year)) clauses.Add((object?)f.Entry ?? f);
-        return clauses;
-    }
-
-    /// <summary>"Each subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR7, SR8 a) and §2023:13.18.35.3 SR6 a)–e)):
-    /// each of the two carries a clause the other does not. Two items under the very same clause — or one whose
-    /// clauses the other also has — are present together, which is what the rule exists to refuse.</summary>
-    private static bool DifferentPresentWhen(IReadOnlyList<object> a, IReadOnlyList<object> b) =>
-        a.Any(x => !b.Contains(x)) && b.Any(x => !a.Contains(x));
-
-    /// <summary>"Unless each of them is subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR8c),
-    /// §2023:13.18.35.3 SR6d): every item carries a clause and every pair differs (<see cref="DifferentPresentWhen"/>).
-    /// An item subject to no clause is never excused, so one such item makes the answer no.</summary>
-    private static bool EachDifferentPresentWhen(IReadOnlyList<IReadOnlyList<object>> clauses)
-    {
-        for (int i = 0; i < clauses.Count; i++)
-        {
-            if (clauses[i].Count == 0) return false;
-            for (int j = 0; j < i; j++)
-                if (!DifferentPresentWhen(clauses[i], clauses[j])) return false;
-        }
-        return true;
-    }
-
     private const string ColumnOrderRule =
         "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR7)";
 
     private const string ColumnOverlapRule =
         "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR8a)";
-
-    /// <summary>The words that tell a COBOL-85 compile that the rule it just broke belongs to a construct COBOL-2002 introduced (a
-    /// page width, a multiple COLUMN clause): "; <paramref name="construct"/> is not in COBOL-85, so this rule requires COBOL-2002
-    /// (targeting COBOL-85)", the edition gate's own phrase, and nothing at the editions that have the construct (kb/Work PB4950).</summary>
-    private string NotInCobol85(string construct) => Edition.Edition.Cite(
-        $"; {construct} is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{Edition.DialectLevel})", "");
 
     /// <summary>⛔ THE PRINTABLE ITEMS OF ONE REPORT LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8; kb/Work PB1222), asked
     /// of each line after the whole source element is described, because the printable-size is a picture's. The

@@ -33,7 +33,7 @@ public sealed class OccursOperandCaptureDriftTests
     private static string[] BinderFiles() =>
     [
         .. Directory.GetFiles(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding"), "DataBinder*.cs"),
-        Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "ReportSectionBinder.cs"),   // the REPORT SECTION's binder (kb/Work PB2357)
+        .. TestRepo.ReportSectionSources(),   // the REPORT SECTION's binder (kb/Work PB2357, PB6669)
     ];
 
     /// <summary>No binder file captures a clause operand by gluing its tokens.</summary>
@@ -102,8 +102,7 @@ public sealed class OccursOperandCaptureDriftTests
     [Fact]
     public void TheReportBinder_NeverFabricatesAnOperand()
     {
-        string src = File.ReadAllText(
-            Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "ReportSectionBinder.cs"));
+        string src = TestRepo.ReportSectionText();
         // Population: the VALUE-operand construction this guard polices is still in this file.
         Assert.Contains("new FieldValueSource(r)", src, StringComparison.Ordinal);
         Assert.DoesNotMatch(new Regex(@"new\s+FieldValueSource\(\s*""", RegexOptions.None), src);

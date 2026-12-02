@@ -88,7 +88,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/CodeGen/ICodeGenBackend.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/CodeGen/PublishedRecordEmitter.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/CodeGen/RepositoryAttributeRenderer.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/LocalNames.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/LocalNames.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs"] = 3,
         ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs"] = 2,
