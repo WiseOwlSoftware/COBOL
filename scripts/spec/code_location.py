@@ -782,6 +782,51 @@ def csharp_symbols(src: str) -> CSharpSymbols:
                          {k: frozenset(v) for k, v in d.spans.items()})
 
 
+# -- a grammar rule's text (kb/Work PB6683) -------------------------------------------------------------------------------------
+
+#: One token of a grammar (`.g4`) file once its comments are removed: a quoted literal, a character set or an argument list in
+#: brackets, an identifier, a two-character operator, or any other single non-blank character.
+_G4_TOKEN = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|\[(?:\\.|[^\]\\])*\]|[A-Za-z_][A-Za-z0-9_]*|->|\.\.|\+=|\S")
+#: The words that open a statement of a grammar file which is no rule.
+_G4_HEADERS = frozenset({"grammar", "parser", "lexer", "import", "options", "tokens", "channels", "mode"})
+
+
+def grammar_rules(text: str) -> dict[str, list[tuple[str, ...]]]:
+    """THE RULES A GRAMMAR FILE DECLARES, each as its TOKENS (kb/Work PB6683): the rule's name, its prequel (arguments,
+    `returns`, `locals`, `options`, actions) and its body up to and including the `;` that ends it, with comments removed and
+    white space no token, so re-indenting, re-wrapping, a comment or a line ending cannot change them and one changed token
+    does. Keyed by the rule's name; a name declared twice holds both. A top-level `options`, `tokens` or `channels` block, an
+    `@` action, the grammar header, `import` and `mode` are no rule."""
+    toks = _G4_TOKEN.findall(GRAMMAR_COMMENTS.sub(" ", text))
+    rules: dict[str, list[tuple[str, ...]]] = {}
+    i, n = 0, len(toks)
+    while i < n:
+        start, depth, j = i, 0, i
+        block = toks[i] in ("options", "tokens", "channels") or toks[i].startswith("@")
+        while j < n:
+            t = toks[j]
+            depth += (t in "({") - (t in ")}")
+            j += 1
+            if depth == 0 and (t == ";" or (block and t == "}")):
+                break
+        stmt = toks[start:j]
+        i = j
+        words = [t for t in stmt if t not in ("fragment", "public", "private", "protected")]
+        if (words and words[0] not in _G4_HEADERS and not block and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", words[0])
+                and ":" in stmt):
+            rules.setdefault(words[0], []).append(tuple(stmt))
+    return rules
+
+
+def grammar_rule_digest(text: str, rule: str) -> str | None:
+    """The SHA-256 of the tokens of the rule `rule` declares in a grammar file's `text` (`grammar_rules`), or None unless the
+    file declares it exactly once: a rule declared twice has no one text."""
+    found = grammar_rules(text).get(rule) or []
+    if len(found) != 1:
+        return None
+    return hashlib.sha256(" ".join(found[0]).encode("utf-8")).hexdigest()
+
+
 # -- the predicate ------------------------------------------------------------------------------------------------------------
 
 class Tree:
@@ -826,16 +871,25 @@ class Tree:
         return symbol in self.symbols(path).paths
 
     def member_digest(self, path: str, symbol: str) -> str | None:
-        """The digest of the text of the member `symbol` declared in the C# file `path` (`CSharpSymbols.member_digest`), or None
-        when the file is no C# file, is absent or declares no such name: only a declaration has a text of its own."""
-        if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or self.text(path) is None:
+        """The digest of the text of the member `symbol` declared in `path`: a C# member (`CSharpSymbols.member_digest`) or a
+        grammar rule (`grammar_rule_digest`, kb/Work PB6683). None when the file is absent, is of another kind, or declares no
+        such name: only a declaration has a text of its own."""
+        suffix = pathlib.PurePosixPath(path).suffix.lower()
+        if suffix not in (".cs", ".g4") or self.text(path) is None:
             return None
+        if suffix == ".g4":
+            return grammar_rule_digest(self.text(path) or "", symbol)
         return self.symbols(path).member_digest(symbol)
 
     def equal_members(self, path: str, digest: str) -> list[str]:
-        """Every location `path#Symbol` in the C# file `path` whose member text digests to `digest`: each declared dotted
-        path, named by its shortest suffix that digests so (the simple name unless another declaration shares it)."""
-        if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or self.text(path) is None:
+        """Every location `path#Symbol` in `path` whose member text digests to `digest`: in a C# file each declared dotted
+        path, named by its shortest suffix that digests so (the simple name unless another declaration shares it); in a grammar
+        file each rule it declares once (kb/Work PB6683)."""
+        suffix = pathlib.PurePosixPath(path).suffix.lower()
+        if suffix == ".g4" and self.text(path) is not None:
+            text = self.text(path) or ""
+            return [f"{path}#{rule}" for rule in sorted(grammar_rules(text)) if grammar_rule_digest(text, rule) == digest]
+        if suffix != ".cs" or self.text(path) is None:
             return []
         symbols, found = self.symbols(path), []
         for key in sorted(symbols.spans):
