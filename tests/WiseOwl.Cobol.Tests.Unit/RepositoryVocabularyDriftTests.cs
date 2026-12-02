@@ -27,6 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// its <see cref="RepositoryVocabulary"/> pair, so a member added to a compiler enum without a persisted value is red here
 /// before it can reach a pair's discard arm.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class RepositoryVocabularyDriftTests
 {
     /// <summary>The environment variable that makes <see cref="ThePersistedVocabulary_IsPinnedAtTheSchemaVersion"/> WRITE the
