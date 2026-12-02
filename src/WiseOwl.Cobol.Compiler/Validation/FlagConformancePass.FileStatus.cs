@@ -32,9 +32,9 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// A range (<c>WHEN "00" THRU "09"</c>, an 88 with a THRU) is deliberately NOT a test FOR '04': whether it contains the
 /// value depends on the collating sequence it is ordered in, and it names no status.
 /// <para>⛔ A REFERENCE IS RESOLVED, NEVER MATCHED BY SPELLING (kb/Work PB3288). "A data item specified in a FILE STATUS
-/// clause" is a data item, not a word: the operand is resolved in the current unit's name scope (qualifiers honoured,
-/// <c>ResolveItem</c> for a data-name, <c>SymbolTable.IdentifyConditionName</c> for a condition-name) and is the
-/// reference exactly when the item it resolves to IS (reference identity) some visible file's FILE STATUS item, or the
+/// clause" is a data item, not a word: the operand is the data item or the level-88 condition-name the binder resolved
+/// it to in its own name scope (qualifiers honoured; <see cref="ResolvedOperands"/>, kb/Work PB6388), and is the
+/// reference exactly when that item IS (reference identity) some visible file's FILE STATUS item, or the
 /// condition-name's conditional variable is. A same-named item of another program, or of another group, is not.</para>
 /// <para>The value tested for is the operand literal's VALUE, decoded once by <see cref="CobolLiteral.Decode"/>
 /// (kb/Work PB3234): <c>"0'4"</c> is three characters, <c>X"3034"</c> is <c>04</c>.</para>
@@ -44,7 +44,7 @@ internal sealed partial class FlagConformancePass
     /// <summary>Whether any file of the current element or its containers names a FILE STATUS item (the cheap guard before a
     /// condition is scanned; a level-88 can only hang on such an item).</summary>
     private bool FileStatusReferencesPossible =>
-        _currentData?.Symbols.Files.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
+        _procedure?.Files.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
 
     /// <summary>Whether <paramref name="item"/> IS the data item some file of the current element or a containing program
     /// specified in its FILE STATUS clause (the data item itself: reference identity, never its name). A container's
@@ -52,7 +52,7 @@ internal sealed partial class FlagConformancePass
     /// clause makes it visible), so every file of the chain counts (<see cref="FileNames.FilesOfContainingChain"/>);
     /// a method's are its FACTORY or OBJECT half's.</summary>
     private bool IsFileStatusItem(DataItem item) =>
-        _currentData?.Symbols.Files.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
+        _procedure?.Files.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
 
     /// <summary>The subject of an abbreviated combined relation in flight (§2023:8.8.4.12.4 GR1): the leftmost operand of the
     /// last preceding stated relation of the SAME condition, which every succeeding elided relation takes as its own.</summary>
@@ -188,22 +188,17 @@ internal sealed partial class FlagConformancePass
         Flag(option, site.Start.Line, where);
     }
 
-    /// <summary>The data item a SOLE data reference operand resolves to in the current unit's scope (the canonical
+    /// <summary>The data item a SOLE data reference operand resolved to (the canonical
     /// <see cref="ConditionBinder.SoleDataRef"/> unwrap — non-null only when the arithmetic operand is a lone
     /// reference, not an expression), else null. Qualifiers are honoured (<c>FS OF G1</c>); subscripts and a
-    /// reference modifier select within the described item and are ignored, as in <see cref="ResolveItem"/>.</summary>
+    /// reference modifier select within the described item and do not change it.</summary>
     private DataItem? BareItem(CobolParserCore.ValueOperandContext? operand)
-        => SoleReference(operand) is { } dref ? ResolveItem(dref) : null;
+        => SoleReference(operand) is { } dref ? _resolved.ItemOf(dref) : null;
 
-    /// <summary>The level-88 condition-name a SOLE data reference operand names in the current unit's scope, else
-    /// null — one candidate of <see cref="SymbolTable.IdentifyConditionName"/> (the resolution the condition
-    /// binder reads); several is an ambiguity the binder has already refused, so no condition is named.</summary>
+    /// <summary>The level-88 condition-name a SOLE data reference operand names, as the condition binder resolved it
+    /// (<c>ConditionBinder.ConditionOf</c>), else null; an ambiguous reference, which the binder refused, names none.</summary>
     private Condition88? BareCondition(CobolParserCore.ValueOperandContext? operand)
-    {
-        if (_currentData is null || SoleReference(operand) is not { } dref
-            || WrittenQualifiedName.Of(dref) is not { } written) return null;
-        return _currentData.Symbols.IdentifyConditionName(written, report: false) is [var only] ? only : null;
-    }
+        => SoleReference(operand) is { } dref ? _resolved.ConditionOf(dref) : null;
 
     private static CobolParserCore.DataReferenceContext? SoleReference(CobolParserCore.ValueOperandContext? operand)
         => operand?.arithmeticExpression() is { } arithmetic ? ConditionBinder.SoleDataRef(arithmetic) : null;
