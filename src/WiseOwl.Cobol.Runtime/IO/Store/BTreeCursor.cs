@@ -94,11 +94,12 @@ internal sealed class BTreeCursor
         // separator s heads the keys at or above it; a prefix at or below the probe's can still precede s, so the
         // descent toward the first entry AT OR ABOVE a PREFIX counts only the separators strictly below it.
         bool above = relation is SeekRelation.GreaterThan or SeekRelation.LessOrEqual;
-        Seat(_tree.Load(_tree.ViewRoot), new KeySearch.KeyProbe(_tree.Order, probe, prefix), internalOrEqual: above || !prefix, leafOrEqual: above);
+        var search = new KeySearch.KeyProbe(_tree.Order, probe, prefix);   // the probe prepared once for the seek
+        Seat(_tree.Load(_tree.ViewRoot), search, internalOrEqual: above || !prefix, leafOrEqual: above);
         switch (relation)
         {
             case SeekRelation.Equal:
-                if (HasCurrent && Compare(probe, prefix) != 0) Clear();
+                if (HasCurrent && search.Against(Key) != 0) Clear();
                 break;
             case SeekRelation.LessThan or SeekRelation.LessOrEqual:
                 StepBackFromSeat();
@@ -128,6 +129,7 @@ internal sealed class BTreeCursor
         // FORWARD: the first entry at or above B. REVERSE: the first entry above B, then one back.
         Seat(root, bound, internalOrEqual: !forward, leafOrEqual: !forward);
         if (!forward) StepBackFromSeat();
+        var exact = new KeySearch.KeyProbe(_tree.Order, probe, prefix: true);   // GR17's comparison, its probe prepared once for the walk
         while (HasCurrent)
         {
             if (bound.Against(Key) != 0)
@@ -135,7 +137,7 @@ internal sealed class BTreeCursor
                 if (relation == SeekRelation.Equal) Clear();
                 return;
             }
-            int c = Compare(probe, prefix: true);
+            int c = exact.Against(Key);
             bool satisfied = relation switch
             {
                 SeekRelation.Equal => c == 0,
@@ -196,9 +198,6 @@ internal sealed class BTreeCursor
         Descend(_tree.ViewRoot, leftmost: false);
         Settle(forward: false);
     }
-
-    private int Compare(byte[] probe, bool prefix) =>
-        prefix ? _tree.Order.ComparePrefix(Key, probe) : _tree.Order.Compare(Key, probe);
 
     private void Begin()
     {
