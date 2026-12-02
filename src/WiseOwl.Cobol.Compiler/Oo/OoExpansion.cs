@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
@@ -272,7 +273,7 @@ internal static class OoExpansion
             // as itself (OoDriver.BindParameterized, kb/Work PB2051) declares the formal's class-specifier as an
             // object-class-name, and one word is only one type of user-defined word in a scope (§2023:8.3.2.2).
             new DataBinder(edition) { CobolWords = words }
-                .DeclareParameterNames(RepositoryScope.RepositoryEntries(env), formals);
+                .Words.DeclareParameterNames(RepositoryScope.RepositoryEntries(env), formals);
             // §2023:11.3.4 GR6 / §2023:11.6.4 GR4: a parameter-name may be specified "only where an object-class-name or an
             // interface-name is permitted". Every occurrence is substituted (that is GR5), so a formal written in
             // a DECLARATION slot would silently rename a data item, paragraph, method or file in every expansion;
@@ -413,7 +414,7 @@ internal static class OoExpansion
             if (importer.Skeleton(identity, isInterface) is not { } found) return null;
             using var _ = edition.At(specifier);
             var state = found.Record.State;
-            var wordsMap = CobolWordsMap.FromDirectiveText(state.CobolWordsMap);
+            var wordsMap = CobolWordsDirectiveProcessor.ReadRecorded(state.CobolWordsMap);
             var unit = wordsMap is null ? null : FragmentParse.ParseUnit(found.Record.Source, EditionInfo.Of(state.Edition, state.Permissive), wordsMap);
             ParserRuleContext? definition = isInterface
                 ? unit?.compilationGroup().SelectMany(g => g.interfaceDefinition()).FirstOrDefault(d => d.ooParameterName().Length > 0)

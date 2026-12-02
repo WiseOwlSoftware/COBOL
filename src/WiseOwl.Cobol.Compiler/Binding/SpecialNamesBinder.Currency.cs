@@ -170,8 +170,7 @@ public sealed partial class SpecialNamesBinder
             // (kb/Work PB4573).
             if (cur.PIC_STRING()?.GetText() is { } sym && !_host.CobolWords.Is(sym, "SYMBOL"))
                 Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, _host.CobolWords.RemovedBy("SYMBOL") is { } withdrawn
-                    ? $"CURRENCY SIGN: PICTURE {sym}: {withdrawn.Withdrew("SYMBOL")}; "
-                      + withdrawn.WithdrawnSyntax("the WITH PICTURE SYMBOL phrase", "SYMBOL")
+                    ? $"CURRENCY SIGN: PICTURE {sym}: " + WithdrawnWordNote.OfSyntax(withdrawn, "the WITH PICTURE SYMBOL phrase", "SYMBOL")
                     : $"CURRENCY SIGN: expected 'WITH PICTURE SYMBOL', found 'PICTURE {sym}' (ISO §2023:12.3.7)");
             // The currency string and its class (SR28's input), or null when literal-7 was refused.
             CurrencyDefinition? stringDefinition = operand7 is { } literal7 && CurrencyStringAdmitted(literal7)
@@ -210,7 +209,7 @@ public sealed partial class SpecialNamesBinder
         if (bare.Text.Length != 1)
         {
             Edition.Error(DiagnosticCatalog.CurrencySignLiteralRule, $"CURRENCY SIGN \"{bare.Text}\": without PICTURE SYMBOL the literal "
-                + "shall consist of a single character (" + Edition.Edition.CiteRule("§1985:VI.4.5.4 GR11", "§2023:12.3.7.3 SR22") + ")");
+                + "shall consist of a single character (" + Edition.Edition.CiteRuleByChain("§2023:12.3.7.3 SR22") + ")");
             return;
         }
         ValidateCurrencyChar(bare.Text[0], "CURRENCY SIGN literal");

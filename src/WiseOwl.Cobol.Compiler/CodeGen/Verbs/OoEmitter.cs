@@ -263,7 +263,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 string valueSpec = d.ValueImage is { } vs ? CsLiteral(vs) : "null";
                 string strongKey = d.StrongTypeKey is { } tn ? CsLiteral(tn) : "null";
                 w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(ext.ExternalName)}, "
-                    + $"new ExternalDescriptor(\"record\", ByteCount: {(d.ByteCount is { } bc ? bc.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null")}, ValueImage: {valueSpec}, "
+                    + $"new ExternalDescriptor(\"record\", ByteCount: {(d.ByteCount is { } bc ? bc.ToString() : "null")}, ValueImage: {valueSpec}, "
                     + $"StrongTypeKey: {strongKey}, ConstantRecord: {(d.ConstantRecord ? "true" : "false")}), "
                     + $"{selfMask});   // §2023:14.8.4.3 / §2023:13.18.22.4 GR6");
             }
@@ -541,7 +541,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// descriptions), keyed by each method's EXTERNALIZED name (<see cref="OoMethodSymbol.DispatchKey"/>), and a
     /// method that is absent or does not MATCH falls out of the switch into <c>base.__CobolInvoke</c> — the chain IS
     /// §2023:9.3.6 resolution order, and the CobolObject root raises EC-OO-METHOD (§2023:9.3.6 6); GR7 b)). Each case asks the
-    /// run-time relations (<see cref="ActivationRelations"/>, kb/Work PB480) of the caller's
+    /// run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>; kb/Work PB480) of the caller's
     /// <see cref="ActivationDescription"/>s and the method's, which are <c>static readonly</c> fields of the type
     /// (<see cref="EmitCobolInvokeCase"/>). Box forms are CANONICAL BY DESCRIPTION (D-U6a — never by either side's
     /// StoreAsImage): a string-carried item → string; a zoned numeric → its display IMAGE string (bridged by the
@@ -598,17 +598,17 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     ///
     /// <para><b>GR7 b) — does this method MATCH?</b> §2023:9.3.6's match rules are conditions of METHOD RESOLUTION: rule 1 (an
     /// equal argument count, trailing OPTIONAL formals counting as equal; RETURNING present on both sides or neither),
-    /// rule 3 for every argument (all BY REFERENCE, §2023:14.9.23.3 SR6 — <see cref="ActivationRelations.Matches"/>: an
+    /// rule 3 for every argument (all BY REFERENCE, §2023:14.9.23.3 SR6 — <see cref="ActivationMatch.Matches"/>: an
     /// OMITTED one needs an OPTIONAL formal, an object reference the 3 d) description or, for an ACTIVE-CLASS formal, an
     /// object of the class the method is invoked on; any other the same class, category and 3 e) clauses), and rules
-    /// 6)/7) for the RETURNING items (<see cref="ActivationRelations.ReturningMatches"/>). A method that does not match is
+    /// 6)/7) for the RETURNING items (<see cref="ActivationMatch.ReturningMatches"/>). A method that does not match is
     /// not bound: the arm <c>break</c>s out of the switch into the inherited class's search, and when no class matches,
     /// §2023:9.3.6 6) sets EC-OO-METHOD.</para>
     ///
     /// <para><b>GR7 c) — the bound method's conformance.</b> "neither a formal parameter nor the returning item in the
     /// invoked method shall be described with the ANY LENGTH clause, and the rules for conformance specified in 14.8.2 …
-    /// and 14.8.3 … apply" — <see cref="ActivationRelations.ParameterViolation"/> and
-    /// <see cref="ActivationRelations.ReturningViolation"/>, raised as EC-OO-UNIVERSAL through
+    /// and 14.8.3 … apply" — <see cref="ArgumentConformance.ParameterViolation"/> and
+    /// <see cref="ReturningConformance.ReturningViolation"/>, raised as EC-OO-UNIVERSAL through
     /// <see cref="OoUnivStop"/>; the ANY LENGTH ban, a ban on the METHOD's description rather than a relation of a pair,
     /// is this arm's unconditional stop for such a method (the typed lane asks the same two relations at compile time,
     /// kb/Work PB2077, and the ban does not govern it).</para>
@@ -652,18 +652,18 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         // already proved every such formal OPTIONAL.
         string Present(int i) => i < minArgs ? "" : $"__a.Length > {i} && ";
         for (int i = 0; i < formals; i++)
-            noMatch.Add($"{Present(i)}!{nameof(ActivationRelations)}.{nameof(ActivationRelations.Matches)}(__a[{i}].Description, "
+            noMatch.Add($"{Present(i)}!{nameof(ActivationMatch)}.{nameof(ActivationMatch.Matches)}(__a[{i}].Description, "
                 + $"__a[{i}].Value, {CaseDescription(c, i)}, this)");
         if (returning is not null)
-            noMatch.Add($"!{nameof(ActivationRelations)}.{nameof(ActivationRelations.ReturningMatches)}(__ret!.Description, "
+            noMatch.Add($"!{nameof(ActivationMatch)}.{nameof(ActivationMatch.ReturningMatches)}(__ret!.Description, "
                 + $"{CaseDescription(c, -1)})");
         w.Line($"if ({string.Join(" || ", noMatch.Select(t => $"({t})"))}) break;   // not a §2023:9.3.6 match — the search continues upward");
 
         // GR7 c): the bound method's conformance — §2023:14.8.2 per argument, §2023:14.8.3 for the returning item.
         var violations = Enumerable.Range(0, formals)
-            .Select(i => $"({(i < minArgs ? "" : $"__a.Length <= {i} ? null : ")}{nameof(ActivationRelations)}."
-                + $"{nameof(ActivationRelations.ParameterViolation)}(__a[{i}].Description, {CaseDescription(c, i)}))")
-            .Concat(returning is null ? [] : [$"{nameof(ActivationRelations)}.{nameof(ActivationRelations.ReturningViolation)}("
+            .Select(i => $"({(i < minArgs ? "" : $"__a.Length <= {i} ? null : ")}{nameof(ArgumentConformance)}."
+                + $"{nameof(ArgumentConformance.ParameterViolation)}(__a[{i}].Description, {CaseDescription(c, i)}))")
+            .Concat(returning is null ? [] : [$"{nameof(ReturningConformance)}.{nameof(ReturningConformance.ReturningViolation)}("
                 + $"__ret!.Description, {CaseDescription(c, -1)})"])
             .ToList();
         if (violations.Count > 0)
@@ -1731,7 +1731,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 // §2023:14.8.2.2's variable-length sentence at the INVOKE boundary (kb/Work PB204): the carrier is
                 // the group's §2023:8.5.1.12 components, not a width-fitted image — there is no width to fit, and
                 // the receiving side's own FromVarImage re-fits both halves. Bind has already run the
-                // compatibility relation (OoBinder → ActivationRelations.ParameterViolation), so the pairing is sound here.
+                // compatibility relation (OoBinder → ArgumentConformance.ParameterViolation), so the pairing is sound here.
                 // ⛔ A FIXED-length group argument is admitted too (§2023:8.5.1.12.1 "only one of the operands may be
                 // a variable-length group"; kb/Work PB965): its image is a carrier in its OWN shape, reshaped into the
                 // formal's by the same two-shape conversion a MOVE uses (kb/Work PB2690), element by element where the

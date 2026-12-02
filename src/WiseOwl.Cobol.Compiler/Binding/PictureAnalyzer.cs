@@ -145,7 +145,7 @@ public static class PictureAnalyzer
         {
             edition.Error(DiagnosticCatalog.PictureStringTooLong, $"{where}: character-string-1 is {written} "
                 + $"characters long — the maximum is {maxLength}{BoundProvenance(edition.DialectLevel)} "
-                + $"({edition.Edition.CiteRule("§1985:VI.5.9.3 SR4", "§2023:13.18.40.3 SR4")}; the count is over character-string-1 as WRITTEN, so a repetition factor "
+                + $"({edition.Edition.CiteRuleByChain("§2023:13.18.40.3 SR4")}; the count is over character-string-1 as WRITTEN, so a repetition factor "
                 + "counts as its own digits, not as the symbols it expands to)");
             return PicInfo.Recovery();
         }
@@ -659,7 +659,7 @@ public static class PictureAnalyzer
             edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE {UsageFamilies.UsageWord(usage)} requires a PICTURE that describes a numeric "
                 + $"item — PICTURE {picture} is "
                 + (category is PicCategory.NumericEdited ? "numeric-edited" : "alphabetic/alphanumeric")
-                + " (" + edition.Edition.CiteRule("§1985:VI.5.14.3 SR3", "§2023:13.18.60.3 SR3") + ")");
+                + " (" + edition.Edition.CiteRuleByChain("§2023:13.18.60.3 SR3") + ")");
             return Usage.Display;
         }
 

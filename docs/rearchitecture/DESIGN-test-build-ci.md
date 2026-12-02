@@ -41,9 +41,9 @@ Every later section describes one mechanism of it in detail.
    kb/Work PB4330), and its caches are saved from main only (kb/Work PB4324).
 4. **The merge group is the whole-population net (on Windows, for each target with no local pass at the merged tree's
    key) and the ONLY run of the merged tree, of
-   Linux and of Release** (`.github/workflows/build-and-test.yml`, §1.4, §3.14.14; kb/Work PB4329, PB5235): seven Windows and five Linux
-   weighted shards, each dealt test classes by their measured weight (`scripts/shard_weights.py`), their union checked
-   against one listing per OS and assembly in `ci-gate`; the audits with every Linux self-test; the Windows self-tests
+   Linux and of Release** (`.github/workflows/build-and-test.yml`, §1.4, §3.14.14; kb/Work PB4329, PB5235): eight Windows and twelve Linux
+   weighted shards (the runner-drift family on the Linux leg only, §1.4, kb/Work PB6591), each dealt test classes by their measured weight (`scripts/shard_weights.py`), their union checked
+   against one listing per OS and assembly in `ci-gate`; the audits (a matrix of five legs, `gate_audits.AUDIT_GROUPS`) with every Linux self-test; the Windows self-tests (two shards, `self_tests.py --shard`)
    when a tooling path changed, a `TOOLING_READS` data file included (§3.18); `timeout-minutes` on every job and a bounded, retried checkout (kb/Work PB4324).
    Linux runs every target in Release. Windows runs Debug, and runs a target only when the store ref holds no pass for
    it at the merged tree's key: the owner's machine's pass stands for that target there (owner 2026-11-10; §3.14.14).
@@ -156,10 +156,10 @@ golden-less programs), and both derive their population AND expected verdict fro
 `pending` rows, neither guard hard-coding a CLI path); `guard-nist-audit.sh` asserts it dynamically, per program.
 
 ### 1.4 CI (`.github/workflows/build-and-test.yml`) — a gated matrix behind ONE required check
-Ten jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` runs in every merge group and on no pull request or verified push (kb/Work PB4330); then, concurrently, `linux-shard` (ubuntu, 5 weighted shards,
-Release, INV-1-strong a step of each) · `windows-shard` (windows, 7 weighted shards, Debug, each target skipped where the store ref holds the merged tree's pass, §3.14.14) ·
+Ten jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of five legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `selftests`, `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit; kb/Work PB6581) runs in every merge group and on no pull request or verified push (kb/Work PB4330); then, concurrently, `linux-shard` (ubuntu, 16 weighted shards,
+Release, INV-1-strong a step of each) · `windows-shard` (windows, 8 weighted shards, Debug, each target skipped where the store ref holds the merged tree's pass, §3.14.14) ·
 `linux-built-self-tests` (`self_tests.py --built` after a build) · `windows-self-tests` (every script self-test
-on a Windows checkout, no build, kb/Work PB3581); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
+on a Windows checkout, no build, kb/Work PB3581, in two shards dealt by `self_tests.py --shard K/N`, kb/Work PB6581); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
 manifest's tools, Python's directory, the NuGet packages and the GnuCOBOL tarball under main, below); and finally `ci-gate`,
 which also checks that the shards ran the discovered population exactly once (below). The NIST corpus through the `cobol`
 CLI (`guard`) runs in the nightly (owner 2026-10-31, kb/Work PB4323 decision 2), whose job is its one home (§1.4a). NuGet cached (restored by every matrix job, saved by `package-cache` alone); `Generated/` regenerated per checkout (java+pwsh prerequisites). A second workflow,
@@ -248,7 +248,7 @@ that fails warns and passes, because the merge group's own install still tries t
 calls the script. `scripts/cloud/setup-env.sh` runs before the repository is cloned, so it carries the script's install
 block byte for byte between the `tool-install` markers. An exact version never goes through aka.ms.
 
-**⛔ CI is bounded, and every cache is saved from main only (kb/Work PB4227, PB4324, PB5841; `scripts/ci_bounds.py`).** Every job states a `timeout-minutes`, and it is there to catch a HANG, so it sits at **least twice the job's longest run of the last 20 runs** (kb/Work PB5841: the old rule, about twice the p90, left `audits` at 10 minutes against runs of 354 to 530 s that grew with the inventory; the job was cancelled 'exceeded the maximum execution time of 10m0s' in merge-group run 43843342653 and the queue removed a green, reviewed BLOCKER fix). Measured 2026-11-16 (longest successful run of the last 20 runs of each workflow, limit stated): `changes` 0.8 min, `supersede` 0.4, `ci-gate` 0.6 (limit 10 each); `audits` 9.6 (**25**); `linux-shard` 10.8 (**25**); `windows-shard` 10.7 (**25**); `linux-built-self-tests` 7.7 (**20**); `windows-self-tests` 14.7 (**35**); `linux-generate` 0.9 and `windows-generate` 1.7 (10); `toolchain-cache` 1.0 and `package-cache` 2.1 (20). In the nightly (§1.4a): `latest` and `images` 10 (1.2 min), `shard-spread` 15 (2.3), `job-limits` 15, `guard` 60 (14.0), `self-tests` 60 (20.5) and `differential` **90** (31.9, so `MAX_JOB_MINUTES` is 90: it blocks no landing, so its bound only stops a hang). The slow audits inside `audits` (steps of run 43845698642, 2026-11-16): `Script self-tests` 211 s, `Code citations` 66 s, `Rendered views` 25 s (150 s in the local gate), the rest 10 to 21 s each; making them cheaper is a separate piece of work (kb/Work PB5841). **The limit stays true by a nightly check, not a tree audit:** `python scripts/ci_bounds.py --durations` (the nightly's `job-limits` job, §1.4a) reads the last 20 runs of each workflow with `gh` and is red for a job whose longest run times two passes its limit, so a job is reported at half its limit, days before it bounces a landing. It is a nightly job and not a recorded-durations file because the tree audits that every gate runs make no network call, and a committed file refreshed by a bot would be one more churning artifact; the self-test (`--self-test`) proves the check fires, and that the nightly runs it. Every `actions/checkout` step and every `setup-toolchain`
+**⛔ CI is bounded, and every cache is saved from main only (kb/Work PB4227, PB4324, PB5841; `scripts/ci_bounds.py`).** Every job states a `timeout-minutes`, and it is there to catch a HANG, so it sits at **least twice the job's longest run of the last 20 runs** (kb/Work PB5841: the old rule, about twice the p90, left `audits` at 10 minutes against runs of 354 to 530 s that grew with the inventory; the job was cancelled 'exceeded the maximum execution time of 10m0s' in merge-group run 43843342653 and the queue removed a green, reviewed BLOCKER fix). Measured 2026-11-16 (longest successful run of the last 20 runs of each workflow, limit stated): `changes` 0.8 min, `supersede` 0.4, `ci-gate` 0.6 (limit 10 each); `audits` 9.6 as one serial job (**25**; since kb/Work PB6581 five matrix legs of **15** each, the longest expected about 6 min, to be re-measured from the merge groups that follow); `linux-shard` 10.8 (**25**); `windows-shard` 10.7 (**25**); `linux-built-self-tests` 7.7 (**20**); `windows-self-tests` 14.7 (**35**); `linux-generate` 0.9 and `windows-generate` 1.7 (10); `toolchain-cache` 1.0 and `package-cache` 2.1 (20). In the nightly (§1.4a): `latest` and `images` 10 (1.2 min), `shard-spread` 15 (2.3), `job-limits` 15, `guard` 60 (14.0), `self-tests` 60 (20.5) and `differential` **90** (31.9, so `MAX_JOB_MINUTES` is 90: it blocks no landing, so its bound only stops a hang); `runner-drift-windows` four matrix legs of **45** (kb/Work PB6592: the family's about 12,900 Windows test-seconds in quarters, about 14 min a leg plus the build, to be re-measured). The slow audits inside `audits` (steps of run 43845698642, 2026-11-16): `Script self-tests` 211 s, `Code citations` 66 s, `Rendered views` 25 s (150 s in the local gate), the rest 10 to 21 s each; making them cheaper is a separate piece of work (kb/Work PB5841). **The limit stays true by a nightly check, not a tree audit:** `python scripts/ci_bounds.py --durations` (the nightly's `job-limits` job, §1.4a) reads the last 20 runs of each workflow with `gh` and is red for a job whose longest run times two passes its limit, so a job is reported at half its limit, days before it bounces a landing. It is a nightly job and not a recorded-durations file because the tree audits that every gate runs make no network call, and a committed file refreshed by a bot would be one more churning artifact; the self-test (`--self-test`) proves the check fires, and that the nightly runs it. Every `actions/checkout` step and every `setup-toolchain`
 step is killed after 5 minutes; a job's first step is a checkout with `id: checkout` and `continue-on-error: true`, and its
 second is the same checkout (the same `with:` block, which the audit compares) run `if: steps.checkout.outcome !=
 'success'`, so one transient failure or hang costs at most 10 minutes and the job, not the queue's verdict, absorbs it (the
@@ -266,11 +266,16 @@ the audits out of the compiler's test assembly).
 **⛔ The tests run as weighted shards, and `ci-gate` proves they ran the population (kb/Work PB4329, step 6 of PB4323;
 `GateLegDriftTests` `Shard_*`, `test_population.py --self-test`'s filtered-run audit).** Each shard job builds the solution and runs every
 test assembly (`scripts/build_targets.json`'s targets, and on Linux INV-1-strong's `FullyQualifiedName~NistProgram_MatchesGolden`
-under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 5 on Linux and 7 on Windows. The
+under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 16 on Linux and 8 on Windows (§1.4). The
 test framework of each host (`tests/_shared/Gate/`: `GateShard`, `TestWeights`) runs the cases of the test classes
 the DEAL gives shard k: every class `tests/_shared/test-weights.json` names, of every assembly, heaviest first to the
 lightest shard so far (ties to the lowest), then the run's classes the file does not name, in ordinal order, at its
-`default_seconds`. The deal is a function of the file (embedded in every test assembly by `tests/Directory.Build.props`,
+`default_seconds`. A PARTITIONED FAMILY is dealt by count (kb/Work PB6613): a partition (`X_P<k>`, `TestWeights.PartitionStem`)
+goes to the lightest of the shards holding the fewest of its family so far, so every shard holds the floor or the ceiling
+of the family over N whatever the weights say, because a shard runs its partitions at once and a partition's wall, and
+so its measured weight, follows how many of its family share the shard (§1.4); the weights balance the shards only
+within that (`Shard_Deal_SpreadsEveryPartitionedFamilyByCount_WhateverItsWeights`,
+`Shard_TheCommittedWeights_DealEveryPartitionedFamilyByCount`). The deal is a function of the file (embedded in every test assembly by `tests/Directory.Build.props`,
 so a host deals by the weights it was built with), N and the classes present, and every shard of one run sees the same
 three, so the shards partition the population; discovery never sees the variable, so `--list-tests` stays the whole
 population. A malformed value, or a shard variable beside the local gate's leg handshake, refuses every case (an
@@ -281,6 +286,41 @@ OS the sum over that run's trx (INV-1's re-run of a NIST class included, since i
 downloads every `test-results-<OS>-shard-<k>` artifact and runs `test_population.py check` per OS and assembly, the
 shards' trx against the one listing shard 1 made, and INV-1's five trx against the Conformance listing's
 `NistProgram_MatchesGolden` cases (`--method`), so a case dealt to no shard or two is a named NEVER RAN or RAN TWICE.
+**⛔ One leg for a declared family (kb/Work PB6591 decision, PB6592).** `BothRunnersVerdictDriftTests_P*` (the in-process
+runner and `run.py` agree on every in-suite test's verdict, PB3176: a compile process and a run process per test, 3-15 s
+each) was 71.4 % of the Windows Conformance assembly's test-seconds and 74.9 % of Linux's in run 46613831547 (12,858 of
+18,008 and 10,516 of 14,039), and 24 minutes of merge-group wall. It checks the harnesses' agreement, not the compiler on
+a user's program (`ConformanceSuiteTests` asserts the in-process verdicts on both legs), and the local gate runs it on
+Windows at every branch head, so the merge group runs it on the **Linux leg only**. The MERGED tree's Windows run is the nightly job
+`runner-drift-windows` (nightly.yml: the family in four matrix legs, Debug, each leg's population checked after its run), so a merge that
+breaks the runners' agreement on Windows alone is a red nightly within a day. The exemption
+is declared ONCE, in `tests/_shared/one-leg-families.json` (assembly key, the STEM of the partition classes, the leg;
+a partition added later matches with no edit), read by `tests/_shared/Gate/OneLegFamilies.cs` and by
+`scripts/one_leg_families.py`, and a malformed declaration is refused in both. (1) The DEALER: `TestWeights.Deal` takes
+the host's leg (`OneLegFamilies.HostLeg()`, the operating system, never a variable a step could forget) and, on the
+other leg, deals the family to no shard and leaves its weight out of the deal, so the other classes even out without
+it; without `WISEOWL_COBOL_SHARD` (the local gate) every class runs. (2) The POPULATION CHECK: `ci-gate` passes
+`--assembly A --leg OS` to `test_population.py check`; on the other leg the family's listed cases leave the expectation
+(not NEVER RAN), one that ran is RAN ON THE WRONG LEG (red), on the declared leg it is checked as every class (a case
+that did not run is NEVER RAN), a declared stem that matches no listed class is an error, and the verdict line counts the
+cases exempt on that leg; `shard_union_checks` keeps `--leg` in the workflow's check. (3) The WEIGHTS: `shard_weights.py
+generate` weighs the family on its own leg's observations only (the file is one, so the Linux deal sees the Linux
+seconds), and `report` leaves it out of the other leg's unweighted share; the spread was always per OS. Sizing (run
+46613831547's trx; a test host runs about 3.9 test-seconds a second): with the family gone Windows has 9,026 test-seconds
+over Unit, RepoDrift, Characterization and the rest of Conformance, and Linux 17,142; about 280 s of a Windows shard
+and 210 s of a Linux one is setup, build and INV-1-strong, and the Windows `generate` job and `changes` add 168 s before
+the shards start, so for a merge-group wall under 900 s a Windows shard's tests must stay near 310 s (8 shards, dealt
+within 1.06x) and a Linux shard's near 390 s (12 shards then): an estimated 13 to 14 minutes of wall, in place of 24, at about 16,700
+runner-seconds weighted by price against 21,600. **Measured after landing (kb/Work PB6613):** merge groups 46646002841 and
+46694281132 took 13.4 and 14.5 minutes, Linux the critical path (shards 8.3 to 12.2 min; Conformance steps 198 to 416 s). The
+family's partitions are NOT a fixed floor: in run 46694281132 a partition took 195 s in a shard that ran two of them and 375
+to 383 s in a shard that ran three (each Linux runner's processors are shared by every partition and class its shard runs
+at once, and a partition's `cobol` compile and run processes compete for them), so a shard's Conformance wall follows how
+many partitions it holds. Linux therefore has **16 shards**, two partitions each (32 / 16; the deal spreads a partitioned
+family by count, never by its weights alone, which put three in one shard and one in another), for a Conformance step near 200 s
+and a shard near 8 minutes; more partitions would not help (64 dealt to 12 shards still leaves about 2.7 partitions' work a
+shard).
+
 `WISEOWL_COBOL_SHARD` is a scrubbed variable (`test_population.is_scrubbed`), so no local caller of `dotnet test` can run
 a part of an assembly through it, and `audit-callers` allows a workflow to set it only where the same workflow runs the
 check. The nightly's `shard-spread` job (§1.4a) is the regeneration trigger, and it has two arms because the weights go
@@ -595,7 +635,7 @@ and it fails the gate as UNRESOLVED so it gets read rather than absorbed.
 
 | site | what it does now |
 |---|---|
-| `tests/_shared/ProcessObserver.cs` | **THE one child-process observer.** It replaced seven copies of "start `dotnet`, wait N s, return whatever came back". A run that does not complete raises `HarnessNonObservationException` and never returns partial output for a caller to compare. It retries **once, serialized**, first: that re-attempts a measurement that did not complete, not a failed assertion. A process killed at its budget has not necessarily exited: the wait after the kill is read, a process still alive is `ProcessOutcome.SurvivedKill` (its id in the detail), and the retry waits for it (`SurvivorWaitMs`) before it restores the run directory, or raises the non-observation naming it (kb/Work PB4388). A caller that runs a PROGRAM in a directory names it (`runDirectory:`), and the retry starts from the state that directory had before the first attempt (`RunDirectoryState`; a larger file the killed attempt changed makes the retry a non-observation, never a measurement over another input: kb/Work PB3388). `EveryRunOfACompiledProgram_NamesItsRunDirectory` keeps every `dotnet <dll>` call site on it. **The budget is a rule over the WORK, never one fixed number** (`tests/_shared/ObservationBudget.cs`, kb/Work PB3108): one harness unit (120 s, `WISEOWL_COBOL_RUN_TIMEOUT_MS`) for the observed process plus one per serial round of the child processes it runs, `1 + ceil(children / parallel)` units. A program that waits on its own clock by design states the wait, which is ADDED to the units and never multiplied (`ObservationBudget.OneProcessWaiting`, kb/Work PB5154): CCVS CM102M's three 30-second ACCEPT FROM TIME delays (90 s) are now part of its budget, which is a budget that says what the program does, not an explanation of why it was killed at 120 s on GitHub's Windows runners: that stall (31 s of CPU, then off the processor on an idle host) is UNEXPLAINED and open as kb/Work PB5147. A timeout reports the budget, the work it covered, the process's own processor time, the host's load across the attempt and the durable-flush time of its run volume (`HostLoad.Describe`, `HostLoad.DurableFlushLine`, kb/Work PB5147: CM102M makes 544 durable device flushes, so a slow volume stalls it off the processor), so load is told from a hang and a hang from a slow disk (a hypothesis for CM102M, not yet read off a runner). Every retry and non-observation is appended to `WISEOWL_COBOL_HARNESS_LOG`, which the gate (`gate.py`'s `leg_env`), every CI test step (`scripts/test_linux_gate.py`) and the Linux reproduction tool point into their results directory; CI uploads it with the TRX, so the rate is measurable and a CI non-observation is readable afterwards. **A child dies with its host** (`tests/_shared/HostBoundChildren.cs`, kb/Work PB5057, PB6117): on Windows the test host joins one kill-on-close job object before this observer or `LiveProcess` starts its first child, so every child and every descendant is born in the job and the host's death, however it comes, kills them; a host already in a job (the gate slot's) nests this one inside it. Binding each child after `Process.Start` was a race the child could win: a node child that has spawned a process of its own can no longer be assigned to another job (`ERROR_ACCESS_DENIED`). Linux has no equivalent by decision (PB5057's addendum). |
+| `tests/_shared/ProcessObserver.cs` | **THE one child-process observer.** It replaced seven copies of "start `dotnet`, wait N s, return whatever came back". A run that does not complete raises `HarnessNonObservationException` and never returns partial output for a caller to compare. It retries **once, serialized**, first: that re-attempts a measurement that did not complete, not a failed assertion. A process a test holds open (`tests/_shared/LiveProcess.cs`, a file-lock holder) is started by the same rule: `LiveProcess.StartExpecting` takes its first stdout line, printed before the test sent it anything, and a first line that does not come within the unit kills it and starts it once more under the observer's retry gate; a second miss is the non-observation, and every live non-observation names the process's own processor time and the host's load (kb/Work PB6076: a holder that answers in under half a second alone was silent for the whole unit under three gate hosts). A process killed at its budget has not necessarily exited: the wait after the kill is read, a process still alive is `ProcessOutcome.SurvivedKill` (its id in the detail), and the retry waits for it (`SurvivorWaitMs`) before it restores the run directory, or raises the non-observation naming it (kb/Work PB4388). A caller that runs a PROGRAM in a directory names it (`runDirectory:`), and the retry starts from the state that directory had before the first attempt (`RunDirectoryState`; a larger file the killed attempt changed makes the retry a non-observation, never a measurement over another input: kb/Work PB3388). `EveryRunOfACompiledProgram_NamesItsRunDirectory` keeps every `dotnet <dll>` call site on it. **The budget is a rule over the WORK, never one fixed number** (`tests/_shared/ObservationBudget.cs`, kb/Work PB3108): one harness unit (120 s, `WISEOWL_COBOL_RUN_TIMEOUT_MS`) for the observed process plus one per serial round of the child processes it runs, `1 + ceil(children / parallel)` units. A program that waits on its own clock by design states the wait, which is ADDED to the units and never multiplied (`ObservationBudget.OneProcessWaiting`, kb/Work PB5154): CCVS CM102M's three 30-second ACCEPT FROM TIME delays (90 s) are now part of its budget, which is a budget that says what the program does, not an explanation of why it was killed at 120 s on GitHub's Windows runners: that stall (31 s of CPU, then off the processor on an idle host) is UNEXPLAINED and open as kb/Work PB5147. A timeout reports the budget, the work it covered, the process's own processor time, the host's load across the attempt and the durable-flush time of its run volume (`HostLoad.Describe`, `HostLoad.DurableFlushLine`, kb/Work PB5147: CM102M makes 544 durable device flushes, so a slow volume stalls it off the processor), so load is told from a hang and a hang from a slow disk (a hypothesis for CM102M, not yet read off a runner). What a killed process had written by then goes to the observation log as one `KILLED-TAIL` record, the last 40 non-blank lines of each stream with each stream's line count (`ProcessObserver.KilledTail`; both streams are drained into buffers the timeout reads while the child still runs), never to the caller: a hung build's tail names the target it stood in (kb/Work PB6641). Every retry and non-observation is appended to `WISEOWL_COBOL_HARNESS_LOG`, which the gate (`gate.py`'s `leg_env`), every CI test step (`scripts/test_linux_gate.py`) and the Linux reproduction tool point into their results directory; CI uploads it with the TRX, so the rate is measurable and a CI non-observation is readable afterwards. **A child dies with its host** (`tests/_shared/HostBoundChildren.cs`, kb/Work PB5057, PB6117): on Windows the test host joins one kill-on-close job object before this observer or `LiveProcess` starts its first child, so every child and every descendant is born in the job and the host's death, however it comes, kills them; a host already in a job (the gate slot's) nests this one inside it. Binding each child after `Process.Start` was a race the child could win: a node child that has spawned a process of its own can no longer be assigned to another job (`ERROR_ACCESS_DENIED`). Linux has no equivalent by decision (PB5057's addendum). |
 | `tests/_shared/CiWorkflow.cs` (`CiWorkflowDriftTests`) | **THE one reader of a CI workflow's shape** (kb/Work PB3819): the jobs under the top-level `jobs:` key, each job's `steps:` list, each step's own keys (`Value("uses")`, `Value("continue-on-error")`, `Input("overwrite")` for a `with:` input) and the comments. **A comment or blank line belongs to what follows it**: a banner above a job documents that job. A shape the line reader cannot read (no `jobs:`, a job with no id, a flow-style `steps:`) raises `InvalidDataException`, never an empty answer. `CiWorkflowDriftTests` holds its arms on a fixture workflow and sweeps `tests/` for a job-key regex, a `jobs:` anchor or a hand-found `steps:` key of any other file. |
 | `ProcessObservationDriftTests` | Keeps the extraction collapsed (the `TestRepoDriftTests` pattern): no test source may start a process under its own bounded wait. Plus five behavioural facts, including "a process that never finishes RAISES instead of returning empty output" and "`Observe` reports a timeout with an **empty** stdout" — if that ever returns content, the defect is back. |
 | `scripts/guard-nist-audit.sh` | The population + manifest + expectation audit, consumed by the guard so the rule is written once. A plain `divergent` row expects `MATCH` (PB750) and a `TERMINATES` row expects `TERMINATES <EC>` (PB1955), the second set asked of `guard-population.sh`; a verdict word it does not know (the retired `LEGACY DIVERGENT` included) is an UNRECOGNIZED finding. `--self-test` proves all sixteen checks can fail, including the two `divergent` arms and the five TERMINATES arms. `guard-fast.sh` runs it, with `guard-population.sh --self-test` and `guard-verify.sh --self-test`, before every guard run. |
@@ -676,8 +716,12 @@ enclosing type's generic parameter with its constraints, so the audit skips comp
 time over `Partitions` (P), and the leg's ideal wall is the leg's time over the host's T workers, so a partition stays under
 that wall while **P ≥ T × (the family's share of the leg's work)**. Neither side moves when a family grows with the leg. A
 family's `Partitions` is therefore chosen from the gate host's parallelism and the family's share, kept at its measured
-floor by a drift test (`ConformancePartitioningDriftTests`: a floor of 24 for the conformance suite, 8 for the optional-word sweep,
-kb/Work PB2527), and re-measured when the host or the shares change, never raised because rows were added. No test bounds
+floor by a drift test (`ConformancePartitioningDriftTests`: a floor of 24 for the conformance suite, 16 for the runner-drift comparison, 8 for the optional-word sweep,
+kb/Work PB2527, PB6581), and re-measured when the host or the shares change, never raised because rows were added.
+**The CI shard is a host too** (kb/Work PB6581): a merge-group shard runs a 1/N deal of the population on a runner of T
+processors, so its ideal wall is the population's time over N × T, and a partition stays under it while **P ≥ N × T × (the
+family's share of the population)**; the floor is the larger of the two hosts'. The runner-drift comparison at 8 partitions
+broke this (a third of the work, 8 shards of 4 processors: floor 11), and each partition was its shard's Conformance wall. No test bounds
 the rows a partition holds: an absolute bound guarded nothing the floor and the share check do not, and it turned every
 golden-adding branch red once the suite crossed it.
 - **A row is the smallest unit of work the theory can judge alone.** The share check balances rows, so it balances time only
@@ -695,7 +739,7 @@ golden-adding branch red once the suite crossed it.
 | `ConformanceSuiteTests_P0 … _P31` | 32 | one partition per processor of the 32-way gate host, held above its floor of 24 (kb/Work PB2527, PB4146) |
 | `OptionalWordSubsetDriftTests_P0 … _P7` | 8 | each an eighth of the SPELLINGS (kb/Work PB4146) |
 | `StorageFormNistEquivalenceTests_P0 … _P15` | 16 | slice-`[Fact]`s of the corpus (kb/Work PB4325) |
-| `BothRunnersVerdictDriftTests_P0 … _P7` | 8 | `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`) |
+| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16; a share's wall follows how many shares its shard runs at once, so the Linux leg's 16 shards hold two each (kb/Work PB6613) |
 | `RunUnitFileLockPairDriftTests_P0 … _P7` | 8 | 768 (sharing × open mode) pairs, 96 each |
 
 Four serial classes have no row set to slice (their cases are different programs), so they are split into classes along the
@@ -781,7 +825,7 @@ before, so a cold run keeps the historical layout.
 parallel worktrees never share one, and a removed worktree takes its store with it (`WISEOWL_COBOL_COMPILE_CACHE_DIR`
 relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-compressed blobs (`blobs/<sha>`) — the
 1.8 MB runtime every program deploys is stored once. Every write is temp-file-then-rename, so parallel test
-collections and parallel test hosts only ever see whole files; a torn or evicted entry is a MISS, never an error —
+collections and parallel test hosts only ever see whole files, and every READ of a placed file shares write and delete (`CompilationInputs.ReadShared`, the ONE such read: the compiler's, and the store's key, verify and store reads call it): a rename's handle still holds the file with delete access for a moment after its name is visible, and a read sharing read alone was refused then (kb/Work PB6076: 1,498 of 3,000 reads right after a move); a torn or evicted entry is a MISS, never an error —
 correctness never depends on the cache. Once per test process, under an exclusive lock file, a store over its cap
 (`WISEOWL_COBOL_COMPILE_CACHE_MAX_MB`, default 4096) drops its least-recently-used half and every blob no survivor
 names (blobs younger than ten minutes are spared for a concurrent writer), and staged sources untouched for a week
@@ -945,7 +989,7 @@ longest first by the committed weights file. The growth trigger of kb/Work/PB432
 `scripts/test_population.py` (a module and a CLI) answers one question for any run: did the union of its trx files
 execute exactly the discovered population? Its callers are the gate driver (per assembly: the module's
 `list_population` and `check`), the battery (`battery.sh` PHASE 1, every gated assembly — `check --project … --trx …`) and
-CI's `ci-gate` job (`check --listing … --trx …` per OS and test assembly over the weighted shards' trx files, and `--method
+CI's `ci-gate` job (`check --assembly A --leg OS --listing … --trx …` per OS and test assembly, the one-leg families of the other leg expected to have run nowhere (§1.4, kb/Work PB6592), over the weighted shards' trx files, and `--method
 NistProgram_MatchesGolden` over INV-1-strong's, kb/Work PB4329; a bare count cannot see a dropped test offset by one that
 ran twice). Shard 1 of each OS lists its build's population (`test_population.py list`, 2 s) and uploads it beside its trx as
 `test-results-<OS>-conformance-<shard>`, so the checking job needs no .NET and no build of its own, and the listings
@@ -2048,8 +2092,8 @@ ArchitectureEdgesDriftTests (1 of 3) and Architecture.BackendContractDriftTests 
 behaviour reds (19 to 570 s) and source-shape drift tests whose red names no stale file.
 
 **Bounded, in cases and weights, never on a clock.** The targets file's `preflight.budget` names the committed weights file
-(each class's median merge-group seconds) and two limits, `class_weight_s` 10 and `total_weight_s` 15 (the eleven
-declared classes weigh 12.4). The BUILD TARGETS audit (`buildgraph.py check`, `preflight_findings`, in every gate and CI's
+(each class's median merge-group seconds) and two limits, `class_weight_s` 10 and `total_weight_s` 16 (the twelve
+declared classes weigh 15.7 in the weights of 2026-12-01, regenerated beside the one-leg change, kb/Work PB6592; the limit was 15 over 14.5). The BUILD TARGETS audit (`buildgraph.py check`, `preflight_findings`, in every gate and CI's
 `audits` job) refuses a declared class no C# source of its project declares, one the weights file does not measure, one
 over the class limit and a set over the total; reading the graph refuses a preflight with no budget, a class outside its
 project's namespace and a class with no reason. **Measured on this host by hand, 2026-11-16** (the four declaring
@@ -2070,6 +2114,42 @@ every case Passed, whose re-gate at the same keys runs it again and is RED again
 exits 0 with no trx and one that exits 0 a case short (each RED, nothing recorded); and the real targets file's
 declaration. `buildgraph.py --self-test` plants the drift rule's findings, and `test_population.py --self-test` the one
 line rule.
+
+#### 3.14.16 The hang watchdog: a host that stops making progress is HUNG, named and killed (kb/Work PB6487)
+
+**Why.** Train 20261129T182540Z's gate printed `tests running, 2 of 3 test host(s) finished` for 110 minutes while its Unit host sat at
+0 CPU, blocked in one test (kb/Work PB6486). `Host.run_host` waited on each host with no bound, so the gate held its slot, and the
+train lane's one-train cycle held every landing, until an operator killed the host; that kill read RED, and the bisection marked the
+train's one member SPLIT for a failure its diff could not reach.
+
+**The rule (scripts/gate_watchdog.py; `Host.watched`).** Every test host, the preflight's and the population's, is waited on by the
+watchdog. Its WINDOW is `HANG_FACTOR` (4) times the heaviest class of its assembly in the committed weights file
+(tests/_shared/test-weights.json, each class's merge-group median): no case can legitimately wait longer than its whole class takes,
+so the window bounds every legitimate idle stretch with a margin for the gate's load, and it grows with the suite; it is never a fixed
+wall-clock limit. The host is HUNG when, over the window, its whole tree's CPU (`process_job.ProcessJob.cpu_seconds`: the Windows
+job's accounting, every member's and every exited member's) rose by at most `IDLE_CPU_FRACTION` (0.1 %) of one core and none of its
+progress files (its log, its trx and its observation log) changed. A host starved by load still runs and is above that floor; a
+host blocked in a wait is not (measured 2026-11-29: a .NET process blocked in `WaitOne` used 0.0 s of CPU in 20 s). A tree whose CPU
+cannot be read is never judged, and that is said; an assembly the weights do not measure has no window, and its host is said
+unwatched.
+
+**What a hang does.** The host samples the tree's managed stacks (`dotnet-stack report -p <pid>` for each member, how PB6486 was
+found) into `<run>/<host>.hang-stacks.txt`, names the TEST (the outermost test-assembly frame of each thread, less the shared gate
+framework; an async test's state machine read as its method) and the CODE (every repository assembly on those threads, and the
+directories they are built from, `paths`), records it in the record's `hung`, and kills the tree. The other hosts run to their end
+and are measured. The verdict is `HUNG` (`gate_verdict.HUNG`, exit 1) when every other red is the hung host's own (its kill, its
+unmeasured population); a test red beside it makes the gate RED, naming the hang too. A preflight host that hangs ends the gate HUNG
+at the preflight, as a preflight red ends it RED. HUNG is no GREEN, so nothing lands on it, and no RED: a hang may be in code the
+change never touched, so the train lane bisects it from an unconfirmed start and names a member only when a gate holding it fails
+again; `hung[].paths` is the finisher's evidence, never a clearance (DESIGN-orchestrator-loop.md section 17.6, `train_lane.on_hung`).
+
+**Its witnesses.** scripts/selftests/gate/test_hang.py plants a host that blocks for ever (a real process at no CPU) under the REAL
+watchdog and requires the gate HUNG, the planted stacks' test named, the record's `hung` complete and the other hosts measured; a hang
+beside a test red (RED, the hang named); a preflight host that hangs (HUNG at the preflight, no population); the window from planted
+weights, and a refusal for an unmeasured assembly; the idle rule over planted readings (no CPU and no write: HUNG; CPU, or a growing
+log: never; an unreadable CPU: never); and the naming over the shape a real `dotnet-stack report` printed. `process_job.py
+--self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold
+`on_hung`: a hang reproduced by one member alone, a hang that does not come back, and one whose stacks name no code.
 
 ### 3.15 THE LINUX REPRODUCTION TOOL — CI's Linux legs under WSL, run by hand (kb/Work PB1732, PB4327)
 
@@ -2214,24 +2294,26 @@ one-file-per-entry DEVLOG stand.
    DONE` with the O11 header; it writes its own **DEVLOG entry file** (§3.17.4) and flips its notes.
 2. **Review on the branch** (MANDATORY-PRACTICES I10; kb/Work PB3027): a read-only reviewer (`cobol-reviewer`, the `review`
    skill's "branch form": the full-code pass over `origin/main...HEAD`, the drift rules of the changed files, fixed time limits
-   in tests, `cite.py --check`, the other dimensions where the diff warrants) runs THE MOMENT the branch is DONE, inside the
-   wave's slot for that group (`wf_rolling_wave.js` `reviewed()`). Every decision is a line in
-   `<scratch>/review-w<wave>-<letter>.jsonl`, appended through `scripts/orchestrator/review_findings.py`, which computes the
+   in tests, `cite.py --check`, the other dimensions where the diff warrants) runs THE MOMENT the branch is DONE: the rolling
+   wave hands the branch to the loop's landing driver (`landing_driver.py wake`, kb/Work PB6580; DESIGN-orchestrator-loop.md
+   4.9.2), whose review lane starts the ONE reviewer in its next cycle (a READY branch is reviewed once, on its train, §17).
+   Every decision is a line in the branch's findings file (`<coord>/scratch/review-<branch slug>.jsonl`; an older wave's
+   `<scratch>/review-w<wave>-<letter>.jsonl` is read the same way), appended through `scripts/orchestrator/review_findings.py`, which computes the
    verdict from the file and stamps it into the report's header (`**Review:** CLEAN <reviewer> <head>` or `FINDINGS <n>
    <reviewer> <head> <file>`), read back through `reports.parse_review`, the one reader.
-   FINDINGS go to a REVIEW FINISHER (a fresh implementer: a workflow cannot message an agent that has returned), who merges the
-   branch, answers every finding by its id (fixed at its root, or `no_change_needed` with the reason), re-gates and returns
-   DONE; the branch is reviewed again, at most `review_fix_rounds` (2) times, after which the FINDINGS stamp stays and
+   FINDINGS go to a REVIEW FINISHER (the review lane's one `cobol-finisher` per head), who works the branch, answers every
+   finding by its id (fixed at its root, or `no_change_needed` with the reason), re-gates and returns
+   DONE; the branch is reviewed again, at most `review_lane.REVIEW_FIX_ROUNDS` (2) times, after which the FINDINGS stamp stays and
    `plan_wave.py` plans a finisher for it while the stamp covers the branch tip. **The rounds converge (kb/Work PB3381, owner
    2026-10-18: "We should not be holding finished work this long").** Round 1 is the whole branch; later rounds review ONLY
    `git diff <the head the last round reviewed>..HEAD` and the report's answers. Every finding carries a severity (critical,
    high, medium, low, info) and the verdict is a threshold (`review_findings.py verdict --blocking`): critical, high and medium
    block in every round a finisher can still answer, critical and high only in the round after the last finisher; low and info
-   never block, and each non-blocking one is a LEAD the stamp lists under `## Review findings` and the wave returns in
-   `leads`. **Nothing is held for a dependency successor** (a one-file chain lands ONCE instead, with its last link: kb/Work PB4396, `prune_worktrees.chain_links`): the successor starts once the predecessor's review loop has ended,
-   merges the REVIEWED head, and its pull request merges on top of the predecessor's. Unanswered findings have ONE source (the
+   never block, and each non-blocking one is a LEAD the stamp lists under `## Review findings` for the clerk.
+   **Nothing is held for a dependency successor** (a one-file chain lands ONCE instead, with its last link: kb/Work PB4396, `prune_worktrees.chain_links`): the successor starts once the predecessor has returned,
+   merges its head, and its pull request merges on top of the predecessor's. Unanswered findings have ONE source (the
    predecessor's findings file) and ONE reader (`review_findings.last_verdict`: round, branch, head, verdict and the number of
-   blocking findings), which the wave's `predecessorEnd` and `prune_worktrees.py` `carrying_findings` both call; a report
+   blocking findings), which `prune_worktrees.py` `carrying_findings` and `lane_findings_file` both call; a report
    stamp is only their rendering. While the last verdict is FINDINGS with blocking findings at a head a successor contains, the
    survey holds the successor IN FLIGHT (`waits_on`); `capped` (`review_findings.capped`, the round after the last finisher) is
    the predecessor's next-wave finisher's, an uncapped one is the successor's review's (`prune_worktrees.review_answers`).
@@ -2561,7 +2643,9 @@ demand and not committed.
   hosted runners run **60 jobs at once**. `max_entries_to_build` stays **5**, measured against 60 on 2026-10-31 over the day's
   60 merge-group runs: a full group is 23 jobs with a peak of 18-19 running at once, an inert-lane group (§3.18) 13 jobs; five
   groups at once peaked at 40 running jobs, every job started within a second of its run's creation, and a full group's wall
-  was 13-16 minutes, its unthrottled time. The budget holds three full groups at once; the day's landings never put more than
+  was 13-16 minutes, its unthrottled time. Since PB6613 (8 Windows and 16 Linux shards, 2026-12-01) a full group is about
+  33 jobs with a peak near 28, so the budget holds two full groups at once (about 56 of 60), not three; a group whose
+  Windows shards are covered by the local gate's published passes (most of them) peaks near 20; the day's landings never put more than
   two in flight. Narrow the width to 3 only if a measured day shows full groups waiting for runners; `ruleset.py check` binds
   the committed value.
 - `guard` (12.8 min) was the long pole of a merge-group run; kb/Work PB4329 moved it to the nightly (owner decision, kb/Work

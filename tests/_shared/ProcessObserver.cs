@@ -122,8 +122,9 @@ internal sealed class HarnessNonObservationException(string message) : Exception
 internal static class ProcessObserver
 {
     /// <summary>Serializes RETRIES only. The first attempt of every test still runs fully parallel, so the
-    /// suite pays nothing in the normal case; a retry gets the quietest machine the run can offer.</summary>
-    private static readonly SemaphoreSlim RetryGate = new(1, 1);
+    /// suite pays nothing in the normal case; a retry gets the quietest machine the run can offer. <see cref="LiveProcess.StartExpecting"/>
+    /// retries a live process's first line under the same gate (kb/Work PB6076).</summary>
+    internal static readonly SemaphoreSlim RetryGate = new(1, 1);
 
     private static long _attempts, _retries, _nonObservations;
 
@@ -170,9 +171,12 @@ internal static class ProcessObserver
         using (proc)
         {
             // Read both streams asynchronously BEFORE waiting: a child that fills a redirected pipe blocks
-            // forever otherwise, which would present as a timeout that is really our own deadlock.
-            var outTask = proc.StandardOutput.ReadToEndAsync();
-            var errTask = proc.StandardError.ReadToEndAsync();
+            // forever otherwise, which would present as a timeout that is really our own deadlock. Each is drained into a
+            // buffer the timeout can read while the child still runs (kb/Work PB6641).
+            var outText = new StringBuilder();
+            var errText = new StringBuilder();
+            var outTask = Drain(proc.StandardOutput, outText);
+            var errTask = Drain(proc.StandardError, errText);
             try
             {
                 if (stdinText is not null) proc.StandardInput.Write(stdinText);
@@ -186,14 +190,54 @@ internal static class ProcessObserver
                 string used = OwnProcessorTime(proc);
                 string host = HostLoad.Describe(hostAtStart, HostLoad.Sample());
                 string flush = HostLoad.DurableFlushLine(psi.WorkingDirectory);
+                // What it had written when it ran out of time goes to the observation log, never to the caller: a hung
+                // build's last lines name the target or node it waited on (kb/Work PB6641).
+                HarnessLog.Record($"KILLED-TAIL  {CommandLine(psi)} :: {KilledTail(Snapshot(outText), Snapshot(errText))}");
                 try { proc.Kill(entireProcessTree: true); } catch { /* already gone */ }
                 // ⛔ The partial stdout is DELIBERATELY NOT RETURNED as output. Handing a caller a truncated
                 // report is what turned a contention timeout into a golden mismatch in the first place.
                 return ReportKilled(proc.Id, budget.Ms, $"{used}; {host}; {flush}", proc.WaitForExit, SurvivingProcess.WaitForExitById);
             }
+            Task.WaitAll(outTask, errTask);
             return new ProcessObservation(ProcessOutcome.Completed, proc.ExitCode,
-                outTask.Result, errTask.Result, "");
+                outText.ToString(), errText.ToString(), "");
         }
+    }
+
+    /// <summary>Read <paramref name="reader"/> to its end into <paramref name="into"/>, appending under its lock, so
+    /// <see cref="Snapshot"/> can read what has arrived while the child is still writing.</summary>
+    private static async Task Drain(StreamReader reader, StringBuilder into)
+    {
+        char[] buffer = new char[8192];
+        int read;
+        while ((read = await reader.ReadAsync(buffer).ConfigureAwait(false)) > 0)
+            lock (into) into.Append(buffer, 0, read);
+    }
+
+    private static string Snapshot(StringBuilder text)
+    {
+        lock (text) return text.ToString();
+    }
+
+    /// <summary>How many lines of a killed process's output <see cref="KilledTail"/> keeps from each stream, and how much
+    /// of one line.</summary>
+    internal const int TailLines = 40, TailLineChars = 400;
+
+    /// <summary>The last <see cref="TailLines"/> non-blank lines of each stream of a killed process, as one log line: lines
+    /// joined by " ⏎ ", each cut at <see cref="TailLineChars"/> characters, each stream's line count stated, so a reader
+    /// of the observation log sees where the process stood when it was killed (kb/Work PB6641).</summary>
+    internal static string KilledTail(string stdout, string stderr)
+    {
+        static string Tail(string name, string text)
+        {
+            string[] lines = text.Split(["\r\n", "\n"], StringSplitOptions.None)
+                .Where(l => l.Trim().Length > 0).ToArray();
+            if (lines.Length == 0) return $"{name}: (nothing written)";
+            var kept = lines.Skip(Math.Max(0, lines.Length - TailLines))
+                .Select(l => l.Length <= TailLineChars ? l.TrimEnd() : l[..TailLineChars] + "…");
+            return $"{name} (last {Math.Min(TailLines, lines.Length)} of {lines.Length} line(s)): {string.Join(" ⏎ ", kept)}";
+        }
+        return Tail("stdout", stdout) + " || " + Tail("stderr", stderr);
     }
 
     /// <summary>How long <see cref="Observe"/> waits for a process to exit after it kills it; it stops waiting then, and

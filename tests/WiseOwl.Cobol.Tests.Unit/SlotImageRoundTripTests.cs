@@ -300,6 +300,7 @@ public sealed class SlotImageRoundTripTests
     {
         var cell = new StorageCell { Ref = "ABCD" };
         _ = PointerImage.Of(ManagedPointer.At(cell, 0));
+        _ = PointerImage.Of(ManagedPointer.At(cell, 1L << 32));   // a far pointer's entry is held strongly too, and swept once its life ends (kb/Work PB5928, PB5820)
         cell.End(StorageEnd.Freed);
         return new WeakReference(cell);
     }

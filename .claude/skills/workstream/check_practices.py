@@ -32,7 +32,7 @@ LANDS = [r'enqueue\.py land', r'READY-TO-LAND <this worktree> <branch>|READY-TO-
 TEMPLATE_SCRATCH = r'(?m)^Scratch:  \{S\}\\\{slug\}\\ +\(YOURS ALONE, MANDATORY-PRACTICES P16'
 
 # PB4888 (I12): a finisher's gate follows the tests that cover its change and carries the fix class, in every place a
-# finisher is told how: the finisher brief, the rolling wave's two finisher prompts and the practices file.
+# finisher is told how: the finisher brief, the rolling wave's gate finisher prompt and the practices file.
 FIX_GATE_PRACTICE = r'MANDATORY-PRACTICES I12.*?dotnet test --filter'
 FIX_GATE_ENV = r"COBOL_GATE_CLASS = 'fix'"
 
@@ -100,22 +100,15 @@ BRIEFS = {
     # final StructuredOutput reminder (three agents in waves 65-67 ended without it and stranded finished branches).
     # PB1703 / PB1704: a dead agent (rejection) and a hung agent (ceiling) must not hold the wave.
     'wf_rolling_wave.js': [r'args\.stop_file', r'args\.global_stop', r"agentType: 'cobol-implementer'", r'StructuredOutput',
-                           # PB3381: no hold; a (dependency) successor starts once its predecessor's review loop settled, every
-                           # finished result is reviewed in its slot, round 2+ reviews the diff, a severity threshold
-                           r'g\.after', r'settled\(g\.after\)', r'if \(r\.finished\) r = await reviewed\(g, r\)',
-                           r'reviewed_head', r'BLOCKING_AT_CAP', r'status_delta\.py', r'withCeiling\(',
-                           r"status: 'NO-RESULT', error", r'starts no lander',  # PB3023, PB3103: the landing lane lands
-                           # PB3027 (I10): a DONE branch is reviewed on the branch by one read-only reviewer, findings go
-                           # to a review finisher, and only a branch reviewed CLEAN reaches a train
-                           r"agentType: 'cobol-reviewer'", r'review_findings\.py', r"r\.review === 'CLEAN'",
-                           r'REVIEW FINISHER', r'REVIEW_FIX_ROUNDS',
-                           # PB3359: a campaign's standing requirements and the group's dispatch spec reach the reviewer
-                           r'g\.requirements', r'reviewerRequirements\(g\)', r'msg-w\$\{W\}-\$\{g\.letter\.toLowerCase\(\)\}\.txt: read it',
-                           # PB4466 (P16): each branch reviewer writes in its own scratch directory, never the shared scratchpad
-                           r'YOUR SCRATCH DIRECTORY is \$\{reviewScratch\(g\)\} \(MANDATORY-PRACTICES P16',
-                           # PB4888 (I12): the gate finisher's prompt (first in the file) and the review finisher's BOTH carry
-                           # FIX_GATE_LINE, the targeted tests first and the fix gate
-                           r'(?s)GATE FINISHER.*?FIX_GATE_LINE \+ `Re-gate.*?REVIEW FINISHER.*?FIX_GATE_LINE \+ `Re-gate',
+                           # PB3381: no hold; a (dependency) successor starts once its predecessor's result is in
+                           r'g\.after', r'!!byLetter\[g\.after\]', r'status_delta\.py', r'withCeiling\(',
+                           r"status: 'NO-RESULT', error",
+                           # PB6580 (PB3023, PB3103): the wave starts no lander and no reviewer; each READY or DONE return
+                           # wakes the loop's landing driver, whose lanes gate, review and land it
+                           r'STARTS NO LANDER AND NO REVIEWER', r'landing_driver\.py wake',
+                           r"HANDED = \['READY', 'DONE', 'DISCHARGED'\]", r'r = await handOff\(g, await runGroup\(g\)\)',
+                           # PB4888 (I12): the gate finisher's prompt carries FIX_GATE_LINE, the targeted tests first and the fix gate
+                           r'(?s)GATE FINISHER.*?FIX_GATE_LINE \+ `Re-gate',
                            FIX_GATE_PRACTICE, FIX_GATE_ENV],
     # O8: every fleet workflow runs with the stall watchdog beside it (PB1704).
     'MANDATORY-PRACTICES.md': [r'stall_watch\.py', r'linux-gate\.sh', r'I9', r'dispatch_guard\.py', r'prune_worktrees\.py',  # O8; PB1732; I9, O9, O10
@@ -132,13 +125,13 @@ BRIEFS = {
                                r'\| P18 \|.*?Stop-Process -Id'],  # PB6034: no kill by process name
 }
 # Prompts that live in code, not in a template (kb/Work PB4473): the loop's review lane builds its agents' prompts in
-# review_lane.py (its reviewer and conflict finisher), and each must tell the agent its own scratch directory in the rolling
-# wave's reviewer wording (the BRIEFS pin above), so the two reviewers are bound by one rule. Path (from the repo root) -> patterns.
+# review_lane.py (its reviewer, conflict finisher and findings finisher, the loop's only branch reviewer and review finisher since
+# kb/Work PB6580), and each must tell the agent its own scratch directory (MANDATORY-PRACTICES P16). Path (from the repo root) -> patterns.
 CODE_PROMPTS = {
     # PB4888 (I12): the planner's review-FINDINGS finisher is told its targeted tests and its fix gate by groups.FINDINGS_ANSWER
     'scripts/orchestrator/groups.py': [r'MANDATORY-PRACTICES I12', r'run the targeted tests', FIX_GATE_ENV],
     'scripts/orchestrator/review_lane.py': [r'YOUR SCRATCH DIRECTORY is \{r\[\'scratch\'\]\} \(MANDATORY-PRACTICES P16',
-                                            r'(?s)def review_prompt.*?scratch_line\(r\).*?def finisher_prompt.*?scratch_line\(r\).*?def claude_argv'],
+                                            r'(?s)def review_prompt.*?scratch_line\(r\).*?def finisher_prompt.*?scratch_line\(r\).*?def findings_prompt.*?scratch_line\(r\).*?def claude_argv'],
 }
 # The group slug is w<wave><letter>, optionally followed by a successor ordinal (w68v2 = the second link of a dependency
 # chain, after group V), so the report path stays wave-and-group prefixed.
@@ -424,6 +417,27 @@ def retired_gating_lines(rel, text):
             if RETIRED_GATING.search(line) and GATING_HISTORY not in line]
 
 
+# kb/Work PB6580: the rolling wave reviews nothing; the loop's review lane is the one runner of every branch review and
+# its findings finishers. An instruction surface that still tells an agent a wave reviewer, its `reviewScratch` directory
+# or a wave review finisher runs describes a step that does not (review R1-2 of train-20261201T114437Z); a line that cites
+# PB6580 is history and passes.
+RETIRED_WAVE_REVIEW = re.compile(r"reviewScratch|wave'?s? review finisher|wave reviewer|rolling wave dispatches you",
+                                 re.IGNORECASE)
+WAVE_REVIEW_SURFACES = ('.claude/',)
+WAVE_REVIEW_HISTORY = 'PB6580'
+
+
+def retired_wave_review_lines(rel, text):
+    """The lines of the instruction surface `rel` that describe the retired in-wave review as running, as `rel:line: text`
+    messages: a line citing PB6580 is history and passes. This module names the words, so it is no surface."""
+    if not rel.startswith(WAVE_REVIEW_SURFACES) or rel == '.claude/skills/workstream/check_practices.py':
+        return []
+    return [f'{rel}:{n}: {line.strip()[:100]} (the review lane runs every branch review, kb/Work PB6580; name the in-wave '
+            f'review only as history, citing PB6580)'
+            for n, line in enumerate(text.splitlines(), 1)
+            if RETIRED_WAVE_REVIEW.search(line) and WAVE_REVIEW_HISTORY not in line]
+
+
 # kb/Work PB4466 (MANDATORY-PRACTICES P16): an agent's files go in ITS OWN scratch directory, never the harness's session
 # scratchpad, the one folder every agent of a session shares (two agents' `callers.py` collided there in wave 20261834, and one
 # ran the other's copy against its own worktree). The surfaces an agent is told what to do by may name the scratchpad only
@@ -481,6 +495,7 @@ def fleet_tooling():
             continue
         found += retired_gating_lines(rel, text)
         found += bare_scratchpad_lines(rel, text)
+        found += retired_wave_review_lines(rel, text)
         if rel.startswith(VARIABLE_DELETE_SURFACES) and rel.endswith(('.md', '.js')):
             found += variable_deletes(rel, text)
         if RETIRED.search(text):

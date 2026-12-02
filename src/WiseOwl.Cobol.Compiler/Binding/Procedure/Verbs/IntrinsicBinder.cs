@@ -81,7 +81,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + $"— write 'FUNCTION {fn}'.");
                 return BoundExprError.Refused(ctx.Edition, $"FUNCTION {fn}");
             }
-            if (!ctx.Data.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership (kb/Work PB1083)
+            if (!ctx.Data.Words.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership (kb/Work PB1083)
             {
                 // Where the REPOSITORY FUNCTION entry does not exist yet (the same the construct catalogue row KeywordOmittedFunction
                 // and the entry's own gate read, kb/Work PB2589) there is nothing to add: the word FUNCTION is the only form.
@@ -449,16 +449,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return Activated(tailRefMod is null ? viaPointer : ResultRefMod(viaPointer, tailRefMod, name));
         }
         // The word as an intrinsic-function-name OF THIS COMPILATION (>>COBOL-WORDS and the edition window —
-        // DataBinder.TryIntrinsicOfThisCompilation), and the REPOSITORY half through DataBinder.IsRepositoryIntrinsic,
+        // UserWordDeclarations.TryIntrinsicOfThisCompilation), and the REPOSITORY half through UserWordDeclarations.IsRepositoryIntrinsic,
         // the one membership the declaration screen asks too (kb/Work PB1083).
-        bool catalogued = ctx.Data.TryIntrinsicOfThisCompilation(functionWord, out var sig);
-        bool repositoryIntrinsic = ctx.Data.IsRepositoryIntrinsic(functionWord);
+        bool catalogued = ctx.Data.Words.TryIntrinsicOfThisCompilation(functionWord, out var sig);
+        bool repositoryIntrinsic = ctx.Data.Words.IsRepositoryIntrinsic(functionWord);
         bool declaredFn = FunctionPrototypeWritten(cw.Start, report: false) is not null || repositoryIntrinsic;
         if (!declaredFn && !catalogued) return null;
         // A catalogued name the REPOSITORY does NOT identify may be a user-defined word (§2023:8.3.2.1 SR5 — a
         // table named MOD or SQRT is legal): the declared item wins, never a mis-routed subscript. A name the
         // REPOSITORY DOES identify cannot be a user-defined word in this unit (rule 5's second exception — screened
-        // at every declaration, DataBinder.DeclareUserWord), so the reference IS the function
+        // at every declaration, UserWordDeclarations.DeclareUserWord), so the reference IS the function
         // (§2023:8.4.3.2.3 SR2; kb/Work PB65 FMT-15.43.2 / FMT-15.58.2 — the former unconditional "data item wins"
         // let a shadowing table answer where §2023:15.43.4 requires +999). A user-function-prototype name keeps the
         // data-item precedence (its declaration is not screened by rule 5).
@@ -818,7 +818,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         // LOCALE-COMPARE / LOCALE-DATE / LOCALE-TIME / LOCALE-TIME-FROM-SECONDS (§2023:15.51–§2023:15.54) — the optional
         // trailing position is a §2023:15.3 type-8 LOCALE-NAME, not an operand (kb/Work PB64 T4).
-        if (sig.ArgKinds.EndsWith('l')) return BindLocaleFunction(sig, argCtxs);
+        if (IntrinsicArgumentRules.SchemaOf(sig) is { HasLocaleName: true } localeSchema) return BindLocaleFunction(sig, localeSchema, argCtxs);
 
         // TRIM (§2023:15.96) — the one §15 function whose argument list carries a phrase keyword (LEADING/TRAILING);
         // its bespoke shape is bound apart from the generic comma/space-split argument path.
@@ -877,9 +877,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
 
         // ISO §2023:15.3 ARGUMENT-CLASS screen (fix-queue PB1). THE catalog-driven enforcement of every catalogued
-        // function's argument rule — see IntrinsicArgumentRules for why this had to be written: sig.ArgKinds
-        // declared the required class on all 79 rows and sig.ArgKind had ZERO callers, so `FUNCTION REVERSE` over
-        // a numeric item and `FUNCTION ABS` over an alphanumeric one both compiled clean and produced garbage.
+        // function's argument rule — see IntrinsicArgumentRules for why this had to be written: the catalog once declared
+        // a class code on all 79 rows that nothing read, so `FUNCTION REVERSE` over a numeric item and `FUNCTION ABS`
+        // over an alphanumeric one both compiled clean and produced garbage.
         // It sits HERE — after arity, before every per-function arm — so a new catalog row is screened the day it
         // is added rather than the day someone remembers to write its arm.
         CheckArgumentClasses(sig, args);
@@ -981,7 +981,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // from the context — so the non-neutral arguments are the context, and they are what chooses the body.
         // With every argument neutral (`FUNCTION MAX(ZERO ZERO)`) there is no such context and the numeric reading
         // stands, which is both GR4's first-listed value and §2023:8.8.1.1's.
-        bool comparesStrings = sig.ArgKinds == "p" && args.Count > 0
+        bool comparesStrings = IntrinsicArgumentRules.SchemaOf(sig) is { IsPolymorphic: true } && args.Count > 0
             && args.All(a => IsStringOperand(a) || IsClassNeutralOperand(a))
             && args.Any(IsStringOperand);
 
@@ -1204,9 +1204,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// declared locale-name is COBOL1664 (the one undeclared-locale-name diagnostic, citing the rule); a
     /// non-word there is a form violation (the position admits only a name). Absent, the locale current at use
     /// applies (§2023:14.6.6 GR7/r8).</summary>
-    private BoundExpr BindLocaleFunction(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
+    private BoundExpr BindLocaleFunction(IntrinsicSig sig, ArgSchema schema, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
-        int operandCount = sig.ArgKinds.Length - 1;   // the positions before the trailing 'l'
+        // The operand positions before the trailing locale-name (ArgClass.LocaleName).
+        int operandCount = schema.OperandCount;
         if (argCtxs.Count < operandCount || argCtxs.Count > operandCount + 1)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes {operandCount}..{operandCount + 1} argument(s); "
@@ -2125,8 +2126,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>
-    /// Screen every argument's CLASS against the catalog row's declared <c>ArgKinds</c> (ISO §2023:15.3 argument
-    /// types; fix-queue PB1).
+    /// Screen every argument's CLASS against the function's ONE argument schema (<see cref="IntrinsicArgumentRules.Verified"/>;
+    /// ISO §2023:15.3 argument types; fix-queue PB1, kb/Work PB6475).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -2159,11 +2160,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
 
-        // ⛔ Driven by the SPEC-VERIFIED table, not by sig.ArgKinds. The catalog's hint column is unaudited —
-        // BYTE-LENGTH is declared "s" while §2023:15.14.3 admits any class, and an empty ArgKinds defaults to 'n',
-        // which would screen LENGTH as numeric-only. Screening from it rejected 12 legal corpus programs.
-        // A function absent from Verified is not screened, so this can only ever ADD rejections that a cited
-        // §15 rule demands. sig.ArgKind(i) still supplies the POSITION when the rule is per-argument.
+        // ⛔ Driven by the SPEC-VERIFIED table, the function's one argument schema (kb/Work PB6475 deleted the catalog's
+        // unaudited hint column, which declared BYTE-LENGTH "s" where §2023:15.14.3 admits any class and defaulted an empty
+        // row to numeric — screening from it rejected 12 legal corpus programs). A function absent from Verified is not
+        // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
+        // name position its binder consumed (an ordering-name, a locale-name) is no operand.
         if (!IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema)) return;
 
         // PER-POSITION (fix-queue PB12). `schema.At(i)` is null for a position the clause does not describe —

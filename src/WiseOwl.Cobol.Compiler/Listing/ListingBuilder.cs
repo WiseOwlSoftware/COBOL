@@ -67,8 +67,8 @@ internal static class ListingBuilder
         var wanted = facts.Request.Sections;
         // The symbol table's views (DESIGN-listing.md sections 6.5 and 6.6), when the bind finished it.
         var dataMap = wanted.Contains(ListingSection.DataMap) && facts.Symbols is { } symbols
-            ? DataMapBuilder.Build(symbols, index, frontend, drafts) : null;
-        if (dataMap is not null) LineAnnotationBuilder.MarkMargins(dataMap, drafts);
+            ? DataMapBuilder.Build(symbols, index, frontend, drafts) : (DataMapBuilder.DataMap?)null;
+        if (dataMap is { Map: var mapped }) LineAnnotationBuilder.MarkMargins(mapped, drafts);
         if (facts.Symbols is { } table)
         {
             var attributes = DataMapBuilder.ProgramAttributesOf(table, index, frontend, drafts);
@@ -95,7 +95,7 @@ internal static class ListingBuilder
         var crossReference = wanted.Contains(ListingSection.CrossReference) && facts.Symbols is { } referenced
             ? CrossReferenceBuilder.Build(referenced, copyLines, inclusions.ToDictionary(static i => i.Id, static i => (i.MemberName, i.MemberFold)),
                 index, frontend, drafts,
-                dataMap is null ? null : DataMapBuilder.ItemIds(referenced))
+                dataMap?.ItemIds, programs)
             : null;
         if (crossReference is not null) CrossReferenceBuilder.MarkLines(crossReference, drafts);
         List<ListingLine> lines = [.. drafts.Select(d => d.ToLine())];
@@ -112,7 +112,7 @@ internal static class ListingBuilder
             wanted.Contains(ListingSection.Options) ? facts.Options : [],
             wanted.Contains(ListingSection.Statistics)
                 ? StatisticsSectionBuilder.Build(lines, files, diagnostics, programs, units, index) : null,
-            dataMap,
+            dataMap?.Map,
             crossReference,
             objectCode,
             [.. wanted.Each().Select(section => StatusOf(section, units, facts.Symbols, facts.ObjectCode, outcome))]);

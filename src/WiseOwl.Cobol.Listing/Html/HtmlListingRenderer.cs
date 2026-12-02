@@ -472,22 +472,22 @@ public static class HtmlListingRenderer
             foreach (var edge in edges)
             {
                 page.Write("<tr><td>");
-                SymbolLink(edge.From, xref);
+                SymbolLink(edge.From, xref, edge.FromUnit);
                 page.Write("</td><td class=\"n\">");
                 if (edge.Line is { } line) LineLink(line); else Escape(page, DataMapText.NumberText(null));
                 page.Write("</td>");
                 Cell(page, edge.Verb);
                 page.Write("<td>");
-                SymbolLink(edge.To, xref);
+                SymbolLink(edge.To, xref, null);
                 page.Write("</td></tr>\n");
             }
             page.Write("</tbody>\n</table>\n");
         }
 
         /// <summary>A link to a symbol's cross-reference row, or <c>-</c> for none.</summary>
-        private void SymbolLink(int? symbol, ListingCrossReference xref)
+        private void SymbolLink(int? symbol, ListingCrossReference xref, string? unit)
         {
-            string text = CrossReferenceText.EndText(symbol, xref);
+            string text = CrossReferenceText.EndText(symbol, xref, unit);
             if (symbol is { } id && id >= 1 && id <= xref.Symbols.Count) Link(page, "#" + SymbolId(id), text);
             else Escape(page, text);
         }

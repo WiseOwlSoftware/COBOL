@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>ParameterConformance.CheckArgument</c>), the BY VALUE class answer (<c>ValueArgumentClass</c>) and the
 /// bit-alignment proof (<c>ScreenBitAlignment</c>) are DEFINED in <c>ParameterConformance</c> alone, both
 /// <c>CallBinder</c> and <c>UdfBinder</c> call them, and INVOKE (<c>OoBinder</c>) asks the same BY CONTENT entry; every
-/// lane asks <c>ActivationRelations</c>, the one copy the run-time CALL lane asks too (kb/Work PB3101).</para>
+/// lane asks <c>ArgumentConformance</c> / <c>ReturningConformance</c>, the one copy the run-time CALL lane asks too (kb/Work PB3101).</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ActivationConformanceDriftTests
@@ -97,7 +97,7 @@ public sealed class ActivationConformanceDriftTests
     /// <summary>⛔ A BY CONTENT / BY VALUE ARGUMENT IS ASKED THE ONE RUN-TIME RELATION TOO (kb/Work PB3101). The BY CONTENT
     /// comparator family (<c>OoConformance.ContentMismatch</c>, <c>ContentValueMismatch</c> and the two literal arms)
     /// re-derived §2023:14.8.2.3.3 from <c>DataItem</c> fields while the run-time CALL lane asked
-    /// <c>ActivationRelations.CallArgumentViolation</c>, and the two disagreed: a group argument into a numeric formal was
+    /// <c>ArgumentConformance.CallArgumentViolation</c>, and the two disagreed: a group argument into a numeric formal was
     /// refused at bind (§2023:14.8.2.2 SR2's MOVE admits it), the run-time lane let a strongly-typed group argument reach a
     /// <c>PIC X</c> formal, and ZERO into a <c>PIC A</c> formal and SPACE into a <c>PIC 1</c> one ran on both (§2023:14.9.25.3
     /// SR6 / SR7). The family is deleted: <c>OoConformance</c> answers a BY CONTENT argument only for the object-reference
@@ -116,8 +116,8 @@ public sealed class ActivationConformanceDriftTests
             .ToList();
         Assert.True(copies.Count == 0,
             "OoConformance defines a BY CONTENT argument comparator again (" + string.Join(", ", copies) + ") — a second "
-            + "copy of §2023:14.8.2.3.3 beside ActivationRelations.CallArgumentViolation (kb/Work PB3101).");
-        Assert.Contains("ActivationRelations.CallArgumentViolation(arg.Mode", Verb("ParameterConformance.cs"));
+            + "copy of §2023:14.8.2.3.3 beside ArgumentConformance.CallArgumentViolation (kb/Work PB3101).");
+        Assert.Contains("ArgumentConformance.CallArgumentViolation(arg.Mode", Verb("ParameterConformance.cs"));
         var direct = new Regex(@"OoConformance\s*\.\s*\w*Content\w*Mismatch\s*\(");
         var offenders = Directory.EnumerateFiles(VerbsDir, "*.cs", SearchOption.AllDirectories)
             .Where(f => Path.GetFileName(f) != "ParameterConformance.cs" && direct.IsMatch(CodeOf(f)))
@@ -130,7 +130,7 @@ public sealed class ActivationConformanceDriftTests
 
     /// <summary>⛔ A BY REFERENCE ARGUMENT AND A RETURNING ITEM ARE ASKED THE ONE RUN-TIME RELATION AT BIND TIME (kb/Work
     /// PB3101, PB3127). The pair-mode comparator <c>OoConformance.DescriptionMismatch</c> re-derived §2023:14.8.2.3.2 rule 2 and
-    /// §2023:14.8.3 from <c>DataItem</c> fields while the run-time CALL lane asked <c>ActivationRelations</c> over the
+    /// §2023:14.8.3 from <c>DataItem</c> fields while the run-time CALL lane asked the run-time relations over the
     /// <c>ActivationDescription</c>s, and the two disagreed where the standard does not: a reference-modified argument BY
     /// REFERENCE into a prototyped CALL's or a function's elementary formal ran (it has no PICTURE clause, docs/CONFORMANCE.md
     /// D-RM1), and the run-time lane's ANY LENGTH arm compared category and usage only. So the activation entry asks
@@ -142,7 +142,7 @@ public sealed class ActivationConformanceDriftTests
     public void ActivationConformance_AsksTheRunTimeRelations_NotThePairComparator()
     {
         string code = Verb("ParameterConformance.cs");
-        foreach (string call in new[] { "ActivationRelations.CallArgumentViolation(", "ActivationRelations.CallReturningViolation(" })
+        foreach (string call in new[] { "ArgumentConformance.CallArgumentViolation(", "ReturningConformance.CallReturningViolation(" })
             Assert.True(code.Contains(call, System.StringComparison.Ordinal),
                 $"ParameterConformance no longer asks {call.TrimEnd('(')} — the bind-time activation lane would answer a "
                 + "pair the run-time CALL lane answers differently (kb/Work PB3101).");
@@ -150,7 +150,7 @@ public sealed class ActivationConformanceDriftTests
         // identity-conversion test, itself a pair question, may ask it among the verb binders.
         var offenders = Directory.EnumerateFiles(VerbsDir, "*.cs", SearchOption.AllDirectories)
             .Where(f => Path.GetFileName(f) != "MoveBinder.cs")
-            .Where(f => Regex.IsMatch(CodeOf(f), @"(OoConformance|ActivationRelations)\s*\.\s*SignatureDifference\s*\("))
+            .Where(f => Regex.IsMatch(CodeOf(f), @"(OoConformance|ActivationSignature)\s*\.\s*SignatureDifference\s*\("))
             .Select(Path.GetFileName)
             .ToList();
         Assert.True(offenders.Count == 0,
@@ -209,15 +209,15 @@ public sealed class ActivationConformanceDriftTests
     /// carrying §2023:14.8.2.2 SR1's activation reading, called a 4-byte alphanumeric group and a <c>PIC X(4)</c> the same
     /// description, so such an override compiled where rule 3 refuses it (the group has no PICTURE clause). So
     /// <c>OoConformance.SignatureDifference</c> is the one entry — it describes both items through the one builder and asks
-    /// <c>ActivationRelations.SignatureDifference</c> — the override, IMPLEMENTS, property, MOVE-element and prototype
+    /// <c>ActivationSignature.SignatureDifference</c> — the override, IMPLEMENTS, property, MOVE-element and prototype
     /// signature askers (§2023:13.7.3 SR2) call it, and the comparator is
     /// deleted, with the <c>PrototypeBisimulation</c> it threaded.</summary>
     [Fact]
     public void PairMode_AsksTheDescriptionRelation_ThroughOneEntry()
     {
         string oo = CodeOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Oo", "OoConformance.cs"));
-        Assert.True(Regex.IsMatch(oo, @"ActivationRelations\s*\.\s*SignatureDifference\s*\("),
-            "OoConformance.SignatureDifference no longer asks ActivationRelations.SignatureDifference — pair mode would "
+        Assert.True(Regex.IsMatch(oo, @"ActivationSignature\s*\.\s*SignatureDifference\s*\("),
+            "OoConformance.SignatureDifference no longer asks ActivationSignature.SignatureDifference — pair mode would "
             + "answer from a copy of the description identity the match and the activations do not share (kb/Work PB3101).");
         // The entry's definition and its call to the relation, then its three askers in OoConformance: the formals and
         // the RETURNING item of MethodConformanceMismatches, and the property accessors.

@@ -124,7 +124,9 @@ runs when the landing would write it is exit 12, GATE BUSY, whatever record exis
 kb/Work PB6052): every case the merge group runs on Windows already ran green at the pushed head, on this host, under the
 same `toolchain.env`, or is byte-identical in every input to a case that ran green on this host** (the program
 differential, kb/Work PB4333, `scripts/gate_differential.py`). It asks that each case ran green at that tree, not that all
-ran in one run (kb/Work PB5099). CI and every local host run the same tool versions, the latest releases, from the one
+ran in one run (kb/Work PB5099). The merge group runs the families `tests/_shared/one-leg-families.json` declares on ONE
+leg (today the runner-drift family, `BothRunnersVerdictDriftTests_P*`, on Linux: kb/Work PB6591, PB6592), so Windows has
+those cases from the local gate at the branch's head alone, which is what the rule already asks of it. CI and every local host run the same tool versions, the latest releases, from the one
 manifest `toolchain.env`. The merge
 group is the FIRST run of (a) the merged tree, (b) Linux, (c) Release with a cold compile cache, (d) the Windows tooling
 self-tests on a tooling change and (e) GitHub's runners; a red there is one of those five, a flake or infrastructure,
@@ -182,7 +184,9 @@ re-run). Here, additionally:
   after a verdict command is therefore not refused (kb/Work PB5234: 1 true refusal of 127, and that one the landing
   refuses itself).
 - `scripts/build-local.{ps1,sh}` prints ONE `=== BUILD-LOCAL GATE: ` verdict line — `GREEN`, `RED`, `BUILD
-  FAILED`, `BUSY` (exit 3: another gate holds
+  FAILED`, `HUNG` (exit 1: the hang watchdog killed a test host that made no progress over its weights' window and named
+  the test its stacks show, `<run>/<host>.hang-stacks.txt`; no green, and a member is blamed only when a gate holding
+  it hangs or reds again, whatever code the stacks name: DESIGN-test-build-ci.md §3.14.16, kb/Work PB6487), `BUSY` (exit 3: another gate holds
   this worktree's gate lock; nothing ran and nothing is red: wait for it, then re-run) or `NOT RUN [<cause>]` (exit
   2: it measured nothing; the cause's class is `gate_verdict.NOT_RUN_CAUSES`' — ENVIRONMENT `[settings]`
   `[interpreter]` `[toolchain]` `[toolchain-unread]` is no defect of yours (`[toolchain-unread]`: a tool's version

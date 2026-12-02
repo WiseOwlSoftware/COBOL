@@ -73,7 +73,8 @@ internal sealed class GateExecutor(AssemblyName assemblyName, ISourceInformation
         List<IXunitTestCase> mine;
         try
         {
-            mine = shard is null ? cases : shard.CasesOf(cases, assemblyKey, TestWeights.Embedded());
+            mine = shard is null ? cases : shard.CasesOf(cases, assemblyKey, TestWeights.Embedded(), OneLegFamilies.Embedded(),
+                    OneLegFamilies.HostLeg());
         }
         catch (Exception ex)
         {

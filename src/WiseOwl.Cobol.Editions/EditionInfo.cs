@@ -193,7 +193,8 @@ public readonly record struct EditionInfo
     /// compile at. Every per-edition message asks it; no site spells its own <c>Year &lt; 2002 ? ... : ...</c> between texts
     /// (the build refuses one: EditionCiteAnalyzer in <c>src/WiseOwl.Cobol.Analyzers</c>, WOCA0001), and a 2002 or 2014 citation
     /// belongs in the argument chosen at that edition, never in <paramref name="y1985"/> alone (EditionCiteSlotAnalyzer, WOCA0004;
-    /// kb/Work PB5922). Each citation is in the
+    /// kb/Work PB5922). A <paramref name="y1985"/> the rule lineage derives from <paramref name="later"/> is not written here: the
+    /// site calls <see cref="CiteByChain"/> (the RULE CHAINS audit, kb/Work PB6385). Each citation is in the
     /// edition form of kb/Work PB4887 (<c>§1985:VI.6.22.3 SR1</c>), checked by <c>scripts/spec/audit_code_citations.py</c>.</summary>
     public string Cite(string y1985, string later, string? y2002 = null, string? y2014 = null) =>
         Year < 2002 ? y1985 : Year < 2014 ? y2002 ?? later : Year < 2023 ? y2014 ?? y2002 ?? later : later;
@@ -202,6 +203,18 @@ public readonly record struct EditionInfo
     /// from COBOL-2002 on and the bare <c>§1985:VI.6.22.3 SR1</c> at COBOL-85 (kb/Work PB6013).</summary>
     public string CiteRule(string y1985, string later, string? y2002 = null, string? y2014 = null) =>
         Designated(Cite(y1985, later, y2002, y2014));
+
+    /// <summary>⛔ THE CITATION OF A 2023 RULE AT THE EDITION IN FORCE, ITS 1985 COUNTERPART READ FROM THE RULE LINEAGE (kb/Work PB6385,
+    /// PB4950): at COBOL-85 the one 1985 rule whose change record carries into <paramref name="rule2023"/>, or <paramref name="rule2023"/>
+    /// itself where the lineage records it NEW (<see cref="RuleChains.At1985"/>); from COBOL-2002 on <paramref name="rule2023"/>, as a
+    /// two-arm <see cref="Cite"/> gives it (the lineage links no 2002 or 2014 rule yet, kb/Work PB5256, PB5922). The call is
+    /// <see cref="Cite"/>'s, so the edition is chosen in one place. A site whose 2023 rule several 1985 rules carry into names the one it
+    /// violates with <see cref="Cite"/> (the RULE CHAINS audit, <c>scripts/spec/rule_chains.py --check</c>, refuses the other way
+    /// round as well: a hand pair the chain derives).</summary>
+    public string CiteByChain(string rule2023) => Cite(RuleChains.At1985(rule2023), rule2023);
+
+    /// <summary>The rule <see cref="CiteByChain"/> chooses, as a message prints it (through <see cref="Designated"/>).</summary>
+    public string CiteRuleByChain(string rule2023) => Designated(CiteByChain(rule2023));
 
     /// <summary>⛔ THE RULE OF A CONSTRUCT COBOL-85 LACKS (kb/Work PB6175): the rule as <see cref="CiteRule"/> prints it, where the
     /// construct came with COBOL-2002, so COBOL-85 has no rule of its own to cite. At COBOL-85 its construct gate refuses the

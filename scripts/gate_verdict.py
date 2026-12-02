@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gate_verdict.py - THE GATE'S VERDICT VOCABULARY AND ITS ONE READER (kb/Work PB5433, PB4328; docs/rearchitecture/DESIGN-orchestrator-loop.md
-section 16.5): GREEN, RED, BUSY and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
+section 16.5): GREEN, RED, BUSY, HUNG (kb/Work PB6487) and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
 driver (`gate.py`) writes a verdict through these; `enqueue.py`, `land_lane.py` and the await read one through `read_verdict`."""
 from __future__ import annotations
 
@@ -48,6 +48,15 @@ BUSY = "BUSY"
 
 
 EXIT_BUSY = 3
+
+
+#: A gate whose test host the hang watchdog found HUNG (kb/Work PB6487; scripts/gate_watchdog.py) and whose every other red
+#: is that host's own (its population unmeasured): `HUNG — <host> HUNG: <the tests its stacks name> …`, exit 1. It is no
+#: GREEN, so nothing lands on it, and no RED either: a red is the change's, and a hang may sit in code the change never
+#: touched (kb/Work PB6486). The record's `hung` names, per hung host, its tests, the repository assemblies on its stacks
+#: and their directories (`paths`), which the train lane reads to decide whether any member's diff can reach it
+#: (train_lane.py `on_hung`). A gate with a test red beside the hang is RED, and names the hang too.
+HUNG = "HUNG"
 
 
 #: A gate that MEASURED NOTHING about the change prints `NOT RUN [<cause>]`, the cause's TAG naming one row of
@@ -158,7 +167,7 @@ class Reading:
         return self.cause is not None and self.cause.carried == BRANCH
 
 
-GREEN_READING, BUSY_READING, RED_READING = Reading("GREEN"), Reading(BUSY), Reading("RED")
+GREEN_READING, BUSY_READING, RED_READING, HUNG_READING = Reading("GREEN"), Reading(BUSY), Reading("RED"), Reading(HUNG)
 
 
 def not_run(cause: str) -> Reading:
@@ -170,12 +179,15 @@ def not_run(cause: str) -> Reading:
 def read_verdict(text: str) -> Reading:
     """THE ONE READER of a gate's verdict, `text` being its verdict line after the prefix (`=== BUILD-LOCAL GATE: ` or
     a hand-run linux-gate.sh's `=== LINUX GATE: `, the same vocabulary): GREEN (a pass), BUSY (another gate holds the
-    worktree's lock: wait, never red), NOT RUN with its cause from NOT_RUN_CAUSES (UNCLASSIFIED when it names none), else RED: every other verdict
-    (RED, RED/INCOMPLETE, LEG 1 ONLY: RED, BUILD FAILED) is the change's."""
+    worktree's lock: wait, never red), HUNG (a test host hung, HUNG above), NOT RUN with its cause from NOT_RUN_CAUSES
+    (UNCLASSIFIED when it names none), else RED: every other verdict (RED, RED/INCOMPLETE, LEG 1 ONLY: RED, BUILD FAILED)
+    is the change's."""
     if GREEN_VERDICT.match(text):
         return GREEN_READING
     if text == BUSY or text.startswith(BUSY + " "):
         return BUSY_READING
+    if text == HUNG or text.startswith(HUNG + " "):
+        return HUNG_READING
     if text == NOT_RUN or text.startswith(NOT_RUN + " "):
         tag = _NOT_RUN_TAG.match(text)
         return Reading(NOT_RUN, NOT_RUN_CAUSES.get(tag.group(1), UNCLASSIFIED) if tag else UNCLASSIFIED)
@@ -205,12 +217,14 @@ def audit_reasons(reasons: list[str]) -> tuple[list[str], list[str]]:
 
 @dataclass
 class HostRun:
-    """One assembly's host: its exit code, whether its report was red, its seconds and when it finished."""
+    """One assembly's host: its exit code, whether its report was red, its seconds and when it finished, and, when the
+    hang watchdog killed it, its `gate_watchdog.Hang` record (kb/Work PB6487)."""
     asm: str
     rc: int
     red: bool
     wall_s: float
     finished_s: float  # since the hosts started
+    hung: dict | None = None
 
 
 @dataclass
@@ -281,6 +295,8 @@ class Outcome:
     exhausted: list[str] = field(default_factory=list)
     unjudged: dict[str, list[str]] = field(default_factory=dict)
     peak_commit_bytes: int | None = None
+    #: THE HUNG HOSTS (kb/Work PB6487; `Host.watched`): each host the hang watchdog killed, its `gate_watchdog.Hang` record.
+    hung: list[dict] = field(default_factory=list)
     #: THE PREFLIGHT (kb/Work PB5872; `Legs.preflight`): per assembly the declared classes it ran and how many cases, its
     #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
     #: declaring target up to date, or the gate ended before it).

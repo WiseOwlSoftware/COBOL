@@ -54,7 +54,7 @@ public sealed class MoveTable16AskerDriftTests
         ["MoveBinder.cs"] = "SR10's --permissive re-reading, asked AFTER Validity has already cleared SR2/SR8/SR9 — "
             + "the lenient reading is defined against Table 16's cells alone",
         // ⛔ OoConformance is NOT here any more (kb/Work PB3101): its BY CONTENT literal and boolean-value arms asked Table
-        // 16 alone; every BY CONTENT argument now asks the activation relation (ActivationRelations.CallArgumentViolation),
+        // 16 alone; every BY CONTENT argument now asks the activation relation (ArgumentConformance.CallArgumentViolation),
         // whose MOVE question is the whole §2023:14.9.25.3 chain over the two descriptions.
         // ⛔ AcceptDisplayBinder is NOT here any more (kb/Work PB887): the §2023:14.9.1.4 GR7–GR12 conceptual temporal
         // item used to be a bare Table16Operand "that is not a data item", so ACCEPT asked Table 16 alone. It is

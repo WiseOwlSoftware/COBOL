@@ -377,7 +377,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   or span several dimensions, and a GROUP entry's table VALUE deposits §2023:13.18.63.4 GR5's area per occurrence
   (kb/Work PB505 — one staged COBOL0899 used to refuse all three, conforming source included).
   **Its literals ride the same screen as a format-1 one**: §2023:13.18.63.3 SR2 is an ALL FORMATS rule and SR16 carries
-  SRs 10–15 into format 2, so `DataBinder.ScreenTableValueLiterals` calls `DataBinder.ScreenValueLiteral` per
+  SRs 10–15 into format 2, so `ValueLiteralScreen.ScreenTableValueLiterals` calls `ValueLiteralScreen.ScreenValueLiteral` per
   occurrence-literal at ENTRY BIND — beside the format-1 call site — and stores the text it returns (the
   `--permissive` numeric rewrite therefore reaches the emitter's per-occurrence override exactly as it reaches
   `item.RawValue`). The Format-1
@@ -435,7 +435,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   (kb/Work PB184, which was registered on the opposite premise). The pass runs after `UsageInheritancePass` so
   "implicitly" sees an inherited group USAGE.
 - ⛔ **The group-level VALUE's LITERAL is screened by the SAME method every elementary subject uses —
-  `DataBinder.ValidateValueCategory` — because the rules are the same rules** (kb/Work PB206). SR4, SR5 and SR10
+  `ValueLiteralScreen.ValidateValueCategory` — because the rules are the same rules** (kb/Work PB206). SR4, SR5 and SR10
   say "the item" / "the subject of the entry", never "the elementary item", and §2023:8.5.2.1 gives a group a class and
   category of its own ("an alphanumeric group item has class and category alphanumeric"; "a bit group item …
   boolean"; "a national group item … national"); §2023:13.18.63.3 SR13 sentence 1 — "literal-1 shall be of the same

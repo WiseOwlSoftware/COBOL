@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// One argument (or the RETURNING slot) crossing a UNIVERSAL object-reference dispatch
 /// (<see cref="CobolObject.__CobolInvoke"/>; OO deep-dive D10/D-U2). The <see cref="Description"/> is the caller's
 /// description of the operand (<see cref="ActivationDescription"/>, built by the compiler's ONE builder): the
-/// generated callee switch asks <see cref="ActivationRelations"/> whether it MATCHES the method's formal (ISO §2023:9.3.6 —
+/// generated callee switch asks <see cref="ActivationMatch"/> whether it MATCHES the method's formal (ISO §2023:9.3.6 —
 /// resolution continues and ends in EC-OO-METHOD when it does not) and then whether the bound method CONFORMS
 /// (§2023:14.9.23.4 GR7c) — EC-OO-UNIVERSAL when it does not; conformance through a universal receiver is checked AT
 /// RUNTIME, §2023:9.3.8.2.1 NOTE). <see cref="Value"/> is the argument in its canonical box form — everything crossing a
@@ -71,7 +71,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 
 /// <summary>
 /// The callee side of a GROUP crossing a universal dispatch whose two descriptions are not the same shape — the
-/// carriers ISO §2023:14.8.2.2 admits once <see cref="ActivationRelations"/> has decided the pair conforms (kb/Work PB480):
+/// carriers ISO §2023:14.8.2.2 admits once <see cref="ArgumentConformance"/> has decided the pair conforms (kb/Work PB480):
 /// <list type="bullet">
 /// <item>rule 1's PREFIX: an alphanumeric group formal no larger than the argument sees the argument's leading
 /// character positions, and its stores reach only those (§2023:14.2.3 GR8 — "as if the formal parameter occupies the same
@@ -93,7 +93,7 @@ public static class UniversalGroupCarrier
     /// box <paramref name="box"/> (described by <paramref name="argument"/>).</summary>
     public static string FixedImage(object? box, ActivationDescription argument, ActivationDescription formal) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.ToImage(v, ActivationRelations.AtomsOf(argument), ActivationRelations.AtomsOf(formal),
+            ? CobolVarGroup.ToImage(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
                 formal.Positions)
             : CobolString.Store((string)box!, formal.Positions);
 
@@ -105,8 +105,8 @@ public static class UniversalGroupCarrier
         string image, ReceivingReferences? received)
     {
         if (box is CobolVarGroup v)
-            return CobolVarGroup.OverlayImage(v, ActivationRelations.AtomsOf(argument), image,
-                ActivationRelations.AtomsOf(formal), received);
+            return CobolVarGroup.OverlayImage(v, ActivationClauses.AtomsOf(argument), image,
+                ActivationClauses.AtomsOf(formal), received);
         string current = (string)box!;
         return image.Length >= current.Length ? image[..current.Length] : image + current[image.Length..];
     }
@@ -115,8 +115,8 @@ public static class UniversalGroupCarrier
     public static CobolVarGroup VariableCarrier(object? box, ActivationDescription argument,
         ActivationDescription formal) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.Reshape(v, ActivationRelations.AtomsOf(argument), ActivationRelations.AtomsOf(formal))
-            : CobolVarGroup.FromImage((string)box!, ActivationRelations.AtomsOf(argument), ActivationRelations.AtomsOf(formal));
+            ? CobolVarGroup.Reshape(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal))
+            : CobolVarGroup.FromImage((string)box!, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal));
 
     /// <summary>The argument box after the VARIABLE-length group formal's carrier <paramref name="carrier"/> is stored
     /// back: a variable-length argument takes the carrier, a fixed one the record image it rebuilds.
@@ -124,10 +124,10 @@ public static class UniversalGroupCarrier
     public static object WriteBackVariable(object? box, ActivationDescription argument, ActivationDescription formal,
         CobolVarGroup carrier, ReceivingReferences? received) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.Overlay(v, carrier, ActivationRelations.AtomsOf(argument), ActivationRelations.AtomsOf(formal),
+            ? CobolVarGroup.Overlay(v, carrier, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
                 received)
-            : CobolVarGroup.OverlaidImage((string)box!, ActivationRelations.AtomsOf(argument), carrier,
-                ActivationRelations.AtomsOf(formal));
+            : CobolVarGroup.OverlaidImage((string)box!, ActivationClauses.AtomsOf(argument), carrier,
+                ActivationClauses.AtomsOf(formal));
 
     /// <summary>A group RETURNING value <paramref name="value"/> (the method's item, described by
     /// <paramref name="sending"/>) in the form of the invocation's receiving item (<paramref name="receiving"/>) — the
@@ -137,12 +137,12 @@ public static class UniversalGroupCarrier
         value switch
         {
             CobolVarGroup v when receiving.Shape is ActivationShape.AlphanumericGroup =>
-                CobolVarGroup.ToImage(v, ActivationRelations.AtomsOf(sending), ActivationRelations.AtomsOf(receiving),
+                CobolVarGroup.ToImage(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving),
                     receiving.Positions),
             string s when receiving.Shape is ActivationShape.VariableLengthGroup =>
-                CobolVarGroup.FromImage(s, ActivationRelations.AtomsOf(sending), ActivationRelations.AtomsOf(receiving)),
+                CobolVarGroup.FromImage(s, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
             CobolVarGroup v when receiving.Shape is ActivationShape.VariableLengthGroup =>
-                CobolVarGroup.Reshape(v, ActivationRelations.AtomsOf(sending), ActivationRelations.AtomsOf(receiving)),
+                CobolVarGroup.Reshape(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
             _ => value,
         };
 }

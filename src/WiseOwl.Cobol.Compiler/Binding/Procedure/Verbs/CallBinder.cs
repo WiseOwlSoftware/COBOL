@@ -72,7 +72,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             var carried = CobolPassMode.Reference;
             foreach (var a in call.callUsingPhrase()?.callArgument() ?? [])
             {
-                var reduced = ConditionBinder.ReduceArgument(a.literal(), null, a.booleanExpression(), a.arithmeticExpression());
+                var reduced = ConditionBinder.ReduceArgument(a.expressionArgument());
                 if (Format2OnlySpellingOf(a, reduced, carried) is { } spelling && !Format1Narrowing(spelling))
                     refusedUpFront.Add(a);
                 // §1985:X.5.2.3 SR4 (Amendment 1): "Identifier-2 must not be a function-identifier." — the operand of
@@ -277,7 +277,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // LATER argument's B-operator is identifier-2 / literal-2 all the same, and takes GR9's mode. The boolean
             // arm used to pass such an identifier BY CONTENT, so in `USING N B1 B-AND B2` a callee's store into its BY
             // REFERENCE formal never reached N. (The phrase arms reduce their own operands.)
-            var bareArg = ConditionBinder.ReduceArgument(a.literal(), null, a.booleanExpression(), a.arithmeticExpression());
+            var bareArg = ConditionBinder.ReduceArgument(a.expressionArgument());
             // ⛔ §2023:14.9.4.2 FORMAT 1'S NARROWING IS ASKED HERE, ONCE PER ARGUMENT, BEFORE ANY ARM (kb/Work PB3996). The
             // grammar parses every argument alternative WIDE (the two formats share callArgument), so a Format-2-only
             // spelling reaches an arm that binds it; the narrowing used to be written inside each arm, and the two
@@ -358,7 +358,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             else if (a.callByContent() is { } byContent)
             {
                 // Format 1's `{ identifier-2 } …` includes the address-identifier SR3 names (kb/Work PB239).
-                if (byContent.addressIdentifier() is { } contentAddr)
+                if (byContent.expressionArgument().addressIdentifier() is { } contentAddr)
                 {
                     if (AddressArg(contentAddr, CobolPassMode.Content) is not { } ca) return BoundRejected.Reported(ctx.Edition);
                     args.Add(ca);
@@ -368,9 +368,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // The grammar parses BY CONTENT wide (both formats share this rule). The reduction is
                 // §2023:14.9.4.4 GR8's and lives in ONE place, ConditionBinder.ReduceArgument (kb/Work PB238: the BY
                 // VALUE arm below and both keyword-less arms read it; kb/Work PB613: so does every INVOKE argument).
-                var (cLit, cBareLit, _, cDref, cBool, cArith, cGrouped) = ConditionBinder.ReduceArgument(
-                    byContent.literal(), null,
-                    byContent.booleanExpression(), byContent.arithmeticExpression());
+                var (cLit, cBareLit, _, cDref, cBool, cArith, cGrouped) = ConditionBinder.ReduceArgument(byContent.expressionArgument());
                 // A bare word that stands for a literal — a constant-name (§2023:13.10.4 GR1) or a symbolic-character
                 // (§2023:12.3.7.4 GR11a) — is literal-2, never identifier-2 (kb/Work PB1544), asked of the ONE alias
                 // resolution.
@@ -507,7 +505,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 else
                     return new BoundUnsupported($"CALL USING BY VALUE argument '{WrittenSource.Of(byValue)}'");
             }
-            else if (a.addressIdentifier() is { } bareAddr)
+            else if (a.expressionArgument()?.addressIdentifier() is { } bareAddr)
             {
                 // A keyword-less address-identifier (kb/Work PB239). Format 1: the prevailing GR5 mode.
                 // Format 2: GR9 a)1 assumes BY REFERENCE for an argument that meets SR3 — which names the
@@ -596,7 +594,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             else if (a.OMITTED() is not null)
                 // §2023:14.9.4.4 GR11 — same carrier as the BY REFERENCE spelling (kb/Work PB133 wave C).
                 args.Add(new BoundCallArg(CobolPassMode.Reference, null, null, Omitted: true));
-            else if (a.literal() is { } bLit)
+            else if (a.expressionArgument()?.literal() is { } bLit)
             {
                 // §2023:14.9.4.4 GR9b — BY VALUE is assumed when the corresponding formal is BY VALUE, and the
                 // MODE is the mechanism, not a side effect of the copy-out (kb/Work PB238: this arm hard-coded
@@ -942,8 +940,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     {
         if (a.callByReference() is { } byRef) return byRef.predefinedNull();
         if (a.callByContent() is { } byContent)
-            return ConditionBinder.ReduceArgument(byContent.literal(), null, byContent.booleanExpression(),
-                byContent.arithmeticExpression()).NonNumericLiteral?.predefinedNull();
+            return ConditionBinder.ReduceArgument(byContent.expressionArgument()).NonNumericLiteral?.predefinedNull();
         if (a.callByValue() is { } byValue)
             return ConditionBinder.ReduceArgument(byValue.literal(), null, null, byValue.arithmeticExpression())
                 .NonNumericLiteral?.predefinedNull();
@@ -983,9 +980,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             return byRef.OMITTED() is not null ? OmittedSpelling("BY REFERENCE OMITTED", vendorLane: true) : null;
         if (a.callByContent() is { } byContent)
         {
-            if (byContent.addressIdentifier() is not null || IsUndeclaredNullWord(a, bare)) return null;
-            var (cLit, cBareLit, _, cDref, cBool, cArith, cGrouped) = ConditionBinder.ReduceArgument(
-                byContent.literal(), null, byContent.booleanExpression(), byContent.arithmeticExpression());
+            if (byContent.expressionArgument().addressIdentifier() is not null || IsUndeclaredNullWord(a, bare)) return null;
+            var (cLit, cBareLit, _, cDref, cBool, cArith, cGrouped) = ConditionBinder.ReduceArgument(byContent.expressionArgument());
             bool expressionOperand = cBool is not null || cLit is not null || cBareLit is not null || cGrouped is not null
                 || (cDref is not null && host.Expr.LiteralAliasOf(cDref) is not null)
                 || (cArith is not null && cDref is null && !IsSoleIdentifierExpression(cArith));
@@ -995,14 +991,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                       + "Format 1's BY CONTENT admits `{ identifier-2 } …` only", true, Constructs.CallLiteralExpressionArgument2002)
                 : null;
         }
-        if (a.addressIdentifier() is not null || bare.Reference is not null || IsUndeclaredNullWord(a, bare)) return null;
+        if (a.expressionArgument()?.addressIdentifier() is not null || bare.Reference is not null || IsUndeclaredNullWord(a, bare)) return null;
         // A bare OMITTED takes the mode the last BY phrase carries (GR5): BY REFERENCE (the default) is the vendor
         // spelling; after BY CONTENT or BY VALUE it is an omitted argument passed by a mode that has none.
         if (a.OMITTED() is not null)
             return carriedMode is CobolPassMode.Reference
                 ? OmittedSpelling("OMITTED", vendorLane: true)
                 : OmittedSpelling($"OMITTED (after BY {(carriedMode is CobolPassMode.Content ? "CONTENT" : "VALUE")})", vendorLane: false);
-        bool bareNonIdentifier = a.literal() is not null || bare.Bool is not null || bare.NonNumericLiteral is not null
+        bool bareNonIdentifier = a.expressionArgument()?.literal() is not null || bare.Bool is not null || bare.NonNumericLiteral is not null
             || bare.SoleNumericLiteral is not null || bare.Grouped is not null
             || (bare.Arith is { } arith && !IsSoleIdentifierExpression(arith));
         return bareNonIdentifier
@@ -1026,7 +1022,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     private static Core.FunctionCallContext? FunctionIdentifierArgumentOf(Core.CallArgumentContext a, ConditionBinder.ArgumentOperand bare)
     {
         var operand = a.callByContent() is { } byContent
-            ? ConditionBinder.ReduceArgument(byContent.literal(), null, byContent.booleanExpression(), byContent.arithmeticExpression()).Arith
+            ? ConditionBinder.ReduceArgument(byContent.expressionArgument()).Arith
             : a.callByReference() is null && a.callByValue() is null ? bare.Arith : null;
         return operand is null ? null : ConditionBinder.SoleFunctionCall(operand);
     }
@@ -1317,7 +1313,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     {
                         ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
                             $"CANCEL target '{WrittenSource.Of(dref)}' is {targetFace}; "
-                            + ctx.Edition.Edition.CiteRule("§1985:X.5.3.3 SR2", "§2023:14.9.5.3 SR1")
+                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1")
                             + ctx.Edition.Edition.Cite(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
                         continue;
                     }
@@ -1335,7 +1331,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     using (ctx.Edition.At(t))
                         ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
                             $"CANCEL target '{WrittenSource.Of(t)}' is {computedFace}; "
-                            + ctx.Edition.Edition.CiteRule("§1985:X.5.3.3 SR2", "§2023:14.9.5.3 SR1")
+                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1")
                             + ctx.Edition.Edition.Cite(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
                     continue;
                 }
@@ -1607,7 +1603,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // operand against an ANY LENGTH formal/returning item — §2023:14.8.2.3.2 rule e) ("If the argument is
         // described with the ANY LENGTH clause, the corresponding formal parameter shall be described with the
         // ANY LENGTH clause") and §2023:14.8.3.3 rule 4 (the receiving returning item likewise) — and the
-        // run-time relation the conformance loop below asks (ActivationRelations, kb/Work PB3101) states exactly those. The screen
+        // run-time relation the conformance loop below asks (ArgumentConformance / ReturningConformance, kb/Work PB3101) states exactly those. The screen
         // used to fire for EVERY Format-2 operand, refusing a contained program that forwards its own ANY
         // LENGTH formal `CALL "C" AS NESTED USING BY REFERENCE L` to another ANY LENGTH formal — legal source
         // (§2023:13.18.2.3 SR2/SR3 make such a formal exist only in a contained program, function or method).
@@ -1654,7 +1650,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // with §2023:14.9.4.4 GR3d making the verdict a RUNTIME EC-PROGRAM-ARG-MISMATCH where the callee's
         // description is not statically visible. §2023:14.9.23.3 SR1–SR17 (INVOKE) contains no such prohibition at
         // all; an SR12 clone there would REJECT LEGAL SOURCE. The compatibility relation itself now EXISTS —
-        // the §2023:8.5.1.12 walk ActivationRelations.VariableLengthViolation asks at all three Format-2 / INVOKE
+        // the §2023:8.5.1.12 walk ActivationClauses.VariableLengthViolation asks at all three Format-2 / INVOKE
         // boundaries, with the crossing carried by CobolVarGroup (kb/Work PB204, PB3101) — so this gate stays
         // exactly as narrow as SR12's own sentence.
         if (!isReturning && !formatTwo && item.IsGroup && DataItem.HasVariableLengthSubordinate(item))

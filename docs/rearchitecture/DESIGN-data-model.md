@@ -8,7 +8,12 @@
 > `IsImageCapable`); §2.7 (the sentinel discriminant lives on `DataItem.Pending`, not on an Analyze result — see
 > the italic note); `StoreAsImage` is retained as the named read-only projection of `Storage` (one definition
 > over its pattern repetitions); the §2.4 image-fact caching is not yet materialized (the ordering hazard died
-> with the mutable flag); and §2.5's pipeline is realized as `BindPipeline` + `GroupTail`, one validated DAG.
+> with the mutable flag); §2.5's pipeline is realized as `BindPipeline` + `GroupTail`, one validated DAG; and the carrier
+> type is NOT a projection of `Storage` (§2.1's `IsCharacterImage` member and §2.4's `ElementType` bullet): the one carrier
+> decision is `DataItem.IsStringCarrier` (`PicInfo.IsStringCarrier`, the category half, or `StoreAsImage`, the form's
+> projection) under `DataItem.ElementType` / `PicInfo.ClrType`, every "is this leaf string-carried" consumer reads it, and
+> `StorageForm` carries neither a type spelling nor an `IsCharacterImage` member (kb/Work PB3255; `StringCarrierDriftTests`,
+> `StorageFormEquivalenceTests`).
 > **Scope:** the typed-native storage model spanning `DataItem` / `PicInfo` / `Place` / `NumProfile`, from
 > bind → emit → runtime. Companion designs (pass-pipeline, emitter decomposition, diagnostics registry, editions)
 > are cross-referenced but owned elsewhere.
@@ -534,9 +539,9 @@ implicit move — `… FROM`, `… INTO`), §2023:8.8.4.2.3 SR1 (`CheckRelationa
 §2023:8.8.4.2.12 (`RelationPair.Classify` → `StrongGroupComparison`, which pairs the two operands' elementary items by
 POSITION — the same correspondence this predicate proves — and compares them element by element), and the activation boundary's one sentence written three times — §2023:14.8.2.2 (arguments), §2023:14.8.3.2
 (returning items), §2023:9.3.8.2.3 GR7 (interface conformance) — for an activation in
-`ActivationRelations.StrongTypeViolation` over the descriptions' `StrongType` identity (the §2023:8.5.3.1 key,
+`ArgumentConformance.StrongTypeViolation` over the descriptions' `StrongType` identity (the §2023:8.5.3.1 key,
 `StrongTypeModel.TypeIdentityKey`), asked in BOTH modes because §2023:14.8.2.2's sentence qualifies neither (kb/Work
-PB3101), and in pair mode in `ActivationRelations.SignatureDifference`'s strong arm, reached from `OoConformance.SignatureDifference` (override and
+PB3101), and in pair mode in `ActivationSignature.SignatureDifference`'s strong arm, reached from `OoConformance.SignatureDifference` (override and
 prototype signatures). That last one also completes
 §2023:8.5.1.12.1's *"Two fixed-length groups are always compatible, unless they are strongly typed and have different
 type definitions"*, whose strong half `VariableLengthCompatibility` deliberately leaves to its caller.

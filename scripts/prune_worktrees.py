@@ -144,12 +144,15 @@ commits are ancestors of main and MERGED decides; the rest stays for the branche
            Also LANDED when its own merge would change main but its work reached main as OTHER commits (carried(), kb/Work
            PB2708): a commit of the retired train applier on origin/main brought in exactly its head (a lander that edits a cluster in
            the train changes the merge), or every one of its commits is patch-equivalent to one on main (`git cherry`, a
-           finisher's cherry-pick) and it declares no name main lacks. The row's evidence says which.
+           finisher's cherry-pick) and it declares no name main lacks. The row's evidence says which. carried() is
+           asked even when an added file is absent from main: a carried commit's file reached main once, and main moved
+           it since (the landing's stamp renames every DEVLOG/pending-<slug>.md, kb/Work PB3318).
   CHECK    every added file exists, but merging it would still change main: an unlanded fix to existing files, a
            train's re-resolved landing, a rename or a deliberate redesign (the PB1683 derived test filter was replaced
            on 2026-09-28) all look alike. The C# names it declared that main lacks are listed as evidence: read them,
            and the branch's kb/Work notes, before removing.
-  UNLANDED an added file is absent from origin/main: preserved work that never landed (PB1210's golden, found this way).
+  UNLANDED an added file is absent from origin/main and the branch is not carried: preserved work that never landed
+           (PB1210's golden, found this way).
            Never removed.
 
 --apply unlocks and removes the worktree, then deletes the branch, of exactly the LANDED rows: never an IN FLIGHT branch,
@@ -201,7 +204,8 @@ from queue_facts import PullRequest  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 # THE fleet-report reader (scripts/orchestrator/reports.py, kb/Work PB3728): the survey's index of the reports, the
 # newest report about a branch, the review stamp and a file's age, read there and never here
-from reports import FINISH_STATUSES, IndexedReport, Review, age_minutes, newest_report, report_index  # noqa: E402
+from reports import (FINISH_STATUSES, IndexedReport, Review, age_minutes, newest_report, report_index,  # noqa: E402
+                     same_commit)
 if TYPE_CHECKING:
     from land_lane import Lane  # noqa: E402  (likewise: land_lane imports this module back)
 
@@ -486,7 +490,11 @@ def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path 
                 declared.add(m.group(1))
     lost = sorted(n for n in declared if n not in names)
     if absent:
-        return 'UNLANDED', absent, lost, ''
+        # A file only a carried commit added reached main once; absent now, main moved or deleted it after the landing,
+        # as `devlog.py stamp` renames every DEVLOG/pending-<slug>.md. carried() is asked first, or such a branch could
+        # never read LANDED (kb/Work PB3318: worktree-wf_31376f43-8da-8, PB3255, landed by #2263 and read UNLANDED).
+        how = carried(branch, lost, graph, repo, coord_dir)
+        return ('LANDED', absent, lost, how) if how else ('UNLANDED', absent, lost, '')
     if merges_to_main_unchanged(branch, graph, repo):
         return 'LANDED', absent, lost, ''
     how = carried(branch, lost, graph, repo, coord_dir)
@@ -863,6 +871,31 @@ def finisher_due(row: Row) -> bool:
     return row.state == 'DECISION' and findings_open(row)
 
 
+def findings_handed_back(cdir: pathlib.Path, branch: str, tip: str | None) -> bool:
+    """Has the review lane handed `branch`'s review findings back to the planner at `tip`: ATTEMPT_LIMIT of its findings
+    finishers ended there with the head unchanged, recorded as a FINDINGS hold (review_lane.plan_findings, kb/Work PB6578
+    review R1-1)? It lasts while the branch is at that head, collected or not: the planner plans that finisher."""
+    return any(h.get("kind") == coord.REVIEW_LANE_FINDINGS and h["branch"] == branch and same_commit(h.get("head"), tip)
+               for h in coord.review_lane_holds(cdir))
+
+
+def lane_findings_file(row: Row, cdir: pathlib.Path) -> str | None:
+    """The findings file the REVIEW LANE answers for `row` (kb/Work PB6578), or None (the planner's, or nothing to answer).
+    For a DECISION whose review FINDINGS stamp covers its tip (finisher_due), with a worktree and a report for a finisher
+    to work in, and a last verdict a review finisher can still answer (review_findings.finisher_due: not the capped round,
+    which the next wave's finisher takes), not handed back to the planner at its tip (`findings_handed_back`: the
+    coordination directory `cdir`'s holds). No rolling wave answers findings of its own since kb/Work PB6580 (the landing
+    driver's review lane is the only review finisher), so the lane is the one answerer short of the planner.
+    THE one statement of who answers a FINDINGS branch: the survey row the review lane reads (land_lane.row_dicts) and the
+    planner's `lane_findings` (plan_wave) both call it, so exactly one of the lane and the planner dispatches a finisher."""
+    import review_findings  # noqa: PLC0415  (scripts/orchestrator: the one reader of a findings file)
+    if not (finisher_due(row) and row.worktree and row.report and row.report.review and row.report.review.file) \
+            or findings_handed_back(cdir, row.name, row.tip):
+        return None
+    file = row.report.review.file
+    return file if review_findings.finisher_due(review_findings.last_verdict(pathlib.Path(file))) else None
+
+
 def foresee_queued(prs: dict[str, PullRequest] | None, repo=REPO) -> dict[str, git_merge.Foreseen]:
     """{branch: Foreseen} for each pull request in the merge queue whose head conflicts with main plus the entries ahead
     of it that stay: the queue's own build, simulated on the facts the survey read
@@ -969,8 +1002,8 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
             late = (f' (the report is {rep.age_min / 60:.0f} h old: the finisher is overdue, the landing is not)'
                     if rep.age_min > stale_hours * 60 else '')
             return 'DECISION', (f'{rep.name}: {rep.status}, but its branch review found {rv.findings} finding(s) '
-                                f'({rv.file}): a finisher answers them, and the next wave plans it (plan_wave.py, '
-                                f'kb/Work PB3027){late}; ' + evidence(row))
+                                f'({rv.file}): a finisher answers them: the review lane starts it (lane_findings_file, kb/Work '
+                                f'PB6578), else the next wave plans it (plan_wave.py, kb/Work PB3027){late}; ' + evidence(row))
         unreviewed = ('no review stamp' if rv is None else
                       f'Review {rv.verdict} at {rv.sha[:12]}, but the branch is at {row.tip[:12] or "?"}')
         return 'WAITING FOR REVIEW', (f'{rep.name}: Status {rep.status}, {unreviewed}: one cobol-reviewer reviews it (the '
@@ -1206,7 +1239,7 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
     finisher rewrites the report for its own branch; a later wave's finisher writes a new report and leaves the
     FINDINGS-stamped one behind), an unfinished predecessor its successor merged, and a DONE predecessor whose own
     review never ended (its reviewer hit its ceiling: NO-RESULT), which its successor's review covered with its own
-    (wf_rolling_wave.js predecessorEnd 'unreviewed'). Reading that one WAITING FOR REVIEW sent a second reviewer over
+    (a same-file successor merges its predecessor's branch, wf_rolling_wave.js successorNote). Reading that one WAITING FOR REVIEW sent a second reviewer over
     content already reviewed, whose findings would then hold the CLEAN successor (review R1-2).
     A branch reviewed CLEAN at its tip keeps its own lifecycle, contained or not (kb/Work PB3381, owner 2026-10-18:
     "land the clean links as they come"): a same-file predecessor reviewed CLEAN is WAITING TO LAND and lands at once,
@@ -1323,7 +1356,7 @@ def findings_answered_by(v: dict, rv, graph: Ancestry) -> bool:
     (review_findings.capped): a CAPPED verdict (the round after the last review finisher) belongs to its branch's
     next-wave finisher, which no review of a successor answers; an UNCAPPED one had a review finisher dispatched that
     came back without answering, and the successor that merged the branch is reviewed over the whole branch, the
-    predecessor's commits as its own (wf_rolling_wave.js predecessorScope, case 'unanswered'), so a CLEAN review of
+    predecessor's commits as its own (the whole origin/main...HEAD, the review skill's branch form), so a CLEAN review of
     a head that contains the verdict's head answers them. A torn reading answers nothing."""
     if v['torn'] or v['capped'] or not rv or rv.verdict != 'CLEAN' or not v['head']:
         return False
@@ -1333,15 +1366,15 @@ def findings_answered_by(v: dict, rv, graph: Ancestry) -> bool:
 def carrying_findings(rows: list[Row], graph: Ancestry, findings: list[dict] = (), reports: list[IndexedReport] = ()) -> None:
     """A WAITING TO LAND branch that carries ANOTHER note's unanswered review findings waits for them (kb/Work PB3381):
     its tip contains, not yet on main, the head at which a branch review's LAST verdict is FINDINGS with blocking
-    findings (`findings`: review_findings.unanswered over review_findings.findings_files, the ONE reader the rolling
-    wave's predecessorEnd reads too), and that review is of a different note (findings_lead). That is a same-file
+    findings (`findings`: review_findings.unanswered over review_findings.findings_files, the ONE reader the survey's
+    lane_findings_file reads too), and that review is of a different note (findings_lead). That is a same-file
     successor of a predecessor whose review ended FINDINGS: at the round cap, or with a review finisher that came back
     without answering them (BLOCKED, SPLIT, STALLED, killed). EACH CASE HAS ONE OWNER (kb/Work PB3404, review_answers):
     a CAPPED verdict's findings belong to the predecessor's next-wave finisher (plan_wave.py plans it), and the
     successor's own CLEAN stamp says nothing about them: landing it would put them on main. It reads IN FLIGHT, waiting
     on the branch that review stamped (`waits_on`), and is WAITING TO LAND again once a later round of that review
-    records CLEAN or that head is on main. An UNCAPPED verdict's findings belong to the SUCCESSOR's review, which the
-    wave told to cover the predecessor's commits as its own, so a successor CLEAN over a head that contains the
+    records CLEAN or that head is on main. An UNCAPPED verdict's findings belong to the SUCCESSOR's review, which covers
+    the predecessor's commits as its own (the whole origin/main...HEAD), so a successor CLEAN over a head that contains the
     verdict's head is not held: waiting for the predecessor's finisher to fix again what the successor's finisher fixed
     held finished work behind the slower of the two. The FINDINGS file decides, never a
     report's stamp (review R3-1): a review finisher rewrites the group's one report for its own branch with no Review
@@ -1987,6 +2020,12 @@ def self_test() -> int:
                            ('tools-only', 'tools/Extra/New.cs', 'ToolsOnly')):
             scratch.git('switch', '-q', '-c', b, 'main')
             commit(f, f'class {name} {{}}\n', b)
+        # kb/Work PB3318: `picked-stamped` adds a file and its pending DEVLOG entry; main cherry-picks it and the
+        # landing's stamp renames the entry, so the entry is absent from main and the branch is still LANDED
+        scratch.git('switch', '-q', '-c', 'picked-stamped', 'main')
+        scratch.write({'src/S2.cs': 'class SierraStamped {}\n', 'DEVLOG/pending-sierra.md': '## Sierra\n\nWhy.\n'})
+        scratch.git('add', 'src/S2.cs', 'DEVLOG/pending-sierra.md')
+        scratch.git('commit', '-q', '-m', 'picked-stamped')
         scratch.git('switch', '-q', '-c', 'add-del', 'main')
         commit('src/A.cs', 'class Alpha {}\nclass TransientName {}\n', 'a WIP name')
         commit('src/A.cs', 'class Alpha { int Kept() => 2; }\n', 'the WIP name deleted, a body fix kept')
@@ -2011,6 +2050,9 @@ def self_test() -> int:
                            ('picked-lost', 'src/Q.cs', 'class QuebecRenamed {}\n')):
             scratch.git('cherry-pick', b)
             commit(f, text, f'main edits the file {b} added')
+        scratch.git('cherry-pick', 'picked-stamped')
+        scratch.git('mv', 'DEVLOG/pending-sierra.md', 'DEVLOG/0001-sierra.md')
+        scratch.git('commit', '-q', '-m', 'DEVLOG 1: stamp the entry')
         scratch.git('switch', '-q', 'carried-moved')
         commit('src/M.cs', 'class MikeMoved { int AfterTheTrain; }\n', 'a commit after the head the train took')
         # a pushed branch that lands is deleted on origin too; a remote that moved on is kept
@@ -2265,7 +2307,7 @@ def self_test() -> int:
                 'stale-done': 'DECISION', 'resumed': 'DECISION',
                 'dirty-merged': 'DECISION', 'agent-live': 'IN FLIGHT', 'agent-dead': 'LANDED', 'agent-held': 'IN FLIGHT', '(detached) pin': 'DECISION',
                 'modified-only': 'DECISION', 'unreadable': 'DECISION',
-                'carried': 'LANDED', 'carried-moved': 'DECISION', 'add-del': 'DECISION', 'picked': 'LANDED',
+                'carried': 'LANDED', 'carried-moved': 'DECISION', 'add-del': 'DECISION', 'picked': 'LANDED', 'picked-stamped': 'LANDED',
                 'picked-lost': 'DECISION', 'tools-only': 'DECISION', 'unlanded-train': 'DECISION', 'ejected': 'DECISION',
                 'unreviewed': 'WAITING FOR REVIEW', 'review-findings': 'DECISION', 'reviewed-moved': 'WAITING FOR REVIEW',
                 'pred': 'IN FLIGHT', 'succ': 'WAITING TO LAND', 'fnd-pred': 'IN FLIGHT', 'fnd-fix': 'WAITING TO LAND',
@@ -2645,6 +2687,9 @@ def self_test() -> int:
               f'a branch that adds only a file under tools/ is UNLANDED work, its file named, not an unnamed CHECK (kb/Work PB3474): '
               f'{rows["tools-only"].content} {rows["tools-only"].absent}')
         check('patch-equivalent' in rows['picked'].why, f'a cherry-picked branch says so: {rows["picked"].why}')
+        check(rows['picked-stamped'].content == 'LANDED' and rows['picked-stamped'].absent == ['DEVLOG/pending-sierra.md'],
+              f'a cherry-picked branch whose pending DEVLOG entry the stamp renamed is LANDED (kb/Work PB3318): '
+              f'{rows["picked-stamped"].content} {rows["picked-stamped"].absent}')
         check(rows['picked-lost'].content == 'CHECK' and rows['picked-lost'].lost == ['QuebecLost'],
               f'a cherry-picked branch with a name main lacks stays CHECK: {rows["picked-lost"].lost}')
         # THE PULL-REQUEST STATES (kb/Work PB3023, PB3024, PB3527): ONE reader (queue_facts.read); a PR in the queue is
@@ -2828,9 +2873,9 @@ def self_test() -> int:
         check([r['report']['path'] for r in printed['rows']] == ['w1a-PB4-report.md', 'w1a-PB3-report.md']
               and printed['landing_order'] == ['b3', 'b5'],
               f'--json prints each row with its report path as a string (kb/Work PB4055): {printed["rows"][:1]}')
-        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 87 · 27 in flight · 7 waiting for review · '
+        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 88 · 27 in flight · 7 waiting for review · '
                                                       '14 waiting to land · 1 stopped · 2 enqueued · 0 not queued · '
-                                                      '0 bounced · 7 landed'),
+                                                      '0 bounced · 8 landed'),
               f'verdict line: {verdict(list(rows.values()))}')
         # the pure rule: a lock with no pid is honoured; a ledger slug matches only at a word boundary
         r0 = dataclasses.replace(rows['orphan'], lock='')
@@ -2870,7 +2915,7 @@ def self_test() -> int:
         n = apply(list(rows.values()), repo=repo, abandon=['orphan', 'split-branch', 'fresh', 'dirty-merged'],
                   work_dir=notes, say=out.append)
         left = set(scratch.git('branch', '--format=%(refname:short)').split())
-        check(n == 7, f'--apply removed {n}, want 7 (5 LANDED + orphan + the origin-only ro-landed): {out}')
+        check(n == 8, f'--apply removed {n}, want 8 (6 LANDED + orphan + the origin-only ro-landed): {out}')
         # kb/Work PB3413: a branch of origin whose work is on main is deleted on origin, with no local branch to remove;
         # an unlanded one and one origin moved on past stay, and the merge queue's are no rows at all
         on_origin = set(git('ls-remote', '--heads', 'origin', cwd=repo).stdout.replace('refs/heads/', '').split()[1::2])
@@ -2920,7 +2965,7 @@ def self_test() -> int:
             scratch.git('branch', '-q', '-D', qn)
         check(not any('gh-readonly-queue' in name for name in rows),
               f'the merge queue\'s own branches are no one\'s work and get no row: {sorted(rows)}')
-        check(not {'merged', 'landed-content', 'agent-dead', 'orphan', 'carried', 'picked'} & left, f'LANDED/abandoned branches remain: {sorted(left)}')
+        check(not {'merged', 'landed-content', 'agent-dead', 'orphan', 'carried', 'picked', 'picked-stamped'} & left, f'LANDED/abandoned branches remain: {sorted(left)}')
         check('merged-own' in left and any('LANDED, kept: merged-own touched' in l for l in out),
               f'--apply keeps a LANDED branch touched inside --min-age, and says so (kb/Work PB3609): {out}')
         check({b for b, s in want.items() if s != 'LANDED' and b != 'orphan' and not b.startswith('(')

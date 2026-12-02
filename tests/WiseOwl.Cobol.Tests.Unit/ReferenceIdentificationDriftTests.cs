@@ -53,7 +53,7 @@ public sealed class ReferenceIdentificationDriftTests
     {
         string core = Code(BodyOf("private RefResolution ResolveImplCore("));
         string addressOf = Code(BodyOf("internal AddressOfOperand? ResolveForAddressOf("));
-        Assert.Contains("Identify(dref, report, forAddressOf: false)", core, StringComparison.Ordinal);
+        Assert.Contains("Identify(dref, report, forAddressOf: false, wholeDynamicTable)", core, StringComparison.Ordinal);   // INITIALIZE's whole dynamic table is the same step (kb/Work PB6229)
         Assert.Contains("Identify(dref, report: true, forAddressOf: true)", addressOf, StringComparison.Ordinal);
 
         // The entries keep only their own tail: none re-reads the written reference, re-looks the name up or re-runs a
@@ -133,7 +133,8 @@ public sealed class ReferenceIdentificationDriftTests
             ["FileControlBinder.IoControl.cs"] = "data-division clause operands (the I-O-CONTROL paragraph), never a procedure-division operand",
             ["FileControlBinder.Resolve.cs"] = "data-division clause operands (RECORD KEY, ASSIGN USING), never a procedure-division operand",
             ["ReportSectionBinder.cs"] = "data-division clause operands (the report clauses), never a procedure-division operand",
-            ["DataBinder.cs"] = "data-division clause operands (ResolveClauseOperand: FILE STATUS, LINAGE, RELATIVE KEY and the other file clauses; SAME AS), never a procedure-division operand",
+            ["DataBinder.cs"] = "data-division clause operands (ResolveClauseOperand: FILE STATUS, LINAGE, RELATIVE KEY and the other file clauses), never a procedure-division operand",
+            ["TypeExpansion.cs"] = "a data-division clause operand (SAME AS data-name-1), never a procedure-division operand",
             ["DataBinder.Configuration.cs"] = "counts the data items spelled as a constant-name at the constant's own tier (an ambiguity count, no item used)",
             ["OdoResolvePass.cs"] = "a data-division clause operand (OCCURS DEPENDING ON data-name-1), never a procedure-division operand",
             ["OccursKeyResolvePass.cs"] = "a data-division clause operand (OCCURS KEY data-name-2), never a procedure-division operand",

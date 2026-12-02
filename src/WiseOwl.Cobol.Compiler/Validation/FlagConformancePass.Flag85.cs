@@ -68,10 +68,12 @@ internal sealed partial class FlagConformancePass
     }
 
     /// <summary>§2002:7.2.11.3 GR4 e: "a function that allows multiple arithmetic expressions as arguments" — an
-    /// intrinsic function whose catalog row admits more than one argument and types its first two as numeric/integer
-    /// (§2023:15.3 kinds <c>n</c>, <c>i</c>, or the category-polymorphic <c>p</c> of the MAX/MIN family).</summary>
+    /// intrinsic function whose catalog row admits more than one argument and whose argument schema makes its first two
+    /// arithmetic operands (<see cref="IntrinsicArgumentRules.FlagsAsArithmetic"/>: numeric, integer, or the
+    /// category-polymorphic MAX/MIN family).</summary>
     private static bool AllowsMultipleArithmeticArguments(CobolParserCore.FunctionCallContext call) =>
-        IntrinsicOf(call) is { MaxArgs: >= 2 } sig && IsArithmeticKind(sig.ArgKind(0)) && IsArithmeticKind(sig.ArgKind(1));
+        IntrinsicOf(call) is { MaxArgs: >= 2 } sig
+        && IntrinsicArgumentRules.FlagsAsArithmetic(sig, 0) && IntrinsicArgumentRules.FlagsAsArithmetic(sig, 1);
 
     /// <summary>The catalog row of the intrinsic function a call names (the <c>FUNCTION</c> form, the reserved-word
     /// forms LENGTH / SIGN / SUM and RANDOM), or null for a user-defined function.</summary>
@@ -80,10 +82,6 @@ internal sealed partial class FlagConformancePass
         string? name = call.functionName()?.GetText() ?? call.reservedIntrinsicArgFn()?.GetText() ?? call.RANDOM()?.GetText();
         return name is not null && IntrinsicCatalog.TryGet(name, out var sig) ? sig : null;
     }
-
-    /// <summary>§2023:15.3 argument kinds that are arithmetic expressions: numeric, integer, and the MAX/MIN family's
-    /// category-polymorphic kind.</summary>
-    private static bool IsArithmeticKind(char kind) => kind is 'n' or 'i' or 'p';
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a
@@ -309,7 +307,7 @@ internal sealed partial class FlagConformancePass
     //     operator. For example, IF (A = 1)"; §2002:8.8.4.1.1.3 "the comparison proceeds by the rules of native arithmetic" when
     //     an operand is a native item) or is an argument of a function;
     //   - a numeric or integer function outside them (VisitFunctionCall → FlagNativeArithmeticFunction), asked over the
-    //     arguments the catalog types as arithmetic expressions (§2023:15.3 kinds n, i, p).
+    //     arguments the function's argument schema makes arithmetic operands (IntrinsicArgumentRules.FlagsAsArithmetic).
     // A sole operand written as a subscript or reference-modification position selects an occurrence or a character and
     // performs no arithmetic, so it is no operation. The outermost operation asks for all of its nested operands.
 
@@ -367,31 +365,47 @@ internal sealed partial class FlagConformancePass
 
     /// <summary>Whether a <c>functionArgument</c> (the grammar's one operand rule for function arguments, subscripts and
     /// reference-modification positions) is an operand of arithmetic. An argument of an intrinsic function is one when the
-    /// catalog types its position as an arithmetic expression (a user-defined function's, never typed by the catalog, is
+    /// function's argument schema makes its WRITTEN position an arithmetic operand (a user-defined function's, never typed by the catalog, is
     /// assumed one: "has the potential", §2002:7.2.12.3 GR2); a subscript or reference-modification position is one only
     /// when it carries an operator.</summary>
     private static bool IsArithmeticOperand(CobolParserCore.FunctionArgumentContext arg)
     {
+        if (arg.fnArgPhraseWord() is not null) return false;   // LEADING, LAST, START …: a word of the function's format, no operand
         (CobolParserCore.FunctionCallContext? call, int position) = ArgumentPosition(arg);
         if (call is null) return HasOperator(arg);
-        return IntrinsicOf(call) is not { } sig || IsArithmeticKind(sig.ArgKind(position));
+        return IntrinsicOf(call) is not { } sig || IntrinsicArgumentRules.FlagsAsArithmetic(sig, position);
     }
 
     /// <summary>The function call a <c>functionArgument</c> is the Nth argument of — through its argument list, or through
     /// the subscript list of the reserved-word forms LENGTH / SIGN / SUM and RANDOM — or a null call for a subscript or
-    /// reference-modification position of a data reference.</summary>
-    private static (CobolParserCore.FunctionCallContext? Call, int Position) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
+    /// reference-modification position of a data reference. N counts the arguments the way the function's schema does
+    /// (<see cref="ArgSchema.WrittenAt"/>): a phrase word of the format (<c>fnArgPhraseWord</c>: TRIM's LEADING, FIND-STRING's
+    /// LAST and START AFTER, §2023:15.96.2, §2023:15.37.2) is written among the arguments but is no position of the schema,
+    /// so it is not counted (kb/Work PB6648). A phrase word that arrives as a plain name (ANYCASE, HEX …) is not skipped here:
+    /// each follows every operand of the function it belongs to, or (SUBSTITUTE's ANYCASE) precedes a pair of a uniform tail.</summary>
+    internal static (CobolParserCore.FunctionCallContext? Call, int Position) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
     {
         switch (arg.Parent)
         {
             case CobolParserCore.FunctionArgListContext { Parent: CobolParserCore.FunctionCallContext call } list:
-                return (call, Array.IndexOf(list.functionArgument(), arg));
+                return (call, OperandsBefore(list.functionArgument(), arg));
             case CobolParserCore.SubscriptItemContext
                 { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext { Parent: CobolParserCore.FunctionCallContext call } } list } item:
                 return (call, Array.IndexOf(list.subscriptItem(), item));
             default:
                 return (null, 0);
         }
+    }
+
+    private static int OperandsBefore(CobolParserCore.FunctionArgumentContext[] written, CobolParserCore.FunctionArgumentContext arg)
+    {
+        int position = 0;
+        foreach (var each in written)
+        {
+            if (each == arg) return position;
+            if (each.fnArgPhraseWord() is null) position++;
+        }
+        throw new InvalidOperationException("a function argument is not in the argument list its parent names");
     }
 
     /// <summary>True when the node sits inside an enclosing arithmetic operation — an arithmetic expression, an arithmetic

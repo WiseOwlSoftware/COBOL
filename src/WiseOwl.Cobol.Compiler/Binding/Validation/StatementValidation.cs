@@ -897,7 +897,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.IsSortMerge) return true;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"RELEASE '{refText}' — record-name-1 shall be the name of a logical record in a sort-merge (SD) "
-            + $"file description entry ({data.Edition.Edition.CiteRule("§1985:XI.4.2.3 SR1", "§2023:14.9.32.3 SR1")}); '{refText}' is a record of '{file.CobolName}', "
+            + $"file description entry ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.32.3 SR1")}); '{refText}' is a record of '{file.CobolName}', "
             + "which is described by an FD");
         return false;
     }
@@ -912,7 +912,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.IsSortMerge) return true;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"RETURN '{file.CobolName}' — file-name-1 shall be described by a sort-merge (SD) file description "
-            + $"entry in the data division ({data.Edition.Edition.CiteRule("§1985:XI.4.3.3 SR2", "§2023:14.9.34.3 SR1")}); this file is described by an FD");
+            + $"entry in the data division ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.34.3 SR1")}); this file is described by an FD");
         return false;
     }
 
@@ -1292,7 +1292,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>The citation of the rule that an INSPECT operand reference an elementary item of usage display (or, from 2002,
     /// national): §1985:VI.6.18.3 SR2 ("must reference an elementary item described, implicitly or explicitly, as USAGE IS
     /// DISPLAY") at --std 85, §2023:14.9.22.3 SR2 from 2002 (kb/Work PB4950).</summary>
-    private string InspectOperandUsageCitation => "(" + data.Edition.Edition.CiteRule("§1985:VI.6.18.3 SR2", "§2023:14.9.22.3 SR2") + ")";
+    private string InspectOperandUsageCitation => "(" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.22.3 SR2") + ")";
 
     /// <summary>SR1's function-identifier half (kb/Work PB3665): identifier-1 "shall reference either an alphanumeric or
     /// national group item or an elementary item described implicitly or explicitly as usage display or national", and
@@ -1470,7 +1470,7 @@ internal sealed class StatementValidation(DataBinder data)
             switch (e)
             {
                 case BoundNumRef { Place.Item.Pic: { } p } when InComposite(p):
-                    var (d, s) = data.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
+                    var (d, s) = ValueLiteralScreen.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
                     Shape(d, s);
                     break;
                 // §2023:14.7.7 rule 2a/2b: a FLOATING-POINT literal is excluded from the composite — counting the
@@ -1481,10 +1481,12 @@ internal sealed class StatementValidation(DataBinder data)
                 // by the digits of its significand (kb/Work PB5642).
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014
                                               || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(lit.Text):
-                    string t = lit.Text.TrimStart('+', '-');
-                    if (t.IndexOfAny(['E', 'e']) is >= 0 and var exponentAt) t = t[..exponentAt];
-                    int dot = t.IndexOf('.');
-                    Shape(t.Count(char.IsAsciiDigit), dot < 0 ? 0 : t.Length - dot - 1);
+                    // The significand's written digits and scale, from the one numeric-literal split (kb/Work PB6459).
+                    // A bound numeric literal's text is canonical (ExpressionBinder.CheckLiteral, the folds' FormatFunctionText),
+                    // so one that does not split is a binder defect, reported here rather than left out of the composite.
+                    if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts))
+                        throw new InvalidOperationException($"bound numeric literal '{lit.Text}' is not a canonical numeric literal");
+                    Shape(parts.Digits.Length, parts.Scale);
                     break;
             }
         }
@@ -1493,7 +1495,7 @@ internal sealed class StatementValidation(DataBinder data)
         foreach (var r in receivers)
             if (r.Place.Item.Pic is { } rp && InComposite(rp))
             {
-                var (rd, rs) = data.StoredShapeOf(rp);
+                var (rd, rs) = ValueLiteralScreen.StoredShapeOf(rp);
                 Shape(rd, rs);
             }
 
@@ -1593,7 +1595,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (place.NamedItem.Renames is null) return true;   // the entry the name denotes, under any decoration (Place.NamedItem)
         data.Edition.Error(DiagnosticCatalog.InitializeRenamesItem,
             $"INITIALIZE '{refText}' — the data description entry for identifier-1 shall not contain a RENAMES "
-            + "clause (" + data.Edition.Edition.CiteRule("§1985:VI.6.17.3 SR6", "§2023:14.9.20.3 SR5") + ")");
+            + "clause (" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.20.3 SR5") + ")");
         return false;
     }
 
@@ -2121,7 +2123,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (file.Linage is not null) return true;
         data.Edition.Error(DiagnosticCatalog.WriteEndOfPageWithoutLinage, $"WRITE END-OF-PAGE on file '{file.CobolName}', whose file "
-            + $"description entry has no LINAGE clause ({data.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR8", "§2023:14.9.51.3 SR19")})");
+            + $"description entry has no LINAGE clause ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR19")})");
         return false;
     }
 
@@ -2134,7 +2136,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (!advancingPageWithAtEop) return true;
         data.Edition.Error(DiagnosticCatalog.WriteAdvancingPageWithEndOfPage, "WRITE ADVANCING PAGE with an END-OF-PAGE phrase: the two "
             + "shall not both be specified in a single WRITE statement ("
-            + data.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR7", "§2023:14.9.51.3 SR18") + ")");
+            + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR18") + ")");
         return false;
     }
 
@@ -2160,7 +2162,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (!(file.Linage is not null && advancingNamesMnemonic)) return true;
         data.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"WRITE ADVANCING mnemonic-name on file '{file.CobolName}', whose "
             + "file description entry contains a LINAGE clause ("
-            + data.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR3", "§2023:14.9.51.3 SR13") + ")");
+            + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR13") + ")");
         return false;
     }
 

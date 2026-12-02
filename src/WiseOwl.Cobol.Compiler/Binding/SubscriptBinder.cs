@@ -326,13 +326,13 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             data.Edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
                 $"'{text}': a subscript is written on '{subject}', whose data description entry neither "
                 + "contains an OCCURS clause nor is subordinate to one, so no subscript may be written on it "
-                + $"({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2")}). For a character span write the reference-modification colon form "
+                + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR2")}). For a character span write the reference-modification colon form "
                 + $"instead — '{subject} (1:n)' ({data.Edition.Edition.Cite("§1985:IV.4.3.8.4", "§2023:8.4.3.3")}).");
         else
             data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
                 $"'{text}': {written} subscript{(written == 1 ? "" : "s")} written, but the description of "
                 + $"'{subject}' contains {arity} OCCURS clause{(arity == 1 ? "" : "s")}; "
-                + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR2", "§2023:8.4.2.3.3 SR3")
+                + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR3")
                 + " requires one subscript per OCCURS clause, written in the order of successively less inclusive "
                 + "dimensions of the table.");
         return true;
@@ -893,11 +893,11 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             if (i + 1 >= tokens.Count || tokens[i + 1].Type != Core.REF_LPAREN) continue;
             if (data.Symbols.DeclaresDataName(w, data.ActiveScope)) continue;   // a declared item wins
             // The REPOSITORY half is the ONE membership the declaration screen and KeywordOmittedFunction ask
-            // (DataBinder.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
+            // (UserWordDeclarations.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
             // An IDENTIFIER keeps its WRITTEN word (the lexer retypes only keyword-token words), so the directive is
             // applied to it once, here.
             if (data.Symbols.Prototypes.DeclaresFunctionPrototype(w)
-                || data.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
+                || data.Words.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
                 return Activation(tokens[i]);
         }
         return false;
@@ -960,7 +960,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     private static string IllegalPositionMessage(string segment, SegmentPosition position, EditionInfo edition) =>
         position == SegmentPosition.RefMod
             ? $"'{segment}' is written as a reference-modification bound, but a leftmost-position and a length shall "
-              + $"be arithmetic expressions ({edition.CiteRule("§1985:IV.4.3.8.4.3 SR2", "§2023:8.4.3.3.3 SR4")})."
+              + $"be arithmetic expressions ({edition.CiteRuleByChain("§2023:8.4.3.3.3 SR4")})."
         : CobolNames.Same(segment, "ALL")
             ? "the subscript ALL is written where it is not permitted: "
               + edition.CiteRule(
@@ -1154,7 +1154,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             ? "a subscript is " + edition.Cite("an integer data-name or literal (§1985:IV.4.3.8.2.3 SR5)",
                 "arithmetic-expression-1 (ISO §2023:8.4.2.3.2)")
             : "a reference-modification leftmost-position/length is an arithmetic expression ("
-                + edition.CiteRule("§1985:IV.4.3.8.4.3 SR2", "§2023:8.4.3.3.3 SR4") + ")";
+                + edition.CiteRuleByChain("§2023:8.4.3.3.3 SR4") + ")";
         // The SAME dialect gate the expression-binder screen carries (dialect_two_axes — every leniency is
         // dialect-gated): --permissive keeps the CobolPosition.Digits(string) digit decode, which is the leniency
         // already implemented by that overload, and the emitted text is unchanged either way.

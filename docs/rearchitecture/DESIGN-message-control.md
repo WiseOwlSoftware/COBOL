@@ -305,7 +305,7 @@ no parse alternative reads (kb/Work PB4090).
   identity, the party's role (server or requestor), the server's name or the requestor run unit's identity, and the
   message's serial number. NULL is the value with no party.
 - **`StorageForm.MessageTagRef`** (`Binding/Model/StorageForm.cs`): zero image width, not a character image;
-  `StorageFormPass.BaseElementary` maps the category to it and `StorageElementType` renders `MessageTag`.
+  `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.ClrType` renders `MessageTag`.
 - **`Place.SlotWindow.CarriedBySlot`** gains `PicCategory.MessageTag`, so a message tag in a strongly-typed group, a BASED
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
   SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one (kb/Work PB4772) carries it as the record's leaf vector

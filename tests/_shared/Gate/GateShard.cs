@@ -42,12 +42,15 @@ internal sealed partial record GateShard(int Index, int Count)
             : throw new GateShardException($"{Variable} is '{text}', not k/N with 1 <= k <= N");
     }
 
-    /// <summary>This shard's cases, in their discovery order: those whose test class the weights deal to it.</summary>
-    public List<T> CasesOf<T>(IEnumerable<T> cases, string assemblyKey, TestWeights weights) where T : ITestCase
+    /// <summary>This shard's cases, in their discovery order: those whose test class the weights deal to it. A class of a
+    /// family <paramref name="families"/> declares for the other leg than <paramref name="leg"/> is dealt to no shard of
+    /// this leg (kb/Work PB6592): the population check expects exactly that.</summary>
+    public List<T> CasesOf<T>(IEnumerable<T> cases, string assemblyKey, TestWeights weights, OneLegFamilies families,
+        string leg) where T : ITestCase
     {
         var all = cases.ToList();
-        Dictionary<string, int> dealt = weights.Deal(Count, assemblyKey, all.Select(c => ClassOf(c)));
-        return all.Where(c => dealt[ClassOf(c)] == Index).ToList();
+        Dictionary<string, int> dealt = weights.Deal(Count, assemblyKey, all.Select(c => ClassOf(c)), families, leg);
+        return all.Where(c => !families.IsOffLeg(assemblyKey, ClassOf(c), leg) && dealt[ClassOf(c)] == Index).ToList();
     }
 
     /// <summary>A case's test class, as the trx's <c>className</c> and the weights file spell it.</summary>

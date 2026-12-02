@@ -694,10 +694,7 @@ callArgument
     | callByValue
     | callByContent
     | OMITTED
-    | addressIdentifier   // §2023:14.9.4.3 SR3/SR4 — a sending operand whatever the mode
-    | {boolExprAhead()}? booleanExpression
-    | {!numericLiteralIsLeftOperand()}? literal
-    | arithmeticExpression
+    | expressionArgument   // §2023:14.9.4.3 SR3/SR4: its address-identifier arm is a sending operand whatever the mode
     ;
 
 // predefinedNull is admitted ONLY so CallBinder can refuse it by §2023:14.9.4.3 SR3's name (superset parse, bind narrow):
@@ -744,16 +741,10 @@ callByValue
 // parsed WIDE and narrowed in the binder by whether the AS phrase selected Format 2 — the repo's standing
 // superset-parse / bind-narrow doctrine. Widening the GRAMMAR alone would trade a rejection of legal Format-2
 // source for an acceptance of illegal Format-1 source, which is the trade this item's note correctly refused.
-// ⚠ The alternation is the SAME shape invokeArgument uses, for the same reasons: `literal` FIRST — guarded, so a
-// numeric literal that is the left operand of an operator is the expression (`BY CONTENT 5 + 1`, kb/Work PB1135) —
-// because `arithmeticExpression` subsumes numeric literals; `dataReference` deliberately ABSENT because
-// `arithmeticExpression` subsumes it and the identifier case is recovered in the binder from a sole-dataReference
-// expression (`ConditionBinder.ReduceArgument`); and the boolean arm behind `{boolExprAhead()}?` because booleanExpression's leaf is
-// valueOperand and an unguarded alternative is ambiguous with the arithmetic one. ⛔ A bare `dataReference` arm is
-// what made `BY CONTENT N + 1` read as the two arguments N and +1 (ANTLR resolves the ambiguity to the lower
-// alternative); the binder recovers the sole identifier from the expression instead (kb/Work PB1135, decision R59).
+// The Format 2 operand is the ONE `expressionArgument` (CobolExpressions.g4) INVOKE's BY CONTENT shares, whose order and
+// predicates are measured there (kb/Work PB1135, PB6437).
 callByContent
-    : BY? CONTENT (addressIdentifier | {boolExprAhead()}? booleanExpression | {!numericLiteralIsLeftOperand()}? literal | arithmeticExpression)
+    : BY? CONTENT expressionArgument
     ;
 
 callReturningPhrase

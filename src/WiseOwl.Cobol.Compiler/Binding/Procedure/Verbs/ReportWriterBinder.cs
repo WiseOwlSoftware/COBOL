@@ -483,7 +483,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             if (summary.Controls.Count == 0)
                 ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNeedsControl, $"GENERATE {name}: the report-name form requires a CONTROL "
                     + "clause in the report description entry ("
-                    + ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR2", "§2023:14.9.16.3 SR2") + ")");
+                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR2") + ")");
             // §1985:XIII.3.20.3 SR6 — the report-name form needs a report description with no more than one detail report
             // group; COBOL-2002 and later keep only the CONTROL-clause condition above.
             if (!DialectBehaviors.IsActive(DialectBehavior.GenerateReportNameSingleDetail, ctx.Edition.DialectLevel) && summary.Groups.Count(g => g.Kind == ReportGroupKindModel.Detail) is > 1 and var details)
@@ -507,7 +507,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         {
             if (group!.Kind != ReportGroupKindModel.Detail)
                 ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNotDetail, $"{where}: the named report group is not a "
-                    + "DETAIL group (" + ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR1", "§2023:14.9.16.3 SR1") + ")");
+                    + "DETAIL group (" + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1") + ")");
             // SR3's REPORT half ("the report description entry in which data-name-1 is specified ... shall contain a
             // GLOBAL clause") holds by construction — a container's non-GLOBAL report is not visible here at all,
             // so its groups resolve to nothing (§2023:13.18.27.4 GR2). The FILE half is asked here.
@@ -516,7 +516,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         }
         // Match.None is UNDIAGNOSED by contract ("leaves the 'this is not a report group' diagnostic to the
         // caller") — so this is the report, never a deferral (kb/Work PB909).
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR1", "§2023:14.9.16.3 SR1")}) "
+        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1")}) "
             + "nor a report description entry (SR2)" + (qualifier is null ? HidingOfReportName(name) : ""));
     }
 
@@ -567,7 +567,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (ctx.Enclosing.Declarative?.ReportGroup is not { } group)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReportSuppressContext,
-                $"SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({ctx.Edition.Edition.CiteRule("§1985:XIII.4.6.3 SR1", "§2023:14.9.45.3 SR1")})");
+                $"SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.45.3 SR1")})");
         }
         var report = ctx.Data.State.Reports.Visible.First(r => r.Groups.Contains(group));
         return new BoundSuppress(report, group);
@@ -623,7 +623,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 $"{verb}: this statement is in USE BEFORE REPORTING declarative section "
                 + $"'{ctx.Enclosing.Declarative!.SectionName}' — \"The GENERATE, INITIATE, or TERMINATE statements "
                 + ctx.Edition.Edition.Cite("must", "shall") + " not appear in a paragraph within a USE BEFORE REPORTING procedure\" ("
-                + ctx.Edition.Edition.CiteRule("§1985:XIII.4.9.3 SR3", "§2023:14.9.49.3 SR10") + ")")
+                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.49.3 SR10") + ")")
             : null;
 
     /// <summary>ISO §2023:14.9.49.3 SR11 (kb/Work PB363): "A USE BEFORE REPORTING procedure shall not alter the value of

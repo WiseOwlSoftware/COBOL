@@ -112,7 +112,7 @@ public sealed class FrontendDriver
 
     /// <summary>The text-name and library-name each COPY statement of the last parsed source wrote as a COBOL word (kb/Work PB5482):
     /// below COBOL-2002 they are user-defined words of the program, which the binder asks the one-type-per-word rule of
-    /// (<c>DataBinder.DeclareUserWord</c>; §1985:IV.4.2.2.1.1).</summary>
+    /// (<c>UserWordDeclarations.DeclareUserWord</c>; §1985:IV.4.2.2.1.1).</summary>
     public IReadOnlyList<CopyNameUse> CopyNames { get; private set; } = [];
 
     /// <summary>

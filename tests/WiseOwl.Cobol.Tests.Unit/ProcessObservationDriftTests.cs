@@ -106,6 +106,23 @@ public sealed class ProcessObservationDriftTests
         Assert.Contains("did not exit within 1000 ms and was killed; measured", obs.Detail, StringComparison.Ordinal);
     }
 
+    /// <summary>A killed process's output goes to the observation log as its tail (kb/Work PB6641): the last
+    /// <see cref="ProcessObserver.TailLines"/> non-blank lines of each stream, counted, a long line cut, so a hung build
+    /// names the target it stood in.</summary>
+    [Fact]
+    public void AKilledProcesssTail_KeepsTheLastLinesOfEachStream_Counted_AndCutsALongLine()
+    {
+        string stdout = string.Join("\r\n", Enumerable.Range(1, 50).Select(i => $"line {i}")) + "\r\n\r\n";
+        string longLine = new('x', ProcessObserver.TailLineChars + 5);
+        string tail = ProcessObserver.KilledTail(stdout, "\n" + longLine + "\n");
+
+        Assert.Contains($"stdout (last {ProcessObserver.TailLines} of 50 line(s)): line 11 ⏎ line 12", tail, StringComparison.Ordinal);
+        Assert.EndsWith("⏎ line 50 || stderr (last 1 of 1 line(s)): " + longLine[..ProcessObserver.TailLineChars] + "…", tail,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("line 10 ", tail, StringComparison.Ordinal);
+        Assert.Equal("stdout: (nothing written) || stderr: (nothing written)", ProcessObserver.KilledTail("", " \n"));
+    }
+
     /// <summary>Arm 2a: the process is still alive when the wait after its kill ends. The observation does not claim a
     /// completed kill: it names the process and carries it for the retry to wait for.</summary>
     [Fact]

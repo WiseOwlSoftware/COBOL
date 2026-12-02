@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// universal and §2023:14.9.39.3 SR10 / SR12 / SR14 (closed lists of senders) admit it only into a universal receiving item. Before
 /// PB2985 the run time admitted every ACTIVE-CLASS item and the delivery's class narrowing was the only check, so a typed
 /// receiving item took the object without the EC-OO-UNIVERSAL §2023:14.9.23.4 GR7c sets. The relation is one
-/// (<see cref="ActivationRelations.ActiveClassReturningViolation"/>), asked by two kinds of activated method: every emitted
+/// (<see cref="ReturningConformance.ActiveClassReturningViolation"/>), asked by two kinds of activated method: every emitted
 /// <c>__CobolInvoke</c> case whose returning item is ACTIVE-CLASS, and the standard class BASE's New and FactoryObject.
 /// </summary>
 public sealed class ActiveClassReturningUniversalSenderTests
@@ -35,7 +35,7 @@ public sealed class ActiveClassReturningUniversalSenderTests
     [Fact]
     public void AUniversalReceivingItem_Conforms()
     {
-        Assert.Null(ActivationRelations.ActiveClassReturningViolation(Described(ObjectReferenceKind.Universal), ActiveInP));
+        Assert.Null(ReturningConformance.ActiveClassReturningViolation(Described(ObjectReferenceKind.Universal), ActiveInP));
     }
 
     [Theory]
@@ -47,7 +47,7 @@ public sealed class ActiveClassReturningUniversalSenderTests
         var receiving = kind is ObjectReferenceKind.Interface
             ? Described(kind, name, classes: null, interfaces: ["I"])
             : Described(kind, name);
-        string? why = ActivationRelations.ActiveClassReturningViolation(receiving, ActiveInP);
+        string? why = ReturningConformance.ActiveClassReturningViolation(receiving, ActiveInP);
         Assert.NotNull(why);
         Assert.Contains("§2023:14.8.3.3 rule 2 b) 4.", why);
         Assert.Contains(rule, why);
@@ -59,9 +59,9 @@ public sealed class ActiveClassReturningUniversalSenderTests
         // The sender is universal, so FACTORY presence (rule 2's last paragraph asks it of a class-name or ACTIVE-CLASS
         // sender only) changes neither verdict.
         var factoryActive = Described(ObjectReferenceKind.ActiveClass, "P", factory: true);
-        Assert.Null(ActivationRelations.ActiveClassReturningViolation(
+        Assert.Null(ReturningConformance.ActiveClassReturningViolation(
             Described(ObjectReferenceKind.Universal), factoryActive));
-        Assert.NotNull(ActivationRelations.ActiveClassReturningViolation(
+        Assert.NotNull(ReturningConformance.ActiveClassReturningViolation(
             Described(ObjectReferenceKind.ObjectClass, "P", factory: true), factoryActive));
     }
 
@@ -69,10 +69,10 @@ public sealed class ActiveClassReturningUniversalSenderTests
     public void ARelationOfOtherPairs_IsSilent()
     {
         // Not ACTIVE-CLASS: rule 1 (the pair's own SET), ReturningViolation's.
-        Assert.Null(ActivationRelations.ActiveClassReturningViolation(
+        Assert.Null(ReturningConformance.ActiveClassReturningViolation(
             Described(ObjectReferenceKind.ObjectClass, "P"), Described(ObjectReferenceKind.ObjectClass, "P")));
         // Not an object reference on the receiving side: ReturningViolation reports the pair.
-        Assert.Null(ActivationRelations.ActiveClassReturningViolation(
+        Assert.Null(ReturningConformance.ActiveClassReturningViolation(
             new ActivationDescription { Shape = ActivationShape.Elementary, Category = ActivationCategory.Alphanumeric }, ActiveInP));
     }
 

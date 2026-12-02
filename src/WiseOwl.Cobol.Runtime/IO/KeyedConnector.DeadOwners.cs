@@ -20,7 +20,7 @@ public abstract partial class KeyedConnector
 {
     /// <summary>A reader's coherent entry has taken the mutex shared and read page 2: whether a transaction of another run unit
     /// stands whose owner is dead (<see cref="KeyedStore.FindDeadOwner"/>; nothing is read while page 2 names no transaction).</summary>
-    private StoreStatus ReaderEntryFindsDeadOwner(KeyedStore store, out bool found) => store.FindDeadOwner(_regions!, out found);
+    private StoreStatus ReaderEntryFindsDeadOwner(KeyedStore store, out bool found) => store.FindDeadOwner(_storeHandle!.Regions, out found);
 
     /// <summary>⛔ A READER'S STATEMENT SETTLES THE DEAD OWNERS BEFORE IT READS (§2023:9.1.18.5): the shared mutex is let go — the settle
     /// takes it exclusively through its own handle, which is another open file description than this connector's — the dead
@@ -33,7 +33,8 @@ public abstract partial class KeyedConnector
         store.MutexHolder?.Release(HostRegionLocks.StoreMutexByte);
         store.MutexHolder = null;
         SettleDeadOwnersBeside();
-        store.MutexHolder = HostRegionLocks.HoldStoreMutex(_regions!) == RegionLockResult.Ok ? _regions : null;
+        var regions = _storeHandle!.Regions;
+        store.MutexHolder = HostRegionLocks.HoldStoreMutex(regions) == RegionLockResult.Ok ? regions : null;
         if (store.File is { } file && file.Enter(exclusive: false) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
     }
 
@@ -56,7 +57,7 @@ public abstract partial class KeyedConnector
         var status = InStoreMutex(() =>
         {
             var entered = store.File is { } file ? file.Enter(exclusive: false) : StoreStatus.Ok;
-            return entered != StoreStatus.Ok ? entered : store.FindDeadOwner(_regions!, out found);
+            return entered != StoreStatus.Ok ? entered : store.FindDeadOwner(_storeHandle!.Regions, out found);
         });
         if (status != StoreStatus.Ok) return Failed(status);
         if (!found) return null;
@@ -74,7 +75,7 @@ public abstract partial class KeyedConnector
         // item 1 answers '61' only for ANOTHER file connector), so the OPEN's handle goes first as it does with no kept state; the locks
         // it carried are published through the handle that takes its place, and if that handle is refused they wait in the table with
         // the rest of what the kept state holds, for AbandonOpen to publish through the kept handle it retakes.
-        List<string>? carried = _kept is { Handle: null } && Physical is { } physical && _regions is { } own ? PhysicalFileTable.Unpublish(physical, own) : null;
+        List<string>? carried = _kept is { Handle: null } && Physical is { } physical && _storeHandle is { } own ? PhysicalFileTable.Unpublish(physical, own.Regions) : null;
         _unpublishedBySettle = carried;
         try { _ = Detach(); }
         finally { ReleaseFileLock(); }
@@ -83,7 +84,7 @@ public abstract partial class KeyedConnector
         if (retaken is not null) return retaken;
         if (carried is { Count: > 0 } && Physical is { } now)
         {
-            var regions = _regions!;
+            var regions = _storeHandle!.Regions;
             InStoreMutex(() =>
             {
                 PhysicalFileTable.Republish(now, carried, regions);

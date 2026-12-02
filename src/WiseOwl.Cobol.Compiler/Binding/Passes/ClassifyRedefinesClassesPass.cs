@@ -82,7 +82,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 $"'{item.CobolName ?? item.ClrName}' REDEFINES '{target.CobolName ?? target.ClrName}', "
                 + "whose data description entry contains an OCCURS clause: the data description entry for "
                 + "data-name-2 shall not contain an OCCURS clause ("
-                + binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR5", "§2023:13.18.44.3 SR5") + ") — data-name-2 may be "
+                + binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5") + ") — data-name-2 may be "
                 + "SUBORDINATE to an item that has one, but shall not carry one itself");
     }
 
@@ -195,7 +195,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 {
                     tier = RedefinesTier.Rejected;
                     reject = $"REDEFINES over '{occTarget.CobolName ?? occTarget.ClrName}', whose data "
-                        + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR5", "§2023:13.18.44.3 SR5")})";
+                        + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5")})";
                 }
             // The SR12/SR14 TIER verdict for a retained class (the DIAGNOSTIC fired per written entry in the
             // grouping loop above, before dissolution — no second diagnostic here): the class rejects with
@@ -271,7 +271,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // A Tier-B (string-canonical) numeric-DISPLAY view reads/writes its window through the character pipeline
             // (CobolNum.ParseDisplay / FormatDisplay) — the same image path used for whole-group numeric leaves.
             if (cls.Tier == RedefinesTier.StringCanonical)
-                foreach (var leaf in cls.Members.SelectMany(DataBinder.LeavesOf))
+                foreach (var leaf in cls.Members.SelectMany(DataItem.LeavesOf))
                 {
                     if (leaf.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display })
                         binder.State.ImageForcedItems.Add(leaf);   // the collected image fact (a Ptr-FORCED StringCanonical class deliberately never records — its display leaves stay TierBWindow)
@@ -359,7 +359,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     private static RedefinesTier ComputeTier(RedefinesClass cls, out string? reject)
     {
         reject = null;
-        var leaves = cls.Members.SelectMany(DataBinder.LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
 
         // ⛔ THE TIER-C ARM IS GONE (the Step D arm-1 dissolution — DESIGN-data-model §2.3; kb/Work PB164's
         // LAST codegen half): every NUMERIC leaf kind carries a pinned byte form (NumericByteForm — waves

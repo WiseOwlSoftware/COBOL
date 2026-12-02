@@ -1058,7 +1058,7 @@ def case_055_every_rendered_scratch_line_is_wave_scra(expect):
 def case_056_the_review_lane_s_prompts_are_pinned_to(expect):
     _lane = (coord.REPO / "scripts" / "orchestrator" / "review_lane.py").read_text(encoding="utf-8")
     _lane_pins = check_practices.CODE_PROMPTS["scripts/orchestrator/review_lane.py"]
-    expect.equal("the review lane's prompts are pinned to the rolling wave's reviewer wording (PB4473): the real source passes, and a lane "
+    expect.equal("the review lane's prompts are pinned to the reviewer scratch wording (PB4473): the real source passes, and a lane "
           "prompt that drops the scratch sentence, or one of its two callers, is refused",
           [all(re.search(p, t) for p in _lane_pins) for t in
            (_lane, _lane.replace("YOUR SCRATCH DIRECTORY is", "YOUR FOLDER is"),
@@ -1081,7 +1081,9 @@ def case_057_a_rendered_spec_s_turn_cap_is_the_implem(expect):
     IMPL_CAP = coord.agent_turn_cap("cobol-implementer")
     spec0 = (specs or [""])[0]
     expect.equal("a rendered spec's turn cap is the implementer's maxTurns, at its one place",
-          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, spec0.count(f"{IMPL_CAP}"), "{turn_cap}" in spec0),
+          # the cap as a whole NUMBER: a commit sha or a timestamp the spec carries holds its digits by chance (once "400"
+          # inside a base sha counted 4, kb/Work PB6578 report lead)
+          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, len(re.findall(rf"\b{IMPL_CAP}\b", spec0)), "{turn_cap}" in spec0),
           (True, 1, False))
     expect.equal("check_practices accepts a rendered spec whose Turn cap is the maxTurns",
           [m for m in check_practices.check(spec_file, [check_practices.RENDERED_TURN_CAP]) if "Turn cap" in m],
@@ -2030,22 +2032,18 @@ def case_108_a_real_pb3330_member_planned_by_a_fix_la(expect):
 
 
 def case_109_plan_wave_py_binds_groups_by_their_notes(expect):
-    # the planner writes them per group into groups.json and the args file, and the rolling wave reads them into the
-    # REVIEWER's prompt and names the group's dispatch spec there: the halves are pinned in source, since the workflow has
-    # no process API to run here
+    # the planner writes them per group into groups.json and the spec, and the branch reviewer (the review lane's, the only
+    # one since kb/Work PB6580) is told the group's dispatch spec, whose body carries them: pinned in source here
+    import review_lane  # noqa: PLC0415
     PW_SRC = (fixtures.HERE / "plan_wave.py").read_text(encoding="utf-8")
-    WF_SRC = (coord.REPO / ".claude" / "skills" / "workstream" / "templates" / "wf_rolling_wave.js").read_text(encoding="utf-8")
-    REVIEW_FN = WF_SRC[WF_SRC.index("function reviewBranch("):WF_SRC.index("function fixFindings(")]
     expect.equal("plan_wave.py binds groups by their notes' campaigns, never by the planning mode",
           ("group_requirements(p[\"groups\"]" in PW_SRC, "campaign_requirements(lead_note" in PW_SRC), (True, False))
-    expect.equal("plan_wave.py carries each group's requirements into the args file",
-          '"after", "requirements")' in PW_SRC, True)
-    expect.equal("wf_rolling_wave.js reads the group's requirements into the reviewer prompt",
-          ("g.requirements" in WF_SRC, "args.requirements" in WF_SRC), (True, False))
-    expect.equal("the branch reviewer's prompt carries the requirements and names the group's dispatch spec",
-          ("reviewerRequirements(g)" in REVIEW_FN, "msg-w${W}-${g.letter.toLowerCase()}.txt" in REVIEW_FN), (True, True))
-    expect.equal("the review finisher is pointed at the same dispatch spec (its body carries the requirements)",
-          "msg-w${W}-${g.letter.toLowerCase()}.txt" in WF_SRC[WF_SRC.index("function fixFindings("):], True)
+    expect.equal("plan_wave.py writes no requirements into the args file (the wave starts no reviewer to hand them to)",
+          ('"after", "requirements")' in PW_SRC, '"model", "after") if k in j' in PW_SRC), (False, True))
+    import inspect  # noqa: PLC0415
+    expect.equal("the review lane's reviewer is told the group's dispatch spec and its owner requirements",
+          ("spec_of(" in inspect.getsource(review_lane.review_prompt), "owner requirements" in inspect.getsource(review_lane.review_prompt)),
+          (True, True))
 
 
 def case_110_two_chains_wait(expect):
@@ -2731,7 +2729,7 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
               [pw.main(["--finished", str(gdir / f"w9g1{x}-PB1-report.md")]) for x in "acb"], [0, 1, 1])
         # review R1-2 of wave 1152, end to end: a HARNESS worktree (a clean commit plus the harness's edit of its TRACKED
         # .claude/settings.local.json) whose gate's record carries the tree the gate's own Host.measured_tree measures
-        # there: the report at that HEAD is GREEN, so the wave reviews it and no finisher re-runs the gate.
+        # there: the report at that HEAD is GREEN, so the review lane reviews it and no finisher re-runs the gate.
         hw = gdir / "worktrees" / "wf_gp-harness"
         (hw / ".claude").mkdir(parents=True)
         (hw / ".claude" / "settings.local.json").write_text("{}\n", encoding="utf-8", newline="\n")
@@ -4181,6 +4179,35 @@ def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
         rc_none = pw.main(["--coord", str(d), "--release", "7"])
     expect.equal("PB6495: a release that drops nothing mails nobody",
           (rc_none, sum(len(mailbox.listing(d, lane)) for lane in mailbox.PARTIES)), (1, len(mailbox.PARTIES)))
+
+
+def case_234_pb6578_findings_the_review_lane_answers(expect):
+    # PB6578, PB6580: a FINDINGS branch the review lane answers (prune_worktrees.lane_findings_file, passed as
+    # `lane_findings`) is planned NO finisher, and the planner says the lane answers it; the same branch the lane does not
+    # answer (handed back, capped) gets its finisher as before. No rolling wave answers findings any more (PB6580).
+    for lane, says in ((["worktree-wf_dr-5"], "review lane's own finisher"), ([], None)):
+        pl = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
+                     budget_points=100, carrier=DR_CARRIER.get, owned=set(), lane_findings=lane)
+        expect.equal(f"PB6578: a FINDINGS branch answered by {says or 'no other runner'} "
+                     f"{'waits and is planned none' if says else 'is planned a finisher'}",
+                     (any(g.notes == ["PB79"] for g in pl["groups"]), bool(says) and says in pl["waiting"].get("PB79", "")),
+                     (not says, bool(says)))
+
+
+
+def case_235_pb6580_no_instruction_surface_runs_the_in_wave_review(expect):
+    surfaces = [rel for rel in live_tools.tracked(coord.REPO, (".md", ".py", ".js", ".yml", ".json", ".txt"))
+                if rel.startswith(check_practices.WAVE_REVIEW_SURFACES)]
+    expect.equal("PB6580 (review R1-2): no real instruction surface describes the retired in-wave review as running",
+          [m for rel in surfaces for m in check_practices.retired_wave_review_lines(rel, (coord.REPO / rel).read_text(encoding="utf-8"))], [])
+    expect.equal("... each retired phrase is refused on a surface; a PB6580 line passes; a non-surface and this module pass",
+          ([len(check_practices.retired_wave_review_lines(".claude/agents/x.md", p)) for p in
+            ("its reviewer prompt names `reviewScratch`", "FINDINGS sends it to the wave's review finisher",
+             "the wave review finisher rounds", "a wave reviewer might be coming", "The rolling wave dispatches you when")],
+           check_practices.retired_wave_review_lines(".claude/skills/x.md", "until PB6580 the wave reviewer ran"),
+           check_practices.retired_wave_review_lines("docs/x.md", "the wave reviewer"),
+           check_practices.retired_wave_review_lines(".claude/skills/workstream/check_practices.py", "reviewScratch")),
+          ([1, 1, 1, 1, 1], [], [], []))
 
 
 if __name__ == "__main__":

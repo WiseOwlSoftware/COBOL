@@ -104,14 +104,14 @@ public static class SeparatorRule
                         && !IsOperatorTouching(tokens, i - 1, t.StartIndex - 1))
                         yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter,
                             $"the literal {Abbreviated(t.Text)} begins immediately after '{(char)CharAt(text, t.StartIndex - 1)}' — "
-                            + $"{edition.CiteRule("§1985:IV.4.2.1 SR5", "§2023:8.3.5 SR5")} requires an opening delimiter to be immediately preceded by a space, a "
+                            + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5")} requires an opening delimiter to be immediately preceded by a space, a "
                             + "left parenthesis or an opening pseudo-text delimiter");
                     if (!ClosingDelimiterSeparated(text, t.StopIndex) && !IsOperatorTouching(tokens, i + 1, t.StopIndex + 1))
                     {
                         reportedCloseStop = t.StopIndex;
                         yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter,
                             $"the literal {Abbreviated(t.Text)} is immediately followed by '{(char)CharAt(text, t.StopIndex + 1)}' — "
-                            + $"{edition.CiteRule("§1985:IV.4.2.1 SR5", "§2023:8.3.5 SR5")} requires a closing delimiter to be immediately followed by a space, "
+                            + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5")} requires a closing delimiter to be immediately followed by a space, "
                             + "comma, semicolon, period, right parenthesis or closing pseudo-text delimiter");
                     }
                     break;

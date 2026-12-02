@@ -142,7 +142,7 @@ public sealed class DeadOwnerReaderTests : CommitRollbackRuntimeHarness
             reader.OpenStatic("C", FileOpenMode.Input);
             Assert.Equal("61", reader.Status("C"));
             Assert.NotEqual(0ul, a.TransactionOf("F"));
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             a.CloseAll();
             reader.CloseAll();
             var committed = Seeded();

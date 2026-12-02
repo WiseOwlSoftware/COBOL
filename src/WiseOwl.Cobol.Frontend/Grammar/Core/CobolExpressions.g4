@@ -844,23 +844,45 @@ argumentList
 // brace group — rendered from the canonical PDF page 163, printed folio 133 — is
 // `{ arithmetic-expression-1 | boolean-expression-1 | identifier-2 | literal-2 | OMITTED }`, with OMITTED the
 // only underlined word. This rule read `arithmeticExpression | literal | dataReference`, which is the shape the
-// misnamed `id(args)` statement needed; boolean-expression-1 and OMITTED had no surface at all.
-// ⛔ THE ORDER IS THE `invokeArgument` BY-CONTENT ORDER, AND FOR THE SAME MEASURED REASON (CobolOO.g4's PB46
-// note): `arithmeticExpression` SUBSUMES `dataReference` and every numeric literal, so identifier-2 is NOT a
-// separate alternative here — it is recovered IN THE BINDER from a sole-dataReference expression
-// (ConditionBinder.SoleDataReference, the reduction InvocationArg.OfInvokeArgument also asks), because the grammar cannot
-// express "a reference, unless it is part of an expression" without the ambiguity that caused PB46. `literal`
-// precedes it so a non-numeric literal-2 keeps the literal arm — and a numeric literal that is the LEFT OPERAND of an
-// operator does not (`{!numericLiteralIsLeftOperand()}?`, kb/Work PB1135 / decision R59: `O :: "M" (5 + 1)` is ONE
-// argument, like the INVOKE statement's `USING 5 + 1`) — and `booleanExpression` takes the proven
-// {boolExprAhead()}? gate because its leaf `valueOperand` matches everything the other two arms match.
+// misnamed `id(args)` statement needed; boolean-expression-1 and OMITTED had no surface at all. The four operand
+// forms are the one `expressionArgument` (below), the INVOKE statement's own operand brace.
 // ⚠ OMITTED IS FIRST AND IS A RESERVED WORD (§2023:8.9), so it can never be a data-name and shadows nothing.
-// ⛔ THE ADDRESS-IDENTIFIER JOINS AS identifier-2 (kb/Work PB1021): §2023:8.4.3.4.4 GR1 makes these the arguments of
-// `INVOKE … USING`, whose §2023:14.9.23.3 SR9 names the address-identifier outright — the SAME `addressIdentifier` rule
-// the INVOKE statement's own invokeArgument takes. ADDRESS is reserved and heads no other alternative.
 argument
     : OMITTED
-    | addressIdentifier   // §2023:14.9.23.3 SR9 / SR19 via §2023:8.4.3.4.4 GR1 (kb/Work PB1021)
+    | expressionArgument   // §2023:8.4.3.4.4 GR1: the arguments of the equivalent INVOKE … USING
+    ;
+
+// ⛔ THE ONE OPERAND BRACE OF AN ACTIVATION ARGUMENT, WRITTEN ONCE (kb/Work PB6437). CALL Format 2's keyword-less and
+// BY CONTENT operand (§2023:14.9.4.2: arithmetic-expression-1 | boolean-expression-1 | identifier-4 | literal-2), the
+// INVOKE statement's keyword-less and BY CONTENT operand (§2023:14.9.23.2: arithmetic-expression-1 |
+// boolean-expression-1 | identifier-5 | literal-2) and the inline method invocation's argument (§2023:8.4.3.4.2, whose
+// arguments §2023:8.4.3.4.4 GR1 makes those of INVOKE … USING) are the same brace; callArgument, callByContent,
+// invokeArgument (its BY CONTENT and keyword-less arms) and argument each reference this rule, so the order and the two
+// predicates below cannot drift apart between them (ExpressionArgumentDriftTests). BY VALUE is NOT this brace (no
+// boolean-expression-1, and the opposite order for `literal`'s reach — see callByValue).
+// ⛔ THE ORDER IS LOAD-BEARING, MEASURED (fix-queue PB46). `arithmeticExpression` SUBSUMES `dataReference` and every
+// numeric literal, so the identifier is NOT a separate alternative: it arrives inside an expression node and the binder
+// recovers it (§2023:14.9.4.4 GR8, the one reduction ConditionBinder.ReduceArgument over ConditionBinder.SoleDataReference),
+// because the grammar cannot express "a reference, unless it is part of an expression" without the ambiguity that read
+// `N + 1` as the two arguments N and +1 (ANTLR resolves an ambiguity to the lower alternative; kb/Work PB1135, decision
+// R59: a keyword-less or BY CONTENT `N + 1` is ONE argument). A first cut wrote `(nonNumericLiteral |
+// arithmeticExpression)` and silently destroyed the identifier path: `BY CONTENT A` matched the expression arm, losing
+// the §2023:14.9.23.3 SR9/SR10 object-data rules, and `BY CONTENT "XY"` stopped binding. `literal` precedes the expression so a non-numeric
+// literal-2, a figurative constant, NULL and a lone numeric literal keep the literal arm — and a numeric literal that is
+// the LEFT OPERAND of an operator does not (`{!numericLiteralIsLeftOperand()}?`: `5 + 1` is the expression).
+// `booleanExpression` is a separate value channel (D-B1: a '0'/'1' bit-string world), and it takes the proven
+// {boolExprAhead()}? gate — the predicate `primaryCondition` uses — because its leaf `valueOperand` is
+// `arithmeticExpression | nonNumericLiteral` and matches every operand the other arms match. The gate's scan is
+// condition-shaped and runs to the statement's period, so in `USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST
+// argument already takes this arm. That is harmless by construction: the binder reduces an operator-free boolean node
+// to its bare operand (ConditionBinder.ReduceArgument, kb/Work PB3760), so the predicate decides which NODE an operand
+// parses into, never what it MEANS; narrowing a SHARED condition predicate for a local reason is the DEVLOG-621 lesson.
+// ⛔ THE ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier FORMAT 9) IS identifier-4 / identifier-5 HERE (kb/Work PB239 for
+// CALL, §2023:14.9.4.3 SR3/SR4; PB1021 for INVOKE, §2023:14.9.23.3 SR9/SR19): a sending operand whatever the mode.
+// ADDRESS is reserved and heads no other alternative, so the arm is unambiguous.
+// Every boolean operator written here meets its introduction gate in VersionConformancePass.VisitExpressionArgument.
+expressionArgument
+    : addressIdentifier
     | {boolExprAhead()}? booleanExpression
     | {!numericLiteralIsLeftOperand()}? literal
     | arithmeticExpression

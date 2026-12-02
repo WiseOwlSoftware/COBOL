@@ -891,7 +891,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // PB164 waves 1–2 + the R40 INDEX pin) — the wording matches the predicate actually tested.
             // ⛔ THE PREDICATE IS BoundaryImageCapable, NOT IsImageCapable (kb/Work PB204). §2023:14.8.2.2 admits a
             // VARIABLE-LENGTH group across a Format-2 boundary "subject to compatibility as described in
-            // 8.5.1.12" — an admission, checked at bind by ActivationRelations (kb/Work PB3101) — so staging it
+            // 8.5.1.12" — an admission, checked at bind by ArgumentConformance (kb/Work PB3101) — so staging it
             // loud here refused conforming source. Only a group with NO boundary image at all (a
             // pointer/object-class leaf, or a variable-length shape outside the current-extent gate) is loud.
             // Asked of the OPERAND (Place.BoundaryImageCapable — a subscripted dynamic-table element has an image
@@ -1347,7 +1347,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// receiver, so that pairing is a conformance violation to report, never a crossing to invent.</para>
     /// </summary>
     internal static bool CallPlaceIsString(Place p) =>
-        // string-stored (D-N1/D-B1): both ABI sides are C# strings, char-correct. A view's storage is its backing's characters.
+        // A string-carried item (the ONE carrier decision, kb/Work PB3255): both ABI sides are C# strings, char-correct. A
+        // view's storage is its backing's characters.
         p is RedefViewPlace || ActivationCrossing.StringCarried(p.Item);
 
     /// <summary>The C# carrier type of a place that crosses in its OWN storage type rather than as an image —

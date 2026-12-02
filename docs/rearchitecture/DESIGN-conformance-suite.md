@@ -322,7 +322,17 @@ literal-1 or the data item referenced by identifier-1 and the device is defined 
 conforming compilers print one signed numeric item as `01E` and `+01.5`.
 
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
-  items; never an un-edited numeric item, a function result, an arithmetic expression or a national operand (WiseOwl
+  items and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
+  national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
+  CURRENT-DATE, WHEN-COMPILED always, UPPER-CASE, LOWER-CASE and REVERSE by their arguments, §2023:15.97.1; but a
+  character the program collating sequence chooses is the implementor's, as a symbolic-character's is: CHAR's, "the
+  character in the alphanumeric program collating sequence having the ordinal position specified by argument-1"
+  (§2023:15.15.4 RV1), MAX's and MIN's of alphanumeric arguments, whose "comparisons used to determine the greatest value
+  are made according to the rules for simple conditions" (§2023:15.59.4 RV1), and a function of one of them, since "If
+  the current program collating sequence was not specified by an ALPHABET clause, the implementor determines the value"
+  (§1989:A.2.9.4 RV2). The lint passes them only in a unit whose PROGRAM COLLATING SEQUENCE clause names an alphabet
+  that is STANDARD-1 (§2023:12.3.7.4 GR7c); a test without one proves CHAR by `FUNCTION ORD (FUNCTION CHAR (n)) = n`
+  and DISPLAYs the outcome; WiseOwl
   prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming). A number is MOVEd to a numeric-edited item
   first; a national test compares inside the program and DISPLAYs a literal naming the outcome. DISPLAY shows "the
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
@@ -457,8 +467,13 @@ denominator is fixed first.
   the catalog's digest, the reading's (the rules the parse is read through, the row-to-frame mapping and the matcher,
   `coverage.reading_of`), and each test's text digest. `coverage.unmet` raises, never counts, when a test accepted at
   the edition has no record or changed since, or the catalog or the reading changed. `coverage.py --edition 85 --record` rewrites it
-  (about a minute); `suite_status.py` prints `points N owed`. A change to the grammar that moves a credit is not seen by the digest:
-  the record is re-run with the grammar's own gates (kb/Work PB6050 lead).
+  (about 30 s on a built tree); `suite_status.py` prints `points N owed`. `coverage.py --check`, a gate audit and a landing check
+  (kb/Work PB6563), is `unmet` and needs no build, so it cannot see a compiler change (grammar, preprocessor, reserved words)
+  that moves an unchanged test's credit. No digest of the compiler's source is recorded for it: the grammar and the diagnostic
+  catalog are edited by most landings, so such a digest would re-record on nearly every compiler change and conflict in every
+  train merging two of them. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
+  whose credit differs from the record, writing nothing; the nightly runs it after its solution build, so a stale record is
+  red within a day (kb/Work PB6565).
 
 ### 3.5 Placing a test at each edition
 
@@ -1019,7 +1034,14 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    The cost is in `kb/Work/PB3178/2026-11-23-pilot-measurement.md`.
 2. **Clear the existing tests.** A test clears when the portability lint passes, WiseOwl passes it at 85, its expected
    output is the one the 1985 reads recorded for its row, and its GnuCOBOL verdict is recorded; two compilers agreeing
-   clear it with no agent. The residue is bucketed by cause, one fix train per bucket.
+   clear it with no agent. The residue is bucketed by cause, one fix train per bucket. Two harness tools do the
+   mechanical part (kb/Work PB6562): `harness/rewrite.py` routes each DISPLAY of an unsigned numeric item (plain,
+   subscripted, in a multi-line DISPLAY or after another statement on its line) through a numeric-edited item, or for a
+   one-digit item through a one-character alphanumeric one (§1985:VI.6.19.4 GR3e, GR4a), and writes the rewrite only when a
+   run at 85 gives the old `.out` under zero suppression; `harness/clear.py` removes `portable: unverified` from every
+   test accepted at 85 and restores each test `generate.py --check` refuses with the lint's reason, which is the
+   residue's cause. Both run at the repository root over `cases/*@1985-*`; their self-tests are
+   `harness/selftests/rewrite/` and `harness/selftests/clear/`.
 3. **Write what is missing**, only for a measured obligation (§6.1's authoring lane, PB4697).
 4. **NIST-85 subsumed** (§6.3, PB4696): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    leaves the gate and the nightly guard.

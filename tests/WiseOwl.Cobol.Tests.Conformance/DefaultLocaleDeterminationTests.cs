@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// system default)" (cite.py OK §2023:A.1 118)). §2023:8.2.1 (cite.py OK): "The implementor shall specify the manner in which
 /// the user default locale is defined and shall provide at least one user default locale for use in computing
 /// environments that do not provide a user default locale", and the same of the system default. DETERMINATION: the user
-/// default is <c>COBOL_USER_LOCALE</c> when it is set, else the process culture, else the root; the system default is
-/// <c>COBOL_SYSTEM_LOCALE</c>, else the host's installed UI culture, else the root; a variable's value is a locale name
+/// default is <c>WISEOWL_COBOL_USER_LOCALE</c> when it is set, else the process culture, else the root; the system default is
+/// <c>WISEOWL_COBOL_SYSTEM_LOCALE</c>, else the host's installed UI culture, else the root; a variable's value is a locale name
 /// in the item-119 notation (trimmed; <c>C</c> names the root). The current locale starts as the user default
 /// (§2023:14.6.6 GR1, cite.py OK), and <c>SET LOCALE LC_ALL TO SYSTEM-DEFAULT</c> / <c>USER-DEFAULT</c> switch it
 /// (§2023:14.9.39.4).</item>

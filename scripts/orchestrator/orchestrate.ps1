@@ -5,7 +5,8 @@ The unattended orchestrator loop: one fresh headless `claude -p` session per bou
 
 .DESCRIPTION
 Design: docs/rearchitecture/DESIGN-orchestrator-loop.md (kb/Work PB1981). Each iteration, in this order:
-  1. single instance (orchestrate.lock holds the PID; a dead PID's lock is stale and taken over)
+  1. single instance (orchestrate.lock holds the PID; a lock whose PID is gone, or was reused by a process that started
+     after the lock, is stale and taken over: LoopLock.psm1, kb/Work PB6564)
   2. STOP file in the coordination directory (or the owner's global scratch\STOP) ends the loop; during a unit it winds
      the unit down gracefully first (STOP-UNIT plus the LOOP's own fleet stop scratch\STOP-loop, so nothing is lost and
      no other session's agents are stopped; kb/Work PB2483), see stop.ps1
@@ -26,12 +27,14 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md (kb/Work PB1981). Each i
      background task), a fresh session id, stream-json to logs\; watch the context size: past -MaxContextTokens the
      unit gets STOP-UNIT only (start no new step, launch no fleet; a running fleet finishes), past -HardContextTokens or
      on STOP also the loop's fleet stop, and only then a kill after the grace period (kb/Work PB2597, design 4.3);
-     BESIDE the unit, the LANDING LANE: `land_lane.py tick` as the unit starts and every -LandLaneSeconds while it runs,
-     in the background and never fatal, lands every branch WAITING TO LAND (kb/Work PB3103, design 4.9); the lane
-     ticks on the same period for as long as the supervisor lives, between units, through a budget hold and a
-     failure backoff too (Step-Lane, kb/Work PB3639), and right after each of its ticks the REVIEW LANE's
-     (`review_lane.py tick`, kb/Work PB3608): one read-only reviewer per branch WAITING FOR REVIEW and one finisher per
-     CONFLICT stop, each its own headless session, at most -ReviewAgents at once, charged to the budget; and the PROGRESS line every -ProgressSeconds (progress.py, in
+     BESIDE the unit, the LANDING DRIVER (landing_driver.py, kb/Work PB6580, design 4.9): `landing_driver.py ensure` as
+     the unit starts and every -LandLaneSeconds, in the background and never fatal, starts the one detached driver when
+     none runs; the driver runs the landing lane's tick (the merge watch, the train lane, the landings of every branch
+     WAITING TO LAND; kb/Work PB3103) and the REVIEW LANE's (`review_lane.py tick`, kb/Work PB3608: one read-only
+     reviewer per branch WAITING FOR REVIEW and one finisher per FINDINGS or CONFLICT stop, at most -ReviewAgents at
+     once, charged to the budget) back to back, again within 30 s while a path is in flight; the check runs for as
+     long as the supervisor lives, between units, through a budget hold and a failure backoff too (Step-Lane, kb/Work
+     PB3639), and the driver ends with this supervisor; and the PROGRESS line every -ProgressSeconds (progress.py, in
      the background: groups running, done and reviewed, landings, the oldest waiting item; each new stall posted once
      to the mailbox of the lane that dispatched its group), and past -UnitSoftMinutes the unit gets STOP-UNIT as at the context soft cap (the
      owner's hand-off at about 60 minutes; kb/Work PB3638)
@@ -83,16 +86,18 @@ param(
     # The Claude account's config dir (default: account.py's resolution of CLAUDE_CONFIG_DIR, i.e. this process's account).
     [string]$ConfigDir = '',
     [int]$FastFailSeconds = 120,
+    # How long an idle choice waits before choosing again (the campaign-only steer with no ready note, kb/Work PB6570).
+    [int]$IdleSeconds = 600,
     [int]$IdleCloseSeconds = 20,
     [int]$CheckpointSeconds = 300,
-    # THE LANDING LANE (kb/Work PB3103, PB3639; design section 4.9): for as long as the supervisor lives, `land_lane.py
-    # tick` every this many seconds, in the background, and once as each unit starts: while a unit runs, between units,
-    # through a budget hold and through a failure backoff. 0 runs no lane (a branch then lands only through an enqueue
-    # unit's own `land_lane.py tick`).
+    # THE LANDING DRIVER (kb/Work PB6580, PB3639; design section 4.9): for as long as the supervisor lives, `landing_driver.py
+    # ensure` every this many seconds, in the background, and once as each unit starts: a dead driver is resumed within
+    # this period. The driver's own cadence is its own (30 s while a path is in flight). 0 starts no driver (a branch then
+    # lands only through an enqueue unit's own `land_lane.py tick`).
     [int]$LandLaneSeconds = 300,
-    # THE REVIEW LANE (kb/Work PB3608; design section 4.9.1): the most reviewers and CONFLICT finishers the lane runs at
-    # once, each a headless `claude -p --agent` session of its own, started by `review_lane.py tick` right after every
-    # landing-lane tick. 0 runs no review lane (the enqueue unit then ticks it once, as it ticks the landing lane).
+    # THE REVIEW LANE (kb/Work PB3608; design section 4.9.1): the most reviewers and finishers the lane runs at once, each
+    # a headless `claude -p --agent` session of its own, started by the landing driver's `review` step right after its
+    # `land` step. 0 gives the driver no review step (the enqueue unit then ticks the lane once, as it ticks the landing lane).
     [int]$ReviewAgents = 3,
     # THE OWNER'S FIX-CYCLE BAR (kb/Work PB3638; design section 4.3): the progress line every this many seconds while a
     # unit runs (0: none), and the unit's hand-off: past this many minutes STOP-UNIT, the soft cap's wind-down (the unit
@@ -121,6 +126,7 @@ $LoadedHead = [string](& git -C $RepoDir rev-parse HEAD 2>$null)
 if ($LASTEXITCODE -ne 0) { $LoadedHead = '' }
 
 $Here = $PSScriptRoot
+Import-Module (Join-Path $Here 'LoopLock.psm1') -Force
 $Schema = Join-Path $Here 'handoff.schema.json'
 $UnitModel = @{ wave = 'opus'; campaign = 'opus'; enqueue = 'opus'; resume = 'opus' }
 # A `campaign` unit is a `wave` unit whose plan_wave.py call carries --cluster: one prompt file, one placeholder.
@@ -140,6 +146,8 @@ $Handoff = Join-Path $CoordDir 'handoff.json'
 $LastHandoff = Join-Path $CoordDir 'handoff.last.json'
 # The operator's steer (steer.ps1, kb/Work PB2596; design section 4.8): wins the next choice, consumed when its unit starts.
 $OperatorHandoff = Join-Path $CoordDir 'handoff.operator.json'
+# The operator's campaign-only steer (steer.ps1 -CampaignOnly; next_unit.py CAMPAIGN_ONLY reads it at every choice, kb/Work PB6570).
+$CampaignOnly = Join-Path $CoordDir 'campaign-only.json'
 $Steer = Join-Path $Here 'steer.ps1'
 $UnitsLog = Join-Path $CoordDir 'units.jsonl'
 $Questions = Join-Path $CoordDir 'OWNER-QUESTIONS.md'
@@ -156,11 +164,11 @@ function Take-Lock {
         } catch [System.IO.IOException] {
             $held = $null
             try { $held = Get-Content $Lock -Raw | ConvertFrom-Json } catch { }
-            if ($held -and $held.pid -and (Get-Process -Id $held.pid -ErrorAction SilentlyContinue)) {
+            if ($held -and (Test-LoopLockHeld $held)) {
                 Say "another orchestrator is running (PID $($held.pid), since $($held.started_at)); refusing to start"
                 return $false
             }
-            Say "stale lock (PID $($held.pid) is gone): taking it over"
+            Say "stale lock (PID $($held.pid) is gone, or now names a process that started after the lock): taking it over"
             Remove-Item $Lock -Force -ErrorAction SilentlyContinue
         }
     }
@@ -170,14 +178,14 @@ function Take-Lock {
 # The loop ends on its own STOP or on the owner's global stop (which stops every agent anyway).
 function Test-Stop { return (Test-Path $StopFile) -or (Test-Path $GlobalStop) }
 
-# Sleep until $until, waking every minute so STOP is honoured, and when the landing lane's tick is due (the lane spends no
-# tokens, so a budget hold or a failure backoff is no reason to stop it, kb/Work PB3639). Returns $false when STOP appeared.
+# Sleep until $until, waking every minute so STOP is honoured, and when the landing driver's check is due (the driver's lanes
+# spend no unit's tokens, so a budget hold or a failure backoff is no reason to leave a dead driver dead, kb/Work PB3639). Returns $false when STOP appeared.
 function Wait-Until([datetime]$until) {
     while ((Get-Date) -lt $until) {
         if (Test-Stop) { return $false }
         Step-Lane
         $nap = ($until - (Get-Date)).TotalSeconds
-        if ($LandLaneSeconds -gt 0) { $nap = [Math]::Min($nap, $LandLaneSeconds - ((Get-Date) - $script:LastLaneTick).TotalSeconds) }
+        if ($LandLaneSeconds -gt 0) { $nap = [Math]::Min($nap, $LandLaneSeconds - ((Get-Date) - $script:LastDriverCall).TotalSeconds) }
         Start-Sleep -Seconds ([Math]::Max(1, [Math]::Min(60, $nap)))
     }
     return -not (Test-Stop)
@@ -213,17 +221,7 @@ function Write-Checkpoint([string]$unit, [string]$sessionId, [datetime]$started,
     } catch { Say "checkpoint not written (the unit continues): $_" }
 }
 
-# THE LANDING LANE (kb/Work PB3103; design section 4.9). A branch the survey lists WAITING TO LAND goes through
-# `enqueue.py land` the moment it is ready, not when the wave that made it ends: `land_lane.py tick` reaps the finished
-# landings, surveys the branches and starts each eligible landing DETACHED, so a unit (a wave supervising its fleet, an
-# enqueue unit dispatching finishers) runs on while branches land. ⛔ NEVER ON THE EVENT LOOP and NEVER FATAL, exactly as
-# the checkpoint (kb/Work PB2590): the tick surveys every worktree and asks GitHub for the pull requests (30 s on an idle
-# host), so it runs as a background process, one at a time (a tick due while one runs is skipped), and a failed tick is
-# said and the unit continues. The tick itself starts nothing once STOP-UNIT, STOP or the owner's global stop exists
-# (a running landing finishes: enqueue.py is idempotent), or after a landing ended QUEUE NOT ACTIVE (HALT).
-$script:LaneTick = $null   # the background land_lane.py tick in flight: @{ proc; out; err }
-
-# ONE WAY TO START A PYTHON TOOL BESIDE THE UNIT (the checkpoint, the lane tick, the progress tick): hidden, its output
+# ONE WAY TO START A PYTHON TOOL BESIDE THE UNIT (the checkpoint, the landing driver's check, the progress tick): hidden, its output
 # read asynchronously in UTF-8, never awaited on the event loop (kb/Work PB2590). Returns @{ proc; out; err }.
 function Start-PyBackground([string[]]$ArgList) {
     $exe, $pre = Resolve-Launch $Python
@@ -244,7 +242,7 @@ function Start-PyBackground([string[]]$ArgList) {
 # landing records (no git, no GitHub), prints one PROGRESS line and a STALL line per item that stopped moving (kb/Work PB4944; an item past its size limit is only counted), and
 # posts each new stall once to the mailbox of the lane that dispatched its group (--post: the unit's log is the message's ref), and records each running
 # group's run time in group_sizes.py's history, the planner's measure of a campaign's pace (--record). Background, one at
-# a time, never fatal, as the lane tick.
+# a time, never fatal, as the landing driver's check.
 $script:ProgressTick = $null
 
 function Complete-ProgressTick {
@@ -264,73 +262,53 @@ function Start-ProgressTick([string]$unit, [datetime]$started, [string]$ref) {
     catch { Say "progress line not started (the unit continues): $_" }
 }
 
-function Complete-LaneTick {
-    # Non-blocking: says a finished tick's lines and its failure, if any; leaves a running one alone.
-    if (-not $script:LaneTick -or -not $script:LaneTick.proc.HasExited) { return }
-    $t = $script:LaneTick
-    $script:LaneTick = $null
-    foreach ($l in @("$($t.out.Result)" -split "`r?`n" | Where-Object { $_ })) { Say $l }
-    if ($t.proc.ExitCode -ne 0) { Say "land lane tick failed (exit $($t.proc.ExitCode); the unit continues)$(if ($t.err.Result) { ": $(([string]$t.err.Result).Trim() -split "`r?`n" | Select-Object -Last 3)" })" }
-    Start-ReviewTick   # on the survey this tick just wrote, a failed tick's stale one included (the review lane refuses an old one)
+# THE LANDING DRIVER (kb/Work PB6579, PB6580; design section 4.9): ONE detached process, landing_driver.py, takes every path
+# to main from READY to merged, running the landing lane's tick (the merge watch, the train lane's build, gate and release,
+# the landings) and the review lane's (the ONE reviewer or finisher of a branch) back to back, again within 30 s while a path
+# is in flight. The supervisor ticks no lane itself: a step waits for no supervisor timer. It only STARTS the driver when none
+# runs, `landing_driver.py ensure` every -LandLaneSeconds and as each unit starts, so a killed driver is resumed from the
+# lanes' own on-disk state within one period. NEVER ON THE EVENT LOOP and NEVER FATAL (kb/Work PB2590): the call runs as a
+# background process, one at a time (one due while one runs is skipped), its lines said (all but "running"), a failure said
+# and the unit continuing. The driver is bound to THIS supervisor (the pid and started_at of $Lock): it ends once this process
+# exits or a restart's successor takes the lock, and the successor's own call starts one on the adopted code (review R1-1,
+# R1-3). -ReviewAgents 0 starts a driver with no review step; -LandLaneSeconds 0 starts none.
+$script:DriverCall = $null   # the background landing_driver.py ensure in flight: @{ proc; out; err }
+$script:LastDriverCall = [datetime]::MinValue
+
+function Complete-DriverCall {
+    # Non-blocking: says a finished call's lines and its failure, if any; leaves a running one alone.
+    if (-not $script:DriverCall -or -not $script:DriverCall.proc.HasExited) { return }
+    $t = $script:DriverCall
+    $script:DriverCall = $null
+    foreach ($l in @("$($t.out.Result)" -split "`r?`n" | Where-Object { $_ -and $_ -notmatch '^driver: running' })) { Say $l }
+    if ($t.proc.ExitCode -ne 0) { Say "landing driver not ensured (exit $($t.proc.ExitCode); the unit continues)$(if ($t.err.Result) { ": $(([string]$t.err.Result).Trim() -split "`r?`n" | Select-Object -Last 3)" })" }
 }
 
-# THE REVIEW LANE (kb/Work PB3608; design section 4.9.1): `review_lane.py tick` right after each landing-lane tick, on the
-# survey that tick wrote. It starts a headless reviewer or finisher session DETACHED per branch (they outlive this tick,
-# like a landing), and starts none under any stop file or a budget hold. Background and never fatal, as the landing tick.
-# The account is the supervisor's own (CLAUDE_CONFIG_DIR is exported at startup, below), so the agents spend what the units do.
-$script:ReviewTick = $null   # the background review_lane.py tick in flight: @{ proc; out; err }
-
-function Complete-ReviewTick {
-    if (-not $script:ReviewTick -or -not $script:ReviewTick.proc.HasExited) { return }
-    $t = $script:ReviewTick
-    $script:ReviewTick = $null
-    foreach ($l in @("$($t.out.Result)" -split "`r?`n" | Where-Object { $_ })) { Say $l }
-    if ($t.proc.ExitCode -ne 0) { Say "review lane tick failed (exit $($t.proc.ExitCode); the unit continues)$(if ($t.err.Result) { ": $(([string]$t.err.Result).Trim() -split "`r?`n" | Select-Object -Last 3)" })" }
-}
-
-function Start-ReviewTick {
-    if ($LandLaneSeconds -le 0 -or $ReviewAgents -le 0 -or $DryRun) { return }
-    Complete-ReviewTick
-    if ($script:ReviewTick) { return }   # the previous tick still runs: this one is skipped, the next carries it
+function Start-DriverCall {
+    # STOP is read HERE, after the previous call is seen finished (PB6580): a call that wrote STOP after its caller's check
+    # is then either still running (skipped below) or finished with STOP on disk (refused), so no window remains
+    Complete-DriverCall
+    if (Test-Stop) { return }
+    if ($script:DriverCall) { return }   # the previous call still runs: this one is skipped, the next carries it
     $exe, $pre = Resolve-Launch $ClaudeExe
-    $argList = @((Join-Path $Here 'review_lane.py'), '--coord', $CoordDir, 'tick', '--repo', $RepoDir, '--permission-mode', $PermissionMode,
+    $argList = @((Join-Path $Here 'landing_driver.py'), '--coord', $CoordDir, 'ensure', '--repo', $RepoDir, '--permission-mode', $PermissionMode,
         '--max-agents', "$ReviewAgents", '--borrow-days', "$BorrowDays")
     foreach ($piece in @($exe) + @($pre)) { $argList += "--claude=$piece" }   # the one launch rule: Resolve-Launch
     if ($TelemetryDir) { $argList += @('--telemetry-dir', $TelemetryDir) }
-    try { $script:ReviewTick = Start-PyBackground $argList }
-    catch { Say "review lane tick not started (the unit continues): $_" }
+    try { $script:DriverCall = Start-PyBackground $argList }
+    catch { Say "landing driver not ensured (the unit continues): $_" }
 }
 
-function Start-LaneTick {
-    if ($LandLaneSeconds -le 0) { return }
-    Complete-LaneTick
-    if ($script:LaneTick) { return }   # the previous tick still runs: this one is skipped, the next carries it
-    try { $script:LaneTick = Start-PyBackground @((Join-Path $Here 'land_lane.py'), '--coord', $CoordDir, 'tick', '--repo', $RepoDir) }
-    catch { Say "land lane tick not started (the unit continues): $_" }
-}
-
-# THE ONE LANE TIMER (kb/Work PB3639): every wait and every stretch of the loop calls this, so the lane ticks whether or
-# not an LLM unit runs. It says a finished tick, and starts one when -LandLaneSeconds have passed since the last start
-# (-Now: at once, as a unit starts, so a branch that became ready while no unit ran lands without waiting a period). It
-# starts nothing under STOP: the callers check STOP first, and the tick itself launches nothing under any stop file.
-$script:LastLaneTick = [datetime]::MinValue
-
-# Waits, at most $seconds, for a landing-lane tick still running, and says it (kb/Work PB4046): the supervisor's own git
-# work on the checkout, the adoption and the ledger check, does not run beside its tick, whose survey fetches and reads
-# the same checkout. $true when no tick runs any more; a tick that outlasts the wait is said by the caller, which goes on.
-function Wait-LaneTick([int]$seconds = 120) {
-    if ($script:LaneTick -and -not $script:LaneTick.proc.HasExited) { [void]$script:LaneTick.proc.WaitForExit($seconds * 1000) }
-    Complete-LaneTick
-    return -not $script:LaneTick
-}
-
+# THE ONE DRIVER TIMER (kb/Work PB3639, PB6580): every wait and every stretch of the loop calls this, so a dead driver is
+# resumed whether or not an LLM unit runs. It says a finished call, and starts one when -LandLaneSeconds have passed since
+# the last (-Now: at once, as a unit starts). It starts nothing under STOP: the callers check STOP first, and `ensure` itself
+# starts no driver under any stop file.
 function Step-Lane([switch]$Now) {
-    if ($LandLaneSeconds -le 0) { return }
-    Complete-LaneTick
-    Complete-ReviewTick
-    if ($Now -or ((Get-Date) - $script:LastLaneTick).TotalSeconds -ge $LandLaneSeconds) {
-        Start-LaneTick
-        $script:LastLaneTick = Get-Date
+    if ($LandLaneSeconds -le 0 -or $DryRun) { return }
+    Complete-DriverCall
+    if ($Now -or ((Get-Date) - $script:LastDriverCall).TotalSeconds -ge $LandLaneSeconds) {
+        Start-DriverCall
+        $script:LastDriverCall = Get-Date
     }
 }
 
@@ -478,7 +456,7 @@ function Invoke-Unit([string]$unit, [string]$model, [string]$sessionId, [string]
     $lastCheckpoint = Get-Date
     $lastBgChecked = 0
     Write-Checkpoint $unit $sessionId $unitStarted $stats $bgTasks $lastEventAt   # one at once: a crash in the first minutes still leaves one
-    Step-Lane -Now   # one at once too: a branch that became ready while no unit ran lands without waiting a period
+    Step-Lane -Now   # one at once too: a driver that died while no unit ran is resumed without waiting a period
     $lastProgress = Get-Date   # the first progress line comes one period in: at the start nothing has moved yet
     if ($Watch -and $unit -eq 'wave') {
         try {
@@ -568,7 +546,7 @@ function Invoke-Unit([string]$unit, [string]$model, [string]$sessionId, [string]
                 $lastCheckpoint = Get-Date
                 $lastBgChecked = $bgTasks
             }
-            # The landing lane beside the unit (kb/Work PB3103): a tick every -LandLaneSeconds, in the background.
+            # The landing driver beside the unit (kb/Work PB6580): ensured every -LandLaneSeconds, in the background.
             Step-Lane
             # The progress line beside the unit (kb/Work PB3638): every -ProgressSeconds, in the background.
             Complete-ProgressTick
@@ -617,7 +595,7 @@ function Invoke-Unit([string]$unit, [string]$model, [string]$sessionId, [string]
         }
         $proc.WaitForExit()
         Write-Checkpoint $unit $sessionId $unitStarted $stats $bgTasks $lastEventAt -Wait   # the final state, for the log and a successor
-        Complete-LaneTick   # a tick still running is said when the next unit starts one
+        Complete-DriverCall   # a check still running is said when the next unit starts one
         Complete-ProgressTick
     } finally {
         $log.Close()
@@ -699,15 +677,12 @@ try {
             $exitCode = 4; break
         }
 
-        # ADOPT what landed, between units: no unit runs now, so no tree a unit reads moves under it. And BEFORE the landing
-        # lane ticks (kb/Work PB4046): the tick's survey fetches and reads this same checkout, and started just ahead of
-        # the adoption it raced it (the adoption's fetch lost, "cannot lock ref", and the old commit was kept for a whole
-        # unit; CI merge-group runs 40918334805 and 40987962746). A tick still running from the unit is waited for, bounded.
-        # One that outlasts the wait does not cost the adoption a whole unit (review R1-2): the adoption goes on beside it,
-        # since its fetch writes only adopt_main's own ref, and a checkout the tick holds busy is kept and said, never forced.
+        # ADOPT what landed, between units: no unit runs now, so no tree a unit reads moves under it. The landing driver's
+        # lane ticks run beside it whenever a path is in flight (kb/Work PB6580), so the adoption shares nothing a tick
+        # writes (kb/Work PB4046: CI merge-group runs 40918334805 and 40987962746 lost a fetch race, "cannot lock ref"): its
+        # fetch writes only adopt_main's own ref, and a checkout a tick holds busy is kept and said, never forced.
         if ($DryRun) { Say 'DRY RUN: would adopt origin/main here (adopt_main.py adopt) and restart if the supervisor changed' }
         else {
-            if (-not (Wait-LaneTick)) { Say "adopt main: the landing lane's tick still runs after 120 s; adopting beside it (adopt_main fetches into its own ref)" }
             $adopted = Invoke-AdoptMain
             if ($adopted -and $adopted.supervisor_changed) {
                 $exitCode = Restart-Supervisor $failures $ran $lastStarted
@@ -715,7 +690,7 @@ try {
             }
         }
 
-        # The landing lane ticks between units too (kb/Work PB3639): its period, not the unit's life, decides.
+        # The landing driver is ensured between units too (kb/Work PB3639): its period, not the unit's life, decides.
         if (-not $DryRun) { Step-Lane }
 
         $budgetArgs = @((Join-Path $Here 'budget.py'), '--json', '--borrow-days', "$BorrowDays")
@@ -760,7 +735,7 @@ try {
             foreach ($lead in @($Clusters)) {
                 if ($campaigns.PSObject.Properties[$lead] -and $campaigns.$lead -eq 'landed') {
                     [void]$Clusters.Remove($lead)
-                    Say "campaign ${lead}: every note is landed or retired; the campaign lane ends$(if ($Clusters.Count) { " (campaigns $($Clusters -join ', ') go on)" } else { ' and the fix lane continues' })"
+                    Say "campaign ${lead}: every note is landed or retired; the campaign lane ends$(if ($Clusters.Count) { " (campaigns $($Clusters -join ', ') go on)" } elseif (Test-Path $CampaignOnly) { ' and the loop idles: the campaign-only steer keeps the fix lane frozen (steer.ps1 -EndCampaignOnly ends it)' } else { ' and the fix lane continues' })"
                 }
             }
             foreach ($s in @($choice.starved | Where-Object { $_ })) {
@@ -774,6 +749,21 @@ try {
             $choice = [pscustomobject]@{ unit = 'wave'; operator = [bool]($choice.PSObject.Properties['operator'] -and $choice.operator)
                 reason = "a campaign was named but no campaign lane runs$(if ($UnitCluster) { " for $UnitCluster" }) (no -Cluster, or its cluster landed): $($choice.reason)" }
             $UnitCluster = ''
+            if (Test-Path $CampaignOnly) {
+                # kb/Work PB6570 review R1-1: the campaign-only steer froze the fix lane, so the rewrite never becomes a fix-lane
+                # wave; the loop idles and says how to clear the pending steer.
+                $choice = [pscustomobject]@{ unit = 'idle'
+                    reason = "a campaign was named but no campaign lane runs, and the campaign-only steer froze the fix lane: withdraw the steer (steer.ps1 -Withdraw) or end campaign only (steer.ps1 -EndCampaignOnly)" }
+            }
+        }
+        if ($choice.unit -eq 'idle') {
+            # The operator's campaign-only steer (kb/Work PB6570, steer.ps1 -CampaignOnly): no campaign note is ready and the
+            # fix lane is frozen, so no unit starts. The landing and review lanes tick through the wait (Wait-Until), so the
+            # branches that will make a note ready keep moving; the next choice reads the register again.
+            Say "idle: $($choice.reason); choosing again in $IdleSeconds s"
+            if ($DryRun) { break }
+            if (-not (Wait-Until ((Get-Date).AddSeconds($IdleSeconds)))) { Say 'STOP while idle'; break }
+            continue
         }
         if ($choice.unit -eq 'owner-question') {
             $q = Get-Content $LastHandoff -Raw | ConvertFrom-Json
@@ -861,10 +851,8 @@ try {
         # A headless unit cannot publish the owner's ledger artifact (no Artifact tool); say loudly when a publish is owed
         # so the attended session does it (ledger_state.py compares the page's stamp with the last published one).
         try {
-            # ledger_state.py fetches origin/main into the shared remote-tracking ref, as the lane tick's survey does: not
-            # beside a tick (kb/Work PB4046 review R1-1), or one of the two fetches fails "cannot lock ref". A tick that
-            # outlasts the wait is said; the check then runs beside it, and a lost fetch says "fetch failed" (review R2-1).
-            if (-not (Wait-LaneTick)) { Say "ledger check: the landing lane's tick still runs after 120 s; checking beside it (a lost fetch race says so, and the next unit's check repeats it)" }
+            # ledger_state.py fetches origin/main into a ref only it writes (kb/Work PB4046, PB6580), so it runs beside the
+            # landing driver's lane ticks, whose survey fetches the shared remote-tracking ref; a failed fetch says "fetch failed".
             $ls = Invoke-Py @((Join-Path $Here 'ledger_state.py'), 'owed', '--repo', $RepoDir)
             # A lost fetch reads main's stamp from a stale ref: said whatever the answer, so a "current" read on old facts
             # is never silent (review R3-1); an "owed" one carries it in the publish line below.

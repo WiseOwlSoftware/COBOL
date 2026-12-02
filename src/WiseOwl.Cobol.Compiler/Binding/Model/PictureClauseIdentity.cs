@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// CURRENCY SIGN set and its DECIMAL-POINT IS COMMA state are all in hand — and carried on
 /// <see cref="PicInfo.Clause"/>. Being a value-equality record it is part of <see cref="PicInfo"/>'s own record
 /// equality, so the §2023:8.5.3.1 profile compare (<c>StrongTypeModel</c>) and every activation and signature relation
-/// (<c>ActivationRelations</c>, over the <see cref="Key"/> an activation description's clauses carry) read the same
+/// (<c>ActivationMatch</c>, <c>ActivationSignature</c>, <c>ArgumentConformance</c>, <c>ReturningConformance</c>, over the <see cref="Key"/> an activation description's clauses carry) read the same
 /// identity by construction.</para>
 /// </summary>
 /// <param name="CharacterString">The expanded, uppercased character-string with the currency symbol canonicalized

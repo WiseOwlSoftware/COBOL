@@ -143,7 +143,7 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
 /// object reference crossed into a formal of a different object-reference description — each one a diagnostic on
 /// the CALL side and a silent run on the function side. The rule lives here so the two activations cannot drift
 /// again; <c>ActivationConformanceDriftTests</c> pins that both lanes ask it. INVOKE's third lane is
-/// <c>OoBinder</c>'s, which asks the same run-time relations (<see cref="ActivationRelations"/>; kb/Work PB2077, PB3101),
+/// <c>OoBinder</c>'s, which asks the same run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>; kb/Work PB2077, PB3101),
 /// and it asks this type for everything its statement words like CALL's (kb/Work PB1137): the storage-section rule and the keyword-less
 /// mode test built on it (<see cref="ScreenSection"/>, <see cref="MeetsByReferenceRules"/> — §2023:14.9.23.3 SR9/SR11 and
 /// §2023:14.9.23.4 GR6a, CALL's §2023:14.9.4.3 SR3/SR7 and §2023:14.9.4.4 GR9a), the bit-alignment proof (SR12, CALL's SR6/SR8)
@@ -269,7 +269,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     }
 
     /// <summary>⛔ ISO §2023:14.8.2.3.2 / §2023:14.8.2.2 FOR A BY REFERENCE ARGUMENT, ASKED OF THE ONE RELATION (kb/Work PB3101,
-    /// PB3127): <see cref="ActivationRelations.CallArgumentViolation"/> — the copy a CALL located by name at run time
+    /// PB3127): <see cref="ArgumentConformance.CallArgumentViolation"/> — the copy a CALL located by name at run time
     /// asks (§2023:14.9.4.4 GR3d) — over the descriptions <see cref="WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions"/> builds
     /// for both sides, so the bind-time and the run-time lanes cannot answer one pair differently. Every activation
     /// this entry serves is one §2023:14.8.2.3.2 rule 2 governs: "a program for which there is a program-specifier in the
@@ -283,7 +283,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
-        return ActivationRelations.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true);
+        return ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true);
     }
 
     /// <summary>⛔ THE ONE RETURNING-ITEM HALF OF ISO §2023:14.8.3 — for every activation whose activated element's returning
@@ -301,7 +301,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// This is NOT §2023:9.3.8.2.3's identity comparison, which CALL used to ask here and which refused every legal
     /// widening.</item>
     /// <item>Everything else — the run-time CALL lane's relation over the two descriptions
-    /// (<see cref="ActivationRelations.CallReturningViolation"/>; kb/Work PB3101): §2023:14.8.3.2 groups (no prefix
+    /// (<see cref="ReturningConformance.CallReturningViolation"/>; kb/Work PB3101): §2023:14.8.3.2 groups (no prefix
     /// latitude — "the same length"), §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH
     /// rules.</item>
     /// </list>
@@ -329,7 +329,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(receiving, host.OoClasses) is not { } receivingItem)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving, "receiving item");
-        return ActivationRelations.CallReturningViolation(receivingItem, sending);
+        return ReturningConformance.CallReturningViolation(receivingItem, sending);
     }
 
     /// <summary>The CALL lane's twin of <see cref="CheckArgument"/>'s carrier residue for the RETURNING item (kb/Work
@@ -365,7 +365,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             : value;
 
     /// <summary>⛔ ISO §2023:14.8.2.3.3 / §2023:14.8.2.2 SR2 FOR ONE BY CONTENT / BY VALUE ARGUMENT, ASKED OF THE ONE RELATION
-    /// (kb/Work PB3101): <see cref="ActivationRelations.CallArgumentViolation"/> — the copy a CALL located by name at run
+    /// (kb/Work PB3101): <see cref="ArgumentConformance.CallArgumentViolation"/> — the copy a CALL located by name at run
     /// time asks (§2023:14.9.4.4 GR3d) — over the descriptions <see cref="WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions"/>
     /// builds for both sides: an identifier as the place it is (a reference-modified one as the unique data item
     /// §2023:8.4.3.3.4 GR5 creates), and a value with no storage as the sending operand rule 2 names
@@ -399,7 +399,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                 : null;
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
-        return ActivationRelations.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true);
+        return ArgumentConformance.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true);
     }
 
     /// <summary>The ISO §2023:8.5.2.1 Table-2 class of an argument whose corresponding formal is BY VALUE — the question

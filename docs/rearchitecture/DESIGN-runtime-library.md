@@ -466,6 +466,16 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   on it that a sibling's own `FileShare.None` handle would then be refused by. The lock is unlocked explicitly
   before the descriptor closes, so a `fork` holding a copy of it until its `exec` cannot make a CLOSEd lock outlive
   the CLOSE.
+- **Every native call of the runtime is declared once, in `Interop/` (kb/Work PB6542, PB6550, PB6544).** `LibC`
+  (`open`, `close`, `fsync`, `fcntl`, `statx`, `geteuid`) and `Kernel32` (`LockFileEx`, `UnlockFileEx`, `GetFileType`,
+  `GetFileInformationByHandleEx`, `CreateFileW`) are source-generated `[LibraryImport]` bindings with their string
+  marshalling and library search stated in the declaration (System32 for `kernel32`; `SafeDirectories` for `libc`, which
+  on Unix only leaves the application directory out of the probe); `HostAbi.IsLinux64` is the one statement of the
+  process shape the Linux-specific bindings assume (`fcntl`'s fixed signature and `LibC.Flock`, the `F_OFD_*` numbers,
+  `statx`). The bindings are the host's words only: `OfdRegionLocks`, `WindowsByteRangeLocks`, `HostFileIdentity`,
+  `HostFile.SyncDirectory` and `McsSocketDirectory` decide what an answer means. `LibC.Flock` states the native
+  32-byte size (`Size = 32`): `fcntl` copies the whole `struct flock` back, so a shorter managed struct would be
+  written past. `NativeBindingHomeDriftTests` pins the home, the one shape statement and the layout.
 - **OUTPUT asks the host first where the share modes are the lock (`FileConnector.TakeRunUnitFileLock`,
   `HostFile.ShareModesAreMandatory` — Windows, pinned by the measured `HostCapability.Sharing`).** An OUTPUT open on
   a file that exists first requests `FileShare.None` (`HostFile.IsHeldByAnother`) — refused by every outstanding
@@ -487,8 +497,14 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   chosen ONCE (`RunUnitFileLock.HostOfThisProcess`): `OfdColumnLockHost` where `OfdRegionLocks.Available` (Linux
   x86-64/arm64), `HandleColumnLockHost` where the share modes are mandatory (Windows,
   `HostFile.ShareModesAreMandatory`), `SidecarColumnLockHost` everywhere else. All three publish BEFORE they test and
-  never count the asker's own publication, which is the whole of the race-freedom argument. Adding a host is one class
-  and one line in the choice. A hold can be REPLACED by a new request (`Establish`'s `supersedes`;
+  never count the asker's own publication, which is the whole of the race-freedom argument — and they do it because the
+  protocol is written ONCE (kb/Work PB6546): `ColumnLockProtocol.Establish` (begin, publish, test, keep or abandon, every
+  host failure `Unavailable`) is the one implementation of `IColumnLockHost.Establish`, and a host derives from it and
+  supplies only a `ColumnRequest` — `Publish` (`Published`, `Conflict`, `Exhausted` or `Unavailable`), `OthersHold` (its own
+  publications left out), `Keep` (give back what the superseded hold published that the request replaced) and `Abandon`
+  (give back only what the request added). The supersede rule, the kept flag, the exhausted publication's test
+  (`ColumnLockProtocol.Unpublished`) and the exception mapping are no longer restated per host (`ColumnLockProtocolTests`
+  holds every arm of the mapping once). Adding a host is one `ColumnRequest` and one line in the choice. A hold can be REPLACED by a new request (`Establish`'s `supersedes`;
   `RunUnitFileLock.Amend`, `Revert`): the new column is published on the same hold (Linux: a second byte of the one
   description; sidecar: a second holder file; Windows: a second byte through the holder's own handle) while the old
   stays published, the test ignores both, and the old goes only when the request is admitted — the connector's re-OPEN
@@ -948,8 +964,11 @@ after any later crash.)
    version 5 since kb/Work PB1099) is `StoreFormat.Foreign` and its OPEN answers '39' exactly as a format-3 file does today
    (CLAUDE.md rule 4; the paged format's meta pages carry the magic at offset 32 with version 6, so neither reader can
    take the other's file for its own, and `MetaPage.Describes` answers the existing `Foreign` arm).
-2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule; `HostFile.InputOutputAreaBytes` is
-   already 4 096) and the size the measurements were taken at. It is a format constant, not a per-file choice: one size makes
+2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule) and the size the measurements were taken
+   at. It is a WIRE value, written as the literal `PageHeader.PageSize = 4096`: the §2023:12.4.5.14.3 GR1 input-output area
+   (`HostFile.InputOutputAreaBytes`, DOC-A.1-164) is also 4 096 today, but it is an implementor tunable and the page size
+   once aliased it, so retuning the area would have moved every page of every store file (kb/Work PB6543;
+   `StorePageSizeDriftTests` pins both). It is a format constant, not a per-file choice: one size makes
    every page computation static, and a record larger than a page's payload goes to overflow pages (2.2.1.4), so no record
    size needs a bigger page. Page numbers are 32-bit, so the format addresses 2^32 × 4 KiB = 16 TiB (2.2.1.9).
 3. **Records live in B+ trees.** INDEXED: one PRIME tree (prime key → the record's frame) and one ALTERNATE tree per alternate
@@ -1084,7 +1103,10 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
 - **Keys are BYTES in the file's channel character set** — the same `FileCharacterSet.Medium` bytes the frame payload carries
   (kb/Work PB690; one byte per character position, CODE-SET conversion applied, 2.2.1.5) — and the tree compares them through a
   KEY ORDER chosen once per tree at OPEN (`IKeyOrder`): ORDINAL bytes for a native collating sequence, WEIGHTED (decode, then
-  the key's `CobolCollation` as `FreezeOpenSequences` fixed it at the OPEN, §2023:12.4.5.7.4 GR1) for a declared one, NUMERIC for a relative record
+  the key's `CobolCollation` as `FreezeOpenSequences` fixed it at the OPEN, §2023:12.4.5.7.4 GR1) for a declared one — a
+  positional WEIGHTED order (ordinal under a CODE-SET, or a standard-comparison sequence) compares the bytes through one
+  256-entry weight table built at construction from the one decoding rule, with no string per comparison (kb/Work PB6552),
+  and only a locale-based one decodes the keys for its key cache — NUMERIC for a relative record
   number (stored as 8 bytes big-endian, so ordinal byte order IS numeric order and the ordinal comparer serves), and COMPOSITE
   for an alternate tree (the key's order, then the 8-byte big-endian ordinal). A START's partial key (§2023:14.9.41.4 GR17b sets its
   length, c) and d) truncate each stored key to it, e) compares them by §2023:8.8.4.2.7's equal-length rule) is a
@@ -1112,7 +1134,7 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
     truncated from the operands except that an operand consisting of all spaces is truncated to a single space"* — so a
     key's padding counts for nothing. The marks live on the root because PATH COPYING rewrites the root at every change of
     the tree: they are crash-consistent with the root the meta names by the same shadow paging as every node, travel with
-    the root another run unit's statement left (`BTree.Adopt`, 2.2.1.7), and need no meta field and no wiring per tree.
+    the root another run unit's statement left (`PagedTree.Adopt`, 2.2.1.7), and need no meta field and no wiring per tree.
   - **The bound.** For a probe of k positions, m = max(0, k − g − (c − 1)), and B = the first min(m, |Pp|) level-1
     weights Pp of the probe's own key, cut before the first weight below a space's (`IKeyOrder.BoundOf`). Every stored
     key's first |B| level-1 weights are then the first level-1 weights of its truncation to k (the last cut s at or
@@ -1200,7 +1222,7 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   to its left, which R1 forbids doing in place. A cursor holds its root-to-leaf path and crosses leaves by climbing it to the
   first ancestor with a further child (so READ NEXT reads ≤ 1 page within a parent and ≤ d − 1 across one, 2.2.1.11); a cursor
   whose tree changed since it was positioned re-seeks from its current key: another statement replaced the root
-  (`BTree.Adopt` takes the root a coherent entry adopted, 2.2.1.7), so it never walks a superseded path whose pages may have
+  (`PagedTree.Adopt` takes the root a coherent entry adopted, 2.2.1.7), so it never walks a superseded path whose pages may have
   been reused, or the cursor's own run unit edited, flushed or discarded the tree — detected by the tree's CHANGE COUNTER,
   never by comparing roots, because a second edit of a node the pending edit already copied changes it in place under the
   same root (PB3332's branch review R1-2: the root comparison stepped through shifted lists, an entry returned twice or
@@ -1209,6 +1231,22 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   step 3 never rejects a DESCENDANT for a refusal (PB3331's R1-2 on the tree; the tree's every read point is a refused-read
   case, `BTreeCrashTests`). The LEDGER is a RESIDENT instance (every node in memory, read whole at each
   adoption, R6 step 3 needing all of it anyway); every other tree reads the pages a walk needs.
+- **The tree's types (kb/Work PB6545).** `BTree` is the edit engine both arrangements share (the path copy, split, rebalance,
+  root, flush and discard, `TryGet` and the cursor entry points); what differs is only the reference a flush leaves to a
+  written node (`BTree.Retained`): `PagedTree` keeps the page alone and adopts a root (`PagedTree.Adopt`), `ResidentTree`
+  keeps the node too and lists its own pages and entries and forks (`ResidentTree.Pages`, `Entries`, `Fork`), so no operation
+  of one arrangement can be called on the other. The page codec is `BTreeNodeCodec` (the INTERNAL and LEAF bodies of 2.2.1.4
+  and the entry sizes the split arithmetic reads), the node shapes `BTreeNode`, `BTreeSlot` and `BTreeChild`, a leaf's value
+  inline or as an overflow chain `ValueStore`, the binary search and its probes `KeySearch`, and the cursor `BTreeCursor`,
+  which reads the tree through its internal view (`ViewRoot`, `Order`, `Version`, `Load`, `ValueOf`) and no private field.
+- **A cached tree page keeps its decoded node (kb/Work PB6551).** A walk asks the store for a NODE (`PagedFile.ReadNode`), not for
+  bytes: the first read of a page through its stamp decodes it once (`BTreeNodeCodec.Decode`) into the page cache's entry beside
+  the verified bytes (`CachedPage.Node`), and every later read through the same stamp is served that node, so a warm TryGet or
+  cursor step allocates no page buffer and no key array (`BTreeShapeTests`' warm-read witness). This is sound because a node
+  that carries a page is never changed: an edit copies the nodes on its path (`BTreeNode.Clone`), and the resident load sets its
+  in-memory children on a copy. The node is the page's at its generation and leaves with its bytes — replaced when the store
+  writes the page again, evicted with it, dropped with the cache at an adoption (2.2.1.7) — and the key and value arrays a read
+  returns are the node's, which no caller changes (each frame is decoded into a new record).
 - **Free space.** A page leaves a tree in one of two ways and the LEDGER (2.2.1.6 R2) records which: a page the COMMITTED tree
   references is `freed` and quarantined until the promotion that makes its freeing durable (R4); a page allocated since the
   committed generation is `released` and reusable by any LATER statement (R1 keeps the work meta's own tree intact). At a
@@ -1460,7 +1498,7 @@ their places; what each does changes:
 
 - **The generation lives in the WORK meta** (offset 52), stamped by every statement that changed the file (one more than the
   generation it read). **A connector whose sharing mode admits ANY other run unit's connector — every mode but `SHARING WITH NO
-  OTHER`** (`FileLockPosture.AdmitsAnotherRunUnit`; the keyed connector's `_coherent` is derived from it, 2.2.1.13) — runs
+  OTHER`** (`FileLockPosture.AdmitsAnotherRunUnit`; the keyed connector's `StoreHandle.Coherent` is derived from it, 2.2.1.13) — runs
   every record statement, and its OPEN's adoption rule (R6), inside the store mutex (`HostRegionLocks.StoreMutexByte`,
   exclusive through a writable handle, shared through a reader's), and enters by reading page 2 — ONE page read; a page 2
   that does not validate under a live store is answered '30' by a writer, which cannot know what another run unit
@@ -1547,7 +1585,7 @@ their places; what each does changes:
   removed or renamed away and another made there outside the run unit, which Linux permits under an open handle — gets a store
   of its own: the path's entry becomes the new file's, the old store stays its connectors' alone, and `Detach` is by store, so
   their CLOSEs leave the new entry alone. COMMIT and ROLLBACK tell a file's transaction by its store, never its path
-  (`FileRegistry.TransactionHolders`), so both files' transactions are reached. Where either identity is unknown (a host this
+  (`TransactionCoordinator.TransactionHolders`), so both files' transactions are reached. Where either identity is unknown (a host this
   binding was not written for, such as macOS; a file system with no file ids; a store opened with no file), the path decides,
   as before. **The Table 19 arbitration and the record-lock table (`PhysicalFileTable`) are keyed by the physical file too** (kb/Work
   PB3576): a `State` knows the identity of the file it stands for (`State.Identity`, learned from the first connector handle opened
@@ -1790,7 +1828,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   error — exactly the condition item 8 names, *"a fatal exception condition for a file subject to an active APPLY COMMIT
   clause"*, so its unconditional ROLLBACK follows by the standard's own rule. **Files are committed one at a time, in the
   order of the run unit's open stores, each by its own slot write:** the order is the place `StoreTable` stamps on each file's
-  store when it becomes the run unit's (`KeyedStore.OpenOrder`), read by `FileRegistry.TransactionHolders` whoever holds the
+  store when it becomes the run unit's (`KeyedStore.OpenOrder`), read by `TransactionCoordinator.TransactionHolders` whoever holds the
   transaction - a live connector or the state a CLOSE under commit control kept and the registry retired - so neither the
   connectors' registration order nor the order of the registry's collections decides it (kb/Work PB3494, review finding
   R1-2). A COMMIT refused at file i leaves the files before i
@@ -2047,7 +2085,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   The sibling attempt loop, the publication's bounded tries, answers `Unavailable` when every try collides, never a
   refusal for the failure itself (`HandleColumnLockHostDriftTests.APublicationThatEveryTryCollidesInIsUnavailableAndLeavesWhatWasHeldStanding`);
   but a column another run unit holds and Table 19 refuses the request is a conflict the host still sees, so
-  `HandleColumnLockHost.Unpublishable` tests the refused columns (the asker's own bytes left out) before it answers and
+  the protocol's `ColumnLockProtocol.Unpublished` tests the refused columns (the asker's own bytes left out) before it answers and
   an exhausted publication beside such a holder is `Refused`, '61' (`...IsRefusedByAHeldColumnTable19Refuses`; PB3518).
   `Publish` tells the two ways to fail apart (`RegionLockResult.Held`: every try collided; `Unavailable`: the handle or
   filesystem carries no byte-range lock) and only the first goes on to test the refused columns: a handle that cannot lock
@@ -2055,8 +2093,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   (`...AHandleThatCarriesNoLockIsUnavailable...`; PB3518 review round 1).
   **The lock-file host answers the same two ways (kb/Work PB3632).** `SidecarLockFiles.Publish` used to answer null for a
   host that takes no lock AND for twelve lost races; it now returns the same `RegionLockResult` vocabulary
-  (`Ok` with the holder, `Unavailable`: no lock here, `Held`: every try lost its race), so `SidecarColumnLockHost.Establish`
-  tests the refused columns after an exhausted publication (`Unpublishable`, the lock directory a user may not write takes the
+  (`Ok` with the holder, `Unavailable`: no lock here, `Held`: every try lost its race), so the lock-file host's request
+  answers `Exhausted` and the protocol tests the refused columns (`ColumnLockProtocol.Unpublished`, the lock directory a user may not write takes the
   same arm, PB2917) and answers `Refused` ('61') beside a holder Table 19 refuses, `Unavailable` otherwise; and
   `SidecarRegionLocks.Hold` looks at the holders after an exhausted publication, so a conflicting one is `Held` (a waiting hold
   goes on waiting for it) and not a lock this host cannot carry; a waiting hold that finds nothing in the way publishes one
@@ -2102,7 +2140,9 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   hold (`FileConnector.TakeRunUnitFileLock` → `RunUnitFileLock.Amend` → `IColumnLockHost.Establish`'s `supersedes`: the new
   column is published while the old stays published, the test ignores both as the asker's own, and the old goes only when the
   request is admitted; a refusal changes nothing), and an unsuccessful OPEN puts the kept column back, untested, on the same
-  hold (`RunUnitFileLock.Revert`, `KeyedConnector.TryRestoreKeptFileLock`; review lead R2-2). A holder the new column admitted
+  hold (`RunUnitFileLock.Revert`, `FileConnector.TryRestoreKeptFileLock`; review lead R2-2). Every organization keeps that lock in one
+  `KeptFileLockSlot` (the sequential connector beside its kept handle, the keyed one in its `KeptFile`), the one place its take-over,
+  restore, suspend, resume and release are written (kb/Work PB6529). A holder the new column admitted
   meanwhile was admitted by an OPEN in progress, the OPEN's own instant, not a window. **The record locks are kept too** (kb/Work PB3480; §2023:14.9.6.4 GR9: *"Except when the file
   is specified in an APPLY COMMIT clause, the file lock and any record locks associated with the file connector referenced by
   file-name-1 are released by the execution of the CLOSE statement"*; §2023:9.1.16 releases them at a COMMIT or ROLLBACK): the
@@ -2124,7 +2164,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   connector** (kb/Work PB3484, PB3494). A connector that leaves the registry holding it - displaced by the re-registration of its
   element after a CANCEL (`CloseDisplaced`), or dropped with its object (`CloseAndDrop`) - or that an ASSIGN USING associates with ANOTHER
   physical file (§2023:12.4.5.3 GR3 b: the association is made at the OPEN, `FileRegistry.Associate`) hands its `KeptFile` to the registry
-  (`KeyedConnector.RetireKept` through its `KeptSink`, `FileRegistry.Retire`; `FileRegistry._retired`): it stays the COMMIT's and the ROLLBACK's (§2023:12.4.6.3.4
+  (`KeyedConnector.RetireKept` through its `KeptSink`, `TransactionCoordinator.Retire`; `TransactionCoordinator._retired`): it stays the COMMIT's and the ROLLBACK's (§2023:12.4.6.3.4
   GR5: a canceled element's APPLY COMMIT clause stays active until a COMMIT or ROLLBACK deactivates it; §2023:14.9.7.4 GR3 applies the
   changes of the files of the active clauses, and the changes the connector made to the first file stay changes to a file the clause
   names, whichever file it is associated with next) - `TransactionHolders` finds its transaction (one per physical file), and
@@ -2135,7 +2175,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   the store, the restoring trees bound to that store (`KeptFile.Restoring`: the connector's `Restoring` is bound to the store it is
   attached to when asked, never to its field), the physical-file state and the table to detach from. The element's NEXT
   activation, or the connector's association with the same file again, OPENs what the retired state holds as a re-OPEN would:
-  `FileRegistry.ReclaimRetired` hands the kept state to the connector of the
+  `TransactionCoordinator.Reclaim` hands the kept state to the connector of the
   same name, organization and physical file under commit control (`KeyedConnector.InheritKept`) at its OPEN, so its own run unit's kept handle never
   refuses it '61' (§2023:9.1.13.9 GR1 owes '61' only against a file open by another file connector; the kept file lock is against other run units). Before this the dropped connector's handle, file lock and transaction were beyond every
   COMMIT, ROLLBACK and run-unit end, and the file lock lasted as long as the process; and before PB3494 a connector associated with
@@ -2197,7 +2237,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   normally, is refused before it touches the medium and its caller rolls back again, so the abnormal ending's refused
   file-only ROLLBACK is retried by the implicit CLOSE and, still refused, left to the dead-owner step; a store left with no
   writable handle refuses COMMIT and ROLLBACK ('30') rather than answering them. The rule is the run unit's registry's, ONE
-  place for every storage engine (`FileRegistry.CommitHolder` over the set of owed transactions; the sequential journal's
+  place for every storage engine (`TransactionCoordinator.CommitHolder` over the set of owed transactions; the sequential journal's
   too, 2.2.2.7, review finding R1-3 of kb/Work PB3340): a refused ROLLBACK, and a COMMIT that left the transaction
   UNACKNOWLEDGED or reversed and not yet rolled back, each make it owed (a COMMIT refused before its decision does not: the
   transaction is intact, and a declarative's retry may commit it), and only a ROLLBACK that completes, or the transaction's
@@ -2505,7 +2545,7 @@ crash matrix (in the tree: `src/WiseOwl.Cobol.Runtime/IO/Store/` — `PagedFile`
 `Ledger`, `HandlePageMedium` — used by no connector yet, and the simulator and its cases under
 `tests/WiseOwl.Cobol.Tests.Unit/Store/`; the LEDGER and the FREE set were serialized as overflow chains until
 PB3332's tree replaced both); PB3332 the B+ tree over it
-(in the tree: `BTree`, `BTreeCursor`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
+(in the tree: `BTree`, `PagedTree`, `ResidentTree`, `BTreeCursor`, `BTreeNodeCodec`, `ValueStore`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
 set the FREE tree, and its model, shape and crash cases beside the page layer's); PB3333 RELATIVE on the engine (its connector, its tests, the
 relative halves of DOC-A.1-107 and of DOC-A.1-75 — and, because it is the first connector that writes at every statement, the coherence
 condition of 2.2.1.7 for the connectors on the engine: `AdmitsAnotherRunUnit` with the mutex for every mode but NO OTHER,
@@ -3059,7 +3099,7 @@ whose write succeeded (item 8's rollback, F intact, no litter).
 
 **2.2.2.6 COMMIT — decided by one durable write, answered by its sync, in 2.2.1.10's three regions.** For every physical file
 on which the run unit has a transaction, sequential and keyed alike in the one order of the run unit's open files
-(`FileRegistry.Commit`, PB3337): (1) F is synced through the kept handle (the writer's buffer flushed, `FlushFileBuffers` /
+(`TransactionCoordinator.Commit`, PB3337): (1) F is synced through the kept handle (the writer's buffer flushed, `FlushFileBuffers` /
 `fsync`), so every append and overwrite since the last COMMIT is durable, and F's DIRECTORY is synced, so a file the
 transaction created or removed is created or removed on the medium too (a created file whose directory entry was never synced
 is absent after a power loss, and a removed one is back); (2) THE DECISION: the record `D C` is appended and the journal
@@ -3114,7 +3154,7 @@ the owner's next ROLLBACK, and its termination path, run the sequence again befo
 program's, or the implicit one of a normal termination — is REFUSED ('30', item 8's ROLLBACK following), never applied: the
 half-run restore a refused step leaves (F truncated by a capture's restore, images written back without the truncation to L)
 is never made permanent, and the before file is never retired under it (the keyed rule of 2.2.1.10 (5), held in the one
-place, `FileRegistry.CommitHolder`; review finding R1-3, witness `unit:SequentialCommitControlTests`
+place, `TransactionCoordinator.CommitHolder`; review finding R1-3, witness `unit:SequentialCommitControlTests`
 `A_transaction_whose_rollback_the_medium_refused_is_never_committed`). A handle the owner's rollback opened for the purpose
 (no covered connector holds F) is closed whatever the rollback did, so a refused rollback never leaves one to refuse its own
 retry's START `A` removal (review finding R1-5); a kill leaves it to the next entry. **F shorter than L** (review finding
@@ -3326,7 +3366,7 @@ handle once the kept one is given back (`FileRegistry.DeleteCovered`, the sequen
 and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
 creation (`Attach`, `Recreate`) runs or the file is removed. The kept state ends with the creation as before (its handle, its
 liveness byte, its locks), but its transaction does not: the before file holds the file AS IT STOOD, the run unit's
-uncommitted changes and their UNDO pages included. **ROLLBACK** (`FileRegistry.RollbackKeyed`, under the entry mutex)
+uncommitted changes and their UNDO pages included. **ROLLBACK** (`TransactionCoordinator.RollbackKeyed`, under the entry mutex)
 restores the before file (2.2.2.7 step 1) through a writable handle the run unit already holds on the file (a host with
 mandatory share modes refuses any other beside it, so a covered re-OPEN takes a read-write handle while a replaced journal
 stands, `KeyedConnector.HandleAccess`), else one opened for the purpose; then, BEFORE the journal's `D R` (the
@@ -3335,20 +3375,20 @@ its in-memory transaction forgotten, the file adopted again through a writable h
 on it, which rolls back the captured transaction: its liveness byte went with the handle the verb gave back, so its owner
 reads as dead, exactly as a dead run unit's does (a death before the `D R` leaves the journal open, and the next settle and
 the next writable OPEN's dead-owner step do the same); a file no store of the run unit holds is adopted through a store made
-for that alone. **COMMIT** (`FileRegistry.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
+for that alone. **COMMIT** (`TransactionCoordinator.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
 stands now — a transaction that lived in a file the capture removed ended with the removal (`KeyedStore.ForgetTransaction`,
-run when the DELETE FILE's removal lands, `RemovalGiveBack.Removed`), and a store left with no writable file is REFUSED, never
+run when the DELETE FILE's removal lands, `KeptHandleGiveBack.Removed`), and a store left with no writable file is REFUSED, never
 forgotten (branch review R1-1: a store without its handle is not a removed file) — and only then decides the journal (2.2.2.6), so a death between the two leaves the journal
 open and the next entry restores the last COMMIT; the decision `D C` makes the replacement permanent, the captured
-transaction going with the before file. The keyed transaction and the journal are ONE holder of `FileRegistry.TransactionHolders`
+transaction going with the before file. The keyed transaction and the journal are ONE holder of `TransactionCoordinator.TransactionHolders`
 (the journal's), in the journal's place in the order of the open files. **A CREATION** (2.2.2.2 (e): an OPEN OUTPUT of an
 absent relative or indexed file, an OPEN I-O or EXTEND of an absent OPTIONAL one) begins the journal with START `A` before the
 handle creates the file (`KeyedConnector.JournalCreation`, R1), so its ROLLBACK removes the file, every handle of the run unit
-on it given back first (`FileRegistry.KeyedJournalData.Release`) — **a connector still OPEN on it included** (branch review
+on it given back first (`TransactionCoordinator.KeyedJournalData.Release`) — **a connector still OPEN on it included** (branch review
 R1-2: §2023:14.9.36.4 GR3 restores the state that had no file, with no implementor latitude, and leaves the open mode as it is, the
 sequential organization's rule of 2.2.2.7). The open connector's keyed transaction is rolled back, then it leaves the file
 (`KeyedConnector.LeaveTheRemovedFile`: the store left, the handle given back, the Table 19 column suspended,
-`FileConnector.SuspendRunUnitFileLock`) and stays in its open mode on no file, holding the absent OPTIONAL file's placeholder
+`FileConnector.NoteFileRemovedByRollback`) and stays in its open mode on no file, holding the absent OPTIONAL file's placeholder
 store: a READ or START answers as for an absent OPTIONAL file ('10', '23'), a REWRITE or DELETE finds no record, and its
 physical-file state stops claiming the removed file (`PhysicalFileTable.ForgetFile`). Its next WRITE, at its last check (so a
 WRITE the empty file refuses creates nothing), creates the file again as its OPEN did — under the entry mutex, a new START `A`
@@ -3402,7 +3442,8 @@ file a later settle would otherwise bring back. **The removal gives the Table 19
 (`GiveBackForRemoval`, both organizations): where the host publishes the column through a handle on the file
 (`HandleColumnLockHost`, a covered connector under `SHARING WITH READ ONLY` or `ALL OTHER`, or a keyed INPUT re-OPEN's READ ONLY
 default) that handle refused the removal, and from the removal on the journal's (ALL) holding is the lock. **What the DELETE
-FILE gives back it TAKES BACK unless the removal lands** (`FileConnector.GiveBackForRemoval` returns a `RemovalGiveBack`; branch
+FILE gives back it TAKES BACK unless the removal lands** (`FileConnector.GiveBackForRemoval` returns a `KeptHandleGiveBack`, whose base owns the file-lock half over the
+`KeptFileLockSlot` and whose organization's subclass only the handle half, kb/Work PB6529; branch
 review R1-1): the kept handle goes for each attempt's probe of GR15's conflict and the file lock is suspended
 (`RunUnitFileLock.Suspend`) just before the capture, and an attempt answered '62', GR14's '05', or a capture or removal the
 medium refuses ('30', '37') retakes the handle — for a keyed file the transaction's liveness byte with it — and resumes the

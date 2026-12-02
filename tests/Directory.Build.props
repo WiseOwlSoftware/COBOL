@@ -45,6 +45,12 @@
       the weights it was built with and no run reads a path; scripts/shard_weights.py generate writes it.
     -->
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)_shared\test-weights.json" LogicalName="WiseOwl.Cobol.Tests.Shared.Gate.test-weights.json" Link="_shared\test-weights.json" />
+    <!--
+      THE ONE-LEG FAMILIES (kb/Work PB6591, PB6592): the test families CI's merge group runs on one OS leg only. The shard
+      hook (_shared/Gate/OneLegFamilies.cs) deals them to no shard of the other leg; scripts/one_leg_families.py reads the
+      same file for the population check and the weights. Embedded for the reason the weights are.
+    -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)_shared\one-leg-families.json" LogicalName="WiseOwl.Cobol.Tests.Shared.Gate.one-leg-families.json" Link="_shared\one-leg-families.json" />
   </ItemGroup>
 
   <!--

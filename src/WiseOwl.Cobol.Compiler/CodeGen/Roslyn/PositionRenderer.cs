@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
@@ -17,8 +16,8 @@ internal static class PositionRenderer
     /// <summary>The C# expression of <paramref name="p"/>.</summary>
     public static string Render(Position p) => p switch
     {
-        PositionConstant c => c.Value.ToString(CultureInfo.InvariantCulture),
-        PositionWideConstant w => RuntimeApi.OccurrenceOfLiteral(w.Value.ToString(CultureInfo.InvariantCulture)),
+        PositionConstant c => c.Value.ToString(),
+        PositionWideConstant w => RuntimeApi.OccurrenceOfLiteral(w.Value.ToString()),
         PositionIndexCell ix => ix.Cell,
         PositionItemRead r => r.Form switch
         {
@@ -28,14 +27,14 @@ internal static class PositionRenderer
             _ => throw new System.InvalidOperationException($"PositionRenderer has no arm for read form {r.Form}"),
         },
         PositionLocal l => l.AsLong ? $"(long){LocalNames.Of(l.Local)}" : LocalNames.Of(l.Local),
-        PositionLocalElement e => $"{LocalNames.Of(e.Vector.Local)}[{e.Index.ToString(CultureInfo.InvariantCulture)}]",
+        PositionLocalElement e => $"{LocalNames.Of(e.Vector.Local)}[{e.Index.ToString()}]",
         PositionBinary b => $"{Render(b.Left)} {Operator(b.Op)} {Render(b.Right)}",
         PositionNegate n => $"- {Render(n.Operand)}",
         PositionGroup g => $"({Render(g.Inner)})",
         PositionPointerOffset ptr => RuntimeApi.PtrOffsetOf(ptr.PointerField),
         PositionPointerDynBase ptr => RuntimeApi.PtrDynBaseOf(ptr.PointerField),
         PositionOffset o => o.Terms.Aggregate(Render(o.Origin),
-            (text, t) => $"{text} + ({RenderIndex(t)} - 1) * {t.Stride.ToString(CultureInfo.InvariantCulture)}"),
+            (text, t) => $"{text} + ({RenderIndex(t)} - 1) * {t.Stride.ToString()}"),
         _ => throw new System.InvalidOperationException($"PositionRenderer has no arm for {p.GetType().Name}"),
     };
 

@@ -123,7 +123,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             //    size of the group item") rejects it, and `VALUE 42 FROM (1) TO (2)` deposited SPACES where
             //    SR13 sentence 1 requires literal-1 to be of the group's own category — both diagnosed on the
             //    format-1 spelling of the identical entry. The ELEMENTARY subject's occurrence-literals ride
-            //    DataBinder.ScreenTableValueLiterals; a GROUP subject's ride HERE, through the same
+            //    ValueLiteralScreen.ScreenTableValueLiterals; a GROUP subject's ride HERE, through the same
             //    ValidateValueCategory, because the SUBJECT is the group and its size is the group's.
             if (item.RawValue is not null || item.TableValues is not null)
             {
@@ -133,7 +133,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 string groupWhere = $"data item '{subject}' ({GroupCategoryWord(subjectPic.Category)} group item, "
                     + binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13") + ")";
                 if (item.RawValue is { } literal)
-                    item.RawValue = binder.ValidateValueCategory(subjectPic, literal, groupWhere, groupSubject);
+                    item.RawValue = binder.ValueLiterals.ValidateValueCategory(subjectPic, literal, groupWhere, groupSubject);
                 if (item.TableValues is { Count: > 0 } tableSpecs)
                 {
                     var screened = new List<TableValueSpec>(tableSpecs.Count);
@@ -143,7 +143,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                         var lits = new List<string>(spec.Literals.Count);
                         foreach (string lit in spec.Literals)
                         {
-                            string kept = binder.ValidateValueCategory(subjectPic, lit,
+                            string kept = binder.ValueLiterals.ValidateValueCategory(subjectPic, lit,
                                 $"data item '{subject}' ({GroupCategoryWord(subjectPic.Category)} group item), "
                                 + $"Format 2 VALUE FROM ({spec.FromText}) "
                                 + "(ISO §2023:13.18.63.3 SR13 through SR16)", groupSubject);
@@ -184,7 +184,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                         + $"'{subject}', which specifies a group-level VALUE clause, and is described with a "
                         + $"{(sub.Justified ? "JUSTIFIED" : "SYNCHRONIZED")} clause — subordinate items within that "
                         + "group shall not be described with a JUSTIFIED or SYNCHRONIZED clause "
-                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR4", "§2023:13.18.63.3 SR14")})");
+                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14")})");
 
                 // SR13 sentence 2 — no VALUE clause at subordinate levels within this group. GR5 initializes
                 // the AREA "without consideration for the individual elementary or group items contained
@@ -209,7 +209,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                     + $"'{subject}', an alphanumeric group item specifying a group-level VALUE clause, and is "
                     + $"described with usage {UsageFamilies.UsageWord(usage)} — all data items subordinate to an alphanumeric "
                     + "group item shall be explicitly or implicitly described with usage DISPLAY "
-                    + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR4", "§2023:13.18.63.3 SR14")})");
+                    + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14")})");
             }
         }
     }

@@ -166,7 +166,7 @@ internal static class SymbolTableFinish
             var ix = index;
             DeclareEntered(into, entries, ix, NameClass.Index, ix.Name, at,
                 ids => new IndexAttributes(ids(ix.Table) ?? 0, type ? null : ix.Cell,
-                    type ? null : Passes.StorageFormPass.StorageElementType(IndexCellForm), type), required: true);
+                    type ? null : IndexCellNativeType, type), required: true);
         }
         foreach (var child in item.Children) DeclareTree(into, entries, child, implicitly);
         // §2023:13.18.38.3 SR30: data-name-3 of CAPACITY IN "shall be treated as though implicitly defined at the same level as the
@@ -207,8 +207,10 @@ internal static class SymbolTableFinish
     /// same line (<see cref="DeclareTree"/>).</summary>
     private static SymbolPosition WrittenAt(DataItem item) => PositionOf(item.ReferenceSite.DeclaredAt);
 
-    /// <summary>An index-name's cell: the storage form every index-name has (a USAGE INDEX cell).</summary>
-    private static readonly StorageForm IndexCellForm = new StorageForm.IndexCell(8);
+    /// <summary>The listed .NET type of an index-name's cell (DESIGN-listing.md section 6.6): the <c>long</c> the record struct
+    /// and a method declare every INDEXED BY cell as (<c>IndexDeclaration.Cell</c>). It was spelled through a second, test-only
+    /// derivation of the carrier type off <see cref="StorageForm"/>, deleted with it (kb/Work PB3255).</summary>
+    private const string IndexCellNativeType = "long";
 
     private static SymbolPosition PositionOf(WiseOwl.Cobol.Editions.DiagnosticCursor at) => new(at.Line, at.Column);
 
@@ -244,12 +246,14 @@ internal static class SymbolTableFinish
             Length: ItemLength.Positions(item),
             Bytes: type ? null : RecordLayout.OccupiedBytes(item),
             NativeField: ownsField ? item.ClrName : null,
-            NativeType: ownsField ? item.FieldType : null,
+            NativeType: ownsField ? item.ListedFieldType : null,
             TypeDeclaration: type,
             Implicit: implicitly,
             DynamicCapacity: item.OccursSpec is { IsDynamic: true } dynamic
-                ? new DynamicCapacityAttributes(dynamic.InitialCap, dynamic.ExpectedMax, dynamic.Initialized)
-                : null);
+                ? new DynamicCapacityAttributes(dynamic.InitialCap, dynamic.ExpectedMax, dynamic.Initialized,
+                    dynamic.CapacityRegister is { } capacityRegister ? ids(capacityRegister) : null)
+                : null,
+            CapacityOf: null);
     }
 
     /// <summary>Declare the communication description entry <paramref name="cd"/>: its cd-name (§1985:XIV.2.2), then the implicit
@@ -285,7 +289,8 @@ internal static class SymbolTableFinish
         Bytes: null, NativeField: null, NativeType: null,
         TypeDeclaration: false,
         Implicit: true,
-        DynamicCapacity: null);
+        DynamicCapacity: null,
+        CapacityOf: ids(table));
 
     /// <summary>The section of the data division an entry is described in.</summary>
     private static DataSection SectionOf(EntrySection? section) => section switch
@@ -356,7 +361,8 @@ internal static class SymbolTableFinish
         Bytes: null, NativeField: null, NativeType: null,
         TypeDeclaration: false,
         Implicit: false,
-        DynamicCapacity: null);
+        DynamicCapacity: null,
+        CapacityOf: null);
 
     private static FileNameAttributes FileAttributesOf(FileModel file, Func<object, int?> ids) =>
         new(file.IsSortMerge,
