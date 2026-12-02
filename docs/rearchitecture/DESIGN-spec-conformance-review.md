@@ -1621,6 +1621,21 @@ and a chain that does not reach that edition gives the gate's own message from i
 edition, or REMOVED after an earlier one, each with the citation that proves it. The per-edition citations are generated
 from the chains into the compiler's diagnostic data and checked by a drift test, never kept by hand.
 
+**The citation chain, as built (kb/Work PB6385).** `scripts/spec/rule_chains.py --write` generates
+`src/WiseOwl.Cobol.Editions/RuleChains.g.cs` from the 1985 change records: each 2023 rule with a numbered designator that
+exactly ONE 1985 rule's record names in its `to` maps to that 1985 rule's citation. A diagnostic site writes
+`edition.CiteRuleByChain("§2023:14.9.43.3 SR4")` and `EditionInfo.CiteByChain` resolves it at COBOL-85; a 2023 rule no
+record names is NEW and its 2023 citation stands there (no gate message: the construct gate, where there is one, has
+already spoken). **Design correction:** the chain does not decide every citation. Where several 1985 rules carry into one
+2023 rule (641 of them: 2023 merged the Communication and Report Writer modules' rules, and split a 1985 syntax rule over
+general rules), which one a diagnostic violates is the diagnostic's fact, which no change record states; and a 1985 rule
+that refuses what a NEW 2023 rule refuses, under another subject's number, is no record's either. Those sites keep
+`Cite(y1985, later)` by hand, a judgment rather than a copy. The RULE CHAINS gate audit (`rule_chains.py --check`) holds
+the generated file equal to the lineage, refuses a chain call it cannot resolve to one 1985 rule or to a NEW one, and
+refuses a hand pair whose 1985 arm IS what the chain derives; `--list` prints the hand pairs that differ from their chain
+for a reader to settle. Only 1985 to 2023 is derived while the lineage links no other pair (kb/Work PB5256), so at 2002 and
+2014 a chain call cites the 2023 rule, as a two-arm hand call does (kb/Work PB5922 carries those directions).
+
 **The band at an older edition is the chains' (kb/Work PB4996).** A rule of the newest edition exists at an older held
 edition exactly when a KEPT record of that edition carries into it, and a bridged record carries it through every edition
 the bridge spans (`lineage.spanned`); a CHANGED record proves no band, since the newer rule's requirement is not the

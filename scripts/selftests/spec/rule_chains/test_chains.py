@@ -56,7 +56,7 @@ def case_02_the_generated_csharp_carries_each_chain(expect):
 def case_03_the_audit_reads_the_call_sites(expect):
     src = "\n".join([
         'a = e.CiteRule("§1985:VI.6.25.3 SR3", "§2023:14.9.43.3 SR4");',         # 1 derived: refused
-        'b = e.Cite("§1985:VI.6.25.3 SR9", "§2023:14.9.43.3 SR4");',             # 2 differs: listed
+        'b = e.Cite("§1985:VI.6.25.3 SR6", "§2023:14.9.43.3 SR4");',             # 2 differs: listed
         'c = e.CiteRuleByChain("§2023:14.9.43.3 SR11");',                         # 3 NEW: fine
         'd = e.CiteByChain(rule);',                                               # 4 not a literal: refused
         'f = e.CiteByChain("§2023:14.1.1 GR1");',                                 # 5 uncitable: refused
