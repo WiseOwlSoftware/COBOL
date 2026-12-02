@@ -36,13 +36,16 @@ public static class FactSetContract
     /// <see cref="IPassInfo.Produces"/>.</summary>
     public static IReadOnlyList<PassPhase> AppendPhases(FactSetKind kind) => kind switch
     {
-        // Group items used as a whole character image: the FILE record areas at FilesResolved
+        // Group items used as a whole character image: the FILE record areas at FileRecordImageLeavesMarked
         // (MarkFileRecordImageLeaves), the boundary formals and the bound tree's whole-group operands at UsageCollected.
-        FactSetKind.WholeGroupReferenced => [PassPhase.FilesResolved, PassPhase.UsageCollected],
+        FactSetKind.WholeGroupReferenced => [PassPhase.FileRecordImageLeavesMarked, PassPhase.UsageCollected],
         // Elementary items forced to their character image: the Tier-B REDEFINES leaves at RedefinesClassified
-        // (ClassifyRedefinesClasses), FILE record leaves, report print faces and CALL cells at FilesResolved, the
+        // (ClassifyRedefinesClasses), the report print faces at ReportsResolved (ResolveReports), the CALL cells at
+        // ExternalAndGlobalBound (CallBindExternalAndGlobal), the claimed BASED and addressable cells at StorageCellsClaimed
+        // (PtrBindBasedAndAddressables), the FILE record leaves at FileRecordImageLeavesMarked (MarkFileRecordImageLeaves), the
         // figurative-fill and ref-mod-store receivers while the procedure division binds (ProcedureBound).
-        FactSetKind.ImageForcedItems => [PassPhase.RedefinesClassified, PassPhase.FilesResolved, PassPhase.ProcedureBound],
+        FactSetKind.ImageForcedItems => [PassPhase.RedefinesClassified, PassPhase.ReportsResolved, PassPhase.ExternalAndGlobalBound,
+            PassPhase.StorageCellsClaimed, PassPhase.FileRecordImageLeavesMarked, PassPhase.ProcedureBound],
         FactSetKind.CharacterChannelItems => [PassPhase.UsageCollected],
         FactSetKind.ActivationSites => [PassPhase.ProcedureBound],
         FactSetKind.NumericStores => [PassPhase.UsageCollected],
