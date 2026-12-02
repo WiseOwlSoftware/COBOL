@@ -46,6 +46,32 @@ public sealed class BindPipelineTests
         Assert.True(link < Array.IndexOf(names, "ResolveRedefines"), "the link precedes the REDEFINES entry rules");
     }
 
+    /// <summary>The storage passes after <see cref="PassPhase.FilesResolved"/> are ordered by declared edges, never by list position
+    /// (kb/Work PB6666): the pointer pass asks the EXTERNAL backings and GLOBAL roots the linkage pass makes, the static routing reads
+    /// the bridges and cells the pointer pass claims, and the group tail starts only once the per-unit prefix's last milestone is
+    /// produced.</summary>
+    [Fact]
+    public void StoragePasses_RequireThePhaseOfThePassWhoseFactsTheyRead()
+    {
+        var passes = BindPipeline.Build(program: null!).ToDictionary(p => p.Name);
+        Assert.Equal(passes["CallBindExternalAndGlobal"].Produces, passes["PtrBindBasedAndAddressables"].Requires);
+        Assert.Equal(passes["PtrBindBasedAndAddressables"].Produces, passes["RouteStaticUnitStorage"].Requires);
+        Assert.Equal(BindPipeline.Build(program: null!)[^1].Produces, BindPipeline.GroupTail()[0].Requires);
+    }
+
+    /// <summary>The static routing listed ahead of the pointer pass it reads is a startup error (kb/Work PB6666's scenario): it would
+    /// see no BASED bridge or addressable cell and register the root as a plain static field.</summary>
+    [Fact]
+    public void ValidateDag_StaticRoutingBeforeTheStorageClaims_Throws()
+    {
+        var prefix = BindPipeline.Build(program: null!).ToList();
+        int ptr = prefix.FindIndex(p => p.Name == "PtrBindBasedAndAddressables");
+        int route = prefix.FindIndex(p => p.Name == "RouteStaticUnitStorage");
+        (prefix[ptr], prefix[route]) = (prefix[route], prefix[ptr]);
+        var ex = Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDag([.. prefix]));
+        Assert.Contains("RouteStaticUnitStorage", ex.Message);
+    }
+
     /// <summary>A hand-built canonical chain (each pass requires only what a prior pass produced) validates.</summary>
     [Fact]
     public void ValidateDag_CanonicalOrder_DoesNotThrow()

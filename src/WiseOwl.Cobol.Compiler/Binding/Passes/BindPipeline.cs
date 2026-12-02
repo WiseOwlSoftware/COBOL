@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 /// (<see cref="IPassInfo.Requires"/>/<see cref="IPassInfo.Produces"/>) is verified at startup by
 /// <see cref="ValidateDag"/> over the FULL chain (<see cref="ValidateFullChainOnce"/>).
 /// <para><b>Two sections, one chain:</b> <see cref="Build"/> is the per-UNIT resolve prefix (run by
-/// <c>DataBinder.BindResolve</c> against each unit/class forest, up to <see cref="PassPhase.FilesResolved"/>);
+/// <c>DataBinder.BindResolve</c> against each unit/class forest, up to <see cref="PassPhase.FileRecordImageLeavesMarked"/>);
 /// <see cref="GroupTail"/> is the whole-GROUP middle-end (run by <c>BinderDriver.Bind</c> once per compilation —
 /// procedure binding, usage collection, the storage-form computation; the passes that need every unit's BOUND
 /// tree). The concatenation is validated as ONE monotone chain, so a group pass reading a resolve-produced fact
@@ -77,7 +77,7 @@ internal static class BindPipeline
     public static IReadOnlyList<GroupBindPass> GroupTail() => new GroupBindPass[]
     {
         // Every unit's PROCEDURE DIVISION binds (user-function signature table first — §2023:8.4.3.2.4 GR1 forward refs).
-        new("ProcedureBinding", PassPhase.FilesResolved, PassPhase.ProcedureBound, BinderDriver.BindProcedures)
+        new("ProcedureBinding", PassPhase.FileRecordImageLeavesMarked, PassPhase.ProcedureBound, BinderDriver.BindProcedures)
         {
             // MoveBinder's figurative-fill and ref-mod-store receivers; the resolver's NumericImagePlace wrap reads the
             // set as it stands; IntrinsicBinder and the resolver mark the function and property call sites; an EVALUATE WHEN
