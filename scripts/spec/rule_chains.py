@@ -66,8 +66,8 @@ _LIT = r'"((?:[^"\\]|\\.)*)"'
 #: A chain call, and its argument when that is one string literal.
 CHAIN_CALL = re.compile(r"\.Cite(?:Rule)?ByChain\(")
 CHAIN_LITERAL = re.compile(r"\s*" + _LIT + r"\s*\)")
-#: A hand two-arm call whose arms are each one literal: `.Cite("§1985:...", "§2023:...")`, `.CiteRule(...)`, or a helper
-#: that takes the edition's source first and passes the two arms on (`CiteAt(recognizer, "§1985:...", "§2023:...")`).
+#: A hand two-arm call whose arms are each one literal: `.Cite("§1985:<rule>", "§2023:<rule>")`, `.CiteRule(...)`, or a helper
+#: that takes the edition's source first and passes the two arms on (`CiteAt(recognizer, "§1985:<rule>", "§2023:<rule>")`).
 HAND_PAIR = re.compile(r'\bCite(Rule)?(?:At)?\(\s*(?:\w+\s*,\s*)?"(?P<y1985>(?:[^"\\]|\\.)*)"\s*,\s*"(?P<later>(?:[^"\\]|\\.)*)"\s*\)')
 
 Row = Mapping[str, Any]

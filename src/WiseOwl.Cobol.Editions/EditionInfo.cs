@@ -193,7 +193,8 @@ public readonly record struct EditionInfo
     /// compile at. Every per-edition message asks it; no site spells its own <c>Year &lt; 2002 ? ... : ...</c> between texts
     /// (the build refuses one: EditionCiteAnalyzer in <c>src/WiseOwl.Cobol.Analyzers</c>, WOCA0001), and a 2002 or 2014 citation
     /// belongs in the argument chosen at that edition, never in <paramref name="y1985"/> alone (EditionCiteSlotAnalyzer, WOCA0004;
-    /// kb/Work PB5922). Each citation is in the
+    /// kb/Work PB5922). A <paramref name="y1985"/> the rule lineage derives from <paramref name="later"/> is not written here: the
+    /// site calls <see cref="CiteByChain"/> (the RULE CHAINS audit, kb/Work PB6385). Each citation is in the
     /// edition form of kb/Work PB4887 (<c>§1985:VI.6.22.3 SR1</c>), checked by <c>scripts/spec/audit_code_citations.py</c>.</summary>
     public string Cite(string y1985, string later, string? y2002 = null, string? y2014 = null) =>
         Year < 2002 ? y1985 : Year < 2014 ? y2002 ?? later : Year < 2023 ? y2014 ?? y2002 ?? later : later;
