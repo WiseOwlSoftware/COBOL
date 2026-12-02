@@ -1,4 +1,4 @@
-## PB6683: a grammar rule moved with its text unchanged is re-sited, not re-read
+## Entry 4281 — 2026-12-02 09:11 PST — PB6683: a grammar rule moved with its text unchanged is re-sited, not re-read
 
 The PB6614 re-site keeps a stored 1985 code read when the member it names moved with its text unchanged. It took only C#
 members. When branch 57f-1 (PB2410) moved every rule out of `CobolParserCore.g4`, 54 of the 61 reads it owes named grammar
@@ -11,3 +11,4 @@ with the grammar arm removed it is RED. DESIGN-spec-conformance-review §10.6.1 
 The same branch fixes the PB6641 instrument: its first KILLED-TAIL showed a `git ls-files -z` that had written output and
 not exited, but kept a long line's first 400 characters. A long line now keeps its end, and each stream reports its character
 count, so the next hang shows whether the list was complete.
+
