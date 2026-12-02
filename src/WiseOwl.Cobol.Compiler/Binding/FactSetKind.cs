@@ -22,6 +22,8 @@ public enum FactSetKind
     NumericStores,
     /// <summary><see cref="DataBindState.RangeCollations"/>.</summary>
     RangeCollations,
+    /// <summary><see cref="DataBindState.ResolvedOperands"/>.</summary>
+    ResolvedOperands,
 }
 
 /// <summary>When each fact set may be appended to, and when it is complete: the contract a pass's declared
@@ -48,6 +50,9 @@ public static class FactSetContract
         // WALK, before the first resolve pass (PassPhase.None: no pass runs there, so the walk declares no view), and an
         // EVALUATE WHEN range in procedure binding; code generation reads the set whole, after binding.
         FactSetKind.RangeCollations => [PassPhase.None, PassPhase.ProcedureBound],
+        // What each procedure-division operand resolved to and each source element's procedure state (kb/Work PB6388): recorded
+        // at the procedure binder's identification steps, read whole by the post-bind flag pass.
+        FactSetKind.ResolvedOperands => [PassPhase.ProcedureBound],
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a fact set kind has no contract row"),
     };
 

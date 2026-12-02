@@ -82,7 +82,10 @@ internal static class BindPipeline
             // MoveBinder's figurative-fill and ref-mod-store receivers; the resolver's NumericImagePlace wrap reads the
             // set as it stands; IntrinsicBinder and the resolver mark the function and property call sites; an EVALUATE WHEN
             // range's IN alphabet-name-1 makes its carrier (WhenPhraseBinder.RangeAlphabet, kb/Work PB3214).
-            Views = PassViews.Of(appends: [FactSetKind.ImageForcedItems, FactSetKind.ActivationSites, FactSetKind.RangeCollations],
+            // Every operand's resolution and every source element's procedure state are recorded for the post-bind flag pass
+            // (DataBindState.ResolvedOperands, kb/Work PB6388).
+            Views = PassViews.Of(appends: [FactSetKind.ImageForcedItems, FactSetKind.ActivationSites, FactSetKind.RangeCollations,
+                    FactSetKind.ResolvedOperands],
                 readsEarly: [FactSetKind.ImageForcedItems], readsWhole: []),
         },
         // Whole-group operand collection from the BOUND trees + boundary formals (PHASE-05 Step 5; DEVLOG 752/753).
