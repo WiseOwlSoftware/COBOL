@@ -252,7 +252,10 @@ internal sealed class StatementValidation(DataBinder data)
         string nameWritten = WrittenSource.Of(written);
         file = data.Symbols.IdentifyFile(written, report: true);
         if (file is not null)
+        {
+            data.State.ResolvedOperands.RecordFile(written, file);   // the file this operand names (kb/Work PB6388)
             return admitsReportFile || ScreenReportFileReference(file, verb, statementRule);
+        }
         // §1985:X.1.3.8.2 GR3a: a nearer declaration of the spelling (this program's own data item) hides a container's GLOBAL file, and
         // then a SELECT of a containing program DOES give the name — the refusal says what the word names here instead (kb/Work PB5980).
         var hider = data.Symbols.Declared.FileNameHiddenBy(name);
@@ -813,8 +816,9 @@ internal sealed class StatementValidation(DataBinder data)
     /// puts the indication at compile time; before this, WRITE and REWRITE staged it to
     /// <c>BoundUnsupported</c>, so <c>WRITE WS-REC</c> got a COBOL1756 deferral WARNING — the compiler's own
     /// gap — for what is the source's error.</para></summary>
+    /// <param name="recordReference">The operand as written: the record-name reference whose file this resolves (recorded for the
+    /// post-bind reader, kb/Work PB6388) and the text the messages quote.</param>
     /// <param name="record">The resolved operand.</param>
-    /// <param name="refText">The operand as written, for the message.</param>
     /// <param name="verb">WRITE | REWRITE | RELEASE.</param>
     /// <param name="rule">The caller's own syntax rule, quoted verbatim with its citation.</param>
     /// <param name="containedRule">The caller's own rule for a record-name "defined in a containing program and
@@ -828,10 +832,11 @@ internal sealed class StatementValidation(DataBinder data)
     /// contain a GLOBAL clause"). The record is found in <see cref="InheritedGlobals.ContainerLocalFiles"/> and refused BY
     /// THAT RULE; it used to fall to the "not a logical record of any file description entry" arm below, a false
     /// reason that would have become a silent acceptance the day that arm learned about global records.</remarks>
-    public bool ResolveRecordName(Place record, string refText, string verb, string rule, string containedRule,
+    public bool ResolveRecordName(Core.DataReferenceContext recordReference, Place record, string verb, string rule, string containedRule,
                                   [NotNullWhen(true)] out FileModel? file)
     {
         file = null;
+        string refText = WrittenSource.Of(recordReference);
         for (Place p = record; p is PlaceDecorator d; p = d.Inner)
             if (d is RefModPlace)
             {
@@ -848,14 +853,14 @@ internal sealed class StatementValidation(DataBinder data)
                     + "alone; to send part of a record, use the FROM phrase or a MOVE.");
                 return false;
             }
-        if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) { file = owner; return true; }
+        if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) { file = Recorded(owner); return true; }
         if (data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.HoldsRecord(record.Item)) is { } hiddenFile)
         {
             // The containing-program rule begins at 2002 (§2002:13.16.25.2 SR3). COBOL-85 has none: a global name "may be
             // referenced" by every contained program "without describing it again" (§1985:X.4.6.4 GR2), the record-name
             // statements ask only that record-name-1 be a logical record of the file (kb/Work PB5628), so the record
             // resolves to the containing program's file and its one connector.
-            if (data.Edition.DialectLevel < 2002) { file = hiddenFile; return true; }
+            if (data.Edition.DialectLevel < 2002) { file = Recorded(hiddenFile); return true; }
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
                 $"{verb} '{refText}' — '{refText}' is a logical record of '{hiddenFile.CobolName}', which a containing "
                 + "program describes without the GLOBAL clause; the record's own GLOBAL clause (ISO §2023:13.18.27.3 SR1b) "
@@ -882,6 +887,13 @@ internal sealed class StatementValidation(DataBinder data)
                   + $"'{containing.CobolName}' — name that record, not one of its items"
                 : $"; '{refText}' is not a logical record of any file description entry"));
         return false;
+
+        // The file record-name-1 is a logical record of, recorded for the post-bind reader (kb/Work PB6388).
+        FileModel Recorded(FileModel owning)
+        {
+            data.State.ResolvedOperands.RecordFile(recordReference, owning);
+            return owning;
+        }
     }
 
     /// <summary>ISO §2023:14.9.32.3 SR1's SECOND half — "…in a SORT-MERGE file description entry". The first half
