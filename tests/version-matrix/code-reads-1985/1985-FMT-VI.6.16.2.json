@@ -113,5 +113,12 @@
   "evidence": "Read §1985:VI.6.16.2-4 and the scope rules §1985:IV.4.4.4, §1985:IV.6.4.2.3.1, §1985:IV.6.4.3. Attack: an IF with neither ELSE nor END-IF that does NOT immediately precede the terminal period (SR2 only excuses that position). Probes at --std 85: E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-002/if_perf.cob (IF c DISPLAY inside inline PERFORM ... END-PERFORM) and E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-002/if_eval.cob (unterminated IF inside EVALUATE WHEN) are both refused COBOL2796; E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-002/if_read.cob (a conditional READ AT END / ADD ON SIZE ERROR as statement-1 implicitly terminated by the IF's ELSE, multi-statement imperative statement-1 and statement-2) printed EOF1 ELSE2 SE Q1 Q2 R1 R2 as GR2 requires; E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-002/if_ns2.cob (IF c THEN NEXT SENTENCE., IF c NEXT SENTENCE., ELSE IF ... NEXT SENTENCE ELSE, stmt ELSE NEXT SENTENCE.) printed A B C D E F; a stray second END-IF is refused COBOL0306. cite.py: OK §1985:VI.6.16.2 'IF condition-1 THEN NEXT SENTENCE'; OK §1985:VI.6.16.3 SR2; OK §1985:IV.6.4.3; OK §1985:IV.6.4.2.3.1. Side note (not this rule): the COBOL2796 text at --std 85 cites §2023:14.5.1 instead of the 1985 definition (message only).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  }
+ ]
 }

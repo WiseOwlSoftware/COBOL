@@ -69,5 +69,12 @@
   "evidence": "q3ok.cob (run, --std 85, exit 0, prints 'R=XYZ' and 'DONE 002 AB 3'): CONTINUE accepted and inert as the only statement of a declarative USE AFTER STANDARD ERROR paragraph; in WRITE/READ/START/DELETE/REWRITE INVALID KEY and NOT INVALID KEY on an indexed file; in WRITE AT END-OF-PAGE and NOT AT END-OF-PAGE on a LINAGE file inside an inline PERFORM n TIMES; DIVIDE by zero ON SIZE ERROR (N1 kept, NOT ON SIZE ERROR not taken); ADD NOT ON SIZE ERROR; UNSTRING ON OVERFLOW (NOT ON OVERFLOW not taken); CALL ON OVERFLOW of a missing program; SEARCH ALL WHEN; EVALUATE ... ALSO ... WHEN ANY ALSO 0; inside inline PERFORM UNTIL after another statement; two consecutive CONTINUEs before ELSE NEXT SENTENCE; RETURN AT END and NOT AT END in a SORT output procedure. The 2023 AFTER phrase is refused at 85 (reader's r3ref). Two first-draft errors (UNSTRING of a literal, WRITE FROM literal COBOL0871) were correct 1985 refusals of my probe. cite.py: OK §1985:VI.6.9.3 SR1 [may be used anywhere a conditional statement or an imperative-statement may be used].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statement",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statement",
+   "digest": "0fa0ef68228220329c942cca95a1da87b6eaff97a9b0a417ffac497a5a37c705"
+  }
+ ]
 }

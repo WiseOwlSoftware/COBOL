@@ -80,5 +80,22 @@
   "evidence": "refute-1985-107/rif-001 at --std 85, EXPECT: MATCH (rif.out): END-IF ends a conditional ADD ... ON SIZE ERROR in statement-2 and the IF (S1 AFTER1); ELSE ends a SEARCH ... AT END ... WHEN inside statement-1 (F2, and E2B on the false branch); an inner END-IF followed by the outer ELSE and END-IF (Y3, Z3B); inner IF/ELSE/END-IF then outer END-IF and a following statement (Y4 Z4 W4); ELSE matched to the outer IF after NOT ON SIZE ERROR holding a delimited IF (N5 AFTER5 6); three nested IFs, END-IF closing only the innermost, two ELSEs matched to the next unmatched IFs, period ending the rest (Y6 AFTER6). Each is the amended GR3 matching and GR1a/b/c. No later-edition IF phrase exists for 1985 to refuse; the 1985-only reading is the NEXT SENTENCE surrogate, covered by the reader's if1. cite.py: OK §1985:VI.6.16.4 GR1c the text is in GR1c; OK §1985:VI.6.16.4 GR3 the text is in GR3. The reader's lead stands outside this rule: §1985:VI.6.16.3 SR3 (no NEXT SENTENCE with END-IF) is not enforced at --std 85 (ifr3.cob), an under-rejection of SR3, not of GR1's scope termination.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sentence",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sentence",
+   "digest": "4d9d335e779232331062ee70b3e8dbf4c0e3f21d22ab16ca4e62a2eda28d8aa3"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

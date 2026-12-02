@@ -82,5 +82,12 @@
   "evidence": "usetwo-001 at --std 85: a second USE sentence right after the first in one declarative section refused COBOL2377 (and COBOL0900 for the unnamed sentence the 1985 format lacks). usenest-001: declaratives in both an outer program (section with segment-number 10, USE ON XF, one paragraph) and a contained program (USE ON INPUT, an empty paragraph followed by another) compile and run. A failed OPEN in each program runs only that program's own declarative: INNER USE FS=35 / INNER AFTER OPEN FS=35 / OUTER USE FS=35 / OUTER AFTER OPEN FS=35. cite.py: OK  §1985:VIII.4.8.3 SR1  (4.8.3 Syntax Rules)  the text is in SR1; OK  §1985:VIII.4.8.4 GR1  (4.8.4 General Rules)  the text is in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#declarativeSection",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#declarativeSection",
+   "digest": "e0af00362b280ababb204e214d2c95f569804d574462a9c8f36f54f6dfda9c35"
+  }
+ ]
 }

@@ -69,5 +69,17 @@
   "evidence": "Read §1985:IV.6.4.3 and §1985:IV.6.4.2.3.1 (a delimited scope statement is imperative; a READ with AT END/NOT AT END and no END-READ is conditional). Grammar readStatement ends 'conditionalPhrases END_READ?' with phrase association by conditionalPhraseAssociates; no edition arm. Probes at --std 85: er2.cob (runs/er2-001) inner READ...END-READ inside the OUTER AT END followed by the outer NOT AT END: 'O-NAE AAA / AFTER 0 / O-AE / I-NAE XXX / O-AE-TAIL / AFTER 1' (inner END-READ closes the inner READ; the following NOT AT END is the outer's); READ INTO ... AT END ... END-READ: 'Q YYY 00 / Q2-AE / Q2 10'. er3.cob (runs/er3-002) inner READ taking both AT END and NOT AT END then END-READ inside outer AT END: 'INNER NAE BBB / STILL IN OUTER AT END / DONE' (END-READ terminates the most recent unterminated READ). Refusals: er5.cob unterminated conditional inner READ inside the outer's imperative-statement -> 'error COBOL2796 ... Write END-READ to close it'; er4.cob NOT AT END after END-READ -> 'error COBOL2269: unexpected 'NOT'. The READ statement ends before this token'. cite.py: 'OK  §1985:VII.4.4.4 GR14  (4.4.4 General Rules)  the text is in GR14'; 'OK  §1985:IV.6.4.3  (6.4.3 Scope of Statements)  the text is in the clause'; 'OK  §1985:IV.6.4.2.3.1  (6.4.2.3.1 Definition of Imperative Statement)  the text is in the clause'. Side observation, not a rule failure: COBOL2796/COBOL2269 quote §2023 text at --std 85.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  }
+ ]
 }

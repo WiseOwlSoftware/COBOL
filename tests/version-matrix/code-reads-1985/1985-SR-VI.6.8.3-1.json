@@ -81,5 +81,12 @@
   "evidence": "r2a.cob (runs/r2a-001, compile-only): COMPUTE RG = 1 with 66 RG RENAMES N1 THRU N2 refused (COBOL1675, a group-like rename); COMPUTE TE = 1 on an unsubscripted OCCURS element refused (COBOL2270); COMPUTE C-ON = 1 on a condition-name refused (COBOL1639). r2b.cob (runs/r2b-002): accepted and correct: 66 R1 RENAMES N2 (an elementary rename) gets 077; a numeric REDEFINES of PIC X(4) gets 1234; PIC 9PP and VPP9 scaled receivers; SIGN LEADING SEPARATE -012; PIC 9(3) BLANK WHEN ZERO (numeric edited at 85) as a second receiver gets 012 and spaces for 0; 999.99DB gets 001.50DB and **9.9 gets **1.5. Side observation outside this rule: DISPLAY of PIC 9PP prints 400 and of VPP9 prints .000 (the P positions are printed), which is a DISPLAY-rule question, not a COMPUTE receiver one. cite: OK  §1985:VI.6.8.3 SR1  (║6.8.3 Syntax Rules║)  the text is in SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#computeStatement",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#computeStatement",
+   "digest": "663448b4ac5c3e3ad4d81bf805baa17cc13f641d1c461008badeb79c3ab4d35a"
+  }
+ ]
 }

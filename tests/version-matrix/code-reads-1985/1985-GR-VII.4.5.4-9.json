@@ -76,5 +76,12 @@
   "evidence": "The 1985 sequential REWRITE (§1985:VII.4.5.2) has no conditional phrase, so END-REWRITE only closes an imperative REWRITE. Probes beyond the reader's (refute-1985-025/src/rw9b.cob, --std 85): REWRITE R1, END-REWRITE (comma separator before the terminator) inside an inline PERFORM 2 TIMES -> 00 twice; REWRITE R1 FROM W END-REWRITE inside EVALUATE WHEN, the DISPLAY after it stays in the WHEN; REWRITE R1 END-REWRITE inside the AT END imperative of a READ of another file -> 43 (the last F statement was a REWRITE, GR2) and control continues after END-READ; the file holds LOOP01, LOOP01, FROMWS. The reader's probes already cover the stray/doubled terminator and the later-edition phrases refused at 85. cite.py: OK §1985:VII.4.5.4 GR9; OK §1985:VII.4.5.4 GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

@@ -90,5 +90,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-010/es5.cob at --std 85 printed: 'F1 INV' / 'F1 AFTER IF' (an unterminated START inside IF ... ELSE is ended by ELSE, §1985:IV.6.4.3 implicit termination); 'F2 INNER OK' / 'F2 STILL OUTER INV' / 'F2 AFTER' (START nested in another START's INVALID KEY, inner END-START closes the inner one, the following DISPLAY stays in the outer INVALID KEY, outer END-START closes the outer); 'F3 OK 1' / 'F3 BODY 1' / 'F3 OK 2' / 'F3 BODY 2' (START ... END-START inside an inline PERFORM ... END-PERFORM). With the reader's es1-es4 (inner/outer phrase association, stray END-START and wrong terminator refused) no form diverges. 1985 has no later-edition terminator form to refuse. cite.py: 'OK §1985:IX.4.7.4 GR9 (4.7.4 General Rules) the text is in GR9' [delimits the scope of the START statement].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

@@ -77,5 +77,12 @@
   "evidence": "Probe probes-refute-c07/src/ru1.cob at --std 85 (runs/ru1-002, EXIT 0): UNSTRING ... END-UNSTRING used as the imperative of ADD ON SIZE ERROR, followed by a DISPLAY still in that phrase (U1 IN SIZE ERROR AAA); an UNSTRING with ON OVERFLOW and no END-UNSTRING inside IF ... ELSE, closed by ELSE (U2 OVF / U2 AFTER); an inner UNSTRING ... END-UNSTRING in an outer ON OVERFLOW followed by a statement in that phrase, with the outer NOT ON OVERFLOW after it (U3 STILL IN OUTER). The reversed phrase order is refused COBOL0900 at 85 (ru1-001). cite.py: 'OK  §1985:VI.6.27.4 GR19 ... The END-UNSTRING phrase delimits the scope of the UNSTRING statement.'",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

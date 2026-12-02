@@ -81,5 +81,12 @@
   "evidence": "Read §1985:VI.6.11.2 formats 1-5 and IV.4.2.2.2.3 exceptions (1) and (3). Probes --std 85: r6flt DIVIDE 1.5E1 INTO X refused COBOL0900 (floating-point literal is 2002); r6big 19-digit and r6big2 20-digit literals refused COBOL0802 (not a 1985 numeric literal, 18-digit maximum); r6all0 DIVIDE ALL \"0\" refused COBOL0844 (ALL literal is not ZERO); r6hex X\"31\" and r6nat N\"1\" refused COBOL0844 + COBOL0900; r6ok DIVIDE -.5 INTO X and DIVIDE 4 INTO +8 GIVING Q print -000000200.0000 +000000002.0000. (A first batch used S9(18)V9, 19 digits, my error; rerun with S9(9)V9(4).) cite.py: 'OK  §1985:VI.6.11.3 SR2  (6.11.3 Syntax Rules)  the text is in SR2'; 'OK  §1985:IV.4.2.2.2.3  (4.2.2.2.3 Figurative Constant Values)  the text is in the clause; it lies in SRL3.1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#divideStatement",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#divideStatement",
+   "digest": "5ebc328d2b1bec5c53e92238f3ecb8ce15354d88bd24ce2e81aad8572fca5988"
+  }
+ ]
 }
