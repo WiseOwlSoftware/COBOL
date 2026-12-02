@@ -42,7 +42,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     // needs a model fact — the FILE a WRITE targets (m WRITE-END-OF-PAGE: LINAGE), the REPORT a TERMINATE names (FLAG-02 f:
     // VARYING), the data item and the condition-name a FLAG-14 e/f test references (I-O-STATUS-04/07: a FILE STATUS item,
     // a level-88 on one), the operands of d MOVE-TO-SAME-NAME and the receivers of e RANGE-EXCEPTION-FOR-INDEX — reads
-    // what the PROCEDURE BINDER resolved that operand node to, in the name scope it stands in (§2023:8.4.2.2,
+    // what the PROCEDURE BINDER resolved that operand node to, in the name scope it stands in (§2023:8.4.2.2.1,
     // §2023:8.4.6.2.1, a method's own names first §2023:11.7.4 GR5): DataBindState.ResolvedOperands, keyed by parse node.
     // It then reads the ROLE off the resolved object: the FileModel's Linage, the ReportModel's HasVarying, a DataItem
     // that IS (reference identity) some visible file's FileStatusItem. The pass used to rebuild the binder's unit, method,

@@ -1212,6 +1212,16 @@ know which of them has run. And four facts ACCUMULATE across phases, which no si
 - `ActivationSites` (`DataBinder.cs:458`) is appended during procedure binding (`IntrinsicBinder.cs:419`,
   `ReferenceResolver.cs:2569`, `ReferenceResolver.ObjectProperty.cs:256`) and read whole after it by
   `FlagConformancePass` (`FlagConformancePass.cs:173`).
+- `ResolvedOperands` (`DataBindState.ResolvedOperands`, kb/Work PB6388) is appended during procedure binding at the binder's
+  identification steps — the data item a written reference names (`ReferenceResolver.Identify`, the subscript renderer's name
+  position), the level-88 a reference uniquely names (`ConditionBinder.ConditionOf`), an index-name receiver
+  (`NameResolution.ResolveIndexName`), a constant-name subscript, the file a file-name or record-name operand names
+  (`StatementValidation.ResolveFileWord` / `ResolveRecordName`) and the report a report-name names
+  (`ReportWriterBinder.BindReportNameSeries`) — each keyed by the parse node, and by the procedure drivers with each source
+  element's procedure state (its files, configuration, effective OPTIONS and own USE declaratives; `BinderDriver.BindUnitProcedure`,
+  `OoDriver.RecordMethodElements`). It is read whole after it by `FlagConformancePass`, which therefore resolves no name and enters
+  no binder scope: it used to rebuild the unit and method scope maps, enter `ActiveMethodScope`, push the method's OPTIONS and
+  resolve every operand a second time, and each scope rule it missed was a defect of its own (PB1952, PB3288, PB4119, PB5932).
 And procedure binding itself keeps state on the binder that is no fact at all, in three shapes the data pipeline has
 no word for:
 - a **scoped override**: `Options` is swapped, per METHOD, to the method's own OPTIONS model for that method's
@@ -1312,8 +1322,9 @@ operand-evaluation count needs as the statement drains its steps; it holds `Oper
 statement, and `ActiveMethodScope`). It is held per unit binder (`DataBinder.Procedure`), not on `BindSession`: the
 statement walk, the reference resolver and the binder's own name lookup reach it through the unit's binder (a class's
 methods bind through their half's binder), and the method-scope cursor is also entered, for the one method whose
-names they resolve, by the storage-claim resolution (`PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead`, a data pass) and by the
-migration-flag pass (`FlagConformancePass`, after binding). The data phase has no scoped override: the method whose entries bind
+names it resolves, by the storage-claim resolution (`PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead`, a data pass); the
+migration-flag pass (`FlagConformancePass`, after binding) enters no binder scope, and reads the binder's `ResolvedOperands` instead
+(kb/Work PB6388). The data phase has no scoped override: the method whose entries bind
 is already the data binder's cursor (`OoDataBinder.BindingMethod`), and `OoDataBinder.EntryOptions` (that method's
 `MethodOptions`, else the unit's slice) is the one answer for every OPTIONS fact an entry's description reads (the FLOAT-BINARY
 endianness, `BindEntry`; §2023:11.9.4 GR1, kb/Work PB4464), pinned by `EntryOptionsReaderDriftTests`. Code generation has its own scoped override,

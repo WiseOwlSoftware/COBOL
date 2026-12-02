@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// ⛔ WHAT THE PROCEDURE BINDER DECIDED, KEYED BY THE PARSE NODE IT DECIDED IT FOR (kb/Work PB6388;
 /// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), the <see cref="DataBindState.ActivationSites"/> shape): the model
 /// object each written operand of a source element's procedure division resolved to, in the name scope it stands in
-/// (§2023:8.4.2.2; a method's own names first, §2023:11.7.4 GR5), and each source element's effective procedure state.
+/// (§2023:8.4.2.2.1; a method's own names first, §2023:11.7.4 GR5), and each source element's effective procedure state.
 /// Recorded at the binder's identification steps while the procedure division binds (<see cref="PassPhase"/>
 /// ProcedureBound, <see cref="FactSetContract"/>), and read whole after binding by the post-bind pass that needs a
 /// resolved fact of a parse node (<c>Validation.FlagConformancePass</c>), which therefore resolves nothing a second time
