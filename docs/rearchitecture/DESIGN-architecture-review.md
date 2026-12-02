@@ -1780,7 +1780,7 @@ check, `:2598`, and RESET at each program unit, `:627-630`); the flagged-word se
 diagnostic once per word (`_flaggedWords`, `:616`, read by both of the word gate's contexts, `:2600` and `:2639`); and
 the over-long-word set that reports COBOL1567 once per word (`_overlongWords`, `:618`, `:2524-2544`). The core
 skeleton keeps its own gate, `CompilationGroupConstructGate`, which owns the contexts the core still defines after the
-regroup (`programUnit` and the §10 shells, `CobolParserCore.g4:62`); its `ProgramUnitContext` check calls
+regroup (`programUnit` and the §10 shells, `CobolParserCore.g4#programUnit`); its `ProgramUnitContext` check calls
 `walk.BeginProgramUnit()`, the walk's one method that resets the per-unit posture, so the second program of a
 compilation group never inherits the first one's WITH DEBUGGING MODE. The walk's context-type → gate map is total, pinned by a drift
 test over the generated parser's context types (the chain's first step adds it), so a new grammar rule without a gate
@@ -2584,10 +2584,10 @@ a predicate); the `DialectLevel` setter shim is deleted (the front end sets `Edi
 `({is2002()}? validateValidPhrase)?` (`CobolData.g4:828`; these two construct gates were deleted by kb/Work PB5007, and
 the union grammar plus VersionConformancePass replaced them), `| {is2023()}? applyCommitClause` (`CobolIO.g4:334`;
 deleted by kb/Work PB5025 the same way) and
-OPEN's `{is2002() || retryPhraseAhead()}?` (`CobolIO.g4:393`); `{reservedHere("CRT")}?` and `{reservedHere("CURSOR")}?`
-(`CobolSpecialNames.g4:33-34`); the five `{facilityWord(…)}?` statement arms (`CobolParserCore.g4:929-933`);
-`{setLocaleAhead()}?` (`CobolParserCore.g4:1475`); DISPLAY's operand loop `{!screenPositionAhead()}?`
-(`CobolParserCore.g4:1898`: at `--std=85` `DISPLAY A COLS` takes COLS as a second operand, from 2002 it ends the loop,
+OPEN's `{is2002() || retryPhraseAhead()}?` (`CobolIO.g4#openClause`); `{reservedHere("CRT")}?` and `{reservedHere("CURSOR")}?`
+(`CobolEnvironment.g4#specialNameEntry`); the two `{facilityWord(…)}?` statement arms (`CobolProcedure.g4#statement`);
+`{setLocaleAhead()}?` (`CobolProcedure.g4#setLocaleStatement`); DISPLAY's operand loop `{!screenPositionAhead()}?`
+(`CobolProcedure.g4#displayStatement`: at `--std=85` `DISPLAY A COLS` takes COLS as a second operand, from 2002 it ends the loop,
 kb/Work PB260); the `reservedGatedWord` action `{ gatedDeclaration(…); }` (`CobolWords.g4:218`, which decides the
 words the re-parse retypes); the 71 `{!keywordContinuesHere()}?` alternatives of the generated `CobolWords.g4` — 86
 grammar sites — and the one listener. Applied to the lexer and the retype stage at `d4eb89eac` (the fourth refuter's
