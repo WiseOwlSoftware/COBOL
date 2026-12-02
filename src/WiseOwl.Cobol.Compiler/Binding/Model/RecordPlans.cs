@@ -35,7 +35,7 @@ internal static class RecordPlans
     /// <summary>Whether the entry holds a table whose occurrences depend on a data item (OCCURS DEPENDING ON) or are dynamic — its
     /// image then has no fixed layout a plan can describe.</summary>
     public static bool HasVariableLayout(DataItem record) =>
-        FileModel.IsVariableLengthRecord(record)
+        RecordLayout.IsVariableLengthRecord(record)
         || Descendants(record).Any(d => d.OccursSpec is { IsDynamic: true } or { DependingOperand: not null } || d.IsDynamicTable);
 
     private static IEnumerable<DataItem> Descendants(DataItem item)

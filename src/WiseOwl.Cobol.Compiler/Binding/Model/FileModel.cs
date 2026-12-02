@@ -903,7 +903,7 @@ public sealed class FileModel
     /// the same file as <c>RECORD CONTAINS 20</c> over <c>PIC X(20)</c> has the same attributes and must read the
     /// same bytes. Such a file therefore registers as FIXED, and a record of it that holds variable-length
     /// members is carried in the FIXED FORM (<see cref="FixedFormRecords"/>), not framed.</para></summary>
-    public bool ImpliesVariableFormat => Varying is null && RecordContains is null && Records.Any(IsVariableLengthRecord);
+    public bool ImpliesVariableFormat => Varying is null && RecordContains is null && Records.Any(RecordLayout.IsVariableLengthRecord);
 
     /// <summary>⛔ DETERMINATION D-FRA (vi) (docs/CONFORMANCE.md §3, kb/Work PB1562) — a file whose RECORD clause is an
     /// explicit Format 1 (<c>RECORD CONTAINS integer-1</c>, fixed-length records, §2023:13.18.43.4 GR6) and whose records
@@ -918,7 +918,7 @@ public sealed class FileModel
     /// its layout's extent table, and a REWRITE's record-name-1 size is <see cref="MaxRecordSize"/>
     /// (<c>SequentialIoEmitter.RewriteLengthArg</c>).</summary>
     public bool FixedFormRecords =>
-        !IsSortMerge && Varying is null && RecordContains is not null && Records.Any(IsVariableLengthRecord);
+        !IsSortMerge && Varying is null && RecordContains is not null && Records.Any(RecordLayout.IsVariableLengthRecord);
 
     /// <summary>The maximum size specified by the record description entries — ISO §2023:14.9.30.4 GR14/GR15's
     /// truncation bound ("the record is truncated on the right to the maximum size"), computed by
@@ -937,7 +937,7 @@ public sealed class FileModel
     /// for Format 3, whose records the descriptions size completely (§2023:13.18.43.4 GR18), and for a file with a
     /// variable-length record, whose contiguous image the area already states (D-FRA).</summary>
     public bool RecordClauseExceedsDescriptions =>
-        Records.Count > 0 && !Records.Any(IsVariableLengthRecord)
+        Records.Count > 0 && !Records.Any(RecordLayout.IsVariableLengthRecord)
         && (Varying is { } v ? v.VaryingClause && VaryMax > Records.Max(MaxRecordSize) : RecordContains > Records.Max(MaxRecordSize));
 
     /// <summary>⛔ THE ONE READER of WHICH §2023:13.18.43.2 GENERAL FORMAT this file description entry's RECORD clause
@@ -972,97 +972,7 @@ public sealed class FileModel
     /// once where D-N1 stores two bytes — so a national record measured half its size against the RECORD
     /// integers: legal source was refused and oversize source accepted.</para></summary>
     internal static int MaxRecordSize(DataItem item) =>
-        IsVariableLengthRecord(item) ? RecordLayout.SaturatedBound(MaxDynamicExtent(item)) : item.ByteWidth;
-
-    /// <summary>GR8 b)'s maximum for a record with variable-length members (kb/Work PB981): a dynamic-length
-    /// item contributes its MAXIMUM size (§2023:8.5.1.10.1 — <see cref="DataItem.DynMaxSize"/> characters, two bytes
-    /// each when national, D-N1). Every other member is <see cref="DataItem.ByteWidth"/>'s own sum, so this is
-    /// that sum with the variable-length members filled in, never a second layout.
-    /// <para>⛔ IT IS <see cref="DataItem.ByteWidth"/> PLUS THE DYNAMIC-LENGTH LEAVES, NEVER A RE-SUMMATION OF THE
-    /// OTHER LEAVES (kb/Work PB3253, the PB1277 shape): <see cref="DataItem.ByteWidth"/> already lays a bit-bearing
-    /// subtree out by the one §2023:8.5.1.6.3 walk (§2023:13.18.43.4 GR4: "the entire byte in which that data item ends") and
-    /// counts a dynamic-length leaf as zero bytes, so the maximum is that fixed part plus, for every dynamic-length leaf at
-    /// or beneath <paramref name="item"/> that is not a redefinition, its maximum extent
-    /// (<see cref="DynamicLeafMaximum"/>) times the occurrence counts between the leaf and the item
-    /// (<see cref="DynamicLeafSum"/>). The arm that summed each child's own <c>ByteWidth</c> gave every bit leaf a
-    /// byte of its own, so two <c>PIC 1(3) USAGE BIT</c> items beside a dynamic-length item had minimum 1 and
-    /// maximum 12 and a legal <c>RECORD CONTAINS 11</c> was refused.</para>
-    /// <para>⛔ A DYNAMIC-LENGTH ELEMENTARY ITEM IS THE ONLY VARIABLE-LENGTH MEMBER A RECORD CAN HOLD, so this
-    /// walk has no dynamic-capacity-table arm (kb/Work PB1604, discharged): a dynamic-capacity table "may be
-    /// defined in any place, other than the file section" (§2023:8.5.1.9.1 SR3), and COBOL1526
-    /// (<c>DynamicResolvePass</c>) refuses one under any FD / SD record — written there directly, or
-    /// arriving through a TYPE or SAME AS clause — so no record reaches this walk with one
-    /// (<c>OccursDynamicGuardTests.FileSectionDynamicTable_EveryRoute_Rejected1526</c> pins every route). Were
-    /// that rule ever relaxed, GR8 b)'s maximum for such a table is the implementor's MAXIMUM capacity
-    /// (§2023:8.5.1.9.1, DOC-A.1-60), never its TO phrase, which is only the EXPECTED capacity and "may be exceeded
-    /// with a nonfatal exception".</para></summary>
-    internal static long MaxDynamicExtent(DataItem item) =>
-        RecordLayout.Times(RecordLayout.Plus(RecordLayout.ExactByteWidth(item), DynamicLeafSum(item, static leaf => DynamicLeafMaximum(leaf))), item);
-
-    /// <summary>A dynamic-length item's MAXIMUM extent in a record image: its maximum size in bytes (§2023:8.5.1.10.1 —
-    /// <see cref="DataItem.DynMaxSize"/> character positions of <see cref="DataItem.ImageUnit"/> bytes each)
-    /// plus its dynamic length structure (<see cref="StructureOverhead"/>).</summary>
-    private static long DynamicLeafMaximum(DataItem leaf) =>
-        (long)leaf.DynMaxSize * leaf.ImageUnit + StructureOverhead(leaf);
-
-    /// <summary>⛔ THE ONE WALK OVER THE DYNAMIC-LENGTH LEAVES OF A RECORD DESCRIPTION (kb/Work PB3253): the sum of
-    /// <paramref name="leafExtent"/> over every dynamic-length item at or beneath <paramref name="item"/> that is not
-    /// a redefinition (a redefining entry overlays its target and adds no storage, §2023:13.18.44), each leaf counted once
-    /// per occurrence of every table between it and <paramref name="item"/> — the child's own occurrence count,
-    /// never <paramref name="item"/>'s, which is the caller's to apply: <see cref="DataItem.Occurs"/> (the maximum)
-    /// or, <paramref name="atMinimum"/>, <see cref="DataItem.MinimumOccurrences"/>. It is the variable part both
-    /// GR8 sums add to <see cref="DataItem.ByteWidth"/>: <see cref="MaxDynamicExtent"/> with each leaf's maximum
-    /// extent at the maximum occurrence counts, <see cref="MinExtent"/> with each leaf's structure overhead alone
-    /// (the data itself is zero bytes at its minimum, §2023:8.5.1.10.1) at the minimum counts.</summary>
-    private static long DynamicLeafSum(DataItem item, Func<DataItem, long> leafExtent, bool atMinimum = false) =>
-        item.IsDynamicLength ? leafExtent(item)
-        : item.IsGroup ? item.Children.Where(c => c.RedefinesTargetName is null)
-            .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, atMinimum
-                ? RecordLayout.Product(DynamicLeafSum(c, leafExtent, atMinimum), c.MinimumOccurrences)
-                : RecordLayout.Times(DynamicLeafSum(c, leafExtent, atMinimum), c)))
-        : 0;
-
-    /// <summary>The structure overhead of every dynamic-length item at or beneath <paramref name="item"/> that is
-    /// not a redefinition, at the minimum occurrence counts — <see cref="MinExtent"/>'s variable part.</summary>
-    private static long MinimumStructureOverhead(DataItem item) =>
-        DynamicLeafSum(item, static leaf => StructureOverhead(leaf), atMinimum: true);
-
-    /// <summary>⛔ THE ONE READER OF THE DYNAMIC LENGTH STRUCTURE A DYNAMIC-LENGTH ITEM OCCUPIES IN A RECORD IMAGE
-    /// (ISO §2023:12.3.7.4 GR18 length field, GR19 delimiter; docs/CONFORMANCE.md §3 D-DL3; kb/Work PB1094): the runtime
-    /// layout of <paramref name="item"/>'s named structure over the item's image unit, or null for an item that names
-    /// none (§2023:13.18.19.3 SR3 — the implementor's structure, which is the bare data and the frame's extent table) or
-    /// is not dynamic-length. The record-image codec's component table, the size accounting
-    /// (<see cref="StructureOverhead"/>) and the elementary-record WRITE / READ arms all ask it, so what an item
-    /// occupies is written once.</summary>
-    internal static WiseOwl.Cobol.Runtime.CobolDynStructure? StructureOf(DataItem item) =>
-        item is { IsDynamicLength: true, DynStructure: { } s } ? s.Layout(item.ImageUnit) : null;
-
-    /// <summary>⛔ THE LAYOUT CODE OF ONE VARIABLE-LENGTH COMPONENT of a cell-backed group's window
-    /// (<c>VarGroupWindow.DynStructure</c>; kb/Work PB3441): the item's structure code (<see cref="StructureOf"/>) when its
-    /// clause names a structure, else the bare unit code of its data (<see cref="DataItem.ImageUnit"/>: two for a
-    /// national item); for a dynamic-capacity table the bare unit of its elements (two for a national one: what its
-    /// space-filled element is made of, ISO §2023:14.6.9.4), its layout unit being its element width. The cell's layout reads
-    /// each component's unit off it (<c>CobolContiguousLayout.Of</c>, the one layout builder, kb/Work PB2746); a declared group's
-    /// layout passes this same code for every variable-length component, a table included (<c>GroupImageCodec.ContiguousLayout</c>, kb/Work PB6138).</summary>
-    internal static int LayoutCodeOf(DataItem component) =>
-        component.IsDynamicTable ? WiseOwl.Cobol.Runtime.CobolDynStructure.PlainCode(component.ImageUnit)
-        : StructureOf(component)?.Code ?? WiseOwl.Cobol.Runtime.CobolDynStructure.PlainCode(component.ImageUnit);
-
-    /// <summary>The characters <paramref name="item"/>'s DYNAMIC LENGTH STRUCTURE adds around its data in a record
-    /// (length field + delimiter) — 0 for an item with none. Counted by <see cref="MaxDynamicExtent"/> and
-    /// <see cref="MinExtent"/>, because the record on the medium physically contains them (§2023:12.3.7.4 GR18: "data
-    /// described with dynamic-length-structure-name-1 is prefixed by a length field"), so §2023:13.18.43.4 GR8's size of
-    /// the record, and every bound derived from it, includes them.</summary>
-    internal static int StructureOverhead(DataItem item) => StructureOf(item)?.Overhead ?? 0;
-
-    /// <summary>Is any component of <paramref name="record"/>'s image laid out by a DYNAMIC LENGTH STRUCTURE — so its
-    /// MEDIUM image (what a file holds) is not its contiguous one (kb/Work PB1094)? The record itself when it is a
-    /// structured dynamic-length item, else a group with such a member that is not a redefinition (the members the
-    /// record-image layout lists). THE compile-time gate for every medium-form emit: a record that answers false
-    /// renders exactly as before.</summary>
-    internal static bool CarriesStructure(DataItem record) =>
-        record.IsDynamicLength ? StructureOf(record) is not null
-        : record.IsGroup && record.Children.Any(c => c.RedefinesTargetName is null && CarriesStructure(c));
+        RecordLayout.IsVariableLengthRecord(item) ? RecordLayout.SaturatedBound(RecordLayout.MaxDynamicExtent(item)) : item.ByteWidth;
 
     /// <summary>⛔ THE ONE "does this record have a fixed character window?" predicate — D-FRA
     /// (docs/CONFORMANCE.md §3, kb/Work PB981). A record description that is a dynamic-length elementary item,
@@ -1078,13 +988,7 @@ public sealed class FileModel
     /// (<see cref="OutOfLineRecords"/>), and a WRITE / REWRITE / RELEASE of an out-of-line record sends its
     /// contiguous image (§2023:8.5.1.11.2).</para></summary>
     public static bool IsOutOfLineRecord(DataItem record) =>
-        IsVariableLengthRecord(record) || (record.IsElementary && SlotWindow.CarriedBySlot(record));
-
-    /// <summary>A record description whose size varies at run time — a dynamic-length elementary item or a
-    /// variable-length group (§2023:8.5.1.12.1). The subset of <see cref="IsOutOfLineRecord"/> that makes the implied
-    /// RECORD clause Format 2 (<see cref="ImpliesVariableFormat"/>).</summary>
-    public static bool IsVariableLengthRecord(DataItem record) =>
-        record.IsDynamicLength || (record.IsGroup && DataItem.HasVariableLengthSubordinate(record));
+        RecordLayout.IsVariableLengthRecord(record) || (record.IsElementary && SlotWindow.CarriedBySlot(record));
 
     /// <summary>The records of this file's area that ride OUT OF LINE (<see cref="IsOutOfLineRecord"/>) and are
     /// not <see cref="AreaRecord"/> itself, together with those of every file that shares the area through a
@@ -1161,8 +1065,8 @@ public sealed class FileModel
 
     /// <summary>GR8 a)'s summation, per occurrence of <paramref name="item"/> (a parent multiplies by the item's
     /// own <see cref="DataItem.MinimumOccurrences"/>). Three arms, the first two adding
-    /// <see cref="MinimumStructureOverhead"/> (a dynamic-length item is zero bytes at its minimum, but its length
-    /// field and delimiter are not, <see cref="StructureOverhead"/>):
+    /// <see cref="RecordLayout.MinimumStructureOverhead"/> (a dynamic-length item is zero bytes at its minimum, but its length
+    /// field and delimiter are not, <see cref="RecordLayout.StructureOverhead"/>):
     /// <list type="bullet">
     ///   <item>no table varies beneath the item — its <see cref="DataItem.ByteWidth"/>, the fixed GR8 sum;</item>
     ///   <item>a bit-bearing subtree over an occurs-depending table — the §2023:8.5.1.6.3 placement of that table (the
@@ -1173,11 +1077,11 @@ public sealed class FileModel
     /// </list></summary>
     private static long MinExtent(DataItem item) =>
         item.IsElementary || !DataItem.HasOdoBeneath(item)
-            ? RecordLayout.Plus(RecordLayout.ExactByteWidth(item), MinimumStructureOverhead(item))
+            ? RecordLayout.Plus(RecordLayout.ExactByteWidth(item), RecordLayout.MinimumStructureOverhead(item))
         : item.HasBitDescendant && DataItem.OdoTableBeneath(item) is { OccursSpec: { } os } table
                 && BitLayout.StartBitOf(item, table) is >= 0 and var start
             ? BitLayout.Characters(start
-                + BitLayout.TableBits(table, os.Min)) + MinimumStructureOverhead(item)
+                + BitLayout.TableBits(table, os.Min)) + RecordLayout.MinimumStructureOverhead(item)
         : item.Children.Where(c => c.RedefinesTargetName is null)
             .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, RecordLayout.Product(MinExtent(c), c.MinimumOccurrences)));
 

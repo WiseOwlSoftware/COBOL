@@ -288,30 +288,30 @@ internal static class OperandText
     /// WRITE, REWRITE, RELEASE, and the keyed READ / START / DELETE whose key is read out of the same image — asks
     /// THIS, never <see cref="RecordAreaImage"/>, and the READ / RETURN landing
     /// (<c>SequentialIoEmitter.EmitOutOfLineInto</c>) is its exact inverse. A record with no structured member answers
-    /// <see cref="RecordAreaImage"/> and renders as before (<see cref="FileModel.CarriesStructure"/> is the gate). The
+    /// <see cref="RecordAreaImage"/> and renders as before (<see cref="RecordLayout.CarriesStructure"/> is the gate). The
     /// READ INTO sender (<see cref="CurrentRecordImage"/>) is a procedural operation and keeps the contiguous view.
     /// <para><paramref name="use"/> is how much of an OCCURS DEPENDING record the image spans (<see cref="AreaUse"/>): a
     /// record-name-1 sends the part its DEPENDING item specifies; the record AREA, which a statement sends for the bytes past a
     /// shorter record-name-1 or reads a key out of, is <see cref="AreaUse.Whole"/> (kb/Work PB5217).</para></summary>
     public static string RecordSendImage(Place record, AreaUse use = AreaUse.Sending) =>
-        !FileModel.CarriesStructure(record.Item) ? RecordAreaImage(record, use: use)
+        !RecordLayout.CarriesStructure(record.Item) ? RecordAreaImage(record, use: use)
         : IsVarGroupRecord(record)
             ? $"{PlaceRenderer.VarGroupCurrentExtents(record)}.MediumImage({RecordAreaImage(record, use: use)})"
-            : RuntimeApi.DynStructureFrame(FileModel.StructureOf(record.Item)!.Code, RecordAreaImage(record, use: use));
+            : RuntimeApi.DynStructureFrame(RecordLayout.StructureOf(record.Item)!.Code, RecordAreaImage(record, use: use));
 
     /// <summary>The extent table that travels beside <see cref="RecordSendImage"/> — <see cref="RecordAreaExtents"/>,
     /// widened to describe the MEDIUM image where a DYNAMIC LENGTH STRUCTURE lays a member out (kb/Work PB1094). A
     /// structured dynamic-length elementary record sends none: its image is its one component and the structure
     /// itself says where its data ends.</summary>
     public static string? RecordSendExtents(Place record) =>
-        FileModel.CarriesStructure(record.Item) && IsVarGroupRecord(record)
+        RecordLayout.CarriesStructure(record.Item) && IsVarGroupRecord(record)
             ? $"{RecordAreaExtents(record)}.Medium()"
             : RecordAreaExtents(record);
 
     /// <summary>Is <paramref name="record"/> a variable-length GROUP record — the one arm of
     /// <see cref="RecordAreaImage"/> and <see cref="RecordAreaExtents"/> whose image is a contiguous composition.</summary>
     private static bool IsVarGroupRecord(Place record) =>
-        record.Item.IsGroup && FileModel.IsVariableLengthRecord(record.Item);
+        record.Item.IsGroup && RecordLayout.IsVariableLengthRecord(record.Item);
 
     /// <summary>THE CURRENT RECORD's character image — the sending operand of a <c>READ … INTO</c> /
     /// <c>RETURN … INTO</c> implicit MOVE (ISO §2023:14.9.30.4 GR4b / §2023:14.9.34.4 GR5b: the record area's image
