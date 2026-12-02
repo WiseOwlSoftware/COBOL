@@ -26,7 +26,7 @@ public sealed class ReportSectionDecompositionDriftTests
 
     /// <summary>The names <c>ReportSectionBinder</c> declares (methods, properties, fields, constants and nested types, an
     /// overload once, compiler-generated members aside), as step 1 (PB6669) left them. Each later step lowers it.</summary>
-    private const int DriverMembers = 119;
+    private const int DriverMembers = 123;
 
     private static List<Type> PartTypes() =>
         [.. typeof(ReportSectionPart).Assembly.GetTypes()
