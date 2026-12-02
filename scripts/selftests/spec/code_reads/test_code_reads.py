@@ -889,6 +889,92 @@ def case_31_a_recorded_resite_is_checked_at_its_pin_and_its_move_only_when_recor
                  [F.GR8, F.GR12])
 
 
+
+# -- the re-site of a grammar rule (kb/Work PB6683) ----------------------------------------------------------------------------
+
+G4_FILE = "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4"
+G4_MOVED_FILE = "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4"
+G4_LOCATION = f"{G4_FILE}#dataReference"
+G4_HEADER = "parser grammar CobolParserCore;\noptions { tokenVocab = CobolLexer; }\n"
+G4_PIN = G4_HEADER + "dataReference\n    : NAME ( OF NAME )* ;  // a qualified name\n"
+G4_MOVED = ("parser grammar CobolExpressions;\n/* moved here by the regrouping */\n"
+            "dataReference :\r\n        NAME (OF NAME)*\r\n        ;\n")
+
+
+def _g4_resitable(moved_text):
+    """A confirmed read of F.GR8 naming the grammar rule `dataReference`, made at the commit that holds `G4_PIN`, then a
+    commit that moves the rule to `G4_MOVED_FILE` as `moved_text`: the repository, the context, the store, the pin, the head."""
+    repo, _ = F.tree()
+    repo.commit("the grammar", {G4_FILE: G4_PIN})
+    pin = repo.git("rev-parse", "HEAD").strip()
+    ctx = F.context(repo.path)
+    first = repo.path / "reads"
+    F.plant(first, "s-01", [F.read(F.GR8, **{"code-location": G4_LOCATION})], [F.refute(F.GR8)])
+    store = repo.path / "store"
+    C.store.write(C.import_reads(ctx, first, store, pin)[0], store)
+    repo.commit("the rule moves", {G4_FILE: G4_HEADER, G4_MOVED_FILE: moved_text})
+    return repo, ctx, store, pin, repo.git("rev-parse", "HEAD").strip()
+
+
+def case_32_a_grammar_rule_moved_with_its_text_is_resited(expect):
+    """kb/Work PB6683: a grammar rule is a member with a text of its own, its tokens from its name to its `;`. A rule moved to
+    another grammar file, re-wrapped, with a comment and CRLF added, keeps the read (`resite`); one changed token is a re-read;
+    the grammar's header, options block and comments are no rule."""
+    rules = C.code_location.grammar_declared(G4_PIN + "fragment DIGIT : [0-9] ;\n@members { int x; }\nmode M;\n")
+    expect.equal("the rules a grammar declares, and nothing else", sorted(r.name for r in rules), ["DIGIT", "dataReference"])
+    expect("a changed predicate is a changed text", C.code_location.grammar_rule_digest("r : {p()}? A ;\n", "r")
+           != C.code_location.grammar_rule_digest("r : {q()}? A ;\n", "r"))
+    expect.equal("re-wrapping is no change, a split word is", (
+        C.code_location.grammar_rule_digest("r : (A B) ;\n", "r") == C.code_location.grammar_rule_digest("r\n  : ( A\n B ) ;\n", "r"),
+        C.code_location.grammar_rule_digest("r : A B ;\n", "r") == C.code_location.grammar_rule_digest("r : AB ;\n", "r")),
+        (True, False))
+    expect.equal("white space, comments and line endings are no token",
+                 C.code_location.grammar_rule_digest(G4_PIN, "dataReference"),
+                 C.code_location.grammar_rule_digest(G4_MOVED, "dataReference"))
+    expect.equal("a rule declared twice has no one text", C.code_location.grammar_rule_digest(
+        G4_PIN + "dataReference : NAME ;\n", "dataReference"), None)
+
+    repo, ctx, store, pin, head = _g4_resitable(G4_MOVED)
+    rc, text = _landing(repo, ctx, C.load(ctx, store), head, pin)
+    expect("before the re-site the landing refuses and offers the re-site of the moved rule",
+           rc == 1 and "RE-SITE" in text and f"{G4_LOCATION} -> {G4_MOVED_FILE}#dataReference" in text, text)
+    again, made = C.resite(ctx, store, F.GR8, pin)
+    C.store.write(again, store)
+    expect.equal("the re-site names the rule's new site", [(m["from"], m["to"]) for m in made],
+                 [(G4_LOCATION, f"{G4_MOVED_FILE}#dataReference")])
+    records = C.load(ctx, store)
+    expect.equal("the record stands in the audit", C.record_problems(records[F.GR8], ctx), [])
+    rc, text = _landing(repo, ctx, records, head, pin)
+    expect("with the rule re-sited the landing passes", rc == 0, text)
+
+    repo, ctx, store, pin, head = _g4_resitable(G4_MOVED.replace("OF NAME", "IN NAME"))
+    expect("a moved rule with one changed token is a re-read, never a re-site",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, pin), "not a pure move", G4_LOCATION,
+                     "no member of the files the change touched"))
+    rc, text = _landing(repo, ctx, C.load(ctx, store), head, pin)
+    expect("... and the landing offers the re-read for it", rc == 1 and "RE-READ" in text and "RE-SITE" not in text, text)
+
+
+def case_33_a_tree_parses_a_grammar_file_once(expect):
+    """kb/Work PB6683 review R1-1: a sweep of a grammar file's rules (`Tree.equal_members`, run by the landing's re-site
+    offer for every moving entry over every touched grammar file) parses the file ONCE, never once per rule: a structural
+    count of `grammar_source.parse` calls, the guard of a quadratic re-parse (one sweep of CobolParserCore.g4 took 1.9 s)."""
+    text = "".join(f"r{k} : A{k} B ;\n" for k in range(40)) + "dup : A ;\ndup : B ;\n"
+    tree = C.code_location.Tree(lambda path: text if path == "g.g4" else None, "the test tree")
+    parse, calls = C.code_location.grammar_source.parse, []
+    C.code_location.grammar_source.parse = lambda *a, **k: (calls.append(1), parse(*a, **k))[1]
+    try:
+        digest = tree.member_digest("g.g4", "r7")
+        found = [tree.equal_members("g.g4", tree.member_digest("g.g4", f"r{k}")) for k in range(40)]
+        rules = tree.grammar_rules("g.g4")
+    finally:
+        C.code_location.grammar_source.parse = parse
+    expect.equal("the file is parsed once for every digest and every sweep", len(calls), 1)
+    expect.equal("each rule's sweep finds the rule itself", found[7], ["g.g4#r7"])
+    expect.equal("the cached digest is the standalone one", digest, C.code_location.grammar_rule_digest(text, "r7"))
+    expect.equal("a rule declared twice has no text in the tree either", tree.member_digest("g.g4", "dup"), None)
+    expect.equal("the parse is the grammar's rules", len(rules), 42)
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
