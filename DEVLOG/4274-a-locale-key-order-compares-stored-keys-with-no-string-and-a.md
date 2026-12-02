@@ -1,4 +1,4 @@
-## A locale key order compares stored keys with no string, and a search keys its probe once
+## Entry 4274 — 2026-12-02 07:21 PST — A locale key order compares stored keys with no string, and a search keys its probe once
 
 Wave 20262265 group A carried four PB1754 notes: PB6543, PB6552, PB6519 and PB6523. One of them landed: PB6552's open half.
 The other three are blocked by work on other branches or in other lanes.
@@ -44,3 +44,4 @@ StorePageSize) ran `Passed! - Failed: 0, Passed: 6757`, and the conformance subs
 The three other notes were re-probed there and are unchanged. PB6520 is still open, so `HandlePageMedium` still calls
 `HostFile.IsFileSizeLimit`. The five stored 1985 reads that PB6523 would delete members from are still in
 `tests/version-matrix/code-reads-1985/`.
+
