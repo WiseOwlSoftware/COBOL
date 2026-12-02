@@ -154,9 +154,18 @@ public sealed class LocaleCollation : CobolCollation
     }
 
     /// <summary>A probe's key and the cache it came from.</summary>
-    private sealed class KeyedProbe(CollationKeyCache cache, CollationKey probe) : CollationProbe
+    private sealed class KeyedProbe : CollationProbe
     {
-        public override int Against(ReadOnlySpan<char> value) => KeyOf(value, cache).CompareTo(probe);
+        private readonly CollationKeyCache _cache;
+        private readonly CollationKey _probe;
+
+        public KeyedProbe(CollationKeyCache cache, CollationKey probe)
+        {
+            _cache = cache;
+            _probe = probe;
+        }
+
+        public override int Against(ReadOnlySpan<char> value) => KeyOf(value, _cache).CompareTo(_probe);
     }
 
     /// <summary>The key of the §2023:8.8.4.2.11-trimmed operand, looked up by its characters: a cached key costs no string.</summary>

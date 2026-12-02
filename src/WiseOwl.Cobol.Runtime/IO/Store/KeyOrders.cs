@@ -95,13 +95,22 @@ internal sealed class CompositeKeyOrder(IKeyOrder keyOrder) : IKeyOrder
             : null;
 
     /// <summary>An entry key prepared: a stored entry's key part against the key part's prepared form, then, for a whole
-    /// key (<paramref name="ordinal"/> not null), the ordinals compared as bytes.</summary>
-    private sealed class ComposedProbe(PreparedProbe part, byte[]? ordinal) : PreparedProbe
+    /// key (an ordinal given), the ordinals compared as bytes.</summary>
+    private sealed class ComposedProbe : PreparedProbe
     {
+        private readonly PreparedProbe _part;
+        private readonly byte[]? _ordinal;
+
+        public ComposedProbe(PreparedProbe part, byte[]? ordinal)
+        {
+            _part = part;
+            _ordinal = ordinal;
+        }
+
         public override int Against(ReadOnlySpan<byte> stored)
         {
-            int c = part.Against(stored[..^OrdinalBytes]);
-            return c != 0 || ordinal is null ? c : stored[^OrdinalBytes..].SequenceCompareTo(ordinal);
+            int c = _part.Against(stored[..^OrdinalBytes]);
+            return c != 0 || _ordinal is null ? c : stored[^OrdinalBytes..].SequenceCompareTo(_ordinal);
         }
     }
 

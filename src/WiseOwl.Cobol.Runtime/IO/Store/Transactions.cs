@@ -151,18 +151,27 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
 
     /// <summary>A holding key prepared: its head (the kind byte, and a value's key number), compared as <see cref="Compare"/>
     /// compares it, then its identity through the identity's prepared probe.</summary>
-    private sealed class HoldingProbe(byte[] head, PreparedProbe identity) : PreparedProbe
+    private sealed class HoldingProbe : PreparedProbe
     {
+        private readonly byte[] _head;
+        private readonly PreparedProbe _identity;
+
+        public HoldingProbe(byte[] head, PreparedProbe identity)
+        {
+            _head = head;
+            _identity = identity;
+        }
+
         public override int Against(ReadOnlySpan<byte> stored)
         {
-            int kinds = stored[0].CompareTo(head[0]);
+            int kinds = stored[0].CompareTo(_head[0]);
             if (kinds != 0) return kinds;
-            if (head.Length > 1)
+            if (_head.Length > 1)
             {
-                int keys = BinaryPrimitives.ReadUInt16BigEndian(stored[1..]).CompareTo(BinaryPrimitives.ReadUInt16BigEndian(head.AsSpan(1)));
+                int keys = BinaryPrimitives.ReadUInt16BigEndian(stored[1..]).CompareTo(BinaryPrimitives.ReadUInt16BigEndian(_head.AsSpan(1)));
                 if (keys != 0) return keys;
             }
-            return identity.Against(stored[head.Length..]);
+            return _identity.Against(stored[_head.Length..]);
         }
     }
 
