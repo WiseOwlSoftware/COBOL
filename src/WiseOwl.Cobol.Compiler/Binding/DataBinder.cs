@@ -2002,7 +2002,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 Edition.Error(DiagnosticCatalog.ValueThroughNotAscending, $"condition-name '{cond.Name}': the VALUE "
                     + $"range {lo} THRU {hi} does not ascend — {lo} is {(order == 0 ? "equal to" : "greater than")} "
                     + $"{hi}{(cond.Collation is { } al ? $" in alphabet '{al.Name}'" : "")}, and the value of literal-2 shall be "
-                    + $"less than the value of literal-3 ({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.3 SR26")})");
+                    + $"less than the value of literal-3 ({Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR26")})");
         }
     }
 
@@ -2563,7 +2563,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         Edition.Error(DiagnosticCatalog.ValueFormatRequiresLevel88, $"{valueWhere}: {only} "
                             + "belongs to the VALUE clause's condition-name / content-validation formats, which "
                             + $"may be specified only on a level-88 entry; this entry is level {level} "
-                            + $"({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.3 SR33")})");
+                            + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR33")})");
                     else if (value.valueClauseTablePhrase() is { Length: > 0 } tphrases)
                     {
                         CheckValueConnective(value, pairedConnective: true, valueWhere);

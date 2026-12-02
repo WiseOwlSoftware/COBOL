@@ -394,7 +394,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The syntax rule that bars a numeric literal and a figurative constant beginning with ALL from an INSPECT literal position, in
     /// the edition in force (kb/Work PB4950): §1985:VI.6.18.3 SR3 or §2023:14.9.22.3 SR3.</summary>
-    private string InspectLiteralRule => ctx.Edition.Edition.Cite("§1985:VI.6.18.3 SR3", "§2023:14.9.22.3 SR3");
+    private string InspectLiteralRule => ctx.Edition.Edition.CiteByChain("§2023:14.9.22.3 SR3");
 
     private (BoundOperand Op, bool Figurative) InspectCharOperandOf(Core.SendingOperandContext c, bool literal5)
     {

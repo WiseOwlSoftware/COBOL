@@ -85,7 +85,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (!file.IsSortMerge)
         {
             ctx.Validation.RejectStatementOperand($"SORT file '{file.CobolName}' is not described in a sort-merge "
-                + $"description entry ({ctx.Edition.Edition.CiteRule("§1985:XI.4.4.3 SR2", "§2023:14.9.40.3 SR4")} — file-name-1 shall be described in an SD)");
+                + $"description entry ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.40.3 SR4")} — file-name-1 shall be described in an SD)");
             return BoundRejected.Reported(ctx.Edition);
         }
         if (SortMergePhraseBinder.RecordLessSd(file)) return new BoundNop();
@@ -572,7 +572,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // the two-arm trap: screening "no phrase written" alone would have left the NOT-only spelling compiling).
         ctx.Validation.ScreenOmittedRequiredPhrase(atEnd is null, "AT END", "RETURN",
             "its general format prints the AT END line without brackets, and "
-            + ctx.Edition.Edition.Cite("§1985:XI.4.3.4 GR2", "§2023:14.9.34.4 GR3")
+            + ctx.Edition.Edition.CiteByChain("§2023:14.9.34.4 GR3")
             + " gives that phrase "
             + "the only defined destination for control when no next logical record exists — without it a "
             + "RETURN at end of data falls through onto a record area the same rule leaves undefined",
