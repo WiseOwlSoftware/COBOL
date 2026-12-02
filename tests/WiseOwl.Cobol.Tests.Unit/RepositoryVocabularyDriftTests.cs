@@ -176,7 +176,7 @@ public sealed class RepositoryVocabularyDriftTests
             .Where(x => TranslationArm.IsMatch(x.line))
             .Select(x => $"{x.f}:{x.i + 1}: {x.line.Trim()}").ToList();
         Assert.True(copies.Count == 0,
-            $"a persisted vocabulary member is translated outside RepositoryVocabulary, the ONE translation (DESIGN-external-repository "
-            + $"§6.2 rule 1): call its pair instead:\n{string.Join("\n", copies)}");
+            "a persisted vocabulary member is translated outside RepositoryVocabulary, the ONE translation "
+            + $"(DESIGN-external-repository §6.2 \"Encoding\" rule 1): call its pair instead:\n{string.Join("\n", copies)}");
     }
 }
