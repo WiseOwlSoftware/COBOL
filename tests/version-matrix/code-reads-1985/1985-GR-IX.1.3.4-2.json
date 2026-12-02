@@ -70,5 +70,12 @@
   "evidence": "Probe refute-1985-088/src/p6.cob at --std 85 (run p6-001). In dynamic access, a random READ of the last record and then READ NEXT took AT END with 10 (no NOT AT END). A START after the at end gave 00 and READ NEXT recovered (00 001). A failed START (23, USE ran) followed by READ NEXT gave 46, not 10, which is the 46 item 1) distinction. In sequential I-O mode, DELETE of the last record and then READ took AT END with 10. On an absent OPTIONAL file in dynamic access, OPEN gave 05, the first READ NEXT gave 10 through AT END, and the second gave 46 through the USE procedure. The reader's ae2 already showed READ PREVIOUS refused at 85 (class c). cite.py: OK §1985:IX.1.3.4 GR2 the text is in GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#AtEnd",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd",
+   "digest": "2de7aa3d112e79730ffda4f4dab72b55bbd981d09cfb26fc63dda9a755beef34"
+  }
+ ]
 }

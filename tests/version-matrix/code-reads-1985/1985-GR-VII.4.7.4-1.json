@@ -63,5 +63,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-126/src/rw1.cob (run rw1-001, --std 85): absent OPTIONAL file opened INPUT -> 05, WRITE -> 48 with the INPUT declarative run (the file is open in the input mode), CLOSE 00, re-open INPUT 05 and READ at end (the refused WRITE created and wrote nothing: rw1opt.dat does not exist in the run directory); OPEN OUTPUT, WRITE 00, CLOSE WITH LOCK 00, WRITE -> 48 with no open-mode declarative run (file not open), OPEN EXTEND after lock -> 38. With the reader's never-opened, INPUT, I-O, after-CLOSE, failed-OPEN and LINAGE forms, every WRITE outside output/extend mode is 48 and writes nothing. cite.py: OK §1985:VII.4.7.4 GR1; OK §1985:VII.1.3.5 (GRL2.4g: 'I-O Status = 48. The execution of a WRITE statement is attempted on a file not open in the output or extend mode').",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#WriteNotOpenForOutput",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#WriteNotOpenForOutput",
+   "digest": "21abd87763d774534db9b0d7677a58235cc645b6497f9b314aecf7cea7d65fbb"
+  }
+ ]
 }

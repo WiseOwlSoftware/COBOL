@@ -86,5 +86,17 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-128/r1_atend.cob at --std 85 (runs/r1_atend-004) aimed at what the reader did not try. Sequential access absent OPTIONAL file: SA-OPEN 05 / SA-AE1 10 / second READ 46 with no AT END. Dynamic access absent OPTIONAL: DA-OPEN 05 / DA-AE1 10 / then 46. Sequential, RELATIVE KEY PIC 99, records 5,99,100,101: S1 00 05, S2 00 99, S-AE3 14 (record area kept, key 99), S4 46. Dynamic, key PIC 99 COMP: START NOT LESS THAN 6 gives 00, READ NEXT 00 99, READ NEXT 14 (at end taken), then a random READ of 5 gives 00 and READ NEXT re-establishes 99 and then 14 again. Class c: r1_later.cob (runs/r1_later-001) refuses WITH NO LOCK, START KEY LESS THAN and RETRY at 85 with COBOL0900; KEY >= compiled, and the 1985 START format (VIII.4.7.2) does include IS >= (amendment), so that is correct. cite.py: OK §1985:VIII.1.3.4 GRL2.2 the text is in GRL2.2; OK §1985:VIII.1.3.4 GRL2.5 the text is in GRL2.5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RelativeKeyOverflow",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RelativeKeyOverflow",
+   "digest": "e119973f7ec98188089bc40dcc188ae9c2922630eaf4d6d681c3ff498fdeddcb"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#AtEnd",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd",
+   "digest": "2de7aa3d112e79730ffda4f4dab72b55bbd981d09cfb26fc63dda9a755beef34"
+  }
+ ]
 }

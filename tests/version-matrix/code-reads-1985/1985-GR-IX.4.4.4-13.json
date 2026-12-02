@@ -93,5 +93,12 @@
   "evidence": "Read §1985:IX.4.4.4 GR13 whole, Table 2 and IX.1.3.4 (4)c.2; read FileConnector.OpenOnceEntered (lines 1192-1311): the write-capability probe for every non-INPUT mode on a present file (HostFile.PermitsWrite -> '37') and TakeRunUnitFileLock, which returns null at 85 (SharingFacilityInEffect false), so no '61' path. Probe r13c.cob (class c, the 2002+ OPEN I-O ... WITH LOCK): refused at 85, COBOL5506 'The word LOCK is not expected here'. Probe r17.cob: OPEN INPUT F I-O F G gave G (random access) I-O 00, F's WRITE in input mode 48. Reader's read-only-file probe (37 for I-O, file intact) stands. cite.py: OK §1985:IX.4.4.4 GR13 'supports the input and output operations that are permitted for an indexed file'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#PermitsWrite",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite",
+   "digest": "366968234b175201cec62bce105485a7ac2b8c80836300bbcc591fce6af5c1e9"
+  }
+ ]
 }

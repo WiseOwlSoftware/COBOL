@@ -101,5 +101,12 @@
   "evidence": "Probes at --std 85 aimed past the reader's: E:/COBOL-coord/scratch/sample-shared/out/refute-1985-03/r1/q1.cob: I-O mode EOF READ NEXT INTO -> AT END runs, FS=10, INTO target unchanged (GR8 'implied MOVE ... does not occur'), NOT AT END ignored; REWRITE after at end 43; next READ 46; empty present file first READ 10 via USE ON INPUT (open-mode USE accepted as the applicable USE for SR2); absent OPTIONAL opened I-O 05 -> READ 10 then 46; reopen after at end reads REC1 00. r1/q2.cob: contained program READ of a GLOBAL file with no AT END, container's USE GLOBAL -> USE ran with 10 then 46. Class c: r1/q3.cob READ WITH NO LOCK -> COBOL0900 (2002 form refused); r1/q4.cob USE AFTER EXCEPTION CONDITION EC-I-O-AT-END -> COBOL0877/0878 and READ refused COBOL6826. cite.py: 'OK §1985:VII.1.3.5 GRL2.2 ... the text is in GRL2.2'; 'OK §1985:VII.4.4.4 GR12 ... the text is in GR12'; 'OK §1985:VII.4.4.4 GR8 ... the text is in GR8'. Runtime IO members grep (Edition|Dialect|CobolVersion|Year) find only SharingFacilityInEffect and CloseWithLock on this path, as the reader listed.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#AtEnd",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd",
+   "digest": "2de7aa3d112e79730ffda4f4dab72b55bbd981d09cfb26fc63dda9a755beef34"
+  }
+ ]
 }

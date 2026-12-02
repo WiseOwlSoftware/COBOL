@@ -87,5 +87,22 @@
   "evidence": "runs/r3a-001 (RANDOM access, RELATIVE KEY PIC 9(4) COMP): WRITE 3 NOT INVALID KEY 00; duplicate WRITE 3 -> 'W3D INV 22' and a later READ 3 returns R003 (file unaffected); key 0: READ/REWRITE/DELETE INVALID 23, WRITE INVALID 24 (the 85 arm of DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError); absent key 5: REWRITE/DELETE INVALID 23; USES 00 throughout (INVALID KEY suppresses USE). runs/r5a-001: dynamic WRITE duplicate 'DW22' with INVALID KEY, position kept. runs/rc6-001: START KEY IS LESS THAN refused at 85 (COBOL0900), the 1985 START format having only EQUAL/GREATER/NOT LESS/>=. cite.py: 'OK §1985:VIII.1.3.4 GRL2.3 (1.3.4 I-O Status) the text is in GRL2.3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#BoundaryViolation",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#BoundaryViolation",
+   "digest": "144b3e26f62507ab27bbe5b5430526e1703795347b9e4aa1b49b44a192924b6a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#DuplicateKey",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#DuplicateKey",
+   "digest": "3bc3df75f51ea5cdca2e7a2923bee02a9f2e9c40b399a6e775421e92ef2fc9fa"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+   "digest": "93362da53657b93793c69dce9c487406a49262db178952f7170f3224a9284f41"
+  }
+ ]
 }

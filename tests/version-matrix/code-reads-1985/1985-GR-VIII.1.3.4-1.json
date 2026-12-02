@@ -91,5 +91,12 @@
   "evidence": "Read §1985:VIII.1.3.4 whole (the relative list has no 02/07: no relative CLOSE or OPEN format carries NO REWIND/REEL/REMOVAL). runs/rc1-001..rc4-001 at --std 85: CLOSE relative WITH NO REWIND -> COBOL1693, CLOSE REEL -> COBOL1693, OPEN INPUT WITH NO REWIND -> COBOL1802, CLOSE FOR REMOVAL -> COBOL2269, so 07 is unreachable as the relative list requires. runs/r1a-001: OPEN INPUT of an absent OPTIONAL relative file with USE ON INPUT -> 'OI 05 USES 00' (no USE for a successful completion; file not created), OPEN I-O of an absent OPTIONAL dynamic file -> 'OD 05 USES 01' unchanged (file created, later WRITE 00 / READ 00 DDDD). Edition sites: RelativeConnector.Write's DialectBehavior arm and FileConnector.SharingFacilityInEffect are the only IO-runtime edition reads on the path (grep DialectBehavior/Edition in RelativeConnector, KeyedConnector, FileConnector, FileRegistry). cite.py: 'OK §1985:VIII.1.3.4 GRL2.1 (1.3.4 I-O Status) the text is in GRL2.1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#Success",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#Success",
+   "digest": "17bb072b625795f36eb21c3a76dbc00008c5e1e734489e3c5a728b06bc7e5ac9"
+  }
+ ]
 }

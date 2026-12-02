@@ -88,5 +88,12 @@
   "evidence": "Probe at --std 85, EXPECT MATCH: E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/o1.cob, RANDOM access OPTIONAL indexed file absent, OPEN INPUT 05; READ INTO TE(IX) KEY IS an alternate key WITH DUPLICATES gives INVALID KEY with 23 and the subscripted INTO target is unchanged; prime-key READ INTO gives 23 with the INTO target unchanged (GR8b 'The implied MOVE statement does not occur if the execution of the READ statement was unsuccessful'); after CLOSE, OPEN I-O of the absent optional file creates it (05, Table 1) and a READ is 23 (record not found); after WRITE the READ INTO succeeds 00. The guard (FileConnector.cs#RandomReadAbsentOptionalGuard, shared by IndexedConnector.ReadRandom and RelativeConnector) consults no edition; the reader's edition list holds. cite.py: OK §1985:IX.4.5.4 GR9; OK §1985:IX.4.5.4 GR8; OK §1985:IX.4.4.4 GR9.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+   "digest": "93362da53657b93793c69dce9c487406a49262db178952f7170f3224a9284f41"
+  }
+ ]
 }

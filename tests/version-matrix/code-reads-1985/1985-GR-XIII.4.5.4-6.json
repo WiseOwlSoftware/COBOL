@@ -68,5 +68,12 @@
   "evidence": "Probe r5idx.cob: OPEN EXTEND of a report file over an INDEXED store (the reader probed relative and sequential) answered 39, the CLOSE after it 42, and the indexed file still reads K001BRAVO with status 00, so the conflicting OPEN left the file unaffected and the report file not open. Refusal half and edition arms (compile at --std 85): OPEN I-O PRT and OPEN INPUT PRT refused COBOL2371 (§1985:XIII.4.5.3 SR1, cite.py OK); OPEN EXTEND PRT WITH NO REWIND refused COBOL1803 (not in the 1985 format); the 2002+ OPEN OUTPUT PRT SHARING WITH NO OTHER refused (COBOL2073, though its message wrongly speaks of WHEN OTHER: a misleading diagnostic of the sharing phrase, not this rule); OPEN OUTPUT PRT WITH LOCK refused COBOL5506; OPEN OUTPUT PRT WITH NO REWIND compiles and answers 07. Which attributes are validated is implementor-defined (cite.py: OK §1985:XIII.4.5.4 GR6), and the keyed-store set is documented, so no output contradicts the rule.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#FixedAttributeConflict",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict",
+   "digest": "18ea06fdfb5deb122bdfc45e19737960419c91ebea2d980a29a7c4fee9e1567a"
+  }
+ ]
 }

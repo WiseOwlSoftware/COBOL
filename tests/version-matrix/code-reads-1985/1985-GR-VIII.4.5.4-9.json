@@ -80,5 +80,12 @@
   "evidence": "Probe r2opt.cob at --std 85 (runs/r2opt-001), dynamic-access OPTIONAL relative file absent, opened INPUT: OPEN 05; START (GR6 sibling) INVALID 23; format 2 READ INTO with INVALID KEY and NOT INVALID KEY and a USE procedure present: INVALID KEY runs with 23, NOT INVALID does not, the USE does not, INTO not moved (ZZZZ); the following READ NEXT with AT END gives 46 through the USE (logic error, not at end), a second random READ 23 again; after OPEN I-O (file created, 05) a random READ is 23 by GR15 not GR9. RelativeConnector.ReadRandom -> FileConnector.RandomReadAbsentOptionalGuard answers 23 with no edition consult. cites: OK  §1985:VIII.4.5.4 GR9  (4.5.4 General Rules)  the text is in GR9; OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.3b.2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+   "digest": "93362da53657b93793c69dce9c487406a49262db178952f7170f3224a9284f41"
+  }
+ ]
 }

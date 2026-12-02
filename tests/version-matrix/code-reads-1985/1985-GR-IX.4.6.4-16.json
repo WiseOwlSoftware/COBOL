@@ -59,5 +59,12 @@
   "evidence": "Probe probes-refute-c07/src/ri2.cob at --std 85 (runs/ri2-002, EXIT 0), dynamic access: after READ of AAA, REWRITE of the existing CCC record (prime differs from the last read) succeeds 00 and replaces CCC (D1 00, D3 CCCC03NEW3), since GR16b tests existence not the last read; a rewrite of BBB whose no-duplicates alternate is changed to CCC's value is invalid 22 and BBB is unchanged (D2 INVALID 22, D4 BBBB02V002); sequential access with prime changed and alternate colliding gives 21 (E1). E2 43 after a failed REWRITE follows IX.4.6.4's successful-READ rule, not this one. cite.py: 'OK  §1985:IX.4.6.4 GR16 ... is not equal to the value of the prime record key of any record existing in the file'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+   "digest": "93362da53657b93793c69dce9c487406a49262db178952f7170f3224a9284f41"
+  }
+ ]
 }

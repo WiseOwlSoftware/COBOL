@@ -81,5 +81,22 @@
   "evidence": "Probe r3_ik.cob at --std 85 (runs/r3_ik-001), each status planted as 99 first: START on an empty file 23; random READ, DELETE and REWRITE with key 0 each 23; REWRITE of absent RRN 5 23; START GREATER THAN past the last record 23; START EQUAL to an existing record and GREATER THAN 0 both take NOT INVALID KEY with 00; OPEN EXTEND of a 9-record file with SK PIC 9, then WRITE gives 24 with SK 9, and a re-read counts 9 records then 10, so the file is not affected. r2_global.cob (runs/r2_global-001): a containing program's USE GLOBAL procedure prints GUSE-RX 23, so the status is set before the procedure runs. cite.py: OK §1985:VIII.1.3.5 GR1 the text is in GR1; OK §1985:VIII.1.3.4 GRL2.3 the text is in GRL2.3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#DuplicateKey",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#DuplicateKey",
+   "digest": "3bc3df75f51ea5cdca2e7a2923bee02a9f2e9c40b399a6e775421e92ef2fc9fa"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+   "digest": "93362da53657b93793c69dce9c487406a49262db178952f7170f3224a9284f41"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#BoundaryViolation",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#BoundaryViolation",
+   "digest": "144b3e26f62507ab27bbe5b5430526e1703795347b9e4aa1b49b44a192924b6a"
+  }
+ ]
 }
