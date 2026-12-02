@@ -362,7 +362,7 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>The rule that bars a symbolic-character figurative constant from an ALPHABET or CLASS literal operand: SR11 of
     /// §2023:12.3.7.3, SR5 of §1985:VI.4.5.3.</summary>
-    private string SymbolicBarRule() => Edition.Edition.Cite("§1985:VI.4.5.3 SR5", "§2023:12.3.7.3 SR11");
+    private string SymbolicBarRule() => Edition.Edition.CiteByChain("§2023:12.3.7.3 SR11");
 
     /// <summary>⛔ THE ONE DECODING of a figurative constant written in a SPECIAL-NAMES literal slot (ISO §2023:12.3.7.4
     /// GR10; §2023:8.3.3.6.3 SR1 — "<i>A figurative constant may be used whenever 'literal' appears in a format</i>"): the

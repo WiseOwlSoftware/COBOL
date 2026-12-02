@@ -399,7 +399,7 @@ internal static class PictureComposition
             return Fail(DiagnosticCatalog.PictureComposition,
                 $"character-string-1 uses {fixedCurrency} currency symbols as FIXED insertion — only one currency "
                 + $"symbol may be used ({EditionInfo.Designated(Rule("SR24", "§1985:VI.5.9.5 GR6"))}). Two or more ADJACENT occurrences would be a floating "
-                + $"insertion string ({edition.Edition.Cite("§1985:VI.5.9.5 GR7", "§2023:13.18.40.5 GR6")}); "
+                + $"insertion string ({edition.Edition.CiteByChain("§2023:13.18.40.5 GR6")}); "
                 + "these are separated by other symbols");
         if (fixedSign > 1)
             return Fail(DiagnosticCatalog.PictureComposition,
@@ -515,7 +515,7 @@ internal static class PictureComposition
                 + $"decimal point position ({point}) — for floating insertion, at least one insertion symbol "
                 + $"shall be specified to the LEFT of the decimal point position ({EditionInfo.Designated(Rule("SR29", "§1985:VI.5.9.5 GR7"))}"
                 + (decimalPointIsComma ? $"; {Swap()} — the rules for the symbol period apply to the symbol comma" : "")
-                + $"). {edition.Edition.Cite("§1985:VI.5.9.5 GR7", "§2023:13.18.40.5 GR6")} "
+                + $"). {edition.Edition.CiteByChain("§2023:13.18.40.5 GR6")} "
                 + "defines the image only for a string that starts left of the point");
         }
 

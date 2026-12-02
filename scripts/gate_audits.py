@@ -76,6 +76,9 @@ AUDITS = (
     # kb/Work PB4996: every edition gate of the compiler (a construct catalogue window, a grammar version predicate) rests on
     # an edge the rule lineage proves: a start on a NEW or CHANGED rule, an end on a REMOVED or CHANGED one.
     ("EDITION GATES", ["scripts/spec/edition_gates.py", "--check"]),
+    # kb/Work PB6385: a 2023 rule's citation at COBOL-85 is the lineage's (RuleChains.g.cs, generated from the 1985 change
+    # records and held equal to them), and no call site writes by hand the 1985 rule the chain derives.
+    ("RULE CHAINS", ["scripts/spec/rule_chains.py", "--check"]),
     ("SPEC CORRECTIONS", ["scripts/spec/verify_publishable.py"]),
     # kb/Work PB4850: the 1985 transcription is publishable and agrees with its reconciliation ledger (LEDGER-1985.json).
     ("SPEC CORRECTIONS 1985", ["scripts/spec/verify_publishable.py", "--edition", "1985"]),
@@ -144,7 +147,7 @@ AUDIT_GROUPS = {
     "citations": ("CITATIONS", "DOC CITATIONS", "EVIDENCE SUPERSESSION", "WITNESS LOSS", "DOC AUDITS", "WORK REGISTER",
                   "FLEET PRACTICES", "CONFORMANCE SUITE"),
     "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
-                "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "POINTS RECORD 85"),
+                "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
     "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "LINE ENDINGS", "CONFLICT MARKERS",
              "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER",
              "NIST-85 CROSSWALK", "FIGURE VERDICTS 1985"),
