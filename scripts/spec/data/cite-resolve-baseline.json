@@ -4120,15 +4120,15 @@
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs",
-   "line": 1250,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs",
+   "line": 218,
    "citation": "§2023:13.18.57.4 GR7",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs",
-   "line": 1260,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs",
+   "line": 285,
    "citation": "§2023:13.18.35.3 SR6",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"

@@ -2758,17 +2758,19 @@ measured check (PB6168):
    vocabularies learned the keyword in the same change.
 2. **Done (PB6169):** every `_ => throw` arm the compiler proves dead was removed: each discard arm whose expression is a
    `throw` (single- and multi-line, 169 in the compiler and front end) was deleted, the tree built, and the arm went
-   back wherever the build then reported CS8509, CS8524, CS8655 or CS8846. Nine arms stayed out (`PlaceRenderer` 5,
-   `LocalNames`, `PositionRenderer`, `CallEmitter`'s `OmittedProbe` render, `SendingValueTemp.Model`), so a forgotten
+   back wherever the build then reported CS8509, CS8524, CS8655 or CS8846. Eight arms stayed out (`PlaceRenderer` 5,
+   `PositionRenderer`, `CallEmitter`'s `OmittedProbe` render, `SendingValueTemp.Model`), so a forgotten
    case there is now a compile error. The rest are over a partial function, an enum (whose unnamed values a switch
    cannot exclude) or a guarded arm, and a `default: throw` section of a switch statement, which C# never checks for
    exhaustiveness, stays. Closed in the same change, each measured by the build: in the compiler `ConfigurationSource`,
-   `FormalCarrier`, `KeyNameReading`, `MethodLocal`, `OmittedProbe`, `Position`, `StorageForm`, `PlaceCursor`,
+   `FormalCarrier`, `KeyNameReading`, `OmittedProbe`, `Position`, `StorageForm`, `PlaceCursor`,
    `ReportFieldSource`, `ReportEntryFamily`, `RepositoryOrigin`, `SymbolAttributes` and `CursorFollowingVisitor`; in the
    front end `CompileTimeArithmetic`, `CobolLexerBase` and `CobolParserCoreBase`; in the runtime the internal
    `MessageEndpoint`, `PointerImage.ImagedEntry`, `KeptHandleGiveBack`, `KeyedStore`, `TransportEvent`, `PeerFrame`,
    `ProtocolAction` and `ProtocolEvent`. Left open on purpose: `NameClassOf` (its case `NameClassOf<T>` is generic, and a
-   closed base must name the type parameter, CS9383), `RegionLocks` (the unit tests derive host seams from it, CS9382),
+   closed base must name the type parameter, CS9383), `MethodLocal` (a backend derives its own kind, `CSharpLocal` in
+   compiler.codegen, and a closed root in compiler.model would name it, an edge the layers forbid:
+   `ArchitectureEdgesDriftTests`, so `LocalNames` keeps its arm), `RegionLocks` (the unit tests derive host seams from it, CS9382),
    and every public runtime type (the runtime ABI: emitted programs derive from `CobolObject`, and the connectors and
    collations are its surface). The oracle was IDENTICAL over 24,062 cases. The ratchet below is
    `ThrowArmRatchetDriftTests`.

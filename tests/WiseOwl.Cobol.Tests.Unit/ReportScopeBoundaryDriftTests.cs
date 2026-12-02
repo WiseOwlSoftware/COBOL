@@ -48,13 +48,15 @@ public sealed class ReportScopeBoundaryDriftTests
     {
         var offenders = new List<string>();
         int found = 0;
+        var reportSection = TestRepo.ReportSectionSources()
+            .Select(f => Path.GetRelativePath(TestRepo.Root, f).Replace('\\', '/')).ToHashSet(StringComparer.Ordinal);
         foreach (var (file, text) in CompilerSources())
         {
             if (file.EndsWith("/Binding/ReportScope.cs", StringComparison.Ordinal)) continue;
             foreach (Match m in Mutation.Matches(text))
             {
                 found++;
-                if (!file.EndsWith("/Binding/ReportSectionBinder.cs", StringComparison.Ordinal)
+                if (!reportSection.Contains(file)
                     && !file.EndsWith("/Binding/NameTables/ReportNames.cs", StringComparison.Ordinal))
                     offenders.Add($"{file}: {m.Value}");
             }

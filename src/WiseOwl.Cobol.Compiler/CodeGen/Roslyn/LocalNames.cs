@@ -32,6 +32,9 @@ internal static class LocalNames
         StatementLocal s => Stem(s.Role) + s.Ordinal.ToString() + Suffix(s.Role),
         MethodDataLocal d => d.Root.ClrName,
         MethodRedefinesBackingLocal b => b.Class.BackingClrName,
+        // MethodLocal is open by design: a backend derives its own kind (CSharpLocal here), and a closed root in compiler.model
+        // would name that codegen subtype, a layer the model may not depend on (kb/Work PB6169; ArchitectureEdgesDriftTests).
+        _ => throw new System.InvalidOperationException($"LocalNames has no arm for {local.GetType().Name}"),
     };
 
     private static string Stem(StatementLocalRole role) => role switch

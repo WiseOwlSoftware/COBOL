@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// (a position over its own loop counter) derives its own kind, which carries what that backend needs and nothing the
 /// binder can produce.</para>
 /// </summary>
-public closed record MethodLocal;
+public abstract record MethodLocal;
 
 /// <summary>The construct that declares a <see cref="StatementLocal"/>: with the ordinal, the local's whole identity.</summary>
 public enum StatementLocalRole
