@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The MarkFileRecordImageLeaves pass: row 29 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The MarkFileRecordImageLeaves pass: row 29 of the per-unit resolve pipeline (FilesResolved to FileRecordImageLeavesMarked).
 /// </summary>
 internal sealed class MarkFileRecordImageLeavesPass : IBindPass
 {
@@ -17,7 +17,7 @@ internal sealed class MarkFileRecordImageLeavesPass : IBindPass
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.FileRecordImageLeavesMarked;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.ImageForcedItems);
