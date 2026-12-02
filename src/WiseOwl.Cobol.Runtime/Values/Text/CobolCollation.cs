@@ -97,9 +97,18 @@ public abstract class CobolCollation
     internal virtual CollationProbe ProbeOf(ReadOnlySpan<char> probe) => new ComparedProbe(this, probe.ToString());
 
     /// <summary>The probe of a sequence with no materialized keys: each comparison is <see cref="CompareByKeys"/>.</summary>
-    private sealed class ComparedProbe(CobolCollation sequence, string probe) : CollationProbe
+    private sealed class ComparedProbe : CollationProbe
     {
-        public override int Against(ReadOnlySpan<char> value) => sequence.CompareByKeys(value, probe);
+        private readonly CobolCollation _sequence;
+        private readonly string _probe;
+
+        public ComparedProbe(CobolCollation sequence, string probe)
+        {
+            _sequence = sequence;
+            _probe = probe;
+        }
+
+        public override int Against(ReadOnlySpan<char> value) => _sequence.CompareByKeys(value, _probe);
     }
 
     /// <summary>The materialized key of <paramref name="value"/> under this sequence (its operand rule applied), or

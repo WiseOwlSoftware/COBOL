@@ -40,7 +40,8 @@ internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollatio
 
     private bool Positional => _weights is not null;
 
-    /// <summary>The longest key decoded on the stack; a longer one is decoded into an array.</summary>
+    /// <summary>The most character positions one comparison decodes on the stack (both of <see cref="Compare"/>'s keys
+    /// together); more are decoded into an array.</summary>
     private const int StackChars = 512;
 
     /// <summary>The weight a declared positional sequence gives the space that pads the shorter operand; null under native
@@ -79,9 +80,9 @@ internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollatio
         if (_weights is { } weights) return ComparePositional(weights, left, right);
         WithinKey(left);
         WithinKey(right);
-        Span<char> l = left.Length <= StackChars ? stackalloc char[left.Length] : new char[left.Length];
-        Span<char> r = right.Length <= StackChars ? stackalloc char[right.Length] : new char[right.Length];
-        return collation!.CompareByKeys(Decode(left, l), Decode(right, r));
+        int both = left.Length + right.Length;
+        Span<char> chars = both <= StackChars ? stackalloc char[both] : new char[both];
+        return collation!.CompareByKeys(Decode(left, chars), Decode(right, chars[left.Length..]));
     }
 
     /// <inheritdoc/>
@@ -94,22 +95,34 @@ internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollatio
     public PreparedProbe? Prepare(ReadOnlySpan<byte> probe, bool prefix)
     {
         if (Positional) return null;
-        WithinKey(probe);
-        Span<char> chars = probe.Length <= StackChars ? stackalloc char[probe.Length] : new char[probe.Length];
-        return new LocaleProbe(this, collation!.ProbeOf(Decode(probe, chars)), prefix ? probe.Length : null);
+        return new LocaleProbe(this, collation!.ProbeOf(Decoded(probe)), prefix ? probe.Length : null);
     }
 
-    /// <summary>A probe under a locale-based sequence: a stored key, cut to <paramref name="prefixLength"/> positions for
-    /// a partial key (as <see cref="ComparePrefix"/> cuts it), decoded and compared with the probe's key.</summary>
-    private sealed class LocaleProbe(WeightedKeyOrder order, CollationProbe probe, int? prefixLength) : PreparedProbe
+    /// <summary>A probe under a locale-based sequence (<see cref="Against"/>).</summary>
+    private sealed class LocaleProbe : PreparedProbe
     {
-        public override int Against(ReadOnlySpan<byte> stored)
+        private readonly WeightedKeyOrder _order;
+        private readonly CollationProbe _probe;
+        private readonly int? _prefixLength;
+
+        public LocaleProbe(WeightedKeyOrder order, CollationProbe probe, int? prefixLength)
         {
-            if (prefixLength is { } length) stored = stored[..Math.Min(stored.Length, length)];
-            order.WithinKey(stored);
-            Span<char> chars = stored.Length <= StackChars ? stackalloc char[stored.Length] : new char[stored.Length];
-            return probe.Against(order.Decode(stored, chars));
+            _order = order;
+            _probe = probe;
+            _prefixLength = prefixLength;
         }
+
+        public override int Against(ReadOnlySpan<byte> stored) => _order.Against(stored, _probe, _prefixLength);
+    }
+
+    /// <summary>A stored key against a locale probe: cut to <paramref name="prefixLength"/> positions for a partial key
+    /// (as <see cref="ComparePrefix"/> cuts it), decoded, and compared with the probe's key.</summary>
+    private int Against(ReadOnlySpan<byte> stored, CollationProbe probe, int? prefixLength)
+    {
+        if (prefixLength is { } length) stored = stored[..Math.Min(stored.Length, length)];
+        WithinKey(stored);
+        Span<char> chars = stored.Length <= StackChars ? stackalloc char[stored.Length] : new char[stored.Length];
+        return probe.Against(Decode(stored, chars));
     }
 
     /// <summary>The key's prefix shape under its collating sequence's operand rule
@@ -117,18 +130,14 @@ internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollatio
     public TreeMarks MarksOf(ReadOnlySpan<byte> key)
     {
         if (Positional) return default;
-        WithinKey(key);
-        Span<char> chars = key.Length <= StackChars ? stackalloc char[key.Length] : new char[key.Length];
-        return TreeMarks.Of(collation!.PrefixShapeOf(Decode(key, chars)));
+        return TreeMarks.Of(collation!.PrefixShapeOf(Decoded(key)));
     }
 
     /// <inheritdoc/>
     public int[] BoundOf(ReadOnlySpan<byte> prefix, TreeMarks marks)
     {
         if (Positional) return [];
-        WithinKey(prefix);
-        Span<char> chars = prefix.Length <= StackChars ? stackalloc char[prefix.Length] : new char[prefix.Length];
-        return collation!.PrimaryBound(Decode(prefix, chars), marks.Margin(prefix.Length));
+        return collation!.PrimaryBound(Decoded(prefix), marks.Margin(prefix.Length));
     }
 
     /// <inheritdoc/>
@@ -140,12 +149,23 @@ internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollatio
         return collation!.ComparePrimary(Decode(stored, chars), bound);
     }
 
-    /// <summary>The channel bytes decoded into <paramref name="into"/> (as long as the key) through the one-byte decoding
-    /// (<see cref="CharsOf"/>): what <see cref="FileCharacterSet.FromChannel"/> makes of the whole key, with no string.</summary>
+    /// <summary>The channel bytes decoded into the start of <paramref name="into"/> through the one-byte decoding
+    /// (<see cref="CharsOf"/>): what <see cref="FileCharacterSet.FromChannel"/> makes of the whole key, with no string.
+    /// The per-comparison asks decode into a stack buffer.</summary>
     private ReadOnlySpan<char> Decode(ReadOnlySpan<byte> channel, Span<char> into)
     {
         var chars = _chars!;
         for (int i = 0; i < channel.Length; i++) into[i] = chars[channel[i]];
+        return into[..channel.Length];
+    }
+
+    /// <summary>The key decoded into an array of its own: the asks made once per search or per inserted key (a prepared
+    /// probe, a bound, a key's marks), never per comparison.</summary>
+    private char[] Decoded(ReadOnlySpan<byte> channel)
+    {
+        WithinKey(channel);
+        var into = new char[channel.Length];
+        Decode(channel, into);
         return into;
     }
 
