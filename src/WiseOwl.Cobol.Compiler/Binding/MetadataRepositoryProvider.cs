@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Oo;
@@ -735,7 +736,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     private OoMethodSymbol MethodOf(OoClassSymbol? owner, DecodedMethod dm, string what)
     {
         var r = dm.Record;
-        char accessor = r.Accessor switch { RepositoryAccessor.Get => 'G', RepositoryAccessor.Set => 'S', _ => '\0' };
+        char accessor = RepositoryVocabulary.AccessorMark(r.Accessor);
         var m = new OoMethodSymbol(r.Name, hasUsing: dm.Formals.Count > 0, hasReturning: dm.Returning is not null, OoSymbolOrigin.Imported)
         {
             ClrName = r.ClrName, Owner = owner!, IsFactory = r.IsFactory, HasOverride = r.Override, IsFinal = r.Final,
@@ -749,19 +750,22 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         Passes.StorageFormPass.ClassifyImportedMethod(m);
         foreach (var raised in r.Raising)
         {
-            switch (raised.Kind)
+            var kind = RepositoryVocabulary.FromPersisted(raised.Kind);
+            switch (kind)
             {
-                case RepositoryRaisingKind.ExceptionName:
+                case RaisingTargetKind.ExceptionName:
                     m.Raising.Add(new RaisingTarget(RaisingTargetKind.ExceptionName, raised.Identity, Factory: false));
                     break;
-                case RepositoryRaisingKind.ObjectClass:
+                case RaisingTargetKind.ObjectClass:
                     if (Table.Names.ImportClass(raised.Identity) is { } cls) m.Raising.Add(new RaisingTarget(RaisingTargetKind.ObjectClass, cls.Name, raised.Factory));
                     else Unanswered($"{what} RAISING", isInterface: false, raised.Identity);
                     break;
-                default:
+                case RaisingTargetKind.Interface:
                     if (Table.Names.ImportInterface(raised.Identity) is { } iface) m.Raising.Add(new RaisingTarget(RaisingTargetKind.Interface, iface.Name, Factory: false));
                     else Unanswered($"{what} RAISING", isInterface: true, raised.Identity);
                     break;
+                default:
+                    throw new UnreachableException($"RaisingTargetKind.{kind} has no import arm");
             }
         }
         return m;
