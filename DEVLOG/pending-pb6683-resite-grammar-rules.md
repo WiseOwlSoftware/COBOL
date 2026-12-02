@@ -1,0 +1,9 @@
+## PB6683: a grammar rule moved with its text unchanged is re-sited, not re-read
+
+The PB6614 re-site keeps a stored 1985 code read when the member it names moved with its text unchanged. It took only C#
+members. When branch 57f-1 (PB2410) moved every rule out of `CobolParserCore.g4`, 54 of the 61 reads it owes named grammar
+rules. Each was sent to a full reader-and-refuter re-read, about 3 weekly points. A grammar rule now has a text of its own:
+its tokens from its name to the `;` that ends it, without comments or white space (`code_location.grammar_rules`,
+`grammar_rule_digest`). `Tree.member_digest`, `Tree.equal_members` and `code_reads.pin_digest` take `.g4` files, so `resite`
+finds a moved rule and the landing check offers RE-SITE for it. What counts as a move is unchanged. New self-test case 32;
+with the grammar arm removed it is RED. DESIGN-spec-conformance-review §10.6.1 records the rule.
