@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-III.2-p204",
  "rule-digest": "1874ea5b36ed",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#FileOpenMode",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileOpenMode.cs#FileOpenMode",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-III.2-p204",
- "notes": "Derivation from the read lineage-reads-1985/g-04.json: CONFORMS on a definitional derivation of its own (docs/CONFORMANCE.md section 8, DRV-1985-GR-III.2-p204); the code location is where the compiler meets the rule's subject. The read: A term defined from 'output mode' (p205); candidates (status 48, INITIATE, write file connector) are wording-only. The code location was located after the read (locations-all.json): FileOpenMode.Output and FileOpenMode.Extend are the two modes an output file is opened in."
+ "notes": "Derivation from the read lineage-reads-1985/g-04.json: CONFORMS on a definitional derivation of its own (docs/CONFORMANCE.md section 8, DRV-1985-GR-III.2-p204); the code location is where the compiler meets the rule's subject. The read: A term defined from 'output mode' (p205); candidates (status 48, INITIATE, write file connector) are wording-only. The code location was located after the read (locations-all.json): FileOpenMode.Output and FileOpenMode.Extend are the two modes an output file is opened in. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#FileOpenMode (kb/Work PB6520: the member moved unchanged when FileSupport.cs and FileStatus.cs split along their jobs; the row cites it at its new site)"
 }
