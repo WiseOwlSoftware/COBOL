@@ -1,8 +1,5 @@
----
-note: PB6642
-date: 2026-12-02
-kind: finding
----
+# PB6642 addendum, 2026-12-02: recurrence on a fix-lane wave unit
+
 Recurrence on a plain fix-lane `wave` unit (not a campaign): the unit after the PB6561 campaign unit that planned 0 groups
 ran `plan_wave.py --from-budget --borrow-days 0` at be8b678b3a and planned wave 20262265 with 0 groups (0.00 of 6.64
 points). Every candidate waits on a same-member collision with a DECISION branch: 96 rows on
