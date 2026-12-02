@@ -1,4 +1,4 @@
-## A 2023 rule's citation at COBOL-85 is read from the rule lineage (kb/Work PB6385)
+## Entry 4270 — 2026-12-02 04:00 PST — A 2023 rule's citation at COBOL-85 is read from the rule lineage (kb/Work PB6385)
 
 **The mechanism.** A diagnostic cites the rule of the edition in force (kb/Work PB4950). Each site wrote its 1985 counterpart
 by hand beside its 2023 rule (`edition.CiteRule("§1985:VI.6.25.3 SR3", "§2023:14.9.43.3 SR4")`). `StringUnstringBinder.Sr`
@@ -46,3 +46,4 @@ and the audit keeps a derivable pair from coming back.
 **Tests.** Build 0 warnings / 0 errors; RepoDrift citation tests (TwoArmCiteRatchet, CiteRuleArgument,
 StandardDesignation, InlineEditionComparison) Passed 34/34; `test_chains.py` GREEN; `rule_chains.py --check` GREEN; the
 behavior-neutrality oracle `=== ARCH-ORACLE: IDENTICAL — 24064 cases (baseline be8b678b3a02, new 27b8fce829c2-dirty) ===`; the gate audits are quoted in the report.
+
