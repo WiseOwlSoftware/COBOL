@@ -741,8 +741,13 @@ Delete the four independent copies: `DataItem.ImageWidth` recursion (`:283`),
 An item's offset in its record is walked ONCE, by `RecordLayout`'s private `WalkEveryIndexOne` (a redefiner at its target,
 every other child after the `ExactPhysicalAdvance` of the children before it): `OffsetInRootWithEveryIndexOne(item)` asks it
 for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once, which is what the level-66
-RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`, kb/Work PB6667). No other source sums an
-item's earlier siblings into an offset (`RecordOffsetWalkDriftTests`).
+RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`, kb/Work PB6667), and
+`OffsetsInGroupWithEveryIndexOne(group)` for every item of a group measured from the group's own first byte, which is what
+the 1985 standard-data-format layout reads (`ItemLength.StandardLayout`, kb/Work PB6685). No other source sums an item's
+earlier siblings into an offset, nor advances a running offset by `OccupiedBytes` (`RecordOffsetWalkDriftTests`).
+Which of a group's subordinates occupy storage of their own is `DataItem.StorageChildren` (its `Children` without a REDEFINES
+entry, decided on the written clause, §2023:13.18.44.4 GR1): every walk over a group's storage reads it, `RecordLayout`'s group
+sum `OverStorageChildren` among them, and none re-filters `Children` by the clause (`StorageChildrenDriftTests`, kb/Work PB6659).
 
 ### 2.7 `PicInfo` / `PictureAnalyzer` / `NumProfile`
 
