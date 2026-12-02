@@ -351,23 +351,54 @@ internal static class RecordLayout
         while (root.Parent is { } parent) root = parent;
 
         long? found = null;
-        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
-        Walk(root, 0);
-        return found is { } at ? ItemSize(at) : null;
-
-        void Walk(DataItem node, long off)
+        WalkEveryIndexOne(root, (node, off) =>
         {
-            if (found is not null) return;
+            if (!ReferenceEquals(node, item)) return true;
+            found = off;
+            return false;
+        });
+        return found is { } at ? ItemSize(at) : null;
+    }
+
+    /// <summary>The offset in <paramref name="record"/> of EVERY item of its tree at the item's occurrence whose every subscript
+    /// is 1: <see cref="OffsetInRootWithEveryIndexOne"/>'s answer for each item, from one walk, for a caller that places many
+    /// items of one record (the RENAMES window tiler, <c>RenamesWindowTiler</c>; kb/Work PB6667). A level-66 alias rides
+    /// <see cref="DataItem.Renames66"/>, not the children, and has no entry. <paramref name="record"/> has no parent.</summary>
+    internal static IReadOnlyDictionary<DataItem, int> OffsetsInRootWithEveryIndexOne(DataItem record)
+    {
+        if (record.Parent is not null)
+            throw new InvalidOperationException($"'{record.CobolName ?? "FILLER"}' is subordinate to '{record.Parent.CobolName ?? "FILLER"}': "
+                + "the offsets of a record's items are measured from the record");
+        var offsets = new Dictionary<DataItem, int>(ReferenceEqualityComparer.Instance);
+        WalkEveryIndexOne(record, (node, off) =>
+        {
+            offsets[node] = ItemSize(off);
+            return true;
+        });
+        return offsets;
+    }
+
+    /// <summary>⛔ THE ONE OFFSET WALK of a record (kb/Work PB3256, PB6667): visits <paramref name="record"/> and every item
+    /// beneath it in declaration order with the offset of its every-subscript-1 occurrence, until <paramref name="visit"/>
+    /// answers false. A REDEFINING child starts where its target does (§2023:13.18.44.4 GR1); the running position advances by
+    /// each child's <see cref="ExactPhysicalAdvance"/>, so the offsets and <see cref="PhysicalWidth"/> agree by construction.</summary>
+    private static void WalkEveryIndexOne(DataItem record, Func<DataItem, long, bool> visit)
+    {
+        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
+        Walk(record, 0);
+
+        bool Walk(DataItem node, long off)
+        {
             offsets[node] = off;
-            if (ReferenceEquals(node, item)) { found = off; return; }
+            if (!visit(node, off)) return false;
             long running = off;
             foreach (var c in node.Children)
             {
                 long cOff = c.RedefinesTarget is { } t && offsets.TryGetValue(t, out long tOff) ? tOff : running;
-                Walk(c, cOff);
-                if (found is not null) return;
+                if (!Walk(c, cOff)) return false;
                 running = Plus(running, ExactPhysicalAdvance(c));
             }
+            return true;
         }
     }
 
