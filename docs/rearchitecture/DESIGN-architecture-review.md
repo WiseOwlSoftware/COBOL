@@ -2261,7 +2261,7 @@ with it), blocked by the 1985 re-read of its eight stored reads, is the wave rep
 
 **(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) (kb/Work PB2357) carved whole out of
 `DataBinder`'s `Reports` partial; the R2 review found it (kb/Work PB6669, with PB6670 and PB6671 folded in; PB6672, PB6673, PB6674;
-the R2 pin's census names it R0-0003, a third record's id of that number). **Designed 2026-12-02; not built.** Its notes are R2
+the R2 pin's census names it R0-0003, a third record's id of that number). **Designed 2026-12-02; step 1 built (wave 20262274 A).** Its notes are R2
 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender` does not own them.
 *Responsibilities, from the members* (at main 53149179a4: one file of 5,071 lines, one class of about 120 members and two private
 nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirteen things live in it:
@@ -2430,6 +2430,16 @@ PB6036, PB6118, PB6123, PB6678), so each step is cut from the main of its day an
    `ReportSectionDecompositionDriftTests`: every type of the namespace is in a file of its name; `ReportPageGeometry` is static and
    names no `EditionContext`; and a ratchet over the members `ReportSectionBinder` declares (read by reflection) that every later
    step lowers and none may raise (a count below its constant is red too, so the step that lowers it records the new count).
+   *As built (wave 20262274 A):* the context, the folder, the namespace, the helper (`TestRepo.ReportSectionSources` and
+   `ReportSectionText`) and the drift test as above, the ratchet at 123. `ReportPageGeometry` holds `RelativeFirstLineFloor`,
+   `NominalPlacement(s)`, `PresentWhenClausesOf`, `DifferentPresentWhen` and `EachDifferentPresentWhen`. The vertical-limit chain
+   (`MinimumLastLine`, `RelativeGroupLowerLimit`, `Cobol85FinalLineCounter`, which calls `MinimumLastLine`, and `GroupLimits`) stays
+   in the driver, unchanged: nine stored 1985 reads (1985-GR-XIII.3.8.4-2, 3.8.4-4, 3.10.6-1, 3.10.6-4, 3.10.7-2, 3.10.9-1, 3.10.9-2,
+   3.10.9-4, 3.10.10-2) name those members at pin d615406082, whose text main has since changed, so the move is no pure move and
+   `code_read_landing.py` owes each a re-read. The chain moves into `ReportPageGeometry` in the change that redoes those reads (the
+   1985 lane's), before step 7, which reads it. A move must also widen a member's access (a private member of the driver is
+   `internal` in a static part, `private protected` in the context), so a member's text digest leaves out its accessibility
+   (`code_location.member_digest`, DESIGN-spec-conformance-review.md 10.6.1); without that no step of this design could re-site.
 2. **PB6672** — `ReportGroupRules`, `ReportItemReferences` and `SymbolTable.ReportEntriesInTier`, and the
    `SumCounterOperand85` row of `QualifiedNameClasses` follows its member. Pinned by the decomposition test: outside the folder,
    the code (doc comments aside, which each step corrects with its members) that names `ReportSectionBinder` or a member of it is
