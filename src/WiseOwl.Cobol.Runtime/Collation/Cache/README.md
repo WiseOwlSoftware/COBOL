@@ -10,7 +10,10 @@ count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap,
   `CollationKeyCache.For(collator)` hands out that collator's cache (created on demand, held weakly);
   `CollationKeyCache.Shared` is the root collator's, and the static `CollationKeyCache.GetOrBuild(string)` is its
   convenience form. Instance API: `GetKey(text)`, `TryGet(text, out key)`, `Compare(a, b)` (through keys),
-  `Count`/`Hits`/`Misses`/`Evictions`, `Entries`, `Clear()`.
+  `Count`/`Hits`/`Misses`/`Evictions`, `Entries`, `Clear()`; and, inside the runtime, `GetKey(ReadOnlySpan<char>)`,
+  the same lookup by a span of characters (the dictionary's alternate lookup), so a consumer that decodes its operand into
+  a buffer (the keyed store's locale key order, kb/Work PB6552) finds a cached key with no string; a miss makes the one
+  string the entry keeps.
 - **A `ConcurrentDictionary<string, CacheEntry>`** keyed by the text (ordinal). A hit is one lookup plus interlocked
   updates of the entry's access stamp and hit counter; a miss builds the key (`Collator.GetKey`), inserts, and if the
   count exceeds `MaxEntries` triggers an eviction — by ONE thread at a time (compare-exchange guarded); no lookup
