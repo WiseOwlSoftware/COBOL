@@ -171,7 +171,7 @@ public sealed class RepositoryVocabularyDriftTests
         Assert.Matches(TranslationArm, "                case RepositoryRaisingKind.ObjectClass:");
         Assert.DoesNotMatch(TranslationArm, ".Where(m => m.Accessor is not RepositoryAccessor.None)");
         var copies = TrackedTree.Files(CompilerSources)
-            .SelectMany(f => File.ReadAllLines(TestRepo.At(f)).Select((line, i) => (f, line, i)))
+            .SelectMany(f => File.ReadAllLines(TestRepo.Within("src/WiseOwl.Cobol.Compiler/", f)).Select((line, i) => (f, line, i)))
             .Where(x => TranslationArm.IsMatch(x.line))
             .Select(x => $"{x.f}:{x.i + 1}: {x.line.Trim()}").ToList();
         Assert.True(copies.Count == 0,
