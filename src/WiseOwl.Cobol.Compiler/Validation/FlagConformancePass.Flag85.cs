@@ -5,6 +5,7 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;              // IntrinsicCatalog
 using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / PicInfo / Usage / OdoModel
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;   // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
 using WiseOwl.Cobol.Frontend.Common;               // LiteralClass
 using WiseOwl.Cobol.Editions;             // CobolKeywords
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore; QuotedLiteral
@@ -16,8 +17,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// The <c>&gt;&gt;FLAG-85</c> (§2002:7.2.11) and <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> (§2002:7.2.12) detectors — the
 /// same warning mechanism, the same <see cref="FlagState"/> fold and the same parse-tree walk as the FLAG-02 / FLAG-14
 /// detectors of <c>FlagConformancePass.cs</c> (kb/Work PB5600; <c>docs/rearchitecture/DESIGN-flag-directives.md</c>).
-/// One detector per GR4 sub-rule, each a PARSE-NODE test (or, where §2002:7.2.11.3 names a property of a data item, a
-/// RESOLVED-item test through the unit's own name scope — never a spelling match, kb/Work PB3288), each guarded by the
+/// One detector per GR4 sub-rule, each a PARSE-NODE test (or, where §2002:7.2.11.3 names a property of a data item, a test
+/// of the item the binder RESOLVED the operand to — never a spelling match, kb/Work PB3288, PB6388), each guarded by the
 /// option's fold at the construct's line so that a source with no FLAG-85 directive pays nothing.
 /// </summary>
 internal sealed partial class FlagConformancePass
@@ -97,10 +98,15 @@ internal sealed partial class FlagConformancePass
     {
         foreach (var part in Descendants<CobolParserCore.SubscriptPartContext>(dref))
             foreach (var item in part.subscriptList()?.subscriptItem() ?? [])
-                if (!IsIntegerLiteralText(item.GetText()) && _currentData?.Symbols.Constants.NamesConstant(item) != true)
+                if (!IsIntegerLiteralText(item.GetText()) && !IsConstantName(item))
                     return true;   // ALL, a data-name, an index-name, an expression
         return false;
     }
+
+    /// <summary>Whether a subscript is a constant-name written alone, as the subscript renderer identified it.</summary>
+    private bool IsConstantName(CobolParserCore.SubscriptItemContext item)
+        => item.functionArgument()?.arithmeticExpression() is { } expression
+           && ConditionBinder.SoleDataRef(expression) is { } name && _resolved.IsConstant(name);
 
     private static bool IsIntegerLiteralText(string text)
     {
@@ -149,12 +155,12 @@ internal sealed partial class FlagConformancePass
         if (ctx.divideRemainderPhrase() is not null && _flag.IsOnAt(line, FlagOption.Flag85Divide)
             && ctx.arithmeticGivingPhrase()?.receivingArithmeticOperand() is [{ } quotient, ..]
             && quotient.receivingIdentifier()?.dataReference() is { } quotientRef
-            && ResolveItem(quotientRef)?.OperandPic is { } quotientPic && !quotientPic.HoldsSign)
+            && _resolved.ItemOf(quotientRef)?.OperandPic is { } quotientPic && !quotientPic.HoldsSign)
         {
             var operands = new List<CobolParserCore.DataReferenceContext?> { ctx.sendingOperand()?.dataReference() };
             var phrase = ctx.divideIntoPhrase()?.arithmeticPhraseOperand() ?? ctx.divideByPhrase()?.arithmeticPhraseOperand() ?? [];
             operands.AddRange(phrase.Select(p => p.receivingIdentifier()?.dataReference()));
-            if (operands.Any(o => o is not null && ResolveItem(o)?.OperandPic is { } pic && pic.HoldsSign))
+            if (operands.Any(o => o is not null && _resolved.ItemOf(o)?.OperandPic is { } pic && pic.HoldsSign))
                 Flag(FlagOption.Flag85Divide, line, "the DIVIDE … REMAINDER with an unsigned quotient and a signed divisor or dividend");
         }
         FlagNativeArithmetic(ctx, line);
@@ -172,13 +178,13 @@ internal sealed partial class FlagConformancePass
         }
         if (ctx.sendingOperand() is not { } send) return;
         var receivers = ctx.moveReceivingPhrase()?.receivingIdentifier()
-            .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().Select(ResolveItem)
+            .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().Select(_resolved.ItemOf)
             .OfType<DataItem>().Select(i => i.OperandPic).OfType<PicInfo>().ToList() ?? [];
 
         // c: §2002:14.8.24.3 GR3 — "De-editing takes place only when the sending operand is a numeric-edited data item and the
         // receiving item is a numeric or a numeric-edited data item."
         if (_flag.IsOnAt(line, FlagOption.Flag85DeEditing)
-            && send.dataReference() is { } sendRef && ResolveItem(sendRef)?.OperandPic is { Category: PicCategory.NumericEdited }
+            && send.dataReference() is { } sendRef && _resolved.ItemOf(sendRef)?.OperandPic is { Category: PicCategory.NumericEdited }
             && receivers.Any(p => p.Category is PicCategory.Numeric or PicCategory.NumericEdited))
             Flag(FlagOption.Flag85DeEditing, line, "the de-editing MOVE");
 
@@ -194,7 +200,7 @@ internal sealed partial class FlagConformancePass
     {
         if (send.literal()?.nonNumericLiteral() is { } literal)
             return QuotedLiteral.In(literal) is { Class: LiteralClass.Alphanumeric } quoted ? quoted.Value.Length : 0;
-        if (send.dataReference() is { } dref && ResolveItem(dref) is { } item
+        if (send.dataReference() is { } dref && _resolved.ItemOf(dref) is { } item
             && (item.IsPlainGroup || item.OperandPic is { Category: PicCategory.Alphanumeric }))
             return item.ImageWidth;
         return 0;
@@ -206,11 +212,9 @@ internal sealed partial class FlagConformancePass
     public override object? VisitSetBooleanStatement(CobolParserCore.SetBooleanStatementContext ctx)
     {
         int line = ctx.Start.Line;
-        if (_flag.IsOnAt(line, FlagOption.Flag85Set) && _currentData is { } data
+        if (_flag.IsOnAt(line, FlagOption.Flag85Set)
             && ctx.setConditionPhrase().SelectMany(p => p.dataReference()).Any(dref =>
-                WrittenQualifiedName.Of(dref) is { } written
-                && data.Symbols.IdentifyConditionName(written, report: false) is [{ } condition]
-                && IsVariableLengthGroup(condition.Parent)))
+                _resolved.ConditionOf(dref) is { } condition && IsVariableLengthGroup(condition.Parent)))
             Flag(FlagOption.Flag85Set, line, "the condition-setting SET of a variable-length group item");
         return base.VisitChildren(ctx);
     }
@@ -238,7 +242,7 @@ internal sealed partial class FlagConformancePass
     {
         int line = ctx.Start.Line;
         if (_zeroLengthFlaggedInStatement || !_flag.IsOnAt(line, FlagOption.Flag85ZeroLength)) return;
-        if (ResolveItem(ctx) is { MinimumLengthIsZero: true })
+        if (_resolved.ItemOf(ctx) is { MinimumLengthIsZero: true })
         {
             _zeroLengthFlaggedInStatement = true;
             Flag(FlagOption.Flag85ZeroLength, line, "the statement that references a data item that could be zero-length");
@@ -271,9 +275,7 @@ internal sealed partial class FlagConformancePass
     /// <summary>Whether the unit — or the method — has standard arithmetic specified: its effective OPTIONS paragraph names
     /// ARITHMETIC IS STANDARD; absent or NATIVE is native arithmetic in effect (§2002:8.8.1.2), and the 2014 modes
     /// STANDARD-BINARY / STANDARD-DECIMAL use no native arithmetic (§2014:7.3.13.3 GR2).</summary>
-    private bool StandardArithmeticInEffect() =>
-        _currentData is { } data
-        && data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard;
+    private bool StandardArithmeticInEffect() => _procedure?.Options.Arithmetic == ArithmeticMode.Standard;
 
     private static bool IsNativeUsage(Usage usage) =>
         UsageFamilies.IsFixedWidthBinary(usage)
@@ -281,7 +283,7 @@ internal sealed partial class FlagConformancePass
             or Usage.Float or Usage.Double;   // COMP-1 / COMP-2: this implementation's float-short / float-long (§2023:13.16.3 comment)
 
     private bool UsesNativeArithmetic(CobolParserCore.DataReferenceContext dref) =>
-        ResolveItem(dref)?.OperandPic is { } pic && IsNativeUsage(pic.Usage);
+        _resolved.ItemOf(dref)?.OperandPic is { } pic && IsNativeUsage(pic.Usage);
 
     /// <summary>The data references an operation's own operands are — every reference under it, except the ones inside a
     /// conditional phrase (ON SIZE ERROR …), which are the statements nested there and are flagged on their own, and the
