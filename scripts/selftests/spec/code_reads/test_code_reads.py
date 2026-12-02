@@ -955,6 +955,26 @@ def case_32_a_grammar_rule_moved_with_its_text_is_resited(expect):
     expect("... and the landing offers the re-read for it", rc == 1 and "RE-READ" in text and "RE-SITE" not in text, text)
 
 
+def case_33_a_tree_parses_a_grammar_file_once(expect):
+    """kb/Work PB6683 review R1-1: a sweep of a grammar file's rules (`Tree.equal_members`, run by the landing's re-site
+    offer for every moving entry over every touched grammar file) parses the file ONCE, never once per rule: a structural
+    count of `grammar_source.parse` calls, the guard of a quadratic re-parse (one sweep of CobolParserCore.g4 took 1.9 s)."""
+    text = "".join(f"r{k} : A{k} B ;\n" for k in range(40)) + "dup : A ;\ndup : B ;\n"
+    tree = C.code_location.Tree(lambda path: text if path == "g.g4" else None, "the test tree")
+    parse, calls = C.code_location.grammar_source.parse, []
+    C.code_location.grammar_source.parse = lambda *a, **k: (calls.append(1), parse(*a, **k))[1]
+    try:
+        digest = tree.member_digest("g.g4", "r7")
+        found = [tree.equal_members("g.g4", tree.member_digest("g.g4", f"r{k}")) for k in range(40)]
+        rules = tree.grammar_rules("g.g4")
+    finally:
+        C.code_location.grammar_source.parse = parse
+    expect.equal("the file is parsed once for every digest and every sweep", len(calls), 1)
+    expect.equal("each rule's sweep finds the rule itself", found[7], ["g.g4#r7"])
+    expect.equal("the cached digest is the standalone one", digest, C.code_location.grammar_rule_digest(text, "r7"))
+    expect.equal("a rule declared twice has no text in the tree either", tree.member_digest("g.g4", "dup"), None)
+    expect.equal("the parse is the grammar's rules", len(rules), 42)
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

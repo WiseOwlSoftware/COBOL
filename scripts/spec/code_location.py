@@ -34,6 +34,7 @@ the base DECLARES and the head only mentions.
 from __future__ import annotations
 
 import argparse
+import collections
 import dataclasses
 import hashlib
 import json
@@ -789,10 +790,16 @@ def grammar_rule_digest(text: str, rule: str) -> str | None:
     """The SHA-256 of the tokens of the rule `rule` a grammar file's `text` declares (`grammar_source.rule_tokens`: comments
     and white space are no token, actions and predicates are), or None unless the file declares it exactly once (a rule declared
     twice has no one text) or the file does not parse as rules (`grammar_source.parse` refuses a rule with no `;`)."""
-    found = [r for r in grammar_declared(text) if r.name == rule]
-    if len(found) != 1:
-        return None
-    return hashlib.sha256(" ".join(grammar_source.rule_tokens(found[0])).encode("utf-8")).hexdigest()
+    return grammar_rule_digests(grammar_declared(text)).get(rule)
+
+
+def grammar_rule_digests(rules: list["grammar_source.Rule"]) -> dict[str, str | None]:
+    """Every rule name of a parsed grammar file (`grammar_declared`) mapped to its text's digest (`grammar_rule_digest`), None
+    for a name declared more than once. One parse serves every rule of the file: `Tree` keeps it per path, so a sweep over a
+    file's rules (`Tree.equal_members`) is linear in the file, not quadratic (kb/Work PB6683 review R1-1)."""
+    counts = collections.Counter(r.name for r in rules)
+    return {r.name: hashlib.sha256(" ".join(grammar_source.rule_tokens(r)).encode("utf-8")).hexdigest()
+            if counts[r.name] == 1 else None for r in rules}
 
 
 def grammar_declared(text: str) -> list["grammar_source.Rule"]:
@@ -812,6 +819,8 @@ class Tree:
         self._read, self.label = read, label
         self._texts: dict[str, str | None] = {}
         self._cs: dict[str, CSharpSymbols] = {}
+        self._g4: dict[str, list["grammar_source.Rule"]] = {}
+        self._g4_digests: dict[str, dict[str, str | None]] = {}
 
     def text(self, path: str) -> str | None:
         if path not in self._texts:
@@ -822,6 +831,18 @@ class Tree:
         if path not in self._cs:
             self._cs[path] = csharp_symbols(self.text(path) or "")
         return self._cs[path]
+
+    def grammar_rules(self, path: str) -> list["grammar_source.Rule"]:
+        """The rules the grammar file `path` declares (`grammar_declared`), parsed once per path."""
+        if path not in self._g4:
+            self._g4[path] = grammar_declared(self.text(path) or "")
+        return self._g4[path]
+
+    def rule_digests(self, path: str) -> dict[str, str | None]:
+        """Each rule `path` declares mapped to its text's digest (`grammar_rule_digests`), computed once per path."""
+        if path not in self._g4_digests:
+            self._g4_digests[path] = grammar_rule_digests(self.grammar_rules(path))
+        return self._g4_digests[path]
 
     def symbol_resolves(self, path: str, symbol: str) -> bool:
         """THE PREDICATE (`SymbolResolves`): is `symbol` in the CODE of `path`, which exists?"""
@@ -854,7 +875,7 @@ class Tree:
         if suffix not in (".cs", ".g4") or self.text(path) is None:
             return None
         if suffix == ".g4":
-            return grammar_rule_digest(self.text(path) or "", symbol)
+            return self.rule_digests(path).get(symbol)
         return self.symbols(path).member_digest(symbol)
 
     def equal_members(self, path: str, digest: str) -> list[str]:
@@ -863,9 +884,7 @@ class Tree:
         file each rule it declares once (kb/Work PB6683)."""
         suffix = pathlib.PurePosixPath(path).suffix.lower()
         if suffix == ".g4" and self.text(path) is not None:
-            text = self.text(path) or ""
-            names = sorted({r.name for r in grammar_declared(text)})
-            return [f"{path}#{name}" for name in names if grammar_rule_digest(text, name) == digest]
+            return [f"{path}#{name}" for name, d in sorted(self.rule_digests(path).items()) if d == digest]
         if suffix != ".cs" or self.text(path) is None:
             return []
         symbols, found = self.symbols(path), []
