@@ -3,6 +3,7 @@
 using System.Text;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation;
+using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
