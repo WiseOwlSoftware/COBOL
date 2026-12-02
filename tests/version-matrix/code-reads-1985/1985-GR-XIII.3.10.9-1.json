@@ -112,5 +112,12 @@
   "evidence": "Probes at --std 85 on shapes the reader did not try. refute-1985-04/c5/r5a.cob: PAGE LIMIT 16 HEADING 1 FIRST DETAIL 3 FOOTING 9 with LAST DETAIL omitted (GR2 d: integer-4 takes integer-5), a group-level 'TYPE PF LINE 10' sourcing LINE-COUNTER, 10 details over two pages: page 1 = HEAD, details on lines 3-9, 'PFT1 10' on line 10, form feed; page 2 = HEAD, three details, blank lines 6-9, 'PFT1 10' on line 10 at TERMINATE. The page footing is presented on integer-5 + 1 on every page. r5c.cob: long forms 'PAGE LIMITS ARE 16 LINES' and 'TYPE PAGE FOOTING LINE NUMBER IS 9' with FOOTING 9: refused COBOL2199 'LINE 9 ... above the upper limit 10'; r5d.cob the same with LINE NUMBER IS 10: accepted, identical report. r5b.cob: a page footing in an RD with no PAGE clause is refused (COBOL0899, plus COBOL2199 for its absolute LINE). cite.py: OK §1985:XIII.3.10.9 GR1 ('adding one to the value of integer-5 of the FOOTING phrase'); OK §1985:XIII.3.8.4 GR2 ('the value of integer-5 is given to integer-4'). Label-only: the diagnostics cite §2023 clauses at --std 85.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeFirstLineFloor",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor",
+   "digest": "33c7114795dfec3b16455a52f3da1b58a2c23e59f0f0285daf99d22d5ac40153"
+  }
+ ]
 }
