@@ -311,6 +311,8 @@ public sealed class Flag85DirectiveTests
     [InlineData("IF N = 1 DISPLAY \"X\" END-IF.")]
     [InlineData("DISPLAY FUNCTION LENGTH(B1).")]            // a function argument that is no arithmetic expression (§2023:15.3 kind s)
     [InlineData("DISPLAY FUNCTION ABS(N).")]
+    [InlineData("DISPLAY FUNCTION HIGHEST-ALGEBRAIC(B1).")]   // reads only the PICTURE: no operation on the value (§2002:15.33.3 RV1; kb/Work PB6647)
+    [InlineData("DISPLAY FUNCTION LOWEST-ALGEBRAIC(F1).")]
     [InlineData("IF B1 IS NUMERIC DISPLAY \"X\" END-IF.")]                  // a class condition compares nothing (review finding R1-1)
     [InlineData("DISPLAY TB1 OF R1 OF T1 (B1).")]            // a sole subscript operand selects an occurrence: no arithmetic
     [InlineData("ADD 1 TO TB1 OF R1 OF T1 (B1).")]
