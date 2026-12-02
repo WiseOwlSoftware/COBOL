@@ -96,5 +96,12 @@
   "evidence": "Read GR13 with Table 2 and VIII.1.3.4 37. Probe runs/r13_seqro-002 on the reader's read-only relative file (attrib R): SEQUENTIAL-access OPEN I-O 37, RANDOM-access OPEN I-O 37 (the reader had dynamic only), EXTEND 37, then INPUT 00 and READ 00 R001 (file unaffected, GR19). runs/r16_ro-001 on a read-only file of my own: OUTPUT 37, OPTIONAL EXTEND 37, OPTIONAL I-O 37, the USE procedure entered each time, the records read back M001/M002. Class c: OPEN RETRY ... refused COBOL5506 and OPEN INPUT ... WITH LOCK refused COBOL5506 at 85 (runs/r17_RETRYTIMES-001, r17_INPUTQRWIT-002). cite.py: OK  §1985:VIII.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13; OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.4c",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#PermitsWrite",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite",
+   "digest": "366968234b175201cec62bce105485a7ac2b8c80836300bbcc591fce6af5c1e9"
+  }
+ ]
 }

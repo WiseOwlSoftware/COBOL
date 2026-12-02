@@ -91,5 +91,17 @@
   "evidence": "Read 1985 VII.1.3.5 whole (00/04/05/07, 10, 30/34/35/37/38/39, 41-49): none names a LINAGE value violation (VII.3.7.4 GR2/GR3 only say 'The value must be greater than zero', no status) or a character with no byte image. grep of src for \"9[0-9]\" finds only FileStatusCode.LinageValueViolation '90' and CharacterWithoutByteImage '91' (MessageStore's 91-93 are communication statuses, not I-O). Probe refute-1985-232/r1_9x.cob at --std 85 (runs/r1_9x-001): LINAGE data-name PG set to 0 then WRITE AFTER ADVANCING PAGE -> USE ran, 90; FOOTING 9 > PG 5 then WRITE ADVANCING PAGE -> 90; relative REWRITE of 'X€Y' -> USE ran, 91, then READ gives 00 ABC (medium unchanged); indexed WRITE of a no-byte-image character -> 91, the next WRITE of the same key 00 (nothing stored). No 9x was produced for a condition the 1985 list names, and the reader's 48/42 after a refused OPEN stands. cite.py: 'OK  §1985:VII.1.3.5 GRL2.5  (1.3.5 I-O Status)  the text is in GRL2.5'; 'OK  §1985:VII.3.7.4 GR2  (║3.7.4 General Rules║)  the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#LinageValueViolation",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LinageValueViolation",
+   "digest": "7436235623a97243f3ae543ac4e135befef27c7ee9b51e6db4c20b6ebd8e81cf"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#CharacterWithoutByteImage",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#CharacterWithoutByteImage",
+   "digest": "3008e03f8c4157ecd564943bf4c83c8d0f2eb06ca8b00dbba987f83c7010c207"
+  }
+ ]
 }

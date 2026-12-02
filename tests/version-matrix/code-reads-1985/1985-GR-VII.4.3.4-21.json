@@ -68,5 +68,12 @@
   "evidence": "r21a.cob (OPTIONAL file assigned into a missing directory, so the creation cannot happen): EXT-OPEN=30 and IO-OPEN=30, not 05; the statements after the failed opens give WRITE 48, READ 47, CLOSE 42; OPEN OUTPUT is 30 and its WRITE 48. r21b.cob (read-only physical file with two records, attrib R kept in the run directory): OUT-OPEN=37 / OUT-WRITE=48 / EXT-OPEN=37, then OPEN INPUT reads R1=ROREC1, R2=ROREC2, so a failed OPEN OUTPUT did not empty the file ('After the successful creation'). Matches VII.1.3.5 3a (30) and 3d1 (37). cite.py: OK §1985:VII.4.3.4 GR21 (the text is in GR21); OK §1985:VII.1.3.5 (GRL2.3a); OK §1985:VII.1.3.5 (GRL2.3d.1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#OptionalFileNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+   "digest": "862bb0cc3486ab293dbf6b39d55e73c5c2f358d93e9487d8dc579ba9aec81938"
+  }
+ ]
 }

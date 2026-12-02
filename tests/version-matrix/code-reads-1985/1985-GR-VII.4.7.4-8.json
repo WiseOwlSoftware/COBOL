@@ -103,5 +103,12 @@
   "evidence": "r6/q1.cob at --std 85: VARYING 4 TO 12 DEPENDING ON RL over an ODO record: RL=3 with CNT=10 -> 44 and RL=12 with CNT=2 -> 00 (data-name-1 decides the size, GR10a over GR10c); WRITE FROM W with RL=13 -> 44 (record area holds W from the GR3 MOVE), RL=6 -> 00; OPEN EXTEND RL=2 -> 44, RL=4 -> 00; read back exactly the three successful records (12, 6, 4 bytes), then 10. Class c: r6/q2.cob DEPENDING ON item in the File Section refused COBOL2922 citing §1985:VII.3.8.3 SR4 (the 2023 text widens to local-storage; same refusal at 2023). cite.py: 'OK §1985:VII.3.8.4 GR10a', 'OK §1985:VII.3.8.3 SR4', 'OK §1985:VII.4.7.4 GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordSizeViolation",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordSizeViolation",
+   "digest": "8bdab2b4e904784f3dd6be4396ed02423cb3a0c70a062631c72e181d1b650095"
+  }
+ ]
 }

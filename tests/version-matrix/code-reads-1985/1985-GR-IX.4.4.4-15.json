@@ -90,5 +90,12 @@
   "evidence": "Read GR15 and Table 1. Probe r15d.cob (class b/c, SELECT OPTIONAL, ACCESS DYNAMIC, OPEN EXTEND, an access mode the reader did not try): refused COBOL2372 'the file's access mode is DYNAMIC; EXTEND requires sequential access', as §1985:IX.4.4.3 SR1 requires. Reader's p15 creation probes (random I-O 05, EXTEND 05, OUTPUT empties) stand; 05 is defined at 85 (IX.1.3.4 (1)d). cite.py: OK §1985:IX.4.4.4 GR15 'This creation takes place as if the following statements were executed'; OK §1985:IX.4.4.3 SR1 'must only be used for files in the sequential access mode'; OK §1985:IX.1.3.4 (GRL2.1d) 'the referenced optional file is not present at the time the OPEN statement is executed'. The COBOL2372 message cites §2023:14.9.27.3 SR2 at --std 85 (message text only).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#OptionalFileNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+   "digest": "862bb0cc3486ab293dbf6b39d55e73c5c2f358d93e9487d8dc579ba9aec81938"
+  }
+ ]
 }

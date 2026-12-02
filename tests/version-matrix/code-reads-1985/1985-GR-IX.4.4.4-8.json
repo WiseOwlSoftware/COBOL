@@ -63,5 +63,12 @@
   "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/a/op.cob at --std 85: an existing indexed file (alt key WITH DUPLICATES) opened I-O under an FD whose alt key has no DUPLICATES gives 39; OPEN EXTEND (sequential access) with the alt key at another offset gives 39; matching EXTEND 00; INPUT with the prime key at another offset 39; a RELATIVE FD over the indexed file 39; the USE procedure runs after each failed OPEN with the 39 already stored (GR19a/b). Later-edition OPEN phrases refused at 85 (E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/f/l7-l9: SHARING, WITH LOCK, RETRY). cite.py: 'OK  §1985:IX.4.4.4 GR8  (4.4.4 General Rules)  the text is in GR8'; 'OK  §1985:IX.4.4.4 GR19  (4.4.4 General Rules)  the text is in GR19'. The validated set is implementor-defined (GR8), and every attribute I varied was validated.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#FixedAttributeConflict",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict",
+   "digest": "18ea06fdfb5deb122bdfc45e19737960419c91ebea2d980a29a7c4fee9e1567a"
+  }
+ ]
 }

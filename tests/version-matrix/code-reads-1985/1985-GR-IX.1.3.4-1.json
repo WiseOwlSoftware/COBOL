@@ -75,5 +75,22 @@
   "evidence": "Probe refute-1985-088/src/p5.cob at --std 85 (run p5-001) covers what io1 did not. A prime-key sequential READ NEXT over records that share an alternate key gave 00 for each (PN1/PN2), not 02. A random READ by the prime key gave 00. A random READ KEY IS AK gave 02, and the READ NEXTs that followed gave 02 and then 00 at the last duplicate. START KEY GREATER gave 00. Sequential-access READ, REWRITE and DELETE on a second connector gave 00. OPEN EXTEND of an absent OPTIONAL indexed file gave 05, its WRITE gave 00, and the file was created (re-read 00 100). USE-COUNT stayed 0. One reading point that does not decide this row: a REWRITE that leaves an already duplicated alternate key value unchanged gave 00, not 02; both are successful-completion values, and the 02 item is a sub-item of its own. cite.py: OK §1985:IX.1.3.4 GR1 the text is in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#Success",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#Success",
+   "digest": "17bb072b625795f36eb21c3a76dbc00008c5e1e734489e3c5a728b06bc7e5ac9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#DuplicateAlternateKey",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#DuplicateAlternateKey",
+   "digest": "6d3def80f60500f1ef9811c4e780f319981774b0790759e288f333f6dc587090"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#OptionalFileNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+   "digest": "862bb0cc3486ab293dbf6b39d55e73c5c2f358d93e9487d8dc579ba9aec81938"
+  }
+ ]
 }

@@ -100,5 +100,22 @@
    "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing: DialectBehavior.FileSharingFacility; at 85 the host share mode is AllOther toward other run units, which bears on the unprobed cross-run-unit zero-byte route"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#Success",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#Success",
+   "digest": "17bb072b625795f36eb21c3a76dbc00008c5e1e734489e3c5a728b06bc7e5ac9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordLengthShortLong",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordLengthShortLong",
+   "digest": "b5c28ea0796c71b3767c0582538077644feb28cf504562562e9dfac508f80245"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#OptionalFileNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+   "digest": "862bb0cc3486ab293dbf6b39d55e73c5c2f358d93e9487d8dc579ba9aec81938"
+  }
+ ]
 }

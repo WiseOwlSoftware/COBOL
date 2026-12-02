@@ -75,5 +75,17 @@
   "evidence": "runs/r1a-001: absent OPTIONAL input, first READ -> 'OI-R1 AT END 10', second READ -> 46 with AT END not taken (item (5) e 3); RELATIVE KEY PIC 9 COMP-3, records 9 and 10: 'S1 00 R009 9' then 'S2 AT END 14' (the digit boundary in a packed key). runs/r3a-001: RELATIVE KEY PIC 9 COMP, START KEY > 5 -> 00 on record 12, READ -> 'Q2 AT END 14', next READ 46 to the USE (no AT END). runs/rc7-001: READ PREVIOUS (a 2002 form) refused at 85 (COBOL0900). cite.py: 'OK §1985:VIII.1.3.4 GRL2.2 (1.3.4 I-O Status) the text is in GRL2.2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#AtEnd",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd",
+   "digest": "2de7aa3d112e79730ffda4f4dab72b55bbd981d09cfb26fc63dda9a755beef34"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RelativeKeyOverflow",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RelativeKeyOverflow",
+   "digest": "e119973f7ec98188089bc40dcc188ae9c2922630eaf4d6d681c3ff498fdeddcb"
+  }
+ ]
 }

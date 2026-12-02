@@ -74,5 +74,12 @@
   "evidence": "q2a.cob (runs/q2a-002): a RECORD VARYING OPTIONAL FD over a fixed 2x10-byte file: OPEN EXTEND 39 with the USE procedure run; WRITE after the failed OPEN 48; CLOSE after it 42; OPEN INPUT of the present optional file 39; the file then reads back unchanged under the fixed FD (ABCDEFGHIJ, KLMNOPQRST, then 10), so the unsuccessful EXTEND left it unaffected. The validated set is implementor-defined (amended GR8 text) and documented in docs/conformance/7/DOC-A.1-129.md; the 1985 fixed-attribute list (organization, code set, record sizes, record type, physical record size, padding character, record delimiter, keys) leaves every unvalidated one inside that latitude. Citation: OK §1985:VII.4.3.4 GR8 (the text is in GR8).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#FixedAttributeConflict",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict",
+   "digest": "18ea06fdfb5deb122bdfc45e19737960419c91ebea2d980a29a7c4fee9e1567a"
+  }
+ ]
 }

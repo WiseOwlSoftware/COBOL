@@ -79,5 +79,12 @@
   "evidence": "Probe q2misc-001: never-opened files, READ AT END/NOT AT END and READ INVALID KEY/NOT INVALID KEY: no phrase runs, status 47, the USE procedure runs; after CLOSE WITH LOCK and a refused OPEN (38) READ answers 47. READ lock phrases (later editions) refused at 85 (q3l3..q3l5, COBOL0900), accepted at 2023. cite: OK §1985:IX.4.5.4 GR1 [must be open in the input or I-O mode at the time this statement is executed].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#ReadNotOpenForInput",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#ReadNotOpenForInput",
+   "digest": "43b4958738f26f54ecb2cb84b88c86fcd586a7cd9129ba92eddbd236551704d3"
+  }
+ ]
 }

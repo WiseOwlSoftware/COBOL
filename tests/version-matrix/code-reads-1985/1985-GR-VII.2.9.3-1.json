@@ -73,5 +73,12 @@
   "evidence": "refute-1985-022 at --std 85: class c, the 1974 forms 1985 dropped are refused: R5NO-001 RESERVE NO ALTERNATE AREAS (COBOL5506 at NO), R5ALT-001 RESERVE 2 ALTERNATE AREAS (COBOL5506 at AREAS); class b: R5NEG-001 RESERVE -1 (COBOL1970), R5DEC-001 RESERVE 1.5 (COBOL5506); r5sd-001 RESERVE on a sort file refused COBOL1900 citing §1985:XI.2.3.3 SR2; R5ONE-001 RESERVE 1 with no AREA word compiles and passes ABCDEFGH. Class e: a report file (1985 Report Writer file control entry carries RESERVE) r5rd3-001 RESERVE 3 AREAS runs and its generated code holds CobolFile.RegisterReserve(\"R5RD::REPF\", 3) (SequentialIoEmitter.cs#EmitAreaRegistrations reaches the report arm). The area count itself is not observable to the program. cite.py: OK  §1985:VII.2.9.3 GR1  (║2.9.3 General Rules║)  the text is in GR1; OK  §1985:XI.2.3.3 SR2  (2.3.3 Syntax Rules)  the text is in SR2",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#InputOutputAreaBuffer",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/IoAreaSizing.cs#InputOutputAreaBuffer",
+   "digest": "615999cc2ad1d227a66de9142bb4849bdf65dfbceec6bec360459ca500cb206e"
+  }
+ ]
 }

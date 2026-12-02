@@ -79,5 +79,17 @@
   "evidence": "q1a.cob (runs/q1a-001): OPEN I-O 00; a second OPEN I-O 41; READ 00, REWRITE 00, REWRITE again without READ 43, REWRITE of a changed record (alnum + S9(4) COMP) 00, WRITE in I-O mode 48 (Table 2: WRITE not permitted in I-O), READ to end 10 via USE; read back INPUT shows the rewritten record in place (2XYZ -0193). q1b.cob: OPEN I-O FA WITH NO REWIND refused (COBOL1803; the 1985 format admits NO REWIND only on INPUT/OUTPUT; its message cites §2023, a wording point). q1c.cob: a file whose only WRITE ADVANCING is never executed, written plainly, then OPEN I-O: 37, READ 47. That is the implementor's print-file classification (SequentialConnector.IsRecordSequentialPrintFile), documented in docs/conformance/7/DOC-A.1-146.md (c') with an 85 case pb5815_print_file_not_read_back_85; under §1985:VII.4.7.4 GR16 every sequential WRITE gets implicit AFTER ADVANCING 1 LINE so the standard draws no print-file line itself, but GR17 makes 'supports' a property of the file the implementor's medium decides, and 37 is the status §1985:VII.1.3.5 assigns. Not decisive against the verdict. Citations: OK §1985:VII.4.3.4 GR17 (the text is in GR17); OK §1985:VII.4.3.4 GR4 (the text is in GR4); OK §1985:VII.4.7.4 GR16 (the text is in GR16).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#PermitsWrite",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite",
+   "digest": "366968234b175201cec62bce105485a7ac2b8c80836300bbcc591fce6af5c1e9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#Probe",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#Probe",
+   "digest": "b8e490e0cf481158f574d1d44d19b52cd57007eac676a119fffb1926f06bd885"
+  }
+ ]
 }

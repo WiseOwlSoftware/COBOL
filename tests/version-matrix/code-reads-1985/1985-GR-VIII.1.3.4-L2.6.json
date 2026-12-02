@@ -59,5 +59,17 @@
   "evidence": "grep of the runtime for 9x literals: FileStatus.cs LinageValueViolation '90' (SequentialConnector only) and CharacterWithoutByteImage '91' (KeyedConnector.RecordRulesFailure for relative/indexed); MessageStore 91-93 are communication status, not file I-O. '91' (record character with no byte image) duplicates none of the 1985 relative values 00-49 (30 is 'no further information'). Documented in docs/conformance/7/DOC-A.1-110.md (exists). Probe rel9s.cob at --std 85 (runs/rel9s-001), the SEQUENTIAL access mode the reader did not try: 'USE RL 91 / W1 91 RK=00 / W2 00 RK=01 / W3 00 RK=02' (the failed WRITE consumes no record number); I-O READ then REWRITE with '€' -> 'USE RL 91 / RW 91', the next REWRITE -> 'USE RL 43 / RW2 43' (the last I-O statement was the failed REWRITE, not a successful READ: §1985:VIII.1.3.4 status 43 text), then 'R2 00 RK=02 BBBB' and 'R3 00 RK=01 AAAA' (nothing reached the medium). cite.py: 'OK  §1985:VIII.1.3.4 GRL2.6  (1.3.4 I-O Status)  the text is in GRL2.6'; 'OK  §1985:VIII.1.3.4 GRL2.5  (1.3.4 I-O Status)  the text is in GRL2.5'. The one reading: whether a character with no byte image is admissible 1985 source is implementor latitude (the computer's character set); the 9x rule itself holds.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#CharacterWithoutByteImage",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#CharacterWithoutByteImage",
+   "digest": "3008e03f8c4157ecd564943bf4c83c8d0f2eb06ca8b00dbba987f83c7010c207"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#LinageValueViolation",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LinageValueViolation",
+   "digest": "7436235623a97243f3ae543ac4e135befef27c7ee9b51e6db4c20b6ebd8e81cf"
+  }
+ ]
 }
