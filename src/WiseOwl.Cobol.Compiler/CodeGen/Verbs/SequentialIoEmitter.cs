@@ -1327,7 +1327,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (ctx.Data.DialectLevel < 2023) return null;
         if (file.Records.Count != 1) return null;
         var record = file.Records[0];
-        if (OdoModel.TableUnder(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
+        if (DataItem.OdoTableBeneath(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
             || places.Of(depItem) is not { } dep)
             return null;
         int max = table.Occurs ?? spec.Max;

@@ -245,7 +245,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
   * **d MOVE-TO-SAME-NAME** — same-DDE by **exact `ReferenceEquals`** of the data items the binder identified for the
     two operands (`ResolvedOperands.ItemOf`: the description entry — subscript/ref-mod-agnostic), then (1) alphanumeric-edited
     `{ Category: PicCategory.Alphanumeric, EditMask: not null }` (there is **no** `PicCategory.AlphanumericEdited`
-    member) or (2) `OdoModel.TableUnder(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
+    member) or (2) `DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
     Both MOVE forms; a literal/function sender is skipped. Scope-exact because the binder resolved each operand in the
     name scope its statement stands in (kb/Work PB6388).
   * **e RANGE-EXCEPTION-FOR-INDEX** — `VisitSetToStatement` (a Format-1-shaped SET: an arithmetic sender and no ADDRESS phrase) +

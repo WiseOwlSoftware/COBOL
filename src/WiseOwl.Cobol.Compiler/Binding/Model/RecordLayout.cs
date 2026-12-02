@@ -346,18 +346,32 @@ internal static class RecordLayout
     /// (<see cref="StorageExtent.OfEveryOccurrence"/>), each the walk's answer plus the occurrence strides.</summary>
     internal static int? OffsetInRootWithEveryIndexOne(DataItem item)
     {
-        if (item.Renames is { From: { } renamed }) return OffsetInRootWithEveryIndexOne(renamed);
-        DataItem root = item;
-        while (root.Parent is { } parent) root = parent;
-
+        var placed = PlacedSubject(item);
         long? found = null;
-        WalkEveryIndexOne(root, (node, off) =>
+        WalkEveryIndexOne(RecordOf(placed), (node, off) =>
         {
-            if (!ReferenceEquals(node, item)) return true;
+            if (!ReferenceEquals(node, placed)) return true;
             found = off;
             return false;
         });
         return found is { } at ? ItemSize(at) : null;
+    }
+
+    /// <summary>The item whose place <see cref="OffsetInRootWithEveryIndexOne"/> answers for <paramref name="item"/>: the item
+    /// itself, or for a level-66 alias data-name-2, whose storage the alias begins at (§2023:13.18.45.4 GR1, GR2). Asked by the one-item
+    /// answer and by <see cref="RecordOffsets"/>, so the two cannot place an alias two ways.</summary>
+    internal static DataItem PlacedSubject(DataItem item)
+    {
+        while (item.Renames is { From: { } renamed }) item = renamed;
+        return item;
+    }
+
+    /// <summary>The record <paramref name="item"/> lies in: the item at the top of its parent chain, the origin every offset of
+    /// <see cref="WalkEveryIndexOne"/> is measured from.</summary>
+    internal static DataItem RecordOf(DataItem item)
+    {
+        while (item.Parent is { } parent) item = parent;
+        return item;
     }
 
     /// <summary>The offset in <paramref name="record"/> of EVERY item of its tree at the item's occurrence whose every subscript

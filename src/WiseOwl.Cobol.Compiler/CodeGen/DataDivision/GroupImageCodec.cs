@@ -314,7 +314,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// count and the element's own component count, whose components the layout lists at the maximum
     /// (<see cref="VarPartKind.OdoTable"/>, flattened in place). <c>default</c> for a group without one.</summary>
     private OdoTail RecordOdo(DataItem group) =>
-        OdoModel.TableUnder(group) is not { } t ? default
+        DataItem.OdoTableBeneath(group) is not { } t ? default
         : !DataItem.HasVariableLengthSubordinate(t)
             ? OdoModel.FixedImageTail(OdoModel.ImageHolder(group, t), t)
         : new OdoTail(VarFixedWidth(t), RecordLayout.Occurrences(t), VarComponentCount(t));
