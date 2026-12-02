@@ -534,7 +534,7 @@ internal sealed class BinderDriver
         if (common && parent is null)
             edition.Error(DiagnosticCatalog.CommonProgramNotContained,
                 $"program '{name}': COMMON may be specified only in a CONTAINED program ("
-                + edition.Edition.CiteRule("§1985:X.3.1.3 SR3", "§2023:11.10.3 SR4") + ")");
+                + edition.Edition.CiteRuleByChain("§2023:11.10.3 SR4") + ")");
 
         // §2023:8.6.6 (:8821) "Functions and methods are always recursive" / §2023:9.4 (:12529) "a user defined
         // function always possesses the recursive attribute and may call itself" — implicit, never the

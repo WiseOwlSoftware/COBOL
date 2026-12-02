@@ -513,6 +513,9 @@ jobs:
       - name: Edition gates — every construct catalogue window and grammar version predicate rests on a lineage edge (edition_gates.py --check)
         if: ${{ !cancelled() && matrix.group == 'lineage' }}
         run: python3 scripts/spec/edition_gates.py --check
+      - name: Rule chains — the 1985 citation of a 2023 rule is the lineage's, generated into RuleChains.g.cs, and no site writes it by hand (rule_chains.py --check)
+        if: ${{ !cancelled() && matrix.group == 'lineage' }}
+        run: python3 scripts/spec/rule_chains.py --check
       - name: Spec corrections — every flag, Addendum entry, printed form and page agree (verify_publishable.py)
         if: ${{ !cancelled() && matrix.group == 'tree' }}
         run: python3 scripts/spec/verify_publishable.py
