@@ -434,6 +434,8 @@ WiseOwl.Cobol.Runtime.IO.FileRegistry.RewriteShared(string! name, string! image,
 WiseOwl.Cobol.Runtime.IO.FileRegistry.Rollback() -> string?
 WiseOwl.Cobol.Runtime.IO.FileRegistry.SelectedRecordIsNational(string! name, string! internalImage) -> bool
 WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
+WiseOwl.Cobol.Runtime.IO.HostFaultClassifier
+WiseOwl.Cobol.Runtime.IO.IoAreaSizing
 WiseOwl.Cobol.Runtime.IO.KeySegment
 WiseOwl.Cobol.Runtime.IO.KeySegment.Deconstruct(out int Offset, out int Length, out WiseOwl.Cobol.Runtime.CobolContiguousLayout? Layout) -> void
 WiseOwl.Cobol.Runtime.IO.KeySegment.Equals(WiseOwl.Cobol.Runtime.IO.KeySegment other) -> bool
@@ -1639,5 +1641,3 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
-WiseOwl.Cobol.Runtime.IO.HostFaultClassifier
-WiseOwl.Cobol.Runtime.IO.IoAreaSizing
