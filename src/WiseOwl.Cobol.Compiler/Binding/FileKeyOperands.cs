@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The OPERANDS of a file control entry: one <see cref="FileKeyOperand"/> per operand each <see cref="FileKeyRole"/>
-/// contributes, which <see cref="FileControlKeyRules.Screen"/> asks its rows of.</summary>
+/// contributes, which <see cref="FileControlKeyScreen.Screen"/> asks its rows of.</summary>
 internal static class FileKeyOperands
 {
     /// <summary>One operand per data-name-2 of a SOURCE phrase (kb/Work PB1099 Q1), in the order specified; the
