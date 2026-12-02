@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;              // FlagState / Pic
 using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundDeclarative (a unit's or method's USE declaratives)
 using WiseOwl.Cobol.Compiler.Binding.Model;        // Usage / PicCategory / PicInfo
 using WiseOwl.Cobol.Compiler.Binding.Passes;       // GroupBindContext
-using WiseOwl.Cobol.Compiler.Oo;          // OoSymbolOrigin (a method symbol's origin)
 using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral (the one literal decoder)
 using WiseOwl.Cobol.Editions;             // IDiagnosticSink / EditionDiagnostic / EditionSeverity
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
@@ -31,50 +30,34 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// every parse node has <c>ctx.Start.Line</c> — anchored to the same final-text lines as the
 /// <see cref="FlagEvent"/>s (<see cref="FlagDirectiveProcessor"/> collects on the FINAL text). It reuses the
 /// generated ANTLR base visitor (the same traversal mechanism the <see cref="VersionConformancePass"/> parse arm uses).
-/// Syntactic options decide from the parse node directly; options needing a resolved fact look it up by name in the
-/// models reachable from <see cref="GroupBindContext"/>. Design SSOT: <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
+/// Syntactic options decide from the parse node directly; options needing a resolved fact read what the procedure binder
+/// resolved the node to (<see cref="ResolvedOperands"/>, kb/Work PB6388), never a name. Design SSOT:
+/// <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
 /// </summary>
 internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // the cursor follows the walk (kb/Work PB82)
 {
     private readonly FlagState _flag;
     private readonly IDiagnosticSink _sink;
-    // ⛔ THE PASS KNOWS NO NAME SET (kb/Work PB3288). Every detector that needs a model fact — the FILE a WRITE
-    // targets (m WRITE-END-OF-PAGE: LINAGE), the REPORT a TERMINATE names (FLAG-02 f: VARYING), the data item and the
-    // condition-name a FLAG-14 e/f test references (I-O-STATUS-04/07: a FILE STATUS item, a level-88 on one) —
-    // resolves its operand in the CURRENT unit's name scope (§2023:8.4.2.2, §2023:8.4.6.2.1) through the same resolvers d and e
-    // use, then reads the ROLE off the resolved object: the FileModel's Linage, the ReportModel's HasVarying, a
-    // DataItem that IS (reference identity) some visible file's FileStatusItem. A name shared by an unrelated item
-    // of another program, or of another group of the same program, is therefore no reference to the role.
+    // ⛔ THE PASS RESOLVES NOTHING (kb/Work PB6388; before it, PB3288: it knows no name set either). Every detector that
+    // needs a model fact — the FILE a WRITE targets (m WRITE-END-OF-PAGE: LINAGE), the REPORT a TERMINATE names (FLAG-02 f:
+    // VARYING), the data item and the condition-name a FLAG-14 e/f test references (I-O-STATUS-04/07: a FILE STATUS item,
+    // a level-88 on one), the operands of d MOVE-TO-SAME-NAME and the receivers of e RANGE-EXCEPTION-FOR-INDEX — reads
+    // what the PROCEDURE BINDER resolved that operand node to, in the name scope it stands in (§2023:8.4.2.2,
+    // §2023:8.4.6.2.1, a method's own names first §2023:11.7.4 GR5): DataBindState.ResolvedOperands, keyed by parse node.
+    // It then reads the ROLE off the resolved object: the FileModel's Linage, the ReportModel's HasVarying, a DataItem
+    // that IS (reference identity) some visible file's FileStatusItem. The pass used to rebuild the binder's unit, method,
+    // OPTIONS and declarative scopes and resolve every operand a second time, and each scope rule it missed was a landed
+    // defect of its own (PB1952, PB3288, PB4119, PB5932); a scope rule the binder learns is now this pass's the day it lands.
+    private readonly ResolvedOperands _resolved;
+    // The procedure state of the source element whose text the walk is in (the binder's record of it: its files, its
+    // configuration, the OPTIONS paragraph in effect for its body and its own USE declaratives), entered as the walk enters
+    // the element's subtree and restored on exit, so a contained program or a method reads its own. Null only outside every
+    // source element the binder bound.
+    private ProcedureElement? _procedure;
     // The compile-time directive states the state-coupled options read: the >>REF-MOD-ZERO-LENGTH tri-state (i) and
     // the >>TURN EC-checking model (i needs EC-BOUND-REF-MOD; e needs EC-RANGE-INDEX).
     private readonly OnOffDirectiveState _refModZl;
     private readonly TurnState _turn;
-    // Per-unit name resolution for the NAME-RESOLVING detectors (d MOVE-TO-SAME-NAME, e RANGE-EXCEPTION-FOR-INDEX):
-    // the map from each program unit (outermost AND contained) to its bound model, keyed by the unit's IDENTIFICATION
-    // DIVISION node — the one node a nested program shares with the synthetic programUnit context its binder is
-    // built over (BinderDriver.Reparent adopts the children) — and the CURRENT unit's data + resolver, set by
-    // VisitUnit as the walk enters each unit's subtree so an operand resolves in ITS OWN COBOL name scope (duplicate
-    // data-names across programs must not cross-resolve; an index-name is likewise unit-scoped).
-    // A METHOD body selects its class half's data + resolver with the method's own name scope active (kb/Work PB1952;
-    // it used to resolve nothing there, so d and e never fired in a method). Null only outside every source element.
-    private readonly IReadOnlyDictionary<CobolParserCore.IdentificationDivisionContext, BoundUnit> _unitByIdentification;
-    private readonly IReadOnlyDictionary<CobolParserCore.MethodDefinitionContext, MethodNameScope> _methodScopes;
-    private DataBinder? _currentData;
-    private ReferenceResolver? _currentRefs;
-    // Every file question (which file a WRITE's record-name or FILE file-name names, whether an item is some file's FILE
-    // STATUS item) is the current element's SymbolTable's: a FACTORY or OBJECT half declares files too, so a walk of
-    // program units alone would see none of a method's (kb/Work PB5932).
-
-    /// <summary>Where a METHOD's operands resolve: the OBJECT or FACTORY forest that holds the method, its resolver,
-    /// and the method's own §2023:11.7.4 GR5 name scope, which shadows that forest's names while the method's body is
-    /// walked; and the method's own USE declaratives, which govern its own statements as a program's govern the program's.</summary>
-    private sealed record MethodNameScope(DataBinder Data, ReferenceResolver Refs, OoMethodDataScope Scope, OptionsModel? Options,
-        IReadOnlyList<BoundDeclarative> Declaratives);
-    // The current unit's or method's USE-declarative open modes (FLAG-14 d I-O-DECLARATIVE), read from the bound model:
-    // whether it has ANY open-mode declarative (USE … ON INPUT/OUTPUT/I-O/EXTEND — the INVALID-KEY rule) and whether it
-    // has an INPUT / I-O one (the AT-END rule). Reset per program unit and per method (a contained one does not inherit).
-    private bool _hasAnyModeDecl;
-    private bool _hasReadModeDecl;
     // FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b): the SOURCE ELEMENTS of the compilation group (§2023:3.164 — a source
     // unit excluding any contained source units: a program, a function, a contained program, a class, an interface and
     // a method definition each), in source order, each recording whether its own text calls a function or invokes a
@@ -104,22 +87,14 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     // superset) so no legal symbol is spuriously rejected; the picture was already validated during binding.
     private readonly EditionContext _discard = new(2023);
 
-    /// <summary>The group's element binders (<see cref="BindSession.Binders"/>): each unit's data and resolver.</summary>
-    private readonly ElementBinders _binders;
-
     private FlagConformancePass(FlagState flag, IDiagnosticSink sink,
-        OnOffDirectiveState refModZl, TurnState turn,
-        IReadOnlyDictionary<CobolParserCore.IdentificationDivisionContext, BoundUnit> unitByIdentification,
-        IReadOnlyDictionary<CobolParserCore.MethodDefinitionContext, MethodNameScope> methodScopes,
-        IReadOnlySet<object> activationSites, ElementBinders binders) : base(sink)
+        OnOffDirectiveState refModZl, TurnState turn, ResolvedOperands resolved, IReadOnlySet<object> activationSites) : base(sink)
     {
-        _binders = binders;
-        _methodScopes = methodScopes;
         _flag = flag;
         _sink = sink;
         _refModZl = refModZl;
         _turn = turn;
-        _unitByIdentification = unitByIdentification;
+        _resolved = resolved;
         _activationSites = activationSites;
     }
 
@@ -130,41 +105,16 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     {
         if (!flag.Any) return;
 
-        // Map each program unit (outermost AND contained) to its bound model so VisitUnit can select the current
-        // unit's data + resolver for the name-resolving detectors (every one that reads a model fact); the methods are
-        // mapped below.
-        var unitByIdentification = new Dictionary<CobolParserCore.IdentificationDivisionContext, BoundUnit>();
-        foreach (var unit in group.Units)
-            if (group.Session.Sources.Of(unit).identificationDivision() is { } identification) unitByIdentification[identification] = unit;
-
-        // ⛔ AND EVERY METHOD (kb/Work PB1952): §2023:7.3.14.4 GR4 d) and e) are asked of every source element, and a
-        // method's operands resolve in the forest of the OBJECT or FACTORY that holds it, through the method's own
-        // name scope (§2023:11.7.4 GR5 — a method-local name shadows object data). Each bound method is mapped to that
-        // binder, its resolver and its scope, the same overlay the statement binder activates (ActiveMethodScope).
-        // A method's own declaratives are its half's bound program's: Methods[i] binds the half's roster[i] (OoDriver).
-        var methodScopes = new Dictionary<CobolParserCore.MethodDefinitionContext, MethodNameScope>();
-        foreach (var cls in group.Classes)
-            foreach (var ((data, refs), roster, bound) in new[]
-                     {
-                         (group.Session.Binders.ObjectOf(cls), cls.Symbol.Methods, cls.Bound),
-                         (group.Session.Binders.FactoryOf(cls), cls.Symbol.FactoryMethods, cls.FactoryBound),
-                     })
-            {
-                var declaratives = new Dictionary<OoMethodSymbol, IReadOnlyList<BoundDeclarative>>(ReferenceEqualityComparer.Instance);
-                foreach (var (m, b) in roster.Zip(bound.Methods ?? [])) declaratives[m] = b.Declaratives;
-                foreach (var m in data.Oo.BoundMethods)
-                    if (m.Origin is OoSymbolOrigin.Source)
-                        methodScopes[group.Session.Sources.Of(m)] = new MethodNameScope(data, refs, m.DataScope, m.MethodOptions,
-                            declaratives.GetValueOrDefault(m, []));
-            }
-
-        // The binder's record of the function activations and property references that look like data references
-        // (DataBindState.ActivationSites) — every forest of the group, class and program alike.
+        // The binder's records, read whole after the last appender (ProcedureBound) — every forest of the group, program,
+        // class half and interface alike: what each operand node resolved to and each source element's procedure state
+        // (DataBindState.ResolvedOperands), and the function activations and property references that look like data
+        // references (DataBindState.ActivationSites).
+        var binders = group.AllBindersAndInterfaces().ToList();
+        var resolved = ResolvedOperands.Union(binders.Select(binder => binder.State.ResolvedOperands));
         var activationSites = new HashSet<object>(ReferenceEqualityComparer.Instance);
-        foreach (var binder in group.AllBindersAndInterfaces()) activationSites.UnionWith(binder.State.ActivationSites);
+        foreach (var binder in binders) activationSites.UnionWith(binder.State.ActivationSites);
 
-        var pass = new FlagConformancePass(flag, sink,
-            group.Session.RefModZeroLength, group.Session.Turn, unitByIdentification, methodScopes, activationSites, group.Session.Binders);
+        var pass = new FlagConformancePass(flag, sink, group.Session.RefModZeroLength, group.Session.Turn, resolved, activationSites);
         pass.VisitPositioned(group.Tree);
         pass.FlagEcProgramDirectives();   // b EC-PROGRAM-EXCEPTIONS — cross-ref >>TURN lines with the source elements that call/invoke
     }
@@ -205,66 +155,45 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     }
 
     // ── The source-element walk (§2023:3.164). Every definition that is a source unit opens an element; a program unit
-    //    (outermost, contained, or a function) also selects its name-resolution scope. ──
+    //    (outermost, contained, or a function) and a method also enter the procedure state the binder recorded for it,
+    //    keyed by the node it recorded it for (a unit's IDENTIFICATION DIVISION — the one node a contained program shares
+    //    with the synthetic unit context its binder is built over — and a method's definition). ──
 
-    public override object? VisitProgramUnit(CobolParserCore.ProgramUnitContext ctx) => VisitUnit(ctx, ctx.identificationDivision());
+    public override object? VisitProgramUnit(CobolParserCore.ProgramUnitContext ctx) => VisitElement(ctx, ctx.identificationDivision());
 
-    public override object? VisitNestedProgram(CobolParserCore.NestedProgramContext ctx) => VisitUnit(ctx, ctx.identificationDivision());
+    public override object? VisitNestedProgram(CobolParserCore.NestedProgramContext ctx) => VisitElement(ctx, ctx.identificationDivision());
 
-    public override object? VisitClassDefinition(CobolParserCore.ClassDefinitionContext ctx) => VisitElement(ctx);
+    public override object? VisitClassDefinition(CobolParserCore.ClassDefinitionContext ctx) => VisitElement(ctx, null);
 
-    public override object? VisitInterfaceDefinition(CobolParserCore.InterfaceDefinitionContext ctx) => VisitElement(ctx);
+    public override object? VisitInterfaceDefinition(CobolParserCore.InterfaceDefinitionContext ctx) => VisitElement(ctx, null);
 
-    /// <summary>A method is a source element whose operands resolve in its own name scope over its class half's
-    /// forest (kb/Work PB1952): the scope is activated on that binder for the walk of the method — the overlay the
-    /// statement binder activates while it binds the same statements — and restored on exit.</summary>
-    public override object? VisitMethodDefinition(CobolParserCore.MethodDefinitionContext ctx)
-    {
-        if (!_methodScopes.TryGetValue(ctx, out var method)) return VisitElement(ctx);
-        var saved = (_currentData, _currentRefs, _hasAnyModeDecl, _hasReadModeDecl);
-        (_currentData, _currentRefs) = (method.Data, method.Refs);
-        SelectModeDeclaratives(method.Declaratives);
-        using var scope = method.Data.Procedure.ActiveMethodScope.Enter(method.Scope);
-        // The method's own OPTIONS paragraph governs ITS body (§2023:11.9.4 GR1): FLAG-NATIVE-ARITHMETIC reads the arithmetic mode it names.
-        using var options = method.Options is { } own ? method.Data.Procedure.Options.Push(own) : (Scoped<OptionsModel>.RestoreScope?)null;
-        try { return VisitElement(ctx); }
-        finally { (_currentData, _currentRefs, _hasAnyModeDecl, _hasReadModeDecl) = saved; }
-    }
+    /// <summary>A method is a source element of its own (kb/Work PB1952): its statements are read with ITS procedure state —
+    /// its own OPTIONS paragraph (§2023:11.9.4 GR1) and its own USE declaratives over its class half's files.</summary>
+    public override object? VisitMethodDefinition(CobolParserCore.MethodDefinitionContext ctx) => VisitElement(ctx, ctx);
 
-    /// <summary>Open the source element <paramref name="ctx"/> for the walk of its subtree and close it on exit.</summary>
-    private object? VisitElement(ParserRuleContext ctx)
+    /// <summary>Open the source element <paramref name="ctx"/> for the walk of its subtree and close it on exit, entering the
+    /// procedure state the binder recorded for <paramref name="recordedAt"/> (an element it recorded none for keeps the
+    /// enclosing one).</summary>
+    private object? VisitElement(ParserRuleContext ctx, ParserRuleContext? recordedAt)
     {
         var element = new SourceElement(ctx.Start.Line, ctx.Stop?.Line ?? ctx.Start.Line);
         _elements.Add(element);
-        var enclosing = _currentElement;
+        var (enclosing, enclosingProcedure) = (_currentElement, _procedure);
         _currentElement = element;
+        if (recordedAt is not null && _resolved.ElementOf(recordedAt) is { } procedure) _procedure = procedure;
         try { return base.VisitChildren(ctx); }
-        finally { _currentElement = enclosing; }
+        finally { (_currentElement, _procedure) = (enclosing, enclosingProcedure); }
     }
 
-    /// <summary>Select the current program unit's data + resolver for the walk of its subtree (the name-resolving
-    /// detectors resolve operands in THIS unit's COBOL name scope), with save/restore so a nested program
-    /// restores its container's scope on exit.</summary>
-    private object? VisitUnit(ParserRuleContext ctx, CobolParserCore.IdentificationDivisionContext? identification)
-    {
-        var saved = (_currentData, _currentRefs, _hasAnyModeDecl, _hasReadModeDecl);
-        if (identification is not null && _unitByIdentification.TryGetValue(identification, out var unit))
-        {
-            (_currentData, _currentRefs) = _binders.Of(unit);
-            SelectModeDeclaratives(unit.Bound?.Declaratives ?? []);
-        }
-        try { return VisitElement(ctx); }
-        finally { (_currentData, _currentRefs, _hasAnyModeDecl, _hasReadModeDecl) = saved; }
-    }
+    /// <summary>GR4 d's two questions of the current element's own USE declaratives, asked of its Format-1 ones
+    /// (<see cref="BoundDeclarative.ModeIndex"/> is the <see cref="FileOpenMode"/> ordinal; null for a file-name-targeted or
+    /// Format-3/4 declarative, which GR4 d does not consider): whether ANY is an open-mode declarative (USE … ON
+    /// INPUT/OUTPUT/I-O/EXTEND — the INVALID-KEY rule), and whether an INPUT or I-O one is (the AT-END rule). A contained
+    /// program and a method have their own; neither inherits its container's.</summary>
+    private bool HasModeDeclarative => _procedure?.Declaratives.Any(d => d.ModeIndex is not null) == true;
 
-    /// <summary>Select the open-mode USE declaratives of the program unit or method whose statements are walked next: its
-    /// Format-1 ones (<see cref="BoundDeclarative.ModeIndex"/> is the <see cref="FileOpenMode"/> ordinal; null for a
-    /// file-name-targeted or Format-3/4 declarative, which GR4 d does not consider).</summary>
-    private void SelectModeDeclaratives(IReadOnlyList<BoundDeclarative> declaratives)
-    {
-        _hasAnyModeDecl = declaratives.Any(d => d.ModeIndex is not null);
-        _hasReadModeDecl = declaratives.Any(d => d.ModeIndex == (int)FileOpenMode.Input || d.ModeIndex == (int)FileOpenMode.IO);
-    }
+    private bool HasReadModeDeclarative => _procedure?.Declaratives.Any(
+        d => d.ModeIndex == (int)FileOpenMode.Input || d.ModeIndex == (int)FileOpenMode.IO) == true;
 
     // ── FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b) — record that the current source element calls a function
     //    (a FUNCTION activation, a keyword-omitted function-identifier §2023:8.4.3.2.3 SR2) or invokes a method (INVOKE,
@@ -340,12 +269,12 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         // sequential) is AT-END-capable: flag it lacking AT END when an INPUT/I-O declarative is present. Otherwise
         // it is a random (keyed) read → INVALID-KEY-capable: flag it lacking INVALID KEY when any open-mode
         // declarative is present. A file that does not resolve stays unflagged (no organization ⇒ neither branch fires).
-        var file = FileByName(ctx.fileName());
+        var file = _resolved.FileOf(ctx.fileName());
         FlagReadZeroLength(file, ctx.Start.Line);   // FLAG-85 k ZERO-LENGTH
         bool sequential = ctx.readDirection() is not null || file?.AccessMode == FileAccessMode.Sequential;
         if (sequential)
         {
-            if (!ConditionalPhrases.HasFamily(ctx.conditionalPhrases(), ConditionalPhraseFamily.AtEnd) && _hasReadModeDecl)
+            if (!ConditionalPhrases.HasFamily(ctx.conditionalPhrases(), ConditionalPhraseFamily.AtEnd) && HasReadModeDeclarative)
                 FlagIoDeclarative(ctx.Start.Line, "a READ without an AT END phrase");
         }
         else
@@ -478,12 +407,12 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     // ── FLAG-14 m WRITE-END-OF-PAGE (§2023:7.3.15.4 GR4m) — a WRITE that ALLOWS an END-OF-PAGE phrase (its file has a
     //    LINAGE clause, §2023:14.9.51) but does not specify it. "The END-OF-PAGE phrase" is the positive AT END-OF-PAGE
     //    phrase: §2023:14.9.51.3 SR19 names it and the NOT END-OF-PAGE phrase separately, so a WRITE written with only the
-    //    NOT phrase does not specify it. The "allows EOP" fact is the LINAGE of the file the WRITE resolves to in the
-    //    current unit's name scope (the record-name, qualified or not, or the FILE file-name — FileByRecordOrName,
-    //    kb/Work PB3288); anchored at the WRITE. ──
+    //    NOT phrase does not specify it. The "allows EOP" fact is the LINAGE of the file the WRITE's operand names (the
+    //    FILE file-name, or the file whose logical record the record-name, qualified or not, names — TargetFile); anchored
+    //    at the WRITE. ──
     public override object? VisitWriteStatement(CobolParserCore.WriteStatementContext ctx)
     {
-        var file = FileByRecordOrName(ctx.recordName(), ctx.fileName());
+        var file = TargetFile(ctx.fileName(), ctx.recordName());
         if (file?.Linage is not null
             && ConditionalPhrases.Find(ctx.conditionalPhrases(), new(ConditionalPhraseFamily.EndOfPage, Negated: false)) is null)
             Flag(FlagOption.Flag14WriteEndOfPage, ctx.Start.Line,
@@ -499,21 +428,21 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitRewriteStatement(CobolParserCore.RewriteStatementContext ctx)
     {
         IoDeclarativeInvalidKey(InvalidKeyVerb.Rewrite, ConditionalPhrases.HasFamily(ctx.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey),
-            FileByRecordOrName(ctx.recordName(), ctx.fileName()), ctx.Start.Line);
+            TargetFile(ctx.fileName(), ctx.recordName()), ctx.Start.Line);
         return base.VisitChildren(ctx);
     }
 
     public override object? VisitDeleteStatement(CobolParserCore.DeleteStatementContext ctx)
     {
         IoDeclarativeInvalidKey(InvalidKeyVerb.Delete, ConditionalPhrases.HasFamily(ctx.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey),
-            FileByName(ctx.fileName()), ctx.Start.Line);
+            _resolved.FileOf(ctx.fileName()), ctx.Start.Line);
         return base.VisitChildren(ctx);
     }
 
     public override object? VisitStartStatement(CobolParserCore.StartStatementContext ctx)
     {
         IoDeclarativeInvalidKey(InvalidKeyVerb.Start, ConditionalPhrases.HasFamily(ctx.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey),
-            FileByName(ctx.fileName()), ctx.Start.Line);
+            _resolved.FileOf(ctx.fileName()), ctx.Start.Line);
         return base.VisitChildren(ctx);
     }
 
@@ -522,7 +451,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// phrase") but lacks it, when the unit has ANY open-mode USE declarative.</summary>
     private void IoDeclarativeInvalidKey(InvalidKeyVerb verb, bool phrasePresent, FileModel? file, int line)
     {
-        if (!phrasePresent && _hasAnyModeDecl && IoPhraseAdmission.AdmitsInvalidKey(verb, file))
+        if (!phrasePresent && HasModeDeclarative && IoPhraseAdmission.AdmitsInvalidKey(verb, file))
             FlagIoDeclarative(line, "an I-O statement without an INVALID KEY phrase");
     }
 
@@ -530,31 +459,21 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         => Flag(FlagOption.Flag14IoDeclarative, line,
             $"{what} while an INPUT/OUTPUT/I-O/EXTEND USE declarative is in effect (it now executes on the exception)");
 
-    /// <summary>The <see cref="FileModel"/> the written <paramref name="name"/> identifies in the current unit's scope (its own
-    /// files, then its containers' GLOBAL ones, nearest first: the table's file-name rule), or null. A probe: the binder
-    /// identified and reported the same reference where it bound its statement.</summary>
-    private FileModel? FileByName(CobolParserCore.FileNameContext? name)
-        => name is null ? null : _currentData?.Symbols.IdentifyFile(name, report: false);
-
-    /// <summary>The <see cref="FileModel"/> a WRITE/REWRITE targets: the explicit <c>FILE file-name</c> when written,
-    /// else the file whose record descriptions include the record the <paramref name="record"/> reference RESOLVES to
-    /// (qualified or not: <c>REC IN F</c> names the same record as <c>REC</c> when it is unique). Both arms ask the
-    /// current element's <see cref="SymbolTable"/> (<see cref="FileNames.FileWhoseRecordIs"/> is the binder's own
-    /// record-name-1 question), so the two forms of one WRITE find one file, in a program and in a method alike.</summary>
-    private FileModel? FileByRecordOrName(CobolParserCore.RecordNameContext? record, CobolParserCore.FileNameContext? file)
-    {
-        if (file is not null) return FileByName(file);
-        if (record?.dataReference() is not { } dref || ResolveItem(dref) is not { } item) return null;
-        return _currentData?.Symbols.Files.FileWhoseRecordIs(item);
-    }
+    /// <summary>The <see cref="FileModel"/> a WRITE/REWRITE targets, as the binder resolved its operand: the file the explicit
+    /// <c>FILE file-name</c> names when it is written, else the file of which the record-name reference names a logical record
+    /// (qualified or not: <c>REC IN F</c> names the same record as <c>REC</c> when it is unique;
+    /// <c>StatementValidation.ResolveRecordName</c>), so the two forms of one WRITE find one file, in a program and in a
+    /// method alike. Null when the binder resolved no file.</summary>
+    private FileModel? TargetFile(CobolParserCore.FileNameContext? file, CobolParserCore.RecordNameContext? record)
+        => _resolved.FileOf(file is not null ? file : record?.dataReference());
 
     // ── FLAG-02 f TERMINATE-WITH-VARYING (§2023:7.3.14.4 GR4f) — a TERMINATE of a report whose description contains a
     //    VARYING clause (§2023:13.18.64). Flagged once per TERMINATE when any named report carries a VARYING; each named
-    //    report is the one of the current unit's scope (its own, or a container's GLOBAL one: Reports.Visible). ──
+    //    report is the one the binder resolved the report-name to (its own, or a container's GLOBAL one). ──
     public override object? VisitTerminateStatement(CobolParserCore.TerminateStatementContext ctx)
     {
         foreach (var report in ctx.reportName())
-            if (_currentData?.Symbols.IdentifyReport(report, report: false) is { HasVarying: true })
+            if (_resolved.ReportOf(report) is { HasVarying: true })
             {
                 Flag(FlagOption.Flag02TerminateWithVarying, ctx.Start.Line,
                     "the TERMINATE of a report whose description contains a VARYING clause");
@@ -568,14 +487,14 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     //    differing subscripts / ref-mod of one item still count — §2023:14.9.39 "same data description entry"), when that
     //    DDE is (1) of category alphanumeric-edited — the category of the OPERANDS, so a reference-modified operand
     //    (alphanumeric, §2023:8.4.3.3.4 GR6a) does not meet it — or (2) has a subordinate OCCURS…DEPENDING whose DEPENDING
-    //    item is subordinate to it. Resolved in the CURRENT unit's scope (VisitUnit). ──
+    //    item is subordinate to it. Each operand is the data item the binder resolved it to. ──
     public override object? VisitMoveStatement(CobolParserCore.MoveStatementContext ctx)
     {
         FlagMove85(ctx);   // FLAG-85 b CORRESPONDING, c DE-EDITING, f MOVE
         var (send, recvs) = MoveOperands(ctx);
-        if (send is not null && ResolveItem(send) is { } sendItem)
+        if (send is not null && _resolved.ItemOf(send) is { } sendItem)
             foreach (var recv in recvs)
-                if (ResolveItem(recv) is { } recvItem && ReferenceEquals(sendItem, recvItem)
+                if (_resolved.ItemOf(recv) is { } recvItem && ReferenceEquals(sendItem, recvItem)
                     && MoveToSameNameFlaggable(sendItem, operandsRefModified: ReferenceResolver.ReadWritten(send).IsReferenceModified || ReferenceResolver.ReadWritten(recv).IsReferenceModified))
                 {
                     Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,
@@ -602,16 +521,6 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         IReadOnlyList<CobolParserCore.DataReferenceContext> recvs = ctx.moveReceivingPhrase()?.receivingIdentifier()
             .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToList() ?? [];
         return (send, recvs);
-    }
-
-    /// <summary>Resolve a MOVE operand's <c>dataReference</c> to its <see cref="DataItem"/> in the current unit's
-    /// scope — the DESCRIPTION ENTRY the operand names (subscripts / ref-mod ignored; those select an occurrence /
-    /// span of the same DDE). Null for a special register, a name-less reference, or outside a resolvable unit.</summary>
-    private DataItem? ResolveItem(CobolParserCore.DataReferenceContext dref)
-    {
-        // The ONE silent declaration lookup (kb/Work PB4119): probing, so an ambiguous name is COBOL1639's at its own
-        // statement and not reported a second time here.
-        return _currentRefs?.ProbeDeclaration(dref);
     }
 
     /// <summary>Whether a same-DDE MOVE operand triggers GR4 d: (1) the OPERANDS are category alphanumeric-edited (the
@@ -665,19 +574,16 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         CobolParserCore.SetToReceiverContext[] receivers) =>
         receivers.Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToArray();
 
-    /// <summary>Flag the SET once (GR4 e) when a receiving operand is an index-name of the current unit AND
-    /// EC-RANGE-INDEX checking is enabled at the statement line — the same <see cref="TurnState"/> read i uses for
-    /// EC-BOUND-REF-MOD; the fold honours the exception hierarchy, so an enabling <c>&gt;&gt;TURN EC-RANGE</c> /
-    /// <c>EC-ALL</c> also counts. A method resolves through its own scope (VisitMethodDefinition, kb/Work PB1952).</summary>
+    /// <summary>Flag the SET once (GR4 e) when a receiving operand is an index-name AND EC-RANGE-INDEX checking is enabled
+    /// at the statement line — the same <see cref="TurnState"/> read i uses for EC-BOUND-REF-MOD; the fold honours the
+    /// exception hierarchy, so an enabling <c>&gt;&gt;TURN EC-RANGE</c> / <c>EC-ALL</c> also counts.</summary>
     private void FlagIndexSet(IReadOnlyList<CobolParserCore.DataReferenceContext> receivers, int line)
     {
-        if (_currentData is null) return;
         foreach (var recv in receivers)
         {
-            // An index-name VISIBLE where the statement stands: the method's own (§2023:11.7.4 GR5) or the unit's, through
-            // the one scope-aware lookup the binder resolves the same SET with (kb/Work PB1952).
-            if (recv.Register() != SpecialRegister.None || WrittenQualifiedName.Of(recv) is not { } written
-                || _currentData.Symbols.IdentifyIndexName(written, report: false) is not { Count: > 0 }) continue;
+            // An index-name VISIBLE where the statement stands — the method's own (§2023:11.7.4 GR5) or the unit's — as the
+            // binder resolved the same receiver (NameResolution.ResolveIndexName).
+            if (!_resolved.IsIndexName(recv)) continue;
             if (_turn.Enabled("EC-RANGE-INDEX", null, line))
                 Flag(FlagOption.Flag02RangeExceptionForIndex, line,
                     "the SET of an index-name while EC-RANGE-INDEX checking is enabled");
@@ -716,8 +622,8 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// classifier's answer from a rare false-negative into a systematic one (ISO §2023:13.18.40.3 SR13).</summary>
     private bool IsNumericEditedPicture(string picture, bool blankWhenZero)
         => PictureAnalyzer.Analyze(picture, Usage.Display, _discard, "a flagged VALUE clause",
-                currencies: _currentData?.State.Configuration.CurrencySigns, blankWhenZero: blankWhenZero,
-                decimalPointIsComma: _currentData?.State.Configuration.DecimalPointIsComma ?? false).Category
+                currencies: _procedure?.Configuration.CurrencySigns, blankWhenZero: blankWhenZero,
+                decimalPointIsComma: _procedure?.Configuration.DecimalPointIsComma ?? false).Category
             == PicCategory.NumericEdited;
 
     /// <summary>Whether an item with NO PICTURE has no length from its USAGE either: DISPLAY (explicit or absent —
