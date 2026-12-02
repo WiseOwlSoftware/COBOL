@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -23,9 +22,8 @@ public static class RefModZeroLengthDirectiveProcessor
     /// ⛔ It takes NO diagnostic channel. The introduction gate (COBOL0900, kb/Work PB725) and the OPERAND
     /// check (COBOL1911, kb/Work PB794) both fire at the ONE directive-recognition point, from the same
     /// registry row, so this stage has nothing left to report — the same removal PB725 made to four stages'
-    /// dialect parameters. Line-count preserving.</summary>
-    /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
-    /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941).</para>
+    /// dialect parameters. <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over
+    /// the toggles (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
     public static DirectiveTimeline<OnOffDirectiveEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
         OnOffDirectiveStage.Collect(lines, Keyword, Constructs.RefModZeroLength2023, stackOps);
 }
