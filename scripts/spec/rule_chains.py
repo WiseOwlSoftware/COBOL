@@ -216,10 +216,10 @@ def tracked_sources(root: pathlib.Path) -> list[str]:
 def repository_chains(root: pathlib.Path = REPO) -> tuple[Chains, list[Finding]]:
     """The chains of the working tree's lineage, and a finding for each linked edition this script does not compose."""
     import inventory_view  # noqa: PLC0415  (the one view; imported here so the planted cases need no store)
-    from inventory_schema import load_schema  # noqa: PLC0415
+    from inventory_schema import SCHEMA_REL, load_schema  # noqa: PLC0415
     schema = load_schema()
     linked = sorted(e.year for e in schema.all_editions if e.held and e.linked)
-    extra = [Finding("tests/version-matrix/inventory-schema.json",
+    extra = [Finding(SCHEMA_REL,
                      f"edition {y} is linked into the lineage: a chain now passes through it, and rule_chains.py derives "
                      f"only {OLDER} to {NEWER} (kb/Work PB5922)") for y in linked if y not in (OLDER, NEWER)]
     return derive(inventory_view.inventory(OLDER, schema), inventory_view.inventory(NEWER, schema)), extra
