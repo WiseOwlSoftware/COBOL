@@ -30,5 +30,12 @@ After the cut-back the landing check named three pure moves (`RelativeFirstLineF
 prints `code_read_landing: no stored code read names code this change moves`. Twelve inventory rows took the new sites through
 `record_verdicts` (4 at 2023, 8 at 1985; GAP 0 -> 0 both); two cite-resolve baseline entries were re-keyed by hand.
 
+**What the audits found.** `gate.py --audits-only` was red three times before green: ARCH SUBSYSTEMS (the new folder was a hole in
+the R2 partition: `r2_subsystems.py` puts `Binding/ReportSection/**` in data-binding, design block re-rendered), LINE ENDINGS (the
+helper scripts wrote CRLF through Python's text mode; `line_endings.py --fix`) and RENDERED VIEWS (the drift-rule index could not
+read `TestRepo.ReportSectionText`, and would have lost the twelve tests' claim on the report section: `drift_rules.test_repo` now
+reads a no-argument helper naming a fixed set of sources, `SET_HELPER`, with a self-test check). Then
+`=== GATE AUDITS: GREEN — the gate's 38 audit(s) (full lane, base 5b8cd5d0684e) in 404.5s; the whole population did NOT run ===`.
+
 **PB6543** re-probed: Store still names `HostFile`, `FixedFileAttributes` and `KeySegment`; PB6520 and PB6519 are open, so the
 open half waits as recorded. PB2622, PB3231, PB6234, PB3252 and PB3289 were not started.
