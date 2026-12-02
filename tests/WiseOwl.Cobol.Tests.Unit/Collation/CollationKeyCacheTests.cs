@@ -48,6 +48,31 @@ public sealed class CollationKeyCacheTests
         Assert.Equal(2, cache.Hits);                        // counters survive Clear (the second GetKey and the TryGet)
     }
 
+    /// <summary>The lookup by a span of characters (kb/Work PB6552) is the same map: a span finds the key a string built,
+    /// a string finds the key a span built, the counters count both, a disabled cache passes through, and a hit allocates
+    /// nothing.</summary>
+    [Fact]
+    public void GetKey_ByCharacters_IsTheSameMap_AndAHitAllocatesNothing()
+    {
+        var cache = new CollationKeyCache(Collator.Root, new CacheConfig(MaxEntries: 100));
+        var byString = cache.GetKey("hello");
+        Span<char> buffer = ['x', 'h', 'e', 'l', 'l', 'o', 'y'];
+        Assert.Same(byString, cache.GetKey(buffer[1..6]));
+        var bySpan = cache.GetKey(buffer[..5]);              // "xhell": a miss, stored under its own string
+        Assert.True(cache.TryGet("xhell", out var found) && ReferenceEquals(found, bySpan));
+        Assert.Equal(0, bySpan.CompareTo(Collator.Root.GetKey("xhell")));
+        Assert.Equal(2, cache.Count);
+        Assert.Equal(2, cache.Misses);
+        Assert.Equal(2, cache.Hits);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 100; i++) cache.GetKey(buffer[1..6]);
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+
+        var off = new CollationKeyCache(Collator.Root, new CacheConfig(Enabled: false));
+        Assert.Equal(0, off.GetKey(buffer[1..6]).CompareTo(byString));
+        Assert.Equal(0, off.Count);
+    }
+
     [Fact]
     public void StaticForm_UsesTheSharedRootCache()
     {
