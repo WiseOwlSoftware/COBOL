@@ -12,5 +12,5 @@ after 30 s and had read 0 characters; read on its own thread it finished in 47 m
 `tests/_shared/StreamPump.cs` now reads every child stream on a background thread of its own, in `ProcessObserver`,
 `LiveProcess` and the grammar-diagram test. A non-parallel unit test starves the pool and observes `git ls-files -z`; it fails
 with the old drain and passes with the pump. A drift test forbids pool reads of a child's stream in test sources.
-PB6641 (the AnalyzerBuildsOnce hang) records this as a likely part of its cause and stays open until busy-host gates show it
-gone.
+It does not cure PB6641 (the AnalyzerBuildsOnce build): in this branch's gate that build was still killed at 360 s after
+11-12 s of processor time, slow under host load rather than blocked, and that note stays open.
