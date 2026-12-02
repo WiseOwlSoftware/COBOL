@@ -80,7 +80,12 @@ public abstract record Position
                 bound = Int128.Abs(w.Value);   // never Int128.MinValue: a literal saturates at ±Int128.MaxValue
                 return false;
             case PositionItemRead { Item.Pic: { } pic } read:
-                bound = DigitsBound(read.Form == PositionReadForm.Digits ? pic.Length : pic.Digits + pic.TrailingPScaling);
+                // The carrier-bound fact PicInfo.UnscaledDigitBound states: a BinaryCapacity item owns its whole container
+                // range, values past its PICTURE digits legal, so the PICTURE alone undercounts it (kb/Work PB6662).
+                // Trailing P positions scale the VALUE the subscript reads by 10^P on top of the unscaled magnitude.
+                bound = DigitsBound(read.Form == PositionReadForm.Digits
+                    ? pic.Length
+                    : Math.Max(pic.UnscaledDigitBound, pic.Digits) + pic.TrailingPScaling);
                 return false;
             case PositionGroup g:
                 return Bound(g.Inner, out bound);
