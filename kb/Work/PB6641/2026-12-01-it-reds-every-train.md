@@ -1,9 +1,3 @@
----
-title: "PB6641 addendum: the non-observation reddened three train gates and an operator gate on 2026-12-01; each costs a train round"
-parent: PB6641
-filed: 2026-12-01
----
-
 # PB6641 recurs on every busy-host gate (operator, 2026-12-01 18:20)
 
 `AnalyzerBuildsOnceDriftTests.OneReleaseBuild_BuildsTheAnalyzerOnce_AndASecondNotAtAll` was a HARNESS NON-OBSERVATION
