@@ -2259,6 +2259,211 @@ verdict, every arm is one row of the table, no arm asks the structural rule itse
 *Steps:* PB6453, PB6455, PB6456, PB6457, PB6461 (one wave); the file move of `ParseErrorDiagnoses` (and `UnownedScopeTerminator`
 with it), blocked by the 1985 re-read of its eight stored reads, is the wave report's lead (the PB6502/PB6510 case).
 
+**(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) (kb/Work PB2357) carved whole out of
+`DataBinder`'s `Reports` partial; the R2 review found it (kb/Work PB6669, with PB6670 and PB6671 folded in; PB6672, PB6673, PB6674;
+the R2 pin's census names it R0-0003, a third record's id of that number). **Designed 2026-12-02; not built.** Its notes are R2
+findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender` does not own them.
+*Responsibilities, from the members* (at main 53149179a4: one file of 5,071 lines, one class of about 120 members and two private
+nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirteen things live in it:
+- **The bind-phase driver**: `InheritContainerReports`, `BindReportSection` (one `ReportModel` per RD) and `BindReportGroups`
+  (the order of the flat screens, the walk and the NEXT GROUP binding).
+- **The RD clauses**: PAGE with its GR3 defaults (`BindReportDescriptionClauses`, `ScreenReportPageIntegers` with `MaxPageLimit`, the `PagePhrase`
+  enum and its readers), CODE (`BindCodeClause`, `CodeFigurativeCharacters`, `Screen85CodeLiteral`, `CodeLiteralRule`) and the
+  capture of the CONTROL operands.
+- **The CONTROL operand rules three clauses share**: `ControlOperandRef` (the operand capture of the CONTROL clause, of TYPE CH/CF
+  and of RESET ON) and `ControlOperandShapeViolation` (the resolved item's shape).
+- **The flat screens of the written entries**, asked once per written entry over one run between constant entries:
+  `ReportEntryRuns` (the one cut), `ScreenReportDescriptionHasGroup`, `ScreenReportLevelNumbers`, `ScreenReportLineNesting`,
+  `ScreenReportLineClauses`, `ScreenReportColumnClauses`, `ScreenReportEntryClausePresence` with `ScreenReportEntryClauseTable`
+  and `ScreenReportEntryFormats`, `ScreenReportVaryingClauses`, and the two screens the walk asks per item, `ScreenReportUsage`
+  (also asked by `DataBinder.ReportItemDescription`) and `ScreenReportEntryPicture` with its once-per-entry set
+  `_reportPicturesScreened`.
+- **The vertical and horizontal geometry**, static and pure over the model: `MinimumLastLine`, `RelativeGroupLowerLimit`,
+  `Cobol85FinalLineCounter`, `GroupLimits`, `RelativeFirstLineFloor`, `NominalPlacements` with `NominalPlacement`,
+  `PresentWhenClausesOf`, `DifferentPresentWhen`, `EachDifferentPresentWhen`.
+- **The NEXT GROUP binding and the layout screens over the bound groups**: `BindNextGroupClauses` (bind phase, after the walk),
+  `ScreenReportGroupCensus`, `ScreenReportGroupLines` and `ScreenReportColumnArrangement` with `ColumnOrderRule` and
+  `ColumnOverlapRule` (resolve phase).
+- **The entry walk**: `BindReportSectionEntries`, `BindReportEntries` (the one replay of a repeating entry), `BindReportEntry`
+  (495 lines), the repetition readers (`ReportRepetitionOf`, `ReportOccursOf`, `MultipleLineOperands`, `ReportEntryLineSpan`,
+  `ReportEntryPictureWidth`, `RepeatedLine` with `BareNextPageInterval`, `RepeatedPlacements`, and `ReportOccursDependingRule`, an
+  instance property only `ReportOccursOf` asks), `VaryingCountersOf`, `BindGroupType`, `UnprintableItem`,
+  `SealSumCounters`, and the walk's working memory `ReportGroupBuild` with `ReportRepetitionFrame`.
+- **The SOURCE, SUM and VALUE operands and their families**: `SumFamilyOf`, `SourceFamilyOf`, `RecordSourceOccurrences`,
+  `BindSourceOperand`, `BindSumClause`, `SumAddendRef`, `UponDetailRef`, `SumRoundedClause`, `SumCounterDigits`
+  with `Cobol85AlphanumericSumCounterDigits`, `CharacterDigits`, the operand-form readers (`BareReferenceOf`, `IsParenthesized`, `IdentifierOperandOf`, `SourceIdentifierOf`,
+  `ScreenSourceOperandParens`) and the operand-count screen (`ScreenRepeatingOperandCount`, `EntryRepetitions`, `RepetitionChain`).
+- **The presence chain**, written four times in the walk and the operand recorder (PB6674), with its two readers
+  `PresentCountersOf` and `VaryingUsesOf`.
+- **The resolve phase**: `ResolveReports` (248 lines; the per-report loop whose order is the diagnostic stream's), the FD REPORT
+  clause and CODE agreement screens, `ResolveReportCode`, `ScreenControlItemsDistinct`, `ScreenSourceControlData`,
+  `ResolveReportOccursDepending`, `CheckConditionOperands`, `ControlLevelOf`; the post-build reading of the names an operand
+  writes (`LookupQualified`, `IsReportSectionOnlyName`, `ReportSectionNameIn`, the subscript readers, `ScreenReportSubscripts`);
+  and the SUM resolution (`ResolveSumAddend`, `IsRolledAddendName`, `ResolveRolledAddend` with its memo `_rolledAddendEntries`, `ScreenRolledAddend`,
+  `RolledRepetitionFault`, `ScreenRolledChains`, `ResolveUponDetail`, `RecordUponTriggers`, `ScreenResetLevel`).
+- **The report-item refusal other phases ask** (§2023:13.8.6.2.3, "Report items shall not be accessed or referred to by any
+  clauses in any other section"): `ReportEntryReferenceRefused`, `ReportItemOperandRefused`, `SumCounterOperand85`,
+  `EntryDataNameRule1985`, and an answer that reports nothing, `ReportEntriesInTierOf`. Six types outside the class reach them
+  through `DataBinder.ReportSection` (`NameResolution`, `SymbolTable`, `ConditionBinder`, `OdoResolvePass`, `FileControlBinder`,
+  `DataBinder` itself), so the symbol table and a procedure-phase binder call up into the declaration binder (PB6672).
+- **Static rule facts and words other phases ask**: `HasWord`, `ReportGroupTypeWords`, `ControlDataReferenceOf`,
+  `ControlDataRuleWords` (with `SourceControlRelation`, `IsAncestorOf`), `IsReportGroupEntry`, `GroupKindOf`, `WrittenGroupKind`,
+  `WrittenGroupType`, `SubordinateToLineClause`, `AbsoluteLineClauseIn`, `AbsoluteColumnClauseIn`, `GroupCombinationPermitted`;
+  `ReportWriterBinder` (procedure phase) and `DataBinder.SignClause` call them as `ReportSectionBinder.X` (PB6672).
+- **The edition words every concern shares**: `Since2002`, `NotInCobol85`, `ExceedsThreeSignificantDigits85`.
+
+*The unit is the folder `Binding/ReportSection/`, namespace `WiseOwl.Cobol.Compiler.Binding.ReportSection`* (§8.2 rule 1), in
+`compiler.binding` (§8.1 row 9; the parts read the data binder and it reads them, which one layer permits). No type of the
+compiler is named `ReportSection` (only `DataBinder.ReportSection`, a property, which member lookup finds before a namespace), so
+the CS0118 trap of (10) does not arise. The model and the scope (`ReportModel.cs`, `ReportScope.cs`) do not move here: they are
+the facts the code generator reads, and PB2420 (after PB2416) moves them to compiler.model; `ReportGroupResolution` and
+`ReportValueWalk` stay where they are, read by the procedure phase. `ReportEntryClauseTable.cs`, read only by the flat screens,
+joins the folder with them (step 6).
+*Every instance part derives from one context, `ReportSectionPart`* (abstract, in the folder): the data binder `_d`, the report
+scope `_scope`, `Edition`, and the three edition words. This is a decision, and its reason is the stored 1985 code reads: 87 of
+them name this file in their `code-location`, every entry with its `#member` (the bare-file mentions are prose fields, which the
+landing check never reads). `code_read_landing.py` refuses a landing after which a location a read
+names no longer resolves (`code_reads.moved_by`: the member left its file, or its file only mentions it now), unless the read is
+redone or the move is pure (`code_reads.py resite`, kb/Work PB6614: the member's text unchanged); a member edited where it stands
+still resolves and owes nothing. So every step keeps one rule: **a member either moves with its text unchanged or is edited where
+it stands, never both in one step.** The context makes the first possible: a member moved into a part that has the same `_d`,
+`_scope`, `Edition`, `Since2002`, `NotInCobol85` and `ExceedsThreeSignificantDigits85` keeps its text, where a composed context
+object would turn each use into `_ctx.X` and owe every read of the moved member a reader and a refuter. The static parts are
+imported with `using static`, so a call of a static member keeps its text. A call of an instance member another part took is
+edited in its caller where the caller stands, in the step that moves the callee, through a field whose name is fixed once for the
+whole design (`_controls`, `_description`, `_screens`, `_nextGroup`, `_layout`, `_operands`, `_entries`, `_names`, `_sums`; each
+part takes the parts it calls as constructor arguments), so the caller's text is already final when a later step moves it. Kept,
+the rule leaves no re-read in the decomposition, so every step is a plain implementer's (kb/Work PB6510).
+*Three other records are keyed by this file's path, and each step that moves what they name keeps them* (rule 4: the move
+changes every reference in the same change): the CITATIONS audit's debt baseline (`scripts/spec/data/cite-resolve-baseline.json`,
+matched on file, citation and kind: 16 entries in members of steps 1, 6, 7, 12 and 13), whose entry is re-keyed to the new file
+by hand, the count unchanged, because repairing the citation would change the moved member's text (that repair is a fix-lane
+change of its own) and `--write-baseline` refuses to add an entry; semgrep's list of files its parser cannot read
+(`scripts/semgrep/verify.py`, `WHOLE_FILE_UNREADABLE`, today naming this file at `MultipleLineOperands`), which
+`python scripts/semgrep/verify.py` holds exact, so a part that inherits the unreadable construct gains the entry and the driver's
+goes when it reads clean; and the classification files `name-comparisons.json` (keyed by file and member) and
+`string-parameter-members.json` (keyed by member). Each is named in the sites of the step that moves its subject.
+
+*Target types,* each a top-level type of `Binding.ReportSection` in a file of its own name (§8.2 rules 2 to 5):
+- *Static and pure.* `ReportPageGeometry` (the geometry above; `NominalPlacement` becomes its nested record); `ReportGroupRules`
+  (the static rule facts and words other phases ask, and `GroupCombinationPermitted`; PB6672 named it).
+- *The context.* `ReportSectionPart`, above.
+- *The cross-phase reporter and answer.* `ReportItemReferences` (the §2023:13.8.6.2.3 and §2023:13.15.3 SR7 refusal, "The
+  data-name shall not be referenced in any other way", with the COBOL-85 sum-counter arm and its entry-format rule words), held by
+  `DataBinder` as `ReportReferences`, so no other phase names the report section binder. `ReportEntriesInTierOf` is an answer, not
+  a report, and §2023:8.4.2.2.3 SR1 ("uniqueness shall be established through a sequence of qualifiers") counts the report
+  entries with the data items, so it moves to the element's table beside its asker `DataNameCandidates`, as
+  `SymbolTable.ReportEntriesInTier`: a sweep over two classes (data-names and report entries), the kind (10) step 12 left the
+  element's; the table then no longer calls `_data.ReportSection`.
+- *Bind phase.* `ReportControlOperands` (the CONTROL operand capture; the resolved item's shape rule,
+  `ControlOperandShapeViolation`, is a static fact the resolve phase asks, so it joins the neutral `ReportGroupRules` in the same
+  step); `ReportDescriptionBinder` (PAGE, CODE, the
+  CONTROL capture, GLOBAL); `ReportEntryScreens` (the flat screens, the run cut, `ScreenReportUsage`, `ScreenReportEntryPicture`);
+  `ReportNextGroupBinder` (the NEXT GROUP clause); `ReportGroupBuild` with `ReportRepetitionFrame` (top level: the walk's working
+  memory, and the one presence builder, PB6674); `ReportOperandBinder` (the SOURCE, SUM and VALUE operands and their families,
+  the operand-count screen); `ReportEntryBinder` (the walk).
+- *Resolve phase.* `ReportOperandNames` (the post-build reading of the names an operand writes: `LookupQualified`, the
+  report-section-only test, `ReportSectionNameIn`, the subscript readers and their screen); `ReportSumResolver` (addends, rolled
+  totals, UPON, RESET); `ReportLayoutScreens` (the census and the group-lines and column-arrangement screens); `ReportResolver`
+  (the phase's entry `ResolveReports` and the rest of its rules), held by `DataBinder` as `ReportResolution`, which
+  `ResolveReportsPass` calls.
+- *What `ReportSectionBinder` keeps.* The bind-phase driver: `InheritContainerReports`, `BindReportSection`, `BindReportGroups`
+  and the composition of the bind-phase parts (with `Screens`, the one part another binder asks: `DataBinder.ReportItemDescription`
+  calls `ScreenReportUsage`); no nested type and no rule. It stays `Binding/ReportSectionBinder.cs`, the owner beside the folder of
+  its parts, the shape of `DataBinder` beside `Binding/Passes/`; its path is the one the census names, and keeping it keeps the
+  stored reads of the members it keeps.
+
+*Seams:* `ReportReferences.ReportItemOperandRefused`, `ReportEntryReferenceRefused` and `SumCounterOperand85` (what another
+section's lookup asks); `SymbolTable.ReportEntriesInTier` (the SR1 count); `ReportGroupRules`' static facts (what
+`ReportWriterBinder` and `DataBinder.SignClause` ask); `ReportGroupBuild.Present` over the model's `IReportPresence` (what makes a
+line, a sum counter, a printable field and an item occurrence present); `ReportControlOperands.ControlOperandRef` (what three
+clauses capture a control through); `ReportSectionBinder.BindReportSection` and `ReportResolver.ResolveReports` (the two phase
+entries, one per pass). A bind-phase part never names a resolve-phase part, nor the other way round; what the two phases share is
+the model, `ReportScope`, the context `ReportSectionPart`, the static parts (`ReportGroupRules`, `ReportPageGeometry`) and the
+cross-phase reporter `ReportItemReferences`.
+
+*Invariants each step keeps whole* (the report-writer rules a move must not split or reorder):
+- **Repetition is expressed once.** A repeating entry replays its subtree in `BindReportEntries` and nowhere else
+  (§2023:13.18.38.4 GR10, "it causes the entry to define integer-2 distinct report items"; GR11, "have the same effect on each
+  repetition as they would on a single data item"), so every clause of a repeated entry gets the repetition for free; and the
+  flat screens are asked once per WRITTEN entry, before the walk, so a screen moved into a part the walk calls would report once
+  per repetition. The run cut at constant entries is made once (`ReportEntryRuns`) and read by both.
+- **One presence chain, in one order.** A line, a sum counter, a printable field and an item occurrence carry the ancestors'
+  PRESENT WHEN conditions outermost first, then the entry's own (§2023:13.18.41.4 GR2b, "all its subordinate data items are also
+  declared to" be absent), the counters those conditions name, and the DEPENDING guards of the enclosing repeating entries
+  (§2023:13.18.38.4 GR13, "the value of data-name-1 is evaluated just before the processing for the first LINE clause"); the
+  emitter ANDs the list in that order.
+- **The SUM counter ids are the list's indexes.** An entry's id block is reserved at its first replay and `SealSumCounters` runs
+  after the last run; an item occurrence a rolled total adds is recorded in the walk and resolved after the data division
+  (§2023:13.18.54.4 GR6, "the value added is that of the corresponding sum counter").
+- **The resolve phase's stream has one order.** `ResolveReports`' per-report loop (CONTROL operands, CONTROL distinctness, CODE,
+  group control levels, SOURCE screens, census, lines, sums, PRESENT WHEN operands, subscripts, VARYING names, columns, line
+  width) and the rolled-chain screen after it keep their order, and every rule keeps its `Edition.At` position; moving a rule
+  moves its body, never its place in the loop.
+- **One refusal of a report item, asked by every section.** §2023:13.8.6.2.3 and §2023:13.15.3 SR7 have one reporter; the COBOL-85
+  arm (no section rule; the entry format's own rule) stays inside it; the SR1 count is an answer and reports nothing.
+- **One classifier of a value-clause operand.** The SOURCE and SUM operand form (identifier-1 or arithmetic-expression-1) and the
+  parenthesized test of §2023:13.18.53.3 SR7 ("each operand shall be enclosed in parentheses") are one descent, `SoleOperand`'s,
+  from step 3.
+- **The VARYING name rule is asked in two places by design**: the arms within an entry and its subordinates by the flat screen,
+  the "elsewhere in the source element" arm (§2023:13.18.64.3 SR2, "Data-name-1 shall not be defined elsewhere in the source
+  element") by the resolver once the element is complete.
+- **Geometry is pure and reports nothing.** The page-limit and minimum-last-line arithmetic (§2023:13.18.37.3 SR1, "Integer-1 and
+  integer-2 shall not exceed the page limit") and the nominal placements the column screen judges (§2023:13.18.14.3 SR8, "they
+  shall each be subject to a different PRESENT WHEN clause") are static over the model; the screens that report read them.
+- **`ReportScope` has one writer family**, the binder's parts (`ReportScopeBoundaryDriftTests`, re-keyed to the folder in step 1).
+
+*Order,* leaves first: the unit and the pure static leaf, then the two things other phases ask, then the one unification that is a
+leaf, then the bind-phase parts from the clause rules inward to the walk (the presence unification before the two parts it
+spans), then the resolve-phase parts from the name readers outward to the phase entry, which closes the pins. Each step
+is one note and one wave, proven by `python scripts/arch/compare_oracle.py` IDENTICAL against its base (§4.1): emitted C#
+byte-identical, and the diagnostic stream identical in content and order. Steps 1, 2, 4 to 7 and 9 to 13 move code; steps 3 and 8
+change how an answer is found, and the oracle is the proof they did not change which. A difference is a `kind: defect` lead, never
+part of the wave. Each step re-sites the inventory rows that cite a member it moves (`record_verdicts`, as (10) did) and keeps the
+stored 1985 code reads that name one with `code_reads.py resite` (a pure move, by the rule above). The fix-lane branches that touch the file land first (open on 2026-12-02: PB5658, PB6031,
+PB6036, PB6118, PB6123, PB6678), so each step is cut from the main of its day and its sites are re-read there.
+1. **PB6669** — the unit, the context and the geometry: the folder and namespace (`architecture-edges.json`), `ReportSectionPart`
+   with the driver deriving from it (its fields and three edition words move there, with their text), and `ReportPageGeometry`;
+   every test that reads `ReportSectionBinder.cs` by path reads the report section's sources (the driver's file and every file of
+   the folder) through one `TestRepo` helper (with `ReportItemOperandDriftTests`, whose `RawCallers` key becomes that set), so a
+   later step edits a test only where it names a member or a type, never to follow a path. Pinned by the new
+   `ReportSectionDecompositionDriftTests`: every type of the namespace is in a file of its name; `ReportPageGeometry` is static and
+   names no `EditionContext`; and a ratchet over the members `ReportSectionBinder` declares (read by reflection) that every later
+   step lowers and none may raise (a count below its constant is red too, so the step that lowers it records the new count).
+2. **PB6672** — `ReportGroupRules`, `ReportItemReferences` and `SymbolTable.ReportEntriesInTier`, and the
+   `SumCounterOperand85` row of `QualifiedNameClasses` follows its member. Pinned by the decomposition test: outside the folder,
+   the code (doc comments aside, which each step corrects with its members) that names `ReportSectionBinder` or a member of it is
+   an explicit list, `DataBinder`, `QualifiedNameClasses` (its `ScreenRolledAddend` row, until step 12) and `ResolveReportsPass`
+   (until step 13), and each later step deletes its entry;  `BinderMemberReadersDriftTests` (its owners gain the new types), `ReportItemReferenceTests` (the one reporter is
+   `ReportItemReferences.cs`) and `NameTableOwnershipDriftTests` (the classification keys follow the members).
+3. **PB6673** — the sole-operand descent: `BareReferenceOf` and `IsParenthesized` become `SoleOperand.DataRef` and
+   `SoleOperand.Primary(…)?.LPAREN()`, with the two tier-by-tier copies in `SetIndexBinder` and `SearchAllFormat2Rules`. Pinned by
+   `ReportValueOperandDriftTests`: the classifier is `SoleOperand`'s, and no file of the compiler but `SoleOperand.cs` walks
+   `additiveExpression` down to `unaryExpression` tier by tier.
+4. **PB6695** — `ReportControlOperands`, and `ControlOperandShapeViolation` to `ReportGroupRules`.
+5. **PB6696** — `ReportDescriptionBinder`.
+6. **PB6697** — `ReportEntryScreens`, with `ReportEntryClauseTable.cs`.
+7. **PB6698** — `ReportNextGroupBinder` and `ReportLayoutScreens` (the two readers of the geometry).
+8. **PB6674** — the presence chain: `ReportGroupBuild` and `ReportRepetitionFrame` become top-level types, and
+   `ReportGroupBuild.Present` writes the chain, the counters and the guards of a target the four model types expose through
+   `IReportPresence` (public, `Binding/`, beside `ReportModel.cs`); `PresentCountersOf` and `VaryingUsesOf` move with it. Pinned by
+   the decomposition test: no file but `ReportGroupBuild.cs` adds to `PresentWhenCtxs` or `RepetitionGuards` or sets
+   `PresentCounters`.
+9. **PB6699** — `ReportOperandBinder`.
+10. **PB6700** — `ReportEntryBinder`.
+11. **PB6701** — `ReportOperandNames`.
+12. **PB6702** — `ReportSumResolver`; the `ScreenRolledAddend` row of `QualifiedNameClasses` follows it.
+13. **PB6703** — `ReportResolver`: `ResolveReports` leaves the driver, and `ResolveReportsPass` calls `DataBinder.ReportResolution`.
+    Pinned by the decomposition test at its end state: no bind-phase part names a resolve-phase part, nor the other way round;
+    outside the folder only `DataBinder` names `ReportSectionBinder`; the ratchet reaches its final constants (the driver's three
+    members, its composition and `Screens`); and `ReportScopeBoundaryDriftTests` names the scope's writers by type.
+Steps 4 to 7 and 9 to 12 are pinned by the ratchet of step 1 and by the drift tests that read the moved text, which step 1 made
+read the folder (`ControlClauseCitationDriftTests`, `OccursOperandCaptureDriftTests`, `ReportGroupResolutionDriftTests`,
+`ReportRepeatingEntryDriftTests`, `ReportSumOperandCaptureDriftTests`, `StrongGroupClassScreenDriftTests`,
+`ClauseOperandCaptureDriftTests`, `ReferenceIdentificationDriftTests` and `ReportItemReferenceTests`), and by
+`BinderMemberReadersDriftTests`, whose owners gain each new type in the step that makes it.
+*Steps:* PB6669, PB6672, PB6673, PB6695–PB6698, PB6674, PB6699–PB6703.
+
 **The other 45**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
 carries its order and blockers):
 
