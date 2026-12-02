@@ -975,6 +975,24 @@ def case_33_a_tree_parses_a_grammar_file_once(expect):
     expect.equal("a rule declared twice has no text in the tree either", tree.member_digest("g.g4", "dup"), None)
     expect.equal("the parse is the grammar's rules", len(rules), 42)
 
+
+def case_34_a_move_that_widens_access_is_resited_and_any_other_modifier_is_a_change(expect):
+    """kb/Work PB6669: a member moved out of the type it was private to must widen its access to be called from the type it
+    left, so an accessibility modifier (public, private, protected, internal) is no part of the member's text digest; any other
+    modifier (`static`) is a token like any other, and the read of a member whose modifier changed is a re-read."""
+    widened = MOVED_NESTED.replace("internal void", "private protected void")
+    repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: widened})
+    expect.equal("the two texts differ only in their access, so they digest alike",
+                 C.code_location.csharp_symbols(widened).member_digest("BindEntry"),
+                 C.code_location.csharp_symbols(F.CODE).member_digest("BindEntry"))
+    again, made = C.resite(ctx, store, F.GR8, base)
+    expect.equal("the move that widened the access is re-sited", [(m["from"], m["to"]) for m in made],
+                 [(F.LOCATION, f"{MOVED_FILE}#BindEntry")])
+    repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_NESTED.replace("internal void", "internal static void")})
+    expect("a moved member that became static is a re-read, never a re-site",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base), "not a pure move", F.LOCATION, "no member of the files the change touched"))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

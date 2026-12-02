@@ -2523,7 +2523,10 @@ LOCATION] [--base REV]` re-points an entry and records it; a re-site is a check 
 (1) SAME TEXT: `code_location.CSharpSymbols.member_digest`, the SHA-256 of the member's tokens (declaration and body, the attribute
 lists in front of it included; every overload or partial part of the name, the outermost span of each) as the one declaration
 parser of `code_location.py` spans them. Comments, white space, indentation (a changed nesting level) and line endings are no
-token; any other change is one. The containing type's name is no part of the text, so a member moved to a differently named class
+token, and neither is an accessibility modifier (`public`, `private`, `protected`, `internal`: the `access` position of
+`scripts/csharp_modifiers.json`), because a member moved out of the type it was private to must widen its access to be called
+from the type it left, and access does not change what the member computes (kb/Work PB6669, the first step of a decomposition
+whose every step moves private members into sibling types); any other change is one, another modifier (`static`) included. The containing type's name is no part of the text, so a member moved to a differently named class
 re-sites (the location string changes; text equality is the test). A GRAMMAR RULE is a member too (kb/Work PB6683): its text
 is its tokens from its name to the `;` that ends it, prequel, actions and predicates included, as THE grammar reader spans it
 (`grammar_source.parse`, `grammar_source.rule_tokens`; `code_location.grammar_rule_digest`), with comments, white space and
