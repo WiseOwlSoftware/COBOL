@@ -266,8 +266,9 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     a FILE-STATUS item that tests for '04'/'07', in every place a condition compares: a **relation** (a
     `comparisonExpression` with 2 `comparisonOperand`s + a `comparisonOperator`, the FILE-STATUS item on either side
     and the nonnumeric literal '04'/'07' on the other); an **abbreviated combined relation** (`FS = "00" OR "04"`,
-    `AND NOT = "04"` — §2023:8.8.4.12.4 GR1 inserts the last preceding stated subject, so the scan of a `condition`'s tiers
-    carries the leftmost operand of the last relation in source order, and a parenthesised condition restarts it); a
+    `AND NOT = "04"` — §2023:8.8.4.12.4 GR1 inserts the last preceding stated subject; the scan reads the subject the
+    condition binder inserted before the object, `ResolvedOperands.InsertedSubjectOf`, and carries none of its own,
+    kb/Work PB6679); a
     bare **level-88 condition-name** (the one the condition binder resolved, `ConditionBinder.ConditionOf`; an ambiguous
     reference names none) whose singleton `Condition88.Values` DECODE (`CobolLiteral.Decode`;
     `X"3034"` is '04', `"0'4"` is three characters) to '04'/'07' and whose conditional variable is the FILE-STATUS
