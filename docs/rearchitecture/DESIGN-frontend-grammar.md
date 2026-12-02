@@ -146,7 +146,7 @@ wherever `functionCall` is one (kb/Work PB428). Its parenthesis pair, when writt
 The set of tokens that are keywords in context but legal user-defined words elsewhere is maintained in
 **three** physically separate places that must agree by hand:
 - lexer `_dataNameTokens` HashSet — `Core/CobolLexer.g4:30-72` (drives SUBSCRIPT-mode entry);
-- parser `cobolWord` rule — `CobolParserCore.g4:26-73` (admits the word in a name slot);
+- parser `cobolWord` rule — `Core/CobolWords.g4#cobolWord`, generated (admits the word in a name slot);
 - compiler `ReservedWords` table — `src/WiseOwl.Cobol.Compiler/Validation/ReservedWords.Table.cs` (the §2023:8.9
   reserved-word funnel).
 The comment at `CobolLexer.g4:20-21` literally instructs the maintainer to hand-mirror the two grammar

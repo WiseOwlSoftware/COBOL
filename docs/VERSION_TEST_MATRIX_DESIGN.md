@@ -440,7 +440,7 @@ the edition in force has no such rule, the message cites the edition where the r
 
 ### P2.4 Per-edition reserved words (ISO §2023:8.9; the INV-2-inverted obligation)
 
-- **The funnel:** every user-defined word reaches the tree through the `cobolWord` rule (CobolParserCore.g4:25 —
+- **The funnel:** every user-defined word reaches the tree through the `cobolWord` rule (Core/CobolWords.g4#cobolWord —
   `IDENTIFIER` + an allowlist of context keywords). 2023-new words (COMMIT, ROLLBACK, FINALLY, RECEIVE, SEND,
   EDITING, LOCATION, MESSAGE-TAG, END-RECEIVE, END-SEND, B-SHIFT-\*) are NOT lexer tokens — they lex as
   IDENTIFIER, so the check is TEXT-based: `VisitCobolWord` tests `ctx.Start.Text` (upper) against
