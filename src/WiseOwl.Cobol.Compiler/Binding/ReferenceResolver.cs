@@ -167,9 +167,8 @@ public sealed class ReferenceResolver
     /// <see cref="Place"/>, no shape screen, no COBOL1639 on a name that identifies nothing. For a caller whose
     /// question is about the DECLARATION (what USAGE does this item carry?) and whose format has a legal reading on
     /// which the name is no data item at all; the SEND statement's TO operand (a message-server-name-1 in
-    /// Format 1, a message-tag data-name-2 in Format 2, §2023:14.9.38.2), the MOVE-to-same-name flag's operands
-    /// (<c>FlagConformancePass.ResolveItem</c>, which must not report COBOL1639 again at the verb) and the lookups of
-    /// <c>ProcedureTableBuilder</c> are such callers. Null for a special register, a name nothing declares and an ambiguous reference.</summary>
+    /// Format 1, a message-tag data-name-2 in Format 2, §2023:14.9.38.2), the SET statement's scaled-sender screen and the
+    /// lookups of the debugging declaratives are such callers. Null for a special register, a name nothing declares and an ambiguous reference.</summary>
     internal DataItem? ProbeDeclaration(Core.DataReferenceContext dref)
     {
         if (WrittenQualifiedName.Of(dref) is not { } written) return null;   // a special register, or no name
@@ -525,6 +524,9 @@ public sealed class ReferenceResolver
         List<Position> indexExprs = [];   // a property temp has no OCCURS: the written subscripts were identifier-3's
         if (!objectProperty)
         {
+            // The declaration this written reference names, recorded where the procedure binder decides it (kb/Work PB6388):
+            // a post-bind reader asks the node, never the name again.
+            if (Site is not null) _data.State.ResolvedOperands.RecordItem(dref, item);
             if (report) Names.ScreenLinkageReference(dref, item);
             // A whole dynamic-capacity table, where the position admits one (ResolveAdmittingWholeDynamicTable): no subscript and
             // no reference modifier written, so the reference is the table, every occurrence of it up to its current capacity
