@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.7.2-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.7.2 p3 (DEBUGGING IN THE NUCLEUS MODULE). An output
       *> test: the program must translate and run at 85 and DISPLAY

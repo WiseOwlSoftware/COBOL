@@ -180,6 +180,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "complete counts the pull request's own failed runs before the queue on its head branch (pre_queue_reds), and a branch with no pull-request run stays UNMEASURED, never 0",
         'a queue stall is recorded once per read with its cause and what the watch did, never as a bounce (complete re-reads the bounces and keeps the stalls), a malformed stall is refused, and summary counts the stalls',
         "the dispatch and review-clean stamps are read at enqueue from the dispatch ledger and the CLEAN verdict's findings record, a stamp out of order stays null, a re-enqueue after a bounce and a re-review is bounded by the record's first enqueue, for its DONE and its CLEAN alike (its record is never refused, kb/Work PB3710), and summary prints each stage and marks a span over the owner's bar",
+        "the landing driver's steps are recorded start and end, a wait between two steps of one cycle above a minute is a DEFECT line and a wait between cycles is none, and summary prints them or says UNMEASURED",
     ),
     'scripts/orchestrator/group_sizes.py': (
         'an empty history keeps the turn cap',
@@ -215,13 +216,14 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing',
         'a branch that moved since the survey is left for the next tick',
         'at most max-agents agents run at once, in survey order',
-        "a wave reviewer's `start` at the head (no verdict, young) is a lease: no second reviewer",
+        "another reviewer's `start` at the head (no verdict, young) is a lease: no second reviewer",
         "the same `start` past the reviewer ceiling is a dead reviewer's: the lane reviews",
         'a verdict at the head in any findings file means reviewed: nothing starts',
-        "a report younger than REPORT_GRACE_MIN waits: a rolling wave's reviewer may be about to write its `start`",
-        "a verdict younger than REPORT_GRACE_MIN is left to its reviewer's own stamp",
+        "kb/Work PB6580: a report written this minute is reviewed in this tick (no rolling wave reviews its own branch, "
+        "so no other reviewer is coming)",
+        "a verdict younger than STAMP_GRACE_MIN is left to its reviewer's own stamp",
         "a verdict in the lane's own file with no stamp in the report is stamped by the lane, not reviewed again",
-        "a wave reviewer's verdict at the head whose stamp never came is stamped by the lane (the branch would wait for ever)",
+        "another file's verdict at the head whose stamp never came is stamped by the lane (the branch would wait for ever)",
         'loop stops never make a HOLD for the enqueue unit',
         "the ENQUEUED attempt is NOT collected: its leads and landing record are still the unit's",
         "a tick that read a stale survey is not a tick: the lane still reports not ticking and the survey is the unit's to take",
@@ -411,18 +413,19 @@ DECLARED: dict[str, tuple[str, ...]] = {
 #: not), each pattern a regular expression. A scope is `function <Name>` (a PowerShell function, to the next one), `step
 #: <n>` (a Markdown unit's numbered step, to the next one) or "" (the whole file); a scope the file no longer has is a
 #: finding. Until kb/Work PB4395 these were ReviewLaneDriftTests in the compiler's test assembly (kb/Work PB3608;
-#: DESIGN-orchestrator-loop.md section 4.9.1): the loop's review lane reviews and finishes conflicts BESIDE the landing
-#: lane, so the supervisor starts `review_lane.py tick` as a BACKGROUND process from `Start-ReviewTick`, which
-#: `Complete-LaneTick` calls the moment a landing-lane tick ends (the lane reads the survey that tick wrote), and never
-#: waits for it (the event loop reads the unit's stream, ticks the startup watchdog and checks STOP: kb/Work PB2590);
-#: `-ReviewAgents 0` runs no review lane; and the enqueue unit's step 2 reads the lane and starts no reviewer (two
-#: reviewers would race for one branch). The lane's own decisions are review_lane.py's self-test's (DECLARED above).
+#: DESIGN-orchestrator-loop.md section 4.9.1): the loop's review lane reviews and finishes BESIDE the landing lane, both
+#: run by the landing driver (kb/Work PB6580: its `review` step right after its `land` step, on the survey that step
+#: wrote), which the supervisor starts with `landing_driver.py ensure` as a BACKGROUND process from `Start-DriverCall`,
+#: passing the launch of -ClaudeExe and -ReviewAgents, and never waits for (the event loop reads the unit's stream,
+#: ticks the startup watchdog and checks STOP: kb/Work PB2590); `-ReviewAgents 0` gives the driver no review step; and
+#: the enqueue unit's step 2 reads the lane and starts no reviewer (two reviewers would race for one branch). The lane's
+#: own decisions are review_lane.py's self-test's (DECLARED above); the driver's are test_landing_driver.py's.
 WIRING: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
-    ("scripts/orchestrator/orchestrate.ps1", "function Start-ReviewTick",
-     (r"'review_lane\.py'", r"'tick'", r"Resolve-Launch \$ClaudeExe", r"Start-PyBackground", r"\$ReviewAgents -le 0"),
+    ("scripts/orchestrator/orchestrate.ps1", "function Start-DriverCall",
+     (r"'landing_driver\.py'", r"'ensure'", r"Resolve-Launch \$ClaudeExe", r"Start-PyBackground", r"'--max-agents', \"\$ReviewAgents\""),
      (r"WaitForExit",)),
-    ("scripts/orchestrator/orchestrate.ps1", "function Complete-LaneTick", (r"\bStart-ReviewTick\b",), ()),
-    ("scripts/orchestrator/orchestrate.ps1", "function Step-Lane", (r"\bComplete-ReviewTick\b",), ()),
+    ("scripts/orchestrator/orchestrate.ps1", "function Step-Lane", (r"\bComplete-DriverCall\b", r"\bStart-DriverCall\b"), ()),
+    ("scripts/orchestrator/landing_driver.py", "", (r"review=a\.max_agents > 0",), ()),
     ("scripts/orchestrator/orchestrate.ps1", "", (r"\[int\]\$ReviewAgents\s*=\s*[1-9]\d*",), ()),
     ("scripts/orchestrator/units/enqueue.md", "step 2",
      (r"review_lane\.py status", r"review_lane\.py tick", r"review_lane\.py collect"), ()),
@@ -551,8 +554,9 @@ def self_test() -> int:
                 "s.ps1 (function Gone): no such scope",
                 "u.md: holds /REVIEW FIRST/, which it must not", "gone.md: missing"])
     expect("THE REAL TREE: every script still declares every arm its design requires", findings(), [])
-    expect("THE REAL TREE: the supervisor starts the review lane in the background after every landing tick, and the "
-           "enqueue unit's step 2 reads the lane and starts no reviewer (kb/Work PB3608)", wiring_findings(), [])
+    expect("THE REAL TREE: the supervisor ensures the landing driver in the background, whose review step follows its "
+           "landing step, and the enqueue unit's step 2 reads the lane and starts no reviewer (kb/Work PB3608, PB6580)",
+           wiring_findings(), [])
     print(f"=== SELF-TEST ARMS SELF-TEST: {'FAIL — ' + str(len(failures)) if failures else 'PASS'} "
           f"({len(DECLARED)} scripts) ===")
     return 1 if failures else 0

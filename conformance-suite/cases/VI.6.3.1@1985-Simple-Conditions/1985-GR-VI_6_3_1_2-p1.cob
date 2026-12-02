@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3.1.2-p1, 1985-GR-VI.6.3.1.2-p4, 1985-GR-VI.6.3.1.2-p5, 1985-SR-VI.6.3.1.2-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.3.1.2 p1; §1985:VI.6.3.1.2 p4; §1985:VI.6.3.1.2 p5;
       *> §1985:VI.6.3.1.2 p3 (Simple Conditions). An output test: the

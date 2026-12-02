@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.2.1.2-2, 1985-GR-IV.4.2.2.2.1.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.2.1.2 SR2 - two contiguous quotation marks in a
       *> nonnumeric literal stand for one quotation mark (lines 1-3, 5).

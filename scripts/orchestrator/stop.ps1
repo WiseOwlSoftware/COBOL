@@ -30,11 +30,13 @@ $stopUnit = Join-Path $CoordDir 'STOP-UNIT'
 $fleetStop = Join-Path $CoordDir 'scratch/STOP-loop'    # the loop's own fleet stop (orchestrate.ps1 $FleetStop)
 $globalStop = Join-Path $CoordDir 'scratch/STOP'        # the owner's: every agent of every session obeys it
 
+Import-Module (Join-Path $PSScriptRoot 'LoopLock.psm1') -Force
+
 function Get-Running {
     $lock = Join-Path $CoordDir 'orchestrate.lock'
     if (-not (Test-Path $lock)) { return $null }
     $l = Get-Content $lock -Raw | ConvertFrom-Json
-    if (Get-Process -Id $l.pid -ErrorAction SilentlyContinue) { return $l }
+    if (Test-LoopLockHeld $l) { return $l }   # a reused PID is not the loop (LoopLock.psm1, kb/Work PB6564)
     return $null
 }
 
@@ -52,6 +54,8 @@ if ($Status) {
         "; loop fleet stop (scratch/STOP-loop): " + (Test-Path $fleetStop) + "; GLOBAL stop (scratch/STOP): " + (Test-Path $globalStop))
     $steer = Join-Path $CoordDir 'handoff.operator.json'   # the operator's pending steer (steer.ps1, kb/Work PB2596)
     Write-Host ("operator steer: " + $(if (Test-Path $steer) { $s = Get-Content $steer -Raw | ConvertFrom-Json; "next unit '$($s.next_unit)' ($($s.next_unit_reason))" } else { 'none pending' }))
+    $only = Join-Path $CoordDir 'campaign-only.json'   # the campaign-only steer (steer.ps1 -CampaignOnly, kb/Work PB6570)
+    Write-Host ("campaign only: " + $(if (Test-Path $only) { $o = Get-Content $only -Raw | ConvertFrom-Json -DateKind String; "ON since $($o.set_at) ($($o.reason)); the fix lane is frozen" } else { 'off' }))
     Write-Host ("ledger: " + ((& python (Join-Path $PSScriptRoot 'ledger_state.py') owed --repo $RepoDir --coord $CoordDir) -join ' '))
     return
 }

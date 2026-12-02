@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VII.2.7.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.7.2 (THE PADDING CHARACTER CLAUSE). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

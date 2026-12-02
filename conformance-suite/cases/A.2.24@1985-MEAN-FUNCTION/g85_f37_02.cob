@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.24.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.24.3 AR1 - argument-1 of MEAN is class numeric: every
       *> argument here is class numeric (an unsigned integer item, a

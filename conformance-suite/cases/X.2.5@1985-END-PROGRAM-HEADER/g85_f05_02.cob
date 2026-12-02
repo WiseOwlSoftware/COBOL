@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.2.5.4-1, 1985-FMT-X.2.5.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Also the accepted witness of §1985:X.2.5.2, the general format
       *> END PROGRAM program-name.: each program below ends with one

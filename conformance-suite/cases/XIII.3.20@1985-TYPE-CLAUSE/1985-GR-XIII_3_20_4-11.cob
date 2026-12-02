@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.20.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.20.4 GR11 (THE TYPE CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -24,6 +23,7 @@
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(3) VALUE 0.
        01  WS-TOT PIC 9(4) VALUE 0.
+       01  WS-TOT-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -40,7 +40,8 @@
            MOVE 7 TO WS-N.
            GENERATE RPT.
            MOVE TOT TO WS-TOT.
-           DISPLAY WS-TOT.
+           MOVE WS-TOT TO WS-TOT-E
+           DISPLAY WS-TOT-E.
            TERMINATE RPT.
            CLOSE PRTFILE.
            STOP RUN.

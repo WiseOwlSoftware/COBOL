@@ -4,7 +4,6 @@
       *>    1985-GR-VII.2.6.3-2, 1985-GR-VII.2.8.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5984 - a WRITE with an ADVANCING phrase to a file
       *> whose records the line delimiter frames (RECORD DELIMITER IS
@@ -51,6 +50,8 @@
        01  RL          PIC 99.
        01  N           PIC 9.
        01  EOFF        PIC X.
+       01  RL-E PIC Z9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
@@ -102,8 +103,10 @@
                READ F AT END MOVE "Y" TO EOFF
                NOT AT END
                    ADD 1 TO N
-                   DISPLAY FS " " RL " [" R "]"
+                   MOVE RL TO RL-E
+                   DISPLAY FS " " RL-E " [" R "]"
                END-READ
            END-PERFORM.
            CLOSE F.
-           DISPLAY "N " N.
+           MOVE N TO N-E
+           DISPLAY "N " N-E.

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1 SR1 (Character-Strings). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -21,19 +20,25 @@
        01  REVERSE    PIC X(3) VALUE "ABC".
        01  INTEGER.
            02  NUMVAL PIC 9(2) VALUE 0.
+       01  NUMVAL-E1 PIC Z9.
+       01  NUMVAL-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-1.
            COMPUTE NUMVAL = FUNCTION MAX (MAX MIN).
-           DISPLAY NUMVAL OF INTEGER.
+           MOVE NUMVAL OF INTEGER TO NUMVAL-E1
+           DISPLAY NUMVAL-E1.
            COMPUTE NUMVAL = FUNCTION MIN (MAX MIN).
-           DISPLAY NUMVAL.
+           MOVE NUMVAL TO NUMVAL-E
+           DISPLAY NUMVAL-E.
            DISPLAY FUNCTION UPPER-CASE (UPPER-CASE).
            DISPLAY FUNCTION REVERSE (REVERSE).
            DISPLAY UPPER-CASE REVERSE.
            PERFORM MOD.
            COMPUTE NUMVAL = FUNCTION INTEGER (MAX / 3 + MIN).
-           DISPLAY NUMVAL.
+           MOVE NUMVAL TO NUMVAL-E
+           DISPLAY NUMVAL-E.
            STOP RUN.
        MOD.
            COMPUTE NUMVAL = FUNCTION MOD (MIN MAX) + MAX.
-           DISPLAY NUMVAL.
+           MOVE NUMVAL TO NUMVAL-E
+           DISPLAY NUMVAL-E.

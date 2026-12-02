@@ -968,9 +968,31 @@ public abstract class CobolParserCoreBase : Parser
         return false;
     }
 
+    /// <summary>The syntax errors the error strategy reported through <see cref="NotifyParseError"/> since the last
+    /// <see cref="Reset"/>; ANTLR's own count holds the rest.</summary>
+    private int _diagnosedErrors;
+
+    /// <inheritdoc/>
+    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors;
+
+    /// <summary>⛔ THE ONE REPORT OF A DIAGNOSED SYNTAX ERROR (kb/Work PB6461): counted as ANTLR's
+    /// <c>NotifyErrorListeners</c> counts one, and handed to each listener: TYPED to a <see cref="IParseErrorSink"/>, so its
+    /// code travels as a code, and as ANTLR's <c>SyntaxError</c> with the message to any other listener, at the token's own
+    /// line and column as ANTLR places it.</summary>
+    internal void NotifyParseError(IToken offending, ParseError error, RecognitionException? e)
+    {
+        _diagnosedErrors++;
+        foreach (var listener in ErrorListeners)
+        {
+            if (listener is IParseErrorSink sink) sink.ParseError(this, offending, error);
+            else listener.SyntaxError(ErrorOutput, this, offending, offending.Line, offending.Column, error.Message, e);
+        }
+    }
+
     public override void Reset()
     {
         base.Reset();
+        _diagnosedErrors = 0;
         RestoreWordsReadAsNames();   // a new pass reads the source as written
         _freeGatedDeclarations = null;
         _declaredNames = null;
@@ -1196,7 +1218,7 @@ public abstract class CobolParserCoreBase : Parser
     /// <summary>The canonical word of the keyword <paramref name="token"/> when this implementation reserves it for a
     /// nonstandard extension (§2023:4.2.10 GR3), else null.</summary>
     internal string? ExtensionReservedWord(IToken token)
-        => CobolErrorStrategy.IsReservedWord(token) && CobolWordsRewriter.CanonicalWordOf(token, CobolWords) is { } w
+        => CobolKeywordTokens.IsReservedWord(token) && CobolWordsRewriter.CanonicalWordOf(token, CobolWords) is { } w
            && NonstandardExtensionRegister.ReservesWord(w)
             ? w
             : null;
@@ -1230,7 +1252,7 @@ public abstract class CobolParserCoreBase : Parser
         {
             WordScope.Gated => CobolLexerWordSet.IsReservationGated(token.Type),
             WordScope.GatedOrVerb => CobolLexerWordSet.IsReservationGated(token.Type) || ParserGrammarFacts.StatementOpeners.Contains(token.Type),
-            _ => CobolErrorStrategy.IsReservedWord(token),
+            _ => CobolKeywordTokens.IsReservedWord(token),
         };
         if (!inScope) return null;
         // ReservedWordSet.Default is the generated §2023:8.9 table with no >>COBOL-WORDS overlay — the right set here:
@@ -1557,7 +1579,7 @@ public abstract class CobolParserCoreBase : Parser
     protected bool nextEntryOpensHere()
         => AreaAOpenings.Count != 0 && TokenStream.LT(1) is { } token && OpensTheNextEntry(token, atLookahead: true);
 
-    /// <summary>The same fact for the error recovery (<c>CobolErrorStrategy.OffendingPosition.OpensTheNextEntry</c>): does
+    /// <summary>The same fact for the error recovery (<c>OffendingPosition.OpensTheNextEntry</c>): does
     /// <paramref name="token"/>, where the parse stands now, begin the next entry or procedure header
     /// (<see cref="nextEntryOpensHere"/>)? The follower is the next token on the default channel.</summary>
     internal bool OpensTheNextEntry(IToken token)

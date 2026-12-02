@@ -19,6 +19,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// OVERFLOW layouts, never through the engine, to check R1 and R2 after the fact.</para></summary>
 internal static class StoreKit
 {
+    /// <summary><see cref="MetaPage.Describes"/> of the physical file at <paramref name="host"/>, read beside any run unit that
+    /// holds it open (the page layer reads the stream its caller opens, kb/Work PB6543).</summary>
+    public static StoreFormat DescribesAt(string host, out FixedFileAttributes? attributes)
+    {
+        using var stream = new FileStream(host, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return MetaPage.Describes(stream, out attributes);
+    }
+
     /// <summary>Whether page 2 of the physical file at <paramref name="host"/> carries PROMOTING (2.2.1.6 R5), read beside
     /// the run units that hold it open.</summary>
     public static bool PageTwoPromoting(string host)
@@ -89,7 +97,7 @@ internal static class StoreKit
     public static StoreStatus CommitOne(PagedFile store, IKeyOrder order, byte[] key, byte[] value)
     {
         if (store.Enter() != StoreStatus.Ok) return StoreStatus.PermanentError;
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         if (tree.Insert(key, value, out bool inserted) != StoreStatus.Ok || !inserted) return StoreStatus.PermanentError;
         return Commit(store, tree);
     }
@@ -123,7 +131,7 @@ internal static class StoreKit
         ReadAll(store) is { } r ? string.Concat(r.Select(kv => $"{kv.Key}={kv.Value};")) : "TORN";
 
     /// <summary>The store's prime tree as its meta names it.</summary>
-    public static BTree Prime(PagedFile store) => new(store, KeyOrders.Ordinal, store.Meta.PrimeRoot);
+    public static PagedTree Prime(PagedFile store) => new(store, KeyOrders.Ordinal, store.Meta.PrimeRoot);
 
     /// <summary>The key of record <paramref name="id"/>.</summary>
     public static byte[] Key(int id) => KeyOrders.PageKey((uint)id);

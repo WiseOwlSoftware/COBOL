@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.2.10.4-1, 1985-GR-VII.2.10.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.10.4 GR1 (THE I-O-CONTROL PARAGRAPH). An output
       *> test: the program must translate and run at 85 and DISPLAY

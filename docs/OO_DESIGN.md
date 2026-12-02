@@ -317,13 +317,13 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    method for EVERY INVOKE by §2023:9.3.6's match; conformance is asked of a typed receiver at compile time (§2023:14.9.23.3 SR5c,
    §2023:14.8.1) and of a universal one at run time (GR7 c)). The typed lane therefore asks the universal switch's two relations
    over the SAME descriptions `Oo/ActivationDescriptions` builds for the box (`OfPlace`, `OfFormal`), through ONE binder
-   entry, `OoBinder.ByReferenceArgumentReason`: `ActivationRelations.MatchViolation` (the match's description half —
+   entry, `OoBinder.ByReferenceArgumentReason`: `ActivationMatch.MatchViolation` (the match's description half —
    rules 3 a)-c), 3 d) 1.-3., 3 e), null or the reason; `Matches` is it plus the ACTIVE-CLASS value half, which the typed
    lane answers statically by §2023:14.8.2.3.2 rule 4 with `invokedWith`) and
-   `ActivationRelations.ParameterViolation` (§2023:14.8.2.2's group rules; GR7 c)'s ANY LENGTH ban bans the bound METHOD's
+   `ArgumentConformance.ParameterViolation` (§2023:14.8.2.2's group rules; GR7 c)'s ANY LENGTH ban bans the bound METHOD's
    description, not a pair, so it is the universal switch's unconditional stop and never the typed lane's). A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
    §2023:14.8.2.3.3's MOVE rules like any operand (§2023:9.3.6 4 d)). This item is the INVOKE step of item 7, whose pair mode
-   (override, implements, property, RETURNING) asks `ActivationRelations.SignatureDifference` over the same
+   (override, implements, property, RETURNING) asks `ActivationSignature.SignatureDifference` over the same
    descriptions. What the one relation settles by
    construction: a reference-modified argument is §2023:8.4.3.3.4 GR6's PICTURE-less elementary item
    (`OfReferenceModification`), so BY REFERENCE it matches an alphanumeric group formal of no more bytes and never an
@@ -350,7 +350,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    quote the relation's refusal, so a refusal spells each description as its entry does and never as its identity key:
    `ActivationDescription.Clauses` is the 3 e) identity (compared), `ClausePhrases` the same clauses as phrases
    (`PICTURE 9(6)`, `USAGE POINTER TO T-REC`, `DECIMAL-POINT IS COMMA`; never compared), built beside it by
-   `ActivationDescriptions.ElementaryClauses`, and `ActivationRelations.ClauseDifference` names the phrases one side has
+   `ActivationDescriptions.ElementaryClauses`, and `ActivationClauses.ClauseDifference` names the phrases one side has
    and the other lacks. Drift: `TypedAndUniversalInvokeVerdictsAgreeDriftTests` —
    structural (a Roslyn walk: `OoBinder` holds no comparator of its own, its BY REFERENCE entry asks the two relations
    and names no `RefModPlace`, and no `if` of `OoBindInvocationArg` branches on one) and behavioral (the binder's entry
@@ -367,12 +367,14 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    prototype against its definition (§2023:13.7.3 SR2). The compiler writes it ONCE too: `ActivationDescriptions` builds the
    description (the `Clauses` key through `PictureClauseIdentity`, the ONE builder of that key; a `GroupAtom` carries
    each leaf's category and clauses, so a group's subordinate layout is part of the description), and
-   `Runtime/Control/ActivationRelations` holds every relation over it — `Matches` / `MatchViolation` /
-   `ReturningMatches` (§2023:9.3.6), `ParameterViolation` / `ReturningViolation` (§2023:14.8.2 / §2023:14.8.3 for a method),
-   `CallArgumentViolation` / `CallReturningViolation` (a program or function: rule 1's length or rule 2's identity,
-   §2023:14.8.2.3.3's SET / COMPUTE / MOVE regime through `MoveViolation` / `MaySet`, §2023:14.8.2.2) and `SignatureDifference`
-   (the symmetric identity of §2023:9.3.8.2.3 rules 2, 3, 6 and 7, which §2023:11.7.3 SR9, §2023:9.3.11, §2023:8.4.3.9.3 SR7 and §2023:13.7.3
-   SR2 import; null when the two are the same description). `ParameterConformance.CheckArgument`
+   `Runtime/Control` holds every relation over it, one type per relation (kb/Work PB6606) — `ActivationMatch`
+   (`Matches` / `MatchViolation` / `ReturningMatches`, §2023:9.3.6), `ArgumentConformance` (`ParameterViolation` for a
+   method, `CallArgumentViolation` for a program or function: rule 1's length or rule 2's identity, §2023:14.8.2.3.3's SET /
+   COMPUTE / MOVE regime, §2023:14.8.2.2), `ReturningConformance` (`ReturningViolation` for a method, `CallReturningViolation`
+   for a program or function, §2023:14.8.3), `ActivationSignature` (`SignatureDifference`, the symmetric identity of §2023:9.3.8.2.3 rules 2, 3, 6 and 7, which §2023:11.7.3 SR9, §2023:9.3.11, §2023:8.4.3.9.3 SR7 and §2023:13.7.3
+   SR2 import; null when the two are the same description), and the identities and statement validities more than one of
+   them reads (`MoveViolation`, `MaySet`, the clause and object-reference identities, the §2023:8.5.1.12 walk) are the
+   internal `ActivationClauses`, one copy each. `ParameterConformance.CheckArgument`
    is the ONE bind-time entry: CALL Format 2, a function reference and INVOKE build the argument's description
    (`OfCallArgument` / `OfPlace` / `OfValue`, the §2023:14.9.4.4 GR8 reduction written once) and the formal's, and ask
    `CallArgumentViolation` (program, function) or `MatchViolation` then `ParameterViolation`
@@ -421,7 +423,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors and
    `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
    `ObjectNameIsParameter` (a skeleton's parameter-name, kb/Work PB2937; §2023:9.3.8.2.4 makes its identity each expansion's
-   question, so a pair that turns on it is admitted, `ActivationRelations.TurnsOnParameterName`). The relation
+   question, so a pair that turns on it is admitted, `ActivationSignature.TurnsOnParameterName`). The relation
    settled one difference the comparator carried from §2023:14.8.2.2 SR1's activation reading: a 4-byte alphanumeric group
    and a `PIC X(4)` were "the same description" at equal width, so such an override, IMPLEMENTS pair or property
    compiled, where §2023:9.3.8.2.3 GR3 refuses it (a group has no PICTURE clause; §2023:8.4.3.9.3 SR7 likewise). A bit /
@@ -658,11 +660,11 @@ phrases and, on a formal, OPTIONAL and BY VALUE. The compiler builds every descr
 (`Oo/ActivationDescriptions` — caller arguments and RETURNING in the binder, method formals and returning items as
 `static readonly` fields of the class half) and renders it through ONE renderer (`RuntimeApi.ActivationDescriptionNew`).
 The same description crosses a CALL whose activated program the activating element holds no signature for
-(`BoundaryItem.Description`, `ActivationRelations.CallArgumentViolation` / `CallReturningViolation`; kb/Work PB165 —
+(`BoundaryItem.Description`, `ArgumentConformance.CallArgumentViolation` / `ReturningConformance.CallReturningViolation`; kb/Work PB165 —
 INTERPROGRAM_DESIGN), which shares the §2023:14.8.2.2 group core and the §2023:14.8.3 returning core with this lane.
-The generated case asks the standard's TWO relations of them (`ActivationRelations`), in the order §2023:14.9.23.4 GR7
+The generated case asks the standard's TWO relations of them (`ActivationMatch`, then `ArgumentConformance` / `ReturningConformance`), in the order §2023:14.9.23.4 GR7
 prescribes (kb/Work PB1500):
-- **GR7 b) — resolution: `ActivationRelations.Matches` / `ReturningMatches`.** §2023:9.3.6's match rules decide whether a
+- **GR7 b) — resolution: `ActivationMatch.Matches` / `ReturningMatches`.** §2023:9.3.6's match rules decide whether a
   method is BOUND at all: rule 1 (argument count, trailing OPTIONAL formals counting as equal; RETURNING present on both
   sides or neither), rule 3 for every argument (all BY REFERENCE: a BY VALUE formal never matches; an OMITTED argument
   needs an OPTIONAL formal; an object reference needs the 3 d) 1.–3. description, and for an ACTIVE-CLASS formal its
@@ -683,7 +685,7 @@ prescribes (kb/Work PB1500):
   `base.__CobolInvoke`, the search continues up the INHERITS chain (§2023:9.3.6 2)/4)), and the CobolObject root sets
   EC-OO-METHOD (§2023:9.3.6 6)) — a declarative on EC-OO-METHOD selects it. The standard class BASE's New and FactoryObject
   match the same way (`StandardMethodCrossing.Matches`).
-- **GR7 c) — the bound method's conformance: `ActivationRelations.ParameterViolation` / `ReturningViolation`.** An ANY
+- **GR7 c) — the bound method's conformance: `ArgumentConformance.ParameterViolation` / `ReturningConformance.ReturningViolation`.** An ANY
   LENGTH formal or returning item ("neither a formal parameter nor the returning item in the invoked method shall be
   described with the ANY LENGTH clause"), §2023:14.8.2.2 SR1 (a formal group no larger than the argument), the
   strong-type sentence (§2023:8.5.3.1 equivalence of the two declarations, `StrongTypeModel.TypeIdentityKey`), §2023:8.5.1.12
@@ -694,11 +696,11 @@ prescribes (kb/Work PB1500):
   reference). The two ACTIVE-CLASS arms depend on HOW the method was invoked and are the exception to the stop below
   (kb/Work PB2985). An ACTIVE-CLASS returning item is §2023:14.8.3.3 rule 2 b) 4. through a universal invoking reference: its
   sending operand is a UNIVERSAL object reference, so only a universal receiving item conforms
-  (`ActivationRelations.ActiveClassReturningViolation`, asked by `CobolObject.CheckActiveClassReturning` before the
+  (`ReturningConformance.ActiveClassReturningViolation`, asked by `CobolObject.CheckActiveClassReturning` before the
   method runs — an emitted case with an ACTIVE-CLASS item, and BASE's New / FactoryObject). An ACTIVE-CLASS formal is
   §2023:14.8.2.3.2 rule 4: a) and b) admit only an invocation with SELF, SUPER, an ACTIVE-CLASS reference or that
   object-class-name (with ONLY), which a universal invoking reference never is, so an argument supplied for it cannot
-  conform (`ActivationRelations.ActiveClassFormalViolation`, asked by `CobolObject.CheckActiveClassFormal` for each such
+  conform (`ArgumentConformance.ActiveClassFormalViolation`, asked by `CobolObject.CheckActiveClassFormal` for each such
   formal after the match bound the method and before it runs; an OMITTED argument has nothing to conform). Both proceed
   when checking is off: the delivery's class narrowing `CobolObject.NarrowUniversal` is the floor under the returning
   arm, and the formal arm's match (§2023:9.3.6 3 d) 4./5.) already required an object of the class the method runs on. The EC-OO-UNIVERSAL
@@ -773,10 +775,10 @@ typed item, or an ACTIVE-CLASS item of a class that is not the receiver's or a s
 ends in EC-OO-METHOD. The standard class BASE's New and FactoryObject describe their returning items as written in BASE
 (`StandardMethodCrossing`), so through a universal receiver they match a universal item, one described with BASE (FACTORY
 OF BASE) or ACTIVE-CLASS of the same FACTORY presence. §2023:14.8.3.3 rule 1 is the same table at the bound method's and a
-CALL's conformance (`ActivationRelations.ReturningConformance`), and §2023:14.8.2.3.3's object-reference BY CONTENT argument
+CALL's conformance (`ReturningConformance.PairViolation`), and §2023:14.8.2.3.3's object-reference BY CONTENT argument
 of a CALL asks it through `MaySet`. §2023:14.8.3.3 rule 2 describes an ACTIVE-CLASS returning item's sending
 operand by how the method was INVOKED (2 b) 1.–4.); a universal dispatch is always 2 b) 4. with a universal invoking
-reference, so `ActivationRelations.ActiveClassReturningViolation` asks the table with a universal sender (kb/Work
+reference, so `ReturningConformance.ActiveClassReturningViolation` asks the table with a universal sender (kb/Work
 PB2985), and the delivery's class narrowing (`CobolObject.NarrowUniversal`) stays the floor for the unchecked
 invocation. What a PROGRAM- or FUNCTION-pointer may CONTAIN is fixed by its prototype's SIGNATURE, not its name
 (§2023:13.18.60.4 GR25 / GR26; kb/Work PB2464): `BinderDriver.ResolvePointerRestrictions` stamps each pointer item in two
@@ -791,9 +793,9 @@ rule 6's SET validity) and nothing else. Every other relation compares the USAGE
 NAMES (`PrototypeSignatures.NamedRestriction`, the text of `ActivationDescription.Clauses`; kb/Work PB4107, PB4442,
 PB4491; docs/CONFORMANCE.md D-RP1): §2023:9.3.6 3 e), §2023:14.8.2.3.2, §2023:14.8.3.3, the pair-mode conformance of §2023:9.3.8.2.3 GR3
 and 6 (an override, an IMPLEMENTS pair, an interface pair, a property accessor pair) and the signature graph itself
-(§2023:13.7.3 SR2 / §2023:10.6.2 SR2 / SR3 through `PrototypeSignatures.Same`), all through `ActivationRelations.SignatureDifference`
+(§2023:13.7.3 SR2 / §2023:10.6.2 SR2 / SR3 through `PrototypeSignatures.Same`), all through `ActivationSignature.SignatureDifference`
 or the activation relations; and §2023:14.8.2.3.2's "of the same type" the item's §2023:8.5.3.1 type as well
-(`ActivationDescription.PointerType`, asked by `ActivationRelations.RestrictedPointerTypeViolation` on the CALL and both
+(`ActivationDescription.PointerType`, asked by `ArgumentConformance.RestrictedPointerTypeViolation` on the CALL and both
 INVOKE lanes). So a pair of pointers to two prototypes of one signature passes BY CONTENT and is refused BY REFERENCE,
 as a subclass's object reference is, and a prototype `USING TO Q1` is not the signature of a definition `USING TO Q2`.
 Because a signature describes a pointer formal by name, it is compared as text: two prototypes that name each other or
@@ -805,7 +807,7 @@ reads as a key) — so two separately compiled groups describe one signature's p
 `SignatureIdentityDriftTests` holds the identity to `Same` (and that no key reads another identity). Every
 prototype has a compile-time signature: one whose details §2023:12.3.8.4 GR10c / GR11 c) take from the external repository has
 the entry's, decoded and stamped the same way (`RepositoryCodec.Decode`; DESIGN-external-repository §8.2, §6.4), and a
-specifier nothing answers is REPO-1 — so the SET relation (`ActivationRelations.SamePointerRestriction`, read by `MaySet`
+specifier nothing answers is REPO-1 — so the SET relation (`ActivationClauses.SamePointerRestriction`, read by `MaySet`
 alone) compares two restricted pointers' signature identities and nothing else (kb/Work PB2103 deleted the "no
 compile-time signature" class and its conform-to-anything mark, which PB3162 had added). A pointer that is a MEMBER of a
 type declaration or of a group is
@@ -903,7 +905,7 @@ are "as if a SET") is asked with the formal side standing for the actual MOST FA
 receiver, a formal-typed sender into ACTIVE-CLASS (SR14), an interface formal into a class-typed receiver; two
 references to the SAME parameter-name are one class (opaque identity). (b) An identical-description question
 (§2023:9.3.8.2.3 GR2 through `OoConformance.SignatureDifference`) is admitted when the two sides differ only in a name a formal may
-take (`ActivationRelations.TurnsOnParameterName`, over `ActivationDescription.ObjectNameIsParameter`). (c) A statement that SELECTS A METHOD through a formal — an INVOKE whose
+take (`ActivationSignature.TurnsOnParameterName`, over `ActivationDescription.ObjectNameIsParameter`). (c) A statement that SELECTS A METHOD through a formal — an INVOKE whose
 receiver is a formal-typed reference or a formal class-name, SELF of a method the definition does not define while
 its superclass is a formal (`OoClassSymbol.FormalBaseName`), SUPER or `B OF SUPER` over a formal superclass, an inline
 invocation or object property through a formal, `SET … TO` a formal class-name — binds the operands whose rules do
@@ -1112,7 +1114,7 @@ The emitter's 'emit a data item reference' consults the bound item's owning scop
 
 The bound model carries an `ObjectRefDescriptor` (Binding/Model/ObjectRefDescriptor.cs) on `PicInfo.ObjectRef`: **Kind ∈ {Universal, Interface, ObjectClass, ActiveClass} × Name × Factory × Only** — the four axes §2023:13.18.60.2 prints. `OoDataBinder.BindObjectRefDescriptor` is the ONE adjudication of a written phrase (kind resolution against the pass-1 class table → 0813; the interface alternative's FACTORY/ONLY ban → 1925; §2023:13.18.60.3 SR16 placement → 1924), and every consumer ASKS the descriptor rather than re-deriving the kind. ⛔ It replaced a single `string? ObjectClassName`, whose one axis made ACTIVE-CLASS and ONLY unrepresentable (and therefore REJECTED as legal source), left FACTORY OF loud-staged, and spelled "universal" as "no class name recorded" — a test equally true of every other shape (kb/Work PB389). INVOKE binding reads the descriptor to pick the roster: universal → the dynamic path, interface-name → `AllPrototypes()`, object-class-name/ACTIVE-CLASS → the named/containing class, and its FACTORY roster when FACTORY OF was written (§2023:9.3.6 — a class has two separate method interfaces). A class-name target (not a data item) means NEW/factory dispatch. ⛔ The method is then looked up on the roster in ONE place, `MethodRoster.Find` (Binding/Model/MethodRoster.cs; kb/Work PB4893), keyed by the externalized name on every arm (§2023:14.9.23.4 GR2a → §2023:8.3.2.2; §2023:11.7.4 GR1b): the invocation through a typed receiver, SELF and SUPER, a property's accessor, the statement funnel's probe, and the IMPLEMENTS and override walks all ask it, and `MethodRosterLookupDriftTests` refuses a second `factory ? FindFactoryMethod : FindMethod` or a name search of `AllPrototypes()` (the interface arm once compared method-name-1, so `INVOKE I "Y"` of `METHOD-ID. X AS "Y"` was refused). The DIAGNOSTIC-FREE reading of which methods an invocation activates, for a question asked before the statement binds, is `OoBinder.InvokedMethodsOf` (an inline invocation, segment by segment) and `InvokedMethodOf` (an INVOKE statement): they select the receiver's roster as `OoBindByReceiver` does — an object view's last AS phrase (`OoBinder.ViewRoster`, which the property-object probe reads too), SELF and SUPER through `OoPredefinedSearchRoot` with `report: false`, a function-identifier's RETURNING item, a data item's descriptor, a class-name's factory interface — and stop at the first segment they cannot select.
 
-**Conformance that depends on the INVOCATION (kb/Work PB1112).** An ACTIVE-CLASS formal or returning item means "the class of the object the method runs on", so ISO §2023:14.8.2.3.2 rule 4, §2023:14.8.2.3.3's ACTIVE-CLASS paragraph and §2023:14.8.3.3 rule 2 state its conformance in terms of how the method is invoked. The INVOKE binder describes that invocation ONCE, as an `ObjectRefDescriptor` (`invokedWith` — §2023:14.8.3.3 rule 2 b)'s four cases: a class-name is that object-class-name with ONLY, SELF and SUPER are ACTIVE-CLASS, an object reference is its own description), and hands it to the one entry: an ACTIVE-CLASS formal of an activation is asked `OoConformance.ActiveClassFormalMismatch` (by `OoBinder` and `OoConformance.ObjectReferenceContentMismatch`), and an ACTIVE-CLASS returning item is delivered as `OoConformance.ReturningSender(returning, invokedWith)`. The standard class BASE's New / FactoryObject results (`OoBindStandardInvoke`) read the same view. The run-time lane is the same rule with the one invocation a universal dispatch can be, a universal reference: for the returning item rule 2 b) 4., a universal sender (`ActivationRelations.ActiveClassReturningViolation`), and for an ACTIVE-CLASS formal rule 4 a) / b), which a universal invoking reference never meets, so a supplied argument cannot conform (`ActivationRelations.ActiveClassFormalViolation`; kb/Work PB2985). Both are asked by `CobolObject.CheckActiveClassReturning` / `CheckActiveClassFormal` after §2023:9.3.6 bound the method (a method that does not match is EC-OO-METHOD) and proceed unchecked. The standard class BASE is a COBOL method here, its checking half always enabled (docs/CONFORMANCE.md DOC-A.1-101). The override / implements PAIR (§2023:9.3.8.2.3 GR2d) passes none and compares the two descriptions.
+**Conformance that depends on the INVOCATION (kb/Work PB1112).** An ACTIVE-CLASS formal or returning item means "the class of the object the method runs on", so ISO §2023:14.8.2.3.2 rule 4, §2023:14.8.2.3.3's ACTIVE-CLASS paragraph and §2023:14.8.3.3 rule 2 state its conformance in terms of how the method is invoked. The INVOKE binder describes that invocation ONCE, as an `ObjectRefDescriptor` (`invokedWith` — §2023:14.8.3.3 rule 2 b)'s four cases: a class-name is that object-class-name with ONLY, SELF and SUPER are ACTIVE-CLASS, an object reference is its own description), and hands it to the one entry: an ACTIVE-CLASS formal of an activation is asked `OoConformance.ActiveClassFormalMismatch` (by `OoBinder` and `OoConformance.ObjectReferenceContentMismatch`), and an ACTIVE-CLASS returning item is delivered as `OoConformance.ReturningSender(returning, invokedWith)`. The standard class BASE's New / FactoryObject results (`OoBindStandardInvoke`) read the same view. The run-time lane is the same rule with the one invocation a universal dispatch can be, a universal reference: for the returning item rule 2 b) 4., a universal sender (`ReturningConformance.ActiveClassReturningViolation`), and for an ACTIVE-CLASS formal rule 4 a) / b), which a universal invoking reference never meets, so a supplied argument cannot conform (`ArgumentConformance.ActiveClassFormalViolation`; kb/Work PB2985). Both are asked by `CobolObject.CheckActiveClassReturning` / `CheckActiveClassFormal` after §2023:9.3.6 bound the method (a method that does not match is EC-OO-METHOD) and proceed unchecked. The standard class BASE is a COBOL method here, its checking half always enabled (docs/CONFORMANCE.md DOC-A.1-101). The override / implements PAIR (§2023:9.3.8.2.3 GR2d) passes none and compares the two descriptions.
 
 ### Cross-compilation-unit resolution: the driver PROGRAM and each CLASS are separate program units in one compilation group; INVOKE in the driver references a class defined later in the file, and a method body references sibling methods/inherited members.
 

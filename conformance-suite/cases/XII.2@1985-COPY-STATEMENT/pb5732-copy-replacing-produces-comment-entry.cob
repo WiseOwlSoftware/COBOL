@@ -4,7 +4,6 @@
       *> files: [PB5732A.cpy, PB5732Z.cpy]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.2.4 GR12: "The text produced as a result of the
       *> complete processing of a COPY statement must not contain a COPY
@@ -28,7 +27,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC 9 VALUE 3.
+       01  X-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "X=" X.
+           MOVE X TO X-E
+           DISPLAY "X=" X-E.
            STOP RUN.

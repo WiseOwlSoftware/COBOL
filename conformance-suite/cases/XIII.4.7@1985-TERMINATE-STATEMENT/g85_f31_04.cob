@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.4.7.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.7.3 SR1 - TERMINATE names report-names each defined by a
       *> report description entry (RD) in the Report Section; two in one

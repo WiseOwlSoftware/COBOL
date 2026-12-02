@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.27.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.27.3 AR1 - more than one argument-1 of one class, with
       *> alphabetic and alphanumeric arguments mixed (lines 1, 2: PIC A
@@ -12,6 +11,16 @@
       *> or a wrong selection, fails the case.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F3303.
+      * The alphanumeric comparisons MAX and MIN choose by follow the
+      * program collating sequence (§1989:A.2.27.4 RV1), the
+      * implementor's unless an ALPHABET clause names it: STANDARD-1
+      * fixes the order the expected output holds.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-A3 PIC A(3) VALUE "CAT".

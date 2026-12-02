@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.5.4 GR1 - every clause of the container's
       *>   SPECIAL-NAMES paragraph applies to the contained program

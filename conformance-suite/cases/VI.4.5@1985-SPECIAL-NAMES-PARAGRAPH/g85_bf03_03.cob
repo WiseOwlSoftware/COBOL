@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.5.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.5.4 GR7 - HIGH-VALUE and LOW-VALUE written as
       *> literals in the SPECIAL-NAMES paragraph are the characters with
@@ -28,16 +27,20 @@
        01  XL PIC X.
        01  XA PIC X VALUE "A".
        01  N5 PIC 9(5).
+       01  N5-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE NHI TO XH.
            MOVE NLO TO XL.
            COMPUTE N5 = FUNCTION ORD(XH).
-           DISPLAY "ORD-NHI=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-NHI=" N5-E.
            COMPUTE N5 = FUNCTION ORD(XL).
-           DISPLAY "ORD-NLO=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-NLO=" N5-E.
            COMPUTE N5 = FUNCTION ORD(XA).
-           DISPLAY "ORD-A=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-A=" N5-E.
            IF XH < XA
                DISPLAY "NHI-LT-A"
            ELSE

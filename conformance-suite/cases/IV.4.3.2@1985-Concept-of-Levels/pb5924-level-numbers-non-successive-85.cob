@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.2.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.3.2.1 (cite.py: OK): "must be described using identical level-numbers"
       *> Identical, non-successive level-numbers greater than the

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.21.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.21.3 SR2 (THE USAGE CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

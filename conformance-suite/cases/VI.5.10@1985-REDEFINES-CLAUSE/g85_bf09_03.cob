@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.5.10.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.10.2 - the format "level-number [data-name-1 |
       *> FILLER] REDEFINES data-name-2": the subject may be a data-name,
@@ -35,11 +34,15 @@
        01  REDEFINES NUMS.
            05  NUM-HI PIC 99.
            05  NUM-LO PIC 99.
+       01  NUM-HI-E PIC Z9.
+       01  NUM-LO-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            DISPLAY W-MID.
            DISPLAY W-HEAD.
-           DISPLAY NUM-HI " " NUM-LO.
+           MOVE NUM-HI TO NUM-HI-E
+           MOVE NUM-LO TO NUM-LO-E
+           DISPLAY NUM-HI-E " " NUM-LO-E.
            MOVE "XY" TO W-MID.
            DISPLAY W.
            STOP RUN.

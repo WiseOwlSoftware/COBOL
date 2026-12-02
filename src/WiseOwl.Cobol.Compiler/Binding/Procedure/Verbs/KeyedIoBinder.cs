@@ -141,7 +141,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on "
                             + $"'{file.CobolName}': '{WrittenSource.Of(keyRef)}' is a record-key-name of another file; "
                             + "record-key-name-1 shall be specified in the RECORD KEY clause or an ALTERNATE RECORD KEY "
-                            + $"clause associated with file-name-1 ({ctx.Edition.Edition.CiteRule("§1985:IX.4.5.3 SR2", "§2023:14.9.30.3 SR11")})");
+                            + $"clause associated with file-name-1 ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11")})");
                     keyIndex = rki;
                 }
                 else if (host.Expr.ResolveSending(keyRef).PlaceOrReported(ctx.Edition) is not { } keyPlace)
@@ -161,7 +161,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     // above; the clause's error fails the compile.
                     if (file.CouldBeRefusedRecordKey(keyPlace.DenotedItem)) keyIndex = -1;
                     else return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on '{file.CobolName}': the "
-                        + $"operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({ctx.Edition.Edition.CiteRule("§1985:IX.4.5.3 SR2", "§2023:14.9.30.3 SR11")})");
+                        + $"operand shall be the RECORD KEY or an ALTERNATE RECORD KEY of the file ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.30.3 SR11")})");
                 }
                 else keyIndex = ki;
             }

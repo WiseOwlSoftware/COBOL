@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.16.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.16.4 GR4 (THE NEXT GROUP CLAUSE). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -22,6 +21,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        77  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES
@@ -37,7 +37,8 @@
            USE BEFORE REPORTING D1.
        D1-PARA.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        P1.

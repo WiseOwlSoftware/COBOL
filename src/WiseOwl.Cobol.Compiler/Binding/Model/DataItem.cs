@@ -335,14 +335,14 @@ public sealed class DataItem
     /// <summary>True once any TYPE clause in the source unit — on a storage item or on a member of another type
     /// declaration — references this TYPE DECLARATION: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any
     /// other definition of the name is subordinate to a type declaration entry for which the type-name is not
-    /// referenced in any TYPE clause in the source unit"). Written by <c>DataBinder.ExpandType</c>, which every TYPE
+    /// referenced in any TYPE clause in the source unit"). Written by <c>TypeExpansion.ExpandType</c>, which every TYPE
     /// clause passes through (kb/Work PB1476).</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the type DECLARATION's references, never a clause of the entry")]
     public bool ReferencedByTypeClause { get; set; }
 
-    /// <summary>The entry a TYPE / SAME AS copy reproduced this subordinate from (<c>DataBinder.CloneItem</c>, and
-    /// <c>DataBinder.CloneRenamesOnto</c> for a level-66 entry of the type), or null for a written entry. Followed to its end it names the WRITTEN definition the copy stands for — the
+    /// <summary>The entry a TYPE / SAME AS copy reproduced this subordinate from (<c>TypeExpansion.CloneItem</c>, and
+    /// <c>TypeExpansion.CloneRenamesOnto</c> for a level-66 entry of the type), or null for a written entry. Followed to its end it names the WRITTEN definition the copy stands for — the
     /// identity ISO §2023:8.4.2.2.1 SR4 asks about ("any other definition of the name"), so a reference to the one
     /// copy of a type member is not made ambiguous by the member's own declaration (kb/Work PB1476).</summary>
     [DescriptionCopy(DescriptionCopyKind.None, "the copy's provenance — identity, written by CloneItem itself")]
@@ -363,7 +363,7 @@ public sealed class DataItem
 
     /// <summary>The entry the PROGRAMMER WROTE that put this item where it is: the item itself when it is no copy,
     /// else the nearest enclosing entry that is no copy — the subject of the TYPE or SAME AS clause whose expansion
-    /// (<c>DataBinder.CloneItem</c>) produced this subordinate (ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1: the clause's
+    /// (<c>TypeExpansion.CloneItem</c>) produced this subordinate (ISO §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1: the clause's
     /// effect is "as though" the description "had been coded in place"). A copy's own <see cref="DeclaredAt"/> is its
     /// template member's, so a fault of PLACEMENT (the section it lands in, the entries that follow it, the record it
     /// joins) born at the reference is positioned at this entry, where the user can edit it, and not at the type
@@ -536,7 +536,7 @@ public sealed class DataItem
     /// is CLONED from that type declaration's subtree by the post-build <c>ExpandTypesPass</c> pass (D17), which
     /// clears this once expanded.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
-        "a reference is expanded in its OWN declaration before anything copies it (DataBinder.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
+        "a reference is expanded in its OWN declaration before anything copies it (TypeExpansion.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
     public string? TypeRefName { get; set; }
 
     /// <summary>The type-name the entry's OWN TYPE clause wrote (ISO §2023:13.18.57), or null — the source fact, which
@@ -549,12 +549,12 @@ public sealed class DataItem
     public string? WrittenTypeName { get; init; }
 
     /// <summary>The <c>SAME AS data-name-1</c> operand as written, its OF/IN qualifiers innermost first (ISO §2023:13.18.49), or
-    /// null. Structurally the TYPE reference with a DATA-NAME source: <c>DataBinder.ExpandSameAs</c> (inside the ONE
+    /// null. Structurally the TYPE reference with a DATA-NAME source: <c>TypeExpansion.ExpandSameAs</c> (inside the ONE
     /// <c>ExpandTypes</c> pass) has the symbol table resolve the target entry (<c>SymbolTable.IdentifyEntryClauseOperand</c>,
     /// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 3") and clones its description in via the
     /// SAME <c>CloneItem</c> machinery (GR1/GR2), then clears this.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
-        "a reference is expanded in its OWN declaration before anything copies it (DataBinder.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
+        "a reference is expanded in its OWN declaration before anything copies it (TypeExpansion.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
     public WrittenDataName? SameAs { get; set; }
 
     /// <summary>After <c>ExpandTypes</c>: the type-name this item (or its containing subtree root) was cloned from —
@@ -920,7 +920,7 @@ public sealed class DataItem
     /// post-build pass routes every reference through the pointer (Phase-4b increment 2). Written by
     /// <c>BindEntry</c> for a written clause and by the one description copy for a TYPE / SAME AS subject whose
     /// type-name-1 / data-name-1 is based; a composed BASED is placement-screened by
-    /// <c>DataBinder.ScreenComposedBased</c> (§2023:13.16.3 SR5/SR13/SR16).</summary>
+    /// <c>TypeExpansion.ScreenComposedBased</c> (§2023:13.16.3 SR5/SR13/SR16).</summary>
     [DescriptionCopy(DescriptionCopyKind.EntryOnly,
         "BASED (§2023:13.18.5) is in NEITHER GR-1 exclusion list (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1; §2023:13.18.58.4 GR3 'All other data description clauses … are assumed by data defined using the type-name'), so a TYPE / SAME AS subject becomes based; §2023:13.18.57.4 GR4 only settles WHICH clause applies when the subject writes its own, and both mean 'based' (kb/Work PB1300). Not onto a compiler temporary: it is storage the pre-op creates and stores, never a template awaiting an address")]
     public bool IsBased { get; set; }
@@ -948,7 +948,7 @@ public sealed class DataItem
 
     /// <summary>The subject of a TYPE clause whose type-name describes a GROUP item — ISO §2023:13.18.57.4 GR2d: "the
     /// subject of the entry is aligned as though it were a level 1 item" (kb/Work PB1569). Set by
-    /// <c>DataBinder.ExpandType</c>, the one place the TYPE clause takes effect.
+    /// <c>TypeExpansion.ExpandType</c>, the one place the TYPE clause takes effect.
     /// <para>The only placement the standard gives a level-1 item that a subordinate does not have is bit alignment:
     /// §2023:8.5.1.6.3 — "a level 1 bit group are at the first bit of a byte", where a same-level successor of a bit item
     /// would otherwise go "at the next bit position in storage". Every other item already starts on a byte, and
@@ -1091,6 +1091,22 @@ public sealed class DataItem
         { IsAlias: false } span => span.IncludedElementaryItems,
         _ => DescendantsOf(group),
     };
+
+    /// <summary>The elementary leaves of <paramref name="item"/> (itself when elementary), in source order: an elementary
+    /// item ends the walk down its branch. A static of the item, not of a binder (kb/Work PB6449), so a pass reads it
+    /// without a DataBinder.</summary>
+    public static IEnumerable<DataItem> LeavesOf(DataItem item)
+    {
+        // An explicit stack, never a recursive iterator, as in DescendantsOf (kb/Work PB4302).
+        var pending = new Stack<DataItem>();
+        pending.Push(item);
+        while (pending.Count > 0)
+        {
+            var next = pending.Pop();
+            if (next.IsElementary) yield return next;
+            else PushChildren(pending, next);
+        }
+    }
 
     /// <summary><paramref name="item"/> itself, then every item under it (<see cref="DescendantsOf"/>) — the pre-order of its tree.</summary>
     public static IEnumerable<DataItem> SelfAndDescendantsOf(DataItem item)
@@ -1287,11 +1303,11 @@ public sealed class DataItem
         // width. Either makes a group CONTAINING it a variable-length group — it drops out via Children.All below.
         !IsDynamicTable && !IsDynamicLength && (
         IsElementary
-            // National and boolean leaves are string-stored (D-N1/D-B1). An elementary item's ImageWidth is its
-            // CARRIER positions (a national item's Length); the group that holds it counts a national position as
-            // the storage characters it occupies (RecordLayout.ImageWidth — kb/Work PB1665).
-            ? Pic?.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
-                or PicCategory.National or PicCategory.Boolean || StoreAsImage
+            // A leaf is a character image exactly when it is string-carried (the ONE carrier decision, kb/Work
+            // PB3255). An elementary item's ImageWidth is its CARRIER positions (a national item's Length); the group
+            // that holds it counts a national position as the storage characters it occupies (RecordLayout.ImageWidth
+            // — kb/Work PB1665).
+            ? IsStringCarrier
             : IsGroup && Children.All(c => c.IsCharacterImage));
 
     /// <summary>
@@ -1327,11 +1343,10 @@ public sealed class DataItem
     public bool ElementImageCapable =>
         IsElementary
             // P5.7: the leaf arm is defined DIRECTLY on Pic (a pure declared-shape fact, phase-stable at every
-            // point of the pipeline — resolve, procedure bind, emit). The numeric arm is PicInfo's ONE derived
-            // image predicate (HasImageByteForm — kb/Work PB164), never a hand-rolled usage union.
-            ? Pic?.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
-                or PicCategory.National or PicCategory.Boolean
-                || Pic is { HasImageByteForm: true }
+            // point of the pipeline — resolve, procedure bind, emit). The character arm is the carrier decision's
+            // category half (PicInfo.IsStringCarrier — kb/Work PB3255), the numeric arm PicInfo's ONE derived image
+            // predicate (HasImageByteForm — kb/Work PB164); never a hand-rolled category or usage union.
+            ? Pic is { IsStringCarrier: true } or { HasImageByteForm: true }
             : IsGroup && Children.All(c => c.IsImageCapable);
 
     /// <summary>⛔ THE ONE-WAY TRANSFER IMAGE capability (kb/Work PB244): true when this item's STORAGE can be
@@ -1717,9 +1732,18 @@ public sealed class DataItem
         }
     }
 
+    /// <summary>⛔ THE ONE CARRIER DECISION'S ITEM HALF (kb/Work PB3255): true when this ELEMENTARY item (one occurrence of
+    /// it) is held in a C# <see cref="string"/> — its PICTURE/USAGE is a string carrier (<see cref="PicInfo.IsStringCarrier"/>:
+    /// alphanumeric, numeric-edited, national, boolean) or it is a numeric leaf the binder stores as its character image
+    /// (<see cref="StoreAsImage"/>). <see cref="ElementType"/> answers <c>"string"</c> for an elementary item exactly when
+    /// this is true, and every "is this leaf string-carried" consumer (the character-image codec, the activation-boundary
+    /// crossing form, the CALL marshaling, the group VALUE distribution) reads it, keeping only its own extra arms (a group,
+    /// a REDEFINES view, a character-form numeric). A group answers false: it is carried as its record struct.</summary>
+    public bool IsStringCarrier => IsElementary && (StoreAsImage || Pic is { IsStringCarrier: true });
+
     /// <summary>The C# type of a single occurrence (a record-struct type name for a group, a <see cref="string"/> for
-    /// a <see cref="StoreAsImage"/> numeric leaf, else the PIC's CLR type).</summary>
-    public string ElementType => IsGroup ? StructName : StoreAsImage ? "string" : Pic?.ClrType ?? "object";
+    /// a <see cref="IsStringCarrier"/> leaf, else the PIC's CLR type).</summary>
+    public string ElementType => IsGroup ? StructName : IsStringCarrier ? "string" : Pic?.ClrType ?? "object";
 
     /// <summary>The C# type name for this item's field — <c>CobolDynTable&lt;T&gt;</c> for a DYNAMIC table (D9), an
     /// array of <see cref="ElementType"/> for a fixed OCCURS table, else the scalar <see cref="ElementType"/>.</summary>
@@ -1727,6 +1751,11 @@ public sealed class DataItem
         IsDynamicTable ? $"CobolDynTable<{ElementType}>"
         : Occurs is not null ? ElementType + "[]"
         : ElementType;
+
+    /// <summary>The type the listing's data map names for this item's field (<see cref="FieldType"/> for every item but a table of
+    /// dynamic capacity): a dynamic table is the COBOL fact, a dynamic table of its element type, never the runtime's generic class
+    /// that holds it (kb/Work PB6354; the map's OCCURS DYNAMIC phrases say the rest).</summary>
+    public string ListedFieldType => IsDynamicTable ? $"dynamic table of {ElementType}" : FieldType;
     // (The ClrType back-compat alias is DELETED — P5.10: zero readers, grep-proven by the topology audit.)
 
     /// <summary>

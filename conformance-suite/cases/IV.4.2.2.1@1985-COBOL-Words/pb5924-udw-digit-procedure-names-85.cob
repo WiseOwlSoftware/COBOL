@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.1.1-p5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.2.2.1.1 (cite.py: OK): "must contain at least one alphabetic character"
       *> Section-names and paragraph-names may be digits only; 0200 and

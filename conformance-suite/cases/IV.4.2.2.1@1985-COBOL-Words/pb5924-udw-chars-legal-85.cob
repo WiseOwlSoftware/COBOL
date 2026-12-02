@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.2.2.1.1 (cite.py: OK): "may not appear as the first or last character"
       *> A user-defined word of letters (either case), digits and inner

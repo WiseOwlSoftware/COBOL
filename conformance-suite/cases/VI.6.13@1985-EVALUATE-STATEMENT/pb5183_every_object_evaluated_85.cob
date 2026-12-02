@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.13.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5183. §1985:VI.6.13.4 GR1: "The execution of the
       *> EVALUATE statement operates as if each selection subject and

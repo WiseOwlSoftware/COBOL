@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VIII.3.2.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.3.2.3 SR2 - the clauses after file-name-1 in any order
       *> (relative file). RULE (cite.py OK): "The clauses which follow

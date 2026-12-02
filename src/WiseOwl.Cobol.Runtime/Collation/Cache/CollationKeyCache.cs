@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cache;
 /// <see cref="CacheEntry"/>; hits touch the entry's access stamp and hit counter with interlocked operations. When the
 /// count exceeds <see cref="CacheConfig.MaxEntries"/>, ONE thread evicts a batch — the least recently used entries
 /// (<see cref="CacheEvictionStrategy.LeastRecentlyUsed"/>, by access stamp) or the oldest
-/// (<see cref="CacheEvictionStrategy.SizeBased"/>, by insertion stamp), gathered by a lock-free enumeration — down to
+/// (<see cref="CacheEvictionStrategy.FirstInFirstOut"/>, by insertion stamp), gathered by a lock-free enumeration — down to
 /// (1 − <see cref="CacheConfig.EvictionFraction"/>) of the maximum, so the eviction pass is amortized over many
 /// inserts and lookups never block. Texts longer than <see cref="CacheConfig.MaxTextLength"/> are built but not stored.</para>
 /// <para><b>What <see cref="CacheConfig.MaxEntries"/> guarantees.</b> It is a QUIESCENCE bound, and it is a real one:
@@ -37,7 +37,6 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cache;
 public sealed class CollationKeyCache
 {
     private static readonly ConditionalWeakTable<Collator, CollationKeyCache> s_perCollator = new();
-    private static CacheConfig s_defaultConfig = CacheConfig.Default;
 
     private readonly ConcurrentDictionary<string, CacheEntry> _map = new(StringComparer.Ordinal);
     private long _hits, _misses, _evictions;
@@ -56,9 +55,9 @@ public sealed class CollationKeyCache
     /// to change it; existing caches keep theirs.</summary>
     public static CacheConfig DefaultConfig
     {
-        get => s_defaultConfig;
-        set => s_defaultConfig = (value ?? CacheConfig.Default).Validated();
-    }
+        get;
+        set => field = (value ?? CacheConfig.Default).Validated();
+    } = CacheConfig.Default;
 
     /// <summary>The cache of the root collator (the CLDR root order).</summary>
     public static CollationKeyCache Shared => For(Collator.Root);

@@ -444,15 +444,20 @@ internal sealed class BinderDriver
         // VersionConformancePass.Run (bound-arm over group.Units — BoundUnit.IsPrototype is drop-proof).
         bool isPrototype = (pid?.prototypePhrase() ?? fid?.prototypePhrase()) is not null;
         string what = $"{(isFunction ? "FUNCTION-ID" : "PROGRAM-ID")} '{name}'{(isPrototype ? " IS PROTOTYPE" : "")}";
-        if (isPrototype)
-            // §2023:10.6.2 SR4 — the BODY of a prototype, one screen for every prototype kind.
-            PrototypeUnitRules.ScreenBody(what,
-                idBody?.identificationParagraph().Select(p => p.optionsParagraph()).FirstOrDefault(o => o is not null),
-                ctx.environmentDivision(), ctx.dataDivision(), ctx.procedureDivision(), methodPrototype: false, edition);
-        // §2023:10.6.1 — the SHAPE of EVERY unit kind (containment, end marker, the procedure-division bracket), one
-        // table (kb/Work PB1507; it used to be asked of the prototype kinds alone).
-        SourceUnitShape.Screen(what, SourceUnitShape.KindOf(isFunction, isPrototype),
-            parent is null ? null : SourceUnitShape.KindOf(parent.IsFunction, parent.IsPrototype), ctx, edition);
+        var unitKind = SourceUnitShape.KindOf(isFunction, isPrototype);
+        // A unit kind the edition's gate already refuses (COBOL0900 at --std 85) is asked nothing more (kb/Work PB6587).
+        if (!SourceUnitShape.GateRefuses(unitKind, edition))
+        {
+            if (isPrototype)
+                // §2023:10.6.2 SR4 — the BODY of a prototype, one screen for every prototype kind.
+                PrototypeUnitRules.ScreenBody(what,
+                    idBody?.identificationParagraph().Select(p => p.optionsParagraph()).FirstOrDefault(o => o is not null),
+                    ctx.environmentDivision(), ctx.dataDivision(), ctx.procedureDivision(), methodPrototype: false, edition);
+            // §2023:10.6.1 — the SHAPE of EVERY unit kind (containment, end marker, the procedure-division bracket), one
+            // table (kb/Work PB1507; it used to be asked of the prototype kinds alone).
+            SourceUnitShape.Screen(what, unitKind,
+                parent is null ? null : SourceUnitShape.KindOf(parent.IsFunction, parent.IsPrototype), ctx, edition);
+        }
         // §2023:11.10.2 Format 1's attribute group is a §2023:5.2.6.4 choice-indicator group — any order, each alternative at
         // most ONCE — and the grammar's `programIdAttribute+` is the superset the only-once half is read from.
         var attributes = pid?.programIdAttributes()?.programIdAttribute() ?? [];
@@ -529,7 +534,7 @@ internal sealed class BinderDriver
         if (common && parent is null)
             edition.Error(DiagnosticCatalog.CommonProgramNotContained,
                 $"program '{name}': COMMON may be specified only in a CONTAINED program ("
-                + edition.Edition.CiteRule("§1985:X.3.1.3 SR3", "§2023:11.10.3 SR4") + ")");
+                + edition.Edition.CiteRuleByChain("§2023:11.10.3 SR4") + ")");
 
         // §2023:8.6.6 (:8821) "Functions and methods are always recursive" / §2023:9.4 (:12529) "a user defined
         // function always possesses the recursive attribute and may call itself" — implicit, never the

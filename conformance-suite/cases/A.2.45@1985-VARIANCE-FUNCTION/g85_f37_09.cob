@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.45.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.45.2 - FUNCTION VARIANCE ( { argument-1 } ... ): one
       *> argument, two, and eight (items and literals mixed) must each

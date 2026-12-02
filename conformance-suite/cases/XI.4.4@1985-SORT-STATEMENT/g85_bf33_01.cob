@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.4.4-1, 1985-GR-XI.4.4.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.4.4 GR1 - a short USING record is space filled on
       *> the right when released to a fixed length SD (lines U-).

@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.13.4-1, 1989-RV-A.2.13.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.13.4 RV1 - "The returned value represents the Julian
       *> equivalent of the integer specified in argument-1." and
@@ -30,22 +29,33 @@
        01  W-JR     REDEFINES W-J.
            05  W-YYYY PIC 9(4).
            05  W-DDD  PIC 9(3).
+       01  W-J-E PIC ZZZZZZ9.
+       01  W-YYYY-E PIC ZZZ9.
+       01  W-DDD-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-J = FUNCTION DAY-OF-INTEGER (59).
-           DISPLAY "J59=" W-J.
+           MOVE W-J TO W-J-E
+           DISPLAY "J59=" W-J-E.
            MOVE 36524 TO W-N.
            COMPUTE W-J = FUNCTION DAY-OF-INTEGER (W-N).
-           DISPLAY "J36524=" W-J.
+           MOVE W-J TO W-J-E
+           DISPLAY "J36524=" W-J-E.
            COMPUTE W-J = FUNCTION DAY-OF-INTEGER (W-N + 1).
-           DISPLAY "J36525=" W-J.
+           MOVE W-J TO W-J-E
+           DISPLAY "J36525=" W-J-E.
            MOVE 145792 TO W-N.
            COMPUTE W-J = FUNCTION DAY-OF-INTEGER (W-N).
-           DISPLAY "J145792=" W-J.
+           MOVE W-J TO W-J-E
+           DISPLAY "J145792=" W-J-E.
            MOVE 146097 TO W-N.
            COMPUTE W-J = FUNCTION DAY-OF-INTEGER (W-N + 1).
-           DISPLAY "J146098=" W-J.
+           MOVE W-J TO W-J-E
+           DISPLAY "J146098=" W-J-E.
            COMPUTE W-J = FUNCTION DAY-OF-INTEGER (W-N).
-           DISPLAY "J146097=" W-J.
-           DISPLAY "SPLIT YYYY=" W-YYYY " DDD=" W-DDD.
+           MOVE W-J TO W-J-E
+           DISPLAY "J146097=" W-J-E.
+           MOVE W-YYYY TO W-YYYY-E
+           MOVE W-DDD TO W-DDD-E
+           DISPLAY "SPLIT YYYY=" W-YYYY-E " DDD=" W-DDD-E.
            STOP RUN.

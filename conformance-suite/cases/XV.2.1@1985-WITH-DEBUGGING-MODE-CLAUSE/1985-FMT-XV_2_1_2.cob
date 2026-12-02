@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XV.2.1.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.2.1.2 (THE WITH DEBUGGING MODE CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -19,9 +18,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
       D    ADD 1 TO WS-N.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
       D    DISPLAY "DEBUGGING LINE COMPILED".
            STOP RUN.

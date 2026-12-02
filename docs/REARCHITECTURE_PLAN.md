@@ -440,7 +440,7 @@ a DEVLOG entry per landing on main (kb/Work PB2605); commit AND push every check
   CONFORMS, GAP 4040.
   **✅ PB65 CLOSED (DEVLOG 1306, 2026-08-18)** — the last five members: a MIXED selection list (MAX/MIN/ORD-MAX/
   ORD-MIN/MEDIAN with a float beside a fixed item) delivers the CONTENT via the SDIDI (`MAX(F1 N1)` was 13);
-  §2023:8.3.2.1 SR5 written once (now `DataBinder.DeclareUserWord`, every §2023:8.3.2.2 type — PB1083; COBOL1649 — a REPOSITORY-named
+  §2023:8.3.2.1 SR5 written once (now `UserWordDeclarations.DeclareUserWord`, every §2023:8.3.2.2 type — PB1083; COBOL1649 — a REPOSITORY-named
   intrinsic can no longer be shadowed by a data item); a boolean EXPRESSION is an intrinsic argument (the
   argument-scoped `boolArgAhead()`; B"" lexes); `>>LEAP-SECOND ON` reaches the date/time family (a directive
   processor, ONE `DirectiveResults` record into Bind, ONE leave-set in the CC processor; COBOL1650; construct
@@ -611,7 +611,7 @@ a DEVLOG entry per landing on main (kb/Work PB2605); commit AND push every check
   DOCUMENTED-NON-SUPPORT, **GAP 3933**. THE DEFECT BACKLOG IS EMPTY — `work.py next` lists only PB64.
   **⚖ OWNER DECISIONS 2026-08-18 — PB64, THE LOCALE FACILITY IS A GO (they supersede council decision 3 of
   2026-07-03):** **Q1** IMPLEMENT the Annex A.4.9 locale module · **Q2** the user / system default locales come
-  from the environment variables `COBOL_USER_LOCALE` / `COBOL_SYSTEM_LOCALE` (with the .NET `CurrentCulture` /
+  from the environment variables `WISEOWL_COBOL_USER_LOCALE` / `WISEOWL_COBOL_SYSTEM_LOCALE` (with the .NET `CurrentCulture` /
   `InstalledUICulture` / `INVARIANT` fallbacks; determination L2 as drafted) · **Q3** YES — a locale-based
   collating sequence for INDEXED file keys (L8) · **Q4** `STANDARD-COMPARE` / `ORDER TABLE` over Unicode CLDR +
   UCA data (.NET's ICU root collation and tables derived from it), with the conformance statement fixed VERBATIM
@@ -651,7 +651,7 @@ a DEVLOG entry per landing on main (kb/Work PB2605); commit AND push every check
   GR21–GR27; COBOL1664/1666/1667/1668), the NAMED `IS LOCALE locale-name-2` alphabet, the EC-LOCALE ambient
   gates (MISSING / INVALID-PTR / INCOMPATIBLE raised and OBSERVED; PB100's name refusal reverted), the SORT/MERGE
   snapshot (§2023:14.6.6 GR5), three construct rows, six goldens + eight negatives, the harness pinning
-  `COBOL_USER_LOCALE`/`COBOL_SYSTEM_LOCALE` to the root (T-F); 19 inventory rows CONFORMS — **GAP 3908**.
+  `WISEOWL_COBOL_USER_LOCALE`/`WISEOWL_COBOL_SYSTEM_LOCALE` to the root (T-F); 19 inventory rows CONFORMS — **GAP 3908**.
   ② ✅ **PB64 T4 LANDED (2026-08-19, DEVLOG 1333)** — `LOCALE-COMPARE` / `LOCALE-DATE` / `LOCALE-TIME` /
   `LOCALE-TIME-FROM-SECONDS` (`CobolLocale` over the ONE `LocaleCollation` carrier and `LocaleFacts` — L10 d_fmt /
   t_fmt; the `'l'` locale-name kind, `BindLocaleFunction`; EC-LOCALE-INVALID live; two construct rows; the 2014
@@ -723,7 +723,7 @@ a DEVLOG entry per landing on main (kb/Work PB2605); commit AND push every check
   (one documented CLDR-release difference); **PB106** `Runtime/Collation/Cache/` — the per-collator key cache
   (LRU / FIFO), wired where values recur (SORT/MERGE key columns decoded once per record; INDEXED LOCALE keys)
   and measured NOT to belong on `Collator.Compare` (streaming wins for one comparison; keys win 16.6× on
-  record-shaped case-different texts). Integration: `CollationEngine.ResolveLocale` (CLDR first, `.tailor` on top),
+  record-shaped case-different texts). Integration: `LocaleCollationResolver.ResolveLocale` (CLDR first, `.tailor` on top),
   `LocaleManager` over it, `CollationRuntime.Initialize` from every `RunUnit` (cheap; `Warmup` eager),
   `src/WiseOwl.Cobol.Runtime/README.md` (the pipelines overview), the benchmark harness's three new classes. The
   brief's "NFC + per-cluster keys before building keys" was NOT done — it is not how UCA works (contractions
@@ -2578,7 +2578,7 @@ result. Run the long legs ONE AT A TIME.
   :1913 / :1939 / :1965`, the GnuCOBOL LOCALE-COMPARE / -DATE / -TIME / -TIME-FROM-SECONDS programs now compile
   and agree). Covers DEVLOG 1333 whole (the four LOCALE intrinsics, `LocaleFacts`, EC-LOCALE-INVALID). Battery #24's
   FIRST run was NOT GREEN for two attributed reasons, both fixed before the commit: two tests racing on the
-  process-global `COBOL_COLLATION_DIR` (now one xUnit collection) and those four expected flips (re-baselined).
+  process-global `WISEOWL_COBOL_COLLATION_DIR` (now one xUnit collection) and those four expected flips (re-baselined).
 - **⛔ PRIOR BATTERY REFERENCE — the PB64 T1 tree (2026-08-19 11:33 PDT, battery #23).**
   ✅ **`=== BATTERY: ALL GREEN ===` as measured, one `bash scripts/battery.sh` run** (artifacts
   `/tmp/battery-pb64t1`; the log in the session scratchpad): FULL greenfield Conformance **4851 / 4851, zero

@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.32.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.32.4 RV3 - when more than one argument-1 has the
       *> greatest value, ORD-MAX returns the position of the LEFTMOST
@@ -22,18 +21,25 @@
        01  W-AB4       PIC X(4) VALUE "AB".
        01  W-A1        PIC X    VALUE "A".
        01  W-N         PIC 9.
+       01  W-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-N = FUNCTION ORD-MAX (3 7 7 2).
-           DISPLAY "O1 " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "O1 " W-N-E.
            COMPUTE W-N = FUNCTION ORD-MAX (9 1 9).
-           DISPLAY "O2 " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "O2 " W-N-E.
            COMPUTE W-N = FUNCTION ORD-MAX (5 5 5).
-           DISPLAY "O3 " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "O3 " W-N-E.
            COMPUTE W-N = FUNCTION ORD-MAX (1 7.00 7).
-           DISPLAY "O4 " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "O4 " W-N-E.
            COMPUTE W-N = FUNCTION ORD-MAX ("B" "C" "A" "C").
-           DISPLAY "O5 " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "O5 " W-N-E.
            COMPUTE W-N = FUNCTION ORD-MAX (W-AB2 W-AB4 W-A1).
-           DISPLAY "O6 " W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "O6 " W-N-E.
            STOP RUN.

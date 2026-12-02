@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.29.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.29.3 AR2 (THE NUMVAL FUNCTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -16,8 +15,10 @@
        WORKING-STORAGE SECTION.
        01  W-NUM  PIC 9(18).
        01  W-ARG  PIC X(20) VALUE "  123456789012345678".
+       01  W-NUM-E PIC ZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-NUM = FUNCTION NUMVAL (W-ARG).
-           DISPLAY W-NUM.
+           MOVE W-NUM TO W-NUM-E
+           DISPLAY W-NUM-E.
            STOP RUN.

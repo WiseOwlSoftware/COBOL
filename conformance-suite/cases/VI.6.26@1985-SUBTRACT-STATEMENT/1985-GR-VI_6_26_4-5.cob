@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.26.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.26.4 GR5 (THE SUBTRACT STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -35,6 +34,10 @@
            05  R PIC X VALUE "Y".
        01  ED PIC -9.99.
        01  E2 PIC -99.
+       01  IX-E PIC X.
+       01  T-E1 PIC Z9.
+       01  T-E2 PIC Z9.
+       01  T-E3 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SUBTRACT 1.255 FROM A1 ROUNDED A2 ROUNDED.
@@ -56,7 +59,11 @@
            MOVE 20 TO T (2).
            MOVE 30 TO T (3).
            SUBTRACT 1 FROM IX T (IX).
-           DISPLAY "IX=" IX " T=" T (1) " " T (2) " " T (3).
+           MOVE IX TO IX-E
+           MOVE T (1) TO T-E1
+           MOVE T (2) TO T-E2
+           MOVE T (3) TO T-E3
+           DISPLAY "IX=" IX-E " T=" T-E1 " " T-E2 " " T-E3.
            SUBTRACT CORRESPONDING G1 FROM G2
                ON SIZE ERROR DISPLAY "SIZE ERROR 2"
            END-SUBTRACT.

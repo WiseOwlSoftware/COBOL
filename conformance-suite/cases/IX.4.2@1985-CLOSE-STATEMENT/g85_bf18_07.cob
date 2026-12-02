@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.4.2.3-1, 1985-GR-IX.4.2.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.2.3 SR1 - "The files referenced in the CLOSE
       *> statement need not all have the same organization or access."

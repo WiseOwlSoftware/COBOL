@@ -101,7 +101,7 @@ public sealed class FileRemovedMeanwhileTests
             if (covered && creates)
             {
                 // A creation under commit control is journaled with no file at its start (2.2.2.14), so the ROLLBACK removes it.
-                Assert.Null(reg.Rollback());
+                Assert.Null(reg.Transactions.Rollback());
                 Assert.False(File.Exists(f));
             }
         }

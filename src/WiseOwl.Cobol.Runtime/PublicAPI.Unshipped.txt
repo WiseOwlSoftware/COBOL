@@ -121,6 +121,9 @@ WiseOwl.Cobol.Runtime.ActivationDescription.ObjectNameIsParameter.get -> bool
 WiseOwl.Cobol.Runtime.ActivationDescription.ObjectNameIsParameter.init -> void
 WiseOwl.Cobol.Runtime.ActivationDescription.PointerType.get -> string?
 WiseOwl.Cobol.Runtime.ActivationDescription.PointerType.init -> void
+WiseOwl.Cobol.Runtime.ActivationMatch
+WiseOwl.Cobol.Runtime.ActivationSignature
+WiseOwl.Cobol.Runtime.ArgumentConformance
 WiseOwl.Cobol.Runtime.AsyncMessaging
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
@@ -176,6 +179,12 @@ WiseOwl.Cobol.Runtime.Collation.CollationTable.HasQuaternary.get -> bool
 WiseOwl.Cobol.Runtime.Collation.CollationTable.ReorderGroups.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.ReorderGroup>
 WiseOwl.Cobol.Runtime.Collation.CollationTable.TryGetDecimalDigit(int codePoint, out int value) -> bool
 WiseOwl.Cobol.Runtime.Collation.Collator.With(WiseOwl.Cobol.Runtime.Collation.CollationStrength? strength = null, WiseOwl.Cobol.Runtime.Collation.AlternateHandling? alternate = null, WiseOwl.Cobol.Runtime.Collation.CollationTable? table = null, WiseOwl.Cobol.Runtime.Collation.MaxVariable? maxVariable = null, WiseOwl.Cobol.Runtime.Collation.CaseFirst? caseFirst = null, bool? backwardsSecondary = null, bool? caseLevel = null, bool? numericOrdering = null) -> WiseOwl.Cobol.Runtime.Collation.Collator!
+WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver
+WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.Failure.get -> WiseOwl.Cobol.Runtime.Collation.LocaleCollationException?
+WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.Failure.init -> void
+WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.IsAvailable.get -> bool
+WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.IsAvailable.init -> void
+WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.IsRecognizedCulture.get -> bool
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.DataSource.get -> string!
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.Line.get -> int?
@@ -184,11 +193,6 @@ WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.Reason.get -> string!
 WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Codes.get -> System.Collections.Immutable.ImmutableArray<string!>
 WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Deconstruct(out System.Collections.Immutable.ImmutableArray<string!> Codes, out int FirstPrimary, out int LastPrimary) -> void
 WiseOwl.Cobol.Runtime.Collation.ReorderGroup.ReorderGroup(System.Collections.Immutable.ImmutableArray<string!> Codes, int FirstPrimary, int LastPrimary) -> void
-WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation.Failure.get -> WiseOwl.Cobol.Runtime.Collation.LocaleCollationException?
-WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation.Failure.init -> void
-WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation.IsAvailable.get -> bool
-WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation.IsAvailable.init -> void
-WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation.IsRecognizedCulture.get -> bool
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entries.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry!>
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry.CodePoints.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry.Deconstruct(out System.Collections.Immutable.ImmutableArray<int> CodePoints, out System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.CollationElement> Elements, out int Line) -> void
@@ -291,7 +295,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.NativeArithmeticComparison = 59 -> WiseOwl
 WiseOwl.Cobol.Runtime.DialectBehavior.NegativeBaseRequiresIntegerExponent = 17 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NextGroupNeedsLineNumber = 41 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalCCurrencyContentRules = 12 -> WiseOwl.Cobol.Runtime.DialectBehavior
-WiseOwl.Cobol.Runtime.DialectBehavior.NumvalFExponentRules = 77 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.NumvalFExponentRules = 78 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.PageFootingFirstLineAbsolute = 44 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ParameterNameAppearsOnceInUsingClause = 73 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.PerformVaryingInitInnerBeforeAugmentOuter = 3 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -313,6 +317,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.SavedNextGroupForcesPageAdvance = 26 -> Wi
 WiseOwl.Cobol.Runtime.DialectBehavior.SearchAllKeySubscriptSentences = 35 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SearchIndexBelowTableUnsuccessful = 6 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SelectWhenOnlyForFilePhraseStatements = 23 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.SortMergeStatementDisposesItsFatalConditions = 77 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SumAdditionsInDependencyOrder = 31 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SumCounterAlphanumericCap = 47 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SumDataNameRules = 33 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -421,7 +426,6 @@ WiseOwl.Cobol.Runtime.IO.FileConnector.StartPositioned() -> string!
 WiseOwl.Cobol.Runtime.IO.FileConnector.Unsuccessful(string! status) -> string!
 WiseOwl.Cobol.Runtime.IO.FileRegistry.BeginClose(string! name) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.BeginOpen(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode) -> void
-WiseOwl.Cobol.Runtime.IO.FileRegistry.Commit() -> string?
 WiseOwl.Cobol.Runtime.IO.FileRegistry.EndModeScope(string! name) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.IsOpen(string! name) -> bool
 WiseOwl.Cobol.Runtime.IO.FileRegistry.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin, int varyMax, string? selectName = null, int edition = 2023, int recordMax = 0, bool printFile = false) -> void
@@ -430,7 +434,6 @@ WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRecordFormat(string! name, WiseOwl
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRecordSelector(string! name, System.Func<string!, int>! selector) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRerunRecords(string! name, long every, string! device, string! file) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
-WiseOwl.Cobol.Runtime.IO.FileRegistry.Rollback() -> string?
 WiseOwl.Cobol.Runtime.IO.FileRegistry.SelectedRecordIsNational(string! name, string! internalImage) -> bool
 WiseOwl.Cobol.Runtime.IO.FileRegistry.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
 WiseOwl.Cobol.Runtime.IO.KeySegment
@@ -969,6 +972,7 @@ WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.NumericEdited = 3 -> WiseOwl
 WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.ObjectReference = 6 -> WiseOwl.Cobol.Runtime.Repository.RepositoryCategory
 WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.Pointer = 7 -> WiseOwl.Cobol.Runtime.Repository.RepositoryCategory
 WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.ProgramPointer = 8 -> WiseOwl.Cobol.Runtime.Repository.RepositoryCategory
+WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility
 WiseOwl.Cobol.Runtime.Repository.RepositoryEntry
 WiseOwl.Cobol.Runtime.Repository.RepositoryEntry.AssemblyName.get -> string!
 WiseOwl.Cobol.Runtime.Repository.RepositoryEntry.CallAbi.get -> int
@@ -1095,6 +1099,7 @@ WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.ObjectReference = 7 -> WiseOwl.
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.Packed = 2 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.Pointer = 10 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
 WiseOwl.Cobol.Runtime.Repository.RepositoryUsage.ProgramPointer = 11 -> WiseOwl.Cobol.Runtime.Repository.RepositoryUsage
+WiseOwl.Cobol.Runtime.ReturningConformance
 WiseOwl.Cobol.Runtime.RunUnit.MessagingSettings.get -> WiseOwl.Cobol.Runtime.Messaging.MessagingSettings!
 WiseOwl.Cobol.Runtime.RunUnit.MessagingSettings.set -> void
 WiseOwl.Cobol.Runtime.RunUnitEndedException
@@ -1155,10 +1160,9 @@ override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.OpenCore(WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.AcceptSource.DeviceNumeric(in WiseOwl.Cobol.Runtime.NumProfile receiver, int size, bool commaMode) -> System.Int128
 static WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSenderOf(string? category) -> WiseOwl.Cobol.Runtime.FigurativeSender?
 static WiseOwl.Cobol.Runtime.ActivationCategory.OfFigurative(WiseOwl.Cobol.Runtime.FigurativeSender sender) -> string!
-static WiseOwl.Cobol.Runtime.ActivationRelations.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
-static WiseOwl.Cobol.Runtime.ActivationRelations.ActiveClassReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
-static WiseOwl.Cobol.Runtime.ActivationRelations.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
-static WiseOwl.Cobol.Runtime.ActivationRelations.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
+static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
+static WiseOwl.Cobol.Runtime.ActivationSignature.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
+static WiseOwl.Cobol.Runtime.ArgumentConformance.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
 static WiseOwl.Cobol.Runtime.AsyncMessaging.Receive(WiseOwl.Cobol.Runtime.MessageTag from, int capacity, WiseOwl.Cobol.Runtime.MessageWait wait, string! checking) -> WiseOwl.Cobol.Runtime.MessageOutcome
 static WiseOwl.Cobol.Runtime.AsyncMessaging.Received(WiseOwl.Cobol.Runtime.MessageTag tag, int size) -> void
 static WiseOwl.Cobol.Runtime.AsyncMessaging.Resolved(object?[]! leaves, WiseOwl.Cobol.Runtime.MessageSlot[]? slots) -> object?[]!
@@ -1417,13 +1421,13 @@ static WiseOwl.Cobol.Runtime.CobolVarGroup.ToImage(WiseOwl.Cobol.Runtime.CobolVa
 static WiseOwl.Cobol.Runtime.CobolVarGroup.WindowOf(string! run, string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
 static WiseOwl.Cobol.Runtime.CobolWide.DivTruncated(WiseOwl.Cobol.Runtime.CobolWide a, int aScale, WiseOwl.Cobol.Runtime.CobolWide b, int bScale, int resultScale) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolWide.FromUnsigned(System.UInt128 value) -> WiseOwl.Cobol.Runtime.CobolWide
-static WiseOwl.Cobol.Runtime.Collation.CollationEngine.LocaleGeneration.get -> int
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.OrderingAtLevel(WiseOwl.Cobol.Runtime.Collation.CollationTable! table, int level) -> WiseOwl.Cobol.Runtime.Collation.Collator!
+static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.LocaleGeneration.get -> int
 static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.CldrLocales.get -> System.Collections.Generic.IReadOnlyList<string!>!
-static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.CurrentLocale.get -> WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation!
-static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.GetLocale(string? localeName) -> WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation!
+static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.CurrentLocale.get -> WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation!
+static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.GetLocale(string? localeName) -> WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation!
 static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.TailoredLocales.get -> System.Collections.Generic.IReadOnlyList<string!>!
-static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.TryGetLocale(string? localeName, out WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation? info) -> bool
+static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.TryGetLocale(string? localeName, out WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation? info) -> bool
 static WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.operator !=(WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt left, WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt right) -> bool
 static WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.operator ==(WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt left, WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt right) -> bool
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.AcceptMessageCount(string! area) -> string!
@@ -1589,6 +1593,8 @@ static WiseOwl.Cobol.Runtime.ProgramTable.ClassHalfPath(string! externalizedName
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassPath(string! externalizedName) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(string! containerPath, string! name) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(string! externalizedName) -> string!
+static WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility.SchemaSkew(int schemaVersion) -> string?
+static WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility.Skew(int schemaVersion, string! runtimeVersion, int callAbi) -> string?
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.DecodeSchemaAttribute(System.Reflection.Metadata.CustomAttribute attribute) -> System.Reflection.Metadata.CustomAttributeValue<string!>
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.EncodeUnit(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! externalizedName, string! word) -> string!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.Open(System.IO.Stream! stream) -> WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome
@@ -1600,7 +1606,7 @@ static WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.operator ==(WiseO
 static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.Find(string! directory, WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! externalizedName, string? excluding = null) -> WiseOwl.Cobol.Runtime.Repository.RepositoryFind!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.FindAll(string! directory, WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! externalizedName, string? excluding = null) -> System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.Repository.RepositoryEntry!>!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.FindAllInFile(string! path, WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! externalizedName) -> System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.Repository.RepositoryEntry!>!
-static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.FindInFile(string! path, WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! externalizedName) -> WiseOwl.Cobol.Runtime.Repository.RepositoryFind!
+static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.FindInFile(string! path, WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! externalizedName, System.Guid? replacedBuild = null) -> WiseOwl.Cobol.Runtime.Repository.RepositoryFind!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.FunctionByWord(string! directory, string! word, string? excluding = null) -> WiseOwl.Cobol.Runtime.Repository.RepositoryFind!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.FunctionByWordInFile(string! path, string! word) -> WiseOwl.Cobol.Runtime.Repository.RepositoryFind!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.ReferencersOf(string! directory, string! assemblyName, string? excluding = null) -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -1608,13 +1614,14 @@ static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.ReferencesIn(string! p
 static WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.SkippedForSize(string! directory) -> System.Collections.Generic.IReadOnlyList<string!>!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.operator !=(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow left, WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow right) -> bool
 static WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.operator ==(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow left, WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow right) -> bool
+static WiseOwl.Cobol.Runtime.ReturningConformance.ActiveClassReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 static WiseOwl.Cobol.Runtime.RuntimeAbi.CallAbi.get -> int
 static WiseOwl.Cobol.Runtime.SetAmount.Land(WiseOwl.Cobol.Runtime.CobolDec amount, out System.Int128 whole) -> WiseOwl.Cobol.Runtime.SetAmountLanding
 static WiseOwl.Cobol.Runtime.SwitchStore.IsVariableName(string! variableName) -> bool
 static WiseOwl.Cobol.Runtime.SwitchStore.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.WriteBackFixed(object? box, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, string! image, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> object!
 static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.WriteBackVariable(object? box, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.CobolVarGroup! carrier, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> object!
-static readonly WiseOwl.Cobol.Runtime.Collation.CollationEngine.DefaultOrderingTableNames -> System.Collections.Generic.IReadOnlyList<string!>!
+static readonly WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.DefaultOrderingTableNames -> System.Collections.Generic.IReadOnlyList<string!>!
 static readonly WiseOwl.Cobol.Runtime.MessageTag.Null -> WiseOwl.Cobol.Runtime.MessageTag
 static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Runtime.MoveCitations!
 ~override WiseOwl.Cobol.Runtime.CobolDecWithPrecision.Equals(object obj) -> bool

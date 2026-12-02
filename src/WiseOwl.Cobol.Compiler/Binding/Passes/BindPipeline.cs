@@ -91,7 +91,8 @@ internal static class BindPipeline
             Views = PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.CharacterChannelItems,
                 FactSetKind.NumericStores),
         },
-        // Settle every StoreAsImage flag (temp re-sync → image marking → OO harmonize), then classify StorageForm.
+        // Classify every elementary item's StorageForm from the collected image facts (promoted union → classify →
+        // negative-zero promotion → OO crossing harmonize); StoreAsImage is its projection.
         new("StorageFormPass", PassPhase.UsageCollected, PassPhase.StorageComputed, StorageFormPass.Run)
         {
             Views = PassViews.Of(appends: [], readsEarly: [],

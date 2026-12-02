@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.19.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.19.4 GR4 (THE SUM CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

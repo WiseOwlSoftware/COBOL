@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VII.2.5.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.5.2 - FILE STATUS IS data-name-1, in which only
       *> STATUS is a key word: FILE and IS are optional. Four files use

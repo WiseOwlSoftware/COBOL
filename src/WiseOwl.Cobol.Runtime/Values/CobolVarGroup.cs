@@ -336,7 +336,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     ///   created content is "undefined") and shows the space fill, which no store of a numeric value matches.</item>
     /// </list>
     /// A pair the walk does not find compatible never reaches here — the bind-time screen or the run-time relation
-    /// (<see cref="ActivationRelations.ParameterViolation"/>) refused it first — so one is an internal fault, raised
+    /// (<see cref="ArgumentConformance.ParameterViolation"/>) refused it first — so one is an internal fault, raised
     /// loudly.</summary>
     public static CobolVarGroup Reshape(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to)
     {

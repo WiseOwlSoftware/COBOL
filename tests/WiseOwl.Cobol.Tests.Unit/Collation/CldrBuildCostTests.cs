@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -12,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// of the 41,724-element base pool into hash sets, a root-by-root numbering of every weight line, a delegate call per
 /// element to re-weight the pool, and the pool copied into a list and out of it twice.
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read COBOL_CLDR_DIR / COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
 public sealed class CldrBuildCostTests
 {
     private static long AllocatedByABuild(string tag)
@@ -60,6 +61,6 @@ public sealed class CldrBuildCostTests
         foreach (string x in corpus)
             foreach (string y in corpus)
                 Assert.Equal(Math.Sign(ca.Compare(x, y)), Math.Sign(cb.Compare(x, y)));
-        Assert.Equal(CollationEngine.ForLocale("vi").Compare("ạ", "ă"), ca.Compare("ạ", "ă"));
+        Assert.Equal(LocaleCollationResolver.ForLocale("vi").Compare("ạ", "ă"), ca.Compare("ạ", "ă"));
     }
 }

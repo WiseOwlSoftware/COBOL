@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.17.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.17.4 GR3 - a SIGN clause in a report group
       *> description entry has SEPARATE CHARACTER, so: a. the sign is

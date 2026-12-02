@@ -80,7 +80,8 @@ The program map lists each program in source order, a nested program indented un
 ```
 
 The statistics count each line of the listing by kind (source, comment, blank, ...), and the lines omitted by a false
-`>>IF` branch, copied from library text and not listed, for the whole listing and for each file; a library text copied
+`>>IF` branch, copied from library text and not listed (not printed in the source section: suppressed, or a further
+comment-entry line of a replaced DATE-COMPILED paragraph), for the whole listing and for each file; a library text copied
 twice counts twice. They count the programs and the statements (a statement nested in another counts too), the diagnostics
 by severity, and list each verb, as written (`GO` for GO TO), with the number of statements it begins and the listing line
 of each:

@@ -575,7 +575,9 @@ whether a page starts before it. Renderers never re-decide it.
   (this pass) and `Replacement` (a further comment-entry line of a replaced DATE-COMPILED paragraph,
   `SourceSectionBuilder.ReplaceDateCompiled`). The text renderer's source rows, the HTML renderer's `HiddenReason` and the
   statistics' `Unlisted` count read it and nothing else; it is not written to the JSON listing (`[JsonIgnore]`), so a reader of a
-  JSON listing derives the same answer from the same two written facts. `Unlisted` counts `NotListed` only, as it always has.
+  JSON listing derives the same answer from the same two written facts. `Unlisted` counts every line that is not `Printed`
+  (kb/Work PB6404, decided: "not listed" is what the reader of the source section sees missing, so a further DATE-COMPILED
+  comment-entry line counts with the suppressed lines, and the count agrees with the source section).
 
 ### 4.6 The builder
 
@@ -849,11 +851,11 @@ or any binder type. Each attribute is written into the entry by the binder at th
 | level, name, definition position | the data division binder when it declares the item (`DataBinder.BindEntry`, from `DataItem.Level`, `CobolName`, `DeclaredAt`) |
 | section | the same (`DataItem.Section`, `EntrySection`) |
 | usage, picture, category | the same, once the picture is settled (`PicInfo`, `DataItem.PictureText`) |
-| OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17) |
+| OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [CAPACITY IN #id] [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17); the table links to the implicit register its CAPACITY IN phrase names (`DynamicCapacity.CapacityRegister`, §2023:13.18.38.3 SR30) and the register back (`CapacityOf`, printed `CAPACITY OF #id`), as a DEPENDING ON object is linked by entry id (PB6354) |
 | REDEFINES / RENAMES | the redefinition and renames passes (`DataItem.RedefinesTarget`, `Renames`), as entry ids |
 | GLOBAL / EXTERNAL / BASED | the declaring binder (`HasGlobalClause`, `HasExternalClause`, `IsBased`) |
 | offset in its record (first occurrence), length in character positions and bytes | the layout step that computes them (`RecordLayout.OffsetInRootWithEveryIndexOne`, `ItemLength.Positions`, `RecordLayout.OccupiedBytes`), once the sizes are final |
-| the native field and its .NET type | the storage-form decision (`StorageForm`, taken in Bind): the field's name (`DataItem.ClrName`, `StructName` for a group's record struct) and the .NET type the decision requires (`NativeInt` -> `long` or `Int128` of n digits, `CharImage` -> a character image of width n, `NativeFloat`, `DynamicTable`, `ObjectRef`, `PointerRef`, `TierBWindow` -> a window of a redefinition class), spelled by ONE function on `StorageForm` that both backends implement against. It is the binder's decision behind the backend-neutral seam, so it names no emitted source and is the same for the Roslyn and the CIL backend |
+| the native field and its .NET type | the storage-form decision (`StorageForm`, taken in Bind): the field's name (`DataItem.ClrName`, `StructName` for a group's record struct) and the .NET type the decision requires (`NativeInt` -> `long` or `Int128` of n digits, `CharImage` -> a character image of width n, `NativeFloat`, `DynamicTable`, `ObjectRef`, `PointerRef`, `TierBWindow` -> a window of a redefinition class), spelled by ONE function on `StorageForm` that both backends implement against. The map names a table of dynamic capacity's field as `dynamic table of <element type>` (`DataItem.ListedFieldType`), never the runtime class that holds it (PB6354). It is the binder's decision behind the backend-neutral seam, so it names no emitted source and is the same for the Roslyn and the CIL backend |
 
 Files get a file map, a view of the file entries: the file-name, organization, access, record keys, the record area and
 the connector's native field. (Step 6 review round 1, as built:) the record keys are the RECORD KEY's and each ALTERNATE
@@ -881,10 +883,11 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   (minimum, maximum, the DEPENDING ON object), `Indexes`, `RedefinesTarget`, `Renames`, GLOBAL, EXTERNAL, BASED, the offset
   (`RecordLayout.OffsetInRootWithEveryIndexOne`: the first occurrence's, none in a table of dynamic capacity), the length
   (`ItemLength.Positions`) and the bytes (`RecordLayout.OccupiedBytes`).
-- **The .NET type has one spelling already (correction).** "Spelled by ONE function on `StorageForm`" is
-  `StorageFormPass.StorageElementType` (made internal for this), which `DataItem.ElementType` reproduces and
-  `DataItem.FieldType` wraps for a table; the data map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell
-  `StorageElementType(StorageForm.IndexCell)`. Both are the binder's decision, the same for every backend.
+- **The .NET type has one spelling already (correction).** It is `DataItem.ElementType` (over `DataItem.IsStringCarrier`
+  and `PicInfo.ClrType`, the one carrier decision, kb/Work PB3255), which `DataItem.FieldType` wraps for a table; the data
+  map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell `long`, the type the record struct's field and a
+  method's per-activation local are declared with (`SymbolTableFinish.IndexCellNativeType`). Both are the binder's decision,
+  the same for every backend; `StorageForm` carries no spelling of its own.
 - **What the table holds.** Every name a source element declared, in definition order: each record's entries in the order
   written (FILLER included, each level-88 under its conditional variable, each INDEXED BY index-name under its table, a named
   CAPACITY register after its table's subordinates, marked implicit, the level-66 entries after their record), the type
@@ -922,8 +925,14 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   keeps its template's `DeclaredAt`. The table places every data entry by ONE answer, `SymbolTableFinish.WrittenAt`: the entry's
   `DataItem.ReferenceSite` (the entry that wrote the clause), whose position is its own for a written entry; a copy's
   condition-names and index-names stand on the same line. So a copy belongs to the program, the line and the margin of its
-  reference, and the type declaration's lines carry only the declaration's own facts. `DataBinder.CloneRenamesOnto` now records
+  reference, and the type declaration's lines carry only the declaration's own facts. `TypeExpansion.CloneRenamesOnto` now records
   `ClonedFrom` like every other copy, so a level-66 entry of a type is placed the same way.
+- **The data map is numbered once.** `DataMapBuilder` decides which entries it lists by one predicate, the entry's attribute
+  record (`DataMapBuilder.Listed`: data, condition, index, constant, report and cd attributes), and numbers them once
+  (`DataMapBuilder.ItemIds`); each item's `Id`, every link inside the data map and the file map (owner, DEPENDING ON, REDEFINES,
+  RENAMES, indexes, a file's records and keys) and the cross-reference's `ListingSymbol.DataItem` read that one numbering, which
+  `DataMapBuilder.Build` returns with the map (`DataMapBuilder.DataMap`) for `ListingBuilder` to hand to `CrossReferenceBuilder`
+  (kb/Work PB6325; `ListingDataMapTests.TheDataMapsIds_AreTheNumberingTheCrossReferenceLinks` holds it).
 - **The program a name belongs to is placed, not carried.** A data map entry's `Program` is the innermost program of the listing
   line its declaration stands on (`ListingLine.Program`), so the snapshot carries no unit and no name is compared.
 - **What is finished, and when.** `EditionContext.RecordsSymbols` (the driver sets it through `ListingFacts.ReadsSymbols`: the
@@ -1292,7 +1301,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *`report` is also the §2023:8.3.2.2 USE (correction, slice 4).* A reference to a configuration-section name is a use of the
       word in the element it is written in (kb/Work PB3153): `ConfigurationNames.TryUse` recorded it in that element's census and
       `TryPeek` did not. That is exactly the reference/probe split `report` already draws, so `Identify` records the census use when
-      `report` is true and the name identified a configuration-section symbol; `DataBinder.RecordConfigurationNameUse` has one caller,
+      `report` is true and the name identified a configuration-section symbol; `UserWordDeclarations.RecordConfigurationNameUse` has one caller,
       `Identify`. Step 7b records the occurrence under the same flag.
     - *A container's names reach the contained table (correction, slice 4).* A contained program, and a class's OBJECT and FACTORY
       halves, inherit the names (§2023:12.3.4 GR1), so `ConfigurationStep.Produce` takes the unit's binder and calls
@@ -1482,7 +1491,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       and `Lookup(site, written, want)`. A context of several tokens names nothing (the one-word rule of `Identify`), where a
       receiver's glued text was looked up before. `Lookup` is therefore the group tier's recording point, `Identify`'s twin
       (the invariant table and "The compilation group's tier" above, review round 1 R1-1), and the census it records into takes
-      the word as written, as the declaration funnel (`DataBinder.DeclareUserWord`) does, so a COBOL2692 names the word in the
+      the word as written, as the declaration funnel (`UserWordDeclarations.DeclareUserWord`) does, so a COBOL2692 names the word in the
       programmer's spelling at every site (review round 1 R1-2: the RAISING partition passed the upper-folded word before).
     - *A name a symbol carries resolves from the carrier (as slice 6's prototypes).* An object-reference description and a RAISING
       element hold the class's table key as text, resolved where it was written; their readers hand the tier the carrier
@@ -2227,8 +2236,9 @@ failed bind. No timings: they make two listings of one source differ for no read
 finished lines and the diagnostics the compilation reported:
 - `ListingLineCounts(Lines, Kinds, Omitted, Copied, Unlisted)` for the whole listing and for each file (`ListingFileStatistics`,
   in the order of the files; a library text copied twice counts each copy). `Kinds` holds EVERY `ListingLineKind`, a zero
-  included, in enum order, so a kind added to the enum is counted with no change here; "suppressed" is `Unlisted`, a line
-  `ListingVisibility` did not list (a LISTING directive or COPY SUPPRESS).
+  included, in enum order, so a kind added to the enum is counted with no change here; "not listed" is `Unlisted`, a line
+  the source section does not print (`ListingLine.Printing` not `Printed`, section 4.5): one `ListingVisibility` did not list (a
+  LISTING directive or COPY SUPPRESS), or a further comment-entry line of a replaced DATE-COMPILED paragraph (kb/Work PB6404).
 - `Diagnostics`: every `ListingSeverity`, counted from every diagnostic reported, whether or not the diagnostics section is
   asked for.
 - `Parse` (`ListingParseStatistics(Programs, Statements, Verbs)`), null when the source was not parsed. It is read off the
@@ -2674,6 +2684,10 @@ line its symbol is defined on, or to the symbol's cross-reference row when the p
 the cross-reference section (`id="Y<n>"`, `HtmlListingRenderer.SymbolId`) lists each symbol's references as links to their lines,
 and the PERFORM and CALL graphs link both ends; a statement line's margin links each defining line. The words are the text
 listing's (`CrossReferenceText`).
+
+(PB6148:) the CALL graph's FROM column is the source unit the line stands in: the program's symbol (`ListingEdge.From`), else, for a
+unit that is no symbol of the cross-reference (a method, a function), the unit's own name (`ListingEdge.FromUnit`, the `ListingProgram.Name`
+the line's program id selects), so a method's CALL or CANCEL never prints `-`.
 
 ### 7.3 JSON (`JsonListingWriter`) and its schema
 

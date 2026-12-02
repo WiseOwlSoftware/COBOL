@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.2.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.2.4 GR4 - two programs named G85F02DP and two named
       *> G85F02CM. Mechanism a: G85F0204 calls its directly contained

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5284. §1985:XIV.2.2.4 GR4: the queue and sub-queue
       *> names "must follow the rules for the formation of system-names",
@@ -26,6 +25,7 @@
        01  DEF-REC PIC X(70).
        WORKING-STORAGE SECTION.
        01  BUF PIC X(10).
+       01  IN-CNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -59,12 +59,15 @@
            CLOSE DEF-FILE.
            MOVE "q" TO IN-Q. MOVE SPACES TO IN-S1 IN-S2 IN-S3.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "LOWER-Q COUNT " IN-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "LOWER-Q COUNT " IN-STAT " " IN-CNT-E.
            MOVE "Q" TO IN-Q. MOVE "b" TO IN-S1.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "LOWER-B COUNT " IN-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "LOWER-B COUNT " IN-STAT " " IN-CNT-E.
            MOVE SPACES TO BUF.
-           RECEIVE CIN MESSAGE INTO BUF NO DATA DISPLAY "NO DATA".
+           RECEIVE CIN MESSAGE INTO BUF NO DATA
+           DISPLAY "NO DATA".
            DISPLAY "LOWER-B RECV " IN-STAT " [" BUF "]".
            MOVE "Q" TO IN-Q. MOVE SPACES TO IN-S1.
            MOVE "s1" TO IN-SRC.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.13.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.13.4 GR10 - "Any rules for synchronization of the
       *> records of a data file, as this affects the synchronization of

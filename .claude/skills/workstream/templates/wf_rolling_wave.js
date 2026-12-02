@@ -1,21 +1,18 @@
 export const meta = {
   name: 'rolling-wave',
-  description: 'Rolling fix lane: a queue of implementer groups run N at a time (a freed slot is refilled at once), each DONE branch reviewed on the branch; the wave starts no lander: the loop\'s landing lane lands every branch reviewed CLEAN (kb/Work PB3023, PB3103)',
-  whenToUse: 'The standard fix-lane dispatch (workstream references/rolling-wave.md and landing.md): fill a freed slot the moment it frees; review each DONE branch (kb/Work PB3027); the loop\'s landing lane lands them (land_lane.py runs enqueue.py land, kb/Work PB3023, PB3103).',
+  description: 'Rolling fix lane: a queue of implementer groups run N at a time (a freed slot is refilled at once); each READY or DONE return is handed to the loop\'s landing driver, which gates, reviews and lands it (kb/Work PB6580); the wave reviews and lands nothing',
+  whenToUse: 'The standard fix-lane dispatch (workstream references/rolling-wave.md and landing.md): fill a freed slot the moment it frees; wake the landing driver on each READY or DONE return (landing_driver.py wake, kb/Work PB6580), whose lanes take the branch to main.',
   phases: [
-    { title: 'Implement', detail: 'cobol-implementer per group, isolated worktrees, rolling pool; a review finisher per round of findings' },
-    { title: 'Review', detail: 'one read-only cobol-reviewer per DONE branch (the review skill branch form)' },
+    { title: 'Implement', detail: 'cobol-implementer per group, isolated worktrees, rolling pool; a gate finisher for a handed gate that is not GREEN; the landing driver woken per READY or DONE return' },
   ],
 }
 
 // args: { scratch, wave, stop_file, global_stop, concurrency (plan_wave.py wave_concurrency: the gate pool's cap in force, at least 1; kb/Work PB5303), groups: [{letter, lead, notes, codes}],
-//         review_fix_rounds (2), reviewer_ceiling_min (90), gate_fix_rounds (1), gate_await_wait_s (540),
-//         gate_await_windows (one per 9 minutes of the ceiling); each group may carry requirements: {campaign lead: [string]} }
-// THE WAVE STARTS NO LANDER (kb/Work PB3023; DESIGN-test-build-ci.md section 3.17.5): it produces DONE branches reviewed
-// CLEAN, and the loop's landing lane (land_lane.py, kb/Work PB3103) lands each with `scripts/orchestrator/enqueue.py
-// land` as it comes back, beside this wave (a script: main merged in,
-// the gate, the DEVLOG stamp, the landing checks, one pull request into GitHub's merge queue). The train, its size and
-// its final-train threshold went with the lander (kb/Work PB3016's "may THIS wave land?" answered by removal).
+//         gate_fix_rounds (1), gate_await_wait_s (540), gate_await_windows (one per 9 minutes of the ceiling) }
+// THE WAVE STARTS NO LANDER AND NO REVIEWER (kb/Work PB3023, PB6580; DESIGN-orchestrator-loop.md section 4.9): it produces
+// READY and DONE branches and hands each to the loop's landing driver as it comes back (THE HAND-OFF below), whose lanes
+// gate, review and land it (`scripts/orchestrator/enqueue.py land`: main merged in, the DEVLOG stamp, the landing checks,
+// one pull request into GitHub's merge queue).
 // Specs are pre-rendered by make_dispatch_specs.py as <scratch>\msg-w<wave>-<letter>.txt.
 const S = args.scratch
 const W = args.wave
@@ -48,7 +45,7 @@ const AUTH = args.authorization
   : ''
 // The implementer's model: a group's own `model` ('sonnet' | 'opus'), which plan_wave.py routes from model_rules.json (owner 2026-10-03);
 // a group without one names no model, so the harness runs the `model` of .claude/agents/cobol-implementer.md, the one home of the
-// default (kb/Work PB3868). The reviewer stays Opus.
+// default (kb/Work PB3868).
 const implModel = (g) => (g.model ? { model: g.model } : {})
 const IMPL_SCHEMA = {
   type: 'object',
@@ -85,9 +82,9 @@ const RETURN_LINE =
 // file. The wave AWAITS that file, inside the same ceiling, one window at a time: ONE mechanical cobol-locator per
 // window runs `gate.py --await <run> --worktree <its worktree>` (a workflow script has no process API; a
 // relative run name is the agent's WORKTREE's run, never the main checkout's: gate_runs.resolve_run) and returns
-// its exit code and line. Exit 0 (GREEN) continues exactly as a DONE return carrying that verdict: the finished test
-// (the report's `Status: GATE-PENDING` is finished only when its gate run is GREEN at its HEAD,
-// reports.Report.finished), then the branch review. Any other verdict (RED; NOT RUN, a process that DIED among them;
+// its exit code and line. Exit 0 (GREEN) continues exactly as a DONE return carrying that verdict, handed to the landing
+// driver (the survey's finished test reads the report: `Status: GATE-PENDING` is finished only when its gate run is GREEN
+// at its HEAD, reports.Report.finished). Any other verdict (RED; NOT RUN, a process that DIED among them;
 // BUSY, a gate that never ran) goes to a GATE FINISHER, at most `gate_fix_rounds`. No verdict by
 // the last window, or the ceiling, is STALLED. Before PB3536 the wave read any non-DONE as SPLIT and the next wave's
 // finisher re-ran the same gate at the same head (wave 1150 group A's review finisher, whose gate the return killed).
@@ -132,7 +129,7 @@ function fixGate(g, r, v, round) {
 }
 
 // A return as the rest of the wave reads it once any gate it handed over has settled: GATE-PENDING whose gate is
-// GREEN reads DONE (the finished test still decides), RED goes to a gate finisher (whose own return settles the same
+// GREEN reads DONE (the survey's finished test still decides), RED goes to a gate finisher (whose own return settles the same
 // way), no verdict is STALLED. Every other return passes through unchanged.
 async function settleGate(g, r, label, ctl, round = 1) {
   if (!r || r.status !== 'GATE-PENDING') return r
@@ -157,137 +154,61 @@ async function settleGate(g, r, label, ctl, round = 1) {
   return settleGate(g, f, `gate finisher round ${round}`, ctl, round + 1)
 }
 
-// THE BRANCH REVIEW (kb/Work PB3027; DESIGN-test-build-ci.md §3.17.2 step 2; MANDATORY-PRACTICES I10). The review of
-// finished work used to run inside the lander, between its gates (lander-train-brief step 5b, retired): on 2026-10-10
-// the review shards were 23 % of the land units' subagent tokens and sat on the landing's critical path, and every
-// finding fixed in the train re-gated every cluster (kb/Work PB3015, its evidence table 6). Now a DONE branch is
-// reviewed where it was made: ONE read-only cobol-reviewer (the review skill's branch form) records its decisions in
-// <scratch>\review-w<wave>-<letter>.jsonl through review_findings.py, which computes the verdict and stamps it into the
-// report's header (`**Review:** CLEAN <reviewer> <head>`). FINDINGS → a REVIEW FINISHER (a fresh cobol-implementer:
-// a workflow cannot message an agent that has returned) merges the branch, answers every blocking finding by its id
-// (fixed, or no_change_needed with the reason), re-gates and returns; its branch is reviewed again. Only a branch
-// reviewed CLEAN at its head is ready to land; at the round cap the FINDINGS stamp stays, and the next wave's planner
-// dispatches a finisher for it (plan_wave.py). prune_worktrees.py lists a DONE branch WAITING TO LAND only under a
-// CLEAN stamp at its tip, so the landing lane lands no unreviewed branch either.
-// ROUND 2 AND LATER REVIEW THE DIFF, AND A SEVERITY THRESHOLD DECIDES (kb/Work PB3381, owner 2026-10-18). Round 1 is the
-// whole branch (origin/main...HEAD); a re-review reads only `git diff <the head the last round reviewed>..HEAD` and the
-// report's answers, because the earlier content is reviewed: on wave 1118 every round re-reviewed the whole branch,
-// each found something new (PB3331: 5, 2, 1 findings over 2.3 h) and the cap ended in a DECISION, not a landing. The
-// verdict blocks on critical, high and medium findings while a finisher can still answer them (BLOCKING), and on
-// critical and high only at the round after the last finisher (BLOCKING_AT_CAP): a medium finding becomes a lead
-// there, a low one never blocks, and every non-blocking finding is a LEAD the report lists and the result carries.
-const REVIEW_FIX_ROUNDS = args.review_fix_rounds === undefined ? 2 : args.review_fix_rounds
-const BLOCKING = 'critical,high,medium'
-const BLOCKING_AT_CAP = 'critical,high'
-const REVIEWER_CEILING_MIN = args.reviewer_ceiling_min === undefined ? 90 : args.reviewer_ceiling_min
-// A CAMPAIGN'S STANDING REQUIREMENTS (kb/Work PB3359): the owner's instructions that every group of the campaign must
-// meet, the bullets of the `## Standing requirements` section of the campaign's lead note. plan_wave.py binds each group
-// to every campaign its notes belong to (a fix-lane group and a campaign finisher included) and writes them into the
-// group's spec and its entry in these args: `g.requirements` is {campaign lead: [requirement]}. The implementer reads
-// them in its spec; the branch reviewer is handed the same spec AND the requirement text, so a branch lacking one is a
-// finding, never a CLEAN.
-function reviewerRequirements(g) {
-  return Object.entries(g.requirements || {}).map(([lead, reqs]) =>
-    `STANDING REQUIREMENTS of campaign ${lead}, which the owner set for every group of it: ${reqs.map((r, i) => `(${i + 1}) ${r}`).join(' ')} ` +
-    `Check the branch against EACH of them, and raise a finding (category requirement) when the branch lacks one, with the sibling arms the requirement names. `).join('')
-}
-const REVIEW_SCHEMA = {
+// THE HAND-OFF TO THE LANDING DRIVER (kb/Work PB6580, decided in PB6579; owner 2026-11-30: "Each path to main should run
+// sequentially, not wait indefinate time for some random other process to detect its waiting and pick it up"). The wave
+// implements; it reviews nothing. A READY branch is the train's (train.py: one gate, one review, one landing, kb/Work
+// PB6357), and a DONE branch (its own gate GREEN: a re-gate a pred asked for, or a handed gate the wave awaited) is the review
+// lane's; both lanes run only inside the loop's ONE landing driver (scripts/orchestrator/landing_driver.py), whose cycle takes
+// each path from READY or DONE to merged, each step started when the one before ends: the gate, the release, the ONE
+// reviewer, the ONE findings finisher and its re-review, the landing, the merge watch. So the moment an implementer
+// returns READY, DONE or DISCHARGED, ONE mechanical cobol-locator runs `landing_driver.py wake` (a workflow script has no
+// process API), and the driver's next cycle starts within its poll, not after the rest of its idle wait. Until PB6580 the
+// wave reviewed a DONE branch in its own slot and answered FINDINGS with its own review finishers (kb/Work PB3027,
+// PB3381): a second runner of the same steps, whose findings the review lane then had to wait for (its report grace, the
+// wave lease) and whose rounds the planner had to tell from the lane's.
+// Whether the returned report is FINISHED is the survey's one predicate (reports.Report.finished, prune_worktrees.py),
+// which the driver's lanes read: the wave no longer asks it.
+const WAKE_SCHEMA = {
   type: 'object',
-  properties: {
-    verdict: { type: 'string', enum: ['CLEAN', 'FINDINGS', 'STOPPED'] },
-    findings: { type: 'integer' },
-    head: { type: 'string' },
-    stamp: { type: 'string', maxLength: 400 },
-    leads: { type: 'array', maxItems: 6, items: { type: 'string', maxLength: 500 } },
-    summary: { type: 'string', maxLength: 600 },
-  },
-  required: ['verdict', 'findings', 'head', 'stamp'],
-}
-const reviews = []
-
-// SAME-FILE SUCCESSORS (kb/Work PB3381; owner 2026-10-18: "We should not be holding finished work this long,
-// continually postponing it. Something in our process is flawed", and "Make the changes now and land the clean links as
-// they come."): a group with `after: '<letter>'` starts only once that predecessor is SETTLED: its review loop ended
-// (CLEAN, FINDINGS n, STOPPED, NO-RESULT or STALE), or it returned unfinished. It is told the predecessor's FINAL branch
-// (the review finisher's, when one ran), head, report and review verdict, merges THAT branch, and orients from that
-// report's "For the next implementer" section instead of re-surveying the file (owner 2026-09-27: fix related work
-// together and minimize repetitive context gathering). NOTHING IS HELD: every finished result is reviewed in its own slot
-// the moment its implementer returns and goes to `ready` when CLEAN, predecessor or not, so the landing lane lands it at
-// once and the successor's pull request merges on top. The hold this replaced (the predecessor "lands THROUGH the
-// successor") was the train era's, when two same-file branches had to ride one train; since kb/Work PB3023/PB3024 every
-// branch is its own pull request in the merge queue, so the hold saved nothing: on wave 1118 (the PB3330 engine chain)
-// six groups were DONE over seven hours and none landed, PB3331 held from 08:43 behind its successor.
-const queue = [...args.groups]
-const results = []
-const byLetter = {}        // letter -> the group's SETTLED result: the reviewed one (a review finisher's, when one ran)
-const ready = []          // DONE and reviewed CLEAN: the landing lane lands them
-const staged = []         // READY (kb/Work PB6357): targeted tests green, no whole-population gate; waiting for a train (train.py)
-let running = 0
-let wake = () => {}
-
-// A predecessor is settled when its result is in and, if it finished, its review loop has ended (`review` set).
-function settled(letter) {
-  const p = byLetter[letter]
-  return !!p && (!p.finished || !!p.review)
-}
-
-// HOW A PREDECESSOR'S REVIEW LOOP ENDED, as its successor (and the successor's reviewer) reads it: ONE reading, so the
-// implementer's note and the reviewer's scope never disagree (kb/Work PB3381 review R1-1).
-//   'clean'       reviewed CLEAN at its head: it lands on its own.
-//   'capped'      FINDINGS, and the FINDINGS FILE's last verdict (`p.last_verdict`, review_findings.py last-verdict)
-//                 is the round after the last finisher at the result's head: `reviewed()` ran out of rounds, no review
-//                 finisher followed that verdict, and the findings belong to its next-wave finisher; the successor
-//                 does not answer them and its review does not record them again.
-//   'unanswered'  FINDINGS whose last verdict a review finisher was dispatched to answer and did not (it came back
-//                 SPLIT, BLOCKED, STALLED, killed = NO-RESULT, a DONE the finished test refused; with a commit of its
-//                 own or none): that finisher rewrote the group's one report for its own branch with no Review line,
-//                 so no report shows the findings any more, and whatever it left half done is on the successor's
-//                 branch. The successor's review covers the predecessor's content as its own and records again each of
-//                 those findings that still holds. A last verdict that cannot be read reads 'unanswered' too, and so
-//                 does a TORN findings file (`v.torn`, verdict TORN, review R4-1, R5-1, R6-1: one the reader cannot
-//                 open, or whose content is not records; the CLI exits 0 with that reading): no verdict is read from a
-//                 torn file, whatever its records say, so it is never read as capped.
-//   'unreviewed'  any other end (STOPPED, NO-RESULT, STALE) or an unfinished return: its content is reviewed with the
-//                 successor's, as its own.
-// ONE FINDINGS CASE, ONE OWNER (kb/Work PB3404): 'capped' findings are the predecessor's next-wave finisher's, and
-// prune_worktrees.py carrying_findings holds the successor until that finisher has landed them; 'unanswered' findings
-// are the SUCCESSOR's: its review answers them and its finisher fixes them, and carrying_findings does not hold a
-// successor whose review is CLEAN over a head that contains the predecessor's (prune_worktrees.review_answers). Both
-// read the SAME findings file through the same reader (review_findings.last_verdict, whose `capped` is the one
-// definition of the capped round), never the report's stamp, which the finisher removes (review R3-1: deciding from
-// the head or the stamp told the successor "prune_worktrees.py holds" while nothing did).
-function predecessorEnd(p) {
-  if (p.review === 'CLEAN') return 'clean'
-  if (!/^FINDINGS/.test(p.review || '')) return 'unreviewed'
-  const v = p.last_verdict
-  return v && v.unanswered && !v.torn && v.capped && sameHead(v.head, p.head) ? 'capped' : 'unanswered'
-}
-
-// THE ONE READER OF A GROUP'S FINDINGS FILE (kb/Work PB3381 review R3-1): `review_findings.py last-verdict`, run by
-// ONE mechanical cobol-locator (a workflow script has no process API; the finished test does the same), returning the
-// file's newest verdict {file, round, branch, head, verdict, blocking, unanswered, torn} (a torn file's reading is
-// verdict TORN, unanswered, with the branches and heads it names), or null when it gave no answer (read unanswered).
-const LAST_VERDICT_SCHEMA = {
-  type: 'object',
-  properties: { exit: { type: 'integer' }, line: { type: 'string', maxLength: 800 } },
+  properties: { exit: { type: 'integer' }, line: { type: 'string', maxLength: 400 } },
   required: ['exit', 'line'],
 }
-async function lastVerdict(g) {
+const HANDED = ['READY', 'DONE', 'DISCHARGED']
+
+async function handOff(g, r) {
+  if (!r || !HANDED.includes(r.status)) return r
+  const why = `w${W} ${g.letter} ${r.status} ${r.branch || '(no branch named)'}`
   let v = null
   try {
     v = await agent(
       AUTH + `Run exactly ONE command, from the repository root E:\\COBOL, and nothing else: ` +
-      `python scripts/orchestrator/review_findings.py last-verdict "${findingsFile(g)}" ` +
-      `— then call StructuredOutput with its exit code as \`exit\` and its \`=== LAST VERDICT: \` line verbatim as \`line\`. ` +
+      `python scripts/orchestrator/landing_driver.py wake --why "${why}" ` +
+      `— then call StructuredOutput with its exit code as \`exit\` and its last line verbatim as \`line\`. ` +
       `Read no file, judge nothing, retry nothing: an exit code other than 0 is an answer, not an error.`,
-      { label: `last-verdict-${g.letter}`, phase: 'Review', agentType: 'cobol-locator', schema: LAST_VERDICT_SCHEMA })
+      { label: `wake-${g.letter}`, phase: 'Implement', agentType: 'cobol-locator', schema: WAKE_SCHEMA })
   } catch (e) { v = null }
-  const m = v && v.exit === 0 && /^=== LAST VERDICT: (.*) ===$/.exec((v.line || '').trim())
-  let parsed = null
-  try { parsed = m ? JSON.parse(m[1]) : null } catch (e) { parsed = null }
-  if (!parsed) log(`${g.letter}: review_findings.py last-verdict gave no verdict (${v ? `exit ${v.exit}: ${v.line}` : 'no answer'}); its successor reads it unanswered`)
-  return parsed
+  // a wake that did not run costs time, never the path: the driver's own cycle reads the branch within its idle wait
+  log(`${g.letter}: ${r.status} ${r.branch || ''} handed to the landing driver: ` +
+      (v ? `exit ${v.exit}: ${v.line}` : 'the wake gave no answer; the driver reads it at its next cycle'))
+  return { ...r, handed: v ? v.exit === 0 : false }
 }
+
+// SAME-FILE SUCCESSORS (kb/Work PB3381; owner 2026-10-18: "We should not be holding finished work this long,
+// continually postponing it. Something in our process is flawed", and "Make the changes now and land the clean links as
+// they come."): a group with `after: '<letter>'` starts once that predecessor's result is in. It is told the
+// predecessor's branch, head and report, merges THAT branch, and orients from that report's "For the next implementer"
+// section instead of re-surveying the file (owner 2026-09-27: fix related work together and minimize repetitive context
+// gathering). NOTHING IS HELD: the predecessor's path is the landing driver's from its return, and the survey's own rules
+// decide the two branches' order (prune_worktrees.py `contained`: a branch whose tip the successor contains and that
+// carries no clean stamp lands through the successor; `carrying_findings`: a successor carrying the predecessor's
+// unanswered review findings waits for them).
+const queue = [...args.groups]
+const results = []
+const byLetter = {}        // letter -> the group's result, as its successor reads it
+const staged = []          // READY (kb/Work PB6357): targeted tests green; the driver's train gates, reviews and lands it
+const handed = []          // DONE or DISCHARGED: the driver's review lane reviews it and its landing lane lands it
+let running = 0
+let wake = () => {}
 
 function successorNote(g) {
   if (!g.after) return ''
@@ -295,23 +216,15 @@ function successorNote(g) {
   if (!p || !(p.head && p.head !== p.base)) {
     return `Your predecessor group ${g.after} produced NO branch (status ${p ? p.status : 'never ran'}); start from main as usual. `
   }
-  const review = p.review || `none (it returned ${p.status}, unfinished)`
-  return `⛔ SAME-FILE SUCCESSOR: your predecessor group ${g.after} (${p.notes}) ended ${p.status}, review ${review}, on its FINAL branch ${p.branch} ` +
-    `(worktree ${p.worktree}, head ${p.head}, report ${p.report}${p.review ? `, review findings ${findingsFile({ letter: g.after })}` : ''}). ` +
+  return `⛔ SAME-FILE SUCCESSOR: your predecessor group ${g.after} (${p.notes}) ended ${p.status} on its branch ${p.branch} ` +
+    `(worktree ${p.worktree}, head ${p.head}, report ${p.report}). ` +
     `FIRST \`git merge ${p.branch}\` (head ${p.head}) into your branch, then read that ` +
     `report's "For the next implementer" section and its STATUS.md as your orientation for the shared file — run ` +
     `\`python tools/claude-skills/skills/agent-fleet/references/status_delta.py ${p.worktree}\` and read ONLY the commits it lists beyond the summary. ` +
     `Its notes are its own: never flip them or list them as yours. ` +
-    {
-      clean: `It was reviewed CLEAN and lands ON ITS OWN (the landing lane lands it now); your pull request merges on top of it. `,
-      capped: `Its review ended ${p.review} at the round cap: those findings belong to group ${g.after}'s NEXT-WAVE FINISHER, not to you; do not fix or answer them. ` +
-        `Your branch carries them, so it lands only after that finisher has landed ${g.after} (prune_worktrees.py holds a branch carrying another note's unanswered FINDINGS, read from ${findingsFile({ letter: g.after })}). `,
-      unanswered: `Its review ended ${p.review} and its review finisher came back ${p.finisher || 'without a verdict'} without answering them: those findings (${findingsFile({ letter: g.after })}) are UNANSWERED, ` +
-        `its report no longer shows them (the finisher rewrote it for its own branch), and your branch carries them with whatever that finisher left half done. ` +
-        `they are YOURS, with no next-wave finisher of the predecessor to answer them: your own review covers the predecessor's commits as yours and records again each of those findings that still holds, your review finisher answers them, and prune_worktrees.py holds your branch for that findings file only until your own review is CLEAN over a head that contains the predecessor's (review_answers, kb/Work PB3404), ` +
-        `so read \`python scripts/orchestrator/review_findings.py show ${findingsFile({ letter: g.after })}\` and fix the ones your change reaches (I9). A branch of it that has not landed by your landing lands with yours. `,
-      unreviewed: `Its review did not finish (${review}), so its commits on your branch are reviewed with yours, and a branch of it that has not landed by your landing lands with yours. `,
-    }[predecessorEnd(p)]
+    (HANDED.includes(p.status)
+      ? `Its path to main is the landing driver's (kb/Work PB6580: its train or its review, then its landing); your pull request merges on top of it, and a branch of it that has not landed by your landing lands with yours. `
+      : `It returned unfinished, so its commits on your branch are reviewed with yours, and a branch of it that has not landed by your landing lands with yours. `)
 }
 
 // THE START SIGNAL (kb/Work PB5097): a group the wave has not started has no scratch directory, and a group with no report and no
@@ -341,166 +254,19 @@ function runGroup(g) {
   })
 }
 
-function findingsFile(g) { return `${S}\\review-w${W}-${g.letter.toLowerCase()}.jsonl` }
-// The reviewer's own scratch directory (kb/Work PB4466, MANDATORY-PRACTICES P16): up to CONC reviewers run in this one workflow
-// session, and a probe.cob or a copied script in the session scratchpad is compiled by whichever reviewer reads it next.
-function reviewScratch(g) { return `${S}\\review-w${W}-${g.letter.toLowerCase()}\\` }
-
-function sameHead(a, b) { return !!a && !!b && (a.startsWith(b) || b.startsWith(a)) }
-
-// What round 1 of a SUCCESSOR's review leaves alone, by predecessorEnd: a predecessor reviewed CLEAN at its head was
-// reviewed, so its content is not re-opened (wave 1118: PB3332's reviewer restated its predecessor's findings); a
-// predecessor CAPPED at FINDINGS keeps its findings in its own file for its own finisher, and that file holds the
-// successor for them (prune_worktrees.py carrying_findings). Nothing else is left alone: an UNANSWERED predecessor's
-// findings are no longer in any report (its finisher rewrote it), so the successor's reviewer records again each one
-// that still holds (review R1-1, R3-1), and an unreviewed predecessor is reviewed as this branch.
-function predecessorScope(g) {
-  const p = g.after ? byLetter[g.after] : null
-  if (!p || !p.review || !(p.head && p.head !== p.base)) return ''
-  const file = findingsFile({ letter: g.after })
-  return {
-    clean: `This branch merged its same-file predecessor ${p.branch} at ${p.head}, which was reviewed CLEAN (${file}): that content is reviewed and is not re-opened unless this branch's own commits touch it. `,
-    capped: `This branch merged its same-file predecessor ${p.branch} at ${p.head}, whose review ended ${p.review} at the round cap: those findings are recorded in ${file} and belong to its next-wave finisher; do not record them again here. `,
-    unanswered: `This branch merged its same-file predecessor ${p.branch} at ${p.head}, whose review ended ${p.review} and whose review finisher came back ${p.finisher || 'without a verdict'} without answering them: those findings (${file}) are UNANSWERED, and the predecessor's report no longer shows them. ` +
-      `Review the predecessor's commits as part of this branch (the whole origin/main...HEAD), read \`review_findings.py show ${file}\`, and record again here each of those findings that still holds on this head. `,
-    unreviewed: '',
-  }[predecessorEnd(p)]
-}
-
-function reviewBranch(g, r, round) {
-  const file = findingsFile(g)
-  const label = `w${W}${g.letter.toLowerCase()}-review-r${round}`
-  const blocking = round > REVIEW_FIX_ROUNDS ? BLOCKING_AT_CAP : BLOCKING
-  return withCeiling(agent(
-    AUTH + `You are the wave-${W} BRANCH REVIEWER for group ${g.letter} (${g.notes}), review round ${round} — READ-ONLY (kb/Work PB3027). ` +
-    `Follow "The branch form" of E:\\COBOL\\.claude\\skills\\review\\SKILL.md exactly, with: branch ${r.branch}; worktree ${r.worktree}; head ${r.head}; ` +
-    `the implementer's report ${r.report}; the findings file ${file}; your reviewer label ${label}; round ${round}; the blocking severities ${blocking}. ` +
-    `YOUR SCRATCH DIRECTORY is ${reviewScratch(g)} (MANDATORY-PRACTICES P16, kb/Work PB4466): create it, and write every probe program, copied script and log you keep outside the worktree there and nowhere else; never in the harness's session scratchpad, which every agent of this session shares, and never in the bare wave scratch. ` +
-    `The implementer's dispatch spec is ${S}\\msg-w${W}-${g.letter.toLowerCase()}.txt: read it, since the branch is reviewed against everything the implementer was told (its notes, its owner requirements, its gate). ` +
-    reviewerRequirements(g) +
-    (round > 1
-      ? `This is a RE-REVIEW of the review finisher's branch (kb/Work PB3381): review ONLY \`git diff ${r.reviewed_head}..HEAD\` (the head round ${round - 1} reviewed, to this one; when the finisher's worktree brought in newer main, only its own commits, \`git log --no-merges ${r.reviewed_head}..HEAD --not origin/main\`) and the report's "## Review findings" section, which answers round ${round - 1}'s findings (review_findings.py show ${file} --round ${round - 1}) by id. The earlier content is reviewed and is not re-opened unless the diff touches it. Raise again only a finding that is neither fixed nor answered with a reason you accept, and any new defect the diff introduced. `
-      : predecessorScope(g)) +
-    `Record every finding with its severity (critical, high, medium, low or info), and run \`review_findings.py verdict ${file} --round ${round} --blocking ${blocking}\`: a finding of another severity is a LEAD, recorded but not blocking. ` +
-    `Before EACH new step ${STOP_LINE}return verdict STOPPED and stamp nothing. ` +
-    `Your LAST action is the StructuredOutput call: the verdict review_findings.py verdict printed (CLEAN or FINDINGS), the number of blocking findings, the head you reviewed, the stamp line review_findings.py stamp wrote, the LEAD lines verdict printed (at most 6) as \`leads\`, and a summary of at most 600 characters.`,
-    { label, phase: 'Review', agentType: 'cobol-reviewer', schema: REVIEW_SCHEMA, model: 'opus' }
-  ), REVIEWER_CEILING_MIN, () => {
-    log(`${g.letter}: reviewer round ${round} not back after ${REVIEWER_CEILING_MIN} min; the branch stays unreviewed (PB1704)`)
-    return null
-  })
-}
-
-function fixFindings(g, r, v, round) {
-  const ctl = { cancelled: false }
-  return withCeiling(agent(
-    AUTH + `You are the wave-${W} REVIEW FINISHER for group ${g.letter} (${g.notes}), after branch review round ${round} (kb/Work PB3027). ` +
-    `Your dispatch spec is the file ${S}\\msg-w${W}-${g.letter.toLowerCase()}.txt — read it WHOLE and follow its brief, codes, gate, checkpoint and stop rules; its notes are already implemented on the reviewed branch. ` +
-    `FIRST \`git merge ${r.branch}\` into your branch (the reviewed head ${r.head}; worktree ${r.worktree}), then run \`python tools/claude-skills/skills/agent-fleet/references/status_delta.py ${r.worktree}\` and read ${r.report} as your orientation. ` +
-    `The reviewer recorded ${v.findings} blocking finding(s): \`python scripts/orchestrator/review_findings.py show ${findingsFile(g)} --round ${round}\`. Answer EVERY BLOCKING one by its id: fix it at its root, with a regression test or golden and the sibling sweep, or answer no_change_needed with the reason. A LEAD (not blocking) is already listed in the report's "## Review findings": fix it when it sits in a file you change anyway (I9), else leave it for the clerk. ` +
-    FIX_GATE_LINE + `Re-gate (the spec's gate, blocking on its verdict line). Then REWRITE the report at ${r.report} for YOUR branch: its header names your worktree, branch, base and HEAD, carries no Review line (your branch is reviewed again when you return DONE), and its "## Review findings" section keeps every LEAD line and gains one line per blocking finding id: fixed (the commit) or no_change_needed (the reason). ` +
-    `Before EACH new step ${STOP_LINE}checkpoint-commit, write STATUS.md NEXT and the report, and return status SPLIT. ` +
-    RETURN_LINE,
-    { label: `fix-${g.letter}-r${round}`, phase: 'Implement', agentType: 'cobol-implementer', isolation: 'worktree', schema: IMPL_SCHEMA, ...implModel(g) }
-  ).then(f => settleGate(g, f, `review finisher round ${round}`, ctl)), CEILING_MIN, () => {
-    ctl.cancelled = true
-    log(`${g.letter}: review finisher round ${round} not back after ${CEILING_MIN} min; recorded STALLED (PB1704)`)
-    return { status: 'STALLED' }
-  })
-}
-
-// THE FINISHED TEST (kb/Work PB3181). A branch with finished work is the one its REPORT calls finished: DONE, or
-// DISCHARGED with a HEAD past its base. That predicate lives ONCE, in Python (reports.Report.finished), because the
-// branch survey (prune_worktrees.py) reads the same report to decide WAITING TO LAND; this wave kept its own copy
-// (`hasWork`) of the return's claim, so a DONE return whose report had no status line was reviewed, stamped CLEAN and
-// then never landed (w1080f, 2026-10-15). A workflow script has no process API, so ONE mechanical cobol-locator runs
-// `plan_wave.py --finished <report>` and returns its exit code; a DONE or DISCHARGED return whose report it does not
-// call finished is treated as SPLIT (logged, never reviewed): the next wave's planner gives it a finisher (plan_wave.py
-// FINISH_STATUSES, kb/Work PB2575). Any other status is unfinished without asking.
-const FINISHED_SCHEMA = {
-  type: 'object',
-  properties: { exit: { type: 'integer' }, line: { type: 'string', maxLength: 400 } },
-  required: ['exit', 'line'],
-}
-
-async function finishedReport(g, r, label) {
-  if (!r || !(r.status === 'DONE' || r.status === 'DISCHARGED')) return false
-  let v = null
-  if (r.report) {
-    try {
-      v = await agent(
-        AUTH + `Run exactly ONE command, from the repository root E:\\COBOL, and nothing else: ` +
-        `python scripts/orchestrator/plan_wave.py --finished "${r.report}" ` +
-        `— then call StructuredOutput with its exit code (0, 1 or 2) as \`exit\` and its \`=== REPORT: \` line verbatim as \`line\`. ` +
-        `Read no file, judge nothing, retry nothing: an exit code other than 0 is an answer, not an error.`,
-        { label: `finished-${label}`, phase: 'Review', agentType: 'cobol-locator', schema: FINISHED_SCHEMA })
-    } catch (e) { v = null }
-  }
-  if (v && v.exit === 0) return true
-  log(`${g.letter}: ${label} returned ${r.status}, but plan_wave.py --finished does not call its report ${r.report || '(none named)'} finished ` +
-      `(${v ? `exit ${v.exit}: ${v.line}` : 'no answer'}); treated as SPLIT, no reviewer dispatched (kb/Work PB3181)`)
-  return false
-}
-
-// A return the finished test refused, as the rest of the wave reads it: SPLIT, with the status it claimed.
-function asSplit(r) {
-  return { ...r, claimed: r.status, status: 'SPLIT', finished: false }
-}
-
-// The review loop: review the head; on FINDINGS a review finisher answers them and its branch is reviewed again (its
-// diff only, from `reviewed_head`), up to REVIEW_FIX_ROUNDS finishers. Returns the newest result (the finisher's branch
-// contains the reviewed one) with `review`: CLEAN, FINDINGS <n> (the stamp stays; a later wave's finisher answers it),
-// STOPPED, NO-RESULT or STALE, and `review_leads`: every round's non-blocking findings, for the clerk.
-async function reviewed(g, r) {
-  let cur = r
-  const leads = []
-  for (let round = 1; ; round++) {
-    let v = null
-    try { v = await reviewBranch(g, cur, round) } catch (e) { v = null }
-    const verdict = !v ? 'NO-RESULT' : (v.verdict === 'CLEAN' && !sameHead(v.head, cur.head)) ? 'STALE' : v.verdict
-    if (v && Array.isArray(v.leads)) leads.push(...v.leads)
-    reviews.push({ letter: g.letter, round, branch: cur.branch, head: cur.head, verdict, findings: v ? v.findings : null, leads: v && v.leads ? v.leads.length : 0 })
-    log(`${g.letter}: review round ${round} of ${cur.branch}: ${verdict}${v && v.verdict === 'FINDINGS' ? ' ' + v.findings : ''}`)
-    const end = { review_rounds: round, review_leads: leads }
-    if (verdict === 'CLEAN') return { ...cur, ...end, review: 'CLEAN' }
-    if (verdict !== 'FINDINGS') return { ...cur, ...end, review: verdict }
-    if (round > REVIEW_FIX_ROUNDS) {
-      log(`${g.letter}: still FINDINGS after ${REVIEW_FIX_ROUNDS} review finisher(s); the stamp stays and the next wave plans a finisher`)
-      return { ...cur, ...end, review: `FINDINGS ${v.findings}` }
-    }
-    let f = null
-    try { f = await fixFindings(g, cur, v, round) } catch (e) { f = null }
-    let next = f && f.head && f.head !== cur.head
-      ? { ...f, letter: g.letter, lead: g.lead, notes: g.notes, codes: g.codes, reviewed_from: cur.branch, reviewed_head: cur.head }
-      : null
-    if (next && f.status === 'DONE') next = (await finishedReport(g, next, `review finisher round ${round}`)) ? { ...next, finished: true } : asSplit(next)
-    if (!next || !next.finished) {
-      log(`${g.letter}: review finisher round ${round} returned ${f ? f.status : 'NO-RESULT'}; not landed by this wave`)
-      return { ...(next || cur), ...end, review: `FINDINGS ${v.findings}`, finisher: f ? f.status : 'NO-RESULT' }
-    }
-    cur = next
-  }
-}
-
-function landable(r) {
-  return r.finished === true && r.review === 'CLEAN'
-}
-
 function wakeAll() { const w = wake; wake = () => {}; w() }
 
-// A settled result: recorded for its successor (byLetter holds the REVIEWED result, so a successor merges the reviewed
-// head) and, when reviewed CLEAN, ready for the landing lane at once, predecessor or not (kb/Work PB3381).
+// A settled result: recorded for its successor, and listed by who takes it next.
 function onResult(g, r) {
   results.push(r)
   byLetter[r.letter] = r
-  if (r.status === 'READY') staged.push(r)   // no review, finisher or landing of its own: the train gates, reviews and lands it
-  else if (landable(r)) ready.push(r)
-  else if (r.finished) log(`${r.letter}: ${r.status} but review ${r.review}; not landed by this wave (prune_worktrees.py names who acts next)`)
-  log(`${r.letter}: ${r.status}; ${ready.length} branch(es) reviewed CLEAN for the landing lane, ${queue.length} group(s) queued`)
+  if (r.status === 'READY') staged.push(r)
+  else if (HANDED.includes(r.status)) handed.push(r)
+  log(`${r.letter}: ${r.status}; ${staged.length} READY for a train, ${handed.length} DONE for the review lane, ${queue.length} group(s) queued`)
 }
 
 function nextEligible() {
-  const i = queue.findIndex(g => !g.after || settled(g.after))
+  const i = queue.findIndex(g => !g.after || !!byLetter[g.after])
   return i < 0 ? null : queue.splice(i, 1)[0]
 }
 
@@ -518,15 +284,7 @@ async function worker() {
     running++
     let r
     try {
-      r = await runGroup(g)
-      // a DONE or DISCHARGED return is finished only when its report is (the finished test above, kb/Work PB3181)
-      if (r.status === 'DONE' || r.status === 'DISCHARGED') r = (await finishedReport(g, r, 'implementer')) ? { ...r, finished: true } : asSplit(r)
-      // the branch review holds this group's slot: reviewing and answering findings are part of finishing it, for a
-      // same-file predecessor too (its successor waits for it to settle, then merges the reviewed head)
-      if (r.finished) r = await reviewed(g, r)
-      // a FINDINGS end is read back from its findings file, the source the survey's hold reads too, before a
-      // successor is told whose findings they are (predecessorEnd; kb/Work PB3381 review R3-1)
-      if (/^FINDINGS/.test(r.review || '') && queue.some(q => q.after === g.letter)) r = { ...r, last_verdict: await lastVerdict(g) }
+      r = await handOff(g, await runGroup(g))
     } catch (e) {
       r = { letter: g.letter, lead: g.lead, notes: g.notes, status: 'NO-RESULT', error: String(e && e.message || e) }
     } finally {
@@ -543,9 +301,7 @@ async function worker() {
 phase('Implement')
 await parallel(Array.from({ length: Math.min(CONC, queue.length) }, () => () => worker()))
 
-log(`${ready.length} branch(es) ready to land (${ready.map(r => r.letter).join(' ') || 'none'}): the landing lane lands them`)
-log(`${staged.length} branch(es) READY for a train (${staged.map(r => r.letter).join(' ') || 'none'}): python scripts/orchestrator/train.py plan; ONE gate, ONE review, ONE landing (kb/Work PB6357)`)
-// the reviews' non-blocking findings, for the enqueue unit's clerk step (units/enqueue.md step 5; each report lists them too)
-const leads = results.flatMap(r => (r.review_leads || []).map(l => `${r.letter} (${r.branch}): ${l}`))
-return { results, ready: ready.map(r => ({ letter: r.letter, branch: r.branch, report: r.report })),
-  staged: staged.map(r => ({ letter: r.letter, branch: r.branch, report: r.report })), reviews, leads }
+log(`${staged.length} branch(es) READY for a train (${staged.map(r => r.letter).join(' ') || 'none'}) and ${handed.length} DONE for the review lane ` +
+    `(${handed.map(r => r.letter).join(' ') || 'none'}): the landing driver takes each path to main (kb/Work PB6580)`)
+return { results, staged: staged.map(r => ({ letter: r.letter, branch: r.branch, report: r.report })),
+  handed: handed.map(r => ({ letter: r.letter, branch: r.branch, report: r.report, status: r.status })) }

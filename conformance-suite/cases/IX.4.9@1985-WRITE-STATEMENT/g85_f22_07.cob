@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.9.4-7, 1985-GR-IX.4.9.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.9.4 GR7 - WRITE releases a logical record to the
       *> operating system (all three records are read back).

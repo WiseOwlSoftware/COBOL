@@ -1,8 +1,8 @@
 L1 NO OVERFLOW
-L1 [**AB*] 05
+L1 [**AB*]  5
 L2 NO OVERFLOW
-L2 [ABCDE] 06
+L2 [ABCDE]  6
 L3 OVERFLOW
-L3 [****X] 06
+L3 [****X]  6
 L4 OVERFLOW
-L4 [*****] 00
+L4 [*****]  0

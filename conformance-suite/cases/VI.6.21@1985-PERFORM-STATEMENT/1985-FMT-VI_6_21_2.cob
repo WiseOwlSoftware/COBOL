@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.21.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.21.2 (THE PERFORM STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -18,6 +17,9 @@
        77  N   PIC 9 VALUE 2.
        77  I   PIC 9 VALUE 0.
        77  J   PIC 9 VALUE 0.
+       01  CNT-E PIC X.
+       01  I-E PIC X.
+       01  J-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM PA.
@@ -26,7 +28,8 @@
            PERFORM DISPLAY "INLINE" END-PERFORM.
            PERFORM 3 TIMES
                ADD 1 TO CNT
-               DISPLAY "PASS " CNT
+               MOVE CNT TO CNT-E
+               DISPLAY "PASS " CNT-E
            END-PERFORM.
            PERFORM PC N TIMES.
            MOVE 0 TO CNT.
@@ -38,7 +41,8 @@
            PERFORM PE VARYING I FROM 1 BY 1 UNTIL I > 2
                AFTER J FROM 3 BY -1 UNTIL J < 2.
            PERFORM WITH TEST AFTER VARYING I FROM 5 BY -2 UNTIL I = 1
-               DISPLAY "V" I
+               MOVE I TO I-E
+               DISPLAY "V" I-E
            END-PERFORM.
            STOP RUN.
        PA.
@@ -49,6 +53,9 @@
            DISPLAY "C".
        PD.
            ADD 1 TO CNT.
-           DISPLAY "D" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "D" CNT-E.
        PE.
-           DISPLAY "E" I J.
+           MOVE I TO I-E
+           MOVE J TO J-E
+           DISPLAY "E" I-E J-E.

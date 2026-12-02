@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.24.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1989:A.2.24.2 - FUNCTION MEAN ( { argument-1 } ... ): one, two
       *    and three arguments and an ALL subscript are each accepted at

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
+using System.Runtime.CompilerServices;
 
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -604,7 +605,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         RuntimeApi.IntrinsicBody.PresentValue => LeadThenTail(ic, method, "", "double", DblOf, lead: a => PresentValueBase(ic, a)),
         // An ill-conditioned body handed an argument expression past the Int128 carrier takes the EXACT WIDE value, not its
         // 34-digit image (kb/Work PB4075 — see WideLeadArg).
-        _ when WideLeadArg(ic, method) is { } wide => RuntimeApi.Intrinsic(method + "Wide", wide),
+        _ when WideLeadArg(ic, method) is { } wide => RuntimeApi.Intrinsic(WideBodies[method], wide),
         // A table(ALL) argument enumerates at run time (ISO §2023:15.3; kb/Work PB62) — the list becomes ONE array.
         _ => RuntimeApi.Intrinsic(method, ArgArray(ic, 0, "double", DblOf)
             ?? string.Join(", ", Enumerable.Range(0, ic.Args.Count).Select(i => i == 0 ? LeadArg(ic, method) : Dbl(ic, i)))),
@@ -652,6 +653,19 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         [RuntimeApi.IntrinsicBody.Log] = ExactIntake.Wide, [RuntimeApi.IntrinsicBody.Log10] = ExactIntake.Wide,
         [RuntimeApi.IntrinsicBody.Acos] = ExactIntake.Wide, [RuntimeApi.IntrinsicBody.Asin] = ExactIntake.Wide,
         [RuntimeApi.IntrinsicBody.Exp] = ExactIntake.EveryExact, [RuntimeApi.IntrinsicBody.Exp10] = ExactIntake.EveryExact,
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    /// <summary>⛔ THE WIDE-ARGUMENT BODY OF EACH <see cref="ExactIntake.Wide"/> MEMBER, named through its <c>nameof</c>-anchored
+    /// <c>RuntimeApi.IntrinsicBody</c> constant (kb/Work PB6559): the body a call over a 39-to-77-digit argument expression emits
+    /// (<c>CobolIntrinsics.SinWide</c>, ...), looked up rather than composed as <c>method + "Wide"</c>, so a renamed body fails the
+    /// build and the reachability census sees each one a program can reach. <c>WholeRangeBodiesDriftTests</c> holds its keys to the
+    /// <see cref="ExactIntake.Wide"/> members of <see cref="WholeRangeBodies"/>.</summary>
+    internal static readonly FrozenDictionary<string, string> WideBodies = new Dictionary<string, string>
+    {
+        [RuntimeApi.IntrinsicBody.Sin] = RuntimeApi.IntrinsicBody.SinWide, [RuntimeApi.IntrinsicBody.Cos] = RuntimeApi.IntrinsicBody.CosWide,
+        [RuntimeApi.IntrinsicBody.Tan] = RuntimeApi.IntrinsicBody.TanWide, [RuntimeApi.IntrinsicBody.Log] = RuntimeApi.IntrinsicBody.LogWide,
+        [RuntimeApi.IntrinsicBody.Log10] = RuntimeApi.IntrinsicBody.Log10Wide, [RuntimeApi.IntrinsicBody.Acos] = RuntimeApi.IntrinsicBody.AcosWide,
+        [RuntimeApi.IntrinsicBody.Asin] = RuntimeApi.IntrinsicBody.AsinWide,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>
@@ -768,11 +782,10 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             ? NumericRenderer.Real(x)
             : RuntimeApi.DomainArg(x, ic.Sig.Domain, ic.Sig.Name, DomainRuleCited(ic));
 
-    /// <summary>The row's domain rule as the run-time screen's message cites it: the compilation's edition's (the 1989 amendment's
-    /// §1989:A.2.x.3 rule at COBOL-85, the COBOL-2023 rule after it), designated by <see cref="EditionInfo.CiteRule"/> (kb/Work
-    /// PB6023), so a COBOL-85 run is never sent to a 2023 clause.</summary>
-    private string DomainRuleCited(BoundIntrinsicCall ic) =>
-        EditionInfo.Of(ctx.Data.DialectLevel).CiteRule(ic.Sig.DomainRule1985!, ic.Sig.DomainRule!);
+    /// <summary>The row's domain rule as the run-time screen's message cites it: the compilation's edition's, through the one
+    /// citation path of an intrinsic argument rule (<see cref="IntrinsicSig.DomainRuleAt"/>; kb/Work PB6023, PB6345), so a
+    /// COBOL-85 run is never sent to a 2023 clause.</summary>
+    private string DomainRuleCited(BoundIntrinsicCall ic) => ic.Sig.DomainRuleAt(EditionInfo.Of(ctx.Data.DialectLevel));
 
     /// <summary>The §2023:15.4.1 floating-math family: arguments as doubles (through the one scaled→double
     /// conversion), the result landed by <see cref="RenderFloatNative"/> through the ONE FromDouble at the landing
@@ -1096,22 +1109,50 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// </remarks>
     private NumX RawWideArg(BoundIntrinsicCall ic, int i)
     {
-        NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
-        x = StandardArgument(ic, x);
-        if (!(x.Real || x.Dec || x.Exact || x.Scale != 0) || !IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i)) return x;
-        var site = UndecidedIntegerSite(ic, i);
-        if (x.Wide)
+        // ⛔ ONE INTAKE PER ARGUMENT, HOWEVER MANY READERS ASK (kb/Work PB6268). The lane predicates (AnyDecRaw, AnyRealArgument,
+        // AlignedOperands, SelectionPastReceiverHeadroom, ...), RenderWide and the chosen arm each read the call's arguments, and a
+        // nested call was rendered whole by each, so the work multiplied per level of nesting (an ABS chain of depth d rendered
+        // its leaf 3*4^(d-1) times). The intake is a function of the argument node, its position and the context it is rendered
+        // in (ReceiverFor), and rendering has no effect but its text (a table(ALL) binding draws a fresh lambda-parameter name, and
+        // a repeated text keeps its own), so the first render is the answer for every later reader.
+        var key = new IntakeKey(ic, i, ReceiverFor(ic, i));
+        if (!_intakes.TryGetValue(key, out NumX taken)) _intakes.Add(key, taken = Take());
+        return taken;
+
+        NumX Take()
         {
-            string wide = site is { } w ? RuntimeApi.CheckedIntegerArgumentWide(x.Expr, x.Scale, w) : x.Expr;
-            return new NumX(RuntimeApi.IntegerArgWide(wide, x.Scale), 0, Wide: true,
-                Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale);
+            NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
+            x = StandardArgument(ic, x);
+            if (!(x.Real || x.Dec || x.Exact || x.Scale != 0) || !IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i)) return x;
+            var site = UndecidedIntegerSite(ic, i);
+            if (x.Wide)
+            {
+                string wide = site is { } w ? RuntimeApi.CheckedIntegerArgumentWide(x.Expr, x.Scale, w) : x.Expr;
+                return new NumX(RuntimeApi.IntegerArgWide(wide, x.Scale), 0, Wide: true,
+                    Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale);
+            }
+            if (x.Exact)
+                return new NumX(RuntimeApi.IntegerArgExact(site is { } e ? RuntimeApi.CheckedIntegerArgumentExact(x.Expr, e) : x.Expr), 0,
+                    Exact: true, Precision: 0);
+            return x.Dec
+                ? x with { Expr = RuntimeApi.IntegerArgUnboundedDec(site is { } d ? RuntimeApi.CheckedIntegerArgument(RuntimeApi.IntegerArgCarrier.Dec, x.Expr, 0, d) : x.Expr), WithPrecision = null }
+                : new NumX(IntegerIntake(x, wide: true, site), 0);
         }
-        if (x.Exact)
-            return new NumX(RuntimeApi.IntegerArgExact(site is { } e ? RuntimeApi.CheckedIntegerArgumentExact(x.Expr, e) : x.Expr), 0,
-                Exact: true, Precision: 0);
-        return x.Dec
-            ? x with { Expr = RuntimeApi.IntegerArgUnboundedDec(site is { } d ? RuntimeApi.CheckedIntegerArgument(RuntimeApi.IntegerArgCarrier.Dec, x.Expr, 0, d) : x.Expr), WithPrecision = null }
-            : new NumX(IntegerIntake(x, wide: true, site), 0);
+    }
+
+    /// <summary>The memo of <see cref="RawWideArg"/> (kb/Work PB6268): one intake per argument node, position and context.</summary>
+    private readonly Dictionary<IntakeKey, NumX> _intakes = [];
+
+    /// <summary>An intake's identity: the call NODE (by reference — two equal-looking calls of two statements are two intakes), the
+    /// argument's position and the context it is rendered in.</summary>
+    private readonly struct IntakeKey(BoundIntrinsicCall call, int index, ReceiverContext context) : IEquatable<IntakeKey>
+    {
+        public BoundIntrinsicCall Call { get; } = call;
+        public int Index { get; } = index;
+        public ReceiverContext Context { get; } = context;
+        public bool Equals(IntakeKey other) => ReferenceEquals(Call, other.Call) && Index == other.Index && Context.Equals(other.Context);
+        public override bool Equals(object? obj) => obj is IntakeKey k && Equals(k);
+        public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(Call), Index, Context);
     }
 
     /// <summary>⛔ THE SITE OF THE RUN-TIME INTEGER CHECK (kb/Work PB5889): non-null exactly when the argument at the integer position
@@ -1640,7 +1681,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // IntrinsicCarrierRules.AlignmentMayLeaveCarrier does), and every argument counts toward the digits of the count.
         int sumDigits = xs.Select((x, i) => NumericRenderer.DigitBound(x) + (s - x.Scale)
                                             + (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace } ? 9 : 0)).Max()
-                        + xs.Count.ToString(System.Globalization.CultureInfo.InvariantCulture).Length;
+                        + xs.Count.ToString().Length;
 
         (NumX Value, int Work)? call = ic.ComparesStrings ? null : ic.Sig.Name switch
         {
@@ -2001,7 +2042,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             "EXCEPTION-LOCATION" => RuntimeApi.EcFn(RuntimeApi.EcBody.Location),                       // §2023:15.30
             "EXCEPTION-LOCATION-N" => RuntimeApi.EcFn(RuntimeApi.EcBody.LocationN),                     // §2023:15.31 — the national twin
             "EXCEPTION-STATEMENT" => RuntimeApi.EcFn(RuntimeApi.EcBody.Statement,                     // §2023:15.32.3 RV1 and RV2 (63), §2002:15.27.2 RV1 and RV2 (31)
-                EcFunctions.StatementLength(ctx.Data.DialectLevel).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                EcFunctions.StatementLength(ctx.Data.DialectLevel).ToString()),
             // §2023:15.28.4 / §2023:15.29.4: the no-argument form (r1) reads the last-exception register; the 2023
             // file-connector-argument form (r2) reads the NAMED connector — the SAME FileKeyExpr the file verbs use.
             "EXCEPTION-FILE" => ic.FileArg is { } eff

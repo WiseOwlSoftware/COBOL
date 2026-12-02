@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.2-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.2 AR4 (GENERAL DESCRIPTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -20,12 +19,16 @@
        01 W-A PIC S9(2) VALUE -11.
        01 W-B PIC 9 VALUE 2.
        01 W-R PIC 9(3).
+       01  W-R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-R = FUNCTION MOD (W-A, W-B + 3).
-           DISPLAY W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY W-R-E.
            COMPUTE W-R = FUNCTION FACTORIAL (W-B + 1).
-           DISPLAY W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY W-R-E.
            COMPUTE W-R = FUNCTION ORD-MAX (ELEM (ALL, ALL)).
-           DISPLAY W-R.
+           MOVE W-R TO W-R-E
+           DISPLAY W-R-E.
            STOP RUN.

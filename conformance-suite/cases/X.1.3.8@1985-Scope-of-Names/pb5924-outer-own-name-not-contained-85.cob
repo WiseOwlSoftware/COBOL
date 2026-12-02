@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.1.3.8.2-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:X.1.3.8.2 (cite.py: OK): "A program cannot reference any condition-name"
       *> Both programs declare SHARED-X (the contained one GLOBAL): each program's reference is to its own item,

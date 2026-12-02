@@ -47,6 +47,10 @@ internal static class GateLegAudit
         string key = TestWeights.AssemblyKey(assembly.GetName().Name!);
         Assert.True(TestWeights.Embedded().Tenths.Keys.Any(k => k.Assembly == key),
             $"the embedded weights name no class of {key}: regenerate them (python scripts/shard_weights.py generate)");
+        Assert.True(assembly.GetManifestResourceNames().Contains(OneLegFamilies.ResourceName, StringComparer.Ordinal),
+            $"{assembly.GetName().Name} does not embed {OneLegFamilies.ResourceName} (tests/Directory.Build.props embeds "
+            + "tests/_shared/one-leg-families.json in every test project)");
+        OneLegFamilies.Embedded();   // parses, or names the defect (kb/Work PB6592)
     }
 
     /// <summary>The test host that runs <paramref name="assembly"/> is configured for SERVER garbage collection

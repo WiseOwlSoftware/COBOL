@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.2.6.3-2, 1985-GR-VII.2.6.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.6.3 GR2 - a sequential record is identified by the
       *> predecessor-successor relationship set when it is placed in the
@@ -33,6 +32,7 @@
        WORKING-STORAGE SECTION.
        01  WS-CNT               PIC 9 VALUE 0.
        01  WS-EOF               PIC X VALUE "N".
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SEQ-E SEQ-I.
@@ -61,17 +61,21 @@
            READ SEQ-E
                AT END
                    MOVE "Y" TO WS-EOF
-                   DISPLAY "E END AFTER " WS-CNT
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "E END AFTER " WS-CNT-E
                NOT AT END
                    ADD 1 TO WS-CNT
-                   DISPLAY "E " WS-CNT " [" E-REC "]"
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "E " WS-CNT-E " [" E-REC "]"
            END-READ.
        READ-I.
            READ SEQ-I
                AT END
                    MOVE "Y" TO WS-EOF
-                   DISPLAY "I END AFTER " WS-CNT
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "I END AFTER " WS-CNT-E
                NOT AT END
                    ADD 1 TO WS-CNT
-                   DISPLAY "I " WS-CNT " [" I-REC "]"
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "I " WS-CNT-E " [" I-REC "]"
            END-READ.

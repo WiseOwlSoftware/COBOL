@@ -136,13 +136,13 @@ public sealed class CompileStateDriftTests
             new CobolWordsOp(CobolWordsAction.Undefine, "GOBACK", null, default),
             new CobolWordsOp(CobolWordsAction.Substitute, "ADD", "PLUS", default),
             new CobolWordsOp(CobolWordsAction.Reserve, null, "FIDDLE", default)]);
-        var again = CobolWordsMap.FromDirectiveText(words.DirectiveText);
+        var again = CobolWordsDirectiveProcessor.ReadRecorded(words.DirectiveText);
         Assert.NotNull(again);
         Assert.Equal(words.DirectiveText, again!.DirectiveText);
         Assert.Equal(words.Synonyms, again.Synonyms);
         Assert.Equal(words.DeReserved.Order().ToList(), again.DeReserved.Order().ToList());
         Assert.Equal(words.Reserved.Order().ToList(), again.Reserved.Order().ToList());
-        Assert.Same(CobolWordsMap.Empty, CobolWordsMap.FromDirectiveText(""));
-        Assert.Null(CobolWordsMap.FromDirectiveText("not a directive\n"));
+        Assert.Same(CobolWordsMap.Empty, CobolWordsDirectiveProcessor.ReadRecorded(""));
+        Assert.Null(CobolWordsDirectiveProcessor.ReadRecorded("not a directive\n"));
     }
 }

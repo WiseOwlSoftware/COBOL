@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.2.12-p1, 1985-GR-VII.3.5.1-p1, 1985-GR-VII.3.9.1-p1, 1985-GR-VII.4.4.1-p1, 1985-GR-VII.4.5.1-p1, 1985-GR-VII.4.6.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.12 p1; §1985:VII.3.5.1 p1; §1985:VII.3.9.1 p1;
       *> §1985:VII.4.4.1 p1; §1985:VII.4.5.1 p1; §1985:VII.4.6.1 p1
@@ -35,6 +34,7 @@
        WORKING-STORAGE SECTION.
        01  WS-STAT PIC XX.
        01  WS-USE  PIC 9 VALUE 0.
+       01  WS-USE-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SEC SECTION.
@@ -67,5 +67,6 @@
            READ SFILE AT END DISPLAY "AT END " WS-STAT.
            CLOSE SFILE.
            REWRITE SREC.
-           DISPLAY "USE COUNT " WS-USE.
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "USE COUNT " WS-USE-E.
            STOP RUN.

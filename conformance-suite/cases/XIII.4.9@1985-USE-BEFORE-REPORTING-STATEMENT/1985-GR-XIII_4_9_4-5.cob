@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.9.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.9.4 GR5 (THE USE BEFORE REPORTING STATEMENT). An
       *> output test: the program must translate and run at 85 and

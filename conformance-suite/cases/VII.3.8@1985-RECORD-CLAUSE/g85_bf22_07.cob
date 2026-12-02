@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.3.8.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.8.3 SR1 - Format 1: no record description larger
       *> than integer-1; records of integer-1 or fewer positions are

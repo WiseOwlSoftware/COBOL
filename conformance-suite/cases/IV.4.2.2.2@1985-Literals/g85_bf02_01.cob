@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.2.3-1, 1985-GR-IV.4.2.2.2.3-L2.2, 1985-GR-IV.4.2.2.2.3-L2.3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.2.3 GR1 - ZERO, ZEROS and ZEROES are the numeric
       *> value 0 (GR1-A, GR1-B, GR1-C, GR1-D) and one or more '0'
@@ -30,13 +29,17 @@
        01  WS-R2     PIC X(3) VALUE "***".
        01  WS-R3     PIC X(3) VALUE "***".
        01  WS-TALLY  PIC 99 VALUE 0.
+       01  WS-NUM-E PIC ZZ9.
+       01  WS-TALLY-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE ZERO TO WS-NUM.
-           DISPLAY "GR1-A " WS-NUM.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "GR1-A " WS-NUM-E.
            MOVE 7 TO WS-NUM.
            ADD ZEROS TO WS-NUM.
-           DISPLAY "GR1-B " WS-NUM.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "GR1-B " WS-NUM-E.
            MOVE ZEROES TO WS-ED.
            DISPLAY "GR1-C [" WS-ED "]".
            IF WS-NUM > ZERO
@@ -55,7 +58,9 @@
            DISPLAY "L22-B " WS-RES.
            UNSTRING WS-SRC DELIMITED BY SPACES
                INTO WS-R1 WS-R2 WS-R3 TALLYING IN WS-TALLY.
-           DISPLAY "L22-C [" WS-R1 "][" WS-R2 "][" WS-R3 "] " WS-TALLY.
+           MOVE WS-TALLY TO WS-TALLY-E
+           DISPLAY "L22-C [" WS-R1 "][" WS-R2 "][" WS-R3 "] "
+               WS-TALLY-E.
            DISPLAY "L23-A [" ALL "AB" "]".
            DISPLAY "L23-B [" ALL "XYZ" "]".
            STOP RUN.

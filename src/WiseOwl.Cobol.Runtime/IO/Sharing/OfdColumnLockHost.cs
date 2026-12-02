@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// makes two simultaneous OPENs unable to pass each other without a mutex, and the lock dies with its descriptor, so a
 /// run unit that is killed releases it.
 /// </summary>
-internal sealed class OfdColumnLockHost : IColumnLockHost
+internal sealed class OfdColumnLockHost : ColumnLockProtocol
 {
     internal static readonly OfdColumnLockHost Instance = new();
 
@@ -21,53 +21,56 @@ internal sealed class OfdColumnLockHost : IColumnLockHost
     /// <summary>The byte a column is published on. ⛔ A WIRE VALUE (see <see cref="RunUnitFileLock.WireNumber"/>).</summary>
     private static long ByteOf(ExistingSharingColumn column) => HostRegionLocks.RegionBase + RunUnitFileLock.WireNumber(column);
 
-    /// <inheritdoc/>
-    /// <remarks><paramref name="owesWrites"/> is not published: the share mode of this host is one advisory <c>flock</c> that
-    /// no writable handle refuses a reader of (<see cref="HostFile.ShareModesAreMandatory"/>), so no share mode yields.</remarks>
-    public RunUnitFileLock.Outcome Establish(string hostPath, ExistingSharingColumn own, bool owesWrites,
-        IReadOnlyList<ExistingSharingColumn> refused, IDisposable? supersedes, out IDisposable? hold)
+    /// <summary>A request through a description of its own, or through a superseded hold's: <c>F_OFD_GETLK</c> never reports a
+    /// lock the asking description holds itself, so the test already leaves the old column out, and the new one is published
+    /// beside it before the old is given back. <c>owesWrites</c> is not published: the share mode of this host is one advisory
+    /// <c>flock</c> that no writable handle refuses a reader of (<see cref="HostFile.ShareModesAreMandatory"/>), so no share
+    /// mode yields.</summary>
+    private protected override ColumnRequest? Begin(string hostPath, ExistingSharingColumn own, IDisposable? supersedes,
+        out RunUnitFileLock.Outcome failure)
     {
-        hold = null;
-        // A superseded hold's description is reused: F_OFD_GETLK never reports a lock the asking description holds itself, so
-        // the test already ignores the old column, and the new one is published beside it before the old is given back.
+        failure = RunUnitFileLock.Outcome.Unavailable;
         var previous = supersedes is Held { Region: not null } live ? live : null;
         var region = previous?.Region ?? OfdRegionLocks.Open(hostPath);
-        if (region is null) return RunUnitFileLock.Outcome.Unavailable;
-        bool kept = false;
-        try
-        {
-            switch (OfdRegionLocks.Hold(region, ByteOf(own), exclusive: false, wait: false))
-            {
-                case RegionLockResult.Held: return RunUnitFileLock.Outcome.Refused;   // someone holds our byte exclusively: not our protocol, not ours to override
-                case RegionLockResult.Unavailable: return RunUnitFileLock.Outcome.Unavailable;
-            }
+        return region is null ? null : new Request(region, previous);
+    }
 
-            foreach (var column in refused)
-            {
-                switch (OfdRegionLocks.HeldByAnother(region, ByteOf(column)))
-                {
-                    case RegionLockResult.Held: return RunUnitFileLock.Outcome.Refused;
-                    case RegionLockResult.Unavailable: return RunUnitFileLock.Outcome.Unavailable;
-                }
-            }
-            if (previous is null) hold = new Held(region, own);
-            else
-            {
-                if (previous.Own != own) OfdRegionLocks.Release(region, ByteOf(previous.Own), 1);
-                previous.Own = own;
-                hold = previous;
-            }
-            kept = true;
-            return RunUnitFileLock.Outcome.Held;
-        }
-        finally
+    /// <summary>One request's bytes on <paramref name="region"/>: the column it publishes, beside <paramref name="previous"/>'s.</summary>
+    private sealed class Request(SafeFileHandle region, Held? previous) : ColumnRequest
+    {
+        private ExistingSharingColumn _own;
+
+        public override ColumnPublication Publish(ExistingSharingColumn own, bool owesWrites)
         {
-            if (!kept)
+            _own = own;
+            return OfdRegionLocks.Hold(region, ByteOf(own), exclusive: false, wait: false) switch
             {
-                // A superseded description stays as it was: only the byte this request added is given back.
-                if (previous is null) Give(region);
-                else if (previous.Own != own) OfdRegionLocks.Release(region, ByteOf(own), 1);
-            }
+                RegionLockResult.Held => ColumnPublication.Conflict,   // someone holds our byte exclusively: not our protocol, not ours to override
+                RegionLockResult.Unavailable => ColumnPublication.Unavailable,
+                _ => ColumnPublication.Published,
+            };
+        }
+
+        public override RegionLockResult OthersHold(IReadOnlyList<ExistingSharingColumn> refused)
+        {
+            foreach (var column in refused)
+                if (OfdRegionLocks.HeldByAnother(region, ByteOf(column)) is var found && found != RegionLockResult.Ok) return found;
+            return RegionLockResult.Ok;
+        }
+
+        public override IDisposable Keep()
+        {
+            if (previous is null) return new Held(region, _own);
+            if (previous.Own != _own) OfdRegionLocks.Release(region, ByteOf(previous.Own), 1);
+            previous.Own = _own;
+            return previous;
+        }
+
+        /// <summary>A superseded description stays as it was: only the byte this request added is given back.</summary>
+        public override void Abandon()
+        {
+            if (previous is null) Give(region);
+            else if (previous.Own != _own) OfdRegionLocks.Release(region, ByteOf(_own), 1);
         }
     }
 

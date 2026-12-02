@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.2.4-3, 1985-GR-VII.1.3.5-L2.3, 1985-GR-VII.1.3.5-L2.4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5210 -- the abnormal paths of the COBOL-85 physical-
       *> file lock. §1985:VII.4.2.4 GR1: "A CLOSE statement may only be

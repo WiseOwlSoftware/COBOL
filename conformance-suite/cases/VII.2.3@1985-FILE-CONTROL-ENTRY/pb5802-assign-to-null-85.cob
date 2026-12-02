@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.2.3.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5802 - §1985:VII.2.3.3 SR3: "The meaning and rules for
       *> the allowable content of implementor-name-1 and the value of

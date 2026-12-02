@@ -256,7 +256,7 @@
     },
     {
       "id": "numval-f-exponent-rules",
-      "vcrRow": "7.133",
+      "vcrRow": "7.134",
       "changedIn": 2014
     },
     {
@@ -363,6 +363,11 @@
       "id": "select-when-only-for-file-phrase-statements",
       "vcrRow": "7.78",
       "changedIn": 2014
+    },
+    {
+      "id": "sort-merge-disposes-its-fatal-conditions",
+      "vcrRow": "7.133",
+      "changedIn": 2023
     },
     {
       "id": "sum-additions-in-dependency-order",

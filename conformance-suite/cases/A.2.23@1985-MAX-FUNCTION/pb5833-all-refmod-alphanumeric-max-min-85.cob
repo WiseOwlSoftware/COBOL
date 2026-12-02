@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.23.3-1, 1989-AR-A.2.27.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5833. A reference-modified element under an ALL subscript is
       *> class and category alphanumeric: the reference-modifier "is applied to

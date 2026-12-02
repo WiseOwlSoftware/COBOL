@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.19.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.19.4 GR4 (THE MOVE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -21,12 +20,16 @@
        01  U-RCV    PIC 9(3).
        01  N-RCV    PIC 9(3).
        01  A-SND    PIC X(2) VALUE "12".
+       01  U-RCV-E PIC ZZ9.
+       01  N-RCV-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE S-NUM TO A-RCV.
            DISPLAY "[" A-RCV "]".
            MOVE S-NUM TO U-RCV.
-           DISPLAY U-RCV.
+           MOVE U-RCV TO U-RCV-E
+           DISPLAY U-RCV-E.
            MOVE A-SND TO N-RCV.
-           DISPLAY N-RCV.
+           MOVE N-RCV TO N-RCV-E
+           DISPLAY N-RCV-E.
            STOP RUN.

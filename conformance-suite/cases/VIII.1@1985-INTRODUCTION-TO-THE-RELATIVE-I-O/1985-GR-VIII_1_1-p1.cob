@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.1.1 p1 (INTRODUCTION TO THE RELATIVE I-O MODULE). An
       *> output test: the program must translate and run at 85 and
@@ -31,25 +30,35 @@
        01  RK PIC 9(4).
        01  ST PIC XX.
        01  EOF PIC X VALUE "N".
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RFL.
            MOVE "AAAA" TO RR.
-               WRITE RR INVALID KEY DISPLAY "IK" END-WRITE.
-           DISPLAY "W1 " ST " RK " RK.
+               WRITE RR INVALID KEY
+               DISPLAY "IK" END-WRITE.
+           MOVE RK TO RK-E
+           DISPLAY "W1 " ST " RK " RK-E.
            MOVE "BBBB" TO RR.
-               WRITE RR INVALID KEY DISPLAY "IK" END-WRITE.
-           DISPLAY "W2 " ST " RK " RK.
+               WRITE RR INVALID KEY
+               DISPLAY "IK" END-WRITE.
+           MOVE RK TO RK-E
+           DISPLAY "W2 " ST " RK " RK-E.
            MOVE "CCCC" TO RR.
-               WRITE RR INVALID KEY DISPLAY "IK" END-WRITE.
-           DISPLAY "W3 " ST " RK " RK.
+               WRITE RR INVALID KEY
+               DISPLAY "IK" END-WRITE.
+           MOVE RK TO RK-E
+           DISPLAY "W3 " ST " RK " RK-E.
            CLOSE RFL.
            OPEN INPUT RFL.
            PERFORM UNTIL EOF = "Y"
                READ RFL AT END MOVE "Y" TO EOF
                END-READ
-               IF EOF = "N" DISPLAY "R " RR " RK " RK " " ST
-               ELSE DISPLAY "END " ST
+               IF EOF = "N"
+               MOVE RK TO RK-E
+               DISPLAY "R " RR " RK " RK-E " " ST
+               ELSE
+               DISPLAY "END " ST
                END-IF
            END-PERFORM.
            CLOSE RFL.

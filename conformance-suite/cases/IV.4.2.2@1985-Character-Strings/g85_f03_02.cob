@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.1-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1 SR2 - LENGTH, RANDOM and SUM are each a
       *> function-name; RANDOM is also the reserved word of ACCESS MODE
@@ -33,12 +32,16 @@
        01  W-LEN PIC 9(4).
        01  W-SUM PIC 9(4).
        01  W-RND PIC 9V9(8).
+       01  W-LEN-E PIC ZZZ9.
+       01  W-SUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE W-LEN = FUNCTION LENGTH (W-STR).
-           DISPLAY W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY W-LEN-E.
            COMPUTE W-SUM = FUNCTION SUM (10 20 30).
-           DISPLAY W-SUM.
+           MOVE W-SUM TO W-SUM-E
+           DISPLAY W-SUM-E.
            COMPUTE W-RND = FUNCTION RANDOM (5).
            IF W-RND NOT < 0 AND W-RND < 1
                DISPLAY "RANDOM IN RANGE"

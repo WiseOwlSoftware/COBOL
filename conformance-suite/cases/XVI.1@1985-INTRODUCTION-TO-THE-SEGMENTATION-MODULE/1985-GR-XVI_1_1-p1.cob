@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XVI.1.1-p1, 1985-GR-XVI.1.4.2-p1, 1985-GR-XVI.1.4.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XVI.1.1 p1; §1985:XVI.1.4.2 p1; §1985:XVI.1.4.2 p2
       *> (INTRODUCTION TO THE SEGMENTATION MODULE). An output test: the

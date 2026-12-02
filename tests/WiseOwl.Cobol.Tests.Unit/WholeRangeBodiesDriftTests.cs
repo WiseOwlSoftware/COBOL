@@ -43,10 +43,11 @@ public sealed class WholeRangeBodiesDriftTests
     }
 
     /// <summary>⛔ A WHOLE-RANGE body takes the EXACT WIDE value of an argument expression past the <c>Int128</c> carrier exactly when
-    /// its <see cref="IntrinsicRenderer.ExactIntake.Wide"/> says so (kb/Work PB4075): each such member has a public
-    /// <c>double {Name}Wide(CobolWide[?], int)</c> — nullable exactly when the row carries a §15.x.3 domain, as the SDIDI overload's
-    /// <c>CobolDec?</c> is — and no other member has one, so a new ill-conditioned body decides its wide form here, never silently
-    /// answers from a 34-digit round-to-odd image.</summary>
+    /// its <see cref="IntrinsicRenderer.ExactIntake.Wide"/> says so (kb/Work PB4075): each such member names its wide body in
+    /// <see cref="IntrinsicRenderer.WideBodies"/> (kb/Work PB6559: the emitter looks it up, never composes it), a public
+    /// <c>double (CobolWide[?], int)</c> — nullable exactly when the row carries a §15.x.3 domain, as the SDIDI overload's
+    /// <c>CobolDec?</c> is — and no other member has an entry or a <c>{Name}Wide</c> body, so a new ill-conditioned body decides its
+    /// wide form here, never silently answers from a 34-digit round-to-odd image.</summary>
     [Fact]
     public void EveryWideIntakeBody_HasItsWideOverload_AndNoOtherMemberDoes()
     {
@@ -54,13 +55,24 @@ public sealed class WholeRangeBodiesDriftTests
         {
             var sig = FunctionOf(method);
             Type want = sig.Domain is IntrinsicDomain.None ? typeof(CobolWide) : typeof(CobolWide?);
-            var wide = typeof(CobolIntrinsics).GetMethod(method + "Wide", BindingFlags.Public | BindingFlags.Static, [want, typeof(int)]);
             if (intake is IntrinsicRenderer.ExactIntake.Wide)
+            {
+                Assert.True(IntrinsicRenderer.WideBodies.TryGetValue(method, out string? body),
+                    $"{method}: an ExactIntake.Wide member with no IntrinsicRenderer.WideBodies entry");
+                var wide = typeof(CobolIntrinsics).GetMethod(body!, BindingFlags.Public | BindingFlags.Static, [want, typeof(int)]);
                 Assert.True(wide is not null && wide.ReturnType == typeof(double),
-                    $"{method}: no public static double {method}Wide({want.Name}, int) — the renderer emits one for an exact wide operand");
+                    $"{method}: no public static double {body}({want.Name}, int) — the renderer emits one for an exact wide operand");
+            }
             else
-                Assert.True(wide is null, $"{method}: has a {method}Wide body but its intake is {intake}, not Wide — the renderer never emits it");
+            {
+                Assert.False(IntrinsicRenderer.WideBodies.ContainsKey(method),
+                    $"{method}: a WideBodies entry, but its intake is {intake}, not Wide — the renderer never emits it");
+                Assert.True(typeof(CobolIntrinsics).GetMethod(method + "Wide", BindingFlags.Public | BindingFlags.Static, [want, typeof(int)]) is null,
+                    $"{method}: has a {method}Wide body but its intake is {intake}, not Wide — the renderer never emits it");
+            }
         }
+        Assert.All(IntrinsicRenderer.WideBodies.Keys, k =>
+            Assert.True(IntrinsicRenderer.WholeRangeBodies.TryGetValue(k, out var i) && i is IntrinsicRenderer.ExactIntake.Wide, k));
     }
 
     /// <summary>The catalog row of the one function whose binary64 body <paramref name="body"/> is.</summary>
@@ -212,7 +224,7 @@ public sealed class WholeRangeBodiesDriftTests
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
         var row = new System.Text.RegularExpressions.Regex(
             "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.(?<arity>\\w+),\\s*[-\\w]+,"
-            + "\\s*[-\\w.]+,\\s*\"[^\"]*\",\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
+            + "\\s*[-\\w.]+,\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
         var rows = row.Matches(src).ToList();
         Assert.True(rows.Count >= 79, $"only {rows.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex.");
         var variadicFloat = rows

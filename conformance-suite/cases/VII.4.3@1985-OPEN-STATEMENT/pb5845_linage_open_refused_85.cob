@@ -4,7 +4,6 @@
       *>    1985-GR-VII.4.3.4-1, 1985-GR-VII.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5845. An OPEN OUTPUT whose LINAGE values violate the
       *> value rules is refused with the implementor-defined status 90

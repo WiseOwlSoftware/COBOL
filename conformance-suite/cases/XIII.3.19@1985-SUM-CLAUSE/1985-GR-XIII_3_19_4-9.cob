@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.19.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.19.4 GR9 (THE SUM CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -28,6 +27,10 @@
        01  WS-D2   PIC 999.
        01  WS-D3   PIC 9999.
        01  WS-D4   PIC 9999.
+       01  WS-D4-E PIC ZZZ9.
+       01  WS-D1-E PIC ZZ9.
+       01  WS-D2-E PIC ZZ9.
+       01  WS-D3-E PIC ZZZ9.
        REPORT SECTION.
        RD  R1 CONTROLS ARE FINAL WS-KEY.
        01  DE-1 TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -45,7 +48,8 @@
            USE BEFORE REPORTING CF-F.
        D1-P.
            MOVE GRAND TO WS-D4.
-           DISPLAY "FINAL FOOTING GRAND=" WS-D4.
+           MOVE WS-D4 TO WS-D4-E
+           DISPLAY "FINAL FOOTING GRAND=" WS-D4-E.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
@@ -66,5 +70,9 @@
            MOVE SUB-B TO WS-D2.
            MOVE CROSS TO WS-D3.
            MOVE GRAND TO WS-D4.
-           DISPLAY "GENERATE A=" WS-D1 " B=" WS-D2 " CROSS=" WS-D3
-               " GRAND=" WS-D4.
+           MOVE WS-D1 TO WS-D1-E
+           MOVE WS-D2 TO WS-D2-E
+           MOVE WS-D3 TO WS-D3-E
+           MOVE WS-D4 TO WS-D4-E
+           DISPLAY "GENERATE A=" WS-D1-E " B=" WS-D2-E " CROSS=" WS-D3-E
+               " GRAND=" WS-D4-E.

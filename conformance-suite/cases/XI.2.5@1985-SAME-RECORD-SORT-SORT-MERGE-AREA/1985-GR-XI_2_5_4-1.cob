@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.2.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.2.5.4 GR1 (THE SAME RECORD/SORT/SORT-MERGE AREA
       *> CLAUSE). An output test: the program must translate and run at

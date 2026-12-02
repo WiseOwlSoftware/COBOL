@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.1.4-2, 1985-GR-XI.4.1.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.1.4 GR2 - a short record of file-name-2 or
       *> file-name-3 is space filled on the right when released to a

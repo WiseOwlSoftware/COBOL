@@ -57,7 +57,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     public void AddParagraph(Core.ProcedureNameContext header, Core.SentenceContext[] sentences, SectionInfo? section, HashSet<string> used)
     {
         string name = HeaderName(header, "paragraph");
-        ctx.Data.DeclareUserWord(name, UserWordKind.ParagraphName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
+        ctx.Data.Words.DeclareUserWord(name, UserWordKind.ParagraphName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
         string baseName = "P_" + DataItem.IdentifierCharacters(name);   // extended letters too (PB1402)
         string method = baseName;
         for (int n = 2; !used.Add(method); n++) method = $"{baseName}_{n}";
@@ -181,7 +181,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             // GO TO section transfers to its first paragraph (ISO §2023:14.9.17), PERFORM section runs first
             // statement of its first paragraph through last statement of its last (ISO §2023:14.9.28).
             string sectionName = HeaderName(section.sectionName().procedureName(), "section");
-            ctx.Data.DeclareUserWord(sectionName, UserWordKind.SectionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
+            ctx.Data.Words.DeclareUserWord(sectionName, UserWordKind.SectionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
             var info = new SectionInfo(sectionName, _paras.Count, ctx.SourceLine(section),
                 segment: Segmentation.ValueOf(section.integerLiteral()));
             // §2023:14.4.3 — a section header may likewise be followed directly by unnamed sentences; they are
@@ -435,7 +435,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     private void DeclCollectSection(Core.DeclarativeSectionContext sec, HashSet<string> used)
     {
         string name = HeaderName(sec.sectionName().procedureName(), "section");
-        ctx.Data.DeclareUserWord(name, UserWordKind.SectionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
+        ctx.Data.Words.DeclareUserWord(name, UserWordKind.SectionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
         // isDeclarative: THE fact §2023:14.9.28.3 SR11 (and GO TO's / ALTER's analogous constraints) asks about,
         // recorded where it is known rather than re-derived from pc arithmetic later.
         var info = new SectionInfo(name, _paras.Count, ctx.SourceLine(sec), isDeclarative: true,

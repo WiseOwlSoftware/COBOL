@@ -259,7 +259,7 @@ public static partial class CobolIntrinsics
     /// paths wrap MODULARLY on purpose (§2023:13.18.40, §2023:14.9.25.4 GR6), and a project-wide switch would turn every one
     /// of those conforming wraps into an exception.</para>
     /// </remarks>
-    private static Int128 SizeEscape(string fn) => throw SizeEscapeError(fn);
+    internal static Int128 SizeEscape(string fn) => throw SizeEscapeError(fn);
 
     /// <summary>The §2023:14.7.5 rule 5 condition itself, for the bodies whose carrier is not <see cref="Int128"/>
     /// (the unsigned-wide <see cref="IntegerPartU"/>) — the ONE message and EC name (see <see cref="SizeEscape"/>).</summary>
@@ -269,7 +269,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>The sum of two aligned unscaled operands at the exact carrier's boundary
     /// (see <see cref="SizeEscape"/>).</summary>
-    private static Int128 ExactAdd(Int128 a, Int128 b, string fn)
+    internal static Int128 ExactAdd(Int128 a, Int128 b, string fn)
     {
         try { return checked(a + b); }
         catch (OverflowException) { return SizeEscape(fn); }
@@ -285,7 +285,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>The product of two unscaled operands at the exact carrier's boundary — the ×10 / ×5 that makes
     /// MEDIAN's and MIDRANGE's halving exact (see <see cref="SizeEscape"/>).</summary>
-    private static Int128 ExactMul(Int128 a, Int128 b, string fn)
+    internal static Int128 ExactMul(Int128 a, Int128 b, string fn)
     {
         try { return checked(a * b); }
         catch (OverflowException) { return SizeEscape(fn); }

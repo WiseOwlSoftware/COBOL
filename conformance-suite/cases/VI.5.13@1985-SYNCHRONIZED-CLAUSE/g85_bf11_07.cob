@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.13.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.13.4 GR5 - "Whenever a SYNCHRONIZED item is referenced
       *> in the source program, the original size of the item, as shown
@@ -36,6 +35,8 @@
 001200     05  P4    PIC X.
 001300     05  SS    PIC S9(3) SIGN IS LEADING SEPARATE SYNC RIGHT.
 001400 01  D3        PIC 9(3).
+       01  D3-E PIC ZZ9.
+       01  SS-E PIC +999.
 001500 PROCEDURE DIVISION.
 001600 MAIN-PARA.
 001700     MOVE "AB" TO SJ.
@@ -43,10 +44,14 @@
 001900     MOVE 12345 TO SB.
 002000     MOVE -12345 TO SS.
 002100     MOVE SB TO D3.
-002200     DISPLAY "SJ=[" SJ "] SX=[" SX "] SB=" D3.
-002300     DISPLAY "SS=[" SS "]".
+           MOVE D3 TO D3-E
+002200     DISPLAY "SJ=[" SJ "] SX=[" SX "] SB=" D3-E.
+           MOVE SS TO SS-E
+002300     DISPLAY "SS=[" SS-E "]".
 002400     MOVE 999 TO SB.
-002500     ADD 1 TO SB ON SIZE ERROR DISPLAY "OVF".
+002500     ADD 1 TO SB ON SIZE ERROR
+           DISPLAY "OVF".
 002600     MOVE SB TO D3.
-002700     DISPLAY "SB=" D3.
+           MOVE D3 TO D3-E
+002700     DISPLAY "SB=" D3-E.
 002800     STOP RUN.

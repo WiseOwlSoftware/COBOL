@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.21.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.21.4 GR1 (THE PERFORM STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -18,6 +17,8 @@
        77  J       PIC 9 VALUE 0.
        77  STEP-I  PIC 9 VALUE 1.
        77  STEP-J  PIC 9 VALUE 1.
+       01  I-E PIC X.
+       01  J-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM SHOW-PARA
@@ -25,4 +26,6 @@
                AFTER J FROM 1 BY STEP-J UNTIL J > 2.
            STOP RUN.
        SHOW-PARA.
-           DISPLAY "I=" I " J=" J.
+           MOVE I TO I-E
+           MOVE J TO J-E
+           DISPLAY "I=" I-E " J=" J-E.

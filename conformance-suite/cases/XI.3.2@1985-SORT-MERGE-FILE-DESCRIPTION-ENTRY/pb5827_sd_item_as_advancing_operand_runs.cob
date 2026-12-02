@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.3.2.3-3, SR-13.4.6.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5827G1.

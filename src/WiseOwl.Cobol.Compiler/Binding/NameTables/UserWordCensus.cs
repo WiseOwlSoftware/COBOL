@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// (<see cref="Compiler.Oo.OoClassTable.CensusOf(Model.OoMethodSymbol)"/>; kb/Work PB2921: one shared census refused a METHOD-ID spelled like its
 /// CLASS-ID, and a condition-name in one method spelled like a data-name in another, both COBOL2692 on legal
 /// source). Each element's census is the one <see cref="Compiler.Oo.OoClassTable.CensusOf"/> keeps for it. Recorded
-/// by <see cref="DataBinder.DeclareUserWord"/> for every declaration, and by
+/// by <see cref="UserWordDeclarations.DeclareUserWord"/> for every declaration, and by
 /// <see cref="Compiler.Oo.OoClassTable.RecordReferenceUse"/> for every reference to an object-class-name,
 /// interface-name or parameter-name, including one another element declares (a method's class, a contained
 /// program's container; kb/Work PB3132), and for every reference to a name a configuration section declares
-/// (<see cref="DataBinder.RecordConfigurationNameUse"/>, kb/Work PB3153: a contained program's class condition over its
+/// (<see cref="UserWordDeclarations.RecordConfigurationNameUse"/>, kb/Work PB3153: a contained program's class condition over its
 /// container's class-name). A table of the names of one element, so it is a type of the name tables' namespace (docs/rearchitecture/DESIGN-listing.md
 /// section 6.7.1; DESIGN-architecture-review section 8.3 (10): a table keyed by a COBOL name lives in Binding.NameTables), keyed by <see cref="CobolName"/>; it holds no
 /// symbol, only the type each word was used as, so its members take the word as text.</summary>
@@ -71,7 +71,7 @@ internal sealed class UserWordCensus
     /// <summary>Record one declaration of a word that can be referenced only unqualified
     /// (<see cref="UserWordKinds.DeclaredUnqualifiable"/>, a switch's condition-name; kb/Work PB3216) and return how
     /// many this source element has now declared: 1 for the first, more for a repeat that
-    /// <c>DataBinder.DeclareUserWord</c> refuses (ISO §2023:8.4.2.1).</summary>
+    /// <c>UserWordDeclarations.DeclareUserWord</c> refuses (ISO §2023:8.4.2.1).</summary>
     public int DeclareUnqualified(string word, UserWordKind kind) =>
         _unqualifiedDeclarations[(NameKeys.Key(word), kind)] = _unqualifiedDeclarations.GetValueOrDefault((NameKeys.Key(word), kind)) + 1;
 

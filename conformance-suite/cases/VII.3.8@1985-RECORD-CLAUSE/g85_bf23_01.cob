@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.8.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.8.4 GR7 - "If integer-3 is not specified, the
       *> maximum number of character positions to be contained in any
@@ -65,6 +64,7 @@
        01  LEN  PIC 99.
        01  ST-V PIC XX.
        01  EOF-SW PIC X VALUE "N".
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT FV.
@@ -101,6 +101,7 @@
                           DISPLAY "END-OF-FILE"
                END-READ
                IF EOF-SW = "N"
-                   DISPLAY "R" LEN "=" V-SECOND (1:LEN)
+                   MOVE LEN TO LEN-E
+                   DISPLAY "R" LEN-E "=" V-SECOND (1:LEN)
                END-IF
            END-IF.

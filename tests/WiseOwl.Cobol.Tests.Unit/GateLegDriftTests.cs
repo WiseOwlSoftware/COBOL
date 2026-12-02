@@ -165,14 +165,45 @@ public sealed class GateLegDriftTests
     {
         TestWeights weights = TestWeights.Parse(Encoding.UTF8.GetBytes(
             """{"schema": 1, "default_seconds": 5, "assemblies": {"Unit": {"A": 50, "B": 30, "C": 20, "D": 10}, "Conformance": {"X": 40}}}"""));
-        Dictionary<string, int> dealt = weights.Deal(3, "Unit", ["D", "New2", "A", "C", "New1", "B", "A"]);
+        Dictionary<string, int> dealt = weights.Deal(3, "Unit", ["D", "New2", "A", "C", "New1", "B", "A"], OneLegFamilies.None, "Linux");
 
         Assert.Equal(new Dictionary<string, int> { ["A"] = 1, ["B"] = 3, ["C"] = 3, ["D"] = 2, ["New1"] = 1, ["New2"] = 2 },
             dealt.Where(e => e.Key != "X").ToDictionary());
         Assert.False(dealt.ContainsKey("X"), "another assembly's class is dealt, but never named in this one's map");
-        Assert.Equal(dealt, weights.Deal(3, "Unit", ["New1", "B", "New2", "C", "D", "A"]));   // the order of discovery is irrelevant
-        Assert.Equal(1, weights.Deal(1, "Unit", ["A", "New1"]).Values.Distinct().Single());
-        Assert.Throws<ArgumentOutOfRangeException>(() => weights.Deal(0, "Unit", ["A"]));
+        Assert.Equal(dealt, weights.Deal(3, "Unit", ["New1", "B", "New2", "C", "D", "A"], OneLegFamilies.None, "Linux"));   // the order of discovery is irrelevant
+        Assert.Equal(1, weights.Deal(1, "Unit", ["A", "New1"], OneLegFamilies.None, "Linux").Values.Distinct().Single());
+        Assert.Throws<ArgumentOutOfRangeException>(() => weights.Deal(0, "Unit", ["A"], OneLegFamilies.None, "Linux"));
+    }
+
+    /// <summary>A partitioned family is dealt BY COUNT (kb/Work PB6613): its partitions are equal shares of one body of
+    /// work whose wall in a shard follows how many of them the shard runs at once, so every shard holds the floor or the
+    /// ceiling of the family over the count, whatever their weights. Worked by hand over 2 shards: F_P0 (100) to 1; F_P1,
+    /// F_P2 and F_P3 (10 each) may each go only to a shard holding the fewest of the family, so F_P1 to 2, F_P2 to 2 (the
+    /// lighter of two shards holding one each: 100 against 10), F_P3 to 1; then Solo (5) to the lighter shard 2. Longest
+    /// first alone would have put the three light partitions together on shard 2. A class that only resembles a
+    /// partition (F_P, F_Px, F_Q1) is dealt by weight alone, and a partition the file does not name is dealt by count
+    /// too.</summary>
+    [Fact]
+    public void Shard_Deal_SpreadsEveryPartitionedFamilyByCount_WhateverItsWeights()
+    {
+        TestWeights weights = TestWeights.Parse(Encoding.UTF8.GetBytes(
+            """{"schema": 1, "default_seconds": 1, "assemblies": {"Unit": {"F_P0": 100, "F_P1": 10, "F_P2": 10, "F_P3": 10, "Solo": 5}}}"""));
+        Assert.Equal(new Dictionary<string, int> { ["F_P0"] = 1, ["F_P1"] = 2, ["F_P2"] = 2, ["F_P3"] = 1, ["Solo"] = 2 },
+            weights.Deal(2, "Unit", ["F_P0", "F_P1", "F_P2", "F_P3", "Solo"], OneLegFamilies.None, "Linux"));
+
+        // An unnamed fifth partition joins its family's count: shards 1 and 2 hold two each, so F_P4 goes to the lighter.
+        Dictionary<string, int> grown = weights.Deal(2, "Unit", ["F_P0", "F_P1", "F_P2", "F_P3", "F_P4", "Solo"], OneLegFamilies.None, "Linux");
+        Assert.Equal(2, grown["F_P4"]);
+        foreach (int count in new[] { 1, 2, 3, 4, 5 })
+        {
+            Dictionary<string, int> dealt = weights.Deal(count, "Unit", ["F_P0", "F_P1", "F_P2", "F_P3", "F_P4"], OneLegFamilies.None, "Linux");
+            int[] held = [.. Enumerable.Range(1, count).Select(k => dealt.Count(e => e.Key.StartsWith("F_P", StringComparison.Ordinal) && e.Value == k))];
+            Assert.True(held.Max() - held.Min() <= 1, $"{count} shards hold {string.Join(", ", held)} of five partitions");
+        }
+
+        Assert.Equal("Ns.F_P", TestWeights.PartitionStem("Ns.F_P12"));
+        Assert.Equal("F_P", TestWeights.PartitionStem("F_P0"));
+        Assert.All(new[] { "F_P", "F_Px", "F_Q1", "FP1", "P1", "_P", "F_P1x", "" }, c => Assert.Null(TestWeights.PartitionStem(c)));
     }
 
     /// <summary>Every case runs in exactly one shard: the union of every shard's cases is the input, each once, in its
@@ -195,7 +226,7 @@ public sealed class GateLegDriftTests
 
         foreach (int count in new[] { 1, 2, 3, 7 })
         {
-            var shards = Enumerable.Range(1, count).Select(k => new GateShard(k, count).CasesOf(cases, "Unit", weights)).ToList();
+            var shards = Enumerable.Range(1, count).Select(k => new GateShard(k, count).CasesOf(cases, "Unit", weights, OneLegFamilies.None, "Linux")).ToList();
             var all = shards.SelectMany(s => s).ToList();
             Assert.True(all.Count == cases.Count && cases.All(c => all.Count(o => ReferenceEquals(o, c)) == 1),
                 $"{count} shards: not every case exactly once");
@@ -204,6 +235,143 @@ public sealed class GateLegDriftTests
                 s.Count(c => GateShard.ClassOf(c) == cls) == cases.Count(c => GateShard.ClassOf(c) == cls)),
                 "a class is split across shards"));
         }
+    }
+
+    // ── One-leg families (kb/Work PB6591, PB6592): the family is dealt to no shard of the other leg ──────────────
+
+    private const string FamilyStem = "Fam.Drift_P";
+
+    private static readonly OneLegFamilies LinuxFamily = OneLegFamilies.Parse(Encoding.UTF8.GetBytes(
+        """{"schema": 1, "families": [{"assembly": "Unit", "stem": "Fam.Drift_P", "leg": "Linux"}]}"""));
+
+    private static readonly TestWeights FamilyWeights = TestWeights.Parse(Encoding.UTF8.GetBytes(
+        """
+        {"schema": 1, "default_seconds": 5, "assemblies": {"Unit": {"Fam.Drift_P0": 90, "Fam.Drift_P1": 80, "Fam.Drift_P2": 70,
+        "A": 50, "B": 40, "C": 30, "D": 20}, "Conformance": {"Fam.Drift_P0": 60}}}
+        """));
+
+    /// <summary>The dealer leaves the family off the other leg, and its weight out of that leg's deal. Worked by hand over
+    /// 2 shards on Windows (the family's 90, 80 and 70 do not exist): Conformance's own Fam.Drift_P0 (60, another assembly,
+    /// no part of the family) to 1, A 50 to 2, B 40 to 2 (50 against 60), C 30 to 1 (90, 90), D 20 to 1 (the tie to the
+    /// lowest; 110, 90); then the unnamed Fam.Drift_P and Fam.Drift_Px (they only begin with the stem) at the default 5, in
+    /// ordinal order, both to the lighter shard 2. On Linux the family is dealt, longest first: P0 (90) to 1.</summary>
+    [Fact]
+    public void OneLeg_Deal_LeavesTheFamilyOffTheOtherLeg_AndItsWeightOutOfThatLegsDeal()
+    {
+        string[] present = ["Fam.Drift_P0", "Fam.Drift_P1", "Fam.Drift_P2", "A", "B", "C", "D", "Fam.Drift_Px", "Fam.Drift_P"];
+        Dictionary<string, int> windows = FamilyWeights.Deal(2, "Unit", present, LinuxFamily, "Windows");
+        Assert.All(new[] { "Fam.Drift_P0", "Fam.Drift_P1", "Fam.Drift_P2" }, c => Assert.False(windows.ContainsKey(c), c));
+        Assert.Equal(new Dictionary<string, int>
+            { ["A"] = 2, ["B"] = 2, ["C"] = 1, ["D"] = 1, ["Fam.Drift_P"] = 2, ["Fam.Drift_Px"] = 2 }, windows);
+        Dictionary<string, int> linux = FamilyWeights.Deal(2, "Unit", present, LinuxFamily, "Linux");
+        Assert.Equal(present.Order(StringComparer.Ordinal), linux.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(1, linux["Fam.Drift_P0"]);
+    }
+
+    // Partition classes of a planted family: their full names are one stem and an index.
+    private sealed class OneLegPlanted_P0;
+    private sealed class OneLegPlanted_P1;
+    private sealed class OneLegPlanted_P12;
+
+    /// <summary>Every case of a leg runs in exactly one shard of it, the family's on Linux and on no Windows shard, whatever
+    /// the shard count: the cases the dealer drops are exactly the family's, and every shard keeps discovery order.</summary>
+    [Fact]
+    public void OneLeg_CasesOf_PartitionTheOtherClassesOnBothLegs_AndTheFamilyOnItsLegOnly()
+    {
+        var assembly = new TestAssembly(Reflector.Wrap(typeof(GateLegDriftTests).Assembly));
+        var collection = new TestCollection(assembly, null, "planted");
+        ITestCase Case(Type type, string name) => new PlantedCase(name,
+            new TestMethod(new TestClass(collection, Reflector.Wrap(type)),
+                Reflector.Wrap(typeof(GateLegDriftTests).GetMethod(nameof(PlantedMethod), BindingFlags.Instance | BindingFlags.NonPublic)!)));
+        string stem = typeof(OneLegPlanted_P0).FullName![..^1];
+        OneLegFamilies family = OneLegFamilies.Parse(Encoding.UTF8.GetBytes(
+            "{\"schema\": 1, \"families\": [{\"assembly\": \"Unit\", \"stem\": \"" + stem + "\", \"leg\": \"Linux\"}]}"));
+        var cases = new List<ITestCase>
+        {
+            Case(typeof(OneLegPlanted_P0), "F0.a"), Case(typeof(OneLegPlanted_P1), "F1.a"), Case(typeof(OneLegPlanted_P12), "F12.a"),
+            Case(typeof(string), "S.One"), Case(typeof(int), "I.One"), Case(typeof(Uri), "U.One"), Case(typeof(string), "S.Two"),
+        };
+        TestWeights weights = TestWeights.Parse(Encoding.UTF8.GetBytes(
+            "{\"schema\": 1, \"default_seconds\": 1, \"assemblies\": {\"Unit\": {\"" + typeof(OneLegPlanted_P0).FullName
+            + "\": 300, \"System.String\": 9, \"System.Int32\": 8}}}"));
+        var familyCases = cases.Where(c => OneLegFamilies.IsPartitionOf(GateShard.ClassOf(c), stem)).ToList();
+        Assert.Equal(3, familyCases.Count);
+
+        foreach (int count in new[] { 1, 2, 5 })
+        {
+            foreach (string leg in new[] { "Linux", "Windows" })
+            {
+                var shards = Enumerable.Range(1, count)
+                    .Select(k => new GateShard(k, count).CasesOf(cases, "Unit", weights, family, leg)).ToList();
+                var all = shards.SelectMany(s => s).ToList();
+                var expected = leg == "Linux" ? cases : cases.Except(familyCases).ToList();
+                Assert.True(all.Count == expected.Count && expected.All(c => all.Count(o => ReferenceEquals(o, c)) == 1),
+                    $"{leg}, {count} shards: not exactly the expected cases, each once");
+                Assert.All(shards, s => Assert.Equal(cases.Where(s.Contains), s));
+            }
+        }
+    }
+
+    /// <summary>The declaration's stem matches a partition (the stem and its index digits) and nothing else.</summary>
+    [Fact]
+    public void OneLeg_StemMatching_IsThePartitionIndexAndNothingMore()
+    {
+        Assert.True(OneLegFamilies.IsPartitionOf("N.Fam_P0", "N.Fam_P"));
+        Assert.True(OneLegFamilies.IsPartitionOf("N.Fam_P31", "N.Fam_P"));
+        Assert.True(OneLegFamilies.IsPartitionOf("N.Fam_P99", "N.Fam_P"));          // a partition added later, no edit
+        Assert.False(OneLegFamilies.IsPartitionOf("N.Fam_P", "N.Fam_P"));           // the bare stem
+        Assert.False(OneLegFamilies.IsPartitionOf("N.Fam_P1Extra", "N.Fam_P"));
+        Assert.False(OneLegFamilies.IsPartitionOf("M.N.Fam_P1", "N.Fam_P"));
+        Assert.False(OneLegFamilies.IsPartitionOf("N.Fam_Px1", "N.Fam_P"));
+        Assert.True(LinuxFamily.IsOffLeg("Unit", FamilyStem + "7", "Windows"));
+        Assert.False(LinuxFamily.IsOffLeg("Unit", FamilyStem + "7", "Linux"));
+        Assert.False(LinuxFamily.IsOffLeg("Conformance", FamilyStem + "7", "Windows"));   // another assembly's class
+        Assert.False(OneLegFamilies.None.IsOffLeg("Unit", FamilyStem + "7", "Windows"));
+    }
+
+    /// <summary>A malformed declaration is refused with its defect named, never read as "no family": a family silently
+    /// unexempted would run on both legs.</summary>
+    [Fact]
+    public void OneLeg_TheDeclarationReader_RefusesEveryMalformedFile()
+    {
+        foreach (var (arm, text, says) in new[]
+                 {
+                     ("not JSON", "not json", "not JSON"),
+                     ("schema 2", """{"schema": 2, "families": []}""", "not schema 1"),
+                     ("no families", """{"schema": 1}""", "no families array"),
+                     ("a family not an object", """{"schema": 1, "families": [1]}""", "not an object"),
+                     ("no stem", """{"schema": 1, "families": [{"assembly": "A", "leg": "Linux"}]}""", "'stem'"),
+                     ("an empty assembly", """{"schema": 1, "families": [{"assembly": " ", "stem": "S", "leg": "Linux"}]}""", "'assembly'"),
+                     ("an unknown leg", """{"schema": 1, "families": [{"assembly": "A", "stem": "S", "leg": "macOS"}]}""", "'macOS'"),
+                     ("a duplicate", """{"schema": 1, "families": [{"assembly": "A", "stem": "S", "leg": "Linux"}, {"assembly": "A", "stem": "S", "leg": "Windows"}]}""",
+                         "declared twice"),
+                 })
+        {
+            var ex = Record.Exception(() => OneLegFamilies.Parse(Encoding.UTF8.GetBytes(text)));
+            Assert.True(ex is InvalidDataException && ex.Message.Contains(says, StringComparison.Ordinal),
+                $"{arm}: {ex?.GetType().Name}: {ex?.Message}");
+        }
+
+        Assert.Empty(OneLegFamilies.Parse("""{"schema": 1, "families": []}"""u8).Families);
+    }
+
+    /// <summary>The committed declaration names the runner-drift family on Linux, and every family it names matches a class
+    /// the committed weights know in its assembly: a renamed class or a stale stem would leave the family on both legs
+    /// (the population check also refuses a stem that matches no listed class).</summary>
+    [Fact]
+    public void OneLeg_TheCommittedDeclaration_NamesAnExistingFamily()
+    {
+        OneLegFamilies committed = OneLegFamilies.Embedded();
+        Assert.Contains(committed.Families, f => f.Assembly == "Conformance" && f.Leg == "Linux"
+            && f.Stem == "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests_P");
+        foreach (var family in committed.Families)
+        {
+            Assert.True(TestWeights.Embedded().Tenths.Keys.Any(k => k.Assembly == family.Assembly
+                    && OneLegFamilies.IsPartitionOf(k.Class, family.Stem)),
+                $"the one-leg family '{family.Stem}' matches no class the weights know in {family.Assembly}");
+        }
+
+        Assert.Contains(OneLegFamilies.HostLeg(), OneLegFamilies.Legs);
     }
 
     // ── The retry hook (kb/Work PB5099): a re-gate of a measured tree runs only the cases the file names ───────────
@@ -298,8 +466,9 @@ public sealed class GateLegDriftTests
     }
 
     /// <summary>The committed weights (tests/_shared/test-weights.json, embedded) deal the merge group's matrix evenly:
-    /// the heaviest of 7 Windows and of 5 Linux shards carries at most 1.10 times the mean (PIPELINE-REVIEW section 4.2's
-    /// "1.05 to 1.10x" over the weights). A regenerated file that deals worse is a design question, not a stale weight.</summary>
+    /// the heaviest of the workflow's 8 Windows and 16 Linux shards carries at most 1.10 times the mean (PIPELINE-REVIEW
+    /// section 4.2's "1.05 to 1.10x" over the weights), each leg dealt without the one-leg families declared for the
+    /// other (kb/Work PB6592). A regenerated file that deals worse is a design question, not a stale weight.</summary>
     [Fact]
     public void Shard_TheCommittedWeights_DealTheMatrixEvenly()
     {
@@ -309,21 +478,58 @@ public sealed class GateLegDriftTests
         // GateLegDriftTests holds the two equal (kb/Work PB5230 review R1-4). This arm deals whatever the file names.
         string[] assemblies = [.. weights.Tenths.Keys.Select(k => k.Assembly).Distinct().Order(StringComparer.Ordinal)];
         Assert.Contains(typeof(GateLegDriftTests).Assembly.GetName().Name!["WiseOwl.Cobol.Tests.".Length..], assemblies);
-        foreach (int count in new[] { 5, 7 })
+        OneLegFamilies families = OneLegFamilies.Embedded();
+        foreach (var (leg, count) in new[] { ("Windows", 8), ("Linux", 16) })
         {
             var load = new long[count];
             foreach (string assembly in assemblies)
             {
                 var named = weights.Tenths.Where(e => e.Key.Assembly == assembly).ToList();
-                Dictionary<string, int> dealt = weights.Deal(count, assembly, named.Select(e => e.Key.Class));
-                foreach (var e in named)
+                Dictionary<string, int> dealt = weights.Deal(count, assembly, named.Select(e => e.Key.Class), families, leg);
+                foreach (var e in named.Where(e => !families.IsOffLeg(assembly, e.Key.Class, leg)))
                 {
                     load[dealt[e.Key.Class] - 1] += e.Value;
                 }
             }
 
             double spread = load.Max() / load.Average();
-            Assert.True(spread <= 1.10, $"{count} shards: the heaviest carries {spread:F3}x the mean ({string.Join(", ", load)} tenths)");
+            Assert.True(spread <= 1.10, $"{leg} {count} shards: the heaviest carries {spread:F3}x the mean ({string.Join(", ", load)} tenths)");
+        }
+    }
+
+    /// <summary>The committed weights deal every partitioned family of the merge group's matrix by count (kb/Work PB6613):
+    /// on each leg every shard holds the floor or the ceiling of each family's dealt partitions over the shard count, so
+    /// the Linux leg's 16 shards hold exactly two of the 32 <c>BothRunnersVerdictDriftTests</c> partitions each (DESIGN
+    /// section 1.4's sizing rests on it), whatever the weights measured in a deal that put two or three in a shard.</summary>
+    [Fact]
+    public void Shard_TheCommittedWeights_DealEveryPartitionedFamilyByCount()
+    {
+        TestWeights weights = TestWeights.Embedded();
+        OneLegFamilies families = OneLegFamilies.Embedded();
+        string[] assemblies = [.. weights.Tenths.Keys.Select(k => k.Assembly).Distinct().Order(StringComparer.Ordinal)];
+        const string RunnerDrift = "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests_P";
+        foreach (var (leg, count) in new[] { ("Windows", 8), ("Linux", 16) })
+        {
+            var stems = 0;
+            foreach (string assembly in assemblies)
+            {
+                string[] named = [.. weights.Tenths.Keys.Where(k => k.Assembly == assembly).Select(k => k.Class)];
+                Dictionary<string, int> dealt = weights.Deal(count, assembly, named, families, leg);
+                foreach (var family in dealt.Where(e => TestWeights.PartitionStem(e.Key) is not null)
+                             .GroupBy(e => TestWeights.PartitionStem(e.Key)!, StringComparer.Ordinal))
+                {
+                    stems++;
+                    int[] held = [.. Enumerable.Range(1, count).Select(k => family.Count(e => e.Value == k))];
+                    Assert.True(held.Max() - held.Min() <= 1,
+                        $"{leg} {count} shards hold {string.Join(", ", held)} of {family.Key}'s {family.Count()} partitions");
+                    if (family.Key == RunnerDrift)
+                    {
+                        Assert.True(leg == "Linux" && held.All(h => h == 2), $"{leg}: {family.Key} held {string.Join(", ", held)}");
+                    }
+                }
+            }
+
+            Assert.True(stems > 0, $"{leg}: the committed weights name no partitioned family: the deal-by-count arm asserted nothing");
         }
     }
 

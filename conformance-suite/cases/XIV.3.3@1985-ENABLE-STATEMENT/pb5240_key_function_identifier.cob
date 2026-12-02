@@ -4,7 +4,6 @@
       *>     1985-SR-XIV.3.2.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * X3.23-1985 (Amendment 1) IV 4.3.8.3.3 SR3: "A function-
       * identifier which references an alphanumeric function may be

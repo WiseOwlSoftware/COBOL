@@ -147,8 +147,9 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         public string Describe => IsDirectory ? $"the directory '{Path}'" : $"the assembly '{Path}'";
     }
 
-    /// <summary>An entry's records, by unit kind and folded externalized name.</summary>
-    private sealed record Loaded(IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records);
+    /// <summary>What <see cref="Load"/> read: the records (by unit kind and folded externalized name), and the <paramref name="Entry"/> whose build they are (the located one, or
+    /// the one located again after another build replaced it, kb/Work PB6296).</summary>
+    private sealed record Loaded(RepositoryEntry Entry, IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records);
 
     /// <summary>A unit an entry publishes: its record, where it was found (<paramref name="Origin"/>, <paramref name="Registrar"/>
     /// the entry's registrar type, which names the module's namespace) and — for a program or a function, whose record is
@@ -342,12 +343,14 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             }
             else
             {
-                var origin = new RepositoryEntryOrigin(entry.Path, entry.Mvid, unit.Kind, record.ExternalizedName, entry.AssemblyName);
+                // The build the records were read from (Load's re-locate, kb/Work PB6296), never the one the search first met.
+                var read = loaded.Entry;
+                var origin = new RepositoryEntryOrigin(read.Path, read.Mvid, unit.Kind, record.ExternalizedName, read.AssemblyName);
                 if (unit.Kind is RepositoryUnitKind.Class or RepositoryUnitKind.Interface or RepositoryUnitKind.Expansion
                     or RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface)
-                    hit = new Hit(record, null, origin, entry.Registrar);   // decoded when imported (Class), once it can be named; a skeleton is source
-                else if (Decode(entry.Path, record, report) is { } decoded)
-                    hit = new Hit(record, decoded, origin, entry.Registrar);
+                    hit = new Hit(record, null, origin, read.Registrar);   // decoded when imported (Class), once it can be named; a skeleton is source
+                else if (Decode(read.Path, record, report) is { } decoded)
+                    hit = new Hit(record, decoded, origin, read.Registrar);
             }
         }
         // A refused answer is remembered only when it was reported, so a quiet look (a later entry's REPO-2 compare) never
@@ -357,13 +360,21 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>The entry's records, or null (the finding reported when <paramref name="report"/>): another runtime major or
-    /// call ABI, another schema, no signatures, an unreadable or malformed record (§14, §2023:15.4).</summary>
-    private Loaded? Load(RepositoryEntry entry, bool report)
+    /// call ABI, another schema, no signatures, an unreadable or malformed record (§14, §2023:15.4).
+    /// <para>⛔ THE RECORDS ARE THE LOCATED BUILD'S, OR THE ENTRY IS LOCATED AGAIN (DESIGN-external-repository §7.5; kb/Work
+    /// PB6296). The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
+    /// signatures: a build that replaced the file between the two reads is another build (another module version id), whose
+    /// compatibility, collisions and signatures the locator never judged. So a reopened index of another module version id is
+    /// never read as the located entry: the file is located again (<see cref="RepositoryLocator.FindInFile"/>, told the located build is
+    /// gone, so it reads the new build even when the replacement kept the file's length and last write time, kb/Work PB6652), and that entry is judged and loaded as any other; <see cref="Loaded.Entry"/> says which build answered.
+    /// <paramref name="relocated"/> stops a file that is replaced again meanwhile from being chased: it is reported unreadable,
+    /// to be compiled again.</para></summary>
+    private Loaded? Load(RepositoryEntry entry, bool report, bool relocated = false)
     {
         var key = (entry.Path, entry.Mvid);
         if (_loaded.TryGetValue(key, out var known)) return known;
         Loaded? loaded = null;
-        if (RuntimeAbi.Skew(entry.RuntimeVersion, entry.CallAbi) is { } skew)
+        if (RepositoryCompatibility.Skew(entry.SchemaVersion, entry.RuntimeVersion, entry.CallAbi) is { } skew)
         {
             if (report)
                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew,
@@ -381,12 +392,22 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             {
                 if (report) ReportFileFault(opened.Failure, opened.Detail ?? $"'{entry.Path}'");
             }
+            else if (index.Mvid != entry.Mvid)
+            {
+                index.Dispose();
+                var again = RepositoryLocator.FindInFile(entry.Path, entry.Unit.Kind, entry.Unit.ExternalizedName, replacedBuild: entry.Mvid);
+                if (!relocated && again.Entry is { } replacement && replacement.Mvid != entry.Mvid)
+                    loaded = Load(replacement, report, relocated: true);
+                else if (report)
+                    ReportFileFault(again.Entry is null ? again.Failure : RepositoryReadFailure.Unreadable,
+                        again.Entry is null ? again.Reason! : $"'{entry.Path}' was replaced while this compilation read it; compile again");
+            }
             else
                 using (index)
                 {
                     var outcome = RepositoryReader.Read(index);
                     if (outcome.Failure is RepositoryReadFailure.None)
-                        loaded = new Loaded(outcome.Records.ToDictionary(r => (r.Kind, CobolNames.Fold(r.ExternalizedName))));
+                        loaded = new Loaded(entry, outcome.Records.ToDictionary(r => (r.Kind, CobolNames.Fold(r.ExternalizedName))));
                     else if (report)
                         switch (outcome.Failure)
                         {
@@ -411,13 +432,20 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>A file the search read that cannot answer, by its typed outcome: REPO-3 for a file that is no readable managed
-    /// assembly, REPO-7 for another schema, REPO-4 otherwise (a malformed or oversized record or index).</summary>
+    /// assembly or no repository entry, or a readable entry the located unit has left (<see cref="RepositoryReadFailure.None"/>:
+    /// the file was replaced by a build that does not carry it, kb/Work PB6618), REPO-7 for another schema, REPO-4 otherwise (a
+    /// malformed or oversized record or index).</summary>
     private void ReportFileFault(RepositoryReadFailure failure, string reason)
     {
         switch (failure)
         {
-            case RepositoryReadFailure.NotManagedAssembly or RepositoryReadFailure.Unreadable:
+            case RepositoryReadFailure.NotManagedAssembly or RepositoryReadFailure.Unreadable or RepositoryReadFailure.NoRepositoryRecord
+                or RepositoryReadFailure.TooLarge:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable, $"{reason}: it cannot be read as a repository entry (ISO §2023:8.13)");
+                break;
+            case RepositoryReadFailure.None:   // a readable entry that no longer carries the unit: another build, never a damaged file
+                _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable,
+                    $"{reason}: the file was replaced while this compilation read it; compile again (ISO §2023:8.13)");
                 break;
             case RepositoryReadFailure.OtherSchemaVersion:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew, $"{reason} (ISO §2023:8.13; Annex A.1 item 67)");
@@ -554,7 +582,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         if (!_space.Inputs.FileExists(path)) return (TargetFile.Absent, null);
         var find = RepositoryLocator.FindInFile(path, RepositoryUnitKind.Expansion, externalizedName);
         if (find.Entry is { } entry)
-            return RuntimeAbi.Skew(entry.RuntimeVersion, entry.CallAbi) is { } skew ? (TargetFile.Skewed, skew) : (TargetFile.Expansion, null);
+            return RepositoryCompatibility.Skew(entry.SchemaVersion, entry.RuntimeVersion, entry.CallAbi) is { } skew ? (TargetFile.Skewed, skew) : (TargetFile.Expansion, null);
         return find.Failure is RepositoryReadFailure.OtherSchemaVersion ? (TargetFile.Skewed, find.Reason)
             : (TargetFile.Foreign, find.Reason is { } reason ? $"is no expansion of that name ({reason})" : "is no expansion of that name");
     }

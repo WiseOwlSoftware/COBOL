@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.2-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.2 AR1 - a numeric argument is an arithmetic
       *> expression whose value, INCLUDING ITS OPERATIONAL SIGN, is used

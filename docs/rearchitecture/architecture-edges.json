@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rule": "DESIGN-architecture-review.md §8.1: a cross-layer dependency is allowed iff its (from, to) layer pair is listed; intra-layer edges are free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the kb/Work notes that remove it (removedBy, the row's is their union); uses (the census record named by census) and walkUses (the drift test's metadata walk) only ever fall; plan is R1's account of the removal",
-  "census": "6b83d2126e03a86d36a7f735384876fb35f17961",
+  "census": "be8b678b3a02364921690dfec2d91a4638bde955",
   "layers": [
     {
       "id": "listing",
@@ -464,12 +464,12 @@
     {
       "from": "WiseOwl.Cobol.Compiler.Binding",
       "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
-      "uses": 5,
-      "walkUses": 3,
+      "uses": 7,
+      "walkUses": 4,
       "removedBy": [
         "PB2395"
       ],
-      "plan": "PB2395 (extract: the figurative-constant classification and FillChar to compiler.model — DataBinder.cs:2435,2470,2850,4855; DataBinder.ImpliedPicture.cs:212); and the numeric-edited VALUE image compose, DataBinder.cs:4792 -> ValueInitializer.EditedImageOfNumericValue, which PB2395 also moves to compiler.model once the alphabet family is there (Draft 6, G1)",
+      "plan": "PB2395 (extract: the figurative-constant classification and FillChar to compiler.model — DataBinder.cs:2435,2470,2850,4855; DataBinder.ImpliedPicture.cs:212); and the numeric-edited VALUE image compose, DataBinder.cs:4792 -> ValueInitializer.EditedImageOfNumericValue, which PB2395 also moves to compiler.model once the alphabet family is there (Draft 6, G1); kb/Work PB6464 moved the VALUE-literal screen, text unchanged, from DataBinder to ValueLiteralScreen.cs with its figurative classification, so that pair moved with it and PB2395 removes it there; the census at be8b678b3a02 (recorded for R2's re-pin, kb/Work PB6526 2026-12-02) measured 7 against 5: PB6464's ValueLiteralScreen split counts the same figurative-classification uses from two types (DataBinder and ValueLiteralScreen); no new dependency, admitted by hand in the change that recorded the census; the remover is unchanged",
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.DataBinder",
@@ -487,6 +487,13 @@
         },
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment",
+          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
+          "removedBy": [
+            "PB2395"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen",
           "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
           "removedBy": [
             "PB2395"
@@ -521,10 +528,10 @@
       "removedBy": [
         "PB2396"
       ],
-      "plan": "PB2396 (move: EmitText.RepeatToWidth to frontend.common — DataBinder.cs:2970)",
+      "plan": "PB2396 (move: EmitText.RepeatToWidth to frontend.common — ValueLiteralScreen.cs, the VALUE-literal screen kb/Work PB6464 moved out of DataBinder.cs)",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.Binding.DataBinder",
+          "from": "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen",
           "to": "WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText",
           "removedBy": [
             "PB2396"
@@ -1371,8 +1378,8 @@
     {
       "from": "WiseOwl.Cobol.Compiler.Binding.Model",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 15,
-      "walkUses": 16,
+      "uses": 14,
+      "walkUses": 15,
       "removedBy": [
         "PB2399",
         "PB2420"
@@ -1403,13 +1410,6 @@
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.Model.ConfigurationFacts",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
-          "removedBy": [
-            "PB2399"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Model.ConfigurationFacts",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
           "removedBy": [
             "PB2399"
           ]
@@ -1594,7 +1594,7 @@
       "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 49,
-      "walkUses": 47,
+      "walkUses": 46,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -1929,14 +1929,6 @@
         },
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
-          "removedBy": [
-            "PB2399",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.SortCollation",
           "removedBy": [
             "PB2399",
@@ -1962,13 +1954,13 @@
     {
       "from": "WiseOwl.Cobol.Compiler.CodeGen",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 7,
+      "uses": 10,
       "walkUses": 10,
       "removedBy": [
         "PB2399",
         "PB2420"
       ],
-      "plan": "PB2361 (landed: DataBindResult replaced the binder on EmitContext.Data, BoundUnit.Data and the class units, so no pair here names DataBinder or ReferenceResolver), PB2290 and PB2320 (the BinderDriver calls of CSharpEmitter, ProgramEmitter and OoEmitter leave code generation), PB2402 (landed: the OPTIONS types moved to compiler.model) and PB2399 (the alphabet and linkage types move to compiler.model) and PB2405 (the report-model, intrinsic-rule, class-rule and MOVE-rule families move to compiler.bound); PB2418 (landed in part: ExternalItemIdentity is a DataItem member, so OoEmitter no longer calls BinderDriver) and PB2420 (the value types: EditionContext, CallExternalBacking, ProgramSpecifier, RangeCollationCarrier, CellLifetime, IeeeSpecials, the report field sources) end the pairs onto types other than DataBinder and ReferenceResolver (Draft 6, G1). PB2375 (landed) removed UnitEmitters.Refs and the emit-time ResolveItem calls: the emitters read the PlaceTable the binder builds (BoundUnit.Places, OoClassUnit.Places); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 68 against 66: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); the census at 9e65164eb3a9 (recorded for R2's new pin, kb/Work PB2911 2026-11-24) measured 70 against 68: AcceptDisplayEmitter reads the --numeric-display option's enum NumericDisplayForm, declared in binding; an enum constant compiles to an integer, so the IL walk does not see the pair. Admitted by hand in the change that recorded the census; PB6172 (landed) moved NumericDisplayForm to compiler.model beside the other OPTIONS types (PB2402), and the census at d0c58f441211 (recorded by PB6172's landing) measured 69; kb/Work PB6286 split ProgramEmitter (2026-11-30): its LinkageFormal, ReportModel and ReportScope pairs moved unchanged with the members that read them (ActivatedFormalEmitter, ModuleRegistrarEmitter and ProgramClassEmitter each read LinkageFormal), so the same three uses are five pairs, admitted by hand in that change; the removers are unchanged",
+      "plan": "PB2361 (landed: DataBindResult replaced the binder on EmitContext.Data, BoundUnit.Data and the class units, so no pair here names DataBinder or ReferenceResolver), PB2290 and PB2320 (the BinderDriver calls of CSharpEmitter, ProgramEmitter and OoEmitter leave code generation), PB2402 (landed: the OPTIONS types moved to compiler.model) and PB2399 (the alphabet and linkage types move to compiler.model) and PB2405 (the report-model, intrinsic-rule, class-rule and MOVE-rule families move to compiler.bound); PB2418 (landed in part: ExternalItemIdentity is a DataItem member, so OoEmitter no longer calls BinderDriver) and PB2420 (the value types: EditionContext, CallExternalBacking, ProgramSpecifier, RangeCollationCarrier, CellLifetime, IeeeSpecials, the report field sources) end the pairs onto types other than DataBinder and ReferenceResolver (Draft 6, G1). PB2375 (landed) removed UnitEmitters.Refs and the emit-time ResolveItem calls: the emitters read the PlaceTable the binder builds (BoundUnit.Places, OoClassUnit.Places); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 68 against 66: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); the census at 9e65164eb3a9 (recorded for R2's new pin, kb/Work PB2911 2026-11-24) measured 70 against 68: AcceptDisplayEmitter reads the --numeric-display option's enum NumericDisplayForm, declared in binding; an enum constant compiles to an integer, so the IL walk does not see the pair. Admitted by hand in the change that recorded the census; PB6172 (landed) moved NumericDisplayForm to compiler.model beside the other OPTIONS types (PB2402), and the census at d0c58f441211 (recorded by PB6172's landing) measured 69; kb/Work PB6286 split ProgramEmitter (2026-11-30): its LinkageFormal, ReportModel and ReportScope pairs moved unchanged with the members that read them (ActivatedFormalEmitter, ModuleRegistrarEmitter and ProgramClassEmitter each read LinkageFormal), so the same three uses are five pairs, admitted by hand in that change; the removers are unchanged; the census at be8b678b3a02 (recorded for R2's re-pin, kb/Work PB6526 2026-12-02), the first since PB6286 landed, measured 10 against 7: the ProgramEmitter split above, the same uses from ActivatedFormalEmitter, ModuleRegistrarEmitter and ProgramClassEmitter; no new dependency, admitted by hand in the change that recorded the census; the removers are unchanged",
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.CallUnitState",
@@ -2050,8 +2042,8 @@
     {
       "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 10,
-      "walkUses": 12,
+      "uses": 8,
+      "walkUses": 9,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -2084,24 +2076,8 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.CollationEmit",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
-          "removedBy": [
-            "PB2399",
-            "PB2420"
-          ]
-        },
-        {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
-          "removedBy": [
-            "PB2399",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
           "removedBy": [
             "PB2399",
             "PB2420"
@@ -2121,14 +2097,6 @@
           "removedBy": [
             "PB2399",
             "PB2405",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.ObjectComputerEmit",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
-          "removedBy": [
-            "PB2399",
             "PB2420"
           ]
         },
@@ -2290,8 +2258,8 @@
     {
       "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 23,
-      "walkUses": 19,
+      "uses": 22,
+      "walkUses": 18,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -2420,14 +2388,6 @@
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.NumericRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
-          "removedBy": [
-            "PB2399",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.NumericRenderer",
-          "to": "WiseOwl.Cobol.Compiler.Binding.NationalAlphabetDef",
           "removedBy": [
             "PB2399",
             "PB2420"

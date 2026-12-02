@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3.1.1.1-p1, 1985-GR-VI.6.3.1.1.1-p2, 1985-SR-VI.6.3.1.1-p1, 1985-SR-VI.6.3.1.1-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.3.1.1.1 p1; §1985:VI.6.3.1.1.1 p2; §1985:VI.6.3.1.1
       *> p1; §1985:VI.6.3.1.1 p4 (Relation Condition). An output test:

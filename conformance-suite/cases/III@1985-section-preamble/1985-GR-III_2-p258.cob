@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p258, 1985-GR-III.2-p263, 1985-GR-III.2-p266, 1985-GR-III.2-p267]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p258; §1985:III.2 p263; §1985:III.2 p266;
       *> §1985:III.2 p267 ((section preamble)). An output test: the
@@ -26,6 +25,7 @@
        FD  PRTF REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  LC         PIC 99.
+       01  LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 3.
        01  TYPE IS REPORT HEADING.
@@ -38,7 +38,8 @@
            INITIATE RPT.
            GENERATE DL.
            MOVE LINE-COUNTER OF RPT TO LC.
-           DISPLAY "LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "LC=" LC-E.
            TERMINATE RPT.
            CLOSE PRTF.
            STOP RUN.

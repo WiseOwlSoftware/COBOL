@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.7.3-1, 1985-GR-IX.2.7.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.7.3 SR1 - data-name-1 of the RECORD KEY clause may
       *> be qualified: R-KEY is also declared in WORKING-STORAGE, so

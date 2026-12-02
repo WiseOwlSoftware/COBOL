@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.3.4-1, DOC-A.1-149]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5311. The entries of an external file connector agree
       *> when they specify "The same value for integer-1 in the RESERVE

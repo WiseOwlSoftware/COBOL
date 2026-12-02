@@ -125,7 +125,7 @@ wrote. `CobolWordsRewriter.CanonicalWordOf` / `.TokenIs` are the token-aware pai
 The binder's intrinsic-function-name sites hold the answer in ONE value, `FunctionWord` (the written word and its
 canonical word, null when the directive removed it), made only by `FunctionWord.OfToken` (a word read off a token,
 through `CanonicalWordOf`) or `FunctionWord.OfWrittenWord` (source text no lexer token carries, and the user-defined word `DeclareUserWord` asks about: the Annex C fold applies no pair from an extended letter to a basic one, kb/Work PB4420, so the word's fold and its basic letters give one answer); `DefinitionPermitsArguments`,
-`BindIntrinsicCore`, `DataBinder.TryIntrinsicOfThisCompilation` and `IsRepositoryIntrinsic` take it, so none can
+`BindIntrinsicCore`, `UserWordDeclarations.TryIntrinsicOfThisCompilation` and `IsRepositoryIntrinsic` take it, so none can
 resolve a name twice (kb/Work PB1372: `SUBSTITUTE "SUM" BY "TOTAL"` made `FUNCTION TOTAL(1 2 3)` — and the
 REPOSITORY specifier and the keyword-omitted `TOTAL(1 2 3)` — "not an intrinsic function", because the second
 resolution read the canonical literal-4 as removed). A name the directive REMOVED is refused with COBOL5776, which
@@ -237,10 +237,10 @@ is the user-word token type.
   (`VersionConformancePass`) and the parser (`CobolParserCoreBase.UserWordViolationOf`) read the written word from the
   source extent (`WrittenSource.Of(IToken)`), never from `Text`; and the parser reads what a keyword token denotes from
   `CobolWordsRewriter.CanonicalWordOf` (the one place), since resolving the already-canonical text again reads a SUBSTITUTEd
-  original as withdrawn; the parser's own syntax-error sentences (`CobolErrorStrategy.BuildMessage`) quote the written word
+  original as withdrawn; the parser's own syntax-error sentences (`ParseErrorDiagnoses.BuildMessage`) quote the written word
   too. A word a
-  directive WITHDREW is named through `CobolWordsOp.Withdrew` / `WithdrawnSyntax` (the syntax-error note, the DECIMAL-POINT
-  and CURRENCY PICTURE SYMBOL clause binders): under UNDEFINE the syntax that requires it is not available (GR3), under
+  directive WITHDREW is named through `Editions.Diagnostics.WithdrawnWordNote` (`Cause`, `OfSyntax`; the syntax-error note, the
+  DECIMAL-POINT and CURRENCY PICTURE SYMBOL clause binders; the operation itself carries no message prose, kb/Work PB6422): under UNDEFINE the syntax that requires it is not available (GR3), under
   SUBSTITUTE it is written with literal-5 (GR4). The drift test
   `CobolWordsReachDriftTests.EveryReservedWordsSynonym_RejectsAsAUserWord_OnBothSidesOfTheLexerPartition` takes every
   §2023:8.9 word of the COBOL-2023 list, so the next reserved word needs no edit.

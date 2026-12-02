@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.4.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.4.4 GR8 - "The program collating sequence established
       *> in the OBJECT-COMPUTER paragraph is applied to any nonnumeric

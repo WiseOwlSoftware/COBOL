@@ -56,6 +56,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 import sys
 import tempfile
 import time
@@ -77,6 +78,8 @@ from standard_streams import ensure_utf8  # noqa: E402
 VERDICT = "=== CONFORMANCE RUN: "
 #: The default hang guard per process, in seconds: generous, a guard against a hang and never a time expectation.
 HANG_GUARD = 600
+#: The most standard output (and, apart, standard error) of one process the harness keeps: a runaway program is ended there.
+OUTPUT_LIMIT = 64 * 1024 * 1024
 #: The verdicts a test must not newly reach (with no recorded verdict, or a different one).
 BAD = (FAIL, NO_VERDICT)
 
@@ -90,18 +93,60 @@ def normalize(text: str) -> str:
 
 # ── one process ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
+def _drain(stream, into: bytearray, cap: int, over: threading.Event, kill) -> None:
+    """Read `stream` to its end into `into`; past `cap` bytes stop keeping them, say so and end the process."""
+    while chunk := stream.read(65536):
+        if len(into) + len(chunk) > cap:
+            over.set()
+            kill()
+            return
+        into += chunk
+
+
+def _feed(stream, data: bytes) -> None:
+    """Write `data` to a process's standard input and close it; a program that ends (or is ended by the hang guard) or
+    closes its input before reading it all breaks the pipe, which ends the write."""
+    try:
+        stream.write(data)
+        stream.close()
+    except OSError:
+        pass
+
+
 def execute(argv: tuple[str, ...], work: Path, environment: dict[str, str], timeout: float,
             stdin: bytes | None = None) -> Step:
     """Run one process in `work` under the hang guard, with `stdin` as its standard input (a test's declared input, §3.1),
-    or, with none, standard input closed (end of file)."""
+    or, with none, standard input closed (end of file). Each of its two output streams is kept up to OUTPUT_LIMIT
+    bytes: a program that prints without end (a runaway loop of the compiler under test) is ended there and reported
+    as `overflowed`, because its output would otherwise fill this process's memory long before the hang guard fires."""
     try:
-        done = subprocess.run(list(argv), cwd=work, env=environment, capture_output=True, timeout=timeout,
-                              **({"stdin": subprocess.DEVNULL} if stdin is None else {"input": stdin}))
-    except subprocess.TimeoutExpired as e:
-        return Step(None, e.stdout or b"", e.stderr or b"", timed_out=True)
+        proc = subprocess.Popen(list(argv), cwd=work, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE)
     except OSError as e:
         return Step(None, error=f"{argv[0]}: {e.strerror or e}")
-    return Step(done.returncode, done.stdout, done.stderr)
+    out, err, over = bytearray(), bytearray(), threading.Event()
+    pumps = [threading.Thread(target=_drain, args=(proc.stdout, out, OUTPUT_LIMIT, over, proc.kill), daemon=True),
+             threading.Thread(target=_drain, args=(proc.stderr, err, OUTPUT_LIMIT, over, proc.kill), daemon=True)]
+    if stdin is not None:
+        # Fed from a thread of its own, as the output is drained: a program that never reads an input larger than the
+        # pipe's buffer would block a write on this thread before the hang guard below is reached (kb/Work PB6562 R1-2).
+        pumps.append(threading.Thread(target=_feed, args=(proc.stdin, stdin), daemon=True))
+    for r in pumps:
+        r.start()
+    timed_out = False
+    try:
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        proc.kill()
+        proc.wait()
+    for r in pumps:
+        r.join()
+    if over.is_set():
+        return Step(None, bytes(out), bytes(err), overflowed=True)
+    if timed_out:
+        return Step(None, bytes(out), bytes(err), timed_out=True)
+    return Step(proc.returncode, bytes(out), bytes(err))
 
 
 # ── the run ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -197,6 +242,8 @@ class Run:
         """Why a compile cannot be judged (NO VERDICT), or None: a hang, a crash, a compiler that did not start."""
         if step.timed_out:
             return f"{what} exceeded the hang guard ({self.timeout:g} s)"
+        if step.overflowed:
+            return f"{what} wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
         if step.error is not None:
             return f"{what} did not start: {step.error}"
         if self.crashed(step):
@@ -261,6 +308,8 @@ class Run:
         ran = self.operation("run", edition, entry, work, source, program)
         if ran.timed_out:
             return NO_VERDICT, f"the program exceeded the hang guard ({self.timeout:g} s)"
+        if ran.overflowed:
+            return NO_VERDICT, f"the program wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
         if ran.error is not None:
             return FAIL, f"it did not run: {ran.error}"
         key = ".".join(f"{item}={self.profile.implementor_defined[item]}" for item in sorted(entry["implementor-defined"]))
@@ -593,6 +642,9 @@ if op == "run":
             out.append("STDIN=" + repr(sys.stdin.read()))
         elif word == "run-hang":
             time.sleep(60)
+        elif word == "run-flood":
+            while True:
+                sys.stdout.buffer.write(b"x" * 65536)
         elif word == "leave":
             Path(rest).write_text("x")
         elif word == "write":
@@ -736,6 +788,9 @@ def self_test() -> int:
         "flag-crash": (["crash"], None, _entry("flag-crash", c, "flag", line=4, control="control")),
         "weak-control": (["refuse"], "x\n", _entry("weak-control", c)),
         "flag-na": (["diag 4"], None, _entry("flag-na", c, "flag", line=4, control="weak-control")),
+        # A run that prints without end is ended at OUTPUT_LIMIT, NO VERDICT: under the default guard, so the verdict
+        # never depends on how fast the host pushes 64 MiB through the pipe (kb/Work PB6562 review R1-1).
+        "run-floods": (["run run-flood"], "x\n", _entry("run-floods", c)),
     }
     # The hang arms run as a suite of their own, under a short hang guard: a stub that sleeps far beyond the guard is
     # NO VERDICT however loaded the host is. Every other arm runs under the default guard (HANG_GUARD), so no verdict
@@ -743,6 +798,9 @@ def self_test() -> int:
     hang_tests: dict[str, tuple[list[str], str | None, dict[str, Any]]] = {
         "hangs": (["hang"], "x\n", _entry("hangs", c)),
         "run-hangs": (["run run-hang"], "x\n", _entry("run-hangs", c)),
+        # A declared input larger than any pipe's buffer, which the program never reads: the guard still fires, the
+        # write that feeds it never holding the harness (kb/Work PB6562 review R1-2).
+        "run-hangs-fed": (["run run-hang"], "x\n", _entry("run-hangs-fed", c, stdin="big.in")),
     }
     expected = {
         "passes": PASS, "differs": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
@@ -751,7 +809,7 @@ def self_test() -> int:
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": FAIL, "flag-copybook": FAIL, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
-        "weak-control": FAIL, "flag-na": NOT_APPLICABLE,
+        "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT,
     }
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
@@ -766,6 +824,7 @@ def self_test() -> int:
                 (folder / f"{test_id}.out").write_text(out, encoding="utf-8", newline="\n")
         (root / "cases" / c / "DATA1.dat").write_text("data\n", encoding="utf-8", newline="\n")
         (root / "cases" / c / "fed.in").write_text("L1\nL2\n", encoding="utf-8", newline="\n")
+        (root / "cases" / c / "big.in").write_bytes(b"x" * (4 * 1024 * 1024))
         (root / "cases" / c / "of-pass.exp").write_text("A\nB\n", encoding="utf-8", newline="\n")
         (root / "cases" / c / "LIB1").mkdir()
         (root / "cases" / c / "LIB1" / "TEXT1.cpy").write_text("       01  X PIC X.\n", encoding="utf-8", newline="\n")
@@ -809,6 +868,8 @@ def self_test() -> int:
         reasons = {t["id"]: t["reason"] for t in doc.get("tests", []) if t["edition"] == "85"}
         check("arm: a FAIL names the line that differs", "at line 1: expected 'GOODBYE', got 'HELLO'"
               in reasons.get("differs", ""), reasons.get("differs"))
+        check("arm: a run that floods its output is ended at the limit, the reason naming it",
+              "wrote more than 64 MiB (a runaway)" in reasons.get("run-floods", ""), reasons.get("run-floods"))
         check("arm: a declared output file that differs FAILs naming the file and the line",
               "the output file R.DAT differs from cases/1.1.1-Rule/of-pass.exp at line 2: expected 'B', got 'C'"
               in reasons.get("of-differs", ""), reasons.get("of-differs"))
@@ -844,8 +905,9 @@ def self_test() -> int:
                                       "--hang-guard", "3"]))
         hung = {t["id"]: (t["verdict"], t["reason"]) for t in doc.get("tests", [])}
         for test_id in hang_tests:
-            check(f"arm: {test_id} is {NO_VERDICT} (the hang guard)", hung.get(test_id, ("", ""))[0] == NO_VERDICT
-                  and "exceeded the hang guard (3 s)" in hung[test_id][1], hung.get(test_id))
+            why = "exceeded the hang guard (3 s)"
+            check(f"arm: {test_id} is {NO_VERDICT} ({why})", hung.get(test_id, ("", ""))[0] == NO_VERDICT
+                  and why in hung[test_id][1], hung.get(test_id))
         # --keep: the working directory holds the staged source under the adapter's name limit (12 here). The run's
         # temp root is a directory this self-test owns, never the machine-wide one: a concurrent self-test on the
         # host (two gates' Linux legs share /tmp) would otherwise take this run's kept directory for its own and

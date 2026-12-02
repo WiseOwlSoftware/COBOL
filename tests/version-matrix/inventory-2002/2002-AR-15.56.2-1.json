@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvfScan; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#ExponentDigitsFlag; src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs#NumvalFExponentRules",
  "test-ref": "conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/pb5719_numval_f_three_exponent_digits; conformance:cases/15.95.4-Returned-value-rule/pb121_test_numval_f_positions",
- "notes": "kb/Work PB5719. §2002:15.56.2 AR1 'n is one, two, or three digits representing the exponent': NUMVAL-F of 1.5E+002 is 150, of 1.5E+0002 raises EC-ARGUMENT-FUNCTION; 2014 widens n to four digits (VCR row 7.133)."
+ "notes": "kb/Work PB5719. §2002:15.56.2 AR1 'n is one, two, or three digits representing the exponent': NUMVAL-F of 1.5E+002 is 150, of 1.5E+0002 raises EC-ARGUMENT-FUNCTION; 2014 widens n to four digits (VCR row 7.134)."
 }

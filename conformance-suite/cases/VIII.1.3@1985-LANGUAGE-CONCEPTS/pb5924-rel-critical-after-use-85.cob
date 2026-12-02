@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.1.3.4-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VIII.1.3.4 (cite.py: OK): "the implementor determines what action is taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure"
       *> Relative file: after the USE procedure for a critical status (35, 47),

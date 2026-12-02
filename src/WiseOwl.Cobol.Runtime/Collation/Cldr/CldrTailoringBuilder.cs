@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Text;
 
 namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
@@ -42,7 +41,7 @@ public sealed record CldrBuildResult(CollationTable Table, CollationOptions Opti
 /// <c>alternate</c>, <c>maxVariable</c>, <c>caseFirst</c>, <c>backwards 2</c>, <c>normalization</c>, and the
 /// quaternary (<c>&lt;&lt;&lt;&lt;</c>) relation. Not implemented and reported: <c>hiraganaQ</c>.</para>
 /// </summary>
-public static class CldrTailoringBuilder
+public static partial class CldrTailoringBuilder
 {
     /// <summary>Build the tailored table and options for what <see cref="CldrLocaleLoader.ResolveCollation"/> selected.</summary>
     /// <param name="selection">The selected collation (null collation → the root order with the tag's settings).</param>
@@ -54,316 +53,6 @@ public static class CldrTailoringBuilder
         var table = baseTable ?? CollationTable.Root;
         var b = new Builder(table, name);
         return b.Run(selection);
-    }
-
-    // =========================================================================================================
-    // The weight lines and slots
-    // =========================================================================================================
-
-    /// <summary>One inserted or root position on a weight line.</summary>
-    private sealed class Slot
-    {
-        public required Line Line { get; init; }
-        /// <summary>The root-scale weight this slot IS (a root slot) or is anchored after (an inserted slot).</summary>
-        public required int Root { get; init; }
-        public bool IsInserted { get; init; }
-        /// <summary>True when the value just below this slot must stay free of any other slot: this is the primary slot
-        /// of the digit zero, and <see cref="CollationTable.NumericLead"/> stands one below the zero's primary (set by the
-        /// builder before numbering, kb/Work PB4264).</summary>
-        public bool ReservesValueBelow { get; set; }
-        public LinkedListNode<Slot>? Node { get; set; }
-        /// <summary>Assigned by <see cref="Line.Number"/> (this table's scale, before any reordering).</summary>
-        public int Value { get; set; } = -1;
-        public bool IsZero => !IsInserted && Root == 0;
-    }
-
-    /// <summary>The ordered weights of one level: the root's distinct weights plus the slots inserted after them.</summary>
-    private sealed class Line
-    {
-        private readonly int[] _roots;                                          // ascending, includes 0; shared (BaseRoots), never written
-        private readonly Dictionary<int, Slot> _rootSlots = new();
-        private readonly Dictionary<int, LinkedList<Slot>> _after = new();      // anchor root value → inserted slots after it, in order
-        private readonly int _fixedRoom;                                        // room after an anchor that is not a root (implicit BBBB)
-        private readonly int _reservedTop;                                      // values at the top of each root's gap that no inserted slot takes
-
-        /// <param name="reservedTop">How many values just below each root stay free of inserted slots. The primary line
-        /// reserves one: <c>root − 1</c> is where <see cref="CollationTable.NumericLead"/> stands under the digit zero,
-        /// a primary no character may carry.</param>
-        public Line(int level, int[] roots, int fixedRoom, int reservedTop = 0)
-        {
-            Level = level;
-            _roots = roots;
-            _fixedRoom = fixedRoom;
-            _reservedTop = reservedTop;
-        }
-
-        public int Level { get; }
-        public int InsertedCount { get; private set; }
-        public bool Overflowed { get; private set; }
-
-        /// <summary>The root weights of the line, ascending (the shared array: read, never written).</summary>
-        public int[] Roots => _roots;
-
-        public Slot RootSlot(int value)
-        {
-            if (!_rootSlots.TryGetValue(value, out var s))
-                _rootSlots[value] = s = new Slot { Line = this, Root = value };
-            return s;
-        }
-
-        /// <summary>A NEW slot immediately after <paramref name="anchor"/>.</summary>
-        public Slot InsertAfter(Slot anchor)
-        {
-            var slot = new Slot { Line = this, Root = anchor.Root, IsInserted = true };
-            if (!_after.TryGetValue(anchor.Root, out var list)) _after[anchor.Root] = list = new LinkedList<Slot>();
-            slot.Node = anchor.IsInserted ? list.AddAfter(anchor.Node!, slot) : list.AddFirst(slot);
-            InsertedCount++;
-            return slot;
-        }
-
-        /// <summary>The slot just BEFORE <paramref name="s"/> on this line (for <c>[before N]</c>).</summary>
-        public Slot Predecessor(Slot s)
-        {
-            if (s.IsInserted)
-                return s.Node!.Previous is { } prev ? prev.Value : RootSlot(s.Root);
-            int i = Array.BinarySearch(_roots, s.Root);
-            if (i < 0) i = ~i;   // an anchor that is not a root: the previous root
-            // A rule-level problem (the reset names the first weight of its level): Run's per-rule catch skips the rule
-            // and lists it, like every other rule the builder cannot apply (kb/Work PB2773).
-            if (i <= 0) throw new NotSupportedException($"[before {Level}] has no position before weight {s.Root:X}");
-            int prevRoot = _roots[i - 1];
-            return _after.TryGetValue(prevRoot, out var list) && list.Last is { } last ? last.Value : RootSlot(prevRoot);
-        }
-
-        /// <summary>Assign final values: root weights keep their value unless an overflowed gap below them forced a
-        /// shift; inserted slots take the values after their anchor. Returns the root → new mapping (null when identity).
-        /// SPARSE: only the anchors that have slots inserted after them, and the root slots the rules created, are
-        /// visited — the line itself (tens of thousands of weights) is walked only when a gap overflowed and the whole
-        /// map must be written.</summary>
-        public WeightMap? Number()
-        {
-            // The anchors that are roots, ascending; each overflow shifts every root above its anchor.
-            var anchors = new List<(int Index, int Root, LinkedList<Slot> Slots)>();
-            foreach (var (anchor, list) in _after)
-            {
-                if (list.Count == 0) continue;
-                int at = Array.BinarySearch(_roots, anchor);
-                if (at >= 0) anchors.Add((at, anchor, list));
-            }
-            anchors.Sort((x, y) => x.Index.CompareTo(y.Index));
-            var shifts = new List<(int FromIndex, long Shift)>();       // the shift in force from this root index on
-            long shift = 0;
-            foreach (var (index, root, list) in anchors)
-            {
-                int value = (int)(root + shift);
-                long gap = (index + 1 < _roots.Length ? _roots[index + 1] - root : long.MaxValue / 4) - _reservedTop;
-                int v = value;
-                int used = Assign(list, ref v);
-                if (used >= gap)
-                {
-                    Overflowed = true;
-                    shift += used - gap + 1;
-                    shifts.Add((index + 1, shift));
-                }
-            }
-            // Anchors that are not roots (implicit BBBB weights): fixed room, never shift anything.
-            foreach (var (anchor, list) in _after)
-            {
-                if (Array.BinarySearch(_roots, anchor) >= 0) continue;
-                int v = anchor;
-                if (Assign(list, ref v) > _fixedRoom)
-                    throw new NotSupportedException($"more than {_fixedRoom} relations after an implicit-weight position (level {Level}) are not supported");
-            }
-            // The root slots the rules created: a root keeps its value plus the shift in force at it; a weight that is not
-            // on the line (the implicit BBBB weights, read from a reset) keeps its value.
-            foreach (var slot in _rootSlots.Values)
-            {
-                int at = shifts.Count == 0 ? -1 : Array.BinarySearch(_roots, slot.Root);
-                slot.Value = at < 0 ? slot.Root : (int)(slot.Root + ShiftAt(shifts, at));
-            }
-            if (shifts.Count == 0) return null;
-            var to = new int[_roots.Length];
-            int s = 0;
-            long current = 0;
-            for (int i = 0; i < _roots.Length; i++)
-            {
-                while (s < shifts.Count && shifts[s].FromIndex <= i) current = shifts[s++].Shift;
-                to[i] = (int)(_roots[i] + current);
-            }
-            return new WeightMap((int[])_roots.Clone(), to);
-        }
-
-        /// <summary>Gives the slots inserted after one anchor their values from <paramref name="v"/> on, one each, leaving
-        /// the value below a <see cref="Slot.ReservesValueBelow"/> slot unused; returns how many values the list took.</summary>
-        private static int Assign(LinkedList<Slot> list, ref int v)
-        {
-            int used = 0;
-            foreach (var slot in list)
-            {
-                if (slot.ReservesValueBelow) { v++; used++; }
-                slot.Value = ++v;
-                used++;
-            }
-            return used;
-        }
-
-        private static long ShiftAt(List<(int FromIndex, long Shift)> shifts, int rootIndex)
-        {
-            long shift = 0;
-            foreach (var (from, amount) in shifts)
-            {
-                if (from > rootIndex) break;
-                shift = amount;
-            }
-            return shift;
-        }
-    }
-
-    /// <summary>The distinct weights of each level of one base table's pool (and the implicit AAAA primaries), ascending
-    /// with 0 included — the "roots" the lines are built on. They are a property of the BASE table, which every
-    /// build of every locale shares, so they are computed once per table instead of by a scan of its 41,724 elements
-    /// on every build (kb/Work PB107: that scan was a third of a locale's build).</summary>
-    private sealed record BaseRoots(int[] Primaries, int[] Secondaries, int[] Tertiaries, int[] Quaternaries);
-
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CollationTable, BaseRoots> s_baseRoots = new();
-
-    private static BaseRoots RootsOf(CollationTable table) => s_baseRoots.GetValue(table, static t =>
-    {
-        int shift = t.PrimaryShift;
-        var primaries = new HashSet<int>();
-        var secondaries = new HashSet<int>();
-        var tertiaries = new HashSet<int>();
-        var quaternaries = new HashSet<int>();
-        foreach (var e in t.Pool)
-        {
-            if (e.Primary != 0 && !CollationTable.IsImplicitSecond(e, shift)) primaries.Add(e.Primary);
-            if (e.Secondary != 0) secondaries.Add(e.Secondary);
-            if (e.Tertiary != 0) tertiaries.Add(e.Tertiary);
-            if (e.Quaternary != 0) quaternaries.Add(e.Quaternary);
-        }
-        // The implicit AAAA primaries are computed, not pooled: make them roots so a reset on a Han/Tangut character,
-        // [last regular], [first implicit] … can anchor an insertion, and so the map covers them (GetImplicit maps AAAA).
-        for (int aaaa = ImplicitFirst; aaaa <= ImplicitLastAaaa; aaaa++)
-            primaries.Add(t.PrimaryMap is { } m ? m.Map(aaaa << shift) : aaaa << shift);
-        return new BaseRoots(Sorted(primaries), Sorted(secondaries), Sorted(tertiaries), Sorted(quaternaries));
-
-        static int[] Sorted(HashSet<int> weights)
-        {
-            weights.Add(0);
-            var array = new int[weights.Count];
-            weights.CopyTo(array);
-            Array.Sort(array);
-            return array;
-        }
-    });
-
-    private const int ImplicitFirst = 0xFB00, ImplicitLastAaaa = 0xFBC0 + (0x10FFFF >> 15);   // FBE1
-
-    /// <summary>A collation element while the rules are being processed: three slots plus the flags.</summary>
-    private readonly record struct BuildElement(Slot P, Slot S, Slot T, Slot Q, bool Variable, ElementCase Case)
-    {
-        public Slot At(int level) => level switch { 1 => P, 2 => S, 3 => T, _ => Q };
-        public bool IgnorableAt(int level) => At(level).IsZero;
-        public BuildElement With(int level, Slot slot) => level switch
-        {
-            1 => this with { P = slot },
-            2 => this with { S = slot },
-            3 => this with { T = slot },
-            _ => this with { Q = slot },
-        };
-    }
-
-    // =========================================================================================================
-    // The mappings built so far
-    // =========================================================================================================
-
-    /// <summary>
-    /// The mappings the rules have built SO FAR, over the base table, in the shape the UTS #10 S2.1 walk reads — what
-    /// a reset string (<c>&amp;X</c>), an extension (<c>x/y</c>) and a prefix (<c>p|x</c>) take their current elements
-    /// from. ICU's CollationBuilder reads each of the three as <c>getCEs</c> of the string's NFD over the data built so
-    /// far (<c>addReset</c>, <c>addRelation</c>), so this does the same: the string is normalized to NFD and walked by
-    /// the one <see cref="ContractionWalker"/> — the longest contraction, tailored or base, then the discontiguous
-    /// extension over unblocked non-starters — and each step takes the tailored mapping when these rules made one,
-    /// else the base table's. A tailored string is keyed by its NFD spelling (ICU's data builder maps the NFD string;
-    /// the precomposed spellings are canonical closure's, <see cref="CollationTable.Rebuild"/>). A first code point's
-    /// base contractions are copied in when it is first walked or first given a tailored contraction (ICU's
-    /// <c>copyFromBaseCE32</c>), so a tailored contraction is matched beside them, longest first; the base
-    /// contractions of a <c>[suppressContractions]</c> code point are never copied.
-    /// </summary>
-    private sealed class BuiltSoFar(CollationTable baseTable, Func<CollationElement, BuildElement> fromBase)
-    {
-        private readonly List<BuildElement> _pool = [];
-        private readonly Dictionary<int, (int Offset, int Count)> _singles = new();
-        private readonly Dictionary<int, CollationTable.Contraction[]?> _contractions = new();   // null: none
-        private HashSet<int>? _suppressed;
-
-        /// <summary>The code points whose base contractions <c>[suppressContractions]</c> removes. Set before the first
-        /// rule, as CLDR writes the setting before its rules.</summary>
-        public void Suppress(IReadOnlyList<int>? codePoints) =>
-            _suppressed = codePoints is { Count: > 0 } ? new HashSet<int>(codePoints) : null;
-
-        /// <summary>Record that these rules map <paramref name="key"/> (a relation's string, a prefix context's
-        /// prefix+string) to <paramref name="elements"/>, replacing any earlier mapping of its NFD spelling. A key whose
-        /// NFD spelling the built table does not map (<see cref="CollationTable.MapsItsNfdSpelling"/>: one led by a
-        /// Hangul syllable) is never met by a walk over NFD text, so it is not recorded.</summary>
-        public void Map(string key, List<BuildElement> elements)
-        {
-            if (!CollationTable.MapsItsNfdSpelling(CodePoints(key))) return;
-            var cps = CodePoints(Nfd(key));
-            int offset = _pool.Count;
-            _pool.AddRange(elements);
-            if (cps.Length == 1)
-            {
-                _singles[cps[0]] = (offset, elements.Count);
-                return;
-            }
-            var existing = ContractionsStartingWith(cps[0]) ?? [];
-            _contractions[cps[0]] = CollationTable.WithContraction(existing, cps[1..], offset, elements.Count, out _);
-        }
-
-        /// <summary>The current elements of <paramref name="text"/>: its NFD walked over the mappings built so far.
-        /// Never empty for a non-empty text (a completely ignorable code point yields one all-zero element).</summary>
-        public List<BuildElement> ElementsOf(string text)
-        {
-            string nfd = Nfd(text);
-            var result = new List<BuildElement>(nfd.Length + 1);
-            var walker = new ContractionWalker(nfd, baseTable);
-            while (walker.NextCodePoint(out int cp, out int after))
-            {
-                if (ContractionsStartingWith(cp) is { } candidates && walker.TryMatchContraction(after, candidates, out var c))
-                    result.AddRange(CollectionsMarshal.AsSpan(_pool).Slice(c.Offset, c.Count));
-                else if (_singles.TryGetValue(cp, out var single))
-                    result.AddRange(CollectionsMarshal.AsSpan(_pool).Slice(single.Offset, single.Count));
-                else
-                    foreach (var e in baseTable.GetElements(cp).Span) result.Add(fromBase(e));
-            }
-            return result;
-        }
-
-        /// <summary>The NFD of a string (the string itself when nothing in it decomposes or combines).</summary>
-        private string Nfd(string s) =>
-            Normalizer.NeedsNfd(s, baseTable, forIdentical: true) ? Normalizer.ToNfd(s, baseTable) : s;
-
-        /// <summary>The contractions beginning with <paramref name="codePoint"/>, longest first, or null: the
-        /// tailored ones and the base table's (copied in on first use).</summary>
-        private CollationTable.Contraction[]? ContractionsStartingWith(int codePoint)
-        {
-            if (_contractions.TryGetValue(codePoint, out var known)) return known;
-            CollationTable.Contraction[]? copied = null;
-            if (_suppressed?.Contains(codePoint) != true && baseTable.ContractionsStartingWith(codePoint) is { } fromTable)
-            {
-                copied = new CollationTable.Contraction[fromTable.Length];
-                for (int i = 0; i < fromTable.Length; i++)
-                {
-                    var b = fromTable[i];
-                    int offset = _pool.Count;
-                    foreach (var e in baseTable.Slice(b.Offset, b.Count)) _pool.Add(fromBase(e));
-                    copied[i] = new CollationTable.Contraction(b.Rest, offset, b.Count);
-                }
-            }
-            _contractions[codePoint] = copied;
-            return copied;
-        }
     }
 
     // =========================================================================================================
@@ -385,7 +74,6 @@ public static class CldrTailoringBuilder
         private readonly BuiltSoFar _built;
         private readonly List<string> _unsupported = [];
         private readonly List<string> _notes = [];
-        private readonly HashSet<string> _importing = new(StringComparer.OrdinalIgnoreCase);
         private List<BuildElement> _position = [];
         private int _rulesApplied, _prefixContexts;
         private (int First, int Last) _variableRootRange;      // root scale: space.first .. punct.last
@@ -422,7 +110,7 @@ public static class CldrTailoringBuilder
             _unsupported.AddRange(selection.Unsupported);
             if (selection.Collation is { } collation)
             {
-                var (rules, effectiveSettings) = Expand(collation, selection.Found?.Tag ?? "root");
+                var (rules, effectiveSettings) = new CldrImportExpander(_unsupported).Expand(collation, selection.Found?.Tag ?? "root");
                 settings = effectiveSettings.Merge(selection.Tag.Settings);
                 _built.Suppress(settings.SuppressContractions);
                 foreach (string u in collation.Unsupported) _unsupported.Add(u);
@@ -475,53 +163,9 @@ public static class CldrTailoringBuilder
 
             // ---- reordering: a permutation of the groups' tiles on the numbered primary scale ---------------
             var groups = _base.ReorderGroups;
-            ReorderGroup[]? newGroups = null;
-            Func<int, int> perm = x => x;
-            if (settings.Reorder is { } codes)
-            {
-                var order = ReorderOrder(codes, groups);
-                if (order is not null)
-                {
-                    // Tiles in the numbered scale: group i runs from its first primary up to the next group's first − 1,
-                    // EXCEPT that everything between the last regular script's last primary and the Han implicit range —
-                    // the space CLDR reserves for tailoring, where a `&[last regular]<…` pinyin/stroke/zhuyin order puts
-                    // the Han characters — belongs to the Hani tile, so those tailored primaries move WITH Hani.
-                    var tiles = new (int First, int Last)[groups.Length];
-                    for (int i = 0; i < groups.Length; i++)
-                    {
-                        bool nextIsHani = i + 1 < groups.Length && groups[i + 1].Code == "Hani";
-                        int first = i > 0 && groups[i].Code == "Hani" ? mapP(groups[i - 1].LastPrimary) + 1 : mapP(groups[i].FirstPrimary);
-                        int last = i + 1 < groups.Length
-                            ? (nextIsHani ? mapP(groups[i].LastPrimary) : mapP(groups[i + 1].FirstPrimary) - 1)
-                            : mapP(groups[i].LastPrimary);
-                        tiles[i] = (first, last);
-                    }
-                    var newFirst = new int[groups.Length];
-                    int cursor = tiles[0].First;
-                    foreach (int gi in order)
-                    {
-                        newFirst[gi] = cursor;
-                        cursor += tiles[gi].Last - tiles[gi].First + 1;
-                    }
-                    bool identity = true;
-                    for (int i = 0; i < groups.Length; i++) if (newFirst[i] != tiles[i].First) { identity = false; break; }
-                    if (!identity)
-                    {
-                        var tilesCopy = tiles;
-                        var firstCopy = newFirst;
-                        perm = x =>
-                        {
-                            for (int i = 0; i < tilesCopy.Length; i++)
-                                if (x >= tilesCopy[i].First && x <= tilesCopy[i].Last) return firstCopy[i] + (x - tilesCopy[i].First);
-                            return x;
-                        };
-                        newGroups = new ReorderGroup[groups.Length];
-                        int k = 0;
-                        foreach (int gi in order)
-                            newGroups[k++] = new ReorderGroup(groups[gi].Codes, perm(mapP(groups[gi].FirstPrimary)), perm(mapP(groups[gi].LastPrimary)));
-                    }
-                }
-            }
+            var reorder = settings.Reorder is { } codes ? CldrReorderPlanner.Plan(codes, _base, mapP, _unsupported) : CldrReorderPlan.None;
+            Func<int, int> perm = reorder.Permutation;
+            ReorderGroup[]? newGroups = reorder.Groups;
             bool primaryChanged = pMap is not null || newGroups is not null;
             Func<int, int> finalP = primaryChanged ? x => perm(mapP(x)) : x => x;
 
@@ -591,48 +235,6 @@ public static class CldrTailoringBuilder
             return new CldrBuildResult(table, options, _unsupported, _notes, _rulesApplied);
         }
 
-        // ---- imports ------------------------------------------------------------------------------------------
-
-        /// <summary>The collation's rules with every <c>[import]</c> replaced by the imported collation's (recursively
-        /// expanded) rules, and the effective settings (imports' first, the collation's own on top).</summary>
-        private (List<CldrRule> Rules, CldrSettings Settings) Expand(CldrCollation collation, string ownerTag)
-        {
-            _importing.Add(ImportKey(collation, ownerTag));
-            var settings = new CldrSettings();
-            var rules = new List<CldrRule>();
-            foreach (var rule in collation.Rules)
-            {
-                if (rule is CldrImportRule imp)
-                {
-                    // Exactly the named type along the imported locale's chain: a type the chain lacks is NOT
-                    // replaced by the locale's default collation (a misspelt [import es-u-co-tradtional] would
-                    // otherwise splice es/standard in silently).
-                    if (CldrLocaleLoader.FindCollation(imp.Import.LocaleTag, imp.Import.Type) is not (var found, var imported))
-                    {
-                        _unsupported.Add($"line {rule.Line}: {imp} — no such collation; nothing imported");
-                        continue;
-                    }
-                    // A collation already being expanded: a rule-level problem of THIS import, listed like the missing
-                    // type above (it used to throw NotSupportedException past Run's per-rule catch; kb/Work PB2773).
-                    if (_importing.Contains(ImportKey(imported, found.Tag)))
-                    {
-                        _unsupported.Add($"line {rule.Line}: {imp} — circular [import] through {ImportKey(imported, found.Tag)}; nothing imported");
-                        continue;
-                    }
-                    var (inner, innerSettings) = Expand(imported, found.Tag);
-                    rules.AddRange(inner);
-                    settings = settings.Merge(innerSettings);
-                    foreach (string u in imported.Unsupported) _unsupported.Add($"(imported {imp}) {u}");
-                }
-                else rules.Add(rule);
-            }
-            _importing.Remove(ImportKey(collation, ownerTag));
-            return (rules, settings.Merge(collation.Settings));
-        }
-
-        /// <summary>The identity of one collation of one file, as the import-cycle check compares it.</summary>
-        private static string ImportKey(CldrCollation collation, string ownerTag) =>
-            ownerTag + "/" + collation.Type + "/" + (collation.Alt ?? "");
 
         // ---- resets and relations ------------------------------------------------------------------------------
 
@@ -816,56 +418,6 @@ public static class CldrTailoringBuilder
             }
         }
 
-        // ---- reordering ------------------------------------------------------------------------------------------
-
-        /// <summary>The group indices in the order a <c>[reorder …]</c> asks for (UTS #35 Part 5 "Collation
-        /// Reordering"): the special groups not named stay first in their default order; the named codes follow in
-        /// order; <c>others</c> stands for every group not named (default order), at its place or at the end.
-        /// Null = no reordering (an empty list, or nothing that names a group).</summary>
-        private int[]? ReorderOrder(IReadOnlyList<string> codes, IReadOnlyList<ReorderGroup> groups)
-        {
-            if (codes.Count == 0) return null;
-            var listed = new List<int>();
-            int othersAt = -1;
-            var seen = new HashSet<int>();
-            foreach (string code in codes)
-            {
-                if (code.Equals("others", StringComparison.OrdinalIgnoreCase)) { othersAt = listed.Count; listed.Add(-1); continue; }
-                if (code is "Zyyy" or "Zinh" or "Zzzz")
-                {
-                    _unsupported.Add($"[reorder {code}]: Common/Inherited/Unknown are not reorderable groups");
-                    continue;
-                }
-                if (!_base.TryGetReorderGroup(code, out var g))
-                {
-                    _unsupported.Add($"[reorder {code}]: no such reordering group in the derived table");
-                    continue;
-                }
-                int gi = IndexOfGroup(groups, g);
-                if (seen.Add(gi)) listed.Add(gi);
-            }
-            if (listed.Count == 0) return null;
-            var order = new List<int>();
-            for (int i = 0; i < groups.Count; i++)
-                if (groups[i].IsSpecial && !seen.Contains(i)) order.Add(i);
-            var others = new List<int>();
-            for (int i = 0; i < groups.Count; i++)
-                if (!groups[i].IsSpecial && !seen.Contains(i)) others.Add(i);
-            bool othersPlaced = false;
-            foreach (int gi in listed)
-            {
-                if (gi == -1) { order.AddRange(others); othersPlaced = true; }
-                else order.Add(gi);
-            }
-            if (!othersPlaced) order.AddRange(others);
-            return order.ToArray();
-
-            static int IndexOfGroup(IReadOnlyList<ReorderGroup> gs, ReorderGroup g)
-            {
-                for (int i = 0; i < gs.Count; i++) if (gs[i].FirstPrimary == g.FirstPrimary) return i;
-                return 0;
-            }
-        }
     }
 
     // =========================================================================================================

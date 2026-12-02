@@ -88,6 +88,15 @@ def case_030_the_orientation_is_embedded_deduplicated_capped_and_fails_loudly(ex
     expect.equal("a failed orient.py is an error naming its exit, never an empty block", ("exited 3" in failed, "boom" in failed), (True, True))
     expect.equal("a group naming no existing file says so, and runs nothing",
                  ("no existing file" in mds.orient_text(["src/NoSuchFile.cs"], run=run), len(calls)), (True, 1))
+    # PB6558: wave 20262222's group A claimed 650 files whole; one orient.py command line of them was 39,962 characters
+    # and Windows refused it (WinError 206). The run is bounded, the member-claimed sites go first, the rest is named.
+    many = sorted(str(p.relative_to(mds.REPO)).replace("\\", "/") for p in (mds.REPO / "scripts").rglob("*.py"))
+    assert len(many) > mds.ORIENT_FILES + 1, "the fixture needs more files than the bound"
+    site, seen = many[-1], []
+    bounded = mds.orient_text(many, run=lambda argv: (seen.append(argv), (0, "== x\n"))[1], sites={site: frozenset()})
+    expect.equal("orient.py runs over at most ORIENT_FILES files, the member-claimed site first, and the block names the rest",
+                 (len(seen[0]) - 2, seen[0][2], bounded.splitlines()[-1].startswith(f"(... {len(many) - mds.ORIENT_FILES} more")),
+                 (mds.ORIENT_FILES, site, True))
     spec = mds.render(CFG, G, ["src/A.cs"], orient="ORIENT-BLOCK-HERE")
     expect.equal("render puts the orientation in the spec, the placeholder when none was computed",
                  ("ORIENT-BLOCK-HERE" in spec, mds.NO_ORIENT in mds.render(CFG, G, ["src/A.cs"])), (True, True))

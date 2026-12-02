@@ -99,6 +99,54 @@ public sealed class RunUnitImplicitCloseDriftTests
         finally { foreach (string h in new[] { failing, indexed, sequential }) FileHarness.TryDelete(h); }
     }
 
+    /// <summary>§2023:14.6.11 GR2's "even when an error occurs" covers the termination COMMIT that runs before the closes
+    /// (§2023:9.1.18.5, kb/Work PB6521): a failure no I-O status describes, raised while the run unit's transaction on a file
+    /// under commit control is committed, used to leave <see cref="FileRegistry.CloseAll"/> before a single implicit CLOSE ran,
+    /// so a second open file's buffered record never reached the medium. Now every open file is still closed and the
+    /// failure still reaches the caller.</summary>
+    [Fact]
+    public void AFailingTerminationCommit_StillClosesEveryOpenFile_AndIsNotSwallowed()
+    {
+        string covered = FileHarness.Tmp("covered"), plain = FileHarness.Tmp("plain");
+        try
+        {
+            var injected = new InvalidOperationException("PB6521 probe: a commit-time failure no I-O status describes");
+            bool armed = false;
+            var medium = new FaultHostMedium
+            {
+                BeforeOperation = _ =>
+                {
+                    if (!armed) return;
+                    armed = false;   // one failure: the closes after it reach the medium
+                    throw injected;
+                },
+            };
+            var runUnit = new FileRegistry { Medium = medium };
+            RegisterSequential(runUnit, "C", covered);
+            runUnit.RegisterCommitControl("C");
+            RegisterSequential(runUnit, "S", plain);
+            foreach (string name in new[] { "C", "S" })
+            {
+                runUnit.OpenStatic(name, FileOpenMode.Output);
+                Assert.Equal("00", runUnit.Status(name));
+            }
+            Assert.Equal("00", Write(runUnit, "C", "COVERED1"));
+            Assert.Equal("00", Write(runUnit, "S", "SEQREC01"));
+
+            armed = true;
+            var escaped = Assert.Throws<InvalidOperationException>(runUnit.CloseAll);
+            Assert.Same(injected, escaped);
+            Assert.False(armed, "the probe's failure never fired: the termination COMMIT reached no medium operation");
+
+            foreach (string name in new[] { "C", "S" })
+                Assert.True(runUnit.OpenModeIfOpen(name) is null,
+                    $"'{name}' is still open after the run unit's implicit CLOSE — a failed termination COMMIT skipped "
+                    + "§2023:14.6.11 GR2's closes.");
+            Assert.Equal(["SEQREC01"], Records(plain, indexed: false));
+        }
+        finally { foreach (string h in new[] { covered, plain }) FileHarness.TryDelete(h); }
+    }
+
     /// <summary>§2023:14.6.11 GR2 closes each file "that is in the open mode" — and nothing else. A connector that was never
     /// opened, and one the program already CLOSEd, keep the I-O status they had: the implicit CLOSE of the run unit
     /// is not a CLOSE of a not-open file, which would be §2023:14.9.6.4 GR1's unsuccessful '42'.</summary>

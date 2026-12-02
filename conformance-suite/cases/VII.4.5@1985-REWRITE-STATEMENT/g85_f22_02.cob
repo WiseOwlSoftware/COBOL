@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.5.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.5.4 GR2 - after a successful READ, REWRITE
       *> logically replaces the record that READ accessed: the

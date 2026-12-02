@@ -129,7 +129,7 @@ public sealed class ArgumentOrderDriftTests
             .Select(Path.GetFileName)
             .OrderBy(n => n, System.StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(["InitializeBinder.cs", "ReferenceResolver.cs", "SearchBinder.cs", "SortBinder.cs"], wholeTableCallers);
+        Assert.Equal(["ReferenceResolver.cs", "SearchBinder.cs", "SortBinder.cs"], wholeTableCallers);
 
         Assert.Matches(@"new TableAllPlace\([^;]*;\s*args\.Add\(operand\);\s*host\.ArgOrder\.Record\(operand, before\);",
             Verb("IntrinsicBinder.cs"));

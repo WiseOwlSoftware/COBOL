@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.5.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.3.8.5.1 (cite.py: OK): "must be followed by a syntactically correct combination of qualifiers, subscripts, or reference modifiers"
       *> A nonunique table element T is referenced by qualifier + subscript (+ reference modifier);

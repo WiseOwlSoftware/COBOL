@@ -471,6 +471,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         return new(literal, nonNumeric, soleNumeric, reference ?? SoleDataReference(arith), boolExpr, arith, grouped);
     }
 
+    /// <summary>The reduction of the ONE <c>expressionArgument</c> operand brace (kb/Work PB6437) — CALL's keyword-less and BY
+    /// CONTENT operand, the INVOKE statement's, and the inline method invocation's argument — read off the rule that writes
+    /// it once. Null (an argument written with another phrase) reduces to no operand. Its address-identifier arm is not an
+    /// operand shape: the caller reads it first.</summary>
+    internal static ArgumentOperand ReduceArgument(Core.ExpressionArgumentContext? argument) =>
+        ReduceArgument(argument?.literal(), null, argument?.booleanExpression(), argument?.arithmeticExpression());
+
     /// <summary>The single leaf <c>valueOperand</c> of a B-op-FREE boolean expression (walking single-child
     /// tiers and paren groups), for re-binding as a normal operand; null if the shape is not a bare operand.</summary>
     /// <remarks>THE discriminator for every <c>{boolExprAhead()}?</c>-gated alternative, not just this one:
@@ -1188,9 +1195,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // An ALPHABET-NAME class (§2023:8.8.4.4.4 GR3 a — kb/Work PB109): membership of the CODED CHARACTER SET the
         // alphabet identifies (the LOCALE refusal above already took Table 6's blank row). It used to fall to the
         // loud staged BoundConditionError.
-        if ((ctx.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol is { CodedSet: { } aSet }
-                ? aSet : ctx.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol is { } nDef
-                    ? nDef.CodedSet : null) is { } set)
+        if ((ctx.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol
+                ?? ctx.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol)?.CodedSet is { } set)
         {
             // ISO/IEC 1989:2002 Annex F.2 item 16: "The content of a data item can be tested against the coded
             // character set named as alphabet-name" — a COBOL-2002 introduction (class-condition-alphabet-name-2002;
@@ -1972,7 +1978,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 + "modifier ("
                 + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.6", "§2023:8.4.4.2; §2023:8.8.4.5.2")
                 + "), and "
-                + ctx.Edition.Edition.Cite("§1985:IV.4.3.8.4.3 SR3", "§2023:8.4.3.3.3 SR5")
+                + ctx.Edition.Edition.CiteByChain("§2023:8.4.3.3.3 SR5")
                 + " allows reference modification only on an identifier referencing a data item");
         }
         // ONE report per SOURCE reference (the ReferenceReports ledger, kb/Work PB70/PB443, PB3230): a

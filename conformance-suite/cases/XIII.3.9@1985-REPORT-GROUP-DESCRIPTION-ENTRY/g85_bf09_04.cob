@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.9.3-2, 1985-SR-XIII.3.9.3-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.9.3 SR2 - in a report group description entry the
       *> data-name comes right after the level-number and the other
@@ -53,6 +52,7 @@
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 999   VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-O-E PIC ZZ9.
        REPORT SECTION.
        RD  R-1 CONTROL IS FINAL.
        01  DE-1 LINE PLUS 1 TYPE IS DETAIL.
@@ -71,9 +71,11 @@
            USE BEFORE REPORTING CF-F.
        CF-PARA.
            MOVE T IN LN1 TO WS-O.
-           DISPLAY "LN1 T=" WS-O.
+           MOVE WS-O TO WS-O-E
+           DISPLAY "LN1 T=" WS-O-E.
            MOVE T IN LN2 TO WS-O.
-           DISPLAY "LN2 T=" WS-O.
+           MOVE WS-O TO WS-O-E
+           DISPLAY "LN2 T=" WS-O-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-P.

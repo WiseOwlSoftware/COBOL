@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.11.4-3, 1985-GR-XIII.3.11.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.11.4 GR3 - the RWCS supplies space characters
       *> for all positions of a print line that are not occupied by

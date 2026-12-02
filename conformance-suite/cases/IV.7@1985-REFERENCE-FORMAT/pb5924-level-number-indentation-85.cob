@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.7.4-p8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.7.4 (cite.py: OK):
       *> "may begin any number of positions to the right of margin A"

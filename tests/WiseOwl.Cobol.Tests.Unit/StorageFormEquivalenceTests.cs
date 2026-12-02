@@ -2,8 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Passes;
-using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -13,23 +11,43 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The StorageForm equivalence HARNESS — the bind-and-verify half, held in ONE non-generic type so the crafted
-/// cases and the sixteen NIST-corpus partitions share it rather than duplicating it.
+/// The StorageForm agreement HARNESS — the bind-and-check half, held in ONE non-generic type so the crafted
+/// cases, the sixteen NIST-corpus partitions and <see cref="StringCarrierDriftTests"/> share it rather than duplicating it.
+/// <para>⛔ WHAT IT CHECKS (kb/Work PB3255): every elementary item the binder reaches is classified (it has a
+/// <see cref="StorageForm"/>), and its form agrees with the ONE carrier decision — a leaf is
+/// <see cref="DataItem.IsStringCarrier"/> exactly when its form holds characters (<see cref="StorageForm.CharImage"/>, a
+/// Tier-B window, a DYNAMIC LENGTH string, or a dynamic table of one). The two are written by different code: the form by
+/// <c>StorageFormPass.BaseElementary</c>'s category switch and the promotion, the carrier by
+/// <see cref="PicInfo.IsStringCarrier"/>'s category list and the form's numeric projection. The pass once carried a
+/// second, test-only spelling of the item's .NET type and character-image fact (identities #2 and #4 of the PHASE-05
+/// prove-then-delete gate); it disagreed with <see cref="DataItem.ElementType"/> on the unsigned-binary carriers
+/// (<c>ulong</c>, <c>UInt128</c>) and is deleted, so the oracle here is the form's character-ness, not a type name.</para>
 /// </summary>
 internal static class StorageFormEquivalence
 {
     /// <summary>Bind <paramref name="source"/> via the full pipeline and assert zero StorageForm divergences.</summary>
     internal static void VerifySource(string source, int dialect)
     {
+        var (divergences, ok) = WithSourceFile(source, path => Analyze(path, dialect));
+        Assert.True(ok, $"frontend failed to parse the crafted source");
+        Assert.True(divergences.Count == 0,
+            $"{divergences.Count} StorageForm divergence(s):\n" + string.Join("\n", divergences.Take(10)));
+    }
+
+    /// <summary>Bind <paramref name="source"/> via the full pipeline and return every elementary item the binder reached.</summary>
+    internal static List<DataItem> BindElementaryItems(string source, int dialect) =>
+        WithSourceFile(source, path =>
+        {
+            var results = Bind(path, dialect, nistTestName: null);
+            Assert.True(results is not null, "frontend failed to parse the crafted source");
+            return results.SelectMany(ItemsOf).Where(i => i.IsElementary).ToList();
+        });
+
+    private static T WithSourceFile<T>(string source, Func<string, T> body)
+    {
         string path = Path.Combine(Path.GetTempPath(), "cn_sf_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
         File.WriteAllText(path, source);
-        try
-        {
-            var (divergences, ok) = Analyze(path, dialect);
-            Assert.True(ok, $"frontend failed to parse the crafted source");
-            Assert.True(divergences.Count == 0,
-                $"{divergences.Count} StorageForm divergence(s):\n" + string.Join("\n", divergences.Take(10)));
-        }
+        try { return body(path); }
         finally { FileHarness.TryDelete(path); }
     }
 
@@ -38,6 +56,17 @@ internal static class StorageFormEquivalence
     /// <param name="nistTestName">A NIST CCVS program is read as the NIST harness reads it (<c>--nist</c>): its
     /// column-7 letters are CCVS conventions only in that dialect (kb/Work PB1494), never §2023:6.2.2 indicators.</param>
     internal static (List<string> Divergences, bool Ok) Analyze(string path, int dialect, string? nistTestName = null)
+    {
+        if (Bind(path, dialect, nistTestName) is not { } results) return ([], false);
+        var divergences = new List<string>();
+        foreach (var item in results.SelectMany(ItemsOf))
+            if (Divergence(item) is { } d) divergences.Add(d);
+        return (divergences, true);
+    }
+
+    /// <summary>Bind one .cob file through the FULL <c>BinderDriver.Bind</c> path (the group tail runs
+    /// <c>StorageFormPass</c>); null when the frontend fails.</summary>
+    private static List<DataBindResult>? Bind(string path, int dialect, string? nistTestName)
     {
         var diags = new DiagnosticBag();
         var frontend = new FrontendDriver
@@ -51,21 +80,45 @@ internal static class StorageFormEquivalence
             && Path.GetFullPath(Path.Combine(srcDir, "..", "copylib")) is { } copylib && Directory.Exists(copylib))
             frontend.AddCopySearchPath(copylib);
         var tree = frontend.Parse(path, diags);
-        if (tree is null || diags.HasErrors) return ([], false);
+        if (tree is null || diags.HasErrors) return null;
 
-        var emitter = new CSharpEmitter();
         var edition = new EditionContext(dialect, permissive: false);
-        var bound = new BinderDriver().Bind(tree, edition, frontend.Directives);   // runs MarkStoreAsImage + OO harmonize + StorageFormPass.Compute
-
-        var results = bound.Units.Select(u => u.Data)
-            .Concat(bound.ClassUnits.SelectMany(c => new[] { c.Data, c.FactoryData }));
-        var divergences = new List<string>();
-        foreach (var b in results)
-        {
-            divergences.AddRange(StorageFormPass.Verify(b));
-        }
-        return (divergences, true);
+        var bound = new BinderDriver().Bind(tree, edition, frontend.Directives);
+        return [.. bound.Units.Select(u => u.Data)
+            .Concat(bound.ClassUnits.SelectMany(c => new[] { c.Data, c.FactoryData }))];
     }
+
+    /// <summary>Every item under a unit's roots and its report print items (synthetic items off the roots, which carry
+    /// image promotions too), each once.</summary>
+    private static IEnumerable<DataItem> ItemsOf(DataBindResult data)
+    {
+        var visited = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
+        var printItems = data.Reports.Declared.SelectMany(r => r.Groups).SelectMany(g => g.Lines)
+            .SelectMany(l => l.Fields).Select(f => f.PrintItem);
+        foreach (var root in data.Forest.Roots.Concat(printItems))
+            foreach (var item in DataItem.SelfAndDescendantsOf(root))
+                if (visited.Add(item)) yield return item;
+    }
+
+    /// <summary>The one divergence an item can show, or null: an elementary item with no form, or a form whose
+    /// character-ness disagrees with the carrier decision.</summary>
+    private static string? Divergence(DataItem item)
+    {
+        if (!item.IsElementary) return null;
+        if (item.Storage is not { } form) return $"NO-STORAGE: {Desc(item)}";
+        return HoldsCharacters(form) == item.IsStringCarrier ? null
+            : $"CARRIER: {Desc(item)} form={form.GetType().Name} IsStringCarrier={item.IsStringCarrier} ElementType={item.ElementType}";
+    }
+
+    private static bool HoldsCharacters(StorageForm form) => form switch
+    {
+        StorageForm.CharImage or StorageForm.TierBWindow or StorageForm.DynamicString => true,
+        StorageForm.DynamicTable table => HoldsCharacters(table.Element),
+        _ => false,
+    };
+
+    private static string Desc(DataItem item) =>
+        $"{item.CobolName ?? "FILLER"}#{item.Uid} (pic={item.Pic?.Category.ToString() ?? "group"}/{item.Pic?.Usage.ToString() ?? "-"})";
 
     /// <summary>The NIST corpus as theory rows — one row per program path, ordered so the partition stride is
     /// stable across runs.</summary>
@@ -158,12 +211,11 @@ internal static class StorageFormEquivalence
 }
 
 /// <summary>
-/// The PHASE-05 Step 2 (D0) prove-then-delete gate: the new <see cref="StorageFormPass"/> computes a canonical
-/// <see cref="Model.StorageForm"/> in parallel with the legacy <c>StoreAsImage</c> flag + the recursive image-fact
-/// properties, and this test asserts they are EQUAL corpus-wide (four identities per item — see
-/// <see cref="StorageFormPass.Verify"/>) BEFORE any deletion. Drives the FULL <c>BinderDriver.Bind</c> path (which runs
-/// <c>MarkStoreAsImage</c> + the OO harmonize + <c>StorageFormPass.Compute</c>) — NOT the bare <c>DataBinder.Bind</c>,
-/// which skips the middle-end passes. (Exit criterion #3.)
+/// The StorageForm agreement gate (born as the PHASE-05 Step 2 prove-then-delete gate; re-aimed by kb/Work PB3255): every
+/// elementary item is classified and its <see cref="StorageForm"/> agrees with the one carrier decision
+/// (<see cref="StorageFormEquivalence"/>). Drives the FULL <c>BinderDriver.Bind</c> path (whose group tail runs
+/// <c>StorageFormPass</c>: the promotion, the classification and the OO crossing harmonize), NOT the bare
+/// <c>DataBinder.Bind</c>, which skips the middle-end passes.
 /// <para>This class holds the CRAFTED cases only; the corpus-wide sweep is the partitioned
 /// <see cref="StorageFormNistEquivalenceTestsBase{TSlot}"/> below.</para>
 /// </summary>
@@ -171,7 +223,7 @@ public sealed class StorageFormEquivalenceTests
 {
     [Theory]
     // A whole-group MOVE promotes the group's numeric-DISPLAY leaf to its string image (§2023:14.9.25.4 GR4) — Storage must be
-    // CharImage(Numeric) (ElementType "string"), exactly as the legacy StoreAsImage flag makes it.
+    // CharImage(Numeric), and the leaf string-carried.
     [InlineData(StorageFormEquivalence.WholeGroupMove)]
     // A fixed-OCCURS numeric-DISPLAY element under a whole group is promoted per occurrence (element type string[]).
     [InlineData(StorageFormEquivalence.FixedOccursUnderWholeGroup)]
@@ -179,14 +231,14 @@ public sealed class StorageFormEquivalenceTests
     [InlineData(StorageFormEquivalence.SignSeparate)]
     // Mixed native usages NOT under a whole group stay native (NativeInt/NativeFloat), a group summing their widths.
     [InlineData(StorageFormEquivalence.MixedNativeUsages)]
-    // A REDEFINES view (Tier classification → TierBWindow / CharImage) — parity with StoreAsImage on the members.
+    // A REDEFINES view (Tier classification → TierBWindow / CharImage) — each member's form agrees with its carrier.
     [InlineData(StorageFormEquivalence.RedefinesView)]
     public void CraftedCases(string source) => StorageFormEquivalence.VerifySource(source, 2002);
 }
 
 /// <summary>
-/// The corpus-wide half of the StorageForm prove-then-delete gate: every NIST program binds through the full
-/// pipeline and must show zero StorageForm↔StoreAsImage divergences.
+/// The corpus-wide half of the StorageForm agreement gate: every NIST program binds through the full pipeline and must
+/// show zero divergences between an elementary item's form and its carrier decision.
 /// </summary>
 /// <remarks>
 /// ⛔ THIS SWEEP IS PARTITIONED — see <see cref="TestPartitioning"/> (plan §11 A13). As ONE test it took
@@ -219,7 +271,7 @@ public abstract class StorageFormNistEquivalenceTestsBase<TSlot>
         TestPartitioning.SliceRows<TSlot>(AllNistPrograms(), Partitions);
 
     [Fact]
-    public void NistCorpus_StorageFormEqualsLegacy()
+    public void NistCorpus_StorageFormAgreesWithCarrier()
     {
         var slice = NistPrograms().Select(r => (string)r[0]).ToList();
         int total = AllNistPrograms().Count();

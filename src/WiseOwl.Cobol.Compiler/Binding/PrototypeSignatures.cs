@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// and their passing modes, §2023:14.8.2) and the RETURNING item (§2023:14.8.3, whose §2023:14.8.3.1 makes its very presence a
 /// conformance fact — "if and only if"). So this compares exactly those, position by position, through
 /// <see cref="OoConformance.SignatureDifference"/> — the ONE pair-mode relation over two descriptions
-/// (<c>ActivationRelations.SignatureDifference</c>) that the override, IMPLEMENTS, interface and property-accessor
+/// (<c>ActivationSignature.SignatureDifference</c>) that the override, IMPLEMENTS, interface and property-accessor
 /// checks ask too, so a description rule cannot mean one thing here and another there (kb/Work PB3101) — and, for an
 /// alphanumeric group, through its subordinate entries as well (<c>SameDescription</c>).</para>
 /// <para><b>A restricted pointer formal is described by the prototype its TO phrase NAMES (kb/Work PB4491).</b> §2023:8.13 makes
@@ -274,7 +274,7 @@ internal static class PrototypeSignatures
     }
 
     /// <summary>⛔ <see cref="SameDescription"/> AS A KEY, read from what the relation reads — the item's activation
-    /// description (<c>ActivationDescriptions.Of</c>) by the arm <c>ActivationRelations.SignatureDifference</c> takes for it,
+    /// description (<c>ActivationDescriptions.Of</c>) by the arm <c>ActivationSignature.SignatureDifference</c> takes for it,
     /// and for a group that is not a bit or national group its elementary layout
     /// (<see cref="StrongTypeModel.ElementaryLayoutKey"/>):
     /// <list type="bullet">

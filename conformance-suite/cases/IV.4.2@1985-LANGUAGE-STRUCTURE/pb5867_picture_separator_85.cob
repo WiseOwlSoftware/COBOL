@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.1-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5867 - §1985:IV.4.2.1 SR2: "the punctuation
       *> characters comma and semicolon, immediately followed by a
@@ -35,11 +34,19 @@
        01  G PIC 9,999; USAGE DISPLAY.
        01  I PIC,
                9(2) VALUE 55.
+       01  B-E PIC ZZ9.
+       01  D-E PIC Z9.
+       01  F-E PIC Z9.
+       01  I-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE 5 TO E.
            MOVE 1234 TO G.
-           DISPLAY "A=" A " B=" B " C=" C " D=" D.
-           DISPLAY "E=" E " F=" F " G=" G.
-           DISPLAY "I=" I.
+           MOVE B TO B-E
+           MOVE D TO D-E
+           DISPLAY "A=" A " B=" B-E " C=" C " D=" D-E.
+           MOVE F TO F-E
+           DISPLAY "E=" E " F=" F-E " G=" G.
+           MOVE I TO I-E
+           DISPLAY "I=" I-E.
            STOP RUN.

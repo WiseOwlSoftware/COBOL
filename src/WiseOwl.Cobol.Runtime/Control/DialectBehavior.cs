@@ -703,6 +703,16 @@ public enum DialectBehavior
     /// refused (kb/Work PB5613, PB6039). The consumer is <c>SpecialNamesBinder.NormalizeNumericLiteral</c>, the one funnel of the
     /// expression and VALUE paths, through <c>NumericLiteral.CheckFloatingPointForm</c>.</summary>
     FloatingLiteralWideLimits = 76,
+    /// <summary>§2023:14.6.13.1.3 GR2 — "If the executed statement is a MERGE or SORT statement, then the rules for those statements apply" —
+    /// precedes the declarative-then-terminate of item 5) and the run-unit termination of item 7), so a fatal exception condition a
+    /// SORT or MERGE raises itself (EC-SORT-MERGE-FILE-OPEN, -SEQUENCE, -RELEASE of the implicit USING release, an EC-LOCALE-* of a
+    /// locale-collated key) or the fatal I-O status of an implicit OPEN, READ, WRITE or CLOSE is the verb's to dispose of: the
+    /// declarative runs, the statement is terminated and the run unit continues. §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no such
+    /// item: "If execution of the declarative completes normally the execution of the run unit is terminated abnormally", and with
+    /// no applicable declarative the general fatal procedure applies as for every other statement (kb/Work PB5612; VCR row 7.133).
+    /// Both editions are QUOTED. The consumers are <c>EcEmitter.VerbDisposes</c> (the SORT/MERGE guard) and
+    /// <c>SortEmitter.EmitTransferUse</c> (the implicit transfers).</summary>
+    SortMergeStatementDisposesItsFatalConditions = 77,
     /// <summary>§2014:15.64.2 AR1 — the exponent of a NUMVAL-F argument: "n is one, two, three, or four digits representing the
     /// exponent" (§2023:15.69.3 AR1 the same), and §2014:15.88.3 RV1 NOTE 6 gives TEST-NUMVAL-F a magnitude leg under the standard
     /// modes: "the magnitude of the numeric value in the argument exceeds the capacity of the standard intermediate data item used
@@ -710,9 +720,9 @@ public enum DialectBehavior
     /// "n is one, two, or three digits representing the exponent", and §2002:15.77.3 RV1 NOTE 2 puts the character in error "for the
     /// exponent of an argument that is greater than 3 digits" at "the position of the 4th digit of the exponent", with no magnitude
     /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION (kb/Work PB5719;
-    /// VCR row 7.133). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
+    /// VCR row 7.134). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
     /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
-    NumvalFExponentRules = 77,
+    NumvalFExponentRules = 78,
 }
 
 /// <summary>
@@ -1082,8 +1092,13 @@ public static class DialectBehaviors
             "7.132", "§2014:8.3.1.2.2.2", "§2002:8.3.1.2.2.2",
             "a floating-point literal may have a 36-digit significand and a four-digit exponent only from COBOL-2014; "
             + "COBOL-2002 allows 31 and three"),
+        new(DialectBehavior.SortMergeStatementDisposesItsFatalConditions, "sort-merge-disposes-its-fatal-conditions", 2023,
+            "7.133", "14.6.13.1.3 GR2", "§2014:14.6.12.1.2 item 2",
+            "a fatal exception condition raised by a SORT or MERGE statement itself, or by one of its implicit transfers, is "
+            + "disposed of by the verb's rules (the statement terminates, the run unit continues) only from COBOL-2023; "
+            + "COBOL-2002 and 2014 run the declarative and then terminate the run unit abnormally"),
         new(DialectBehavior.NumvalFExponentRules, "numval-f-exponent-rules", 2014,
-            "7.133", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
+            "7.134", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
             "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
             + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
             + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Listing;
+using WiseOwl.Cobol.Listing.Text;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -237,6 +238,10 @@ public sealed class ListingCallGraphTests : IDisposable
         Assert.Equal([(mp, 23, "CANCEL"), (mp, 32, "CALL"), (ExternalId(xref, "INNER"), 33, "CALL")],
             xref.Calls.Select(e => (e.To, e.Line ?? 0, e.Verb)));
         Assert.DoesNotContain(xref.Symbols, s => s.Name == "MP" && s.Kind == ListingSymbolKind.ExternalProgram);
+        // kb/Work PB6148: a method is no symbol of the cross-reference, so the source unit a CALL or CANCEL of a method stands in is
+        // the method's own name (DESIGN-listing.md section 6.7.1: the FROM column is "the source unit the line stands in"), never '-'.
+        Assert.Equal([(null, "FM"), (null, "M1"), (null, "M1")], xref.Calls.Select(e => (e.From, e.FromUnit)));
+        Assert.Equal(["FM", "M1", "M1"], xref.Calls.Select(e => CrossReferenceText.EndText(e.From, xref, e.FromUnit)));
     }
 
     [Fact]

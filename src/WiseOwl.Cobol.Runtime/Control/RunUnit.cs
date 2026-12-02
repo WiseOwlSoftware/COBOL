@@ -241,7 +241,7 @@ public sealed class RunUnit
             // specified rollbacks in that only files and not any of the data items" are restored — the file-only
             // ROLLBACK of an abnormal ending, before the implicit CLOSE, whose own first step commits a NORMAL ending's
             // transactions (§2023:9.1.18.5; DESIGN-runtime-library.md 2.2.1.10, kb/Work PB3337).
-            if (EndedAbnormally) Files.EndTransactions(abnormal: true);
+            if (EndedAbnormally) Files.Transactions.EndTransactions(abnormal: true);
             Files.CloseAll();
         }
         finally

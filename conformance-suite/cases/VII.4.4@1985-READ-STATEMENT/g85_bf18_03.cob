@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.4.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.4.4 GR13 - a record read that is shorter than the
       *> minimum size of the record description entries leaves the

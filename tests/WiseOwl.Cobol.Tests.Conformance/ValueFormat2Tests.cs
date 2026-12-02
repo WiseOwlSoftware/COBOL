@@ -344,7 +344,7 @@ public sealed class ValueFormat2Tests
     /// <c>PIC 9(4) COMP VALUE "0012"</c> was COBOL1657 while
     /// <c>PIC 9(4) COMP OCCURS 2 VALUE "0012" FROM (1) TO (2)</c> compiled CLEAN at strict 2023 and seeded zeros.
     /// <para>This compares the two lanes' VERDICTS rather than asserting one code, which is the point: a rule added
-    /// to the funnel (<c>DataBinder.ScreenValueLiteral</c>) reaches both formats by construction, and a future rule
+    /// to the funnel (<c>ValueLiteralScreen.ScreenValueLiteral</c>) reaches both formats by construction, and a future rule
     /// wired into only one of them reds HERE without anyone having to remember to extend a list. Both the strict
     /// and the --permissive axis are compared — the permissive REWRITE (a class-mismatched literal stored as the
     /// number) has to reach the emitter's per-occurrence override exactly as it reaches item.RawValue.</para></summary>

@@ -5,8 +5,8 @@ W 00 LC 1
 W 00 LC 1
 EOP 4
 W 00 LC 1
-00 05 [ALPHA               ]
-00 05 [BRAVO               ]
-00 07 [CHARLIE             ]
-00 05 [DELTA               ]
+00  5 [ALPHA               ]
+00  5 [BRAVO               ]
+00  7 [CHARLIE             ]
+00  5 [DELTA               ]
 N 4

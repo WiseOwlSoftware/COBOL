@@ -571,7 +571,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// produced it is the SORT/MERGE — the as-if statement is not a statement of the program (§2023:14.9.33.4 GR2a.1)
     /// — so the default fatal disposition is TERMINATE. §2023:14.6.13.1.3 GR2) ("If the executed statement is a MERGE or
     /// SORT statement, then the rules for those statements apply") puts these rules ahead of the run-unit
-    /// termination §2023:14.6.13.1.3 5)/7) would impose under checking, so the hook passes <c>__verbRule</c>. A
+    /// termination §2023:14.6.13.1.3 GR5/7) would impose under checking, so the hook passes <c>__verbRule</c>. A
     /// nonfatal status continues (§2023:14.6.13.1.4: "execution continues as if the exception did not occur unless there
     /// are one or more specific rules").</para>
     /// <para><b>The specific rules</b>, each overriding the default for its own cell:</para>
@@ -646,7 +646,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // A successful statement's hook has no disposition to turn on its completion: nothing is disposed of.
         string? used = !successArm && RuleFor(tx.Merge, io).NeedsCompletion ? $"__sru{ctx.Names.NextSort()}" : null;
         var hook = seqIo.EmitUseHook(file, "SORT/MERGE", atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
-            verbDisposes: true, useCompletedVar: used, successArm: successArm);
+            sortMergeTransfer: true, verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompletedVar: used, successArm: successArm);
         tx.Terminable |= hook.Terminable;
         return new TransferHook(used, hook.Uncovered);
     }
@@ -1001,7 +1001,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // storage moves — and a dynamic-capacity level's current capacity (§2023:8.5.1.9), which the binder checked it can
         // address.
         string LevelCount(DataItem level, Position element, List<Position> inner) =>
-            level.Occurs is { } fixedCount ? fixedCount.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            level.Occurs is { } fixedCount ? fixedCount.ToString()
             : $"(int)({PlaceRenderer.OccurrenceCount(places.CurrentOccurrenceCount(level, [.. shared.OuterIndexExprs, element, .. inner])
                 ?? throw new InvalidOperationException(
                     $"SORT table '{ts.Table.CobolName}': no current capacity for '{level.CobolName}' — the binder checked it (kb/Work PB1951)"))})";

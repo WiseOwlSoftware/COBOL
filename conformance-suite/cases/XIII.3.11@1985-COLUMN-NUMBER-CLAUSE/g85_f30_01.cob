@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.11.4-2, 1985-GR-XIII.3.11.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.11.4 GR2 - integer-1 is the column of the leftmost
       *> character of the printable item; §1985:XIII.3.11.4 GR4 - column 1

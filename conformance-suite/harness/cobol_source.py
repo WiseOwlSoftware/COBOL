@@ -245,18 +245,26 @@ def tokenize(lines: Iterable[SourceLine], source: str | None = None) -> list[Tok
         i = 0
         while i < len(text):
             ch = text[i]
-            if ch.isspace() or ch in ",;":
+            last = tokens[-1].upper if tokens else ""
+            in_picture = last in ("PIC", "PICTURE") or (
+                last == "IS" and len(tokens) > 1 and tokens[-2].upper in ("PIC", "PICTURE"))
+            # A comma or semicolon is a separator only when a space follows it (§1985:IV.4.2.1 SR2), so after
+            # PIC the `,` of `PIC ,999` is the first symbol of the character-string and `PIC , 9(2)` has a separator.
+            if ch.isspace() or (ch in ",;" and not (in_picture and i + 1 < len(text) and not text[i + 1].isspace())):
                 i += 1
                 continue
-            last = tokens[-1].upper if tokens else ""
-            if last in ("PIC", "PICTURE") or (last == "IS" and len(tokens) > 1 and tokens[-2].upper in ("PIC", "PICTURE")):
+            if in_picture:
                 if not (text[i:i + 2].upper() == "IS" and (i + 2 == len(text) or text[i + 2].isspace())):
                     end = i
                     while end < len(text) and not text[end].isspace():
                         end += 1
                     pic = text[i:end]
                     trailing_period = pic.endswith(".")
-                    pic = pic.rstrip(".,;")
+                    if trailing_period:
+                        pic = pic[:-1]
+                    pic = pic.rstrip(";")
+                    if not trailing_period:
+                        pic = pic.rstrip(",")  # `PIC 99, VALUE 1`: a comma and a space is a separator; `PIC 999,.` ends in a symbol
                     tokens.append(Token(PICTURE, pic, number))
                     if trailing_period:
                         tokens.append(Token(PERIOD, ".", number))
@@ -281,7 +289,7 @@ def tokenize(lines: Iterable[SourceLine], source: str | None = None) -> list[Tok
                 tokens.append(Token(NUMBER if word.isdigit() else WORD, word, number))
                 i = m.end()
                 continue
-            if ch == "." and (i + 1 == len(text) or text[i + 1].isspace()):
+            if ch == "." and (i + 1 == len(text) or text[i + 1].isspace() or text.startswith("==", i + 1)):  # a period closing pseudo-text
                 tokens.append(Token(PERIOD, ".", number))
                 i += 1
                 continue
@@ -385,35 +393,40 @@ def _statement_end(tokens: list[Token], start: int) -> int:
     return len(tokens)
 
 
+def _replacing_operand(tokens: list[Token], i: int) -> tuple[list[Token], int] | None:
+    """The operand of a REPLACING phrase or REPLACE statement that begins at `tokens[i]` and the index past it: the
+    tokens between a pair of `==` delimiters (pseudo-text), or one word or literal, or an identifier (a data-name with
+    its qualifiers, subscripts and reference modification) or a function-identifier (§1985:XII.2.2 format, ISO 7.2.3.2:
+    "identifier-1", "word-1", "literal-1"); None when a pseudo-text is not closed."""
+    tok = tokens[i]
+    if tok.kind == PUNCT and tok.text == "=" and i + 1 < len(tokens) and tokens[i + 1].text == "=":
+        close = next((k for k in range(i + 2, len(tokens) - 1) if tokens[k].text == "=" and tokens[k + 1].text == "="), None)
+        return None if close is None else (tokens[i + 2:close], close + 2)
+    j = i + 1
+    if tok.kind == WORD:
+        if tok.upper == "FUNCTION" and j < len(tokens):
+            j += 1
+        while j + 1 < len(tokens) and tokens[j].kind == WORD and tokens[j].upper in ("OF", "IN") and tokens[j + 1].kind == WORD:
+            j += 2
+        j, _ = _skip_parens(tokens, j)
+    return tokens[i:j], j
+
+
 def _split_on_by(tokens: list[Token]) -> list[Pair] | None:
-    """The `operand BY operand` pairs of a REPLACING phrase or a REPLACE statement's operands, each operand the tokens
-    between a pair of `==` delimiters (pseudo-text) or one word, literal or identifier (§1985:XII.2.2 format, ISO
+    """The `operand BY operand` pairs of a REPLACING phrase or a REPLACE statement's operands (§1985:XII.2.2 format, ISO
     7.2.3.2); None when the tokens are not of that shape, and the lint then classifies the text unreplaced, never
-    guessed."""
-    items: list[tuple[str, list[Token]]] = []
+    guessed. The word BY is an operand where an operand stands: `REPLACING BY BY "B"` replaces the word BY."""
+    pairs: list[Pair] = []
     i = 0
     while i < len(tokens):
-        tok = tokens[i]
-        if tok.kind == PUNCT and tok.text == "=" and i + 1 < len(tokens) and tokens[i + 1].text == "=":
-            close = next((k for k in range(i + 2, len(tokens) - 1) if tokens[k].text == "=" and tokens[k + 1].text == "="), None)
-            if close is None:
-                return None
-            items.append(("text", tokens[i + 2:close]))
-            i = close + 2
-        elif tok.kind == WORD and tok.upper == "BY":
-            items.append(("by", []))
-            i += 1
-        else:
-            items.append(("text", [tok]))
-            i += 1
-    if len(items) % 3 != 0:
-        return None
-    pairs: list[Pair] = []
-    for n in range(0, len(items), 3):
-        a, by, b = items[n:n + 3]
-        if a[0] != "text" or by[0] != "by" or b[0] != "text":
+        old = _replacing_operand(tokens, i)
+        if old is None or old[1] >= len(tokens) or not (tokens[old[1]].kind == WORD and tokens[old[1]].upper == "BY"):
             return None
-        pairs.append((a[1], b[1]))
+        new = _replacing_operand(tokens, old[1] + 1) if old[1] + 1 < len(tokens) else None
+        if new is None:
+            return None
+        pairs.append((old[0], new[0]))
+        i = new[1]
     return pairs
 
 
@@ -692,9 +705,15 @@ class _Entry:
     group_usage: str | None = None
     constant: str | None = None  # the class of a constant entry's literal
     renames: bool = False
+    rename_from: str | None = None  # the data-name-2 of a RENAMES clause, and data-name-3 (THRU) when written
+    rename_thru: str | None = None
     screen: bool = False
     sign: str | None = None  # "separate" or "embedded": the SIGN clause of this entry, if any
     synchronized: bool = False
+    blank_when_zero: bool = False
+    sum_counter: bool = False  # a SUM clause makes the entry a sum counter
+    sign_position: str | None = None  # "LEADING" or "TRAILING": the SIGN clause of this entry, if any
+    is_global: bool = False
     redefines: str | None = None
     record_area: str | None = None  # the file-name of the FD or SD a level-1 record is subordinate to
     indexes: list[str] = field(default_factory=list)
@@ -715,8 +734,11 @@ def _entries(tokens: list[Token]) -> list[_Entry]:
             section, record_area = words[0], None
         elif words[:1] in (["FD"], ["SD"]) and len(words) > 1:
             record_area = words[1]
-        elif words[:1] in (["RD"], ["CD"]):
+        elif words[:1] == ["RD"]:
             record_area = None  # a report's level-1 groups do not redefine one another (ISO 13.18.33.4 GR 3)
+        elif words[:1] == ["CD"]:
+            record_area = None
+            entries.extend(_communication_items(sentence))
         elif sentence and sentence[0].kind == NUMBER and sentence[0].text.isdigit():
             e = _entry(sentence, section == "SCREEN")
             if e.level == 1:
@@ -743,12 +765,16 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             e.picture = tok.text
         elif w == "RENAMES":
             e.renames = True
+            e.rename_from = words[i + 1] if i + 1 < len(words) else None
+            thru = [j for j in range(i + 2, len(words)) if words[j] in ("THRU", "THROUGH")]
+            e.rename_thru = words[thru[0] + 1] if thru and thru[0] + 1 < len(words) else None
         elif w == "REDEFINES" and i + 1 < len(words):
             e.redefines = words[i + 1]
         elif w in ("SYNC", "SYNCHRONIZED"):
             e.synchronized = True
         elif w in ("LEADING", "TRAILING") and e.sign is None:
             e.sign = "embedded"
+            e.sign_position = w
         elif w == "SEPARATE":
             e.sign = "separate"
         elif w == "CONSTANT":
@@ -766,8 +792,58 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             while j < len(rest) and rest[j].kind == WORD and not _is_clause_word(words[j]):
                 e.indexes.append(words[j])
                 j += 1
+    e.blank_when_zero = "BLANK" in words
+    e.sum_counter = "SUM" in words
+    e.is_global = "GLOBAL" in words
     e.usage = _usage_class([w for w in words if w not in ("USAGE", "IS")])
     return e
+
+
+#: The data items a communication description entry's clauses define, each with the PICTURE the standard gives its
+#: implicit description (§1985:XIV.2.2.4 GR 2, 16 and 24 (an input, output and input-output CD), carried forward by the 2002 communication module): the
+#: clause's words, then the PICTURE.
+_CD_CLAUSES: dict[tuple[str, ...], str] = {
+    ("SYMBOLIC", "QUEUE"): "X(12)", ("SYMBOLIC", "SUB-QUEUE-1"): "X(12)", ("SYMBOLIC", "SUB-QUEUE-2"): "X(12)",
+    ("SYMBOLIC", "SUB-QUEUE-3"): "X(12)", ("SYMBOLIC", "SOURCE"): "X(12)", ("SYMBOLIC", "TERMINAL"): "X(12)",
+    ("SYMBOLIC", "DESTINATION"): "X(12)", ("MESSAGE", "DATE"): "9(6)", ("MESSAGE", "TIME"): "9(8)",
+    ("MESSAGE", "COUNT"): "9(6)", ("TEXT", "LENGTH"): "9(4)", ("END", "KEY"): "X", ("STATUS", "KEY"): "XX",
+    ("DESTINATION", "COUNT"): "9(4)", ("ERROR", "KEY"): "X",
+}
+#: The implicit descriptions' order, which the second option (a series of data-names) follows, by the CD's kind.
+_CD_ORDER = {
+    "INPUT": [("SYMBOLIC", "QUEUE"), ("SYMBOLIC", "SUB-QUEUE-1"), ("SYMBOLIC", "SUB-QUEUE-2"),
+              ("SYMBOLIC", "SUB-QUEUE-3"), ("MESSAGE", "DATE"), ("MESSAGE", "TIME"), ("SYMBOLIC", "SOURCE"),
+              ("TEXT", "LENGTH"), ("END", "KEY"), ("STATUS", "KEY"), ("MESSAGE", "COUNT")],
+    "OUTPUT": [("DESTINATION", "COUNT"), ("TEXT", "LENGTH"), ("STATUS", "KEY"), ("ERROR", "KEY"),
+               ("SYMBOLIC", "DESTINATION")],
+    "I-O": [("MESSAGE", "DATE"), ("MESSAGE", "TIME"), ("SYMBOLIC", "TERMINAL"), ("TEXT", "LENGTH"), ("END", "KEY"),
+            ("STATUS", "KEY")],
+}
+
+
+def _communication_items(sentence: list[Token]) -> list[_Entry]:
+    """The data items one CD entry's sentence defines (§1985:XIV.2.2.4 GR 2, 16, 24): a clause `STATUS KEY IS name`
+    names an elementary item whose PICTURE the standard fixes, and the second option's series of data-names takes the
+    implicit descriptions in order. A name neither gives stays undefined, and so unclassifiable."""
+    words = [t.upper for t in sentence]
+    kind = next((k for k in _CD_ORDER if k in words[2:]), None)
+    items: list[_Entry] = []
+    i = 2
+    while i < len(words):
+        key = next((c for c in _CD_CLAUSES if tuple(words[i:i + len(c)]) == c), None)
+        if key is None:
+            i += 1
+            continue
+        j = i + len(key)
+        if j < len(words) and words[j] == "IS":
+            j += 1
+        if j < len(words):
+            items.append(_Entry(77, words[j], picture=_CD_CLAUSES[key]))
+        i = j + 1
+    if not items and kind is not None:
+        tail = [w for w in words[words.index(kind, 2) + 1:] if w not in ("INITIAL", "TERMINAL")]
+        items = [_Entry(77, name, picture=_CD_CLAUSES[key]) for key, name in zip(_CD_ORDER[kind], tail)]
+    return items
 
 
 _CLAUSE_WORDS = frozenset({
@@ -810,11 +886,15 @@ class _Tree:
             stack.append(i)
         self.usage: list[str | None] = [None] * n
         self.sign: list[str | None] = [None] * n
+        self.sign_position: list[str | None] = [None] * n
+        self.is_global = [False] * n
         self.synchronized = [False] * n
         for i, e in enumerate(entries):  # a parent precedes its items
             p = self.parent[i]
             self.usage[i] = e.group_usage or e.usage or (self.usage[p] if p is not None else None)
             self.sign[i] = e.sign or (self.sign[p] if p is not None else None)
+            self.sign_position[i] = e.sign_position or (self.sign_position[p] if p is not None else None)
+            self.is_global[i] = e.is_global or (p is not None and self.is_global[p])  # a GLOBAL group makes its items global
             self.synchronized[i] = e.synchronized or (p is not None and self.synchronized[p])
         self.storage = [self._own_storage(i) for i in range(n)]
         for i in range(n - 1, -1, -1):  # an item follows its group
@@ -843,8 +923,8 @@ class _Tree:
             return NATIONAL_CLASS
         if usage not in (None, _USAGE_DISPLAY):
             return usage
-        if pic == NUMERIC_DISPLAY_CLASS and "S" in e.picture.upper() and self.sign[i] != "separate":
-            return NUMERIC_SIGNED_CLASS
+        if pic == NUMERIC_DISPLAY_CLASS and ("S" in e.picture.upper() and self.sign[i] != "separate" or e.sum_counter):
+            return NUMERIC_SIGNED_CLASS  # "a compiler-generated numeric data item with an operational sign" (§1985:XIII.3.19.4 GR1)
         return pic
 
     def _own_storage(self, i: int) -> set[str]:
@@ -924,6 +1004,34 @@ class _Tree:
             for k in self.kids[i]:
                 self.shared[i] |= self.shared[k]
 
+    def _renamed(self, before: int, name: str | None) -> int | None:
+        """The entry `name` names in the record above entry `before`: the last earlier one of that name."""
+        for j in range(before - 1, -1, -1):
+            if self.entries[j].name == name and 1 <= self.entries[j].level <= 49:
+                return j
+        return None
+
+    def _renamed_classes(self, i: int) -> set[str]:
+        """What a DISPLAY of the 66-level entry `i` shows: without THRU "all of the data attributes of data-name-2
+        become the data attributes for data-name-1", with it a group holding the elementary items from data-name-2
+        through data-name-3 (§1985:VI.5.11.4 GR 1-2), so what that storage holds."""
+        e = self.entries[i]
+        first = self._renamed(i, e.rename_from)
+        if first is None:
+            return {UNKNOWN_CLASS}
+        if e.rename_thru is None:
+            return self.display_classes(first) or {UNKNOWN_CLASS}
+        last = self._renamed(i, e.rename_thru)
+        if last is None:
+            return {UNKNOWN_CLASS}
+        end = last
+        while end + 1 < len(self.entries) and (self.entries[end + 1].level == 88 or
+                                               self.entries[end + 1].level > self.entries[last].level
+                                               and self.entries[end + 1].level <= 49):
+            end += 1
+        held = set().union(*(self._own_storage(k) for k in range(first, end + 1)))
+        return {_HOLDING + d for d in held} or {ALPHANUMERIC_CLASS}
+
     def display_classes(self, i: int) -> set[str] | None:
         """What a DISPLAY of entry `i` shows: its class, or for a group (ISO 13.18.29.4 GR 3: alphanumeric unless a
         GROUP-USAGE clause applies) what its storage holds; with what the storage it shares holds. None for a
@@ -931,6 +1039,8 @@ class _Tree:
         e = self.entries[i]
         if e.level == 88:
             return None
+        if e.level == 66:
+            return self._renamed_classes(i)
         if self.is_group(i):
             if e.group_usage is not None:
                 found = {e.group_usage}
@@ -965,6 +1075,77 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
     return classes
 
 
+@dataclass(frozen=True)
+class EditableItem:
+    """A numeric display item a numeric-edited item can show character for character: the PICTURE of that edited item
+    (with BLANK WHEN ZERO as a clause when the item has it) and whether the item is GLOBAL."""
+
+    picture: str
+    is_global: bool
+
+
+_NUMERIC_PICTURE = re.compile(r"^(S)?(9+)(?:V(9*))?$")
+
+
+def edited_picture(picture: str, sign: str | None, position: str | None) -> str | None:
+    """The numeric-edited PICTURE that shows an item of PICTURE `picture` as its own characters do: an unsigned item
+    through zero suppression (`Z` positions and a final `9`, its decimal point shown as the insertion `.`; one digit
+    and no decimal point through `X`, an
+    alphanumeric item an integer moves to, §1985:VI.6.19.4 GR3e), and an item with a SIGN SEPARATE clause through the
+    fixed insertion sign `+` ahead of its digits (LEADING) or after them (TRAILING), the sign and the digits as the item
+    holds them (a separate sign is "+" or "-", §1985:VI.5.12.4 GR6c). None for any other shape (scaling `P`, an
+    embedded sign)."""
+    expanded = re.sub(r"9\((\d+)\)", lambda m: "9" * int(m.group(1)), picture.upper())
+    m = _NUMERIC_PICTURE.match(expanded)
+    if m is None or (m.group(1) is not None) != (sign == "separate"):
+        return None
+    whole, fraction = m.group(2), m.group(3) or ""
+    decimal = "." + fraction if fraction else ""
+    if m.group(1):
+        if position == "LEADING":
+            return "+" + whole + decimal
+        return whole + decimal + "+" if position == "TRAILING" else None
+    if len(whole) == 1 and not fraction:
+        return "X"
+    return "Z" * (len(whole) - 1 if len(whole) > 1 else 1) + "9" + decimal
+
+
+def editable_items(tokens: list[Token]) -> dict[str, EditableItem | None]:
+    """`{data-name -> its edited form}` of the elementary items of the data division `tokens` (one source unit, COPY
+    already expanded) that a numeric-edited item can show character for character (`edited_picture`): items of usage
+    display with a PICTURE of `9` positions, an optional `V` (shown by an inserted `.`) and, with a SIGN SEPARATE clause, an `S`; the items of a
+    communication description entry (§1985:XIV.2.2.4) and a 66-level entry renaming one such item alone
+    (§1985:VI.5.11.4 GR2). A name declared twice in two forms maps to None, so a reference to it is never guessed."""
+    tree = _Tree(_entries(tokens), ())
+    found: dict[str, EditableItem | None] = {}
+
+    def note(name: str | None, item: EditableItem) -> None:
+        if name is not None:
+            found[name] = item if found.get(name, item) == item else None
+
+    for i, e in enumerate(tree.entries):
+        if e.level in (66, 88) or tree.is_group(i) or e.picture is None or tree.elementary_class(i) != NUMERIC_DISPLAY_CLASS:
+            continue
+        pic = edited_picture(e.picture, tree.sign[i], tree.sign_position[i])
+        if pic is None or (e.blank_when_zero and pic == "X"):
+            continue
+        note(e.name, EditableItem(pic + (" BLANK WHEN ZERO" if e.blank_when_zero else ""), tree.is_global[i]))
+    for i, e in enumerate(tree.entries):
+        if e.level == 66 and e.rename_thru is None:
+            target = tree._renamed(i, e.rename_from)
+            if target is not None and found.get(tree.entries[target].name):
+                note(e.name, found[tree.entries[target].name])
+    return found
+
+
+def global_names(tokens: list[Token]) -> set[str]:
+    """The data-names of the data division `tokens` (one source unit, COPY already expanded) that are global, in any form:
+    an entry with a GLOBAL clause and every item a GLOBAL group holds; each "may be referenced in the program in which it
+    is declared or in any programs which are directly or indirectly contained within that program" (§1985:X.1.3.8.2)."""
+    tree = _Tree(_entries(tokens), ())
+    return {e.name for i, e in enumerate(tree.entries) if e.name is not None and tree.is_global[i]}
+
+
 # ── DISPLAY operands ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 #: Words that end a DISPLAY statement's operand list: its own phrases (ISO 14.9.11.2) and the statements and scope
@@ -981,6 +1162,22 @@ _DISPLAY_STOP = frozenset({
 #: Figurative constants DISPLAY shows as their alphanumeric representation (ISO 14.9.11.4 GR 3).
 _FIGURATIVES = frozenset({"SPACE", "SPACES", "QUOTE", "QUOTES", "HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE",
                           "LOW-VALUES", "ZERO", "ZEROS", "ZEROES"})
+
+
+#: The special registers a program names without declaring, and the class the standard gives each: DEBUG-ITEM's
+#: subordinates (§1985:XV.3.2.4 GR10: DEBUG-LINE X(6), DEBUG-NAME X(30), DEBUG-SUB-1..3 S9999 SIGN IS LEADING SEPARATE,
+#: DEBUG-CONTENTS X(n), moved to as an alphanumeric item) and the counters, unsigned integers whose usage the
+#: implementor defines (§1985:VII.1.3.7 LINAGE-COUNTER; §1985:XIII.1.2.2 PAGE-COUNTER, and LINE-COUNTER beside it). A
+#: program's own declaration of the name decides first.
+#: "The content of DEBUG-LINE is the implementor-defined means of identifying a particular source statement"
+#: (§1985:XV.3.2.4 GR12), so what a DISPLAY of it shows is the implementor's whatever its PICTURE.
+DEBUG_LINE_CLASS = "DEBUG-LINE (its content is the implementor's, §1985:XV.3.2.4 GR12)"
+SPECIAL_REGISTERS: dict[str, set[str]] = {
+    "DEBUG-LINE": {DEBUG_LINE_CLASS},
+    **{name: {ALPHANUMERIC_CLASS} for name in ("DEBUG-NAME", "DEBUG-CONTENTS")},
+    **{f"DEBUG-SUB-{n}": {NUMERIC_DISPLAY_CLASS} for n in (1, 2, 3)},
+    **{name: {NUMERIC_DISPLAY_CLASS} for name in ("LINAGE-COUNTER", "LINE-COUNTER", "PAGE-COUNTER")},
+}
 
 
 @dataclass(frozen=True)
@@ -1041,12 +1238,173 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
             every.setdefault(name, set()).update(found)
     issues: list[DisplayIssue] = []
     for unit, classes in zip(units, own):
-        issues.extend(_unit_display_issues(unit.procedure, lambda name, c=classes: c.get(name) or every.get(name)))
+        symbolic = symbolic_characters(unit.environment)
+        portable = PORTABLE_CLASSES | ({COLLATED_CLASS} if standard_collating(unit.environment) else set())
+        issues.extend(_unit_display_issues(
+            unit.procedure, lambda name, c=classes, y=symbolic: c.get(name) or every.get(name) or (
+                {SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name)), portable))
     return issues
 
 
-def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] | None]) -> list[DisplayIssue]:
-    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes."""
+#: A symbolic-character: a figurative constant for "the character whose ordinal position in the native character set is
+#: specified by integer-1" (§1985:VI.4.5.4 GR8), so the character DISPLAY shows is the implementor's.
+SYMBOLIC_CLASS = "symbolic-character (the native character set is the implementor's, §1985:VI.4.5.4 GR8)"
+
+
+def symbolic_characters(environment: list[Token]) -> set[str]:
+    """The symbolic-characters a unit's SPECIAL-NAMES paragraph defines: in each `SYMBOLIC CHARACTERS` clause the names
+    before IS or ARE (§1985:VI.4.5.2 format), each group followed by its integers and an optional IN phrase."""
+    names: set[str] = set()
+    n = len(environment)
+    for start in range(n - 1):
+        if not (environment[start].upper == "SYMBOLIC" and environment[start + 1].upper == "CHARACTERS"):
+            continue
+        i = start + 2
+        while i < n and environment[i].kind != PERIOD:
+            group: list[str] = []
+            while i < n and environment[i].kind == WORD and environment[i].upper not in ("IS", "ARE"):
+                group.append(environment[i].upper)
+                i += 1
+            if not (i < n and environment[i].upper in ("IS", "ARE")) or _SPECIAL_NAMES_CLAUSES & set(group):
+                break
+            names.update(group)
+            i += 1
+            while i < n and environment[i].kind == NUMBER:
+                i += 1
+            if i + 1 < n and environment[i].upper == "IN":
+                i += 2
+    return names
+
+
+#: The words that begin another SPECIAL-NAMES clause, so a name group holding one is no symbolic-character group.
+_SPECIAL_NAMES_CLAUSES = frozenset({"CLASS", "ALPHABET", "CURRENCY", "DECIMAL-POINT", "SYMBOLIC", "ON", "OFF"})
+
+
+#: The functions whose returned value is alphanumeric whatever their arguments (§2023:15.21 CURRENT-DATE function,
+#: 15.99 WHEN-COMPILED function: "The type of this function is alphanumeric").
+_ALPHANUMERIC_FUNCTIONS = frozenset({"CURRENT-DATE", "WHEN-COMPILED"})
+#: An alphanumeric result the program collating sequence chooses: the CHAR function's, "the character in the alphanumeric
+#: program collating sequence having the ordinal position specified by argument-1" (§2023:15.15.4 RV1), and that of MAX
+#: and MIN of alphanumeric arguments, where "The comparisons used to determine the greatest value are made according to
+#: the rules for simple conditions" (§2023:15.59.4 RV1), and of a function of one of them. "If the current program
+#: collating sequence was not specified by an ALPHABET clause, the implementor determines the value" (§1989:A.2.9.4 RV2),
+#: so the character DISPLAY shows is the implementor's, as a symbolic-character's is (SYMBOLIC_CLASS), unless the unit's
+#: sequence is STANDARD-1 (`standard_collating`).
+COLLATED_CLASS = ("a character the program collating sequence chooses (the implementor's unless it is STANDARD-1, "
+                  "§1989:A.2.9.4 RV2)")
+#: The functions whose type follows their arguments': alphanumeric for alphabetic and alphanumeric arguments, national
+#: for national ones (§2023:15.97 UPPER-CASE function, 15.78 REVERSE function: "The type of this function depends on
+#: the type of argument-1"; LOWER-CASE as they are).
+_ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE"})
+#: The functions that choose one argument by comparing them (COLLATED_CLASS for alphanumeric arguments, numeric for
+#: numeric ones).
+_COMPARING_FUNCTIONS = frozenset({"MAX", "MIN"})
+#: The alphanumeric argument classes; a result made of a COLLATED_CLASS one is COLLATED_CLASS.
+_ALPHANUMERIC_RESULTS = frozenset({ALPHANUMERIC_CLASS, COLLATED_CLASS})
+
+
+def standard_collating(environment: list[Token]) -> bool:
+    """Is a unit's alphanumeric program collating sequence STANDARD-1, "as specified in ISO/IEC 646 International
+    Reference Version" (§2023:12.3.7.4 GR7c)? Its OBJECT-COMPUTER paragraph's PROGRAM COLLATING SEQUENCE clause names an
+    alphabet-name (the first, or the one FOR ALPHANUMERIC) that its SPECIAL-NAMES paragraph's ALPHABET clause defines as
+    STANDARD-1 (§1985:VI.4.4.2, VI.4.5.2 formats)."""
+    words = [t.upper for t in environment]
+    named = None
+    for k in range(len(words) - 2):
+        if words[k:k + 3] == ["PROGRAM", "COLLATING", "SEQUENCE"]:
+            i = k + 3
+            while i < len(words):
+                if words[i] == "FOR" and i + 1 < len(words):
+                    alphanumeric = words[i + 1] == "ALPHANUMERIC"
+                    i += 3 if i + 2 < len(words) and words[i + 2] == "IS" else 2
+                    if alphanumeric and i < len(words):
+                        named = words[i]
+                    i += 1
+                    continue
+                if words[i] == "IS":
+                    i += 1
+                if named is None and i < len(words) and environment[i].kind == WORD:
+                    named = words[i]
+                break
+    if named is None:
+        return False
+    for k in range(len(words) - 2):
+        if words[k] == "ALPHABET" and words[k + 1] == named:
+            rest = [w for w in words[k + 2:k + 6] if w not in ("FOR", "ALPHANUMERIC", "IS")]
+            return bool(rest) and rest[0] == "STANDARD-1"
+    return False
+
+
+def _argument_classes(args: list[Token], lookup: Callable[[str], set[str] | None]) -> set[str]:
+    """The classes of the arguments of one function: a literal's, an identifier's (a reference-modified one is
+    alphanumeric), a nested function's result, an arithmetic expression's numeric."""
+    classes: set[str] = set()
+    i = 0
+    while i < len(args):
+        t = args[i]
+        if t.kind == ALPHANUMERIC:
+            classes.add(ALPHANUMERIC_CLASS)
+        elif t.kind == NUMBER:
+            classes.add(NUMERIC_DISPLAY_CLASS)
+        elif t.kind in (NATIONAL, BOOLEAN):
+            classes.add(t.kind)
+        elif t.kind == WORD and t.upper == "FUNCTION":
+            result, i = _function_result(args, i, lookup)
+            classes.add(result)
+            continue
+        elif t.kind == WORD:
+            k = i + 1
+            while k + 1 < len(args) and args[k].upper in ("OF", "IN") and args[k + 1].kind == WORD:
+                k += 2
+            k, refmod = _skip_parens(args, k)
+            found = lookup(t.upper) or {UNKNOWN_CLASS}
+            classes |= {ALPHANUMERIC_CLASS} if refmod else found
+            i = k
+            continue
+        else:
+            classes.add(NUMERIC_DISPLAY_CLASS)  # an operator or parenthesis: an arithmetic expression
+        i += 1
+    return classes
+
+
+def _function_result(tokens: list[Token], j: int, lookup: Callable[[str], set[str] | None]) -> tuple[str, int]:
+    """The class a function-identifier at `tokens[j]` (the word FUNCTION) returns, and the index past it and its
+    reference modification: the function's own type from the standard, UNKNOWN_CLASS for a function not listed, and for
+    a function typed by its arguments alphanumeric only when every argument is alphanumeric."""
+    name = tokens[j + 1].upper if j + 1 < len(tokens) else ""
+    if j + 2 < len(tokens) and tokens[j + 2].kind == PUNCT and tokens[j + 2].text == "(":
+        end, refmod = _skip_parens(tokens, j + 2)
+        close = j + 2
+        depth = 0
+        while close < end:  # the closing parenthesis of the argument list
+            depth += 1 if tokens[close].text == "(" and tokens[close].kind == PUNCT else 0
+            depth -= 1 if tokens[close].text == ")" and tokens[close].kind == PUNCT else 0
+            close += 1
+            if depth == 0:
+                break
+        args = tokens[j + 3:close - 1]
+    else:
+        end, refmod, args = j + 2, False, []
+    if name == "CHAR":
+        result = COLLATED_CLASS
+    elif name in _ALPHANUMERIC_FUNCTIONS:
+        result = ALPHANUMERIC_CLASS
+    elif name in _ARGUMENT_TYPED_FUNCTIONS:
+        classes = _argument_classes(args, lookup)
+        result = (UNKNOWN_CLASS if not classes or not classes <= _ALPHANUMERIC_RESULTS else
+                  COLLATED_CLASS if COLLATED_CLASS in classes else ALPHANUMERIC_CLASS)
+    elif name in _COMPARING_FUNCTIONS:
+        classes = _argument_classes(args, lookup)
+        result = COLLATED_CLASS if classes and classes <= _ALPHANUMERIC_RESULTS else UNKNOWN_CLASS
+    else:
+        result = UNKNOWN_CLASS
+    return (ALPHANUMERIC_CLASS if refmod and result == ALPHANUMERIC_CLASS else result), end
+
+
+def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] | None],
+                         portable: frozenset[str] | set[str] = PORTABLE_CLASSES) -> list[DisplayIssue]:
+    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes and
+    `portable` the classes of function results it may DISPLAY."""
     issues: list[DisplayIssue] = []
     i = 0
     while i < len(tokens):
@@ -1091,9 +1449,12 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] |
                 j += 1
                 continue
             if w == "FUNCTION":
-                name = tokens[j + 1].text if j + 1 < len(tokens) else ""
-                issues.append(DisplayIssue(t.line, t.source, f"FUNCTION {name}", "a function result"))
-                j, _ = _skip_parens(tokens, j + 2)
+                result, k = _function_result(tokens, j, lookup)
+                if result not in portable:
+                    name = tokens[j + 1].text if j + 1 < len(tokens) else ""
+                    issues.append(DisplayIssue(t.line, t.source, f"FUNCTION {name}", "a function result" + (
+                        "" if result == UNKNOWN_CLASS else f": {result}")))
+                j = k
                 continue
             # An identifier: a data-name with its qualifiers, subscripts and reference modification.
             k = j + 1

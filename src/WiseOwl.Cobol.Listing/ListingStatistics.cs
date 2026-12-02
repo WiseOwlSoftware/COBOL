@@ -37,9 +37,9 @@ public sealed record ListingStatistics(ListingLineCounts Lines, IReadOnlyList<Li
 /// <param name="Kinds">The lines of each kind, every kind once, in the order of <see cref="ListingLineKind"/>.</param>
 /// <param name="Omitted">The lines a false conditional-compilation branch omitted (<see cref="ListingLine.Omitted"/>).</param>
 /// <param name="Copied">The lines of library text a COPY statement copied (<see cref="ListingLine.Inclusion"/> set).</param>
-/// <param name="Unlisted">The lines a LISTING directive or COPY SUPPRESS suppressed (<see cref="ListingLine.Listed"/> false).
-/// A further comment-entry line of a replaced DATE-COMPILED paragraph, which the
-/// source section does not print either, is not counted here.</param>
+/// <param name="Unlisted">The lines the source section does not print (<see cref="ListingLine.Printing"/> not
+/// <see cref="ListingLinePrinting.Printed"/>): those a LISTING directive or COPY SUPPRESS suppressed, and each further
+/// comment-entry line of a replaced DATE-COMPILED paragraph.</param>
 public sealed record ListingLineCounts(int Lines, IReadOnlyList<ListingKindCount> Kinds, int Omitted, int Copied, int Unlisted);
 
 /// <summary>The lines of one kind.</summary>

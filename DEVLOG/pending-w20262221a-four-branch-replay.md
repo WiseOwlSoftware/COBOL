@@ -4,8 +4,9 @@ Wave 20262221 group A finished four predecessors that were SPLIT or held by a re
 PB6069), w20262179a (PB6219), w20262196a (PB2410) and w20262213a (PB6285, PB6287). Each branch's own commits were cherry-picked onto
 ecfe312f6d; their entries beside this one describe the mechanisms. This entry is the replay.
 
-**Conflicts.** Main had added DialectBehavior members 62-76 and VCR rows 7.118-7.132 since the NUMVAL branch was cut, so its
-`NumvalFExponentRules` became member 77 and VCR row 7.133 (the note, the 2002 inventory row and `compiler-facts.json` follow).
+**Conflicts.** Main had added DialectBehavior members 62-77 and VCR rows 7.118-7.133 since the NUMVAL branch was cut (77 and 7.133,
+PB5612's SORT/MERGE disposition, arrived at the finisher's merge of f6c9b6da28), so its `NumvalFExponentRules` became member 78
+and VCR row 7.134 (the note, the 2002 inventory row and `compiler-facts.json` follow).
 `IntrinsicRenderer` had moved to the `IntrinsicBody` enum and COBOL names; the branch's `ExponentDigitsFlag`, `CapacityExponentFlag` and
 INTEGER-PART's arithmetic argument were re-applied on main's form. The PB6219 sites in `SymbolTable.ClassNames.cs` were re-applied where
 main moved them (`ObjectClassNames`, `OoNameResolution`), and the PB2410 grammar move carried main's three comment renames into the new

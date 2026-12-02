@@ -1,0 +1,509 @@
+#!/usr/bin/env python3
+"""rewrite.py — STAGE 2's SECOND CLEARING TOOL: route each DISPLAY of an unsigned numeric item through a numeric-edited
+item, so the portability lint passes it (DESIGN-conformance-suite.md §3.3, §8 Stage 2; kb/Work PB6562, PB6046).
+
+    python conformance-suite/harness/rewrite.py --work DIR [--apply] [--jobs N] [--from FILE] <test.cob> [<test.cob> ...]
+        run at the repository root with the built compiler (`dotnet build WiseOwl.Cobol.sln`); DIR is a scratch directory
+        OUTSIDE every git tree (the programs run there through scripts/orchestrator/run_probe.py, P16/P17)
+
+WHY. The lint refuses `DISPLAY N` of a numeric item: the standard leaves the form of a numeric item's display to the
+implementor (§3.3; ISO 14.9.11.4 GR 1), so a test that displays one witnesses nothing portable. A numeric-edited item's
+display form is fixed by its PICTURE, so the rewrite is `MOVE N TO N-E` and `DISPLAY N-E` with `N-E PIC Z..Z9`. The
+picture's zero suppression is the ONLY change the output may undergo: leading zeros of a digit run become spaces and
+nothing else differs. Each rewritten program is RUN at 85 and its output compared with the test's own `.out` under
+exactly that rule (`zero_suppressed`); a test that differs is left alone (verdict DIFF), and only a proven one is
+written (`--apply`), with its `.out` replaced by the new output; the `portable: unverified` mark stays for clear.py,
+which removes it and lets the lint judge the rewritten text.
+
+THE CASES IT REACHES. The items are read by the lint's own data description reader (`cobol_source.editable_items`), so the
+rewrite and the lint agree on what a numeric item is. A numeric DISPLAY item that a numeric-edited item shows as the item
+shows itself: an unsigned integer (zero suppression; a single position cannot be edited and stay a digit, so a one-digit
+item goes through a one-character alphanumeric item, the move of an integer item to an alphanumeric one being legal,
+§1985:VI.6.19.4 GR3e, with the digit as the output), a decimal item (the point shown as `.`), an item with a SIGN SEPARATE
+clause (`+9999`, `99.9+`: the sign and digits as the item holds them, §1985:VI.5.12.4 GR6c), BLANK WHEN ZERO kept on the
+edited item; the items of a communication description entry (§1985:XIV.2.2.4), a 66-level entry renaming one item, the
+special registers DEBUG-SUB-n and LINAGE-COUNTER (the digits of the LINAGE integer); and GLOBAL items in a contained
+program. Each PROGRAM-ID paragraph to the next is a unit with its own edited items. An operand may be qualified
+(`A OF G`, each reference its own edited item, the qualifiers kept in the MOVE) and SUBSCRIPTED (`CNT (1)`, any subscripts
+on the one line), a DISPLAY may span lines (it ends at a period, or where the next line begins a statement), a line the
+rewrite makes pass column 72 is broken between words, and a unit with no WORKING-STORAGE SECTION is given one.
+It NEVER GUESSES: a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
+lines, a reference modification, a subscript that spans lines, a name declared in two forms, a name too long for its edited
+item, an edited name the program already uses and a line that cannot be broken are SKIPped with the reason (a DISPLAY with
+UPON is left as it is); a signed item whose sign is not separate and any other item it does not recognise is left for the
+lint to refuse. Each verdict is one line: `OK`, `SKIP <reason>`, `DIFF` or `FAIL`.
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
+from standard_streams import ensure_utf8  # noqa: E402
+
+HARNESS = Path(__file__).resolve().parent
+REPO = HARNESS.parents[1]
+sys.path.insert(0, str(HARNESS))
+import cobol_source as cobol  # noqa: E402  (this directory's: the data descriptions the lint itself reads)
+NAME = r"[A-Z0-9][A-Z0-9-]*"
+ITEM = re.compile(
+    r"^(.{6} +)(\d\d)(\s+)(" + NAME + r")\s+PIC(?:TURE)?\s+(?:IS\s+)?(9+|9\(\d+\))\s*(?:USAGE\s+(?:IS\s+)?DISPLAY\s*)?"
+    r"(?:OCCURS\s+\d+(?:\s+TIMES)?\s*)?(?:VALUE\s+(?:IS\s+)?(?:ZEROS?|ZEROES|\d+|\"[^\"]*\"))?\s*\.\s*$", re.I)
+VERBS = frozenset("""MOVE DISPLAY ADD SUBTRACT MULTIPLY DIVIDE COMPUTE IF ELSE END-IF PERFORM END-PERFORM INSPECT STOP GO EXIT CALL
+OPEN CLOSE READ WRITE REWRITE STRING UNSTRING SET EVALUATE WHEN END-EVALUATE INITIALIZE ACCEPT CONTINUE NEXT SEARCH END-SEARCH
+NOT AT ON INVALID END-READ END-WRITE END-CALL END-ADD END-STRING END-UNSTRING SORT RELEASE RETURN DELETE START MERGE ALTER
+CANCEL GOBACK END-COMPUTE END-MULTIPLY END-DIVIDE END-SUBTRACT""".split())
+LITERAL = re.compile(r"(\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*')")
+WORD = re.compile(r"[A-Z][A-Z0-9-]*", re.I)
+
+
+class Skip(Exception):
+    """A program the rewrite does not reach; the message is the reason."""
+
+
+def _body(line: str) -> str:
+    return line[7:72] if len(line) > 7 else ""
+
+
+def _code(line: str) -> bool:
+    return len(line) > 7 and line[6] not in "*/"
+
+
+def _data(lines: list[str]) -> list[cobol.Token]:
+    """The data division tokens of the source units in `lines`, as the lint reads them."""
+    tokens = cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed"))
+    return [t for u in cobol.source_units(tokens) for t in u.data]
+
+
+def global_names(lines: list[str]) -> set[str]:
+    """The global data-names one source unit's `lines` declare, in any form (`cobol_source.global_names`)."""
+    return cobol.global_names(_data(lines))
+
+
+def numeric_items(lines: list[str]) -> dict[str, cobol.EditableItem | None]:
+    """name -> its edited form, of every numeric DISPLAY item of one source unit's `lines` that a numeric-edited item can
+    show as the item shows itself, as the lint's own data description reader (`cobol_source.editable_items`) finds it:
+    any layout, the items of a communication description entry, a 66-level entry renaming one item. None marks a name
+    declared twice in two forms."""
+    items = cobol.editable_items(_data(lines))
+    if re.search(r"DECIMAL-POINT\s+IS\s+COMMA", "\n".join(_body(x) for x in lines if _code(x)), re.I):
+        items = {k: v for k, v in items.items() if v is None or "." not in v.picture}  # there `.` is not the point
+    return items
+
+
+LINAGE = re.compile(r"\bFD\s+(" + NAME + r")\b(?:[^.\"']|\"[^\"]*\"|'[^']*')*?\bLINAGE\s+(?:IS\s+)?(\d+|" + NAME + r")\b",
+                    re.I | re.S)
+
+
+#: The special registers a program names without declaring that a numeric-edited item shows as they show themselves:
+#: DEBUG-SUB-1, -2 and -3 are "S9999 SIGN IS LEADING SEPARATE CHARACTER" (§1985:XV.3.2.4 GR10).
+SPECIAL_REGISTERS = {f"DEBUG-SUB-{n}": cobol.EditableItem("+9999", False) for n in (1, 2, 3)}
+
+
+class Numerics:
+    """The numeric names of one source unit and the edited item each reference needs: its declared numeric display items,
+    the global items of the programs that contain it (`outer`) it does not declare itself, and the special register
+    LINAGE-COUNTER, "an unsigned integer whose size is equal to the size of integer-1 or the data item referenced by
+    data-name-1 in the LINAGE clause" (§1985:VII.1.3.7) of the file it is qualified by, or of the one file with a
+    LINAGE clause when it is not qualified."""
+
+    def __init__(self, lines: list[str], outer: dict[str, cobol.EditableItem | None]) -> None:
+        declared = set(cobol.data_classes(_data(lines)))
+        # a name the unit declares itself, in any form, hides a containing program's global one: "If the name is
+        # declared in program B, the object in program B is the referenced object" (§1985:X.1.3.8.2)
+        self.items = {**SPECIAL_REGISTERS, **{n: v for n, v in outer.items() if n not in declared},
+                      **numeric_items(lines)}
+        body = "\n".join(_body(x) for x in lines if _code(x))
+        self.linage: dict[str, cobol.EditableItem | None] = {}
+        for file_name, size in LINAGE.findall(body):
+            digits = len(size) if size.isdigit() else self._integer_digits(size.upper())
+            self.linage[file_name.upper()] = (
+                cobol.EditableItem(cobol.edited_picture("9" * digits, None, None) or "", False) if digits else None)
+
+    def _integer_digits(self, name: str) -> int | None:
+        """The digits of the unsigned integer item `name`, from its edited picture; None for any other."""
+        item = self.items.get(name)
+        if item is None or not re.fullmatch(r"Z*9|X", item.picture):
+            return None
+        return len(item.picture)
+
+    def __contains__(self, name: str) -> bool:
+        return name in self.items or (name == "LINAGE-COUNTER" and bool(self.linage))
+
+    def item(self, name: str, qualifiers: list[str], at: int) -> cobol.EditableItem:
+        """The edited form of the reference `name` qualified by `qualifiers`; Skip when it is not one number."""
+        if name in self.items:
+            found = self.items[name]
+        elif qualifiers:
+            found = self.linage.get(qualifiers[0].upper())
+        else:
+            sizes = set(self.linage.values())   # unqualified: the nearest container's, the same form when all agree
+            found = next(iter(sizes)) if len(sizes) == 1 else None
+        if found is None:
+            raise Skip(f"{name} at line {at} is not one number of known size")
+        return found
+
+
+def _statement_end(lines: list[str], i: int) -> int:
+    """The index of the last line of the DISPLAY that begins at line i."""
+    j = i
+    while not _body(lines[j]).rstrip().endswith("."):
+        nxt = next((k for k in range(j + 1, len(lines)) if _code(lines[k])), None)
+        if nxt is None:
+            break
+        first = re.match(r"\s*([A-Z0-9-]+)", _body(lines[nxt]), re.I)
+        if lines[nxt][6] in "-D":
+            raise Skip(f"continuation or debugging line {nxt + 1} inside the DISPLAY at {i + 1}")
+        if lines[nxt][7] != " " or (first and first.group(1).upper() in VERBS):
+            break   # a paragraph or section header (area A) or a statement begins
+        j = nxt
+    return j
+
+
+QUALIFIERS = re.compile(r"(?:\s+(?:OF|IN)\s+" + NAME + r")+", re.I)
+
+
+def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tuple[str, str]]]:
+    """`text` (one line of a DISPLAY, past its verb) with each numeric operand replaced by its edited item, and the
+    moves (source reference, edited item) that needs. A qualified name keeps its qualifiers in the move."""
+    parts = LITERAL.split(text)
+    moves: list[tuple[str, str]] = []
+    depth = 0   # parentheses open before the word: a subscript or reference modification stays as written
+    for k in range(0, len(parts), 2):
+        s, out, pos = parts[k], [], 0
+        for m in WORD.finditer(s):
+            nm = m.group(0).upper()
+            if m.start() < pos or nm not in nums:
+                continue
+            if depth + s[:m.start()].count("(") - s[:m.start()].count(")") > 0:
+                continue
+            before = s[:m.start()].split()
+            if before and before[-1].upper() in ("OF", "IN"):
+                continue
+            after = s[m.end():]
+            qualifiers: list[str] = []
+            ref, end = nm, m.end()
+            q = QUALIFIERS.match(after)
+            if q:
+                qualifiers = q.group(0).split()[1::2]
+                ref = " ".join([nm] + q.group(0).split())
+                after = after[q.end():]
+                end += q.end()
+            if not q and re.match(r"\s*(OF|IN)\b", after, re.I):
+                raise Skip(f"qualification of {nm} with a separator or across lines at line {at}")
+            sub = re.match(r"\s*\(", after)
+            if sub:
+                close = after.find(")")
+                if close < 0:
+                    raise Skip(f"subscript of {nm} spans lines at line {at}")
+                inner = after[sub.end():close]
+                if ":" in inner:
+                    raise Skip(f"reference modification of {nm} at line {at}")
+                ref += " (" + " ".join(inner.split()) + ")"
+                end += close + 1
+            name = edited(nm, ref, nums.item(nm, qualifiers, at))
+            moves.append((ref, name))
+            out.append(s[pos:m.start()] + name)
+            pos = end
+        parts[k] = "".join(out) + s[pos:]
+        depth += s.count("(") - s.count(")")
+    return "".join(parts), moves
+
+
+def fit(line: str) -> list[str]:
+    """`line` (a fixed-form line: sequence area, indicator area, program text) as lines that end by column 72: a line
+    that passes it is broken at a space outside a literal, the rest on a line with a blank sequence area, the line's own
+    indicator when it is a debugging line's `D` (blank otherwise) and its program text indented four further than the
+    line's (a text is separated freely between words, §1985:IV.7.2.2). Skip when it cannot be."""
+    out = []
+    while len(line) > 72:
+        spans = [(m.start(), m.end()) for m in LITERAL.finditer(line)]
+        cuts = [i for i in range(72, 11, -1) if line[i] == " " and line[i - 1] != " "
+                and not any(a < i < b for a, b in spans)]
+        if not cuts or not line[cuts[0]:].strip():
+            raise Skip("a line that cannot be broken before column 72")
+        cut = cuts[0]
+        text = line[7:]
+        indent = len(text) - len(text.lstrip())   # the program text's, columns 8 on: never the sequence area's
+        out.append(line[:cut].rstrip())
+        line = " " * 6 + ("D" if line[6] in "dD" else " ") + " " * (indent + 4) + line[cut:].strip()
+    return out + [line]
+
+
+def split_displays(lines: list[str]) -> tuple[list[str], list[int]]:
+    """The lines of the PROCEDURE DIVISION with every DISPLAY that follows another statement on its line (`COMPUTE K = 1.
+    DISPLAY K.`) moved to a line of its own at the same indent, so the MOVE the rewrite needs can precede it and follow
+    the statements before it, and for each line the index of the line of `lines` it comes from (so a Skip names the
+    test's own line). A text is separated freely between statements (§1985:IV.7.2.2); only a DISPLAY outside a
+    literal and outside a continuation or debugging line is moved."""
+    out: list[str] = []
+    origin: list[int] = []
+    in_procedure = False
+    for number, line in enumerate(lines):
+        origin.extend([number - 1] * (len(out) - len(origin)))
+        if re.match(r"^.{6} +PROCEDURE\s+DIVISION", line, re.I):
+            in_procedure = True
+        if not (in_procedure and _code(line) and line[6] not in "-D"):
+            out.append(line)
+            continue
+        body = _body(line)
+        indent = len(body) - len(body.lstrip())
+        cut = []
+        parts = LITERAL.split(body)
+        for k in range(0, len(parts), 2):
+            for m in re.finditer(r"(?<![A-Z0-9-])DISPLAY(?![A-Z0-9-])", parts[k], re.I):
+                at = sum(len(x) for x in parts[:k]) + m.start()
+                if body[:at].strip():
+                    cut.append(at)
+        if not cut:
+            out.append(line)
+            continue
+        bounds = [0] + cut + [len(body)]
+        out.append(line[:7] + body[:cut[0]].rstrip() + line[72:])
+        for a, b in zip(cut, bounds[2:]):
+            out.append(" " * 7 + " " * indent + body[a:b].rstrip())
+    origin.extend([len(lines) - 1] * (len(out) - len(origin)))
+    return out, origin
+
+
+UNIT = re.compile(r"^.{6} +PROGRAM-ID\b", re.I)
+SECTION_AFTER_WS = r"^.{6} +((LOCAL-STORAGE|LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION)"
+
+
+def rewrite(text: str) -> str:
+    """The rewritten program; raises Skip with the reason when the rewrite does not reach it. Each source unit (a
+    PROGRAM-ID paragraph to the next, a contained program a unit of its own) is rewritten by its own data descriptions
+    and gets its own edited items."""
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = text.split(nl)
+    starts = [k for k, x in enumerate(lines) if _code(x) and UNIT.match(x)]
+    if not starts:
+        raise Skip("no PROGRAM-ID paragraph")
+    out = lines[:starts[0]]
+    reached = False
+    spans = list(zip(starts, starts[1:] + [len(lines)]))
+    ends = [_program_end(lines, a) for a in starts]
+    own = [numeric_items(lines[a:b]) for a, b in spans]
+    globals_ = [global_names(lines[a:b]) for a, b in spans]
+    for k, (a, b) in enumerate(spans):
+        # The global names a unit sees are those of the programs that contain it, the units still open at its
+        # PROGRAM-ID (their END PROGRAM after it), the nearest container's deciding; a sibling's are not: "A global
+        # name may be referenced in the program in which it is declared or in any programs which are directly or
+        # indirectly contained within that program" (§1985:X.1.3.8.2). A global name of another form is None, so a
+        # reference to it is never rewritten as a number.
+        outer: dict[str, cobol.EditableItem | None] = {}
+        for j in range(k):
+            if ends[j] > a:
+                outer.update({n: own[j].get(n) for n in globals_[j]})
+        unit = _rewrite_unit(lines[a:b], a, text, outer)
+        reached = reached or unit is not None
+        out += unit if unit is not None else lines[a:b]
+    if not reached:
+        raise Skip("no numeric operand found")
+    return nl.join(out)
+
+
+def _program_end(lines: list[str], start: int) -> int:
+    """The index of the END PROGRAM header naming the program whose PROGRAM-ID paragraph is at `start`, or len(lines)
+    when there is none (the last program of the text)."""
+    head = " ".join(_body(x) for x in lines[start:start + 3] if _code(x))
+    m = re.search(r"PROGRAM-ID\s*\.?\s*(" + NAME + ")", head, re.I)
+    if m:
+        end = re.compile(r"^\s*END\s+PROGRAM\s+" + re.escape(m.group(1)) + r"\s*\.", re.I)
+        for k in range(start + 1, len(lines)):
+            if _code(lines[k]) and end.match(_body(lines[k])):
+                return k
+    return len(lines)
+
+
+def _rewrite_unit(unit: list[str], first: int, text: str,
+                  outer: dict[str, cobol.EditableItem | None]) -> list[str] | None:
+    """The lines of one source unit, its first the line at index `first` of the text, with each numeric DISPLAY operand
+    routed through an edited item; None when the unit DISPLAYs no numeric item."""
+    nums = Numerics(unit, outer)
+    lines, origin = split_displays(unit)
+    names: dict[str, str] = {}      # a reference's normalized text -> its edited item
+    used: dict[str, str] = {}       # edited item -> its PICTURE
+    counts: dict[str, int] = {}
+
+    def edited(base: str, ref: str, item: cobol.EditableItem) -> str:
+        if ref not in names:
+            if ref == base:
+                name = base + "-E"
+            else:
+                counts[base] = counts.get(base, 0) + 1
+                name = f"{base}-E{counts[base]}"
+            if len(name) > 30:
+                raise Skip(f"name too long: {name}")
+            if re.search(r"(?<![A-Z0-9-])" + re.escape(name) + r"(?![A-Z0-9-])", text, re.I):
+                raise Skip(f"edited name {name} already used")
+            names[ref] = name
+            used[name] = item.picture
+        return names[ref]
+
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if _code(line) and line[6] not in "-D" and re.match(r"\s*DISPLAY\b", _body(line), re.I):
+            j = _statement_end(lines, i)
+            block = lines[i:j + 1]
+            if any("UPON" in _body(x).upper() for x in block if _code(x)):
+                out.extend(block)
+                i = j + 1
+                continue
+            moves: list[tuple[str, str]] = []
+            new_block = []
+            for n, x in enumerate(block):
+                if not _code(x):
+                    new_block.append(x)
+                    continue
+                b = _body(x)
+                if n == 0:
+                    head = re.match(r"(\s*DISPLAY)(.*)", b, re.I | re.S)
+                    nb, mv = _operands(head.group(2), nums, first + origin[i] + 1, edited)
+                    nb = head.group(1) + nb
+                else:
+                    nb, mv = _operands(b, nums, first + origin[i + n] + 1, edited)
+                moves += mv
+                new_block.extend(fit(x[:7] + nb) if mv else [x])
+            ind = re.match(r"\s*", _body(line)).group(0)
+            done = set()
+            for ref, name in moves:
+                if name not in done:
+                    done.add(name)
+                    out.extend(fit(" " * 7 + ind + f"MOVE {ref} TO {name}"))
+            out.extend(new_block)
+            i = j + 1
+            continue
+        out.append(line)
+        i += 1
+    if not used:
+        return None
+    items = [f"       01  {nm} PIC {picture}." for nm, picture in used.items()]
+    ws = next((k for k, x in enumerate(out) if _code(x) and re.match(r"^.{6} +WORKING-STORAGE\s+SECTION", x, re.I)),
+              None)
+    if ws is not None:
+        idx = next(k for k, x in enumerate(out) if k > ws and _code(x) and re.match(SECTION_AFTER_WS, x, re.I))
+        out[idx:idx] = items
+        return out
+    # no WORKING-STORAGE SECTION: it follows the FILE SECTION and precedes the sections that come after it
+    idx = next((k for k, x in enumerate(out) if _code(x) and re.match(SECTION_AFTER_WS, x, re.I)), None)
+    if idx is None:
+        raise Skip("no PROCEDURE DIVISION")
+    has_data = any(_code(x) and re.match(r"^.{6} +DATA\s+DIVISION", x, re.I) for x in out[:idx])
+    out[idx:idx] = ([] if has_data else ["       DATA DIVISION."]) + ["       WORKING-STORAGE SECTION."] + items
+    return out
+
+
+def normalize(s: str) -> str:
+    """The suite runner's output rule: LF line ends, trailing spaces of each line and trailing newlines dropped."""
+    return "\n".join(x.rstrip() for x in s.replace("\r\n", "\n").split("\n")).rstrip("\n")
+
+
+def zero_suppressed(old: str, new: str) -> bool:
+    """`new` is `old` with leading zeros of digit runs turned to spaces (a zero-suppression picture's one effect) and
+    nothing else changed. A line whose width differs (a blank run inserted before a digit) is accepted only when every
+    difference is such a run."""
+    ol, nl_ = old.split("\n"), new.split("\n")
+    if len(ol) != len(nl_):
+        return False
+    for o, n in zip(ol, nl_):
+        if len(o) != len(n):
+            ops = difflib.SequenceMatcher(None, o, n, autojunk=False).get_opcodes()
+            if all(op == "equal"
+                   or (op == "insert" and n[j1:j2].strip() == "" and n[j2:].lstrip()[:1].isdigit())
+                   or (op == "replace" and set(o[i1:i2]) == {"0"} and set(n[j1:j2]) == {" "}
+                       and j2 < len(n) and n[j2].isdigit())
+                   for op, i1, i2, j1, j2 in ops):
+                continue
+            return False
+        for i, (a, b) in enumerate(zip(o, n)):
+            if a != b and not (a == "0" and b == " " and i + 1 < len(o) and o[i + 1].isdigit()
+                               and (i == 0 or not o[i - 1].isdigit() or n[i - 1] == " ")):
+                return False
+    return True
+
+
+def verdict(path: Path, work: Path, run) -> tuple[str, str | None, str | None]:
+    """(the verdict line, the rewritten text, the new output) for one test. `run(program path, std, files beside it)` returns the
+    program's standard output, or None when it could not be run."""
+    text = path.read_bytes().decode("utf-8")
+    try:
+        new = rewrite(text)
+    except Skip as e:
+        return f"SKIP {path.name}: {e}", None, None
+    declared = re.findall(r"^(?:      )?\*> (stdin|servers|build): ", text, re.M)
+    if declared:  # the probe runner feeds no input and collects no file: a run here would prove nothing
+        return f"SKIP {path.name}: declares {declared[0]}, which the probe run does not supply", None, None
+    beside = []
+    for listed in re.findall(r"^(?:      )?\*> files: \[([^\]]*)\]", text, re.M):
+        beside += [path.parent / n.strip() for n in listed.split(",") if n.strip()]
+    tmp = work / "rw" / path.name
+    tmp.parent.mkdir(parents=True, exist_ok=True)
+    tmp.write_bytes(new.encode("utf-8"))
+    got = run(tmp, "85", beside)
+    if got is None:
+        return f"FAIL {path.name}: the rewritten program has no standard output", None, None
+    newout = normalize(got)
+    oldout = normalize(path.with_suffix(".out").read_bytes().decode("utf-8"))
+    if not zero_suppressed(oldout, newout):
+        return f"DIFF {path.name}: the new output is not the old one under zero suppression", None, None
+    return f"OK   {path.name}", new, newout
+
+
+def probe_runner(work: Path):
+    def run(program: Path, std: str, beside: list[Path]) -> str | None:
+        runs = work / "runs"
+        subprocess.run([sys.executable, str(REPO / "scripts/orchestrator/run_probe.py"), "--root", str(runs), "--std", std,
+                        "--tree", str(REPO)] + [a for b in beside for a in ("--with", str(b))] + [str(program)],
+                       capture_output=True, text=True)
+        found = sorted(runs.glob(program.stem + "-[0-9][0-9][0-9]"))
+        so = found[-1] / "stdout.txt" if found else None
+        return so.read_bytes().decode("utf-8", "replace") if so and so.is_file() else None
+    return run
+
+
+def apply(path: Path, new: str, newout: str) -> None:
+    path.write_bytes(new.encode("utf-8"))
+    out = path.with_suffix(".out")
+    had_newline = out.read_bytes().endswith(b"\n")
+    out.write_bytes((newout + ("\n" if had_newline else "")).encode("utf-8"))
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("tests", nargs="*", type=Path)
+    ap.add_argument("--work", required=True, type=Path, help="a scratch directory outside every git tree")
+    ap.add_argument("--apply", action="store_true", help="write each proven rewrite (the test and its .out)")
+    ap.add_argument("--from", dest="listing", type=Path, help="a file naming tests, one path a line")
+    ap.add_argument("--jobs", type=int, default=4)
+    args = ap.parse_args(argv)
+    tests = list(args.tests)
+    if args.listing:
+        tests += [Path(x) for x in args.listing.read_text(encoding="utf-8").split()]
+    run = probe_runner(args.work)
+
+    def one(p: Path):
+        return p, verdict(p, args.work, run)
+
+    with ThreadPoolExecutor(args.jobs) as pool:
+        results = list(pool.map(one, tests))
+    counts: dict[str, int] = {}
+    for p, (line, new, newout) in results:
+        print(line)
+        counts[line.split()[0]] = counts.get(line.split()[0], 0) + 1
+        if args.apply and new is not None:
+            apply(p, new, newout)
+    print("=== " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + " ===")
+    return 0
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(main())

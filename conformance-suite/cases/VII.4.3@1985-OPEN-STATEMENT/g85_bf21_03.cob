@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.3.4-15]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.3.4 GR15 - OPEN EXTEND positions a sequential file
       *> immediately after its last logical record, the last record
@@ -30,6 +29,7 @@
        01  WS-FS                PIC XX.
        01  WS-CNT               PIC 9 VALUE 0.
        01  WS-EOF               PIC X VALUE "N".
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SEQ-F.
@@ -56,8 +56,10 @@
            READ SEQ-F
                AT END
                    MOVE "Y" TO WS-EOF
-                   DISPLAY "END AFTER " WS-CNT
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "END AFTER " WS-CNT-E
                NOT AT END
                    ADD 1 TO WS-CNT
-                   DISPLAY "REC " WS-CNT " [" F-REC "]"
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "REC " WS-CNT-E " [" F-REC "]"
            END-READ.

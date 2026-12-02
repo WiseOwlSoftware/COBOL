@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.2 AR2 - alphabetic arguments: an alphabetic item or
       *> an
@@ -27,22 +26,28 @@
        01 AL3 PIC A(11) VALUE "HELLO WORLD".
        01 W-N4 PIC 9(4).
        01 W-X12 PIC X(12).
+       01  W-N4-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE W-N4 = FUNCTION LENGTH (AL1).
-           DISPLAY "LENITEM=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "LENITEM=" W-N4-E.
            COMPUTE W-N4 = FUNCTION LENGTH ("ABCDEFG").
-           DISPLAY "LENLIT=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "LENLIT=" W-N4-E.
            MOVE FUNCTION LOWER-CASE (AL3) TO W-X12.
            DISPLAY "LOWER=[" W-X12 "]".
            COMPUTE W-N4 = FUNCTION LENGTH (FUNCTION LOWER-CASE (AL3)).
-           DISPLAY "LOWERLEN=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "LOWERLEN=" W-N4-E.
            MOVE FUNCTION LOWER-CASE ("ABC DEF") TO W-X12.
            DISPLAY "LOWERLIT=[" W-X12 "]".
            MOVE FUNCTION MAX (AL1 AL2) TO W-X12.
            DISPLAY "MAX=[" W-X12 "]".
            COMPUTE W-N4 = FUNCTION LENGTH (FUNCTION MAX (AL1 AL2)).
-           DISPLAY "MAXLEN=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "MAXLEN=" W-N4-E.
            COMPUTE W-N4 = FUNCTION ORD-MAX (AL1 AL2).
-           DISPLAY "ORDMAX=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "ORDMAX=" W-N4-E.
            STOP RUN.

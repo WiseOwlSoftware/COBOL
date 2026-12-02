@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.4.2.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5572. §1985:XI.4.4.4 GR7: the range of an input procedure "includes all
       *>   statements in declarative procedures that are executed as a result of" the

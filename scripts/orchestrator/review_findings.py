@@ -612,6 +612,14 @@ def capped(v: dict) -> bool:
     return set(v.get("blocking") or ()) == set(BLOCKING_AT_CAP)
 
 
+def finisher_due(v: dict | None) -> bool:
+    """Does the reading `v` (`last_verdict`) hand its branch to a review finisher: FINDINGS with blocking findings, in a
+    round a finisher can still answer (not `capped`: the round after the last finisher belongs to the next wave's
+    finisher, `capped`'s rule)? THE one statement of it, read by the review lane (which starts that finisher the moment the
+    verdict is judged, kb/Work PB6578) and by the planner (which therefore plans none for the branch)."""
+    return bool(v) and v["verdict"] == "FINDINGS" and bool(v["unanswered"]) and not v["torn"] and not v["capped"]
+
+
 #: The two names a branch review's findings file takes: the rolling wave's `<scratch>/review-w<wave>-<letter>.jsonl`
 #: (wf_rolling_wave.js findingsFile) and the enqueue unit's `<coord>/scratch/review-<branch>.jsonl` (units/enqueue.md).
 FINDINGS_NAME = "review-*.jsonl"
@@ -1266,7 +1274,7 @@ def main(argv: list[str] | None = None) -> int:
             print(stamp(a.report, a.findings))
         elif a.cmd == "show":
             print("\n".join(show(a.file, a.round)) or "(no findings)")
-        elif a.cmd == "last-verdict":   # the line the rolling wave parses (wf_rolling_wave.js lastVerdict)
+        elif a.cmd == "last-verdict":   # one line: the file's newest verdict as JSON, for a reader with no Python API
             print(f"=== LAST VERDICT: {json.dumps(last_verdict(a.file), ensure_ascii=False)} ===")
         elif a.cmd == "repair":
             did = repair(a.file)

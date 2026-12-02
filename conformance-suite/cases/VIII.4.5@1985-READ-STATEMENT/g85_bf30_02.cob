@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.5.4-14]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.5.4 GR14 - for a relative file with the RELATIVE
       *> KEY phrase, a format 1 READ "moves the relative record number
@@ -45,6 +44,8 @@
        01 SS PIC XX.
        01 KD PIC 9(4).
        01 KS PIC 9(2).
+       01  KD-E PIC ZZZ9.
+       01  KS-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT D.
@@ -61,25 +62,31 @@
            OPEN INPUT D.
            MOVE 9999 TO KD.
            READ D NEXT AT END DISPLAY "D1-ATEND".
-           DISPLAY "D1=" DS " " KD " " D-REC.
+           MOVE KD TO KD-E
+           DISPLAY "D1=" DS " " KD-E " " D-REC.
            MOVE 9999 TO KD.
            READ D NEXT AT END DISPLAY "D2-ATEND".
-           DISPLAY "D2=" DS " " KD " " D-REC.
+           MOVE KD TO KD-E
+           DISPLAY "D2=" DS " " KD-E " " D-REC.
            MOVE 9999 TO KD.
            READ D NEXT AT END DISPLAY "D3-ATEND".
-           DISPLAY "D3=" DS " " KD " " D-REC.
+           MOVE KD TO KD-E
+           DISPLAY "D3=" DS " " KD-E " " D-REC.
            READ D NEXT AT END DISPLAY "D4-ATEND=" DS.
            CLOSE D.
            OPEN INPUT S.
            MOVE 99 TO KS.
            READ S AT END DISPLAY "S1-ATEND".
-           DISPLAY "S1=" SS " " KS " " S-REC.
+           MOVE KS TO KS-E
+           DISPLAY "S1=" SS " " KS-E " " S-REC.
            MOVE 99 TO KS.
            READ S AT END DISPLAY "S2-ATEND".
-           DISPLAY "S2=" SS " " KS " " S-REC.
+           MOVE KS TO KS-E
+           DISPLAY "S2=" SS " " KS-E " " S-REC.
            MOVE 99 TO KS.
            READ S AT END DISPLAY "S3-ATEND".
-           DISPLAY "S3=" SS " " KS " " S-REC.
+           MOVE KS TO KS-E
+           DISPLAY "S3=" SS " " KS-E " " S-REC.
            READ S AT END DISPLAY "S4-ATEND=" SS.
            CLOSE S.
            STOP RUN.

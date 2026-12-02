@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.5.12.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.12.2 (THE SIGN CLAUSE), the general format
       *>   [ SIGN IS ] { LEADING | TRAILING } [ SEPARATE CHARACTER ]

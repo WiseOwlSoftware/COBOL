@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.6.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.6.4 GR2 - sequential-access REWRITE after a
       *> successful READ replaces the record that READ accessed (K002

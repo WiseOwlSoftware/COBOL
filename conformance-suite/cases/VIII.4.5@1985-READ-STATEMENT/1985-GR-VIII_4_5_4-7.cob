@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.5.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.5.4 GR7 (THE READ STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -37,6 +36,7 @@
            05  WS-1 PIC X(5).
            05  WS-2 PIC X(5).
        01  WS-NUM PIC 9(6).
+       01  WS-NUM-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-FILE.
@@ -59,6 +59,7 @@
            MOVE ZERO TO WS-NUM.
            READ NUM-FILE INTO WS-NUM
                AT END DISPLAY "EOF".
-           DISPLAY WS-NUM.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E.
            CLOSE NUM-FILE.
            STOP RUN.
