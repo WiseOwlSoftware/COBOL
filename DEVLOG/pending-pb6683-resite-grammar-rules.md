@@ -7,3 +7,7 @@ its tokens from its name to the `;` that ends it, actions and predicates include
 grammar reader finds it (`grammar_source.parse`, new `rule_tokens`); `code_location.grammar_rule_digest` hashes it. `Tree.member_digest`, `Tree.equal_members` and `code_reads.pin_digest` take `.g4` files, so `resite`
 finds a moved rule and the landing check offers RE-SITE for it. What counts as a move is unchanged. New self-test case 32;
 with the grammar arm removed it is RED. DESIGN-spec-conformance-review §10.6.1 records the rule.
+
+The same branch fixes the PB6641 instrument: its first KILLED-TAIL showed a `git ls-files -z` that had written output and
+not exited, but kept a long line's first 400 characters. A long line now keeps its end, and each stream reports its character
+count, so the next hang shows whether the list was complete.
