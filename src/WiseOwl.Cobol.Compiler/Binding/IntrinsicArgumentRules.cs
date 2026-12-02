@@ -127,7 +127,8 @@ internal enum ArgClass
     /// <summary>"a data item of category numeric or numeric-edited" (§2023:15.43.3 AR1, §2023:15.58.3 AR1; SMALLEST-ALGEBRAIC's
     /// §2023:15.83.3 AR1 says "of category numeric") — the ALGEBRAIC family: a CATEGORY rule that
     /// <c>IntrinsicBinder.BindAlgebraicFold</c> enforces in full, so there is no class screen; the operand is a numeric data
-    /// item of a numeric function, so FLAG-NATIVE-ARITHMETIC asks it.</summary>
+    /// item whose PICTURE alone the function reads (§2002:15.33.3 RV1), so it is no arithmetic operand and
+    /// FLAG-NATIVE-ARITHMETIC never asks it (kb/Work PB6647).</summary>
     NumericDataItem,
 
     /// <summary>§2023:15.3 type 12, an ordering-name: a NAME the function's own binder resolves, never an operand.</summary>
@@ -1388,12 +1389,15 @@ internal static partial class IntrinsicArgumentRules
     /// detectors ask of an intrinsic argument (§2002:7.2.11.3 GR4e "an intrinsic function that allows multiple arithmetic expressions
     /// as arguments"; §2002:8.8.1.3 "an operand in an arithmetic expression, an arithmetic statement, the SUM clause, or certain
     /// integer and numeric functions"). Read from the function's ONE
-    /// schema (kb/Work PB6475): a numeric, integer or polymorphic position, or the ALGEBRAIC family's numeric data item. A
+    /// schema (kb/Work PB6475): a numeric, integer or polymorphic position. The ALGEBRAIC family's numeric data item is NO arithmetic operand (kb/Work PB6647):
+    /// §2002:8.8.1.3 makes an item an operand of "certain integer and numeric functions", the ones §2002:15.3.1 says
+    /// "contain one or more equivalent arithmetic expressions", and §2002:15.33.3 RV1 gives HIGHEST-ALGEBRAIC none: it returns "the positive algebraic
+    /// value of greatest magnitude that may be represented in argument-1", read from the PICTURE, with no operation on the item's value. A
     /// function with no schema (<see cref="DeliberatelyUnscreened"/>: LENGTH, BYTE-LENGTH, CONVERT, the repertoire pair,
     /// MODULE-NAME, the EXCEPTION-FILE pair) and a position the schema does not describe answer false.</summary>
     public static bool FlagsAsArithmetic(IntrinsicSig function, int written) =>
         SchemaOf(function)?.WrittenAt(written) is
-            { Class: ArgClass.Numeric or ArgClass.Integer or ArgClass.Polymorphic or ArgClass.NumericDataItem };
+            { Class: ArgClass.Numeric or ArgClass.Integer or ArgClass.Polymorphic };
 
     /// <summary>
     /// Is EVERY operand position of <paramref name="functionName"/>'s argument run — <paramref name="argCount"/>
