@@ -1326,7 +1326,8 @@ is split once, by what each half needs:
   malformed, too large, or "does not carry the program X": a plain miss has no reason), and the `Collision` path of a
   second assembly (another MVID); `SkippedForSize(directory)` lists the files over 256 MiB for REPO-1's tail. What reading
   a file established is cached per process by path, length and last write time, a documented process-lifetime store
-  (`RunUnitStateDriftTests`). The named file is `<externalized name as formed>.dll`, opened by that name (a name no file
+  (`RunUnitStateDriftTests`); equal stamps are taken as the same build except for a build a caller has proved gone (PB6296's
+  re-locate below, kb/Work PB6652). The named file is `<externalized name as formed>.dll`, opened by that name (a name no file
   can have, an AS literal holding `/`, skips step 1 and is found by its row); the extension is compared exactly (a
   Windows `*.dll` pattern also matches `x.dllx`). A schema other than the runtime's is no entry: a named file of one is
   the reason "it carries repository schema 1 and this build reads schema 2; recompile it". **Whether an entry is usable by this
@@ -1339,8 +1340,11 @@ is split once, by what each half needs:
   `DataItem` forest (§6.3). §17.3's "read only through" test names both halves (`RepositorySchemaDriftTests`). **The located build is the read build (kb/Work PB6296):** the
   locator lets the file go after its header (§7.5, no lingering handle), so `MetadataRepositoryProvider.Load` opens it again to
   decode the signatures; a reopened index of another module version id is another build the locator never judged, so the file is
-  located again (`RepositoryLocator.FindInFile` reads the new build) and that entry is judged and loaded, and the hit's origin names
-  the build that answered. A file replaced a second time meanwhile is reported unreadable (REPO-3), to be compiled again.
+  located again and that entry is judged and loaded, and the hit's origin names the build that answered. The re-locate passes the
+  located build's MVID (`FindInFile(..., replacedBuild)`): the per-process facts are keyed on length and last write time, and a
+  same-length replacement written inside one tick of the file system's clock keeps both, so cached facts of a build the caller has
+  proved gone are read again from the file, never answered from (kb/Work PB6652; `RepositoryRelocateTests` pins the same-tick
+  case by setting the stamp back). A file replaced a second time meanwhile is reported unreadable (REPO-3), to be compiled again.
   **Landed for programs, functions and prototypes (kb/Work PB2100):** `RepositoryReader.Read(RepositoryIndex)` returns
   every unit's record in the index's order, or a typed `RepositoryReadFailure` (`OtherSchemaVersion` for REPO-7,
   `NoSignatures` for REPO-8, `Malformed` with the reader's words for REPO-4: an argument of another type, an index naming
