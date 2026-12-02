@@ -136,6 +136,45 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
         return (index < values.Count ? values[index] : KeyOrders.Ordinal).Compare(left[3..], right[3..]);
     }
 
+    /// <summary>The identity's order's prepared probe (the record's or the alternate key's), behind the kind byte and the
+    /// key number that <see cref="Compare"/> compares first; null when that order has no prepared form.</summary>
+    public PreparedProbe? Prepare(ReadOnlySpan<byte> probe, bool prefix)
+    {
+        if (prefix) throw new NotSupportedException("a holding key is never a partial key");
+        if (probe[0] == TransactionKeys.RecordKind)
+            return records.Prepare(probe[1..], prefix: false) is { } record ? new HoldingProbe(probe[..1].ToArray(), record) : null;
+        int index = BinaryPrimitives.ReadUInt16BigEndian(probe[1..]);
+        return (index < values.Count ? values[index] : KeyOrders.Ordinal).Prepare(probe[3..], prefix: false) is { } value
+            ? new HoldingProbe(probe[..3].ToArray(), value)
+            : null;
+    }
+
+    /// <summary>A holding key prepared: its head (the kind byte, and a value's key number), compared as <see cref="Compare"/>
+    /// compares it, then its identity through the identity's prepared probe.</summary>
+    private sealed class HoldingProbe : PreparedProbe
+    {
+        private readonly byte[] _head;
+        private readonly PreparedProbe _identity;
+
+        public HoldingProbe(byte[] head, PreparedProbe identity)
+        {
+            _head = head;
+            _identity = identity;
+        }
+
+        public override int Against(ReadOnlySpan<byte> stored)
+        {
+            int kinds = stored[0].CompareTo(_head[0]);
+            if (kinds != 0) return kinds;
+            if (_head.Length > 1)
+            {
+                int keys = BinaryPrimitives.ReadUInt16BigEndian(stored[1..]).CompareTo(BinaryPrimitives.ReadUInt16BigEndian(_head.AsSpan(1)));
+                if (keys != 0) return keys;
+            }
+            return _identity.Against(stored[_head.Length..]);
+        }
+    }
+
     /// <summary>A holding is looked up WHOLE: no START takes a partial key of the UNDO or HOLDINGS tree.</summary>
     public bool PrefixNarrows(int prefixLength) => throw new NotSupportedException("a holding key is never a partial key");
 

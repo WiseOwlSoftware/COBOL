@@ -1106,7 +1106,11 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   the key's `CobolCollation` as `FreezeOpenSequences` fixed it at the OPEN, §2023:12.4.5.7.4 GR1) for a declared one — a
   positional WEIGHTED order (ordinal under a CODE-SET, or a standard-comparison sequence) compares the bytes through one
   256-entry weight table built at construction from the one decoding rule, with no string per comparison (kb/Work PB6552),
-  and only a locale-based one decodes the keys for its key cache — NUMERIC for a relative record
+  and a locale-based one decodes a key into a stack buffer through the same one-byte decoding and finds its collation key in
+  the sequence's key cache by its characters (`CollationKeyCache`'s span lookup), so a cached key costs no string either; a
+  search's probe is converted ONCE (`IKeyOrder.Prepare`: the locale order's probe decoded and keyed, the composite and holdings
+  orders wrapping their part's; null for an order that compares the bytes as they are), and each comparison of the descent
+  or of the bounded walk then looks up the stored key alone — NUMERIC for a relative record
   number (stored as 8 bytes big-endian, so ordinal byte order IS numeric order and the ordinal comparer serves), and COMPOSITE
   for an alternate tree (the key's order, then the 8-byte big-endian ordinal). A START's partial key (§2023:14.9.41.4 GR17b sets its
   length, c) and d) truncate each stored key to it, e) compares them by §2023:8.8.4.2.7's equal-length rule) is a
