@@ -28,13 +28,13 @@ internal sealed class BindSession
 
     /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23) — the per-line
     /// zero-length allowance fold every unit's <see cref="ReferenceResolver"/> queries when building a ref-mod
-    /// Place. Defaults to <see cref="RefModZeroLengthState.Empty"/> (the OFF default, no directive).</summary>
-    public RefModZeroLengthState RefModZeroLength { get; init; } = RefModZeroLengthState.Empty;
+    /// Place. Defaults to <see cref="OnOffDirectiveState.Empty"/> (the OFF default, no directive).</summary>
+    public OnOffDirectiveState RefModZeroLength { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's compile-time <c>&gt;&gt;PROPAGATE</c> resolution (ISO §2023:7.3.21; kb/Work PB1119) — folded
     /// once per source element (<c>BinderDriver</c>: a program unit's <see cref="UnitChecking.AutomaticPropagation"/>,
     /// a method's <c>OoMethodSymbol.Checking</c>; both written by <c>CheckingFold</c>). Defaults to the §2023:7.3.21.4 GR4 OFF.</summary>
-    public PropagateState Propagate { get; init; } = PropagateState.Empty;
+    public OnOffDirectiveState Propagate { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the per-compilation-group
     /// reserved/context/intrinsic word-table modification. <see cref="VersionConformancePass"/> composes the
@@ -52,7 +52,7 @@ internal sealed class BindSession
     /// (§2023:15.3.3.3) and standard numeric time form is bounded at 86,401 (GR4). Every unit's
     /// <see cref="DataBinder.LeapSecond"/> carries the answer to the intrinsic renderer. Defaults to the §2023:7.3.17.4
     /// GR1 OFF.</summary>
-    public LeapSecondState LeapSecond { get; init; } = LeapSecondState.Empty;
+    public OnOffDirectiveState LeapSecond { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's <c>&gt;&gt;DEFINE</c> compilation-variable timeline (ISO §2023:7.3.11.4 GR1; kb/Work PB1368) — what
     /// a constant entry's FROM phrase reads, as of the entry's own line. Every unit's
