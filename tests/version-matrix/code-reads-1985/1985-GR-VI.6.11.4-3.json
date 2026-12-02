@@ -90,5 +90,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ScreenIdentifierPlacement: numeric function-identifier operand refused before 2002"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#divideByPhrase",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#divideByPhrase",
+   "digest": "20ea5865dc7c5b691865b0d8e22678ee32d477faf7dd1caf7d0d35e68f45dc17"
+  }
+ ]
 }

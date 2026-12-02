@@ -95,5 +95,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#IndexDataItemAdmittedAt: DialectLevel-keyed admission of an index data item by operand context (arithmetic contexts refuse it at every edition)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#divideStatement",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#divideStatement",
+   "digest": "5ebc328d2b1bec5c53e92238f3ecb8ce15354d88bd24ce2e81aad8572fca5988"
+  }
+ ]
 }

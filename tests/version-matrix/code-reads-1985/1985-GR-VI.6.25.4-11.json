@@ -80,5 +80,12 @@
   "evidence": "cite.py 'OK §1985:VI.6.25.4 GR11 the text is in GR11'. Probes at 85: nest1.cob conditional STRING (no END-STRING) inside STRING ON OVERFLOW refused COBOL2796; nest2.cob conditional STRING inside inline PERFORM (1985 inline PERFORM takes imperative-statement) refused COBOL2796; ifst.cob STRING terminated by ELSE and by END-IF of an enclosing IF, and STRING END-STRING nested in IF inside another STRING's NOT ON OVERFLOW, all ran as scope rules require ('4 INNER-OVF / 4 IN-IF / 4 OUTER-NOOVF-TAIL'); dup1/dup2 repeated phrase refused COBOL2269. VersionConformancePass grep for STRING: only VisitStringStatement (DELIMITED omitted) and the phrase-order check the reader named.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

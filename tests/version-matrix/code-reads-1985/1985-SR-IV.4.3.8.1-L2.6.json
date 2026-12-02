@@ -83,5 +83,12 @@
   "evidence": "runs under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa01/runs, --std 85: parthru (paragraphs G, P, Q, SW, J, FIN in S1 and S2; PERFORM P THRU Q, GO TO G DEPENDING ON N, ALTER SW TO PROCEED TO J, GO TO SW, PERFORM Q OF S2, GO TO FIN from within S1): EXIT 0 'S1-P/S1-Q/S1-G-BAD/S2-Q' (the S1-G line is the fall-through after GO TO DEPENDING with N out of range), each unqualified reference the referencing section's; parcont (container PERFORMs a contained program's paragraph): COBOL1639 citing SRL2.6; parsec (P OF S2 with P also in S3, an unreferenced in-section duplicate DUPQ): EXIT 0. cite.py: OK §1985:IV.4.3.8.1 SRL2.6 'A paragraph-name need not be qualified when referred to from within the same section'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#procedureName",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureName",
+   "digest": "608089a256ec096f8050a28cf243f428dcb84860397cd2560732f657954e1f87"
+  }
+ ]
 }

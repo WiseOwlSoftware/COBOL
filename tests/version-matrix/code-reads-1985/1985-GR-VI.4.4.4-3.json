@@ -59,5 +59,12 @@
   "evidence": "refute-1985-189/seqcfg.cob: SQA with PROGRAM COLLATING SEQUENCE IS REV (END PROGRAM SQA) then separately compiled SQB with no OBJECT-COMPUTER: SQA prints A>B (REV) and LOW-VALUE IS Z, SQB prints A<B (NATIVE) and LOW-VALUE NOT Z, so the implementor's object computer and native sequence apply to a program not contained in one with the paragraph, and the configuration does not leak along a sequence (ConfigurationSource.Own inherits nothing). The default is documented in docs/conformance/7/DOC-A.1-126.md. cite.py: OK  §1985:VI.4.4.4 GR3  (4.4.4 General Rules)  the text is in GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#configurationParagraph",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationParagraph",
+   "digest": "2865dbe4cedbe865550fa7ad028eac221d13e22db84592bd4898cd0b36c16215"
+  }
+ ]
 }

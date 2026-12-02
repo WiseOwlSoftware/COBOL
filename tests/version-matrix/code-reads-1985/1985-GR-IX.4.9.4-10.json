@@ -78,5 +78,12 @@
   "evidence": "r10_nest.cob (r10_nest-001): a delimited WRITE with its own NOT INVALID KEY nested in an outer WRITE's INVALID KEY (O-INV 22 / I-NOTINV 00 / O-INV-TAIL, outer NOT INVALID not run); a delimited inner WRITE inside an outer NOT INVALID KEY, followed by a statement that stays in the outer phrase up to the period (outer INVALID taken: AFTER2-WRONG not printed, AFTER2-SENT printed); a delimited WRITE in a SEARCH WHEN (S-NOTINV 00 / S-TAIL); a doubly delimited WRITE in WRITE (INNER-AGAIN 22 / AFTER-DOUBLE). r10_after.cob (--compile-only, r10_after-001): a NOT INVALID KEY after END-WRITE refused with COBOL2269 (its text cites §2023:5.2.1 at --std 85, a label nit outside this rule). cite.py: 'OK  §1985:IX.4.9.4 GR10  (4.9.4 General Rules)  the text is in GR10'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

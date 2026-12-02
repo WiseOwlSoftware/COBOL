@@ -119,5 +119,12 @@
   "evidence": "Read §1985:VI.6.21.4 GR5, VI.6.21.3 SR1 and IV.6.4.3 (same-verb nesting applies only between delimited scope statements, so an out-of-line PERFORM inside an in-line one must not take the END-PERFORM). Probes (refute-1985-111): q5a MATCH: out-of-line PERFORM P-X / P-X 2 TIMES / P-X THRU P-Y UNTIL / P-X VARYING inside an identifier-TIMES in-line PERFORM, END-PERFORM closes the in-line one (A N=65); in-line PERFORM inside a SEARCH WHEN; three-level nesting VARYING an index-name / TIMES / TEST AFTER (C N=28); comma and semicolon separators around END-PERFORM. q5d: a second END-PERFORM refused COBOL0306. q5b/q5c (class c, later-edition form): EXIT PERFORM and EXIT PERFORM CYCLE inside an in-line PERFORM refused COBOL0900 'requires COBOL-2002'. cite.py: 'OK  §1985:VI.6.21.4 GR5 ... the text is in GR5'; 'OK  §1985:VI.6.21.3 SR1 ... the text is in SR1'; 'OK  §1985:IV.6.4.3 ... the text is in the clause'. Grep of CobolControlFlow.g4 for edition predicates: only is2023 LOCATION, as the reader listed.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  }
+ ]
 }
