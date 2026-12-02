@@ -70,23 +70,37 @@ public abstract class CobolCollation
     /// tree's high-water marks. Asked only when <see cref="UsesStandardComparison"/> is false — a standard comparison's
     /// prefixes are themselves one run of its order — and the default, no deficit and no overhang, goes with
     /// <see cref="PrimaryBound"/>'s empty bound: the sequential search of §2023:14.9.41.4 GR17 c) and d) as written.</summary>
-    internal virtual Collation.PrefixShape PrefixShapeOf(string value) => default;
+    internal virtual Collation.PrefixShape PrefixShapeOf(ReadOnlySpan<char> value) => default;
 
     /// <summary>Part 2: the bound of a partial key <paramref name="prefix"/> — the first level-1 weights of the prefix that
     /// every stored key's truncation to the prefix's length shares with the stored key itself, at most
     /// <paramref name="margin"/> of them (the prefix's length less the tree's marks). Empty: no bound, every entry is a
     /// candidate.</summary>
-    internal virtual int[] PrimaryBound(string prefix, int margin) => [];
+    internal virtual int[] PrimaryBound(ReadOnlySpan<char> prefix, int margin) => [];
 
     /// <summary>Part 3: <paramref name="value"/>'s leading level-1 weights, as many as <paramref name="bound"/> holds,
     /// against it — negative, zero or positive, a shorter run of weights below a longer one it begins; monotone in this
     /// sequence's order. 0 against an empty bound.</summary>
-    internal virtual int ComparePrimary(string value, int[] bound) => 0;
+    internal virtual int ComparePrimary(ReadOnlySpan<char> value, int[] bound) => 0;
 
     /// <summary>Two values compared the way a consumer of many comparisons (an INDEXED file's keys) compares them: through
     /// materialized keys built by ONE resolution of the sequence when it <see cref="SupportsKeys"/>, so both keys come
-    /// from one collator, else by <see cref="Compare"/>. The order is <see cref="Compare"/>'s either way.</summary>
-    internal virtual int CompareByKeys(string? left, string? right) => Compare(left, right);
+    /// from one collator, else by <see cref="Compare"/>. The order is <see cref="Compare"/>'s either way. Spans, so a
+    /// consumer that decodes its operands into a buffer (the keyed store's key order) makes no string for a key the
+    /// sequence's cache holds (kb/Work PB6552).</summary>
+    internal virtual int CompareByKeys(ReadOnlySpan<char> left, ReadOnlySpan<char> right) => Compare(left.ToString(), right.ToString());
+
+    /// <summary>One operand <paramref name="probe"/> compared against many (a search of an INDEXED file's keys), prepared
+    /// ONCE (kb/Work PB6552): <see cref="CollationProbe.Against"/> is <see cref="CompareByKeys"/> of a value against it,
+    /// with the probe's own work (its key, when the sequence <see cref="SupportsKeys"/>) done here and not per
+    /// comparison.</summary>
+    internal virtual CollationProbe ProbeOf(ReadOnlySpan<char> probe) => new ComparedProbe(this, probe.ToString());
+
+    /// <summary>The probe of a sequence with no materialized keys: each comparison is <see cref="CompareByKeys"/>.</summary>
+    private sealed class ComparedProbe(CobolCollation sequence, string probe) : CollationProbe
+    {
+        public override int Against(ReadOnlySpan<char> value) => sequence.CompareByKeys(value, probe);
+    }
 
     /// <summary>The materialized key of <paramref name="value"/> under this sequence (its operand rule applied), or
     /// null when <see cref="SupportsKeys"/> is false. Keys of one sequence order exactly as <see cref="Compare"/>.</summary>

@@ -134,20 +134,35 @@ public sealed class LocaleCollation : CobolCollation
     /// <summary>The engine's key of the operand (§2023:8.8.4.2.11-trimmed) through the <see cref="CollationKeyCache"/> of the
     /// collator in effect — what SORT/MERGE and the indexed-file connector compare instead of walking the elements
     /// again for every comparison. An ill-formed operand sets EC-LOCALE-INCOMPATIBLE like <see cref="Compare"/> does.</summary>
-    public override CollationKey KeyOf(string? value) => KeyOf(value, CollationKeyCache.For(Resolve()));
+    public override CollationKey KeyOf(string? value) => KeyOf(value.AsSpan(), CollationKeyCache.For(Resolve()));
 
     /// <summary>Two operands' keys built by ONE resolution of the sequence (<see cref="CobolCollation.CompareByKeys"/>):
     /// a key cache the process drops between two lookups (<c>LocaleCollationResolver.ClearLocaleCache</c>) can then never hand the
     /// comparison keys of two collators, which <see cref="CollationKey.CompareTo"/> refuses.</summary>
-    internal override int CompareByKeys(string? left, string? right)
+    internal override int CompareByKeys(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
     {
         var cache = CollationKeyCache.For(Resolve());
         return KeyOf(left, cache).CompareTo(KeyOf(right, cache));
     }
 
-    private static CollationKey KeyOf(string? value, CollationKeyCache cache)
+    /// <summary>The probe's key built once, in the cache of ONE resolution of the sequence, which every comparison of the
+    /// search then looks its value up in (<see cref="CompareByKeys"/>'s one-collator rule, kept for the whole search).</summary>
+    internal override CollationProbe ProbeOf(ReadOnlySpan<char> probe)
     {
-        string trimmed = TrimForLocale(value);
+        var cache = CollationKeyCache.For(Resolve());
+        return new KeyedProbe(cache, KeyOf(probe, cache));
+    }
+
+    /// <summary>A probe's key and the cache it came from.</summary>
+    private sealed class KeyedProbe(CollationKeyCache cache, CollationKey probe) : CollationProbe
+    {
+        public override int Against(ReadOnlySpan<char> value) => KeyOf(value, cache).CompareTo(probe);
+    }
+
+    /// <summary>The key of the §2023:8.8.4.2.11-trimmed operand, looked up by its characters: a cached key costs no string.</summary>
+    private static CollationKey KeyOf(ReadOnlySpan<char> value, CollationKeyCache cache)
+    {
+        var trimmed = TrimForLocale(value);
         if (!Collator.IsWellFormed(trimmed))
             ExceptionState.LocaleIncompatibleError("a locale-based key over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand (ISO §2023:8.8.4.2.11)");   // L6
         return cache.GetKey(trimmed);
@@ -159,10 +174,10 @@ public sealed class LocaleCollation : CobolCollation
     /// it leaves the whole trimmed key, whose weights are all the order's. A tailoring with a contraction that holds a
     /// space would let the trimming of a truncation change the mapping before it, so under one the shape is the key's
     /// whole length, which gives every partial key the empty bound: GR17's walk as written.</summary>
-    internal override PrefixShape PrefixShapeOf(string value)
+    internal override PrefixShape PrefixShapeOf(ReadOnlySpan<char> value)
     {
         var collator = Resolve();
-        return PadOf(collator).InContraction ? new PrefixShape(value.Length, 0) : collator.PrefixShapeOf(TrimForLocale(value.AsSpan()));
+        return PadOf(collator).InContraction ? new PrefixShape(value.Length, 0) : collator.PrefixShapeOf(TrimForLocale(value));
     }
 
     /// <summary>⛔ The bound of a partial key (<see cref="CobolCollation.PrimaryBound"/>): the first level-1 weights of the
@@ -171,11 +186,12 @@ public sealed class LocaleCollation : CobolCollation
     /// them to §2023:8.8.4.2.11, so its weights are the stored key's up to them and then the prefix-shorter ones; the
     /// stored key's own space weights then meet the bound, and a bound weight below a space's would order such a key
     /// ABOVE the bound while its truncation (a proper prefix of the probe at level 1) is below the probe.</summary>
-    internal override int[] PrimaryBound(string prefix, int margin)
+    internal override int[] PrimaryBound(ReadOnlySpan<char> prefix, int margin)
     {
         if (margin <= 0) return [];
-        var primary = KeyOf(prefix).Level(1);
-        int floor = PadOf(Resolve()).Floor, n = Math.Min(margin, primary.Length);
+        var collator = Resolve();
+        var primary = KeyOf(prefix, CollationKeyCache.For(collator)).Level(1);
+        int floor = PadOf(collator).Floor, n = Math.Min(margin, primary.Length);
         for (int i = 0; i < n; i++)
             if (primary[i] < floor)
             {
@@ -186,10 +202,10 @@ public sealed class LocaleCollation : CobolCollation
     }
 
     /// <inheritdoc/>
-    internal override int ComparePrimary(string value, int[] bound)
+    internal override int ComparePrimary(ReadOnlySpan<char> value, int[] bound)
     {
         if (bound.Length == 0) return 0;
-        var primary = KeyOf(value).Level(1);
+        var primary = KeyOf(value, CollationKeyCache.For(Resolve())).Level(1);
         return primary[..Math.Min(primary.Length, bound.Length)].SequenceCompareTo(bound);
     }
 

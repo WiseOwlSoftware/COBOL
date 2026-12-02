@@ -21,31 +21,49 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (§2023:8.8.4.2.7 GR1, position by position) the order of two keys is the order of their bytes' weights: the table,
 /// built once from <see cref="FileCharacterSet.FromChannel"/> and the sequence's <see cref="CobolCollation.Weight"/>, lets a
 /// search compare stored keys with no string per comparison. A shorter operand compares as itself under ordinal and as
-/// padded with spaces under a declared sequence (§2023:8.8.4.2.7 GR2), as <see cref="CobolCollation.Compare"/> does. Only a LOCALE-BASED sequence,
-/// which is not compared position by position, still decodes both keys to strings for its key cache.</para></summary>
+/// padded with spaces under a declared sequence (§2023:8.8.4.2.7 GR2), as <see cref="CobolCollation.Compare"/> does.</para>
+/// <para>⛔ A LOCALE-BASED SEQUENCE (§2023:8.8.4.2.11), which is not compared position by position and so has no byte weight,
+/// DECODES A KEY INTO A BUFFER AND FINDS ITS COLLATION KEY BY ITS CHARACTERS (kb/Work PB6552): each byte through the same
+/// one-byte decoding the weights are built from, then the sequence's <see cref="CobolCollation.CompareByKeys"/> over the
+/// spans, whose key cache is looked up with no string; and a search's probe is decoded and keyed ONCE
+/// (<see cref="Prepare"/>), so each comparison of the search looks up the stored key alone.</para></summary>
 internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollation? collation, int keyLength) : IKeyOrder
 {
     /// <summary>The weight of each channel byte under a positional order — native ordinal, or a sequence compared by the
     /// standard comparison (<see cref="CobolCollation.UsesStandardComparison"/>) — indexed by the byte; null under a
     /// locale-based sequence.</summary>
-    private readonly int[]? _weights = collation is null || collation.UsesStandardComparison ? WeightsOf(codeSet, collation) : null;
+    private readonly int[]? _weights = collation is null || collation.UsesStandardComparison ? WeightsOf(CharsOf(codeSet), collation) : null;
+
+    /// <summary>The native character of each channel byte, indexed by the byte, under a locale-based sequence; null under a
+    /// positional order, whose weights are built from the same characters.</summary>
+    private readonly char[]? _chars = collation is { UsesStandardComparison: false } ? CharsOf(codeSet) : null;
 
     private bool Positional => _weights is not null;
+
+    /// <summary>The longest key decoded on the stack; a longer one is decoded into an array.</summary>
+    private const int StackChars = 512;
 
     /// <summary>The weight a declared positional sequence gives the space that pads the shorter operand; null under native
     /// ordinal, where a shorter key is below a longer one it begins.</summary>
     private readonly int? _padWeight = collation is { UsesStandardComparison: true } ? collation.Weight(' ') : null;
 
-    /// <summary>Each channel byte's weight: the byte decoded alone by <see cref="FileCharacterSet.FromChannel"/> (the
-    /// decoding maps each byte by itself), then its code under native ordinal or its weight in the declared sequence.</summary>
-    private static int[] WeightsOf(CodeSetConversion? codeSet, CobolCollation? collation)
+    /// <summary>Each channel byte decoded alone by <see cref="FileCharacterSet.FromChannel"/>: the decoding maps each byte by
+    /// itself, so this table IS the decoding of a key, position by position.</summary>
+    private static char[] CharsOf(CodeSetConversion? codeSet)
     {
-        var weights = new int[256];
+        var chars = new char[256];
+        for (int b = 0; b < chars.Length; b++)
+            chars[b] = FileCharacterSet.FromChannel(((char)b).ToString(), codeSet)[0];
+        return chars;
+    }
+
+    /// <summary>Each channel byte's weight: its native character's code under native ordinal, or its weight in the
+    /// declared sequence.</summary>
+    private static int[] WeightsOf(char[] chars, CobolCollation? collation)
+    {
+        var weights = new int[chars.Length];
         for (int b = 0; b < weights.Length; b++)
-        {
-            char native = FileCharacterSet.FromChannel(((char)b).ToString(), codeSet)[0];
-            weights[b] = collation is null ? native : collation.Weight(native);
-        }
+            weights[b] = collation is null ? chars[b] : collation.Weight(chars[b]);
         return weights;
     }
 
@@ -56,30 +74,79 @@ internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollatio
     public bool PrefixNarrows(int prefixLength) => Positional || prefixLength >= keyLength;
 
     /// <inheritdoc/>
-    public int Compare(ReadOnlySpan<byte> left, ReadOnlySpan<byte> right) =>
-        _weights is { } weights ? ComparePositional(weights, left, right) : collation!.CompareByKeys(Native(left), Native(right));
+    public int Compare(ReadOnlySpan<byte> left, ReadOnlySpan<byte> right)
+    {
+        if (_weights is { } weights) return ComparePositional(weights, left, right);
+        WithinKey(left);
+        WithinKey(right);
+        Span<char> l = left.Length <= StackChars ? stackalloc char[left.Length] : new char[left.Length];
+        Span<char> r = right.Length <= StackChars ? stackalloc char[right.Length] : new char[right.Length];
+        return collation!.CompareByKeys(Decode(left, l), Decode(right, r));
+    }
 
     /// <inheritdoc/>
     public int ComparePrefix(ReadOnlySpan<byte> stored, ReadOnlySpan<byte> prefix) =>
         Compare(stored[..Math.Min(stored.Length, prefix.Length)], prefix);
 
+    /// <summary>Null under a positional order, whose table compares the probe's bytes as cheaply as any prepared form;
+    /// under a locale-based sequence the probe decoded and keyed once (<see cref="CobolCollation.ProbeOf"/>), against which
+    /// each stored key, truncated to a partial key's length, is decoded and looked up.</summary>
+    public PreparedProbe? Prepare(ReadOnlySpan<byte> probe, bool prefix)
+    {
+        if (Positional) return null;
+        WithinKey(probe);
+        Span<char> chars = probe.Length <= StackChars ? stackalloc char[probe.Length] : new char[probe.Length];
+        return new LocaleProbe(this, collation!.ProbeOf(Decode(probe, chars)), prefix ? probe.Length : null);
+    }
+
+    /// <summary>A probe under a locale-based sequence: a stored key, cut to <paramref name="prefixLength"/> positions for
+    /// a partial key (as <see cref="ComparePrefix"/> cuts it), decoded and compared with the probe's key.</summary>
+    private sealed class LocaleProbe(WeightedKeyOrder order, CollationProbe probe, int? prefixLength) : PreparedProbe
+    {
+        public override int Against(ReadOnlySpan<byte> stored)
+        {
+            if (prefixLength is { } length) stored = stored[..Math.Min(stored.Length, length)];
+            order.WithinKey(stored);
+            Span<char> chars = stored.Length <= StackChars ? stackalloc char[stored.Length] : new char[stored.Length];
+            return probe.Against(order.Decode(stored, chars));
+        }
+    }
+
     /// <summary>The key's prefix shape under its collating sequence's operand rule
     /// (<see cref="CobolCollation.PrefixShapeOf"/>); zeros for a positional comparison, whose prefixes narrow.</summary>
-    public TreeMarks MarksOf(ReadOnlySpan<byte> key) =>
-        Positional ? default : TreeMarks.Of(collation!.PrefixShapeOf(Native(key)));
-
-    /// <inheritdoc/>
-    public int[] BoundOf(ReadOnlySpan<byte> prefix, TreeMarks marks) =>
-        Positional ? [] : collation!.PrimaryBound(Native(prefix), marks.Margin(prefix.Length));
-
-    /// <inheritdoc/>
-    public int CompareBound(ReadOnlySpan<byte> stored, int[] bound) =>
-        bound.Length == 0 ? 0 : collation!.ComparePrimary(Native(stored), bound);
-
-    private string Native(ReadOnlySpan<byte> channel)
+    public TreeMarks MarksOf(ReadOnlySpan<byte> key)
     {
-        WithinKey(channel);
-        return FileCharacterSet.FromChannel(FileCharacterSet.Medium.GetString(channel), codeSet);
+        if (Positional) return default;
+        WithinKey(key);
+        Span<char> chars = key.Length <= StackChars ? stackalloc char[key.Length] : new char[key.Length];
+        return TreeMarks.Of(collation!.PrefixShapeOf(Decode(key, chars)));
+    }
+
+    /// <inheritdoc/>
+    public int[] BoundOf(ReadOnlySpan<byte> prefix, TreeMarks marks)
+    {
+        if (Positional) return [];
+        WithinKey(prefix);
+        Span<char> chars = prefix.Length <= StackChars ? stackalloc char[prefix.Length] : new char[prefix.Length];
+        return collation!.PrimaryBound(Decode(prefix, chars), marks.Margin(prefix.Length));
+    }
+
+    /// <inheritdoc/>
+    public int CompareBound(ReadOnlySpan<byte> stored, int[] bound)
+    {
+        if (bound.Length == 0) return 0;
+        WithinKey(stored);
+        Span<char> chars = stored.Length <= StackChars ? stackalloc char[stored.Length] : new char[stored.Length];
+        return collation!.ComparePrimary(Decode(stored, chars), bound);
+    }
+
+    /// <summary>The channel bytes decoded into <paramref name="into"/> (as long as the key) through the one-byte decoding
+    /// (<see cref="CharsOf"/>): what <see cref="FileCharacterSet.FromChannel"/> makes of the whole key, with no string.</summary>
+    private ReadOnlySpan<char> Decode(ReadOnlySpan<byte> channel, Span<char> into)
+    {
+        var chars = _chars!;
+        for (int i = 0; i < channel.Length; i++) into[i] = chars[channel[i]];
+        return into;
     }
 
     /// <summary>The order of two keys position by position through the byte weights: the first unequal pair decides; then a
