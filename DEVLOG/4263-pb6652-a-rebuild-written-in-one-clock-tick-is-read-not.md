@@ -1,4 +1,4 @@
-## PB6652: a rebuild written in one clock tick is read, not refused from stale facts
+## Entry 4263 — 2026-12-01 23:34 PST — PB6652: a rebuild written in one clock tick is read, not refused from stale facts
 
 `RepositoryRelocateTests` had failed twice in train gates and once in a filtered run, each time passing alone. The cause was in
 the product. `MetadataRepositoryProvider.Load` reopens a located entry, finds another module version id, and locates the file
@@ -9,3 +9,4 @@ that still carries the unit. `FindInFile` now takes `replacedBuild`, the module 
 `FactsOf` reads the file again instead of answering from facts of that build. The tests now set the stamp back and keep the
 length equal, so the same-tick case runs deterministically on every host. Without the argument, two cases fail; with it, all
 pass. DESIGN-external-repository §7.4 records the rule.
+
