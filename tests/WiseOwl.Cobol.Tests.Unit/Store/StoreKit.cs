@@ -19,6 +19,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// OVERFLOW layouts, never through the engine, to check R1 and R2 after the fact.</para></summary>
 internal static class StoreKit
 {
+    /// <summary><see cref="MetaPage.Describes"/> of the physical file at <paramref name="host"/>, read beside any run unit that
+    /// holds it open (the page layer reads the stream its caller opens, kb/Work PB6543).</summary>
+    public static StoreFormat DescribesAt(string host, out FixedFileAttributes? attributes)
+    {
+        using var stream = new FileStream(host, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return MetaPage.Describes(stream, out attributes);
+    }
+
     /// <summary>Whether page 2 of the physical file at <paramref name="host"/> carries PROMOTING (2.2.1.6 R5), read beside
     /// the run units that hold it open.</summary>
     public static bool PageTwoPromoting(string host)

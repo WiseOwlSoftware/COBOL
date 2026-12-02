@@ -37,7 +37,7 @@ public sealed class RecordLockCeilingRetryDriftTests
         string code = Code();
         Assert.Single(Regex.Matches(code, @"\.PreflightNewLock\("));
         Assert.Matches(
-            new Regex(@"private string RecordLockCeiling\([^)]*\)\s*=>\s*RetryLoop\(\(\) => RetryAttempt\.InRunUnit\(_physical\.PreflightNewLock\(st, name\)\), retryKind, retryAmount\);",
+            new Regex(@"private string RecordLockCeiling\([^)]*\)\s*=>\s*RetryLoop\(\(\) => RetryAttempt\.InRunUnit\(_physical\.PreflightNewLock\(st, name, Require\(name\)\)\), retryKind, retryAmount\);",
                 RegexOptions.NonBacktracking),
             code);
     }

@@ -1482,6 +1482,28 @@ public abstract class FileConnector
     /// file never stated.</para></summary>
     protected virtual bool FixedAttributeConflict() => false;
 
+    /// <summary>What the paged store at <paramref name="path"/> says it is (<see cref="Store.MetaPage.Describes"/>), read through a
+    /// short-lived auxiliary handle this connector layer opens: the page layer names no host (kb/Work PB6543). It is
+    /// <see cref="KeyedConnector"/>'s GR10 validation and <see cref="SequentialConnector"/>'s "is this a store" question alike.
+    /// <para>An I/O failure answers <see cref="Store.StoreFormat.Empty"/>, never a conflict: this bounded read is bookkeeping,
+    /// and the authority questions (§2023:14.9.27.4 GR3's '37', §2023:9.1.13.6 GR1's '30') are answered in ONE place each — by
+    /// the connector's own handle, <see cref="HostFile.Probe"/> and <see cref="Open"/>'s catch — never by guessing
+    /// here.</para></summary>
+    private protected static Store.StoreFormat StoreFormatAt(string path, out FixedFileAttributes? attributes)
+    {
+        attributes = null;
+        try
+        {
+            using var fs = HostFile.OpenAuxiliary(path, FileMode.Open, FileAccess.Read);
+            return Store.MetaPage.Describes(fs, out attributes);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            attributes = null;
+            return Store.StoreFormat.Empty;
+        }
+    }
+
     /// <summary>⛔ DOES THIS CONNECTOR'S FILE SUPPORT READ OPERATIONS (kb/Work PB5815)? Asked by <see cref="Open"/> for the INPUT
     /// and I-O modes, once, above the organizations: §2023:9.1.13.6 item 6 a) 3. ("the INPUT phrase is specified but the file will
     /// not support read operations") and §2023:14.9.27.4 GR16 for I-O are '37' (§1985:VII.1.3.5 the same at COBOL-85). It is a
