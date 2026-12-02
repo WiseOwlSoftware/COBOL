@@ -760,7 +760,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
     /// one-element extent a dynamic-capacity table inside the element reserves in the window is not part of the run),
     /// the maximum count and how many components one occurrence holds (<see cref="CellComponents.PerOccurrence"/>).</summary>
     private static OdoTail OdoOf(DataItem group) =>
-        OdoModel.TableUnder(group) is not { } table ? default
+        DataItem.OdoTableBeneath(group) is not { } table ? default
         : CellComponents.PerOccurrence(table) is var comps && comps == 0
             ? OdoModel.FixedImageTail(OdoModel.ImageHolder(group, table), table)
         : new OdoTail(table.ByteWidth - RecordLayout.ItemSize(CellComponents.Of(table).Where(p => p.Item.IsDynamicTable).Aggregate(0L, (sum, p) => RecordLayout.Plus(sum, p.Item.ByteWidth))),
