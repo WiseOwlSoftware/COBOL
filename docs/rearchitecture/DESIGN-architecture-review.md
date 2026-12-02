@@ -1182,8 +1182,9 @@ concern binder lands). No row keeps its rule code on `DataBinder`: four rows sch
 `ResolveReports`, `CallBindExternalAndGlobal` and `OoRouteMethodRedefinesBackings` call `ReportSectionBinder`,
 `LinkageBinder` and `OoDataBinder`), and `BindPassBoundaryDriftTests` fails on any method of a row's name left on the binder. The rows run under the
 `PassPhase` watermark (`Passes/IBindPass.cs:23`: None, TypesExpanded, UsageResolved, SignResolved,
-RedefinesClassified, StrongTypeChecked, OccursResolved, FilesResolved, ProcedureBound, UsageCollected, StorageComputed,
-EditionConformanceChecked); §2023:12.3's configuration facts ("The configuration section specifies aspects of the data
+RedefinesClassified, StrongTypeChecked, OccursResolved, FilesResolved, FileRecordsScreened, ReportsResolved,
+ExternalAndGlobalBound, StorageCellsClaimed, StaticStorageRouted, FileRecordImageLeavesMarked, ProcedureBound, UsageCollected,
+StorageComputed, PlacesBuilt, EditionConformanceChecked); §2023:12.3's configuration facts ("The configuration section specifies aspects of the data
 processing system that are dependent on the specific system", §2023:12.3.1) in `Switches` (now `SpecialNamesBinder`) and the I-O-CONTROL
 paragraph's (§2023:12.4.6, the input-output section, not §2023:12.3) in `IoControl` (now `FileControlBinder`); §2023:13.18's clauses
 one partial each (`Aligned`, `SignClause`, `UsageDeclaration`, `ValuePlacement`, `TableValue`, `GroupValue`, `Odo`,
@@ -1192,17 +1193,22 @@ one partial each (`Aligned`, `SignClause`, `UsageDeclaration`, `ValuePlacement`,
 and its fields, the blackboard every pass reads and writes (`DESIGN-binder-bound-tree.md` §1.2).
 *Why a phase key cannot be the seam.* The watermark describes what a pass DECLARES, not what it writes:
 `BindPipeline.ValidateDag` reads only each row's `Requires` and `Produces`; rows whose `Requires` equals their
-`Produces` still write (`CheckClauseSubjects` and `CheckSignClauses` clear refused clauses); the rows that run at the
-ONE watermark FilesResolved → FilesResolved (`GateFileRecordByteSurface`, `ResolveReports`, `CallBindExternalAndGlobal`,
-`PtrBindBasedAndAddressables`, `RouteStaticUnitStorage`, `MarkFileRecordImageLeaves`; BindPipeline.cs:135–142)
-include storage-tier writers and image-fact recorders that run after them, so a reader keyed by FilesResolved cannot
-know which of them has run. And four facts ACCUMULATE across phases, which no single-producer slice holds:
-- `WholeGroupReferenced` has two producers: `MarkFileRecordImageLeaves` adds the FILE record areas at FilesResolved
+`Produces` still write (`CheckClauseSubjects` and `CheckSignClauses` clear refused clauses). A row that reads what
+another row of the prefix writes `Requires` the phase that row `Produces`, so the order between them is an edge the DAG check
+sees (kb/Work PB6666): the rows after `ResolveFiles` once all ran at the ONE watermark FilesResolved → FilesResolved, and
+`RouteStaticUnitStorage`, which reads the bridges and cells `PtrBindBasedAndAddressables` claims, could have been listed
+ahead of it with `ValidateDag` still passing. Each now produces its own milestone: FileRecordsScreened
+(`ResolveRecordFormat`, `GateFileRecordByteSurface`), ReportsResolved (`ResolveReports`), ExternalAndGlobalBound
+(`CallBindExternalAndGlobal`, the EXTERNAL backings and GLOBAL roots the storage claims ask), StorageCellsClaimed
+(`PtrBindBasedAndAddressables`, which `Requires` ExternalAndGlobalBound), StaticStorageRouted (`RouteStaticUnitStorage`,
+which `Requires` StorageCellsClaimed) and FileRecordImageLeavesMarked (`MarkFileRecordImageLeaves`, the prefix's last, which
+the group tail's `ProcedureBinding` `Requires`). And four facts ACCUMULATE across phases, which no single-producer slice holds:
+- `WholeGroupReferenced` has two producers: `MarkFileRecordImageLeaves` adds the FILE record areas at FileRecordImageLeavesMarked
   (`DataBinder.cs:718`), and `UsageCollectionPass.Collect` adds the boundary formals and the whole-group operands at
   UsageCollected (`Passes/UsageCollectionPass.cs:73-110`); `StorageFormPass` reads the union (`StorageFormPass.cs:65`).
 - `ImageForcedItems` is appended at resolve time (Tier-B REDEFINES leaves at RedefinesClassified, by
   `ClassifyRedefinesClassesPass`; CALL-cell REDEFINES leaves, FILE record leaves, report print faces and the pointer pass's
-  claimed cells at FilesResolved: `DataBinder.cs:742,7567,7581`, `DataBinder.Ptr.cs` (`ForceStringCanonical`), `ReportSectionBinder.cs`) and during
+  claimed cells at ReportsResolved, ExternalAndGlobalBound, StorageCellsClaimed and FileRecordImageLeavesMarked: `DataBinder.cs:742,7567,7581`, `DataBinder.Ptr.cs` (`ForceStringCanonical`), `ReportSectionBinder.cs`) and during
   procedure binding (`MoveBinder`'s figurative-fill and ref-mod-store receivers, `Procedure/Verbs/MoveBinder.cs:458,551`),
   and it is read MID-BIND in statement order (`IsImageBackedEarly`, `ReferenceResolver.cs:651,1057`: "a fact recorded
   by an earlier statement's bind is visible to a later statement's; one recorded later is not", `DataBinder.cs:278-284`),
@@ -1288,8 +1294,9 @@ of that phase, frozen when the phase ends, read only after it. A **fact set** is
 `IAppends<TFacts>` admits only `Add`; `IReadsEarly<TFacts>` answers "recorded so far", the mid-bind read, whose
 statement-order visibility is today's exactly because the binder appends and reads in the order it binds;
 `IReads<TFacts>` answers the complete set and is legal only after the last phase that appends. The four accumulators
-are the four fact sets, each with its declared appending phases (`WholeGroupReferenced`: FilesResolved and
-UsageCollected; `ImageForcedItems`: RedefinesClassified, FilesResolved and ProcedureBound, read early by the resolver;
+are the four fact sets, each with its declared appending phases (`WholeGroupReferenced`: FileRecordImageLeavesMarked and
+UsageCollected; `ImageForcedItems`: RedefinesClassified, the four resolve milestones that force an image (ReportsResolved,
+ExternalAndGlobalBound, StorageCellsClaimed, FileRecordImageLeavesMarked) and ProcedureBound, read early by the resolver;
 `CharacterChannelItems`: UsageCollected; `ActivationSites`: ProcedureBound, read whole by the validation schedule). Two
 more joined them as code found them: `NumericStores` (UsageCollected, kb/Work PB5852) and `RangeCollations`, the THROUGH
 range carriers (kb/Work PB3214: appended in the entry walk by a level-88 `VALUE THROUGH … IN alphabet-name-1` and at
@@ -1617,7 +1624,7 @@ the clone pairs `StorageFormPass` re-syncs), `Binding/OoPendingPropertyOp.cs` (t
 (the receiver claims, whose one asker is MOVE). The scope-aware resolver's four accessors (`Symbols`, `ActiveScope`,
 `ScopeOf`, `NameScopeOf`), the four static-storage channels (`StaticRootFields` and its three siblings, with
 `IsStaticMember`) and `IndexDeclarationsUnder` moved, text unchanged, into `DataBinder.cs`: the static channels are
-written by `RouteStaticUnitStorage`, a FilesResolved pass (PB2354), which takes them with it.
+written by `RouteStaticUnitStorage`, the StaticStorageRouted pass (PB2354, PB6666), which takes them with it.
 `OoDataBinderBoundaryDriftTests` pins the boundary (no `DataBinder.Oo*` partial or member beyond the door; one maker of
 the OO binder; one constructor of a compiler temporary). The tolerated edge row `Bound -> Binding` grew two pairs
 (`StatementBinder -> OoDataBinder`, `-> CompilerTemps`), removed by PB2347 with the rest of its pairs. *Steps:* PB2296,

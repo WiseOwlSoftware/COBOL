@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The CallBindExternalAndGlobal pass: row 26 of the per-unit resolve pipeline (FilesResolved to FilesResolved), the
+/// The CallBindExternalAndGlobal pass: row 26 of the per-unit resolve pipeline (FilesResolved to ExternalAndGlobalBound), the
 /// EXTERNAL and GLOBAL record bindings and the CALL cells of the unit (§2023:13.18.27.4 GR1).
 /// <para>The rule code lives with the concern it belongs to, not with the pass: the linkage rules are
 /// <see cref="LinkageBinder.CallBindExternalAndGlobal"/> and its helpers (the <c>LinkageBinder</c> concern of
@@ -25,7 +25,7 @@ internal sealed class CallBindExternalAndGlobalPass(Core.ProgramUnitContext prog
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.ExternalAndGlobalBound;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.ImageForcedItems);
