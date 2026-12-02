@@ -445,6 +445,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder",
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
       "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Passes.DynamicResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.LinkRedefinitionsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OoRouteMethodRedefinesBackingsPass",
@@ -456,9 +457,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ParameterConformance",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.UdfBinder",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
-      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
-      "WiseOwl.Cobol.Compiler.Oo.OoDriver",
-      "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass"
+      "WiseOwl.Cobol.Compiler.Oo.OoDriver"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::OoClasses": [
       "WiseOwl.Cobol.Compiler.Binding.BindSession",
@@ -496,25 +495,24 @@
       "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.ArgumentOrder",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ArithmeticBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.BinderContext",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.ExpressionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.OperandEvaluationWindow",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.SendingValueTemp",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ArithmeticBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.CallBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.CorrespondingBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.ExpressionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.MoveBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.OoBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.OperandEvaluationWindow",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SearchBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.SendingValueTemp",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SetIndexBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.StringUnstringBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.UdfBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation",
-      "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass"
+      "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::RawValueOperandText": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder"
@@ -668,6 +666,7 @@
       "WiseOwl.Cobol.Compiler.Binding.InheritStep",
       "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
       "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment",
+      "WiseOwl.Cobol.Compiler.Binding.NameResolution",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.Declarations",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.ObjectPropertyResolver",
@@ -710,6 +709,7 @@
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
       "WiseOwl.Cobol.Compiler.Binding.UserWordDeclarations",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation",
+      "WiseOwl.Cobol.Compiler.Oo.OoDriver",
       "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass",
       "WiseOwl.Cobol.Compiler.Validation.VersionConformancePass"
     ],
@@ -764,7 +764,7 @@
       "WiseOwl.Cobol.Compiler.Binding.UserWordDeclarations",
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation",
-      "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass"
+      "WiseOwl.Cobol.Compiler.Oo.OoDriver"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::SynchronizedViolation": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckClauseSubjectsPass"
@@ -994,9 +994,9 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::BoundMethods": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
-      "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass"
+      "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass",
+      "WiseOwl.Cobol.Compiler.Oo.OoDriver"
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::CurrentMethodScope": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder",

@@ -117,8 +117,9 @@ public sealed class CompileStateDriftTests
         var words = new CobolWordsMap([new CobolWordsOp(CobolWordsAction.Equate, "DISPLAY", "SHOW", default),
             new CobolWordsOp(CobolWordsAction.Reserve, null, "FIDDLE", default)]);
         var inputs = new CompileInputs(edition, words, TurnState.Empty,
-            PropagateState.Build([new PropagateEvent(3, true)]), RefModZeroLengthState.Build([new RefModZeroLengthEvent(4, false)]),
-            LeapSecondState.Build([new LeapSecondEvent(5, true)]), DirectiveTimeline<CompilationVariableEvent>.Empty);
+            Propagate: OnOffDirectiveState.Build([new OnOffDirectiveEvent(3, true)]),
+            RefModZeroLength: OnOffDirectiveState.Build([new OnOffDirectiveEvent(4, false)]),
+            LeapSecond: OnOffDirectiveState.Build([new OnOffDirectiveEvent(5, true)]), Variables: DirectiveTimeline<CompilationVariableEvent>.Empty);
 
         var before = inputs.At(3);   // a directive governs the text that FOLLOWS it (ISO §2023:7.3.4 GR5)
         var after = inputs.At(10);
