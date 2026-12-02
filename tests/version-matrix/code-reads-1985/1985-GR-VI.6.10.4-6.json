@@ -2,59 +2,53 @@
  "rule-id": "1985-GR-VI.6.10.4-6",
  "rule-digest": "5afda919bade",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-193",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-b",
   "sources": {
-   "reader": "eae6d14c6d368e86e72a72f9c7a1a4202a67d8f178fa4af9d42e57273d386c39",
-   "refuter": "749ba570009cf3d3f58a8ebcbdfcde9d03f3fb5eaee484f0cf11a686ed824448"
+   "reader": "de68b7fe830b29826bfa34cc42b50301517be9ba24a7837ad86ed479be163fa6",
+   "refuter": "0d4f015501b0c44d0b44a779672f7a50200813c3c4eb95f715e77825758bf43b"
   },
   "imported": {
-   "reader": "97420d3a0154eca96f14f2ec0c94fa21270e146b62f2dda7570c47a1202380d5",
-   "refuter": "4a1899b70372194707f469325543ecaee3a4b6bc6efdea1091952a32fd1086c8"
+   "reader": "ed9576ef58e0bfbb7b6e6f5ce1eb17fc7a00df30a635105e25496296c6bef873",
+   "refuter": "3cf11c2e7946a5586e7c0d9ff25d06f427d6c6527a504ac8bc1d6d35eeaea7a9"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.10.4-6",
   "verdict": "CONFORMS",
-  "requirement": "At 85 a DISPLAY of several operands (identifiers of any class the edition admits, literals, figurative constants, ALL literals, reference-modified and variable-length items, edited items) must transfer them as one sending item, in written order, with nothing inserted between successive operands and the device position unchanged between them; WITH NO ADVANCING carries the position into the next DISPLAY.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDisplayStatement",
+  "requirement": "With several operands DISPLAY transfers their values in written order as one sending item of the summed size, with no repositioning (no separator, no line change) between operands.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/DisplayDeviceText.cs#Of; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsTransferString; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDisplayStatement",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDisplayStatement",
-    "switches": "refuses END-DISPLAY (EndDisplay2002) and a numeric literal operand that is not an unsigned integer (DisplayNumericLiteral2002, §1985:VI.6.10.3 SR2) below 2002",
-    "same-arm-as-latest": false
+    "switches": "END-DISPLAY (EndDisplay2002) and a signed or non-integer numeric literal operand (DisplayNumericLiteral2002, SR2); neither touches the transfer, positioning or figurative rendering",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep for DialectLevel/Edition/CobolVersion/ConstructRegistry/DialectBehavior in AcceptDisplayBinder.cs, AcceptDisplayEmitter.cs and OperandText.cs found none; the emitter joins every operand's device string with + and writes once (Write or WriteLine); --numeric-display is a compile option, not an edition",
-  "behaviour-differs-by-edition": "no: disp6.cob prints identical lines at --std 85 and --std 2023; only the operand forms admitted differ (END-DISPLAY and signed/fractional literals refused at 85)",
-  "witnesses-cover": "part: ca3_figurative_display_pcs covers figurative operands; the probes add alphanumeric+numeric concatenation, ALL literal, reference modification, an ODO group at two lengths, numeric-edited, signed numeric, LOW/HIGH-VALUE and NO ADVANCING continuation",
+  "edition-search": "grep of Edition|CobolVersion|Std in AcceptDisplayEmitter.cs and DisplayDeviceText.cs: none; the emitter reads only ctx.NumericDisplay (a compile option, not the edition) and d.NoAdvancing / d.ToStdErr",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witness at the edition; probes cover literals, figuratives, items of every class, a group and an ODO group mixed in one statement",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-193/disp6.cob",
-    "printed": "L1ABC007| / L2 |0|*|\"| / L3BCCABC| / L4<<XY| 12.50| / L5<<XYZW| / L6+ABC| / L7-0050| / L8<NUL>|<U+FFFF>|",
-    "expected": "each operand's image back to back with no separator in written order; ODO group at its current length (2 then 4); one occurrence of each figurative (GR3); NO ADVANCING leaves the position after the last operand (GR8)"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/d1.cob (run runs/d1-003)",
+    "printed": "X123Y ; [AB   ]042|-012.5|  3.50|GG07|3XYZ]",
+    "expected": "operands abutted in written order"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-193/disp6.cob",
-    "printed": "--std 2023: identical eight lines",
-    "expected": "same transfer at every edition"
-   },
-   {
-    "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-193/disp6c.cob",
-    "printed": "COBOL0816 END-DISPLAY requires COBOL-2002; COBOL0900 for -1 and for 1.5 (not unsigned integers)",
-    "expected": "refused at 85: END-DISPLAY is not in the 1985 format; §1985:VI.6.10.3 SR2 numeric literal must be an unsigned integer"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/d2.cob (run runs/d2-001)",
+    "printed": "COBOL0900 the zero-length literal \"\" requires COBOL-2014",
+    "expected": "a zero-length literal is no 1985 literal"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.10.4 GR6",
-    "check": "OK  §1985:VI.6.10.4 GR6  (6.10.4 General Rules)  the text is in GR6"
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.10.4 GR6\" \"the size of the sending item is the sum of the sizes associated with the operands\" -> OK"
    }
   ],
-  "notes": "The emitter builds ONE string from every operand's device conversion joined with + and writes it in a single Write/WriteLine, so no separator or repositioning can come between operands. The HIGH-VALUE image (U+FFFF written as UTF-8 EF BF BF) is GR1's implementor-defined conversion, outside this rule.",
+  "notes": "EmitDisplay joins the per-operand strings with + into one Write/WriteLine call, so no positioning happens between operands.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +61,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.10.4-6",
   "refutation": "UPHELD",
-  "classes": "a,c,d",
-  "evidence": "disp6r.cob at --std 85 (runs/disp6r-002): ODO group at 0 occurrences prints only its fixed part '<<'; ALL \"AB\" once (GR3); BINARY/COMP-3/SIGN LEADING SEPARATE/JUSTIFIED/BLANK WHEN ZERO elementary operands concatenated with no separator; a group of X, COMP-3 9(3), BINARY 9(4), X transfers its 6 storage bytes '[' 12 3F 01 02 ']' back to back, so the sending item is the sum of the operands' sizes. disp6c.cob: X\"41\", N\"B\", B\"1\" operands refused at 85 (COBOL0900), as 1985 has only nonnumeric and numeric literals. Index data item as an operand refused (COBOL1694), correct for 1985 (USAGE INDEX referenced only in SEARCH/SET/relation/USING). Emitter joins every operand and writes once (AcceptDisplayEmitter.cs#EmitDisplay). cite: OK  §1985:VI.6.10.4 GR6  (6.10.4 General Rules)  the text is in GR6.",
+  "classes": "c,d",
+  "evidence": "d3.cob (d3-002): DISPLAY \"9[\" NE \"]\" 12 \"]\" -> 9[  7]12] (no separator between five operands); d4.cob (d4-001): DISPLAY \"O2\" \"O3\" UPON OUTDEV -> O2O3 contiguous after an O1 NO ADVANCING. 1985 phrase order checked: UPON after WITH NO ADVANCING refused (COBOL2269, d3-001), matching the 1985 format. cite.py --check \"§1985:VI.6.10.4 GR6\" \"without modifying the positioning of the hardware device between the successive operands\" -> OK",
   "edition-sites-missed": [],
   "corrected": ""
  }

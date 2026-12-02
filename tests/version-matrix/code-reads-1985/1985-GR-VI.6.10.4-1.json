@@ -2,55 +2,73 @@
  "rule-id": "1985-GR-VI.6.10.4-1",
  "rule-digest": "b77aa3b1d012",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-106",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-a",
   "sources": {
-   "reader": "03e88e7bff35ac76e8e68c99dc85a880522de7d1334116fc4471a93059560858",
-   "refuter": "3317c8d04e9c6809595b476721c27213369c7446bd459c4bb93645d1801fb202"
+   "reader": "1305a8f9cb3be43da19238fe0062a827ecb179b10b0700a9741e5209296307dc",
+   "refuter": "0a307233b5ec08851dee50c14f965084b647b2a89c75fb59adc39358d209943d"
   },
   "imported": {
-   "reader": "c550345847e4ac08f615a6b96a5f56a4904be0af8c0c4f5440f5df37a8e0131d",
-   "refuter": "06f585dbe877166a6e0691d47dbb670a5827d9224bb93a134d4a830999667150"
+   "reader": "817c0e3d7a1143b332fe93251eb0e69fedc3fa9011cb90dca851c5d031d3f0c3",
+   "refuter": "083ee3d935263a847080721b64a0bceb54457d5a7d187a6cbf8348a9398bd9b9"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.10.4-1",
   "verdict": "CONFORMS",
-  "requirement": "DISPLAY transfers the content of each identifier or literal operand to the device in the order written, with an implementor-defined conversion.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#FieldAsString",
+  "requirement": "DISPLAY sends each operand (an identifier of any category, a numeric literal that is an unsigned integer, a nonnumeric literal, or a figurative constant) to the device in the order written, with an implementor-defined, documented conversion from each item to the device form.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#displayStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/DisplayDeviceText.cs#Of; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#FieldAsString",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDisplayStatement",
-    "switches": "refuses END-DISPLAY and a numeric DISPLAY literal that is not an unsigned integer below 2002 (SR2 and a later form, not the transfer)",
+    "switches": "refuses END-DISPLAY and a numeric literal that is not an unsigned integer below 2002 (EndDisplay2002, DisplayNumericLiteral2002)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#ConstructRegistry",
-    "switches": "the national and boolean literal rows that refuse N\"..\" and B\"..\" operands at 85 (operand class, not the transfer)",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay",
+    "switches": "citation text only (DisplayClassCite, Cite)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of AcceptDisplayEmitter.cs, AcceptDisplayBinder.cs and OperandText.cs for Edition, DialectLevel, DialectBehavior, CobolVersion: the transfer (BoundDisplay to Console.Write or WriteLine of the concatenated device strings) consults no edition; the numeric device form is the --numeric-display option (EditionContext.NumericDisplay, default Decimal), not an edition switch. The only edition sites on the DISPLAY path are compile-time refusals of later forms.",
-  "behaviour-differs-by-edition": "no: the transfer is the same code at every edition; only the admitted operand forms (signed numeric literal, national and boolean literals, END-DISPLAY) differ",
-  "witnesses-cover": "part: the witness covers alphanumeric and an unsigned numeric item; groups, ODO, signed, scaled, edited and COMP items, figurative constants and function operands are not exercised",
+  "edition-search": "the conversion (DisplayDeviceText.Of, OperandText.FieldAsString) reads the --numeric-display compile option, not the edition; grep Edition/Year/Dialect in DisplayDeviceText.cs and AcceptDisplayEmitter.cs found none",
+  "behaviour-differs-by-edition": "no (the accepted operands differ: a signed or fractional numeric literal and a numeric function as an operand are refused at 85; transfer and conversion are the same, and d1 printed identically at --std 85 and --std 2023)",
+  "witnesses-cover": "part: no witnesses; probes cover alphanumeric, unsigned, signed, sign-separate, COMP, scaled, numeric-edited and alphanumeric-edited items, groups, an ODO group at two lengths, reference modification at its bounds and with variable operands, subscripts with arithmetic, intrinsic alphanumeric functions, figurative constants and an ALL literal, UPON two devices, NO ADVANCING, and the refused 85 operand forms",
   "probes": [
    {
-    "class": "a,d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-106/dsp1.cob",
-    "printed": "G=[AB00701K] / GS=[-012] GN=[007] / T=[XYZ] (ODO at 3) / T13=[XYZ] T33=[Z] / SC=[1.25] SP=[300] SPL=[.003] / ED=[  4.50-] CMP=[-0321] / BIG=[-999999999999999999] ZR=[000] SEP=[-005] / SPACE=[ ] ZERO=[0] QUOTE=[\"] ALL=[AB] HV=[*] / 200 L on one line / U1U2 / ABAB| / LAST (no trailing newline); stdout byte-identical at --std 2023",
-    "expected": "each operand transferred whole in order (GR1, GR4, GR6), a figurative constant once (GR3), NO ADVANCING leaves the position after the last character (GR8), a new line otherwise (GR9); numeric conversion implementor-defined (DOC-A.1-56)"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/d1.cob",
+    "printed": "A=HELLO N1=042 N2=-012.50 / -007|-0123|012.3|$1,234.50-|ABCD  / AB07|XY|H|O|ELLO / XY    (CNT=5) / 123 LIT 999999999999999999 +000 /  |0|\"|AB| / HIGH-VALUE as U+FFFF / C1 / S1 / NAX / HELLO",
+    "expected": "operands in order; numeric converted per DOC-A.1-56's decimal form; a figurative constant once (GR3); HIGH-VALUE U+FFFF per owner decision R52"
    },
    {
-    "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-106/dsp2.cob",
-    "printed": "COBOL0900 for DISPLAY -1 (SR2), N\"AB\" and B\"1\" (2002 literal classes); DISPLAY W NO ADVANCING (WITH omitted) accepted",
-    "expected": "SR2 and the 1985 literal classes refuse them; WITH is optional"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/d1.cob",
+    "printed": "ODO group OG shows 2 then 5 characters; A(1:1)=H, A(5:1)=O, A(2:)=ELLO, A(J:CNT)=HELLO",
+    "expected": "current length and reference-modification bounds respected"
    },
    {
-    "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-106/dsp3.cob",
-    "printed": "[ABC][][Q][RQP] / [Qbc]] ; FUNCTION LENGTH as a DISPLAY operand refused COBOL0900 per the 1985 numeric-function rule (IV.4.3.8.3.3 SR4)",
-    "expected": "alphanumeric function operands and subscripted / ref-modified operands transferred in order; after NO ADVANCING the next DISPLAY continues the line"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/d5.cob",
+    "printed": "AABBCC|AB / * / NUL|",
+    "expected": "TE(1) TE(I + 1) TE(3) and T(I + 1:2) evaluated; ALL \"*\" once; LOW-VALUE is X'00'"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/d4.cob",
+    "printed": "AB|Q|zyx",
+    "expected": "alphanumeric function operands converted and shown"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/d2.cob",
+    "printed": "COBOL0900 a numeric DISPLAY literal that is not an unsigned integer requires COBOL-2002 (-12 and 1.5)",
+    "expected": "refused at 85 (§1985:VI.6.10.3 SR2)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/d3.cob",
+    "printed": "COBOL0817 UPON CRT not a mnemonic-name; COBOL1707 the LINE phrase is the screen format",
+    "expected": "refused"
    }
   ],
   "citations": [
@@ -61,13 +79,9 @@
    {
     "cite": "§1985:VI.6.10.4 GR3",
     "check": "OK  §1985:VI.6.10.4 GR3  (6.10.4 General Rules)  the text is in GR3"
-   },
-   {
-    "cite": "§1985:VI.6.10.4 GR6",
-    "check": "OK  §1985:VI.6.10.4 GR6  (6.10.4 General Rules)  the text is in GR6"
    }
   ],
-  "notes": "The emitter concatenates each operand's device string left to right into one Console.Write or WriteLine; a group sends its storage image, a numeric item the decimal device form documented as DOC-A.1-56. Output identical at --std 2023.",
+  "notes": "EmitDisplay joins DisplayDeviceText.Of of each operand in order into one write; the conversion is documented in docs/conformance/7/DOC-A.1-56.md (decimal form by default, a property of the compile option, not of the edition). An earlier d4 draft showed FUNCTION LENGTH refused as a DISPLAY operand at 85, which matches Amendment 1's rule that an integer or numeric function is used only in an arithmetic expression.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -80,8 +94,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.10.4-1",
   "refutation": "UPHELD",
-  "classes": "a,b,c,d",
-  "evidence": "s1.cob (s1-001, od of stdout): an ODO group at 0 occurrences transfers nothing then a line end, LOW-VALUE bytes and a COMP item inside a group transferred as their bytes (NUL NUL NUL; A NUL 001 B), operands in order, figurative constants once (ZERO ZERO SPACE QUOTE gives 00 and a quote; ALL 'XY' ALL SPACES gives XY and one space). s2_1..s2_9 at --std 85: DISPLAY 1.5 and DISPLAY +5 refused COBOL0900 (SR2), DISPLAY of a USAGE INDEX item refused COBOL1694, UPON ENVIRONMENT-NAME, an undeclared SYSERR and a data-name refused COBOL0817, AT LINE (later screen format) refused COBOL1707, ON EXCEPTION refused COBOL2269. s3.cob: UPON a SYSERR mnemonic goes to stderr in order. No missed edition site. cite.py: OK  §1985:VI.6.10.4 GR1 (the text is in GR1); OK  §1985:VI.6.10.3 SR2 (the text is in SR2)",
+  "classes": "c,d,f",
+  "evidence": "Probes at --std 85: d1-001 prints [*][*][0][0] / [ ][\"][XY][007] / [-005][012.3][-007][+042] / [1200][.005] / [0][123456789012345678]: a symbolic-character (1985 figurative constant) and ALL symbolic-character shown once (GR3), ZERO/ZEROS, SPACE, QUOTE, ALL literal once, unsigned integer literals as written, COMP, scaled-P items and SIGN LEADING SEPARATE converted per the documented decimal form (DOC-A.1-56), operands in order with no repositioning (GR6). d2-001 X\"41\" refused at 85 (COBOL0900, no hexadecimal literal in 1985). d3-001 DISPLAY of an index data item refused (COBOL1694, §1985:VI.5.14.3 SR5). d4-001 UPON CONSOLE without a SPECIAL-NAMES mnemonic refused (COBOL0817, SR1). cite.py: 'OK  §1985:VI.6.10.4 GR1  (6.10.4 General Rules)  the text is in GR1'; 'OK  §1985:VI.6.10.4 GR3  (6.10.4 General Rules)  the text is in GR3'. Side observation, outside this rule: USAGE COMP-3 (not a 1985 usage) compiles silently at --std 85.",
   "edition-sites-missed": [],
   "corrected": ""
  }

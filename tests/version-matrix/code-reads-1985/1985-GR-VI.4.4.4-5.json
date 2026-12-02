@@ -2,88 +2,111 @@
  "rule-id": "1985-GR-VI.4.4.4-5",
  "rule-digest": "e69d32757ebf",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-190",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-a",
   "sources": {
-   "reader": "9f84612e1446d04f92a3e05be9d85915c1ae8946ea67fbf9f11ec70e8c6d13a0",
-   "refuter": "d420eaba9d38718a153d905d95f312f4181bc8113eb6a67dba76c88228f581f8"
+   "reader": "1305a8f9cb3be43da19238fe0062a827ecb179b10b0700a9741e5209296307dc",
+   "refuter": "0a307233b5ec08851dee50c14f965084b647b2a89c75fb59adc39358d209943d"
   },
   "imported": {
-   "reader": "211159ee5184fb9058911ae254e4d57aad9ea44a5440903dbea41208f3bbabbb",
-   "refuter": "de1dcc587092ae49e149c0f2fa53328cda16e977b388a8f3251ef8abc078526c"
+   "reader": "1fb93a9da4330e09b669d433deb02da5cade87d50614719789c8e76ed29cfd3b",
+   "refuter": "2b36ec9323fe052e67e7128caf11ea07682e292324174d150d360c4caee7f704"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.4.4.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 PROGRAM COLLATING SEQUENCE IS alphabet-name-1 (the single-name IS form, PROGRAM and COLLATING optional words) must make the alphabet's sequence (STANDARD-1, STANDARD-2, NATIVE, implementor-name or the literal phrase with THROUGH/ALSO) the program collating sequence; a name that is not an alphabet, and the 2002 alphabet-name-2/FOR forms, must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programCollatingSequenceClause; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitProgramCollatingSequenceClause",
+  "requirement": "With PROGRAM COLLATING SEQUENCE IS alphabet-name-1 (85's single-name form after a computer-name), the program collating sequence is that alphabet's (STANDARD-1, NATIVE, an implementor-name, or a literal phrase with THRU/ALSO, unlisted characters after the listed ones in native order), used for nonnumeric relation and condition-name comparisons, HIGH-VALUE/LOW-VALUE and default SORT keys, in contained programs too; the 2002 national and FOR forms are refused at 85.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#programCollatingSequenceClause; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitProgramCollatingSequenceClause; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitProgramCollatingSequenceClause",
-    "switches": "ProgramCollatingNational2002: alphabet-name-2 and the FOR ALPHANUMERIC/NATIONAL forms refused below 2002",
-    "same-arm-as-latest": false
+    "switches": "refuses the alphabet-name-2 and FOR ALPHANUMERIC/NATIONAL forms below 2002 (ProgramCollatingNational2002); the single-name form passes at every edition",
+    "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph",
-    "switches": "ComputerNameOptional2002: the clause without computer-name refused below 2002",
+    "switches": "refuses the clause without computer-name below 2002",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating",
+    "switches": "only the citation text of the COBOL5989 diagnostic (CiteRule); resolution is the same at every edition",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of Edition/DialectLevel in SpecialNamesBinder.ResolveProgramCollating, ObjectComputerEmit, EmitCore.CollateArgFor: none; the resolution and the __COLLATE carrier are edition-independent",
-  "behaviour-differs-by-edition": "yes: at 85 only the single-name IS form is accepted; the resolution of that form is identical at every edition",
-  "witnesses-cover": "part: g85_f06_01 covers one literal alphabet with ALSO; THROUGH (descending), numeric ordinals, STANDARD-1 and the refusals are not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: only the accepted syntax (85 has the single alphabet-name form after a required computer-name); the collating semantics take the same arm",
+  "witnesses-cover": "part: no witnesses; probes cover a reversed-THRU literal alphabet, NATIVE, EBCDIC, an ALSO/numeric-ordinal alphabet with unlisted characters, contained-program inheritance, a condition-name THRU range, group and ALL-literal compares, HIGH/LOW-VALUE, a SORT key, and the refusals",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/pcs5a.cob",
-    "printed": "B<A YES / K=Q YES / 3<1 YES / 1<Z NO / #<X YES / Y<0 YES / X<Y YES / Y<B NO",
-    "expected": "ALPHABET REV IS Z B A K ALSO Q 3 THRU 1 36 XY: Z<B<A<K=Q<3<2<1<#<X<Y< unspecified chars in native order"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc1.cob",
+    "printed": "Z<A YES / 9<0 YES / G1<G2 YES / B NOT LOWISH / Q LOWISH / 1<2 NUM / Z<ALL-A YES / 9>A YES / HV>LV / LV=Z",
+    "expected": "ALPHABET REV IS \"Z\" THRU \"A\" \"9\" THRU \"0\": Z lowest, digits after letters; numeric compare unaffected; LOW-VALUE is Z (§1985:VI.4.5.4 GR6)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc2b.cob",
+    "printed": "a>B / 1<A / IN a>B",
+    "expected": "NATIVE (host order) in the program and the contained program"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc3.cob",
+    "printed": "a<B / A<=1 / IN A<=1",
+    "expected": "EBCDIC order (lowercase < uppercase < digits), inherited by the contained program"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/pcs5e.cob",
-    "printed": "A<B YES (SEQUENCE NAT with NAT IS STANDARD-1, PROGRAM COLLATING omitted)",
-    "expected": "STANDARD-1 sequence = ASCII; optional words accepted"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc8.cob",
+    "printed": "B<A / C=A / D>C / 0>=B / LOW=B / sort output BCA0D",
+    "expected": "\"B\" \"A\" ALSO \"C\" 49: B first, A and C equal, ordinal 49 (\"0\") next, unlisted D after them in native order; LOW-VALUE is B; the SORT key uses the program sequence (GR8)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/pcs5b.cob",
-    "printed": "COBOL5989 'NOSUCH' is not an alphabet declared in SPECIAL-NAMES",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc5.cob",
+    "printed": "COBOL5989 'NOSUCH' is not an alphabet declared in SPECIAL-NAMES (§1985:VI.4.5.4 GR4)",
     "expected": "refused"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/pcs5f.cob",
-    "printed": "COBOL5989 'WS-A' is not an alphabet declared in SPECIAL-NAMES",
-    "expected": "refused: alphabet-name-1 must be an alphabet-name"
-   },
-   {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/pcs5c.cob",
-    "printed": "COBOL0900 PROGRAM COLLATING SEQUENCE national surface (FOR forms) requires COBOL-2002",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc6.cob",
+    "printed": "COBOL0900 PROGRAM COLLATING SEQUENCE FOR forms require COBOL-2002",
     "expected": "refused at 85"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/pcs5d.cob",
-    "printed": "COBOL0900 alphabet-name-2 requires COBOL-2002 (plus COBOL5989 class mismatch)",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc7.cob",
+    "printed": "COBOL5989 + COBOL0900 alphabet-name-2 form requires COBOL-2002",
     "expected": "refused at 85"
    },
    {
-    "class": "d",
-    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_01.cob",
-    "printed": "MATCH",
-    "expected": "witness output"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc4.cob",
+    "printed": "COBOL0900 clause without computer-name-1 requires COBOL-2002",
+    "expected": "refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.4.4.4 GR5",
     "check": "OK  §1985:VI.4.4.4 GR5  (4.4.4 General Rules)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:VI.4.4.4 GR7",
+    "check": "OK  §1985:VI.4.4.4 GR7  (4.4.4 General Rules)  the text is in GR7"
+   },
+   {
+    "cite": "§1985:VI.4.4.4 GR8",
+    "check": "OK  §1985:VI.4.4.4 GR8  (4.4.4 General Rules)  the text is in GR8"
+   },
+   {
+    "cite": "§1985:VI.4.5.4 GR4",
+    "check": "OK  §1985:VI.4.5.4 GR4  (4.5.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "ResolveProgramCollating sets Cfg.Collating to the alphabet's definition (null for an identity alphabet), ObjectComputerEmit emits it as __COLLATE and every alphanumeric comparison takes it through CollateArgFor. pcs5d prints a second, 2023-worded class-mismatch error beside the edition gate at 85; cosmetic, outside this rule.",
+  "notes": "ResolveProgramCollating stores the alphabet in Configuration.Collating; ObjectComputerEmit.EmitMembers emits the __COLLATE carrier that EmitCore.CollateArgFor passes to every nonnumeric comparison; ConfigurationStep.Inherit copies it to contained programs. pc1 also raised COBOL7609 warnings for literal-only relations (§1985:VI.6.3.1.1), a different rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -97,7 +120,7 @@
   "rule-id": "1985-GR-VI.4.4.4-5",
   "refutation": "UPHELD",
   "classes": "c,d",
-  "evidence": "r5a-001: ALPHABET REV IS \"ZYX\" 67 \"A\" (multi-character literal without THRU/ALSO, numeric ordinal 67 = B) as PROGRAM COLLATING SEQUENCE: Z<Y<X<B<A<space all YES, and LOW-VALUE becomes 'Z' (LOW=Z YES, Z=LOWV YES). r5b-001: ALPHABET EB IS EBCDIC (implementor-name-2): '1'>'A' YES, 'a'<'Z' YES (EBCDIC order). r5c-001: ALPHABET IS STANDARD-2 with a NATIVE alphabet beside it: '1'<'A', 'a'>'Z' (ISO 646 order). Edition sites: SpecialNamesBinder.Alphabets gates (RangeInAlphabet2002, alphabet LOCALE <2002) are 2002-form refusals off the 1985 single-name path. cite.py: OK  §1985:VI.4.4.4 GR5  (4.4.4 General Rules)  the text is in GR5",
+  "evidence": "Probes at --std 85 aimed at forms the reader did not try. c1-002 ALPHABET REV IS \"CBA\" \"Z\" THRU \"D\" (multi-character literal without THRU/ALSO): C<A YES; 'A' > 'AB' YES (space padding, space unlisted so after the listed letters); SPACE > 'A' YES; alphanumeric 'Z' < numeric integer item 5 YES (nonnumeric compare, '5' unlisted); EVALUATE TRUE WHEN C1V < A1 takes the sequence; SEARCH ALL over ASCENDING KEY C,B,A finds 'A' at index 3. c4-001 same alphabet: ORD(\"C\")=1, ORD(\"D\")=26, ORD-MAX(\"A\" \"C\")=1 (arg 1 is 'A'), CHAR(2)=B, LOW-VALUE=C. c2-003 STANDARD-1: 'a' > 'B' YES, HIGH-VALUE ordinal 65536 (U+FFFF, the non-ASCII native characters placed after the 128 per the implementor correspondence §1985:VI.4.5.4 GR4a leaves to the implementor; documented DOC-A.1-183/R52). c3-001 STANDARD-2 as program collating sequence accepted (GR4's first sentence makes any referenced alphabet a collating sequence; no syntax rule forbids it). cite.py: 'OK  §1985:VI.4.4.4 GR5  (4.4.4 General Rules)  the text is in GR5'; 'OK  §1985:VI.4.5.4 GR4  (4.5.4 General Rules)  the text is in GR4'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

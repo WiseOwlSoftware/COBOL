@@ -2,58 +2,53 @@
  "rule-id": "1985-GR-VI.6.10.4-4",
  "rule-digest": "8d8a7a49e4f5",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-106",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-b",
   "sources": {
-   "reader": "03e88e7bff35ac76e8e68c99dc85a880522de7d1334116fc4471a93059560858",
-   "refuter": "3317c8d04e9c6809595b476721c27213369c7446bd459c4bb93645d1801fb202"
+   "reader": "de68b7fe830b29826bfa34cc42b50301517be9ba24a7837ad86ed479be163fa6",
+   "refuter": "0d4f015501b0c44d0b44a779672f7a50200813c3c4eb95f715e77825758bf43b"
   },
   "imported": {
-   "reader": "8e3171335c3dd86fa97023bd2688963636077090e580f74a5d570fe91a4b46a5",
-   "refuter": "f3658939166e763e02cf40f2ef3508b5d4753ef65e9060b0059eda83398f098f"
+   "reader": "cd75b7230aaca6904a141ad7b1fc0e249ee009c7235706b02f4a882750ca0524",
+   "refuter": "a7b8f4937407354a261ffebd2d45815dd17e96614b74c66174cd4369d05577d2"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.10.4-4",
   "verdict": "CONFORMS",
-  "requirement": "When the device can receive data of the item's size (standard output always can) the whole data item is transferred, trailing spaces included.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#FieldAsString",
+  "requirement": "When the display device can receive an item of the operand's size, the whole operand (an identifier of any class or category, a group, a literal) is transferred without change of size.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/DisplayDeviceText.cs#Of; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsTransferString; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#FieldAsString",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDisplayStatement",
-    "switches": "refuses END-DISPLAY and a numeric DISPLAY literal that is not an unsigned integer below 2002 (SR2 and a later form, not the transfer)",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#ConstructRegistry",
-    "switches": "the national and boolean literal rows that refuse N\"..\" and B\"..\" operands at 85 (operand class, not the transfer)",
-    "same-arm-as-latest": false
+    "switches": "END-DISPLAY (EndDisplay2002) and a signed or non-integer numeric literal operand (DisplayNumericLiteral2002, SR2); neither touches the transfer, positioning or figurative rendering",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of AcceptDisplayEmitter.cs, AcceptDisplayBinder.cs and OperandText.cs for Edition, DialectLevel, DialectBehavior, CobolVersion: the transfer (BoundDisplay to Console.Write or WriteLine of the concatenated device strings) consults no edition; the numeric device form is the --numeric-display option (EditionContext.NumericDisplay, default Decimal), not an edition switch. The only edition sites on the DISPLAY path are compile-time refusals of later forms.",
-  "behaviour-differs-by-edition": "no: the transfer is the same code at every edition; only the admitted operand forms (signed numeric literal, national and boolean literals, END-DISPLAY) differ",
-  "witnesses-cover": "part: the witness covers a 5-character item; long items, ODO groups at their current size and ref-modified operands are not exercised",
+  "edition-search": "grep of Edition|CobolVersion|Std in AcceptDisplayEmitter.cs and DisplayDeviceText.cs: none; the emitter reads only ctx.NumericDisplay (a compile option, not the edition) and d.NoAdvancing / d.ToStdErr",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witness at the edition; probes cover alphanumeric, numeric DISPLAY/COMP/COMP-3, signed scaled, numeric-edited, group, ODO group, reference modification at both bounds, a 200-character item, the 18-digit maximum",
   "probes": [
    {
-    "class": "a,d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-106/dsp1.cob",
-    "printed": "G=[AB00701K] / GS=[-012] GN=[007] / T=[XYZ] (ODO at 3) / T13=[XYZ] T33=[Z] / SC=[1.25] SP=[300] SPL=[.003] / ED=[  4.50-] CMP=[-0321] / BIG=[-999999999999999999] ZR=[000] SEP=[-005] / SPACE=[ ] ZERO=[0] QUOTE=[\"] ALL=[AB] HV=[*] / 200 L on one line / U1U2 / ABAB| / LAST (no trailing newline); stdout byte-identical at --std 2023",
-    "expected": "each operand transferred whole in order (GR1, GR4, GR6), a figurative constant once (GR3), NO ADVANCING leaves the position after the last character (GR8), a new line otherwise (GR9); numeric conversion implementor-defined (DOC-A.1-56)"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/d1.cob (run runs/d1-003)",
+    "printed": "[AB   ]042|-012.5|  3.50|GG07|3XYZ] ; A(2:1) \"|\" A(5:1) -> B| |",
+    "expected": "each item transferred whole (ODO group at its current extent 1+3)"
    },
    {
-    "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-106/dsp3.cob",
-    "printed": "[ABC][][Q][RQP] / [Qbc]] ; FUNCTION LENGTH as a DISPLAY operand refused COBOL0900 per the 1985 numeric-function rule (IV.4.3.8.3.3 SR4)",
-    "expected": "alphanumeric function operands and subscripted / ref-modified operands transferred in order; after NO ADVANCING the next DISPLAY continues the line"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/d2.cob (run runs/d2-002)",
+    "printed": "200 Z's on one line; 999999999999999999|-00005|0000",
+    "expected": "whole item; 18-digit maximum, negative packed, zero binary"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.10.4 GR4",
-    "check": "OK  §1985:VI.6.10.4 GR4  (6.10.4 General Rules)  the text is in GR4"
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.10.4 GR4\" \"capable of receiving data of the same size as the data item being transferred\" -> OK"
    }
   ],
-  "notes": "The standard output stream accepts any length, so GR5 never applies; the 200-character item and the ODO group at its current size were transferred whole. Output identical at --std 2023.",
+  "notes": "The console sink (System.Console.Write / WriteLine) accepts any length, so GR4 always applies and GR5 never triggers. The numeric forms (-012.5, digit images) are the GR1/GR2 implementor-defined conversion under --numeric-display (docs/CONFORMANCE.md A.1-56).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -66,8 +61,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.10.4-4",
   "refutation": "UPHELD",
-  "classes": "a,d",
-  "evidence": "s1.cob (s1-001, od): PIC X(6) VALUE 'AB' transferred whole with its 4 trailing spaces before CR LF, a LOW-VALUE item transferred as 3 NUL bytes (no trimming or substitution), a group holding a binary item transferred at its full 4-byte size. s3.cob: the same whole transfer to stderr (E2AB plus 2 spaces). Standard output and error accept any size, so GR5 never applies. cite.py: OK  §1985:VI.6.10.4 GR4  (6.10.4 General Rules)  the text is in GR4",
+  "classes": "a,d,f",
+  "evidence": "d3.cob (d3-002): a variable-length record (ODO object inside, count 2 of 5) DISPLAYs its current size [2AB]; numeric-edited ZZ9 shows its full 3-character image [  7]; d4.cob (d4-001): SYSOUT/SYSERR mnemonics transfer whole items. The console sink takes any size so GR5 does not arise. cite.py --check \"§1985:VI.6.10.4 GR4\" \"then the data item is transferred\" -> OK",
   "edition-sites-missed": [],
   "corrected": ""
  }
