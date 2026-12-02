@@ -738,6 +738,11 @@ READ) and let SR11 accept a short item where the rule names the key itself.
 Delete the four independent copies: `DataItem.ImageWidth` recursion (`:283`),
 `OdoModel.PhysicalWidth` (`:155`), `Sort` geometry (`Sort.cs:483-540`), `KeyedIo` geometry (`KeyedIo.cs:335-375`).
 `FieldEmitter` and the codec consume `RecordLayout` so they cannot drift.
+An item's offset in its record is walked ONCE, by `RecordLayout`'s private `WalkEveryIndexOne` (a redefiner at its target,
+every other child after the `ExactPhysicalAdvance` of the children before it): `OffsetInRootWithEveryIndexOne(item)` asks it
+for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once, which is what the level-66
+RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`, kb/Work PB6667). No other source sums an
+item's earlier siblings into an offset (`RecordOffsetWalkDriftTests`).
 
 ### 2.7 `PicInfo` / `PictureAnalyzer` / `NumProfile`
 
