@@ -25,3 +25,5 @@ prefixes, and measures zero bytes allocated over 2000 comparisons. DESIGN-runtim
 
 **Not made here, still held:** PB6523 and PB6519 (each deletes or moves members that stored 1985 code reads name, so the 1985
 re-read lane goes first), and PB6385 (the compiler-wide citation view of PB4991; a wave of its own). Their addenda say so.
+
+**Replayed by w20262256b onto main 5c6064908b.** Train 20261201T184213Z went RED with this branch as its only member. Both reds were host-load non-observations already filed, not this code: `ListingCliTests.ToStandardOutput_TheListingIsUtf8` read `stdout.bin` while a child still held it (PB6640, PB6616), and `AnalyzerBuildsOnceDriftTests` timed out on a Release build of the runtime at 95-98 % host load (PB6641). The 10 commits cherry-picked clean. Targeted runs on the replay: Unit (Store, KeyOrder, Indexed, Commit, Rollback, Lock, FileRegistry, Transaction, SetBinder, Sharing) `Passed: 8822`; RepoDrift without the analyzer-once test `Passed: 268`; Conformance (`pb6522`, `14.8.26@2002`, COMMIT, ROLLBACK) `Passed: 112`.
