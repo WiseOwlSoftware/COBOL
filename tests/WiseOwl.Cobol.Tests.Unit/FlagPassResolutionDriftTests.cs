@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// this scan of its three files says it: none names a binder, a resolver's lookup or a scope cursor, and the pass reads the
 /// binder's record.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class FlagPassResolutionDriftTests
 {
     private static readonly string[] PassFiles =
