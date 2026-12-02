@@ -2,8 +2,8 @@
  "rule-id": "DOC-A.1-106",
  "rule-digest": "d8290e5b883c",
  "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-106; src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#FileStatusCode",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-106; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode",
  "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/l1_dns_a1_106_no_0x_io_status",
  "editions": "2014,2023",
- "notes": "§9.1.13.3 1) 0x not provided (DOC-A.1-106): a sampled successful site of each of the eight §9.1.13.1 statements (DELETE and START on RL/IX only) across seq/rel/idx answers §9.1.13.2 1) 00"
+ "notes": "§9.1.13.3 1) 0x not provided (DOC-A.1-106): a sampled successful site of each of the eight §9.1.13.1 statements (DELETE and START on RL/IX only) across seq/rel/idx answers §9.1.13.2 1) 00 retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#FileStatusCode (kb/Work PB6520: the member moved unchanged when FileSupport.cs and FileStatus.cs split along their jobs; the row cites it at its new site)"
 }
