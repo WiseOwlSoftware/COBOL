@@ -81,8 +81,9 @@ def _skip_quoted(text: str, i: int, close: str) -> int:
     return min(j + 1, n)
 
 
-def blank(text: str) -> str:
-    """ANTLR source with comments, actions and predicates replaced by spaces; newlines, literals and sets kept."""
+def blank(text: str, actions: bool = True) -> str:
+    """ANTLR source with comments, actions and predicates replaced by spaces; newlines, literals and sets kept. With
+    `actions=False` only the comments are blanked: an action or a predicate is text of the rule (`rule_tokens`)."""
     out: list[str] = []
     i, n = 0, len(text)
     while i < n:
@@ -103,7 +104,7 @@ def blank(text: str) -> str:
             out.append(re.sub(r"[^\n]", " ", text[i:j]))
             i = j
             continue
-        elif c == "{":
+        elif c == "{" and actions:
             depth, j = 1, i + 1
             while j < n and depth:
                 depth += {"{": 1, "}": -1}.get(text[j], 0)
@@ -156,6 +157,28 @@ def parse(text: str, file: pathlib.Path) -> list[Rule]:
                           tuple(raw[first - 1:last]), tuple(lead)))
         pos = end + 1
     return rules
+
+
+#: One token of a rule's text: a quoted literal or a bracketed set or argument list (escapes honoured), an identifier, a
+#: two-character operator, or any other single non-blank character.
+TOKEN = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|\[(?:\\.|[^\]\\])*\]|[A-Za-z_][A-Za-z0-9_]*|->|\.\.|\+=|\S")
+
+
+def rule_tokens(rule: Rule) -> tuple[str, ...]:
+    """THE RULE'S TEXT AS TOKENS, for an identity test (kb/Work PB6683: a code read of a moved rule is re-sited when the rule's
+    tokens did not change). Its source lines from the head through the `;` with comments blanked and actions and predicates
+    KEPT (a predicate decides what parses), split into tokens, so re-indenting, re-wrapping, a comment or a line ending
+    changes nothing and one changed token, inside an action or not, changes the text. Text on the `;` line after the `;`
+    that is not a comment is not the rule's and is dropped."""
+    text = blank("\n".join(rule.source), actions=False)
+    toks = TOKEN.findall(text)
+    depth, end = 0, len(toks)
+    for k, t in enumerate(toks):
+        depth += (t in ("(", "{")) - (t in (")", "}"))
+        if t == ";" and depth == 0 and ":" in toks[:k]:
+            end = k + 1
+            break
+    return tuple(toks[:end])
 
 
 def grammar_files(grammar_dir: pathlib.Path = GRAMMAR_DIR) -> list[pathlib.Path]:

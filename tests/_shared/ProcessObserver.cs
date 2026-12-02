@@ -224,9 +224,14 @@ internal static class ProcessObserver
             string[] lines = text.Split(["\r\n", "\n"], StringSplitOptions.None)
                 .Where(l => l.Trim().Length > 0).ToArray();
             if (lines.Length == 0) return $"{name}: (nothing written)";
+            // A long line keeps its END: what a process wrote last is what names where it stopped. `git ls-files -z` writes
+            // its whole list as one line, and only its last path and the count of characters say whether the list was
+            // complete when the process was killed (kb/Work PB6641, 2026-12-02).
             var kept = lines.Skip(Math.Max(0, lines.Length - TailLines))
-                .Select(l => l.Length <= TailLineChars ? l.TrimEnd() : l[..TailLineChars] + "…");
-            return $"{name} (last {Math.Min(TailLines, lines.Length)} of {lines.Length} line(s)): {string.Join(" ⏎ ", kept)}";
+                .Select(l => l.TrimEnd())
+                .Select(l => l.Length <= TailLineChars ? l : "…" + l[^TailLineChars..]);
+            return $"{name} ({text.Length} char(s); last {Math.Min(TailLines, lines.Length)} of {lines.Length} line(s)): "
+                + string.Join(" ⏎ ", kept);
         }
         return Tail("stdout", stdout) + " || " + Tail("stderr", stderr);
     }
