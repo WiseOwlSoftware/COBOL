@@ -451,6 +451,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{verb.Word} '{rn.GetText()}': report-name-1 shall be defined by a report "
                     + $"description entry in the report section ({verb.DefinedIn(ctx.Edition.Edition)})"
                     + HidingOfReportName(rn.GetText()));
+            ctx.Data.State.ResolvedOperands.RecordReport(rn, r);   // the report this operand names (kb/Work PB6388)
             if (RejectContainedReportFile(r, $"{verb.Word} {r.Name}", verb.Contained) is { } notGlobal) return notGlobal;
             members.Add(bindOne(this, r));
         }

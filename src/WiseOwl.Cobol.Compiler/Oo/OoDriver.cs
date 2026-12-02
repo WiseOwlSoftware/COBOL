@@ -211,6 +211,22 @@ internal sealed class OoDriver(BindSession session)
         RepositoryPrototypeBinder.ResolvePrograms(fdata, unit: null, repository, position, session.Binders);
         fbinder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);
         cls.FactoryBound = fbinder.BindMethodRoster(cls.Symbol, cls.Symbol.FactoryMethods);
+        RecordMethodElements(data, cls.Symbol.Methods, cls.Bound);
+        RecordMethodElements(fdata, cls.Symbol.FactoryMethods, cls.FactoryBound);
+    }
+
+    /// <summary>Record each source method of one class half as a source element (kb/Work PB6388): its statements reach the
+    /// half's files and configuration, its own OPTIONS paragraph governs its body (§2023:11.9.4 GR1) and its own USE
+    /// declaratives are its body's. <paramref name="bound"/>'s methods bind <paramref name="roster"/>'s in order
+    /// (<see cref="StatementBinder.BindMethodRoster"/>).</summary>
+    private void RecordMethodElements(DataBinder data, IReadOnlyList<OoMethodSymbol> roster, BoundProgram bound)
+    {
+        var declaratives = new Dictionary<OoMethodSymbol, IReadOnlyList<BoundDeclarative>>(ReferenceEqualityComparer.Instance);
+        foreach (var (m, b) in roster.Zip(bound.Methods ?? [])) declaratives[m] = b.Declaratives;
+        foreach (var m in data.Oo.BoundMethods)
+            if (m.Origin is OoSymbolOrigin.Source)
+                data.State.ResolvedOperands.RecordElement(session.Sources.Of(m), new ProcedureElement(data.Symbols.Files,
+                    data.State.Configuration, m.MethodOptions ?? data.State.Configuration.Options, declaratives.GetValueOrDefault(m, [])));
     }
 
     /// <summary>Re-shape one OO source element's own divisions into a synthetic <c>programUnit</c> context for the

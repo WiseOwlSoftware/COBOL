@@ -805,6 +805,11 @@ internal sealed class BinderDriver
         RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
         unit.Bound = binder.Bind(session.Sources.Of(unit));
+        // The unit as a source element (kb/Work PB6388), keyed by its IDENTIFICATION DIVISION: the one node a contained program
+        // shares with the synthetic unit context its binder is built over (Reparent adopts the children).
+        if (session.Sources.Of(unit).identificationDivision() is { } identification)
+            data.State.ResolvedOperands.RecordElement(identification, new ProcedureElement(data.Symbols.Files,
+                data.State.Configuration, data.State.Configuration.Options, unit.Bound.Declaratives ?? []));
         // The boundary-copied GROUP formals + RETURNING item are registered whole-group-referenced (so StorageFormPass
         // flips their numeric-DISPLAY leaves to image storage, and the formal's FromImage/AsImage round trip
         // type-checks — ISO §2023:14.2.3 GR8 / §2023:14.9.25.4 MOVE GR4) by the post-bind UsageCollectionPass, from data.Linkage.Formals

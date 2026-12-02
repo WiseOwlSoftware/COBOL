@@ -525,6 +525,9 @@ public sealed class ReferenceResolver
         List<Position> indexExprs = [];   // a property temp has no OCCURS: the written subscripts were identifier-3's
         if (!objectProperty)
         {
+            // The declaration this written reference names, recorded where the procedure binder decides it (kb/Work PB6388):
+            // a post-bind reader asks the node, never the name again.
+            if (Site is not null) _data.State.ResolvedOperands.RecordItem(dref, item);
             if (report) Names.ScreenLinkageReference(dref, item);
             // A whole dynamic-capacity table, where the position admits one (ResolveAdmittingWholeDynamicTable): no subscript and
             // no reference modifier written, so the reference is the table, every occurrence of it up to its current capacity
