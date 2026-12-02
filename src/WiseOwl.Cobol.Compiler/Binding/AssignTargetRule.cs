@@ -39,7 +39,7 @@ using WiseOwl.Cobol.Runtime;
 /// of COBOL2256 are the 2023 rules of an entry whose format the 1985 sort-merge entry does not share — §1985:XI.2.3.2
 /// prints <c>ASSIGN TO {implementor-name-1 | literal-1} …</c> and §1985:XI.2.3.3 carries no restriction of literal-1 — and
 /// whether the entry is a sort-merge file's is known only when its SD is read, after this reader has run. They are
-/// recorded on <see cref="FileModel.EntryShapeFindings"/> and <see cref="FileControlKeyRules.Screen"/>, which knows the kind and
+/// recorded on <see cref="FileModel.EntryShapeFindings"/> and <see cref="FileControlKeyScreen.Screen"/>, which knows the kind and
 /// the edition, reports them.</para>
 /// </summary>
 internal static class AssignTargetRule
@@ -193,7 +193,7 @@ internal static class AssignTargetRule
     /// and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value
     /// of literal-1 are defined by the implementor." It was §1985:VII.2.3.3 SR3 for every organization. The organization is
     /// known when the entry has been read, which is why a format-level finding records the text around its rule and the
-    /// later edition's rule, and the rule is chosen where it is reported (<see cref="FileControlKeyRules.Screen"/>).</summary>
+    /// later edition's rule, and the rule is chosen where it is reported (<see cref="FileControlKeyScreen.Screen"/>).</summary>
     internal static string Rule1985Of(FileOrganization organization) => organization switch
     {
         FileOrganization.Relative => "§1985:VIII.2.3.3 SR3",
