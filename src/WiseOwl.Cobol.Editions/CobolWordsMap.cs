@@ -56,7 +56,7 @@ public sealed record CobolWordsOp(CobolWordsAction Action, string? Existing, str
 /// <c>CobolWordsRewriter</c> (token retyping), the map-aware lexer data-name gate, the composed
 /// <see cref="ReservedWordSet"/> (RESERVE/UNDEFINE/SUBSTITUTE), and the binder's intrinsic-function-name
 /// resolution. A pure-string data carrier so it crosses the frontend→compiler boundary like
-/// <c>FlagState</c>/<c>RefModZeroLengthState</c>. <see cref="Empty"/> ⇒ every consumer is a no-op (the
+/// <c>FlagState</c>/<c>OnOffDirectiveState</c>. <see cref="Empty"/> ⇒ every consumer is a no-op (the
 /// zero-overhead invariant). Design SSOT: <c>docs/rearchitecture/DESIGN-cobol-words-directive.md</c>.
 /// </summary>
 public sealed class CobolWordsMap

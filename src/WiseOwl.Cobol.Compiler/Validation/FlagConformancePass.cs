@@ -47,7 +47,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     // of another program, or of another group of the same program, is therefore no reference to the role.
     // The compile-time directive states the state-coupled options read: the >>REF-MOD-ZERO-LENGTH tri-state (i) and
     // the >>TURN EC-checking model (i needs EC-BOUND-REF-MOD; e needs EC-RANGE-INDEX).
-    private readonly RefModZeroLengthState _refModZl;
+    private readonly OnOffDirectiveState _refModZl;
     private readonly TurnState _turn;
     // Per-unit name resolution for the NAME-RESOLVING detectors (d MOVE-TO-SAME-NAME, e RANGE-EXCEPTION-FOR-INDEX):
     // the map from each program unit (outermost AND contained) to its bound model, keyed by the unit's IDENTIFICATION
@@ -108,7 +108,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     private readonly ElementBinders _binders;
 
     private FlagConformancePass(FlagState flag, IDiagnosticSink sink,
-        RefModZeroLengthState refModZl, TurnState turn,
+        OnOffDirectiveState refModZl, TurnState turn,
         IReadOnlyDictionary<CobolParserCore.IdentificationDivisionContext, BoundUnit> unitByIdentification,
         IReadOnlyDictionary<CobolParserCore.MethodDefinitionContext, MethodNameScope> methodScopes,
         IReadOnlySet<object> activationSites, ElementBinders binders) : base(sink)
