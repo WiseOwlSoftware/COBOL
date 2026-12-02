@@ -1036,6 +1036,9 @@ is written) and the reader (the ONE decoder) are their two halves:
    every member of every compiler enum (`Enum.GetValues`) and round-trips it through the pair, so a member added
    without a persisted value is red before it can reach the discard. For `ObjectReferenceKind` the forward half already
    exists, `ObjectRefDescriptor.RuntimeKind`, and the vocabulary calls it rather than writing a second mapping.
+   Every reader of a decoded record asks the pair too (the importer's `MetadataRepositoryProvider.MethodOf` for a
+   method's accessor mark and RAISING kind), and no other compiler source writes a switch arm on a persisted member
+   (`RepositoryVocabularyDriftTests.NoCompilerSourceButTheVocabulary_TranslatesAPersistedMember`, kb/Work PB6675).
    The member names are persisted too: an attribute's named argument is written and read by its NAME, and an enum
    member's name is the COBOL word it stands for (`Float`, `Double`, `Pointer`, `Decimal`, `Signed`), so no analyzer's
    naming rule renames them. The runtime's `.editorconfig` turns CA1720 off for `Repository/**.cs` (kb/Work PB6300);
@@ -2444,7 +2447,8 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   type of an attribute's constructor parameter or property) has exactly the `Member = value` table `RepositorySchema.pin`
   records under `CurrentSchemaVersion`, which the test writes (`WISEOWL_COBOL_WRITE_SCHEMA_PIN=1`) only at a schema
   version the pin does not record (§6.6, kb/Work PB6299); every member of every compiler enum the codec persists
-  round-trips through its `RepositoryVocabulary` pair (§6.2 rule 1).
+  round-trips through its `RepositoryVocabulary` pair (§6.2 rule 1), and no compiler source but the vocabulary
+  switches on a persisted member (kb/Work PB6675).
 - **The encoding** (slice 4): for each structured value, a fixture item with it and one without it round-trips
   (§6.2 rules 2–3: a clause with a null `DecimalPointIsComma`, a current-locale and a named-locale `LocaleEdit`, an
   empty and a non-empty `EditingRules`); unequal `EditRule*` arrays decode as malformed.
