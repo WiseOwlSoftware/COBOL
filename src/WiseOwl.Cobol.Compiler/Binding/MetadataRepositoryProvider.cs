@@ -365,8 +365,8 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     /// PB6296). The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
     /// signatures: a build that replaced the file between the two reads is another build (another module version id), whose
     /// compatibility, collisions and signatures the locator never judged. So a reopened index of another module version id is
-    /// never read as the located entry: the file is located again (<see cref="RepositoryLocator.FindInFile"/>, which reads the
-    /// new build), and that entry is judged and loaded as any other; <see cref="Loaded.Entry"/> says which build answered.
+    /// never read as the located entry: the file is located again (<see cref="RepositoryLocator.FindInFile"/>, told the located build is
+    /// gone, so it reads the new build even when the replacement kept the file's length and last write time, kb/Work PB6652), and that entry is judged and loaded as any other; <see cref="Loaded.Entry"/> says which build answered.
     /// <paramref name="relocated"/> stops a file that is replaced again meanwhile from being chased: it is reported unreadable,
     /// to be compiled again.</para></summary>
     private Loaded? Load(RepositoryEntry entry, bool report, bool relocated = false)
@@ -395,7 +395,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             else if (index.Mvid != entry.Mvid)
             {
                 index.Dispose();
-                var again = RepositoryLocator.FindInFile(entry.Path, entry.Unit.Kind, entry.Unit.ExternalizedName);
+                var again = RepositoryLocator.FindInFile(entry.Path, entry.Unit.Kind, entry.Unit.ExternalizedName, replacedBuild: entry.Mvid);
                 if (!relocated && again.Entry is { } replacement && replacement.Mvid != entry.Mvid)
                     loaded = Load(replacement, report, relocated: true);
                 else if (report)
