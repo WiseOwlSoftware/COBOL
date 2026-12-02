@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <see cref="FileConnector.Open"/> and never by an organization body: <see cref="Probe"/> ("is it there, and
 /// may this process observe it?", handed down to <c>OpenCore</c>; <c>FileRegistry.DeleteFile</c> takes the same
 /// answer for §2023:14.9.10.4 GR14/GR16) and <see cref="PermitsWrite"/> ("may this process WRITE it?", §2023:14.9.27.4
-/// GR16 / §2023:9.1.13.6 item 6 a)). <c>HostFileProbeDriftTests</c> keeps it that way: <c>File.Exists</c>,
+/// GR16 / §2023:9.1.13.6 GR6a). <c>HostFileProbeDriftTests</c> keeps it that way: <c>File.Exists</c>,
 /// <c>FileInfo.Exists</c> and <c>File.GetAttributes</c> are forbidden everywhere else under
 /// <c>WiseOwl.Cobol.Runtime/IO</c>, because every hand-written probe is another chance to answer "absent" to a
 /// question the operating environment refused to answer at all — and <see cref="PermitsWrite"/> may be CALLED
@@ -108,7 +108,7 @@ public static class HostFile
     }
 
     /// <summary>Whether the operating environment permits WRITE operations on the PRESENT physical file at
-    /// <paramref name="hostPath"/> — the question §2023:14.9.27.4 GR16 and §2023:9.1.13.6 item 6 a) price at '37'.
+    /// <paramref name="hostPath"/> — the question §2023:14.9.27.4 GR16 and §2023:9.1.13.6 GR6a price at '37'.
     /// <para>⛔ THE PROBE IS A REAL WRITE OPEN, because nothing weaker answers the question the standard asks.
     /// A read-only ATTRIBUTE, a mode bit and a deny-write ACE are three different mechanisms with the same
     /// consequence, and a host may add a fourth; asking the host to hand over a writable handle asks about the
@@ -133,7 +133,7 @@ public static class HostFile
             using var _ = new FileStream(hostPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
             return true;
         }
-        catch (UnauthorizedAccessException) { return false; }   // §2023:9.1.13.6 item 6 a) — '37'
+        catch (UnauthorizedAccessException) { return false; }   // §2023:9.1.13.6 GR6a — '37'
     }
 
     /// <summary>⛔ THE ONE HOST CLASSIFICATION OF A REFUSAL AS "A FILE IS THERE ALREADY" (kb/Work PB3635): did a handle opened

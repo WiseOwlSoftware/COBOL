@@ -33,9 +33,9 @@ public enum WriteAdvanceKind : byte
 
 /// <summary>The ADVANCING phrase of ONE WRITE statement, as data — see <see cref="WriteAdvanceKind"/> for why
 /// this travels as an argument of the governed WRITE rather than as a choice of runtime entry.</summary>
-/// <param name="Kind">The §2023:14.9.51.4 GR25 e)/f) placement of the advance, decided in the binder from the
+/// <param name="Kind">The §2023:14.9.51.4 GR25e/GR25f placement of the advance, decided in the binder from the
 /// statement's BEFORE/AFTER words.</param>
-/// <param name="Lines">The phrase's single line count (§2023:14.9.51.4 GR25 a)–d)); <c>-1</c> is ADVANCING PAGE,
+/// <param name="Lines">The phrase's single line count (§2023:14.9.51.4 GR25a–GR25d); <c>-1</c> is ADVANCING PAGE,
 /// which §2023:14.9.51.3 SR17 forbids when both words are written.</param>
 public readonly record struct WriteAdvance(WriteAdvanceKind Kind, int Lines)
 {
