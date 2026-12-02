@@ -184,7 +184,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                         + $"'{subject}', which specifies a group-level VALUE clause, and is described with a "
                         + $"{(sub.Justified ? "JUSTIFIED" : "SYNCHRONIZED")} clause — subordinate items within that "
                         + "group shall not be described with a JUSTIFIED or SYNCHRONIZED clause "
-                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR4", "§2023:13.18.63.3 SR14")})");
+                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14")})");
 
                 // SR13 sentence 2 — no VALUE clause at subordinate levels within this group. GR5 initializes
                 // the AREA "without consideration for the individual elementary or group items contained
@@ -209,7 +209,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                     + $"'{subject}', an alphanumeric group item specifying a group-level VALUE clause, and is "
                     + $"described with usage {UsageFamilies.UsageWord(usage)} — all data items subordinate to an alphanumeric "
                     + "group item shall be explicitly or implicitly described with usage DISPLAY "
-                    + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR4", "§2023:13.18.63.3 SR14")})");
+                    + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14")})");
             }
         }
     }

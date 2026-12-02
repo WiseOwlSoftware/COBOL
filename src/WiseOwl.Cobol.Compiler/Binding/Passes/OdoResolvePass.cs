@@ -79,7 +79,7 @@ internal sealed class OdoResolvePass : IBindPass
             // SR16: 0 ≤ integer-1 < integer-2.
             if (spec.Min < 0 || spec.Min >= spec.Max)
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingBoundsInvalid, $"OCCURS {spec.Min} TO {spec.Max} on '{subject}': integer-1 shall "
-                    + $"be greater than or equal to zero and less than integer-2 ({binder.Edition.Edition.CiteRule("§1985:VI.5.8.3 SR5", "§2023:13.18.38.3 SR16")})");
+                    + $"be greater than or equal to zero and less than integer-2 ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR16")})");
 
             // data-name-1 resolution. A counter under a group the table is ALSO subordinate to is found first:
             // §2023:8.4.2.2.1 SR5 makes the groups superordinate to both the data-name and the subject IMPLICIT
@@ -180,7 +180,7 @@ internal sealed class OdoResolvePass : IBindPass
             // item is NOT an integer data item).
             if (notInteger && !DeclarationFact(dep))
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectNotInteger, $"OCCURS DEPENDING ON '{depName}' on '{subject}': data-name-1 "
-                    + $"shall describe an integer ({binder.Edition.Edition.CiteRule("§1985:VI.5.8.3 SR6", "§2023:13.18.38.3 SR17")})" + via);
+                    + $"shall describe an integer ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR17")})" + via);
 
             // SR18 / SR21 (kb/Work PB1261, PB5797): data-name-1 must share the table record's SCOPE and RESIDENCE attributes,
             // or the table's current extent would depend on a counter that a program sharing the record cannot see
@@ -231,7 +231,7 @@ internal sealed class OdoResolvePass : IBindPass
                         continue;
                     binder.Edition.Error(DiagnosticCatalog.OccursDependingTableInRedefinesArea, $"occurs-depending table '{subject}' lies within a REDEFINES "
                         + "area: neither the original nor a redefinition may include an OCCURS DEPENDING ON "
-                        + $"table ({binder.Edition.Edition.CiteRule("§1985:VI.5.10.3 SR5", "§2023:13.18.44.3 SR5")})" + via);
+                        + $"table ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5")})" + via);
                     break;
                 }
 
@@ -248,7 +248,7 @@ internal sealed class OdoResolvePass : IBindPass
                     binder.Edition.Error(DiagnosticCatalog.OccursDependingTableNotLast, $"occurs-depending table '{subject}' is followed by a "
                         + "non-subordinate entry in its record: the subject of an OCCURS DEPENDING ON entry may "
                         + "be followed, within that record, only by data items subordinate to it "
-                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.8.3 SR10", "§2023:13.18.38.3 SR22")})" + via);
+                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR22")})" + via);
                     break;
                 }
             }
@@ -259,7 +259,7 @@ internal sealed class OdoResolvePass : IBindPass
             if (inTableRange && !DeclarationFact(dep))
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectInTableRange, $"OCCURS DEPENDING ON '{depName}' on '{subject}': "
                     + "data-name-1 shall not occupy a byte position within the range from the table's first byte "
-                    + $"position to the last byte position of its record ({binder.Edition.Edition.CiteRule("§1985:VI.5.8.3 SR7", "§2023:13.18.38.3 SR20")})"
+                    + $"position to the last byte position of its record ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.38.3 SR20")})"
                     + (ReferenceEquals(dep.Root, item.Root) ? ""
                         : $" — '{dep.Root.CobolName}' and '{item.Root.CobolName}' are one storage area") + via);
         }
