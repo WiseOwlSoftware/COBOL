@@ -101,9 +101,11 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
     NotRunCause("settings", ENVIRONMENT, "the shared gate settings in the coordination directory are malformed (at the "
                                          "start, or while the gate queued)"),
     NotRunCause("interpreter", ENVIRONMENT, "no runnable Python (or one without PyYAML) on the host"),
-    NotRunCause("toolchain", ENVIRONMENT, "a tool the gate runs reports a version other than toolchain.env's, or is "
+    NotRunCause("toolchain", ENVIRONMENT, "a tool the gate runs reports a version other than the toolchain.env the "
+                                          "merged tree carries (origin/main's unless the change moves it), or is "
                                           "absent: not on PATH (scripts/toolchain.py check --scope gate, kb/Work "
-                                          "PB4007); installing the manifest's version clears it"),
+                                          "PB4007, PB5459); a toolchain bump clears it, the operator's unit "
+                                          "(toolchain.env's header), never a worker's install"),
     NotRunCause("toolchain-unread", ENVIRONMENT, "a tool the gate runs is on PATH but its version could not be read "
                                                  "just now: its version command did not answer within the probe's "
                                                  "limit, could not start, or answered no version (scripts/toolchain.py "
