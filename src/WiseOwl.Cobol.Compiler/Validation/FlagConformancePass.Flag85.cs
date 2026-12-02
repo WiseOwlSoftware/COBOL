@@ -370,6 +370,7 @@ internal sealed partial class FlagConformancePass
     /// when it carries an operator.</summary>
     private static bool IsArithmeticOperand(CobolParserCore.FunctionArgumentContext arg)
     {
+        if (arg.fnArgPhraseWord() is not null) return false;   // LEADING, LAST, START …: a word of the function's format, no operand
         (CobolParserCore.FunctionCallContext? call, int position) = ArgumentPosition(arg);
         if (call is null) return HasOperator(arg);
         return IntrinsicOf(call) is not { } sig || IntrinsicArgumentRules.FlagsAsArithmetic(sig, position);
@@ -377,19 +378,34 @@ internal sealed partial class FlagConformancePass
 
     /// <summary>The function call a <c>functionArgument</c> is the Nth argument of — through its argument list, or through
     /// the subscript list of the reserved-word forms LENGTH / SIGN / SUM and RANDOM — or a null call for a subscript or
-    /// reference-modification position of a data reference.</summary>
-    private static (CobolParserCore.FunctionCallContext? Call, int Position) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
+    /// reference-modification position of a data reference. N counts the arguments the way the function's schema does
+    /// (<see cref="ArgSchema.WrittenAt"/>): a phrase word of the format (<c>fnArgPhraseWord</c>: TRIM's LEADING, FIND-STRING's
+    /// LAST and START AFTER, §2023:15.96.2, §2023:15.37.2) is written among the arguments but is no position of the schema,
+    /// so it is not counted (kb/Work PB6648). A phrase word that arrives as a plain name (ANYCASE, HEX …) is not skipped here:
+    /// each follows every operand of the function it belongs to, or (SUBSTITUTE's ANYCASE) precedes a pair of a uniform tail.</summary>
+    internal static (CobolParserCore.FunctionCallContext? Call, int Position) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
     {
         switch (arg.Parent)
         {
             case CobolParserCore.FunctionArgListContext { Parent: CobolParserCore.FunctionCallContext call } list:
-                return (call, Array.IndexOf(list.functionArgument(), arg));
+                return (call, OperandsBefore(list.functionArgument(), arg));
             case CobolParserCore.SubscriptItemContext
                 { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext { Parent: CobolParserCore.FunctionCallContext call } } list } item:
                 return (call, Array.IndexOf(list.subscriptItem(), item));
             default:
                 return (null, 0);
         }
+    }
+
+    private static int OperandsBefore(CobolParserCore.FunctionArgumentContext[] written, CobolParserCore.FunctionArgumentContext arg)
+    {
+        int position = 0;
+        foreach (var each in written)
+        {
+            if (each == arg) return position;
+            if (each.fnArgPhraseWord() is null) position++;
+        }
+        throw new InvalidOperationException("a function argument is not in the argument list its parent names");
     }
 
     /// <summary>True when the node sits inside an enclosing arithmetic operation — an arithmetic expression, an arithmetic
