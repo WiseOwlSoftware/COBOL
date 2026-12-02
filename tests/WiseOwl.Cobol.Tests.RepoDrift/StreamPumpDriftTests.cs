@@ -18,6 +18,7 @@ public sealed class ThreadPoolStarvationCollection
 /// leave the child blocked in a full pipe. Both tests read the whole tracked tree, so they live in RepoDrift.
 /// </summary>
 [Collection(ThreadPoolStarvationCollection.Name)]
+[Trait("Sweep", "tree")]
 public sealed class StreamPumpDriftTests
 {
     /// <summary>Far more blockers than the pool has threads or will inject within the observation's budget (it adds a few a
