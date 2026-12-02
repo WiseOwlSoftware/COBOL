@@ -25,6 +25,11 @@ internal sealed class LiveProcess : IDisposable
     private readonly string _command;
     private readonly BlockingCollection<string> _stdout = [];
 
+    /// <summary>The stderr pump (<see cref="StreamPump"/>). A wait for the program's end also waits for it, as
+    /// <c>Process.WaitForExit()</c> waited for the event reader it replaces, so <see cref="Stderr"/> after a wait holds
+    /// everything the program wrote (kb/Work PB6706).</summary>
+    private Task _stderrPump = Task.CompletedTask;
+
     private readonly HostCpuTimes? _hostAtStart = HostLoad.Sample();
 
     private LiveProcess(Process process, string command)
@@ -137,7 +142,7 @@ internal sealed class LiveProcess : IDisposable
         var live = new LiveProcess(process, $"{psi.FileName} {psi.Arguments}");
         // Both streams are read on threads of their own, never the thread pool (kb/Work PB6641: a pool read waits behind
         // the tests that block the pool, and the child hangs in a full pipe).
-        _ = StreamPump.Run(live.PumpStderr, "live stderr");
+        live._stderrPump = StreamPump.Run(live.PumpStderr, "live stderr");
         _ = StreamPump.Run(live.PumpStdout, "live stdout");
         return live;
     }
@@ -218,6 +223,7 @@ internal sealed class LiveProcess : IDisposable
     {
         try { _process.StandardInput.Close(); } catch (IOException) { /* it exited first */ }
         _process.WaitForExit();
+        _stderrPump.GetAwaiter().GetResult();
         return _process.ExitCode;
     }
 
@@ -231,6 +237,7 @@ internal sealed class LiveProcess : IDisposable
             try { _process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { /* already gone */ }
         }
         _process.WaitForExit();
+        _stderrPump.GetAwaiter().GetResult();
     }
 
     public void Dispose()
