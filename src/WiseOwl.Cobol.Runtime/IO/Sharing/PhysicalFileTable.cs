@@ -235,15 +235,23 @@ internal sealed class PhysicalFileTable
     /// the presence byte first and skips the per-record question when it is not held (<see cref="AnotherRunUnitHoldsLocks"/>), so
     /// a record byte published under an absent presence byte reads as free to them, with no diagnostic: §2023:9.1.16's
     /// <i>"While locked by a given file connector, a record is not accessible to another file connector"</i> broken in silence.
-    /// A presence byte the host refuses (a full volume, descriptor exhaustion, a lock directory removed under it: every
-    /// <see cref="RegionLockResult"/> but <see cref="RegionLockResult.Ok"/>) is therefore a failed publication of the record: its byte
+    /// A presence byte the host refuses (a full volume, descriptor exhaustion, a lock directory removed under it or one it cannot
+    /// observe: every <see cref="RegionLockResult"/> but <see cref="RegionLockResult.Ok"/> a waiting hold answers) is therefore a failed publication of the record: its byte
     /// is given back and the lock is this run unit's table alone, exactly as a record byte the host cannot take
     /// (<see cref="RegionLockResult.Unavailable"/> from <see cref="Publish"/>) already leaves it. The count is not raised, so the
-    /// endpoint's next lock asks for the presence byte again. Its result used to be discarded.</para></summary>
+    /// endpoint's next lock asks for the presence byte again. Its result used to be discarded.</para>
+    /// <para>⛔ THE PRESENCE HOLD WAITS (review R1-1 of train 20261202T021822Z). Every holder takes the byte SHARED, so the one hold
+    /// it can conflict with is another run unit's QUESTION: on Windows <see cref="RegionLocks.HeldByAnother"/> takes the byte
+    /// EXCLUSIVELY for an instant and gives it back, and a hold that did not wait read that instant as
+    /// <see cref="RegionLockResult.Held"/> and gave the record byte back, losing the record's exclusion against every other run
+    /// unit for a refusal the host would have lifted a moment later. Waiting outlasts the question and nothing else: no holder
+    /// keeps the byte exclusively, the open-file-description host (Linux) asks without holding, and the lock-file host
+    /// (<see cref="SidecarRegionLocks"/>) answers a waiting hold it cannot observe <see cref="RegionLockResult.Unavailable"/>
+    /// instead of waiting.</para></summary>
     private static void Published(State st, string recId, RegionLocks regions)
     {
         int held = st.PublishedPerEndpoint.GetValueOrDefault(regions);
-        if (held == 0 && regions.Hold(HostRegionLocks.LockPresenceByte, exclusive: false, wait: false) != RegionLockResult.Ok)
+        if (held == 0 && regions.Hold(HostRegionLocks.LockPresenceByte, exclusive: false, wait: true) != RegionLockResult.Ok)
         {
             regions.Release(HostRegionLocks.RecordLockByte(recId));
             return;

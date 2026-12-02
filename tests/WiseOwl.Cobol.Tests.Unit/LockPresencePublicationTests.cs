@@ -48,6 +48,39 @@ public sealed class LockPresencePublicationTests
         }
     }
 
+    /// <summary>The host of this process, whose endpoints answer every presence-byte hold that does NOT wait
+    /// <see cref="RegionLockResult.Held"/>: the answer a Windows host gives while another run unit's question
+    /// (<see cref="RegionLocks.HeldByAnother"/>, an exclusive hold of an instant) has the byte. A hold that waits outlasts the
+    /// question and is the host's own (review R1-1 of train 20261202T021822Z).</summary>
+    private sealed class QuestionInFlightHost : IRegionLockHost
+    {
+        internal int NonWaitingPresenceHolds;
+
+        public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) =>
+            new Endpoint(HostRegionLocks.HostOfThisProcess.Open(handle, hostPath, writable), this);
+
+        private sealed class Endpoint(RegionLocks inner, QuestionInFlightHost host) : RegionLocks(inner.Writable)
+        {
+            internal override bool ExclusiveNeedsWritableHandle => inner.ExclusiveNeedsWritableHandle;
+
+            internal override RegionLockResult Hold(long offset, bool exclusive, bool wait)
+            {
+                if (offset == HostRegionLocks.LockPresenceByte && !wait)
+                {
+                    host.NonWaitingPresenceHolds++;
+                    return RegionLockResult.Held;
+                }
+                return inner.Hold(offset, exclusive, wait);
+            }
+
+            internal override RegionLockResult HeldByAnother(long offset) => inner.HeldByAnother(offset);
+
+            internal override void Release(long offset) => inner.Release(offset);
+
+            public override void Dispose() => inner.Dispose();
+        }
+    }
+
     private static FileRegistry Open(string host, string name)
     {
         var reg = new FileRegistry();
@@ -93,6 +126,39 @@ public sealed class LockPresencePublicationTests
             Assert.Equal("51", Read(b, "B", "0002", FileRecordLock.None));
             a.CloseAll();
             Assert.Equal("00", Read(b, "B", "0002", FileRecordLock.None));
+            b.CloseAll();
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>Run unit A's FIRST record lock meets another run unit's question on the presence byte. The question holds the
+    /// byte for an instant, so the publication waits it out and A's record is published: run unit B's READ of it answers '51'
+    /// (§2023:9.1.16). Before review R1-1 the hold did not wait, read the question as a refusal, gave the record byte back, and
+    /// B read the record A had locked: '00'.</summary>
+    [Fact]
+    public void APresenceByteUnderAnotherRunUnitsQuestion_IsWaitedFor_AndTheLockIsSeenByAnotherRunUnit()
+    {
+        string host = FileHarness.Tmp("pb6549q");
+        try
+        {
+            var seed = new FileRegistry();
+            seed.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: (int)KeyedAccess.Dynamic,
+                primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
+            seed.OpenStatic("S", FileOpenMode.Output);
+            Assert.Equal("00", seed.WriteShared("S", "0001AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            seed.Close("S");
+
+            var questioned = new QuestionInFlightHost();
+            FileRegistry a;
+            using (HostRegionLocks.Forcing(questioned)) a = Open(host, "A");
+            var b = Open(host, "B");
+
+            Assert.Equal("00", Read(a, "A", "0001", FileRecordLock.WithLock));
+            Assert.Equal(0, questioned.NonWaitingPresenceHolds);
+
+            Assert.Equal("51", Read(b, "B", "0001", FileRecordLock.None));
+            a.CloseAll();
+            Assert.Equal("00", Read(b, "B", "0001", FileRecordLock.None));
             b.CloseAll();
         }
         finally { FileHarness.TryDelete(host); }
