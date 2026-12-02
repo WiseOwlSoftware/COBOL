@@ -1023,7 +1023,7 @@ public sealed class DataItem
     /// two for a GROUP-USAGE NATIONAL group: the image of a group IS its storage, so a national member contributes the
     /// bytes it occupies whether it is fixed or dynamic-length (CONFORMANCE.md A.1 items 57 and 63). The ONE reader of the
     /// unit: the group composer, the contiguous layout of a declared and of a cell-backed group, the dynamic-length
-    /// structure (<see cref="FileModel.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
+    /// structure (<see cref="RecordLayout.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
     public int ImageUnit => Pic?.BytesPerPosition
         ?? PicInfo.BytesPerPositionOf(GroupUsage is GroupUsage.National ? Usage.National : Usage.Display);
 

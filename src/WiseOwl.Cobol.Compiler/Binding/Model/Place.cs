@@ -674,7 +674,7 @@ public static class CellComponents
             : new CellGroupShape(group.ByteWidth, parts.Select(p => p.At).ToArray(),
                 parts.Select(p => p.Item.IsDynamicTable ? p.Item.ByteWidth : 0).ToArray(),
                 parts.Select(p => p.Item.SlotMaxSize).ToArray(),
-                parts.Select(p => FileModel.LayoutCodeOf(p.Item)).ToArray(),
+                parts.Select(p => RecordLayout.LayoutCodeOf(p.Item)).ToArray(),
                 parts.Select(p => p.Item.IsDynamicTable && p.Item.IsGroup ? ShapeOf(p.Item, walk) : null).ToArray());
     }
 
@@ -712,7 +712,7 @@ public static class CellComponents
 /// The components are the cell's slots <paramref name="DynBase"/> onward (a typed position, the
 /// first ordinal), with maximum sizes <paramref name="DynMax"/> (a table's in occurrences, a dynamic-length item's in
 /// the image characters of its slot: <c>DataItem.SlotMaxSize</c>, twice its LIMIT for a national item), each laid out in
-/// a record image by its <paramref name="DynStructure"/> (its layout code, <c>FileModel.LayoutCodeOf</c>: the item's
+/// a record image by its <paramref name="DynStructure"/> (its layout code, <c>RecordLayout.LayoutCodeOf</c>: the item's
 /// <c>CobolDynStructure.Code</c> when it names a structure - ISO §2023:12.3.7.4 GR18/GR19; kb/Work PB1094 - else the bare
 /// unit of its data, <c>CobolDynStructure.PlainCode</c>, 0 for one image character a position and 32 for a national
 /// item; whether a code names a structure is asked of <c>CobolDynStructure.FromCode</c>, never <c>code != 0</c>;
@@ -747,7 +747,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
             : new VarGroupWindow(cell, dynBase,
                 parts.Select(p => p.At).ToList(),
                 parts.Select(p => p.Item.SlotMaxSize).ToList(),
-                parts.Select(p => FileModel.LayoutCodeOf(p.Item)).ToList(),
+                parts.Select(p => RecordLayout.LayoutCodeOf(p.Item)).ToList(),
                 parts.Select(p => p.Item.IsDynamicTable ? p.Item.ByteWidth : 0).ToList(),
                 OdoOf(group),
                 parts.Select(p => p.Item.IsDynamicTable ? ElementShapeOf(p.Item) : null).ToList());

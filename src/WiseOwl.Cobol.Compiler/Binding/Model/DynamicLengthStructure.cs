@@ -35,7 +35,7 @@ public enum DynamicLengthPrefix
 /// record a file carries — its data prefixed by the length field and followed by the delimiter
 /// (<see cref="Layout"/>, §2023:12.3.7.4 GR18 / GR19; docs/CONFORMANCE.md §3 D-DL3; kb/Work PB1094), realized once on the
 /// way out and once on the way in by the record-image codec (<c>CobolContiguousLayout</c>), and counted by every record
-/// size the file's RECORD clause states (<c>FileModel.MaxDynamicExtent</c>).</para>
+/// size the file's RECORD clause states (<c>RecordLayout.MaxDynamicExtent</c>).</para>
 /// </summary>
 /// <param name="Name">dynamic-length-structure-name-1, as written.</param>
 /// <param name="Prefix">The PREFIXED phrase's length field, or <see cref="DynamicLengthPrefix.None"/>.</param>
