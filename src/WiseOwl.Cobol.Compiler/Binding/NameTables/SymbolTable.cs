@@ -647,8 +647,8 @@ public sealed class SymbolTable
     /// <summary>
     /// ⭐ THE LOOKUP OF A WRITTEN CONDITION-NAME (§2023:8.4.2.2.2 Format 2; docs/rearchitecture/DESIGN-listing.md section 6.7.1,
     /// "Step 6b, remainder slice 1"): its §2023:8.4.2.2 candidate set, whose count is the caller's uniqueness verdict
-    /// (<c>ConditionBinder.ConditionOf</c> reports it; a pass that only reads which condition a bare operand names,
-    /// <c>FlagConformancePass</c>, ignores it, kb/Work PB3288). Every level-88 of the spelling visible in the active scope (the
+    /// (<c>ConditionBinder.ConditionOf</c> reports it, and records the level-88 a unique reference names for the post-bind
+    /// reader, kb/Work PB6388). Every level-88 of the spelling visible in the active scope (the
     /// method's own first, §2023:11.7.4 GR5) whose conditional-variable chain carries each written qualifier (§2023:8.4.2.2.3 SR4
     /// and SR5), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3, kb/Work PB1047), and none when a declaration of
     /// the spelling in another class of the name set is declared nearer (<see cref="NearestInNameSet"/>, kb/Work PB4196, PB4219,

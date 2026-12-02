@@ -1016,9 +1016,12 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // An INTEGER constant-name in a subscript position substitutes its integer literal (ISO §2023:13.10.3 SR2 /
         // §2023:13.10.4 GR1/GR3 — a subscript is a literal position, §2023:8.4.2.3.2) — its VALUE is the position, read by THE ONE
         // integer-literal reader (kb/Work PB1579).
-        if (qualifiers.Count == 0
-            && data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: true)?.Symbol
-                is { Category: PicCategory.Numeric, IntegerText: { } integer })
+        var constant = qualifiers.Count == 0
+            ? data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: true)?.Symbol : null;
+        // A constant-name written as a subscript, recorded for the post-bind reader (kb/Work PB6388: FLAG-85 b asks whether a
+        // subscript is "other than a constant").
+        if (constant is not null && refs.Site is not null) data.State.ResolvedOperands.RecordConstant(dref);
+        if (constant is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return HostPosition(integer);
         // A report VARYING counter in scope (§2023:13.18.64.4 GR4's NOTE: "data-name-1 [may] be used … as a subscript to a source
         // data item") is the compose-local integer the placement declares; it is no data item and has no scale.
@@ -1028,6 +1031,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             return new PositionLocal(counter.Local, AsLong: true);
         DataItem? item = refs.Names.DataItemNamed(written);
         if (item is null) return null;
+        if (refs.Site is not null) data.State.ResolvedOperands.RecordItem(dref, item);   // as Identify records it (kb/Work PB6388)
         // ⛔ §1985:X.5.1 GR4 / §2023:13.7.3 SR4 AT A SUBSCRIPT OR REFERENCE-MODIFICATION POSITION (kb/Work PB5846): the name written
         // here is a reference within the procedure division, so a LINKAGE item that is no header operand (and no subordinate,
         // redefinition, renaming or BASED item of one) is refused as `DISPLAY L-ITEM` is — the SAME screen

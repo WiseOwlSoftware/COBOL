@@ -8,7 +8,7 @@
   "longer fails. Repair a citation, then rewrite this file with",
   "`python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an entry)."
  ],
- "count": 1843,
+ "count": 1842,
  "entries": [
   {
    "file": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4",
@@ -5502,13 +5502,6 @@
    "file": "src/WiseOwl.Cobol.Compiler/Validation/CobolWordsCategoryPass.cs",
    "line": 32,
    "citation": "§2023:8.1.3.2",
-   "kind": "designator-not-canonical",
-   "reason": "a list of designators: no one designator says it"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs",
-   "line": 140,
-   "citation": "§2023:7.3.14.4 GR4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
