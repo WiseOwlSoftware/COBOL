@@ -334,16 +334,17 @@ internal abstract class BTree
     private List<(BTreeNode Node, int Index)> PathTo(ReadOnlySpan<byte> key, out bool found)
     {
         var path = new List<(BTreeNode Node, int Index)>();
+        var probe = new KeySearch.KeyProbe(_order, key, prefix: false);   // one probe for every level of the descent
         var node = Load(_root);
         while (!node.IsLeaf)
         {
             if (path.Count > MaxDepth) throw new TornPage(PageCheck.ChecksumFails);
-            int child = KeySearch.Bound(node.Keys, new KeySearch.KeyProbe(_order, key, prefix: false), orEqual: true);
+            int child = KeySearch.Bound(node.Keys, probe, orEqual: true);
             path.Add((node, child));
             node = Load(node.Children[child]);
         }
-        int at = KeySearch.Bound(node.Keys, new KeySearch.KeyProbe(_order, key, prefix: false), orEqual: false);
-        found = at < node.Keys.Count && _order.Compare(node.Keys[at], key) == 0;
+        int at = KeySearch.Bound(node.Keys, probe, orEqual: false);
+        found = at < node.Keys.Count && probe.Against(node.Keys[at]) == 0;
         path.Add((node, at));
         return path;
     }

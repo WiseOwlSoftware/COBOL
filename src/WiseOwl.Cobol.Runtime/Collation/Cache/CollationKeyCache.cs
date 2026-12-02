@@ -39,6 +39,10 @@ public sealed class CollationKeyCache
     private static readonly ConditionalWeakTable<Collator, CollationKeyCache> s_perCollator = new();
 
     private readonly ConcurrentDictionary<string, CacheEntry> _map = new(StringComparer.Ordinal);
+
+    /// <summary>The same map looked up by a span of characters (kb/Work PB6552): a consumer that decodes its operand into a
+    /// buffer (the keyed store's locale key order) finds a cached key with no string.</summary>
+    private readonly ConcurrentDictionary<string, CacheEntry>.AlternateLookup<ReadOnlySpan<char>> _byChars;
     private long _hits, _misses, _evictions;
     private int _count;          // tracked with interlocked updates: ConcurrentDictionary.Count takes every bucket lock
     private int _evicting;
@@ -49,6 +53,7 @@ public sealed class CollationKeyCache
         ArgumentNullException.ThrowIfNull(collator);
         Collator = collator;
         Config = (config ?? DefaultConfig).Validated();
+        _byChars = _map.GetAlternateLookup<ReadOnlySpan<char>>();
     }
 
     /// <summary>The configuration new caches (and <see cref="Shared"/>) take. Set it before the first use of a cache
@@ -95,6 +100,10 @@ public sealed class CollationKeyCache
     /// <see cref="Collator.GetKey"/>) and — when the configuration allows — stored.</summary>
     public CollationKey GetKey(string? text) => Lookup(text ?? "", build: true)!;
 
+    /// <summary>The key of <paramref name="text"/>, as <see cref="GetKey(string?)"/>, looked up by its characters: a hit
+    /// allocates nothing; a miss makes the string the entry keeps (kb/Work PB6552).</summary>
+    internal CollationKey GetKey(ReadOnlySpan<char> text) => Lookup(text, owned: null, build: true)!;
+
     /// <summary>The cached key of <paramref name="text"/>, or false without building one.</summary>
     public bool TryGet(string? text, out CollationKey? key)
     {
@@ -119,16 +128,20 @@ public sealed class CollationKeyCache
         Interlocked.Exchange(ref _count, _map.Count);
     }
 
-    private CollationKey? Lookup(string text, bool build)
+    private CollationKey? Lookup(string text, bool build) => Lookup(text, text, build);
+
+    /// <summary>The one lookup: <paramref name="text"/> is found by its characters; <paramref name="owned"/>, when the
+    /// caller holds the string already, is the one a miss keys and builds from, else the miss makes it.</summary>
+    private CollationKey? Lookup(ReadOnlySpan<char> text, string? owned, bool build)
     {
         if (!Config.Enabled || text.Length > Config.MaxTextLength)
         {
             if (!build) return null;
             Interlocked.Increment(ref _misses);
-            return Collator.GetKey(text);
+            return Collator.GetKey(owned ?? text.ToString());
         }
         long now = System.Diagnostics.Stopwatch.GetTimestamp();
-        if (_map.TryGetValue(text, out var entry))
+        if (_byChars.TryGetValue(text, out var entry))
         {
             Interlocked.Increment(ref _hits);
             entry.Touch(now);
@@ -136,9 +149,10 @@ public sealed class CollationKeyCache
         }
         if (!build) return null;
         Interlocked.Increment(ref _misses);
-        var key = Collator.GetKey(text);
-        var mine = new CacheEntry(text, key, now);
-        var added = _map.GetOrAdd(text, mine);
+        string made = owned ?? text.ToString();
+        var key = Collator.GetKey(made);
+        var mine = new CacheEntry(made, key, now);
+        var added = _map.GetOrAdd(made, mine);
         // Count the insert only if OUR entry is the one in the map — asking whether our ENTRY won, not whether the
         // returned KEY is ours, is what keeps the counter right no matter what Collator.GetKey does (it builds a
         // fresh key per call today; if it ever memoized, a key-identity test would let both racers count one entry).
