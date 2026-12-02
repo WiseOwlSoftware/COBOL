@@ -2019,6 +2019,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // is — the same decision the data-name arm asks (NameResolution.ScreenLinkageReference), once per reference.
         if (ctx.Data.Linkage.UnreferenceableLinkageRecord(matches[0].Parent) is { } record && ctx.Refs.ReportOnce(dref, ReferenceReportRule.LinkageLeg))
             ctx.Refs.Names.ReportUnreferenceableLinkage(WrittenSource.Of(dref), record);
+        // The level-88 a reference uniquely identifies, recorded for the post-bind reader (kb/Work PB6388); an ambiguous one,
+        // reported above, identifies none.
+        if (candidates == 1 && ctx.Refs.Site is not null) ctx.Data.State.ResolvedOperands.RecordCondition(dref, matches[0]);
         return matches[0];
     }
 

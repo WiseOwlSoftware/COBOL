@@ -399,6 +399,10 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     {
         if (data.Symbols.IdentifyIndexName(reference, report: !refs.Probing) is not { } cands)
             return new IndexRef(IndexRefOutcome.NotAnIndexName, null);
+        // A written reference that names an index-name of a table in this scope, recorded for the post-bind reader (kb/Work
+        // PB6388: FLAG-02 e asks whether a SET receiver is an index-name).
+        if (cands.Count > 0 && refs.Site is not null && writtenAt is Core.DataReferenceContext indexRef)
+            data.State.ResolvedOperands.RecordIndexName(indexRef);
         string name = reference.Name;
         var qualifiers = reference.QualifierWords;
         // Every report about this written reference — the edition gate, the SR6 "not defined", the SR1 ambiguity, the
