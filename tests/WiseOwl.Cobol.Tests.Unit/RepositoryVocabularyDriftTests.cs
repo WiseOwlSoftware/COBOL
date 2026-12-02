@@ -27,6 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// its <see cref="RepositoryVocabulary"/> pair, so a member added to a compiler enum without a persisted value is red here
 /// before it can reach a pair's discard arm.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class RepositoryVocabularyDriftTests
 {
     /// <summary>The environment variable that makes <see cref="ThePersistedVocabulary_IsPinnedAtTheSchemaVersion"/> WRITE the
@@ -136,5 +137,46 @@ public sealed class RepositoryVocabularyDriftTests
         foreach (var v in Enum.GetValues<ObjectReferenceKind>())
             Assert.Equal(v, Persisted(FromPersisted(v) is { } kind ? new ObjectRefDescriptor(kind, "C", false, false) : null));
         foreach (var v in Enum.GetValues<RepositoryAccessor>()) Assert.Equal(v, PersistedAccessor(AccessorMark(v)));
+    }
+
+    /// <summary>The persisted vocabulary enums whose translation is <see cref="RepositoryVocabulary"/>'s alone.
+    /// <see cref="ObjectReferenceKind"/> is not listed: it is also the runtime's activation vocabulary, which the compiler's
+    /// signature texts and the emitter read as such, and its forward half is <see cref="ObjectRefDescriptor.RuntimeKind"/>.</summary>
+    private static readonly string[] TranslatedEnums =
+    [
+        nameof(RepositoryCategory), nameof(RepositoryUsage), nameof(RepositoryGroupUsage), nameof(RepositoryPrefix),
+        nameof(RepositoryLiteralClass), nameof(RepositoryNumericDisplay), nameof(RepositorySynchronized),
+        nameof(RepositoryRaisingKind), nameof(RepositoryAccessor),
+    ];
+
+    /// <summary>The compiler's committed C#, the vocabulary itself excepted: where a second copy of a pair could be written.</summary>
+    private static readonly TreeScope CompilerSources = new(Under: ["src/WiseOwl.Cobol.Compiler/"],
+        Except: ["src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryVocabulary.cs"], Kinds: [".cs"]);
+
+    /// <summary>A switch arm on a persisted member: <c>case RepositoryX.Member</c> or <c>RepositoryX.Member =&gt;</c>.</summary>
+    private static readonly Regex TranslationArm = new(
+        @"(\bcase\s+(?<e>" + string.Join("|", TranslatedEnums) + @")\.\w+)|((?<e>" + string.Join("|", TranslatedEnums) + @")\.\w+\s*=>)",
+        RegexOptions.Compiled);
+
+    /// <summary>⛔ No compiler source but <see cref="RepositoryVocabulary"/> switches on a persisted member (kb/Work PB6675): an
+    /// importer that writes its own copy of a pair, with a lenient discard arm, maps a member the pair round-trips to another
+    /// fact, and the round-trip tests above guard code that import does not run. The importer asks the pair.</summary>
+    [Fact]
+    public void NoCompilerSourceButTheVocabulary_TranslatesAPersistedMember()
+    {
+        Assert.True(TranslationArm.Matches(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Repository", "RepositoryVocabulary.cs"))).Select(m => m.Groups["e"].Value).Distinct().Count()
+            == TranslatedEnums.Length,
+            "the translation-arm pattern no longer finds every listed enum's arms in RepositoryVocabulary.cs: the scan measures nothing");
+        // The failure branch: the two inline copies kb/Work PB6675 deleted from the importer are each caught.
+        Assert.Matches(TranslationArm, "char accessor = r.Accessor switch { RepositoryAccessor.Get => 'G', RepositoryAccessor.Set => 'S', _ => '\\0' };");
+        Assert.Matches(TranslationArm, "                case RepositoryRaisingKind.ObjectClass:");
+        Assert.DoesNotMatch(TranslationArm, ".Where(m => m.Accessor is not RepositoryAccessor.None)");
+        var copies = TrackedTree.Files(CompilerSources)
+            .SelectMany(f => File.ReadAllLines(TestRepo.Within("src/WiseOwl.Cobol.Compiler/", f)).Select((line, i) => (f, line, i)))
+            .Where(x => TranslationArm.IsMatch(x.line))
+            .Select(x => $"{x.f}:{x.i + 1}: {x.line.Trim()}").ToList();
+        Assert.True(copies.Count == 0,
+            "a persisted vocabulary member is translated outside RepositoryVocabulary, the ONE translation "
+            + $"(DESIGN-external-repository §6.2 \"Encoding\" rule 1): call its pair instead:\n{string.Join("\n", copies)}");
     }
 }
