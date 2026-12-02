@@ -1016,7 +1016,7 @@ public sealed class FileModel
     /// (the data itself is zero bytes at its minimum, §2023:8.5.1.10.1) at the minimum counts.</summary>
     private static long DynamicLeafSum(DataItem item, Func<DataItem, long> leafExtent, bool atMinimum = false) =>
         item.IsDynamicLength ? leafExtent(item)
-        : item.IsGroup ? item.Children.Where(c => c.RedefinesTargetName is null)
+        : item.IsGroup ? item.StorageChildren
             .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, atMinimum
                 ? RecordLayout.Product(DynamicLeafSum(c, leafExtent, atMinimum), c.MinimumOccurrences)
                 : RecordLayout.Times(DynamicLeafSum(c, leafExtent, atMinimum), c)))
@@ -1062,7 +1062,7 @@ public sealed class FileModel
     /// renders exactly as before.</summary>
     internal static bool CarriesStructure(DataItem record) =>
         record.IsDynamicLength ? StructureOf(record) is not null
-        : record.IsGroup && record.Children.Any(c => c.RedefinesTargetName is null && CarriesStructure(c));
+        : record.IsGroup && record.StorageChildren.Any(CarriesStructure);
 
     /// <summary>⛔ THE ONE "does this record have a fixed character window?" predicate — D-FRA
     /// (docs/CONFORMANCE.md §3, kb/Work PB981). A record description that is a dynamic-length elementary item,
@@ -1178,7 +1178,7 @@ public sealed class FileModel
                 && BitLayout.StartBitOf(item, table) is >= 0 and var start
             ? BitLayout.Characters(start
                 + BitLayout.TableBits(table, os.Min)) + MinimumStructureOverhead(item)
-        : item.Children.Where(c => c.RedefinesTargetName is null)
+        : item.StorageChildren
             .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, RecordLayout.Product(MinExtent(c), c.MinimumOccurrences)));
 
     /// <summary>Whether an occurs-depending table — the one table in a record whose occurrence count varies —
@@ -1186,8 +1186,7 @@ public sealed class FileModel
     /// beneath a redefining entry does not count). A dynamic-capacity table cannot be in a record: see
     /// <see cref="MaxDynamicExtent"/> (§2023:8.5.1.9.1 SR3, COBOL1526).</summary>
     private static bool HasVaryingTableBeneath(DataItem item) =>
-        item.Children.Any(c => c.RedefinesTargetName is null
-            && (c.OccursSpec is { DependingOperand: not null } || HasVaryingTableBeneath(c)));
+        item.StorageChildren.Any(c => c.OccursSpec is { DependingOperand: not null } || HasVaryingTableBeneath(c));
 
     /// <summary>⛔ THE RECORD AREA'S WIDTH IN BYTES — what every connector registration, the SORT/MERGE record
     /// length and the fixed-file attributes read (ISO §2023:13.18.43.4 GR2: "The implicit or explicit RECORD clause
