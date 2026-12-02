@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The ResolveRecordFormat pass (FilesResolved to FilesResolved): the syntax rules of the FORMAT clause (ISO §2023:13.18.24.3; ISO/IEC
+/// The ResolveRecordFormat pass (FilesResolved to FileRecordsScreened): the syntax rules of the FORMAT clause (ISO §2023:13.18.24.3; ISO/IEC
 /// 1989:2002 §13.16.22.2) and of the SELECT WHEN clause (§2023:13.18.51.3; §2002:13.16.49.2), and the resolution of each SELECT WHEN
 /// clause's condition-name to its level-88 entry (kb/Work PB5578).
 /// <para><b>Placement.</b> The rules ask about a file's WHOLE record list (SR1 of both clauses, SR2 - SR6 of SELECT WHEN), the level-88 entries
@@ -29,7 +29,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.FileRecordsScreened;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;

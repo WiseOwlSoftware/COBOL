@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The RouteStaticUnitStorage pass: row 28 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The RouteStaticUnitStorage pass: row 28 of the per-unit resolve pipeline (StorageCellsClaimed to StaticStorageRouted).
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
@@ -19,10 +19,10 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
     public string Name => "RouteStaticUnitStorage";
 
     /// <inheritdoc/>
-    public PassPhase Requires => PassPhase.FilesResolved;
+    public PassPhase Requires => PassPhase.StorageCellsClaimed;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.StaticStorageRouted;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;

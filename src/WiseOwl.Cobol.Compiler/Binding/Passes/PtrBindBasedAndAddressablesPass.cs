@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// The PtrBindBasedAndAddressables pass: row 27 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The PtrBindBasedAndAddressables pass: row 27 of the per-unit resolve pipeline (ExternalAndGlobalBound to StorageCellsClaimed).
 /// </summary>
 internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext program) : IBindPass
 {
@@ -19,10 +19,10 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     public string Name => "PtrBindBasedAndAddressables";
 
     /// <inheritdoc/>
-    public PassPhase Requires => PassPhase.FilesResolved;
+    public PassPhase Requires => PassPhase.ExternalAndGlobalBound;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.StorageCellsClaimed;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.ImageForcedItems);
