@@ -1,8 +1,8 @@
 # PB6672, 2026-12-02: this note is step 2 of the ReportSectionBinder decomposition
 
 The design is DESIGN-architecture-review §8.3 (12). This file stands beside the note (CLAUDE.md rule 8); the note's body is
-unchanged. **Step 2 of 14; blocked by PB6669 (step 1)**, which makes the folder, `ReportSectionPart` and the tests' helper this
-step moves into. The note's frontmatter `blocked_by: []` predates the design; the dispatcher reads this addendum's blocker.
+unchanged. **Step 2 of 13; blocked by PB6669 (step 1)**, which makes the folder, `ReportSectionPart` and the tests' helper this
+step moves into (the note's frontmatter `blocked_by` says so).
 
 The design narrows the note's Target in one place. The note moves the four lookup answers to `SymbolTable.Reports`
 (`ReportNames`); three of them REPORT (`ReportEntryReferenceRefused` and `ReportItemOperandRefused` call `Edition.Error`,
@@ -29,6 +29,8 @@ goes to the table; the reporters become their own type outside the namespace:
   - `tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json` (whole: its two keys naming `ReportSectionBinder` follow the members)
   - `tests/WiseOwl.Cobol.Tests.Unit/Listing/name-comparisons.json` (whole: its `HasWord` key follows the member)
   - `tests/WiseOwl.Cobol.Tests.Unit/Architecture/binder-member-readers.json` (whole: the moved members' readers)
+  - `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs:52` (`QualifiedNameClasses.All`: the owner of the SumCounterOperand85 row becomes ReportItemReferences, which QualifiedNameClassDriftTests requires to declare it; the ScreenRolledAddend row beside it follows its member in step 12)
+  - the doc comments that name a moved member through `ReportSectionBinder` (`FileControlBinder.IoControl.cs:464`, `NameTables/Declarations.cs:35`, `:174-175`, `ReportWriterBinder.cs:679`): each `cref` names the member's new type
 - **Target:** `ReportGroupRules` (static, `Binding/ReportSection/ReportGroupRules.cs`): the static rule facts and words of the
   list above, imported by the binder with `using static`, so no call inside the binder changes text; `ReportWriterBinder` and
   `DataBinder.ScreenReportSignClauses` name `ReportGroupRules`, and the procedure phase no longer names the declaration binder's
@@ -42,15 +44,15 @@ goes to the table; the reporters become their own type outside the namespace:
   No forwarder is left on `ReportSectionBinder`.
 - **Seam:** `DataBinder.ReportReferences` (`ReportItemOperandRefused`, `ReportEntryReferenceRefused`, `SumCounterOperand85`);
   `SymbolTable.ReportEntriesInTier`; `ReportGroupRules`' static members.
-- **Pinning test:** `ReportSectionDecompositionDriftTests` (step 1) gains the rule that no type outside the folder but `DataBinder`
-  names `ReportSectionBinder`, and its ratchet is lowered; `ReportItemReferenceTests` (the one reporter is
+- **Pinning test:** `ReportSectionDecompositionDriftTests` (step 1) gains the rule that the code outside the folder that names
+  `ReportSectionBinder` or a member of it (a `cref` is a comment, kept true by each step's sites) is an explicit list, each entry
+  with the step that deletes it: `DataBinder` (stays), `QualifiedNameClasses` (the `ScreenRolledAddend` row, step 12) and
+  `ResolveReportsPass` (step 13); its ratchet is lowered; `QualifiedNameClassDriftTests` (the row's owner declares the member); `ReportItemReferenceTests` (the one reporter is
   `ReportItemReferences.cs`); `NameTableOwnershipDriftTests` and `NameTablesReportNothingDriftTests` (the table's new member is a
   count and calls no sink); `BinderMemberReadersDriftTests` (owners gain `ReportItemReferences`).
 - **Code reads:** the moved members keep their text (the reporters through `ReportSectionPart`, the static facts as they are), so
-  the 18 stored 1985 reads that name them at main 53149179a4 (1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-3, 1985-GR-XIII.3.19.4-5,
-  1985-SR-IX.2.5.3-1, 1985-SR-IX.2.7.3-1, 1985-SR-VI.5.8.3-6, 1985-SR-VII.2.5.3-2, 1985-SR-VII.3.7.3-1, 1985-SR-VIII.2.4.3-1,
-  1985-SR-XIII.3.11.3-1, 1985-SR-XIII.3.13.3-1, 1985-SR-XIII.3.15.3-7, 1985-SR-XIII.3.15.3-8, 1985-SR-XIII.3.20.3-1 to -3,
-  1985-SR-XIII.3.5.3-3, 1985-SR-XIII.3.9.3-7) are kept with `code_reads.py resite`. `ReportEntriesInTierOf` changes text as it
+  the 11 stored 1985 reads that name one in their `code-location` (re-sites applied) at main 53149179a4
+  (1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-5, 1985-SR-VII.2.5.3-2, 1985-SR-XIII.3.11.3-1, 1985-SR-XIII.3.13.3-1, 1985-SR-XIII.3.15.3-7, 1985-SR-XIII.3.15.3-8, 1985-SR-XIII.3.20.3-1, 1985-SR-XIII.3.20.3-2, 1985-SR-XIII.3.20.3-3, 1985-SR-XIII.3.9.3-7) are kept with `code_reads.py resite`. `ReportEntriesInTierOf` changes text as it
   moves (it reads the scope and the forest through the table), and no stored read names it.
 - **Oracle requirement:** `python scripts/arch/compare_oracle.py` prints `ARCH-ORACLE: IDENTICAL` against the wave's base: the
   emitted C# byte-identical and the diagnostics identical in content and order. A change in either is a `kind: defect` lead.

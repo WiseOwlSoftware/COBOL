@@ -1,8 +1,7 @@
 # PB6674, 2026-12-02: this note is step 8 of the ReportSectionBinder decomposition
 
 The design is DESIGN-architecture-review §8.3 (12). This file stands beside the note (CLAUDE.md rule 8); the note's body is
-unchanged. **Step 8 of 14; blocked by PB6698 (step 7).** The note's frontmatter `blocked_by: []` predates the design; the
-dispatcher reads this addendum's blocker. The chain spans the walk (`BindReportEntry`, step 10) and the operand recorder
+unchanged. **Step 8 of 13; blocked by PB6698 (step 7)**, as the note's frontmatter `blocked_by` says. The chain spans the walk (`BindReportEntry`, step 10) and the operand recorder
 (`RecordSourceOccurrences`, step 9), so it is unified here, while both still stand in the binder and are edited where they stand,
 before either moves.
 

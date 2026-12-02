@@ -1,8 +1,7 @@
 # PB6673, 2026-12-02: this note is step 3 of the ReportSectionBinder decomposition
 
 The design is DESIGN-architecture-review §8.3 (12). This file stands beside the note (CLAUDE.md rule 8); the note's body is
-unchanged. **Step 3 of 14; blocked by PB6672 (step 2).** The note's frontmatter `blocked_by: []` predates the design; the
-dispatcher reads this addendum's blocker. It is a leaf (it touches two private statics of the binder and two copies elsewhere),
+unchanged. **Step 3 of 13; blocked by PB6672 (step 2)**, as the note's frontmatter `blocked_by` says. It is a leaf (it touches two private statics of the binder and two copies elsewhere),
 and it comes before the operand binder is extracted (step 9, PB6699) so that type is carved with one classifier, not two.
 
 The note's Target stands as written. What the design adds:
