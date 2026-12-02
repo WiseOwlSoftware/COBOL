@@ -176,7 +176,7 @@ SUBSTITUTE lit4) and cannot distinguish keyword vs user-word uses; the token rew
 ## §3 Architecture / layering
 
 `CobolWordsMap` is a **pure-string data carrier** built in the Frontend and threaded to the Compiler, exactly
-like `FlagState`/`RefModZeroLengthState`.
+like `FlagState`/`OnOffDirectiveState`.
 
 - **`WiseOwl.Cobol.Editions`** — `CobolWordsMap` (the four normalized operation lists, all words upper-cased);
   `ReservedWordSet` extended with an **overlay** (a `Reserve` set → high-confidence reserved-at-edition, and a
