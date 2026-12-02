@@ -11,8 +11,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// pass-ordering" smell (passes were ordered only by call sequence + comments).
 /// <para>The enum's ORDINAL order is the phase order — <c>Requires &lt;= produced-so-far</c> and
 /// <c>Produces</c> non-regressing are ordinal comparisons. Several passes may share a <c>Produces</c> phase (an
-/// intermediate pass that advances no new milestone declares <c>Produces</c> equal to the running high-water mark).
-/// The phases up to <see cref="FilesResolved"/> are per-UNIT resolve passes (<c>DataBinder.BindResolve</c> over
+/// intermediate pass that advances no new milestone declares <c>Produces</c> equal to the running high-water mark). A pass
+/// that reads what another pass writes <c>Requires</c> the phase that pass <c>Produces</c>, so the order between them is a
+/// declared edge <c>ValidateDag</c> checks, never a list position (kb/Work PB6666: the storage-cell claims and the static
+/// routing that reads them once shared one phase).
+/// The phases up to <see cref="FileRecordImageLeavesMarked"/> are per-UNIT resolve passes (<c>DataBinder.BindResolve</c> over
 /// <c>BindPipeline.Build</c>); <see cref="ProcedureBound"/> and later are GROUP passes over the whole compilation,
 /// driven by <c>BinderDriver.Bind</c> through <c>BindPipeline.GroupTail</c> (P6 Step 3 — they need every unit's
 /// BOUND tree). ONE <c>ValidateFullChainOnce</c> covers both sections as a single declared chain.</para>
@@ -35,9 +38,31 @@ public enum PassPhase
     StrongTypeChecked,
     /// <summary>OCCURS DEPENDING ON + OCCURS DYNAMIC resolved (<c>OdoResolve</c>/<c>DynamicResolve</c>).</summary>
     OccursResolved,
-    /// <summary>FILE STATUS items, national record gates, reports, EXTERNAL/GLOBAL + BASED/addressable cells, and the
-    /// FILE whole-group image leaves resolved (<c>ResolveFiles</c> … <c>MarkFileRecordImageLeaves</c>).</summary>
+    /// <summary>The FILE-CONTROL and I-O-CONTROL paragraphs resolved: FILE STATUS items, ASSIGN, collating sequences, keys,
+    /// LINAGE, each file's RECORD clause and its records' association with the file (<c>ResolveFilesPass</c>).</summary>
     FilesResolved,
+    /// <summary>Every file description entry's records screened: the FORMAT and SELECT WHEN rules, with each SELECT WHEN
+    /// condition-name resolved to its level-88 entry (<c>ResolveRecordFormatPass</c>), and the byte surface of a FILE record
+    /// (<c>GateFileRecordByteSurfacePass</c>).</summary>
+    FileRecordsScreened,
+    /// <summary>The REPORT SECTION resolved: report groups, SUM and rolled addends, CONTROL and PAGE limits, and the print
+    /// faces forced to their character image (<c>ResolveReportsPass</c>).</summary>
+    ReportsResolved,
+    /// <summary>The EXTERNAL and GLOBAL records bound and the unit's CALL cells made: <c>LinkageBinder.ExternalBackings</c>
+    /// and <c>LinkageBinder.GlobalRoots</c>, which the storage claims ask (<c>CallBindExternalAndGlobalPass</c>).</summary>
+    ExternalAndGlobalBound,
+    /// <summary>Every storage cell claimed: each BASED root's and area formal's pointer bridge
+    /// (<c>RedefinesClass.BasedPointerField</c>, <c>StorageTierSlice.BasedBridges</c>) and each ADDRESS OF target's and BY
+    /// REFERENCE operand's addressable cell (<c>StorageTierSlice.AddressableCellOf</c>) (<c>PtrBindBasedAndAddressablesPass</c>,
+    /// the last pass that re-bases a class's storage).</summary>
+    StorageCellsClaimed,
+    /// <summary>A RECURSIVE unit's WORKING-STORAGE and FILE SECTION roots routed onto the static channels
+    /// (<c>StorageTierSlice.StaticRootFields</c> and its siblings; <c>RouteStaticUnitStoragePass</c>), which read the
+    /// claimed cells and bridges.</summary>
+    StaticStorageRouted,
+    /// <summary>Every FILE record area's numeric DISPLAY leaves marked as stored by their character image
+    /// (<c>MarkFileRecordImageLeavesPass</c>): the per-unit resolve prefix is complete.</summary>
+    FileRecordImageLeavesMarked,
     /// <summary>Every unit's PROCEDURE DIVISION is bound to a <c>BoundProgram</c> (the <c>ProcedureBinding</c> group
     /// pass: the user-function signature table, then <c>StatementBinder.Bind</c> per unit).</summary>
     ProcedureBound,

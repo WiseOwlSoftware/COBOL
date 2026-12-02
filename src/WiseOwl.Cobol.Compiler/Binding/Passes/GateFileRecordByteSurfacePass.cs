@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The GateFileRecordByteSurface pass: row 24 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
+/// The GateFileRecordByteSurface pass: row 24 of the per-unit resolve pipeline (FilesResolved to FileRecordsScreened).
 /// </summary>
 internal sealed class GateFileRecordByteSurfacePass : IBindPass
 {
@@ -18,7 +18,7 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     public PassPhase Requires => PassPhase.FilesResolved;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.FilesResolved;
+    public PassPhase Produces => PassPhase.FileRecordsScreened;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;

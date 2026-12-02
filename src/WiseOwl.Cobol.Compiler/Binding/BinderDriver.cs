@@ -706,7 +706,7 @@ internal sealed class BinderDriver
     }
 
     /// <summary>The <c>ProcedureBinding</c> GROUP pass body (P6 Step 3 — <c>BindPipeline.GroupTail</c>, Requires
-    /// <c>FilesResolved</c>, Produces <c>ProcedureBound</c>): bind every unit's PROCEDURE DIVISION against the
+    /// <c>FileRecordImageLeavesMarked</c>, Produces <c>ProcedureBound</c>): bind every unit's PROCEDURE DIVISION against the
     /// group's REPOSITORY tables (<see cref="BindSession.Repository"/>, built by <see cref="Bind"/> before the
     /// class bodies).</summary>
     internal static void BindProcedures(GroupBindContext ctx)
