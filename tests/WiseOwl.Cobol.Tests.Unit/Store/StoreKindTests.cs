@@ -137,9 +137,9 @@ public sealed class StoreKindTests
             string message = Path.Combine(dir, "mcs.store"), keyed = Path.Combine(dir, "keyed.dat");
             File.WriteAllBytes(message, NewMessageStore().Medium.Contents());
             File.WriteAllBytes(keyed, StoreKit.NewStore().Medium.Contents());
-            Assert.Equal(StoreFormat.Message, MetaPage.Describes(message, out var none));
+            Assert.Equal(StoreFormat.Message, StoreKit.DescribesAt(message, out var none));
             Assert.Null(none);
-            Assert.Equal(StoreFormat.Described, MetaPage.Describes(keyed, out var recorded));
+            Assert.Equal(StoreFormat.Described, StoreKit.DescribesAt(keyed, out var recorded));
             Assert.False(recorded!.Conflicts(StoreKit.Relative));
         }
         finally { ScratchDirectory.Remove(dir); }
