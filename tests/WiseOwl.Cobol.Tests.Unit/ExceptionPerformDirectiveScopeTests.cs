@@ -31,7 +31,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
                        END-PERFORM
                        DISPLAY "AFTER"
             """);
-        var s = RefModZeroLengthState.Build(d.RefModZeroLengthEvents);
+        var s = OnOffDirectiveState.Build(d.RefModZeroLengthEvents);
         Assert.True(s.IsOnAt(Line("HANDLER")));        // the control: the directive is in force in the handler
         Assert.False(s.IsOnAt(Line("AFTER")));         // GR14's implicit POP ALL restored the omitted state
         Assert.True(s.IsUnspecifiedAt(Line("AFTER"))); // … "not specified", the FLAG-14 i tri-state
@@ -49,7 +49,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
                        END-PERFORM
                        DISPLAY "AFTER"
             """);
-        Assert.True(RefModZeroLengthState.Build(d.RefModZeroLengthEvents).IsOnAt(Line("AFTER")));
+        Assert.True(OnOffDirectiveState.Build(d.RefModZeroLengthEvents).IsOnAt(Line("AFTER")));
     }
 
     [Theory]
@@ -113,7 +113,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
                        DISPLAY "AFTER"
             """);
         var flag = FlagState.Build(d.FlagEvents);
-        var rm = RefModZeroLengthState.Build(d.RefModZeroLengthEvents);
+        var rm = OnOffDirectiveState.Build(d.RefModZeroLengthEvents);
         Assert.True(flag.IsOnAt(Line("INNER-HANDLER"), FlagOption.Flag14ReadPrevious));
         Assert.False(flag.IsOnAt(Line("BETWEEN"), FlagOption.Flag14ReadPrevious));
         Assert.True(rm.IsOnAt(Line("OUTER-HANDLER")));
@@ -137,7 +137,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
                    >>POP ALL
                        DISPLAY "AFTER"
             """);
-        var s = RefModZeroLengthState.Build(d.RefModZeroLengthEvents);
+        var s = OnOffDirectiveState.Build(d.RefModZeroLengthEvents);
         Assert.True(s.IsOnAt(Line("INSIDE")));
         Assert.False(s.IsOnAt(Line("AFTER")));
     }
@@ -153,7 +153,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
                        END-PERFORM
                        DISPLAY "AFTER"
             """);
-        Assert.True(RefModZeroLengthState.Build(d.RefModZeroLengthEvents).IsOnAt(Line("AFTER")));
+        Assert.True(OnOffDirectiveState.Build(d.RefModZeroLengthEvents).IsOnAt(Line("AFTER")));
     }
 
     /// <summary>⛔ DRIFT: every <see cref="DirectiveTimeline{T}"/> member of <see cref="DirectiveResults"/> is
