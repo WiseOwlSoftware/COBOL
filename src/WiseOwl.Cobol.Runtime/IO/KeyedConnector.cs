@@ -519,7 +519,7 @@ public abstract partial class KeyedConnector : FileConnector
         // (FileConnector.Open, kb/Work PB3482), which the connector's column says by owing writes (FileConnector.OwesWrites, kb/Work PB3499).
         var access = HandleAccess(Mode);
         try { TakeFileLock(taking, access); }
-        catch (IOException refusal) when (HostFile.IsSharingRefusal(refusal) && _kept is { Handle: { } kept, Adopted: false })
+        catch (IOException refusal) when (HostFaultClassifier.IsSharingRefusal(refusal) && _kept is { Handle: { } kept, Adopted: false })
         {
             // The handle this connector kept at its CLOSE under commit control may refuse the new one's share mode (§2023:9.1.15
             // speaks of OTHER run units, never of the connector's own re-OPEN), and the host's refusal does not say whose
@@ -718,7 +718,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// <summary>Attach this connector's handle (its §2023:9.1.15 file lock) to <paramref name="store"/> with its input-output areas as the
     /// page cache's floor (§2023:12.4.5.14.3 GR1) - the ONE place the keyed lifecycle sizes them (kb/Work PB3333).</summary>
     private void AttachHandleTo(KeyedStore store) =>
-        store.AttachHandle(_storeHandle!.Handle, StoreHandleWritable, HostFile.InputOutputAreaBuffer(InputOutputAreas) / PageHeader.PageSize);
+        store.AttachHandle(_storeHandle!.Handle, StoreHandleWritable, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas) / PageHeader.PageSize);
 
     /// <summary>Leave the store: this connector's handle off its medium, and the table's attachment given back.
     /// <para>⛔ UNDER THE STORE MUTEX (kb/Work PB3335): when this was the store's last writable handle and a reader stays,

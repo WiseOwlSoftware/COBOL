@@ -8809,7 +8809,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2897 — a RESERVE clause's integer-1 exceeds 524,287, this implementation's limit on the
     /// number of input-output areas (kb/Work PB643). A connector's areas are one host buffer whose length is a
-    /// 32-bit count (<c>HostFile.MaxInputOutputAreas</c>), and §2023:12.4.5.14.3 GR1 makes the count exact, so a larger
+    /// 32-bit count (<c>IoAreaSizing.MaxInputOutputAreas</c>), and §2023:12.4.5.14.3 GR1 makes the count exact, so a larger
     /// integer-1 cannot be honored and is refused rather than silently reduced.</summary>
     public static readonly DiagnosticDescriptor ReserveAreasBeyondLimit = new(
         "COBOL2897", "reserve-areas-beyond-limit", EditionSeverity.Error,

@@ -68,7 +68,7 @@ G0→G7 deferral so generated `using WiseOwl.Cobol.Runtime;` is unaffected — c
 ### 1.5 Minor API-coherence nicks
 `NotImplemented`, `StopRun`, `MethodReturn`, `CobolInvokeArg`, `ResumeSignal`, `CobolFatalException` are one-purpose
 control/signal types scattered between `Control/` and `Exceptions/`. `FileStatusCode` (the status constants) lives
-inside `FileSupport.cs:74` next to the enums but is consumed by all three connectors.
+inside `HostFile.cs:74` next to the enums but is consumed by all three connectors.
 
 ---
 
@@ -248,7 +248,7 @@ public sealed class IndexedConnector    : FileConnector { … }  // was IndexedF
 /// file-name; dispatch is polymorphic on FileConnector — no Sequential-first/Keyed-fallthrough split.
 public sealed class FileRegistry { … Register/Open/Close/Read/Write/Status/CloseAll … }
 ```
-**One presence probe, three answers (`HostFile.Probe` → `FilePresence`, in `IO/FileSupport.cs`).** "Is the
+**One presence probe, three answers (`HostFile.Probe` → `FilePresence`, in `IO/HostFile.cs`).** "Is the
 physical file there?" is asked in exactly ONE place in the runtime, and its answer has **three** states —
 `Absent` · `Present` · `Unauthorized` — because the standard prices two of them differently: §2023:9.1.13.6 GR5
 sets '35' when *"the physical file is not present"*, while §2023:14.9.27.4 GR3 sets '37' when *"the file … is present
@@ -276,7 +276,7 @@ because a read-only attribute, a Unix mode bit and a deny-write ACE are three me
 and only the host can rank them; opening without writing leaves content and last-write time untouched, which is
 what GR25 (*"the file is not affected"*) requires of the open that is about to fail. Only
 `UnauthorizedAccessException` is an answer — every other `IOException` propagates to `FileConnector.Open`'s
-ONE catch, which asks the host ONE question first: `HostFile.IsSharingRefusal` (Windows
+ONE catch, which asks the host ONE question first: `HostFaultClassifier.IsSharingRefusal` (Windows
 `ERROR_SHARING_VIOLATION`/`ERROR_LOCK_VIOLATION`, Unix `EWOULDBLOCK` from .NET's `flock`). A sharing refusal is
 §2023:9.1.13.9 GR1's '61' — another run unit's connector holds the file, and the host said so — and only the residue
 is §2023:9.1.13.6 GR1's '30', *"no further information is available"* (kb/Work PB860: every organization answered
@@ -304,8 +304,8 @@ read-write stream, and `OpenConnectorWriteStream(path, mode, share)` its write s
 posture, because the connector above keeps exactly one buffer — its `StreamReader`'s or `StreamWriter`'s — and can
 invalidate or release only the one it owns (kb/Work PB753, below). **That one buffer IS the connector's input-output
 areas** (ISO §2023:12.4.5.14.3 GR1, kb/Work PB643): `FileConnector.InputOutputAreas` (the RESERVE clause's integer-1,
-registered by `CobolFile.RegisterReserve`, else `HostFile.ImplementorInputOutputAreas` = 1) × `HostFile.InputOutputAreaBytes`
-(4,096), sized in ONE place, `HostFile.InputOutputAreaBuffer`. A connector whose file lock admits no
+registered by `CobolFile.RegisterReserve`, else `IoAreaSizing.ImplementorInputOutputAreas` = 1) × `IoAreaSizing.InputOutputAreaBytes`
+(4,096), sized in ONE place, `IoAreaSizing.InputOutputAreaBuffer`. A connector whose file lock admits no
 other connector (`SHARING WITH NO OTHER`) releases its records to the medium as its areas fill; one whose file lock
 admits a reader or a writer (`AdmitsAnotherRunUnit`: READ ONLY or ALL OTHER) releases at every WRITE / REWRITE
 (`SequentialConnector.ReleaseRecord`, kb/Work PB1587: GR12 puts the record in the physical file at the statement, and
@@ -847,7 +847,7 @@ the store for the statement's life:
   otherwise it writes the last chunk and merges runs until at most F remain. The return phase is `SortMergeCursor`, a
   k-way merge whose tie goes to the earliest run — the one rule that gives both §2023:14.9.40.4 GR3 and §2023:14.9.24.4 GR4.
   `Rewind` restarts it for each GIVING file.
-- **Run files** are a fifth `HostFile` role (`HostFile.CreateSortWork`, `IO/FileSupport.cs`): a new file in the work
+- **Run files** are a fifth `HostFile` role (`HostFile.CreateSortWork`, `IO/HostFile.cs`): a new file in the work
   directory, delete-on-close on Windows and unlinked at creation elsewhere, one handle per run, read back through the
   same handle (`SortRunFile`). `SortWork._files` is the ONE owner of every open run file: `NewRun` registers a file
   before its first record is written, a merge closes its inputs (`SortWork.Close`) only once its output is complete,
@@ -964,7 +964,7 @@ after any later crash.)
    version 5 since kb/Work PB1099) is `StoreFormat.Foreign` and its OPEN answers '39' exactly as a format-3 file does today
    (CLAUDE.md rule 4; the paged format's meta pages carry the magic at offset 32 with version 6, so neither reader can
    take the other's file for its own, and `MetaPage.Describes` answers the existing `Foreign` arm).
-2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule; `HostFile.InputOutputAreaBytes` is
+2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule; `IoAreaSizing.InputOutputAreaBytes` is
    already 4 096) and the size the measurements were taken at. It is a format constant, not a per-file choice: one size makes
    every page computation static, and a record larger than a page's payload goes to overflow pages (2.2.1.4), so no record
    size needs a bigger page. Page numbers are 32-bit, so the format addresses 2^32 × 4 KiB = 16 TiB (2.2.1.9).
@@ -1655,8 +1655,8 @@ permitted) answers '34' from 2014 (§2023:14.9.51.4 GR29 b, first in §2014:14.9
 key item answers '24' (GR33 c)). Same in every edition except the key range's status."* The page layer answers both halves as `StoreStatus.Boundary`, never
 an escaping exception: a changing statement takes its RESERVATION before its claim, so one whose growth would pass 2^32 pages
 (`PagedFile.FormatPages`) claims and writes nothing; and the production medium reports the host's "the file cannot grow
-further" as `MediumSizeLimitException` (`HandlePageMedium.Write`, asked of `HostFile.IsFileSizeLimit` — the narrower half of
-the sequential boundary's `HostFile.IsMediumBoundary`, the one place both read the host's codes), which a changing statement's
+further" as `MediumSizeLimitException` (`HandlePageMedium.Write`, asked of `HostFaultClassifier.IsFileSizeLimit` — the narrower half of
+the sequential boundary's `HostFaultClassifier.IsMediumBoundary`, the one place both read the host's codes), which a changing statement's
 refused write answers as the boundary while every other refusal stays '30'. The page layer does not know which statement it
 serves, so the CONNECTOR answers the boundary by the statement: a WRITE or REWRITE '24' with the invalid key condition, and a DELETE that meets it answers §2023:9.1.13.6 GR1's '30' with no invalid key condition — item 4's '24' is an attempt to WRITE outside the boundaries, and §2023:14.9.10.4 GR3 and GR4 give a DELETE the invalid key condition only when the file does not contain the record. A promotion, a CLOSE and an OPEN have no '24': at
 either boundary they answer '30'. The mapping is written once for both organizations, `KeyedConnector.RecordWriteFailed`
@@ -2040,7 +2040,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   another handle beside it moves the byte to the new handle inside the attach's store-mutex hold
   (`KeyedStore.HoldLivenessThrough`) and then gives the kept handle back; and where the kept handle's share mode refuses
   the new one, the kept HANDLE alone is given back first — the attachment and the transaction stay — and the byte is taken
-  again through the new handle inside that hold; only a sharing refusal (`HostFile.IsSharingRefusal`) does that, any other
+  again through the new handle inside that hold; only a sharing refusal (`HostFaultClassifier.IsSharingRefusal`) does that, any other
   `IOException` leaves the kept handle where it is (PB3483). While the run unit's transaction on the file stands and the kept handle is
   writable, the re-OPEN's handle is taken writable whatever its open mode (an INPUT re-OPEN included): it is the handle
   the COMMIT or ROLLBACK writes through; a handle the host lets hold no exclusive lock holds the byte SHARED, which
@@ -2511,7 +2511,7 @@ Deleted with their callers (by kb/Work PB3333-PB3335; `WholeStoreBanDriftTests` 
 in-memory record maps (their names may survive as the two tree-handle views, their maps may not); `KeyedStoreTable` as the
 store of records; `KeyedConnector._coherent`'s derivation from `FileLockPosture.AdmitsAnotherWriter` — the keyed connector
 asks `AdmitsAnotherRunUnit` (2.2.1.7), a new predicate beside the old one. `AdmitsAnotherWriter` itself STAYS (finding R2-7):
-its four callers outside the keyed store — `FileSupport.OpenConnectorWriteStream` (the unbuffered shared append stream),
+its four callers outside the keyed store — `HostFile.OpenConnectorWriteStream` (the unbuffered shared append stream),
 `EnsureReaderCoherent` (the reader's re-seek), `ReleaseRecord`'s ordinal (counted off the medium, kb/Work PB2692) and the
 EXTEND's mint seed — ask exactly "may another WRITER exist", the sequential organization's question.
 `SequentialConnector.ReleaseRecord`'s per-record flush is NOT among them (kb/Work PB1587, PB3415): it asks `AdmitsAnotherRunUnit`, because the INPUT reader §2023:9.1.15 GR2 admits beside a `SHARING WITH READ ONLY`
@@ -2530,7 +2530,7 @@ wrapping, every status the organizations answer and the order they answer it in 
 §2023:12.4.5.14.3 GR1 (*"If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of
 integer-1"*) become the page cache's floor: the cache for a physical file holds at least the attached connectors' areas (one
 page each) and at least the engine's working set (d + 3 pages), with the run unit's default of 256 pages (1 MiB) above both; a
-RESERVE larger than the default enlarges the cache, and `HostFile.InputOutputAreaBuffer` sizes it in the one place it sizes
+RESERVE larger than the default enlarges the cache, and `IoAreaSizing.InputOutputAreaBuffer` sizes it in the one place it sizes
 today.
 
 **2.2.1.14 The implementation, as groups the fix lane lands one mechanism at a time** (the register entries are kb/Work
@@ -3422,7 +3422,7 @@ file PRESENT takes the handle `FileMode.Open` in every organization and never a 
 `Existing` and `Replacing` are `Open`, `Creating` is `CreateNew`, and only an OUTPUT whose presence the host could not tell is
 `OpenOrCreate`; `OpenReader(creates)`; `HeldWriteStream`, where `Append` is the EXTEND of a file found present; `HostFile.WriteStreamOf`,
 whose `Append` is host mode `Open` plus a seek to the end), so a file another run unit REMOVED between the probe and the handle is
-refused (`HostFile.IsRemoved`: `FileNotFoundException` / `DirectoryNotFoundException`) instead of being created empty and adopted,
+refused (`HostFaultClassifier.IsRemoved`: `FileNotFoundException` / `DirectoryNotFoundException`) instead of being created empty and adopted,
 and `FileConnector.Open` makes the OPEN again (`OpenAgain.FileRemovedMeanwhile`, one bound with the made-meanwhile retry,
 `MaxPathChangedRetries`): the new probe finds the file gone, and the OPEN answers what the removal, run first, would have given —
 '35' for a non-optional INPUT / I-O / EXTEND, '05' for an OPTIONAL file (a creation for I-O and EXTEND), an OUTPUT's creation
@@ -3736,7 +3736,7 @@ sub-namespaces above is a separate change through the same façade; until it is 
 | move | `IO/CobolFile.Locks.cs` sharing registry (static) | `IO/Sharing/PhysicalFileTable.cs` (on `RunUnit`) | state ownership; cohesive sharing subsystem |
 | move | `Strings/CobolStringOps.cs`, `Strings/CobolInspect.cs` | `Verbs/` | role-based: statement runtime ≠ value types; delete empty `Strings/` |
 | move | `Numeric/*`, `Text/*`, `Tables/*` | `Values/Numeric/`, `Values/Text/`, `Values/Tables/` | one value-library home (folder-only pre-G8) |
-| move | `FileStatusCode` (in `FileSupport.cs`) | `IO/FileStatus.cs` | consumed by all connectors; own file next to the base |
+| move | `FileStatusCode` (in `HostFile.cs`) | `IO/FileStatusCode.cs` | consumed by all connectors; own file next to the base |
 | merge | 4× `Pow10`/`Pow10Wide`/`Pow10I`/`Pow10D` | delegate to `Values/Numeric/Pow10` | one source of truth |
 | merge | `KeyedFrames` (relative/indexed) + sequential varying framing | `IO/RecordFraming.cs` | one framing helper across organizations |
 | move | `StopRun`, `MethodReturn`, `ProgramReturn`, `ResumeSignal`, `NotImplemented` | `Control/Signals/` | cohesive control-signal group |

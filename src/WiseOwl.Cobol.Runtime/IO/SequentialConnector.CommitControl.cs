@@ -310,7 +310,7 @@ public sealed partial class SequentialConnector : IJournalData
             _writer = OpenWriter(FileMode.Append);   // over the handle just taken: HeldStream answers this OPEN's own
             if (!ResumeRunUnitFileLock()) refused = FileStatusCode.PermanentError;   // R5: the Table 19 column cannot be published again
         }
-        catch (IOException e) { refused = FileStatusCode.ForWriteFailure(e); }   // '34' / '30'
+        catch (IOException e) { refused = HostFaultClassifier.WriteStatus(e); }   // '34' / '30'
         catch (UnauthorizedAccessException) { refused = FileStatusCode.PermanentError; }
         finally
         {
