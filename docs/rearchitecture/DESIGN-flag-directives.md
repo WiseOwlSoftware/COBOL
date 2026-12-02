@@ -87,7 +87,7 @@ implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bo
 | f I-O-STATUS-07 | a reference testing a FILE STATUS item for `'07'` — a relation, or a level-88 whose VALUE is `'07'` | `[B]` DONE — same detector as e (only the literal differs) | 4 | E.2 item 16 |
 | g NUM-ED-ZERO-FIGCONST | figurative ZERO in a VALUE clause of a numeric-edited item (a numeric picture with BLANK WHEN ZERO is numeric-edited, §2023:13.18.8.4 GR2) | `[B]` `FlagConformancePass.VisitDataDescriptionEntry` + `PictureAnalyzer` (BLANK WHEN ZERO and the unit's CURRENCY SIGN set threaded to it) | 1 | E.2 item 28. **Same predicate as l** — one detector serves both |
 | h READ-PREVIOUS | a `READ … PREVIOUS` | `[B]` `BoundKeyedRead` Previous (already matched VCP:200) | 0 | E.2 item 22. The first end-to-end slice |
-| i REF-MOD-ZERO-LENGTH | a ref-mod where the `>>REF-MOD-ZERO-LENGTH` directive is **not explicitly** ON/OFF **and** EC-BOUND-REF-MOD is on | `[B]` `RefModPlace` + `RefModZeroLengthState` (tri-state ext.) + TurnState | 3 | E.2 item 23. Needs tri-state `RefModZeroLengthState` + EC read |
+| i REF-MOD-ZERO-LENGTH | a ref-mod where the `>>REF-MOD-ZERO-LENGTH` directive is **not explicitly** ON/OFF **and** EC-BOUND-REF-MOD is on | `[B]` `RefModPlace` + `OnOffDirectiveState.IsUnspecifiedAt` (tri-state) + TurnState | 3 | E.2 item 23. Reads the tri-state `OnOffDirectiveState.IsUnspecifiedAt` + EC read |
 | j VALUE-EDITING | a numeric-edited item whose VALUE is a literal with no editing symbols | `[B]` `GateData`/`DataItem.RawValue` + Pic | 1 | E.2 item 29 |
 | k VALUE-FIG-CON-LENGTH | a figurative constant in a VALUE clause of an item with no specified length | `[B]` `GateData`/`DataItem` (fig word + length model) | 1 | E.2 item 11. GR4 spells it `VALUE-FIG-CON-NO-LENTH` (typo); the accepted word is the figure's `VALUE-FIG-CON-LENGTH` |
 | l VALUE-ZERO | a numeric-edited item whose VALUE specifies figurative ZERO | `[B]` = same as g | 1 | E.2 item 28. Deduped with g |
@@ -136,7 +136,7 @@ method finds its FACTORY or OBJECT half's files exactly as the binder does (kb/W
 another program or another group would then carry the role (kb/Work PB3288).
 
 **D3 — ONE FlagState, ONE FlagOption catalog, ONE directive-line parser.** A single `FlagState`
-(`WiseOwl.Cobol.Compiler/Binding`, cloned from `RefModZeroLengthState` and extended per-option) folds the toggle
+(`WiseOwl.Cobol.Compiler/Binding`, cloned from the ON/OFF fold `OnOffDirectiveState` and extended per-option) folds the toggle
 events to `IsOnAt(siteLine, FlagOption)`; a single `FlagOption` enum + descriptor table enumerates all 17 real
 options across both directives (ALL is a parse-time fan-out, not a stored option); a single `FlagDirectiveLine`
 parser splits `>>FLAG-nn [ALL | opt…] {ON|OFF}` into `(FlagDirective, ISet<FlagOption>, bool On)` and is reused
@@ -237,7 +237,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
   `EvaluateOperandText`/`EvaluateCceText` call `diag.FlagArithmetic` on the parsed fragment (a real addOp/mulOp,
   evaluated context only).
 * **Incr 3 — the state-coupled options (COMPLETE).**
-  * **i REF-MOD-ZERO-LENGTH** — tri-state `RefModZeroLengthState` extension + EC-BOUND-REF-MOD `TurnState` read.
+  * **i REF-MOD-ZERO-LENGTH** — tri-state `OnOffDirectiveState.IsUnspecifiedAt` + EC-BOUND-REF-MOD `TurnState` read.
   * **d MOVE-TO-SAME-NAME** — same-DDE by **exact `ReferenceEquals`** of the two operands resolved with
     `ReferenceResolver.ProbeDeclaration` (the description entry — subscript/ref-mod-agnostic), then (1) alphanumeric-edited
     `{ Category: PicCategory.Alphanumeric, EditMask: not null }` (there is **no** `PicCategory.AlphanumericEdited`
