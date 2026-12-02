@@ -18,17 +18,22 @@ public sealed class TwoArmCiteRatchetDriftTests
 {
     private static readonly TreeScope Sources = new(Under: ["src/"], Kinds: [".cs"]);
 
-    private static readonly Regex Call = new(@"\.Cite(?:Rule)?\(", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    /// <summary>A two-arm call, and a chain call (<c>CiteByChain</c> / <c>CiteRuleByChain</c>, kb/Work PB6385), whose one argument is
+    /// the §2023 rule and whose 1985 arm the rule lineage derives: it too gives 2002 and 2014 the §2023 clause until the lineage
+    /// links those editions (kb/Work PB5256, PB5922), so it counts as a two-arm call.</summary>
+    private static readonly Regex Call = new(@"\.Cite(?:Rule)?(?<chain>ByChain)?\(", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>The two-arm calls on the tree; only ever lowered (671 when PB6488 landed; PB6452's closed formats cite through
-    /// GeneralFormat).</summary>
-    private const int Baseline = 663;
+    /// GeneralFormat). Raised once, from 663 to 689, by no new site: kb/Work PB6385 deleted <c>StringUnstringBinder.Sr</c>, a hand
+    /// map whose ONE two-arm call stood for the 26 STRING / UNSTRING citations that now each name their rule (24 chain calls, two
+    /// by hand), and turned one <c>CiteAt</c> helper pair, which this scan does not read, into a chain call.</summary>
+    private const int Baseline = 689;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)
     {
         foreach (Match m in Call.Matches(text))
-            if (CiteRuleArgumentDriftTests.ArgumentsAt(text, m.Index + m.Length).Count == 2)
+            if (CiteRuleArgumentDriftTests.ArgumentsAt(text, m.Index + m.Length).Count == (m.Groups["chain"].Success ? 1 : 2))
                 yield return text.AsSpan(0, m.Index).Count('\n') + 1;
     }
 
@@ -53,5 +58,6 @@ public sealed class TwoArmCiteRatchetDriftTests
     [InlineData("edition.Cite(\"a\", \"b\", \"c\", \"d\")", 0)]
     [InlineData("edition.Cite(\"a, b\", F(1, 2))", 1)]   // commas inside a literal or a nested call
     [InlineData("edition.Cite(\"a\", \"b\", y2014: \"d\")", 0)]
+    [InlineData("edition.CiteRuleByChain(\"§2023:14.9.43.3 SR4\")", 1)]  // the 1985 arm derived, 2002 and 2014 still the §2023 clause
     public void TheScan_CountsArms(string code, int expected) => Assert.Equal(expected, TwoArmCalls(code).Count());
 }

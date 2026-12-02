@@ -1313,7 +1313,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     {
                         ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
                             $"CANCEL target '{WrittenSource.Of(dref)}' is {targetFace}; "
-                            + ctx.Edition.Edition.CiteRule("§1985:X.5.3.3 SR2", "§2023:14.9.5.3 SR1")
+                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1")
                             + ctx.Edition.Edition.Cite(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
                         continue;
                     }
@@ -1331,7 +1331,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     using (ctx.Edition.At(t))
                         ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
                             $"CANCEL target '{WrittenSource.Of(t)}' is {computedFace}; "
-                            + ctx.Edition.Edition.CiteRule("§1985:X.5.3.3 SR2", "§2023:14.9.5.3 SR1")
+                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1")
                             + ctx.Edition.Edition.Cite(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
                     continue;
                 }

@@ -1879,7 +1879,7 @@ internal static class ParseErrorDiagnoses
             return (keyed is CobolParserCore.SearchAllStatementContext ? "SEARCH ALL" : "SEARCH")
                 + " KEY:" + formats + "neither has a KEY phrase — the key of a SEARCH ALL is declared by the "
                 + "ASCENDING/DESCENDING KEY phrase of identifier-1's OCCURS clause ("
-                + CiteAt(recognizer, "§1985:VI.6.22.3 SR1", "§2023:14.9.37.3 SR7") + "), and the "
+                + EditionOf(recognizer).CiteByChain("§2023:14.9.37.3 SR7") + "), and the "
                 + "Format-2 WHEN phrase names it. Remove the phrase.";
 
         bool notAtEnd = token.Type == CobolLexer.NOT ? IsAtEndAhead(stream, token.TokenIndex + 1)
