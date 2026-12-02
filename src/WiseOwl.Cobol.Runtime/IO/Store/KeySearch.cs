@@ -29,12 +29,16 @@ internal static class KeySearch
         int Against(byte[] stored);
     }
 
-    /// <summary>A whole key, or a START's partial key under the order's prefix comparison (items c) and d) of §2023:14.9.41.4 GR17).</summary>
+    /// <summary>A whole key, or a START's partial key under the order's prefix comparison (items c) and d) of §2023:14.9.41.4 GR17),
+    /// prepared once for the search when the order has a prepared form of it (<see cref="IKeyOrder.Prepare"/>).</summary>
     public readonly ref struct KeyProbe(IKeyOrder order, ReadOnlySpan<byte> key, bool prefix) : IProbe
     {
         private readonly ReadOnlySpan<byte> _key = key;
+        private readonly PreparedProbe? _prepared = order.Prepare(key, prefix);
 
-        public int Against(byte[] stored) => prefix ? order.ComparePrefix(stored, _key) : order.Compare(stored, _key);
+        public int Against(byte[] stored) =>
+            _prepared is { } prepared ? prepared.Against(stored)
+            : prefix ? order.ComparePrefix(stored, _key) : order.Compare(stored, _key);
     }
 
     /// <summary>A partial key's PRIMARY-LEVEL BOUND (<see cref="IKeyOrder.BoundOf"/>).</summary>
