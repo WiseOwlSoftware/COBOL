@@ -1066,7 +1066,7 @@ public abstract class FileConnector
     /// failure mapping ('37'/'30'). Sets and returns the status.
     /// <para>⛔ AT MOST TWO ATTEMPTS, AND THE SECOND ONLY WHEN THE HOST REFUSED WHAT TABLE 19 ADMITTED (kb/Work PB3482). The
     /// first takes the sharing mode's own file lock (<see cref="FileLockPosture.OfSharingMode"/>). If the host's share mode
-    /// refuses its handle (<see cref="HostFile.IsSharingRefusal"/>) although the Table 19 column was HELD — the lock between
+    /// refuses its handle (<see cref="HostFaultClassifier.IsSharingRefusal"/>) although the Table 19 column was HELD — the lock between
     /// run units is Table 19 itself, and it admitted the request — then the refusal is the share mode over-restricting
     /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>: an INPUT opener that still owes its transaction's writes
     /// holds a handle open for writing, which <see cref="FileShare.Read"/> refuses), and the OPEN is made again, from the
@@ -1083,7 +1083,7 @@ public abstract class FileConnector
     /// <para>⛔ AND AGAIN WHEN THE FILE THE OPEN DECIDED TO USE WAS REMOVED MEANWHILE (kb/Work PB3946, the opposite direction). An OPEN
     /// that found the file PRESENT takes a handle opened <see cref="FileMode.Open"/> (<c>OpenOrCreate</c> would create the file empty and
     /// adopt it, an OPEN INPUT / I-O / EXTEND of a file that was never there, and a covered OPEN would journal it as present), which
-    /// refuses a file removed since the probe (<see cref="HostFile.IsRemoved"/>). The refused attempt is an unsuccessful OPEN (GR25) and
+    /// refuses a file removed since the probe (<see cref="HostFaultClassifier.IsRemoved"/>). The refused attempt is an unsuccessful OPEN (GR25) and
     /// the OPEN is made again from its entry step, so its probe finds the file gone and the answer is the one the removal, run first,
     /// would have given: '35' for a non-optional INPUT / I-O / EXTEND (§2023:9.1.13.6 GR5), the OPTIONAL file's '05' (§2023:14.9.27.4 GR13, GR17), the
     /// creation of an OUTPUT (GR18). The two directions share one bound: a path whose answer goes stale at every attempt is the same
@@ -1379,7 +1379,7 @@ public abstract class FileConnector
         // refusal, and the host says which refusal it is (kb/Work PB860 — every organization answered '30').
         // Where the facility is not in effect (COBOL-85) '61' is a status the edition does not define, so a process outside
         // the run unit that holds the file is the operating environment's refusal and nothing more: §2023:9.1.13.6 GR1's '30'.
-        catch (IOException e) when (HostFile.IsSharingRefusal(e))
+        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e))
         {
             s = SharingFacilityInEffect ? FileStatusCode.FileSharingConflict : FileStatusCode.PermanentError;
         }
@@ -1397,7 +1397,7 @@ public abstract class FileConnector
         // (kb/Work PB3946). The OPEN is made again, its probe now finding what the removal left; if the attempts run out the status
         // stands, §2023:9.1.13.6 GR1's '30'. A creating arm's handle is never refused as missing (CreateNew, OpenOrCreate), and an
         // OPEN that found the file absent or unobservable is not this race.
-        catch (IOException e) when (presence is FilePresence.Present && HostFile.IsRemoved(e))
+        catch (IOException e) when (presence is FilePresence.Present && HostFaultClassifier.IsRemoved(e))
         {
             (s, again) = (FileStatusCode.PermanentError, OpenAgain.FileRemovedMeanwhile);
         }
@@ -1411,9 +1411,9 @@ public abstract class FileConnector
         catch (ArgumentException) { s = FileStatusCode.PermanentError; }
         catch (NotSupportedException) { s = FileStatusCode.PermanentError; }
         // The connector's input-output areas are allocated HERE, by the OPEN that takes its streams (ISO §2023:12.4.5.14.3
-        // GR1; HostFile.InputOutputAreaBuffer, kb/Work PB643). RESERVE integer-1 may ask for more memory than the run
+        // GR1; IoAreaSizing.InputOutputAreaBuffer, kb/Work PB643). RESERVE integer-1 may ask for more memory than the run
         // unit has — that is "current resource availability", not a compile-time limit (§2023:4.2.15's limit,
-        // HostFile.MaxInputOutputAreas, only bounds the count's arithmetic) — and an OPEN has only I-O statuses as
+        // IoAreaSizing.MaxInputOutputAreas, only bounds the count's arithmetic) — and an OPEN has only I-O statuses as
         // outcomes, so an allocation the runtime cannot make is §2023:9.1.13.6 GR1's '30' like any other permanent
         // failure, never an OutOfMemoryException killing the run unit (the CobolDynTable precedent, kb/Work PB1410).
         catch (OutOfMemoryException) { s = FileStatusCode.PermanentError; }
@@ -1610,10 +1610,10 @@ public abstract class FileConnector
     /// <summary>⛔ ISO §2023:12.4.5.14.3 GR1 — the number of input-output areas this connector allocates: the RESERVE
     /// clause's integer-1, set by the emitter right after registration for exactly the files whose file control entry
     /// writes the clause (kb/Work PB643, the <see cref="NationalRecordArea"/> pattern), else
-    /// <see cref="HostFile.ImplementorInputOutputAreas"/>. Each organization spends it through
-    /// <see cref="HostFile.InputOutputAreaBuffer"/> when its OPEN takes its streams, so it is read at every OPEN
+    /// <see cref="IoAreaSizing.ImplementorInputOutputAreas"/>. Each organization spends it through
+    /// <see cref="IoAreaSizing.InputOutputAreaBuffer"/> when its OPEN takes its streams, so it is read at every OPEN
     /// and never cached.</summary>
-    public int InputOutputAreas { get; internal set; } = HostFile.ImplementorInputOutputAreas;
+    public int InputOutputAreas { get; internal set; } = IoAreaSizing.ImplementorInputOutputAreas;
 
     /// <summary>⛔ The X3.23-1985 RERUN clause's integer-1 RECORDS form for this file (§1985:VII.2.12.4 GR2d), set by the
     /// emitter right after registration for exactly the files an I-O-CONTROL RERUN clause names with that phrase

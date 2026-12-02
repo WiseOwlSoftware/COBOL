@@ -528,7 +528,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>§2023:12.4.5.14.3 GR1's input-output area count, told to the connector: <i>"If the RESERVE clause is
     /// specified, the number of input-output areas allocated is equal to the value of integer-1"</i>. Emitted ONLY
     /// when the file control entry writes the clause — without it the connector keeps the implementor's count
-    /// (<c>HostFile.ImplementorInputOutputAreas</c>, docs/CONFORMANCE.md DOC-A.1-164) — so every other program's
+    /// (<c>IoAreaSizing.ImplementorInputOutputAreas</c>, docs/CONFORMANCE.md DOC-A.1-164) — so every other program's
     /// registration is unchanged byte for byte. Reached through <see cref="EmitAreaRegistrations"/>, which every
     /// registering arm calls — the report-file arm included.</summary>
     private static void EmitReserveRegistration(CodeWriter w, FileModel file)

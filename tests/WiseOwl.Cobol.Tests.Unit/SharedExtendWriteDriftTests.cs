@@ -382,7 +382,7 @@ public sealed class SharedExtendWriteDriftTests
         var offenders = new List<string>();
         foreach (string file in Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories))
         {
-            if (string.Equals(Path.GetFileName(file), "FileSupport.cs", StringComparison.Ordinal)) continue;
+            if (string.Equals(Path.GetFileName(file), "HostFile.cs", StringComparison.Ordinal)) continue;
             string[] lines = File.ReadAllLines(file);
             for (int i = 0; i < lines.Length; i++)
             {
@@ -421,11 +421,12 @@ public sealed class SharedExtendWriteDriftTests
     [Fact]
     public void TheAppendRoleStillLivesInItsNamedHome_AndStillRepositions()
     {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "FileSupport.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "HostFile.cs"));
         Assert.Contains("public static Stream OpenConnectorWriteStream(", text, StringComparison.Ordinal);
         Assert.Contains("FileLockPosture.AdmitsAnotherWriter(share)", text, StringComparison.Ordinal);
         Assert.Contains("new SharedAppendStream(", text, StringComparison.Ordinal);
-        Assert.Contains("_inner.Seek(0, SeekOrigin.End);", text, StringComparison.Ordinal);
+        string stream = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "SharedAppendStream.cs"));   // its own file (kb/Work PB6520)
+        Assert.Contains("_inner.Seek(0, SeekOrigin.End);", stream, StringComparison.Ordinal);
     }
 
     /// <summary>And the runtime complement of the same fact: a shared append stream writes at the END as it

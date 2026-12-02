@@ -5,175 +5,6 @@ using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>The mode a file connector is opened in (ISO/IEC 1989:2023 §2023:14.9.27 OPEN).</summary>
-public enum FileOpenMode
-{
-    /// <summary>OPEN INPUT — read-only sequential access from the start.</summary>
-    Input,
-    /// <summary>OPEN OUTPUT — write a new file from the start (existing content discarded).</summary>
-    Output,
-    /// <summary>OPEN EXTEND — append after the existing records.</summary>
-    Extend,
-    /// <summary>OPEN I-O — read and rewrite an existing file.</summary>
-    IO,
-}
-
-/// <summary>⛔ THE PER-FILE-NAME TAPE PHRASE of one OPEN group — the alternation ISO §2023:14.9.27.2 prints beside
-/// each file-name, <c>[ WITH NO REWIND ]</c> in 2023 and <c>[ REVERSED | WITH NO REWIND ]</c> at COBOL-85
-/// (VERSION_CHANGE_REFERENCE row 7.12 records REVERSED's deletion by ISO 2002).
-/// <para>ONE enum, never one bool per phrase: the grammar makes the alternatives mutually exclusive, and the
-/// run-time effect of each is then an ARM of one switch in <c>FileRegistry.OpenCore</c> rather than an
-/// independent parameter each entry point has to remember to thread. That is not a style preference — the
-/// second phrase was DROPPED for exactly as long as the first one had a parameter of its own (kb/Work PB668
-/// after kb/Work PB317).</para></summary>
-public enum OpenTapePhrase
-{
-    /// <summary>No tape phrase was written for this file-name.</summary>
-    None,
-    /// <summary>WITH NO REWIND — §2023:14.9.27.4 GR11/GR12; on this compiler's only medium category (a) Non-unit it
-    /// is ignored and the successful OPEN reports '07' (§2023:9.1.13.2 GR6).</summary>
-    NoRewind,
-    /// <summary>REVERSED — the COBOL-85 phrase: the file is positioned at its END and every subsequent READ
-    /// retrieves the PRECEDING record, the at end condition arising at the file's first record. Legal source
-    /// only at <c>--std 85</c>; the edition gate is <c>open-reversed-removed-2002</c> (COBOL0902).</summary>
-    Reversed,
-}
-
-/// <summary>The file-sharing mode of a connector (ISO/IEC 1989:2023 §2023:9.1.15; the SHARING clause §2023:12.4.5.15 / the
-/// OPEN SHARING phrase §2023:14.9.27). Governs whether OTHER connectors may open the same physical file (§2023:14.9.27.4
-/// <see cref="Table19"/> → status '61'). These three members are the whole of what §2023:9.1.15 specifies — <i>"The
-/// sharing with no other mode …"</i>, <i>"The sharing with read only mode …"</i>, <i>"The sharing with all other
-/// mode …"</i> — so there is deliberately no fourth "default" member: a connector that writes NEITHER a SHARING
-/// clause nor an OPEN SHARING phrase is given the implementor default of its open mode, itself one of the three
-/// (INPUT is READ ONLY, every other mode NO OTHER; see <see cref="FileRegistry.ImplementorDefaultSharing"/>, kb/Work
-/// PB322). Every connector
-/// takes part in the Table-19 arbitration whatever it declared (kb/Work PB321).</summary>
-public enum FileSharing
-{
-    /// <summary>SHARING WITH NO OTHER — exclusive; no other connector may open the file (record locks ignored, GR3).</summary>
-    NoOther,
-    /// <summary>SHARING WITH READ ONLY — other connectors may open only for INPUT.</summary>
-    ReadOnly,
-    /// <summary>SHARING WITH ALL OTHER — other connectors may open in any mode (record locking is then observable).</summary>
-    AllOther,
-}
-
-/// <summary>The record-locking mode of a connector (ISO §2023:12.4.5.9 LOCK MODE).</summary>
-public enum FileLockMode
-{
-    /// <summary>No LOCK MODE clause — no record locking (the implementor default, GR1).</summary>
-    None,
-    /// <summary>LOCK MODE IS MANUAL — a lock is acquired only for a READ … WITH LOCK (GR5).</summary>
-    Manual,
-    /// <summary>LOCK MODE IS AUTOMATIC — a lock is acquired on every successful READ (GR4).</summary>
-    Automatic,
-}
-
-/// <summary>The explicit lock-RETENTION phrase on a READ/WRITE/REWRITE — the printed
-/// <c>[ WITH LOCK | WITH NO LOCK ]</c> bracket of ISO §2023:14.9.30.2 / §2023:14.9.51.2 / §2023:14.9.35.2.
-/// <para>⛔ IGNORING LOCK IS DELIBERATELY ABSENT (kb/Work PB331). It is an alternative of READ's OTHER printed
-/// bracket, which §2023:5.2.6.1 makes an independent selection, so <c>READ … IGNORING LOCK WITH NO LOCK</c> is one
-/// legal statement that has to say BOTH things at once — a single enum member cannot. It travels beside this
-/// one as the <c>ignoringLock</c> argument of <see cref="CobolFile.ReadShared"/> /
-/// <see cref="CobolFile.ReadKeyedShared"/>.</para></summary>
-public enum FileRecordLock
-{
-    /// <summary>No phrase — the connector's LOCK MODE governs (AUTOMATIC auto-locks; MANUAL/None do not).</summary>
-    None,
-    /// <summary>WITH LOCK — request a lock on the accessed record (MANUAL locking).</summary>
-    WithLock,
-    /// <summary>WITH NO LOCK — do not lock the accessed record.</summary>
-    WithNoLock,
-}
-
-/// <summary>Which ADVANCING phrases ONE WRITE statement carries — the print-control bracket of ISO §2023:14.9.51.2
-/// Format 1. It is the WRITE's <i>presentation</i> shape, and nothing else: it does NOT decide whether the
-/// statement is lock-governed.
-/// <para>⛔ A WRITE WITH AN ADVANCING PHRASE IS STILL A WRITE STATEMENT. §2023:14.9.51.4 GR10 and GR11 are ALL FILES
-/// rules — <i>"If the locking mode of the write file connector is single record locking, any record lock
-/// associated with that file connector is released by the execution of the WRITE statement"</i> and <i>"If
-/// record locks have an effect for the write file connector and the WITH LOCK phrase is specified or implied,
-/// the record lock associated with the record written is set …"</i> — and Format 1's printed general format
-/// carries the <c>retry-phrase</c> and the <c>WITH LOCK / WITH NO LOCK</c> bracket ALONGSIDE the ADVANCING
-/// phrase, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES` is one legal statement. This descriptor
-/// therefore RIDES WITH the record into the ONE governed entry (<see cref="CobolFile.WriteShared"/>); it never
-/// selects a separate ungoverned one. Three separate emitter arms used to, and the two advancing arms dropped
-/// the lock and RETRY phrases on the floor (kb/Work PB683).</para></summary>
-public enum WriteAdvanceKind : byte
-{
-    /// <summary>No ADVANCING phrase — the plain record write.</summary>
-    None,
-    /// <summary>BEFORE ADVANCING — the record is presented, then the medium advances.</summary>
-    Before,
-    /// <summary>AFTER ADVANCING — the medium advances, then the record is presented.</summary>
-    After,
-    // ⛔ A `BeforeAndAfter` MEMBER LIVED HERE AND IS GONE (kb/Work PB712). It carried a SECOND advance amount for
-    // `WRITE … BEFORE ADVANCING n AFTER ADVANCING m` — a spelling §2023:14.9.51.2 Format 1 never prints. The printed
-    // phrase has ONE `ADVANCING` operand and §2023:14.9.51.4 GR25a advances the page "the number of lines equal to
-    // that value", once; the two WORDS only place that one advance (GR25 e)/f)), and the combined form places it
-    // exactly where BEFORE does. There are TWO presentation shapes, which is what this enum now spells.
-}
-
-/// <summary>The ADVANCING phrase of ONE WRITE statement, as data — see <see cref="WriteAdvanceKind"/> for why
-/// this travels as an argument of the governed WRITE rather than as a choice of runtime entry.</summary>
-/// <param name="Kind">The §2023:14.9.51.4 GR25 e)/f) placement of the advance, decided in the binder from the
-/// statement's BEFORE/AFTER words.</param>
-/// <param name="Lines">The phrase's single line count (§2023:14.9.51.4 GR25 a)–d)); <c>-1</c> is ADVANCING PAGE,
-/// which §2023:14.9.51.3 SR17 forbids when both words are written.</param>
-public readonly record struct WriteAdvance(WriteAdvanceKind Kind, int Lines)
-{
-    /// <summary>A WRITE with no ADVANCING phrase.</summary>
-    public static WriteAdvance None => default;
-}
-
-/// <summary>The RETRY phrase kind (ISO §2023:14.7.9).</summary>
-public enum FileRetryKind
-{
-    /// <summary>No RETRY phrase — a single lock attempt (GR4a).</summary>
-    None,
-    /// <summary>RETRY n TIMES — the lock check is attempted n+1 times (GR1), each re-attempt against a holder outside
-    /// the run unit after <c>FileRegistry.RetryInterval</c> (A.1 item 165); a zero or negative n makes no further
-    /// attempt (GR4a).</summary>
-    Times,
-    /// <summary>RETRY FOR n SECONDS — a timeout period clamped by GR2 to the implementor's MAXIMUM MEANINGFUL
-    /// VALUE, which WiseOwl COBOL defines as ZERO (Annex A.1 item 166, recorded in docs/CONFORMANCE.md §7). The
-    /// period is therefore zero-length, no further attempt is made, and the conflict's OWN §2023:9.1.13 status stands.
-    /// (The determination's original ground — that no holder could release during a wait — holds only for this run
-    /// unit's own connectors; kb/Work PB1163 records that the value is the owner's to keep or revise.)</summary>
-    Seconds,
-    /// <summary>RETRY FOREVER — GR3: attempts until the operation completes, waiting between attempts while the
-    /// holder is outside the run unit. A holder inside it — another file connector of this run unit — can never
-    /// release while the statement runs, so there the conflict's own §2023:9.1.13 status stands, except that a wait on
-    /// a record locked by another file connector is the deadlock §2023:9.1.13.8 GR2 defines and this implementation
-    /// detects ('52'; A.1 item 109). See <c>FileRegistry.RetryLoop</c> and <c>ExhaustionStatus</c>.</summary>
-    Forever,
-}
-
-/// <summary>What an honest probe of a physical file's presence can answer — <b>three</b> states, not two.
-/// <para>ISO/IEC 1989:2023 draws the distinction and prices it in two different I-O status values: §2023:9.1.13.6
-/// item 5 sets '35' because <i>"an OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted on a file
-/// that is not described as optional and the physical file is not present"</i>, while §2023:14.9.27.4 GR3 sets '37'
-/// because <i>"the file associated with file-name-1 is present and insufficient authority exists to open the
-/// file"</i> — restated as §2023:9.1.13.6 item 6 b), which adds <i>"The ability to detect this is processor
-/// dependent"</i>. A BOOLEAN probe cannot express the difference, so it has to invent one of the two answers,
-/// and <c>File.Exists</c> invents the wrong one: it swallows every access error and returns false. A present
-/// file the process may not observe is then reported to the COBOL program as ABSENT — '35' where the standard
-/// requires '37', and for an OPTIONAL file a <i>successful</i> open over an invented empty file (kb/Work PB323;
-/// the DELETE FILE twin of the same defect was kb/Work PB140).</para></summary>
-public enum FilePresence
-{
-    /// <summary>The physical file is not present — §2023:9.1.13.6 GR5's '35' for a non-optional INPUT/I-O/EXTEND,
-    /// and the condition §2023:14.9.27.4 GR13 and GR17 both open with (<i>"If the file is not present"</i>) for the
-    /// OPTIONAL at-end and creation arms.</summary>
-    Absent,
-    /// <summary>The physical file is present and observable.</summary>
-    Present,
-    /// <summary>The process was refused the authority even to observe whether the file is there. §2023:14.9.27.4 GR3
-    /// and §2023:9.1.13.6 item 6 b) make this '37' — never '35', and never an OPTIONAL file's invented empty one:
-    /// a refusal is not evidence of absence.</summary>
-    Unauthorized,
-}
-
 /// <summary>Host-filesystem probes shared by every file organization. ⛔ <b>THIS IS THE ONE PLACE THE RUNTIME
 /// ASKS THE OPERATING ENVIRONMENT ABOUT A PHYSICAL FILE</b> — two questions, each asked once per OPEN by
 /// <see cref="FileConnector.Open"/> and never by an organization body: <see cref="Probe"/> ("is it there, and
@@ -197,7 +28,12 @@ public enum FilePresence
 /// LINE SEQUENTIAL file killed the run unit with an unhandled <c>IOException</c> naming "another process" that
 /// was the program itself). <c>HostFileProbeDriftTests</c> forbids every other stream/content open under
 /// <c>WiseOwl.Cobol.Runtime/IO</c> for the same reason it forbids <c>File.Exists</c>: the mistake is invisible in
-/// review and costs a crash, so the guard is structural.</para></summary>
+/// review and costs a crash, so the guard is structural.</para>
+/// <para>What it does NOT hold (kb/Work PB6520): the reading of a host FAILURE (<see cref="HostFaultClassifier"/>: the errno and
+/// HRESULT tables and the I-O status a DELETE FILE or WRITE answers for one), the size of a connector's input-output areas
+/// (<see cref="IoAreaSizing"/>), the file vocabulary's enums (one file each) and the shared append stream
+/// (<see cref="SharedAppendStream"/>). The lock-file and lock-directory primitives, the directory fsync and the sort work file stay
+/// here: each asks the operating environment a question or opens a stream, which this type is the one home of.</para></summary>
 public static class HostFile
 {
     /// <summary>⛔ THE ONE ANSWER TO "DO THESE TWO HOST PATHS NAME ONE PHYSICAL FILE?" (kb/Work PB2748), for the two
@@ -300,61 +136,24 @@ public static class HostFile
         catch (UnauthorizedAccessException) { return false; }   // §2023:9.1.13.6 item 6 a) — '37'
     }
 
-    /// <summary>⛔ THE ONE HOST CLASSIFICATION OF A REFUSAL AS A SHARING CONFLICT (kb/Work PB860): did the operating
-    /// environment refuse this operation because another handle holds the physical file in a manner that
-    /// excludes it? That is §2023:9.1.13.9's condition — <i>"that physical file is already open by another file
-    /// connector in a manner that conflicts with this request"</i> — and the host SAYS so, so it must never be
-    /// answered with §2023:9.1.13.6 GR1's '30', whose whole definition is that <i>"no further information is
-    /// available"</i>.
-    /// <para>The host's own words, and nothing else: Windows reports <c>ERROR_SHARING_VIOLATION</c> (32) for a
-    /// share-mode refusal and <c>ERROR_LOCK_VIOLATION</c> (33) for a byte-range one, both surfaced by .NET as
-    /// the HRESULT <c>0x8007xxxx</c>; .NET on Unix implements <see cref="FileShare"/> with <c>flock(LOCK_NB)</c>
-    /// and surfaces its refusal, <c>EWOULDBLOCK</c>, as the raw errno — 11 on Linux, 35 on the BSD family
-    /// (macOS). The errno is a per-host fact, so the platform question is asked HERE, once, and never at a call
-    /// site (kb/Work PB795).</para>
-    /// <para>The caller decides what the refusal MEANS for its statement — '61' for an OPEN (§2023:9.1.13.9 GR1),
-    /// '62' for a DELETE FILE (§2023:9.1.13.9 GR2) — because the standard gives the two statements different values
-    /// for the one host fact.</para></summary>
-    public static bool IsSharingRefusal(IOException refusal) => refusal.HResult switch
-    {
-        unchecked((int)0x80070020) or unchecked((int)0x80070021) => true,   // ERROR_SHARING/LOCK_VIOLATION
-        int errno when !OperatingSystem.IsWindows() => errno == UnixWouldBlock,
-        _ => false,
-    };
-
     /// <summary>⛔ THE ONE HOST CLASSIFICATION OF A REFUSAL AS "A FILE IS THERE ALREADY" (kb/Work PB3635): did a handle opened
     /// <see cref="FileMode.CreateNew"/> fail because the path names a file? That is what an OPEN that decided on its presence probe to
     /// CREATE the file meets when another run unit made it between the probe and the handle: the file is that run unit's, and the
     /// OPEN is made again from its start over the file that stands (<c>FileConnector.Open</c>). Windows reports
     /// <c>ERROR_FILE_EXISTS</c> (80) or <c>ERROR_ALREADY_EXISTS</c> (183) as the HRESULT <c>0x8007xxxx</c>; .NET on Unix surfaces
-    /// <c>EEXIST</c> (<see cref="UnixAlreadyExists"/>) as the raw errno. The host's own words, as <see cref="IsSharingRefusal"/> reads
+    /// <c>EEXIST</c> (<see cref="HostFaultClassifier.UnixAlreadyExists"/>) as the raw errno. The host's own words, as <see cref="HostFaultClassifier.IsSharingRefusal"/> reads
     /// them.
     /// <para>⛔ A FILE, NEVER A DIRECTORY (review finding R2-1): the presence probe answers Absent for a directory at the path
     /// (<see cref="Probe"/>), so a creating arm's <see cref="FileMode.CreateNew"/> handle can meet one, and Unix reports that as the
     /// same <c>EEXIST</c> a file made meanwhile gets, where Windows reports <c>UnauthorizedAccessException</c>. That refusal is
     /// <see cref="IsDirectoryInTheWay"/>'s, never a race to make the OPEN again for.</para></summary>
-    internal static bool IsAlreadyExists(IOException refusal, string hostPath) => IsExistsRefusal(refusal) && !Directory.Exists(hostPath);
+    internal static bool IsAlreadyExists(IOException refusal, string hostPath) => HostFaultClassifier.IsExistsRefusal(refusal) && !Directory.Exists(hostPath);
 
     /// <summary>Did a creating handle fail because a DIRECTORY has the path's name (<see cref="IsAlreadyExists"/>'s other half)? Windows
     /// answers that with <see cref="UnauthorizedAccessException"/>, which the OPEN maps to §2023:14.9.27.4 GR3's '37'; Unix answers
     /// <c>EEXIST</c>, which this classifies so the OPEN reaches the same '37' on both hosts (the status an OPEN of a directory has
     /// always had).</summary>
-    internal static bool IsDirectoryInTheWay(IOException refusal, string hostPath) => IsExistsRefusal(refusal) && Directory.Exists(hostPath);
-
-    /// <summary>⛔ THE ONE HOST CLASSIFICATION OF A REFUSAL AS "NO FILE IS THERE" (kb/Work PB3946, the opposite direction of
-    /// <see cref="IsAlreadyExists"/>): did a handle opened <see cref="FileMode.Open"/> fail because the path names no file — or its
-    /// directory is gone? That is what an OPEN that decided on its presence probe to USE an existing file meets when another run unit
-    /// removed it between the probe and the handle, and the OPEN is made again from its start over the path as it now stands
-    /// (<c>FileConnector.Open</c>). .NET reports the host's <c>ERROR_FILE_NOT_FOUND</c> / <c>ERROR_PATH_NOT_FOUND</c> and Unix's
-    /// <c>ENOENT</c> as these two types on every host, so the type is the host's own word.</summary>
-    internal static bool IsRemoved(IOException refusal) => refusal is FileNotFoundException or DirectoryNotFoundException;
-
-    private static bool IsExistsRefusal(IOException refusal) => refusal.HResult switch
-    {
-        unchecked((int)0x80070050) or unchecked((int)0x800700B7) => true,
-        int errno when !OperatingSystem.IsWindows() => errno == UnixAlreadyExists,
-        _ => false,
-    };
+    internal static bool IsDirectoryInTheWay(IOException refusal, string hostPath) => HostFaultClassifier.IsExistsRefusal(refusal) && Directory.Exists(hostPath);
 
     /// <summary>Is the PRESENT physical file at <paramref name="hostPath"/> held open by a handle this call does
     /// not own — §2023:9.1.13.9 GR2's <i>"that physical file is currently open by another file connector"</i>, asked of
@@ -364,7 +163,7 @@ public static class HostFile
     /// never consults open handles, so a DELETE FILE there would destroy a file another run unit is reading and
     /// report success. A <see cref="FileShare.None"/> request is refused by every outstanding handle on both
     /// (Windows' share modes; .NET's <c>flock(LOCK_EX)</c> against the <c>LOCK_SH</c>/<c>LOCK_EX</c> every
-    /// connector's own handle takes), and the refusal is classified by <see cref="IsSharingRefusal"/>. The
+    /// connector's own handle takes), and the refusal is classified by <see cref="HostFaultClassifier.IsSharingRefusal"/>. The
     /// request opens for READ with <see cref="FileMode.Open"/>, so it cannot create, truncate or change the file;
     /// a file this process may not READ is not refused here — insufficient authority is the delete's own
     /// question (§2023:14.9.10.4 GR16), answered by the delete.</para></summary>
@@ -375,7 +174,7 @@ public static class HostFile
             using var _ = new FileStream(hostPath, FileMode.Open, FileAccess.Read, FileShare.None);
             return false;
         }
-        catch (IOException e) when (IsSharingRefusal(e)) { return true; }
+        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return true; }
         // Not a sharing question: an absent file is GR14's, a refused one GR16's, any other failure the delete's
         // own — each answered by the caller's presence probe or by the delete, never guessed here.
         catch (IOException) { return false; }
@@ -397,7 +196,7 @@ public static class HostFile
             using var _ = new FileStream(hostPath, FileMode.Open, FileAccess.Read, FileShare.Read);
             return false;
         }
-        catch (IOException e) when (IsSharingRefusal(e)) { return true; }
+        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return true; }
         catch (IOException) { return false; }
         catch (UnauthorizedAccessException) { return false; }
     }
@@ -483,7 +282,7 @@ public static class HostFile
         }
         catch (FileNotFoundException) { return LockFileState.Gone; }
         catch (DirectoryNotFoundException) { return LockFileState.Gone; }
-        catch (IOException e) when (IsSharingRefusal(e)) { return LockFileState.Live; }
+        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return LockFileState.Live; }
         catch (IOException) { return LockFileState.Unobservable; }
         catch (UnauthorizedAccessException) { return LockFileState.Unobservable; }   // another user's file, or a directory
     }
@@ -546,7 +345,7 @@ public static class HostFile
     /// will not describe, is the host refusing the lock directory, and the <c>EEXIST</c> stands.</summary>
     internal static bool IsClosingSiblingRace(IOException failure, string directory)
     {
-        if (failure.HResult != UnixAlreadyExists) return false;
+        if (failure.HResult != HostFaultClassifier.UnixAlreadyExists) return false;
         try { return (File.GetAttributes(directory) & FileAttributes.Directory) != 0; }   // made again: another holder's
         catch (FileNotFoundException) { return true; }                                     // removed: publish creates it again
         catch (DirectoryNotFoundException) { return true; }
@@ -562,53 +361,6 @@ public static class HostFile
     /// <c>OperatingSystem.IsWindows() == HostCapability.Sharing.SeparatesReadersFromWriters</c> against real handles,
     /// so if a host moves the gate goes red rather than this line being trusted.</summary>
     public static bool ShareModesAreMandatory => OperatingSystem.IsWindows();
-
-    /// <summary><c>EWOULDBLOCK</c> (= <c>EAGAIN</c>) on this Unix host — 11 on Linux, 35 on the BSD family.</summary>
-    private static readonly int UnixWouldBlock = OperatingSystem.IsLinux() || OperatingSystem.IsAndroid() ? 11 : 35;
-
-    /// <summary><c>EEXIST</c> on every Unix host — 17 on Linux and on the BSD family alike — which .NET surfaces as the
-    /// raw errno in <see cref="Exception.HResult"/>.</summary>
-    private const int UnixAlreadyExists = 17;
-
-    /// <summary>⛔ THE ONE HOST CLASSIFICATION OF A WRITE FAILURE AS THE MEDIUM'S BOUNDARY (kb/Work PB1192): did
-    /// the operating environment refuse to store bytes because the medium is full, a quota is exhausted, or the
-    /// file has reached the largest size the host allows? That is the manner in which WiseOwl COBOL defines the
-    /// externally-defined boundary of a physical sequential file — ISO §2023:9.1.13.6 GR3, <i>"The implementor
-    /// specifies the manner in which these boundaries are defined"</i> (Annex A.1 item 108, docs/CONFORMANCE.md
-    /// <c>DOC-A.1-108</c>).
-    /// <para>The host's own words, and nothing else, exactly as <see cref="IsSharingRefusal"/> reads them:
-    /// Windows reports <c>ERROR_HANDLE_DISK_FULL</c> (39), <c>ERROR_DISK_FULL</c> (112),
-    /// <c>ERROR_FILE_TOO_LARGE</c> (223) and <c>ERROR_DISK_QUOTA_EXCEEDED</c> (1295) as the HRESULT
-    /// <c>0x8007xxxx</c>; .NET on Unix surfaces the raw errno — <c>EFBIG</c> 27 and <c>ENOSPC</c> 28 on every
-    /// Unix, <c>EDQUOT</c> 122 on Linux and 69 on the BSD family (macOS). The errno is a per-host fact, so it is
-    /// asked HERE, once (kb/Work PB795).</para></summary>
-    public static bool IsMediumBoundary(IOException failure) => IsFileSizeLimit(failure) || failure.HResult switch
-    {
-        unchecked((int)0x80070027) or unchecked((int)0x80070070) or unchecked((int)0x8007050F) => true,
-        int errno when !OperatingSystem.IsWindows() => errno == UnixNoSpace || errno == UnixQuotaExceeded,
-        _ => false,
-    };
-
-    /// <summary>The narrower half of <see cref="IsMediumBoundary"/>: did the operating environment refuse the write
-    /// because the FILE has reached the largest size the host allows — <c>ERROR_FILE_TOO_LARGE</c> (223) on Windows,
-    /// <c>EFBIG</c> (27) on every Unix — rather than because the medium is full? A relative or indexed file's boundary is
-    /// this answer and the paged format's own 2^32 pages (§2023:9.1.13.5 GR4's '24', Annex A.1 item 107,
-    /// docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.9); a full medium there is §2023:9.1.13.6 GR1's '30'.</summary>
-    internal static bool IsFileSizeLimit(IOException failure) => failure.HResult switch
-    {
-        unchecked((int)0x800700DF) => true,
-        int errno when !OperatingSystem.IsWindows() => errno == UnixFileTooLarge,
-        _ => false,
-    };
-
-    /// <summary><c>EFBIG</c> — 27 on Linux and on the BSD family.</summary>
-    private const int UnixFileTooLarge = 27;
-
-    /// <summary><c>ENOSPC</c> — 28 on Linux and on the BSD family.</summary>
-    private const int UnixNoSpace = 28;
-
-    /// <summary><c>EDQUOT</c> on this Unix host — 122 on Linux, 69 on the BSD family.</summary>
-    private static readonly int UnixQuotaExceeded = OperatingSystem.IsLinux() || OperatingSystem.IsAndroid() ? 122 : 69;
 
     // ── The third question: what may OTHER handles do while this one is open? ───────────────────────────────
 
@@ -626,7 +378,7 @@ public static class HostFile
     /// role only spends it.</para>
     /// <para>⛔ THE HANDLE HOLDS NO BUFFER OF ITS OWN, IN ANY POSTURE (kb/Work PB753, PB643). The sequential
     /// connector above it keeps ONE buffer — its <see cref="StreamReader"/>'s, which holds the connector's
-    /// input-output areas (<see cref="InputOutputAreaBytes"/>) — and invalidates it when a sibling releases a
+    /// input-output areas (<see cref="IoAreaSizing.InputOutputAreaBytes"/>) — and invalidates it when a sibling releases a
     /// record (<c>SequentialConnector.EnsureReaderCoherent</c>), but it can only discard the buffer it owns: a
     /// second, lower buffer keeps the superseded bytes and hands them straight back, because
     /// <see cref="FileStream.Seek"/> reuses its read buffer whenever the target offset falls inside it. That was
@@ -645,7 +397,7 @@ public static class HostFile
     /// cross-run-unit store mutex and record locks are held by (kb/Work PB2660). UNBUFFERED, like the sequential read
     /// handle (<see cref="OpenConnectorStream"/>): every page read and write is POSITIONAL, one page per call
     /// (<c>Store.HandlePageMedium</c>), into the run unit's page cache, whose floor is the connector's input-output
-    /// areas (sized by <see cref="InputOutputAreaBuffer"/>, §2023:12.4.5.14.3 GR1; docs/rearchitecture/DESIGN-runtime-library.md
+    /// areas (sized by <see cref="IoAreaSizing.InputOutputAreaBuffer"/>, §2023:12.4.5.14.3 GR1; docs/rearchitecture/DESIGN-runtime-library.md
     /// 2.2.1.13), because a statement that may meet another run unit's writer reads pages that run unit has rewritten,
     /// and a stream buffer would hand back the superseded bytes.
     /// <paramref name="share"/> is <see cref="FileConnector.HostShare"/>, the posture <see cref="FileLockPosture"/>
@@ -661,39 +413,6 @@ public static class HostFile
     /// FileAccess, FileShare, FileOptions, long)"/> throws; the caller maps it.</summary>
     internal static Microsoft.Win32.SafeHandles.SafeFileHandle OpenColumnHolder(string hostPath) =>
         File.OpenHandle(hostPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, FileOptions.None);
-
-    // ── The input-output areas (ISO §2023:12.4.5.14) ───────────────────────────────────────────────────────────────
-
-    /// <summary>The size of ONE input-output area: 4,096 bytes — on the sequential organization's medium channel one
-    /// byte is one character (<see cref="FileCharacterSet.Medium"/>), so the reader's and the writer's areas, sized
-    /// in characters, hold the same 4,096 bytes. ISO §2023:12.4.5.14.1: <i>"The RESERVE clause allows the user to specify
-    /// the number of input-output areas allocated"</i>; the area's size is this implementation's
-    /// (docs/CONFORMANCE.md DOC-A.1-164).</summary>
-    public const int InputOutputAreaBytes = 4096;
-
-    /// <summary>The number of input-output areas a connector allocates when its file control entry writes no
-    /// RESERVE clause — ISO §2023:12.4.5.14.3 GR1, <i>"If the RESERVE clause is not specified, the number of
-    /// input-output areas allocated is specified by the implementor"</i>: one (DOC-A.1-164).</summary>
-    public const int ImplementorInputOutputAreas = 1;
-
-    /// <summary>The largest RESERVE integer-1 this implementation accepts — ISO §2023:4.2.15, <i>"A conforming
-    /// implementation may place such limits"</i>. A connector's areas are ONE contiguous buffer whose length is an
-    /// <see cref="int"/>, so the limit is the largest count whose areas that length can hold (524,287 areas,
-    /// 2,147,479,552 bytes, inside <see cref="Array.MaxLength"/>). The compiler refuses a larger integer-1
-    /// (COBOL2897), so every count that reaches the runtime fits.</summary>
-    public const int MaxInputOutputAreas = int.MaxValue / InputOutputAreaBytes;
-
-    /// <summary>⛔ THE ONE SIZE OF A CONNECTOR'S INPUT-OUTPUT AREAS — ISO §2023:12.4.5.14.3 GR1, <i>"If the RESERVE clause
-    /// is specified, the number of input-output areas allocated is equal to the value of integer-1"</i>:
-    /// <paramref name="areas"/> areas of <see cref="InputOutputAreaBytes"/>, as the one buffer the connector keeps
-    /// between its record area and the medium (the sequential reader's and writer's; the buffer a relative or
-    /// indexed store's load and persist pass through).</summary>
-    public static int InputOutputAreaBuffer(int areas)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(areas, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(areas, MaxInputOutputAreas);
-        return areas * InputOutputAreaBytes;
-    }
 
     /// <summary>A SHORT-LIVED stream the runtime opens for its own bookkeeping over a host path — the write-base
     /// measurement of a shared <c>OPEN EXTEND</c>, the §2023:14.9.27.4 GR10 store-header read, the varying framing's
@@ -806,7 +525,7 @@ public static class HostFile
     /// physical file when it was opened"</i>, read at the moment each record is added rather than once at the
     /// OPEN.</para>
     /// <para>⛔ EITHER WAY THE HANDLE IS UNBUFFERED (<c>bufferSize: 1</c>; kb/Work PB643). The connector's
-    /// input-output areas are its own <see cref="StreamWriter"/>'s buffer (<see cref="InputOutputAreaBuffer"/>):
+    /// input-output areas are its own <see cref="StreamWriter"/>'s buffer (<see cref="IoAreaSizing.InputOutputAreaBuffer"/>):
     /// a connector that may share the file with ANY other connector, a reader or a writer, flushes it at every
     /// release (§2023:14.9.51.4 GR12, kb/Work PB1587), and a second buffer between that release and the file is exactly
     /// the thing that hid the record from the other connector; a connector that admits no other (<c>SHARING WITH NO
@@ -841,7 +560,7 @@ public static class HostFile
     /// <para>⛔ <see cref="FileMode.Append"/> IS THE EXTEND OF A FILE THE PROBE FOUND PRESENT, never a creation (a creation decided on an
     /// absent probe is <see cref="FileMode.CreateNew"/>, kb/Work PB3635): .NET's Append and the Open+seek spelling of a reading
     /// writer alike are therefore host mode Open, which refuses a file removed since the probe so the OPEN is made again
-    /// (<see cref="HostFile.IsRemoved"/>, kb/Work PB3946) instead of creating the file empty and answering success.</para></summary>
+    /// (<see cref="HostFaultClassifier.IsRemoved"/>, kb/Work PB3946) instead of creating the file empty and answering success.</para></summary>
     private static FileMode HostWriteMode(FileMode mode) =>
         mode == FileMode.Append ? FileMode.Open : mode;
 
@@ -865,76 +584,4 @@ public static class HostFile
         _ => throw new ArgumentException($"{connectorStream.GetType().Name} is not a stream a HostFile role opened.",
             nameof(connectorStream)),
     };
-}
-
-/// <summary>
-/// The append semantics the operating environment has and .NET's <c>FileMode.Append</c> does not: EVERY write
-/// lands at the physical end of the file as it stands at that moment, not at an offset captured when the
-/// handle was opened. It exists for ISO §2023:14.9.51.4 GR19 — <i>"If two or more file connectors for a sequential
-/// file add records by sharing the physical file after opening it in extend mode, the added records follow the
-/// records present in the physical file when it was opened, but are otherwise in an undefined order"</i>: only
-/// the ORDER between two sharing connectors is undefined, so neither may land on top of the other's record.
-/// <para>Opened only through <see cref="HostFile.OpenConnectorWriteStream"/>, and only for a connector whose
-/// §2023:9.1.15 file lock admits another writer — one that holds the only writable handle there is cannot race
-/// anything and does not pay the repositioning.</para>
-/// </summary>
-internal sealed class SharedAppendStream(FileStream inner) : Stream
-{
-    private readonly FileStream _inner = inner;
-
-    /// <summary>⛔ THE WHOLE POINT. Reposition at the CURRENT end, then write: another connector's record may
-    /// have arrived since this stream's last write, and §2023:14.9.51.4 GR19 puts this record after it.</summary>
-    public override void Write(ReadOnlySpan<byte> buffer)
-    {
-        _inner.Seek(0, SeekOrigin.End);
-        if (ReleaseStart < 0) ReleaseStart = _inner.Position;
-        _inner.Write(buffer);
-    }
-
-    /// <summary>The host stream this one writes through (<see cref="HostFile.FileOf"/>): its handle and the access the
-    /// host granted it. ⛔ Read those; never write through it, because a write that skips <see cref="Write(ReadOnlySpan{byte})"/>
-    /// skips the repositioning that is this type's reason to exist.</summary>
-    internal FileStream Host => _inner;
-
-    /// <summary>The offset at which the first write since the last <see cref="NextRelease"/> landed, or -1 when
-    /// nothing has been written since: the physical place of the record a connector has just released, which
-    /// another run unit's appends may have moved past any count this run unit kept (kb/Work PB2692,
-    /// <c>SequentialConnector.ReleaseRecord</c>).</summary>
-    internal long ReleaseStart { get; private set; } = -1;
-
-    /// <summary>Begin measuring the next release's <see cref="ReleaseStart"/>.</summary>
-    internal void NextRelease() => ReleaseStart = -1;
-
-    /// <inheritdoc/>
-    public override void Write(byte[] buffer, int offset, int count) =>
-        Write(new ReadOnlySpan<byte>(buffer, offset, count));
-
-    /// <inheritdoc/>
-    public override void WriteByte(byte value) => Write(new ReadOnlySpan<byte>(in value));
-
-    /// <inheritdoc/>
-    public override void Flush() => _inner.Flush();
-    /// <inheritdoc/>
-    public override bool CanRead => false;
-    /// <inheritdoc/>
-    public override bool CanSeek => false;   // the position is not the caller's to choose — see Write
-    /// <inheritdoc/>
-    public override bool CanWrite => true;
-    /// <inheritdoc/>
-    public override long Length => _inner.Length;
-    /// <inheritdoc/>
-    public override long Position { get => _inner.Position; set => throw new NotSupportedException(); }
-    /// <inheritdoc/>
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-    /// <inheritdoc/>
-    public override void SetLength(long value) => throw new NotSupportedException();
-    /// <inheritdoc/>
-    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-    /// <inheritdoc/>
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing) _inner.Dispose();
-        base.Dispose(disposing);
-    }
 }

@@ -246,7 +246,7 @@ not fire. That is why this is a wrong-answer defect and not two cosmetic digits 
 exist. A file connector *of the executing run unit* cannot close a file or release a record while another statement
 of the same run unit executes, so no wait can change the answer against it. A holder *outside* the run unit —
 another run unit, or any process holding the host file, which the runtime sees only as the host refusing its handle
-(`HostFile.IsSharingRefusal`, kb/Work PB860) — can let go at any moment. Only the attempt knows which holder refused
+(`HostFaultClassifier.IsSharingRefusal`, kb/Work PB860) — can let go at any moment. Only the attempt knows which holder refused
 it: the Table 19 arbiter and the record-lock table see this run unit's connectors, and the host refusal is the only
 sign of another run unit. So every attempt returns a `RetryAttempt` (its status plus `HolderOutsideRunUnit`), and
 `RetryLoop` reads the holder from it and never infers it from the status digits. The record-lock table belongs to
@@ -2302,8 +2302,8 @@ answer that every organization's WRITE and REWRITE asks, in the connector, befor
    the file is. An empty relative record number is no entry of the tree, so a record in the billions costs one leaf.
    GR29 b)'s highest permitted RRN is `RelativeConnector.HighestRelativeRecordNumber`; above it (or below 1) is '34' from 2014 (§2014:14.9.47.3 GR26b is the first text with the sentence), and '24' below 2014 (`DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError`, kb/Work PB5125).
 3. **Does the host medium take it?** A sequential file's boundary is the host medium's capacity (§2023:9.1.13.6
-   item 3; Annex A.1 item 108). `HostFile.IsMediumBoundary` is the one classification of the host's refusal and
-   `FileStatusCode.ForWriteFailure` maps it ('34', else '30'); `SequentialConnector.Write`, `WriteAdvancing` and
+   item 3; Annex A.1 item 108). `HostFaultClassifier.IsMediumBoundary` is the one classification of the host's refusal and
+   `HostFaultClassifier.WriteStatus` maps it ('34', else '30'); `SequentialConnector.Write`, `WriteAdvancing` and
    `Rewrite` are the only three entry points a record reaches the medium through, and each wraps its body in
    that one catch. A keyed store meets the host only at the CLOSE, whose failure is '30'. The READ side has the
    twin catch (kb/Work PB1512): `SequentialConnector.Read` and `StartFirstLast` are the only entry points that
