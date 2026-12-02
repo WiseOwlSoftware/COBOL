@@ -790,7 +790,7 @@ def pin_digest(entry: str, at_pin: code_location.Tree) -> tuple[str | None, str 
     if at_pin.text(path) is None:
         return None, f"{entry}: no such file in {at_pin.label}"
     if suffix == ".g4":   # a grammar rule's text is its tokens from its name to its `;` (kb/Work PB6683)
-        count = sum(r.name == symbol for r in code_location.grammar_declared(at_pin.text(path) or ""))
+        count = sum(r.name == symbol for r in at_pin.grammar_rules(path))
         if count != 1:
             return None, (f"{entry}: {at_pin.label} declares the rule '{symbol}' {'nowhere (it is only mentioned)' if not count else f'{count} times'} "
                           "in that file, so there is no one rule whose text moved")
