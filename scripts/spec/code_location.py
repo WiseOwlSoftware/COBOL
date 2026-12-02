@@ -45,6 +45,7 @@ from typing import Callable, Iterable
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import grammar_source  # noqa: E402  (THE grammar reader: a rule's declaration and text, kb/Work PB3204, PB6683)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -784,47 +785,22 @@ def csharp_symbols(src: str) -> CSharpSymbols:
 
 # -- a grammar rule's text (kb/Work PB6683) -------------------------------------------------------------------------------------
 
-#: One token of a grammar (`.g4`) file once its comments are removed: a quoted literal, a character set or an argument list in
-#: brackets, an identifier, a two-character operator, or any other single non-blank character.
-_G4_TOKEN = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|\[(?:\\.|[^\]\\])*\]|[A-Za-z_][A-Za-z0-9_]*|->|\.\.|\+=|\S")
-#: The words that open a statement of a grammar file which is no rule.
-_G4_HEADERS = frozenset({"grammar", "parser", "lexer", "import", "options", "tokens", "channels", "mode"})
-
-
-def grammar_rules(text: str) -> dict[str, list[tuple[str, ...]]]:
-    """THE RULES A GRAMMAR FILE DECLARES, each as its TOKENS (kb/Work PB6683): the rule's name, its prequel (arguments,
-    `returns`, `locals`, `options`, actions) and its body up to and including the `;` that ends it, with comments removed and
-    white space no token, so re-indenting, re-wrapping, a comment or a line ending cannot change them and one changed token
-    does. Keyed by the rule's name; a name declared twice holds both. A top-level `options`, `tokens` or `channels` block, an
-    `@` action, the grammar header, `import` and `mode` are no rule."""
-    toks = _G4_TOKEN.findall(GRAMMAR_COMMENTS.sub(" ", text))
-    rules: dict[str, list[tuple[str, ...]]] = {}
-    i, n = 0, len(toks)
-    while i < n:
-        start, depth, j = i, 0, i
-        block = toks[i] in ("options", "tokens", "channels") or toks[i].startswith("@")
-        while j < n:
-            t = toks[j]
-            depth += (t in "({") - (t in ")}")
-            j += 1
-            if depth == 0 and (t == ";" or (block and t == "}")):
-                break
-        stmt = toks[start:j]
-        i = j
-        words = [t for t in stmt if t not in ("fragment", "public", "private", "protected")]
-        if (words and words[0] not in _G4_HEADERS and not block and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", words[0])
-                and ":" in stmt):
-            rules.setdefault(words[0], []).append(tuple(stmt))
-    return rules
-
-
 def grammar_rule_digest(text: str, rule: str) -> str | None:
-    """The SHA-256 of the tokens of the rule `rule` declares in a grammar file's `text` (`grammar_rules`), or None unless the
-    file declares it exactly once: a rule declared twice has no one text."""
-    found = grammar_rules(text).get(rule) or []
+    """The SHA-256 of the tokens of the rule `rule` a grammar file's `text` declares (`grammar_source.rule_tokens`: comments
+    and white space are no token, actions and predicates are), or None unless the file declares it exactly once (a rule declared
+    twice has no one text) or the file does not parse as rules (`grammar_source.parse` refuses a rule with no `;`)."""
+    found = [r for r in grammar_declared(text) if r.name == rule]
     if len(found) != 1:
         return None
-    return hashlib.sha256(" ".join(found[0]).encode("utf-8")).hexdigest()
+    return hashlib.sha256(" ".join(grammar_source.rule_tokens(found[0])).encode("utf-8")).hexdigest()
+
+
+def grammar_declared(text: str) -> list["grammar_source.Rule"]:
+    """The rules a grammar file's `text` declares (`grammar_source.parse`, THE grammar reader), none when it does not parse."""
+    try:
+        return grammar_source.parse(text, pathlib.Path("<tree>"))
+    except ValueError:
+        return []
 
 
 # -- the predicate ------------------------------------------------------------------------------------------------------------
@@ -888,7 +864,8 @@ class Tree:
         suffix = pathlib.PurePosixPath(path).suffix.lower()
         if suffix == ".g4" and self.text(path) is not None:
             text = self.text(path) or ""
-            return [f"{path}#{rule}" for rule in sorted(grammar_rules(text)) if grammar_rule_digest(text, rule) == digest]
+            names = sorted({r.name for r in grammar_declared(text)})
+            return [f"{path}#{name}" for name in names if grammar_rule_digest(text, name) == digest]
         if suffix != ".cs" or self.text(path) is None:
             return []
         symbols, found = self.symbols(path), []
