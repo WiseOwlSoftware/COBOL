@@ -52,6 +52,9 @@ internal sealed class OrdinalKeyOrder : IKeyOrder
     public int ComparePrefix(ReadOnlySpan<byte> stored, ReadOnlySpan<byte> prefix) =>
         stored[..Math.Min(stored.Length, prefix.Length)].SequenceCompareTo(prefix);
 
+    /// <summary>Null: the bytes are compared as they are.</summary>
+    public PreparedProbe? Prepare(ReadOnlySpan<byte> probe, bool prefix) => null;
+
     /// <summary>Zeros: the bytes' prefixes narrow at every length.</summary>
     public TreeMarks MarksOf(ReadOnlySpan<byte> key) => default;
 
@@ -83,6 +86,24 @@ internal sealed class CompositeKeyOrder(IKeyOrder keyOrder) : IKeyOrder
     /// <inheritdoc/>
     public int ComparePrefix(ReadOnlySpan<byte> stored, ReadOnlySpan<byte> prefix) =>
         keyOrder.ComparePrefix(stored[..^OrdinalBytes], prefix);
+
+    /// <summary>The key order's prepared probe over the key part (a partial key is a prefix of the key part alone), then,
+    /// for a whole key, the ordinal's bytes; null when the key order has no prepared form.</summary>
+    public PreparedProbe? Prepare(ReadOnlySpan<byte> probe, bool prefix) =>
+        keyOrder.Prepare(prefix ? probe : probe[..^OrdinalBytes], prefix) is { } part
+            ? new ComposedProbe(part, prefix ? null : probe[^OrdinalBytes..].ToArray())
+            : null;
+
+    /// <summary>An entry key prepared: a stored entry's key part against the key part's prepared form, then, for a whole
+    /// key (<paramref name="ordinal"/> not null), the ordinals compared as bytes.</summary>
+    private sealed class ComposedProbe(PreparedProbe part, byte[]? ordinal) : PreparedProbe
+    {
+        public override int Against(ReadOnlySpan<byte> stored)
+        {
+            int c = part.Against(stored[..^OrdinalBytes]);
+            return c != 0 || ordinal is null ? c : stored[^OrdinalBytes..].SequenceCompareTo(ordinal);
+        }
+    }
 
     /// <summary>The key part's marks: the ordinal is no part of a START's key.</summary>
     public TreeMarks MarksOf(ReadOnlySpan<byte> key) => keyOrder.MarksOf(key[..^OrdinalBytes]);
