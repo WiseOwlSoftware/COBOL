@@ -19,3 +19,8 @@ record. Fixed on the same branch: a long line keeps its END, and each stream rep
 The next hang names its last path and length, to compare with the full listing.
 
 PB6641 stays open: the cause is narrowed (a process that blocks after it starts writing, under a 100 %-busy host) but not named.
+
+**Second record, same branch (gate run 000003-20261202T143849Z, GREEN after one retry).** The AnalyzerBuildsOnce `dotnet build
+... -v:detailed -p:UseSharedCompilation=false` was killed once: `stdout (1727047 char(s); last 40 of 10850 line(s))`, its tail inside
+a `Csc` command line (the `-r:` references of the linux-x64 runtime pack). That build was mid-compile, so it was slow under
+load rather than blocked: a different case from the git one above, which wrote and then stopped.
