@@ -2632,13 +2632,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Does this group have a DYNAMIC LENGTH elementary item somewhere beneath it? (§2023:15.50.4 r7b.)
     /// Recursive, because r7 says "all subordinate", not "all immediate children".</summary>
     private static bool HasDynamicLengthLeaf(DataItem g) =>
-        g.Children.Any(c => c.RedefinesTargetName is null
-                            && (c.IsDynamicLength || (c.IsGroup && HasDynamicLengthLeaf(c))));
+        g.StorageChildren.Any(c => c.IsDynamicLength || (c.IsGroup && HasDynamicLengthLeaf(c)));
 
     /// <summary>Does this group have a DYNAMIC-CAPACITY table beneath it? (§2023:15.50.4 RV7c / §2023:15.14.4 r6c.)</summary>
     private static bool HasDynamicCapacityTable(DataItem g) =>
-        g.Children.Any(c => c.RedefinesTargetName is null
-                            && (c.IsDynamicTable || (c.IsGroup && HasDynamicCapacityTable(c))));
+        g.StorageChildren.Any(c => c.IsDynamicTable || (c.IsGroup && HasDynamicCapacityTable(c)));
 
     /// <summary>THE §2023:8.5.1.12.1 DEFINITION, verbatim: "A variable-length group is a group item whose data
     /// description has at least one dynamic-length elementary item or dynamic-capacity table as a subordinate
@@ -2748,7 +2746,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         void Walk(DataItem g, AccessPath? path, int shift = 0)
         {
-            foreach (var c in g.Children.Where(x => x.RedefinesTargetName is null))
+            foreach (var c in g.StorageChildren)
             {
                 if (failure is not null) return;
                 var cPath = path?.Add(new MemberSegment(c.ClrName));

@@ -266,8 +266,8 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
 
     private List<VarPart> ClassifyVarParts(DataItem group)
     {
-        var composite = group.Children
-            .Where(c => c.RedefinesTargetName is null && (c.IsGroup || c.IsElementary)
+        var composite = group.StorageChildren
+            .Where(c => (c.IsGroup || c.IsElementary)
                 && (c.IsDynamicTable || c.IsDynamicLength || (c.IsGroup && !c.TransferImageCapable)
                     || DataItem.HasOdoOnOrBeneath(c)))
             .ToDictionary(c => c.ClrName, StringComparer.Ordinal);

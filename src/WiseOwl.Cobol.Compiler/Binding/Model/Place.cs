@@ -693,7 +693,7 @@ public static class CellComponents
     private static IEnumerable<(DataItem Item, int At, Subscripts Fixed)> Walk(DataItem node, Func<DataItem, int> placed,
                                                                                int shift, Subscripts fixedSubs)
     {
-        foreach (var c in node.Children.Where(c => c.RedefinesTargetName is null))
+        foreach (var c in node.StorageChildren)
             for (int o = 0; o < RecordLayout.Occurrences(c); o++)
             {
                 int s = RecordLayout.OccurrenceAt(shift, o, c.ByteWidth);
