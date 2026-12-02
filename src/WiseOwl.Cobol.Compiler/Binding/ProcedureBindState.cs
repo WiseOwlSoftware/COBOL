@@ -75,8 +75,7 @@ internal sealed class ProcedureBindState
     /// <summary>The name scope of the method whose statements are CURRENTLY being bound — entered per procedure-table entry
     /// by <c>BinderContext.EnterMethodScope</c>; null while binding program-, object- or factory-level code. A data-name
     /// lookup made while it is entered answers from the method first (§2023:11.7.4 GR5); the storage-claim resolution
-    /// (<c>PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead</c>) and the migration-flag pass (<c>FlagConformancePass</c>) enter it for
-    /// the one method whose names they resolve.</summary>
+    /// (<c>PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead</c>) enters it for the one method whose names it resolves.</summary>
     public Cursor<OoMethodDataScope?> ActiveMethodScope { get; } = new(null);
 
     /// <summary>⛔ THE ONE CLAIM A RECEIVER-PLACING BINDER MAKES (kb/Work PB2078): each of <paramref name="receivers"/> is a

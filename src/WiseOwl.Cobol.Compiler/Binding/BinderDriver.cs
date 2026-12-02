@@ -109,10 +109,10 @@ internal sealed class BinderDriver
         var turn = TurnState.Build(turnEvents, edition);
         // The group's compile-time REF-MOD-ZERO-LENGTH resolution (ISO §2023:7.3.23) — the per-line zero-length
         // allowance fold every ReferenceResolver queries when building a ref-mod Place (§2023:8.4.3.3.4 GR5c).
-        var refModZl = RefModZeroLengthState.Build(refModZlEvents);
+        var refModZl = OnOffDirectiveState.Build(refModZlEvents);
         // The group's compile-time >>PROPAGATE resolution (ISO §2023:7.3.21; kb/Work PB1119) — folded once per source
         // element below (program units in BindUnitData, methods in the roster loop).
-        var propagate = PropagateState.Build(directives.PropagateEvents);
+        var propagate = OnOffDirectiveState.Build(directives.PropagateEvents);
 
         // The external repository's provider exists BEFORE the class table: the table asks it for a class a REPOSITORY specifier
         // names that no definition of the group claims (ISO §2023:12.3.8.3 SR6 b; DESIGN-external-repository §8.4 step 3), while it
@@ -120,9 +120,10 @@ internal sealed class BinderDriver
         var searchSpace = repository ?? RepositorySearchSpace.None;
         var external = new MetadataRepositoryProvider(searchSpace, edition);
         var words = cobolWordsMap ?? WiseOwl.Cobol.Editions.CobolWordsMap.Empty;
-        var leapSecond = LeapSecondState.Build(directives.LeapSecondEvents);
+        var leapSecond = OnOffDirectiveState.Build(directives.LeapSecondEvents);
         // The compile-time inputs a skeleton is published under and an expansion of one is made under (CompileState, DESIGN-external-repository §6.1).
-        var compileInputs = new CompileInputs(edition, words, turn, propagate, refModZl, leapSecond, directives.CompilationVariables);
+        var compileInputs = new CompileInputs(edition, words, turn, Propagate: propagate, RefModZeroLength: refModZl,
+            LeapSecond: leapSecond, Variables: directives.CompilationVariables);
         var (units, classes, table, texts, sources) = CollectUnits(tree, edition, compileInputs, external);
         external.UseClassTable(table);
         var session = new BindSession
@@ -804,6 +805,11 @@ internal sealed class BinderDriver
         RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
         unit.Bound = binder.Bind(session.Sources.Of(unit));
+        // The unit as a source element (kb/Work PB6388), keyed by its IDENTIFICATION DIVISION: the one node a contained program
+        // shares with the synthetic unit context its binder is built over (Reparent adopts the children).
+        if (session.Sources.Of(unit).identificationDivision() is { } identification)
+            data.State.ResolvedOperands.RecordElement(identification, new ProcedureElement(data.Symbols.Files,
+                data.State.Configuration, data.State.Configuration.Options, unit.Bound.Declaratives ?? []));
         // The boundary-copied GROUP formals + RETURNING item are registered whole-group-referenced (so StorageFormPass
         // flips their numeric-DISPLAY leaves to image storage, and the formal's FromImage/AsImage round trip
         // type-checks — ISO §2023:14.2.3 GR8 / §2023:14.9.25.4 MOVE GR4) by the post-bind UsageCollectionPass, from data.Linkage.Formals

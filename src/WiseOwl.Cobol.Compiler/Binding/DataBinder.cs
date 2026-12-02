@@ -75,8 +75,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23) — queried by
     /// <see cref="ReferenceResolver"/> when it builds a reference-modification Place, to set
     /// <c>RefModPlace.AllowZeroLength</c> from the directive fold at the ref-mod's source line (§2023:8.4.3.3.4 GR5c).
-    /// Defaults to <see cref="RefModZeroLengthState.Empty"/> (the OFF default) for direct test construction.</summary>
-    public RefModZeroLengthState RefModZeroLength { get; init; } = RefModZeroLengthState.Empty;
+    /// Defaults to <see cref="OnOffDirectiveState.Empty"/> (the OFF default) for direct test construction.</summary>
+    public OnOffDirectiveState RefModZeroLength { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the intrinsic binder resolves a
     /// function-name synonym / removal (EQUATE/UNDEFINE/SUBSTITUTE of an intrinsic-function-name) through it.
