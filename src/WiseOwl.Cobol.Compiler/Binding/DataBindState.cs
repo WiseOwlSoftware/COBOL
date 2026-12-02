@@ -154,6 +154,13 @@ public sealed class DataBindState
     /// (<see cref="RangeCollationId.Ordinal"/>). Identity-keyed: the binder makes one carrier per alphabet definition.</summary>
     public FactSet<RangeCollationCarrier> RangeCollations { get; }
 
+    /// <summary>What each written operand of this forest's procedure division resolved to, keyed by its parse node, and the
+    /// procedure state of each source element this forest's binder bound (<see cref="Binding.ResolvedOperands"/>, kb/Work
+    /// PB6388). Appended at ProcedureBound by the binder's identification steps (<c>ReferenceResolver.Identify</c>, the
+    /// subscript renderer, <c>ConditionBinder.ConditionOf</c>, <c>NameResolution.ResolveIndexName</c>, the file, record and
+    /// report operand resolutions) and by the procedure drivers; read whole by <see cref="Validation.FlagConformancePass"/>.</summary>
+    internal ResolvedOperands ResolvedOperands { get; }
+
     /// <summary>An empty state: every fact set empty, each checking its appends through <see cref="Gate"/>.</summary>
     public DataBindState()
     {
@@ -165,5 +172,6 @@ public sealed class DataBindState
         NumericStores = new(FactSetKind.NumericStores, Gate, Bound.NumericStore.Identity);
         ActivationSites = new(FactSetKind.ActivationSites, Gate, ReferenceEqualityComparer.Instance);
         RangeCollations = new(FactSetKind.RangeCollations, Gate, ReferenceEqualityComparer.Instance);
+        ResolvedOperands = new(Gate);
     }
 }
