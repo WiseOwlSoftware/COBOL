@@ -2,64 +2,64 @@
  "rule-id": "1985-SR-VI.6.6.3-4",
  "rule-digest": "cf21659b98fd",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-160",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-d",
   "sources": {
-   "reader": "06e7f0c524cb2ee3f5bb1704ee3939a3b37bb5828fcf7f1964f8abd7e2f96744",
-   "refuter": "0a07f13600d8ff8d67ac2ca675b9c78a9f000660be3a12d7c5632ea1c2b5ddfe"
+   "reader": "bbaa912c21b9bc8a2070cde59983db9bf21be821c3e6f4cc9416561fb0e654a9",
+   "refuter": "618397510a882f98fec0da856c856b5413e82dc6c9e3cb3f785d157f70ebf94d"
   },
   "imported": {
-   "reader": "6c6d627e6534a58c6148c746ca0be55fed545d2c7f10b2f3d7beaca62d3ce56f",
-   "refuter": "5a1c9a78a988d92db0883d0a2fc95cd27e7fb02fa51fe8de0849aaa00659cbb8"
+   "reader": "a7e3c2f9098a429b0ab2062e76ae0979c4318d44dbfb7dceb7ce9b2fea606962",
+   "refuter": "e4d252d450b1c4106c59ac57438d48e56def04abc8bcc2224e75b34f5684dd09"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.6.6.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At 85, ADD format 3 must accept CORR as the exact abbreviation of CORRESPONDING, with the same pairing, ROUNDED, SIZE ERROR and END-ADD behaviour, and CORR must be a reserved word that cannot be a user-defined word.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#addStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindAddCorresponding; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#Entries",
+  "requirement": "In ADD Format 3 the word CORR must be accepted as an exact synonym of CORRESPONDING (same meaning, including ROUNDED and SIZE ERROR), and both are reserved at 1985.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#addStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindAddCorresponding; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#Entries",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#Entries",
-    "switches": "whether CORR is reserved; the row is true at all four editions",
+    "switches": "CORR and CORRESPONDING reserved flags per edition (true at 85, 2002, 2014, 2023)",
     "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind",
-    "switches": "perPair = DialectLevel < 2002: when the group operands' subscripts are evaluated (per pair below 2002). This does not touch the CORR/CORRESPONDING equivalence",
+    "switches": "perPair = MOVE && DialectLevel < 2002 (identification per pair at 85, once at 2002+); ADD/SUBTRACT not switched; the CORR/CORRESPONDING spelling is never read",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep for CORR in the grammar (one alternative, (CORRESPONDING | CORR), no predicate), the reserved-word table, and Edition/DialectLevel reads in CorrespondingBinder.cs",
-  "behaviour-differs-by-edition": "no: the abbreviation is the same at every edition. Only the subscript identification time differs, and that belongs to another rule",
-  "witnesses-cover": "part: g85_bf04_06 covers ADD CORR against ADD CORRESPONDING with no phrases. It does not cover ROUNDED, SIZE ERROR, END-ADD, SUBTRACT/MOVE CORR or CORR as a user word",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover both spellings, ROUNDED, SIZE ERROR, a second receiver and GIVING",
   "probes": [
    {
     "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-160/c1a.cob",
-    "printed": "SE-CORR / A=+001.5 B=001 E=  7 / SE-CORRESPONDING / A=+000.0 B=001 E=  7 / A=+001.5 B=998 E=  7 / A=-001.5 B=999 E=  5 (identical at --std 2023)",
-    "expected": "CORR = CORRESPONDING: signed scaled A pairs, B overflows (size error, unchanged), numeric-edited E is not paired for ADD/SUBTRACT, OCCURS item T ignored; MOVE CORR pairs E"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-d/src/corr.cob",
+    "printed": "AC 040020AB / ACG 060030AB / ASE / R3 5",
+    "expected": "ADD CORR and ADD CORRESPONDING add corresponding F1/F2; size error on R3.F1 leaves it unchanged and runs the imperative"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-160/c1b.cob",
-    "printed": "error COBOL0803: ROUNDED MODE IS requires COBOL-2014 (targeting COBOL-85)",
-    "expected": "ADD CORR ... ROUNDED MODE IS (a 2014 phrase) refused at 85"
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-d/src/corrbad1.cob",
+    "printed": "COBOL2269 ADD CORRESPONDING names exactly one receiving item ... (§1985:VI.6.6.2)",
+    "expected": "second receiver refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-160/c1c.cob",
-    "printed": "error COBOL0901: 'CORR' is a reserved word in COBOL-85 and cannot be used as a user-defined word",
-    "expected": "CORR is reserved at 85 and cannot be a data-name"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-d/src/corrbad5.cob",
+    "printed": "COBOL2269 unexpected 'GIVING'",
+    "expected": "GIVING is no phrase of Format 3; refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.6.3 SR4",
-    "check": "OK  §1985:VI.6.6.3 SR4  (6.6.3 Syntax Rules)  the text is in SR4"
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.6.3 SR4\" \"CORR is an abbreviation for CORRESPONDING\" -> OK"
    }
   ],
-  "notes": "CORR and CORRESPONDING are one grammar alternative, and BindAddCorresponding accepts either token the same way, so the two can never diverge. The first c1a run was refused (COBOL0900) because it gave a numeric literal VALUE to a numeric-edited item, which 1985 bars; the probe was corrected.",
+  "notes": "addStatement's first alternative writes (CORRESPONDING | CORR); ArithmeticBinder.BindAdd routes the sendingOperand-less form to CorrespondingBinder.BindAddCorresponding, which does not read the token.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -72,8 +72,8 @@
  "refuter": {
   "rule-id": "1985-SR-VI.6.6.3-4",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "r1b.cob (runs/r1b-002): ADD CORR GX (I) TO GY OF W versus ADD CORRESPONDING GX (I) TO GY IN W2, then SUBTRACT CORR / SUBTRACT CORRESPONDING GX (1) with ON SIZE ERROR and END-SUBTRACT, over a subscripted sending group holding FILLER, a REDEFINES item, an 88 and a nested group: both spellings print 0110220030343 then 0010020030042 (REDEFINES item C not paired, FILLER ignored, nested H.K paired), identical. r1a.cob (runs/r1a-001): ADD CORR G1 TO G2 G3 refused (COBOL0307), as the 1985 format 3 allows one identifier-2. The reader's c1a/c1b/c1c already covered ROUNDED, SIZE ERROR, ROUNDED MODE refusal and CORR as a user word. cite: OK  §1985:VI.6.6.3 SR4  (6.6.3 Syntax Rules)  the text is in SR4.",
+  "classes": "d,f",
+  "evidence": "r_corr.cob: add corr A TO B ROUNDED ON SIZE ERROR vs ADD CORRESPONDING A TO C ...: both print SE (X 1050 overflow, X left 950), both 52950RS (Y 51.6 rounded 52). cite.py --check \"§1985:VI.6.6.3 SR4\" \"CORR is an abbreviation for CORRESPONDING\" -> OK.",
   "edition-sites-missed": [],
   "corrected": ""
  }

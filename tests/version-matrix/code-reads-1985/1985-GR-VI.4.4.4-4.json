@@ -2,67 +2,50 @@
  "rule-id": "1985-GR-VI.4.4.4-4",
  "rule-digest": "c9b20ee742a5",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-190",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-a",
   "sources": {
-   "reader": "9f84612e1446d04f92a3e05be9d85915c1ae8946ea67fbf9f11ec70e8c6d13a0",
-   "refuter": "d420eaba9d38718a153d905d95f312f4181bc8113eb6a67dba76c88228f581f8"
+   "reader": "1305a8f9cb3be43da19238fe0062a827ecb179b10b0700a9741e5209296307dc",
+   "refuter": "0a307233b5ec08851dee50c14f965084b647b2a89c75fb59adc39358d209943d"
   },
   "imported": {
-   "reader": "afcab3ffe2403b0f836b178489be677f5d4d1afc562582195e714871e9c7350e",
-   "refuter": "bca7f306955e8cdd20ed07b1fd85ca4a9efa7662cdd23bf851349b149cedc517"
+   "reader": "292d732052e3cc15439491fa08e7616d1b24b7d3d24084a7ea9a83129c34239e",
+   "refuter": "6af014bf8af2d7a54fa6bb880b9a9b5ab71075d045e7e1c84416842501538b15"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.4.4.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a bare OBJECT-COMPUTER header (the whole bracketed entry, computer-name included, omitted) must be accepted and the program run on the implementor's object computer, which DOC-A.1-126 documents as the one .NET runtime with the native collating sequence; the second period without an entry and a clause without computer-name lie outside the 1985 format and must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#objectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit",
+  "requirement": "`OBJECT-COMPUTER.` written with no object-computer-entry is legal at 85 and the object computer is the implementor's default, which the implementor must define.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph",
-    "switches": "ComputerNameOptional2002: a clause without computer-name-1 is refused below 2002; a header-only paragraph is not gated",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateLonePeriod",
-    "switches": "ConfigurationParagraphLonePeriod2002: OBJECT-COMPUTER. . refused below 2002 (the 1985 format prints the period inside the bracket)",
+    "switches": "refuses a clause without computer-name below 2002 (ComputerNameOptional2002), an implementor-name computer-name at 85 (GateComputerName), and `OBJECT-COMPUTER. .` below 2002 (GateLonePeriod)",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of Edition/DialectLevel/CobolVersion in ObjectComputerEmit.cs, ConfigurationStep.cs and the grammar rule: none; the two gates above are in VersionConformancePass",
-  "behaviour-differs-by-edition": "yes: at 85 OBJECT-COMPUTER. . and a clause with no computer-name are refused (2002 relaxations); the header-only form behaves the same at every edition",
-  "witnesses-cover": "part: g85_f06_02 covers the bare header; the refusal edges (second period, clause without name) and native order in a contained program are not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: 85 refuses a clause with no computer-name and the lone second period; the entry-less paragraph is the same at every edition",
+  "witnesses-cover": "part: no witnesses; probes cover the entry-less paragraph, the name-only entry, and the refused 85 shape",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/oc4a.cob",
-    "printed": "A<B YES / Z>A YES / a>Z YES / 1<A YES / I Z>A YES (contained program)",
-    "expected": "bare header accepted; native (ASCII) collating sequence, also in the contained program (GR3/GR2)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/oc4b.cob",
-    "printed": "COBOL0900 OBJECT-COMPUTER followed by a second separator period and no entry requires COBOL-2002",
-    "expected": "refused: §1985:VI.4.4.2 prints the period inside the bracket"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/oc4c.cob",
-    "printed": "COBOL0900 an OBJECT-COMPUTER clause without computer-name-1 requires COBOL-2002",
-    "expected": "refused: the 1985 format hangs PROGRAM COLLATING SEQUENCE inside the computer-name bracket"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-190/src/oc4d.cob",
-    "printed": "Z>A YES (MEMORY SIZE 8000 CHARACTERS accepted)",
-    "expected": "1985-only MEMORY SIZE clause accepted at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc2.cob",
+    "printed": "EXIT 0 with `OBJECT-COMPUTER.` and no entry; SC2-OK / IN2-OK",
+    "expected": "compiles; implementor-defined object computer"
    },
    {
     "class": "b",
-    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_02.cob",
-    "printed": "MATCH",
-    "expected": "OBJECT-COMPUTER HEADER ONLY / N=042"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sc1.cob",
+    "printed": "EXIT 0 with `OBJECT-COMPUTER. X.`",
+    "expected": "compiles; same object computer"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/pc4.cob",
+    "printed": "COBOL0900 an OBJECT-COMPUTER clause without computer-name-1 requires COBOL-2002",
+    "expected": "refused at 85: §1985:VI.4.4.2 hangs the clauses off computer-name"
    }
   ],
   "citations": [
@@ -71,7 +54,7 @@
     "check": "OK  §1985:VI.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "The grammar makes computer-name and clauses optional; VersionConformancePass refuses only the 2002 relaxations. The implementor definition is DOC-A.1-126 (one object computer, native sequence), and the bare header binds no Collating, so ObjectComputerEmit emits no __COLLATE and comparisons use the native order.",
+  "notes": "The implementor definition is in docs/conformance/7/DOC-A.1-126.md: the default object computer is the .NET runtime the program is compiled for, the same whether the entry is absent, the paragraph omitted, or any computer-name written (DOC-A.1-127). With no PROGRAM COLLATING SEQUENCE, Configuration.Collating is null and ObjectComputerEmit.EmitMembers emits no carrier, so the native sequence applies.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -84,8 +67,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.4.4.4-4",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "r44a-002: OBJECT-COMPUTER. header with no entry, followed directly by INPUT-OUTPUT SECTION (no SOURCE-COMPUTER, no SPECIAL-NAMES) at --std 85 compiles and runs: LOW-VALUE < 'Z' < 'a' < HIGH-VALUE holds (native order, DOC-A.1-126) and a SORT with no COLLATING SEQUENCE returns 1, Z, a (native). Reader's oc4b/oc4c cover the 2002 relaxations refused at 85. cite.py: OK  §1985:VI.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4",
+  "classes": "b,c",
+  "evidence": "The rule only requires an implementor-defined object computer when the entry is absent; the definition is documented (DOC-A.1-126/127). No probe distinguishes behaviour: s1-001, s2-001, s3b-001 compile and run with 'OBJECT-COMPUTER. X.'; the reader's sc2 covers the entry-less paragraph; c2/c3 run without SOURCE-COMPUTER. Refusal of a clause without computer-name and of the lone period at 85 matches §1985:VI.4.4.2. cite.py: 'OK  §1985:VI.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

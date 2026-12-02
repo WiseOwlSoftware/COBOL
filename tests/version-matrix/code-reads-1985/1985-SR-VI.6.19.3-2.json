@@ -2,59 +2,68 @@
  "rule-id": "1985-SR-VI.6.19.3-2",
  "rule-digest": "cf21659b98fd",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-209",
+  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
+  "slice": "1985-57f1-d",
   "sources": {
-   "reader": "e67efa97fa7def09f93fca295ec3bf1442696d40155671442223522267174241",
-   "refuter": "58b9949a14dc09c0541af37b1d1f61f7860ecb6c16fd51836ed173e8be5ac5b6"
+   "reader": "bbaa912c21b9bc8a2070cde59983db9bf21be821c3e6f4cc9416561fb0e654a9",
+   "refuter": "618397510a882f98fec0da856c856b5413e82dc6c9e3cb3f785d157f70ebf94d"
   },
   "imported": {
-   "reader": "0db080b73373c895b0520856cf798c454dbe305f1bc143d980dcadab09cf1be6",
-   "refuter": "3aca6d6dd3503f6bf20d899a32f1a581775e9fbae3bd31b8ed037c20cf8dbe11"
+   "reader": "bf5718586fb045aef703d42faed1fa87021691c664eddebe4b4c431a493f6917",
+   "refuter": "a0f7024741da5f168012caed7f364dcc91843c33b5ce8fa7ad760eeb4dac1155"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.6.19.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, MOVE CORR identifier-3 TO identifier-4 must be accepted and behave exactly as MOVE CORRESPONDING identifier-3 TO identifier-4 (same pairs, same moves, same refusals), with CORR a reserved word.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#moveStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#Entries",
+  "requirement": "In MOVE Format 2 the word CORR must be accepted as an exact synonym of CORRESPONDING, with identical meaning, and both must be reserved words at 1985.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#CORR; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#CORRESPONDING; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#Entries",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#Entries",
-    "switches": "whether CORR is reserved at an edition; the CORR row is reserved at 85, 2002, 2014 and 2023",
+    "switches": "CORR and CORRESPONDING reserved flags per edition (true at 85, 2002, 2014, 2023)",
     "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind",
+    "switches": "perPair = MOVE && DialectLevel < 2002 (identification per pair at 85, once at 2002+); ADD/SUBTRACT not switched; the CORR/CORRESPONDING spelling is never read",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "the moveStatement alternative (CORRESPONDING | CORR) and MoveBinder#Bind's test of both tokens carry no edition check (grep Edition/DialectLevel/ConstructRegistry near MoveBinder.cs line 155).",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1_move_corr_equivalence compares CORR and CORRESPONDING on one alphanumeric and one numeric pair; nested-group pairs, OCCURS exclusion, edited receivers, the shared refusal and CORR's reserved status are not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no for the abbreviation itself; MOVE CORR identification timing is per pair at 85 (CorrespondingBinder perPair), the same for CORR and CORRESPONDING",
+  "witnesses-cover": "part: no witnesses at the edition; probes cover both spellings, the one-receiver format and the reserved status",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-209/src/m1.cob",
-    "printed": "[- 12.5XYZ  ??042] twice, then SAME",
-    "expected": "MOVE CORR and MOVE CORRESPONDING give identical receivers: signed scaled to numeric-edited '- 12.5', alphanumeric padded 'XYZ  ', OCCURS items untouched '??', nested SUB.D 042"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-d/src/corr.cob",
+    "printed": "MC 020010AB / MCG 020010AB",
+    "expected": "MOVE CORR and MOVE CORRESPONDING give the same result (§1985:VI.6.19.4 GR1)"
+   },
+   {
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-d/src/corrbad3.cob",
+    "printed": "COBOL2269 MOVE CORRESPONDING names exactly one receiving item ... (§1985:VI.6.19.2)",
+    "expected": "second receiver refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-209/src/m3.cob",
-    "printed": "error COBOL1757 (operand 'E1' is an elementary item) for both the CORR and the CORRESPONDING statement",
-    "expected": "both spellings refused alike"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-209/src/m2.cob",
-    "printed": "error COBOL0901: 'CORR' is a reserved word in COBOL-85",
-    "expected": "CORR is a reserved word at 85, not a user-defined word"
+    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-d/src/corrbad4.cob",
+    "printed": "COBOL0901 'CORR' is a reserved word in COBOL-85",
+    "expected": "CORR reserved, refused as data-name"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.19.3 SR2",
-    "check": "OK  §1985:VI.6.19.3 SR2  (6.19.3 Syntax Rules)  the text is in SR2"
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.19.3 SR2\" \"CORR is an abbreviation for CORRESPONDING\" -> OK"
+   },
+   {
+    "cite": "§1985:VI.6.19.4 GR1",
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.19.4 GR1\" \"If the CORRESPONDING phrase is used, selected items within identifier-1 are moved\" -> OK"
    }
   ],
-  "notes": "The grammar spells the format-2 keyword as one choice (CORRESPONDING | CORR) and MoveBinder#Bind takes the same CorrespondingBinder path for either token, so the two spellings cannot diverge. Diagnostics cite §2023 clause numbers at --std 85 (wording only).",
+  "notes": "The grammar writes (CORRESPONDING | CORR) in one alternative, so both lexer tokens reach the same binder path; the binder never reads which token was written. Both words are reserved at 85 in ReservedWords.Table.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +76,8 @@
  "refuter": {
   "rule-id": "1985-SR-VI.6.19.3-2",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "cite.py: OK  §1985:VI.6.19.3 SR2  the text is in SR2. Probes at --std 85: c1 MOVE CORR G OF R1 TO G OF R2 and MOVE CORRESPONDING G IN R1 TO G IN R3 (qualified, numeric to numeric-edited, alphanumeric padding, a same-named item under OCCURS and an unmatched item left out) printed identical receivers '[ 12ABC  ][ 12ABC  ]'; c2 MOVE CORR R1 TO R2 R3 (format 2 has a single identifier-2) refused COBOL0307; c3 MOVE CORR R1 TO R2(1:2) refused COBOL1757. The abbreviation reaches the one CORRESPONDING path; nothing CORR admits or refuses differs from the full word.",
+  "classes": "d",
+  "evidence": "r_corr.cob: MOVE corr A TO B (lowercase) vs MOVE CORRESPONDING A TO C with a REDEFINES subordinate and a non-matching ordering -> identical B 01100QS / C 01100QS (REDEFINES item W excluded, Y truncated). cite.py --check \"§1985:VI.6.19.3 SR2\" \"CORR is an abbreviation for CORRESPONDING\" -> OK. No path distinguishes the token.",
   "edition-sites-missed": [],
   "corrected": ""
  }
