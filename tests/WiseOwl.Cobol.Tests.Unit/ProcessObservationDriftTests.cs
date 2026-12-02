@@ -110,15 +110,18 @@ public sealed class ProcessObservationDriftTests
     /// <see cref="ProcessObserver.TailLines"/> non-blank lines of each stream, counted, a long line cut, so a hung build
     /// names the target it stood in.</summary>
     [Fact]
-    public void AKilledProcesssTail_KeepsTheLastLinesOfEachStream_Counted_AndCutsALongLine()
+    public void AKilledProcesssTail_KeepsTheLastLinesOfEachStream_Counted_AndKeepsALongLinesEnd()
     {
         string stdout = string.Join("\r\n", Enumerable.Range(1, 50).Select(i => $"line {i}")) + "\r\n\r\n";
-        string longLine = new('x', ProcessObserver.TailLineChars + 5);
-        string tail = ProcessObserver.KilledTail(stdout, "\n" + longLine + "\n");
+        string longLine = "first" + new string('x', ProcessObserver.TailLineChars) + "last";
+        string stderr = "\n" + longLine + "\n";
+        string tail = ProcessObserver.KilledTail(stdout, stderr);
 
-        Assert.Contains($"stdout (last {ProcessObserver.TailLines} of 50 line(s)): line 11 ⏎ line 12", tail, StringComparison.Ordinal);
-        Assert.EndsWith("⏎ line 50 || stderr (last 1 of 1 line(s)): " + longLine[..ProcessObserver.TailLineChars] + "…", tail,
+        Assert.Contains($"stdout ({stdout.Length} char(s); last {ProcessObserver.TailLines} of 50 line(s)): line 11 ⏎ line 12", tail,
             StringComparison.Ordinal);
+        Assert.EndsWith($"⏎ line 50 || stderr ({stderr.Length} char(s); last 1 of 1 line(s)): …" + longLine[^ProcessObserver.TailLineChars..],
+            tail, StringComparison.Ordinal);
+        Assert.DoesNotContain("first", tail, StringComparison.Ordinal);
         Assert.DoesNotContain("line 10 ", tail, StringComparison.Ordinal);
         Assert.Equal("stdout: (nothing written) || stderr: (nothing written)", ProcessObserver.KilledTail("", " \n"));
     }
