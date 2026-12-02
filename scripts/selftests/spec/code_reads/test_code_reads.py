@@ -920,8 +920,14 @@ def case_32_a_grammar_rule_moved_with_its_text_is_resited(expect):
     """kb/Work PB6683: a grammar rule is a member with a text of its own, its tokens from its name to its `;`. A rule moved to
     another grammar file, re-wrapped, with a comment and CRLF added, keeps the read (`resite`); one changed token is a re-read;
     the grammar's header, options block and comments are no rule."""
-    rules = C.code_location.grammar_rules(G4_PIN + "fragment DIGIT : [0-9] ;\n@members { int x; }\nmode M;\n")
-    expect.equal("the rules a grammar declares, and nothing else", sorted(rules), ["DIGIT", "dataReference"])
+    rules = C.code_location.grammar_declared(G4_PIN + "fragment DIGIT : [0-9] ;\n@members { int x; }\nmode M;\n")
+    expect.equal("the rules a grammar declares, and nothing else", sorted(r.name for r in rules), ["DIGIT", "dataReference"])
+    expect("a changed predicate is a changed text", C.code_location.grammar_rule_digest("r : {p()}? A ;\n", "r")
+           != C.code_location.grammar_rule_digest("r : {q()}? A ;\n", "r"))
+    expect.equal("re-wrapping is no change, a split word is", (
+        C.code_location.grammar_rule_digest("r : (A B) ;\n", "r") == C.code_location.grammar_rule_digest("r\n  : ( A\n B ) ;\n", "r"),
+        C.code_location.grammar_rule_digest("r : A B ;\n", "r") == C.code_location.grammar_rule_digest("r : AB ;\n", "r")),
+        (True, False))
     expect.equal("white space, comments and line endings are no token",
                  C.code_location.grammar_rule_digest(G4_PIN, "dataReference"),
                  C.code_location.grammar_rule_digest(G4_MOVED, "dataReference"))

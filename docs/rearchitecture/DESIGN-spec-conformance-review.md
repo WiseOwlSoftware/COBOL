@@ -2525,8 +2525,9 @@ lists in front of it included; every overload or partial part of the name, the o
 parser of `code_location.py` spans them. Comments, white space, indentation (a changed nesting level) and line endings are no
 token; any other change is one. The containing type's name is no part of the text, so a member moved to a differently named class
 re-sites (the location string changes; text equality is the test). A GRAMMAR RULE is a member too (kb/Work PB6683): its text
-is its tokens from its name to the `;` that ends it, prequel and actions included (`code_location.grammar_rules`,
-`grammar_rule_digest`), with comments, white space and line endings no token, so a rule moved to another `.g4` file re-sites on
+is its tokens from its name to the `;` that ends it, prequel, actions and predicates included, as THE grammar reader spans it
+(`grammar_source.parse`, `grammar_source.rule_tokens`; `code_location.grammar_rule_digest`), with comments, white space and
+line endings no token, so a rule moved to another `.g4` file re-sites on
 the same terms (PB2410 moved 175 parser rules out of `CobolParserCore.g4`, and 54 reads of branch 57f-1 named them). Only a member
 or rule declared ONCE at the read's pin qualifies; a bare path, a document anchor and a name the pin only mentions are re-read.
 (2) WHAT IS COMPARED, AND WHEN: the member at the entry as the reader named it, at the READ'S PIN, with the member at the new
