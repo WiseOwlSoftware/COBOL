@@ -783,11 +783,18 @@ def pin_digest(entry: str, at_pin: code_location.Tree) -> tuple[str | None, str 
     """The text digest of the member `entry` names at the read's pin, or why it has none of its own: `(digest, None)` when the
     pin declares the member once in that file, else `(None, the reason)`. It depends on the pin alone, so it never changes."""
     path, _, symbol = entry.partition("#")
-    if not symbol or pathlib.PurePosixPath(path).suffix.lower() != ".cs":
-        return None, (f"{entry}: only a declared C# member has a text of its own to compare (a bare path, a grammar rule and a "
+    suffix = pathlib.PurePosixPath(path).suffix.lower()
+    if not symbol or suffix not in (".cs", ".g4"):
+        return None, (f"{entry}: only a declared C# member or grammar rule has a text of its own to compare (a bare path and a "
                       "document's anchor are re-read)")
     if at_pin.text(path) is None:
         return None, f"{entry}: no such file in {at_pin.label}"
+    if suffix == ".g4":   # a grammar rule's text is its tokens from its name to its `;` (kb/Work PB6683)
+        count = sum(r.name == symbol for r in at_pin.grammar_rules(path))
+        if count != 1:
+            return None, (f"{entry}: {at_pin.label} declares the rule '{symbol}' {'nowhere (it is only mentioned)' if not count else f'{count} times'} "
+                          "in that file, so there is no one rule whose text moved")
+        return at_pin.member_digest(path, symbol), None
     keys = at_pin.symbols(path).member_keys(symbol)
     if len(keys) != 1:
         return None, (f"{entry}: {at_pin.label} declares '{symbol}' {'nowhere (it is only mentioned)' if not keys else f'as {keys}'} "
