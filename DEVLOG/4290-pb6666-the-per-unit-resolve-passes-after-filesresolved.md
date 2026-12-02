@@ -1,4 +1,4 @@
-## PB6666: the per-unit resolve passes after FilesResolved declare their own milestones
+## Entry 4290 — 2026-12-02 15:18 PST — PB6666: the per-unit resolve passes after FilesResolved declare their own milestones
 
 **Mechanism.** Eight per-unit resolve passes shared `PassPhase.FilesResolved`: `ResolveFiles` produced it and the seven after it (`ResolveRecordFormat`, `GateFileRecordByteSurface`, `ResolveReports`, `CallBindExternalAndGlobal`, `PtrBindBasedAndAddressables`, `RouteStaticUnitStorage`, `MarkFileRecordImageLeaves`) each declared FilesResolved → FilesResolved. `BindPipeline.ValidateDag` checks only Requires and Produces, so the order among those seven was a list position: `RouteStaticUnitStorage` reads the based bridges and addressable cells the pointer pass claims (`RedefinesClass.BasedPointerField`, `StorageTierSlice.AddressableCellOf`), and listing it first would have passed the startup check and routed a BASED or ADDRESS-OF-taken root of a RECURSIVE unit as a plain static field.
 
@@ -9,3 +9,4 @@
 **Tests.** Two new `BindPipelineTests`: the edges (CallBindExternalAndGlobal → PtrBindBasedAndAddressables → RouteStaticUnitStorage; the prefix's last milestone → the group tail's first Requires), and the swapped routing and pointer rows throwing at `ValidateDag`. Targeted run: `Passed!  - Failed: 0, Passed: 31` (BindPipeline, BindPassBoundary, Watermark, ReportScopeBoundary, DataBindStateBoundary, DataBinderNameReference, DocCommentShape). Oracle: `=== ARCH-ORACLE: IDENTICAL — 24065 cases (baseline 5b8cd5d0684e, new 9b0921588324) ===`.
 
 **Self-review.** One mechanism (the phase enum), no second ordering list; the sum-counter gate keeps FilesResolved (the counters are declared in the entry walk and the inherit step, so the milestone it asks has not moved); no hot-path change (one enum compare per pass).
+
