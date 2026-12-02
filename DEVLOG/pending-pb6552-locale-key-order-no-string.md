@@ -37,3 +37,10 @@ owes their re-read.
 
 Targeted tests: unit filter (Store, Collation, Locale, Indexed, Keyed, Sort, the two drift tests) `Passed! - Failed: 0,
 Passed: 1623`; conformance subset (IX, locale, collation, indexed) `Passed! - Failed: 0, Passed: 3232`.
+
+Wave 20262267 group A carried the branch onto main 8709e18e41 by cherry-picking its two commits, which applied cleanly. On
+that tree the solution built 0/0. The targeted unit filter (Store, Collation, Locale, Indexed, Keyed, Sort,
+StorePageSize) ran `Passed! - Failed: 0, Passed: 6757`, and the conformance subset ran `Passed! - Failed: 0, Passed: 3232`.
+The three other notes were re-probed there and are unchanged. PB6520 is still open, so `HandlePageMedium` still calls
+`HostFile.IsFileSizeLimit`. The five stored 1985 reads that PB6523 would delete members from are still in
+`tests/version-matrix/code-reads-1985/`.
