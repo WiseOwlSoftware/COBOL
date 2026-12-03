@@ -31,3 +31,11 @@ INVOKE messages.
 
 **Tests.** Unit (filtered): `Passed! - Failed: 0, Passed: 3810`. Conformance (filtered): `Passed! - Failed: 0, Passed: 278`
 and `Passed! - Failed: 0, Passed: 1736`.
+
+**Replay after a train red.** Train 20261203T132638Z went RED on one case only,
+`AnalyzerBuildsOnceDriftTests.OneReleaseBuild_BuildsTheAnalyzerOnce_AndASecondNotAtAll`. Both of its Release builds were
+killed at 360 s after about 10 s of processor time on a host that was 100 % busy: a harness non-observation (kb/Work
+PB6641; the addendum records this train). The three commits were cherry-picked onto main 33175b640a. The one conflict was
+`scripts/spec/data/cite-resolve-baseline.json`, which was regenerated from main's copy with `--write-baseline` (1814 to
+1811). The COBOL0826/COBOL0828 re-probe at 2002 still prints `(ISO §2002:14.7.2.2 rule 1)`. On the replayed tree:
+Unit (filtered) `Passed! - Failed: 0, Passed: 4112`; Conformance refusals `Passed! - Failed: 0, Passed: 12740`.
