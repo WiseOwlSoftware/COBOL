@@ -1,4 +1,4 @@
-## PB6717: the conformance reasons' cross-references cite the edition in force
+## Entry 4326 — 2026-12-03 09:45 PST — PB6717: the conformance reasons' cross-references cite the edition in force
 
 **Re-probe.** At `--std 2002` the INVOKE conformance case `oo-interface-arg-mismatch` printed COBOL0828 with
 `(ISO §2002:14.7.1.2.1 rule 2)`, so the first PB6717 landing held. The same compile's COBOL0826 for `INVOKE ... "New"
@@ -39,3 +39,4 @@ PB6641; the addendum records this train). The three commits were cherry-picked o
 `scripts/spec/data/cite-resolve-baseline.json`, which was regenerated from main's copy with `--write-baseline` (1814 to
 1811). The COBOL0826/COBOL0828 re-probe at 2002 still prints `(ISO §2002:14.7.2.2 rule 1)`. On the replayed tree:
 Unit (filtered) `Passed! - Failed: 0, Passed: 4112`; Conformance refusals `Passed! - Failed: 0, Passed: 12740`.
+
