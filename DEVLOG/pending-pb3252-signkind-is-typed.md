@@ -49,8 +49,13 @@ explained: `suite/2002/pb1522_replace_before_parameterized_expansion` and `suite
 parameterized-class expansion whose `ExpansionKey` and `resolution`/`actual` parts digest the actual's repository record, and
 `ExpansionKey.Canonical` writes a string as `"17:TrailingOverpunch"` and an enum as `NumericSign=0`. The digests differ; the
 identity they decide does not (two records' keys are equal exactly when their sign positions are), and every other byte of
-the 24065 cases is identical. A repository compiled before this landing re-expands once against the new key.
+the 24065 cases is identical. A repository compiled before this landing re-expands once against the new key. PB6234 step 1
+adds no difference: `=== ARCH-ORACLE: IDENTICAL — 24065 cases (baseline 599299d6dc93, new 2cddf1110f40) ===`, and against the
+base the same two cases differ (`DIFFERENT — 2 of 24065`, baseline b841e50e5177, new 2cddf1110f40).
 
-**Targeted tests.** Unit: `Passed! - Failed: 0, Passed: 44087`. RepoDrift: `Passed! - Failed: 0, Passed: 273`.
-Conformance (SIGN, CODE-SET, HIGHEST/SMALLEST, TYPEDEF, STRONG, LENGTH, the external repository, TierC):
-`Passed! - Failed: 0, Passed: 2197`. No inventory row changed.
+**Targeted tests.** PB3252: Unit `Passed! - Failed: 0, Passed: 44087`; RepoDrift `Passed! - Failed: 0, Passed: 273`;
+Conformance (SIGN, CODE-SET, HIGHEST/SMALLEST, TYPEDEF, STRONG, LENGTH, the external repository, TierC)
+`Passed! - Failed: 0, Passed: 2197`. With PB6234 step 1: Unit had one red, `NameTableOwnershipDriftTests` (the moved SR4 name
+comparison's classification still named `OoClassTable`), fixed in `name-comparisons.json`, then
+`Passed! - Failed: 0, Passed: 11` for it and the new drift test; RepoDrift `Passed! - Failed: 0, Passed: 273`; Conformance (the OO
+cases: CLASS, METHOD, INVOKE, INTERFACE, PROPERTY, OVERRIDE, FINAL, INHERITS, parameterized) `Passed! - Failed: 0, Passed: 2227`.
