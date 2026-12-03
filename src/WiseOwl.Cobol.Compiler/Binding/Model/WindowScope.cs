@@ -38,7 +38,7 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     /// §2023:13.18.1.4 GR2), and, in a cell, the component ordinal by the level's components per occurrence
     /// (<see cref="CellComponents.PerOccurrence"/>), each term carrying <paramref name="bound"/> — the checks a reference's
     /// subscript is tested against (kb/Work PB5762), null where the index is in range by construction (a group walk's loop
-    /// variable). A dynamic-capacity table level — ISO §2023:8.5.1.9.1 3): it "may be defined in any place, other than the
+    /// variable). A dynamic-capacity table level — ISO §2023:8.5.1.9.1 SR3: it "may be defined in any place, other than the
     /// file section, in which a fixed-capacity table may be defined" — opens the SCOPE of its element: the occurrence's
     /// element cell (<see cref="CellTableSegment"/> then <see cref="DynTableSegment"/>, whose accessor is the reference's
     /// direction, §2023:8.5.1.9.2 / §2023:8.5.1.9.3), whose <c>Ref</c> is the backing and whose own offsets and ordinals start
