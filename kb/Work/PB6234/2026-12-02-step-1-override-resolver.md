@@ -24,13 +24,17 @@ and holds no field. Re-sited inventory rows: 6 of 2023 and 6 of 2002 (GAP unchan
    `OoClassTable.cs#Build`, so its batch re-sites them.
 
 **Sites (this step's diff):**
-- `src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs` (`OoClassTable.ResolveOverrides`, `ScreenInheritedPropertyNames`, `MarkRoster`, `NameMethodSlots`: removed)
-- `src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs` (new: `OverrideResolver.ResolveOverrides`, `ScreenInheritedPropertyNames`, `MarkRoster`, `NameMethodSlots`)
+- `src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs` (`OoClassTable.InheritedPrototypeConflicts`: the four override-resolution members after it left the file)
+- `src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs` (whole: a new file, the four members it took from OoClassTable)
 - `src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs` (`BinderDriver.Bind`)
-- doc comments naming the moved members: `Binding/Model/CheckingSlices.cs`, `Binding/Model/NamingConvention.cs`,
-  `Binding/Model/OoMethodBinding.cs`, `Binding/Model/OoMethodSymbol.cs`, `Binding/Model/OoStandardClasses.cs`,
-  `Binding/OoDataBinder.cs`, `src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs`
+- `src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs` (`DiagnosticCatalog.PropertyClauseRule`, `DiagnosticCatalog.OverrideSignatureMismatch`: doc comments)
+- `src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs` (`OoDataBinder.BindPropertyClauses`: comments naming the moved member)
+- `src/WiseOwl.Cobol.Compiler/Binding/Model/CheckingSlices.cs` (`MethodChecking`: its doc comment)
+- `src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs` (`NamingConvention.ClassNamedMethodName`: its doc comment)
+- `src/WiseOwl.Cobol.Compiler/Binding/Model/OoMethodBinding.cs` (`OoMethodBinding`: its doc comment)
+- `src/WiseOwl.Cobol.Compiler/Binding/Model/OoMethodSymbol.cs` (`OoMethodSymbol.HasFixedClrName`, `OoMethodSymbol.OverrideOf`: doc comments)
+- `src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs` (`OoStandardClasses.BuildBase`: its doc comment)
 - `docs/rearchitecture/DESIGN-architecture-review.md` (§8.3 (13)), `docs/OO_DESIGN.md`
-- `tests/WiseOwl.Cobol.Tests.Unit/Architecture/OoClassTableDecompositionDriftTests.cs` (new)
+- `tests/WiseOwl.Cobol.Tests.Unit/Architecture/OoClassTableDecompositionDriftTests.cs` (whole: a new test)
 - `tests/version-matrix/inventory/` (GR-13.18.42.4-1, -2, -3, GR-9.3.5.3-1, SR-11.3.3-6, SR-13.18.42.3-4) and
   `tests/version-matrix/inventory-2002/` (2002-GR-11.6.3-3, 2002-GR-13.16.40.3-1, -2, 2002-SR-11.6.2-3, -4, 2002-SR-13.16.40.2-4)
