@@ -192,9 +192,15 @@ two images moving on different weeks no single value could clear it. The nightly
 to its newest release.
 On the hosts, `scripts/wsl/setup-wsl.sh` and `scripts/cloud/setup-env.sh` install from the manifest (WSL's Python and semgrep through
 uv; semgrep runs on its own uv-managed CPython, `SEMGREP_PYTHON_VERSION`, until upstream ships a cp315 wheel). The
-Windows dev box installs with winget. The gate holds every host to the manifest: before its audits, `gate.py`
-runs `toolchain.check --scope gate`, stops `NOT RUN [toolchain]` (an ENVIRONMENT cause) on any mismatch, and names the
-toolchain it ran under in its verdict line and its record. The probe keeps what happened (kb/Work PB5616): `toolchain._run`
+Windows dev box installs with winget. The gate holds every host to the manifest the change's MERGED tree carries
+(`toolchain.expected`, kb/Work PB5459): origin/main's `toolchain.env` unless the change moves the manifest's block
+against its merge base, when the change is a toolchain bump and carries its own. The merge group runs that tree, so
+that is the toolchain CI will run, and a worktree cut before a bump is measured under the bump's tools once it has
+landed, with no merge of main first. Before its audits, `gate.py` (`gate_host.Host.toolchain`) compares the host with
+it, stops `NOT RUN [toolchain]` (an ENVIRONMENT cause) on any mismatch, and names the manifest and the toolchain it ran
+under in its verdict line and its record. The refusal (`toolchain.bump_advice`) never tells a worker to install a tool
+or edit the manifest, since two workers doing so would flip a shared host back and forth: a host's tools move only in
+a toolchain bump, the operator's unit below. The probe keeps what happened (kb/Work PB5616): `toolchain._run`
 answers a `Probe` (answered, with its output and exit code; not on PATH; did not answer within `PROBE_LIMIT_S`, 60 s;
 could not start, with the OS error), and only "not on PATH" is ABSENT. A tool on PATH whose version could not be read
 (it did not answer, could not start, or answered no version) is UNREAD: it still fails the check (exit 3,
@@ -227,7 +233,17 @@ manifest names the newest release's git and the job ran on another image (the ro
 any published release) is it a warning, `ROLLOUT`, and green: then no change of the manifest can follow it. A release
 that cannot be read is red.
 `python scripts/toolchain.py bump` moves the manifest and its cloud copy forward within the .NET major. It does so in a
-change of its own that carries the hosts' update and lands like any other, so CI and the hosts move together. The drift test holds the rest. The manifest names each tool once, exactly; the
+change of its own that carries the hosts' update and lands like any other, so CI and the hosts move together.
+**The bump is ONE operator unit, run while no train or finisher of the fix lane is in flight (kb/Work PB5459):**
+(1) `toolchain.py bump` on a branch of its own; (2) the hosts' update (winget on the Windows dev box,
+`scripts/wsl/setup-wsl.sh` in WSL, the cloud environment's setup script pasted again); (3) the branch's gate, which
+measures under its own manifest because it moves it; (4) its landing, alone or in a train (a train that carries it
+moves the manifest, so the train's gate measures under the new tools too). From step 2 until the landing reaches
+origin/main every other gate on that host stops `NOT RUN [toolchain]`, since it measures under origin/main's
+manifest; that window is the bump's own gate and landing, which is why the unit runs with the lane idle. After it,
+every worktree's gate measures under the new tools without merging main. Implementers run no whole-population gate
+(kb/Work PB6357), so the window holds trains and finishers only. The gate scope stays every tool CI runs: with the
+merged manifest the window no longer outlives the bump, so narrowing the scope would buy nothing the unit needs. The drift test holds the rest. The manifest names each tool once, exactly; the
 cloud setup carries the manifest's block byte for byte; every job sets up the toolchain right after its checkout and runs
 on a manifest image. No workflow or action installs a tool any other way: no `actions/setup-*` but the action's own
 Python step, no package manager, no `dotnet tool install`. Every command a step runs is a manifest tool, a repository
