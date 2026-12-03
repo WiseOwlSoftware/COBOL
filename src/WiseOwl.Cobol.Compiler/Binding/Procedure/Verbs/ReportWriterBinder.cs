@@ -159,6 +159,19 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             // subscript may be an arithmetic expression or an index-name, and neither has a value at data
             // bind. A REJECTED addend is skipped: its rule has already been named, and re-binding it would
             // report the same words twice under a second clause.
+            // ⛔ THE CLAUSE IS ONE OPERATION OF NATIVE OR STANDARD ARITHMETIC (§2002:8.8.1.3 names "the SUM clause"; kb/Work PB6730): decided
+            // over every addend, the rolled ones' source operands included, before any binds, so the addends bind and the emitter's
+            // addition renders under the one arithmetic.
+            var addends = s.Terms.SelectMany(t => t.Addends).Where(a => !a.Rejected).ToList();
+            s.NativeArithmetic = ctx.SumClauseArithmetic(
+                addends.Where(a => !a.Rolled).Select(a => (Antlr4.Runtime.Tree.IParseTree)a.Ctx),
+                addends.Where(a => a.Rolled).SelectMany(a => a.RolledFrom).Select(o => o.Source switch
+                {
+                    FieldReferenceSource reference => (Antlr4.Runtime.Tree.IParseTree?)reference.Ref,
+                    FieldComputeSource compute => compute.Ctx,
+                    _ => null,   // a counter, a VALUE literal: no native usage
+                }).OfType<Antlr4.Runtime.Tree.IParseTree>());
+            using var arithmetic = s.NativeArithmetic is { } native ? ctx.InOperationArithmetic(native) : (Scoped<bool>.RestoreScope?)null;
             foreach (var t in s.Terms)
                 foreach (var a in t.Addends)
                     if (!a.Rejected && !a.Rolled)   // a rolled total's value is its entry's (RolledValues), not an expression of its own
