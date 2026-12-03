@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// program's own output (which goldens compare) is never disturbed.
 /// </para>
 /// </summary>
-public static class RecordLayoutNotice
+internal static class RecordLayoutNotice
 {
     /// <summary>Emitted once per (file, host path) pair — a program that OPENs the same file in a loop should not
     /// produce a wall of identical notices.</summary>
@@ -47,7 +47,7 @@ public static class RecordLayoutNotice
     /// <summary>Report a fixed-length record-sequential file whose byte length is not a whole multiple of its
     /// declared record length. <paramref name="hostPath"/> is the resolved host file — the name the ASSIGN clause
     /// produced, which is what the user can act on. No-op when the lengths agree or the file is empty.</summary>
-    public static void CheckFixedLengthFile(string hostPath, long byteLength, int recordLength)
+    internal static void CheckFixedLengthFile(string hostPath, long byteLength, int recordLength)
     {
         if (recordLength <= 0 || byteLength <= 0 || byteLength % recordLength == 0) return;
         lock (Reported)
@@ -61,8 +61,11 @@ public static class RecordLayoutNotice
             + "now occupies its true bytes (COMP 1-2-4-8-16, COMP-3 packed BCD) rather than one byte per digit.");
     }
 
-    /// <summary>Test seam: forget which paths have been reported (the set is process-wide).</summary>
-    public static void ResetForTests()
+    /// <summary>Test seam: forget which paths have been reported (the set is process-wide). Internal, as the
+    /// whole type is: the runtime's own <c>SequentialConnector</c> is its one product caller and the unit tests
+    /// reach the seam through <c>InternalsVisibleTo</c>, so no host sees it (DESIGN-architecture-review §8.7 test-only
+    /// rule (b); kb/Work PB6436).</summary>
+    internal static void ResetForTests()
     {
         lock (Reported) Reported.Clear();
     }
