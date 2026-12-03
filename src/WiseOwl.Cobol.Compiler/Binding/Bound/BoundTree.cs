@@ -854,13 +854,18 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 /// NOT one — it is <see cref="BoundPredefinedNull"/>.</summary>
 public sealed record BoundFigurative(char Kind) : BoundOperand
 {
-    /// <summary>The DIGIT this figurative's character is in the program's alphanumeric collating sequence, or null when
+    /// <summary>The DIGIT this figurative's character is in the program's ALPHANUMERIC collating sequence, or null when
     /// it is no digit — a bind-time fact of the program (kb/Work PB6322), set by the binder's one producer of a written
     /// figurative (<c>ExpressionBinder.FigurativeOperand</c>). A PROGRAM COLLATING SEQUENCE can make HIGH-VALUE or
-    /// LOW-VALUE a digit (kb/Work PB5677), and such a fill sends a NUMBER to a numeric or numeric-edited receiver
-    /// (<see cref="MoveClassifier.SendsNumber"/>). ZERO, SPACE and QUOTE are never one: ZERO is its own category and the
-    /// other two characters are fixed.</summary>
+    /// LOW-VALUE a digit (kb/Work PB5677), and such a fill sends a NUMBER to a numeric or numeric-edited receiver of
+    /// alphanumeric class (<see cref="MoveClassifier.SendsNumber"/>). SPACE and QUOTE are never one (their characters are
+    /// fixed), nor ZERO, a category of its own.</summary>
     public char? AlphanumericDigit { get; init; }
+
+    /// <summary>The same digit in the program's NATIONAL collating sequence (§2023:8.3.3.6.4 GR6/GR7: a receiver of national
+    /// class reads its HIGH-VALUE and LOW-VALUE there), or null — what a USAGE NATIONAL numeric-edited receiver is sent
+    /// (kb/Work PB5677's 2002 case: <c>ALPHABET NAT7 FOR NATIONAL IS N"7"</c> makes LOW-VALUE 777 there).</summary>
+    public char? NationalDigit { get; init; }
 }
 
 /// <summary>The predefined NULL — an IDENTIFIER (ISO §2023:8.4.3.1.2 Format 8 predefined-address, and the NULL arm of

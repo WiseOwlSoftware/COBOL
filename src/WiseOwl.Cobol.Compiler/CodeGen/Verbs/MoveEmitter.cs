@@ -687,12 +687,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     private NumX? AllLiteralNumber(BoundOperand source, DataItem target)
     {
         // WHETHER the fill sends a number is the bound fact (MoveClassifier.SendsNumber, kb/Work PB6322); this renders it.
-        if (target.OperandPic is not { } pic || !MoveClassifier.SendsNumber(source, pic)) return null;
+        if (target.OperandPic is not { } pic || !MoveClassifier.SendsNumber(source, target)) return null;
         bool level1985 = !DialectBehaviors.IsActive(DialectBehavior.FillNumberSpansReceiverDigits, ctx.Data.DialectLevel);
         string literal = source switch
         {
             BoundAllLiteral all => all.Literal,
-            BoundFigurative { AlphanumericDigit: { } digit } => digit.ToString(),
+            BoundFigurative f when MoveClassifier.FillDigit(f, target) is { } digit => digit.ToString(),
             _ => throw new InvalidOperationException($"MoveClassifier.SendsNumber answered true for a {source.GetType().Name}"),
         };
         bool edited = pic.Category is PicCategory.NumericEdited;
@@ -721,7 +721,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     {
         BoundNumericLiteral or BoundComputedOperand => true,
         BoundFigurative { Kind: 'Z' } => true,
-        BoundFigurative or BoundAllLiteral => target.OperandPic is { } pic && MoveClassifier.SendsNumber(source, pic),   // a fill whose characters are digits
+        BoundFigurative or BoundAllLiteral => MoveClassifier.SendsNumber(source, target),   // a fill whose characters are digits
         BoundFieldOperand f => f.Place.Item.Pic?.Category is PicCategory.Numeric or PicCategory.NumericEdited,
         _ => false,
     };
