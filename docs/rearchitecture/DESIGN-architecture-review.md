@@ -2842,7 +2842,8 @@ count down).
 ### 8.6 What is given
 
 Not reopened by §8 or by any wave: the owner-approved `DESIGN-external-repository.md` (2026-10-05) — its slices
-PB2097–PB2104 are open, and its §12 table (all three columns: the type changed, the change, and the callers updated
+PB2097–PB2104 and the legacy delete PB2110 have all landed (re-read 2026-12-03 for kb/Work PB6337, whose GR9 argument
+unification waited on them), so the file set below is released; its §12 table (all three columns: the type changed, the change, and the callers updated
 in the same change) is the in-flight file set a wave never touches until the slice lands (`ProgramEmitter`, `ProgramTable`, `ProgramRegistry`, `DataBinder.Unique` and `DataItem.Sanitize`,
 `CallEmitter.ArgText`, `RecordStructEmitter`, `GroupImageCodec`, `BindSession.Repository`, `BinderDriver.Bind` and
 `BindUnitData`, the program and function tables, `PrototypeSignatures`, `ObjectRefDescriptor`,
