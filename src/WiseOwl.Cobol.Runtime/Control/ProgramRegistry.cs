@@ -155,6 +155,9 @@ public static class ProgramRegistry
     public static void Cancel(string name, string? callerPath, bool refusesEveryActiveProgram)
         => RunUnit.Current.Programs.Cancel(name, callerPath, refusesEveryActiveProgram);
 
+    /// <inheritdoc cref="ProgramTable.NoteReportNotTerminated"/>
+    public static void NoteReportNotTerminated() => RunUnit.Current.Programs.NoteReportNotTerminated();
+
     /// <inheritdoc cref="ProgramTable.EntryOf"/>
     public static ProgramPointer EntryOf(string name, out bool notFound)
         => RunUnit.Current.Programs.EntryOf(name, out notFound);

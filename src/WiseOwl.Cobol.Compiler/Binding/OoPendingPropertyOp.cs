@@ -26,7 +26,7 @@ internal sealed record OoPendingPropertyOp(
     IReadOnlyList<Bound.BoundStatement> Prelude, string? InterfaceClrName = null)
 {
     /// <summary>The emitted type that qualifies <paramref name="accessor"/>'s formal statics at the call site.</summary>
-    public string? OwnerClrNameOf(OoMethodSymbol accessor) => InterfaceClrName ?? accessor.Owner?.ClrName;
+    public string? OwnerClrNameOf(OoMethodSymbol accessor) => InterfaceClrName ?? accessor.ProfileOwnerClrName;
 
     /// <summary>True once the binder that built the statement's receiver list CLAIMED this property as one of its
     /// receivers (<see cref="ProcedureBindState.ClaimInterleavedReceiver"/>): that statement's emitter accesses each
