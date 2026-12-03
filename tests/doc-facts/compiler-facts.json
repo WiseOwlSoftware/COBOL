@@ -40,6 +40,11 @@
   ],
   "dialectBehaviors": [
     {
+      "id": "active-class-raising-agrees-on-factory",
+      "vcrRow": "7.135",
+      "changedIn": 2014
+    },
+    {
       "id": "address-of-subordinate-strong-group-needs-no-own-type-clause",
       "vcrRow": "7.125",
       "changedIn": 2023
@@ -231,7 +236,7 @@
     },
     {
       "id": "method-resolution-by-signature-match",
-      "vcrRow": "7.117",
+      "vcrRow": "7.134",
       "changedIn": 2014
     },
     {
@@ -362,6 +367,11 @@
     {
       "id": "select-when-only-for-file-phrase-statements",
       "vcrRow": "7.78",
+      "changedIn": 2014
+    },
+    {
+      "id": "set-index-outside-table-stored",
+      "vcrRow": "7.136",
       "changedIn": 2014
     },
     {
