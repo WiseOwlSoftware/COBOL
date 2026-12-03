@@ -1683,7 +1683,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // The owner's internal profile field when the owner is a class of this module; for a class IMPORTED from another assembly
             // (whose profile fields are its own internals, named by ITS binder's uids) the same profile, spelled out (kb/Work PB2104).
             string qualProfile = a.Formal.Pic is not { Category: PicCategory.Numeric } ? ""
-                : OwnerIsInAnotherAssembly(inv.OwnerClrName) ? RuntimeApi.NumProfileOf(a.Formal.Pic, Ctx.SignEncoding)
+                : OwnerIsInAnotherAssembly(inv.OwnerClrName) ? a.Formal.Pic.ProfileInitializer(Ctx.SignEncoding)
                 : $"{(inv.Form is InvokeForm.Factory ? FactoryClassOf(inv.OwnerClrName) : inv.OwnerClrName)}.{a.Formal.ProfileName}";
 
             string crossing = OoFormalCrossingType(a.Formal);

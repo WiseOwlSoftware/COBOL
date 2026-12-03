@@ -496,7 +496,7 @@ public sealed record PicInfo(
     /// merge at the single call site and screens the phrase's applicability (COBOL1716/1717/1718). Always
     /// <c>false</c> for the implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED,
     /// GR13/GR21 — pinned big-endian; GR19c scopes the clause AND the phrase to the standard usages). Rides
-    /// the backend's profile initializer (<c>RuntimeApi.NumProfileOf</c>) into the runtime's <c>NumProfile.FloatLittleEndian</c>, the one switch the
+    /// <see cref="ProfileInitializer"/> into the runtime's <c>NumProfile.FloatLittleEndian</c>, the one switch the
     /// IEEE image lanes read — so §2023:14.9.25.4 GR6 item 2c ("When the usage specifications of the receiving data
     /// item differ from those of the sending operand only in endianness specifications, the data … is transferred
     /// … in the endianness of the receiving operand, but without any other change") is satisfied structurally by
@@ -1219,6 +1219,27 @@ public sealed record PicInfo(
         Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 => 8,
         _ => 0,
     };
+
+    /// <summary>
+    /// The C# initializer text for this item's runtime <c>NumProfile</c> (threaded into every numeric store so
+    /// arithmetic obeys the receiver's PICTURE+USAGE). Emitted once per numeric item as a static readonly field.
+    /// <para>⛔ A METHOD, NOT A PROPERTY, BECAUSE THE PROFILE CARRIES A COMPILE OPTION (kb/Work PB803): the
+    /// over-punch convention (<c>--sign-encoding</c>, Annex A.1 items 177/178) is a property of the COMPILED
+    /// PROGRAM, and this is the ONE place a <c>NumProfile</c> is written, so a required parameter here is what
+    /// makes every emitted profile state the program's convention — a settable field on <c>PicInfo</c> would have
+    /// to be remembered at every one of its construction sites instead.</para>
+    /// </summary>
+    /// <param name="signEncoding">The compilation's over-punch convention (<c>EmitContext.SignEncoding</c>).</param>
+    public string ProfileInitializer(SignEncoding signEncoding) =>
+        $"new NumProfile {{ Digits = {Digits}, FractionDigits = {Scale}, " +
+        $"Signed = {(Signed ? "true" : "false")}, SignKind = NumericSign.{SignKind}, " +
+        $"Truncation = NumericTruncation.{Truncation}, ByteForm = NumericByteForm.{ByteForm}, " +
+        // HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8, kb/Work PB164 wave 2) — stated only when set, so
+        // the emitted profile of every big-endian item (the documented default) is byte-identical to before.
+        $"StorageLength = {StorageWidth}{(FloatLittleEndian ? ", FloatLittleEndian = true" : "")}" +
+        // Likewise the over-punch convention: SignEncoding.Ibm is the documented default (kb/Work PB803), so an
+        // ordinary compile's emitted profiles are byte-identical to those from before the option existed.
+        $"{(signEncoding is SignEncoding.Ibm ? "" : $", SignEncoding = SignEncoding.{signEncoding}")} }}";
 
     /// <summary>The runtime <see cref="NumericSign"/> of a numeric item (DESIGN §6.4): binary/packed
     /// usages use a leading minus; the CHARACTER-FORM usages use over-punch (trailing by default, leading under
