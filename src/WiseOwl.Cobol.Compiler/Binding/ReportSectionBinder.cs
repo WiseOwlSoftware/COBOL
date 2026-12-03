@@ -2967,48 +2967,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 + $"{string.Join(" / ", admissible.Distinct())} admissible");
     }
 
-    /// <summary>⛔ THE ONE CLASSIFIER OF A REPORT VALUE-CLAUSE OPERAND (kb/Work PB852 × PB883). §2023:13.18.53.2 and
-    /// §2023:13.18.54.2 both print `{ identifier-1 | arithmetic-expression-1 }` (SUM adds data-name-1, also an
-    /// identifier), and the grammar gives both clauses ONE production, so the form is decided HERE for both:
-    /// returns the operand's bare <c>dataReference</c> when the whole expression is nothing but that reference —
-    /// no operator, no parentheses, no function — else null, meaning arithmetic-expression-1. Writing the test
-    /// once is the point: SOURCE's SR4/SR5 and SUM's SR4/SR5/SR6 all key on which form was written, and two
-    /// copies of this walk would be the two-arm dispatch this repo keeps rediscovering.</summary>
-    private static Core.DataReferenceContext? BareReferenceOf(Core.ReportValueOperandContext op)
-    {
-        var add = op.arithmeticExpression()?.additiveExpression();
-        if (add is null || add.addOp().Length > 0) return null;
-        var mul = add.multiplicativeExpression();
-        if (mul.Length != 1 || mul[0].mulOp().Length > 0) return null;
-        var pow = mul[0].powerExpression();
-        if (pow.Length != 1 || pow[0].POWER().Length > 0) return null;
-        var un = pow[0].unaryExpression();
-        if (un.Length != 1) return null;
-        // `unaryExpression : addOp unaryExpression | primaryExpression` — a signed operand is an expression.
-        return un[0].primaryExpression()?.dataReference();
-    }
-
-    /// <summary>True when the operand is written enclosed in parentheses — the shape §2023:13.18.53.3 SR7 requires of
-    /// every operand of a multi-operand SOURCE clause that contains an arithmetic-expression. The parenthesized
-    /// form is <c>primaryExpression : LPAREN arithmeticExpression RPAREN</c> reached with no operator above it,
-    /// so it is the same walk as <see cref="BareReferenceOf"/> ending one alternative over.</summary>
-    private static bool IsParenthesized(Core.ReportValueOperandContext op)
-    {
-        var add = op.arithmeticExpression()?.additiveExpression();
-        if (add is null || add.addOp().Length > 0) return false;
-        var mul = add.multiplicativeExpression();
-        if (mul.Length != 1 || mul[0].mulOp().Length > 0) return false;
-        var pow = mul[0].powerExpression();
-        if (pow.Length != 1 || pow[0].POWER().Length > 0) return false;
-        var un = pow[0].unaryExpression();
-        // GROUPING-PAREN-ONLY: §2023:13.18.53.3 SR7 asks whether the operand is "enclosed in parentheses", and the
-        // only paren that encloses an OPERAND is `primaryExpression : LPAREN arithmeticExpression RPAREN`. A
-        // FUNCTION argument list's paren (FNARG_LPAREN, §2023:8.4.3.2.3 SR6) belongs to `functionCall`, a different
-        // alternative of the same rule, and does not enclose the operand — `SOURCES ARE FUNCTION MAX(A B) (C)`
-        // leaves the first operand unparenthesized, which is exactly what SR7 refuses.
-        return un.Length == 1 && un[0].primaryExpression()?.LPAREN() is not null;
-    }
-
     /// <summary>ISO §2023:13.18.53.3 SR7 — "If the SOURCE clause has more than one operand of which at least one is an
     /// arithmetic-expression, each operand shall be enclosed in parentheses." ENFORCED, not assumed from the
     /// grammar's shape: operands are separated by nothing but a space, so without the parentheses the standard's
@@ -3018,7 +2976,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     {
         if (ops.Length <= 1) return;
         if (!ops.Any(o => SourceIdentifierOf(o) is null)) return;   // every operand is identifier-1 — SR7 is silent
-        foreach (var o in ops.Where(o => !IsParenthesized(o)))
+        // "enclosed in parentheses": the operand's sole primary is `LPAREN arithmeticExpression RPAREN` (GROUPING-PAREN-ONLY:
+        // a FUNCTION argument list's FNARG_LPAREN, §2023:8.4.3.2.3 SR6, belongs to `functionCall` and encloses no operand, so
+        // `SOURCES ARE FUNCTION MAX(A B) (C)` leaves the first operand unparenthesized, which is what SR7 refuses).
+        foreach (var o in ops.Where(o => SoleOperand.Primary(o.arithmeticExpression())?.LPAREN() is null))
             Edition.Error(DiagnosticCatalog.ReportSourceOperandParens, $"{where}: the SOURCE clause has "
                 + $"{ops.Length} operands of which at least one is an arithmetic-expression, so each operand "
                 + $"shall be enclosed in parentheses (ISO §2023:13.18.53.3 SR7); '{WrittenSource.Of(o)}' is not.");
@@ -3026,7 +2987,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
     /// <summary>⛔ THE ONE FORM CLASSIFIER OF A REPORT VALUE-CLAUSE OPERAND (kb/Work PB852 × PB883 × PB1316): the bare
     /// <c>dataReference</c> an operand IS when it is written as identifier-1 / data-name-1 — else null, meaning
-    /// arithmetic-expression-1. <see cref="BareReferenceOf"/> is the SYNTACTIC walk; this adds the one semantic fact
+    /// arithmetic-expression-1. <see cref="SoleOperand.DataRef"/> is the SYNTACTIC walk (kb/Work PB6673: the one sole-operand
+    /// descent, so SOURCE and SUM class a form exactly as every other sole-operand rule does); this adds the one semantic fact
     /// the syntax cannot say: a bare word that names a CONSTANT is no identifier. §2023:13.10.3 SR2 lets a constant-name
     /// "be used anywhere that a format specifies a literal of the class and category of constant-name-1", the
     /// operand brace of §2023:13.18.53.2 / §2023:13.18.54.2 specifies an arithmetic-expression, and an arithmetic-expression's
@@ -3034,7 +2996,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// (SR3 then asks the entry for a numeric item, a non-numeric constant is §2023:8.8.1.1's refusal), never an
     /// identifier that fails to resolve in storage. SOURCE and SUM both ask it here, so neither can drift.</summary>
     private Core.DataReferenceContext? IdentifierOperandOf(Core.ReportValueOperandContext op) =>
-        BareReferenceOf(op) is { } dref && _d.ConstantOfIdentifierPosition(dref) is null ? dref : null;
+        SoleOperand.DataRef(op.arithmeticExpression()) is { } dref && _d.ConstantOfIdentifierPosition(dref) is null ? dref : null;
 
     /// <summary>⛔ THE SOURCE CLAUSE'S identifier-1 (kb/Work PB5240): the identifier a SOURCE operand IS when it is written
     /// as one — the bare data reference <see cref="IdentifierOperandOf"/> answers, or a function-identifier, inline method

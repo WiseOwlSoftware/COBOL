@@ -2298,7 +2298,7 @@ nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirt
   `SealSumCounters`, and the walk's working memory `ReportGroupBuild` with `ReportRepetitionFrame`.
 - **The SOURCE, SUM and VALUE operands and their families**: `SumFamilyOf`, `SourceFamilyOf`, `RecordSourceOccurrences`,
   `BindSourceOperand`, `BindSumClause`, `SumAddendRef`, `UponDetailRef`, `SumRoundedClause`, `SumCounterDigits`
-  with `Cobol85AlphanumericSumCounterDigits`, `CharacterDigits`, the operand-form readers (`BareReferenceOf`, `IsParenthesized`, `IdentifierOperandOf`, `SourceIdentifierOf`,
+  with `Cobol85AlphanumericSumCounterDigits`, `CharacterDigits`, the operand-form readers (`IdentifierOperandOf`, `SourceIdentifierOf`,
   `ScreenSourceOperandParens`) and the operand-count screen (`ScreenRepeatingOperandCount`, `EntryRepetitions`, `RepetitionChain`).
 - **The presence chain**, written four times in the walk and the operand recorder (PB6674), with its two readers
   `PresentCountersOf` and `VaryingUsesOf`.
