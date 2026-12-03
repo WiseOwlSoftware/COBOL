@@ -29,11 +29,12 @@ public sealed class IoStatus2002Tests
             .Where(f => f.IsLiteral && f.FieldType == typeof(string))
             .Select(f => (string)f.GetRawConstantValue()!);
 
-    /// <summary>The two-digit values the edition's subclause 9.1.12 lists, read from its transcription: the items
+    /// <summary>The two-digit values the edition's subclause 9.1.12 lists, read from its transcription (the path
+    /// <paramref name="specification"/>): the items
     /// "I-O status = NN." from the heading "9.1.12 I-O status" to the heading of 9.1.13.</summary>
     private static HashSet<string> ListedBy(string specification)
     {
-        var lines = File.ReadAllLines(TestRepo.Specs(specification));
+        var lines = File.ReadAllLines(specification);
         int at = Array.FindIndex(lines, l => Regex.IsMatch(l, @"^#+ 9\.1\.12 I-O status\s*$"));
         Assert.True(at >= 0, $"{specification} has no heading '9.1.12 I-O status'");
         var values = new HashSet<string>(StringComparer.Ordinal);
@@ -44,14 +45,14 @@ public sealed class IoStatus2002Tests
         return values;
     }
 
-    private static HashSet<string> Listed2002 => ListedBy("ISO_COBOL_2002.md");
+    private static HashSet<string> Listed2002 => ListedBy(TestRepo.Specs("ISO_COBOL_2002.md"));
 
     [Fact]
     public void The2014List_IsThe2002List()
     {
         // The projection's window is COBOL-2002 through COBOL-2014 (DialectBehavior.IoStatusValuesOutside2002List, from 2023):
         // it is right for 2014 only while §2014:9.1.12 lists what §2002:9.1.12 lists.
-        Assert.Equal(Listed2002.Order(), ListedBy("ISO_COBOL_2014.md").Order());
+        Assert.Equal(Listed2002.Order(), ListedBy(TestRepo.Specs("ISO_COBOL_2014.md")).Order());
     }
 
     [Fact]
