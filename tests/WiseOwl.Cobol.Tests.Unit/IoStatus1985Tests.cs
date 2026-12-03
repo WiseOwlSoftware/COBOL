@@ -111,7 +111,7 @@ public sealed class IoStatus1985Tests
     [InlineData("09", "00")]   // a successful READ of which 1985 says no more
     [InlineData("00", "00")]
     [InlineData("10", "10")]
-    public void TheProgramStatus_At85_IsThe1985Value_AndFrom2002_TheCondition(string condition, string at85)
+    public void TheProgramStatus_At85_IsThe1985Value_AndFrom2002_NotThe1985Projection(string condition, string at85)
     {
         Assert.Equal(at85, IoStatus1985.Report(condition, FixedFileAttributes.Sequential));
         Assert.False(DialectBehaviors.IsActive(DialectBehavior.IoStatusValuesOutside1985Lists, 85));
