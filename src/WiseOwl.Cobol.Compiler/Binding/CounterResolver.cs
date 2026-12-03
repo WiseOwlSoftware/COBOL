@@ -278,6 +278,16 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         {
             // The report-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
             if (data.Symbols.IdentifyReport(q, report: true, NameReach.Qualifier) is { } named) return named;
+            // A FILE-name is visible here yet cannot qualify a counter: the fault is the kind of name, never its scope (kb/Work PB6713;
+            // asked without recording an occurrence, the name is not a reference to the file).
+            if (data.Symbols.IdentifyFile(q, report: false, NameReach.Qualifier) is not null)
+            {
+                data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
+                    + "is a file-name, and a file-name cannot qualify " + reg + ": only a report-name can ("
+                    + $"{EditionInfo.Designated(CounterQualificationRule(reg))}"
+                    + data.Edition.Edition.Cite("; §1985:XIII.3.5.3 SR3 — \"Report-name-1 is the highest permissible qualifier\"", "") + ")");
+                return null;
+            }
             // The qualifier names no report this program can see: a report-name declared in another program is referenced here
             // only when it is global, its report description entry specifying the GLOBAL clause, so the fault is the name's
             // scope and not a qualifier that fails to name a report description entry (kb/Work PB5916, the file twin of PB5906 in LinageFileOf).
