@@ -994,7 +994,9 @@ public sealed class ProgramTable
 
     /// <summary>Raise EC-REPORT-NOT-TERMINATED once per noted implicit CLOSE, under the checking the executing statement set
     /// (<see cref="ExceptionEngine.ReportNotTerminatedChecking"/>): the CANCEL's, whose declaratives run (§2023:14.6.13.1.4 #3).
-    /// Each condition is one implicit CLOSE statement, so a RESUME NEXT STATEMENT in one declarative lets the next be raised.</summary>
+    /// Each condition is one implicit CLOSE statement, so a declarative that completes normally runs once per noted close; a
+    /// RESUME NEXT STATEMENT leaves the CANCEL (§2023:14.9.33.4 GR2a) and the notes still owed are dropped, the files being closed
+    /// already (golden <c>pb5685_cancel_report_close_resume</c>).</summary>
     private void RaiseReportsNotTerminated()
     {
         try
