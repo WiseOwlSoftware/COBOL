@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -215,9 +216,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// (<see cref="Constructs.SetArithmeticExpression2002"/>) it is not.</summary>
     private string? Cobol85AmountRefusal(Core.ArithmeticExpressionContext amount, bool upDown)
     {
-        if (amount.additiveExpression().multiplicativeExpression() is not [var term]
-            || term.powerExpression() is not [var power] || power.unaryExpression() is not [var unary])
-            return Constructs.SetArithmeticExpression2002;
+        if (SoleOperand.Unary(amount) is not { } unary) return Constructs.SetArithmeticExpression2002;
         if (unary.primaryExpression()?.dataReference() is not { } dref)
             return Cobol85OperandForms.IsInteger(unary, upDown ? Cobol85IntegerSign.Any : Cobol85IntegerSign.Positive)
                 ? null : Constructs.SetArithmeticExpression2002;

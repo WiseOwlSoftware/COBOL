@@ -379,8 +379,8 @@ off-by-one through every later counter check.
   adding *data-name-1*, itself an identifier — and both close with `[ rounded-phrase ]`. The grammar therefore
   has ONE `reportValueOperand : arithmeticExpression`, referenced by `reportSourceClause` and `reportSumClause`,
   and ONE `roundedPhrase?` on each (the shared §2023:14.7.4 production, so the 2014 `MODE IS` gate rides along with
-  no report-local rule). `ReportSectionBinder.IdentifierOperandOf` is the ONE classifier (over the syntactic walk
-  `BareReferenceOf`): a tree that is exactly one `dataReference` NOT naming a constant is the identifier form
+  no report-local rule). `ReportSectionBinder.IdentifierOperandOf` is the ONE classifier (over the one sole-operand descent
+  `SoleOperand.DataRef`, kb/Work PB6673): a tree that is exactly one `dataReference` NOT naming a constant is the identifier form
   (§2023:13.18.53.4 GR1's implicit MOVE / §2023:13.18.54.4 GR3's implicit ADD) — a bare constant-name is no identifier but
   arithmetic-expression-1 with one operand (§2023:13.10.3 SR2 with §2023:8.8.1.1; kb/Work PB1316), so a numeric constant is a
   SOURCE operand and an alphanumeric one is §2023:8.8.1.1's / SR3's refusal;
