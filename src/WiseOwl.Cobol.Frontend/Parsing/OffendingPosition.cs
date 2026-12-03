@@ -348,6 +348,26 @@ internal sealed class OffendingPosition
     /// format puts after a separator period.</summary>
     public bool OpensTheNextEntry => _recognizer is CobolParserCoreBase parser && parser.OpensTheNextEntry(Token);
 
+    /// <summary>⛔ IS THE TOKEN WHAT FOLLOWS A WORD THAT ENDS IN A HYPHEN (kb/Work PB6714)? §1985:IV.4.2.2.1: "the hyphen may not
+    /// appear as the first or last character in such words", and the lexer cuts <c>A-</c> into the word <c>A</c> and a MINUS that
+    /// touches it (<see cref="WordCharacterScreen"/> joins them back and refuses the word, COBOL2773). The parse then takes that
+    /// MINUS for an operator or a clause word and dies at the token after it (<c>SOURCE-COMPUTER. A-.</c> dies at the period): a
+    /// consequence of the one fault the word screen reports, never a second one. True when the token is such a MINUS or comes
+    /// right after one, the MINUS touching the word-character token before it and no word character after it.</summary>
+    public bool FollowsAHyphenEdgeWord
+    {
+        get
+        {
+            var stream = (ITokenStream)_recognizer.InputStream;
+            var minus = Token.Type == CobolLexer.MINUS ? Token : TokenSpan.PreviousDefault(stream, Token.TokenIndex);
+            if (minus is not { Type: CobolLexer.MINUS } || TokenSpan.PreviousDefault(stream, minus.TokenIndex) is not { } word
+                || word.StopIndex + 1 != minus.StartIndex || !WordCharacterScreen.IsWordCharacters(word))
+                return false;
+            var after = TokenSpan.NextDefault(stream, minus.TokenIndex);
+            return after is null || after.StartIndex != minus.StopIndex + 1 || !WordCharacterScreen.IsWordCharacters(after);
+        }
+    }
+
     /// <summary>Is the token the first word after the level-number of an entry that has written no name? The parser
     /// stands inside the entry (its context holds the level-number, <see cref="ClosedFormats.EntryAwaitingItsName"/>), or
     /// stands before it: a section's entry loop failed its prediction at the token (<c>SCREEN SECTION.</c> then
