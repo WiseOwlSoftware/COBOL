@@ -35,6 +35,8 @@ internal static class SymbolTableFinish
         bool names)
     {
         var into = new SymbolTableWriter(entries);
+        // Every data entry's offset is read from its record's one walk (kb/Work PB6686), never walked again per entry.
+        var offsets = new RecordOffsets();
         var elements = new List<List<(SymbolPosition At, Action Declare)>>();
         foreach (var unit in units)
         {
@@ -44,17 +46,17 @@ internal static class SymbolTableFinish
             if (!program.IsSet) throw new InvalidOperationException($"the program '{u.Name}' entered no entry (PrototypeNames.DeclareProgram)");
             elements.Add([(entries[program].At, () => into.Declare(program,
                     _ => new ProgramAttributes(u.IsFunction, u.Common, u.Initial, u.Recursive, u.IsPrototype, u.ExternalizedName, u.ClassName))),
-                .. names ? Declarations(into, entries, table, u.Data, methods: []) : []]);
+                .. names ? Declarations(into, entries, offsets, table, u.Data, methods: []) : []]);
         }
         if (names)
         {
             foreach (var cls in classes)
             {
-                elements.Add(Declarations(into, entries, binders.ObjectOf(cls).Data.Symbols, cls.Data, cls.Symbol.Methods));
-                elements.Add(Declarations(into, entries, binders.FactoryOf(cls).Data.Symbols, cls.FactoryData, cls.Symbol.FactoryMethods));
+                elements.Add(Declarations(into, entries, offsets, binders.ObjectOf(cls).Data.Symbols, cls.Data, cls.Symbol.Methods));
+                elements.Add(Declarations(into, entries, offsets, binders.FactoryOf(cls).Data.Symbols, cls.FactoryData, cls.Symbol.FactoryMethods));
             }
             foreach (var (iface, data) in interfaces)
-                elements.Add(Declarations(into, entries, binders.Interfaces[iface].Symbols, data, iface.Prototypes));
+                elements.Add(Declarations(into, entries, offsets, binders.Interfaces[iface].Symbols, data, iface.Prototypes));
             elements.Add(Ordered([.. entries.MadeBy(null).Select((made, order) =>
                 (made.Entry.At, order, (Action)(() => into.Declare(made.Id, static _ => NameAttributes.None))))]));
         }
@@ -81,7 +83,7 @@ internal static class SymbolTableFinish
     /// copy of any of them.</para>
     /// </summary>
     private static List<(SymbolPosition At, Action Declare)> Declarations(SymbolTableWriter into, EntryStore entries,
-        SymbolTable table, DataBindResult data, IReadOnlyList<OoMethodSymbol> methods)
+        RecordOffsets offsets, SymbolTable table, DataBindResult data, IReadOnlyList<OoMethodSymbol> methods)
     {
         var written = new List<(SymbolPosition At, int Order, Action Declare)>();
         int order = 0;
@@ -99,13 +101,13 @@ internal static class SymbolTableFinish
             if (entry.Symbol is CommunicationDescription cd)
             {
                 seen.Add(cd.Area);
-                written.Add((entry.At, order++, () => DeclareCommunication(into, entries, id, cd)));
+                written.Add((entry.At, order++, () => DeclareCommunication(into, entries, offsets, id, cd)));
             }
         foreach (var root in roots)
             if (!root.IsCompilerTemp && seen.Add(root))
             {
                 var item = root;
-                written.Add((WrittenAt(root), order++, () => DeclareTree(into, entries, item, implicitly: false)));
+                written.Add((WrittenAt(root), order++, () => DeclareTree(into, entries, offsets, item, implicitly: false)));
             }
         foreach (var (id, entry) in made)
             if (entry.Symbol is DeclaredConstant constant)
@@ -148,11 +150,11 @@ internal static class SymbolTableFinish
     /// written in a record.</summary>
     /// <param name="implicitly">The entry is part of a description the standard defines implicitly (a CD's record area), which no
     /// data description entry writes.</param>
-    private static void DeclareTree(SymbolTableWriter into, EntryStore entries, DataItem item, bool implicitly)
+    private static void DeclareTree(SymbolTableWriter into, EntryStore entries, RecordOffsets offsets, DataItem item, bool implicitly)
     {
         var at = WrittenAt(item);
         bool type = DataBinder.InTypeDeclaration(item);
-        DeclareEntered(into, entries, item, NameClass.Data, item.CobolName ?? "FILLER", at, ids => DataAttributesOf(item, implicitly, ids),
+        DeclareEntered(into, entries, item, NameClass.Data, item.CobolName ?? "FILLER", at, ids => DataAttributesOf(item, implicitly, offsets, ids),
             required: true);
         foreach (var condition in item.Own88s)
         {
@@ -168,7 +170,7 @@ internal static class SymbolTableFinish
                 ids => new IndexAttributes(ids(ix.Table) ?? 0, type ? null : ix.Cell,
                     type ? null : IndexCellNativeType, type), required: true);
         }
-        foreach (var child in item.Children) DeclareTree(into, entries, child, implicitly);
+        foreach (var child in item.Children) DeclareTree(into, entries, offsets, child, implicitly);
         // §2023:13.18.38.3 SR30: data-name-3 of CAPACITY IN "shall be treated as though implicitly defined at the same level as the
         // entry containing the OCCURS clause". The register is the view DynamicResolve mints for the table; a type declaration's
         // table has none (it is minted where the type is used). A register SR30 refused as a duplicate was never declared, so it has
@@ -176,7 +178,7 @@ internal static class SymbolTableFinish
         if (item.OccursSpec is { CapacityName: { } capacity, CapacityRegister: { } register })
             DeclareEntered(into, entries, register, NameClass.CapacityRegister, capacity, at, ids => RegisterAttributesOf(register, item, ids),
                 required: false);
-        foreach (var alias in item.Renames66) DeclareTree(into, entries, alias, implicitly);
+        foreach (var alias in item.Renames66) DeclareTree(into, entries, offsets, alias, implicitly);
     }
 
     /// <summary>⛔ ONE ENTRY OF A RECORD, placed where the record places it: the entry the bind made for <paramref name="symbol"/>
@@ -219,7 +221,7 @@ internal static class SymbolTableFinish
     /// associated with it"), so it has no offset, no bytes and no field. A LINKAGE SECTION item describes a formal parameter or
     /// returning item (ISO §2023:13.7.1), whose storage is the activating element's: the compiled code holds no field of its own
     /// for it, only an argument carrier whose form the backend picks per calling convention, so it has no field either.</summary>
-    private static DataAttributes DataAttributesOf(DataItem item, bool implicitly, Func<object, int?> ids)
+    private static DataAttributes DataAttributesOf(DataItem item, bool implicitly, RecordOffsets offsets, Func<object, int?> ids)
     {
         var pic = item.Pic;
         var usage = pic?.Usage ?? item.OwnUsage;
@@ -242,7 +244,7 @@ internal static class SymbolTableFinish
             Global: item.HasGlobalClause,
             External: item.HasExternalClause,
             Based: item.IsBased,
-            Offset: type || item.IsDynamicTable || item.Parent is { IsDynamicTable: true } ? null : RecordLayout.OffsetInRootWithEveryIndexOne(item),
+            Offset: type || item.IsDynamicTable || item.Parent is { IsDynamicTable: true } ? null : offsets.OffsetInRootWithEveryIndexOne(item),
             Length: ItemLength.Positions(item),
             Bytes: type ? null : RecordLayout.OccupiedBytes(item),
             NativeField: ownsField ? item.ClrName : null,
@@ -259,7 +261,8 @@ internal static class SymbolTableFinish
     /// <summary>Declare the communication description entry <paramref name="cd"/>: its cd-name (§1985:XIV.2.2), then the implicit
     /// description of its record area, each entry of it marked implicit. The level-1 entries written after the CD are roots of their
     /// own (<see cref="Declarations"/>).</summary>
-    private static void DeclareCommunication(SymbolTableWriter into, EntryStore entries, SymbolId id, CommunicationDescription cd)
+    private static void DeclareCommunication(SymbolTableWriter into, EntryStore entries, RecordOffsets offsets, SymbolId id,
+        CommunicationDescription cd)
     {
         into.Declare(id, ids => new CommunicationAttributes(
             cd.Format switch
@@ -270,7 +273,7 @@ internal static class SymbolTableFinish
                 _ => throw new ArgumentOutOfRangeException(nameof(cd), cd.Format, "a CD format with no word"),
             },
             cd.IsInitial, ids(cd.Area) ?? 0, [.. cd.Records.Select(ids).OfType<int>()]));
-        DeclareTree(into, entries, cd.Area, implicitly: true);
+        DeclareTree(into, entries, offsets, cd.Area, implicitly: true);
     }
 
     /// <summary>A named CAPACITY register's attributes: an implicit item at the level of its <paramref name="table"/>

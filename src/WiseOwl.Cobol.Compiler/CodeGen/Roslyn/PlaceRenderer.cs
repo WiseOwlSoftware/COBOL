@@ -905,7 +905,7 @@ internal static class PlaceRenderer
     /// not wrap — loud, never a guessed extent).</summary>
     private static (Place Inner, string? Arg) PeelOdo(Place group, bool maximum) =>
         group is OdoGroupPlace o ? (o.Inner, OdoCountArgument(o, maximum))
-        : OdoModel.TableUnder(group.Item) is { } table
+        : DataItem.OdoTableBeneath(group.Item) is { } table
             // A place the resolver did not wrap (a LINKAGE formal's own root, a method's root group): the MAXIMUM
             // is a fact of the declaration, so a boundary needs no data-name-1; a current count has no source.
             ? (group, maximum ? RecordLayout.Occurrences(table).ToString() : null)

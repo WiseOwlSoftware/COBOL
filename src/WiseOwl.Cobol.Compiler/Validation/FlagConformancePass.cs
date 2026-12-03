@@ -538,7 +538,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// source under a directive whose own rule does not cover it.</para></summary>
     private static bool MoveToSameNameFlaggable(DataItem item, bool operandsRefModified)
         => (!operandsRefModified && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: not null })
-        || (OdoModel.TableUnder(item) is { OccursSpec.Depending: { } dep } && OdoModel.IsWithin(dep, item));
+        || (DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: { } dep } && OdoModel.IsWithin(dep, item));
 
     // ── FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4e) — a Format-1 index-assignment (SET … TO) or Format-2
     //    index-arithmetic (SET … UP/DOWN BY) whose receiving field is an INDEX-NAME, flagged when EC-RANGE-INDEX

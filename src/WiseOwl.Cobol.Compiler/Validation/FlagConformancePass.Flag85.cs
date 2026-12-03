@@ -219,7 +219,7 @@ internal sealed partial class FlagConformancePass
         return base.VisitChildren(ctx);
     }
 
-    private static bool IsVariableLengthGroup(DataItem item) => item.IsGroup && OdoModel.TableUnder(item) is not null;
+    private static bool IsVariableLengthGroup(DataItem item) => item.IsGroup && DataItem.OdoTableBeneath(item) is not null;
 
     // ── FLAG-85 i STANDARD-1 and j STANDARD-2 (§2002:7.2.11.3 GR4 i, j): the ALPHABET clause that specifies it. ──
     public override object? VisitAlphabetClause(CobolParserCore.AlphabetClauseContext ctx)

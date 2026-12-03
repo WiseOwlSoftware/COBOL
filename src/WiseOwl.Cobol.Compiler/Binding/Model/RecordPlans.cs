@@ -35,7 +35,7 @@ internal static class RecordPlans
     /// <summary>Whether the entry holds a table whose occurrences depend on a data item (OCCURS DEPENDING ON) or are dynamic — its
     /// image then has no fixed layout a plan can describe.</summary>
     public static bool HasVariableLayout(DataItem record) =>
-        FileModel.IsVariableLengthRecord(record)
+        RecordLayout.IsVariableLengthRecord(record)
         || Descendants(record).Any(d => d.OccursSpec is { IsDynamic: true } or { DependingOperand: not null } || d.IsDynamicTable);
 
     private static IEnumerable<DataItem> Descendants(DataItem item)
@@ -49,7 +49,7 @@ internal static class RecordPlans
     public static RecordPlanModel Of(DataItem record)
     {
         var windows = new List<(long StartBit, long Bits, DataItem Leaf)>();
-        Collect(record, record, 0, windows);
+        Collect(record, record, 0, windows, new RecordOffsets());
         // Memory order, then the order written (a stable sort over the depth-first walk).
         var ordered = windows.Select((w, i) => (w, i)).OrderBy(p => p.w.StartBit).ThenBy(p => p.i).Select(p => p.w).ToList();
 
@@ -101,17 +101,19 @@ internal static class RecordPlans
 
     /// <summary>The elementary items beneath <paramref name="item"/>, with the bit each starts at in the record — every occurrence of
     /// a table.</summary>
-    private static void Collect(DataItem record, DataItem item, long bitDelta, List<(long, long, DataItem)> windows)
+    private static void Collect(DataItem record, DataItem item, long bitDelta, List<(long, long, DataItem)> windows,
+        RecordOffsets offsets)
     {
         if (item.Occurs is { } occurs)
         {
             long stride = item.HasBitDescendant ? BitLayout.StrideBits(item) : RecordLayout.Product(RecordLayout.PhysicalOccurrenceWidth(item), BitLayout.BitsPerCharacter);
-            for (int k = 0; k < occurs; k++) CollectOne(record, item, RecordLayout.Plus(bitDelta, RecordLayout.Product(k, stride)), windows);
+            for (int k = 0; k < occurs; k++) CollectOne(record, item, RecordLayout.Plus(bitDelta, RecordLayout.Product(k, stride)), windows, offsets);
         }
-        else CollectOne(record, item, bitDelta, windows);
+        else CollectOne(record, item, bitDelta, windows, offsets);
     }
 
-    private static void CollectOne(DataItem record, DataItem item, long bitDelta, List<(long, long, DataItem)> windows)
+    private static void CollectOne(DataItem record, DataItem item, long bitDelta, List<(long, long, DataItem)> windows,
+        RecordOffsets offsets)
     {
         if (item.IsElementary)
         {
@@ -120,12 +122,12 @@ internal static class RecordPlans
             // a run of bits included; any other record by the byte walk (an overlay the bit walk cannot place falls back to it).
             long start = record.HasBitDescendant ? BitLayout.StartBitOf(record, item) : -1;
             if (start < 0 && bit) return;   // a bit item the layout walk cannot place (reported where the layout is)
-            if (start < 0) start = RecordLayout.Product(RecordLayout.OffsetInRootWithEveryIndexOne(item) ?? 0, BitLayout.BitsPerCharacter);
+            if (start < 0) start = RecordLayout.Product(offsets.OffsetInRootWithEveryIndexOne(item) ?? 0, BitLayout.BitsPerCharacter);
             // Both walks answer the FIRST occurrence's place, so a table's later occurrences are all in the delta.
             windows.Add((RecordLayout.Plus(start, bitDelta), bit ? item.Pic!.Length : RecordLayout.Product(item.ByteWidth, BitLayout.BitsPerCharacter), item));
             return;
         }
-        foreach (var child in item.Children) Collect(record, child, bitDelta, windows);
+        foreach (var child in item.Children) Collect(record, child, bitDelta, windows, offsets);
     }
 
     /// <summary>What the runtime does with an elementary item: how it is formatted when a FORMAT kind selects it, and which

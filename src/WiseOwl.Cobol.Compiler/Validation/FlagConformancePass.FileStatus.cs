@@ -54,27 +54,19 @@ internal sealed partial class FlagConformancePass
     private bool IsFileStatusItem(DataItem item) =>
         _procedure?.Files.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
 
-    /// <summary>The subject of an abbreviated combined relation in flight (§2023:8.8.4.12.4 GR1): the leftmost operand of the
-    /// last preceding stated relation of the SAME condition, which every succeeding elided relation takes as its own.</summary>
-    private sealed class RelationSubject
-    {
-        public CobolParserCore.ValueOperandContext? Operand { get; set; }
-    }
-
     /// <summary>A condition — an IF / PERFORM UNTIL / SEARCH / EVALUATE WHEN condition and each parenthesised
-    /// sub-condition, which is its own abbreviation scope (the binder's carry restarts inside parentheses) — is the
-    /// one host of relations and condition-names; scan its tiers in source order.</summary>
+    /// sub-condition — is the one host of relations and condition-names; scan its tiers in source order.</summary>
     public override object? VisitCondition(CobolParserCore.ConditionContext ctx)
     {
         if (FileStatusReferencesPossible)
-            ScanConditionTree(ctx.logicalOrExpression(), new RelationSubject());
+            ScanConditionTree(ctx.logicalOrExpression());
         return base.VisitChildren(ctx);
     }
 
     /// <summary>EVALUATE's selection subjects and objects (§2023:14.9.13): each WHEN phrase's objects are paired with the
     /// subjects by position (§2023:14.9.13.3 SR2 — one object per subject, joined by ALSO). A value object is compared
-    /// with its subject; a partial expression is a condition with the subject elided, scanned with that subject
-    /// carried in; a condition object is an ordinary condition (<see cref="VisitCondition"/>).</summary>
+    /// with its subject; a partial expression is a condition with the subject elided, whose relations read the subject the
+    /// binder spliced in (§2023:14.9.13.3 SR8); a condition object is an ordinary condition (<see cref="VisitCondition"/>).</summary>
     public override object? VisitEvaluateStatement(CobolParserCore.EvaluateStatementContext ctx)
     {
         if (FileStatusReferencesPossible)
@@ -100,50 +92,51 @@ internal sealed partial class FlagConformancePass
             FileStatusConditionName(value, selectionObject);                           // EVALUATE TRUE WHEN FS-AVAIL
         }
         else if (selectionObject.partialExpression() is { } partial)
-            ScanConditionTree(partial, new RelationSubject { Operand = subject });     // WHEN = "04"
+            ScanConditionTree(partial);                                                // WHEN = "04"
     }
 
-    /// <summary>Walk the tiers of one condition (or partial expression) in source order, reading each simple condition
-    /// against the subject carried so far. A parenthesised condition is NOT entered: it is a <c>ConditionContext</c>
-    /// of its own and <see cref="VisitCondition"/> reaches it with a fresh carry.</summary>
-    private void ScanConditionTree(IParseTree node, RelationSubject subject)
+    /// <summary>Walk the tiers of one condition (or partial expression) in source order, reading each simple condition. A
+    /// relation whose subject is omitted reads the subject the condition binder inserted before its object
+    /// (<see cref="ResolvedOperands.InsertedSubjectOf"/>: §2023:8.8.4.12.4 GR1's abbreviation, §2023:14.9.13.3 SR8's splice;
+    /// kb/Work PB6679), so the abbreviation is carried once, by the binder. A parenthesised condition is NOT entered: it is a
+    /// <c>ConditionContext</c> of its own and <see cref="VisitCondition"/> reaches it.</summary>
+    private void ScanConditionTree(IParseTree node)
     {
         switch (node)
         {
             case CobolParserCore.ConditionContext:
                 return;
             case CobolParserCore.ComparisonExpressionContext comparison:
-                ScanComparison(comparison, subject);
+                ScanComparison(comparison);
                 return;
             case CobolParserCore.AbbreviatedRelationContext abbreviated:
-                FileStatusRelation(subject.Operand, abbreviated.comparisonOperand().valueOperand(), abbreviated);
+                var obj = abbreviated.comparisonOperand().valueOperand();
+                FileStatusRelation(_resolved.InsertedSubjectOf(obj), obj, abbreviated);
                 return;
         }
         for (int i = 0; i < node.ChildCount; i++)
-            ScanConditionTree(node.GetChild(i), subject);
+            ScanConditionTree(node.GetChild(i));
     }
 
-    private void ScanComparison(CobolParserCore.ComparisonExpressionContext comparison, RelationSubject subject)
+    private void ScanComparison(CobolParserCore.ComparisonExpressionContext comparison)
     {
         var operands = comparison.comparisonOperand();
         if (comparison.comparisonOperator() is not null && operands.Length == 2)
         {
-            // A relation: one side the FILE-STATUS item, the other the literal '04' / '07' (either order). Its left
-            // operand is the subject any elided succeeding relation takes (§2023:8.8.4.12.4 GR1).
+            // A relation: one side the FILE-STATUS item, the other the literal '04' / '07' (either order).
             var left = operands[0].valueOperand();
             var right = operands[1].valueOperand();
             FileStatusRelation(left, right, comparison);
             FileStatusRelation(right, left, comparison);
-            subject.Operand = left;
         }
         else if (comparison.comparisonOperator() is null && comparison.classConditionName() is null
                  && comparison.POSITIVE() is null && comparison.NEGATIVE() is null && comparison.ZERO() is null
                  && comparison.OMITTED() is null && operands.Length == 1)
         {
-            // A bare operand: the object of an abbreviated relation whose subject is carried (`FS = "00" OR "04"`),
+            // A bare operand: the object of an abbreviated relation whose subject the binder inserted (`FS = "00" OR "04"`),
             // or a level-88 condition-name on a FILE-STATUS item whose VALUE is '04' / '07'.
             var operand = operands[0].valueOperand();
-            FileStatusRelation(subject.Operand, operand, comparison);
+            FileStatusRelation(_resolved.InsertedSubjectOf(operand), operand, comparison);
             FileStatusConditionName(operand, comparison);
         }
     }
