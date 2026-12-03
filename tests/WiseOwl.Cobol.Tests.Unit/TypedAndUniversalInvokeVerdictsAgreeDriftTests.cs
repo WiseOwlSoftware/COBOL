@@ -120,7 +120,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ActivationMatch.Matches(da, null, df, null!)
                     && ArgumentConformance.ParameterViolation(da, df) is null;
-                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal, ObjectReferenceSet.Rules2023) is null;
+                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal,
+                    ObjectReferenceSet.Rules2023, 2023) is null;
                 pairs++;
                 if (binder) matched++;
                 Assert.True(binder == relation,
@@ -133,6 +134,36 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             }
         Assert.True(pairs > 600, $"only {pairs} pairs — the population no longer exercises the invariant");
         Assert.True(matched > 15, $"only {matched} matching pairs — the population no longer reaches a match");
+    }
+
+    /// <summary>⛔ AT COBOL-2002 THE TWO LANES AGREE TOO, ON §2002:14.7 CONFORMANCE ALONE (kb/Work PB5686): §2002:9.3.5 binds a method
+    /// by its name, so neither lane asks a MATCH — the typed binder's verdict is <see cref="ArgumentConformance.NameBoundParameterViolation"/>,
+    /// the relation the universal switch's by-name arm asks at run time, over the pairs the 2023 fact above enumerates.</summary>
+    [Fact]
+    public void AtCobol2002_TheTypedVerdict_IsTheNameBoundRelation()
+    {
+        var items = new List<DataItem>
+        {
+            Item("X(5)"), Item("XXXXX"), Item("X(4)"), Item("X(8)"), Item("9(4)"), Item("S9(4)"), Item("9(4)", Usage.Binary),
+            Item("N(3)", Usage.National), Item("N(4)", Usage.National), Item("ZZ9.99"), Item("X", anyLength: true),
+        };
+        var arguments = items.Where(i => !i.IsAnyLength).Select(Whole).ToList();
+        int pairs = 0;
+        foreach (var formal in items)
+            foreach (var argument in arguments)
+            {
+                var oof = new OoFormal(formal, 0, "p");
+                var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
+                var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
+                bool relation = ArgumentConformance.NameBoundParameterViolation(da, df) is null;
+                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal,
+                    "§2002:14.8.35.2", 2002) is null;
+                pairs++;
+                Assert.True(binder == relation,
+                    $"formal PIC {formal.PictureText} vs argument PIC {argument.Item.PictureText} at 2002: the typed binder says "
+                    + $"{(binder ? "conforms" : "refused")}, the name-bound relation {(relation ? "conforms" : "refused")}");
+            }
+        Assert.True(pairs > 90, $"only {pairs} pairs");
     }
 
     private static bool TypedLaneAccepts(string formal, string argument) => TypedLaneErrors(formal, argument).Count == 0;

@@ -2589,7 +2589,7 @@ public sealed class OoSpineTests
         var (ok, stdout, detail) = CompileAndRun(UnivHazard("OOUV10", """
             INVOKE CUH8B "NEW" RETURNING U.
             INVOKE U "BUMP" USING N4.
-        """));
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
         Assert.False(ok, "a non-matching universal INVOKE must FAIL: " + stdout);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2614,7 +2614,7 @@ public sealed class OoSpineTests
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV12", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP".
-        """));
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2628,7 +2628,7 @@ public sealed class OoSpineTests
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV13", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP" USING N4 RETURNING N8.
-        """));
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
@@ -2656,7 +2656,7 @@ public sealed class OoSpineTests
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUVRC", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "RD4" RETURNING U.
-        """));
+        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name (kb/Work PB5686)
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
     }

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2076_universal_returning_move_match
 *> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.6, GR-9.3.6-L3.7, SR-14.9.25.3-10]
-*> accept: [2002]
+*> accept: [2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---
