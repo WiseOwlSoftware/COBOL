@@ -444,7 +444,10 @@ GR7 — the SAME `CobolTable.OdoExtent` the group's sending image slices with, s
 each dynamic-length leaf's current byte length, and each dynamic-capacity table's `Capacity × element bytes` read
 through a `CapacityRegisterPlace` (the register is now minted for EVERY dynamic table and NAMED only under
 `CAPACITY IN` — `DynamicResolvePass`). Every subordinate's place is DERIVED from the group's own access path
-(a `MemberSegment` per level), so a subscripted or nested group sums correctly. The one shape it will not sum is
+(a `MemberSegment` per level), so a subscripted or nested group sums correctly; a CELL-BACKED group (an EXTERNAL record, a
+BASED or ADDRESS-OF-taken one, whose members have no member path) is walked by the group cursor every other group walker
+takes (`ViewCursor.Over` / `Child` / `Indexed`, kb/Work PB6723), so a dynamic-capacity table's cell segment and a
+dynamic-length member's slot are numbered by the one component-ordinal law (`WindowScope.OrdinalOf`, kb/Work PB6314). The one shape it will not sum is
 NAMED, never miscounted: a runtime-length item INSIDE a table element (a per-occurrence loop; §2023:15.50.4 RV7c's "based
 on their current capacity" defines only the fixed-element case; the group's current image states it when the
 current-extent composer takes the group), a loud stage with the shape in the message. **A group that holds USAGE BIT
