@@ -158,6 +158,10 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// the activation boundary, and every syntax rule of the statement (the passing mode, OMITTED needing OPTIONAL).</summary>
     internal bool ChecksConformance => ctx.Edition.ConformanceChecking;
 
+    /// <summary>The conformance chapter's clauses as the edition in force numbers them, which every reason this class asks of
+    /// <see cref="ArgumentConformance"/> cites (kb/Work PB6717).</summary>
+    private ConformanceClauses Clauses => ConformanceChapter.Of(ctx.Edition.Edition);
+
     /// <summary>⛔ THE ONE STATEMENT OF §2023:14.8.2.1's COUNT RULE, for every activation that knows its callee's formals (CALL, INVOKE,
     /// a function-identifier; kb/Work PB3227): "The number of arguments in the activating element shall be equal to the number of
     /// formal parameters in the activated element, with the exception of trailing formal parameters that are specified with an
@@ -203,7 +207,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         {
             ctx.Edition.Error(site.Conformance,
                 $"{site.Callee} argument {position}: formal parameter '{formal.CobolName}' is a strongly-typed group with "
-                + $"an object-reference or pointer leaf; the argument conforms (ISO §2023:14.8.2.2 — both of the same type), but {residue}");
+                + $"an object-reference or pointer leaf; the argument conforms ({EditionInfo.Designated(Clauses.GroupItems)} — both of the same type), but {residue}");
             return;
         }
         if (!ChecksConformance) return;
@@ -265,7 +269,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             || FigurativeAssociation.Sr5ReceiverOf(formal) is not { } receiver) return;
         FigurativeAssociation.GateSr5(ctx.Edition.Edition, ctx.Edition.Sink, value, receiver.Category, receiver.Integer,
             $"{subject}: {figText} BY CONTENT to formal parameter '{formal.CobolName}' "
-            + "(the MOVE ISO §2023:14.8.2.3.3 rule 2 d) requires to be valid)");
+            + $"(the MOVE {EditionInfo.Designated(Clauses.ByContent)} rule 2 d) requires to be valid)");
     }
 
     /// <summary>⛔ ISO §2023:14.8.2.3.2 / §2023:14.8.2.2 FOR A BY REFERENCE ARGUMENT, ASKED OF THE ONE RELATION (kb/Work PB3101,
@@ -283,7 +287,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
-        return ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true);
+        return ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true, Clauses);
     }
 
     /// <summary>⛔ THE ONE RETURNING-ITEM HALF OF ISO §2023:14.8.3 — for every activation whose activated element's returning
@@ -329,7 +333,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(receiving, host.OoClasses) is not { } receivingItem)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving, "receiving item");
-        return ReturningConformance.CallReturningViolation(receivingItem, sending);
+        return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
     }
 
     /// <summary>The CALL lane's twin of <see cref="CheckArgument"/>'s carrier residue for the RETURNING item (kb/Work
@@ -399,7 +403,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                 : null;
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
-        return ArgumentConformance.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true);
+        return ArgumentConformance.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true, Clauses);
     }
 
     /// <summary>The ISO §2023:8.5.2.1 Table-2 class of an argument whose corresponding formal is BY VALUE — the question

@@ -215,6 +215,56 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
             Assert.DoesNotContain(retired, body, StringComparison.Ordinal);
     }
 
+    /// <summary>⛔ THE EXACT-LANE DIGIT LAW IS WRITTEN ONCE, IN THE BOUND LAYER (kb/Work PB6307). Which exact carrier a sum, product, nested
+    /// quotient or literal power takes, and the scale, digit bound and precision of its value, is <see cref="NumericLanes.Additive"/>,
+    /// <see cref="NumericLanes.Product"/>, <see cref="NumericLanes.NestedQuotient"/> and <see cref="NumericLanes.LiteralPower"/>: the bound
+    /// lane walk reads them over bound nodes, and the code generator's arms read them over the operands they rendered and only spell the
+    /// answer. Each arm here must ask its law and compute no digit bound or carrier limit of its own: a second copy is how a precision
+    /// change was made in one place and surfaced as an internal compiler error in the other.</summary>
+    [Fact]
+    public void TheRenderersExactArms_ReadTheOneDigitLaw()
+    {
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        var arms = new (string Signature, string Law)[]
+        {
+            ("private NumX CombineAdditive(", "NumericLanes.Additive("),
+            ("private NumX Multiply(", "NumericLanes.Product("),
+            ("private NumX Divide(", "NumericLanes.NestedQuotient("),
+            ("private NumX Power(", "NumericLanes.LiteralPower("),
+        };
+        string[] ownLaw = ["ScaledCarrierDigits", "CarrierDigitBound", "MaxDigits", "DigitBound(", ".Digits +", ".Digits *", "Carried("];
+        var wrong = new List<string>();
+        foreach (var (signature, law) in arms)
+        {
+            int start = source.IndexOf(signature, StringComparison.Ordinal);
+            Assert.True(start >= 0, $"NumericRenderer declares no {signature}…) — this guard is blind");
+            int end = source.IndexOf("\n    }", start, StringComparison.Ordinal);
+            string body = string.Join("\n", source[start..end].Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
+            if (!body.Contains(law, StringComparison.Ordinal)) wrong.Add($"{signature}…) does not ask {law}…)");
+            wrong.AddRange(ownLaw.Where(t => body.Contains(t, StringComparison.Ordinal)).Select(t => $"{signature}…) computes `{t}` itself"));
+        }
+        Assert.True(wrong.Count == 0, "the exact-lane digit law has a second copy in the code generator (kb/Work PB6307):\n  " + string.Join("\n  ", wrong));
+    }
+
+    /// <summary>The digit law's documented answers (kb/Work PB6307, from the cases its arms cite): a sum of PIC 9(5) and PIC 9V99 is on the
+    /// Int128 lane at scale 2 with 8 digits; PIC 9(19) beside PIC 9V9(30) aligns to 49 digits and takes the run-time-scaled exact form
+    /// (kb/Work PB4729); two PIC 9(21) operands multiply to a 42-digit wide value (kb/Work PB1900); an operand of no stated bound is
+    /// counted at its 39-digit carrier, so its product with a 39-digit bound is 78 digits, past the wide form (kb/Work PB4729); 1 / 3
+    /// under a scale-2 receiver is the nested quotient at 2 + the guard digits; and A ** 3 of PIC S9(5)V99 is wide at scale 6, 21 digits.</summary>
+    [Fact]
+    public void TheDigitLaw_GivesItsDocumentedAnswers()
+    {
+        static ExactFacts Fx(int scale, int digits) => new(NumericLane.Scaled, scale, digits, null);
+        Assert.Equal(new ExactFacts(NumericLane.Scaled, 2, 8, null), NumericLanes.Additive(Fx(0, 5), Fx(2, 3)));
+        Assert.Equal(ExactFacts.RunTimeScaled, NumericLanes.Additive(Fx(0, 19), Fx(30, 31)));
+        Assert.Equal(new ExactFacts(NumericLane.Wide, 0, 42, null), NumericLanes.Product(Fx(0, 21), Fx(0, 21)));
+        Assert.Equal(ExactFacts.RunTimeScaled, NumericLanes.Product(Fx(0, 0), Fx(0, 39)));
+        int w = WiseOwl.Cobol.Runtime.CobolNum.NestedQuotientScale(2, 0);
+        Assert.Equal(new ExactFacts(NumericLane.Scaled, w, 1 + w, 0), NumericLanes.NestedQuotient(Fx(0, 1), Fx(0, 1), receiverScale: 2));
+        Assert.Equal(new ExactFacts(NumericLane.Wide, 6, 21, null), NumericLanes.LiteralPower(Fx(2, 7), 3));
+        Assert.Null(NumericLanes.LiteralPower(Fx(0, 0), 3));
+    }
+
     /// <summary>The rule itself, read from its documentation: a float item or receiver owns binary64; an engine approximation beside
     /// none enters the SDIDI; a wide or exact operand keeps the operation exact; an SDIDI operand takes it onto the SDIDI; a decimal
     /// engine evaluates everything there.</summary>

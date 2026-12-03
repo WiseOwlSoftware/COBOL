@@ -196,7 +196,14 @@ public readonly record struct EditionInfo
     /// kb/Work PB5922). A <paramref name="y1985"/> the rule lineage derives from <paramref name="later"/> is not written here: the
     /// site calls <see cref="CiteByChain"/> (the RULE CHAINS audit, kb/Work PB6385). Each citation is in the
     /// edition form of kb/Work PB4887 (<c>§1985:VI.6.22.3 SR1</c>), checked by <c>scripts/spec/audit_code_citations.py</c>.</summary>
-    public string Cite(string y1985, string later, string? y2002 = null, string? y2014 = null) =>
+    public string Cite(string y1985, string later, string? y2002 = null, string? y2014 = null) => Choose(y1985, later, y2002, y2014);
+
+    /// <summary>⛔ <see cref="Cite"/>'s edition choice over any citation-bearing value, written once: <paramref name="y1985"/> at COBOL-85,
+    /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/> at
+    /// COBOL-2014, and <paramref name="later"/> (COBOL-2023's) wherever an edition gives none. A table of one edition's clause
+    /// designators (the runtime's <c>ConformanceClauses</c>, kb/Work PB6717) is chosen here, so its edition edges are these and no
+    /// site writes its own.</summary>
+    public T Choose<T>(T y1985, T later, T? y2002 = null, T? y2014 = null) where T : class =>
         Year < 2002 ? y1985 : Year < 2014 ? y2002 ?? later : Year < 2023 ? y2014 ?? y2002 ?? later : later;
 
     /// <summary>The rule <see cref="Cite"/> chooses, as a message prints it: through <see cref="Designated"/>, so <c>ISO §2023:14.9.37.3 SR7</c>

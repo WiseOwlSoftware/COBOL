@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// data-dependent width): those only move a value between the two NON-binary64 carriers, which this question does not
 /// distinguish.
 /// This class keeps no function list of its own: the native SDIDI bodies and the selection set are <see cref="IntrinsicCarrierRules"/>'s, asked by name as the renderer asks them (kb/Work PB6311).
-/// <c>FunctionValueLaneDriftTests</c> pins those bodies against the renderer's switch, and the
+/// <c>FunctionValueLaneDriftTests</c> pins those bodies against the backend's carrier-body table (kb/Work PB6267), and the
 /// <c>pb3268_function_value_lane_matrix</c> golden holds the whole prediction against the renderer's actual answer
 /// (a multi-receiver MOVE stores what the single-receiver MOVE stores) over a function × argument-shape matrix.</para>
 /// </summary>

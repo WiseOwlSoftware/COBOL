@@ -877,7 +877,7 @@ mode) has identifier-3's digits already. When the quotient DID meet a size error
 keeps every integer digit, as GnuCOBOL 3.2's `cob_div_quotient` does: `DIVIDE 1003 BY 4 GIVING B REMAINDER R` with B
 `PIC 99` stores R = 3, where the PICTURE-digit cap kb/Work PB129 applied gave 803 (and a cap on a BINARY-CAPACITY
 identifier-3 had made `DIVIDE 123456 BY 7 GIVING Q REMAINDER R` into `Q PIC 9(4) COMP-5` 70004 instead of 4, kb/Work PB3017).
-The native lane's subsidiary quotient carries the quotient's own digit bound (`NumericRenderer.QuotientDigitBound`, the
+The native lane's subsidiary quotient carries the quotient's own digit bound (`NumericLanes.QuotientDigitBound`, the
 rule the nested quotient states) into the back-multiply.
 ⛔ **A native sender on the EXACT WIDE form (a nested product or a FUNCTION value past the Int128 carrier, `NumX.Wide` /
 `NumX.Exact`, no binary64) forms its subsidiary quotient from the operands' EXACT values** (kb/Work PB4640;
@@ -1399,6 +1399,12 @@ ON is 23:59:60 in FORMATTED-TIME, FORMATTED-DATETIME and LOCALE-TIME-FROM-SECOND
 R3-1).** `NumericLanes.LaneOf(BoundExpr, LaneContext)` (`Binding/Bound/NumericLaneOf.cs`, the compiler.bound layer) states every numeric node's possible carriers and,
 where its facts decide them, its scale and digit bound, by the rules below; `NumericRenderer.AssertLane` holds every rendered binary,
 negation and power node that is not a final transfer to it (an internal compiler error otherwise), and the type 6 classifier reads it.
+**The exact-lane digit law is written once (kb/Work PB6307):** which exact carrier a sum, a product, a nested quotient or a power by a
+literal integer takes (the Int128 lane, the wide form or the run-time-scaled exact form) and the scale, digit bound and precision of its
+value are `NumericLanes.Additive`, `Product`, `NestedQuotient` and `LiteralPower` over `ExactFacts` (with `DigitBound` and
+`QuotientDigitBound`). `LaneOf` reads them over bound nodes and `NumericRenderer.CombineAdditive`, `Multiply`, `Divide` and `Power`
+read them over the operands they rendered and only spell the answer, so the two agree on every binary node by construction;
+`AssertLane` still checks what the two derive separately (the lanes of leaves, function values and powers).
 An intrinsic function's argument, at every position, renders without the resultant's floating-point facts, at the receiver's
 scale (`NumericRenderer.ArgumentReceiver`; kb/Work PB5891 review R3-1, PB5893): its evaluation technique is its own operands', and a
 floating-point receiver takes the function's value by the ordinary rules; under a floating-point receiver

@@ -206,7 +206,7 @@ public static class ProgramRegistry
     /// <c>SET … TO ENTRY</c> / <c>ADDRESS OF FUNCTION</c> raise sites build their fatal reason from it, exactly as the
     /// CALL-argument and operand arms above do.</summary>
     public static string AddressNotLocated(string name, bool function)
-        => RunUnit.Current.Programs.AddressNotLocated(name, function);
+        => RunUnit.Current.Programs.Probe.AddressNotLocated(name, function);
 
     /// <inheritdoc cref="ProgramTable.FunctionAddressOf"/>
     public static FunctionPointer FunctionAddressOf(string name, out bool notFound)
