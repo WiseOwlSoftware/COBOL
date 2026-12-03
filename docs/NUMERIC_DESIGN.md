@@ -494,7 +494,7 @@ operand converted to binary64 first, whether it is a fixed-point item, a literal
 EXP10. So `A1 + A2` over FLOAT-LONG 0.1 and 0.2 stores +0.3000000000000000444 into S9V9(19), and
 `ZF + FUNCTION EXP10 (-6)` with ZF = 0 truncates binary64 10**-6 (0.000000999999999999999954...) to 0.000000 in
 9V9(6), where GnuCOBOL 3.2 stores .2999999999999999750 and 0.000001. SUM, MEAN, RANGE, MIDRANGE and ABS over such
-arguments share the `CarrierKind.Real` lane and so the same values. CONFORMANCE.md DOC-A.1-123 publishes the rule.
+arguments share the binary64 lane (`NumericLane.Binary64`) and so the same values. CONFORMANCE.md DOC-A.1-123 publishes the rule.
 The binder checks the literal's FORM (SR2/SR3/SR4 — COBOL1661) at the ONE normalizer and its RANGE at the ONE
 expression chokepoint (`CheckLiteral`, now decimal128 in every mode — one carrier, one range) and, separately, at
 the VALUE funnel for a FLOAT-* subject, where §2023:13.18.63.3 SR2 asks for "permissible values within the range
@@ -1427,6 +1427,15 @@ value are `NumericLanes.Additive`, `Product`, `NestedQuotient` and `LiteralPower
 `QuotientDigitBound`). `LaneOf` reads them over bound nodes and `NumericRenderer.CombineAdditive`, `Multiply`, `Divide` and `Power`
 read them over the operands they rendered and only spell the answer, so the two agree on every binary node by construction;
 `AssertLane` still checks what the two derive separately (the lanes of leaves, function values and powers).
+**One walk of the numeric leaves, one carrier vocabulary (kb/Work PB6308).** `LaneOf`'s walk (`NumericLanes.LaneWalk`, a visitor
+over the expression and operand interfaces, so a new bound node is a compile error) also states each node's `NodeLane.Intake`: the
+carrier an intrinsic function's argument intake reads the value on (`IntakeCarrier`: a `NumericLane` of Int128, SDIDI, binary64 or an
+engine's approximation, the value's integrality, the digit bound a cross-aligning function reads, and the Significance and Approximation
+marks). It is the lane law (`Combine`, `Power`) over the operands' intake carriers, lowered as `IntrinsicRenderer.RawArg` lowers a
+run-time exact value to its SDIDI image, and tracks no digits (an Int128 product is read as exact however wide: the renderer's wide arm
+precedes its SDIDI-argument arm), so it is not the lowered value lane; and a floating-point numeric-edited item's intake reads the
+storage decision the lanes do not. `FunctionValueLane.Of` computes a call's intake from its arguments' and the walk records it on the
+call node, so `IsBinary64`, `ReturnsBinary64`, `ReturnsApproximation` and `DeliversByNearest` read one memoized answer.
 An intrinsic function's argument, at every position, renders without the resultant's floating-point facts, at the receiver's
 scale (`NumericRenderer.ArgumentReceiver`; kb/Work PB5891 review R3-1, PB5893): its evaluation technique is its own operands', and a
 floating-point receiver takes the function's value by the ordinary rules; under a floating-point receiver
