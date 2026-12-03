@@ -248,9 +248,18 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
             }
             // a) / b) / c) — each asks the identifier's description (the ObjectRefDescriptor tuple) against the
             // PD-header RAISING phrase (the RaisingTarget tuples), FACTORY flag to FACTORY flag.
-            if (RaisingObjectMismatch(host.OoClasses, od, ctx.EcState.PdRaisingObjects) is { } bad)
+            if (RaisingObjectMismatch(host.OoClasses, od, ctx.EcState.PdRaisingObjects, ctx.Edition.Edition,
+                    out bool factoryDisagrees) is { } bad)
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule, $"{site.Context} '{op.Item.CobolName}': {bad.Message} "
                     + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object, bad.Sub)})");
+            // §2002:14.5.12.1.4 (EXIT / GOBACK item 1): an object that is not "an object whose class is specified … and the presence or
+            // absence of the FACTORY phrase is the same", nor one that implements a specified interface, is not raised — the statement is
+            // "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase … instead of an exception object". Only COBOL-2002 gets
+            // here: its SR5c leaves the FACTORY agreement to the run time, and the disagreement is known now (kb/Work PB5716).
+            if (factoryDisagrees && EcResolveLevel3("EC-OO-EXCEPTION", site) is { } ooException)
+                return new BoundRaising(ooException.Name, IsLast: false, Fatal: ooException.IsFatal,
+                    WithLocation: ctx.EcState.Turn.WithLocation(ooException.Name, null, line),
+                    StatementName: site.Verb.Split(' ')[0], Location: EcLocation(line));
             return new BoundRaising(null, IsLast: false, Fatal: false, ObjectSource: op);
         }
 
@@ -346,12 +355,16 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
     ///     in the RAISING phrase". The descriptor's name IS the containing class (§2023:13.18.60.3 SR16), so a) and c)
     ///     are the same superclass walk. ⚠ For EXIT PROGRAM this leg has no reachable subject: SR7 confines EXIT
     ///     PROGRAM to a program procedure division and §2023:13.18.60.3 SR16 confines ACTIVE-CLASS to a class — the
-    ///     shared walk answers it for GOBACK and the EXIT METHOD form, and no EXIT-specific screen exists.</item>
+    ///     shared walk answers it for GOBACK and the EXIT METHOD form, and no EXIT-specific screen exists. COBOL-2002's c) lacks the
+    ///     FACTORY half (§2002:14.8.13.2 SR5c; <see cref="DialectBehavior.ActiveClassRaisingAgreesOnFactory"/>): there a class listed with the
+    ///     other FACTORY presence conforms to the syntax rule and is reported through <paramref name="factoryDisagrees"/>, which makes
+    ///     the statement raise EC-OO-EXCEPTION instead of the object (§2002:14.5.12.1.4).</item>
     /// </list>
     /// </summary>
     private static (string Sub, string Message)? RaisingObjectMismatch(OoClassTable? table,
-        ObjectRefDescriptor od, IReadOnlyList<RaisingTarget> raising)
+        ObjectRefDescriptor od, IReadOnlyList<RaisingTarget> raising, EditionInfo edition, out bool factoryDisagrees)
     {
+        factoryDisagrees = false;
         // A description written with a parameter-name of the definition bound as itself (kb/Work PB2937): its class or
         // interface is each expansion's actual (§2023:9.3.8.2.4), which may be one the RAISING phrase lists or conform to
         // one, so only a phrase that lists no class or interface with the identifier's FACTORY presence refuses it in
@@ -389,6 +402,12 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
                 if (t.Factory == od.Factory) return null;
                 factoryMismatch ??= t;
             }
+        if (factoryMismatch is not null && od.Kind is ObjectRefKind.ActiveClass
+            && !DialectBehaviors.IsActive(DialectBehavior.ActiveClassRaisingAgreesOnFactory, edition.Year))
+        {
+            factoryDisagrees = true;
+            return null;
+        }
         if (factoryMismatch is { } fm)
             return (sub, $"the RAISING phrase of the procedure division header specifies '{fm.Spelled}', and the "
                 + $"FACTORY phrase is {(od.Factory ? "" : "not ")}specified in the description of identifier-1 — its "
