@@ -19,8 +19,10 @@ public static class ReturningConformance
     /// the activating element's. §2023:14.8.3 does not split on the program-specifier as §2023:14.8.2 does, so every lane asks the
     /// one rule — <see cref="PairViolation"/>, with §2023:14.8.3.3 "Additionally" 4) and 5) for ANY LENGTH. Null when
     /// the pair conforms, else the reason.</summary>
-    public static string? CallReturningViolation(ActivationDescription receiving, ActivationDescription sending)
+    public static string? CallReturningViolation(ActivationDescription receiving, ActivationDescription sending,
+        ConformanceClauses? clauses = null)
     {
+        var c = clauses ?? ConformanceClauses.Iso2023;
         // §2023:14.8.3.3's "Additionally" 4) / 5) are rules of an ELEMENTARY pair; opposite a group, §2023:14.8.3.2 governs, where
         // an ANY LENGTH sending item is as long as its receiver by §2023:13.18.2.4 GR1b (PairViolation).
         bool elementary = ActivationClauses.IsElementaryData(receiving) && ActivationClauses.IsElementaryData(sending);
@@ -28,7 +30,7 @@ public static class ReturningConformance
         // described with the ANY LENGTH clause."
         if (elementary && receiving.AnyLength && !sending.AnyLength)
             return $"the receiving item ({receiving}) is described with the ANY LENGTH clause and the returning item "
-                + $"({sending}) is not (ISO §2023:14.8.3.3 \"Additionally\" 4))";
+                + $"({sending}) is not (ISO {c.ReturningElementary} \"Additionally\" 4))";
         // 5) "If the sending operand is described with the ANY LENGTH clause, the length of the sending operand is
         // considered to match the length of the receiving operand" — the LENGTH and nothing else: the receiving item is
         // compared as if it were described with ANY LENGTH, every other clause still compared (kb/Work PB3127, the
@@ -38,20 +40,21 @@ public static class ReturningConformance
                    && ActivationClauses.SameClausesAtFormalLength(receiving, sending)
                 ? null
                 : $"the returning item ({sending}) and the receiving item ({receiving}) are not described with the same "
-                  + "clauses (ISO §2023:14.8.3.3, \"Additionally\" 5))"
+                  + $"clauses (ISO {c.ReturningElementary}, \"Additionally\" 5))"
                   + ActivationClauses.ClauseDifference(receiving, sending, "receiving item", "returning item");
-        return PairViolation(receiving, sending);
+        return PairViolation(receiving, sending, c);
     }
 
     /// <summary>ISO §2023:14.8.3 for the returning item of a method §2023:9.3.6 has BOUND (§2023:14.9.23.4 GR7c):
     /// <paramref name="sending"/> is the method's returning item, <paramref name="receiving"/> the invocation's. Null when
     /// the pair conforms, else the reason.</summary>
-    public static string? ReturningViolation(ActivationDescription receiving, ActivationDescription sending)
+    public static string? ReturningViolation(ActivationDescription receiving, ActivationDescription sending,
+        ConformanceClauses? clauses = null)
     {
         if (sending.AnyLength)
             return "the returning item is described with the ANY LENGTH clause, which a method invoked through a "
                 + "universal object reference shall not have (ISO §2023:14.9.23.4 GR7c)";
-        return PairViolation(receiving, sending);
+        return PairViolation(receiving, sending, clauses ?? ConformanceClauses.Iso2023);
     }
 
     /// <summary>⛔ ISO §2023:14.8.3.3 rule 2 — the conformance of an ACTIVE-CLASS returning item, which depends on HOW THE METHOD
@@ -93,7 +96,8 @@ public static class ReturningConformance
     /// <summary>⛔ ISO §2023:14.8.3's conformance of a pair of returning items, the one copy a universal INVOKE's bound method
     /// (<see cref="ReturningViolation"/>) and a CALL (<see cref="CallReturningViolation"/>) both ask; each lane asks its
     /// own ANY LENGTH rule first. Null when the pair conforms, else the reason.</summary>
-    private static string? PairViolation(ActivationDescription receiving, ActivationDescription sending)
+    private static string? PairViolation(ActivationDescription receiving, ActivationDescription sending,
+        ConformanceClauses c)
     {
         // §2023:14.8.3.3: "If either of the operands is an object reference, the corresponding item shall be an object
         // reference", and rule 1: a returning item "not described with an ACTIVE-CLASS phrase" conforms as "if a SET
@@ -106,19 +110,19 @@ public static class ReturningConformance
         {
             if (receiving.Shape is not ActivationShape.ObjectReference || sending.Shape is not ActivationShape.ObjectReference)
                 return $"the returning item ({sending}) and the receiving item ({receiving}) are not both object references "
-                    + "(ISO §2023:14.8.3.3)";
+                    + $"(ISO {c.ReturningElementary})";
             if (sending.ObjectKind is ObjectReferenceKind.ActiveClass) return null;
             return ObjectReferenceSet.Refusal(ActivationClauses.ObjectOperand(sending), ActivationClauses.ObjectOperand(receiving),
                     ObjectReferenceSet.Rules2023) is { } why
                 ? $"the returning item ({sending}) is not a valid sending operand of a SET into the receiving item "
-                  + $"({receiving}): {why} (ISO §2023:14.8.3.3 rule 1)"
+                  + $"({receiving}): {why} (ISO {c.ReturningElementary} rule 1)"
                 : null;
         }
         if (receiving.Shape is ActivationShape.StrongGroup || sending.Shape is ActivationShape.StrongGroup)
             return receiving.StrongType is not null
                    && string.Equals(receiving.StrongType, sending.StrongType, StringComparison.Ordinal)
                 ? null
-                : $"the returning items ({sending} / {receiving}) are not of the same type (ISO §2023:14.8.3.2; §2023:8.5.3.1)";
+                : $"the returning items ({sending} / {receiving}) are not of the same type (ISO {c.ReturningGroups}; §2023:8.5.3.1)";
         if (receiving.Shape is ActivationShape.VariableLengthGroup || sending.Shape is ActivationShape.VariableLengthGroup)
             return ActivationClauses.VariableLengthViolation(receiving, sending, "receiving item", "returning item");
         // §2023:14.8.3.2: an alphanumeric group opposite "an alphanumeric group item or an elementary item of category
@@ -130,11 +134,11 @@ public static class ReturningConformance
                    && (sending.AnyLength || receiving.Positions == sending.Positions)
                 ? null
                 : $"the returning item ({sending}) and the receiving item ({receiving}) are not two alphanumeric items "
-                  + "of the same length (ISO §2023:14.8.3.2)";
+                  + $"of the same length (ISO {c.ReturningGroups})";
         // §2023:14.8.3.3 "Additionally" 2) / 3): a bit / national group matches a bit / national item of its positions.
         if (receiving.Shape is ActivationShape.AsIfElementaryGroup || sending.Shape is ActivationShape.AsIfElementaryGroup)
             return ActivationClauses.AsIfElementaryPartners(receiving, sending) ? null
-                : $"the returning item ({sending}) and the receiving item ({receiving}) do not match (ISO §2023:14.8.3.3 "
+                : $"the returning item ({sending}) and the receiving item ({receiving}) do not match (ISO {c.ReturningElementary} "
                   + "\"Additionally\" 2) / 3))";
         // §2023:14.8.3.3: "the receiving operand shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED,
         // PICTURE, SIGN, and USAGE clauses". A class pointer's USAGE clause carries its TO phrase, compared by the
@@ -146,6 +150,6 @@ public static class ReturningConformance
         return ActivationClauses.SameElementaryClauses(receiving, sending)
             ? null
             : $"the returning item ({sending}) and the receiving item ({receiving}) are not described with the same "
-              + "clauses (ISO §2023:14.8.3.3)";
+              + $"clauses (ISO {c.ReturningElementary})";
     }
 }

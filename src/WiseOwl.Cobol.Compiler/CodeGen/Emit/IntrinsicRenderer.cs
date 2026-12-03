@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 using WiseOwl.Cobol.Compiler.Binding;
@@ -1353,14 +1354,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// Int128 body, the arithmetic expression and SUM (A F) give 10000.99999, and SUM (A B) ROUNDED of a 26-digit A and .004999999
     /// would store .01 where A + B stores .00 (§2023:15.4.1 leaves the approximation to the implementor; CLAUDE.md rule 1 sends it to
     /// GnuCOBOL, whose decimal temporary is exact). Null for a function this family does not cover.</summary>
-    private NumX? RenderWholeAligned(BoundIntrinsicCall ic) => ic.Sig.Name switch
-    {
-        "SUM" => Exact(RuntimeApi.IntrinsicBody.SumWhole, ExactValueArgList(ic), null),
-        "RANGE" => Exact(RuntimeApi.IntrinsicBody.RangeWhole, ExactValueArgList(ic), null),
-        "MEDIAN" => Exact(RuntimeApi.IntrinsicBody.MedianWhole, ExactValueArgList(ic), null),
-        "MIDRANGE" => Exact(RuntimeApi.IntrinsicBody.MidrangeWhole, ExactValueArgList(ic), null),
-        _ => null,
-    };
+    private NumX? RenderWholeAligned(BoundIntrinsicCall ic) =>
+        IntrinsicCarrierBodies.Of(ic.Sig.Name)?.WholeAligned is { } body ? Exact(body, ExactValueArgList(ic), null) : null;
 
     /// <summary>Would landing this MAX/MIN selection at its arguments' common scale overrun the receiver-bound Int128 headroom
     /// (<see cref="ReceiverContext.WorkingScale"/>)? Then the landing would truncate the selected value before the receiver's
@@ -1465,8 +1460,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // StandardValueFixedByRule is the cited-exception half, ReturnsExactParse is the NUMVAL family and
         // ReturnsSdidiQuotient is MEAN, whose inexact quotient may not depend on its receiver.
         // Between them they replace the inline `alwaysDec` name chain, and ExactCarrierBoundaryDriftTests derives
-        // the first from this switch. The three IntrinsicCarrierRules sets are asked of the FUNCTION (its catalog
-        // name, kb/Work PB4370); StandardValueFixedByRule is this renderer's own table and keys on its runtime body.
+        // the first from the scaled switch. All four are asked of the FUNCTION (its catalog name, kb/Work PB4370).
         // ⛔ THE NUMVAL FAMILY REACHES HERE IN EVERY MODE AND CHANNEL (kb/Work PB251, PB3839): RenderNum consults
         // RenderDec for it through ReturnsExactParse BEFORE the arithmetic-mode dispatch, because §2023:15.67.4 RV1 /
         // §2023:15.68.4 RV1 name the returned value with no mode qualification, §2023:15.4.1's implementor latitude reaches only
@@ -1482,120 +1476,88 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         if (!num.StandardIntermediate && !alwaysSdidi && !AnyDecOrRealRaw(ic) && !ArgumentRoundsAtLift(ic) && !SelectionPastReceiverHeadroom(ic))
             return null;
         // An ORD-MAX or ORD-MIN whose arguments are compared as strings has no SDIDI body: its arm is the string one in RenderNum's
-        // switch (kb/Work PB2627; the arms below are keyed on the function, so the string form is excluded by its fact, not its key).
+        // switch (kb/Work PB2627; the carrier-body table is keyed on the function, so the string form is excluded by its fact, not its key).
+        // The body is the function's row's SDIDI column for the mode in effect (kb/Work PB6267).
         if (ic.ComparesStrings) return null;
 
-        string mode = num.IntermediateMode, arithmetic = num.DecArithmetic;
-        return m switch
-        {
-            // The NUMVAL family: the ONE positional scan's (sign, unscaled, frac[, exp]) lifted to the SDIDI exactly
-            // at the parsed scale — no working scale, no receiver. ⛔ NUMVAL and NUMVAL-C reach these arms in EVERY
-            // arithmetic mode (kb/Work PB251 — §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the value with no mode qualification,
-            // and §2023:15.4.1's "unless otherwise specified in the function definition" is what makes that binding
-            // under native too), so the digit cap is 31 or 34 by the MODE and is passed explicitly whenever it is
-            // not the family's default — exactly as the TEST- twins receive it, so the scan's r1b sub-note-4
-            // verdict and the value agree on the same number. NUMVAL-F is the third member (kb/Work PB3839): its
-            // §2023:15.69.4 RV2 grants native arithmetic an approximation, and the implementor's determination is r3's exact
-            // value, so it cannot depend on the receiver that lands it or on the channel that reads it.
-            "NUMVAL" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.NumvalDec, $"{Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}")),
-            // ReturnsExactParse makes this the path for EVERY NUMVAL-C in every arithmetic mode: RenderNum's
-            // first arm reaches it under NATIVE too (PB251) — the
-            // LOCALE arm is needed HERE too or --arithmetic standard is silently wrong (indexing the absent
-            // ic.Args[1] — no argument-2 is injected under LOCALE; PB64 T6).
-            "NUMVAL-C" when ic.LocaleWritten => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.NumvalCLocaleDec,
-                $"{Str(ic.Args[0])}, {LocaleTagArg(ic)}{AnycaseFlag(ic)}{DigitCapFlag}")),
-            // At COBOL-85 argument-2's content is not screened (kb/Work PB5161, BoundIntrinsicCall.CurrencyContentUnrestricted).
-            "NUMVAL-C" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.NumvalCDec,
-                $"{Str(ic.Args[0])}, {Str(ic.Args[1])}{CommaFlag}{AnycaseFlag(ic)}{DigitCapFlag}{AnycaseClassification(ic)}"
-                + (ic.CurrencyContentUnrestricted ? ", contentUnrestricted: true" : ""))),
-            "NUMVAL-F" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.NumvalFDec, $"{mode}, {Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}")),
-            // SQRT (§2023:15.84.4 RV2; kb/Work PB116): the one function whose standard-mode value is FIXED — the
-            // 34-digit correctly-rounded root; without this arm it fell to RenderFloat's binary64 Math.Sqrt.
-            // ⛔ Guarded to STANDARD-DECIMAL: RenderDec is also consulted under NATIVE when a float-typed
-            // argument is present (AnyDecOrRealRaw), and an unguarded arm would flip native float SQRT onto
-            // the Dec lane — a behavior change r4's approximation licence does not ask for.
-            "SQRT" when num.StandardDecimal => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.SqrtDec, $"{arithmetic}, {DecArg(ic, 0)}")),
-            // FACTORIAL (§2023:15.36.4 RV1c; kb/Work PB125): the SDIDI product loop — FACTORIAL(34) is exact where
-            // the native Int128 lane's 33 cap returned the §2023:15.3 default 0 on a conforming argument.
-            "FACTORIAL" when num.StandardDecimal =>
-                Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.FactorialDec, $"{arithmetic}, {IntArg(ic, 0)}")),
-            // COMBINED-DATETIME (§2023:15.17.4 RV1's EAE `argument-1 + (argument-2 / 100000)`; kb/Work PB620): the one
-            // §2023:15.4.1 r1 function PB56 left on the landing intake. Argument-2 carries no fraction-digit limit
-            // (§2023:15.17.3 AR2 → §2023:15.5.5's magnitude-only "standard numeric time form"), so a landing at
-            // max(receiver scale, 6) truncated it and the function stopped equalling its own EAE; argument-1
-            // keeps the NARROW intake because §2023:15.5.2 genuinely bounds the integer date form.
-            "COMBINED-DATETIME" => Dec(RuntimeApi.DateFn(RuntimeApi.DateBody.CombinedDatetimeDec,
-                $"{mode}, {IntArg(ic, 0)}, {DecArg(ic, 1)}{LeapSecondFlag}")),
-            "SIGN" => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.SignDec, DecArg(ic, 0)), 0),
-            "ABS" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AbsDec, DecArg(ic, 0))),
-            "INTEGER" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.FloorDec, DecArg(ic, 0))),
-            "INTEGER-PART" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.TruncDec, DecArg(ic, 0))),
-            "FRACTION-PART" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.FractionPartDec, $"{arithmetic}, {DecArg(ic, 0)}")),
-            // ⛔ UNDER NATIVE ARITHMETIC THE ARGUMENTS ENTER AS THEIR EXACT VALUES (kb/Work PB4111, PB4568; DOC-A.1-123). The arms below
-            // are reached under native when an argument is SDIDI-carried (a floating-point literal, a power), an argument
-            // expression the exact wide lane could not take (beside an SDIDI or binary64, or past 77 digits), a 39-digit container,
-            // or a list whose alignment may leave the carrier. There §2023:8.8.1.3 leaves the method to the implementor and §2023:15.4.1 the
-            // value ("an implementor-defined approximation of the value of that expression"), and CLAUDE.md rule 1 sends that
-            // latitude to GnuCOBOL, which evaluates from the exact arguments: each body forms the value from CobolExact intakes and
-            // rounds it ONCE (CobolIntrinsics.ExactValue.cs). The SDIDI bodies took each wide argument as its 34-digit image and
-            // rounded every step: ORD-MAX (P - 1, P, 2.0E0) of a 39-digit P answered 1 although IF P - 1 < P is true, MOD (P, 2 ** 10)
-            // answered 0 for 999, and VARIANCE (P, P - 1) 10^10 for 0.25. Under a standard mode the SDIDI evaluation IS the value
-            // (§2023:8.8.1.5.2 GR1 rounds each operand, §2023:15.4.1 1) equates the expression), so those keep the Dec bodies.
-            "MOD" when !num.StandardDecimal => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ModExact, $"{mode}, {ExactValueArg(ic, 0)}, {ExactValueArg(ic, 1)}")),
-            "REM" when !num.StandardDecimal => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.RemExact, $"{mode}, {ExactValueArg(ic, 0)}, {ExactValueArg(ic, 1)}")),
-            "ORD-MAX" when !num.StandardDecimal => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.OrdMaxExact, ExactValueArgList(ic)), 0),
-            "ORD-MIN" when !num.StandardDecimal => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.OrdMinExact, ExactValueArgList(ic)), 0),
-            // ⛔ A SELECTION RETURNS THE SELECTED ARGUMENT'S CONTENT, WHOLE (kb/Work PB4730): §2023:15.59.4 RV1 "the content of the argument-1
-            // having the greatest value", §2023:15.63.4 RV1, §2023:15.61.1. The selected value is an EXACT value (NumX.Exact), not an SDIDI
-            // content: a float item's expansion (DP = 2.5E+40 is 25000000000000000155002161260194579873792) keeps all 41 digits to its
-            // receiver, where the SDIDI's 34 stored 00000 for 73792.
-            "MAX" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.MaxExact, ExactValueArgList(ic), null),
-            "MIN" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.MinExact, ExactValueArgList(ic), null),
-            "SUM" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.SumExact, $"{mode}, {ExactValueArgList(ic)}", null),
-            "RANGE" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.RangeExact, $"{mode}, {ExactValueArgList(ic)}", null),
-            "MEAN" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.MeanExact, $"{mode}, {ExactValueArgList(ic)}", null),
-            // ⛔ A MEDIAN DECIDES ITS PARITY, ITS MIDDLE PAIR AND THEIR KINDS AT RUN TIME (kb/Work PB4827, PB4859, PB4891). An odd count selects
-            // (§2023:15.61.4 RV1, the exact lane keeps the selected argument's own kind); an even count is the mean of the two middle values
-            // (§2023:15.61.4 RV2), a new value that is the binary64 mean when a MIDDLE value is binary64 (DOC-A.1-92b), as the float lane forms it for
-            // a count the binder knows (IntrinsicCarrierRules.ReturnsMeanOfMiddlePair), and the exact mean when both are fixed-point. Which values
-            // are the middle pair is a run-time fact, and so is the kind of a nested selection's returned content (MAX (F M2) returns F's or
-            // M2's), so the body reads each middle's binary64-ness off its exact value (CobolExact.TryBinary64), never off the written operands.
-            "MEDIAN" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.MedianExact, $"{mode}, {ExactValueArgList(ic)}", null),
-            "MIDRANGE" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.MidrangeExact, $"{mode}, {ExactValueArgList(ic)}", null),
-            // ⛔ VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE AND ANNUITY DECIDE THEIR KIND AT RUN TIME TOO (kb/Work PB4979; DOC-A.1-92b): an argument
-            // that is a nested selection may have returned a float item's content, so the body reads the arguments' binary64-ness off their
-            // exact values (CobolExact.TryBinary64) and returns the binary64 of `VARIANCE (F M)` as the SUM family does (PB4923), else the
-            // exact value rounded once. The value is a run-time-scaled exact one that its consumer reads as the SDIDI image it lowers to.
-            "VARIANCE" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.VarianceExact, $"{mode}, {ExactValueArgList(ic)}", null),
-            "STANDARD-DEVIATION" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.StdDevExact, $"{mode}, {ExactValueArgList(ic)}", null),
-            "PRESENT-VALUE" when !num.StandardDecimal =>
-                Exact(LeadThenTail(ic, RuntimeApi.IntrinsicBody.PresentValueExact, $"{mode}, ", RuntimeApi.ExactType, a => ExactValueOf(ic, a))),
-            "ANNUITY" when !num.StandardDecimal => Exact(RuntimeApi.IntrinsicBody.AnnuityExact, $"{mode}, {ExactValueArg(ic, 0)}, {DecArg(ic, 1)}", null),
-            "MOD" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ModDec, $"{arithmetic}, {DecArg(ic, 0)}, {DecArg(ic, 1)}")),
-            "REM" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.RemDec, $"{arithmetic}, {DecArg(ic, 0)}, {DecArg(ic, 1)}")),
-            "MAX" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.MaxDec, DecArgList(ic))),
-            "MIN" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.MinDec, DecArgList(ic))),
-            "ORD-MAX" => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.OrdMaxDec, DecArgList(ic)), 0),
-            "ORD-MIN" => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.OrdMinDec, DecArgList(ic)), 0),
-            "SUM" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.SumDec, $"{arithmetic}, {DecArgList(ic)}")),
-            "RANGE" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.RangeDec, $"{arithmetic}, {DecArgList(ic)}")),
-            "MEAN" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.MeanDec, $"{arithmetic}, {DecArgList(ic)}")),
-            "MEDIAN" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.MedianDec, $"{arithmetic}, {DecArgList(ic)}")),
-            "MIDRANGE" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.MidrangeDec, $"{arithmetic}, {DecArgList(ic)}")),
-            "VARIANCE" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.VarianceDec, $"{arithmetic}, {DecArgList(ic)}")),
-            "STANDARD-DEVIATION" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.StdDevDec, $"{arithmetic}, {DecArgList(ic)}")),
-            // ANNUITY (kb/Work PB637): §2023:15.9.3 AR3's "positive integer" is a SIGN rule and says nothing about magnitude,
-            // so argument-2 is a TOTAL argument and rides the SDIDI as the position intake left it (RawArg: the operand's
-            // integer on the SDIDI, unbounded — an SDIDI integer reaches past Int128), never on a native integer
-            // carrier. At a positive rate an enormous n is the equivalent expression's own size condition, never
-            // EC-ARGUMENT-FUNCTION (see CobolIntrinsics.AnnuityDec). IntrinsicCarrierAgreementDriftTests
-            // .IntegerArgumentsThatRideTheSdidi_TakeNoNativeIntake pins this arm.
-            "ANNUITY" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AnnuityDec, $"{arithmetic}, {DecArg(ic, 0)}, {DecArg(ic, 1)}")),
-            "PRESENT-VALUE" => Dec(LeadThenTail(ic, RuntimeApi.IntrinsicBody.PresentValueDec, $"{arithmetic}, ", "CobolDec", DecOf)),
-            _ => null,
-        };
+        return IntrinsicCarrierBodies.Of(m)?.SdidiFor(num.StandardDecimal) is { } body ? Sdidi(ic, body) : null;
+    }
 
-        static NumX Dec(string expr) => new(expr, 0, Dec: true);
+    /// <summary>The value of <paramref name="body"/> (a function's SDIDI-lane body, <see cref="IntrinsicCarrierBodies.Row.SdidiFor"/>)
+    /// over <paramref name="ic"/>'s arguments, on the body's result carrier.</summary>
+    /// <remarks>
+    /// <para>The NUMVAL family: the ONE positional scan's (sign, unscaled, frac[, exp]) lifted to the SDIDI exactly at the parsed scale —
+    /// no working scale, no receiver. ⛔ NUMVAL and NUMVAL-C reach this body in EVERY arithmetic mode (kb/Work PB251 — §2023:15.67.4 RV1 /
+    /// §2023:15.68.4 RV1 fix the value with no mode qualification, and §2023:15.4.1's "unless otherwise specified in the function
+    /// definition" is what makes that binding under native too), so the digit cap is 31 or 34 by the MODE and is passed explicitly
+    /// whenever it is not the family's default — exactly as the TEST- twins receive it, so the scan's r1b sub-note-4 verdict and the value
+    /// agree on the same number. NUMVAL-F is the third member (kb/Work PB3839): its §2023:15.69.4 RV2 grants native arithmetic an
+    /// approximation, and the implementor's determination is r3's exact value, so it cannot depend on the receiver that lands it or on the
+    /// channel that reads it. NUMVAL-C's LOCALE form is needed in every mode or --arithmetic standard is silently wrong (indexing the absent
+    /// ic.Args[1]: no argument-2 is injected under LOCALE; PB64 T6), and at COBOL-85 argument-2's content is not screened (kb/Work PB5161,
+    /// BoundIntrinsicCall.CurrencyContentUnrestricted).</para>
+    /// <para>COMBINED-DATETIME (§2023:15.17.4 RV1's EAE <c>argument-1 + (argument-2 / 100000)</c>; kb/Work PB620): the one §2023:15.4.1 r1
+    /// function PB56 left on the landing intake. Argument-2 carries no fraction-digit limit (§2023:15.17.3 AR2 → §2023:15.5.5's
+    /// magnitude-only "standard numeric time form"), so a landing at max(receiver scale, 6) truncated it and the function stopped equalling
+    /// its own EAE; argument-1 keeps the NARROW intake because §2023:15.5.2 genuinely bounds the integer date form.</para>
+    /// <para>⛔ UNDER NATIVE ARITHMETIC THE ARGUMENTS ENTER AS THEIR EXACT VALUES (kb/Work PB4111, PB4568; DOC-A.1-123). The native bodies
+    /// are reached when an argument is SDIDI-carried (a floating-point literal, a power), an argument expression the exact wide lane could
+    /// not take (beside an SDIDI or binary64, or past 77 digits), a 39-digit container, or a list whose alignment may leave the carrier.
+    /// There §2023:8.8.1.3 leaves the method to the implementor and §2023:15.4.1 the value ("an implementor-defined approximation of the value
+    /// of that expression"), and CLAUDE.md rule 1 sends that latitude to GnuCOBOL, which evaluates from the exact arguments: each body forms
+    /// the value from CobolExact intakes and rounds it ONCE (CobolIntrinsics.ExactValue.cs). The SDIDI bodies took each wide argument as its
+    /// 34-digit image and rounded every step: ORD-MAX (P - 1, P, 2.0E0) of a 39-digit P answered 1 although IF P - 1 &lt; P is true,
+    /// MOD (P, 2 ** 10) answered 0 for 999, and VARIANCE (P, P - 1) 10^10 for 0.25. Under a standard mode the SDIDI evaluation IS the
+    /// value (§2023:8.8.1.5.2 GR1 rounds each operand, §2023:15.4.1 1) equates the expression), so those keep the Dec bodies.</para>
+    /// <para>⛔ A SELECTION RETURNS THE SELECTED ARGUMENT'S CONTENT, WHOLE (kb/Work PB4730): §2023:15.59.4 RV1 "the content of the argument-1
+    /// having the greatest value", §2023:15.63.4 RV1, §2023:15.61.1. The selected value is an EXACT value (NumX.Exact), not an SDIDI content:
+    /// a float item's expansion (DP = 2.5E+40 is 25000000000000000155002161260194579873792) keeps all 41 digits to its receiver, where the
+    /// SDIDI's 34 stored 00000 for 73792.</para>
+    /// <para>⛔ A MEDIAN DECIDES ITS PARITY, ITS MIDDLE PAIR AND THEIR KINDS AT RUN TIME (kb/Work PB4827, PB4859, PB4891). An odd count selects
+    /// (§2023:15.61.4 RV1, the exact lane keeps the selected argument's own kind); an even count is the mean of the two middle values
+    /// (§2023:15.61.4 RV2), a new value that is the binary64 mean when a MIDDLE value is binary64 (DOC-A.1-92b), as the float lane forms it
+    /// for a count the binder knows (IntrinsicCarrierRules.ReturnsMeanOfMiddlePair), and the exact mean when both are fixed-point. Which
+    /// values are the middle pair is a run-time fact, and so is the kind of a nested selection's returned content (MAX (F M2) returns F's or
+    /// M2's), so the body reads each middle's binary64-ness off its exact value (CobolExact.TryBinary64), never off the written operands.</para>
+    /// <para>⛔ VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE AND ANNUITY DECIDE THEIR KIND AT RUN TIME TOO (kb/Work PB4979; DOC-A.1-92b): an
+    /// argument that is a nested selection may have returned a float item's content, so the body reads the arguments' binary64-ness off
+    /// their exact values (CobolExact.TryBinary64) and returns the binary64 of <c>VARIANCE (F M)</c> as the SUM family does (PB4923), else
+    /// the exact value rounded once. The value is a run-time-scaled exact one that its consumer reads as the SDIDI image it lowers to.</para>
+    /// </remarks>
+    private NumX Sdidi(BoundIntrinsicCall ic, IntrinsicCarrierBodies.SdidiBody body)
+    {
+        string mode = num.IntermediateMode, arithmetic = num.DecArithmetic;
+        string call = body.Intake switch
+        {
+            IntrinsicCarrierBodies.SdidiIntake.Numval => RuntimeApi.Intrinsic(body.Body, $"{Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}"),
+            IntrinsicCarrierBodies.SdidiIntake.NumvalC when ic.LocaleWritten => RuntimeApi.Intrinsic(body.LocaleBody!,
+                $"{Str(ic.Args[0])}, {LocaleTagArg(ic)}{AnycaseFlag(ic)}{DigitCapFlag}"),
+            IntrinsicCarrierBodies.SdidiIntake.NumvalC => RuntimeApi.Intrinsic(body.Body,
+                $"{Str(ic.Args[0])}, {Str(ic.Args[1])}{CommaFlag}{AnycaseFlag(ic)}{DigitCapFlag}{AnycaseClassification(ic)}"
+                + (ic.CurrencyContentUnrestricted ? ", contentUnrestricted: true" : "")),
+            IntrinsicCarrierBodies.SdidiIntake.NumvalF => RuntimeApi.Intrinsic(body.Body, $"{mode}, {Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}"),
+            IntrinsicCarrierBodies.SdidiIntake.CombinedDatetime => RuntimeApi.DateFn(body.Body, $"{mode}, {IntArg(ic, 0)}, {DecArg(ic, 1)}{LeapSecondFlag}"),
+            IntrinsicCarrierBodies.SdidiIntake.Dec => RuntimeApi.Intrinsic(body.Body, DecArg(ic, 0)),
+            IntrinsicCarrierBodies.SdidiIntake.ArithmeticDec => RuntimeApi.Intrinsic(body.Body, $"{arithmetic}, {DecArg(ic, 0)}"),
+            IntrinsicCarrierBodies.SdidiIntake.ArithmeticInt => RuntimeApi.Intrinsic(body.Body, $"{arithmetic}, {IntArg(ic, 0)}"),
+            IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecPair => RuntimeApi.Intrinsic(body.Body, $"{arithmetic}, {DecArg(ic, 0)}, {DecArg(ic, 1)}"),
+            IntrinsicCarrierBodies.SdidiIntake.DecList => RuntimeApi.Intrinsic(body.Body, DecArgList(ic)),
+            IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecList => RuntimeApi.Intrinsic(body.Body, $"{arithmetic}, {DecArgList(ic)}"),
+            IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecLeadTail => LeadThenTail(ic, body.Body, $"{arithmetic}, ", "CobolDec", DecOf),
+            IntrinsicCarrierBodies.SdidiIntake.ModeExactPair => RuntimeApi.Intrinsic(body.Body, $"{mode}, {ExactValueArg(ic, 0)}, {ExactValueArg(ic, 1)}"),
+            IntrinsicCarrierBodies.SdidiIntake.ExactList => RuntimeApi.Intrinsic(body.Body, ExactValueArgList(ic)),
+            IntrinsicCarrierBodies.SdidiIntake.ModeExactList => RuntimeApi.Intrinsic(body.Body, $"{mode}, {ExactValueArgList(ic)}"),
+            IntrinsicCarrierBodies.SdidiIntake.ModeExactLeadTail => LeadThenTail(ic, body.Body, $"{mode}, ", RuntimeApi.ExactType, a => ExactValueOf(ic, a)),
+            IntrinsicCarrierBodies.SdidiIntake.ModeExactThenDec => RuntimeApi.Intrinsic(body.Body, $"{mode}, {ExactValueArg(ic, 0)}, {DecArg(ic, 1)}"),
+            _ => throw new UnreachableException($"FUNCTION {ic.Sig.Name}: no argument list for the SDIDI intake {body.Intake}"),
+        };
+        return body.Result switch
+        {
+            IntrinsicCarrierBodies.SdidiResult.Sdidi => new NumX(call, 0, Dec: true),
+            IntrinsicCarrierBodies.SdidiResult.Whole => new NumX(call, 0, Exact: true),
+            IntrinsicCarrierBodies.SdidiResult.Scalar => new NumX(call, 0),
+            _ => throw new UnreachableException($"FUNCTION {ic.Sig.Name}: no result carrier {body.Result}"),
+        };
     }
 
     /// <summary>
@@ -1609,14 +1571,13 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// selection, MOD/REM and statistics bodies take it exact on the SDIDI lane (<see cref="RenderDec"/>'s native arms over
     /// <see cref="ExactValueArg"/>). <c>ExactWideSettlementDriftTests.EveryWideBody_TakesTheExactValueToo</c> holds that closed.
     /// </summary>
-    private NumX? RenderExactUnary(string function, NumX x) => function switch
+    private NumX? RenderExactUnary(string function, NumX x) => IntrinsicCarrierBodies.Of(function)?.Exact is not { } body ? null : body.Shape switch
     {
-        "ABS" => Exact(RuntimeApi.IntrinsicBody.AbsExact, x.Expr, x.Precision),
-        "SIGN" => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.SignExact, x.Expr), 0),
-        "INTEGER" => Exact(RuntimeApi.IntrinsicBody.FloorExact, x.Expr, 0),
-        "INTEGER-PART" => Exact(RuntimeApi.IntrinsicBody.TruncateExact, x.Expr, 0),
-        "FRACTION-PART" => Exact(RuntimeApi.IntrinsicBody.FractionPartExact, $"{num.IntermediateMode}, {x.Expr}", null),
-        _ => null,
+        IntrinsicCarrierBodies.ExactShape.OwnPrecision => Exact(body.Body, x.Expr, x.Precision),
+        IntrinsicCarrierBodies.ExactShape.Scalar => new NumX(RuntimeApi.Intrinsic(body.Body, x.Expr), 0),
+        IntrinsicCarrierBodies.ExactShape.Integral => Exact(body.Body, x.Expr, 0),
+        IntrinsicCarrierBodies.ExactShape.ModeFraction => Exact(body.Body, $"{num.IntermediateMode}, {x.Expr}", null),
+        _ => throw new UnreachableException($"FUNCTION {function}: no value for the exact shape {body.Shape}"),
     };
 
     private static NumX Exact(string body, string args, int? precision) =>
@@ -1666,7 +1627,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         if (!xs.Any(x => x.Wide) || xs.Any(x => x.Dec || x.Real || x.Exact)) return null;
 
         int s = xs.Max(x => x.Scale);
-        int widest = xs.Max(x => NumericRenderer.DigitBound(x) + (s - x.Scale));
+        int widest = xs.Max(x => NumericLanes.DigitBound(NumericRenderer.Facts(x)) + (s - x.Scale));
         int one = xs[0].Scale;
         string Aligned(int i) => NumericRenderer.WideAligned(xs[i], s);
         // A written argument is the one RawWideArg kept; an element of a table(ALL) argument is a data item, never wide.
@@ -1679,34 +1640,32 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         string List() => ArgArray(ic, 0, "CobolWide", Element) ?? string.Join(", ", xs.Select((_, i) => Aligned(i)));
         // A table(ALL) argument stands for an unknown number of elements, so SUM charges it nine more digits (as
         // IntrinsicCarrierRules.AlignmentMayLeaveCarrier does), and every argument counts toward the digits of the count.
-        int sumDigits = xs.Select((x, i) => NumericRenderer.DigitBound(x) + (s - x.Scale)
+        int sumDigits = xs.Select((x, i) => NumericLanes.DigitBound(NumericRenderer.Facts(x)) + (s - x.Scale)
                                             + (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace } ? 9 : 0)).Max()
                         + xs.Count.ToString().Length;
 
-        (NumX Value, int Work)? call = ic.ComparesStrings ? null : ic.Sig.Name switch
+        if (ic.ComparesStrings || IntrinsicCarrierBodies.Of(ic.Sig.Name)?.Wide is not { } body) return null;
+        // A negative scale (trailing P positions) is an integer already: its zeros are multiplied in.
+        int integral = widest + Math.Max(0, -one);
+        (NumX Value, int Work) call = body.Shape switch
         {
-            "ABS" => (Wide(RuntimeApi.IntrinsicBody.AbsWide, Aligned(0), one, widest), widest),
-            "SIGN" => (new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.SignWide, Aligned(0)), 0), widest),
-            // A negative scale (trailing P positions) is an integer already: its zeros are multiplied in.
-            "INTEGER" => (Wide(RuntimeApi.IntrinsicBody.FloorWide, $"{Aligned(0)}, {one}", 0, widest + Math.Max(0, -one) + 1), widest + Math.Max(0, -one) + 1),
-            "INTEGER-PART" => (Wide(RuntimeApi.IntrinsicBody.TruncateWide, $"{Aligned(0)}, {one}", 0, widest + Math.Max(0, -one)), widest + Math.Max(0, -one)),
-            "FRACTION-PART" => (Wide(RuntimeApi.IntrinsicBody.FractionPartWide, $"{Aligned(0)}, {one}", one, widest), widest),
-            "MOD" => (Wide(RuntimeApi.IntrinsicBody.ModWide, $"{Aligned(0)}, {Aligned(1)}", s, widest), widest),
-            "REM" => (Wide(RuntimeApi.IntrinsicBody.RemWide, $"{Aligned(0)}, {Aligned(1)}", s, widest), widest),
-            "MAX" => (Wide(RuntimeApi.IntrinsicBody.MaxWide, List(), s, widest), widest),
-            "MIN" => (Wide(RuntimeApi.IntrinsicBody.MinWide, List(), s, widest), widest),
-            "ORD-MAX" => (new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.OrdMaxWide, List()), 0), widest),
-            "ORD-MIN" => (new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.OrdMinWide, List()), 0), widest),
-            "SUM" => (Wide(RuntimeApi.IntrinsicBody.SumWide, List(), s, sumDigits), sumDigits),
-            "RANGE" => (Wide(RuntimeApi.IntrinsicBody.RangeWide, List(), s, widest + 1), widest + 1),
-            // MEAN (§2023:15.60.4 RV1) is the one arm whose value is not wide: the exact sum divided ONCE on the SDIDI (kb/Work PB4075,
-            // PB3860), the value every other lane forms, returned as the SDIDI the receiver then rounds once.
-            "MEAN" => (new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.MeanWide, $"{num.IntermediateMode}, {s}, {List()}"), 0, Dec: true), sumDigits),
-            "MEDIAN" => (Wide(RuntimeApi.IntrinsicBody.MedianWide, List(), s + 1, widest + 2), widest + 2),
-            "MIDRANGE" => (Wide(RuntimeApi.IntrinsicBody.MidrangeWide, List(), s + 1, widest + 2), widest + 2),
-            _ => null,
+            IntrinsicCarrierBodies.WideShape.OwnScale => (Wide(body.Body, Aligned(0), one, widest), widest),
+            IntrinsicCarrierBodies.WideShape.Sign => (new NumX(RuntimeApi.Intrinsic(body.Body, Aligned(0)), 0), widest),
+            IntrinsicCarrierBodies.WideShape.Floor => (Wide(body.Body, $"{Aligned(0)}, {one}", 0, integral + 1), integral + 1),
+            IntrinsicCarrierBodies.WideShape.Truncate => (Wide(body.Body, $"{Aligned(0)}, {one}", 0, integral), integral),
+            IntrinsicCarrierBodies.WideShape.Fraction => (Wide(body.Body, $"{Aligned(0)}, {one}", one, widest), widest),
+            IntrinsicCarrierBodies.WideShape.Pair => (Wide(body.Body, $"{Aligned(0)}, {Aligned(1)}", s, widest), widest),
+            IntrinsicCarrierBodies.WideShape.Selection => (Wide(body.Body, List(), s, widest), widest),
+            IntrinsicCarrierBodies.WideShape.Ordinal => (new NumX(RuntimeApi.Intrinsic(body.Body, List()), 0), widest),
+            IntrinsicCarrierBodies.WideShape.Sum => (Wide(body.Body, List(), s, sumDigits), sumDigits),
+            IntrinsicCarrierBodies.WideShape.Difference => (Wide(body.Body, List(), s, widest + 1), widest + 1),
+            // The one value that is not wide: the exact sum divided ONCE on the SDIDI, the value every other lane forms, returned as the
+            // SDIDI the receiver then rounds once.
+            IntrinsicCarrierBodies.WideShape.Mean => (new NumX(RuntimeApi.Intrinsic(body.Body, $"{num.IntermediateMode}, {s}, {List()}"), 0, Dec: true), sumDigits),
+            IntrinsicCarrierBodies.WideShape.Halved => (Wide(body.Body, List(), s + 1, widest + 2), widest + 2),
+            _ => throw new UnreachableException($"FUNCTION {ic.Sig.Name}: no value for the wide shape {body.Shape}"),
         };
-        return call is { } c && c.Work <= RuntimeApi.WideMaxDigits ? c.Value : null;
+        return call.Work <= RuntimeApi.WideMaxDigits ? call.Value : null;
 
         static NumX Wide(string body, string args, int scale, int digits) =>
             new(RuntimeApi.Intrinsic(body, args), scale, Digits: digits, Wide: true);

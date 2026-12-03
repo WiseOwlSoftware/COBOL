@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -13,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// numeric function's value arrives as a binary64 — the fact that decides whether the §2023:14.9.25.4 GR1 intermediate
 /// result item is a COMP-2 or a fixed-point item. It restates <c>IntrinsicRenderer.RenderNum</c>'s dispatch, and the
 /// ONE piece of it that is a list rather than a rule is the set of functions that have an SDIDI body under NATIVE
-/// arithmetic (<c>RenderDec</c>'s switch): given an SDIDI-carried argument (a floating-point literal), those functions
-/// compute on the SDIDI and leave the float lane. A body added to the renderer's switch without its name in
+/// arithmetic (the SDIDI column of <c>IntrinsicCarrierBodies.Rows</c>, kb/Work PB6267): given an SDIDI-carried argument (a
+/// floating-point literal), those functions compute on the SDIDI and leave the float lane. A body added to the table without its name in
 /// <see cref="IntrinsicCarrierRules.NativeSdidiBodies"/> would send that function's float-literal call to a COMP-2
 /// intermediate that rounds its SDIDI value, which is the defect this file holds shut.
 /// </summary>
@@ -24,47 +25,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class FunctionValueLaneDriftTests
 {
-    /// <summary>A <c>"Name" =></c> or <c>"Name" when … =></c> arm of the <c>RenderDec</c> switch, and the text of its
-    /// value expression that follows on the same line (empty when the expression starts on the next one).</summary>
-    private static readonly Regex Arm = new(
-        "^\\s*\"(?<name>[\\w-]+)\"(?<guard>\\s+when\\s+[^=]+?)?\\s*=>\\s*(?<body>.*)$", RegexOptions.Compiled);
-
-    /// <summary>How a <c>RenderDec</c> arm builds its value: the switch's local <c>Dec(...)</c> (an SDIDI value), its local
-    /// <c>Exact(...)</c> (a run-time-scaled <c>NumX.Exact</c> its consumer lowers to the SDIDI), or <c>new NumX(...)</c> (an exact
-    /// scale-0 value). A name with several arms of different kinds resolves to the later kind in declaration order.</summary>
-    private enum ArmKind { Sdidi, Whole, Scalar }
-
-    /// <summary>The native arms of <c>RenderDec</c>'s switch (the standard-decimal-only arms excluded), each with how its value is built.</summary>
-    private static SortedDictionary<string, ArmKind> NativeRenderDecArms()
+    /// <summary>The functions with an SDIDI body under NATIVE arithmetic, each with the carrier that body returns its value on: read
+    /// from the renderer's carrier-body table itself (<c>IntrinsicCarrierBodies.Rows</c>, kb/Work PB6267), the one place a function's
+    /// SDIDI body is written, so this holds the bound layer's restatement to the rows and never to a parse of the renderer's text.</summary>
+    private static SortedDictionary<string, IntrinsicCarrierBodies.SdidiResult> NativeSdidiRows()
     {
-        string source = File.ReadAllText(Path.Combine(
-            TestRepo.Src("WiseOwl.Cobol.Compiler"), "CodeGen", "Emit", "IntrinsicRenderer.cs"));
-        int start = source.IndexOf("private NumX? RenderDec(BoundIntrinsicCall ic)", StringComparison.Ordinal);
-        int end = source.IndexOf("static NumX Dec(string expr)", start, StringComparison.Ordinal);
-        Assert.True(start >= 0 && end > start, "RenderDec's body could not be located in IntrinsicRenderer.cs");
-
-        var native = new SortedDictionary<string, ArmKind>(StringComparer.Ordinal);
-        string[] lines = source[start..end].Split('\n');
-        for (int i = 0; i < lines.Length; i++)
-        {
-            var m = Arm.Match(lines[i].TrimEnd('\r'));
-            if (!m.Success) continue;
-            // `"SQRT" when num.StandardDecimal` / `"FACTORIAL" when num.StandardDecimal` are standard-mode arms: a NATIVE
-            // call to either keeps the float / exact lane (IntrinsicRenderer: "an unguarded arm would flip native float
-            // SQRT onto the Dec lane"). A `when !num.StandardDecimal` arm is the NATIVE one and stays (kb/Work PB4730: the native
-            // selections return their exact value, not an SDIDI).
-            string guard = m.Groups["guard"].Value;
-            if (guard.Contains("num.StandardDecimal", StringComparison.Ordinal) && !guard.Contains("!num.StandardDecimal", StringComparison.Ordinal)) continue;
-            string body = m.Groups["body"].Value.Trim();
-            if (body.Length == 0 && i + 1 < lines.Length) body = lines[i + 1].Trim();
-            ArmKind kind = body.StartsWith("Dec(", StringComparison.Ordinal) ? ArmKind.Sdidi
-                : body.StartsWith("Exact(", StringComparison.Ordinal) ? ArmKind.Whole
-                : ArmKind.Scalar;
-            // A name with several arms (NUMVAL-C's LOCALE arm and its plain one) is SDIDI only when every arm is.
-            native[m.Groups["name"].Value] = native.TryGetValue(m.Groups["name"].Value, out ArmKind prior)
-                ? (ArmKind)Math.Max((int)prior, (int)kind) : kind;
-        }
-        Assert.True(native.Count > 10, "the RenderDec arm scan found suspiciously few arms: " + string.Join(", ", native.Keys));
+        var native = new SortedDictionary<string, IntrinsicCarrierBodies.SdidiResult>(StringComparer.Ordinal);
+        foreach (var (fn, row) in IntrinsicCarrierBodies.Rows)
+            if (row.SdidiFor(standard: false) is { } body) native[fn] = body.Result;
+        Assert.True(native.Count > 10, "the table names suspiciously few native SDIDI bodies: " + string.Join(", ", native.Keys));
         return native;
     }
 
@@ -135,13 +104,13 @@ public sealed class FunctionValueLaneDriftTests
     }
 
     [Fact]
-    public void NativeSdidiBodies_AreTheArmsOfRenderDec_ThatAreNotStandardDecimalOnly()
+    public void NativeSdidiBodies_AreTheTablesNativeSdidiRows()
     {
-        var native = new SortedSet<string>(NativeRenderDecArms().Keys, StringComparer.Ordinal);
+        var native = new SortedSet<string>(NativeSdidiRows().Keys, StringComparer.Ordinal);
         var restated = new SortedSet<string>(IntrinsicCarrierRules.NativeSdidiBodies, StringComparer.Ordinal);
         Assert.True(native.SetEquals(restated),
-            "IntrinsicCarrierRules.NativeSdidiBodies must be exactly RenderDec's native arms (kb/Work PB3268).\n"
-            + "  in RenderDec only: [" + string.Join(", ", native.Except(restated)) + "]\n"
+            "IntrinsicCarrierRules.NativeSdidiBodies must be exactly the functions with a native SDIDI body in IntrinsicCarrierBodies.Rows (kb/Work PB3268, PB6267).\n"
+            + "  in the table only: [" + string.Join(", ", native.Except(restated)) + "]\n"
             + "  in NativeSdidiBodies only: [" + string.Join(", ", restated.Except(native)) + "]");
     }
 
@@ -153,20 +122,20 @@ public sealed class FunctionValueLaneDriftTests
     /// an INTEGER function is no longer exempted wholesale; kb/Work PB4980: MAX / MIN / MEDIAN were predicted as scale-0 values, and the
     /// function above them took the float lane in a multi-receiver MOVE where the single-receiver MOVE computed it on the SDIDI).</summary>
     [Fact]
-    public void NativeSdidiBodiesWithExactResult_AreTheRenderDecArmsNotBuiltByDec()
+    public void NativeSdidiBodiesWithExactResult_AreTheTablesRowsNotReturnedOnTheSdidi()
     {
-        var arms = NativeRenderDecArms();
-        foreach ((ArmKind kind, string name, IReadOnlySet<string> restated) in new[]
+        var arms = NativeSdidiRows();
+        foreach ((IntrinsicCarrierBodies.SdidiResult kind, string name, IReadOnlySet<string> restated) in new[]
         {
-            (ArmKind.Scalar, "NativeSdidiBodiesWithExactResult", (IReadOnlySet<string>)IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
-            (ArmKind.Whole, "NativeSdidiBodiesWithWholeResult", IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
+            (IntrinsicCarrierBodies.SdidiResult.Scalar, "NativeSdidiBodiesWithExactResult", (IReadOnlySet<string>)IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
+            (IntrinsicCarrierBodies.SdidiResult.Whole, "NativeSdidiBodiesWithWholeResult", IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
         })
         {
             var built = new SortedSet<string>(arms.Where(a => a.Value == kind).Select(a => a.Key), StringComparer.Ordinal);
             Assert.NotEmpty(built);
             Assert.True(built.SetEquals(restated),
-                $"IntrinsicCarrierRules.{name} must be exactly RenderDec's native arms built as {kind}.\n"
-                + "  in RenderDec only: [" + string.Join(", ", built.Except(restated)) + "]\n"
+                $"IntrinsicCarrierRules.{name} must be exactly the table's native SDIDI bodies returned as {kind}.\n"
+                + "  in the table only: [" + string.Join(", ", built.Except(restated)) + "]\n"
                 + $"  in {name} only: [" + string.Join(", ", restated.Except(built)) + "]");
         }
     }

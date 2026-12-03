@@ -331,20 +331,12 @@ public sealed class ExactCarrierBoundaryDriftTests
     private static readonly Regex FractionBearingIntake =
         new(@"\b(?:Arg|RawArg)\(ic,\s*\d+\)|\bAlignedArgs\(|\bRawArgPairs\(", RegexOptions.Compiled);
 
-    /// <summary>The arm labels of <c>RenderDec</c>'s expression switch — <c>"Name" =&gt;</c> and
-    /// <c>"Name" when … =&gt;</c> — read from the switch itself, bounded by its own <c>_ =&gt; null,</c>.</summary>
-    private static HashSet<string> DecArmLabels()
-    {
-        string src = RendererSource();
-        int from = src.IndexOf("return m switch", StringComparison.Ordinal);
-        Assert.True(from > 0, "IntrinsicRenderer.RenderDec no longer switches on m — this guard is blind");
-        int end = src.IndexOf("_ => null,", from, StringComparison.Ordinal);
-        Assert.True(end > from, "RenderDec's switch has no `_ => null,` arm — the scan has no end anchor");
-        string body = Regex.Replace(src[from..end], @"//[^\n]*", "");
-        return new HashSet<string>(
-            Regex.Matches(body, @"""(?<n>[A-Z0-9-]+)""\s*(?:when\b[^\n]*?)?=>").Select(m => m.Groups["n"].Value),
+    /// <summary>The functions with an SDIDI body under some arithmetic mode — <c>RenderDec</c>'s bodies, read from the carrier-body
+    /// table itself (<c>IntrinsicCarrierBodies.Rows</c>, kb/Work PB6267).</summary>
+    private static HashSet<string> DecArmLabels() =>
+        new(IntrinsicCarrierBodies.Rows.Where(r => r.Value.SdidiFor(standard: false) is not null || r.Value.SdidiFor(standard: true) is not null)
+                                       .Select(r => r.Key),
             StringComparer.Ordinal);
-    }
 
     /// <summary>The detector, shared by the guard and its self-test — a self-test against a re-typed copy of the
     /// pattern would prove nothing about the pattern actually shipped.</summary>
@@ -394,7 +386,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             $"only {scanned.Count} fraction-bearing arms found ({string.Join(", ", scanned.Order())}) — the scan "
             + "has stopped seeing the exact switch and would pass with the Dec set empty");
         Assert.True(decArms.Count >= 20,
-            $"only {decArms.Count} RenderDec arms found — the Dec-switch scan has stopped seeing the switch");
+            $"only {decArms.Count} functions with an SDIDI body found in IntrinsicCarrierBodies.Rows — the table read is blind");
         Assert.Contains("COMBINED-DATETIME", scanned);            // the arm this invariant was bought with
 
         var offenders = ArmsWithNoDecBody(exact, decArms);
@@ -404,7 +396,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             + "max(receiver scale, 6) — the returned value then depends on the shape of whatever consumes it, "
             + "and under a standard mode §2023:15.4.1 r1 requires it to EQUAL the function's equivalent arithmetic "
             + "expression (kb/Work PB620: COMBINED-DATETIME(1, WS-S + 0) lost two digits where "
-            + "COMBINED-DATETIME(1, WS-S) did not). Give the function a RenderDec arm over a `…Dec` body. "
+            + "COMBINED-DATETIME(1, WS-S) did not). Give the function an SDIDI body (a `…Dec` body) in its IntrinsicCarrierBodies row. "
             + "Offenders: " + string.Join(", ", offenders));
     }
 
@@ -448,7 +440,7 @@ public sealed class ExactCarrierBoundaryDriftTests
                 $"the unary arm {arm} is " + (routed ? "both routed and exempt" : "neither routed nor exempt")
                 + ": under ARITHMETIC IS STANDARD-DECIMAL a function whose returned value is an equivalent arithmetic "
                 + "expression (§2023:15.4.1 r1) reads its argument as an SDIDI operand, which ROUNDS past 34 digits "
-                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicRenderer.EquivalentExpressionUnaryArms with a RenderDec arm, or "
+                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicRenderer.EquivalentExpressionUnaryArms with an SDIDI body in its IntrinsicCarrierBodies row, or "
                 + "name it in UnaryArmsWithNoEquivalentExpression with the clause that gives it no expression (kb/Work PB2965).");
         }
         foreach (string arm in IntrinsicRenderer.EquivalentExpressionUnaryArms)
