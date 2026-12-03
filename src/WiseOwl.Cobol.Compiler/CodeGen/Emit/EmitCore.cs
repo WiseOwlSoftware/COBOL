@@ -46,8 +46,15 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// is the statement binder's. <see cref="CurrentOptions"/> reads it.</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
-    /// <summary>The OPTIONS model the code now emitted is governed by: the pushed method model, else the unit's.</summary>
-    public OptionsModel CurrentOptions => Options.Over(Data.Configuration.Options);
+    /// <summary>The OPTIONS model the code now emitted is governed by: the pushed method model, else the unit's, with native
+    /// arithmetic in force for a statement whose operation has a native operand.</summary>
+    public OptionsModel CurrentOptions => Options.Over(Data.Configuration.Options).InForce(NativeArithmeticOperation.Over(false));
+
+    /// <summary>Whether the statement now emitted performs an operation with a native operand under ARITHMETIC IS STANDARD
+    /// (kb/Work PB5648): <c>StatementEmitter.EmitStatement</c> pushes the flag the binder stamped
+    /// (<see cref="BoundStatement.NativeArithmeticOperation"/>), so the renderers read the arithmetic the binder bound the
+    /// statement under through <see cref="CurrentOptions"/> (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>
+    public Scoped<bool> NativeArithmeticOperation { get; } = new();
 
     /// <summary>⛔ THE LOCAL-STORAGE ROOTS OF THE ACTIVATION BEING INITIALIZED, when it is not the unit's own — an OO
     /// METHOD's (kb/Work PB1215). <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>

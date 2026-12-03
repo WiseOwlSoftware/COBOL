@@ -1168,6 +1168,14 @@ public closed record BoundStatement
     /// <c>StatementBinder.BindStatement</c> only in a program with a debug subject in the declaratives portion (a USE procedure);
     /// 0 otherwise, and for a node the binder synthesised.</summary>
     public int DebugLine { get; internal set; }
+
+    /// <summary>⛔ WHETHER THE STATEMENT IS EVALUATED BY NATIVE ARITHMETIC UNDER ARITHMETIC IS STANDARD (kb/Work PB5648): true when
+    /// one of its own operations has an operand of usage binary-char … float-extended (§2002:8.8.1.3, §2014:8.8.1.3; the
+    /// one operation rule is <c>NativeArithmeticOperations.StatementUsesNativeArithmetic</c>), false when none has; null when
+    /// the source element's arithmetic is not STANDARD, and for a node the binder synthesised, which inherits the statement
+    /// that encloses it. Stamped by <c>StatementBinder.BindStatement</c> on the outermost node, which bound the statement under
+    /// the same decision; <c>StatementEmitter.EmitStatement</c> pushes it so the renderers read the arithmetic in force.</summary>
+    public bool? NativeArithmeticOperation { get; internal set; }
 }
 
 /// <summary>⛔ A DEFERRAL, AND NOTHING ELSE: a statement whose construct WiseOwl COBOL HAS NOT BUILT. The backend

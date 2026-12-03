@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// Family F1 — the floating-point math intrinsics (ISO §15; WISEOWL_COBOL_INTRINSICS deep-dive D1: these compute in
 /// <see cref="double"/> under the §2023:15.4.1 native-arithmetic license — "the value returned is an implementor-defined
 /// approximation of the value of [the equivalent arithmetic] expression"). Out-of-domain arguments produce NaN here
-/// and quantize to the EC-ARGUMENT-FUNCTION default result 0 in <see cref="CobolIntrinsics.FromDouble"/> (§2023:15.3).
+/// and become the EC-ARGUMENT-FUNCTION default result 0 in <see cref="CobolIntrinsics.RealResult"/> (§2023:15.3).
 /// <para><b>Standard arithmetic (ISO §2023:15.4.1, P10 Step 12).</b> The trig/log/SQRT/E/PI rows stay conforming under
 /// ARITHMETIC IS STANDARD / STANDARD-DECIMAL: their returned-value rules are prose approximations, NOT equivalent
 /// arithmetic expressions, so the value is implementor-defined in EVERY mode (§2023:15.4.1 last paragraph), and a
@@ -47,9 +47,9 @@ public static partial class CobolIntrinsics
     /// (<see cref="DomainScaled"/>), the SDIDI (<see cref="DomainDec"/>), or a value that IS a binary64 already —
     /// a float operand, whose double is its exact value (<see cref="DomainReal"/>).</summary>
     /// <returns>The binary64 the body computes on; when the argument is outside the domain, the condition is
-    /// raised (fatal under checking) and NaN is returned, so the body's result is NaN and <see cref="RealResult"/>
-    /// / <see cref="FromDouble"/> hand back the §2023:15.3 documented default exactly as for every other rejected
-    /// argument.</returns>
+    /// raised (fatal under checking) and NaN is returned, so the body's result is NaN and <see cref="RealResult"/>,
+    /// which the renderer wraps around every domain row's result and no other (kb/Work PB6042), hands back the §2023:15.3
+    /// documented default exactly as for every other rejected argument.</returns>
     public static double DomainScaled(Int128 unscaled, int scale, ArgumentDomain domain, string function, string rule) =>
         Admits(domain, CompareScaled(unscaled, scale, -1), (int)Int128.Sign(unscaled),
                CompareScaled(unscaled, scale, 1))

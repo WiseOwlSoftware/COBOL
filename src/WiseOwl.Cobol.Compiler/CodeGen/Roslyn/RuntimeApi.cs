@@ -3217,9 +3217,10 @@ internal static class RuntimeApi
     /// <summary>The checked narrowing of an object reference delivered back across a UNIVERSAL invocation into a
     /// receiving item of CLR type <paramref name="clrType"/> (no trailing <c>?</c>) — see
     /// <see cref="CobolObject.NarrowUniversal{T}"/>.</summary>
-    public static string ObjNarrowUniversal(string clrType, string box, string what) =>
+    public static string ObjNarrowUniversal(string clrType, string box, string what, string rule) =>
         $"{nameof(CobolObject)}.{nameof(CobolObject.NarrowUniversal)}<{clrType}>({box}, "
-        + $"{Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(what, quote: true)})";
+        + $"{Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(what, quote: true)}, "
+        + $"{Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(rule, quote: true)})";
 
     /// <summary>The bound method's half of an ACTIVE-CLASS returning item's conformance for a universal invocation
     /// (ISO §2023:14.8.3.3 rule 2 b) 4. through §2023:14.9.23.4 GR7c; kb/Work PB2985) — see
