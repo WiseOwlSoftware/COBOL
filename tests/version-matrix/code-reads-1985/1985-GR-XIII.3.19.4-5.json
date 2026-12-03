@@ -2,64 +2,93 @@
  "rule-id": "1985-GR-XIII.3.19.4-5",
  "rule-digest": "f822bf0f7536",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-037",
+  "pin": "ecf701732669b8c64e36b37a65483acd04135b77",
+  "slice": "1985-p6745-a",
   "sources": {
-   "reader": "b62b5a29f334b4cc7737cb6d24ba106b59ab3c44c67679e762a0c676560b5a88",
-   "refuter": "272dd08d3af3f39cc0aad5dc2dba225ff9d01969a506827e1881cb8e459e276d"
+   "reader": "18e5df271a05813c8361c5b732ab7d1a66ce25a55ce1847b326537631af046c5",
+   "refuter": "ab3b35c3549c32659d1c3c75fe58c9834675374e4d458f23d737a5c714280b2e"
   },
   "imported": {
-   "reader": "eef45d1c2da50ee71c18e4ef91595c0d434ea1ef361e60c1b790825ee7b1d9f9",
-   "refuter": "273de72d5808a089404a32d5c7bcce44fc784c93d786b639f0b8bb8780b34883"
+   "reader": "b4a202893bf7ae606f8758110c6cc16a7b2d0a34ab29862e372be1719bae9a79",
+   "refuter": "1ce7867b237a5eb2aa63c5dd488fc6dc88fd7b22c44d773a5e9acf9158b31e9b"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.19.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the data-name of an elementary report entry that has a SUM clause names the sum counter (a numeric signed item sized per GR1), never the printable item, so every reference to it (qualified by group and/or report-name or not) reads and writes the counter; a data-name of an entry that defines no sum counter may not be referenced (§1985:XIII.3.9.3 SR10d).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ReportSumCounterPlace; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#SumCounterOperand85",
+  "requirement": "At --std 85 the data-name written on an elementary report entry that carries a SUM clause must denote the entry's sum counter (the signed numeric item GR1 sizes from the printable item: digit positions and scale of a numeric or numeric-edited item, an integer of the item's size for an alphanumeric one) in every reference, in the Procedure Division (read, compared, altered under GR6, reference-modified) and in the Report Section (SOURCE, SUM addend), and never the printable item the entry also defines.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ReportSumCounterPlace; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#SumCounterOperand85; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#SumCounterOperand85",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused",
-    "switches": "at DialectLevel < 2002 a reference to a non-counter report entry is refused citing §1985:XIII.3.9.3 SR10d instead of §2023:13.8.6.2.3; same verdict, edition-specific citation",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor",
+    "switches": "Edition.Edition.CiteRule: the message for a counter none of whose entries is subordinate to the qualifiers cites §1985:XIII.3.19.4 GR5 and §1985:XIII.3.19.3 SR5 at 85",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#SumCounterOperand85",
+    "switches": "dialectLevel < 2002: at 85 a data division clause operand that no data item answers may name a sum counter (§1985:XIII.3.9.3 SR10d)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#SumCounterOperand85",
-    "switches": "at COBOL-85 a sum counter may be the operand of a clause of another data division section (no 2002 section rule); null from 2002 on",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused",
+    "switches": "Edition.Edition.Cite: the 1985 entry rule by format for a report entry that defines no counter",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "procedure-division path: grep DialectLevel/CobolVersion/ConstructRegistry in CounterResolver.cs and ReportScope.cs: none",
-  "behaviour-differs-by-edition": "yes: at 85 a sum counter may be named by a data division clause of another section (SumCounterOperand85) and the refusal of a non-counter entry cites the 1985 rule; the procedure-division resolution to the counter is the same code at every edition",
-  "witnesses-cover": "part: pb882 references a PIC 9999 counter unqualified; the numeric-edited and alphanumeric subjects, group/report qualification and the refusal of a non-counter data-name are not exercised (probed here)",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the counter-not-printable identity is one resolution (CounterResolver before ordinary lookup) at 85 and 2023, and sc_gr5b.cob prints the same lines at --std 2023; at 85 the counter is additionally reachable as a data division clause operand, and repeating (OCCURS) sum entries are refused.",
+  "witnesses-cover": "part: pb882_report_sum_counter_identity and pb1292_source_forms_85 cover the identity and SOURCE; not exercised there are an edited or alphanumeric printable item behind the counter, a negative counter behind an unsigned printable item, reference modification, size error and a refused MOVE that shows the operand is numeric",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/sum_name.cob",
-    "printed": "AFTER-ADD CF-E=+010.00 / CF-E IS NUMERIC VALUE > 9 / AFTER-GEN CF-E=+011.50 / CF-X=+01235 / CF-N=-00003 / [ 99.99-  1235  003-]",
-    "expected": "CF-E (PIC ZZ9.99- SUM) names a numeric S999V99 counter: ADD 10 TO CF-E legal (an ADD operand must be numeric, so the name is not the edited printable item), reads +010.00, +011.50 after GENERATE; CF-X (PIC X(4)) names an integer 4-digit counter; CF-N IN R-S qualified by report-name resolves"
+    "class": "a,d,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/sc_gr5b.cob",
+    "printed": "S-ED 011.00 / S-UN 0010 / S-AN 0010 / S-UN-REFMOD [1{] / S-ED IS NUMERIC / S-ED NONNEG / SIZE ERROR S-UN / S-UN-AFTER-SE 0010; report CFK 100.25 010 0010 0100.25 0010 ... CFF 100.25",
+    "expected": "S-ED (printable ZZ9.99-) is an S999V99 counter: 1.50-3.25+12.75 = 11.00; S-UN (PIC 999) and S-AN (PIC X(4)) are integer counters: 10; ADD 990 overflows S999, size error, unchanged; MOVE 100.25 TO S-ED alters the counter (GR6) and the printable item shows it (GR4); SOURCE S-ED and the SUM S-ED addend read the counter"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/sum_qual.cob",
-    "printed": "same output as sum_name (SUBTRACT 7 FROM CF-N IN CFG IN R-S accepted)",
-    "expected": "qualification by the control footing group name then report-name (§1985:XIII.3.19.3 SR5) names the counter"
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/sc_gr5neg.cob",
+    "printed": "S-UN-NEG -0005 / S-UN NEG; printable shows 005",
+    "expected": "the counter carries an operational sign (GR1) though the printable PIC 999 is unsigned"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/sum_srcref.cob",
-    "printed": "error COBOL5092: 'D-SRC' names the report group description entry 'D-SRC' of report 'R-S', which a reference here may not name. ISO §1985:XIII.3.9.3 SR10d",
-    "expected": "refusal: a data-name of an entry with SOURCE and no SUM names no counter and may not be referenced"
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/sc_gr5_movex.cob",
+    "printed": "COBOL0819 MOVE TO W-X: MOVE is invalid — a noninteger numeric sending operand does not move to an alphabetic, alphanumeric or alphanumeric-edited receiver (§1985:VI.6.19.4 GR3c)",
+    "expected": "refused: S-ED names the noninteger numeric counter, not the numeric-edited printable item (which could move to PIC X(10))"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/sc_c_occurs.cob",
+    "printed": "COBOL0900 OCCURS (report group description — a repeating entry) requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "a 2002 repeating sum entry refused at 85"
+   },
+   {
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/dn_r_ambig.cob",
+    "printed": "COBOL2145 'SC' does not uniquely identify a sum counter — 2 entries establish a sum counter named 'SC'",
+    "expected": "two entries' data-names name two counters; an unqualified reference is refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.19.4 GR5",
     "check": "OK  §1985:XIII.3.19.4 GR5  (3.19.4 General Rules)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:XIII.3.19.4 GR1",
+    "check": "OK  §1985:XIII.3.19.4 GR1  (3.19.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:XIII.3.19.4 GR6",
+    "check": "OK  §1985:XIII.3.19.4 GR6  (3.19.4 General Rules)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:XIII.3.19.4 GR4",
+    "check": "OK  §1985:XIII.3.19.4 GR4  (3.19.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "The name resolves to the counter register (ReportSumCounterPlace) before ordinary lookup, so arithmetic and comparison treat it as the GR1 numeric counter even when the printable item is numeric edited or alphanumeric. Side observation (GR2/GR10, not this rule): two SUM WS-A clauses on one S999 counter with WS-A=1.5 added each addend separately with truncation (-7 -> -3), not as one ADD of the sum (-4).",
+  "notes": "CounterResolver resolves a sum counter's data-name to a ReportSumCounterPlace over the engine's counter, whose register item carries the GR1 profile, before ordinary lookup, so no reference reaches the printable item; the refused MOVE to PIC X(10) and the signed, scaled values printed confirm the operand is the counter. The reference-modified view shows the counter's DISPLAY image with a trailing overpunched sign, the implementor's representation of a signed counter.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,16 +96,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "location-remarks": {
-   "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs": "line 409, Counters.SumCounterFor before ordinary lookup"
-  }
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.19.4-5",
   "refutation": "UPHELD",
   "classes": "b,c,d,f",
-  "evidence": "gr6_decl-001 (--std 85): after a control break on WS-K, DISPLAY of CF-K gave +00010 (the new running counter) while the footing just printed +112, and after TERMINATE CF-K = +00000 (reset, step f), so the name reads the counter, never the printable item; SOURCE CF-K in a detail group (Report Section SOURCE of a sum counter) printed the running counter +005/+012/+010; SUM CF-K in the FINAL footing rolled the counter forward (+0022). gr5_qual-001: two reports each with a counter CF-A plus a WORKING-STORAGE CF-A: CF-A IN R-S = 3, CF-A IN CFF-T = 6, CF-A IN WS-G = 42; gr5_ambig-001: unqualified CF-A refused COBOL2145 (ambiguous). gr6_verbs-001: CF-X with PIC X(20) printable is an 18-digit integer counter (MOVE 999999999999999999 held; ADD 1 raised SIZE ERROR). cite.py: 'OK  §1985:XIII.3.19.4 GR5  (3.19.4 General Rules)  the text is in GR5'; 'OK  §1985:XIII.3.19.3 SR5  (3.19.3 Syntax Rules)  the text is in SR5'. Side note: COBOL2145 at 85 cites §2023 clauses (misleading citation, not a wrong verdict).",
+  "evidence": "Read CounterResolver (the sum counter resolves before ordinary lookup, messages via Edition.CiteRule §1985:XIII.3.19.4 GR5 / SR5). Probes at --std 85: r7_counter_forms.cob — a SUM entry with no COLUMN (counter only, no printable item) is referenced as a subscript TE (SC) and as SOURCE of another entry: 'SC +03 TE(SC) ABC', report column shows 03; the name of an entry with printable PIC X(20) is an 18-digit integer counter ('SX +999999999999999999', ADD 1 -> 'SX SIZE ERROR'), and one with printable PIC XBX a 2-digit counter ('SE +99', ADD 1 -> size error), so the name is the GR1c counter, not the 20- or 3-character printable item; r8_scaled.cob — printable PIC 9PP: SP holds 500 after 250+360 (S9PP truncation, IF SP = 600 false), DISPLAY '+500'; printable $$9.99CR: MOVE -7.25 TO SDD then MOVE SDD TO an S99V999 item gives -07.250 (a signed numeric counter, not the edited item, which could not be de-edited at 1985); printable PIC S99 SIGN LEADING SEPARATE works as S99; r1_global.cob (class c, 1985 GLOBAL RD) — a nested program reads and alters SC OF CF-K and the container sees +111; r9_two_reports.cob — same counter name in two reports resolved by qualification. cite.py: 'OK  §1985:XIII.3.19.4 GR5  (3.19.4 General Rules)  the text is in GR5'; 'OK  §1985:XIII.3.19.4 GR1  (3.19.4 General Rules)  the text is in GR1'; 'OK  §1985:XIII.3.9.3 SR10d  (3.9.3 Syntax Rules)  the text is in SR10d'. No reference reached the printable item.",
   "edition-sites-missed": [],
   "corrected": ""
  }

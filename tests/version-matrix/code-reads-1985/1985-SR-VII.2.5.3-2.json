@@ -2,173 +2,161 @@
  "rule-id": "1985-SR-VII.2.5.3-2",
  "rule-digest": "dd80d3ade414",
  "read": {
-  "pin": "3fd4a31c0d578fb436193f57d03b4df4b8ff0553",
-  "slice": "1985-228",
+  "pin": "ecf701732669b8c64e36b37a65483acd04135b77",
+  "slice": "1985-p6745-a",
   "sources": {
-   "reader": "1c0c5ae5a3b12639b78648b2fbf0646f57542f822ed1e3cd386b0ead35bbfe42",
-   "refuter": "2b214cd0b6ad6c66137a5ccb571ef3c1821ba5b3c099d9b430284fe38f77c1d4"
+   "reader": "18e5df271a05813c8361c5b732ab7d1a66ce25a55ce1847b326537631af046c5",
+   "refuter": "ab3b35c3549c32659d1c3c75fe58c9834675374e4d458f23d737a5c714280b2e"
   },
   "imported": {
-   "reader": "25378f9a5e07c9c0ccdf8ddcad0b65c0053c21538c366ee52d436f36d7aab4ca",
-   "refuter": "548ab9cf3aa756f59f92abce9253995ad6e650848e2c0ab13cf665c05d25370a"
+   "reader": "e8b81f2dbc7fcdea8d5828168ebfb5f7fcc61c8ac596f34485d203a818f996d4",
+   "refuter": "760efbb72d92a591955a50ced27b960b504416ee9a992142ee6fd2531842ef84"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.2.5.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the FILE STATUS operand must resolve to a data item of category alphanumeric exactly two character positions long, and must be refused if defined in the File Section (FD or SD record), the Report Section or the Communication Section; Working-Storage and Linkage items (and a level-66 rename of such an item) are legal.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenFileStatusItem; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileStatusShapeFault; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumeric; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Section; src/WiseOwl.Cobol.Compiler/Binding/ClauseOperandRules1985.cs#FileStatusItem; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportItemOperandRefused",
+  "requirement": "At --std 85 the FILE STATUS data-name-1 must resolve to a two-character item of category alphanumeric (a two-character group, whose class 1985 makes alphanumeric, included; a level-66 rename taking a PIC XX item's attributes included) defined in Working-Storage or Linkage, and the compiler must refuse one that is numeric, alphabetic, numeric edited, alphanumeric edited, not exactly two characters (an ODO-varied group included), or defined in the File, Report or Communication Section.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenFileStatusItem; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileStatusShapeFault; src/WiseOwl.Cobol.Compiler/Binding/ClauseOperandRules1985.cs#FileStatusItem; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumeric; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Section; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportItemOperandRefused",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenFileStatusItem",
-    "switches": "Edition.SubscriptedClauseOperands (true only at 2002) gates the OCCURS arm; Edition.DialectLevel < 2002 picks the 1985 wording and citation for the OCCURS and shape messages",
+    "switches": "Edition.SubscriptedClauseOperands (false at 85): an operand subject to OCCURS is refused citing §1985:IV.4.3.8.2.3 SR4; Edition.Edition.Cite picks the 1985 wording of the SR2 message",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenClauseOperandOccurrence",
-    "switches": "Edition.SubscriptedClauseOperands: only 2002 screens written subscripts; 85 reaches the item unchanged as 2023 does",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumeric",
+    "switches": "EditionInfo.AlphabeticIsAlphanumeric (true only at 2002): at 85 a PIC A item is not alphanumeric, the same arm 2023 takes",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportItemOperandRefused",
-    "switches": "below 2002 a sum counter is the operand (SumCounterOperand85, §1985:XIII.3.9.3 SR10d) and the clause's own rules then judge it; other report entries refused as at 2023",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileStatusShapeFault",
+    "switches": "only the message text through Edition.Edition.Cite; the category, size and section tests are one code for every edition",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel|SubscriptedClauseOperands|ConstructRegistry over FileControlBinder.Resolve.cs, DataBinder.ResolveClauseOperand, ItemCategory.cs; the shape predicate FileStatusShapeFault has no edition switch (its LocalStorage admission is unreachable at 85: LOCAL-STORAGE is refused COBOL0900).",
-  "behaviour-differs-by-edition": "yes: only the diagnostic wording/citation differs (1985 vs 2023 SR2 text), the OCCURS arm cites §1985:IV.4.3.8.2.3 SR4 below 2002, and at 85 a sum counter resolves as the operand (then refused for category numeric); the accept/refuse set for this rule is the same as at 2023.",
-  "witnesses-cover": "part: witnesses cover numeric (g85_y94), File Section record (pb5627), edited and OCCURS (pb5627 siblings), level 66 (pb5801); not exercised: wrong length (PIC X, X(3)), alphabetic, Communication Section, Report Section, SD record, Linkage legal side, group of two positions.",
+  "edition-search": "grep of Edition / EditionInfo / Cite in FileControlBinder.Resolve.cs and ItemCategory.Admits; LOCAL-STORAGE is gated off at 85 by the construct registry (COBOL0900).",
+  "behaviour-differs-by-edition": "yes: at 2002 a subscripted FILE STATUS operand and a PIC A item are admitted, and at 2002/2023 LOCAL-STORAGE is an admitted section; at 85 all three are refused, as the 1985 text requires (no subscript in the format, alphabetic its own category, no LOCAL-STORAGE).",
+  "witnesses-cover": "part: the witnesses cover numeric, File Section, level 66 and a group; not exercised there are alphabetic, edited, one- and three-character items, an ODO group, Report and Communication Section items, Linkage, qualification and the status after a failed OPEN",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs01.cob",
-    "printed": "COBOL2455 'FSA' is a category-alphabetic item, not of the category alphanumeric (ANSI §1985:VII.2.5.3 SR2)",
-    "expected": "refused: category must be alphanumeric"
+    "class": "b,d,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsok2.cob",
+    "printed": "OPEN-MISSING 35 G1 AA / READ-AFTER-FAILED-OPEN 47 / OPEN-OUT 00 / AT-END 10 / OPEN-66 00 / CLOSE-TWICE 42 / SUB QQ / AFTER-SUB 35",
+    "expected": "qualified FS OF G2, a two-PIC-9 group, a level-66 rename and a Linkage PIC XX all accepted; GR1 updates only the named item (G1's FS stays AA): 35, 47, 00, 10, 00, 42, 35"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs02.cob",
-    "printed": "COBOL2455 'FS1' is 1 character position long, not a two-character data item",
-    "expected": "refused: two-character"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs03.cob",
-    "printed": "COBOL2455 'FS3' is 3 character positions long",
-    "expected": "refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsok.cob",
+    "printed": "COBOL1639 FILE STATUS 'L-FS': the clause's data-name references no data item",
+    "expected": "an undefined data-name refused"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs04.cob",
-    "printed": "compiles; OPEN INPUT of missing file prints FS=35",
-    "expected": "a two-position group; class alphanumeric per §1985:IV.4.3.3 (accepted; see notes)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs05.cob",
-    "printed": "COBOL5092 FILE STATUS 'RFS' names the report group description entry ... (§1985:XIII.3.9.3 SR10d)",
-    "expected": "refused: Report Section"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs05b.cob",
-    "printed": "COBOL2455 'RFS' (a sum counter) is a category-numeric item ...",
-    "expected": "refused: Report Section item"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs06.cob",
-    "printed": "COBOL2455 'CFS' is defined in the communication section",
-    "expected": "refused: Communication Section"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs17.cob",
-    "printed": "COBOL2455 'F2S' is defined in the file section",
-    "expected": "refused: File Section (another FD's record)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs18.cob",
-    "printed": "COBOL2455 'SDS' is defined in the file section",
-    "expected": "refused: SD record is File Section"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs07.cob",
-    "printed": "compiles and runs, exit 0 (Linkage item, OPEN INPUT of missing file)",
-    "expected": "legal: Linkage Section"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs14.cob",
-    "printed": "FS=35 (77-level PIC XX after a failed OPEN INPUT)",
-    "expected": "legal; status 35 per I-O status"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_num.cob",
+    "printed": "COBOL2455 ... is a category-numeric item, not of the category alphanumeric ... (ANSI §1985:VII.2.5.3 SR2)",
+    "expected": "refused: PIC 99"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs13.cob",
-    "printed": "COBOL2455 'FSC' (PIC 99 COMP) is a category-numeric item",
-    "expected": "refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_alpha.cob",
+    "printed": "COBOL2455 ... is a category-alphabetic item ... (ANSI §1985:VII.2.5.3 SR2)",
+    "expected": "refused: PIC AA is category alphabetic at 1985"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs21.cob",
-    "printed": "compiles, FS=35 (PIC 9X is category alphanumeric)",
-    "expected": "legal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_anedit.cob",
+    "printed": "COBOL2455 ... is a category-alphanumeric-edited item ...",
+    "expected": "refused: PIC XB"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs12.cob",
-    "printed": "compiles, FS=35 (PIC XX JUSTIFIED RIGHT)",
-    "expected": "legal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_numedit.cob",
+    "printed": "COBOL2455 ... is a category-numeric-edited item ...",
+    "expected": "refused: PIC Z9"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_comp.cob",
+    "printed": "COBOL2455 ... is a category-numeric item ...",
+    "expected": "refused: PIC 99 COMP"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs08.cob",
-    "printed": "COBOL1639 'FS88' is declared as a condition-name, not as a data item",
-    "expected": "refused: not a data item"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_x1.cob",
+    "printed": "COBOL2455 ... is 1 character position long, not a two-character data item",
+    "expected": "refused: PIC X"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_x3.cob",
+    "printed": "COBOL2455 ... is 3 character positions long, not a two-character data item",
+    "expected": "refused: PIC XXX (fsr_grp3.cob, a three-character group, the same)"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs10.cob",
-    "printed": "COBOL2455 'FSV' is a group whose size an OCCURS DEPENDING ON clause varies (plus an unrelated OCCURS 1 TO 1 refusal)",
-    "expected": "refused: not a fixed two-character item"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_odo.cob",
+    "printed": "COBOL2455 ... is a group whose size an OCCURS DEPENDING ON clause varies, not a two-character data item",
+    "expected": "refused"
+   },
+   {
+    "class": "a,b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_occurs.cob",
+    "printed": "COBOL2455 ... is subject to an OCCURS clause ... (ANSI §1985:IV.4.3.8.2.3 SR4)",
+    "expected": "refused: a table element named unsubscripted"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs15.cob",
-    "printed": "COBOL2024 FILE STATUS 'FST (1)' is written with a subscript",
-    "expected": "refused at 85: data-name-1 may only be qualified (2002's subscript form)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_subscr.cob",
+    "printed": "COBOL2024 FILE STATUS 'FS (1)' is written with a subscript ... (§1985:III.2 p69)",
+    "expected": "refused at 85: the format prints data-name-1 (2002 admits the subscript)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs16.cob",
-    "printed": "COBOL0900 the LOCAL-STORAGE SECTION requires COBOL-2002",
-    "expected": "refused: 85 has no Local-Storage"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_local.cob",
+    "printed": "COBOL0900 the LOCAL-STORAGE SECTION requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "refused at 85"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/fs20.cob",
-    "printed": "compiles, FS=35 (FSQ OF GQ, qualified)",
-    "expected": "legal (SR1 qualification)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_filesec.cob",
+    "printed": "COBOL2455 ... is defined in the file section ... (fsr_otherfd.cob, another file's record, the same)",
+    "expected": "refused: File Section"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_comm.cob",
+    "printed": "COBOL2455 ... is defined in the communication section ...",
+    "expected": "refused: a Communication Section PIC XX"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_rep_item.cob",
+    "printed": "COBOL5092 FILE STATUS 'RS-FS' names the report group description entry 'RS-FS' of report 'RPT', which a reference here may not name. §1985:XIII.3.9.3 SR10d",
+    "expected": "refused: a Report Section PIC XX"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6745/out/work-1985-p6745-a/src/fsr_rep_sum.cob",
+    "printed": "COBOL2455 ... FILE STATUS 'RS-SUM' is a category-numeric item ...",
+    "expected": "refused: a sum counter in the Report Section"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.2.5.3 SR2",
-    "check": "python scripts/spec/cite.py --check \"§1985:VII.2.5.3 SR2\" \"must not be defined in the File Section, Report Section, or the Communication Section\" -> OK §1985:VII.2.5.3 SR2"
+    "check": "OK  §1985:VII.2.5.3 SR2  (2.5.3 Syntax Rules)  the text is in SR2"
    },
    {
     "cite": "§1985:IV.4.3.3",
-    "check": "python scripts/spec/cite.py --check \"§1985:IV.4.3.3\" \"The class of a group item is treated at object time as alphanumeric\" -> OK §1985:IV.4.3.3"
+    "check": "OK  §1985:IV.4.3.3  (4.3.3 Concept of Classes of Data)  the text is in the clause; it lies in p1"
    },
    {
     "cite": "§1985:VII.2.5.4 GR1",
-    "check": "python scripts/spec/cite.py --check \"§1985:VII.2.5.4 GR1\" \"is always updated to contain the value of the I-O status\" -> OK §1985:VII.2.5.4 GR1"
+    "check": "OK  §1985:VII.2.5.4 GR1  (2.5.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "Every conjunct (category, size, three barred sections) is screened post-build by ScreenFileStatusItem/FileStatusShapeFault with 1985 wording. A two-position group (even of PIC 9 subordinates, fs11) is accepted as alphanumeric: §1985:IV.4.3.3 makes a group's class alphanumeric while its table lists every category for a group, so the 1985 text is not explicit; the reading matches GnuCOBOL and the 2023 rule. The Report Section half is enforced by the report-reference refusal or, for a 1985 sum counter, by the category refusal.",
+  "notes": "Every conjunct of SR2 was refused with a §1985 citation and every legal form compiled and ran with correct I-O status values. A two-character group is admitted under the recorded determination D-85-GROUP-CATEGORY (§1985:IV.4.3.3 gives a group the class alphanumeric and no category of its own). A Report Section item is refused either because only a sum counter may be named there (§1985:XIII.3.9.3 SR10d) or, for a sum counter, because it is numeric; the outcome the rule requires holds either way.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -182,13 +170,15 @@
   "rule-id": "1985-SR-VII.2.5.3-2",
   "refutation": "DOUBTFUL",
   "classes": "b,c,d",
-  "evidence": "Probes at --std 85 (run_probe.py, runs under refute-1985-228/runs): fs66fd (66 RFS RENAMES an FD record field) COBOL2455 'defined in the file section'; fsxb (PIC XB) COBOL2455 category-alphanumeric-edited; fsjust (PIC AA) COBOL2455 category-alphabetic; fsnn (PIC NN) COBOL2455 category-national plus COBOL0900 national requires 2002; fs66thru (66 R66 RENAMES A1 THRU A2, both PIC X) compiles and runs; fsnum9 (01 FSG with two PIC 9 subordinates) compiles and runs. Every elementary conjunct and every barred section is screened. The verdict on groups rests on a reading: cite.py --check \"§1985:IV.4.3.3\" \"The class of a group item is treated at object time as alphanumeric\" -> OK, but the same clause's table gives a Nonelementary (Group) item CLASS Alphanumeric with CATEGORY listed as Alphabetic, Numeric, Numeric edited, Alphanumeric edited or Alphanumeric, and the text never says which category a group takes. cite.py --check \"§1985:VII.2.5.3 SR2\" \"two-character data item of the category alphanumeric\" -> OK. Under the reading that a group whose subordinates are all numeric is of category numeric, fsnum9 must be refused and the compiler under-rejects; under the reader's reading (a group is alphanumeric) it conforms.",
-  "edition-sites-missed": [],
-  "corrected": ""
+  "evidence": "Read FileControlBinder.Resolve.cs#ScreenFileStatusItem and #FileStatusShapeFault: the 'two-character' conjunct is tested as item.ByteWidth != 2, the item's INTERNAL storage width. The 1985 text defines size otherwise: 'The size of an elementary data item or a group item is the number of characters in standard data format of the item. Synchronization and usage may cause a difference between this size and that required for internal representation.' (cite.py: 'OK  §1985:IV.4.3.4  (4.3.4 Selection of Character Representation and Radix)  the text is in the clause; it lies in p4'). The reader's requirement and probes never put a COMPUTATIONAL item under a group. Probes at --std 85 (src under E:/COBOL-coord/scratch/reread-1985-pb6745/out/refute-1985-p6745-a/src): f8c_grp_comp.cob, FILE STATUS naming 01 FSC with one 02 PIC 99 COMP (size 2 standard data format characters) -> COBOL2455 'is 1 character position long, not a two-character data item'; f8_grp_comp.cob, a group of one PIC 9(4) COMP (size 4 SDF characters) -> admitted, prints 'STATUS [35]'; f8b (two PIC 9 COMP, SDF size 2) admitted; f8d (PIC 9(5) COMP) refused as 4 positions; f8e (9(4) COMP + X, SDF size 5) refused as 3 positions. The group's admission itself rests on the recorded reading docs/conformance/3/D-85-GROUP-CATEGORY.md (§1985:IV.4.3.3 gives a group class alphanumeric; its table lists five categories for a group, none as the group's own: cite.py 'OK  §1985:IV.4.3.3  (4.3.3 Concept of Classes of Data)  the text is in the clause; it lies in p1'). Other probes held: f1_global.cob (GLOBAL Working-Storage PIC XX named by a nested program's SELECT) 'INNER [35]' / 'OUTER SEES [35]'; f2_external.cob (EXTERNAL PIC XX) '35'; f7_just (PIC XX JUST RIGHT), f10_redef (PIC XX REDEFINES PIC 99), f11_x2, f12_grp_mixed (group PIC 9 + PIC A), f4b_grp_signsep (group of PIC S9 SIGN LEADING SEPARATE), f6_66thru and f6b_66thru_num (66 RENAMES A1 THRU A2, a group by §1985 RENAMES) all admitted with status 35; refused: f3_88 (condition-name, COBOL1639), f4a_signsep (elementary S9 SIGN SEPARATE, numeric), f5_index (USAGE INDEX, category-index), f14_global_fd (a GLOBAL FD record field named from a nested program: 'defined in the file section'). cite.py: 'OK  §1985:VII.2.5.3 SR2  (2.5.3 Syntax Rules)  the text is in SR2'. THE READING THE VERDICT RESTS ON: 'two-character data item' is measured in internal character positions. Read with §1985:IV.4.3.4's definition of size, a group of PIC 99 COMP is a two-character item (refused here: rejects legal source) and a group of PIC 9(4) COMP is a four-character item (admitted here: under-rejects). Read with 'character position' (§1985:III.2 p24: 'the amount of physical storage required to store a single standard data format character whose usage is DISPLAY'; cite.py 'OK  §1985:III.2  (2. DEFINITIONS)  the text is in the clause; it lies in p24'), the compiler is right, and that reading is the one that lets the I-O system's two status characters fit the item. The text does not settle which measure SR2 means, and no docs/conformance entry records the choice.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileStatusShapeFault: no edition consult; size measured by DataItem.ByteWidth (internal width) at every edition, where 1985 defines size in standard data format characters (§1985:IV.4.3.4)"
+  ],
+  "corrected": "Not overturned: CONFORMS holds under the storage reading of 'two-character'; under §1985:IV.4.3.4's size definition the group-of-COMP forms (f8c refused, f8 admitted) go the other way. The choice needs a docs/conformance entry (or a code change) before CONFORMS stands without a reading."
  },
  "adjudication": {
   "verdict": "CONFORMS",
-  "reason": "A FILE STATUS item that is a group of two PIC 9 items is accepted: the 1985 text gives a group the class alphanumeric and no other category, and where it is silent GnuCOBOL classes a group as category alphanumeric and accepts it.",
-  "ref": "kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-14.md"
+  "reason": "The refuter's DOUBTFUL turns on which size measure SR2's 'two-character' uses. §1985:III.2's character position (storage) is the recorded reading, decided by GnuCOBOL -std=cobol85 (refuses a group of PIC 99 COMP, admits PIC 9(4) COMP, run 2026-12-03), and the compiler does the same; every other form the refuter probed held.",
+  "ref": "docs/conformance/3/D-85-FILE-STATUS-SIZE.md"
  }
 }
