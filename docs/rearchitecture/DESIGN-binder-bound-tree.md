@@ -979,8 +979,9 @@ cursor builds from a group window is the group's offset displaced again, `Positi
 A component ordinal in a class laid over storage through its data-address pointer (a BASED item, an AREA formal, kb/Work
 PB2094) has the origin `c + PositionPointerDynBase` (`WindowScope.OrdinalOf` over `PlaceBuilder.CellOrdinalBase`), carried
 by the window walk's scope and by a whole-table cursor until a dynamic-capacity table's element cell opens its own scope.
-(The first design wrote the origin as a fixed `Displacement` plus a `long Constant`; the cursors' and CORRESPONDING's
-origins — `k + (o) − e`, `L − e + c` — are not of that shape, and a general origin renders every one of them exactly.)
+(The first design wrote the origin as a fixed `Displacement` plus a `long Constant`; the cursor's origins — `k + (o) − e`,
+`L + (c − e)` over a CORRESPONDING anchor local `L` — are not of that shape, and a general origin renders every one of them
+exactly.)
 
 | carrier | field(s) | type |
 |---|---|---|
@@ -1051,8 +1052,9 @@ The place model's producers build the offsets as nodes. ONE per-OCCURS-level ste
 a fixed level's byte, bit and ordinal terms side by side, `WindowScope.FixedLevelTerm` the byte one; a dynamic-capacity
 level opening its element cell's scope), is folded over a reference's levels by `PlaceBuilder.WindowScopeOf` and applied
 once per occurrence by the `ViewCursor` that INITIALIZE, VALIDATE, the group MOVE and the strongly-typed group comparison
-walk (its `Base` and its `WindowScope`). The ADDRESS OF displacement takes `FixedLevelTerm`; the CORRESPONDING view access
-and the cell walk of `IntrinsicBinder`'s length composer build their own origins. Every view window is built by
+walk (its `Base` and its `WindowScope`), and CORRESPONDING too: its pair items are that cursor walked from the group's
+anchor, re-based on the statement-start hoisted local (`CorrespondingBinder.CorrOperand`, kb/Work PB6327). The ADDRESS OF
+displacement takes `FixedLevelTerm`; the cell walk of `IntrinsicBinder`'s length composer builds its own origins. Every view window is built by
 `RedefViewPlace.For` from a byte `Position`, a runtime displacement `Position?` and the bit terms (`WindowScope.ViewOf` for
 the walk and the cursor).
 
