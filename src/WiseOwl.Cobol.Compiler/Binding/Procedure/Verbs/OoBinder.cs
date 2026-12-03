@@ -824,13 +824,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (rp.Item.Pic is not { Category: PicCategory.ObjectReference })
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
                     $"{verb} RETURNING '{WrittenSource.Of(retRef)}': the receiving item shall be a USAGE OBJECT REFERENCE data "
-                    + "item (ISO §2023:14.9.23.4 GR8 / §2023:14.8.3.3)");
+                    + $"item ({InvokeReturningRule} / {ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary})");
             ret = rp;
+            // The edition's returning-items elementary clause (kb/Work PB6717), named before the SET question is asked.
+            string elementaryClause = EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary);
             if (OoConformance.ObjectRefAssignmentMismatch(host.OoClasses, PicInfo.ObjectReferenceItem(result), rp.Item.Pic,
                     OoConformance.SetRules(ctx.Edition.Edition))
                 is { } err)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
-                    $"{verb} RETURNING '{WrittenSource.Of(retRef)}': {err} (ISO §2023:14.8.3.3 rule 1)");
+                    $"{verb} RETURNING '{WrittenSource.Of(retRef)}': {err} ({elementaryClause} rule 1)");
         }
         return m.Standard switch
         {
@@ -990,7 +992,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 : $" — only trailing OPTIONAL formal parameters may be omitted, and '{formals.Skip(argCtxs.Count).First(f => !f.Optional).Item.CobolName}' is not OPTIONAL";
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
                 $"{site.Verb} \"{m.Name}\": {argCtxs.Count} USING argument(s) for {formals.Count} formal "
-                + $"parameter(s) of the method (ISO §2023:14.8.2.1; §2023:14.9.23.4 GR3 — correspondence is positional){why}");
+                + $"parameter(s) of the method ({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount)}; "
+                + $"{ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.3 GR3", "§2023:14.9.23.4 GR3", "§2014:14.9.22.3 GR3")} — "
+                + $"correspondence is positional){why}");
         }
         var args = new List<BoundInvokeArg>(formals.Count);
         for (int i = 0; i < argCtxs.Count; i++)
@@ -1047,15 +1051,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (retRef is not null && m.Binding!.Returning is null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"{site.Verb} \"{m.Name}\" RETURNING: the method declares no RETURNING item (ISO §2023:14.9.23.4 GR8 / "
-                + "§2023:14.8.3 — nothing to deliver)");
+                $"{site.Verb} \"{m.Name}\" RETURNING: the method declares no RETURNING item ({InvokeReturningRule} / "
+                + $"{ConformanceChapter.Of(ctx.Edition.Edition).Returning} — nothing to deliver)");
         }
         if (host.Params.ChecksConformance && retRef is null && m.Binding!.Returning is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
                 $"INVOKE \"{m.Name}\": the method declares a RETURNING item ('{m.Binding!.Returning.CobolName}') — "
                 + "the INVOKE must specify RETURNING to receive it (the binder's signature check, deep-dive "
-                + "D1; ISO §2023:14.9.23.4 GR8)");
+                + $"D1; {InvokeReturningRule})");
         }
         if (retRef is not null)
         {
@@ -1074,13 +1078,18 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (rerr is not null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                    $"INVOKE \"{m.Name}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} (ISO §2023:14.8.3.3 "
-                    + "returning-item conformance)");
+                    $"INVOKE \"{m.Name}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} "
+                    + $"({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary)} returning-item conformance)");
             }
             retPlace = rp;
         }
         return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName);
     }
+
+    /// <summary>The INVOKE general rule that places the method's result into identifier-4 (§2023:14.9.23.4 GR8), as the edition in
+    /// force numbers it (kb/Work PB6717); COBOL-85 has no INVOKE statement, so COBOL-2002's number stands there.</summary>
+    private string InvokeReturningRule =>
+        ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR8", "§2023:14.9.23.4 GR8", "§2014:14.9.22.3 GR8");
 
     /// <summary>ISO §2023:14.9.23.3 SR11 and SR12 over a RESOLVED RETURNING item (identifier-4) — through the typed and the
     /// universal receiver alike, which is why it is one helper (kb/Work PB1137): identifier-4 "shall reference a data
