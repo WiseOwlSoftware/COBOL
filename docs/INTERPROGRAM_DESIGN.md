@@ -471,7 +471,7 @@ not slot-carried and not ANY LENGTH, whose record is the argument itself; a grou
 adapter's character copy), and ONE receiving half fills it (`MoveEmitter.CharacterStore`, which the MOVE statement's
 `ConvertSource` also stores through, plus `GroupRecord` for GR4):
 - *The activating element knows the formal* (`BoundCallArg.Formal` — a NESTED or GR10 a) CALL, a function, the
-  typed INVOKE): it performs the MOVE itself, `MoveEmitter.RecordValue` over the argument operand, and the record
+  typed INVOKE): it performs the MOVE itself, `MovedRecordBuilder.RecordValue` over the argument operand, and the record
   crosses as a character cell with no numeric description (`CallEmitter.MovedArgText`). The INVOKE lane reaches the
   same `RecordValue` for a literal, a figurative constant and a group argument.
 - *It does not* (the run-time-located lanes above, which include a program defined LATER in the same compilation
@@ -484,7 +484,7 @@ adapter's character copy), and ONE receiving half fills it (`MoveEmitter.Charact
   `MoveSending.StorageImage`: an elementary formal reads the characters, but a plain-group formal's record is
   filled by GR4's move *"with no conversion"*, so `CobolArgAdapt.Text` hands such a formal the image — the one
   alphabet choice only the activated unit can make; kb/Work PB3587), the activated unit registers the RECEIVING half
-  as a compiled record builder (`BoundaryItem.Landing` = `MoveLanding`, rendered by `MoveEmitter.MovedRecord` from
+  as a compiled record builder (`BoundaryItem.Landing` = `MoveLanding`, rendered by `MovedRecordBuilder.MovedRecord` from
   the formal's own description), and `ActivationConformance.LandArguments` applies it for exactly the BY CONTENT arguments
   whose program the element has a program-specifier for — GR9's FIRST regime still crosses *"without conversion"*.
 
