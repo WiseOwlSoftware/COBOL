@@ -205,8 +205,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             Place? dp = dstAcc.ChildPlace(dChain);
             sm.LeaveOn(sChain); dm.LeaveOn(dChain);
             if (sp is null || dp is null)
-                return $"{verbName} CORRESPONDING pair '{s.CobolName}' (subscripted group operand over an "
-                    + "interior REDEFINES class — member storage unreachable in this slice)";
+                return $"{verbName} CORRESPONDING pair '{s.CobolName}' (the pair item's storage is not "
+                    + "reachable from the group operand's cursor)";
             // The per-edition composite of operands is per PAIR — §2023:14.9.2.3 SR1c / §2023:14.9.44.3 SR1c: "the two
             // corresponding operands for each separate pair".
             if (verb is not CorrVerb.Move)
@@ -490,10 +490,6 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                 // The DEBUG-ITEM entries are elementary and direct (general rule 10 has no subordinate group).
                 case DebugRegisterPlace:
                     return chain.Count == 1 ? _refs.DebugRegisterPlaceOf(leaf) : null;
-                // A chain member inside a non-alias REDEFINES class stores in the class BACKING, not as a struct member —
-                // reached absolutely (from the root) only when the group reference has no subscript.
-                case MemberPlace m when !chain.All(c => c.IsPlainMember):
-                    return m.Path.HasIndex ? null : _refs.Places.ResolveItem(leaf);
             }
             PlaceCursor? at = _anchor;
             foreach (var step in chain) at = at?.Child(step);
