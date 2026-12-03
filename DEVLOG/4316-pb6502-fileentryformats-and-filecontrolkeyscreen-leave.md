@@ -1,4 +1,4 @@
-## PB6502: FileEntryFormats and FileControlKeyScreen leave FileControlKeyRules.cs
+## Entry 4316 — 2026-12-03 05:32 PST — PB6502: FileEntryFormats and FileControlKeyScreen leave FileControlKeyRules.cs
 
 PB6474 split `FileControlKeyRules.cs` but left two jobs in it: the SELECT-entry format table (`EntryClauses`,
 `RequiredClauses`, `FileControlFormat1985`, the `...Marker` readers) and the screen driver (`Screen`, `ScreenRole`,
@@ -21,3 +21,4 @@ FMT-12.4.5.1 is now credited to `FileEntryFormats` and `FileControlKeyScreen`.
 **Self-review.** Architecture: one job per type (rule table, format table, driver), and no alias is left. Duplication: the
 format list is written once. Performance: the bodies are unchanged. Tests: Unit FileControlKeyRuleDriftTests and the
 RepoDrift clamp pass.
+
