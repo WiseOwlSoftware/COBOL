@@ -25,7 +25,7 @@ internal static class OverrideResolver
     /// overrides one, and a FINAL one (§2023:13.18.42.4 GR3) refuses it. Which entries carry the clause is a fact of the
     /// BOUND data, not of the entry's own text (a SAME AS entry is "as though the data description identified by
     /// data-name-1 had been coded in place", §2023:13.18.49.4 GR1), so the roster is complete only after data binding.
-    /// Until kb/Work PB1274 this ran inside <see cref="OoClassTable.Build"/>, before any clause accessor existed: the OVERRIDE of
+    /// Until kb/Work PB1274 this ran inside <see cref="OoClassTableBuilder.Build"/>, before any clause accessor existed: the OVERRIDE of
     /// one was refused (0838), a FINAL one could be redefined, and §2023:13.18.42.3 SR4 depended on SOURCE ORDER.
     /// <para>The rules, both rosters (instance + factory) alike — per-interface, never cross-roster (D11): an EXPLICIT
     /// OVERRIDE marks the override (0839 when the overridden method is FINAL — §2023:11.7.3 SR3 "The method in the

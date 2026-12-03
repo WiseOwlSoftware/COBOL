@@ -77,7 +77,7 @@ internal sealed class ObjectClassNames
         }
     }
 
-    // ---- declarations (OoClassTable.Build, the importer) ------------------------------------------------------------
+    // ---- declarations (OoClassTableBuilder.Build, the importer) ------------------------------------------------------------
 
     /// <summary>Whether a class of the group carries the name <paramref name="word"/> (a duplicate CLASS-ID or an interface
     /// spelled like one).</summary>

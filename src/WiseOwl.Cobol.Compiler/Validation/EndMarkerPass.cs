@@ -29,7 +29,7 @@ using Core = CobolParserCore;
 /// <para>WHY ONE WALK, PRE-BIND. The grammar pairs every marker with the innermost open definition, so a wrong
 /// name, a reversed nesting or a missing marker parses — §2023:10.7.4 GR1 ("An end marker indicates the end of the
 /// specified source unit") then means the program does not say what the parse assumed. Until PB988 the rule was
-/// written in five places (END CLASS and END METHOD twice in <c>OoClassTable.Build</c>, END INTERFACE there and
+/// written in five places (END CLASS and END METHOD twice in <c>OoClassTableBuilder.Build</c>, END INTERFACE there and
 /// again for parameterized skeletons in <c>OoExpansion</c>), the interface's method prototypes and every PROPERTY
 /// method were asked by none of them, and nothing read a PROGRAM or FUNCTION marker's name at all. A pure syntax
 /// rule over the tree needs nothing the binder produces, so it runs beside <see cref="LevelNumberPass"/>, before

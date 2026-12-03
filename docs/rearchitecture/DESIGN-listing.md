@@ -2050,7 +2050,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
   - *The store.* The occurrences are the group's `EntryStore`'s (`EntryStore.cs`), beside the entries they
     join by `SymbolId`: one list in the global append order, an index by written position, the place links. They exist only when
     the listing asks for the cross-reference (`EditionContext.RecordsReferences`, `ListingFacts.ReadsReferences`), turned on in
-    `OoClassTable.Build` before the group's first identification; `ReadsNames` and so `RecordsNames` follow it, since the
+    `OoClassTableBuilder.Build` before the group's first identification; `ReadsNames` and so `RecordsNames` follow it, since the
     cross-reference lists every entry. ONE OCCURRENCE PER WRITTEN POSITION: a second identification of one written word (a probe
     and its resolution both committing, a re-asked formal, a validation pass re-resolving a clause operand) answers the first's
     occurrence, so "a double record" cannot be made and "keyed by the written token" is the store's rule for every funnel, not the
