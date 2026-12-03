@@ -239,6 +239,7 @@ WiseOwl.Cobol.Runtime.ConformanceClauses
 WiseOwl.Cobol.Runtime.ConformanceClauses.ByContent.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ByReference.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ByReferenceClauses.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.Field.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.GroupItems.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ReturningElementary.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ReturningGroups.get -> string!
@@ -1457,7 +1458,6 @@ static WiseOwl.Cobol.Runtime.Communication.MessageControl.InitialArea(WiseOwl.Co
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.Purge(WiseOwl.Cobol.Runtime.Communication.CdActivation! cd, WiseOwl.Cobol.Runtime.Communication.CommunicationFormat format, string! area) -> string!
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.Receive(WiseOwl.Cobol.Runtime.Communication.CdActivation! cd, WiseOwl.Cobol.Runtime.Communication.CommunicationFormat format, string! area, bool segment, string! into, bool noDataPhrase) -> WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.Send(WiseOwl.Cobol.Runtime.Communication.CdActivation! cd, WiseOwl.Cobol.Runtime.Communication.CommunicationFormat format, string! area, string? text, WiseOwl.Cobol.Runtime.Communication.SendIndicator indicator) -> string!
-static WiseOwl.Cobol.Runtime.ConformanceClauses.For(int year) -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static WiseOwl.Cobol.Runtime.DebugItem.GroupWidthFor(int contentsWidth) -> int
 static WiseOwl.Cobol.Runtime.DecArithmetic.Sdidi(WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.DecArithmetic
 static WiseOwl.Cobol.Runtime.DecArithmetic.Standard(WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.DecArithmetic

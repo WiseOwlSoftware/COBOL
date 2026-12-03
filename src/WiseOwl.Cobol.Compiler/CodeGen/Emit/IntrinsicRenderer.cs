@@ -1665,7 +1665,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             IntrinsicCarrierBodies.WideShape.Halved => (Wide(body.Body, List(), s + 1, widest + 2), widest + 2),
             _ => throw new UnreachableException($"FUNCTION {ic.Sig.Name}: no value for the wide shape {body.Shape}"),
         };
-        return call.Work <= CobolWide.MaxDigits ? call.Value : null;
+        return call.Work <= RuntimeApi.WideMaxDigits ? call.Value : null;
 
         static NumX Wide(string body, string args, int scale, int digits) =>
             new(RuntimeApi.Intrinsic(body, args), scale, Digits: digits, Wide: true);

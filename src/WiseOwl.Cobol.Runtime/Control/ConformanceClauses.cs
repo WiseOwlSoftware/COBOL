@@ -15,10 +15,15 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 public sealed class ConformanceClauses
 {
-    private ConformanceClauses(string groupItems, string byReference, string byContent, string byReferenceClauses,
+    private ConformanceClauses(string field, string groupItems, string byReference, string byContent, string byReferenceClauses,
         string returningGroups, string returningElementary) =>
-        (GroupItems, ByReference, ByContent, ByReferenceClauses, ReturningGroups, ReturningElementary) =
-            (groupItems, byReference, byContent, byReferenceClauses, returningGroups, returningElementary);
+        (Field, GroupItems, ByReference, ByContent, ByReferenceClauses, ReturningGroups, ReturningElementary) =
+            (field, groupItems, byReference, byContent, byReferenceClauses, returningGroups, returningElementary);
+
+    /// <summary>The name of the static field that holds this table (<see cref="Iso2002"/>, <see cref="Iso2014"/> or
+    /// <see cref="Iso2023"/>): the code generator names the table its compile chose in the emitted text, so the run time asks
+    /// the same edition's clauses without comparing an edition year.</summary>
+    public string Field { get; }
 
     /// <summary>The group-items clause: rule 1 (BY REFERENCE), rule 2 (BY CONTENT) and the strongly-typed sentence.</summary>
     public string GroupItems { get; }
@@ -39,22 +44,18 @@ public sealed class ConformanceClauses
     /// <summary>The returning-items elementary-items clause (§2023:14.8.3.3): the object-reference rules and the clause identity.</summary>
     public string ReturningElementary { get; }
 
-    /// <summary>The clauses of the edition published in <paramref name="year"/>: 2023 from 2023 on, 2014 for 2014 to 2022, and
-    /// 2002 below (COBOL-85 has no such chapter; its CALL USING asks the 2002 relation, whose number stands there).</summary>
-    public static ConformanceClauses For(int year) => year < 2014 ? Iso2002 : year < 2023 ? Iso2014 : Iso2023;
-
     /// <summary>COBOL-2002, §2002:14.7.1: "the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE, and SIGN clauses" (§2002:14.7.1.2.1).</summary>
     public static readonly ConformanceClauses Iso2002 = new(
-        "§2002:14.7.1.1", "§2002:14.7.1.2.1", "§2002:14.7.1.2.2",
+        nameof(Iso2002), "§2002:14.7.1.1", "§2002:14.7.1.2.1", "§2002:14.7.1.2.2",
         "BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN and USAGE", "§2002:14.7.2.1", "§2002:14.7.2.2");
 
     /// <summary>COBOL-2014, §2014:14.8.1: "the same BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" (§2014:14.8.1.2.1).</summary>
     public static readonly ConformanceClauses Iso2014 = new(
-        "§2014:14.8.1.1", "§2014:14.8.1.2.1", "§2014:14.8.1.2.2",
+        nameof(Iso2014), "§2014:14.8.1.1", "§2014:14.8.1.2.1", "§2014:14.8.1.2.2",
         "BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", "§2014:14.8.2.1", "§2014:14.8.2.2");
 
     /// <summary>COBOL-2023, §2023:14.8.2: "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" (§2023:14.8.2.3.2).</summary>
     public static readonly ConformanceClauses Iso2023 = new(
-        "§2023:14.8.2.2", "§2023:14.8.2.3.2", "§2023:14.8.2.3.3",
+        nameof(Iso2023), "§2023:14.8.2.2", "§2023:14.8.2.3.2", "§2023:14.8.2.3.3",
         "ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", "§2023:14.8.3.2", "§2023:14.8.3.3");
 }
