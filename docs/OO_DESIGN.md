@@ -322,7 +322,9 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    lane answers statically by §2023:14.8.2.3.2 rule 4 with `invokedWith`) and
    `ArgumentConformance.ParameterViolation` (§2023:14.8.2.2's group rules; GR7 c)'s ANY LENGTH ban bans the bound METHOD's
    description, not a pair, so it is the universal switch's unconditional stop and never the typed lane's). The relation's reasons cite the
-   chapter's clauses as the edition in force numbers them (§2002:14.7.1, §2014:14.8.1, §2023:14.8.2): `ConformanceClauses` is the one table,
+   chapter's clauses as the edition in force numbers them (§2002:14.7.1, §2014:14.8.1, §2023:14.8.2), and every rule of another chapter a
+   reason cross-references (the type equivalence, variable-length groups, NULL, the group MOVE, the SET rules, arithmetic expressions, the
+   universal INVOKE's ANY LENGTH ban) likewise, a rule COBOL-2002 lacks at the edition that introduced it: `ConformanceClauses` is the one table,
    the binding model chooses the edition's (`ConformanceChapter.Of`, over `EditionInfo.Choose`), the binder passes it and the generated case names its field (`ConformanceClauses.Field`), the
    COBOL-2002 name-bound relation is §2002's by definition, and a caller that names none (the run-time CALL lane, which has no edition)
    cites §2023 (kb/Work PB6717). A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
