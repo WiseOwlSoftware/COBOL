@@ -180,8 +180,8 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         var area = BuildArea(name, format, names, destinationTable, indexNames, rootNames);
         host.State.Forest.AddWorkingStorageRoots([area]);
         // The records and the interface area share one area (§2002:A.1.2.2 SR9). A record with no character window, a pointer-class item or a
-        // dynamic-length or variable-length one (FileModel.IsOutOfLineRecord, D-FRA), is no implicit redefinition: it has no image to overlay, as in an FD.
-        var inLine = written.Append(area).Where(r => !FileModel.IsOutOfLineRecord(r)).ToList();
+        // dynamic-length or variable-length one (RecordLayout.IsOutOfLineRecord, D-FRA), is no implicit redefinition: it has no image to overlay, as in an FD.
+        var inLine = written.Append(area).Where(r => !RecordLayout.IsOutOfLineRecord(r)).ToList();
         DataItem anchor = inLine[0];
         foreach (var record in inLine.Skip(1))
             if (record.RedefinesTarget is null)

@@ -520,7 +520,7 @@ internal sealed class LinkageBinder(DataBinder data)
         // describers is EC-band work (§2023:14.8.4) — ExternalStore.Describe.
         // ⛔ THE WHOLE AREA, BOTH HALVES (kb/Work PB1026; determination D-FRA). The CHARACTER half — every record
         // with a window, already one implicit-redefinition class (LinkImplicitRecordArea) — is ONE cell keyed
-        // "FD::<name>", re-based through its anchor. Each OUT-OF-LINE record (FileModel.IsOutOfLineRecord — a
+        // "FD::<name>", re-based through its anchor. Each OUT-OF-LINE record (RecordLayout.IsOutOfLineRecord — a
         // dynamic-length record, a variable-length group, a pointer-class record) is not part of that class, so it
         // gets a cell of its OWN, keyed "FD::<name>#<k>" by its ordinal k among the file's out-of-line records in
         // declaration order: the key a describer can compute from its own FD (GR5 externalizes the FILE name, never
@@ -532,7 +532,7 @@ internal sealed class LinkageBinder(DataBinder data)
             if (file is { IsExternal: true, ExternalName: not null } && file.Records.Count > 0)
             {
                 if (file.CharacterAnchor is { } anchor) CallMakeExternal(anchor, file.ExternalAreaName(anchor));
-                foreach (var record in file.Records.Where(FileModel.IsOutOfLineRecord))
+                foreach (var record in file.Records.Where(RecordLayout.IsOutOfLineRecord))
                     CallMakeExternal(record, file.ExternalAreaName(record));
             }
 

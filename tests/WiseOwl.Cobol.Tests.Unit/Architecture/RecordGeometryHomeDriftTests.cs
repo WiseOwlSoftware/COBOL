@@ -18,7 +18,9 @@ public sealed class RecordGeometryHomeDriftTests
 {
     private static readonly string[] Law =
         ["IsVariableLengthRecord", "MaxDynamicExtent", "DynamicLeafMaximum", "DynamicLeafSum", "MinimumStructureOverhead",
-         "StructureOf", "LayoutCodeOf", "StructureOverhead", "CarriesStructure"];
+         "StructureOf", "LayoutCodeOf", "StructureOverhead", "CarriesStructure",
+         // kb/Work PB6656: the GR8 record sizes and the out-of-line predicate, item facts that read no file state.
+         "MaxRecordSize", "MinRecordSize", "MinExtent", "IsOutOfLineRecord"];
 
     private static string Model(string file) => Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "Model", file);
 

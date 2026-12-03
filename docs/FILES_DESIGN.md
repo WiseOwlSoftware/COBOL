@@ -75,7 +75,7 @@ item *"behaves in all respects as though it were in fact contiguous with its nei
 operation is applied to a group containing it"* (§2023:8.5.1.11.2).
 
 **The decision — one predicate, two halves of one area.**
-- `FileModel.IsOutOfLineRecord` is THE predicate (a dynamic-length elementary record, a variable-length group, a
+- `RecordLayout.IsOutOfLineRecord` is THE predicate (a dynamic-length elementary record, a variable-length group, a
   pointer-class elementary record). `FileControlBinder.LinkImplicitRecordArea` — the ONE linker for the FD and SD arms —
   and the SAME RECORD AREA arm link only character-window records, anchored on `FileModel.CharacterAnchor`; each
   file of a record-area SAME clause learns its `SameRecordAreaPeers`.
@@ -2060,10 +2060,10 @@ clause arms make, in place of the 2023 section rule §2023:13.8.6.2.3), and is r
 record by *"the number of bytes required to store the logical record, regardless of the types of characters
 used"*, so the unit is `DataItem.ByteWidth` (a national position is two bytes, D-N1) and never the carrier's
 character positions (`ImageWidth`), which counted a national record at half its size (kb/Work PB1277).
-`FileModel.MaxRecordSize` is GR8 b) and delegates to `ByteWidth` rather than re-summing: `ByteWidth` already skips
+`RecordLayout.MaxRecordSize` is GR8 b) and delegates to `ByteWidth` rather than re-summing: `ByteWidth` already skips
 redefining children (GR8's *"excluding redefinitions and renamings"*), already takes an ODO table's maximum
 occurrences, and already lays a bit-bearing subtree out by the §2023:8.5.1.6.3 walk (GR4's *"the entire byte in which
-that data item ends"*). `FileModel.MinRecordSize` is GR8 a): the same `ByteWidth` wherever no table varies beneath
+that data item ends"*). `RecordLayout.MinRecordSize` is GR8 a): the same `ByteWidth` wherever no table varies beneath
 an item, and otherwise each occurs-depending table at `DataItem.MinimumOccurrences` (its integer-1; a record holds
 no dynamic-capacity table — §2023:8.5.1.9.1 SR3, COBOL1526), a bit-bearing ODO subtree placed by the bit walk. A
 parallel leaf re-summation would be the same rule twice — and it was: the one this replaced rounded each bit leaf to

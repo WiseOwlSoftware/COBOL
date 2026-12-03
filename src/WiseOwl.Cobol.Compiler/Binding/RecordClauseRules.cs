@@ -328,13 +328,13 @@ internal static class RecordClauseRules
             // ⛔ EVERY record description is a subject, a variable-length one included (kb/Work PB1562). GR8 b) sums
             // the MAXIMUM, and §2023:8.5.1.10.1 gives a dynamic-length item one — it "is smallest of" its LIMIT phrase, the
             // largest integer storable in its prefixed usage and the implementor maximum (DOC-A.1-62) — so a record
-            // holding one has a maximum byte count like a record holding a table (FileModel.MaxRecordSize already
+            // holding one has a maximum byte count like a record holding a table (RecordLayout.MaxRecordSize already
             // computes it, and the implied clause of PB1276 reads it), and its minimum is the item at zero length
-            // (FileModel.MinRecordSize). Skipping these records made SR3 and SR4 vacuous for exactly the descriptions
+            // (RecordLayout.MinRecordSize). Skipping these records made SR3 and SR4 vacuous for exactly the descriptions
             // that can overflow them: `RECORD CONTAINS 20` over two unbounded dynamic members compiled clean and its
             // records read back mis-split. (A dynamic-capacity table cannot be in a record at all — COBOL1526,
             // §2023:8.5.1.9.1 SR3 — so it needs no exclusion.)
-            var subject = new RecordClauseSubject(record, FileModel.MinRecordSize(record), FileModel.MaxRecordSize(record));
+            var subject = new RecordClauseSubject(record, RecordLayout.MinRecordSize(record), RecordLayout.MaxRecordSize(record));
             foreach (var rule in Rules)
             {
                 if (!rule.AppliesAt(clause, edition, RecordRuleSubject.RecordDescription)) continue;

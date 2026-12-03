@@ -1064,12 +1064,12 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// record sends no character image); and −1 on a variable-length file without DEPENDING, whose image is the
     /// record at its current length (GR13 b)/c)).
     /// <para>⛔ A VARIABLE-LENGTH record-name-1 in a FIXED-length file (D-FRA (vi), <see cref="FileModel.FixedFormRecords"/>)
-    /// is the size it occupies in the fixed form — every member at its maximum, <see cref="FileModel.MaxRecordSize"/>
+    /// is the size it occupies in the fixed form — every member at its maximum, <see cref="RecordLayout.MaxRecordSize"/>
     /// (the sum §2023:13.18.43.4 GR8b states) — never <see cref="RecordLayout.PhysicalWidth"/>, which is only the record's FIXED run:
     /// a REWRITE of a record that exactly fills the file's integer-1 bytes was refused '44' as "3 bytes".</para></summary>
     private static string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
         dependingArg ?? (rw.File.RecordSizeVaries ? "-1"
-            : (RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? FileModel.MaxRecordSize(rw.Record.Item)
+            : (RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? RecordLayout.MaxRecordSize(rw.Record.Item)
                 : RecordLayout.PhysicalWidth(rw.Record.Item)).ToString());
 
     /// <summary>After a SUCCESSFUL read of a RECORD VARYING … DEPENDING file, store the just-read record's length
@@ -1238,7 +1238,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         bool fixedForm = file.FixedFormRecords;
         if (area is not null)
         {
-            if (FileModel.IsOutOfLineRecord(area.Item))
+            if (RecordLayout.IsOutOfLineRecord(area.Item))
             {
                 EmitOutOfLineInto(area, currentRecord, currentExtents, fixedForm);
                 // A file whose every record is out of line has no character window of its own, but a file of its
@@ -1371,11 +1371,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         // ⛔ A released record that is one of the area's own character-window records IS the shared backing. The FROM operand of a
         // WRITE / REWRITE with the FILE phrase is not one (it is the implicit record, §2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9; kb/Work PB5579),
         // so, like an out-of-line record, it has to be stored into the area for the files of a SAME RECORD AREA clause to see it.
-        if (!FileModel.IsOutOfLineRecord(released) && file.AreaFiles.Any(f => f.HoldsRecord(released))) return null;
+        if (!RecordLayout.IsOutOfLineRecord(released) && file.AreaFiles.Any(f => f.HoldsRecord(released))) return null;
         Place? widest = null;
         int width = -1;
         foreach (var f in file.AreaFiles)
-            if (places.RecordArea(f) is { } view && !FileModel.IsOutOfLineRecord(view.Item)
+            if (places.RecordArea(f) is { } view && !RecordLayout.IsOutOfLineRecord(view.Item)
                 && RecordLayout.PhysicalWidth(view.Item) > width)
                 (widest, width) = (view, RecordLayout.PhysicalWidth(view.Item));
         return widest;
@@ -1411,7 +1411,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// PB1195.) The rule is the SAME RECORD AREA clause's: <i>"The logical record is also available as a record of
     /// other file-names referenced in the same SAME RECORD AREA clause ... as well as the file associated with
     /// record-name-1"</i>. Character-window records share one backing, so among them it holds for free; it needs
-    /// an emitted store exactly where an OUT-OF-LINE record (D-FRA, <see cref="FileModel.IsOutOfLineRecord"/>) is on
+    /// an emitted store exactly where an OUT-OF-LINE record (D-FRA, <see cref="RecordLayout.IsOutOfLineRecord"/>) is on
     /// either side — the released record is out of line (the shared character area must be told), or some other
     /// record of the area is (<see cref="FileModel.OutOfLineRecordsOfArea"/>). Decided at compile time, so a
     /// program with no such pair renders byte-for-byte as before.</summary>

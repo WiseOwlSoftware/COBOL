@@ -592,7 +592,7 @@ public sealed partial class FileControlBinder
         foreach (var f in clause.Members)
         {
             if (f.Records.Count == 0) continue;
-            // The area's CHARACTER half is linked here; an out-of-line record (FileModel.IsOutOfLineRecord —
+            // The area's CHARACTER half is linked here; an out-of-line record (RecordLayout.IsOutOfLineRecord —
             // D-FRA, kb/Work PB981) has no window over it and reaches the shared area through
             // FileModel.OutOfLineRecords, which is why every sharing file knows its peers
             // (FileModel.SameRecordAreaPeers, derived from the clause just recorded).
