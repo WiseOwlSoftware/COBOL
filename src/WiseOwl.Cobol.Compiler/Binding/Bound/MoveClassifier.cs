@@ -29,6 +29,12 @@ public enum MoveKind
     /// receiver — the pre-2023 removed construct's fill semantics (§2023:14.9.25.3 SR5; Annex E.2 item 1). Whether
     /// the fill can be stored (image-backed) or is the narrow loud residue is an EMIT-time storage question.</summary>
     FigurativeToNumericImage,
+    /// <summary>A FILL WHOSE CHARACTERS ARE DIGITS into an elementary numeric or numeric-edited receiver — a digit-only
+    /// <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE whose character the program collating sequence makes a digit
+    /// (kb/Work PB5176, PB5677): it sends a NUMBER, converted or edited by the receiver's category (<see cref="MoveClassifier.SendsNumber"/>;
+    /// the number's width and scale by edition are the <c>FillNumberSpansReceiverDigits</c> row). Decided here, at bind,
+    /// so the storage marking and every backend read one kind (kb/Work PB6322).</summary>
+    FillNumber,
     /// <summary>The ordinary elementary move — rendered by the receiver-category conversion/editing table
     /// (§2023:14.9.25.3 Table 16 / GR5).</summary>
     Convert,
@@ -316,11 +322,26 @@ public static class MoveClassifier
         // used to re-spell the structural test and therefore answered the two sides differently.
         if (IsGroupPlace(target)) return MoveKind.Group;
         if (IsGroupSender(source)) return MoveKind.GroupToElementary;
+        // A slice is never numeric (§2023:8.4.3.3.4 GR6 c), so only a whole receiver can be sent a number by a fill.
+        if (target is not RefModPlace && target.Item.OperandPic is { } pic && SendsNumber(source, pic)) return MoveKind.FillNumber;
         if (ReceivingCategory(target) is PicCategory.Numeric
             && source is BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } or BoundAllLiteral { IsDigitOnly: false })
             return MoveKind.FigurativeToNumericImage;
         return MoveKind.Convert;
     }
+
+    /// <summary>⛔ THE ONE "A FILL SENDS A NUMBER" PREDICATE (kb/Work PB6322): a digit-only <c>ALL "literal"</c> into a numeric
+    /// or numeric-edited receiver at every edition, and a figurative constant whose character is a digit
+    /// (<see cref="BoundFigurative.AlphanumericDigit"/>, kb/Work PB5677) into one that is not floating-point. Asked by
+    /// <see cref="Kind"/> (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the
+    /// bound tree and the generated code cannot disagree about which store converts.</summary>
+    public static bool SendsNumber(BoundOperand source, PicInfo receiver) =>
+        receiver.Category is PicCategory.Numeric or PicCategory.NumericEdited && source switch
+        {
+            BoundAllLiteral { IsDigitOnly: true } => true,
+            BoundFigurative { AlphanumericDigit: not null } => !receiver.IsFloat && !receiver.IsFloatEdited,
+            _ => false,
+        };
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader

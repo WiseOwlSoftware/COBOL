@@ -141,6 +141,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 EmitGroupToElementaryMove(target, source, senderFirst);
                 break;
             case MoveKind.FigurativeToNumericImage:
+            case MoveKind.FillNumber:
             case MoveKind.Convert:
                 // WHY this store may be a fill decides how an unstorable one is NAMED: the written
                 // figurative is the pre-2023 residue §2023:14.9.25.3 SR5 removed, the substituted one is
@@ -148,7 +149,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 // wrong rule in a loud is the misattribution kb/Work PB393 measured, one verb over — and the
                 // provenance rides the STORE, because it is a bind-time fact and reading m.Source to recover
                 // it is the scalar read this shape exists to remove.
-                ctx.Writer.Line(ElementaryStore(target, source, origin, senderFirst));
+                ctx.Writer.Line(ElementaryStore(target, source, kind, origin, senderFirst));
                 break;
         }
     }
@@ -239,13 +240,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <summary>The ONE-STATEMENT store of an ELEMENTARY move — the <see cref="MoveKind.Convert"/> and
     /// <see cref="MoveKind.FigurativeToNumericImage"/> renderings, RETURNED rather than written so GR1's
     /// zero-length-item test can place BOTH of its arms inside one emitted <c>if/else</c> (kb/Work PB425)
-    /// instead of the emitter growing a second copy of either rendering. The kind is re-asked of THIS sender
-    /// because GR1's two arms differ in it: the substituted figurative into a numeric receiver is the image
-    /// fill, the written sender is the conversion.</summary>
-    private string ElementaryStore(Place target, BoundOperand source, MoveSenderOrigin origin, bool senderFirst) =>
-        // A fill that sends a NUMBER (AllLiteralNumber: at 1985 a figurative whose character is a digit) is the conversion,
-        // not the image fill (kb/Work PB5677).
-        MoveClassifier.Kind(source, target) is MoveKind.FigurativeToNumericImage && AllLiteralNumber(source, target.Item) is null
+    /// instead of the emitter growing a second copy of either rendering. <paramref name="kind"/> is THIS sender's bound
+    /// kind (GR1's two arms differ in it: the substituted figurative into a numeric receiver is the image fill, the written
+    /// sender is the conversion); a fill that sends a number is <see cref="MoveKind.FillNumber"/>, the conversion
+    /// (kb/Work PB5677), decided at bind and never re-asked here (kb/Work PB6322).</summary>
+    private string ElementaryStore(Place target, BoundOperand source, MoveKind kind, MoveSenderOrigin origin, bool senderFirst) =>
+        kind is MoveKind.FigurativeToNumericImage
             ? FigurativeToNumericImageStore(target, source, FillCite(origin))
             : target is RefModPlace slice ? SliceStore(slice, source, senderFirst)
             // An ANY LENGTH receiver stores at the CARRIER's current length (ISO §2023:13.18.2.4 GR1 — the item is n
@@ -308,9 +308,9 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// write; a Tier-B REDEFINES window / NumericImagePlace writes its character image directly. Only a
     /// non-DISPLAY numeric receiver (BINARY / PACKED / COMP-5 / float — no character image in the typed-native
     /// model) remains a NARROW loud guard (§1.4). Eligibility is the NODE's <see cref="MoveKind"/> (classified
-    /// once — figurative ZERO and digit-only ALL classify as Convert, VALUE moves not fills) less a fill that sends a
-    /// number (<see cref="AllLiteralNumber"/>: at 1985 a figurative whose character is a digit, kb/Work PB5677), which
-    /// <see cref="ElementaryStore"/> hands to the conversion instead.</summary>
+    /// once — figurative ZERO classifies as Convert, a VALUE move and not a fill, and a fill that sends a number, a
+    /// digit-only ALL or a figurative whose character is a digit (kb/Work PB5677), as <see cref="MoveKind.FillNumber"/>,
+    /// the conversion: kb/Work PB6322).</summary>
     private string FigurativeToNumericImageStore(Place target, BoundOperand source, string fillCite)
     {
         // The KIND already decided eligibility (MoveClassifier — numeric receiver + S/Q/H/L figurative or
@@ -686,18 +686,15 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// deterministic digit decode (<c>FromAlphanumeric</c>, Int128 — numeric design D1).</summary>
     private NumX? AllLiteralNumber(BoundOperand source, DataItem target)
     {
-        if (target.OperandPic is not { Category: PicCategory.Numeric or PicCategory.NumericEdited } pic) return null;
-        bool level1985 = ctx.Data.DialectLevel < 2002;
-        string? literal = source switch
+        // WHETHER the fill sends a number is the bound fact (MoveClassifier.SendsNumber, kb/Work PB6322); this renders it.
+        if (target.OperandPic is not { } pic || !MoveClassifier.SendsNumber(source, pic)) return null;
+        bool level1985 = !DialectBehaviors.IsActive(DialectBehavior.FillNumberSpansReceiverDigits, ctx.Data.DialectLevel);
+        string literal = source switch
         {
-            BoundAllLiteral { IsDigitOnly: true } all => all.Literal,
-            BoundFigurative { Kind: 'H' or 'L' or 'Q' } f when !pic.IsFloat && !pic.IsFloatEdited
-                && FigurativeConstants.FillChar(f.Kind, ctx.Data.Configuration.Collating,
-                    IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(target)),
-                    ctx.Data.Configuration.NationalCollating) is var c and >= '0' and <= '9' => c.ToString(),
-            _ => null,
+            BoundAllLiteral all => all.Literal,
+            BoundFigurative { AlphanumericDigit: { } digit } => digit.ToString(),
+            _ => throw new InvalidOperationException($"MoveClassifier.SendsNumber answered true for a {source.GetType().Name}"),
         };
-        if (literal is null) return null;
         bool edited = pic.Category is PicCategory.NumericEdited;
         // A figurative constant is an unsigned INTEGER at every edition (the 1985 character-position width, the 2002+ digit
         // count: §2002:14.8.24.3 GR4b, §2014:14.9.24.3 GR6d.3.b, kb/Work PB5677), aligned by decimal point; the ALL literal
@@ -724,7 +721,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     {
         BoundNumericLiteral or BoundComputedOperand => true,
         BoundFigurative { Kind: 'Z' } => true,
-        BoundFigurative or BoundAllLiteral => AllLiteralNumber(source, target) is not null,   // a fill whose characters are digits
+        BoundFigurative or BoundAllLiteral => target.OperandPic is { } pic && MoveClassifier.SendsNumber(source, pic),   // a fill whose characters are digits
         BoundFieldOperand f => f.Place.Item.Pic?.Category is PicCategory.Numeric or PicCategory.NumericEdited,
         _ => false,
     };

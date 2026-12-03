@@ -752,6 +752,18 @@ public enum DialectBehavior
     /// kb/Work PB5900; VCR row 7.137; docs/FILES_DESIGN.md D33). Both editions are QUOTED. The consumer is
     /// <c>FileConnector.ProgramStatus</c>.</summary>
     IoStatusValuesOutside2002List = 81,
+    /// <summary>ISO/IEC 1989:2002 §2002:14.8.24.3 GR4b — the NUMBER a fill whose characters are digits sends to a numeric or
+    /// numeric-edited receiver of a MOVE (a digit-only <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE a PROGRAM COLLATING
+    /// SEQUENCE makes a digit). From 2002 "the number of digits is the same as the number of digits in the receiving operand",
+    /// both sides of the decimal point counted for a noninteger receiver, so <c>ALL "12"</c> into <c>PIC 9(3)V99</c> holds 121.21
+    /// (kb/Work PB426, PB5351; a figurative constant is an unsigned integer of that many digits, kb/Work PB5677). COBOL-85
+    /// repeats the string "until the size of the resultant string is greater than or equal to the number of character positions
+    /// in the associated data item" (§1985:IV.4.2.2.2.3), a SIGN SEPARATE position and every position of an edited picture
+    /// included, and moves it "as if the sending operand were described as an unsigned numeric integer" (§1985:VI.6.19.4 GR4b),
+    /// so the same MOVE holds 121.00 (kb/Work PB5176; VCR row 7.138). Both editions are QUOTED. Whether a fill sends a number at
+    /// all is the bind-time <c>MoveKind.FillNumber</c> (kb/Work PB6322); the consumer of this row is <c>MoveEmitter.AllLiteralNumber</c>,
+    /// which renders that number.</summary>
+    FillNumberSpansReceiverDigits = 82,
 }
 
 /// <summary>
@@ -1146,6 +1158,11 @@ public static class DialectBehaviors
             "the program's I-O status takes the values '06', '09', '62' and '71' (the line sequential conditions and the DELETE FILE "
             + "sharing conflict) only from COBOL-2023; at COBOL-2002 and COBOL-2014 each is reported as at COBOL-85, '71' by its "
             + "documented 9x '99', '62' by '98', '06' by '04' and '09' by '00'"),
+        new(DialectBehavior.FillNumberSpansReceiverDigits, "fill-number-spans-receiver-digits", 2002,
+            "7.138", "§2002:14.8.24.3 GR4b", "§1985:IV.4.2.2.2.3",
+            "the number a digit fill (a digit-only ALL literal, or a figurative constant whose character is a digit) sends to a "
+            + "numeric or numeric-edited MOVE receiver has the receiver's digit count, at its scale for an ALL literal, only from "
+            + "COBOL-2002; COBOL-85 repeats the string to the receiver's character positions and moves it as an unsigned integer"),
     ];
 
     static DialectBehaviors()

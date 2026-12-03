@@ -852,7 +852,16 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 /// L=LOW-VALUE, Q=QUOTE}; its value is materialized against the receiving / other operand's category and width (a
 /// single occurrence in DISPLAY, the receiver width in MOVE, the other operand's width in a comparison). NULL is
 /// NOT one — it is <see cref="BoundPredefinedNull"/>.</summary>
-public sealed record BoundFigurative(char Kind) : BoundOperand;
+public sealed record BoundFigurative(char Kind) : BoundOperand
+{
+    /// <summary>The DIGIT this figurative's character is in the program's alphanumeric collating sequence, or null when
+    /// it is no digit — a bind-time fact of the program (kb/Work PB6322), set by the binder's one producer of a written
+    /// figurative (<c>ExpressionBinder.FigurativeOperand</c>). A PROGRAM COLLATING SEQUENCE can make HIGH-VALUE or
+    /// LOW-VALUE a digit (kb/Work PB5677), and such a fill sends a NUMBER to a numeric or numeric-edited receiver
+    /// (<see cref="MoveClassifier.SendsNumber"/>). ZERO, SPACE and QUOTE are never one: ZERO is its own category and the
+    /// other two characters are fixed.</summary>
+    public char? AlphanumericDigit { get; init; }
+}
 
 /// <summary>The predefined NULL — an IDENTIFIER (ISO §2023:8.4.3.1.2 Format 8 predefined-address, and the NULL arm of
 /// Format 6 predefined-object), never a figurative constant or a literal: "a predefined address of class pointer or

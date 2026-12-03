@@ -380,6 +380,11 @@
       "changedIn": 2014
     },
     {
+      "id": "fill-number-spans-receiver-digits",
+      "vcrRow": "7.138",
+      "changedIn": 2002
+    },
+    {
       "id": "sort-merge-disposes-its-fatal-conditions",
       "vcrRow": "7.133",
       "changedIn": 2023
