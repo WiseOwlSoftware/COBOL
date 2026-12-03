@@ -13,7 +13,7 @@ provider, the cycle walk) reads it. `OoClassTable` links every written name, kee
 through any superclass, and marks the carried classes.
 
 **Mechanism 2, the copy model.** The C# class derives from the first superclass; every other lineage class the first
-lineage lacks is re-emitted from its own bound unit as `__COPY{k}_<CLASS>` stacked above it (`OoEmitter.EmitCopy`), so one
+lineage lacks is re-emitted from its own bound unit as `__COPY_{k}_<CLASS>` stacked above it (`OoEmitter.EmitCopy`), so one
 copy of each inherited class's data exists (§2002:11.2.3 GR4). A carried class emits `__CLASSIF_`/`__FACTORYIF_`
 interfaces, and an object reference of it is typed by the interface (`ObjectRefDescriptor.Carried`).
 

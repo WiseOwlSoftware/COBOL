@@ -1130,8 +1130,8 @@ definitions"):
   as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
 - **Emission.** The C# class derives from the first superclass's C# class, unchanged from single inheritance. Every
   other class on the lineage that the first superclass's lineage does not hold (`CopiedSuperclasses()`) is re-emitted
-  from its OWN bound unit as a copy type stacked above the base (`__COPY{k}_<CLASS>`, factory
-  `__FACTORY___COPY{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
+  from its OWN bound unit as a copy type stacked above the base (`__COPY_{k}_<CLASS>`, factory
+  `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
   (§2002:11.2.3 GR4) and its methods; a copy omits a method the first lineage defines (resolution binds that one
   first), and a method a lower copy defines is a C# `override` in the upper one. A carried class also emits its class
   and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that

@@ -53,7 +53,9 @@ public static class OoConformance
     /// <item>§2023:11.3.3 SR6: "If two or more different methods with the same name are inherited, none of them may be specified
     /// with the FINAL clause."</item>
     /// <item>§2002:11.2.2 SR7: when no one of them conforms to all the others (the §2023:9.3.8.2.3 rule set,
-    /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class".</item>
+    /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class". 2014
+    /// and 2023 dropped the syntax rule and keep its ground, §2023:9.3.9: "The interface of a subclass shall always conform to
+    /// the interface of the inherited classes".</item>
     /// <item>§2002:11.6.2 SR9 (§2023:11.7.3 SR9): a method the class declares under that name conforms to EACH inherited method
     /// (<see cref="ValidateOverrideSignatures"/> asks it of the one <c>OverrideOf</c> names, the first in lineage order).</item>
     /// </list></summary>
@@ -77,8 +79,9 @@ public static class OoConformance
                     if (inherited.Any(m => m.IsFinal))
                         edition.Error(DiagnosticCatalog.InheritsClauseRule,
                             $"class '{cls.Name}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
-                            + "methods with the same name are inherited, none of them may be specified with the FINAL clause "
-                            + "(ISO §2023:11.3.3 SR6)");
+                            + "methods with the same name are inherited, none of them may be specified with the FINAL clause (ISO "
+                            + edition.Edition.Cite("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2002: "§2002:11.2.2 SR6", y2014: "§2014:11.3.2 SR6")
+                            + ")");
                     if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption (kb/Work PB6127)
                     if (own is null)
                     {
@@ -86,7 +89,9 @@ public static class OoConformance
                                 || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.Name}'.'{other.Name}'", cls.Name, other.Owner.Name).Any())))
                             edition.Error(DiagnosticCatalog.InheritsClauseRule,
                                 $"class '{cls.Name}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
-                                + "method with the same method-name shall be declared in this class (ISO §2002:11.2.2 SR7)");
+                                + "method with the same method-name shall be declared in this class (ISO "
+                                + edition.Edition.Cite("§2002:11.2.2 SR7", "§2023:9.3.9", y2002: "§2002:11.2.2 SR7", y2014: "§2014:9.3.9")
+                                + ")");
                         continue;
                     }
                     foreach (var baseM in inherited.Where(m => !ReferenceEquals(m, own.OverrideOf)))
@@ -123,7 +128,8 @@ public static class OoConformance
                         $"class '{cls.Name}': SUPER in a method of '{stack[i].Name}' selects '{selected.Owner.Name}'.'{selected.Name}', "
                         + $"but in an object of '{cls.Name}' the method below it is "
                         + (reached is null ? "none" : $"'{reached.Owner.Name}'.'{reached.Name}'")
-                        + " (§2023:8.4.3.8.4 GR3; the copy model of multiple inheritance, docs/OO_DESIGN.md)");
+                        + $" ({edition.Edition.Cite("§2002:8.4.2.8.3 GR3", "§2023:8.4.3.8.4 GR3", y2002: "§2002:8.4.2.8.3 GR3", y2014: "§2014:8.4.2.8.3 GR3")}; "
+                        + "the copy model of multiple inheritance, docs/OO_DESIGN.md)");
                 }
         }
 

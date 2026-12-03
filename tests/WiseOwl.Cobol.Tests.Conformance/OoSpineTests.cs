@@ -2195,9 +2195,15 @@ public sealed class OoSpineTests
     /// PB5580; it retired the A.4.10 decline COBOL0849): two superclasses that share no BASE compile clean at 2002.</summary>
     [Fact]
     public void Class_MultiBaseInherits_Compiles()
-        => Assert.Empty(ErrorsOf("""
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull("""
             IDENTIFICATION DIVISION.
             CLASS-ID. MBSPK60 INHERITS FROM MBBASEA MBBASEB.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS MBBASEA
+                CLASS MBBASEB.
             END CLASS MBSPK60.
             IDENTIFICATION DIVISION.
             CLASS-ID. MBBASEA.
@@ -2205,7 +2211,9 @@ public sealed class OoSpineTests
             IDENTIFICATION DIVISION.
             CLASS-ID. MBBASEB.
             END CLASS MBBASEB.
-            """));
+            """, 2002);
+        Assert.True(ok, string.Join('\n', errors));
+    }
 
     /// <summary>§2023:10.7.3 SR6 — END INTERFACE names its interface (Validation.EndMarkerPass; kb/Work PB988).</summary>
     [Fact]

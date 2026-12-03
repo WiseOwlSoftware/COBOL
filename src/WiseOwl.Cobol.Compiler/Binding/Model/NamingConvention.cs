@@ -59,13 +59,13 @@ public static class NamingConvention
     public const string FactoryInterfacePrefix = "__FACTORYIF_";
 
     /// <summary>The emitted type of the <paramref name="index"/>-th (1-based) copy a class carries of a superclass's
-    /// definitions (<c>OoClassSymbol.CopiedSuperclasses</c>; §2002:9.3.9 NOTE; kb/Work PB5580): <c>__COPY2_FOO</c>. The index,
+    /// definitions (<c>OoClassSymbol.CopiedSuperclasses</c>; §2002:9.3.9 NOTE; kb/Work PB5580): <c>__COPY_2_FOO</c>. The index,
     /// not the superclass's name, makes it unique, because a class-name may itself contain <c>__</c>. Its factory half is
     /// <see cref="FactoryClassName"/> of it.</summary>
     public static string CopyClassName(string classClrName, int index) => $"{CopyClassPrefix}{index}_{classClrName}";
 
     /// <summary>The <see cref="CopyClassName"/> family's tag.</summary>
-    public const string CopyClassPrefix = "__COPY";
+    public const string CopyClassPrefix = "__COPY_";
 
     private static string OnLastSegment(string clrName, string prefix)
     {
