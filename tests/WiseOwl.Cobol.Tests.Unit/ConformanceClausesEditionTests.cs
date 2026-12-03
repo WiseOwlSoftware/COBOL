@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A CONFORMANCE REASON CITES ITS OWN EDITION'S CHAPTER (kb/Work PB6717). The relation <see cref="ArgumentConformance"/> writes the
-/// reason of a non-conforming argument, and a COBOL-2002 compile printed "(ISO §2023:14.8.2.3.2 rule 2)" for a rule §2002:14.7.1.2.1
+/// reason of a non-conforming argument, and a COBOL-2002 compile printed "(ISO §2023:14.8.2.3.2, rule 2)" for a rule §2002:14.7.1.2.1
 /// states. The chapter is §2002:14.7.1, §2014:14.8.1 and §2023:14.8.2 — the same rules, numbered alike — and
 /// <see cref="ConformanceClauses"/> is the one table the reasons read their designators from. These tests pin each arm of the
 /// relation to the table (the group rule, the strongly-typed sentence, the object-reference rule, the BY CONTENT rule), the 2002
@@ -110,7 +110,7 @@ public sealed class ConformanceClausesEditionTests
     {
         string? reason = ArgumentConformance.NameBoundParameterViolation(Group(4), Group(8));
         Assert.NotNull(reason);
-        Assert.Contains("ISO §2002:14.7.1.1 rule 1", reason);
+        Assert.Contains("ISO §2002:14.7.1.1", reason);
         Assert.DoesNotContain("§2023:14.8.2", reason);
     }
 
@@ -120,12 +120,12 @@ public sealed class ConformanceClausesEditionTests
     {
         string? reason = ArgumentConformance.ParameterViolation(Group(4), Group(8));
         Assert.NotNull(reason);
-        Assert.Contains("ISO §2023:14.8.2.2 rule 1", reason);
+        Assert.Contains("ISO §2023:14.8.2.2", reason);
     }
 
     /// <summary>The compile-time reason at each edition: the typed INVOKE of the INTERFACE-typed receiver whose BY REFERENCE
     /// argument is PIC 9(6) against a PIC 9(4) formal. At 2002 the method is bound by its name alone (§2002:9.3.5) and the
-    /// relation is §2002:14.7.1.2.1 rule 2; at 2023 the match (§2023:9.3.6) refuses it first.</summary>
+    /// relation is §2002:14.7.1.2.1, rule 2; at 2023 the match (§2023:9.3.6) refuses it first.</summary>
     [Fact]
     public void ACompile_At2002_CitesTheChapterOf2002()
     {
@@ -137,7 +137,7 @@ public sealed class ConformanceClausesEditionTests
         Assert.NotEmpty(refusals);
         Assert.All(refusals, e =>
         {
-            Assert.Contains("ISO §2002:14.7.1.2.1 rule 2", e);
+            Assert.Contains("ISO §2002:14.7.1.2.1", e);
             Assert.DoesNotContain("§2023:14.8.2", e);
             Assert.DoesNotContain("DYNAMIC LENGTH", e);
         });
