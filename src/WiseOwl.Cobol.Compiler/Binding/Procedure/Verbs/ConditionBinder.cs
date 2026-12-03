@@ -1452,7 +1452,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         else if (BareClassWord(vo)?.GetText() is { } classWord)
             what = ctx.Data.SpecialNames.IsAlphabetName(classWord)
                 ? $"alphabet-name '{classWord}', which forms a class condition only after the identifier it tests — "
-                  + "\"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2023:8.8.4.4.2)"
+                  // COBOL-85's class condition names a class-name only (§1985:VI.6.3.1.2); the alphabet-name form begins later.
+                  + ctx.Edition.Edition.Cite("the class condition is written identifier IS [NOT] class-name, and an alphabet-name is no class-name (§1985:VI.6.3.1.2)",
+                      "\"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2023:8.8.4.4.2)")
                 : $"class-name '{classWord}', which forms a class condition only after the identifier it tests — "
                   // COBOL-85's class condition format writes "identifier IS [NOT] ... class-name" (§1985:VI.6.3.1.2, a brace figure).
                   + ctx.Edition.Edition.Cite("the class condition is written identifier IS [NOT] class-name (§1985:VI.6.3.1.2)",
@@ -1460,7 +1462,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         else if (dref is { } d && d.dataReferenceSuffix().Length == 0 && ReferenceResolver.WrittenWordOf(d) is { } word
                  && ctx.Mnemonics.TryPeek(d.cobolWord(), out var mnemonicRow) && mnemonicRow.Kind == SystemNameKind.Switch)
             what = $"the mnemonic-name '{word}' of a switch; a switch-status condition is written with a condition-name "
-                + "the SPECIAL-NAMES paragraph associates with the switch's ON or OFF status (ISO §2023:8.8.4.6.1; the §2023:8.8.4.6.2 format is condition-name-1)";
+                + "the SPECIAL-NAMES paragraph associates with the switch's ON or OFF status "
+                + ctx.Edition.Edition.Cite("(§1985:VI.6.3.1.4: the format of the switch-status condition is condition-name-1)",
+                    "(ISO §2023:8.8.4.6.1; the §2023:8.8.4.6.2 format is condition-name-1)");
         else if (dref is { } dd && ctx.Refs.Probe(dd) is { } probe)
             what = $"data item '{probe.Item.CobolName ?? text}'"
                 + (probe.OperandCategory is null ? ""

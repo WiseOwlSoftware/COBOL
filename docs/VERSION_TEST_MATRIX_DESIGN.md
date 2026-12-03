@@ -401,6 +401,15 @@ the edition in force has no such rule, the message cites the edition where the r
   edition-gate phrase) beside the 2023 rule (the report writer's PRESENT WHEN and VARYING). `SortKeyAdmission` and
   `CorrespondingOperandRule` take the edition: the sort-merge key rule is `§1985:XI.4.4.3 SR4` / `§1985:XI.4.1.3 SR4` with its own
   letters (a, c, e, f), CORRESPONDING's group rule is `§1985:VI.6.19.3 SR3` (MOVE), `VI.6.6.3 SR1` (ADD), `VI.6.26.3 SR1` (SUBTRACT).
+- **A run-time message cites its call site's edition** (kb/Work PB6712). `EditionCitationNet` reads the rendered compile-time diagnostics of
+  the refusals the manifest runs at 85, so it never sees a message the run time builds. The run time has no edition: the CALL of a program
+  not found takes its rule from the call site (`ProgramTable.CallProgram`'s `notFoundRule`, which `CallEmitter.NotFoundRuleText` fills
+  with `EditionInfo.CiteRule`, `§1985:X.5.2.4 GR3` at 85 and nothing where the run time's own `ISO §2023:14.9.4.4 GR3b` stands).
+  `RuntimeMessageEditionRatchetDriftTests` (RepoDrift) counts, per runtime source file, the code lines whose string literal names a §2023
+  clause (`runtime-message-2023-ratchet.json`): a file may neither gain such a line nor keep an entry its count has fallen below, so the
+  rest of the run-time half is a measured, shrinking list. A message that cites a 1985 rule beside a 2023 clause passes the net, so an arm
+  of one that named only 2023 (COBOL2318's switch-mnemonic words, COBOL1639's unreserved-word words, `UnreservedKeywordReference`,
+  `OoBinder`) is pinned by its own refusal at 85 (`EditionCitationNetDriftTests.AnArmClosedByPb6712_CitesNoLaterEditionAt85`).
 - **A rule whose words live in the runtime takes its citations as data** (kb/Work PB4950 slice 3): `MoveValidity` (Runtime, which has no
   edition) states Table 16's reasons once, and each of its checks (`Table16Refusal`, `BinaryWidthRefusal`, `FigurativeRefusal`) takes
   a `MoveCitations` and has no other form: the compiler passes `MoveTable16.CitationsOf(edition)` (the 2023 numbers, or §1985:VI.6.19.4

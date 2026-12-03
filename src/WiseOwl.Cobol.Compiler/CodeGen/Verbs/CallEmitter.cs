@@ -232,8 +232,21 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             : RuntimeApi.ExternalizedNameInEdition(OperandText.AsString(c.DynamicName!, num),
                 ctx.Data.DialectLevel);   // GR3b — the identifier's value at CALL time (GR3a: read once), formed in the edition's spelling (PB2991)
         return $"{RuntimeApi.Access.ProgramRegistryCallProgram}({nameExpr}, {head}"
-            + $"{(c.IsFunction ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel)}\", asFunction: true" : "")}"   // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
+            + $"{(c.IsFunction ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel)}\", asFunction: true" : NotFoundRuleText())}"   // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
             + $"{site});";
+    }
+
+    /// <summary>⛔ THE RULE THE RUN-TIME "PROGRAM NOT FOUND" MESSAGE CITES, AT THE EDITION THE CALL WAS COMPILED UNDER (kb/Work PB4950's
+    /// decision, PB6712): the run time has no edition, so the call site hands it the citation its edition chooses, as
+    /// <c>EditionInfo.CiteRule</c> prints it, and nothing where that is the rule the run time already cites (§2023:14.9.4.4 GR3b,
+    /// EC-PROGRAM-NOT-FOUND). COBOL-85 has no exception condition by name: its rule is §1985:X.5.2.4 GR3, "the program specified by
+    /// the CALL statement cannot be made available for execution".</summary>
+    private string NotFoundRuleText()
+    {
+        var edition = Editions.EditionInfo.Of(ctx.Data.DialectLevel);
+        string rule = edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b");
+        return rule == Editions.EditionInfo.Of(2023).CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b")
+            ? "" : $", notFoundRule: {CsLiteral(rule)}";
     }
 
     /// <summary>The current statement's enabled level-3 names that a <see cref="CobolCallException"/> can

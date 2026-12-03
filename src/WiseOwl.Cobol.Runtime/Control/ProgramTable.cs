@@ -326,13 +326,14 @@ public sealed class ProgramTable
     /// boundary (<see cref="CallFromHost"/>).</param>
     public void CallProgram(string name, string? callerPath, CobolArg[] args, CobolArg? returning,
         string notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false,
-        string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false)
+        string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null)
     {
         if (callerPath is null)
-            CallFromHost(name, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers, siteSizeTruncationChecking, asFunction);
+            CallFromHost(name, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers, siteSizeTruncationChecking, asFunction,
+                notFoundRule);
         else
             Activate(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers, siteSizeTruncationChecking,
-                asFunction);
+                asFunction, notFoundRule);
     }
 
     /// <summary>⛔ THE RUN UNIT'S OUTERMOST ACTIVATION BOUNDARY UNDER A .NET HOST (owner decision R48; docs/CONFORMANCE.md
@@ -357,14 +358,14 @@ public sealed class ProgramTable
     /// only the .NET runtime's stack margin, which the §2023:14.6.11 file closes must not have to share with the deepest
     /// activation of a recursion that exhausted it.</para></summary>
     private void CallFromHost(string name, CobolArg[] args, CobolArg? returning, string notFoundEc,
-        bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction)
+        bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction, string? notFoundRule)
     {
         Exception? ending = null;
         try
         {
             CollationRuntime.Initialize();   // inside the boundary, as RunOnThisThread does (kb/Work PB5918)
             Activate(name, scopePath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
-                siteSizeTruncationChecking, asFunction);
+                siteSizeTruncationChecking, asFunction, notFoundRule);
             // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own (kb/Work PB1177,
             // PB3246: the emitted sites ask it after their pickup, CallEmitter.EmitActivationReturned).
             _owner.SortFiles.AfterActivationReturn();
@@ -388,7 +389,8 @@ public sealed class ProgramTable
     /// the address of an outermost program (§2023:13.18.60.4 GR24, kb/Work PB6608) or of a function, never a name the
     /// activator's own scope re-resolves.</param>
     private void Activate(string name, string? scopePath, CobolArg[] args, CobolArg? returning,
-        string notFoundEc, bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction)
+        string notFoundEc, bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction,
+        string? notFoundRule = null)
     {
         // The ACTIVATING element's EC-EXTERNAL half (§2023:14.8.4.1 / §2023:14.9.4.4 GR3e): the CALL statement guard's
         // checking flags, read HERE, before this activation's own checking scope opens below. The flags are a
@@ -403,7 +405,7 @@ public sealed class ProgramTable
                     ? $"FUNCTION '{ExternalizedNames.Form(name)}': the user-defined function could not be located in the run unit"
                       + $"{Probe.NotLocatedReason(name, wantFunction: true)} (ISO §2023:8.4.3.2.4 GR6b, §2002:8.4.2.2.3 GR5 — {notFoundEc})"
                     : $"CALL '{ExternalizedNames.Form(name)}': program not found in the run unit{Probe.NotLocatedReason(name, wantFunction: false)} "
-                      + "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)",
+                      + $"({notFoundRule ?? "ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND"})",
                 notFoundEc);
         // §2023:14.9.4.4 GR3c / §2023:8.4.3.2.4 GR6c (kb/Work PB2659): "If the program is located but the resources necessary to
         // execute the program are not available, the EC-PROGRAM-RESOURCES exception condition is set to exist, the program
