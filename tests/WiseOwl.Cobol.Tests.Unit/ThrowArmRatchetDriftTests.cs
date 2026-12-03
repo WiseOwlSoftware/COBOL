@@ -81,6 +81,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Validation/RecordAreaRule.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupImageCodec.cs"] = 4,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs"] = 4,
         ["WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/CodeGen/ExceptionSelectionEmitter.cs"] = 2,

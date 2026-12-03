@@ -3,6 +3,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -79,20 +80,31 @@ public sealed class IntrinsicModeFlagCoverageDriftTests
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
         var functions = CatalogNames();
         string flagAlt = string.Join("|", Flags.Select(f => f.Flag));
+        // ⛔ AN SDIDI BODY'S ARGUMENT LIST IS AN ARM OVER ITS INTAKE, NOT OVER ITS FUNCTION (kb/Work PB6267): the walk also reads the
+        // `IntrinsicCarrierBodies.SdidiIntake.X =>` heads, and a flag under one belongs to every function whose row names that intake.
         var rx = new Regex(
             @"(?<label>(?:case\s+)?""(?<n>[A-Z0-9-]+)""(?:\s+or\s+""[A-Z0-9-]+"")*\s*(?::|=>|when\b))"
+            + @"|(?<intake>IntrinsicCarrierBodies\.SdidiIntake\.(?<i>\w+)\b[^\n]*?=>)"
             + @"|(?<flag>\{(?<f>" + flagAlt + @")(?:\(ic\))?\})");
         var pairs = new SortedSet<(string, string)>();
-        string? current = null;
+        string[]? current = null;
         foreach (Match m in rx.Matches(src))
         {
             if (m.Groups["label"].Success)
             {
-                if (functions.Contains(m.Groups["n"].Value)) current = m.Groups["n"].Value;
+                if (functions.Contains(m.Groups["n"].Value)) current = [m.Groups["n"].Value];
+                continue;
+            }
+            if (m.Groups["intake"].Success)
+            {
+                string intake = m.Groups["i"].Value;
+                current = [.. IntrinsicCarrierBodies.Rows
+                    .Where(r => new[] { r.Value.SdidiFor(standard: false), r.Value.SdidiFor(standard: true) }.Any(b => b?.Intake.ToString() == intake))
+                    .Select(r => r.Key)];
                 continue;
             }
             Assert.NotNull(current);      // a flag before any arm label would mean the walk lost its anchor
-            pairs.Add((current!, m.Groups["f"].Value));
+            foreach (string fn in current!) pairs.Add((fn, m.Groups["f"].Value));
         }
         Assert.True(pairs.Count >= 10,
             $"only {pairs.Count} (function, flag) pairs found in IntrinsicRenderer — the arm walk is blind");

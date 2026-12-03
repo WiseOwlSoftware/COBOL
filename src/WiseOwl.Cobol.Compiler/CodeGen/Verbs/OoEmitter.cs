@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
@@ -680,11 +681,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
 
         // GR7 c): the bound method's conformance — §2023:14.8.2 per argument, §2023:14.8.3 for the returning item.
         string parameterRelation = byName ? nameof(ArgumentConformance.NameBoundParameterViolation) : nameof(ArgumentConformance.ParameterViolation);
+        // The by-name relation is §2002:14.7.1's by definition; the match arm cites its edition's chapter (kb/Work PB6717).
+        string returningClauses = $", {nameof(ConformanceClauses)}.{ConformanceChapter.Of(EditionInfo.Of(Ctx.Data.DialectLevel)).Field}";
+        string relationClauses = byName ? "" : returningClauses;
         var violations = Enumerable.Range(0, formals)
             .Select(i => $"({(i < minArgs ? "" : $"__a.Length <= {i} ? null : ")}{nameof(ArgumentConformance)}."
-                + $"{parameterRelation}(__a[{i}].Description, {CaseDescription(c, i)}))")
+                + $"{parameterRelation}(__a[{i}].Description, {CaseDescription(c, i)}{relationClauses}))")
             .Concat(returning is null ? [] : [$"{nameof(ReturningConformance)}.{nameof(ReturningConformance.ReturningViolation)}("
-                + $"__ret!.Description, {CaseDescription(c, -1)})"])
+                + $"__ret!.Description, {CaseDescription(c, -1)}{returningClauses})"])
             .ToList();
         if (byName)
             violations.InsertRange(0,

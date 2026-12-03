@@ -74,6 +74,7 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         {
             (nameof(IntrinsicRenderer.EquivalentExpressionUnaryArms), IntrinsicRenderer.EquivalentExpressionUnaryArms),
             (nameof(IntrinsicRenderer.Binary64Bodies), IntrinsicRenderer.Binary64Bodies.Keys),
+            (nameof(IntrinsicCarrierBodies.Rows), IntrinsicCarrierBodies.Rows.Keys),
         };
         foreach (var (table, keys) in tables)
         {
@@ -83,7 +84,7 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         }
 
         int labels = 0;
-        foreach (string file in new[] { "IntrinsicRenderer.cs", "FunctionDeviceText.cs" })
+        foreach (string file in new[] { "IntrinsicRenderer.cs", "IntrinsicCarrierBodies.cs", "FunctionDeviceText.cs" })
         {
             string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", file));
             // A label of an arm keyed on the function: `case "MAX" or "MIN":`, `"SUM" => …`, `case (_, "ABS"):`, `Name is "MOD"`.
