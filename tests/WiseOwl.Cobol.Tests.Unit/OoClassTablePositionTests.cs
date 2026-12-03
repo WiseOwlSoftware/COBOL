@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY OO PASS-1 DIAGNOSTIC CARRIES ITS SOURCE POSITION (kb/Work PB975). <c>OoClassTable.Build</c> reported
+/// ⛔ EVERY OO PASS-1 DIAGNOSTIC CARRIES ITS SOURCE POSITION (kb/Work PB975). <c>OoClassTableBuilder.Build</c> reported
 /// through <c>edition.Error</c> without positioning the diagnostic cursor, so an unresolved INHERITS, a mismatched
 /// END CLASS or a duplicate method printed <c>error COBOL0821: …</c> with no <c>file(line,col):</c> — in a
 /// compilation group of several classes the user could not find the clause. Each source below marks the line a

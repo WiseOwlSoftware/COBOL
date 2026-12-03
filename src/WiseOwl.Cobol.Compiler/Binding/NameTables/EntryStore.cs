@@ -39,7 +39,7 @@ internal readonly record struct OccurrenceId(int Value)
 /// ⛔ THE ENTRIES OF ONE COMPILATION GROUP (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"): every
 /// name the group's source elements declare, entered once where the binder declares it, in the order declared, with its class,
 /// its name as written, where it stands and the symbol the binder made for it. One per group: the elements' tables and the
-/// compilation group's tier (<see cref="ObjectClassNames"/>) enter into the same one (<see cref="Compiler.Oo.OoClassTable.Entries"/>), so
+/// compilation group's tier (<see cref="ObjectClassNames"/>) enter into the same one (<see cref="SourceElementScopes.Entries"/>), so
 /// an entry's id is unique in the group and a contained element that identifies its container's GLOBAL name answers the
 /// container's entry.
 /// <para>The id stands BESIDE THE SYMBOL in one place for every class: an identity index from the symbol the declaration made (a

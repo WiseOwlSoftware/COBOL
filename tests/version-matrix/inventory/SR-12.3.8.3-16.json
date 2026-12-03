@@ -2,8 +2,8 @@
  "rule-id": "SR-12.3.8.3-16",
  "rule-digest": "34211d48970a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#CheckPropertySpecifiers",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/RepositorySpecifierAnswers.cs#CheckPropertySpecifiers",
  "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_interface_and_property; conformance-test:ExternalRepositoryClassImportTests.APropertySpecifierNoClassOfItsParagraphHas_IsRepo1",
  "editions": "2002,2014,2023",
- "notes": "a PROPERTY specifier needs an accessor of literal-4 ?? word in a class or interface of its own paragraph, group or imported."
+ "notes": "a PROPERTY specifier needs an accessor of literal-4 ?? word in a class or interface of its own paragraph, group or imported. retired-witness: src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#CheckPropertySpecifiers (kb/Work PB6234 moved the member out of OoClassTable into RepositorySpecifierAnswers, constructed over the built table (DESIGN-architecture-review section 8.3 (13)), its rule unchanged; the witness is re-sited to its new file)"
 }
