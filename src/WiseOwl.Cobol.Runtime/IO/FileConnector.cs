@@ -150,13 +150,17 @@ public abstract class FileConnector
 
     /// <summary>⛔ THE I-O STATUS THE PROGRAM IS TOLD (kb/Work PB5882; docs/FILES_DESIGN.md D33): <see cref="Status"/> is the
     /// runtime's CONDITION, in its one vocabulary, and every rule inside the runtime reads it; this is what the FILE STATUS
-    /// item, the AT END and INVALID KEY hooks and the USE selection receive, through <c>FileRegistry.Status</c>. From COBOL-2002
+    /// item, the AT END and INVALID KEY hooks and the USE selection receive, through <c>FileRegistry.Status</c>. From COBOL-2023
     /// it is the condition itself; at COBOL-85, whose modules list their own values (§1985:VII.1.3.5, §1985:VIII.1.3.4,
     /// §1985:IX.1.3.4), it is the 1985 value that names the condition or the condition's documented 9x
-    /// (<see cref="IoStatus1985.Report"/>, <see cref="DialectBehavior.IoStatusValuesOutside1985Lists"/>).</summary>
+    /// (<see cref="IoStatus1985.Report"/>, <see cref="DialectBehavior.IoStatusValuesOutside1985Lists"/>); at COBOL-2002 and
+    /// COBOL-2014, whose I-O status clause lists all but the four values 2023 adds (§2002:9.1.12), it is the condition with
+    /// those four reported as at COBOL-85 (<see cref="IoStatus2002.Report"/>, <see cref="DialectBehavior.IoStatusValuesOutside2002List"/>;
+    /// kb/Work PB5900).</summary>
     public string ProgramStatus =>
-        DialectBehaviors.IsActive(DialectBehavior.IoStatusValuesOutside1985Lists, Edition) ? _status
-            : IoStatus1985.Report(_status, DeclaredOrganization);
+        !DialectBehaviors.IsActive(DialectBehavior.IoStatusValuesOutside1985Lists, Edition) ? IoStatus1985.Report(_status, DeclaredOrganization)
+            : !DialectBehaviors.IsActive(DialectBehavior.IoStatusValuesOutside2002List, Edition) ? IoStatus2002.Report(_status)
+            : _status;
 
     /// <summary>⛔ THE PERMANENT ERROR IN EFFECT (kb/Work PB1541; ISO §2023:9.1.13.1: <i>"The permanent error condition
     /// remains in effect for all subsequent input-output operations on the file unless an implementor-defined
