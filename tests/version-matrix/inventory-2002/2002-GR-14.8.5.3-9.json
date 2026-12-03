@@ -1,7 +1,8 @@
 {
  "rule-id": "2002-GR-14.8.5.3-9",
  "rule-digest": "ad4667928197",
- "verdict": "DIVERGES",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
- "notes": "kb/Work PB5685: at --std 2002 (golden-2002-3 re-probe on main 63ab0c4ece, repro g2can07_cancel_active_report_close.cob) CANCEL of a subprogram whose report R-1 is active performs the implicit CLOSE without raising EC-REPORT-NOT-TERMINATED: FUNCTION EXCEPTION-STATUS after the CANCEL is spaces, where §2002:14.8.5.3 GR9 (an implicit CLOSE statement) with §2002:14.8.6.3 GR5 derives EC-REPORT-NOT-TERMINATED. retired-witness: src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#EmitProgramClass (kb/Work PB6286 split ProgramEmitter: the member moved unchanged into ProgramClassEmitter, ActivatedFormalEmitter or ModuleRegistrarEmitter, which this row now cites)"
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportNotTerminatedError",
+ "test-ref": "conformance:cases/14.8.5@2002-CANCEL-STATEMENT/g2can07_cancel_active_report_close",
+ "notes": "kb/Work PB5685 landed. The implicit CLOSE of a CANCEL reads the file's reports' active state before the close and notes it (ProgramRegistry.NoteReportNotTerminated); ProgramTable.Cancel raises EC-REPORT-NOT-TERMINATED once the CANCEL's own effects are complete, under the CANCEL statement's checking (EcEmitter.NonfatalAmbientGates, the BoundCancel row of EcBinder.NodeKindRaises), whose declaratives the nonfatal selector runs. The decision: the implicit CLOSE statements are the CANCEL's (2002 14.8.5.3 GR9 'During execution of a CANCEL statement'), so the CANCEL's checking decides. An INITIAL program's return raises nothing (no statement of its checking carries the name)."
 }
