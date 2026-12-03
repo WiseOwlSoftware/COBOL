@@ -1,4 +1,4 @@
-## Native arithmetic under ARITHMETIC IS STANDARD, checking-gated EC-OO-NULL / EC-OO-METHOD, a NaN function argument kept, and a STANDARD-COMPARE message
+## Entry 4318 — 2026-12-03 06:22 PST — Native arithmetic under ARITHMETIC IS STANDARD, checking-gated EC-OO-NULL / EC-OO-METHOD, a NaN function argument kept, and a STANDARD-COMPARE message
 
 Wave 20262278, fix-lane group B (PB6042, PB6353, PB6512, PB5648, PB6511, PB5900).
 
@@ -80,3 +80,4 @@ and LOG (a domain row) raises. Under ARITHMETIC IS STANDARD-DECIMAL a NaN float 
 its lift into the intermediate, exactly as `X + 1` does there. Golden `14.6.13.2-Incompatible-data/pb6042_nan_argument_is_not_a_domain_breach`
 (2014, 2023) and its refusal below 2014. Tests: Conformance filtered 1027/1027 (both pb6042 tests Passed in the trx), the 14 NaN- and
 infinity-bearing goldens 18/18, Unit filtered (Intrinsic, Float, CarrierLandingForm, EcRaiseSite) 24062/24062.
+
