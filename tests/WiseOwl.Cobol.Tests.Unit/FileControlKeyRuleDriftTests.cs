@@ -84,7 +84,7 @@ public sealed class FileControlKeyRuleDriftTests
     /// is a plain brace or a plain bracket, so a clause whose line opens with NO bracket is a required member of the
     /// format. The old guard asserted one clause (Format 1's RECORD KEY) and so could not see that ASSIGN, printed
     /// unbracketed in all four, was screened by nothing. This one reads the diagrams: for each format, EVERY line
-    /// that opens with a letter (the SELECT line aside) must be exactly one <see cref="FileControlKeyRules.RequiredClauses"/>
+    /// that opens with a letter (the SELECT line aside) must be exactly one <see cref="FileEntryFormats.RequiredClauses"/>
     /// row's face, and each row must open a line in exactly the formats it says it is printed in — so the next
     /// unbracketed clause a later edition prints turns this red until it is a row.
     /// <para>Asserted on the RAW transcription lines, because the general row check normalizes punctuation away and a
@@ -97,7 +97,7 @@ public sealed class FileControlKeyRuleDriftTests
     {
         var printed = PrintedFormats();
         Assert.Equal(4, printed.Count);
-        var rows = FileControlKeyRules.RequiredClauses;
+        var rows = FileEntryFormats.RequiredClauses;
         Assert.Contains(rows, r => r.Face == "ASSIGN" && r.Printed == (FileFormats.Format1 | FileFormats.Format2 | FileFormats.Format3 | FileFormats.Format4));
         foreach (var (format, block) in printed)
         {
@@ -206,7 +206,7 @@ public sealed class FileControlKeyRuleDriftTests
             r => Assert.False(r.ScreenedOn.HasFlag(FileKinds.SortMerge)));
     }
 
-    /// <summary>What each <see cref="FileControlKeyRules.EntryClauses"/> row looks like IN A PRINTED DIAGRAM, with
+    /// <summary>What each <see cref="FileEntryFormats.EntryClauses"/> row looks like IN A PRINTED DIAGRAM, with
     /// the diagram's markup stripped. This is the ORACLE the table is checked against, written independently of
     /// the table: a row that carries a clause in a format whose diagram does not print it — or omits one it does —
     /// is red, so the set of formats per clause cannot drift from §2023:12.4.5.1.</summary>
@@ -264,7 +264,7 @@ public sealed class FileControlKeyRuleDriftTests
     }
 
     /// <summary>⛔ THE FORMAT-MEMBERSHIP TABLE IS RE-DERIVED FROM THE FOUR PRINTED DIAGRAMS ON EVERY RUN (kb/Work
-    /// PB773). <see cref="FileControlKeyRules.EntryClauses"/> says which §2023:12.4.5.1 formats print each clause
+    /// PB773). <see cref="FileEntryFormats.EntryClauses"/> says which §2023:12.4.5.1 formats print each clause
     /// that is not in all four, and SR8, SR9, SR11 and SR13 are decided by it; this test reads the diagrams and
     /// asserts, per clause and per format, that the table agrees. It also states the SUBSET relation the SR13
     /// design rests on — Format 4 prints nothing that Format 3 does not — and that SELECT/ASSIGN, the clauses in no
@@ -277,7 +277,7 @@ public sealed class FileControlKeyRuleDriftTests
         Assert.All(printed.Values, b => Assert.Contains("SELECT", b));
         Assert.All(printed.Values, b => Assert.Contains("ASSIGN", b));   // the clause in every format is in no row
 
-        var catalog = FileControlKeyRules.EntryClauses;
+        var catalog = FileEntryFormats.EntryClauses;
         Assert.Equal(DiagramOracle.Select(o => o.Face).Order(), catalog.Select(c => c.Face).Order());
         foreach (var (face, regex) in DiagramOracle.Where(o => o.Face != PaddingFace))
         {
@@ -302,7 +302,7 @@ public sealed class FileControlKeyRuleDriftTests
     [Fact]
     public void PaddingClause_IsCarriedBySequentialFormatAlone()
     {
-        var row = FileControlKeyRules.EntryClauses.Single(c => c.Face == PaddingFace);
+        var row = FileEntryFormats.EntryClauses.Single(c => c.Face == PaddingFace);
         Assert.Equal(FileFormats.Format3, row.Carried);
         Assert.DoesNotContain("PADDING", string.Join(' ', PrintedFormats().Values));
 
@@ -596,7 +596,7 @@ public sealed class FileControlKeyRuleDriftTests
     }
 
     /// <summary>⛔ PROVE THE SET ARITHMETIC CAN FAIL before the rows are trusted: <see cref="FileKinds"/>'s
-    /// members shall be the one-hot bits <c>FileControlKeyRules.KindOf</c> computes from a
+    /// members shall be the one-hot bits <c>FileControlKeyScreen.KindOf</c> computes from a
     /// <see cref="FileOrganization"/>, or a row's set would silently miss the kind it names. Every organization
     /// is checked, and the complement sets the SR8/SR9 rows use are checked to EXCLUDE their own format — the
     /// half a "does it contain the right ones" assertion would pass without.</summary>

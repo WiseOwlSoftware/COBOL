@@ -1366,7 +1366,9 @@ CLAUSE it is stated about (`FileKeyRole`, whose `Entry` member is the rule state
 predicates (precondition · violation · message), an optional diagnostic code and the `EditionWindow` of the editions that print it
 (`FileControlKeyRule.Window`, every edition by default). Each row type is its own file beside the table (`FileControlKeyRule`, `FileKeyRole`,
 `FileKinds`, `FileKeyOperand`, `FileFormats`, `EntryClause`, `RequiredClause`), and `FileKeyOperands` materializes the operands a role
-contributes (kb/Work PB6474). `FileControlBinder.ResolveFiles` calls `Screen(file, Edition)` once per declared
+contributes (kb/Work PB6474). Two jobs sit beside the table in files of their own (kb/Work PB6502): `FileEntryFormats` answers which
+§2023:12.4.5.1 format an entry specifies (`EntryClauses`, the `…Marker` readers, `RequiredClauses`), and `FileControlKeyScreen` is the
+driver. `FileControlBinder.ResolveFiles` calls `FileControlKeyScreen.Screen(file, Edition)` once per declared
 file, after the keys resolve. The rows in force at an edition are ONE filter, `RulesFor`: the rows whose window holds the edition, less the 2023
 rows a held row restates; no arm names an edition year. A rule COBOL-85 states differently is a row of the companion `Rules1985` group, windowed
 below COBOL-2002 (§1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3, a key naming a group that holds an OCCURS DEPENDING ON table, kb/Work PB5445); A 1985 row that is the SAME obligation as a 2023 row under the 1985 numbering and wording (the SR2 category and location rows of both key clauses, §1985:IX.2.7.3 SR2 and §1985:IX.2.5.3 SR2) names it in `Supersedes`, and `RulesFor` drops the superseded 2023 row where the 1985 row is in force (`FileControlKeyRule.Replaces`), so a refusal at `--std 85` cites the rule its edition prints (kb/Work PB5361). The 1985 sort-merge entry is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2): that rule is the 1985 row `1985-SR-XI.2.3.3-2` over each clause written past ASSIGN (`FileKeyRole.ClauseBeyondAssign`, screened first), and the 2023 rows of the sort-merge sentences are windowed from 2002 (kb/Work PB5071). COBOL-2002's wider "variable-length data item" (§2002:13.16.36.3 GR8) is the `Rules2002` catalog, screened at 2002 alone. The `Rules2014` catalog restates the three OCCURS bans at COBOL-2014, whose key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1 and its siblings), so a key naming a table element is §2014:8.4.1.2.2 SR5's unsubscripted table element reference. A restating row (`Of1985`, the 2014 rows) takes its file kinds, role, precondition and violated predicate from the 2023 row it `Supersedes` (`FileControlKeyRules.Restating`), and carries only its own id, citation, quoted rule and message; `FileControlKeyRuleDriftTests` re-derives each 2014 row from `specs/ISO_COBOL_2014.md` (kb/Work PB6072). One-report-per-file is then a consequence of *where* the screen runs, not a set it
@@ -1409,7 +1411,7 @@ around it when every entry of the format shall specify it: the figure notes say 
 every stacked group is a plain brace (exactly one) or a plain bracket (zero or one). Two clauses open a line
 unbracketed: ASSIGN, in all four formats (rendered, PDF p342-344), and the prime RECORD KEY, in Format 1.
 A requirement a general format states has no numbered rule and no operand, so it is neither a
-`FileControlKeyRule` row nor an `EntryClause`: `FileControlKeyRules.RequiredClauses` holds one
+`FileControlKeyRule` row nor an `EntryClause`: `FileEntryFormats.RequiredClauses` holds one
 `RequiredClause(Face, Printed, Applies, Written)` per such clause, `Printed` the SET of formats that print it
 unbracketed (the kinds of file it is required of follow from it), and `Screen` reports a missing one under
 COBOL5701 at the entry (`FileModel.EntryAt`) before any rule over the clauses that were written.
@@ -1426,7 +1428,7 @@ edition prints is a failing test until it is a row.
 format to a file (Format 1 to an indexed file, Format 2 to a relative one, Format 3 to a sequential or report file,
 Format 4 to a sort-merge file), and every one of them has to know which format an entry SPECIFIES. The only source
 is the four §2023:12.4.5.1 diagrams, and the compiler read them twice — as two hand-written marker lists, one per
-format — before the third and fourth rule arrived. `FileControlKeyRules.EntryClauses` is the one list: a row per
+format — before the third and fourth rule arrived. `FileEntryFormats.EntryClauses` is the one list: a row per
 clause that is not in all four formats (`EntryClause(Face, Carried, Written)`, `Carried` the SET of `FileFormats`
 that print it), and `FileControlKeyRuleDriftTests.EveryEntryClause_IsCarriedByExactlyTheFormatsThatPrintIt`
 re-reads the printed diagrams on every run and fails a row whose set disagrees. A clause printed in exactly one
@@ -2038,7 +2040,7 @@ literals — compiled clean at 85, 2002, 2014 and 2023, and the program learned 
 inverted range makes EVERY write unsuccessful, so the runtime report is also unusably late (kb/Work PB721).
 
 **Where it lives, and why not at the clause.** `src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs`, called from
-`FileControlBinder.ResolveFiles` immediately after `FileControlKeyRules.Screen`. D19's two-site criterion decides it:
+`FileControlBinder.ResolveFiles` immediately after `FileControlKeyScreen.Screen`. D19's two-site criterion decides it:
 SR3 and SR4 need a RESOLVED quantity — §2023:13.18.43.4 GR8's byte count of a record description, whose summation
 reads occurrence counts, redefinition targets, group usage and the §2023:8.5.1.6.3 bit layout — and none of that is
 settled while the file description entry is being read. SR5 and SR9 are decidable from the clause alone, but they
