@@ -47,6 +47,18 @@ public sealed record OptionsModel
 
     /// <summary>The all-defaults model used when a source unit has no OPTIONS paragraph (every ISO-implied default).</summary>
     public static readonly OptionsModel Default = new();
+
+    /// <summary>⛔ THE MODEL IN FORCE FOR ONE STATEMENT (kb/Work PB5648): this model, except that under ARITHMETIC IS STANDARD a
+    /// statement that performs an operation with a native operand (<paramref name="nativeOperation"/>,
+    /// <c>NativeArithmeticOperations.StatementUsesNativeArithmetic</c>) is evaluated by native arithmetic — §2002:8.8.1.2 "It
+    /// will also be in effect when the ARITHMETIC IS STANDARD clause is specified and certain operations use data items as
+    /// indicated in 8.8.1.3"; §2002:8.8.1.3 and §2014:8.8.1.3 "the techniques used shall be those specified for native
+    /// arithmetic". STANDARD exists only in those two editions (refused at 2023, COBOL0807), and both carry the rule,
+    /// so it asks no edition. The binder (<c>BinderContext.Options</c>) and the emitter (<c>EmitContext.CurrentOptions</c>)
+    /// each read the model through here, with the flag <c>StatementBinder.BindStatement</c> decided and stamped on the
+    /// statement (<c>BoundStatement.NativeArithmeticOperation</c>).</summary>
+    public OptionsModel InForce(bool nativeOperation) =>
+        nativeOperation && Arithmetic == ArithmeticMode.Standard ? this with { Arithmetic = ArithmeticMode.Native } : this;
 }
 
 /// <summary>The ARITHMETIC clause mode (§2023:11.9.5.1). <see cref="Standard"/> is the ISO/IEC 1989:2002 standardized
