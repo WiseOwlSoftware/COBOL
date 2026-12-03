@@ -2,100 +2,19 @@
  "rule-id": "1985-GR-XIII.3.10.9-1",
  "rule-digest": "f762f125f2e8",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-04",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-a",
   "sources": {
-   "reader": "be50138e22430c137194b3f2f7f1a377dea341308564b9fff83f02392d22c913",
-   "refuter": "ad6e92f9e4d13e42c5e99b7b2fb70a7ba31f653b0e440e19c502cb8f119c6201"
+   "reader": "99e3beb24679cc08ed66c8c810b7b0a4d48825ca6996c542f5fe661f1fc14ede",
+   "refuter": "600d46afe9f256cc7fe88f4ecf70cf4f2eba7fdf0b74ad99a020470a762b05ac"
   },
   "imported": {
-   "reader": "9f36a6b8c03074cc3bdad7c11d25a8b1b12d89040425e1919e7251b569bc7663",
-   "refuter": "5a2a0a79e62a0c7131fa112257f1896d153a1eb5edd92e4a5b5e83ddd0223483"
+   "reader": "6a149f87875e8a63ec99f5bc02d557c9e34c717abb1978e3e9b39157ff1185ce",
+   "refuter": "c2f8dfbe7edfa9a7b68ff80fa9e5764e10680fe63e6ab496e6c40b91d4b51eb9"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-XIII.3.10.9-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a page footing report group may begin no higher than integer-5 + 1, integer-5 being FOOTING, or LAST DETAIL when FOOTING is omitted, or PAGE LIMIT when both are omitted (§1985:XIII.3.8.4 GR2); a page footing whose absolute first line is at or above integer-5 is refused (SR8e), and a valid one is presented on its LINE NUMBER line.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeFirstLineFloor; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
-    "switches": "year < 2002 changes only the REPORT FOOTING upper limit (Cobol85FinalLineCounter); the PAGE FOOTING arm (Footing + 1, PageLimit) is the same",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses",
-    "switches": "Edition.DialectLevel < 2002 refuses a relative first LINE in a page footing (§1985:XIII.3.15.3 SR9); 2002+ places it at FOOTING + integer-2",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep year|DialectLevel|IsActive in ReportSectionBinder GroupLimits/ScreenReportGroupLines and ReportWriter: PresentPageFooting consults no edition; the FOOTING default (ReportSectionBinder lines 261-265) is edition-agnostic and matches §1985:XIII.3.8.4 GR2 c-e.",
-  "behaviour-differs-by-edition": "yes: at 85 the first LINE of a page footing must be absolute (SR9), so the upper limit applies to an absolute line only; the FOOTING+1 limit itself is the same",
-  "witnesses-cover": "part: witnesses cover LINE = FOOTING refused; not exercised: FOOTING defaulted from LAST DETAIL or PAGE LIMIT, FOOTING+1 accepted and placed, a multi-line footing at the lower limit",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c5/P5B.cob",
-    "printed": "error COBOL2199: the absolute line LINE 12 of page footing report group 'PF1' lies above the upper limit 13 (same at --std 2023)",
-    "expected": "FOOTING 12: line 12 refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c5/P5A.cob",
-    "printed": "report lines 5-7 DETL, 13:[PFT1] 14:[PFT2]",
-    "expected": "FOOTING 12: page footing starts on 13 = integer-5 + 1"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c5/P5C.cob",
-    "printed": "error COBOL2199: LINE 10 ... above the upper limit 11",
-    "expected": "LAST DETAIL 10, no FOOTING: integer-5 = 10, line 10 refused"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c5/P5D.cob",
-    "printed": "11:[PFT1]",
-    "expected": "LAST DETAIL 10, no FOOTING: line 11 accepted and presented"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c5/P5E.cob",
-    "printed": "error COBOL2199: LINE 20 ... above the upper limit 21",
-    "expected": "no LAST DETAIL/FOOTING: integer-5 = PAGE LIMIT 20, no page footing line possible"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c5/P5H.cob",
-    "printed": "error COBOL2199: the relative lines at the end of page footing report group 'PF1' carry its last line to line 21, past the group's lower limit 20",
-    "expected": "lower limit GR2 at PAGE LIMIT"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c5/P5F.cob",
-    "printed": "error COBOL2199: the first LINE clause of a page footing report group is relative (LINE PLUS 2) ... (ISO §1985:XIII.3.15.3 SR9)",
-    "expected": "85-only refusal"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XIII.3.10.9 GR1",
-    "check": "OK  §1985:XIII.3.10.9 GR1  (cite.py --check \"adding one to the value of integer-5 of the FOOTING phrase\")"
-   },
-   {
-    "cite": "§1985:XIII.3.8.4 GR2",
-    "check": "OK  §1985:XIII.3.8.4 GR2  (cite.py --check \"the value of integer-4 is given to integer-5\")"
-   },
-   {
-    "cite": "§1985:XIII.3.8.3 SR8e",
-    "check": "OK  §1985:XIII.3.8.3 SR8e  (cite.py --check \"from the line number specified by integer-5 plus 1 to the line number specified by integer-1\")"
-   },
-   {
-    "cite": "§1985:XIII.3.15.3 SR9",
-    "check": "OK  §1985:XIII.3.15.3 SR9  (cite.py --check \"must be an absolute LINE NUMBER clause\")"
-   }
-  ],
-  "notes": "GroupLimits gives a page footing (Footing + 1, PageLimit) at every edition, and the binder defaults FOOTING exactly as §1985:XIII.3.8.4 GR2 says. The diagnostics cite §2023 clause numbers at --std 85; the behaviour matches the 1985 text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -103,21 +22,76 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "rule-id": "1985-GR-XIII.3.10.9-1",
+  "requirement": "At 1985 no line of a page footing may be presented above FOOTING + 1 (integer-5 + 1); since a 1985 page footing's first LINE is absolute (SR9), an absolute line at or above integer-5 must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: report heading lower limit (FIRST DETAIL - 1 at 85; the page heading's first absolute line from 2002) and report footing upper limit (page footing's final LINE-COUNTER via Cobol85FinalLineCounter at 85; the page footing's last line from 2002); the PH, PF and RF lower limits and the RH and PF upper limits are one arm",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
+    "switches": "DialectBehavior.ReportGroupPageFitAtCompileTime (body groups only, not these group types); Edition.Edition.CiteRule/Cite choose the 1985 or 2023 citation in the message only",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget",
+    "switches": "none: the run-time placement (FirstLineTarget, PresentHeadingFooting, PresentPageFooting, ApplyNextGroup, PageFeed, ReportLinePlacement.FirstLine/AfterHeadingOrFootingNextGroup) consults no edition; the engine's Edition property is read only by other DialectBehaviors (sum size error, saved next group, terminate)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: GroupLimits returns (Footing + 1, PageLimit) for a page footing at every edition",
+  "witnesses-cover": "part: pb1270 places a PF in its region; the refusal at FOOTING and the defaulted-FOOTING forms are probe-only",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/pf1_line_eq_f.cob",
+    "printed": "COBOL2199 PF LINE 14 above the upper limit 15",
+    "expected": "refused (FOOTING 14)"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/pf2_line_fp1.cob",
+    "printed": "PF LINE 15 compiles, printed on 15",
+    "expected": "legal boundary"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r02_f_default_from_ld.cob",
+    "printed": "COBOL2199 PF LINE 7 above upper limit 8 (FOOTING defaulted from LAST DETAIL 7)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r04_f_default_limit.cob",
+    "printed": "COBOL2199 PF LINE 20 above upper limit 21",
+    "expected": "refused: region empty"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/p02c_default_ld.cob",
+    "printed": "PF LINE 9 with FOOTING 8 compiles and prints on 9",
+    "expected": "legal"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.10.9 GR1",
+    "check": "OK  §1985:XIII.3.10.9 GR1  (3.10.9 Page Footing Presentation Rules)  the text is in GR1"
+   }
+  ],
+  "notes": "The page footing's upper limit FOOTING + 1 is GroupLimits' one value for every edition; ScreenReportGroupLines refuses an absolute line above it. A relative first line is SR9's refusal (another rule). Classes a, d (data) and e do not apply."
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.10.9-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Probes at --std 85 on shapes the reader did not try. refute-1985-04/c5/r5a.cob: PAGE LIMIT 16 HEADING 1 FIRST DETAIL 3 FOOTING 9 with LAST DETAIL omitted (GR2 d: integer-4 takes integer-5), a group-level 'TYPE PF LINE 10' sourcing LINE-COUNTER, 10 details over two pages: page 1 = HEAD, details on lines 3-9, 'PFT1 10' on line 10, form feed; page 2 = HEAD, three details, blank lines 6-9, 'PFT1 10' on line 10 at TERMINATE. The page footing is presented on integer-5 + 1 on every page. r5c.cob: long forms 'PAGE LIMITS ARE 16 LINES' and 'TYPE PAGE FOOTING LINE NUMBER IS 9' with FOOTING 9: refused COBOL2199 'LINE 9 ... above the upper limit 10'; r5d.cob the same with LINE NUMBER IS 10: accepted, identical report. r5b.cob: a page footing in an RD with no PAGE clause is refused (COBOL0899, plus COBOL2199 for its absolute LINE). cite.py: OK §1985:XIII.3.10.9 GR1 ('adding one to the value of integer-5 of the FOOTING phrase'); OK §1985:XIII.3.8.4 GR2 ('the value of integer-5 is given to integer-4'). Label-only: the diagnostics cite §2023 clauses at --std 85.",
+  "classes": "b,c,f",
+  "evidence": "x03_pf_relative_first (PF LINE PLUS 2) is refused COBOL2199, citing §1985:XIII.3.15.3 SR9. So every 1985 PF starts with an absolute line, and GroupLimits' FOOTING + 1 bound covers that first line. x15: PF LINE 10 with FOOTING 9 is printed on 10 on both pages. x17: PF LINE 9 with FOOTING 8 is printed on 9. x13 (2002's LINE + 2 in a PF) is refused COBOL0900. OK  §1985:XIII.3.10.9 GR1  the text is in GR1 ['adding one to the value of integer-5']; OK  §1985:XIII.3.15.3 SR9  the text is in SR9 ['The first LINE NUMBER clause specified within a PAGE FOOTING report group must be an absolute LINE NUMBER clause']",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeFirstLineFloor",
-   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor",
-   "digest": "33c7114795dfec3b16455a52f3da1b58a2c23e59f0f0285daf99d22d5ac40153"
-  }
- ]
+ }
 }
