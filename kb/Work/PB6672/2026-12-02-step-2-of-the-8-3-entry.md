@@ -12,11 +12,10 @@ goes to the table; the reporters become their own type outside the namespace:
 
 - **Wave kind:** move and rename.
 - **Sites** (read at main 53149179a4, 2026-12-02):
-  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:4794-4929` (`ReportSectionBinder.ReportEntriesInTierOf`, `ReportSectionBinder.ReportItemOperandRefused`, `ReportSectionBinder.SumCounterOperand85`, `ReportSectionBinder.ReportEntryReferenceRefused`, `ReportSectionBinder.EntryDataNameRule1985`)
-  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:470-526` (`ReportSectionBinder.ControlDataReferenceOf`, `ReportSectionBinder.ControlDataRuleWords`, `ReportSectionBinder.SourceControlRelation`, `ReportSectionBinder.IsAncestorOf`)
-  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:2976-3103` (`ReportSectionBinder.AbsoluteLineClauseIn`, `ReportSectionBinder.AbsoluteColumnClauseIn`, `ReportSectionBinder.IsReportGroupEntry`, `ReportSectionBinder.SubordinateToLineClause`, `ReportSectionBinder.HasWord`, `ReportSectionBinder.GroupKindOf`, `ReportSectionBinder.WrittenGroupKind`, `ReportSectionBinder.WrittenGroupType`)
-  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:4475-4490` (`ReportSectionBinder.GroupCombinationPermitted`)
-  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:4588-4606` (`ReportSectionBinder.ReportGroupTypeWords`)
+  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs` (`ReportSectionBinder.ReportItemOperandRefused`, `ReportSectionBinder.SumCounterOperand85`, `ReportSectionBinder.ReportEntryReferenceRefused`, `ReportSectionBinder.EntryDataNameRule1985`)
+  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs` (`ReportGroupRules.ControlDataReferenceOf`, `ReportGroupRules.ControlDataRuleWords`, `ReportGroupRules.SourceControlRelation`, `ReportGroupRules.IsAncestorOf`: this and the next two moved by the first half, 2026-12-03)
+  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs` (`ReportGroupRules.AbsoluteLineClauseIn`, `ReportGroupRules.AbsoluteColumnClauseIn`, `ReportGroupRules.IsReportGroupEntry`, `ReportGroupRules.SubordinateToLineClause`, `ReportGroupRules.HasWord`, `ReportGroupRules.GroupKindOf`, `ReportGroupRules.WrittenGroupKind`, `ReportGroupRules.WrittenGroupType`)
+  - `src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs` (`ReportGroupRules.GroupCombinationPermitted`, `ReportGroupRules.ReportGroupTypeWords`)
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:588-651` (`ReportSectionBinder.ResolveReportCode`: its call of the refusal is edited where it stands)
   - `src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs:531-562` (`SymbolTable.DataNameCandidates`; `SymbolTable.ReportEntriesInTier` is added beside it)
   - `src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs:55-160` (`NameResolution.ReportUnidentified`)
