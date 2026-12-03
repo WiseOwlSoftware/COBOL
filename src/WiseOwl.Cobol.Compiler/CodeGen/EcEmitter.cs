@@ -258,6 +258,9 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // report item, line, or report group, whichever follows in logical order": CobolReport.PresentLine abandons
         // an overlapping LINE and, past the page limit, the rest of the GROUP; CobolReport.Place abandons an
         // overlapping ITEM; a page-width violation is truncated and printed as §2023:13.18.14.4 GR5 states outright.
+        // EC-REPORT-NOT-TERMINATED is the CANCEL statement's, raised by ProgramTable.Cancel after the implicit CLOSE of a file with an
+        // active report (§2023:14.9.5.4 GR9; §2023:14.9.6.4 GR5; kb/Work PB5685) — an explicit CLOSE decides it at compile time.
+        ("EC-REPORT-NOT-TERMINATED", "ReportNotTerminatedChecking"),
         ("EC-REPORT-LINE-OVERLAP", "ReportLineOverlapChecking"),// §2023:13.18.35.4 GR3 — overlapping report lines (GENERATE / TERMINATE)
         ("EC-REPORT-PAGE-LIMIT", "ReportPageLimitChecking"),    // §2023:13.18.35.4 GR2 — a report group split between two pages
         ("EC-REPORT-COLUMN-OVERLAP", "ReportColumnOverlapChecking"),// §2023:13.18.14.4 GR4 — two printable items in one column
