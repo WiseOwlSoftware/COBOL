@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.3.2-4",
+ "rule-digest": "cfad9d38dda8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindAllocate; src/WiseOwl.Cobol.Compiler/Binding/Passes/LinkImplicitRecordAreasPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#LinkRecordAreas",
+ "test-ref": "conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/g2-allocate-restricted-cd-record; conformance:cases/13.18.60-USAGE/pb153_restricted_pointer; conformance:cases/14.9.3-ALLOCATE/pb153-allocate-restricted-returning-untyped",
+ "notes": "CONFORMS (kb/Work PB5761): §2002:14.8.3.2 SR4 - with a restricted data-pointer data-name-2, data-name-1 shall be specified, typed, and data-name-2 restricted to its type. The accepted arm: ALLOCATE V INITIALIZED RETURNING CP, CP a level-1 record TYPE PTR-T (USAGE POINTER TO TPT) under an output CD, V TYPE TPT BASED, runs at --std 2002 and prints CP SET / F=0000 (g2-allocate-restricted-cd-record). Until PB5761 that CD record was refused COBOL0899: the CD's implicit redefinition (§2002:A.1.2.2 SR9) was linked while the CD bound, before the TYPE clause composed CP, so CP was not yet a pointer and joined the character class; the link now runs in LinkImplicitRecordAreasPass after ExpandTypes. The refused arm (restricted pointer, untyped data-name-1) is COBOL0869 at 2002, 2014 and 2023 (pb153-allocate-restricted-returning-untyped)."
+}
