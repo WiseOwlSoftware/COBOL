@@ -506,15 +506,38 @@ public sealed class DataItem
     /// kb/Work PB5888 review R1-1): an <c>AS literal-1</c> record name may hold any character, so no joined string is one.</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity() => ExternalItemIdentity([]);
 
+    /// <summary>⛔ THE EXTERNAL RECORD WHOSE STORAGE THIS ITEM OCCUPIES (kb/Work PB6741): this item's own record when that record has the
+    /// external attribute (<see cref="HasExternalAttribute"/>), else, for a record described by a written REDEFINES of an external
+    /// record, the external record at the end of the REDEFINES chain; null when the storage is not external. A program may describe
+    /// the complete external record again by a REDEFINES (§1985:X.4.5.4 GR2), and "a data item … is external if the storage associated
+    /// with that object is associated with the run unit" (§1985:X.1.3.4), so an item of the redefining record is an external data item
+    /// of the storage it shares (§1985:VIII.2.4.4 GR8; §2023:14.8.4.2 "the same corresponding storage"). The redefining record gains no
+    /// external attribute of its own (§2023:13.16.3 SR5 refuses the EXTERNAL clause beside REDEFINES), so only the identity asks this.</summary>
+    private DataItem? ExternalStorageRecord
+    {
+        get
+        {
+            var record = Root;
+            for (var hops = 0; hops < 64; hops++)
+            {
+                if (record.HasExternalAttribute) return record;
+                if (record.RedefinesKind is not RedefinitionKind.Clause || record.RedefinesTarget is not { } target) return null;
+                record = target.Root;
+            }
+            return null;   // a REDEFINES cycle is refused elsewhere; never loop on one
+        }
+    }
+
     /// <summary>The identity of ONE OCCURRENCE of this item, for a COBOL-2002 clause operand written with integer-literal
     /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and the item's name, the occurrence the
     /// subscripts select, and that occurrence's storage, so two occurrences of one external table are two items. No subscripts
     /// is the item's own identity (<see cref="ExternalItemIdentity()"/>).</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity(IReadOnlyList<int> occurrence)
     {
-        if (!HasExternalAttribute) return null;   // not an external data item
+        var storage = ExternalStorageRecord;
+        if (storage is null) return null;   // not an external data item
         var root = Root;
-        return new ExternalDataItemIdentity(root.ExternalStorageName(),
+        return new ExternalDataItemIdentity(storage.ExternalStorageName(),
             ReferenceEquals(root, this) ? null : CobolNames.UpperFold(CobolName ?? "?"),
             string.Join(",", occurrence.Select(o => o.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             RecordLayout.OffsetOf(this, occurrence), ByteWidth);
