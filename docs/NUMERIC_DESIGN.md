@@ -275,6 +275,17 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   and FUNCTION E are their equivalent expressions' 32-digit constants, EXP is `E ** argument-1` over that E, SQRT is the
 >   exact root truncated to 32 digits (§2002:15.68.3 RV2), and MOD and REM never take the exact-integer remainder there.
 >   The compile-time 2002 mode (`CompileTimeArithmetic.Standard2002`) calls the same `ToSidi` (one spelling of the model).
+>   **Native arithmetic stays in force for an operation with a native operand** (kb/Work PB5648): "When a data item
+>   described with a usage of binary-char, binary-short, binary-long, binary-double, float-short, float-long, or
+>   float-extended is an operand in an arithmetic expression, an arithmetic statement, the SUM clause, or certain integer
+>   and numeric functions, the techniques used shall be those specified for native arithmetic" (§2002:8.8.1.3,
+>   §2014:8.8.1.3). The operation set is one rule, `NativeArithmeticOperations` (the `>>FLAG-NATIVE-ARITHMETIC` detector
+>   asks it too); `StatementBinder.BindStatement` asks it of each statement before the statement binds
+>   (`StatementUsesNativeArithmetic`, its references through the resolver's silent probe) and stamps the answer on the
+>   statement (`BoundStatement.NativeArithmeticOperation`), and both phases read the model in force through
+>   `OptionsModel.InForce`: the binder's `BinderContext.Options` and the emitter's `EmitContext.CurrentOptions`, which
+>   `StatementEmitter.EmitStatement` scopes with the stamp. The granularity is the STATEMENT: a statement with two
+>   operations of which only one has a native operand (`IF FL > 1 AND DD / 3 > 0`) evaluates both natively.
 >   The
 >   `arithmetic-standard-2002` dual-window row emits 0900 below 2002, the 0903 obsolete flag at 2014, and 0807
 >   at 2023 (error strict / warning permissive).
