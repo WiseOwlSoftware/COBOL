@@ -357,7 +357,7 @@ internal static class RepositoryAttributeRenderer
         a.Number(nameof(CobolDescriptionFieldsAttribute.Digits), p.Digits);
         a.Number(nameof(CobolDescriptionFieldsAttribute.Scale), p.Scale);
         a.Flag(nameof(CobolDescriptionFieldsAttribute.Signed), p.Signed);
-        a.Text(nameof(CobolDescriptionFieldsAttribute.SignKind), p.SignKind);
+        a.Always(nameof(CobolDescriptionFieldsAttribute.SignKind), Defined(p.SignKind).ToString());
         a.Flag(nameof(CobolDescriptionFieldsAttribute.IsRecovery), p.IsRecovery);
         a.Text(nameof(CobolDescriptionFieldsAttribute.RestrictedTypeName), p.RestrictedTypeName);
         a.Present(nameof(CobolDescriptionFieldsAttribute.RestrictedTypeDeclaration), p.RestrictedTypeDeclaration);

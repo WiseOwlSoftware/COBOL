@@ -38,17 +38,24 @@ public sealed class StreamPumpDriftTests
         ProcessObservation idle = ProcessObserver.Observe(psi, null, ObservationBudget.OneProcess);
         Assert.True(idle.Completed, idle.Detail);
 
+        // Every blocker touches both events, so both outlive the last blocker: the finally releases them and then waits until
+        // each has run. A blocker the pool starts after the method returned would otherwise wait on a disposed event and throw
+        // on a pool thread, which ends the test host (train 20261203T021901Z: ObjectDisposedException at release.Wait()).
+        // The drain also returns the pool to the next test unstarved.
         using var release = new ManualResetEventSlim(false);
+        using var drained = new CountdownEvent(Blockers);
         ProcessObservation starved;
         try
         {
-            for (int i = 0; i < Blockers; i++) ThreadPool.UnsafeQueueUserWorkItem(_ => release.Wait(), null);
+            for (int i = 0; i < Blockers; i++)
+                ThreadPool.UnsafeQueueUserWorkItem(_ => { release.Wait(); drained.Signal(); }, null);
             starved = ProcessObserver.Observe(new ProcessStartInfo("git", "ls-files -z") { WorkingDirectory = TestRepo.Root },
                 null, ObservationBudget.OneProcess);
         }
         finally
         {
             release.Set();
+            drained.Wait();
         }
 
         Assert.True(starved.Completed, starved.Detail);
