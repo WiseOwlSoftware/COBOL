@@ -28,6 +28,8 @@ internal static class BackendContract
             // catalog names since kb/Work PB2627; moved from FunctionValueLane by kb/Work PB6311)
             "Bound.IntrinsicCarrierRules.NativeSdidiBodies", "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult",
             "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult", "Bound.IntrinsicCarrierRules.SelectionFunctions",
+            // ... and the two function classifications that route a call to the SDIDI body (moved from IntrinsicRenderer by kb/Work PB6257)
+            "Bound.IntrinsicCarrierRules.StandardValueFixedByRule", "Bound.IntrinsicCarrierRules.EquivalentExpressionUnaryArms",
             // a call's catalog facts the bound layer's carrier prediction reads (kb/Work PB5891 review R5-2)
             "Model.IntrinsicCarrierFacts.Name",
             "Model.ApplyCommitModel.Identifiers",

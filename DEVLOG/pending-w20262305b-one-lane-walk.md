@@ -37,3 +37,8 @@ holds them to the catalog with the other bound sets. `=== ARCH-ORACLE: IDENTICAL
 walk now gives it and what still blocks it, and a probe of the first blocker found a wrong answer (on this branch, in an arm the oracle shows unchanged from main): `FUNCTION REM (FUNCTION INTEGER
 (A * B * C), 1000)` gives 0 for 543 when C's declared width makes the wide floor 78 digits, because `RenderWide` declines and the SDIDI body
 rounds the 37-digit argument. A behaviour change, so it is a defect lead for the fix lane, not part of this unify.
+
+**The train's red, fixed (wave 20262309 A).** Train 20261203T174236Z's bisection ended on this branch: `BackendContractDriftTests.NoTextField_OnTheBackendInput_IsUnclassified`
+found the two moved sets unclassified on the backend input (compiler.bound). They hold intrinsic function names as the catalog
+spells them, so `BackendContract.Table` lists them as neutral COBOL words beside their sibling sets. The branch was replayed onto
+main 422bdd6795 (the citation baseline regenerated: 1809 entries). RepoDrift `Passed!  - Failed:     0, Passed:   273`.
