@@ -2,8 +2,8 @@
  "rule-id": "GR-13.18.37.4-2",
  "rule-digest": "dc95a53e8508",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB957. ApplyNextGroup is the one place the clause takes effect, called after the group's last line from every presentation path that can carry it; dummy and SUPPRESSed groups return before it (§8.4.3.15.4 GR5, §14.9.45.4 GR3c). retired-witness: src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup (kb/Work PB2316: the member moved, unchanged, out of CobolReport (ReportWriter.cs) into its owned collaborator; the new location is the same code)"
+ "notes": "kb/Work PB957. ApplyNextGroup is the one place the clause takes effect, called after the group's last line from every presentation path that can carry it; dummy and SUPPRESSed groups return before it (§8.4.3.15.4 GR5, §14.9.45.4 GR3c)."
 }
