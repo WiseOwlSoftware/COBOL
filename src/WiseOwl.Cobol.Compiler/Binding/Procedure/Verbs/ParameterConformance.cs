@@ -160,7 +160,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
 
     /// <summary>The conformance chapter's clauses as the edition in force numbers them, which every reason this class asks of
     /// <see cref="ArgumentConformance"/> cites (kb/Work PB6717).</summary>
-    private ConformanceClauses Clauses => WiseOwl.Cobol.Compiler.Oo.OoConformance.ParameterClauses(ctx.Edition.Edition);
+    private ConformanceClauses Clauses => ConformanceChapter.Of(ctx.Edition.Edition);
 
     /// <summary>⛔ THE ONE STATEMENT OF §2023:14.8.2.1's COUNT RULE, for every activation that knows its callee's formals (CALL, INVOKE,
     /// a function-identifier; kb/Work PB3227): "The number of arguments in the activating element shall be equal to the number of

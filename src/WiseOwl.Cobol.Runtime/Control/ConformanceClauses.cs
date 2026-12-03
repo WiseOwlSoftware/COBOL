@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// the reasons of <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/> cite from, so a COBOL-2002 or COBOL-2014 compile reports the rule of its own
 /// edition and not the 2023 number. The chapter's rules are written alike in the three editions (§2002:14.7.1, §2014:14.8.1,
 /// §2023:14.8.2), its rule numbers and "Additionally" letters agree, and only the clause designators and the list of clauses
-/// the elementary rule compares differ. The compiler picks its edition's instance (<c>OoConformance.ParameterClauses</c>); the
+/// the elementary rule compares differ. The compiler picks its edition's instance (<c>ConformanceChapter.Of</c> in the compiler's binding model); the
 /// run time, which has no edition, asks <see cref="Iso2023"/>, as <see cref="ObjectReferenceSet.Rules2023"/> does for SET; the
 /// COBOL-2002 name-bound relation (<see cref="ArgumentConformance.NameBoundParameterViolation"/>) is §2002's by definition and
 /// asks <see cref="Iso2002"/>.

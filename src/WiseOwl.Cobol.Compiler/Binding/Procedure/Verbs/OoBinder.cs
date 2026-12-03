@@ -1466,7 +1466,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 if (host.Params.ChecksConformance
                     && ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith,
                         OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel,
-                        OoConformance.ParameterClauses(ctx.Edition.Edition)) is { } why)
+                        ConformanceChapter.Of(ctx.Edition.Edition)) is { } why)
                 {
                     Err($"USING argument '{argText}' does not match or conform to formal parameter "
                         + $"'{formal.CobolName}' BY REFERENCE: {why}"

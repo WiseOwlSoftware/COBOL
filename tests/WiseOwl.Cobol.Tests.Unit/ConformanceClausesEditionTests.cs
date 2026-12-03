@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
@@ -69,7 +70,7 @@ public sealed class ConformanceClausesEditionTests
     [MemberData(nameof(Years))]
     public void EveryArm_CitesItsEditionsChapter_AndNoOtherEditions(int year)
     {
-        var clauses = OoConformance.ParameterClauses(EditionInfo.Of(year));
+        var clauses = ConformanceChapter.Of(EditionInfo.Of(year));
         string[] other = [.. new[] { ConformanceClauses.Iso2002, ConformanceClauses.Iso2014, ConformanceClauses.Iso2023 }
             .Where(o => !ReferenceEquals(o, clauses)).SelectMany(o => new[] { o.GroupItems, o.ByReference, o.ByContent, o.ReturningGroups, o.ReturningElementary })];
         foreach (var (arm, reason, designator) in Reasons(clauses))
@@ -93,10 +94,10 @@ public sealed class ConformanceClausesEditionTests
         Assert.Equal(("§2002:14.7.2.1", "§2002:14.7.2.2"), (ConformanceClauses.Iso2002.ReturningGroups, ConformanceClauses.Iso2002.ReturningElementary));
         Assert.Equal(("§2014:14.8.2.1", "§2014:14.8.2.2"), (ConformanceClauses.Iso2014.ReturningGroups, ConformanceClauses.Iso2014.ReturningElementary));
         Assert.Equal(("§2023:14.8.3.2", "§2023:14.8.3.3"), (ConformanceClauses.Iso2023.ReturningGroups, ConformanceClauses.Iso2023.ReturningElementary));
-        Assert.Same(ConformanceClauses.Iso2002, OoConformance.ParameterClauses(EditionInfo.Of(85)));
-        Assert.Same(ConformanceClauses.Iso2002, OoConformance.ParameterClauses(EditionInfo.Of(2002)));
-        Assert.Same(ConformanceClauses.Iso2014, OoConformance.ParameterClauses(EditionInfo.Of(2014)));
-        Assert.Same(ConformanceClauses.Iso2023, OoConformance.ParameterClauses(EditionInfo.Of(2023)));
+        Assert.Same(ConformanceClauses.Iso2002, ConformanceChapter.Of(EditionInfo.Of(85)));
+        Assert.Same(ConformanceClauses.Iso2002, ConformanceChapter.Of(EditionInfo.Of(2002)));
+        Assert.Same(ConformanceClauses.Iso2014, ConformanceChapter.Of(EditionInfo.Of(2014)));
+        Assert.Same(ConformanceClauses.Iso2023, ConformanceChapter.Of(EditionInfo.Of(2023)));
         // The list rule 2 says the two definitions "shall have the same": §2002:14.7.1.2.1 has no DYNAMIC LENGTH or ALIGN clause.
         Assert.DoesNotContain("DYNAMIC LENGTH", ConformanceClauses.Iso2002.ByReferenceClauses);
         Assert.DoesNotContain("ALIGN", ConformanceClauses.Iso2014.ByReferenceClauses);
@@ -170,7 +171,7 @@ public sealed class ConformanceClausesEditionTests
         }
         Assert.True(found >= 4, $"the scan found {found} compiler-side calls; the pattern no longer matches the code");
         string emitter = File.ReadAllText(Path.Combine(root, "CodeGen", "Verbs", "OoEmitter.cs"));
-        Assert.Contains("OoConformance.ParameterClauses(", emitter, StringComparison.Ordinal);
+        Assert.Contains("ConformanceChapter.Of(", emitter, StringComparison.Ordinal);
         Assert.Contains(".Field}", emitter, StringComparison.Ordinal);
     }
 }
