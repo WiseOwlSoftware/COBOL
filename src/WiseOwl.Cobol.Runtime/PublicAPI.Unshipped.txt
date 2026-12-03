@@ -1170,7 +1170,6 @@ static WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSenderOf(string? categ
 static WiseOwl.Cobol.Runtime.ActivationCategory.OfFigurative(WiseOwl.Cobol.Runtime.FigurativeSender sender) -> string!
 static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
 static WiseOwl.Cobol.Runtime.ActivationSignature.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
-static WiseOwl.Cobol.Runtime.ArgumentConformance.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
 static WiseOwl.Cobol.Runtime.AsyncMessaging.Receive(WiseOwl.Cobol.Runtime.MessageTag from, int capacity, WiseOwl.Cobol.Runtime.MessageWait wait, string! checking) -> WiseOwl.Cobol.Runtime.MessageOutcome
 static WiseOwl.Cobol.Runtime.AsyncMessaging.Received(WiseOwl.Cobol.Runtime.MessageTag tag, int size) -> void
@@ -1656,3 +1655,23 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
+*REMOVED*static WiseOwl.Cobol.Runtime.ArgumentConformance.CallArgumentViolation(WiseOwl.Cobol.Runtime.CobolPassMode mode, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, bool specifiedProgram) -> string?
+*REMOVED*static WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
+static WiseOwl.Cobol.Runtime.ArgumentConformance.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
+static WiseOwl.Cobol.Runtime.ArgumentConformance.CallArgumentViolation(WiseOwl.Cobol.Runtime.CobolPassMode mode, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, bool specifiedProgram, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
+static WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
+WiseOwl.Cobol.Runtime.ConformanceClauses
+WiseOwl.Cobol.Runtime.ConformanceClauses.ByContent.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.ByReference.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.ByReferenceClauses.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.GroupItems.get -> string!
+static WiseOwl.Cobol.Runtime.ConformanceClauses.For(int year) -> WiseOwl.Cobol.Runtime.ConformanceClauses!
+static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2002 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
+static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2014 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
+static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2023 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
+*REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
+static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
+*REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
+static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
+WiseOwl.Cobol.Runtime.ConformanceClauses.ReturningElementary.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.ReturningGroups.get -> string!
