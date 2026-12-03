@@ -1210,8 +1210,10 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// </list></summary>
     private NumX Multiply(NumX a, NumX b)
     {
-        int digits = DigitBound(a) + DigitBound(b);
-        if (a.Wide || b.Wide || digits > ReceiverContext.IntermediateDigits)
+        // The carrier, scale, digit bound and precision are the ONE exact-lane digit law's (NumericLanes.Product, kb/Work PB6307); this
+        // spells its answer.
+        var product = NumericLanes.Product(Facts(a), Facts(b));
+        if (product.Lane != NumericLane.Scaled)
         {
             // The final transfer to ONE fixed-point resultant: exact, rounded once at ITS scale with ITS mode. A
             // receiver-less or floating-point context has no such transfer (the bound alone cannot tell the value's
@@ -1221,9 +1223,9 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
             // ⛔ A NESTED PRODUCT KEEPS EVERY DIGIT (kb/Work PB1900): the exact wide form, whenever the operands' digit
             // bounds prove the exact product fits it. Rounding it to 34 digits here — as the SDIDI below does — left
             // `A * B - C * D` over PIC 9(21) operands only the rounding error of two nearly equal 41-digit products.
-            if (digits <= RuntimeApi.WideMaxDigits)
-                return new NumX(RuntimeApi.WideMul(WideOperand(a), WideOperand(b)), a.Scale + b.Scale, Digits: digits, Wide: true,
-                    Precision: Carried(a, b, a.FractionPrecision + b.FractionPrecision));
+            if (product.Lane == NumericLane.Wide)
+                return new NumX(RuntimeApi.WideMul(WideOperand(a), WideOperand(b)), product.Scale, Digits: product.Digits, Wide: true,
+                    Precision: product.Precision);
             // ⛔ A BOUND PAST 77 DIGITS IS NOT A VALUE PAST 77 DIGITS (kb/Work PB4729). The bound is a property of the operands'
             // PICTUREs, and a product of two 39-digit bounds is 78 of them although the values of A * A * A * A with A = 10^19 + 1 fit
             // 77: the old arm lowered both operands to their round-to-odd images and `A*A*A*A + 1 - A*A*A*A` stored 0 for 1.
@@ -1231,25 +1233,12 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
             // (CobolExact.Mul), so there is ONE fallback point, CobolExact, for a bound that cannot prove the form.
             return ExactBinary("*", a, b);
         }
-        return new NumX($"((Int128)({a.Expr}) * ({b.Expr}))", a.Scale + b.Scale, Digits: digits,
-            Precision: Carried(a, b, a.FractionPrecision + b.FractionPrecision));
+        return new NumX($"((Int128)({a.Expr}) * ({b.Expr}))", product.Scale, Digits: product.Digits, Precision: product.Precision);
     }
 
-    /// <summary>The digit bound of an exact operand's UNSCALED value: its own (<see cref="NumX.Digits"/>), or, when it has
-    /// none, the <see cref="Int128"/> carrier's that holds it (kb/Work PB3538). A wide operand always carries its own.</summary>
-    internal static int DigitBound(NumX x) => x.Digits > 0 ? x.Digits : PicInfo.CarrierDigitBound;
-
-    /// <summary>The digit bound of the unscaled quotient of two exact operands truncated at <paramref name="scale"/> fraction
-    /// digits: the dividend's integer digits, plus the divisor's fraction digits (|divisor| is at least one unit of its last
-    /// place), plus <paramref name="scale"/>. The nested quotient's arm (<see cref="Combine"/>'s division) and DIVIDE ...
-    /// REMAINDER's native subsidiary quotient (<c>ArithmeticEmitter.NativeSubsidiaryQuotient</c>) both state it.</summary>
-    internal static int QuotientDigitBound(NumX dividend, NumX divisor, int scale) =>
-        Math.Max(0, DigitBound(dividend) - dividend.Scale + divisor.Scale) + scale;
-
-    /// <summary>The <see cref="NumX.Precision"/> an exact operation on <paramref name="a"/> and <paramref name="b"/> carries:
-    /// <c>null</c> (its scale IS its precision) while neither operand carries guard digits, else <paramref name="value"/>, the
-    /// operation's rule over the operands' <see cref="NumX.FractionPrecision"/> (kb/Work PB3538).</summary>
-    private static int? Carried(NumX a, NumX b, int value) => a.Precision is null && b.Precision is null ? null : value;
+    /// <summary>The facts of a rendered exact operand that the ONE exact-lane digit law reads (<see cref="ExactFacts"/>, kb/Work PB6307):
+    /// its carrier, scale, stated digit bound (<see cref="NumX.Digits"/>) and precision (<see cref="NumX.Precision"/>).</summary>
+    internal static ExactFacts Facts(NumX x) => new(LaneOf(x), x.Scale, x.Digits, x.Precision);
 
     /// <summary>Division quotient (ISO §2023:8.8.1 / §2023:14.7.4). ⛔ FIVE ARMS, AND A NESTED QUOTIENT HAS ONE PRECISION
     /// WHATEVER THE EXPRESSION'S DEPTH (kb/Work PB3538; numeric design D2). Every nested arm truncates at the ONE working
@@ -1271,7 +1260,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     ///         its own division added, and deriving <c>w</c> from it made the scale COMPOUND with depth — 14, 28, 42 —
     ///         until `COMPUTE R = A / B / B / B / B` (0.5) and `(A / B) * (A / B) * (A / B)` (64) left the Int128 carrier
     ///         and ended the run unit with EC-SIZE-OVERFLOW, a size error on values of 1 and 64. The quotient's digit
-    ///         bound is <c>(DigitBound(a) - a.Scale + b.Scale) + w</c> (the dividend's integer digits, plus the divisor's
+    ///         bound is <c>NumericLanes.QuotientDigitBound</c>, <c>(DigitBound(a) - a.Scale + b.Scale) + w</c> (the dividend's integer digits, plus the divisor's
     ///         fraction digits, since |b| is at least one unit of its last place), which also bounds the dividend's
     ///         radix alignment, so this arm's quotient provably fits: its only size error is the zero divisor (§2023:14.7.5
     ///         case 2, checked or not, kb/Work PB1605). The truncating quotient follows GnuCOBOL (CLAUDE.md rule 1),
@@ -1329,17 +1318,19 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
             int w = RuntimeApi.NumNestedQuotientScale(_rcv.Scale, precision);
             if (exact)
             {
-                int digits = QuotientDigitBound(a, b, w);
-                if (!a.Wide && !b.Wide && digits <= ReceiverContext.IntermediateDigits)
-                    return new NumX(DivideAt(a, b, w, CobolRounding.Truncation), w, Digits: digits, Precision: precision);
+                // The carrier, scale, digit bound and precision are the ONE exact-lane digit law's (NumericLanes.NestedQuotient, kb/Work
+                // PB6307); this spells its answer.
+                var quotient = NumericLanes.NestedQuotient(Facts(a), Facts(b), _rcv.Scale);
+                if (quotient.Lane == NumericLane.Scaled)
+                    return new NumX(DivideAt(a, b, quotient.Scale, CobolRounding.Truncation), quotient.Scale, Digits: quotient.Digits,
+                        Precision: quotient.Precision);
                 // ⛔ THE SAME VALUE ON THE WIDE FORM (kb/Work PB3538 review finding R1-1): a bound past the Int128 lane — a
                 // dividend of unknown bound (an intrinsic's value: the carrier's 39 digits), a wide product — changes the
                 // REPRESENTATION, never the rule. The SDIDI's round-to-odd here made `FUNCTION INTEGER(X) / 7 * 7` 2.000000
                 // where `X / 7 * 7` is 1.999999. A divisor scaled up to the dividend's scale must fit the form as well.
-                int divisorDigits = DigitBound(b) + Math.Max(0, a.Scale - b.Scale - w);
-                if (digits <= RuntimeApi.WideMaxDigits && divisorDigits <= RuntimeApi.WideMaxDigits)
-                    return new NumX(RuntimeApi.WideDivTruncated(WideOperand(a), a.Scale, WideOperand(b), b.Scale, w), w,
-                        Digits: digits, Wide: true, Precision: precision);
+                if (quotient.Lane == NumericLane.Wide)
+                    return new NumX(RuntimeApi.WideDivTruncated(WideOperand(a), a.Scale, WideOperand(b), b.Scale, quotient.Scale), quotient.Scale,
+                        Digits: quotient.Digits, Wide: true, Precision: quotient.Precision);
             }
             // ⛔ A BOUND PAST 77 DIGITS IS NOT A VALUE PAST 77 DIGITS (kb/Work PB4729): exact operands whose digit bound passes the wide
             // form take the run-time-scaled exact carrier, which tries the VALUE on the form and leaves it only when the value does
@@ -1419,46 +1410,25 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
 
     private NumX CombineAdditive(NumX a, string op, NumX b)
     {
-        int s = Math.Max(a.Scale, b.Scale);
-        int? precision = Carried(a, b, Math.Max(a.FractionPrecision, b.FractionPrecision));
-        // The result's digit bound (NumX.Digits): both operands aligned to s, plus one carry digit — known only when
-        // both bounds are, and "unknown" (0) once it passes the carrier's own 38.
-        int digits = a.Digits > 0 && b.Digits > 0
-            ? Math.Max(a.Digits + (s - a.Scale), b.Digits + (s - b.Scale)) + 1 : 0;
-        // ⛔ A SUM OR DIFFERENCE WITH AN EXACT WIDE OPERAND STAYS EXACT (kb/Work PB1900) while its digit bound fits the
-        // wide form — the cancellation of two nested products is the case the form exists for. An operand of unknown bound
-        // (an intrinsic's value) is bounded by its Int128 carrier (DigitBound), exactly as in Multiply and Divide: taking
-        // the SDIDI for it made `FUNCTION INTEGER (BIG) - BIG / T * T` keep a round-to-odd tail that `BIG - BIG / T * T`
-        // does not (kb/Work PB3538 review finding R1-1's sweep). A bound past the form lowers both operands to the SDIDI,
-        // whose round-to-odd addition keeps the inexact marker.
-        if (a.Wide || b.Wide)
-        {
-            int wideDigits = Math.Max(DigitBound(a) + (s - a.Scale), DigitBound(b) + (s - b.Scale)) + 1;
-            return wideDigits <= RuntimeApi.WideMaxDigits
-                ? new NumX(RuntimeApi.WideAdditive(WideAligned(a, s), op == "-", WideAligned(b, s)), s, Digits: wideDigits, Wide: true,
-                    Precision: precision)
-                : ExactBinary(op, a, b);   // a BOUND past the form is not a VALUE past it: CobolExact tries the value (kb/Work PB4729)
-        }
-        // ⛔ A SUM OR DIFFERENCE WHOSE KNOWN BOUND PASSES THE CARRIER IS EXACT TOO (kb/Work PB4729, review R1-7). Both bounds are known and
-        // their alignment to the common scale leaves the 38 digits of the Int128 lane (D PIC 9(19) beside F PIC 9V9(30): 49 digits),
-        // so the bare operator would ALIGN a value past the lane and end the run unit with EC-SIZE-OVERFLOW (CobolNum.Rescale) for a
-        // sum the declared pictures hold and GnuCOBOL's cob_decimal_add (exact, CLAUDE.md rule 1 for §2023:8.8.1.3) gives: COMPUTE R = D + F
-        // of 1000000000000000001 and 1.01 is 1000000000000000002. The run-time-scaled exact carrier tries the VALUE on the 256-bit form
-        // and leaves it only when the value does (CobolExact.Add), the carrier every sibling arm above hands such a pair.
-        // ONLY WHEN THE ALIGNMENT, NOT THE OPERANDS, LEAVES THE LANE (kb/Work PB4752): the operands' own bounds (DigitBound: an operand
-        // with no bound of its own, an intrinsic's value, is bounded by its 16-byte carrier's 39 digits) plus the scale gap each is SHIFTED
-        // by pass the 38 digits. That is a property of the shift, so an operand of unknown bound or a 16-byte container beside a fraction
-        // takes the exact additive as a known-bound one does (COMPUTE R = FUNCTION INTEGER (D) + F of 1000000000000000001 and 1.01). A sum
-        // with NO shift whose operand is itself a container leaves the lane at its top, and that size error is the documented one
-        // (DOC-A.1-179 (1), golden pb91_native_overflow_outside_arithmetic: HIGHEST-ALGEBRAIC + 1).
-        bool shifted = a.Scale != s || b.Scale != s;
-        int alignedBound = Math.Max(DigitBound(a) + (s - a.Scale), DigitBound(b) + (s - b.Scale));
-        bool alignmentLeavesLane = shifted && alignedBound > ReceiverContext.IntermediateDigits;
-        bool knownSumLeavesLane = digits > ReceiverContext.IntermediateDigits && a.Digits <= ReceiverContext.IntermediateDigits
-            && b.Digits <= ReceiverContext.IntermediateDigits;
-        if ((alignmentLeavesLane || knownSumLeavesLane) && !_rcv.Real)
-            return ExactBinary(op, a, b);
-        if (digits > ReceiverContext.IntermediateDigits) digits = 0;
+        // ⛔ THE CARRIER, SCALE, DIGIT BOUND AND PRECISION ARE THE ONE EXACT-LANE DIGIT LAW'S (NumericLanes.Additive, kb/Work PB6307); this
+        // spells its answer. A sum or difference with an exact WIDE operand stays exact on the wide form while its digit bound fits it
+        // (kb/Work PB1900): the cancellation of two nested products is the case the form exists for, and an operand of unknown bound (an
+        // intrinsic's value) is bounded by its Int128 carrier, exactly as in Multiply and Divide (kb/Work PB3538 review finding R1-1's sweep).
+        // A sum whose ALIGNMENT, not its operands, leaves the 38 digits of the Int128 lane (D PIC 9(19) beside F PIC 9V9(30): 49 digits)
+        // takes the run-time-scaled exact carrier (kb/Work PB4729, PB4752), which tries the VALUE on the 256-bit form and leaves it only
+        // when the value does (CobolExact.Add): the bare operator would ALIGN a value past the lane and end the run unit with
+        // EC-SIZE-OVERFLOW (CobolNum.Rescale) for a sum the declared pictures hold and GnuCOBOL's cob_decimal_add (exact, CLAUDE.md rule 1
+        // for §2023:8.8.1.3) gives: COMPUTE R = D + F of 1000000000000000001 and 1.01 is 1000000000000000002, and COMPUTE R = FUNCTION
+        // INTEGER (D) + F the same. A sum with NO shift whose operand is itself a container leaves the lane at its top, and that size
+        // error is the documented one (DOC-A.1-179 (1), golden pb91_native_overflow_outside_arithmetic: HIGHEST-ALGEBRAIC + 1).
+        var sum = NumericLanes.Additive(Facts(a), Facts(b));
+        int s = sum.Scale;
+        if (sum.Lane == NumericLane.Wide)
+            return new NumX(RuntimeApi.WideAdditive(WideAligned(a, s), op == "-", WideAligned(b, s)), s, Digits: sum.Digits, Wide: true,
+                Precision: sum.Precision);
+        if (sum.Lane == NumericLane.Exact) return ExactBinary(op, a, b);
+        int digits = sum.Digits;
+        int? precision = sum.Precision;
         // Under an ON SIZE ERROR phrase the sum/difference is overflow-checked at the Int128 ENGINE boundary
         // (AddChecked/SubChecked → OverflowException → the size error condition, §2023:14.7.5 case 5). Reachable: HIGHEST-ALGEBRAIC of PIC S9(19) COMP-5 is Int128.MaxValue itself
         // (kb/Work R10), where an unchecked `+ 1` wraps to the container's far end and stores with no error.
@@ -1698,17 +1668,16 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
         //     exact power at run time, reduced once to 34 digits by round-to-odd where lowered, the §2023:8.8.1.5.4 GR3 reciprocal for a
         //     negative exponent and the §2023:8.8.1.2 rule-6 screen, written once.
         // The power's precision (the base's times a non-negative exponent, a reciprocal's own places) is carried by the value.
-        if (NumericLanes.Power(LaneOf(b), LaneOf(e), IsIntegerByValue(e), literalOne: false, decimalEngine: false)
-            is NumericLane.Exact or NumericLane.Scaled)
+        if (NumericLanes.Power(LaneOf(b), LaneOf(e), IsIntegerByValue(e), decimalEngine: false) == NumericLane.Exact)
         {
             // A P-scaled exponent enters at scale 0: its value, its unscaled digits times the power of ten (an exact widening).
             e = new NumX(Align(e, 0), 0);
-            if (literalExponent is { } n && n >= 1 && b.Digits > 0 && !b.Dec && !b.Exact
-                && (long)b.Digits * (long)n <= RuntimeApi.WideMaxDigits)
+            // A literal exponent at a compile-time scale: the ONE exact-lane digit law's (NumericLanes.LiteralPower, kb/Work PB6307).
+            if (literalExponent is { } n && NumericLanes.LiteralPower(Facts(b), n) is { } literal)
                 return n == 1
                     ? b
-                    : new NumX(RuntimeApi.WidePow(WideOperand(b), (int)n), b.Scale * (int)n, Digits: b.Digits * (int)n, Wide: true,
-                        Precision: b.Precision is null ? null : b.FractionPrecision * (int)n);
+                    : new NumX(RuntimeApi.WidePow(WideOperand(b), (int)n), literal.Scale, Digits: literal.Digits, Wide: true,
+                        Precision: literal.Precision);
             return new NumX(RuntimeApi.ExactPow(ExactOperand(b), e.Expr), 0, Exact: true);
         }
         // ⛔ A NON-INTEGER POWER OVER AN EXACT OPERAND IS THE BINARY64 OF ITS OPERANDS' KIND, DECIDED AT RUN TIME (kb/Work PB4923, review
