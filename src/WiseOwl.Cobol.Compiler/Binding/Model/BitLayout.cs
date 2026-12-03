@@ -458,9 +458,8 @@ internal static class BitLayout
         if (item.IsAligned || item.AlignedAsLevelOne) return true;   // §2023:13.18.1.4 GR1 / GR2; §2023:13.18.57.4 GR2d
         if (!IsBitItem(item) || item.IsElementary) return false;
         DataItem? prev = null;
-        foreach (var c in item.Children)
+        foreach (var c in item.StorageChildren)                         // a redefiner overlays its target, places nothing (§2023:13.18.44)
         {
-            if (c.RedefinesTargetName is not null) continue;            // overlays its target, places nothing (§2023:13.18.44)
             if (!Continues(prev, c)) return true;                       // the walk rounds it up to a byte
             if (HoldsByteStart(c)) return true;
             prev = c;

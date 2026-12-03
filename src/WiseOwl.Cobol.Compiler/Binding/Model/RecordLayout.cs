@@ -135,8 +135,7 @@ internal static class RecordLayout
     public static long OverStorageChildren(DataItem group, Func<DataItem, long> perOccurrence)
     {
         long sum = 0;
-        foreach (var c in group.Children)
-            if (c.RedefinesTargetName is null) sum = Plus(sum, Times(perOccurrence(c), c));
+        foreach (var c in group.StorageChildren) sum = Plus(sum, Times(perOccurrence(c), c));
         return sum;
     }
 
@@ -369,8 +368,18 @@ internal static class RecordLayout
         if (record.Parent is not null)
             throw new InvalidOperationException($"'{record.CobolName ?? "FILLER"}' is subordinate to '{record.Parent.CobolName ?? "FILLER"}': "
                 + "the offsets of a record's items are measured from the record");
+        return OffsetsInGroupWithEveryIndexOne(record);
+    }
+
+    /// <summary>The offset from <paramref name="group"/>'s own first byte of <paramref name="group"/> (0) and of every item beneath it, at
+    /// the item's occurrence whose every subscript is 1, within one occurrence of <paramref name="group"/>: the one walk
+    /// (<see cref="WalkEveryIndexOne"/>) rooted at the group, so an item's offset in an enclosing group is the difference of the two
+    /// items' entries. For a caller that lays out a group's own image (the standard-data-format layout, <c>ItemLength.StandardLayout</c>;
+    /// kb/Work PB6685); a record is the group <see cref="OffsetsInRootWithEveryIndexOne"/> measures from.</summary>
+    internal static IReadOnlyDictionary<DataItem, int> OffsetsInGroupWithEveryIndexOne(DataItem group)
+    {
         var offsets = new Dictionary<DataItem, int>(ReferenceEqualityComparer.Instance);
-        WalkEveryIndexOne(record, (node, off) =>
+        WalkEveryIndexOne(group, (node, off) =>
         {
             offsets[node] = ItemSize(off);
             return true;
@@ -378,14 +387,14 @@ internal static class RecordLayout
         return offsets;
     }
 
-    /// <summary>⛔ THE ONE OFFSET WALK of a record (kb/Work PB3256, PB6667): visits <paramref name="record"/> and every item
+    /// <summary>⛔ THE ONE OFFSET WALK of a record or group (kb/Work PB3256, PB6667, PB6685): visits <paramref name="origin"/> (at 0) and every item
     /// beneath it in declaration order with the offset of its every-subscript-1 occurrence, until <paramref name="visit"/>
     /// answers false. A REDEFINING child starts where its target does (§2023:13.18.44.4 GR1); the running position advances by
     /// each child's <see cref="ExactPhysicalAdvance"/>, so the offsets and <see cref="PhysicalWidth"/> agree by construction.</summary>
-    private static void WalkEveryIndexOne(DataItem record, Func<DataItem, long, bool> visit)
+    private static void WalkEveryIndexOne(DataItem origin, Func<DataItem, long, bool> visit)
     {
         var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
-        Walk(record, 0);
+        Walk(origin, 0);
 
         bool Walk(DataItem node, long off)
         {
