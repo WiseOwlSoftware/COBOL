@@ -69,9 +69,14 @@ public sealed class GrammarDiagramGeneratorDriftTests
         string stdout, stderr;
         using (var p = Process.Start(psi)!)
         {
-            Task<string> err = p.StandardError.ReadToEndAsync(); // drained beside stdout, so neither pipe can fill and stall the child
-            stdout = await p.StandardOutput.ReadToEndAsync();
-            stderr = await err;
+            // Both streams drained, each on a thread of its own (StreamPump, kb/Work PB6641), so neither pipe can fill and stall
+            // the child while the pool is busy with other tests.
+            var outText = new System.Text.StringBuilder();
+            var errText = new System.Text.StringBuilder();
+            await Task.WhenAll(StreamPump.Into(p.StandardOutput, outText, "diagrams stdout"),
+                               StreamPump.Into(p.StandardError, errText, "diagrams stderr"));
+            stdout = outText.ToString();
+            stderr = errText.ToString();
             await p.WaitForExitAsync(); // both streams are at EOF; no clock decides this test (kb/Work PB3022)
             exitCode = p.ExitCode;
         }
