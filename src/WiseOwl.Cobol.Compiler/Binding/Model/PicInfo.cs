@@ -368,12 +368,22 @@ public sealed record PicInfo(
     bool Signed)
 {
     /// <summary>
-    /// The runtime <c>NumericSign</c> member name describing how a signed item presents its sign in its DISPLAY
-    /// image (only meaningful when <see cref="Signed"/>): over-punch for USAGE DISPLAY (trailing by default, leading
+    /// Where a signed item presents its sign in its DISPLAY image (only meaningful when <see cref="Signed"/>), in the
+    /// runtime's own <see cref="NumericSign"/> vocabulary: over-punch for USAGE DISPLAY (trailing by default, leading
     /// under SIGN LEADING), a separate <c>+</c>/<c>-</c> under SIGN SEPARATE, or a binary leading minus for
-    /// COMP/COMP-3/COMP-5. Emitted verbatim into the item's <c>NumProfile</c> (DESIGN §6.4).
+    /// COMP/COMP-3/COMP-5 (DESIGN §6.4). A typed fact, never the member's name as text (kb/Work PB3252): every
+    /// screen reads it as the enum, and only a renderer spells it.
     /// </summary>
-    public string SignKind { get; init; } = "TrailingOverpunch";
+    public NumericSign SignKind { get; init; } = NumericSign.TrailingOverpunch;
+
+    /// <summary>The item is signed and its sign occupies a character position of its own (SIGN ... SEPARATE:
+    /// "this character position is not a digit position", ISO §2023:13.18.52.4 GR6a). The ONE statement of the
+    /// separate-sign rule every width and screen reads (kb/Work PB3252).</summary>
+    public bool HasSeparateSign => Signed && SignKind is NumericSign.LeadingSeparate or NumericSign.TrailingSeparate;
+
+    /// <summary>The character positions of a numeric item's zoned (character-form) image: its digit positions
+    /// plus the separate sign's own position (<see cref="HasSeparateSign"/>).</summary>
+    public int ZonedWidth => Digits + (HasSeparateSign ? 1 : 0);
 
     /// <summary>This profile is <see cref="Recovery"/>'s — a placeholder for an entry whose PICTURE has ALREADY
     /// been rejected, kept only so the doomed emit stays crash-free (the DEVLOG-597 discipline). It is not an
@@ -1004,12 +1014,9 @@ public sealed record PicInfo(
         // 4 bytes and below fit long exactly and keep the common carrier.
         PicCategory.Numeric => Usage switch
         {
-            Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => "float",   // COMP-1 / FLOAT-SHORT / IEEE binary32
-            Usage.Double or Usage.FloatLong or Usage.FloatExtended => "double",
-            // FLOAT-BINARY-64 = IEEE binary64 (double). FLOAT-BINARY-128 / FLOAT-DECIMAL-16/34 are processor-
-            // dependent NON-support (rejected at ParseUsage, COBOL1564) — these fallback maps are unreached in a
-            // valid compile (never emit a non-conforming double/decimal for a pinned IEEE format).
-            Usage.FloatBinary64 or Usage.FloatBinary128 => "double",
+            _ when IsBinaryFloat => IsSingle ? "float" : "double",   // binary32 / binary64 (IsBinaryFloat)
+            // FLOAT-DECIMAL-16/34 are processor-dependent NON-support (rejected at ParseUsage, COBOL1564) — this
+            // fallback map is unreached in a valid compile (never emit a non-conforming decimal for a pinned IEEE format).
             Usage.FloatDecimal16 or Usage.FloatDecimal34 => "decimal",
             _ when IsUnsignedWideBinary => "UInt128",
             _ when IsUnsignedLongBinary => "ulong",
@@ -1029,6 +1036,13 @@ public sealed record PicInfo(
     /// <summary>True for a SINGLE-precision float usage (COMP-1 / FLOAT-SHORT / FLOAT-BINARY-32 = IEEE binary32) —
     /// drives the <c>f</c> literal suffix and the <c>(float)</c> store cast; every other float usage is double.</summary>
     public bool IsSingle => Usage is Usage.Float or Usage.FloatShort or Usage.FloatBinary32;
+
+    /// <summary>A numeric item held as an IEEE BINARY float: binary32 when <see cref="IsSingle"/> (COMP-1 / FLOAT-SHORT /
+    /// FLOAT-BINARY-32), else binary64 (COMP-2 / FLOAT-LONG / FLOAT-BINARY-64, and FLOAT-EXTENDED, whose representation
+    /// "is implementor-defined", §2023:13.18.60.4 GR21, and has no .NET quad). FLOAT-BINARY-128 is processor-dependent non-support (rejected at ParseUsage, COBOL1564)
+    /// and maps to binary64 only so a doomed emit stays crash-free. The FLOAT-DECIMAL usages are not binary. The typed
+    /// fact the binder asks (kb/Work PB3252), never the backend's carrier type name.</summary>
+    public bool IsBinaryFloat => Category is PicCategory.Numeric && IsFloat && Usage is not (Usage.FloatDecimal16 or Usage.FloatDecimal34);
 
     /// <summary>The default C# initializer for an item with no VALUE clause (COBOL initial state, ISO §2023:13.18.63).</summary>
     public string DefaultInitializer => Category switch
@@ -1227,7 +1241,7 @@ public sealed record PicInfo(
         // ordinary compile's emitted profiles are byte-identical to those from before the option existed.
         $"{(signEncoding is SignEncoding.Ibm ? "" : $", SignEncoding = SignEncoding.{signEncoding}")} }}";
 
-    /// <summary>The runtime <c>NumericSign</c> member name for a numeric item (DESIGN §6.4): binary/packed
+    /// <summary>The runtime <see cref="NumericSign"/> of a numeric item (DESIGN §6.4): binary/packed
     /// usages use a leading minus; the CHARACTER-FORM usages use over-punch (trailing by default, leading under
     /// SIGN LEADING) or a separate <c>+</c>/<c>-</c> character under SIGN SEPARATE (ISO §2023:13.18.52.4 GR5/GR6). The ONE
     /// computation of SignKind — also called by the binder's group-SIGN inheritance pass with the nearest-ancestor
@@ -1240,12 +1254,12 @@ public sealed record PicInfo(
     /// signed item to BinaryMinus, which dropped that position from every width the model derives from
     /// SignKind: <c>PIC S9(3) USAGE NATIONAL SIGN IS LEADING SEPARATE</c> measured FUNCTION LENGTH 3 and
     /// BYTE-LENGTH 6 where the item is 4 national positions and 8 bytes, while its DISPLAY twin measured 4.</para></summary>
-    public static string SignKindFor(Usage usage, bool signed, SignSpec? sign)
+    public static NumericSign SignKindFor(Usage usage, bool signed, SignSpec? sign)
     {
-        if (!signed) return "TrailingOverpunch";                        // unused for an unsigned item
-        if (!UsageFamilies.IsDisplayOrNational(usage)) return "BinaryMinus";   // COMP / COMP-3 / COMP-5
-        if (sign is { Separate: true }) return sign.Leading ? "LeadingSeparate" : "TrailingSeparate";
-        return sign is { Leading: true } ? "LeadingOverpunch" : "TrailingOverpunch";
+        if (!signed) return NumericSign.TrailingOverpunch;                        // unused for an unsigned item
+        if (!UsageFamilies.IsDisplayOrNational(usage)) return NumericSign.BinaryMinus;   // COMP / COMP-3 / COMP-5
+        if (sign is { Separate: true }) return sign.Leading ? NumericSign.LeadingSeparate : NumericSign.TrailingSeparate;
+        return sign is { Leading: true } ? NumericSign.LeadingOverpunch : NumericSign.TrailingOverpunch;
     }
 
     /// <summary>The RECOVERY shape for an entry whose declaration has already FAILED to bind (an invalid
