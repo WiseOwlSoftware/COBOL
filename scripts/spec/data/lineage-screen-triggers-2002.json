@@ -507,6 +507,13 @@
    ],
    "why": "method resolution and the INVOKE statement: §2002:9.3.5 binds a method by the method-name alone and §2002:14.8.22.3 GR7c asks §2002:14.7 conformance of the bound method, where §2014:9.3.6 and §2023:9.3.6 bind only an exact or matching method resolution signature (kb/Work PB5686, VCR row 7.134)"
   },
+  "active-class-raising-agrees-on-factory": {
+   "sections": [
+    "14.8.13",
+    "14.8.17"
+   ],
+   "why": "the EXIT statement, §2002:14.8.13, whose SR5c asks no FACTORY agreement of an ACTIVE-CLASS identifier-1, and the GOBACK statement, §2002:14.8.17, which operates as it does (GR1, GR3, GR4): the agreement is 2014 and later (kb/Work PB5716, VCR row 7.135)"
+  },
   "indexed-read-previous-after-open-at-end": {
    "sections": [
     "14.8.29"

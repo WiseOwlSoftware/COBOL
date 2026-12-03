@@ -786,6 +786,7 @@ public sealed class ProgramTable
         // while an outer activation of itself is running (the guard served that nonconforming shape).
         inst.CloseFiles();
         CancelContained(n);
+        _reportsNotTerminated = 0;   // an INITIAL program's return is no statement whose checking could raise it (kb/Work PB5685)
         n.Instance = null;
         n.CalledSinceCancel = false;   // §2023:14.9.18.4 GR2 IS a CANCEL — the unit is "at present canceled",
                                        // so a later explicit CANCEL is GR7's no-op
@@ -974,7 +975,37 @@ public sealed class ProgramTable
         // CALL's legitimate probe — kb/Work PB154); and a FUNCTION name is not a program-name (§2023:8.4.6.3).
         var node = ResolveVisible(n, callerPath, wantFunction: false, probe: false);
         if (node is null) return;
-        CancelNode(node, refusesEveryActiveProgram);
+        _reportsNotTerminated = 0;
+        try { CancelNode(node, refusesEveryActiveProgram); }
+        catch { _reportsNotTerminated = 0; throw; }
+        RaiseReportsNotTerminated();
+    }
+
+    /// <summary>How many of the implicit CLOSE statements the CANCEL in progress executed (§2023:14.9.5.4 GR9) closed a file with
+    /// an active report (§2023:14.9.6.4 GR5), each noted by the emitted <c>CloseFiles</c> through <see cref="NoteReportNotTerminated"/>.
+    /// The condition is the CANCEL statement's, raised once the CANCEL is complete (kb/Work PB5685).</summary>
+    private int _reportsNotTerminated;
+
+    /// <summary>The implicit CLOSE of a cancelled (or returning INITIAL) program completed on a file with an ACTIVE report: GR5
+    /// "the CLOSE statement for that file is completed and the EC-REPORT-NOT-TERMINATED exception condition is set to exist"
+    /// (§2023:14.9.6.4). The program being cancelled has no statement whose checking could say whether the condition is checked, so
+    /// the raise waits for the statement that executes the CLOSE (<see cref="RaiseReportsNotTerminated"/>).</summary>
+    public void NoteReportNotTerminated() => _reportsNotTerminated++;
+
+    /// <summary>Raise EC-REPORT-NOT-TERMINATED once per noted implicit CLOSE, under the checking the executing statement set
+    /// (<see cref="ExceptionEngine.ReportNotTerminatedChecking"/>): the CANCEL's, whose declaratives run (§2023:14.6.13.1.4 #3).
+    /// Each condition is one implicit CLOSE statement, so a RESUME NEXT STATEMENT in one declarative lets the next be raised.</summary>
+    private void RaiseReportsNotTerminated()
+    {
+        try
+        {
+            while (_reportsNotTerminated > 0)
+            {
+                _reportsNotTerminated--;
+                _owner.Exceptions.ReportNotTerminatedError();
+            }
+        }
+        finally { _reportsNotTerminated = 0; }
     }
 
     private void CancelNode(Node n, bool refusesEveryActiveProgram)
