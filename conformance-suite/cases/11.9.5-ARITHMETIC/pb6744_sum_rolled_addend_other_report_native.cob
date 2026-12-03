@@ -6,7 +6,7 @@
       *> portable: unverified
       *>---
       *> kb/Work PB6744 - a SUM clause whose rolled addend is an entry of
-      *> ANOTHER report description (§2023:13.18.54.3 SR4 g) whose SOURCE
+      *> ANOTHER report description (§2023:13.18.54.3 SR4g) whose SOURCE
       *> names a FLOAT-LONG table element subscripted by that entry's
       *> VARYING counter is still an operation of native arithmetic under
       *> ARITHMETIC IS STANDARD:
