@@ -78,7 +78,12 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
 - `FileModel.IsOutOfLineRecord` is THE predicate (a dynamic-length elementary record, a variable-length group, a
   pointer-class elementary record). `FileControlBinder.LinkImplicitRecordArea` — the ONE linker for the FD and SD arms —
   and the SAME RECORD AREA arm link only character-window records, anchored on `FileModel.CharacterAnchor`; each
-  file of a record-area SAME clause learns its `SameRecordAreaPeers`.
+  file of a record-area SAME clause learns its `SameRecordAreaPeers`. The predicate is asked of the COMPOSED record, so
+  every implicit record area (FD, SD, SAME RECORD AREA, and the CD's of §2002:A.1.2.2 SR9) is linked in ONE pass,
+  `LinkImplicitRecordAreasPass`, right after `ExpandTypesPass` (kb/Work PB5761): a record described through a TYPE or
+  SAME AS clause (`01 RP TYPE PTR-T.`) has its category, its dynamic-length and its variable-length members only once
+  the composition has run (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1). Linked while the FD bound, such a pointer
+  record joined the character class and was staged COBOL0899.
 - **The SAME clause is ONE membership model, and its syntax rules are one screen** (`FileControlBinder.IoControl.cs`;
   kb/Work PB1087, PB1242). `FileModel.SameClauses` records every clause as a `SameClause` — a `SameClauseKind` of
   `Area` / `RecordArea` / `SortMergeArea` (SORT and SORT-MERGE are ONE format, §2023:12.4.6.4.3 SR1; `Written` keeps the

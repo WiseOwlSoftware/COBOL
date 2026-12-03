@@ -97,8 +97,7 @@ public sealed partial class FileControlBinder
                     "ISO §2023:12.4.6.4.3 SR11: \"A file or record area that is subject to an APPLY COMMIT clause shall not be "
                     + "specified with another file or record area that is not subject to an APPLY COMMIT clause\"");
             }
-        foreach (var site in sites)
-            if (site.Clause.Kind == SameClauseKind.RecordArea) LinkSameRecordArea(site.Clause);
+        // The record-area clauses' storage is linked with the FD's records, after composition (LinkRecordAreas, kb/Work PB5761).
     }
 
     /// <summary>The X3.23-1985 MULTIPLE FILE TAPE clause against its general format (§1985:VII.2.11.2; the clause prints

@@ -30,6 +30,8 @@ internal static class BindPipeline
         // ── The per-unit resolution passes, in the EXACT pre-P5 BindResolve order (DataBinder.cs). ──
         new SynthesizeImpliedPicturesPass(),
         new ExpandTypesPass(),
+        // The implicitly shared record areas (FD, SD, SAME RECORD AREA, CD) are linked over the COMPOSED records (kb/Work PB5761).
+        new LinkImplicitRecordAreasPass(),
         new CheckGlobalNameUniquenessPass(),
         new CheckConstantRecordSubtreesPass(),
         new UsageInheritancePass(),
