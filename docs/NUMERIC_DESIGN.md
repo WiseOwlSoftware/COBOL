@@ -289,7 +289,11 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   (`EmitContext.InOperationArithmetic`). `StatementBinder.BindStatement` also decides each statement as a whole
 >   (`StatementUsesNativeArithmetic`: native when it has an operation and every one is native) and stamps it
 >   (`BoundStatement.NativeArithmeticOperation`, scoped by `StatementEmitter.EmitStatement`), so what a statement decides
->   outside its operations agrees with them. Both phases read the model in force through `OptionsModel.InForce`: the
+>   outside its operations agrees with them.
+>   **A report SUM clause is one operation** (kb/Work PB6730): `ReportWriterBinder` asks `BinderContext.SumClauseArithmetic` over
+>   the clause's addends (a rolled addend's SOURCE operand included), binds the addends under it and records it on
+>   `ReportSumModel.NativeArithmetic`, which `ReportWriterEmitter.SumAddition` pushes around the counter's ADD-consistent
+>   addition, so a FLOAT-LONG addend sums in binary64 as the ADD statement does. Both phases read the model in force through `OptionsModel.InForce`: the
 >   binder's `BinderContext.Options` and the emitter's `EmitContext.CurrentOptions`. In `IF FL > 1 AND D / 3 * 3 = 20`
 >   the first relation's operation is native and the second's standard (EQ, as it is alone); a bound function keeps the
 >   arithmetic it was bound under (`BoundIntrinsicCall.Arithmetic`), which the sending temporary reads.
