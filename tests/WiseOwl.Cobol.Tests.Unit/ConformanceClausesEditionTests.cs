@@ -69,7 +69,7 @@ public sealed class ConformanceClausesEditionTests
     [MemberData(nameof(Years))]
     public void EveryArm_CitesItsEditionsChapter_AndNoOtherEditions(int year)
     {
-        var clauses = ConformanceClauses.For(year);
+        var clauses = OoConformance.ParameterClauses(EditionInfo.Of(year));
         string[] other = [.. new[] { ConformanceClauses.Iso2002, ConformanceClauses.Iso2014, ConformanceClauses.Iso2023 }
             .Where(o => !ReferenceEquals(o, clauses)).SelectMany(o => new[] { o.GroupItems, o.ByReference, o.ByContent, o.ReturningGroups, o.ReturningElementary })];
         foreach (var (arm, reason, designator) in Reasons(clauses))
@@ -93,14 +93,17 @@ public sealed class ConformanceClausesEditionTests
         Assert.Equal(("§2002:14.7.2.1", "§2002:14.7.2.2"), (ConformanceClauses.Iso2002.ReturningGroups, ConformanceClauses.Iso2002.ReturningElementary));
         Assert.Equal(("§2014:14.8.2.1", "§2014:14.8.2.2"), (ConformanceClauses.Iso2014.ReturningGroups, ConformanceClauses.Iso2014.ReturningElementary));
         Assert.Equal(("§2023:14.8.3.2", "§2023:14.8.3.3"), (ConformanceClauses.Iso2023.ReturningGroups, ConformanceClauses.Iso2023.ReturningElementary));
-        Assert.Same(ConformanceClauses.Iso2002, ConformanceClauses.For(1985));
-        Assert.Same(ConformanceClauses.Iso2002, ConformanceClauses.For(2002));
-        Assert.Same(ConformanceClauses.Iso2014, ConformanceClauses.For(2014));
-        Assert.Same(ConformanceClauses.Iso2023, ConformanceClauses.For(2023));
+        Assert.Same(ConformanceClauses.Iso2002, OoConformance.ParameterClauses(EditionInfo.Of(85)));
+        Assert.Same(ConformanceClauses.Iso2002, OoConformance.ParameterClauses(EditionInfo.Of(2002)));
+        Assert.Same(ConformanceClauses.Iso2014, OoConformance.ParameterClauses(EditionInfo.Of(2014)));
+        Assert.Same(ConformanceClauses.Iso2023, OoConformance.ParameterClauses(EditionInfo.Of(2023)));
         // The list rule 2 says the two definitions "shall have the same": §2002:14.7.1.2.1 has no DYNAMIC LENGTH or ALIGN clause.
         Assert.DoesNotContain("DYNAMIC LENGTH", ConformanceClauses.Iso2002.ByReferenceClauses);
         Assert.DoesNotContain("ALIGN", ConformanceClauses.Iso2014.ByReferenceClauses);
         Assert.StartsWith("ALIGN,", ConformanceClauses.Iso2023.ByReferenceClauses);
+        // The emitted universal INVOKE names the table by its field, so the field name is the table's own (kb/Work PB6717).
+        Assert.Equal(("Iso2002", "Iso2014", "Iso2023"),
+            (ConformanceClauses.Iso2002.Field, ConformanceClauses.Iso2014.Field, ConformanceClauses.Iso2023.Field));
     }
 
     /// <summary>The COBOL-2002 name-bound relation is §2002:14.7.1's by definition (§2002:14.8.22.3 GR7c): its reason names the 2002
@@ -167,6 +170,7 @@ public sealed class ConformanceClausesEditionTests
         }
         Assert.True(found >= 4, $"the scan found {found} compiler-side calls; the pattern no longer matches the code");
         string emitter = File.ReadAllText(Path.Combine(root, "CodeGen", "Verbs", "OoEmitter.cs"));
-        Assert.Contains("nameof(ConformanceClauses.For)", emitter, StringComparison.Ordinal);
+        Assert.Contains("OoConformance.ParameterClauses(", emitter, StringComparison.Ordinal);
+        Assert.Contains(".Field}", emitter, StringComparison.Ordinal);
     }
 }

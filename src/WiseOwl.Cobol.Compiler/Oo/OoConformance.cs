@@ -594,5 +594,5 @@ public static class OoConformance
     /// §2014:14.8.1, §2023:14.8.2, which <see cref="ArgumentConformance"/>'s reasons cite. COBOL-85 has no object reference and no
     /// such chapter; its CALL USING asks the 2002 relation, whose number stands there as <see cref="SetRules"/>'s does.</summary>
     public static ConformanceClauses ParameterClauses(EditionInfo edition) =>
-        ConformanceClauses.For(edition.Year);
+        edition.Choose(ConformanceClauses.Iso2002, ConformanceClauses.Iso2023, ConformanceClauses.Iso2002, ConformanceClauses.Iso2014);
 }
