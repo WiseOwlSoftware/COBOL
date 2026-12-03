@@ -34,6 +34,13 @@ Full code: each replaced pattern was `Signed && SignKind is LeadingSeparate or T
 compares. Duplication: no copy of the separate-sign rule is left in the compiler (the runtime's `ZonedLayout` is the
 runtime's own).
 
+**The oracle.** `=== ARCH-ORACLE: DIFFERENT — 2 of 24065 cases differ (baseline b841e50e5177, new 599299d6dc93) ===`, both
+explained: `suite/2002/pb1522_replace_before_parameterized_expansion` and `suite/2002/pb759_parameterized_class` emit a
+parameterized-class expansion whose `ExpansionKey` and `resolution`/`actual` parts digest the actual's repository record, and
+`ExpansionKey.Canonical` writes a string as `"17:TrailingOverpunch"` and an enum as `NumericSign=0`. The digests differ; the
+identity they decide does not (two records' keys are equal exactly when their sign positions are), and every other byte of
+the 24065 cases is identical. A repository compiled before this landing re-expands once against the new key.
+
 **Targeted tests.** Unit: `Passed! - Failed: 0, Passed: 44087`. RepoDrift: `Passed! - Failed: 0, Passed: 273`.
 Conformance (SIGN, CODE-SET, HIGHEST/SMALLEST, TYPEDEF, STRONG, LENGTH, the external repository, TierC):
 `Passed! - Failed: 0, Passed: 2197`. No inventory row changed.
