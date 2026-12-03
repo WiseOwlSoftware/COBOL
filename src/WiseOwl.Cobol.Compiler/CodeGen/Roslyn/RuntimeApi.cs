@@ -3886,6 +3886,9 @@ internal static class RuntimeApi
         public const string ExceptionStateTakePropagatedObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.TakePropagatedObject)}";
         public const string ExceptionStateTakeRaisedPropagation = $"{nameof(ExceptionState)}.{nameof(ExceptionState.TakeRaisedPropagation)}";
 
+        public const string ExternalRecordDescriptorType = nameof(ExternalRecordDescriptor);
+        public const string ExternalFileDescriptorType = nameof(ExternalFileDescriptor);
+
         public const string ExternalStoreCell = $"{nameof(ExternalStore)}.{nameof(ExternalStore.Cell)}";
         public const string ExternalStoreDescribe = $"{nameof(ExternalStore)}.{nameof(ExternalStore.Describe)}";
         public const string ExternalStoreDescribeAtMethodActivation = $"{nameof(ExternalStore)}.{nameof(ExternalStore.DescribeAtMethodActivation)}";

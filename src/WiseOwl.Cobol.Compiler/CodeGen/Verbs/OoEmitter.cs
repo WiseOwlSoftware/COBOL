@@ -263,7 +263,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 string valueSpec = d.ValueImage is { } vs ? CsLiteral(vs) : "null";
                 string strongKey = d.StrongTypeKey is { } tn ? CsLiteral(tn) : "null";
                 w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(ext.ExternalName)}, "
-                    + $"new ExternalDescriptor(\"record\", ByteCount: {(d.ByteCount is { } bc ? bc.ToString() : "null")}, ValueImage: {valueSpec}, "
+                    + $"new {RuntimeApi.Access.ExternalRecordDescriptorType}(ByteCount: {(d.ByteCount is { } bc ? bc.ToString() : "null")}, ValueImage: {valueSpec}, "
                     + $"StrongTypeKey: {strongKey}, ConstantRecord: {(d.ConstantRecord ? "true" : "false")}), "
                     + $"{selfMask});   // §2023:14.8.4.3 / §2023:13.18.22.4 GR6");
             }
@@ -284,7 +284,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                         ? $"={op.Literal}"
                         : op.Item?.ExternalItemIdentity()?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};")));
                 w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(f.ExternalName!)}, "
-                    + $"new ExternalDescriptor(\"file\", FileStatusRef: {ItemRef(f.FileStatusOperand?.Name, fsId)}, "
+                    + $"new {RuntimeApi.Access.ExternalFileDescriptorType}(FileStatusRef: {ItemRef(f.FileStatusOperand?.Name, fsId)}, "
                     + $"RelativeKeyRef: {ItemRef(f.RelativeKeyOperand?.Name, rkId)}, LinageRef: {linage}, "
                     + $"SelectFingerprint: {CsLiteral(f.SelectFingerprint ?? throw new InvalidOperationException($"OoEmitter: the EXTERNAL file '{f.ExternalName}' has no bound entry identity (BackendAnswers writes one for every EXTERNAL file)"))}, "
                     + $"RecordDelimiter: {(f.RecordDelimiter is { } rd ? CsLiteral(rd) : "null")}, "

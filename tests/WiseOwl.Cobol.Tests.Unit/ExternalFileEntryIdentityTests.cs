@@ -121,7 +121,7 @@ public sealed class ExternalFileEntryIdentityTests
     {
         var table = new WiseOwl.Cobol.Runtime.ExternalTable();
         var gate = WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks.FileMismatch;
-        WiseOwl.Cobol.Runtime.ExternalDescriptor Desc(string? delimiter) => new("file", SelectFingerprint: "F", RecordDelimiter: delimiter);
+        WiseOwl.Cobol.Runtime.ExternalFileDescriptor Desc(string? delimiter) => new(SelectFingerprint: "F", RecordDelimiter: delimiter);
         table.Describe("P0", "XF", Desc(null), gate);
         table.Describe("P1", "XF", Desc("STANDARD-1"), gate);
         var x = Assert.Throws<WiseOwl.Cobol.Runtime.CobolCallException>(() => table.Describe("P2", "XF", Desc("BINARY-SEQUENTIAL"), gate));

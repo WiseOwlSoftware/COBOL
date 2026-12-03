@@ -85,7 +85,7 @@ internal static class FileEntryIdentity
             // (RecordDelimiterNames; docs/CONFORMANCE.md DOC-A.1-149, kb/Work PB5844), or null when the entry writes no clause.
             // Its agreement is NOT an equality: an omitted clause agrees with every arm (kb/Work PB5311: it has the implementor's
             // method, which STANDARD-1 leaves in force and BINARY-SEQUENTIAL names), while STANDARD-1 and an implementor-name
-            // disagree. So it is the one OmittedAgrees segment, compared pairwise by ExternalDescriptor.RecordDelimitersAgree and
+            // disagree. So it is the one OmittedAgrees segment, compared pairwise by ExternalFileDescriptor.RecordDelimitersAgree and
             // carried beside the fingerprint (Of leaves it out) as the descriptor's own RecordDelimiter. An omitted RESERVE is
             // the implementor's one area, which RESERVE 1 AREA writes (§1985:VII.2.9.3 GR1, A.1 item 164): an equality, read as
             // the effective value. The organization and the access mode are read the same way.
@@ -124,7 +124,7 @@ internal static class FileEntryIdentity
 
     /// <summary>The identity as one string (<see cref="FileModel.SelectFingerprint"/>): the segments whose agreement is an equality,
     /// joined in order. The <see cref="FileEntrySegment.OmittedAgrees"/> segment is not in it: the descriptor carries it as its
-    /// own field (<c>ExternalDescriptor.RecordDelimiter</c>, the value <see cref="FileModel.RecordDelimiter"/>), compared pairwise.</summary>
+    /// own field (<c>ExternalFileDescriptor.RecordDelimiter</c>, the value <see cref="FileModel.RecordDelimiter"/>), compared pairwise.</summary>
     public static string Of(FileModel f) =>
         string.Join("|", Segments(f).Where(s => !s.OmittedAgrees).Select(s => $"{s.Key}={s.Value}"));
 }
@@ -141,7 +141,7 @@ internal readonly record struct FileEntrySegment(string Key, string Clause, stri
 {
     /// <summary>Whether this entry's item and <paramref name="other"/>'s (the same item of another entry) agree.</summary>
     public bool Agrees(FileEntrySegment other) =>
-        OmittedAgrees ? WiseOwl.Cobol.Runtime.ExternalDescriptor.RecordDelimitersAgree(Value, other.Value)
+        OmittedAgrees ? ExternalFileDescriptor.RecordDelimitersAgree(Value, other.Value)
         : Entries is { } mine && other.Entries is { } theirs ? EntriesAgree(mine, theirs)
         : string.Equals(Value, other.Value, StringComparison.Ordinal);
 
