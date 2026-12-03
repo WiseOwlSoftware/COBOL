@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: oo-inherits-diamond
-      *> rules: [GR-11.3.4-4, GR-11.3.4-2, SR-11.3.3-6, SR-8.4.3.8.3-4, GR-8.4.3.8.4-4]
+      *> rules: [GR-11.3.4-4, GR-11.3.4-2, SR-11.3.3-6, SR-8.4.3.8.3-4, GR-8.4.3.8.4-4,
+      *>     FMT-11.3.2]
       *> accept: [2002, 2014, 2023]
       *> source-format: fixed
       *> portable: unverified

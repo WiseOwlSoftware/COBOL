@@ -11,6 +11,11 @@
 *> same rule). The qualified "object-class-name-1 OF SUPER" is the accepted pb5580_multiple_inheritance.
        IDENTIFICATION DIVISION.
        CLASS-ID. MBSUP INHERITS FROM MBSBASEA MBSBASEB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MBSBASEA
+           CLASS MBSBASEB.
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.

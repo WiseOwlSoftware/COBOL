@@ -2,7 +2,7 @@
       *> id: pb5580_multiple_inheritance
       *> rules: [2002-FMT-11.2.1, 2002-GR-11.2.3-2, 2002-GR-11.2.3-4,
       *>     2002-GR-11.6.3-2, 2002-SR-8.4.2.8.2-4, 2002-GR-8.4.2.8.3-4,
-      *>     2002-SR-11.3.2-2]
+      *>     2002-SR-11.3.2-2, GR-11.3.4-4]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

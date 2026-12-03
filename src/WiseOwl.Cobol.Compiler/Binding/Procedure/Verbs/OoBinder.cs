@@ -700,7 +700,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.SuperQualifierRequired,
                     $"{position} SUPER in class '{cur.Name}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.Name))}: "
                     + "if the INHERITS clause of the containing class definition specifies more than one object-class-name, "
-                    + "object-class-name-1 shall be specified (ISO §2023:8.4.3.8.3 SR5)");
+                    + "object-class-name-1 shall be specified (ISO "
+                    + ctx.Edition.Edition.Cite("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2002: "§2002:8.4.2.8.2 SR5", y2014: "§2014:8.4.2.8.2 SR5")
+                    + ")");
             return null;
         }
         if (cur.Base is { } b) return (cur, b);   // GR3 — the restricted search STARTS at the base class
