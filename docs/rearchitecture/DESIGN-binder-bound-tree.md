@@ -316,7 +316,7 @@ GR2/GR3 substitute a *value*, and gating on the substitution would reject `MOVE 
 standard permits at every edition.
 
 **AS BUILT, no kind names a PLACE SHAPE** (kb/Work PB3512): the sketch's `RefModSlice` is gone. The built enum
-is `Group · GroupToElementary · FigurativeToNumericImage · Convert` — the CONVERSION one (sender, receiver) pair
+is `Group · GroupToElementary · FigurativeToNumericImage · FillNumber · Convert` — the CONVERSION one (sender, receiver) pair
 takes — and a reference-modified receiver is classified like any elementary receiver, because ISO §2023:8.4.3.3.4 GR6
 makes the slice "an elementary data item without the JUSTIFIED clause" (`MoveClassifier.ReceivingCategory` reads
 its category through `RefModPlace.Category`, never numeric). A `RefModSlice` kind answered before the sender was
@@ -325,6 +325,17 @@ is only the place the emitter's receiving half writes: `MoveEmitter.SliceStore` 
 splice and §2023:8.3.3.6.4 GR2's whole-slice figurative fill) over the ONE `SendingCharacters`, and
 `ReceivingStore.SliceStorageArea` (GroupToElementary; GR4's unconverted storage bytes). Pinned by
 `RefModMoveClassificationDriftTests`.
+
+**A FILL THAT SENDS A NUMBER IS ITS OWN KIND, `FillNumber`, decided at bind** (kb/Work PB6322). A digit-only `ALL "literal"`,
+or a HIGH-VALUE / LOW-VALUE whose character a PROGRAM COLLATING SEQUENCE makes a digit (kb/Work PB5677), into a numeric or
+numeric-edited receiver sends a NUMBER, converted or edited by the receiver (§2023:14.9.25.4 GR6; the number's width by edition
+is the register row `DialectBehavior.FillNumberSpansReceiverDigits`, VCR 7.137). The digit is a bind-time fact of the operand:
+the one producer of a written figurative, `ExpressionBinder.FigurativeOperand`, records it in the alphanumeric and the national
+sequence (`BoundFigurative.AlphanumericDigit`, `NationalDigit`), and `MoveClassifier.SendsNumber` / `FillDigit` pick the one of
+the receiver's class (§2023:14.9.25.4 GR7 Table 17). `Kind` answers `FillNumber` before `FigurativeToNumericImage`, so
+`MoveBinder.MarkFillImageStorage` never forces such a receiver into image storage and the emitter renders the bound kind
+(`MoveEmitter.ElementaryStore` no longer re-asks the classifier; `AllLiteralNumber` only renders the digits). Pinned by
+`FillNumberKindDriftTests`.
 
 **GR1's zero-length-*item* clause is CONDITIONAL, and §2023:8.5.4 says on what.** `ZeroLengthItemRoute` emits a
 runtime length test only for a sending shape that carries its own length field; a reference-modified or
