@@ -991,7 +991,9 @@ longest first by the committed weights file. The growth trigger of kb/Work/PB432
   its resource (`commit`, `memory`), and one row the harness prints: a HARNESS NON-OBSERVATION (the child never finished,
   so nothing was learned) whose BOTH attempts ran on a host at least 90 % busy names `cpu` (kb/Work PB6643: on such a
   host a Release build got 8-10 s of processor time in 360 s; a non-observation on a host with processors to spare stays a
-  test red). SECONDARY rows are what a test sees after one (an empty output, `exit non-zero:` with nothing said,
+  test red; that row matches text two C# files write, tests/_shared/ProcessObserver.cs and HostLoad.cs, and the
+  host_resources self-test renders the message from their own templates, so a reworded template reds the self-test, not
+  a train). SECONDARY rows are what a test sees after one (an empty output, `exit non-zero:` with nothing said,
   `Decoder ran into invalid data`) and count ONLY in a run that also shows a primary signature of the same KIND
   (`RESOURCE_KIND`: the commit limit and memory are one kind; saturated processors kill no process before it writes).
   `host_resources.judge` reads each red host's failed cases' texts (`test_population.failed_texts`: message, stack trace,
