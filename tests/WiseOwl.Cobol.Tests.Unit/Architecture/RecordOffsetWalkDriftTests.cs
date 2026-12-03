@@ -49,6 +49,33 @@ public sealed class RecordOffsetWalkDriftTests
         Assert.Equal(4 + 3 * 7, offsets[c]);
     }
 
+    /// <summary>Behaviour (kb/Work PB6686): the per-record memo a many-item caller reads gives the one-item answer for every item
+    /// of two records, a level-66 alias (placed at data-name-2, §2023:13.18.45.4 GR1) and an alias whose data-name-2 is unresolved
+    /// (no place) included, walking each record once.</summary>
+    [Fact]
+    public void TheRecordMemo_IsTheOneItemAnswer()
+    {
+        var first = new DataItem { Level = 1, CobolName = "R", ClrName = "R" };
+        var a = Leaf("A", "X(4)");
+        var b = Leaf("B", "9(3)");
+        Adopt(first, a, b);
+        var alias = new DataItem { Level = 66, CobolName = "AL", ClrName = "AL", Parent = first,
+            Renames = new RenamesInfo { FromOperand = new WrittenDataName("B"), From = b } };
+        var dangling = new DataItem { Level = 66, CobolName = "DG", ClrName = "DG", Parent = first,
+            Renames = new RenamesInfo { FromOperand = new WrittenDataName("Q") } };
+        var second = new DataItem { Level = 1, CobolName = "S", ClrName = "S" };
+        var c = Leaf("C", "X(6)");
+        var d = Leaf("D", "X(2)");
+        Adopt(second, c, d);
+
+        var memo = new RecordOffsets();
+        foreach (var item in DataItem.SelfAndDescendantsOf(first).Concat(DataItem.SelfAndDescendantsOf(second)).Append(alias).Append(dangling))
+            Assert.Equal(RecordLayout.OffsetInRootWithEveryIndexOne(item), memo.OffsetInRootWithEveryIndexOne(item));
+        Assert.Equal(4, memo.OffsetInRootWithEveryIndexOne(alias));
+        Assert.Null(memo.OffsetInRootWithEveryIndexOne(dangling));
+        Assert.Equal(6, memo.OffsetInRootWithEveryIndexOne(d));
+    }
+
     /// <summary>Behaviour: the whole-record walk is asked of a record; a subordinate item is refused loudly rather than
     /// measured from the wrong origin.</summary>
     [Fact]

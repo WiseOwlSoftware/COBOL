@@ -518,6 +518,12 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     private sealed class AbbrevCarry
     {
         public BoundOperand? Subject;
+        /// <summary>The operand <see cref="Subject"/> was bound from, as written: the stated relation's left operand, or the
+        /// EVALUATE selection subject a relational partial-expression splices in (null for a boolean-expression subject, or an
+        /// address-identifier, which is no value operand). Recorded against every object the subject is inserted before
+        /// (<see cref="RecordInsertedSubject"/>), so a post-bind reader of a written relation reads the subject this binder
+        /// inserted and never carries the abbreviation a second time (kb/Work PB6679).</summary>
+        public Core.ValueOperandContext? SubjectNode;
         public string? Op;
         /// <summary>ISO §2023:14.9.13.3 SR8 — the EVALUATE SELECTION SUBJECT that the leftmost, elided portion of a
         /// partial-expression is spliced from ("condition-2 is the conditional expression that results from
@@ -537,7 +543,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         /// expanded). Cleared, like the subject and the operator, when a complete non-relational simple condition
         /// ends the insertion.</summary>
         public bool BooleanRelation;
-        public void Reset() { Subject = null; Op = null; BooleanRelation = false; }
+        public void Reset() { Subject = null; SubjectNode = null; Op = null; BooleanRelation = false; }
     }
 
     public BoundCondition BindCondition(IParseTree node) => BindCondition(node, new AbbrevCarry());
@@ -839,6 +845,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // the subject is seeded as the carried subject and the ordinary abbreviated-relation arm does the rest —
         // which is also what carries it on to a following `AND < 10`.
         carry.Subject = subj.Value;
+        carry.SubjectNode = subj.Node;
         var spliced = BindAbbreviatedRelation(pc.abbreviatedRelation(), carry, out var statedObject);
         // The spliced relation IS relation-condition-1 (SR8: the subject precedes the partial-expression), so it is
         // the NEXT abbreviation that §2023:8.8.4.12.3 SR1 refuses after a boolean one — set after this one is bound, and
@@ -953,7 +960,17 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         string op = BoundOperatorOf(negateOperator ? written.Negated() : written);
         carry.Op = op;
         statedObject = ComparisonOperand(ar.comparisonOperand());
+        RecordInsertedSubject(ar.comparisonOperand().valueOperand(), carry);
         return WrittenRelational(subject, op, statedObject);
+    }
+
+    /// <summary>Record, for the post-bind reader (<see cref="ResolvedOperands.InsertedSubjectOf"/>; kb/Work PB6679), the written
+    /// subject §2023:8.8.4.12.4 GR1 inserts before the object <paramref name="obj"/> of a relation whose subject is omitted (an
+    /// EVALUATE relational partial-expression's spliced subject, §2023:14.9.13.3 SR8, is the same insertion).</summary>
+    private void RecordInsertedSubject(Core.ValueOperandContext? obj, AbbrevCarry carry)
+    {
+        if (obj is not null && carry.SubjectNode is { } subject && ctx.Refs.Site is not null)
+            ctx.Data.State.ResolvedOperands.RecordInsertedSubject(obj, subject);
     }
 
     /// <summary>The ONE report of an abbreviated relation with no subject to insert (COBOL2552, kb/Work PB1390):
@@ -1312,6 +1329,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             BoundOperand subject = ComparisonOperand(operands[0]);
             string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
             carry.Subject = subject;
+            carry.SubjectNode = operands[0].valueOperand();
             carry.Op = op;
             BoundOperand right = ComparisonOperand(operands[1]);
             // §2023:8.8.4.12.3 SR1 is decided HERE, on the relation's operand class, where the carry is seeded (PB1391).
@@ -1386,9 +1404,19 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         {
             BareObjectRole.AbbreviationAfterBooleanRelation =>
                 RefuseAbbreviationAfterBooleanRelation(vo is null ? "operand" : WrittenSource.Of(vo), bindOperand),
-            BareObjectRole.ObjectOfRelation => WrittenRelational(carry.Subject!, carry.Op!, bindOperand()),
+            BareObjectRole.ObjectOfRelation => BindObjectOfRelation(vo, bindOperand, carry),
             _ => RefuseNonCondition(vo),
         };
+    }
+
+    /// <summary>A bare operand written as the object of a relation whose subject AND operator are omitted (§2023:8.8.4.12.4 GR1:
+    /// <c>A = B AND C</c> is <c>A = C</c>): the carried subject and operator, and the written subject recorded against the object
+    /// (<see cref="RecordInsertedSubject"/>).</summary>
+    private BoundCondition BindObjectOfRelation(Core.ValueOperandContext? vo, System.Func<BoundOperand> bindOperand, AbbrevCarry carry)
+    {
+        var bound = WrittenRelational(carry.Subject!, carry.Op!, bindOperand());
+        RecordInsertedSubject(vo, carry);
+        return bound;
     }
 
     /// <summary>⛔ A BARE OPERAND THAT IS NONE OF THE CONDITIONS IS A COMPILE-TIME ERROR (kb/Work PB982). ISO
