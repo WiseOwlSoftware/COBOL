@@ -437,13 +437,8 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         Ctx.Validation.ScreenSortMergeRecordReferences(s, Ctx.Refs);
         // ⛔ BELOW THE MESSAGE-TAG INTRODUCTION A STATEMENT NAMING A GATED TAG IS THE GATE'S, WHATEVER ITS VERB (kb/Work PB4771, PB4836, PB4868): asked
         // HERE, once, because this is the one funnel every statement passes through, so no verb binder has to remember to stay quiet beside COBOL0900.
-        // ⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT (kb/Work PB5648), decided HERE, before it binds, because the result type
-        // and lane of what it binds depend on it: under ARITHMETIC IS STANDARD a statement whose operation has an operand of usage
-        // binary-char … float-extended is evaluated by native arithmetic (§2002:8.8.1.3). Its references are asked through the
-        // resolver's silent probe, so the statement's own bind still reports on them once. A nested statement decides its own.
-        bool? nativeOperation = data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard
-            ? NativeArithmeticOperations.StatementUsesNativeArithmetic(s, d => Ctx.Refs.Probe(d)?.Item.OperandPic)
-            : null;
+        // ⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT (kb/Work PB5648), decided HERE, once, before it binds (BinderContext.NativeArithmeticOperation).
+        bool? nativeOperation = Ctx.NativeArithmeticOperation(s);
         using var arithmetic = nativeOperation is { } native ? data.Procedure.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         var core = NamesGatedMessageTag(s) ? new BoundNop() : BindStatementCore(s);   // no-op: the tag's entry draws COBOL0900 in this compilation
         // The statement's position goes onto the node (kb/Work PB1925): the cursor is this statement's here, and the
