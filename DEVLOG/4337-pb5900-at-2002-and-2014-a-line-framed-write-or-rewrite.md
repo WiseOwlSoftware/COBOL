@@ -1,4 +1,4 @@
-## PB5900: at 2002 and 2014 a line-framed WRITE or REWRITE refusal is reported as '99', not '71'
+## Entry 4337 — 2026-12-03 13:41 PST — PB5900: at 2002 and 2014 a line-framed WRITE or REWRITE refusal is reported as '99', not '71'
 
 **Mechanism.** The connectors keep each I-O condition in the runtime's one vocabulary, which is COBOL-2023's. PB5882 projected that vocabulary onto the 1985 lists at `--std 85`. From 2002 on, `FileConnector.ProgramStatus` passed the condition through unchanged, so a 2002 or 2014 program could be told the four values that only 2023 lists: '06', '09', '62' and '71'. `§2002:9.1.12` (and `§2014:9.1.12`, which lists the same values) has no 7x class. A condition the implementor adds is a 9x: "This condition shall not duplicate any condition specified by the I-O status values 00 through 61" (`§2002:9.1.12.9 item 1`).
 
@@ -16,3 +16,4 @@
 - One mechanism: `ProgramStatus` is the one projection site, and the 9x table is not copied.
 - The added cost is one array read per status read.
 - The diff has no C# text in a bound node.
+
