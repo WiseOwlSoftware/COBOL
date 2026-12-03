@@ -354,9 +354,9 @@ WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowApplyCommit -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowCommit -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowGlobalExit -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowRollback -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportNotTerminated -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoMethod -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoNull -> bool
+WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportNotTerminated -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeOverflow -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeTruncation -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeUnderflow -> bool
@@ -377,9 +377,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowRollbackChecking.get -> boo
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowRollbackChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowRollbackError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.IsCobol85.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedError() -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodError(string! detail) -> void
@@ -388,6 +385,9 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedChecking.get -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedChecking.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedError() -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RunTopFrame(string! ec, string? file) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeChecksEnabled.get -> WiseOwl.Cobol.Runtime.SizeChecks
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeOverflowChecking.get -> bool
