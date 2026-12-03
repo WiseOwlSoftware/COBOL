@@ -5783,53 +5783,53 @@
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)"
   },
   "2002-GR-14.8.33.3-1": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-11": {
    "absent-from-2014": "its whole text is not in the 2014 transcription",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-12": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-17": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-19": {
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-2": {
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-20": {
    "definition-changed": "dynamic access",
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-21": {
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-22": {
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-24": {
    "pending-clause": "§2002:8.8.2 (changed), §2002:8.8.4.1.1 (removed), §2002:8.8.4.2.4 (changed), §2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed), §2002:14.6.4 (changed), §2002:14.6.6 (changed)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements",
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements",
    "deferral": "the rules for "
   },
   "2002-GR-14.8.33.3-3": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-5": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.33.3-7": {
    "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.34.3-2": {
    "cross-reference": "8.8.4",
@@ -6179,75 +6179,75 @@
   },
   "2002-GR-14.8.47.3-1": {
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-14": {
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-16": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-17": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-18": {
    "definition-changed": "extend mode",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-19": {
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-2": {
    "definition-changed": "output file",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-20": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-22": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-26": {
    "definition-changed": "extend mode",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements",
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements",
    "deferral": "the rules for "
   },
   "2002-GR-14.8.47.3-27": {
    "definition-changed": "extend mode",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-28": {
    "definition-changed": "runtime element",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-30": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-32": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-33": {
    "definition-changed": "runtime element",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-34": {
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-35": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-4": {
    "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-7": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.47.3-9": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-GR-14.8.5.3-12": {
    "definition-changed": "zero-length item",
@@ -8139,32 +8139,32 @@
    "definition-changed": "alphanumeric group item"
   },
   "2002-SR-14.8.33.2-10": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.33.2-11": {
    "definition-dropped": "report (newer: 13.18.46.2)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.33.2-12": {
    "definition-dropped": "object reference (newer: 9.3.2)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.33.2-2": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.33.2-3": {
    "definition-dropped": "relative organization (newer: D.2.2.2)",
    "pending-clause": "§2002:9.1.12 (changed), §2002:9.1.12.1 (changed), §2002:9.1.12.2 (changed), §2002:9.1.12.5 (changed), §2002:9.1.12.9 (changed), §2002:9.1.13 (changed)",
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.33.2-4": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.33.2-5": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.33.2-6": {
-   "behaviour-switch": "select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.34.2-3": {
    "definition-changed": "index"
@@ -8429,57 +8429,57 @@
    "definition-dropped": "report (newer: 13.18.46.2)"
   },
   "2002-SR-14.8.47.2-1": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-12": {
    "definition-dropped": "report (newer: 13.18.46.2)",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-13": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-14": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-15": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-16": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-17": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-18": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-19": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-2": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-20": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-21": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-3": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-5": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-6": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-7": {
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.47.2-8": {
    "definition-dropped": "object reference (newer: 9.3.2)",
-   "behaviour-switch": "line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+   "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-6.1.2.1-1": {
    "pending-clause": "§2002:6 (changed, undecided)",
