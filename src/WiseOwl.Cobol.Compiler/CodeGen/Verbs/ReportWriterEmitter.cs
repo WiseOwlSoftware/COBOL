@@ -545,13 +545,11 @@ internal sealed class ReportWriterEmitter(
     private string UnderPresentingChecking(Func<string> render) => UnderPresentingChecking(render(), render);
 
     /// <summary><paramref name="render"/> under <see cref="EcState.ComposeSizeChecking"/> — the one writer of that
-    /// state, saved and restored (see <see cref="UnderPresentingChecking(string, Func{string})"/>).</summary>
+    /// scope, which its end restores (see <see cref="UnderPresentingChecking(string, Func{string})"/>; kb/Work PB6335).</summary>
     private T RenderChecked<T>(Func<T> render)
     {
-        bool saved = ecState.ComposeSizeChecking;
-        ecState.ComposeSizeChecking = true;
-        try { return render(); }
-        finally { ecState.ComposeSizeChecking = saved; }
+        using (ecState.ComposeSizeChecking.Push(true))
+            return render();
     }
 
     /// <summary>⛔ §2023:14.7.4.3 RULE 7 IN A PRINTABLE ITEM'S IMPLICIT COMPUTE (kb/Work PB3990 review finding R1-1). "If the

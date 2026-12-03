@@ -55,11 +55,11 @@ internal sealed class UnitEmitters
     public DispatchEmitter Dispatch { get; }
 
     public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
-        DispatchState dispatchState, EcState ecState, CallUnitState callState, OoEmitter oo,
-        Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations)
+        DispatchState dispatchState, EcState ecState, OoEmitter oo,
+        Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element)
     {
         Places = places;
-        Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations);
+        Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations, element);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
@@ -89,7 +89,7 @@ internal sealed class UnitEmitters
         Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, Arith, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel (kb/Work PB327)
         ReportWriter = new ReportWriterEmitter(Ctx, Num, Places, Move, Cond, dispatchState, ecState, Ec);
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);   // SEARCH with EC-RANGE checking and no AT END dispatches via EcEmitter.EcDispatchExpr (CA36)
-        Call = new CallEmitter(Ctx, Num, ecState, callState, Ec, Move, dispatchState, Ptr, Brackets, Statements, Debug);
+        Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, dispatchState, Ptr, Brackets, Statements, Debug);
         Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
     }
 }

@@ -18,7 +18,7 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// call with its BY REFERENCE/CONTENT/VALUE carriers, the EC-PROGRAM catch + RAISING propagation pickup, and
 /// the ONE CALL-boundary string-carrier trio (<see cref="CallPlaceIsString"/>/<see cref="CallStringRead"/>/
 /// <see cref="CallStringWrite"/>) Report Writer and the program-class emission reuse.</summary>
-internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, CallUnitState callState,
+internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState ecState,
     EcEmitter ec, MoveEmitter move, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
 {
     internal static string CallBool(bool b) => b ? "true" : "false";
@@ -214,7 +214,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private string InvocationText(BoundCallProgram c, bool argMismatchChecking)
     {
         bool describe = DescribesOperands(c, argMismatchChecking);
-        string head = $"{CsLiteral(callState.SelfPath)}, {ArgsArrayText(c, describe)}, "
+        string head = $"{CsLiteral(ctx.Element.SelfPath)}, {ArgsArrayText(c, describe)}, "
             + $"{(c.Returning is { } rp ? ReturningArgText(rp, describe ? c.ReturningDescription : null) : "null")}";
         // ⛔ GR3d's activating half rides EVERY arm (kb/Work PB1040's sweep): the two pointer arms used to drop it, so
         // a CALL through a program-pointer or a function-pointer never raised the argument-count or RETURNING
@@ -467,7 +467,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // A group's characters ARE its storage image (GR4): the one alphabet, so image: null.
             ? RuntimeApi.MoveSendingNew(OperandText.NonElementaryMoveSender(op, num, "CALL argument"), image: null, group: true)
             : ElementarySending(op);
-        return callState.WholeFormalProbe(p) is { } probe ? $"({OmittedTest(probe)} ? null : {sending})" : sending;
+        return ctx.Element.WholeFormalProbe(p) is { } probe ? $"({OmittedTest(probe)} ? null : {sending})" : sending;
     }
 
     /// <summary>A GROUP argument with no image to cross as (a pointer / object-class leaf, a variable-length shape outside
@@ -760,9 +760,9 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     }
 
     /// <summary>The area expression of a BY REFERENCE argument for any activation lane: a whole formal of the current
-    /// source element passes on the area it occupies (<c>CallUnitState.WholeFormalArea</c>), any other operand its own
+    /// source element passes on the area it occupies (<c>ElementEmissionScope.WholeFormalArea</c>), any other operand its own
     /// cell area (<see cref="AreaOf"/>); "null" when it has none.</summary>
-    internal string ArgumentArea(Place p) => callState.WholeFormalArea(p) ?? AreaOf(p, ctx.Atoms) ?? "null";
+    internal string ArgumentArea(Place p) => ctx.Element.WholeFormalArea(p) ?? AreaOf(p, ctx.Atoms) ?? "null";
 
     /// <summary>The trailing named <c>Area</c> argument of a BY REFERENCE <c>CobolArg</c>, or empty when it has none.</summary>
     private string AreaArgument(Place p) => ArgumentArea(p) is var area && area != "null" ? $", Area: {area}" : "";
@@ -901,7 +901,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // either. `WholeFormal` recognizes the case STRUCTURALLY, so a SUBITEM or subscripted reference
             // keeps the ordinary build below and still raises inside an omitted formal, as GR12 requires.
             var fwd = WholeFormal(p);
-            var probe = callState.WholeFormalProbe(p);
+            var probe = ctx.Element.WholeFormalProbe(p);
             if (a.Mode == CobolPassMode.Reference)
             {
                 // A CARRIER-RESIDENT formal's carrier IS the caller's storage (§2023:14.2.3 GR8), so passing it
@@ -1224,7 +1224,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// explicitly — §2023:8.8.4.8.4 GR1c speaks of an argument that "is itself a formal parameter", and a window
     /// into one is not; referencing INSIDE an omitted formal is exactly the error GR12 states.</para></summary>
     private LinkageFormal? WholeFormal(Place p) =>
-        p is RefModPlace ? null : callState.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item));
+        p is RefModPlace ? null : ctx.Element.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item));
 
     /// <summary>⛔ THE ONE RENDERING OF THE PRESENCE FACT (§2023:8.8.4.8.4 GR1; kb/Work PB757): a C# boolean that is
     /// true when the formal's argument was omitted. The program arm tests its null carrier; the method arm reads
@@ -1527,7 +1527,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         {
             string nameExpr = literal is { } l ? CsLiteral(l)
                 : RuntimeApi.ExternalizedNameInEdition(OperandText.AsString(dynamic!, num), ctx.Data.DialectLevel);
-            string call = $"{RuntimeApi.Access.ProgramRegistryCancel}({nameExpr}, {CsLiteral(callState.SelfPath)}, "
+            string call = $"{RuntimeApi.Access.ProgramRegistryCancel}({nameExpr}, {CsLiteral(ctx.Element.SelfPath)}, "
                 + $"refusesEveryActiveProgram: {CallBool(c.RefusesEveryActiveProgram)});";
             if (ecProg.Count == 0)
             {
@@ -1563,7 +1563,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // condition is not raised at all (§2023:14.6.13.1.1) and a declarative-bearing program that never names it
         // keeps byte-identical generated source — which also keeps the raise out of an EC-FREE group, whose
         // generated file carries no ExceptionState using.
-        if (dispatch.InGlobalDeclarativeRangeTest is { } inGlobalRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
+        if (ctx.Element.InGlobalDeclarativeRangeTest is { } inGlobalRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
             w.Line($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}(\"a GOBACK statement executed "
                 + "within the range of a USE ... GLOBAL declarative procedure of the same program "
                 + "(ISO 14.9.18.4 GR6)\");");
@@ -1595,13 +1595,13 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// range of a declarative procedure whose USE statement contains the GLOBAL phrase and that USE statement is specified in the same
     /// function, method, or program as the function format, method format, or program format EXIT statement respectively, the
     /// EC-FLOW-GLOBAL-EXIT exception condition is set to exist." The ONE test of "within the range" is
-    /// <see cref="DispatchState.InGlobalDeclarativeRangeTest"/>, the same as GOBACK's GR6. ⛔ CHECKING-GATED at EMIT: <see cref="EcEmitter.EnabledHere"/>
+    /// <see cref="ElementEmissionScope.InGlobalDeclarativeRangeTest"/>, the same as GOBACK's GR6. ⛔ CHECKING-GATED at EMIT: <see cref="EcEmitter.EnabledHere"/>
     /// is false from 2023, whose binder declares no such raise (<c>DialectBehavior.FlowGlobalExitIsNeverSet</c>), so a 2023 program
     /// keeps byte-identical generated source. <paramref name="calledOnly"/> is a GOBACK's own gate: it is an EXIT only when it returns
     /// to an activator (a function always does; a program does while <c>__asCalled</c>).</summary>
     private void EmitFlowGlobalExit(string statement, bool calledOnly)
     {
-        if (dispatch.InGlobalDeclarativeRangeTest is not { } inGlobalRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT"))
+        if (ctx.Element.InGlobalDeclarativeRangeTest is not { } inGlobalRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT"))
             return;
         string called = calledOnly ? "__asCalled && " : "";
         ctx.Writer.Line($"if ({called}({inGlobalRange})) {RuntimeApi.Access.ExceptionStateFlowGlobalExitError}(\"{statement} executed within the range of a "
@@ -1675,7 +1675,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 ? $", {CsLiteral(r.StatementName!)}, {CsLiteral(r.Location!)}"
                 : "";
             // An OBJECT status is admitted only when the header's RAISING phrase names its class or an interface it
-            // implements (§2023:14.6.13.1.5 item 1 — the one census, EcState.PdRaisingObjectCsTypes); otherwise the GOBACK
+            // implements (§2023:14.6.13.1.5 item 1 — the one census, ElementEmissionScope.PdRaisingObjectCsTypes); otherwise the GOBACK
             // is "as if EXCEPTION EC-OO-EXCEPTION were specified" (kb/Work PB1121).
             w.Line($"{RuntimeApi.Access.ExceptionStateSetPropagatingLast}({ec.ObjectApplicableTest($"{RuntimeApi.Access.ExceptionStateExceptionObject}")}, {names}{loc});"
                 + "   // RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b.3.a — the PD-header RAISING list is GR1b3a's operand; §2023:14.6.13.1.5 item 1 for an object)");

@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.CodeGen.Emit;
 /// the H1 staleness class by construction.
 /// </summary>
 internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
-    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations)
+    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope unitElement)
 {
     /// <summary>The C# output writer.</summary>
     public CodeWriter Writer { get; } = writer;
@@ -48,6 +48,18 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 
     /// <summary>The OPTIONS model the code now emitted is governed by: the pushed method model, else the unit's.</summary>
     public OptionsModel CurrentOptions => Options.Over(Data.Configuration.Options);
+
+    /// <summary>The method scope pushed over the unit's element (<see cref="EnterElement"/>).</summary>
+    private readonly Scoped<ElementEmissionScope> _element = new();
+
+    /// <summary>⛔ THE FACTS OF THE SOURCE ELEMENT WHOSE CODE IS NOW EMITTED (kb/Work PB6335): the method's, while
+    /// <c>OoEmitter.EmitMethod</c> emits its body, else the unit's own, which <c>ProgramEmitter.BeginUnit</c> made with this
+    /// context, so no fact of the element emitted before it can be read here.</summary>
+    public ElementEmissionScope Element => _element.Over(unitElement);
+
+    /// <summary>Emit the body of a source element nested in this unit, a method, under <paramref name="element"/> until the
+    /// returned scope is disposed, which restores every fact of the element it was entered over.</summary>
+    public Scoped<ElementEmissionScope>.RestoreScope EnterElement(ElementEmissionScope element) => _element.Push(element);
 
     /// <summary>⛔ THE LOCAL-STORAGE ROOTS OF THE ACTIVATION BEING INITIALIZED, when it is not the unit's own — an OO
     /// METHOD's (kb/Work PB1215). <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>

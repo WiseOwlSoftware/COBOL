@@ -36,7 +36,6 @@ internal sealed class ProgramEmitter
     private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names (kb/Work PB2690)
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();
-    private readonly CallUnitState _callState = new();
     private OoEmitter _oo = null!;
     private ProgramClassEmitter _programClasses = null!;
 
@@ -68,9 +67,9 @@ internal sealed class ProgramEmitter
     /// the cycles). <paramref name="container"/> is the unit's containing program, null for an outermost program, a class or an
     /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
-    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container)
-        => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _callState, _oo,
-            _whenCompiledStamp, RangeCollationFields.Of(data, container));
+    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element)
+        => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _oo,
+            _whenCompiledStamp, RangeCollationFields.Of(data, container), element);
 
     /// <summary>The EMIT half (rearch PHASE-03 Step 14a / PHASE-06 Step 2): render the run unit's C# from an
     /// already-bound immutable <see cref="BoundCompilation"/> — reached ONLY after the driver confirmed the edition
@@ -84,10 +83,10 @@ internal sealed class ProgramEmitter
     internal string Emit(BoundCompilation comp, string assemblySimpleName, string? documentRoot = null)
     {
         _ecState.Active = comp.EcActive;
-        _oo = new OoEmitter(_dispatchState, _ecState, _callState, this, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
+        _oo = new OoEmitter(_dispatchState, _ecState, this, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
             comp.Imported, comp.Expansions);
-        _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _callState, _oo,
-            new ActivatedFormalEmitter(_atoms, _callState, _oo));
+        _programClasses = new ProgramClassEmitter(this, _dispatchState, _oo,
+            new ActivatedFormalEmitter(_atoms, _oo));
         var units = comp.Units;
         var classes = comp.ClassUnits;
         bool anyFiles = comp.AnyFiles;
@@ -168,7 +167,7 @@ internal sealed class ProgramEmitter
         // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
         // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
         new HostEntryEmitter(comp.SignEncoding, _atoms,
-            data => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null))),
+            data => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None)),
             comp.Edition).Emit(comp.EntryUnits,
             units.Where(u => u.Parent is null).Select(u => u.ClassName)
                 .Concat(classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames))

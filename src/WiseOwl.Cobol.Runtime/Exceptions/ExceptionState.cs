@@ -284,7 +284,7 @@ public sealed class ExceptionEngine
     /// is specified, or whose class is a subclass of a class specified, in the RAISING phrase of the procedure
     /// division header of the source element containing this EXIT or GOBACK statement", or one that "implements an
     /// interface specified" there (§2023:14.6.13.1.5 EXIT/GOBACK item 1) — the emitted type test over the element's ONE
-    /// census (<c>EcState.PdRaisingObjectCsTypes</c>). When it is not, the GOBACK "is as if EXCEPTION
+    /// census (<c>ElementEmissionScope.PdRaisingObjectCsTypes</c>). When it is not, the GOBACK "is as if EXCEPTION
     /// EC-OO-EXCEPTION were specified in the RAISING phrase" and the NAMED condition is staged instead of the object
     /// (kb/Work PB1121). Ignored for a named status: its PD-header rule is <paramref name="pdRaising"/>.</param>
     public void SetPropagatingLast(bool objectApplicable, string[]? pdRaising = null, string? statement = null, string? location = null)
