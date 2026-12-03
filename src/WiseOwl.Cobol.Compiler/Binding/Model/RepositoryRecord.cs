@@ -195,7 +195,7 @@ internal sealed record OccursRecord(int Min, int Max, string? Depending, int? De
 /// the record's own tables (§2023:6.2 rule 4); <see cref="DigitPositions"/> is <c>PicInfo</c>'s nullable backing.
 /// </summary>
 internal sealed record PicRecord(
-    RepositoryCategory Category, RepositoryUsage Usage, int Length, int Digits, int Scale, bool Signed, string SignKind,
+    RepositoryCategory Category, RepositoryUsage Usage, int Length, int Digits, int Scale, bool Signed, NumericSign SignKind,
     bool IsRecovery, string? RestrictedTypeName, int? RestrictedTypeDeclaration, string? RestrictedPrototypeName,
     int? RestrictedPrototype, bool PackedNoSign, bool FloatLittleEndian, bool IsFloatEdited, string? EditMask,
     string? CurrencyString, RepositoryLiteralClass? CurrencyClass, bool IsAlphabetic, int? DigitPositions,

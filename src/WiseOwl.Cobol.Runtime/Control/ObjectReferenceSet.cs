@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// written — implement, through IMPLEMENTS, inheritance of interfaces and inheritance of classes (SR10 b) / c); the
 /// §2023:11.8.4 GR2 closure). Both are null when the name was not resolved, and for a universal description, which names
 /// neither a class nor an interface.</para>
-/// <para>The compiler builds operands from its class table (<c>OoClassTable.SetOperand</c>) for every SET, BY CONTENT
+/// <para>The compiler builds operands from its class table (<c>ObjectReferenceFacts.SetOperand</c>) for every SET, BY CONTENT
 /// argument and RETURNING item it binds; the run time builds them from the <see cref="ActivationDescription"/>s that
 /// cross a universal invocation or a CALL located at run time, which carry the same facts
 /// (<see cref="ActivationDescription.ObjectClasses"/>, <see cref="ActivationDescription.ObjectInterfaces"/>; kb/Work

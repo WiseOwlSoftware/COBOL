@@ -1671,7 +1671,7 @@ public sealed class DataItem
                 return pic.ByteForm is NumericByteForm.Binary or NumericByteForm.Packed
                         or NumericByteForm.PackedNoSign or NumericByteForm.Ieee32 or NumericByteForm.Ieee64
                     ? pic.StorageWidth
-                    : pic.Digits + (pic.Signed && pic.SignKind is "LeadingSeparate" or "TrailingSeparate" ? 1 : 0);
+                    : pic.ZonedWidth;
             return pic.Length;
         }
     }
@@ -1697,9 +1697,7 @@ public sealed class DataItem
     /// which measures a repeating entry's width before the synthetic print item exists) asks the ONE rule rather
     /// than restating it.</summary>
     public static int DisplayTextWidthOf(PicInfo pic)
-        => pic.Category is PicCategory.Numeric
-            ? pic.Digits + (pic.Signed && pic.SignKind is "LeadingSeparate" or "TrailingSeparate" ? 1 : 0)
-            : pic.Length;
+        => pic.Category is PicCategory.Numeric ? pic.ZonedWidth : pic.Length;
 
     /// <summary>The item's size in BYTES — the FUNCTION BYTE-LENGTH (§2023:15.14) authority (the D7 byte-vs-position
     /// distinction). A group sums each non-redefining child's byte contribution × its own fixed-OCCURS count

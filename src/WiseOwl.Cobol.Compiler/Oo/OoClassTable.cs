@@ -62,7 +62,7 @@ public sealed class OoClassTable
 
     /// <summary>⛔ EVERY CLASS DEFINITION BOUND AS ITSELF — the emitted classes and the unexpanded parameterized ones — the ONE
     /// enumeration each syntax-rule pass over class definitions reads (kb/Work PB6235, PB6236): the OVERRIDE / FINAL
-    /// resolution (<see cref="ResolveOverrides"/>) and the post-bind conformance passes (<see cref="OoConformance"/>).
+    /// resolution (<see cref="OverrideResolver.ResolveOverrides"/>) and the post-bind conformance passes (<see cref="OoConformance"/>).
     /// §2023:9.3.12 makes a parameterized definition a skeleton, but each rule of its text still governs it "whether or not
     /// anything expands it" (<c>OoDriver.BindParameterized</c>; kb/Work PB2051), so a pass that walks <see cref="Classes"/> alone
     /// leaves the skeleton's rules unasked. An EXPANDED parameterized definition is in neither list: its expansions are
@@ -176,7 +176,7 @@ public sealed class OoClassTable
     {
         foreach (var c in cls.Lineage())
             if (ObjectClassNames.AccessorAmong(c.Methods.Concat(c.FactoryMethods), property) != '\0') return true;
-        return ImplementsClosure(cls, factory: false).Concat(ImplementsClosure(cls, factory: true))
+        return ObjectReferenceFacts.ImplementsClosure(cls, factory: false).Concat(ObjectReferenceFacts.ImplementsClosure(cls, factory: true))
             .Any(i => ObjectClassNames.AccessorAmong(Names.AllPrototypes(i), property) != '\0');
     }
 
@@ -238,7 +238,7 @@ public sealed class OoClassTable
     private EditionContext? _edition;
 
     /// <summary>The bind session's source map, which <see cref="Build"/> records each symbol's definition in (kb/Work PB2401): what the
-    /// table's own later questions about a definition (<see cref="MethodAt"/>, <see cref="ResolveOverrides"/>) read.</summary>
+    /// table's own later questions about a definition (<see cref="MethodAt"/>, <see cref="OverrideResolver.ResolveOverrides"/>) read.</summary>
     private SourceMap _sources = null!;
 
     /// <summary>⛔ §2023:8.3.2.2 at a REFERENCE (kb/Work PB3132): "Within a source element, a given user-defined word may be
@@ -330,105 +330,6 @@ public sealed class OoClassTable
                 or Core.FactoryParagraphContext or Core.ObjectParagraphContext)
                 return c;
         return null;
-    }
-
-    /// <summary>The §2023:11.8.4 GR2 closure: direct IMPLEMENTS + everything an implemented interface INHERITS +
-    /// everything an inherited CLASS implements, each once: the class's <see cref="OoClassSymbol.Lineage"/> nearest first, and
-    /// for each class the interfaces its IMPLEMENTS clause names, each with its <see cref="OoInterfaceSymbol.InheritedClosure"/>.</summary>
-    public IReadOnlyList<OoInterfaceSymbol> ImplementsClosure(OoClassSymbol cls, bool factory)
-    {
-        var result = new List<OoInterfaceSymbol>();
-        var seen = new HashSet<OoInterfaceSymbol>();
-        foreach (var c in cls.Lineage())
-            foreach (var direct in factory ? c.FactoryImplements : c.Implements)
-                foreach (var i in direct.InheritedClosure(includeSelf: true))
-                    if (seen.Add(i)) result.Add(i);
-        return result;
-    }
-
-    /// <summary>⛔ THE CLASS FACTS OF ONE OBJECT-REFERENCE DESCRIPTION, as ISO §2023:14.9.39.3 SR10 / SR12 relate them
-    /// (<see cref="ObjectReferenceOperand"/>; kb/Work PB2463) — the ONE derivation both the compile-time SET table
-    /// (<see cref="OoConformance.ObjectRefAssignmentMismatch(OoClassTable, ObjectRefDescriptor, ObjectRefDescriptor, bool)"/>)
-    /// and the run-time descriptions (<see cref="ActivationDescriptions"/>, <c>ActivationDescription.ObjectClasses</c> /
-    /// <c>ObjectInterfaces</c>) read. An object-class-name description — and an ACTIVE-CLASS one, whose class is "the
-    /// class containing the data item" (SR10 c), SR12 b) 2.) — has its class and every class it inherits from, and the
-    /// §2023:11.8.4 GR2 closure of what its objects (its factory object, FACTORY written) implement (SR10 b) / c)); an
-    /// interface-name description has the interface and every interface it inherits from (SR10 a): "an interface that
-    /// identifies int-1 or an interface inheriting from int-1"). A name this table does not resolve has neither.
-    /// <para>A FORMAL description (<see cref="ObjectRefDescriptor.Formal"/>; kb/Work PB2937) names no class of the table
-    /// — a parameter-name and a group class spelled alike are different words — so alone it is OPAQUE: its lineage is
-    /// the parameter-name and nothing else, which relates it to exactly the descriptions naming the same parameter.
-    /// A pair that relates a formal to something else is <see cref="SetOperands"/>'.</para>
-    /// <para>The operand spells each class and interface by its WORD: the compile-time table relates two descriptions of
-    /// one source element's scope. A run-time description crosses separately compiled groups, so it spells them by
-    /// identity instead (<see cref="DescribedOperand"/>).</para></summary>
-    public ObjectReferenceOperand SetOperand(ObjectRefDescriptor d) => Facts(d, identities: false);
-
-    /// <summary>⛔ THE CLASS FACTS OF ONE OBJECT-REFERENCE DESCRIPTION AS A RUN-TIME DESCRIPTION CARRIES THEM
-    /// (<see cref="ActivationDescriptions"/>; DESIGN-external-repository §6.4): <see cref="SetOperand"/>'s derivation, with
-    /// the class or interface the description names and every class and interface of its facts spelled by its
-    /// EXTERNALIZED name (ISO §2023:11.3.4 GR1, §2023:11.6.4 GR1: "the name … that is externalized to the operating environment"),
-    /// because a word is per source element and two separately compiled groups name one class by its identity (§2023:8.13). A
-    /// FORMAL description keeps its parameter-name: nothing emits a skeleton.</summary>
-    public ObjectReferenceOperand DescribedOperand(ObjectRefDescriptor d) => Facts(d, identities: true);
-
-    private ObjectReferenceOperand Facts(ObjectRefDescriptor d, bool identities)
-    {
-        IReadOnlyList<string>? classes = null, interfaces = null;
-        string? name = d.Name;
-        if (d.Formal)
-        {
-            string[] self = [d.Name!];
-            return new ObjectReferenceOperand(d.RuntimeKind, d.Name, d.Factory, d.Only,
-                d.Kind is ObjectRefKind.Interface ? null : self, d.Kind is ObjectRefKind.Interface ? self : []);
-        }
-        if (d.Kind is ObjectRefKind.Interface && Names.InterfaceOf(d) is { } i)
-        {
-            interfaces = i.InheritedClosure(includeSelf: true).Select(x => Spell(x)).ToArray();
-            if (identities) name = i.ExternalizedName;
-        }
-        else if (d.Kind is ObjectRefKind.ObjectClass or ObjectRefKind.ActiveClass && d.Name is not null
-                 && (Names.ClassOf(d) ?? Names.SkeletonOf(d)) is { } c)
-        {
-            classes = c.Lineage().Select(x => identities ? x.ExternalizedName : x.Name).ToArray();
-            interfaces = ImplementsClosure(c, d.Factory).Select(x => Spell(x)).ToArray();
-            if (identities) name = c.ExternalizedName;
-        }
-        return new ObjectReferenceOperand(d.RuntimeKind, name, d.Factory, d.Only, classes, interfaces);
-
-        string Spell(OoInterfaceSymbol x) => identities ? x.ExternalizedName : x.Name;
-    }
-
-    /// <summary>⛔ THE SENDER AND RECEIVER OF ONE §2023:14.9.39.3 PAIR, as the SET table relates them — <see cref="SetOperand"/>
-    /// for each side, except that a FORMAL side (kb/Work PB2937) stands for the actual MOST FAVOURABLE to the pair. ISO
-    /// §2023:9.3.8.2.4 treats the definition "as if the actual parameter classes or interfaces were substituted for the
-    /// parameters", so a definition bound as itself refuses a pair only when EVERY expansion would: a formal sender is
-    /// taken to be the receiver's own class or interface (its class or a subclass of it, one implementing it), a formal
-    /// receiver the sender's own class (or an interface the sender implements). What survives the substitution is what no
-    /// actual can change — the alternative the formal's REPOSITORY specifier declares (an interface-typed sender into a
-    /// class-typed receiver; any typed sender into ACTIVE-CLASS, SR14), the FACTORY and ONLY axes (SR12 a)1./a)3.), a
-    /// universal sender into a typed receiver (SR10, SR12). Two references to the SAME parameter-name keep their opaque
-    /// operands: they name one class, whatever it is.</summary>
-    public (ObjectReferenceOperand Send, ObjectReferenceOperand Recv) SetOperands(ObjectRefDescriptor send,
-        ObjectRefDescriptor recv)
-    {
-        var s = SetOperand(send);
-        var r = SetOperand(recv);
-        // An ACTIVE-CLASS sender in a definition whose superclass is a parameter-name: its class inherits from the actual,
-        // which may be the receiver's class or one implementing the receiver's interface (§2023:9.3.9) — most favourable too.
-        if (send.IsActiveClass && send.Name is not null && Names.SkeletonOf(send)?.FormalBaseName is not null)
-            s = s with { Classes = [.. s.Classes ?? [], .. r.Classes ?? []], Interfaces = [.. s.Interfaces ?? [], .. r.Interfaces ?? []] };
-        if (send.Formal && recv.Formal && CobolNames.Same(send.Name, recv.Name)) return (s, r);
-        if (send.Formal)
-            return (s with { Name = r.Name ?? s.Name, Classes = r.Classes ?? s.Classes, Interfaces = r.Interfaces ?? s.Interfaces }, r);
-        if (recv.Formal)
-            return (s, r with
-            {
-                Name = s.Name ?? r.Name,
-                Classes = s.Classes is [var c, ..] ? [c] : r.Classes,
-                Interfaces = s.Interfaces is [var i, ..] ? [i] : r.Interfaces,
-            });
-        return (s, r);
     }
 
     /// <summary>
@@ -977,177 +878,4 @@ public sealed class OoClassTable
     /// inheriting interface and every prototype it inherits under that name; asking before the resolution ran is a compiler defect.</summary>
     internal IReadOnlyList<(OoInterfaceSymbol Inheriting, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)> Protos)> InheritedPrototypeConflicts =>
         _inheritedPrototypeConflicts ?? throw new InvalidOperationException("the §2023:11.6.3 SR5 choice is read before OoClassTable.ResolveInheritedPrototypes ran");
-
-    /// <summary>
-    /// OVERRIDE marking and the method-attribute rules, over rosters that are COMPLETE — run by <c>BinderDriver</c>
-    /// once every class's data has bound (and so once every PROPERTY clause has defined its accessors), before any
-    /// signature is compared. A PROPERTY clause "causes a method to be defined for the containing object" (ISO
-    /// §2023:13.18.42.4 GR1/GR2), and §2023:8.4.3.9.1 calls it "a method implicitly generated for a data item described with the
-    /// PROPERTY clause" — so its accessors are superclass methods like any other: an explicit `GET PROPERTY N OVERRIDE`
-    /// overrides one, and a FINAL one (§2023:13.18.42.4 GR3) refuses it. Which entries carry the clause is a fact of the
-    /// BOUND data, not of the entry's own text (a SAME AS entry is "as though the data description identified by
-    /// data-name-1 had been coded in place", §2023:13.18.49.4 GR1), so the roster is complete only after data binding.
-    /// Until kb/Work PB1274 this ran inside <see cref="Build"/>, before any clause accessor existed: the OVERRIDE of
-    /// one was refused (0838), a FINAL one could be redefined, and §2023:13.18.42.3 SR4 depended on SOURCE ORDER.
-    /// <para>The rules, both rosters (instance + factory) alike — per-interface, never cross-roster (D11): an EXPLICIT
-    /// OVERRIDE marks the override (0839 when the overridden method is FINAL — §2023:11.7.3 SR3 "The method in the
-    /// superclass shall not be defined with the FINAL clause"); a name match WITHOUT the attribute is the §2023:11.7.3
-    /// SR4 a) 0837 via EditionContext.Removed (error strict; warning + the pre-wave inference under --permissive — the
-    /// documented migration leniency), and the override is STILL marked so 0829 signature messages stay coherent;
-    /// OVERRIDE with NO matching base method is the SR3 0838. The override and the method it overrides are one slot, which
-    /// <see cref="NameMethodSlots"/> names once every override is marked (C# requires the exact member name). A PROPERTY clause's own accessors carry
-    /// no OVERRIDE (its implicit METHOD-ID has none), so a clause accessor that meets a superclass method of its name
-    /// is §2023:13.18.42.3 SR4 — asked here too, by property-name, since SR4 bars the name whichever accessors either side
-    /// defines.</para>
-    /// </summary>
-    public void ResolveOverrides(EditionContext edition)
-    {
-        foreach (var sym in ClassDefinitions)
-        {
-            // A superclass written as a parameter-name is the actual's, known only in an expansion (§2023:9.3.8.2.4;
-            // kb/Work PB2937): the comparison with its methods is each expansion's, so the skeleton is not asked it.
-            if (sym.FormalBaseName is not null) continue;
-            MarkRoster(sym, factory: false, _sources, edition);
-            MarkRoster(sym, factory: true, _sources, edition);
-            ScreenInheritedPropertyNames(sym, factory: false, edition);
-            ScreenInheritedPropertyNames(sym, factory: true, edition);
-        }
-        NameMethodSlots();
-    }
-
-    /// <summary>ISO §2023:13.18.42.3 SR4: "The data-name for the subject of the entry shall not be the same as a
-    /// property-name defined in a superclass" — and its NOTE names both ways a superclass defines one (GET/SET PROPERTY
-    /// methods, or a PROPERTY clause), which is exactly what a roster's accessors record. Asked of each PROPERTY-clause
-    /// subject once, over the base chain's matching roster (instance or factory).</summary>
-    private static void ScreenInheritedPropertyNames(OoClassSymbol sym, bool factory, EditionContext edition)
-    {
-        var subjects = new HashSet<DataItem>();
-        foreach (var accessor in factory ? sym.FactoryMethods : sym.Methods)
-        {
-            if (accessor.PropertySubject is not { } subject || !subjects.Add(subject)) continue;
-            foreach (var b in sym.Base?.Lineage() ?? [])
-                if ((factory ? b.FactoryMethods : b.Methods).Any(bm => CobolNames.Same(bm.PropertyName, accessor.PropertyName)))
-                {
-                    using var _ = edition.At(subject);
-                    edition.Error(DiagnosticCatalog.PropertyClauseRule,
-                        $"class '{sym.Name}'{(factory ? " (FACTORY)" : "")}: property subject '{accessor.PropertyName}': "
-                        + $"superclass '{b.Name}' already defines a property of that name; the data-name for the subject "
-                        + "of the entry shall not be the same as a property-name defined in a superclass "
-                        + "(ISO §2023:13.18.42.3 SR4)");
-                    break;
-                }
-        }
-    }
-
-    /// <summary>Mark each method of one half of <paramref name="sym"/> (its <paramref name="factory"/> or instance interface,
-    /// §2023:11.4) that overrides a method of the same half of its superclass, found by the one roster lookup
-    /// (<see cref="MethodRoster.Find"/> over the base's matching half, §2023:9.3.6).</summary>
-    private static void MarkRoster(OoClassSymbol sym, bool factory, SourceMap sources, EditionContext edition)
-    {
-        MethodRoster? inBase = sym.Base is { } b ? MethodRoster.Of(b, factory) : null;
-        string kind = factory ? "factory " : "";
-        foreach (var m in factory ? sym.FactoryMethods : sym.Methods)
-        {
-            // A PROPERTY clause's accessor (no METHOD-ID of its own) is never an override: §2023:13.18.42.3 SR4 above
-            // refuses the only way one can meet a superclass method of its name.
-            if (m.PropertySubject is not null) continue;
-            using var atMethod = edition.At(sources.Of(m));
-            var baseM = inBase?.Find(m.RosterKey);   // the roster key (PB303)
-            if (baseM is null)
-            {
-                if (m.HasOverride)
-                    edition.Error(DiagnosticCatalog.OverrideWithoutInheritedMethod,
-                        $"class '{sym.Name}': {kind}method '{m.SourceName}' specifies OVERRIDE but no "
-                        + "superclass defines a method with that name"
-                        + (sym.Base is null ? " (the class has no INHERITS clause)" : "")
-                        + $" ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3", "§2023:11.7.3 SR3", y2014: "§2014:11.7.2 SR3")})");
-                continue;
-            }
-            if (!m.HasOverride)
-                edition.Removed(DiagnosticCatalog.RedefinitionWithoutOverride.Code,
-                    $"class '{sym.Name}': {kind}method '{m.SourceName}' redefines a method inherited from "
-                    + $"'{baseM.Owner.Name}' without the OVERRIDE attribute (ISO §2023:11.7.3 SR4a — an "
-                    + "inherited method may be redefined only with OVERRIDE; add OVERRIDE to the "
-                    + "METHOD-ID paragraph)");
-            if (baseM.IsFinal)
-                edition.Error(DiagnosticCatalog.FinalMethodOverridden,
-                    $"class '{sym.Name}': {kind}method '{m.SourceName}' overrides '{baseM.Owner.Name}'."
-                    + $"'{baseM.SourceName}', which is declared FINAL — a FINAL method shall not be "
-                    + "overridden (ISO §2023:11.7.3 SR3 / §2023:11.7.4 GR3)");
-            m.OverrideOf = baseM;
-        }
-    }
-
-    /// <summary>⛔ ONE C# MEMBER NAME PER METHOD SLOT, NEVER THE NAME OF A TYPE THAT DECLARES IT (kb/Work PB975, PB3342).
-    /// Every method that C# requires to share one member name is one SLOT: an override and the method it overrides
-    /// (C# overrides by name; §2023:11.7.3 SR3 pairs them by method resolution signature), and a class's method and every
-    /// interface prototype it implements (C# implements implicitly by name; §2023:9.3.11 pairs them by the roster key, the
-    /// externalized name, which <see cref="OoConformance.ValidateImplements"/> asks through the same
-    /// <see cref="MethodRoster.Find"/>). A slot is named once, from the word of its first non-overriding method
-    /// in source order (a standard method's runtime name when the slot holds one), and every member takes that name.
-    /// <para>The name a slot cannot take is the name of a type that declares one of its members — the instance class,
-    /// the factory class or the interface — because a C# member may not be named like its enclosing type (CS0542).
-    /// Such a slot takes <see cref="NamingConvention.ClassNamedMethodName"/>, a prefix family no user word and no type
-    /// spells. The COBOL is legal: §2023:8.3.2.2 bars one word as two types of user-defined word only "Within a source
-    /// element"; §2023:10.5 "A source element is a source unit excluding any contained source units", so a method-name (a
-    /// METHOD-ID's own source element) and the object-class-name or interface-name of a definition containing it sit in
-    /// different source elements, and an override or an implementation of a method spelled like the class keeps the
-    /// legality of the method it overrides or implements. Before this rule a class's OWN method was renamed alone
-    /// (kb/Work PB975), so an override of an inherited method spelled like the class was refused (COBOL4213, retired)
-    /// and an implementation of a prototype spelled like the class failed in Roslyn (CS0535).</para>
-    /// <para>Run once every override is marked (<see cref="ResolveOverrides"/>), before any procedure binds an INVOKE
-    /// (<c>OoBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>
-    private void NameMethodSlots()
-    {
-        var parent = new Dictionary<OoMethodSymbol, OoMethodSymbol>(ReferenceEqualityComparer.Instance);
-        var enclosing = new Dictionary<OoMethodSymbol, string>(ReferenceEqualityComparer.Instance);
-        var order = new List<OoMethodSymbol>();
-        void Add(OoMethodSymbol m, string type)
-        {
-            if (parent.TryAdd(m, m)) order.Add(m);
-            enclosing.TryAdd(m, type);
-        }
-        OoMethodSymbol Root(OoMethodSymbol m)
-        {
-            while (!ReferenceEquals(parent[m], m)) m = parent[m] = parent[parent[m]];
-            return m;
-        }
-        void Join(OoMethodSymbol a, OoMethodSymbol b) => parent[Root(a)] = Root(b);
-
-        foreach (var iface in _interfaces)
-            foreach (var proto in iface.Prototypes) Add(proto, iface.ClrName);
-        foreach (var cls in _classes)
-        {
-            foreach (var m in cls.Methods) Add(m, cls.ClrName);
-            foreach (var m in cls.FactoryMethods) Add(m, cls.FactoryClrName);
-        }
-        foreach (var cls in _classes)
-            foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
-                if (m.OverrideOf is { } baseM)
-                {
-                    Add(baseM, baseM.Owner is { } o ? (baseM.IsFactory ? o.FactoryClrName : o.ClrName) : "");
-                    Join(m, baseM);
-                }
-        foreach (var cls in _classes)
-            foreach (bool factory in new[] { false, true })
-                foreach (var proto in ImplementsClosure(cls, factory).SelectMany(Names.AllPrototypes))
-                    if (MethodRoster.Of(cls, factory).Find(proto.RosterKey) is { } impl)
-                    {
-                        // An imported interface's prototype is in no roster above; it joins the slot of the method that implements it,
-                        // under the name the built assembly gave it.
-                        if (proto.Origin is OoSymbolOrigin.Imported) Add(proto, "");
-                        if (parent.ContainsKey(impl) && parent.ContainsKey(proto)) Join(impl, proto);
-                    }
-
-        foreach (var slot in order.GroupBy(Root, ReferenceEqualityComparer.Instance))
-        {
-            var members = slot.ToList();
-            // A fixed name (a standard method's, an imported method's) is a fact the slot takes, not one it may change.
-            string name = members.FirstOrDefault(m => m.HasFixedClrName)?.ClrName
-                ?? members.First(m => m.OverrideOf is null).ClrName;
-            if (members.Any(m => enclosing[m] == name && !m.HasFixedClrName)) name = NamingConvention.ClassNamedMethodName(name);
-            foreach (var m in members)
-                if (!m.HasFixedClrName) m.ClrName = name;
-        }
-    }
 }
