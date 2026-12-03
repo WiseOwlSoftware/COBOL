@@ -322,7 +322,7 @@ public static class MoveClassifier
         // used to re-spell the structural test and therefore answered the two sides differently.
         if (IsGroupPlace(target)) return MoveKind.Group;
         if (IsGroupSender(source)) return MoveKind.GroupToElementary;
-        // A slice is never numeric (§2023:8.4.3.3.4 GR6 c), so only a whole receiver can be sent a number by a fill.
+        // A slice is never numeric (§2023:8.4.3.3.4 GR6c), so only a whole receiver can be sent a number by a fill.
         if (target is not RefModPlace && SendsNumber(source, target.Item)) return MoveKind.FillNumber;
         if (ReceivingCategory(target) is PicCategory.Numeric
             && source is BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } or BoundAllLiteral { IsDigitOnly: false })
