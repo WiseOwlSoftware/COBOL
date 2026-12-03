@@ -403,7 +403,7 @@ internal sealed class BinderDriver
         var expanded = OoExpansion.Expand(tree, classDefs, ifaceDefs, edition, inputs.Words, importer, inputs);
         // The group's per-source-element tier first, so a program-only group has it without the class table (kb/Work PB6234).
         var elements = new SourceElementScopes(edition, variables);
-        var table = OoClassTable.Build(expanded, elements, sources, edition, variables, importer);
+        var table = OoClassTableBuilder.Build(expanded, elements, sources, edition, variables, importer);
         var classes = table.Classes.Select(sym => new OoClassUnit { Symbol = sym }).ToList();
         // The texts this compilation screens (GroupBindContext.Texts, kb/Work PB4483): the written tree, then each expansion of a skeleton
         // read from the repository whose recorded state binds as this group's at the entry. Under another state the group's screens of the

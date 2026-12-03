@@ -2483,8 +2483,8 @@ read the folder (`ControlClauseCitationDriftTests`, `OccursOperandCaptureDriftTe
 
 **(13) `WiseOwl.Cobol.Compiler.Oo.OoClassTable`** — the pass-1 class symbol table of a compilation group; the R2 review found it
 (kb/Work PB6234: oo--architecture f2#2 and f1#2; R0-0050 of the 9e65164eb census, 1,149 lines, 59 members, 18 fields).
-**Designed 2026-12-02; `OverrideResolver` and `ObjectReferenceFacts` built (wave 20262278 A); `SourceElementScopes` and
-`RepositorySpecifierAnswers` built (wave 20262280 A).**
+**Designed 2026-12-02; `OverrideResolver` and `ObjectReferenceFacts` built (wave 20262278 A); `SourceElementScopes`,
+`RepositorySpecifierAnswers` and `OoClassTableBuilder` built (wave 20262280 A): every step done.**
 *Responsibilities, from the members* (at main b841e50e51, one file of 1,153 lines). Five concerns, each with state of its own:
 the pass-1 build and its §2023:11.3.3 / §2023:11.6.3 / §2023:11.7.3 structural screens (`Build` and its local functions,
 `ScreenInheritsNames`); the override marking, the §2023:13.18.42.3 SR4 property-name screen and the C# member-slot naming
@@ -2503,7 +2503,7 @@ screen and the slot naming; the per-source-element scopes, censuses and the `Ent
 (`OoConformance.ValidateInterfaceInheritance(table, sources, edition)`); no member of `OoClassTable` forwards to one. The group
 tier is the one type made BEFORE the table: `BinderDriver.CollectUnits` makes `Binding/SourceElementScopes` (the
 `EntryStore`, the memoized `RepositoryScopeFor`, the §2023:8.3.2.2 censuses `CensusOf` and the reference recorder
-`RecordReferenceUse`) and hands it to `OoClassTable.Build`, whose name tier (`ObjectClassNames`) enters and resolves in it; the
+`RecordReferenceUse`) and hands it to `OoClassTableBuilder.Build`, whose name tier (`ObjectClassNames`) enters and resolves in it; the
 table answers it the one OO question it has, which method symbol a method definition declares (`OoClassTable.MethodDefinedBy`,
 registered once by the table's constructor through `SourceElementScopes.LocateMethodsBy`). The tier lives in `Binding/`, beside
 `BindSession`, not in `Binding/NameTables/` as first designed: it reports §2023:8.3.2.2's conflict at a reference (COBOL2692,
@@ -2518,7 +2518,10 @@ data has bound and before any body binds.
 *Steps:* `OverrideResolver` (kb/Work PB6234, wave 20262278 A: built); `ObjectReferenceFacts` (`ImplementsClosure`, `SetOperand`,
 `DescribedOperand`, `SetOperands` and their one derivation `Facts`, static over the table; the same wave: built); the group-tier
 move, `SourceElementScopes` (wave 20262280 A: built); `RepositorySpecifierAnswers` (the same wave: built); `OoClassTableBuilder`
-(`Build`, its local functions and `ScreenInheritsNames`) last, its own landing (54 inventory rows name `OoClassTable.cs#Build`).
+(`Build`, its local functions and `ScreenInheritsNames`, static; the same wave: built). The table now holds the group lists, the
+name tier, the importer, the BASE symbol, `MethodDefinedBy` and the §2023:11.6.3 SR5 inherited-prototype choice
+(`ResolveInheritedPrototypes`, `InheritedPrototypeConflicts`), and the builder appends through `AddClass`, `AddInterface` and
+`AddParameterized`.
 
 **The codegen seam, as wired (kb/Work PB6264).** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
 `Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor

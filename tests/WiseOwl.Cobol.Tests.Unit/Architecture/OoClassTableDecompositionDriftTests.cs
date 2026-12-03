@@ -17,7 +17,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// state out: the entry store, the memoized §2023:8.4.6.4 REPOSITORY scopes and the §2023:8.3.2.2 censuses of every source element,
 /// programs included, are <c>Binding.SourceElementScopes</c>'s, which the bind session makes before the table, so a
 /// program reaches them without the OO table; and the §2023:12.3.8.3 SR6 / SR9 / SR16 specifier answers are
-/// <see cref="RepositorySpecifierAnswers"/>'s, constructed over the table and that tier. A later step adds its type's row here.
+/// <see cref="RepositorySpecifierAnswers"/>'s, constructed over the table and that tier. The last step took the pass-1 build and its
+/// structural screens out: <see cref="OoClassTableBuilder"/>, static, makes the table and appends to its lists through the table's
+/// own adders.
 /// </summary>
 public sealed class OoClassTableDecompositionDriftTests
 {
@@ -33,6 +35,7 @@ public sealed class OoClassTableDecompositionDriftTests
             ["Entries", "RepositoryScopeFor", "RecordReferenceUse", "CensusOf", "SourceElementOf"] },
         { "WiseOwl.Cobol.Compiler.Oo.RepositorySpecifierAnswers",
             ["UnansweredClassSpecifier", "UnansweredInterfaceSpecifier", "DeferPropertySpecifier", "CheckPropertySpecifiers", "ClassHasProperty"] },
+        { "WiseOwl.Cobol.Compiler.Oo.OoClassTableBuilder", ["Build", "ScreenInheritsNames"] },
     };
 
     [Theory]
@@ -51,6 +54,7 @@ public sealed class OoClassTableDecompositionDriftTests
     [Theory]
     [InlineData(typeof(OverrideResolver))]
     [InlineData(typeof(ObjectReferenceFacts))]
+    [InlineData(typeof(OoClassTableBuilder))]
     public void TheExtractedConcern_IsStatic_AndHoldsNoState(Type type)
     {
         Assert.True(type.IsAbstract && type.IsSealed, $"{type.Name} is a static class");

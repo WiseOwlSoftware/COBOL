@@ -2,8 +2,8 @@
  "rule-id": "SR-11.3.3-4",
  "rule-digest": "c733a1ea114e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
  "test-ref": "conformance:cases/11.3-CLASS-ID/l1-class-id-inherits-cycle-direct; conformance:cases/11.3-CLASS-ID/l1-class-id-inherits-cycle-indirect; conformance:cases/11.3-CLASS-ID/pb1505-class-inherits-cycle",
  "editions": "2002,2014,2023",
- "notes": "A 2-cycle (direct) and a 3-cycle (indirect only) are both rejected by the INHERITS-cycle arm; the diagnostic's citation defect is PB1505"
+ "notes": "A 2-cycle (direct) and a 3-cycle (indirect only) are both rejected by the INHERITS-cycle arm; the diagnostic's citation defect is PB1505 retired-witness: src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#Build (kb/Work PB6234 moved the member out of OoClassTable into the static OoClassTableBuilder (DESIGN-architecture-review section 8.3 (13)), its rule unchanged; the witness is re-sited to its new file)"
 }
