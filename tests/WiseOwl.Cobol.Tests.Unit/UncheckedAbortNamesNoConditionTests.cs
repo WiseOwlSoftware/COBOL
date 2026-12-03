@@ -114,21 +114,27 @@ public sealed class UncheckedAbortNamesNoConditionTests
 
     private static readonly Regex Construction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
 
+    /// <summary>The runtime census also counts a TARGET-TYPED construction with a condition name, <c>new("EC-…", …)</c>: a member
+    /// typed <see cref="CobolFatalException"/> built one that way and escaped the census until kb/Work PB6353's sweep
+    /// (<c>RunUnit.InitializationFailure</c>). The generator is not given this arm: its <c>new("EC-…")</c> are bound declarations.</summary>
+    private static readonly Regex RuntimeConstruction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(|\bnew\s*\(\s*""EC-",
+        RegexOptions.Compiled);
+
     [Fact]
     public void NoRuntimeSiteThrowsANamedCondition_ExceptThroughFatalIfEnabledOrAListedGate() =>
-        AssertConstructionCensus("WiseOwl.Cobol.Runtime", AllowedRaiseSites,
+        AssertConstructionCensus("WiseOwl.Cobol.Runtime", RuntimeConstruction, AllowedRaiseSites,
             "A runtime site constructs a named CobolFatalException outside ExceptionEngine.FatalIfEnabled (kb/Work PB6298):",
             "Raise through the engine's …Error / …Violation helper (its unchecked arm is the stop that names no condition), "
             + "or list the site with the rule that makes its condition exist without a checking gate.");
 
     [Fact]
     public void NoEmittedSiteThrowsANamedCondition_ExceptAfterSelectionOrBehindAListedGate() =>
-        AssertConstructionCensus("WiseOwl.Cobol.Compiler", AllowedEmittedRaiseSites,
+        AssertConstructionCensus("WiseOwl.Cobol.Compiler", Construction, AllowedEmittedRaiseSites,
             "The code generator emits a named CobolFatalException at an unlisted site (kb/Work PB6298):",
             "A condition whose checking is not enabled is not raised (ISO §2023:14.6.13.1.1): emit the runtime's unchecked abort "
             + "(ExceptionState.RaiseNotEnabled or a …Violation helper), or list the site with the gate that makes the condition exist.");
 
-    private static void AssertConstructionCensus(string project, Dictionary<string, (int Count, string Why)> allowedSites,
+    private static void AssertConstructionCensus(string project, Regex construction, Dictionary<string, (int Count, string Why)> allowedSites,
         string headline, string remedy)
     {
         var found = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -141,7 +147,7 @@ public sealed class UncheckedAbortNamesNoConditionTests
             int count = File.ReadAllLines(file)
                 .Select(l => l.Trim())
                 .Count(t => t.Length > 0 && !t.StartsWith("//", StringComparison.Ordinal) && !t.StartsWith("*", StringComparison.Ordinal)
-                            && Construction.IsMatch(t));
+                            && construction.IsMatch(t));
             if (count > 0)
                 found[Path.GetRelativePath(TestRepo.Src(project), file).Replace('\\', '/')] = count;
         }

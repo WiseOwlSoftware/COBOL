@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6353_unchecked_oo_method_raises_no_condition
-*> rules: [GR-14.9.23.4-7]
+*> rules: [GR-14.9.23.4-7, DOC-A.1-102]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified
