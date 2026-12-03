@@ -11,7 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// DESIGN-architecture-review §8.3 (13)). <see cref="OoClassTable"/> held five concerns with state of their own. Step 1 took the
 /// override resolution out: the OVERRIDE / FINAL marking (§2023:11.7.3), the §2023:13.18.42.3 SR4 property-name screen and the
 /// C# method-slot naming are <see cref="OverrideResolver"/>'s, a static type over the built table that holds no state, and the
-/// table neither declares nor forwards to any of them. A later step adds its type's row here.
+/// table neither declares nor forwards to any of them. The second step built took the object-reference class facts out:
+/// the §2023:11.8.4 GR2 implements closure and the one derivation of an operand that the SET table and the run-time
+/// descriptions read are <see cref="ObjectReferenceFacts"/>'s, static as well. A later step adds its type's row here.
 /// </summary>
 public sealed class OoClassTableDecompositionDriftTests
 {
@@ -22,6 +24,7 @@ public sealed class OoClassTableDecompositionDriftTests
     public static TheoryData<string, string[]> Extracted => new()
     {
         { nameof(OverrideResolver), ["ResolveOverrides", "MarkRoster", "ScreenInheritedPropertyNames", "NameMethodSlots"] },
+        { nameof(ObjectReferenceFacts), ["ImplementsClosure", "SetOperand", "DescribedOperand", "SetOperands", "Facts"] },
     };
 
     [Theory]
@@ -37,10 +40,12 @@ public sealed class OoClassTableDecompositionDriftTests
         Assert.All(members, m => Assert.Contains(m, declared));
     }
 
-    [Fact]
-    public void TheOverrideResolver_IsStatic_AndHoldsNoState()
+    [Theory]
+    [InlineData(typeof(OverrideResolver))]
+    [InlineData(typeof(ObjectReferenceFacts))]
+    public void TheExtractedConcern_IsStatic_AndHoldsNoState(Type type)
     {
-        Assert.True(typeof(OverrideResolver).IsAbstract && typeof(OverrideResolver).IsSealed, "OverrideResolver is a static class");
-        Assert.Empty(typeof(OverrideResolver).GetFields(Declared));
+        Assert.True(type.IsAbstract && type.IsSealed, $"{type.Name} is a static class");
+        Assert.Empty(type.GetFields(Declared));
     }
 }

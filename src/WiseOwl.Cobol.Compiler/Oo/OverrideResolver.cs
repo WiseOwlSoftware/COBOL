@@ -168,7 +168,7 @@ internal static class OverrideResolver
                 }
         foreach (var cls in table.Classes)
             foreach (bool factory in new[] { false, true })
-                foreach (var proto in table.ImplementsClosure(cls, factory).SelectMany(table.Names.AllPrototypes))
+                foreach (var proto in ObjectReferenceFacts.ImplementsClosure(cls, factory).SelectMany(table.Names.AllPrototypes))
                     if (MethodRoster.Of(cls, factory).Find(proto.RosterKey) is { } impl)
                     {
                         // An imported interface's prototype is in no roster above; it joins the slot of the method that implements it,
