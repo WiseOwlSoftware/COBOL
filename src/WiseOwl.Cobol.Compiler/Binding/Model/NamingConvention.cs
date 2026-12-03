@@ -42,6 +42,37 @@ public static class NamingConvention
     /// <summary>The <see cref="FactoryClassName"/> family's tag.</summary>
     public const string FactoryClassPrefix = "__FACTORY_";
 
+    /// <summary>The class INTERFACE of a carried class (<c>OoClassSymbol.IsCarried</c>; kb/Work PB5580): the type of a reference
+    /// to the class, which the class and every copy of it implement, so an object of a subclass that carries the class
+    /// as a copy is one of its objects (§2002:9.3.9). The <see cref="FactoryClassName"/> placement rule: an imported
+    /// class's interface is its sibling in the same namespace.</summary>
+    public static string ClassInterfaceName(string classClrName) => OnLastSegment(classClrName, ClassInterfacePrefix);
+
+    /// <summary>The FACTORY interface of a carried class: the type of a FACTORY OF reference to it (§2023:13.18.60.4 GR22d.1.a).</summary>
+    public static string FactoryInterfaceName(string classClrName) => OnLastSegment(classClrName, FactoryInterfacePrefix);
+
+    /// <summary>The <see cref="ClassInterfaceName"/> family's tag.</summary>
+    public const string ClassInterfacePrefix = "__CLASSIF_";
+
+    /// <summary>The <see cref="FactoryInterfaceName"/> family's tag (no <see cref="FactoryClassPrefix"/> name begins with it:
+    /// that tag ends in an underscore where this one has an I).</summary>
+    public const string FactoryInterfacePrefix = "__FACTORYIF_";
+
+    /// <summary>The emitted type of the <paramref name="index"/>-th (1-based) copy a class carries of a superclass's
+    /// definitions (<c>OoClassSymbol.CopiedSuperclasses</c>; §2002:9.3.9 NOTE; kb/Work PB5580): <c>__COPY2_FOO</c>. The index,
+    /// not the superclass's name, makes it unique, because a class-name may itself contain <c>__</c>. Its factory half is
+    /// <see cref="FactoryClassName"/> of it.</summary>
+    public static string CopyClassName(string classClrName, int index) => $"{CopyClassPrefix}{index}_{classClrName}";
+
+    /// <summary>The <see cref="CopyClassName"/> family's tag.</summary>
+    public const string CopyClassPrefix = "__COPY";
+
+    private static string OnLastSegment(string clrName, string prefix)
+    {
+        int last = clrName.LastIndexOf('.');
+        return last < 0 ? prefix + clrName : clrName[..(last + 1)] + prefix + clrName[(last + 1)..];
+    }
+
     /// <summary>The C# name of a method SLOT spelled like a type that declares one of its members — the class of the
     /// method, of an override of it, or the interface of a prototype it implements (a C# member may not be named like
     /// its enclosing type, CS0542; the method-name and the class-name sit in different source elements, so the COBOL is
@@ -97,6 +128,7 @@ public static class NamingConvention
     [
         FormalParameterPrefix, AddressCarrierPrefix, InstanceFileKeyPrefix, CapacityRegisterPrefix,
         DebugRegisterPrefix, SumCounterPrefix, "__GET_", "__SET_", FactoryClassPrefix, ClassNamedMethodPrefix,
+        ClassInterfacePrefix, FactoryInterfacePrefix, CopyClassPrefix,
     ];
 
     /// <summary>A method formal's C# <c>ref</c> parameter (the carrier; the body reads the capturable LOCAL
