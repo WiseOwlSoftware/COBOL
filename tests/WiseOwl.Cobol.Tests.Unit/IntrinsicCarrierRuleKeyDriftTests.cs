@@ -36,6 +36,8 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult), IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
         (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult), IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
         (nameof(IntrinsicCarrierRules.SelectionFunctions), IntrinsicCarrierRules.SelectionFunctions),
+        (nameof(IntrinsicCarrierRules.StandardValueFixedByRule), IntrinsicCarrierRules.StandardValueFixedByRule),
+        (nameof(IntrinsicCarrierRules.EquivalentExpressionUnaryArms), IntrinsicCarrierRules.EquivalentExpressionUnaryArms),
     ];
 
     /// <summary><paramref name="functionName"/> as a key: the catalog row's name, spelt exactly as the row spells it. Fails when no
@@ -72,7 +74,6 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
     {
         var tables = new (string Table, IEnumerable<string> Keys)[]
         {
-            (nameof(IntrinsicRenderer.EquivalentExpressionUnaryArms), IntrinsicRenderer.EquivalentExpressionUnaryArms),
             (nameof(IntrinsicRenderer.Binary64Bodies), IntrinsicRenderer.Binary64Bodies.Keys),
             (nameof(IntrinsicCarrierBodies.Rows), IntrinsicCarrierBodies.Rows.Keys),
         };

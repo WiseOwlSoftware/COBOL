@@ -1487,7 +1487,7 @@ pins the order (the Dec lane returns before the funnel); `CobolDecWideLiftTests`
 **The same question decides which function bodies a fixed-point-only call may use (kb/Work PB2965).** Whether a lift rounds
 is `NumericRenderer.LiftRounds`, the one predicate `DecOperand` acts on. Under STANDARD-DECIMAL a function whose returned
 value has an EQUIVALENT ARITHMETIC EXPRESSION — ABS (§2023:15.7.4 RV1), SIGN (§2023:15.81.4 RV1), INTEGER-PART (§2023:15.49.4 RV1),
-FRACTION-PART (§2023:15.42.4 RV1), `IntrinsicRenderer.EquivalentExpressionUnaryArms` — equals that expression evaluated in the
+FRACTION-PART (§2023:15.42.4 RV1), `IntrinsicCarrierRules.EquivalentExpressionUnaryArms` — equals that expression evaluated in the
 SDIDI (§2023:15.4.1 r1), so its argument is an operand the expression lifts, and D3's "the exact Int128 body is digit-identical to
 the SDIDI evaluation" holds only while the lift is exact. `IntrinsicRenderer.RenderDec` therefore claims such a call when
 `LiftRounds` is true for its argument (a 16-byte container, an unknown bound) and leaves it on the Int128 body otherwise:

@@ -29,4 +29,11 @@ the ArgumentCarrier arm test; `ThrowArmRatchetDriftTests` drops FunctionValueLan
 **Verdicts.** `=== ARCH-ORACLE: IDENTICAL — 24115 cases (baseline c22c58280c81, new c22c58280c81-dirty) ===`; targeted unit runs
 `Passed!  - Failed:     0, Passed:  1126` and `Passed!  - Failed:     0, Passed: 26159`; RepoDrift `Passed!  - Failed:     0, Passed:   273`.
 
-**Not done.** PB6257 (one lane decision for RenderNum) is a second mechanism, the renderer's dispatch; it stays open with an addendum.
+**PB6257, a first step.** The renderer's two function classifications, `StandardValueFixedByRule` and `EquivalentExpressionUnaryArms`,
+move from `IntrinsicRenderer` to `IntrinsicCarrierRules` (compiler.bound), so a second backend asks them; `IntrinsicCarrierRuleKeyDriftTests`
+holds them to the catalog with the other bound sets. `=== ARCH-ORACLE: IDENTICAL — 24115 cases (baseline c22c58280c81, new 43e14dc8c0cd-dirty) ===`.
+
+**Not done.** PB6257's core (one routing value in compiler.bound that RenderNum switches on) stays open. Its addendum records what the one
+walk now gives it and what still blocks it, and a probe of the first blocker found a wrong answer (on this branch, in an arm the oracle shows unchanged from main): `FUNCTION REM (FUNCTION INTEGER
+(A * B * C), 1000)` gives 0 for 543 when C's declared width makes the wide floor 78 digits, because `RenderWide` declines and the SDIDI body
+rounds the 37-digit argument. A behaviour change, so it is a defect lead for the fix lane, not part of this unify.
