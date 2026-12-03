@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// context, and neither does a symbol of the class table, so the definition a <see cref="BoundUnit"/>, a class, an interface
 /// or a method was built from lives here, on the bind session, read only by the binders and the bind-time validation passes:
 /// a unit's is added by <c>BinderDriver.CollectUnits</c> as each unit is made, and a CLASS-ID's, INTERFACE-ID's and METHOD-ID's
-/// by <c>OoClassTable.Build</c> as each symbol is made, with what made a class or an interface an expansion (ISO §2023:12.3.8.4 GR5,
+/// by <c>OoClassTableBuilder.Build</c> as each symbol is made, with what made a class or an interface an expansion (ISO §2023:12.3.8.4 GR5,
 /// GR8). A symbol is its own key: its <see cref="OoSymbolOrigin"/> says whether it has a definition (only
 /// <see cref="OoSymbolOrigin.Source"/> does), and asking for the definition of one that has none is a loud internal error, never
 /// a null a caller forgot to test (kb/Work PB4459).
@@ -111,7 +111,7 @@ internal sealed class SourceMap
 
     private static InvalidOperationException NoDefinition(OoSymbolOrigin origin, string what, string name) => new(origin switch
     {
-        OoSymbolOrigin.Source => $"{what} '{name}' is not in the bind session's source map (OoClassTable.Build adds every symbol it makes)",
+        OoSymbolOrigin.Source => $"{what} '{name}' is not in the bind session's source map (OoClassTableBuilder.Build adds every symbol it makes)",
         OoSymbolOrigin.Standard => $"{what} '{name}' is standard (ISO §16) and has no source definition",
         OoSymbolOrigin.Imported => $"{what} '{name}' is imported from the external repository and has no source definition",
         _ => $"{what} '{name}' is {origin.ToString().ToLowerInvariant()} and has no source definition",

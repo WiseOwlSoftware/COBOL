@@ -908,14 +908,14 @@ user-defined word may be used as only one type of user-defined word*" is asked a
 (a name a containing element passes down is inherited, not declared, and a contained element may re-declare it,
 §2023:8.4.6.1). A program's `DataBinder` is one element and owns one census (`OwnWords`); a class binder also hosts its
 METHODS, each a source element of its own (§2023:10.5), so each method has its own census, which the class table keeps for its
-symbol (`OoClassTable.CensusOf(OoMethodSymbol)`, binder state, kb/Work PB2402), and `DataBinder.WordCensus` selects it while `OoDataBinder.EnterMethodDeclarations` is open — around the method's data
+symbol (`SourceElementScopes.CensusOf(OoMethodSymbol)`, binder state, kb/Work PB2402), and `DataBinder.WordCensus` selects it while `OoDataBinder.EnterMethodDeclarations` is open — around the method's data
 entries and METHOD-ID (`OoDataBinder.BindMethodData`) and its procedure-names (`StatementBinder.BindClassBody`). ⛔ A new
 declaration site inside a method runs under `OoDataBinder.EnterMethodDeclarations`, or its word lands in the class's census
-(kb/Work PB2921). Every element's census is the one `OoClassTable.CensusOf` keeps for it (a method's is its symbol's;
+(kb/Work PB2921). Every element's census is the one `SourceElementScopes.CensusOf` keeps for it (a method's is its symbol's;
 a program's, a class's, a factory's and an interface's are kept by parse node and passed to their binder as
 `DataBinder.OwnWords`), and it also records each object-class-name, interface-name and parameter-name the element
 REFERENCES, since another element often declares them (a method's class, a contained program's container, §2023:12.3.4 GR1):
-the one class-name resolver, `ObjectClassNames.Lookup`, calls `OoClassTable.RecordReferenceUse` for every name it
+the one class-name resolver, `ObjectClassNames.Lookup`, calls `SourceElementScopes.RecordReferenceUse` for every name it
 resolves (kb/Work PB3132), so a METHOD-ID, a method paragraph or a contained program's paragraph spelled like a
 class-name the same element also references is refused. A parameter-name is recorded as the type its own REPOSITORY
 specifier declares it, as the skeleton's binder declares it. The names a CONFIGURATION SECTION declares reach a
@@ -924,7 +924,7 @@ dynamic-length-structure-name, locale-name, mnemonic-name, ordering-name, symbol
 type's names are a table of the symbol table (`ConfigurationNames.cs`, since listing step 6b slice 4,
 docs/rearchitecture/DESIGN-listing.md section 6.7.1), and a reference the binder commits to is identified from the word as written,
 `SymbolTable.Identify(written, class, report: true)`, which records the use through the ONE recorder
-`UserWordDeclarations.RecordConfigurationNameUse` (into `OoClassTable.RecordReferenceUse`); a predicate, a declaration's duplicate
+`UserWordDeclarations.RecordConfigurationNameUse` (into `SourceElementScopes.RecordReferenceUse`); a predicate, a declaration's duplicate
 check or a second read of an already-resolved name asks `DeclaresConfigurationName` or `Identify` with `report: false`, which
 record nothing. The mnemonic-names are the symbol table's too: `Procedure.MnemonicRegistry`'s `TryUse` and `TryPeek` identify them
 the same way. `ConfigurationStep` hands every table down (`SymbolTable.InheritConfigurationNames`; the symbolic characters were

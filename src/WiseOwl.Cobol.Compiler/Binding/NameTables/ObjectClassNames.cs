@@ -17,8 +17,9 @@ using Core = CobolParserCore;
 /// section 6.7.1, "Step 6b, the OO names"; kb/Work PB5932). A class or interface definition is a source unit of the group, built
 /// before any source element binds so that a reference resolves a class defined later in the file (OO deep-dive D1), and one
 /// element's REPOSITORY paragraph names classes of other units (§2023:8.4.6.4), so the names are the group's, not one
-/// element's: one <see cref="ObjectClassNames"/> per <see cref="OoClassTable"/>, which builds the symbols and owns their order, the
-/// skeletons and the §2023:8.3.2.2 censuses. Every table here is keyed by <see cref="CobolName"/> and private:
+/// element's: one <see cref="ObjectClassNames"/> per <see cref="OoClassTable"/>, which builds the symbols and owns their order and the
+/// skeletons; the §2023:8.3.2.2 censuses and the scopes are the group's <see cref="SourceElementScopes"/>. Every table here is
+/// keyed by <see cref="CobolName"/> and private:
 /// <list type="bullet">
 /// <item>a WRITTEN object-class-name or interface-name resolves through <see cref="Resolve"/> or its non-diagnosing half
 /// <see cref="Lookup"/>, in the referring source element's §2023:8.4.6.4 scope (<see cref="RepositoryScope"/>);</item>
@@ -35,6 +36,10 @@ using Core = CobolParserCore;
 internal sealed class ObjectClassNames
 {
     private readonly OoClassTable _table;
+
+    /// <summary>The group's per-source-element tier: the entries every name here enters, the §2023:8.4.6.4 scope a written name
+    /// resolves in and the §2023:8.3.2.2 census a reference records into.</summary>
+    private readonly SourceElementScopes _elements;
 
     /// <summary>The classes of the group (a CLASS-ID's object-class-name), and each IMPORTED class under its table key
     /// (<see cref="OoClassTable.ImportedKey"/>). Classes and interfaces share ONE name namespace (§2023:8.3.2.2).</summary>
@@ -57,7 +62,7 @@ internal sealed class ObjectClassNames
     /// (§2023:11.6.3 SR5, <see cref="ChooseInheritedPrototype"/>), keyed by method-name as <see cref="AllPrototypes"/> is.</summary>
     private readonly Dictionary<OoInterfaceSymbol, Dictionary<CobolName, OoMethodSymbol>> _conformingChoice = [];
 
-    internal ObjectClassNames(OoClassTable table) => _table = table;
+    internal ObjectClassNames(OoClassTable table, SourceElementScopes elements) => (_table, _elements) = (table, elements);
 
     /// <summary>The standard class BASE, entered the first time the group names it: the standard declares it, not the source, so
     /// its entry stands at no position, and a group that never names it has none (as an imported class is entered when it is
@@ -66,13 +71,13 @@ internal sealed class ObjectClassNames
     {
         get
         {
-            if (!_table.Entries.IdOf(_table.StandardBase).IsSet)
-                _table.Entries.Enter(null, NameClass.ObjectClass, _table.StandardBase.Name, default, _table.StandardBase);
+            if (!_elements.Entries.IdOf(_table.StandardBase).IsSet)
+                _elements.Entries.Enter(null, NameClass.ObjectClass, _table.StandardBase.Name, default, _table.StandardBase);
             return _table.StandardBase;
         }
     }
 
-    // ---- declarations (OoClassTable.Build, the importer) ------------------------------------------------------------
+    // ---- declarations (OoClassTableBuilder.Build, the importer) ------------------------------------------------------------
 
     /// <summary>Whether a class of the group carries the name <paramref name="word"/> (a duplicate CLASS-ID or an interface
     /// spelled like one).</summary>
@@ -86,7 +91,7 @@ internal sealed class ObjectClassNames
     internal bool TryDeclareClass(OoClassSymbol symbol, IToken word)
     {
         if (!_classes.TryAdd(NameKeys.Key(symbol.Name), symbol)) return false;
-        _table.Entries.Enter(null, NameClass.ObjectClass, symbol.Name, new(word.Line, word.Column), symbol);
+        _elements.Entries.Enter(null, NameClass.ObjectClass, symbol.Name, new(word.Line, word.Column), symbol);
         return true;
     }
 
@@ -95,7 +100,7 @@ internal sealed class ObjectClassNames
     internal void DeclareInterface(OoInterfaceSymbol symbol, IToken word)
     {
         _interfaces.Add(NameKeys.Key(symbol.Name), symbol);
-        _table.Entries.Enter(null, NameClass.Interface, symbol.Name, new(word.Line, word.Column), symbol);
+        _elements.Entries.Enter(null, NameClass.Interface, symbol.Name, new(word.Line, word.Column), symbol);
     }
 
     /// <summary>Declare the parameter-names of a parameterized class or interface definition bound as itself (§2023:11.3.2 /
@@ -104,8 +109,8 @@ internal sealed class ObjectClassNames
     internal void DeclareParameterNames(IEnumerable<Core.OoParameterNameContext> formals)
     {
         foreach (var formal in formals)
-            if (!_table.Entries.IdOf(formal).IsSet)
-                _table.Entries.Enter(null, NameClass.ParameterName, formal.GetText(), new(formal.Start.Line, formal.Start.Column), formal);
+            if (!_elements.Entries.IdOf(formal).IsSet)
+                _elements.Entries.Enter(null, NameClass.ParameterName, formal.GetText(), new(formal.Start.Line, formal.Start.Column), formal);
     }
 
     // ---- the external repository's identities ------------------------------------------------------------------------
@@ -143,7 +148,7 @@ internal sealed class ObjectClassNames
         // names this identity, which must answer with the symbol under construction rather than ask again.
         var symbol = found.Symbol;
         // Imported from the external repository: declared by no source text of this group, so its entry stands at no position.
-        _table.Entries.Enter(null, NameClass.ObjectClass, symbol.Name, default, symbol);
+        _elements.Entries.Enter(null, NameClass.ObjectClass, symbol.Name, default, symbol);
         _importedClasses[NameKeys.Key(symbol.ExternalizedName)] = symbol;
         _table.AddImported(symbol);
         _classes[NameKeys.Key(symbol.Name)] = symbol;
@@ -160,7 +165,7 @@ internal sealed class ObjectClassNames
         if (_table.Importer is not { } importer || !_interfaceImportsAsked.Add(NameKeys.Key(identity))) return null;
         if (importer.Interface(identity, _table) is not { } found) return null;
         var symbol = found.Symbol;
-        _table.Entries.Enter(null, NameClass.Interface, symbol.Name, default, symbol);
+        _elements.Entries.Enter(null, NameClass.Interface, symbol.Name, default, symbol);
         _importedInterfaces[NameKeys.Key(symbol.ExternalizedName)] = symbol;
         _table.AddImported(symbol);
         _interfaces[NameKeys.Key(symbol.Name)] = symbol;
@@ -206,7 +211,7 @@ internal sealed class ObjectClassNames
     /// SR9), and INVOKE's receiver, which may instead be an identifier. The partition uses the SAME scoped set: a class the
     /// source element cannot reference is not a class-name in that position. A name of several words names nothing.
     /// <para>A name that resolves is a USE of the word as that type in the referring source element, which that element's
-    /// §2023:8.3.2.2 census records (<see cref="OoClassTable.RecordReferenceUse"/>, kb/Work PB3132): the one thing this half
+    /// §2023:8.3.2.2 census records (<see cref="SourceElementScopes.RecordReferenceUse"/>, kb/Work PB3132): the one thing this half
     /// reports, and only for a word the element has made two types. A parameter-name is recorded as the type its own
     /// definition's REPOSITORY specifier declares it (§2023:11.3.3 SR8 / §2023:11.6.3 SR4 require that specifier), so the
     /// definition's own references to its formal agree with its declaration of it. The census records the word as written,
@@ -220,14 +225,14 @@ internal sealed class ObjectClassNames
         var found = Find(site, key, want);
         if (found.IsFormal || found.Ok)
         {
-            _table.RecordReferenceUse(site, written.GetText(),
-                found.Class is not null || found.IsFormal && _table.RepositoryScopeFor(site).DeclaresClass(key.Word)
+            _elements.RecordReferenceUse(site, written.GetText(),
+                found.Class is not null || found.IsFormal && _elements.RepositoryScopeFor(site).DeclaresClass(key.Word)
                     ? UserWordKind.ObjectClassName : UserWordKind.InterfaceName);
             // The answer carries the entry its declaration made (section 6.7.1, "Step 6b, the entry ids").
             found = found with
             {
-                Entry = _table.Entries.IdOf(found.Class ?? (object?)found.Interface
-                    ?? _table.RepositoryScopeFor(site).FormalDeclaration(key.Word)
+                Entry = _elements.Entries.IdOf(found.Class ?? (object?)found.Interface
+                    ?? _elements.RepositoryScopeFor(site).FormalDeclaration(key.Word)
                     ?? throw new InvalidOperationException($"the formal '{key.Word}' has no declaration")),
             };
             if (!found.Entry.IsSet)
@@ -235,7 +240,7 @@ internal sealed class ObjectClassNames
                     + "entry: every declaring path enters its name (DESIGN-listing.md section 6.7.1, \"Step 6b, the entry ids\")");
             // The written word's occurrence, under the condition its use is recorded; a site that asks twice for one written
             // word (RaisingPhrase.Partition's re-ask under FACTORY OF) records it once, keyed by where it is written.
-            _table.Entries.Record(found.Entry, NameKeys.PositionOf(written.Start), written.Start.Text.Length);
+            _elements.Entries.Record(found.Entry, NameKeys.PositionOf(written.Start), written.Start.Text.Length);
         }
         return found;
     }
@@ -243,7 +248,7 @@ internal sealed class ObjectClassNames
     /// <summary>The resolution <see cref="Lookup"/> answers, before it records the use.</summary>
     private OoNameResult Find(RuleContext? site, CobolName key, OoNameWant want)
     {
-        var scope = _table.RepositoryScopeFor(site);
+        var scope = _elements.RepositoryScopeFor(site);
         string name = key.Word;
         // A parameter-name of the enclosing parameterized definition, in a position of the kind its own REPOSITORY specifier
         // declares (§2023:11.3.3 SR8 / §2023:11.6.3 SR4 make that declaration mandatory). Asked FIRST: inside the definition
@@ -290,7 +295,7 @@ internal sealed class ObjectClassNames
     /// in.</summary>
     internal (OoClassSymbol? Class, OoInterfaceSymbol? Interface) ResolveSpecifier(Core.RepositoryEntryContext entry)
     {
-        var scope = _table.RepositoryScopeFor(entry);
+        var scope = _elements.RepositoryScopeFor(entry);
         if (entry.className() is { } cn)
         {
             string word = cn.GetText();
