@@ -145,13 +145,13 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   back — the frame's extent table keeps describing the STORED image, so `Describes`, `Position` (a key behind a
   structured member), the sort store, `ToFixedForm` (each member at its maximum EXTENT, length field and delimiter
   included) and the READ landing need no second rule. The layout of each member is a `CobolDynStructure`
-  (`FileModel.StructureOf` is the one reader that turns a declaration into it), carried by the record type's layout as
+  (`RecordLayout.StructureOf` is the one reader that turns a declaration into it), carried by the record type's layout as
   `Structure` codes. **The send channel** is `OperandText.RecordSendImage` / `RecordSendExtents` (WRITE, REWRITE, RELEASE,
   and the keyed READ / START / DELETE whose key is read out of the same image) — `RecordAreaImage` stays the procedural
-  contiguous view and is what READ INTO sends; a record with no structured member (`FileModel.CarriesStructure`)
+  contiguous view and is what READ INTO sends; a record with no structured member (`RecordLayout.CarriesStructure`)
   answers the same strings as before, so nothing else renders differently. A dynamic-length ELEMENTARY record has no
   extent table (its image is its one component), so its structure alone says where the data ends on a READ
-  (`CobolDynStructure.UnframeWith`, in `EmitOutOfLineInto`). **Sizes include the structure:** `FileModel.MaxDynamicExtent`
+  (`CobolDynStructure.UnframeWith`, in `EmitOutOfLineInto`). **Sizes include the structure:** `RecordLayout.MaxDynamicExtent`
   and `MinExtent` add each structured member's length field and delimiter (the record on the medium physically
   contains them, §2023:13.18.43.4 GR8), so GR9 / GR10, `RecordMax`, `VaryMin` / `VaryMax`, the key windows
   (`RecordLayout.KeyWindowOf`) and the §2023:13.18.43.3 SR3 / SR4 comparisons all count them from that one place; the

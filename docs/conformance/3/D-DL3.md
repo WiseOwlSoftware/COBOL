@@ -36,7 +36,7 @@
   minimum and maximum, every RECORD clause integer a syntax rule compares against them (§2023:13.18.43.3 SR3 / SR4), the
   bytes a RECORD VARYING … DEPENDING ON item holds (GR13 a), GR15) and the fixed length a Format 1 file's records
   have (GR6 — each member then at its MAXIMUM extent, length field + maximum size + delimiter, blank padded)
-  all count them; `FileModel.MaxDynamicExtent` / `MinExtent` are the one place. **Reading**: the frame's extent table
+  all count them; `RecordLayout.MaxDynamicExtent` / `FileModel.MinExtent` are the one place. **Reading**: the frame's extent table
   says where each member's extent ends and the structure says what is inside it (length field first, else up to the
   delimiter; an extent that ends in its delimiter is exactly the data before it, so data that itself holds a binary
   zero survives); a record that carries NO table (a file another program wrote, a Format 1 file) is taken

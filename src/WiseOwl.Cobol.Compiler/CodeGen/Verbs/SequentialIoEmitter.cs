@@ -1065,7 +1065,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// a REWRITE of a record that exactly fills the file's integer-1 bytes was refused '44' as "3 bytes".</para></summary>
     private static string RewriteLengthArg(BoundRewrite rw, string? dependingArg) =>
         dependingArg ?? (rw.File.RecordSizeVaries ? "-1"
-            : (FileModel.IsVariableLengthRecord(rw.Record.Item) ? FileModel.MaxRecordSize(rw.Record.Item)
+            : (RecordLayout.IsVariableLengthRecord(rw.Record.Item) ? FileModel.MaxRecordSize(rw.Record.Item)
                 : RecordLayout.PhysicalWidth(rw.Record.Item)).ToString());
 
     /// <summary>After a SUCCESSFUL read of a RECORD VARYING … DEPENDING file, store the just-read record's length
@@ -1272,7 +1272,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // §2023:12.3.7.4 GR18 / GR19 (kb/Work PB1094): a record that names a DYNAMIC LENGTH STRUCTURE holds its data
             // between its length field and its delimiter, and the structure itself says where the data ends — the
             // exact inverse of OperandText.RecordSendImage's elementary arm. The data is then the item's image.
-            var structure = FileModel.StructureOf(item);
+            var structure = RecordLayout.StructureOf(item);
             string data = currentRecord;
             if (structure is not null)
             {
@@ -1327,7 +1327,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (ctx.Data.DialectLevel < 2023) return null;
         if (file.Records.Count != 1) return null;
         var record = file.Records[0];
-        if (OdoModel.TableUnder(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
+        if (DataItem.OdoTableBeneath(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
             || places.Of(depItem) is not { } dep)
             return null;
         int max = table.Occurs ?? spec.Max;
