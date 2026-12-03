@@ -96,7 +96,7 @@ public enum DialectBehavior
     /// procedures access the current values that are contained within the data items at the time the report group is
     /// processed" — so at <c>--std 85</c> the page footing, page heading and OR PAGE control headings of a footing's
     /// page advance, and the TERMINATE page footing, see the CURRENT values (kb/Work PB5128). Both editions are QUOTED
-    /// (VCR row 7.54). The consumer is <c>ReportControlBreaks.WithPageGroupControlValues</c>, over the edition the compilation
+    /// (VCR row 7.54). The consumer is <c>CobolReport.WithPageGroupControlValues</c>, over the edition the compilation
     /// baked into the report (<c>CobolReport.Edition</c>).</summary>
     ControlFootingPageGroupsSeePriorControlValues = 4,
 
@@ -308,14 +308,14 @@ public enum DialectBehavior
     /// been presented on the page", and its "If no body group has yet been presented on the page" paragraph reads the save
     /// location. So at <c>--std 85</c> a body group whose trial sum does not pass its lower limit (a control footing of
     /// LINE PLUS 0 after FOOTING was reached) stays on the current page and the save location is left for a later group
-    /// (kb/Work PB5823; VCR row 7.82). Both editions are QUOTED. The consumer is <c>ReportGroupPresentation.PresentBody</c>.</summary>
+    /// (kb/Work PB5823; VCR row 7.82). Both editions are QUOTED. The consumer is <c>CobolReport.PresentBody</c>.</summary>
     SavedNextGroupForcesPageAdvance = 26,
     /// <summary>§2014:13.18.54.3 GR3 and §2023:13.18.54.4 GR3 — "Each addition is tested for size error; if a size error occurs,
     /// the EC-REPORT-SUM-SIZE exception condition is set to exist", at the addition. §2002:13.16.52.3 GR3 says the addition
     /// sets "the associated size error indicator" and nothing else, and its GR4 raises the exception condition when the
     /// item is presented, so at <c>--std 2002</c> a GENERATE whose addition overflows raises nothing and the condition
     /// is raised when the entry is presented (kb/Work PB5643; VCR row 7.83). Both editions are QUOTED; 1985 has no
-    /// exception conditions. The consumer is <c>SumCounters.Accumulate</c>.</summary>
+    /// exception conditions. The consumer is <c>CobolReport.Accumulate</c>.</summary>
     SumSizeErrorRaisedAtAddition = 27,
     /// <summary>§2002:13.16.32.3 GR6 and §2023:13.18.34.4 GR6 — a LINAGE value that violates the two value rules sets EC-I-O-LINAGE, and "the
     /// LINAGE-COUNTER is set to 0 and remains at that value until the file is closed; and all subsequent WRITE statements referencing the file
