@@ -15,6 +15,10 @@
     "about": "the modifiers of a local function declaration",
     "words": ["static", "async", "unsafe", "extern"]
   },
+  "access": {
+    "about": "the accessibility modifiers (C#'s declared accessibility; `file` is left out, a contextual word that may name an identifier): what a member moved out of the type it was private to must widen, and no part of the member's text a code read compares (scripts/spec/code_location.py member_digest, kb/Work PB6669)",
+    "words": ["public", "private", "protected", "internal"]
+  },
   "abstract": {
     "about": "the type modifiers that make a type abstract: `abstract`, and `closed`, which is implicitly abstract",
     "words": ["abstract", "closed"]

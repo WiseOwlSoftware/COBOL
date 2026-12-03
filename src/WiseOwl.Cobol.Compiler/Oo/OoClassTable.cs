@@ -938,6 +938,46 @@ public sealed class OoClassTable
                     $"class '{name}': INHERITS FROM {distinct.Count} base classes ({string.Join(", ", distinct)})");
     }
 
+    /// <summary>⛔ THE ONE WRITER OF THE §2023:11.6.3 SR5 PRESENTED-PROTOTYPE CHOICE (kb/Work PB6252). For each method-name an interface
+    /// inherits from several interfaces, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
+    /// is what the interface presents (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>): <see cref="ObjectClassNames.AllPrototypes"/>
+    /// answers it from then on, and the IMPLEMENTS check, INVOKE binding, <c>StorageFormPass</c> and the emitter's
+    /// <see cref="OoInterfaceSymbol.PresentedInherited"/> read it. A name with no such prototype is recorded in
+    /// <see cref="InheritedPrototypeConflicts"/>, which <see cref="OoConformance.ValidateInterfaceInheritance"/> reports. Asked once, by
+    /// <c>BinderDriver.Bind</c>, after the pointer restrictions resolve (every signature comparison reads them, kb/Work PB2495) and before
+    /// any reader; <c>InheritedPrototypeOrderDriftTests</c> pins that order, and the reporter refuses to run before it.</summary>
+    internal void ResolveInheritedPrototypes()
+    {
+        List<(OoInterfaceSymbol, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>)> conflicts = [];
+        foreach (var isym in InterfaceDefinitions)
+        {
+            var byName = new Dictionary<ExternalizedMethodName, List<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>>();
+            foreach (var inherited in isym.InheritedClosure(includeSelf: false))
+                foreach (var proto in inherited.Prototypes)
+                {
+                    if (!byName.TryGetValue(proto.RosterKey, out var list))
+                        byName[proto.RosterKey] = list = [];
+                    list.Add((inherited, proto));
+                }
+            foreach (var (_, protos) in byName)
+            {
+                if (protos.Count < 2) continue;
+                var chosen = protos.FirstOrDefault(c => protos.All(o =>
+                    ReferenceEquals(o.Proto, c.Proto) || !OoConformance.InheritedPrototypeMismatches(this, isym, c, o).Any()));
+                if (chosen.Proto is not null) Names.ChooseInheritedPrototype(isym, chosen.Proto);
+                else conflicts.Add((isym, protos));
+            }
+        }
+        _inheritedPrototypeConflicts = conflicts;
+    }
+
+    private IReadOnlyList<(OoInterfaceSymbol Inheriting, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)> Protos)>? _inheritedPrototypeConflicts;
+
+    /// <summary>The inherited method-names <see cref="ResolveInheritedPrototypes"/> found no conforming prototype for, each with its
+    /// inheriting interface and every prototype it inherits under that name; asking before the resolution ran is a compiler defect.</summary>
+    internal IReadOnlyList<(OoInterfaceSymbol Inheriting, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)> Protos)> InheritedPrototypeConflicts =>
+        _inheritedPrototypeConflicts ?? throw new InvalidOperationException("the §2023:11.6.3 SR5 choice is read before OoClassTable.ResolveInheritedPrototypes ran");
+
     /// <summary>
     /// OVERRIDE marking and the method-attribute rules, over rosters that are COMPLETE — run by <c>BinderDriver</c>
     /// once every class's data has bound (and so once every PROPERTY clause has defined its accessors), before any

@@ -81,5 +81,12 @@
   "evidence": "Attacked the 1985 presentation-table arms the reader did not run (refute-1985-039, --std 85): p4a (PAGE 20 HEADING 3 FD 8 LD 12 FOOTING 14; RH LINE PLUS 1 NEXT GROUP PLUS 1, PH LINE PLUS 1, DE LINE PLUS 1, RF LINE PLUS 2, no PF) -> RH line 3 (RH 3b: 1 + integer-2 - 1), PH line 5 (PH 3b: RH final LC 4 + 1), DE 8/9/10 (body 4b), RF line 16 (RF 3b: integer-5 + 2), LC 16 after TERMINATE; p4pfrf (same + PF LINE 15 NEXT GROUP 17, RF LINE PLUS 1) -> PF 15, RF 18 (PF 5a then RF 3b first sentence); p4c (CONTROLS WS-A WS-B, CF WS-B NEXT GROUP PLUS 3) -> NEXT GROUP applied only when CF-B is the highest break level, ignored at an A break and at TERMINATE (body 6b first paragraph); p4d (RH NEXT GROUP NEXT PAGE, D1 NEXT GROUP NEXT PAGE, D2 NEXT GROUP PLUS 6, D3 LINE 4 ON NEXT PAGE, PF LINE 11, RF LINE 2 ON NEXT PAGE) -> page 1 RH alone (RH 4c, no PH/PF), D2 LC 9 (6b), D1 LC 10 = FOOTING (6c), D3 forced to a new page at line 4 (3c/4a), D2 PLUS 6 at line 5 -> LC 10 (6b sum >= FOOTING), RF alone on page 8 line 2 (RF 3c); refusals p4rfng/p4phng (NEXT GROUP in RF/PH, §1985:XIII.3.16.3 SR5) and p4pfnp (NEXT PAGE in PF, SR4) -> COBOL2284; p4pfng (PF NEXT GROUP PLUS 1 to integer-1) compiles. cite.py: OK §1985:XIII.3.8.4 GR4; OK §1985:XIII.3.10.10 (lies in GR3b); OK §1985:XIII.3.10.8 (lies in GR6a); OK §1985:XIII.3.10.6 (lies in GR4c); OK §1985:XIII.3.16.3 SR5. Diagnostics cite §2023 numbers (wording only).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeFirstLineFloor",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor",
+   "digest": "33c7114795dfec3b16455a52f3da1b58a2c23e59f0f0285daf99d22d5ac40153"
+  }
+ ]
 }

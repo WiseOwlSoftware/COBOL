@@ -33,7 +33,7 @@ internal enum OwnerLiveness
 /// unit is already inside it (<see cref="StatementDepth"/>) and through which endpoint it is held
 /// (<see cref="MutexHolder"/>). Within the run unit the store IS the truth (kb/Work PB143); across run units the file is,
 /// and the store follows it through page 2 (2.2.1.7).</para></summary>
-internal abstract class KeyedStore
+internal closed class KeyedStore
 {
     private readonly RunUnitPageMedium _handles = new();
     private readonly IPageMedium _medium;
