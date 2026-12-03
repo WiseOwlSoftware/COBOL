@@ -329,7 +329,7 @@ splice and §2023:8.3.3.6.4 GR2's whole-slice figurative fill) over the ONE `Sen
 **A FILL THAT SENDS A NUMBER IS ITS OWN KIND, `FillNumber`, decided at bind** (kb/Work PB6322). A digit-only `ALL "literal"`,
 or a HIGH-VALUE / LOW-VALUE whose character a PROGRAM COLLATING SEQUENCE makes a digit (kb/Work PB5677), into a numeric or
 numeric-edited receiver sends a NUMBER, converted or edited by the receiver (§2023:14.9.25.4 GR6; the number's width by edition
-is the register row `DialectBehavior.FillNumberSpansReceiverDigits`, VCR 7.137). The digit is a bind-time fact of the operand:
+is the register row `DialectBehavior.FillNumberSpansReceiverDigits`, VCR 7.138). The digit is a bind-time fact of the operand:
 the one producer of a written figurative, `ExpressionBinder.FigurativeOperand`, records it in the alphanumeric and the national
 sequence (`BoundFigurative.AlphanumericDigit`, `NationalDigit`), and `MoveClassifier.SendsNumber` / `FillDigit` pick the one of
 the receiver's class (§2023:14.9.25.4 GR7 Table 17). `Kind` answers `FillNumber` before `FigurativeToNumericImage`, so

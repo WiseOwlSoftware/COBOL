@@ -322,8 +322,9 @@ public static class MoveClassifier
         // used to re-spell the structural test and therefore answered the two sides differently.
         if (IsGroupPlace(target)) return MoveKind.Group;
         if (IsGroupSender(source)) return MoveKind.GroupToElementary;
-        // A slice is never numeric (§2023:8.4.3.3.4 GR6c), so only a whole receiver can be sent a number by a fill.
-        if (target is not RefModPlace && SendsNumber(source, target.Item)) return MoveKind.FillNumber;
+        // A slice is never numeric (§2023:8.4.3.3.4 GR6c), so only a whole receiver (one that denotes its item, kb/Work PB602)
+        // can be sent a number by a fill.
+        if (target.DenotedItem is not null && SendsNumber(source, target.Item)) return MoveKind.FillNumber;
         if (ReceivingCategory(target) is PicCategory.Numeric
             && source is BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } or BoundAllLiteral { IsDigitOnly: false })
             return MoveKind.FigurativeToNumericImage;
@@ -335,13 +336,18 @@ public static class MoveClassifier
     /// (<see cref="FillDigit"/>, kb/Work PB5677) into one that is not floating-point. Asked by <see cref="Kind"/>
     /// (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the bound tree and the
     /// generated code cannot disagree about which store converts.</summary>
-    public static bool SendsNumber(BoundOperand source, DataItem receiver) =>
-        receiver.OperandPic is { Category: PicCategory.Numeric or PicCategory.NumericEdited } pic && source switch
+    public static bool SendsNumber(BoundOperand source, DataItem receiver) => FillNumberDigits(source, receiver) is not null;
+
+    /// <summary>The digit string a fill that sends a number repeats (<see cref="SendsNumber"/>'s answer, so the predicate and the
+    /// rendering read one switch): a digit-only <c>ALL "literal"</c>'s literal, or a figurative's <see cref="FillDigit"/>; null
+    /// when the fill sends no number to <paramref name="receiver"/>.</summary>
+    public static string? FillNumberDigits(BoundOperand source, DataItem receiver) =>
+        receiver.OperandPic is { Category: PicCategory.Numeric or PicCategory.NumericEdited } pic ? source switch
         {
-            BoundAllLiteral { IsDigitOnly: true } => true,
-            BoundFigurative f => FillDigit(f, receiver) is not null && !pic.IsFloat && !pic.IsFloatEdited,
-            _ => false,
-        };
+            BoundAllLiteral { IsDigitOnly: true } all => all.Literal,
+            BoundFigurative f when !pic.IsFloat && !pic.IsFloatEdited && FillDigit(f, receiver) is { } digit => digit.ToString(),
+            _ => null,
+        } : null;
 
     /// <summary>The digit the figurative <paramref name="f"/> fills <paramref name="receiver"/> with, or null when its character
     /// there is no digit: the figurative's character is read from the sequence of the receiver's CLASS (§2023:14.9.25.4 GR7

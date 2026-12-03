@@ -686,15 +686,10 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// deterministic digit decode (<c>FromAlphanumeric</c>, Int128 — numeric design D1).</summary>
     private NumX? AllLiteralNumber(BoundOperand source, DataItem target)
     {
-        // WHETHER the fill sends a number is the bound fact (MoveClassifier.SendsNumber, kb/Work PB6322); this renders it.
-        if (target.OperandPic is not { } pic || !MoveClassifier.SendsNumber(source, target)) return null;
+        // WHETHER the fill sends a number, and its digits, are the bound fact (MoveClassifier.SendsNumber through
+        // FillNumberDigits, kb/Work PB6322); this renders it.
+        if (target.OperandPic is not { } pic || MoveClassifier.FillNumberDigits(source, target) is not { } literal) return null;
         bool level1985 = !DialectBehaviors.IsActive(DialectBehavior.FillNumberSpansReceiverDigits, ctx.Data.DialectLevel);
-        string literal = source switch
-        {
-            BoundAllLiteral all => all.Literal,
-            BoundFigurative f when MoveClassifier.FillDigit(f, target) is { } digit => digit.ToString(),
-            _ => throw new InvalidOperationException($"MoveClassifier.SendsNumber answered true for a {source.GetType().Name}"),
-        };
         bool edited = pic.Category is PicCategory.NumericEdited;
         // A figurative constant is an unsigned INTEGER at every edition (the 1985 character-position width, the 2002+ digit
         // count: §2002:14.8.24.3 GR4b, §2014:14.9.24.3 GR6d.3.b, kb/Work PB5677), aligned by decimal point; the ALL literal
