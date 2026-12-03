@@ -1,16 +1,14 @@
 *>--- conformance-case
 *> id: oo-multi-base-super
-*> rules: [SR-8.4.3.8.3-5]
+*> rules: [SR-8.4.3.8.3-5, 2002-SR-8.4.2.8.2-5]
 *> source-format: free
 *> portable: unverified
 *>---
 *> ISO 8.4.3.8.3 SR5's OWN subject: "If the INHERITS clause of the containing class definition specifies
-*> more than one object-class-name, object-class-name-1 shall be specified" - i.e. a bare SUPER is illegal
-*> once a class has two bases. Annex A.4.10 item 1 declines the two-base clause, so the SR is unreachable.
-*> The method body uses SUPER so the subject is actually present in the source.
-*> The single-INHERITS "object-class-name-1 OF SUPER" prefix (SR4/SR6, GR4) is implemented (kb/Work PB1425:
-*> 2002/pb1425_qualified_super, negative pb1425-super-qualifier-not-inherited); only SR5's multi-base subject is
-*> unreachable.
+*> more than one object-class-name, object-class-name-1 shall be specified" - a bare SUPER is illegal once a
+*> class has two superclasses. MBSUP INHERITS FROM MBSBASEA MBSBASEB and its method writes a bare SUPER, so it is
+*> refused COBOL8990 (kb/Work PB5580, which implemented multiple class inheritance; 2002 8.4.2.8.2 SR5 is the
+*> same rule). The qualified "object-class-name-1 OF SUPER" is the accepted pb5580_multiple_inheritance.
        IDENTIFICATION DIVISION.
        CLASS-ID. MBSUP INHERITS FROM MBSBASEA MBSBASEB.
        IDENTIFICATION DIVISION.

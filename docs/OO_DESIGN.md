@@ -1115,7 +1115,40 @@ DYNAMIC/UNIVERSAL dispatch (live; goldens oo_universal / _name / _inherit / _rel
 
 ### COBOL permits MULTIPLE class inheritance — §2023:11.3.2: `CLASS-ID. name … [INHERITS FROM { object-class-name-2 } … ]`. C# has only single class inheritance, so `: Base` cannot express two+ COBOL superclasses.
 
-v1 RESTRICTS to single inheritance (every conformance/NIST program uses single `INHERITS FROM` — verified). Reject 2+ bases LOUDLY with a dedicated diagnostic. Settled in SSOT §18 item 18 (deferred owner decision — triggered only when a multi-base program actually appears). The decided escape hatch when it is needed: linearize the inheritance graph to one C# base chain + extract the secondary supers' instance interfaces into C# interfaces the class IMPLEMENTS, copying/forwarding the secondary supers' members — but that is design-deferred until a program demands it.
+Implemented at every edition that has classes (kb/Work PB5580; mandatory at 2002, where §2002:3.1 makes only the
+communication facility optional; COBOL0849, the old decline, is retired). The design is the standard's own
+**copy model** (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a copy of the superclass
+definitions"):
+
+- **Links.** `OoClassSymbol.Superclasses` holds every written superclass in INHERITS order; `Base` is the first.
+  `OoClassTable` resolves each, refuses a repeat (SR7, COBOL2791, asked on the written names first), a cycle through
+  any of them, and a FINAL one, and marks each class reached off a subclass's first lineage as **carried**.
+- **Lineage.** `OoClassSymbol.Lineage()` is the one linearization every walk uses (method lookup, conformance,
+  roster marking, property screens, the RETURNING reach): the class, then each superclass depth-first in the order the
+  INHERITS clause writes them, each class once (the diamond's shared class at its first reach). That is the reading of
+  §2002:9.3.5 rule 2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
+  as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
+- **Emission.** The C# class derives from the first superclass's C# class, unchanged from single inheritance. Every
+  other class on the lineage that the first superclass's lineage does not hold (`CopiedSuperclasses()`) is re-emitted
+  from its OWN bound unit as a copy type stacked above the base (`__COPY{k}_<CLASS>`, factory
+  `__FACTORY___COPY{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
+  (§2002:11.2.3 GR4) and its methods; a copy omits a method the first lineage defines (resolution binds that one
+  first), and a method a lower copy defines is a C# `override` in the upper one. A carried class also emits its class
+  and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that
+  carries it implements; an object reference of a carried class (all but ONLY) is typed by that interface
+  (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it.
+- **Rules.** §2023:11.3.3 SR6 (two different same-named inherited methods, one FINAL) and §2002:11.2.2 SR7 (inherited
+  prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
+  method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
+  superclasses) is COBOL8990.
+- **Two shapes not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md): a class off the first
+  lineage that the compilation holds no source for (the standard class BASE, or a class imported from the external
+  repository) cannot be copied, COBOL8989 — naming it first, or reaching it through the first superclass, is the
+  same class; and a SUPER whose selected method is not the one the emitted derivation reaches below the calling
+  definition (a qualified SUPER naming a later superclass whose method an earlier lineage also defines), COBOL8991
+  (`OoConformance.ValidateSuperSelections`). The external repository records only a class's first superclass
+  (`ClassRecord.BaseIdentity`), so an importing compilation sees an imported multi-superclass class through its
+  first lineage alone.
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 
@@ -1155,11 +1188,11 @@ The pass-1 symbol table records each method's ordered formal parameters with mod
 - ~~NEW on an ABSTRACT class~~ — DROPPED (Spec corrections #4): ABSTRACT is not ISO; no ISO construct produces an abstract class, so this case cannot arise on the ISO surface (revisit only if a vendor-dialect ABSTRACT extension is ever added).
 - OVERRIDE without a matching base signature, or overriding a FINAL method → compile-time error (§2023:11.7 SR3; C# `override` of a non-existent/sealed base is a compile error — reject at bind for a COBOL-worded diagnostic).
 - Object data that is a GROUP or fixed OCCURS table → per-instance record struct / array, byte-identical mapping to PROGRAM data except instance-vs-static (proven by oo_object_group: R1 filled, untouched R2 keeps defaults).
-- SELF in a FACTORY method resolves on the factory interface; SELF in an instance method on the instance interface (§2023:14.9.23.3 SR4f/g) — pick `this` consistently; SUPER must name object-class-name when INHERITS lists 2+ bases (§2023:8.4.3.8.3 SR5) — moot under the v1 single-inheritance restriction.
+- SELF in a FACTORY method resolves on the factory interface; SELF in an instance method on the instance interface (§2023:14.9.23.3 SR4f/g) — pick `this` consistently; SUPER must name object-class-name when INHERITS lists 2+ bases (§2023:8.4.3.8.3 SR5) — COBOL8990 (kb/Work PB5580).
 - Universal object reference (`OBJECT REFERENCE` with no class) → C# `CobolObject?` (D-U1); INVOKE through it forbids BY CONTENT/BY VALUE (§2023:14.9.23.3 SR6) and uses the __CobolInvoke dynamic path; `identifier-2` (method-name in a data item) is allowed only for a universal reference (§2023:14.9.23.3 SR7).
 - `SET o TO NULL` → `o=null`; `IF o = NULL`/`o = q` → reference comparison `o is null`/`ReferenceEquals` (`o IS Class` is NOT an ISO condition — see the C# mapping note above).
 - INVOKE arg is a literal or BY CONTENT → synthesize a copy (a temp local) so the method cannot mutate the caller's literal/source — mirrors the §2023:14.9.23.4 GR6 content semantics.
-- Same class inherited indirectly twice (diamond, §2023:11.3.4 GR4) → one copy of its data; under single-inheritance v1 this cannot arise via direct INHERITS, but note it for the eventual multiple-inheritance design.
+- Same class inherited indirectly twice (diamond, §2023:11.3.4 GR4) → one copy of its data: the lineage holds it once, so the first superclass's chain or one copy type carries it (Hard problems, multiple inheritance).
 - Method-name AS literal-1 (externalized name, §2023:11.7.4 GR1b) is MANDATORY for a conforming 2023 implementation — §2023:A.4.10 enumerates EXACTLY three optional OO items (CLASS-ID INHERITS repetition, INTERFACE-ID INHERITS repetition, parametric polymorphism §2023:9.3.5.3) and this is not among them — so it is a sequenced obligation, never optional scope; v1 currently uses the COBOL method-name directly as the C# method name (sanitized). CALL-CONVENTION/ENTRY-CONVENTION naming rides the same sequencing.
 
 ## Legacy port map
@@ -1222,8 +1255,8 @@ The LIVE fragment is `src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4:18-98`:
 `CallCollectUnits` collects `classDefinition` units and builds the pass-1 `OoClassTable`
 (`src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs` — class → base link → method roster with HasUsing/HasReturning;
 structural diagnostics, one descriptor per rule (kb/Work PB1784): 0820 duplicate class/interface name, 0821
-unknown-INHERITS-base [trap #8], 2791 the INHERITS clauses' own rules, 0822 duplicate-method [D9], 0849 a
-multi-base class) BEFORE any unit binds, so a class defined anywhere in the group is RESOLVABLE from any
+unknown-INHERITS-base [trap #8], 2791 the INHERITS clauses' own rules, 0822 duplicate-method [D9], 8989 a
+multi-superclass class whose copied superclass has no source here) BEFORE any unit binds, so a class defined anywhere in the group is RESOLVABLE from any
 unit — the cross-unit forward reference D1 exists for.
 
 ⛔ **RESOLVABLE IS NOT REFERENCEABLE, and `ObjectClassNames` (`src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs`)
@@ -1336,9 +1369,9 @@ The per-unit emitter machinery this builds on emits one `internal sealed class _
 - Conformance is TWO distinct rule sets: §2023:14.8 (:25245, params :25270, returning :25419 — argument↔formal at INVOKE sites, cited by INVOKE SR 5c :28433; ANY LENGTH pairing :25375/:25377/:25414/:25503-25505) vs §2023:9.3.6 (:12105) + §2023:9.3.8.2 (:12294) / §2023:9.3.8.2.3 interfaces (:12309) — method-SIGNATURE conformance for override/implements (:12177,:12247); inline-invocation RETURNING may not be ANY LENGTH/ACTIVE-CLASS :7151; ANY LENGTH clause §2023:13.18.2 :17576 (SR 2 :17593).
 - §2023:A.4.10 :40408-40414 — EXACTLY three optional OO items (CLASS-ID INHERITS repetition, INTERFACE-ID INHERITS repetition, parametric polymorphism §2023:9.3.5.3 :12102); ALL other OO surface (FACTORY/OBJECT, interfaces, PROPERTY, universal refs, object views, SELF/SUPER/NULL/EXCEPTION-OBJECT, INVOKE + inline invocation, ACTIVE-CLASS, single-INHERITS, RAISE with objects, EC-OO) is MANDATORY for a conforming 2023 implementation. Single INHERITS is mandatory; only the repetition is optional.
 
-## Open questions (multiple inheritance settled in `DESIGN.md` §18 item 18; the rest are live here)
+## Open questions (multiple inheritance is implemented, Hard problems; the rest are live here)
 
-- OWNER-LEVEL: COBOL allows MULTIPLE class inheritance (§2023:11.3.2 `INHERITS FROM {object-class-name-2}…`); C# allows only one base class. v1 restricts to single inheritance (sufficient for the entire current corpus). When a multi-base program appears, choose: (a) linearize to one C# base + extract secondary supers as C# interfaces the class IMPLEMENTS (with member forwarding), or (b) declare multiple inheritance unsupported. Needs an owner decision before any multi-base program is targeted.
+- Multiple class inheritance — RESOLVED: the copy model (Hard problems), kb/Work PB5580.
 - Parametric polymorphism (overloading by method-resolution-signature, §2023:9.3.5.3) is OPTIONAL and currently deferred (no corpus use). If targeted, decide between C# name-mangling by signature vs leaning on the processor's object-management-system methodology the spec permits — an owner/architecture call about generated-name idiomaticity.
 - Grammar extension scope/ordering — MOSTLY RESOLVED: FACTORY, OVERRIDE/[IS] FINAL, INTERFACE-ID/IMPLEMENTS, and PROPERTY (clause + GET/SET selector) are ALL implemented behind `{is2002()}?` gates with paired pre-2002 diagnostics and matrix rows. Still missing: method-name `AS literal` (the qualified `object-class-name OF SUPER` landed with kb/Work PB1425) (per §2023:A.4.10 :40408-40414 both MANDATORY for a conforming 2023 implementation — sequencing, never optional scope).
 - INTERFACE-ID + IMPLEMENTS → C# interfaces — RESOLVED: an explicit BINDER conformance pass is REQUIRED, not optional; Roslyn satisfaction is provably insufficient in both directions (lossy projections under-reject: 9(4)/9(8) both `ref long`; covariant returns over-reject: rules 5a/5c2 permit what C# interface implementations forbid — cured by explicit-implementation adapters). See the INTERFACE/PROPERTY implementation note.
