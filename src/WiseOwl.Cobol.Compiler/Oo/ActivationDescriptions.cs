@@ -438,11 +438,11 @@ public static class ActivationDescriptions
     /// <summary>The SIGN clause a signed item's <see cref="PicInfo.SignKind"/> was analyzed from
     /// (<see cref="PicInfo.SignKindFor"/>), or null for the default trailing embedded sign and a binary or
     /// packed sign, which no SIGN clause states.</summary>
-    private static string? SignPhrase(string signKind) => signKind switch
+    private static string? SignPhrase(NumericSign signKind) => signKind switch
     {
-        "LeadingSeparate" => "SIGN LEADING SEPARATE",
-        "TrailingSeparate" => "SIGN TRAILING SEPARATE",
-        "LeadingOverpunch" => "SIGN LEADING",
-        _ => null,
+        NumericSign.LeadingSeparate => "SIGN LEADING SEPARATE",
+        NumericSign.TrailingSeparate => "SIGN TRAILING SEPARATE",
+        NumericSign.LeadingOverpunch => "SIGN LEADING",
+        _ => null,   // TrailingOverpunch, BinaryMinus
     };
 }

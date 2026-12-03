@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
@@ -131,8 +132,8 @@ public sealed class ZonedSignTableDriftTests
         Assert.Equal(SignEncoding.Ibm, new WiseOwl.Cobol.Compiler.CompilerDriver.Options("x.cob", EditionInfo.Latest, SourceFormat: TestSourceFormat.Inline).SignEncoding);
 
         var pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 3, Digits: 3, Scale: 0, Signed: true);
-        Assert.DoesNotContain("SignEncoding", pic.ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("SignEncoding = SignEncoding.Ascii", pic.ProfileInitializer(SignEncoding.Ascii));
+        Assert.DoesNotContain("SignEncoding", RuntimeApi.NumProfileOf(pic, SignEncoding.Ibm));
+        Assert.Contains("SignEncoding = SignEncoding.Ascii", RuntimeApi.NumProfileOf(pic, SignEncoding.Ascii));
     }
 
     /// <summary>The option's SPELLINGS are derived from the enum, case-insensitive, and refuse anything else —
