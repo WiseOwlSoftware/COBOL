@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.45.4-2",
  "rule-digest": "7fb1c9dea00b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SuppressPrinting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SuppressPrinting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting",
  "test-ref": "conformance:cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1186: the suppression state is scoped to the hook of the current instance (cleared on entry, restored on exit), so a later instance is never inhibited. retired-witness: src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting (kb/Work PB2316: the member moved, unchanged, out of CobolReport (ReportWriter.cs) into its owned collaborator; the new location is the same code)"
+ "notes": "kb/Work PB1186: the suppression state is scoped to the hook of the current instance (cleared on entry, restored on exit), so a later instance is never inhibited."
 }

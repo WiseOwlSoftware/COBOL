@@ -916,7 +916,7 @@ public sealed record PicInfo(
     /// 4,294,967,295. The standard gives the counters no size and no usage, so CLAUDE.md rule 1's latitude order takes
     /// GnuCOBOL's, which declares both <c>CB_USAGE_UNSIGNED_INT</c> (cobc/tree.c <c>build_report</c>, surveyed with
     /// cobc 3.2.0). <c>AlgebraicRanges.DescribeCounter</c> reads this profile for the extremes, the character image,
-    /// the byte length and the usage screens; <c>PageAdvance.CounterModulus</c> is the runtime's twin of its 32 bits
+    /// the byte length and the usage screens; <c>CobolReport.CounterModulus</c> is the runtime's twin of its 32 bits
     /// and <c>ReportCounterDescriptionDriftTests</c> pins the two together.</para>
     /// <para>⚠ THE SHAPE IS NOT A USAGE CLAUSE. The profile reuses <see cref="Usage.BinaryLong"/> for its width, but a
     /// register is not "a data item described with usage binary-long": the usage-keyed rules that read an implicit
@@ -945,7 +945,7 @@ public sealed record PicInfo(
     /// separate, so the last digit carries the sign in the processor's overpunch convention — and the capacity is
     /// the PICTURE's digit count (<see cref="NumericTruncation.DigitCount"/>), as it was under BINARY.</para>
     /// <para>⛔ THE DIGIT COUNT IS THE PICTURE'S, NOT A CARRIER'S (kb/Work PB1666). The engine accumulates in an
-    /// <c>Int128</c> (<c>SumCounters.SumEntry</c>), the carrier <see cref="ClrType"/> gives any 19–38-digit
+    /// <c>Int128</c> (<c>CobolReport.SumEntry</c>), the carrier <see cref="ClrType"/> gives any 19–38-digit
     /// numeric item, so every counter a numeric or numeric-edited PICTURE can describe (≤ 31 digit positions,
     /// §2023:13.18.40.3 SR14) keeps its full GR1 digit count. This used to clamp at 18 — the old <c>long</c> carrier's
     /// ceiling — so a PIC 9(20) SUM entry reported a false size error past 9.2·10^18 and printed spaces. The only

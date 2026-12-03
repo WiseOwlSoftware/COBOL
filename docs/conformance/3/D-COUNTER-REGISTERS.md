@@ -19,7 +19,7 @@
   `294967295` and a `MOVE` of the register to `PIC X(14)` shows 9 digits (cobc's attribute digit count for
   `UNSIGNED-INT` is 9 where its DISPLAY prints 10 — a GnuCOBOL inconsistency WiseOwl COBOL does not copy: the
   description is one 10-digit item, as `BINARY-LONG UNSIGNED` is here). **Runtime:** the report engine stores the
-  counters in a `long` and reduces every assignment modulo `PageAdvance.CounterModulus` (2³²), so a page advance
+  counters in a `long` and reduces every assignment modulo `CobolReport.CounterModulus` (2³²), so a page advance
   past the capacity, or `MOVE 5000000000 TO PAGE-COUNTER`, wraps exactly as cobc's does;
   `ReportCounterDescriptionDriftTests` pins the runtime modulus to the compiler's description.
   (§2023:8.5.2.12 items 3/4/5 make the registers category-numeric DATA ITEMS, which is what admits them to the
