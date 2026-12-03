@@ -270,7 +270,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // INTERNAL (not private): an INVOKE BY CONTENT conversion composes the FORMAL's value/image at
             // the CALL SITE, qualifying the profile by its owner class ({OWNER}._P_n) — same assembly, one
             // generated file (the OO slice-2 review's cross-class-profile rule).
-            w.Line($"internal static readonly NumProfile {item.ProfileName} = {RuntimeApi.NumProfileOf(item.Pic, ctx.SignEncoding)};");
+            w.Line($"internal static readonly NumProfile {item.ProfileName} = {item.Pic.ProfileInitializer(ctx.SignEncoding)};");
         foreach (var child in item.Children) EmitProfiles(child, w);
     }
 

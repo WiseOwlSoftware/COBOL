@@ -68,7 +68,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // DEBUG-SUB-1..3 are numeric items (general rule 10: PICTURE S9999 SIGN IS LEADING SEPARATE), image-carried: a numeric use
             // decodes their image through the profile of their description.
             foreach (var sub in bound.DebugSubRegisters ?? [])
-                w.Line($"private static readonly NumProfile {sub.ProfileName} = {RuntimeApi.NumProfileOf(sub.Pic!, ctx.SignEncoding)};   // {sub.CobolName}");
+                w.Line($"private static readonly NumProfile {sub.ProfileName} = {sub.Pic!.ProfileInitializer(ctx.SignEncoding)};   // {sub.CobolName}");
             w.Line("private DebugCause __dbgCause;   // the transfer-of-control cause of the next debug trigger (default Transfer → SPACES)");
             w.Line("private int __dbgFrom = -1;   // the paragraph (pc) the transfer that set __dbgCause was made from, -1 for none: a section subject runs only for control reaching the section from outside it (§1985:XV.3.2.4 GR3a)");
             w.Line("private bool __dbgStarted;   // this program instance has begun its first execution: START PROGRAM is the first execution only (§1985:XV.3.2.4 GR16)");
