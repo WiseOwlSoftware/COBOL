@@ -406,7 +406,7 @@ internal sealed class ObjectClassNames
             {
                 foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
                     if (ReturningReference(m) is { } r) queue.Enqueue(r);
-                if (cls.Base is { } b) queue.Enqueue(b.Name);
+                foreach (var b in cls.Superclasses) queue.Enqueue(b.Name);
                 foreach (var i in cls.Implements.Concat(cls.FactoryImplements)) queue.Enqueue(i.Name);
             }
             else if (InterfaceKeyed(node) is { } iface)

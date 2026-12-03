@@ -76,15 +76,51 @@ public sealed class OoClassSymbol
     /// generated code reaches the type without a source declaration of it, and the backend references the assembly
     /// (<c>BackendOptions.RepositoryReferences</c>).</summary>
     public ImportedFrom? Imported { get; init; }
-    /// <summary>The FIRST (and, in v1, only permitted) INHERITS base-class name — null for a root class.</summary>
+    /// <summary>The FIRST INHERITS class-name as written — null for a root class.</summary>
     public string? BaseName { get; init; }
 
-    /// <summary>The FULL `INHERITS FROM` list as written (ISO §2023:11.3 permits several; SSOT §18 #18 / A.4.10
-    /// restricts v1 to SINGLE inheritance and REJECTS 2+ bases LOUDLY — COBOL0849, the declined Annex A.4.10 item 1, at pass-1 — so the extra
-    /// bases are representable here for the diagnostic, never silently dropped).</summary>
+    /// <summary>The FULL `INHERITS FROM` list as written (§2002:11.2.1, §2023:11.3.2: "INHERITS FROM { object-class-name-2 } …"),
+    /// in the order written — the order method resolution inspects them in (§2002:9.3.5 item L2.2; kb/Work PB5580).</summary>
     public IReadOnlyList<string> Bases { get; init; } = [];
 
-    public OoClassSymbol? Base { get; set; }
+    /// <summary>The superclasses the INHERITS clause names, RESOLVED, in the order written (§2002:9.3.9: a subclass "inherits from
+    /// one or more classes"; kb/Work PB5580). A name that resolved to nothing, a FINAL class (§2023:11.3.3 SR5) and a link on a
+    /// cycle (SR4) are not here. Written by the table that builds the class (<c>OoClassTableBuilder.Build</c>,
+    /// <c>MetadataRepositoryProvider</c>) and read through <see cref="Lineage"/>.</summary>
+    public IReadOnlyList<OoClassSymbol> Superclasses => _superclasses;
+    private readonly List<OoClassSymbol> _superclasses = [];
+
+    /// <summary>Add a resolved superclass in INHERITS order (see <see cref="Superclasses"/>).</summary>
+    internal void AddSuperclass(OoClassSymbol superclass) => _superclasses.Add(superclass);
+
+    /// <summary>Drop every superclass link — a class on an INHERITS cycle (§2023:11.3.3 SR4), whose links the table CUTS so
+    /// every walk stays finite.</summary>
+    internal void CutSuperclasses() => _superclasses.Clear();
+
+    /// <summary>The PRIMARY superclass, the first the INHERITS clause names (null for a root class): the one whose emitted
+    /// halves a class's emitted halves derive from. Every further superclass reaches the class through
+    /// <see cref="Lineage"/>, and its definitions are the class's own emitted copy (OO deep-dive, "multiple inheritance";
+    /// kb/Work PB5580).</summary>
+    public OoClassSymbol? Base => _superclasses.Count > 0 ? _superclasses[0] : null;
+
+    /// <summary>The classes whose definitions this class carries as a COPY (§2002:9.3.9 NOTE: "the subclasses are treated as if
+    /// their source code had a copy of the superclass definitions"; kb/Work PB5580): every class of <see cref="Lineage"/>, in
+    /// its order, that is neither this class nor a class of the primary superclass's lineage — which the emitted class
+    /// reaches by derivation. A diamond's shared class is on the primary lineage once, so its data is added once
+    /// (§2002:11.2.3 GR4). Empty for a class with at most one superclass.</summary>
+    public IReadOnlyList<OoClassSymbol> CopiedSuperclasses()
+    {
+        if (_superclasses.Count < 2) return [];
+        var primary = new HashSet<OoClassSymbol>(Base!.Lineage(), ReferenceEqualityComparer.Instance);
+        return [.. Lineage().Skip(1).Where(c => !primary.Contains(c))];
+    }
+
+    /// <summary>True when an object of a class that does NOT derive from this class's emitted type can still be an object
+    /// of this class — because some class of the compilation group carries this class as a copy
+    /// (<see cref="CopiedSuperclasses"/>). A reference to such a class is typed by its class INTERFACE
+    /// (<see cref="NamingConvention.ClassInterfaceName"/>), which this class and every copy of it implement (kb/Work PB5580).
+    /// Set once by <c>OoClassTableBuilder.Build</c> (or from an imported class's record), before any data binds.</summary>
+    public bool IsCarried { get; internal set; }
 
     /// <summary>The PARAMETER-NAME a parameterized class definition bound as itself names in its INHERITS clause
     /// (§2023:11.3.4 GR6 admits one wherever an object-class-name is permitted; kb/Work PB2937), else null. Its superclass is
@@ -169,17 +205,48 @@ public sealed class OoClassSymbol
         return true;
     }
 
-    /// <summary>⛔ THE ONE WALK OF A CLASS'S INHERITS CHAIN (kb/Work PB6249): this class, then the class it inherits from,
-    /// then that class's superclass, nearest first (§2023:11.3.3: one object-class-name-2 per INHERITS clause, so the
-    /// lineage is a chain). Cycle-safe: each class is yielded once, so a cyclic chain ends (§2023:11.3.3 SR4 reports the
-    /// cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the lineage (method resolution, §2023:9.3.6; the
-    /// IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules) iterates this, never <c>.Base</c> in a loop of
-    /// its own (pinned by <c>InheritanceClosureDriftTests</c>).</summary>
+    /// <summary>⛔ THE ONE WALK OF A CLASS'S INHERITS GRAPH (kb/Work PB6249, PB5580): this class, then each superclass the
+    /// INHERITS clause names in the order written, each followed by ITS lineage before the next — "each inherited class
+    /// upward in the hierarchy of inheritance is inspected in left to right order as written in the INHERITS clause"
+    /// (§2002:9.3.5 item L2.2), read depth-first, a class reached twice (a diamond) taking its first place only. That is
+    /// the order method resolution inspects the classes in (docs/conformance records the reading). Cycle-safe: each class
+    /// is yielded once (§2023:11.3.3 SR4 reports a cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the
+    /// lineage (method resolution, §2023:9.3.6; the IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules)
+    /// iterates this, never <see cref="Superclasses"/> in a loop of its own (pinned by <c>InheritanceClosureDriftTests</c>).</summary>
     public IEnumerable<OoClassSymbol> Lineage()
     {
-        var seen = new HashSet<OoClassSymbol>();
-        for (OoClassSymbol? c = this; c is not null && seen.Add(c); c = c.Base)
+        var seen = new HashSet<OoClassSymbol>(ReferenceEqualityComparer.Instance);
+        var pending = new Stack<OoClassSymbol>();
+        pending.Push(this);
+        while (pending.Count > 0)
+        {
+            var c = pending.Pop();
+            if (!seen.Add(c)) continue;
             yield return c;
+            for (int i = c._superclasses.Count - 1; i >= 0; i--) pending.Push(c._superclasses[i]);
+        }
+    }
+
+    /// <summary>The methods a SUPER in this class's method bodies selected (an INVOKE, an inline invocation or an object
+    /// property's accessor; §2023:8.4.3.8.4 GR3/GR4), in bind order — what a class with several superclasses checks its emitted
+    /// derivation reaches (<c>OoConformance.ValidateSuperSelections</c>; kb/Work PB5580).</summary>
+    public IReadOnlyList<OoMethodSymbol> SuperSelections => _superSelections;
+    private readonly List<OoMethodSymbol> _superSelections = [];
+
+    /// <summary>Record one SUPER selection (see <see cref="SuperSelections"/>).</summary>
+    internal void RecordSuperSelection(OoMethodSymbol selected)
+    {
+        if (!_superSelections.Contains(selected)) _superSelections.Add(selected);
+    }
+
+    /// <summary>The superclasses' methods of one half (§2023:11.4), searched in <see cref="Lineage"/> order without this class's
+    /// own: what an OVERRIDE overrides (§2023:11.7.3 SR3) and where an unqualified SUPER search starts (§2023:8.4.3.8.4 GR3).</summary>
+    public OoMethodSymbol? FindInheritedMethod(ExternalizedMethodName name, bool factory)
+    {
+        foreach (var c in Lineage().Skip(1))
+            if ((factory ? c._factoryMethods : c._methods).TryGetValue(name, out var m))
+                return m;
+        return null;
     }
 
     /// <summary>Resolve a FACTORY method by name over THIS class and its base chain (§2023:9.3.6 — factory
