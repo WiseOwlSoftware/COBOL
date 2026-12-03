@@ -685,6 +685,15 @@ prescribes (kb/Work PB1500):
   `base.__CobolInvoke`, the search continues up the INHERITS chain (§2023:9.3.6 2)/4)), and the CobolObject root sets
   EC-OO-METHOD (§2023:9.3.6 6)) — a declarative on EC-OO-METHOD selects it. The standard class BASE's New and FactoryObject
   match the same way (`StandardMethodCrossing.Matches`).
+  **At `--std 2002` there is no match (kb/Work PB5686, `DialectBehavior.MethodResolutionBySignatureMatch`, VCR 7.134).**
+  §2002:9.3.5 binds "a method with the method-name specified in the invocation" found in the class, and only a name found
+  nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b), so the case does not `break` for a mismatch: the argument count, the
+  RETURNING presence and every argument's pair are the violations of the one relation below, EC-OO-UNIVERSAL
+  (§2002:14.8.22.3 GR7c, §2002:14.7), through `ArgumentConformance.NameBoundParameterViolation` (the BY REFERENCE
+  conformance of §2002:14.7.1.1 and §2002:14.7.1.2.1 with the OPTIONAL and BY VALUE rules of §2002:14.8.22.2 SR17 and SR5a),
+  and the typed lane asks the same relation at compile time (`OoBinder.ByReferenceArgumentReason`, §2002:14.8.22.2 SR5c). An
+  alphanumeric ELEMENTARY formal opposite a larger alphanumeric group (§2002:14.7.1.1) is carried by
+  `UniversalGroupCarrier.FixedImage` like a smaller group formal.
 - **GR7 c) — the bound method's conformance: `ArgumentConformance.ParameterViolation` / `ReturningConformance.ReturningViolation`.** An ANY
   LENGTH formal or returning item ("neither a formal parameter nor the returning item in the invoked method shall be
   described with the ANY LENGTH clause"), §2023:14.8.2.2 SR1 (a formal group no larger than the argument), the

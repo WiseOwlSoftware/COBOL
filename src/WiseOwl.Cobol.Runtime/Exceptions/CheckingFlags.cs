@@ -256,6 +256,11 @@ public struct CheckingFlags
     /// noninteger value (§2023:13.18.64.4 GR5); kb/Work PB1305.</summary>
     public bool ReportVarying;
 
+    /// <summary>EC-REPORT-NOT-TERMINATED — a file closed while an associated report is active (§2023:14.9.6.4 GR5); the
+    /// CANCEL statement's own flag, because the implicit CLOSE it executes (§2023:14.9.5.4 GR9) is compiled in the
+    /// cancelled program, which has no statement of its own to say whether the condition is checked; kb/Work PB5685.</summary>
+    public bool ReportNotTerminated;
+
     /// <summary>EC-REPORT-LINE-OVERLAP — a report line printed on or above a line already printed on the page,
     /// other than a relative line with an integer-2 of zero (§2023:13.18.35.4 GR3); kb/Work PB1247 / PB1130.</summary>
     public bool ReportLineOverlap;
