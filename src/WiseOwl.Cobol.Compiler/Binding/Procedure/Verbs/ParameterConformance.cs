@@ -379,7 +379,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// REFERENCE. A CONSTANT-NAME argument arrives already substituted as its literal (§2023:13.10.4 GR1).
     /// <para>⛔ ONE PAIR STAYS WITH THE CLASS TABLE: two object references. §2023:14.8.2.3.3's SET paragraph over them is the
     /// §2023:14.9.39.3 table both phases ask (<see cref="ObjectReferenceSet"/>), but the compile-time pair reads the class facts
-    /// AS A PAIR (<see cref="WiseOwl.Cobol.Compiler.Oo.OoClassTable.SetOperands"/>: a formal of a parameterized class stands for
+    /// AS A PAIR (<see cref="WiseOwl.Cobol.Compiler.Oo.ObjectReferenceFacts.SetOperands"/>: a formal of a parameterized class stands for
     /// the actual most favourable to the pair, kb/Work PB2937), and an ACTIVE-CLASS formal's two alternatives are
     /// conditions on how the method is INVOKED (<paramref name="invokedWith"/>), which no description carries — the same
     /// split <see cref="ReturningConformanceReason"/> makes.</para>

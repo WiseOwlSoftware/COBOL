@@ -479,8 +479,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// space and ancestry: SR2 (subject to an OCCURS clause, by ancestry too), SR3's qualification half, SR5
     /// (CONSTANT RECORD requires WITH NO SET) and SR6 (no ACTIVE-CLASS object reference). SR1 is <c>BindEntry</c>'s;
     /// SR3's elementary half and §2023:13.16.3 SR21 are the clause-placement table's; SR4 (a superclass's property-name)
-    /// is <c>OoClassTable.ResolveOverrides</c>', asked once every class's accessors exist (kb/Work PB1274).</para>
-    /// <para>The accessors this pass adds are what <c>OoClassTable.ResolveOverrides</c> resolves OVERRIDE / FINAL over
+    /// is <c>OverrideResolver.ResolveOverrides</c>', asked once every class's accessors exist (kb/Work PB1274).</para>
+    /// <para>The accessors this pass adds are what <c>OverrideResolver.ResolveOverrides</c> resolves OVERRIDE / FINAL over
     /// (§2023:13.18.42.4 GR3 — a FINAL clause's accessors are FINAL), so it runs before that pass for every class.</para></summary>
     internal void BindPropertyClauses(OoClassSymbol cls, bool factory)
     {
@@ -528,7 +528,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 continue;
             }
             data.Words.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
-            // §2023:13.18.42.3 SR4 (a superclass's property-name) is asked by OoClassTable.ResolveOverrides once EVERY roster of
+            // §2023:13.18.42.3 SR4 (a superclass's property-name) is asked by OverrideResolver.ResolveOverrides once EVERY roster of
             // the group is complete — asked here, it saw a base's clause accessors only when the base was bound first.
 
             // §2023:11.7.3 SR5 — "If property-name-1 is specified as a data-name in the working-storage section of the
