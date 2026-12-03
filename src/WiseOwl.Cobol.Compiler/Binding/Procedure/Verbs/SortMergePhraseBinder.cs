@@ -164,13 +164,13 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // compared EQUAL, which is a stable sort returning the release order.
             int len = item.IsGroup ? Model.RecordLayout.AreaWidth(item) : item.ByteWidth;
             if (len <= 0) return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' has no character image");
-            // ⛔ THE KEY'S WINDOW IN ITS RECORD, AND HOW FAR IT CAN REACH (kb/Work PB1025): RecordLayout.KeyWindowOf
+            // ⛔ THE KEY'S WINDOW IN ITS RECORD, AND HOW FAR IT CAN REACH (kb/Work PB1025): FileKeyMatching.KeyWindowOf
             // is the ONE answer the indexed key rules read too. A key a dynamic-length item or a dynamic-capacity
             // table precedes has no fixed position in the contiguous image the store holds (§2023:8.5.1.11.2), so it
             // carries its record's layout and is located per record at run time (D-KWV); it used to be refused by
             // name here (kb/Work PB981), which rejected legal source whenever trailing fixed material kept it
             // within the minimum record size.
-            if (Model.RecordLayout.KeyWindowOf(root, item, len, []) is not { } win)
+            if (Model.FileKeyMatching.KeyWindowOf(root, item, len, []) is not { } win)
                 return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' — key data-names shall not be subject to any OCCURS "
                     + $"clause ({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.Occurs(ctx.Edition.Edition)})");
             // §2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g: with variable-length records every key lies within the first
@@ -379,7 +379,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             for (int i = 0; i < prime.Segments.Count; i++)
             {
                 var s = prime.Segments[i];
-                if (Model.RecordLayout.KeyWindowOf(SortRootOf(s), s, s.ByteWidth, prime.OccurrenceOf(i)) is not { } w) return (false, null);
+                if (Model.FileKeyMatching.KeyWindowOf(SortRootOf(s), s, s.ByteWidth, prime.OccurrenceOf(i)) is not { } w) return (false, null);
                 contiguous &= run is not { } r || w.Offset == r.End;
                 run = (run?.Offset ?? w.Offset, w.Offset + w.Bytes);
             }

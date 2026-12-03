@@ -86,5 +86,22 @@
   "evidence": "gr10s-001 at --std 85, ACCESS SEQUENTIAL (the reader's probes were dynamic): START KEY = AG (2-character item of another description at the alternate key's leftmost position, GR10c) -> K003MM01, K001MM02, K004ZZ00, EOF (alternate order); START with no KEY phrase (GR10a) after it -> K002, K003 (prime order); START KEY > AG 'MZ' -> K004; failed START then READ NEXT 46 (GR8). cite.py: 'OK  §1985:IX.4.7.4 GR10c  (║4.7.4 General Rules║)  the text is in GR10c'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem",
+   "digest": "f56e5b842296a265b679d8ab00125a7b6417f003f4c8ef0d131145d3182e2e37"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#GenericKeyIndex",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#GenericKeyIndex",
+   "digest": "20d3c7b0802eeb1f5e0226405de46b811fb38eec5cd75ad78687de5771f97026"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexAtOffset",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexAtOffset",
+   "digest": "7f36fdd7f3093d20b54e998e439b622e8ce94222437d9ea059c4228989a37f03"
+  }
+ ]
 }

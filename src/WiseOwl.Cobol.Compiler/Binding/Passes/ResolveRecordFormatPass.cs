@@ -88,7 +88,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                         + $"({RecordFormatCitations.SelectWhen(level, "SR6")})");
                 continue;
             }
-            var inFile = binder.Symbols.ConditionNames.SelectWhenConditionsOf(record).Where(c => RecordLayout.IsInRecordOfFile(file, c.Parent)).ToList();
+            var inFile = binder.Symbols.ConditionNames.SelectWhenConditionsOf(record).Where(c => FileKeyMatching.IsInRecordOfFile(file, c.Parent)).ToList();
             if (inFile.Count == 0)
             {
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,

@@ -104,5 +104,12 @@
   "reason": "Refuter upheld at pin ff0b1f8ae0 (slice 1985-p6720-b, probe f3odp): the same two-minimums fault as 1985-SR-IX.2.5.3-5 for the prime RECORD KEY; the rule's x is integer-4 (§1985:VII.3.8.4 GR14). The open PB6682 names this row.",
   "ref": "kb/Work/PB6682.md"
  },
- "work": "PB6682"
+ "work": "PB6682",
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowInFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowInFile",
+   "digest": "b4c82b9638942799cd299ff6f8110e6a4e34d5cc640a35edb10bc32e76bcb951"
+  }
+ ]
 }

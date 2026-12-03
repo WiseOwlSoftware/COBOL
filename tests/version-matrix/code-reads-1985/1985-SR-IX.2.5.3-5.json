@@ -146,5 +146,12 @@
   "reason": "Refuter upheld at pin ff0b1f8ae0 (slice 1985-p6720-b, probes f3odo/f3odp): at 85 the key-fit check reads FileModel.RecordSizeRange.Min (12, the smallest description at its maximum) while WRITE is bounded by VaryMin (6), so an alternate key past integer-4 compiles and a 6-character record is indexed under key positions it lacks; the rule's x is integer-4 (§1985:VII.3.8.4 GR14). The open PB6682 names this row.",
   "ref": "kb/Work/PB6682.md"
  },
- "work": "PB6682"
+ "work": "PB6682",
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowInFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowInFile",
+   "digest": "b4c82b9638942799cd299ff6f8110e6a4e34d5cc640a35edb10bc32e76bcb951"
+  }
+ ]
 }

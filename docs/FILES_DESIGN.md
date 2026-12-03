@@ -154,7 +154,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   (`CobolDynStructure.UnframeWith`, in `EmitOutOfLineInto`). **Sizes include the structure:** `RecordLayout.MaxDynamicExtent`
   and `MinExtent` add each structured member's length field and delimiter (the record on the medium physically
   contains them, §2023:13.18.43.4 GR8), so GR9 / GR10, `RecordMax`, `VaryMin` / `VaryMax`, the key windows
-  (`RecordLayout.KeyWindowOf`) and the §2023:13.18.43.3 SR3 / SR4 comparisons all count them from that one place; the
+  (`FileKeyMatching.KeyWindowOf`) and the §2023:13.18.43.3 SR3 / SR4 comparisons all count them from that one place; the
   DEPENDING ON item holds the medium length. **LINE SEQUENTIAL** cannot hold the structure at all (DOC-A.1-115: the
   characters below U+0020 are outside its character set, and the length field's first byte and the delimiter are
   such characters), so a WRITE of a structured record to a LINE SEQUENTIAL file is the '71' of §2023:14.9.51.4 GR23.
@@ -171,7 +171,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
 - **SD records.** `SortMergePhraseBinder.SortRecordOf` admits a variable-length record whose extent composes.
 - **A key that FOLLOWS a variable-length member** (kb/Work PB1025; CONFORMANCE.md §3 D-KWV) — a SORT/MERGE key or an
   indexed RECORD KEY / ALTERNATE RECORD KEY — has no fixed position in the contiguous image, so it is located PER
-  RECORD. `RecordLayout.KeyWindowOf` is the ONE bind-time answer: the key's FIXED-run offset and its furthest reach
+  RECORD. `FileKeyMatching.KeyWindowOf` is the ONE bind-time answer: the key's FIXED-run offset and its furthest reach
   (every preceding member at its maximum), read by `SortMergePhraseBinder.SortAddFileKeys` (§2023:14.9.40.3 SR6g /
   §2023:14.9.24.3 SR4g, COBOL0874), the `FileControlKeyRules` rows for §2023:12.4.5.12.3 SR4 and §2023:12.4.5.6.3 SR5
   (COBOL0863) and `KeyedIoEmitter.KeyWindow`. At run time the record type's ONE `CobolContiguousLayout`
@@ -213,7 +213,7 @@ PB1053).
 
 ### D7. The serialized record image of a MIXED-USAGE record (fixed-point BINARY/PACKED leaves beside string-stored leaves) is the generated `AsImage()`/`FromImage()` image — each such leaf contributes its TRUE BYTES (radix-2 two's complement or BCD, exactly `PicInfo.StorageWidth` of them), and a SORT/MERGE key over it is decoded from that byte window through the key leaf's own profile.
 
-**Rationale.** ISO §2023:13.18.60.4 GR4 (BINARY) and GR11 (PACKED-DECIMAL) make a numeric item's representation — including the algebraic sign — implementor-defined; `DESIGN.md` §14.4's total rule defines it ONCE for every byte boundary, and the record codec rides the same definition (singular-pattern: `IRecordCodec` for these records IS the generated pair — WRITE/RELEASE send `AsImage()`, READ/RETURN distribute via `FromImage()`; `SequentialIoEmitter.EmitImageInto`, `SortMergePhraseBinder.SortRecordOf`). **The SORT/MERGE consequence is load-bearing and is stated ONCE, in `DESIGN.md` §14.4 ("THE SORT/MERGE KEY CONSEQUENCE"); this decision does not restate it.** What D7 adds is the file-side half: the key's window is in record-image BYTES (`RecordLayout.KeyWindowOf`, length `DataItem.ByteWidth`, §2023:14.9.40.3 SR6e) because the image IS the bytes, so a key needs no width or offset translation (`ImageWidth` and `ByteWidth` are one fact, `ImageWidthIsStorageWidthTests`), and the descriptor carries the key LEAF (`BoundSortMergeKey.Item`) rather than a sign form of its own — there is no image-specific sign convention to carry, and the leaf's `SignKind` (a DISPLAY concern, `BinaryMinus` for a binary/packed leaf) is never consulted by `CobolSort`. The on-disk width of such a record is the sum of its leaves' storage widths, the form IBM / Micro Focus / GnuCOBOL write; a file written by a build before the V59 re-base carries the zoned digit form and is not readable (`DESIGN.md` §14.4 MIGRATION note). Float (COMP-1/2), COMP-5 and INDEX leaves are INSIDE the codec too (kb/Work PB164, R40): each has its storage image, and a record of any of them — group or elementary — round-trips through the record area by the one decode `ReceivingStore.StorageArea`, the inverse of `OperandText.AsStorageImage` (kb/Work PB1556). Proven by ST108A/ST127A/ST133A/ST134A + `MixedUsageRecordImageDifferentialTests` (SORT and MERGE keys in both directions over signed BINARY and PACKED leaves, the RELEASE/RETURN and WRITE/READ round trips, and the MERGE sequence-error path in both verdicts).
+**Rationale.** ISO §2023:13.18.60.4 GR4 (BINARY) and GR11 (PACKED-DECIMAL) make a numeric item's representation — including the algebraic sign — implementor-defined; `DESIGN.md` §14.4's total rule defines it ONCE for every byte boundary, and the record codec rides the same definition (singular-pattern: `IRecordCodec` for these records IS the generated pair — WRITE/RELEASE send `AsImage()`, READ/RETURN distribute via `FromImage()`; `SequentialIoEmitter.EmitImageInto`, `SortMergePhraseBinder.SortRecordOf`). **The SORT/MERGE consequence is load-bearing and is stated ONCE, in `DESIGN.md` §14.4 ("THE SORT/MERGE KEY CONSEQUENCE"); this decision does not restate it.** What D7 adds is the file-side half: the key's window is in record-image BYTES (`FileKeyMatching.KeyWindowOf`, length `DataItem.ByteWidth`, §2023:14.9.40.3 SR6e) because the image IS the bytes, so a key needs no width or offset translation (`ImageWidth` and `ByteWidth` are one fact, `ImageWidthIsStorageWidthTests`), and the descriptor carries the key LEAF (`BoundSortMergeKey.Item`) rather than a sign form of its own — there is no image-specific sign convention to carry, and the leaf's `SignKind` (a DISPLAY concern, `BinaryMinus` for a binary/packed leaf) is never consulted by `CobolSort`. The on-disk width of such a record is the sum of its leaves' storage widths, the form IBM / Micro Focus / GnuCOBOL write; a file written by a build before the V59 re-base carries the zoned digit form and is not readable (`DESIGN.md` §14.4 MIGRATION note). Float (COMP-1/2), COMP-5 and INDEX leaves are INSIDE the codec too (kb/Work PB164, R40): each has its storage image, and a record of any of them — group or elementary — round-trips through the record area by the one decode `ReceivingStore.StorageArea`, the inverse of `OperandText.AsStorageImage` (kb/Work PB1556). Proven by ST108A/ST127A/ST133A/ST134A + `MixedUsageRecordImageDifferentialTests` (SORT and MERGE keys in both directions over signed BINARY and PACKED leaves, the RELEASE/RETURN and WRITE/READ round trips, and the MERGE sequence-error path in both verdicts).
 
 **Rejected alternatives.** (1) A fixed-width ZONED DIGIT image per binary/packed leaf (`Pic.Digits` characters, trailing-overpunch sign — the form this decision carried before the V59 re-base): it contradicted the compiler's own pinned widths (`BYTE-LENGTH` and `LENGTH` of one group disagreed) and wrote a `PIC 9(4) COMP` to disk as the ASCII digits, a second representation beside the byte form every other boundary uses; full reasons in `DESIGN.md` §14.4's named losers. (2) A sign form of the key descriptor distinct from the leaf's profile (a retired `PicInfo` member carried it): with the image equal to the bytes there is nothing for it to differ from, and a second description of the same bytes is exactly how a key comes to sort by the wrong sign convention, silently. (3) Leading-separate-sign images (width = Digits+1 — would change `ImageWidth` and every offset computation).
 
@@ -1459,7 +1459,7 @@ one row each over the operand's own DYNAMIC LENGTH attribute, which is the ELEME
 *"dynamic-capacity table or … dynamic-length elementary item"* — the table half is a key under OCCURS, which SR1
 already reports, and a GROUP that merely contains a dynamic-length item is a variable-length GROUP, which the
 standard names separately where it means to forbid one (§2023:12.4.5.8.3 SR3, §2023:13.10.3 SR12) and does not name for a
-key. §2023:12.4.5.6.3 SR4 is one row that compares each alternate clause's `RecordLayout.KeyWindowInFile` offset (and
+key. §2023:12.4.5.6.3 SR4 is one row that compares each alternate clause's `FileKeyMatching.KeyWindowInFile` offset (and
 whether a variable-length member precedes it) with the prime key's and with every OTHER alternate clause's; the
 operand carries its clause ordinal (`FileKeyOperand.Ordinal`), so two clauses naming one item each violate it. Its
 SOURCE-phrase exemption — *"This restriction does not apply in the case where either key is specified using the
@@ -1522,7 +1522,7 @@ the same list.
   resolve is already reported, so a COLLATING SEQUENCE operand naming it is not reported again
   (`FileNames.DeclaresUnresolvedKeyNamed`; a SOURCE-form clause is unresolved only when one of its operands is). A SOURCE-form key is no data item, so the data-item
   arms — READ SR11's identity, START SR6 a)/b) (b) 1. *"defined without the SOURCE phrase"*), §2023:12.4.5.12.4 GR4's
-  positional promotion — pass over it (`RecordLayout.KeyIndexAtOffset`).
+  positional promotion — pass over it (`FileKeyMatching.KeyIndexAtOffset`).
 - **SORT/MERGE GIVING an indexed file** (§2023:14.9.40.3 SR9, §2023:14.9.24.3 SR10) compares the first key with the prime
   key's byte location and size, which a SOURCE-form prime key has only when its windows are one run.
 - **Edition.** ANSI X3.23-1985 prints data-name-1 only, so the phrase is a post-1985 form gated once, on the
@@ -2702,10 +2702,10 @@ A process-wide registry keyed by external name (with an Area discriminator for r
   SUPPRESS WHEN records FIRST/LAST must still see); the SHAPE is held by
   `unit:StartKeyOfReferenceDriftTests`.
 - **The START key operand is screened by TWO rules with one home each** (kb/Work PB354).
-  `RecordLayout.KeyIndexOfKeyItem` answers "this IS a record key of the file" — by reference identity, or by
+  `FileKeyMatching.KeyIndexOfKeyItem` answers "this IS a record key of the file" — by reference identity, or by
   12.4.5.12.4 GR4's identical BYTE POSITIONS in another record description entry of the SAME file (hence
   equal widths, never a prefix) — and it is what 14.9.30.3 SR11 (`READ … KEY`, which has no generic arm at
-  all) and 14.9.41.3 SR6 a) ask. `RecordLayout.GenericKeyIndex` answers SR6 b) alone, and enforces all three
+  all) and 14.9.41.3 SR6 a) ask. `FileKeyMatching.GenericKeyIndex` answers SR6 b) alone, and enforces all three
   of its conditions: leftmost-coincident *within a record of the file* (b 1.), the same class, category and
   usage as that key (b 2. — via the ONE 8.5.2.1 Table-2 classifier), and no longer than it (b 3.). SR4's
   "shall not be subject to any OCCURS clauses" is answered on BOTH organization arms by the KEY phrase's shape
