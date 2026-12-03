@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Runtime;
@@ -55,9 +56,9 @@ public sealed class FloatQuantizeHeadroomDriftTests
     public void AValueThatFitsTheReceiver_NeverSaturates(int intDigits, int scale)
     {
         int ws = Rcv(intDigits, scale).WorkingScale(ReceiverContext.SdidiLandingScaleFloor);
-        Assert.True(intDigits + ws <= ReceiverContext.IntermediateDigits,
+        Assert.True(intDigits + ws <= PicInfo.ScaledCarrierDigits,
             $"PIC with {intDigits} integer digits at scale {scale} quantizes at ws={ws}: "
-            + $"{intDigits}+{ws} > {ReceiverContext.IntermediateDigits} Int128 digits, so a value that FITS the "
+            + $"{intDigits}+{ws} > {PicInfo.ScaledCarrierDigits} Int128 digits, so a value that FITS the "
             + "receiver would saturate — the PB13 defect.");
     }
 
@@ -71,9 +72,9 @@ public sealed class FloatQuantizeHeadroomDriftTests
     public void AValueThatOverflowsTheReceiver_AlwaysTripsTheCapacityCheck(int intDigits, int scale)
     {
         int ws = Rcv(intDigits, scale).WorkingScale(ReceiverContext.SdidiLandingScaleFloor);
-        Assert.True(ReceiverContext.IntermediateDigits - ws >= intDigits,
+        Assert.True(PicInfo.ScaledCarrierDigits - ws >= intDigits,
             $"PIC with {intDigits} integer digits at scale {scale} quantizes at ws={ws}: the Int128.MaxValue "
-            + $"sentinel descales to ~1.7e{ReceiverContext.IntermediateDigits - ws}, which does NOT exceed the "
+            + $"sentinel descales to ~1.7e{PicInfo.ScaledCarrierDigits - ws}, which does NOT exceed the "
             + $"receiver's 10^{intDigits} capacity — a saturated value would store SILENTLY.");
     }
 
@@ -100,7 +101,7 @@ public sealed class FloatQuantizeHeadroomDriftTests
     [MemberData(nameof(LegalPictureShapes))]
     public void BelowTheCapsBindingDigits_TheRuleIsTheUncappedMaxOfScaleAndFloor(int intDigits, int scale)
     {
-        if (intDigits > ReceiverContext.IntermediateDigits - ReceiverContext.SdidiLandingScaleFloor) return;
+        if (intDigits > PicInfo.ScaledCarrierDigits - ReceiverContext.SdidiLandingScaleFloor) return;
         Assert.Equal(Math.Max(scale, ReceiverContext.SdidiLandingScaleFloor),
             Rcv(intDigits, scale).WorkingScale(ReceiverContext.SdidiLandingScaleFloor));
     }
