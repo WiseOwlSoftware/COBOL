@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.68.3-3",
+ "rule-digest": "296e081a2320",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NativeArithmeticOperations.cs#StatementUsesNativeArithmetic; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#InForce; src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs#BindStatement",
+ "test-ref": "conformance:wiseowl/cases/15.68@2002-SQRT-FUNCTION/pb5648-native-operand-under-standard",
+ "notes": "kb/Work PB5648: §2002:15.68.3 RV3, \"When native arithmetic is in effect, the returned value is the absolute value of the approximation of the square root of argument-1\"; native arithmetic is in effect under ARITHMETIC IS STANDARD for an operation with a binary-char..float-extended operand (§2002:8.8.1.2, §2002:8.8.1.3). SQRT of a FLOAT-LONG 2 and of a BINARY-LONG 2 under STANDARD now return the binary64 approximation (1.414213562373095100000000000000 in PIC 9V9(30)); SQRT of a PIC 9 2 keeps RV2's 32-digit truncated root (…724210 at the move). Before the fix all three took RV2."
+}
