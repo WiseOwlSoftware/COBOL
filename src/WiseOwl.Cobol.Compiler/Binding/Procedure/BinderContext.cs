@@ -55,9 +55,26 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// own. Its references are asked through the resolver's silent probe, so the statement's own bind still reports on them
     /// once. Null when the arithmetic is not STANDARD: the statement carries no decision.</summary>
     public bool? NativeArithmeticOperation(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.StatementContext statement) =>
-        data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard
+        ArithmeticIsStandard
             ? NativeArithmeticOperations.StatementUsesNativeArithmetic(statement, d => refs.Probe(d)?.Item.OperandPic)
             : null;
+
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE OPERATION (kb/Work PB5648 review R1-1): §2002:8.8.1.3 decides per operation, so an
+    /// arithmetic expression or a numeric or integer function that is an operation of its own
+    /// (<see cref="NativeArithmeticOperations.IsOwnOperation"/>) binds under the arithmetic its own operands put in force, whatever
+    /// the statement's other operations use (<c>IF FL &gt; 1 AND D / 3 * 3 = 20</c>: the first native, the second standard). Null
+    /// when the arithmetic is not STANDARD or <paramref name="node"/> is no operation of its own: it binds under what is in force.
+    /// The expression binder and the intrinsic binder push it around the bind (<see cref="InOperationArithmetic"/>) and stamp it
+    /// on the bound root (<c>BoundExpr.NativeArithmeticOperation</c>), which the numeric renderer pushes in turn.</summary>
+    public bool? OperationArithmetic(Antlr4.Runtime.ParserRuleContext node) =>
+        ArithmeticIsStandard && NativeArithmeticOperations.IsOwnOperation(node)
+            ? NativeArithmeticOperations.UsesNativeArithmetic(node, d => refs.Probe(d)?.Item.OperandPic)
+            : null;
+
+    /// <summary>Puts the arithmetic <see cref="OperationArithmetic"/> decided in force for the operation now binding.</summary>
+    public Scoped<bool>.RestoreScope InOperationArithmetic(bool native) => data.Procedure.NativeArithmeticOperation.Push(native);
+
+    private bool ArithmeticIsStandard => data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard;
 
     /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the intrinsic binder resolves a
     /// function-name synonym / removal through it. <c>Empty</c> when there is no directive.</summary>

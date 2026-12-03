@@ -1262,7 +1262,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// goes stale across a re-entrant descent.</summary>
     private BoundExpr BindExprCore(IParseTree node, OperandContext context) => node switch
     {
-        Core.ArithmeticExpressionContext a => BindExprCore(a.GetChild(0), context),
+        Core.ArithmeticExpressionContext a => ctx.OperationArithmetic(a) is { } native
+            ? BindOperation(a, context, native) : BindExprCore(a.GetChild(0), context),
         Core.AdditiveExpressionContext or Core.MultiplicativeExpressionContext => BindChain(node, context),
         Core.PowerExpressionContext p => BindPower(p, context),
         Core.UnaryExpressionContext u => u.primaryExpression() is { } pr ? BindExprCore(pr, context)
@@ -1273,6 +1274,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         Core.DataReferenceContext d => RefExpr(d, context),
         _ => BindOperandExprCore(node, context),   // operand wrappers (sendingOperand, arithmeticPhraseOperand, …)
     };
+
+    /// <summary>An arithmetic expression that is an operation of its own under ARITHMETIC IS STANDARD, bound under the arithmetic
+    /// its own operands put in force and stamped with it (§2002:8.8.1.3; <see cref="BinderContext.OperationArithmetic"/>).</summary>
+    private BoundExpr BindOperation(Core.ArithmeticExpressionContext a, OperandContext context, bool native)
+    {
+        using var arithmetic = ctx.InOperationArithmetic(native);
+        return BindExprCore(a.GetChild(0), context) with { NativeArithmeticOperation = native };
+    }
 
     /// <summary>A numeric literal expression from a <c>literal</c> node, mapping a figurative ZERO (incl. <c>ALL ZEROS</c>)
     /// to <c>0</c> (ISO §2023:8.3.3.6.3 SR1a / §2023:8.3.3.6.4 GR4 — ZERO is the one figurative a numeric literal admits, and it is the numeric value 0); a non-numeric figurative (SPACE / HIGH-VALUE / …)

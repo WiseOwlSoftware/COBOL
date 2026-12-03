@@ -56,6 +56,12 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// statement under through <see cref="CurrentOptions"/> (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>
     public Scoped<bool> NativeArithmeticOperation { get; } = new();
 
+    /// <summary>Puts in force the arithmetic the binder decided for the operation <paramref name="e"/> is
+    /// (<see cref="WiseOwl.Cobol.Compiler.Binding.Bound.BoundExpr.NativeArithmeticOperation"/>, kb/Work PB5648 review R1-1): a statement whose operations disagree
+    /// renders each by its own arithmetic (§2002:8.8.1.3). Null for an expression that is no operation of its own.</summary>
+    public Scoped<bool>.RestoreScope? InOperationArithmetic(WiseOwl.Cobol.Compiler.Binding.Bound.BoundExpr e) =>
+        e.NativeArithmeticOperation is { } native ? NativeArithmeticOperation.Push(native) : null;
+
     /// <summary>⛔ THE LOCAL-STORAGE ROOTS OF THE ACTIVATION BEING INITIALIZED, when it is not the unit's own — an OO
     /// METHOD's (kb/Work PB1215). <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>
     /// never list a method's LOCAL-STORAGE (it binds into the method's own <c>Binding.LocalRoots</c>), so the §2023:11.9.10.4
