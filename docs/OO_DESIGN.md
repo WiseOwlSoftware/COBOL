@@ -1126,7 +1126,7 @@ definitions"):
 - **Lineage.** `OoClassSymbol.Lineage()` is the one linearization every walk uses (method lookup, conformance,
   roster marking, property screens, the RETURNING reach): the class, then each superclass depth-first in the order the
   INHERITS clause writes them, each class once (the diamond's shared class at its first reach). That is the reading of
-  §2002:9.3.5 rule 2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
+  §2002:9.3.5 item L2.2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
   as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
 - **Emission.** The C# class derives from the first superclass's C# class, unchanged from single inheritance. Every
   other class on the lineage that the first superclass's lineage does not hold (`CopiedSuperclasses()`) is re-emitted

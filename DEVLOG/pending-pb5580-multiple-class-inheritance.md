@@ -7,7 +7,7 @@ mandatory, and the compiler refused every multi-superclass class with COBOL0849 
 COBOL0849 at `--std 2002`.
 
 **Mechanism 1, the links and the one linearization.** `OoClassSymbol.Base` became `Superclasses` (INHERITS order, `Base` the
-first); `Lineage()` is depth-first, left to right, each class once (§2002:9.3.5 rule 2; §2023:9.3.6). Every walk that
+first); `Lineage()` is depth-first, left to right, each class once (§2002:9.3.5 item L2.2; §2023:9.3.6). Every walk that
 followed `Base` (method lookup, `FindInheritedMethod`, roster marking, property screens, the RETURNING reach, the repository
 provider, the cycle walk) reads it. `OoClassTable` links every written name, keeps SR7 on the written names, cuts a cycle
 through any superclass, and marks the carried classes.
