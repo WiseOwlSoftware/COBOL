@@ -2,85 +2,79 @@
  "rule-id": "1985-SR-IX.2.5.3-4",
  "rule-digest": "5b4203ecd68e",
  "read": {
-  "pin": "8eab9d675a109c1f966e2231717ea803ee70ec6a",
-  "slice": "1985-pb6502-b",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-b",
   "sources": {
-   "reader": "366f42ed03250b2c6649b1ed3e4516de729950a1598195ccb4040febe9817d83",
-   "refuter": "7b681bc560f5f494db37c291d3ebb3c846e9e5360fad76e55baf4655322b1c4b"
+   "reader": "5cfc9bb0907c5777d816377b28d545c0bc2382ce7e21bc59ebd5512db2e2977a",
+   "refuter": "af749272390331e8f63f9f51f574451ae8ecace6868cf0988ec218fa8700e0d8"
   },
   "imported": {
-   "reader": "dcf9dd6fd3c29d358e1e0de15026419edfe25cf9837621c4fd68a8cc1a91971d",
-   "refuter": "74e88444f1ce2bba501e8d83b1909edacf1ea33f92b3c7c45f611818879bff85"
+   "reader": "b452b163e98b19bb35b95c34054e11a57b5f308dc72c9b809ef2ab62d7f8d3c1",
+   "refuter": "f9ab0aca3f125546f2231b44bf8bb7484f7dd99a4e5ba8d61cd02c3c637428db"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IX.2.5.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 the compiler must refuse an ALTERNATE RECORD KEY whose data-name-1 begins at the same character position of the record as the prime record key or as any other alternate record key of the file, for every way two items can share a leftmost position (REDEFINES, a containing group, the 01 itself, an item of another 01 of the same FD, the same item named twice), and accept alternate keys that only overlap or are disjoint.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules1985; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#CoincidingKey; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowInFile; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyScreen.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles",
+  "requirement": "At 1985 an ALTERNATE RECORD KEY clause must be refused when data-name-1's leftmost character position (in any record description of the file) equals that of the prime record key or of any other alternate record key, whatever the items' lengths (same item, group containing the key, 01 record, REDEFINES, item of another description).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules1985; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#CoincidingKey; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyScreen.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyScreen.cs#ScreenRole; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowInFile; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor",
-    "switches": "at 85 the row 1985-SR-IX.2.5.3-4 (window 85..2002) is in force and replaces SR-12.4.5.6.3-4 (Supersedes); both rows use the same predicate CoincidingKey, only the citation and the 'character position' wording differ",
+    "switches": "the row 1985-SR-IX.2.5.3-4 (window 85..2002) supersedes SR-12.4.5.6.3-4 at 85: own citation and 'character position' message; the predicate CoincidingKey is the 2023 row's",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordKeySourcePhrase",
-    "switches": "the SOURCE form (whose exemption is 2023 SR4's last sentence) is refused at 85, so CoincidingKey's SOURCE test never fires at 85",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileKeyOperands.cs#Operands",
+    "switches": "passes the edition into each operand (category tests); no SOURCE phrase exists at 85, so every operand is a data-name-1",
+    "same-arm-as-latest": true
    }
   ],
   "edition-search": "",
-  "behaviour-differs-by-edition": "no: the same predicate decides at every edition; only the cited rule and its wording differ (and the SOURCE exemption is unreachable at 85 because SOURCE is refused)",
-  "witnesses-cover": "part: no witness at the edition; the probes cover REDEFINES, containing group, a whole 01, items of other 01 records, the same item twice, alternate-vs-alternate across records, overlap without coincidence, and a record with OCCURS DEPENDING ON",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb773_legal_file_control_entries_85 is the accepting half only; the refusals (prime and alternate coincidence, other-record and group forms) are exercised by the probes",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c2redef.cob",
-    "printed": "COBOL0863 ALTERNATE RECORD KEY 'PK-R' begins at the same character position as the prime record key 'PK' ... (ANSI §1985:IX.2.5.3 SR4)",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/sr4a1.cob",
+    "printed": "COBOL0863 ALTERNATE RECORD KEY 'K1' begins at the same character position as the prime record key 'K1' (ANSI §1985:IX.2.5.3 SR4)",
     "expected": "refused"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c2group.cob",
-    "printed": "COBOL0863 ALTERNATE RECORD KEY 'R1' begins at the same character position as the prime record key 'PK'",
-    "expected": "refused: a group whose leftmost position is the prime key's"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c2rec2.cob",
-    "printed": "COBOL0863 'R2-HEAD' (first item of a second 01) begins at the same character position as the prime record key 'PK'",
-    "expected": "refused: records of one FD share the record area"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/sr4a2.cob",
+    "printed": "COBOL0863 'G1' (group holding the prime) ... prime record key 'K1'",
+    "expected": "refused: same leftmost position, different length"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c2r3.cob",
-    "printed": "COBOL0863 'R3' (elementary 01) begins at the same character position as the prime record key",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/sr4a3.cob",
+    "printed": "COBOL0863 'B1' (second record, offset 0) ... prime record key 'K1'; same at --std 2023 in byte wording",
+    "expected": "refused: positions are record positions, any description"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/sr4a4.cob",
+    "printed": "COBOL0863 twice: A1 vs another alternate 'A2' and A2 vs 'A1' (REDEFINES)",
+    "expected": "refused for each alternate"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/sr4a6.cob",
+    "printed": "COBOL0863 'R1' (the 01 record) ... prime record key 'K1'",
     "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c2sameitem.cob",
-    "printed": "COBOL0863 twice: each 'A1' coincides with another alternate record key 'A1'",
-    "expected": "refused"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c2altx.cob",
-    "printed": "COBOL0863 twice: 'A1' and 'R4-X' (FILLER X(4) then R4-X in another 01) coincide; the record also holds an OCCURS DEPENDING ON table",
-    "expected": "refused: alternate vs alternate at character position 5"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-b/src/sr4a5.cob",
+    "printed": "EXIT 0",
+    "expected": "accepted: overlapping alternates G2 (5-8) and A3 (7-8) with distinct leftmost positions"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c2twoalt.cob",
-    "printed": "exit 0 (alternate keys at positions 5, 13 and 7)",
-    "expected": "accepted"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c2ok.cob",
-    "printed": "exit 0 (A1 at 5, overlapping A1-OVER at 8, R2-TAIL at 11)",
-    "expected": "accepted: overlap is not coincidence of leftmost positions"
+    "file": "conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "the witness's .out"
    }
   ],
   "citations": [
@@ -89,11 +83,11 @@
     "check": "OK  §1985:IX.2.5.3 SR4  (║2.5.3 Syntax Rules║)  the text is in SR4"
    }
   ],
-  "notes": "The 1985 row restates the 2023 row with the same CoincidingKey predicate; the same repro (c2rec2) at --std 2023 is refused under §2023:12.4.5.6.3 SR4. Every coincidence shape probed is refused and every non-coincident shape accepted.",
+  "notes": "CoincidingKey compares KeyWindowInFile offsets (each key's offset in its own 01, all of which begin at the record area's first position) against the prime key and every other alternate clause, so the test is the leftmost position alone, as the rule says. Category c (a later edition's form) does not arise: the 2023 SOURCE-phrase exemption has no 1985 syntax to reach it.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "c2rec2.cob at --std 2023: COBOL0863 under ISO §2023:12.4.5.6.3 SR4",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -103,7 +97,7 @@
   "rule-id": "1985-SR-IX.2.5.3-4",
   "refutation": "UPHELD",
   "classes": "b,d",
-  "evidence": "x2ren.cob: 66 RN RENAMES PK THRU A1 as ALTERNATE RECORD KEY -> COBOL0863 begins at the same character position as the prime record key (RENAMES shape refused); x2ren2.cob RENAMES A1 THRU A2 (leftmost position 5, distinct) -> exit 0; x2alt2.cob alternate A1 vs a group A1G of a second 01 at position 5 -> COBOL0863 both ways. cite.py: OK §1985:IX.2.5.3 SR4 (reader's check). No coincidence shape escapes the CoincidingKey predicate.",
+  "evidence": "sr4rn-001 at --std 85: 66 RN RENAMES K1A THRU K1B (begins at the prime key's position) as ALTERNATE RECORD KEY -> COBOL0863 citing §1985:IX.2.5.3 SR4; 66 RM RENAMES A1 (distinct position) accepted. sr4dup-001: ALTERNATE RECORD KEY IS A1 OF R1 and B2 IN R2 (qualified, two descriptions, same position 5, different lengths) -> COBOL0863 twice, each against the other; A2 at 9 accepted. cite.py: 'OK  §1985:IX.2.5.3 SR4  (║2.5.3 Syntax Rules║)  the text is in SR4'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
