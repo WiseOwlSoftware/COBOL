@@ -95,7 +95,7 @@ public sealed class AlternateKeyClause
     public DataItem? Item { get; set; }
 
     /// <summary>Whether data-name-1 was REFUSED and reported while it was resolved (an ambiguity, a report item, a written shape or
-    /// a subscript the rules refuse), so the key screen's rows say nothing more about it (<c>FileControlKeyRules.Screen</c>; kb/Work
+    /// a subscript the rules refuse), so the key screen's rows say nothing more about it (<c>FileControlKeyScreen.Screen</c>; kb/Work
     /// PB481, PB978). Set by <c>FileControlBinder.ResolveFiles</c>.</summary>
     public bool Refused { get; set; }
 
@@ -149,7 +149,7 @@ public sealed class PaddingCharacterSpec
 
     /// <summary>Whether the targeted edition has the clause at all: COBOL-85 and COBOL-2002 (obsolete there) do, 2014 deleted it
     /// (the version gate refuses it, VersionConformancePass.VisitPaddingCharacterClause). Only a clause the edition has
-    /// specifies a file control format (<c>FileControlKeyRules.EntryClauses</c>, kb/Work PB5565).</summary>
+    /// specifies a file control format (<c>FileEntryFormats.EntryClauses</c>, kb/Work PB5565).</summary>
     public bool InEdition { get; set; }
 }
 
@@ -380,7 +380,7 @@ public sealed class FileModel
 
     /// <summary>The ASSIGN clause's refusals that are rules of the entry's FORMAT rather than of one operand's lexical shape —
     /// a figurative constant as literal-1 (§2023:12.4.5.2 SR4) and a list the SR5 determination does not allow
-    /// (COBOL2256) — recorded when the TO phrase is read and REPORTED by <see cref="FileControlKeyRules.Screen"/>, because the
+    /// (COBOL2256) — recorded when the TO phrase is read and REPORTED by <see cref="FileControlKeyScreen.Screen"/>, because the
     /// 1985 sort-merge entry (§1985:XI.2.3.2, §1985:XI.2.3.3) restricts neither and whether this entry is a sort-merge file's
     /// is known only once its SD has been read (kb/Work PB5587). The message is
     /// <c>Before</c>, the rule, <c>After</c>: the rule is chosen where it is reported, the COBOL-2023 rule <c>Rule2023</c> or at COBOL-85
