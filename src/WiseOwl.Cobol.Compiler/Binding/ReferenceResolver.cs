@@ -758,8 +758,9 @@ public sealed class ReferenceResolver
         if (underDynamicTable) return new AddressOfOperand(item, null, refMod, bitPlace, extent, operandPlace);
         occursLevels.Reverse();
         if (occursLevels.Count != exprs.Count) return null;   // wrong subscript count → loud
-        // The ONE displacement term of a fixed level (FixedLevelTerm), the one the Tier-B view window takes.
-        var disp = occursLevels.Select((lv, k) => PlaceBuilder.FixedLevelTerm(lv, exprs[k], Places.OdoReferenceCheckFor)).ToList();
+        // The ONE displacement term of a fixed level (WindowScope.FixedLevelTerm), the one the Tier-B view window takes, with the
+        // subscript checks a reference's term carries (PlaceBuilder.BoundOf).
+        var disp = occursLevels.Select((lv, k) => WindowScope.FixedLevelTerm(lv, exprs[k], PlaceBuilder.BoundOf(lv, Places.OdoReferenceCheckFor))).ToList();
         return new AddressOfOperand(item, disp, refMod, bitPlace, extent, operandPlace);
     }
 
