@@ -128,5 +128,12 @@
   "evidence": "The RH arms of BindNextGroupClauses (4a absolute, 4b relative) read MinimumLastLine, which walks the 1985 rule 3b relative first line. The NEXT PAGE arm skips 4a and 4b. x06 and x10: page 1 holds only the RH (no PH, no DE), and DE is on page 2 at FIRST DETAIL 5 (4c; 5c sets LINE-COUNTER to 0). x17: RH LINE 1 NEXT GROUP 3, then PH PLUS 2 on line 5 (5a). x12: 2002's NEXT GROUP NEXT PAGE WITH RESET is refused COBOL0900 at 85. OK  §1985:XIII.3.10.6 GR4  the text is in GR4 ['presented entirely by itself on the first page of the report']",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+   "digest": "04cbd699b131828bcf0f481b51bc45a512a099d0ee076e24e4f7387bfddebf33"
+  }
+ ]
 }

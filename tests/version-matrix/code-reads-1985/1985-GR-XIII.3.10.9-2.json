@@ -87,5 +87,17 @@
   "evidence": "GroupLimits' PF lower limit is PageLimit at every edition, and the trailing relative walk (the SR9/SR6d block) bounds A R. x15 prints PF on 10 of 12 and x17 on 9 of 10. In x16, FOOTING defaults to the limit 10, so the PF region 11..10 is empty and PF LINE 10 is refused. OK  §1985:XIII.3.10.9 GR2  the text is in GR2 ['specified by integer-1 of the PAGE clause']",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+   "digest": "04cbd699b131828bcf0f481b51bc45a512a099d0ee076e24e4f7387bfddebf33"
+  }
+ ]
 }

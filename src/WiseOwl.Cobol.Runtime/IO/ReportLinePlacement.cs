@@ -22,7 +22,7 @@ public readonly struct ReportPageRegions(bool paged, int heading, int firstDetai
 /// later one, and §2023:13.18.37.4 GR3/GR5 for the LINE-COUNTER a report heading's or page footing's NEXT GROUP clause
 /// leaves for the group placed after it — and it was written twice: once in the run-time engine
 /// (<c>CobolReport.FirstLineTarget</c>, <c>SubsequentTarget</c>, <c>ApplyNextGroup</c>) and once in the binder's
-/// compile-time screens (<c>ReportSectionBinder.MinimumLastLine</c>), and the two drifted: the binder never placed a page
+/// compile-time screens (<c>ReportPageGeometry.MinimumLastLine</c>), and the two drifted: the binder never placed a page
 /// heading after the report heading or a report footing after the page footing, so at COBOL-85, where the description fixes
 /// both, two descriptions the 1985 rules forbid compiled. Both now ask these pure functions: the engine with its live
 /// LINE-COUNTER, the binder with the final LINE-COUNTER the description fixes for the group placed before.</summary>
