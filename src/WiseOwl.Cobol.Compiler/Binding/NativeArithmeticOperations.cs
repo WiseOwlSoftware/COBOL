@@ -48,6 +48,9 @@ internal static class NativeArithmeticOperations
         {
             var child = operation.GetChild(i);
             if (child is CobolParserCore.ConditionalPhrasesContext) continue;
+            // A SUM clause's RESET operand and a group's UPON detail are no addends (§2023:13.18.54.2): they are named, not added.
+            if (child is CobolParserCore.ReportSumResetContext
+                || child is CobolParserCore.DataReferenceContext && operation is CobolParserCore.ReportSumGroupContext) continue;
             if (child is CobolParserCore.FunctionArgumentContext arg && !IsArithmeticOperand(arg)) continue;
             if (child is CobolParserCore.DataReferenceContext dref) yield return dref;
             foreach (var nested in OperandsOf(child)) yield return nested;
@@ -158,6 +161,9 @@ internal static class NativeArithmeticOperations
                 case CobolParserCore.FunctionCallContext call when IsArithmeticFunction(call):
                 case var statement when IsArithmeticStatement(statement):
                     return true;
+                // The SUM clause is one operation over its addends (§2002:8.8.1.3 names "the SUM clause"; GR9 sums them together).
+                case CobolParserCore.ReportSumGroupContext:
+                    return true;
                 case CobolParserCore.ConditionalPhrasesContext:
                 case CobolParserCore.StatementContext:
                     return false;
@@ -187,6 +193,15 @@ internal static class NativeArithmeticOperations
             if (IsNativeOperand(picOf(dref))) return true;
         return false;
     }
+
+    /// <summary>Whether the SUM clause of one report entry uses native arithmetic (§2002:8.8.1.3: the clause is itself an operation,
+    /// its addends summed together by §2023:13.18.54.4 GR9): true when an addend that is written in the clause
+    /// (<paramref name="written"/>, each a <c>reportValueOperand</c>) or a rolled addend's source operand
+    /// (<paramref name="sources"/>, a data reference or a SOURCE expression) has an operand of a native usage.</summary>
+    internal static bool SumClauseUsesNativeArithmetic(IEnumerable<IParseTree> written, IEnumerable<IParseTree> sources,
+        Func<CobolParserCore.DataReferenceContext, PicInfo?> picOf) =>
+        written.Any(w => UsesNativeArithmetic(w, picOf))
+        || sources.Any(s => s is CobolParserCore.DataReferenceContext d ? IsNativeOperand(picOf(d)) : UsesNativeArithmetic(s, picOf));
 
     /// <summary>The arithmetic statements (§2002:14.6.6): ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT.</summary>
     internal static bool IsArithmeticStatement(IParseTree node) =>
