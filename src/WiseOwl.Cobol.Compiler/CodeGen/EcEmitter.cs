@@ -323,7 +323,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <summary>Open the flag scope of ONE statement guard: save the ambient checking state, set the flags this
     /// statement's own line enables, and (on dispose) emit the <c>finally</c> that restores the saved state. The
     /// caller emits the <c>try</c> block and any <c>catch</c> clauses between the two. An empty flag list is a no-op
-    /// scope (the null-flag gates — EC-OO-NULL, the EC-SIZE family — set nothing). kb/Work PB891: the former
+    /// scope (the null-flag gates — EC-PROGRAM-NOT-FOUND, the EC-SIZE family — set nothing). kb/Work PB891: the former
     /// <c>finally { &lt;Flag&gt; = false; }</c> assumed the flag had been off; a guarded statement executed while an
     /// ENCLOSING statement's guard stood cleared that statement's enable, and a later raise site of the enclosing
     /// statement read "not enabled" (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the
@@ -483,12 +483,6 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         ("EC-OO-ARG-OMITTED", "OoArgOmittedChecking"),          // §2023:14.9.23.4 GR10 — the same reference in an invoked method
         ("EC-OO-RESOURCE", "OoResourceChecking"),               // §2023:16.2.1.2 GR2 — BASE's New could not create the object (kb/Work PB1524)
         ("EC-OO-CONFORMANCE", "OoConformanceChecking"),         // §2023:8.4.3.5.4 GR2–GR6 — an object-view's run-time conformance check (kb/Work PB1425)
-        // ⛔ FLAG = null: these two raise sites are UNCONDITIONAL, so there is no checking flag to set. §2023:14.9.23.4
-        // GR5 ("If identifier-1 is null, the EC-OO-NULL exception condition is set to exist and execution of the
-        // INVOKE statement is terminated") and GR7b (the method could not be located) describe crossings a
-        // typed-native model can never proceed through — there is no lenient value to return, exactly as with a
-        // null dereference. The entry exists so the statement still gets its try/catch and the condition can
-        // reach a USE declarative; a flag nothing reads would be state a future maintainer has to disprove.
         // ⛔ EC-PROGRAM-NOT-FOUND OF A program-address-identifier OPERAND (kb/Work PB1453): the raise site is
         // ProgramRegistry.EntryOfOperand, an unconditional fatal throw whose only switch is the carrying statement's
         // compile-time TURN state (PtrEmitter.ProgramAddressText renders `checkNotFound: true` exactly when this name
@@ -496,9 +490,16 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // the condition its way to a declarative. SET … TO ENTRY and a CALL argument raise it through their own
         // shapes (EmitSetEntry's in-statement selection; CobolCallException), which this catch never sees.
         ("EC-PROGRAM-NOT-FOUND", null),                         // §2023:8.4.3.13.4 GR4 — a program-address-identifier operand's locate miss
-        ("EC-OO-NULL", null),                                   // §2023:14.9.23.4 GR5 — INVOKE on a null receiver
-        ("EC-OO-METHOD", null),                                 // §2023:14.9.23.4 GR7b — method could not be located
-        // FLAGGED, unlike its two neighbours: §2023:14.9.23.4 GR7c raises only when checking is enabled in BOTH
+        // FLAGGED, as every condition whose raise site runs inside the guard (kb/Work PB6353): §2023:14.9.23.4 GR5 ("If identifier-1
+        // is null, the EC-OO-NULL exception condition is set to exist and execution of the INVOKE statement is terminated") and
+        // GR7b (the method is not found, or its activation's resources are not available) raise only when checking is enabled
+        // at the INVOKE (§2023:14.6.13.1.1). The receiver guard (CobolObject.RequireNonNull), the universal dispatch's root
+        // (CobolObject.__CobolInvoke) and the method's resource check (ActivationStack.RequireForMethod, at the head of the
+        // method body, before the method's checking baseline opens) read the flag; unchecked, each terminates the run unit
+        // with no condition raised, since a typed-native INVOKE has no receiver or method to proceed with.
+        ("EC-OO-NULL", "OoNullChecking"),                       // §2023:14.9.23.4 GR5 — INVOKE on a null receiver
+        ("EC-OO-METHOD", "OoMethodChecking"),                   // §2023:14.9.23.4 GR7b — method could not be located
+        // FLAGGED too: §2023:14.9.23.4 GR7c raises only when checking is enabled in BOTH
         // elements, and this flag is how the ACTIVATOR's half reaches the callee's __CobolInvoke, which runs
         // synchronously inside the guard. The method's half is a compile-time literal (OoEmitter.OoUnivStop).
         ("EC-OO-UNIVERSAL", "OoUniversalChecking"),             // §2023:14.9.23.4 GR7c — universal-INVOKE conformance
@@ -572,7 +573,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // occur as a result of … the evaluation of an arithmetic expression" — a condition, a function argument, a
         // subscript, an INVOKE argument — and without a SIZE ERROR phrase the level-3 EC-SIZE-* "is set to exist,
         // and processing proceeds as specified in 14.6.13.1.3". The raise sites are unconditional throws of
-        // CobolSizeError (a CobolFatalException), so FLAG = null exactly as for EC-OO-NULL; the entry gives such a
+        // CobolSizeError (a CobolFatalException), so FLAG = null exactly as for EC-PROGRAM-NOT-FOUND; the entry gives such a
         // statement its try/catch so the condition reaches a USE declarative / PERFORM WHEN (#4/#5) or terminates
         // (#7). ARITHMETIC statements are EXCLUDED below (IArithmeticStatement): EmitArith owns their §2023:14.7.5 shape
         // (phrase, EC-SIZE handling, fatal default) and a second guard would dispatch the same condition twice.

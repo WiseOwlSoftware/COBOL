@@ -900,8 +900,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         if (s.FromExceptionObject)
         {
             // §2023:8.4.3.6 — the register is implicitly UNIVERSAL: a universal target copies the reference;
-            // a TYPED target takes the runtime narrow check (§2023:9.3.8.2 :12291 — conformance through a
-            // universal source is a RUNTIME question; failure = EC-OO-UNIVERSAL, Table 13).
+            // a TYPED target takes the runtime narrow check (conformance through a universal source is a RUNTIME
+            // question; failure = EC-OO-UNIVERSAL, Table 13 "A runtime type check failed"), through the one narrowing
+            // (CobolObject.NarrowUniversal): the condition is raised only when the SET enables it, and unchecked the
+            // run unit ends with none raised (kb/Work PB6353's sweep; §2023:14.6.13.1.1).
             foreach (var tp in s.Targets)
             {
                 var td = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
@@ -911,12 +913,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                     continue;
                 }
                 string clr = tp.Item.Pic!.ClrType.TrimEnd('?');
-                int id = Ctx.Names.NextStoreTmp();
-                w.Line($"var __xo{id} = {RuntimeApi.Access.ExceptionStateExceptionObject};");
-                w.Line($"if (__xo{id} is not null && __xo{id} is not {clr}) throw new CobolFatalException(\"EC-OO-UNIVERSAL\", "
-                    + $"\"SET {tp.Item.CobolName} TO EXCEPTION-OBJECT: the current exception object is not a "
-                    + $"{td.Spelled} (ISO 9.3.8.2 runtime conformance; Table 13)\");");
-                w.Line(PlaceRenderer.Write(tp, $"({clr}?)__xo{id}") + "   // SET typed TO EXCEPTION-OBJECT (runtime-narrowed)");
+                w.Line(PlaceRenderer.Write(tp, RuntimeApi.ObjNarrowUniversal(clr, RuntimeApi.Access.ExceptionStateExceptionObject,
+                        $"SET {tp.Item.CobolName} TO EXCEPTION-OBJECT", "ISO §2023:8.4.3.6.3 SR2; §2023:14.6.13.1.6 Table 13"))
+                    + "   // SET typed TO EXCEPTION-OBJECT (runtime-narrowed)");
             }
             return;
         }
@@ -1031,7 +1030,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         : OoUnivImageBridged(p.Item) ? PlaceRenderer.Write(new NumericImagePlace(p), $"(string){box}!")
         : p.Item.Pic is { Category: PicCategory.ObjectReference } pic
             ? PlaceRenderer.Write(p, RuntimeApi.ObjNarrowUniversal(pic.ClrType.TrimEnd('?'), box,
-                $"INVOKE (universal) delivery into '{p.Item.CobolName}'"))
+                $"INVOKE (universal) delivery into '{p.Item.CobolName}'", "ISO §2023:14.9.23.4 GR7c; §2023:14.8.3.3 rule 1"))
         : PlaceRenderer.Write(p, $"({p.Item.ElementType}){box}!");
 
     /// <summary>
