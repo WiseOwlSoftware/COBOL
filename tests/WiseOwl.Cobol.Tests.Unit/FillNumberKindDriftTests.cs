@@ -19,6 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>BoundFigurative.AlphanumericDigit</c>, from its one producer <c>ExpressionBinder.FigurativeOperand</c>), the question is
 /// one predicate (<c>MoveClassifier.SendsNumber</c>) and the answer one kind (<c>MoveKind.FillNumber</c>). These pin the shape.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class FillNumberKindDriftTests
 {
     private static string Code(params string[] path) => StripComments(File.ReadAllText(TestRepo.Src(path)));
