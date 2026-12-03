@@ -98,6 +98,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.VarianceDec(WiseOwl.Cobol.Runtime.CobolRounding mode, params WiseOwl.Cobol.Runtime.CobolDec[]! xs) -> WiseOwl.Cobol.Runtime.CobolDec
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolNum.AddChecked(System.Int128 a, System.Int128 b) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolNum.SubChecked(System.Int128 a, System.Int128 b) -> System.Int128
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what) -> T?
 *REMOVED*static WiseOwl.Cobol.Runtime.EcFunctions.Statement() -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RunTopFrame(string! ec, string? file, out bool handled) -> int
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.CloseIfOpen(string! name) -> void
@@ -354,6 +355,8 @@ WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowCommit -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowGlobalExit -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowRollback -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.ReportNotTerminated -> bool
+WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoMethod -> bool
+WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoNull -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeOverflow -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeTruncation -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeUnderflow -> bool
@@ -377,6 +380,14 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.IsCobol85.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportNotTerminatedError() -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodChecking.get -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodChecking.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodError(string! detail) -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullChecking.get -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullChecking.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullError(string! detail) -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RunTopFrame(string! ec, string? file) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeChecksEnabled.get -> WiseOwl.Cobol.Runtime.SizeChecks
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeOverflowChecking.get -> bool
@@ -1388,6 +1399,7 @@ static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(double value) -> System.Int
 static WiseOwl.Cobol.Runtime.CobolNum.SubChecked(System.Int128 a, System.Int128 b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolObject.CheckActiveClassFormal(bool enabledInMethod, string! what, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> void
 static WiseOwl.Cobol.Runtime.CobolObject.CheckActiveClassReturning(bool enabledInMethod, string! what, WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> void
+static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what, string! rule) -> T?
 static WiseOwl.Cobol.Runtime.CobolPosition.Digits(long value) -> long
 static WiseOwl.Cobol.Runtime.CobolPosition.Digits(string! image) -> WiseOwl.Cobol.Runtime.Occurrence
 static WiseOwl.Cobol.Runtime.CobolPosition<TUse>.Read(System.Int128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile item) -> WiseOwl.Cobol.Runtime.Occurrence
@@ -1465,6 +1477,14 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowGlobalExitChecking.se
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowGlobalExitError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowRollbackChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowRollbackChecking.set -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodChecking.get -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodChecking.set -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodError(string! detail) -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullChecking.get -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullChecking.set -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullError(string! detail) -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RaiseNotEnabled(string! ec) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportNotTerminatedChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportNotTerminatedChecking.set -> void
@@ -1656,23 +1676,3 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
-*REMOVED*static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what) -> T?
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoMethod -> bool
-WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.OoNull -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoMethodViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullChecking.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullChecking.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
-static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what, string! rule) -> T?
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoMethodViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullChecking.get -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
