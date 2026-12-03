@@ -35,7 +35,7 @@ public sealed class OoNameResolutionDriftTests
     private static readonly Dictionary<string, (int Count, string Reason)> Adjudicated =
         new(StringComparer.Ordinal)
     {
-        [Path.Combine("Oo", "OoClassTable.cs")] =
+        [Path.Combine("Oo", "RepositorySpecifierAnswers.cs")] =
             (3, "a REPOSITORY specifier's own question of the external repository's information: §2023:12.3.8.3 SR6 "
                 + "(UnansweredClassSpecifier) and SR9 (UnansweredInterfaceSpecifier) ask whether a class or interface answers the "
                 + "specifier, and SR16 (CheckPropertySpecifiers) whether a class or interface a specifier of the paragraph names has the "
@@ -73,8 +73,8 @@ public sealed class OoNameResolutionDriftTests
         }
 
         // Population: the readers exist and this scan saw their callers. A rename must fail loudly, not vacuously.
-        Assert.True(found.ContainsKey(Path.Combine("Oo", "OoClassTable.cs")),
-            "OoClassTable.cs no longer calls ResolveSpecifier — this guard must follow the specifier readers");
+        Assert.True(found.ContainsKey(Path.Combine("Oo", "RepositorySpecifierAnswers.cs")),
+            "RepositorySpecifierAnswers.cs no longer calls ResolveSpecifier — this guard must follow the specifier readers");
 
         var unadjudicated = found.Where(kv =>
             !Adjudicated.TryGetValue(kv.Key, out var a) || a.Count != kv.Value).ToList();
