@@ -750,8 +750,27 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// to (kb/Work PB140), so the caller's loop never stops.</summary>
     internal void EmitImplicitClose(FileModel file)
     {
-        using (ctx.Writer.Block($"if ({RuntimeApi.FileIsOpen(FileKeyExpr(file))})"))
+        var w = ctx.Writer;
+        using (w.Block($"if ({RuntimeApi.FileIsOpen(FileKeyExpr(file))})"))
+        {
+            // §2023:14.9.6.4 GR5 applies to the implicit CLOSE as to a written one: with an associated report ACTIVE the CLOSE is
+            // completed and EC-REPORT-NOT-TERMINATED is set to exist. The active state is read before the close and the raise
+            // waits for the CANCEL that executes it (ProgramTable.Cancel; kb/Work PB5685) — this compiled program has no statement
+            // whose checking says whether the condition is checked.
+            string? active = ActiveReportOf(file, $"__rptAct{ctx.Names.NextEc()}");
             EmitCloseStatement(file, BoundCloseKind.Normal, useProcedures: null);
+            if (active is not null)
+                w.Line($"if ({active}) {nameof(ProgramRegistry)}.{nameof(ProgramRegistry.NoteReportNotTerminated)}();   // §2023:14.9.6.4 GR5");
+        }
+    }
+
+    /// <summary>The C# local, declared here, that holds whether any report of <paramref name="file"/> is ACTIVE (INITIATEd, not
+    /// TERMINATEd) before its CLOSE (§2023:14.9.6.4 GR5); null when the file has no report.</summary>
+    private string? ActiveReportOf(FileModel file, string local)
+    {
+        if (ctx.Data.Reports.Visible.Where(r => ReferenceEquals(r.File, file)).ToList() is not { Count: > 0 } reports) return null;
+        ctx.Writer.Line($"bool {local} = {string.Join(" || ", reports.Select(r => $"{RuntimeApi.ReportEngine(r.CsIndex, ctx.Data.Reports.Depth(r))}.IsActive"))};   // read BEFORE the close (§2023:14.9.6.4 GR5)");
+        return local;
     }
 
     private IDisposable EmitStatementScope(FileModel file, string begin)
@@ -862,13 +881,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // the updated status, and a RESUME NEXT STATEMENT falls straight to the next implicit CLOSE. Raising
             // it before the close (the pre-PB893 shape) let a RESUME AT transfer out with the file still open.
             // The checking state is the statement's enabled set (EcBinder.NodeKindRaises declares the name on BoundClose).
-            string? active = null;
-            if (ec.Enabled("EC-REPORT-NOT-TERMINATED")
-                && ctx.Data.Reports.Visible.Where(r => ReferenceEquals(r.File, file)).ToList() is { Count: > 0 } reports)
-            {
-                active = $"__rptAct{ctx.Names.NextEc()}";
-                w.Line($"bool {active} = {string.Join(" || ", reports.Select(r => $"{RuntimeApi.ReportEngine(r.CsIndex, ctx.Data.Reports.Depth(r))}.IsActive"))};   // read BEFORE the close (§2023:14.9.6.4 GR5)");
-            }
+            string? active = ec.Enabled("EC-REPORT-NOT-TERMINATED") ? ActiveReportOf(file, $"__rptAct{ctx.Names.NextEc()}") : null;
             EmitCloseStatement(file, kind, useProcedures: () => EmitUseHook(file, "CLOSE"));
             if (active is not null)
                 using (w.Block($"if ({active})"))

@@ -625,9 +625,19 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         // parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked
         // method that is specified with the BY REFERENCE phrase" — a method with a BY VALUE formal never matches one, so
         // the search continues upward and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6; kb/Work PB1051).
+        // ⛔ COBOL-2002 BINDS BY THE METHOD-NAME ALONE (kb/Work PB5686; DialectBehavior.MethodResolutionBySignatureMatch): §2002:9.3.5
+        // binds "a method with the method-name specified in the invocation" found in the class, so no §2023:9.3.6 MATCH is
+        // asked and no arm breaks out to the inherited search; every pairing the match would have refused is instead a
+        // violation of the §2002:14.7 conformance the bound method owes (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL).
+        bool byName = !DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, Ctx.Data.DialectLevel);
         if (formalsList.Any(f => f.ByValue))
         {
-            w.Line("break;   // a BY VALUE formal: not a §2023:9.3.6 match for a universal (all BY REFERENCE) invocation — the search continues upward");
+            if (!byName)
+                w.Line("break;   // a BY VALUE formal: not a §2023:9.3.6 match for a universal (all BY REFERENCE) invocation — the search continues upward");
+            else
+                w.Line(OoUnivThrow(m, Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(
+                    $"INVOKE '{cobolName}' '{m.Name}': a formal parameter is specified BY VALUE and a universal invocation passes "
+                    + $"every argument by reference (ISO §2002:14.8.22.2 SR5a, SR6; §2002:14.8.22.3 GR7c)", quote: true)));
             return;
         }
         // A formal or returning item with no universal crossing form (a Tier-C group) can match no argument: the binder
@@ -636,7 +646,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         var returningDescription = m.Binding!.ReturningDescription;
         if (described.Any(d => d is null) || returning is not null && returningDescription is null)
         {
-            w.Line("break;   // a formal or returning item with no universal crossing form matches no invocation");
+            if (!byName)
+                w.Line("break;   // a formal or returning item with no universal crossing form matches no invocation");
+            else
+                w.Line(OoUnivThrow(m, Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(
+                    $"INVOKE '{cobolName}' '{m.Name}': a formal parameter or the returning item has no universal crossing form, "
+                    + $"so no argument conforms to it (ISO §2002:14.8.22.3 GR7c)", quote: true)));
             return;
         }
         // §2023:14.8.2.1 and §2023:9.3.6 match rule 1: fewer arguments than formals is an EQUAL number when every formal to the
@@ -657,20 +672,33 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         if (returning is not null)
             noMatch.Add($"!{nameof(ActivationMatch)}.{nameof(ActivationMatch.ReturningMatches)}(__ret!.Description, "
                 + $"{CaseDescription(c, -1)})");
-        w.Line($"if ({string.Join(" || ", noMatch.Select(t => $"({t})"))}) break;   // not a §2023:9.3.6 match — the search continues upward");
+        // The by-name arm asks no match: the arity and returning-presence terms become the first violations (§2002:14.7.1 "The
+        // number of arguments ... shall be equal"; §2002:14.7.2 "A returning item shall be specified ... if and only if"), and
+        // each argument's relation is §2002:14.7.1's whole (ArgumentConformance.NameBoundParameterViolation).
+        if (!byName)
+            w.Line($"if ({string.Join(" || ", noMatch.Select(t => $"({t})"))}) break;   // not a §2023:9.3.6 match — the search continues upward");
 
         // GR7 c): the bound method's conformance — §2023:14.8.2 per argument, §2023:14.8.3 for the returning item.
+        string parameterRelation = byName ? nameof(ArgumentConformance.NameBoundParameterViolation) : nameof(ArgumentConformance.ParameterViolation);
         var violations = Enumerable.Range(0, formals)
             .Select(i => $"({(i < minArgs ? "" : $"__a.Length <= {i} ? null : ")}{nameof(ArgumentConformance)}."
-                + $"{nameof(ArgumentConformance.ParameterViolation)}(__a[{i}].Description, {CaseDescription(c, i)}))")
+                + $"{parameterRelation}(__a[{i}].Description, {CaseDescription(c, i)}))")
             .Concat(returning is null ? [] : [$"{nameof(ReturningConformance)}.{nameof(ReturningConformance.ReturningViolation)}("
                 + $"__ret!.Description, {CaseDescription(c, -1)})"])
             .ToList();
+        if (byName)
+            violations.InsertRange(0,
+            [
+                $"({noMatch[0]} ? \"the invocation's number of arguments differs from the method's number of formal parameters "
+                + $"({formals}{(minArgs == formals ? "" : $", {minArgs} without the trailing OPTIONAL ones")}) (ISO §2002:14.7.1)\" : null)",
+                $"({noMatch[1]} ? \"a returning item is specified for the invocation if and only if the method has one (ISO §2002:14.7.2)\" : null)",
+            ]);
         if (violations.Count > 0)
         {
             w.Line($"string? __viol = {string.Join(" ?? ", violations)};");
             w.Line(OoUnivStop(m, "__viol is not null",
-                $"$\"INVOKE '{cobolName}' '{m.Name}': {{__viol}} (ISO §2023:14.9.23.4 GR7c)\""));
+                byName ? $"$\"INVOKE '{cobolName}' '{m.Name}': {{__viol}} (ISO §2002:14.8.22.3 GR7c)\""
+                    : $"$\"INVOKE '{cobolName}' '{m.Name}': {{__viol}} (ISO §2023:14.9.23.4 GR7c)\""));
         }
         // ⛔ AN ACTIVE-CLASS RETURNING ITEM IS SENT AS A UNIVERSAL OBJECT REFERENCE (§2023:14.8.3.3 rule 2 b) 4.; kb/Work PB2985):
         // the invoking reference is universal, so the item conforms only to a universal receiving item. Its own check, not
@@ -709,19 +737,25 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         {
             var fi = formalsList[i].Item;
             w.Line($"bool __o{i} = {(i < minArgs ? "" : $"__a.Length <= {i} || ")}__a[{i}].Omitted;   // §2023:14.9.23.4 GR9");
-            string unbox = OoUnivGroupCarried(fi) is { } g
+            // ⛔ BY NAME, AN ALPHANUMERIC ELEMENTARY FORMAL CAN BE HANDED A GROUP (§2002:14.7.1.1: "that argument or the formal
+            // parameter ... shall be an alphanumeric group item or an elementary item of category alphanumeric, and the formal
+            // parameter shall be described with the same number or a smaller number of bytes as the corresponding argument"):
+            // it sees the argument's leading positions and stores back over only those (§2023:14.2.3 GR8's shared storage
+            // area), the fixed-image carrier a smaller group formal takes. The §2023:9.3.6 match never lets that pair through.
+            bool? carried = OoUnivGroupCarried(fi) ?? (byName && AcceptsGroupArgumentByName(fi) ? false : null);
+            string unbox = carried is { } g
                 ? g ? $"{nameof(UniversalGroupCarrier)}.{nameof(UniversalGroupCarrier.VariableCarrier)}(__a[{i}].Value, __a[{i}].Description, {CaseDescription(c, i)})"
                     : $"{nameof(UniversalGroupCarrier)}.{nameof(UniversalGroupCarrier.FixedImage)}(__a[{i}].Value, __a[{i}].Description, {CaseDescription(c, i)})"
                 : OoUnivUnbox(fi, $"__a[{i}].Value");
             // A GROUP formal's write-back is a view over STORAGE (ManagedPointer.OverStorage, kb/Work PB2690): the method's
             // fresh area hands it the receiving references made through the formal (__r), so a store past the capacity of
             // the argument's dynamic-capacity table creates the occurrence whatever image it stored (§2023:8.5.1.9.3).
-            string rebox = OoUnivGroupCarried(fi) is { } rg
+            string rebox = carried is { } rg
                 ? rg ? $"{nameof(UniversalGroupCarrier)}.{nameof(UniversalGroupCarrier.WriteBackVariable)}(__a[{i}].Value, __a[{i}].Description, {CaseDescription(c, i)}, __v, __r)"
                     : $"{nameof(UniversalGroupCarrier)}.{nameof(UniversalGroupCarrier.WriteBackFixed)}(__a[{i}].Value, __a[{i}].Description, {CaseDescription(c, i)}, __v, __r)"
                 : OoUnivRebox(fi, "__v");
             string crossing = OoFormalCrossingType(fi);
-            string view = OoUnivGroupCarried(fi) is not null
+            string view = carried is not null
                 ? $"ManagedPointer<{crossing}>.{nameof(ManagedPointer<string>.OverStorage)}(() => {unbox}, (__v, __r) => __a[{i}].Value = {rebox})"
                 : $"ManagedPointer<{crossing}>.OverField(() => {unbox}, __v => __a[{i}].Value = {rebox})";
             w.Line($"var __p{i} = __o{i} ? ManagedPointer<{crossing}>.Cell(default!) : {view};");
@@ -735,6 +769,15 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 : $"__ret!.Value = {OoUnivRebox(returning, "__rv")};");
         w.Line("return;");
     }
+
+    /// <summary>Whether an ELEMENTARY formal opposite which §2002:14.7.1.1 admits an alphanumeric group argument: an item of
+    /// category alphanumeric (§2002:14.7.1.1: "an elementary item of category alphanumeric"), the JUSTIFIED clause included —
+    /// it governs only what a MOVE stores into the formal, never which of the argument's positions the formal shares — with
+    /// no editing (alphanumeric-edited is another category) and no ANY LENGTH (that formal's length is the argument's, so it
+    /// shares the whole image and the plain unbox and re-box are already exact).</summary>
+    private static bool AcceptsGroupArgumentByName(DataItem item) =>
+        !item.IsGroup && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: null } && !item.IsAnyLength
+        && ActivationCrossing.StringCarried(item);
 
     /// <summary>Whether a group formal or returning item crosses through <see cref="UniversalGroupCarrier"/> — true for
     /// a VARIABLE-length group, false for a FIXED-length alphanumeric group (the two shapes §2023:14.8.2.2 / §2023:8.5.1.12 pair
@@ -1684,7 +1727,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // (whose profile fields are its own internals, named by ITS binder's uids) the same profile, spelled out (kb/Work PB2104).
             string qualProfile = a.Formal.Pic is not { Category: PicCategory.Numeric } ? ""
                 : OwnerIsInAnotherAssembly(inv.OwnerClrName) ? a.Formal.Pic.ProfileInitializer(Ctx.SignEncoding)
-                : $"{(inv.Form is InvokeForm.Factory ? FactoryClassOf(inv.OwnerClrName) : inv.OwnerClrName)}.{a.Formal.ProfileName}";
+                : $"{inv.OwnerClrName}.{a.Formal.ProfileName}";
 
             string crossing = OoFormalCrossingType(a.Formal);
             // ⛔ THE OMITTED ARGUMENT (kb/Work PB757) — spelled, or trailing-omitted: its carrier is a placeholder cell of

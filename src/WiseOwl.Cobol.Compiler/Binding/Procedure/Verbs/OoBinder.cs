@@ -942,10 +942,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // it — New through a FACTORY OF reference creates an object of the class that factory belongs to.
         if (m.Standard is not StandardMethod.None)
             return OoBindStandardInvoke(site, m, InvokeForm.Instance, receiver, cls, rdesc with { Factory = false });
-        var bound = OoBindResolvedInvoke(site, m, InvokeForm.Instance, receiver, rdesc);
-        // A factory-object receiver's argument PROFILES live in the FACTORY singleton type, not the instance
-        // class — the same qualification InvokeForm.Factory gets by appending the suffix at emit time.
-        return rdesc.Factory && bound is BoundInvoke fbi ? fbi with { OwnerClrName = cls.FactoryClrName } : bound;
+        // A factory-object receiver's argument PROFILES live in the FACTORY singleton type, not the instance class:
+        // OoMethodSymbol.ProfileOwnerClrName (the method's IsFactory) names it for every call form (kb/Work PB5610).
+        return OoBindResolvedInvoke(site, m, InvokeForm.Instance, receiver, rdesc);
     }
 
     /// <summary>⛔ AN INVOCATION WHOSE METHOD IS SELECTED IN EACH EXPANSION (kb/Work PB2937; OO deep-dive D12 determination
@@ -1043,7 +1042,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return new BoundUnsupported($"the inline method invocation of \"{m.Name}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
             return new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
-                m.Owner?.ClrName);
+                m.ProfileOwnerClrName);
         }
         if (retRef is not null && m.Binding!.Returning is null)
         {
@@ -1080,7 +1079,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             retPlace = rp;
         }
-        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.Owner?.ClrName);
+        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName);
     }
 
     /// <summary>ISO §2023:14.9.23.3 SR11 and SR12 over a RESOLVED RETURNING item (identifier-4) — through the typed and the
@@ -1465,7 +1464,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (byReference)
             {
                 if (host.Params.ChecksConformance
-                    && ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith, OoConformance.SetRules(ctx.Edition.Edition)) is { } why)
+                    && ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith,
+                        OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel) is { } why)
                 {
                     Err($"USING argument '{argText}' does not match or conform to formal parameter "
                         + $"'{formal.CobolName}' BY REFERENCE: {why}"
@@ -2169,12 +2169,20 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// An operand with no crossing form (a group with no character image, carrier or leaf vector) is refused with the
     /// Tier-C reason, as the universal lane refuses it.</summary>
     internal static string? ByReferenceArgumentReason(Place argument, OoFormal formal, OoClassTable? classes,
-        ObjectRefDescriptor invokedWith, string setRules)
+        ObjectRefDescriptor invokedWith, string setRules, int dialectLevel)
     {
         if (ActivationDescriptions.OfPlace(argument, classes) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
             return ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter");
+        // ⛔ COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no MATCH to ask: the typed lane's whole
+        // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
+        // (kb/Work PB5686; DialectBehavior.MethodResolutionBySignatureMatch).
+        if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, dialectLevel))
+            return formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
+                ? OoConformance.ActiveClassFormalMismatch(null, activeClass2002,
+                    argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true, setRules)
+                : WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(a, f);
         if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f) is { } noMatch) return noMatch;
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass)
             return OoConformance.ActiveClassFormalMismatch(null, activeClass,

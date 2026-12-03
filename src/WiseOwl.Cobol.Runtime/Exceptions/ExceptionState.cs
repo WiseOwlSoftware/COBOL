@@ -1397,6 +1397,21 @@ public sealed class ExceptionEngine
     public void ReportVaryingError(string detail)
         => FatalIfEnabled(ReportVaryingChecking, "EC-REPORT-VARYING", detail);
 
+    /// <summary>True while the currently-executing CANCEL statement has EC-REPORT-NOT-TERMINATED checking enabled (nonfatal; an
+    /// explicit CLOSE decides it at compile time, so this flag is the implicit CLOSE's, kb/Work PB5685).</summary>
+    public bool ReportNotTerminatedChecking
+    {
+        get => _checking.ReportNotTerminated;
+        set => _checking.ReportNotTerminated = value;
+    }
+
+    /// <summary>Raise EC-REPORT-NOT-TERMINATED (§2023:14.9.6.4 GR5 — "the CLOSE statement for that file is completed and the
+    /// EC-REPORT-NOT-TERMINATED exception condition is set to exist"; Table 13 NF) when checking is enabled, running the
+    /// qualifying declarative (§2023:14.6.13.1.4). Raised for the implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9), after the
+    /// CANCEL's own effects are complete (<c>ProgramTable.Cancel</c>), so a RESUME leaves nothing half canceled.</summary>
+    public void ReportNotTerminatedError()
+        => NonfatalIfEnabled(ReportNotTerminatedChecking, "EC-REPORT-NOT-TERMINATED");
+
     /// <summary>True while the currently-executing statement has EC-REPORT-LINE-OVERLAP checking enabled
     /// (nonfatal).</summary>
     public bool ReportLineOverlapChecking
@@ -2281,6 +2296,16 @@ public static class ExceptionState
 
     /// <inheritdoc cref="ExceptionEngine.ReportVaryingError"/>
     public static void ReportVaryingError(string detail) => E.ReportVaryingError(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedChecking"/>
+    public static bool ReportNotTerminatedChecking
+    {
+        get => E.ReportNotTerminatedChecking;
+        set => E.ReportNotTerminatedChecking = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedError"/>
+    public static void ReportNotTerminatedError() => E.ReportNotTerminatedError();
 
     /// <inheritdoc cref="ExceptionEngine.ReportLineOverlapChecking"/>
     public static bool ReportLineOverlapChecking

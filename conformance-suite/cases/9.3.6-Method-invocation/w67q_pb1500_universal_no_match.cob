@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w67q_pb1500_universal_no_match
 *> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.1, GR-9.3.6-L3.3]
-*> accept: [2002]
+*> accept: [2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

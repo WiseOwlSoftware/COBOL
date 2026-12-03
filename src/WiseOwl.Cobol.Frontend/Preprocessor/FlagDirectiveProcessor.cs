@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <c>&gt;&gt;FLAG-nn { ALL | option… } { ON | OFF }</c> line of the FINAL preprocessed text into a
 /// <see cref="FlagEvent"/> (via the ONE <see cref="FlagDirectiveLine"/> parser), reports a malformed operand, and
 /// blanks the line — line-count preserving, so every later token line number is stable (the <c>&gt;&gt;TURN</c> H3
-/// discipline). The events build the compile-time <see cref="Binding.FlagState"/> that
+/// discipline). The events build the compile-time <see cref="FlagState"/> that
 /// <see cref="Validation.FlagConformancePass"/> folds per source line to decide whether a construct is flagged.
 /// Design SSOT: <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
 /// </summary>

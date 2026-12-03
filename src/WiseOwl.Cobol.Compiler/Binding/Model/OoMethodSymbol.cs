@@ -81,6 +81,12 @@ public sealed record OoMethodSymbol
     /// <see cref="OoClassSymbol.FactoryClrName"/>.</summary>
     public bool IsFactory { get; init; }
 
+    /// <summary>The emitted C# type that DECLARES this method's formals' profile statics: the FACTORY class of
+    /// <see cref="Owner"/> for a factory method, its instance class otherwise; null for a method with no owner class (an
+    /// interface prototype). THE one place that choice is made (kb/Work PB5610): an INVOKE of a factory method from a factory
+    /// method (<c>SELF</c>, <c>SUPER</c>) qualifies the profile by the type that declares it, whatever the call form.</summary>
+    public string? ProfileOwnerClrName => Owner is null ? null : IsFactory ? Owner.FactoryClrName : Owner.ClrName;
+
     /// <summary>METHOD-ID … OVERRIDE (§2023:11.7.3 SR3/SR4a — the OVERRIDE/FINAL wave, DEVLOG 605): an explicit
     /// override declaration. Redefinition WITHOUT it is the SR4a 0837 (error strict; warning + the pre-wave
     /// name-match inference under <c>--permissive</c> — the documented migration leniency).</summary>

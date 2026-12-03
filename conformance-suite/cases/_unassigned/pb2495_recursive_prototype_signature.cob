@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2495_recursive_prototype_signature
       *> rules: []
-      *> accept: [2002]
+      *> accept: [2014, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
