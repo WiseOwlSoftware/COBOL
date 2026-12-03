@@ -36,6 +36,6 @@ finisher the four steps, and `worktree-wf_05bb8d55-c0a-5` still carries the work
 **Not done:** PB5580 (CLASS-ID multiple inheritance). Its own design addendum sizes it as several mechanisms, each needing a full gate,
 so it is left open for its own campaign starting at slice (a). It is not held on this branch.
 
-Targeted verdicts at the committed head: Unit `Passed! - Failed: 0, Passed: 44096`; RepoDrift `Passed! - Failed: 0` after the
-re-site; Conformance, filtered to the group's goldens, the re-filed OO goldens and the Report Writer, SET, CANCEL and FLAG clauses:
-`Passed! - Failed: 0, Passed: 1658`.
+Targeted verdicts after the revert: Unit `Passed! - Failed: 0, Passed: 44092`; RepoDrift `Passed! - Failed: 0, Passed: 273`;
+Conformance, filtered to the group's goldens, the re-filed OO goldens and the Report Writer, SET, CANCEL, EXIT, GOBACK and FLAG
+clauses: `Passed! - Failed: 0, Passed: 2129`.
