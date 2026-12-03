@@ -65,5 +65,12 @@
   "evidence": "Probe refute-1985-238/rdelz.cob (runs/rdelz-001) at --std 85: after FN (no clause) wrote the binary-framed medium, FL (RECORD DELIMITER IS LINE-SEQUENTIAL, same ASSIGN) OPEN EXTEND 00 and WRITE 00 appended 'XYZ' CR LF (od of RDELZ.DAT): at the successful OPEN the delimiter in force is FL's own entry's, not the medium's. The reader's rdel2 shows the other direction refused at OPEN (39), which VII.4.3.4 GR8 leaves to the implementor; GR5 binds only a successful OPEN. Mixed media from EXTEND are a consequence of the program, not a GR5 breach. cite.py: OK  §1985:VII.2.8.4 GR5 the text is in GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#RecordDelimitersAgree",
+   "to": "src/WiseOwl.Cobol.Runtime/Control/ExternalDescriptor.cs#RecordDelimitersAgree",
+   "digest": "01a05e45e1f3433ef658e13c3499bc0daac3c3d85061c8bc80adf36062753c49"
+  }
+ ]
 }
