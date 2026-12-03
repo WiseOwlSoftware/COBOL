@@ -70,7 +70,7 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
         var measured = Measure();
         if (Environment.GetEnvironmentVariable(RecordVariable) is { Length: > 0 } target)
         {
-            File.WriteAllText(target, JsonSerializer.Serialize(measured, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+            File.WriteAllText(target, JsonSerializer.Serialize(measured, new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings("\n") + "\n");
             return;
         }
         var recorded = JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(RatchetFile))!;
@@ -88,11 +88,11 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
 
     [Theory]
     [InlineData("throw new X(\"a (ISO §2023:14.9.4.4 GR3b)\");", true)]
-    [InlineData("var s = $\"a {x} (ISO §2023:8.4 SR1)\";", true)]
+    [InlineData("var s = $\"a {x} (ISO §2023:14.9.4.4 GR3b)\";", true)]
     [InlineData("throw new X(\"a (§1985:X.5.2.4 GR3)\");", false)]
     [InlineData("    // §2023:14.9.4.4 GR3b in a comment", false)]
-    [InlineData("var s = \"a\"; // §2023:8.4 in a trailing comment", false)]
-    [InlineData("var s = \"http://x §2023:8.4\";", true)]
+    [InlineData("var s = \"a\"; // §2023:14.9.4.4 GR3b in a trailing comment", false)]
+    [InlineData("var s = \"http://x §2023:14.9.4.4 GR3b\";", true)]
     public void TheCount_ReadsALiteralAndNeverAComment(string line, bool counted) =>
         Assert.Equal(counted ? 1 : 0, Count2023Literals([line]));
 }
