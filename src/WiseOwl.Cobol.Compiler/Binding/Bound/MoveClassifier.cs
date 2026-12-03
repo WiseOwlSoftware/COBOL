@@ -323,7 +323,7 @@ public static class MoveClassifier
         if (IsGroupPlace(target)) return MoveKind.Group;
         if (IsGroupSender(source)) return MoveKind.GroupToElementary;
         // A slice is never numeric (§2023:8.4.3.3.4 GR6 c), so only a whole receiver can be sent a number by a fill.
-        if (target is not RefModPlace && target.Item.OperandPic is { } pic && SendsNumber(source, pic)) return MoveKind.FillNumber;
+        if (target is not RefModPlace && SendsNumber(source, target.Item)) return MoveKind.FillNumber;
         if (ReceivingCategory(target) is PicCategory.Numeric
             && source is BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } or BoundAllLiteral { IsDigitOnly: false })
             return MoveKind.FigurativeToNumericImage;
@@ -332,15 +332,27 @@ public static class MoveClassifier
 
     /// <summary>⛔ THE ONE "A FILL SENDS A NUMBER" PREDICATE (kb/Work PB6322): a digit-only <c>ALL "literal"</c> into a numeric
     /// or numeric-edited receiver at every edition, and a figurative constant whose character is a digit
-    /// (<see cref="BoundFigurative.AlphanumericDigit"/>, kb/Work PB5677) into one that is not floating-point. Asked by
-    /// <see cref="Kind"/> (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the
-    /// bound tree and the generated code cannot disagree about which store converts.</summary>
-    public static bool SendsNumber(BoundOperand source, PicInfo receiver) =>
-        receiver.Category is PicCategory.Numeric or PicCategory.NumericEdited && source switch
+    /// (<see cref="FillDigit"/>, kb/Work PB5677) into one that is not floating-point. Asked by <see cref="Kind"/>
+    /// (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the bound tree and the
+    /// generated code cannot disagree about which store converts.</summary>
+    public static bool SendsNumber(BoundOperand source, DataItem receiver) =>
+        receiver.OperandPic is { Category: PicCategory.Numeric or PicCategory.NumericEdited } pic && source switch
         {
             BoundAllLiteral { IsDigitOnly: true } => true,
-            BoundFigurative { AlphanumericDigit: not null } => !receiver.IsFloat && !receiver.IsFloatEdited,
+            BoundFigurative f => FillDigit(f, receiver) is not null && !pic.IsFloat && !pic.IsFloatEdited,
             _ => false,
+        };
+
+    /// <summary>The digit the figurative <paramref name="f"/> fills <paramref name="receiver"/> with, or null when its character
+    /// there is no digit: the figurative's character is read from the sequence of the receiver's CLASS (§2023:14.9.25.4 GR7
+    /// Table 17 over §2023:8.5.2.1 Table 2, kb/Work PB442), so a USAGE NATIONAL numeric-edited receiver takes the national
+    /// sequence's digit and every other numeric receiver the alphanumeric one (kb/Work PB5677).</summary>
+    public static char? FillDigit(BoundFigurative f, DataItem receiver) =>
+        IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)) switch
+        {
+            PicCategory.National => f.NationalDigit,
+            PicCategory.Alphanumeric => f.AlphanumericDigit,
+            _ => null,
         };
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a

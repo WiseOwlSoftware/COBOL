@@ -408,26 +408,33 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
             return BoundOperandError.Refused(ctx.Edition, $"ALL {symWord.GetText()}");
         }
-        var collating = ctx.Data.State.Configuration.Collating;
-        if (fig.zeroWord() is not null) return FigurativeOperand('Z', collating);
-        if (fig.spaceWord() is not null) return FigurativeOperand('S', collating);
-        if (fig.highValueWord() is not null) return FigurativeOperand('H', collating);
-        if (fig.lowValueWord() is not null) return FigurativeOperand('L', collating);
-        if (fig.quoteWord() is not null) return FigurativeOperand('Q', collating);
+        var configuration = ctx.Data.State.Configuration;
+        if (fig.zeroWord() is not null) return FigurativeOperand('Z', configuration);
+        if (fig.spaceWord() is not null) return FigurativeOperand('S', configuration);
+        if (fig.highValueWord() is not null) return FigurativeOperand('H', configuration);
+        if (fig.lowValueWord() is not null) return FigurativeOperand('L', configuration);
+        if (fig.quoteWord() is not null) return FigurativeOperand('Q', configuration);
         return BoundOperandError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
     }
 
     /// <summary>⛔ THE ONE PRODUCER OF A WRITTEN FIGURATIVE CONSTANT (kb/Work PB6322): the operand of <paramref name="kind"/>, with
-    /// the digit its character is in the program's alphanumeric collating sequence <paramref name="collating"/> when it is one
-    /// (§2023:8.3.3.6.4 GR2 repeats that character; kb/Work PB5677) — the bind-time fact <see cref="MoveClassifier.SendsNumber"/>
-    /// reads, so no later phase re-derives the fill character to decide what kind of store it is.</summary>
-    internal static BoundFigurative FigurativeOperand(char kind, AlphabetDef? collating) =>
+    /// the digit its character is in the program's alphanumeric and national collating sequences when it is one (§2023:8.3.3.6.4
+    /// GR2 repeats that character, GR6/GR7 read it from the receiver's class's sequence; kb/Work PB5677) — the bind-time facts
+    /// <see cref="MoveClassifier.SendsNumber"/> reads, so no later phase re-derives the fill character to decide what kind of
+    /// store it is.</summary>
+    internal static BoundFigurative FigurativeOperand(char kind, ConfigurationSlice configuration) =>
         new(kind)
         {
-            AlphanumericDigit = kind is 'H' or 'L' or 'Q'
-                && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(kind, collating) is var c and >= '0' and <= '9'
-                    ? c : null,
+            AlphanumericDigit = FillDigit(kind, configuration, PicCategory.Alphanumeric),
+            NationalDigit = FillDigit(kind, configuration, PicCategory.National),
         };
+
+    /// <summary>The figurative's fill character in the <paramref name="context"/> sequence when it is a digit, else null.</summary>
+    private static char? FillDigit(char kind, ConfigurationSlice configuration, PicCategory context) =>
+        kind is 'H' or 'L' or 'Q'
+        && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(kind, configuration.Collating, context,
+            configuration.NationalCollating) is var c and >= '0' and <= '9'
+            ? c : null;
 
     /// <summary>⛔ THE ONE §2023:8.3.3.6.3 SR1a test: "If the literal is restricted to a numeric literal, the only
     /// figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase." The grammar has a distinct

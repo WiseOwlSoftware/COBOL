@@ -140,6 +140,11 @@
       "changedIn": 2002
     },
     {
+      "id": "fill-number-spans-receiver-digits",
+      "vcrRow": "7.138",
+      "changedIn": 2002
+    },
+    {
       "id": "float-edited-picture-wide-bounds",
       "vcrRow": "7.119",
       "changedIn": 2014
@@ -378,11 +383,6 @@
       "id": "set-index-outside-table-stored",
       "vcrRow": "7.136",
       "changedIn": 2014
-    },
-    {
-      "id": "fill-number-spans-receiver-digits",
-      "vcrRow": "7.138",
-      "changedIn": 2002
     },
     {
       "id": "sort-merge-disposes-its-fatal-conditions",
