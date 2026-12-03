@@ -136,5 +136,12 @@
   "evidence": "Read SortMergePhraseBinder.cs#SortAddFileKeys, SortKeyAdmission.cs#Violation, FileModel.cs#RecordSizeRange (at 85 a Format 3 clause sizes each record at its maximum, x = the smallest record). Probes at --std 85: mg-occsub (key S-E subordinate to an OCCURS group, written without a subscript) refused COBOL1757 'subordinate to S-TAB ... (§1985:XI.4.1.3 SR4 e))'; mg-f3-bad (RECORD CONTAINS 12 TO 20, key at 15..20) refused COBOL0874 minimum size 12 (f); mg-f2-from (RECORD IS VARYING FROM 5 TO 20, key at 5..8) refused COBOL0874 minimum size 5, so integer-2 is x (§1985:VII.3.8.4 GR4); mg-fileq (KEY S-Q OF SRT, key in the second 01 qualified by the SD file-name) compiles. Reading noted: under Format 3 with integer-4 below the smallest record (so-f3-low twin) the compiler takes x from the record descriptions, which is what §1985:VII.3.8.4 GR14 says ('the size of each data record is completely defined in the record description entry'). cite.py: OK §1985:XI.4.1.3 SR4; OK §1985:VII.3.8.4 GR4; OK §1985:VII.3.8.4 GR14; OK §1985:II.2.1.4.3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+   "digest": "b477ee5e5786465cc9a2df7012649608bcbc5eaae6aecc0ad22e7a2665f1a86c"
+  }
+ ]
 }

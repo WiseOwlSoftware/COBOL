@@ -116,5 +116,12 @@
   "evidence": "Read FileControlKeyRules.cs (row SR-12.4.5.13.3-3, predicate RecordLayout.IsInRecordOfFile; Of1985(ClauseOperandRules1985.RelativeKeyNotInRecord) restating it at 85). Probes at --std 85: rk-fileq (RELATIVE KEY IS RL-NUM OF RLF, file-name qualified item in the file's own record) refused COBOL0863 citing §1985:VIII.2.4.3 SR3; rk-sra (relative key in the record of a sequential file sharing SAME RECORD AREA with the relative file: described in a record entry associated with the OTHER file-name) compiles; rk-sd (key in an SD's record) and rk-sdq (SR-NUM IN SR-REC IN SRT) compile, as the rule bars only the record descriptions associated with that file-name. cite.py: OK §1985:VIII.2.4.3 SR3 (the text is in SR3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsInRecordOfFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
+   "digest": "dba66619643dc31e5f141176b23493ba8cc88c3ef6b8955a57ee4b5225c04f6b"
+  }
+ ]
 }

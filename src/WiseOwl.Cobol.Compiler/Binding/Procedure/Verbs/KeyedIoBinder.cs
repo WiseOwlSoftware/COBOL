@@ -117,7 +117,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             // POSITION (§2023:12.4.5.12.4 GR4: the key's identical BYTE POSITIONS are implicitly keys in EVERY record
             // description of the file; covers REDEFINES and duplicate names). ⛔ SR11 has NO generic-key arm —
             // "Data-name-1 or record-key-name-1 shall be specified in the RECORD KEY clause or an ALTERNATE
-            // RECORD KEY clause associated with file-name-1" — so it asks `RecordLayout.KeyIndexOfKeyItem`, the
+            // RECORD KEY clause associated with file-name-1" — so it asks `FileKeyMatching.KeyIndexOfKeyItem`, the
             // IDENTITY answer, never START's SR6 b) generic screen (kb/Work PB354).
             if (ctx.Validation.CheckReadKeyOrganization(file))
             {
@@ -153,7 +153,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                 // `READ IXF KEY IS IX-KEY(1:3)` compiled clean and read on the whole key.
                 else if (keyPlace.DenotedItem is not { } keyItem
                     || keyPlace.ConstantOccurrence() is not { } keyOccurrence
-                    || Model.RecordLayout.KeyIndexOfKeyItem(file, keyItem, keyOccurrence) is not { } ki)
+                    || Model.FileKeyMatching.KeyIndexOfKeyItem(file, keyItem, keyOccurrence) is not { } ki)
                 {
                     // A key clause of the file was refused where it is written, so the set SR11 names is not the program's: an
                     // operand that could be the very key refused is not asked SR11 (kb/Work PB6041), and one that cannot (outside
@@ -498,8 +498,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             // base item's answer and `START IXF KEY IS = K(1:2)` compiled clean.
             if (operand.DenotedItem is not { } keyItem
                 || operand.ConstantOccurrence() is not { } keyOccurrence
-                || (Model.RecordLayout.KeyIndexOfKeyItem(file, keyItem, keyOccurrence)
-                    ?? Model.RecordLayout.GenericKeyIndex(file, keyItem, keyOccurrence)) is not { } ki)
+                || (Model.FileKeyMatching.KeyIndexOfKeyItem(file, keyItem, keyOccurrence)
+                    ?? Model.FileKeyMatching.GenericKeyIndex(file, keyItem, keyOccurrence)) is not { } ki)
             {
                 // The file's keys are not the program's when one of its key clauses was refused (kb/Work PB6041): an operand that
                 // could be the refused key (or a generic key of it) is not asked SR6; one outside the file's records cannot, and is

@@ -75,5 +75,17 @@
   "evidence": "g4bin-001 at --std 85: prime key PK described in RA, record written through RB whose PB PIC 9(4) COMP and FILLER occupy PK's positions; READ with PK = the saved image finds it (R2 00 B1) and START KEY = PK after MOVE 258 TO PB through RB positions on it (S1 00 B1). g4odo-001: records written through the ODO description RA are keyed by RB's KB positions 1-4 (R2 00 READ by KA). cite.py: 'OK  §1985:IX.2.7.4 GR3  (2.7.4 General Rules)  the text is in GR3'. The f3odp-001 key past the shortest record (a 6-character record keyed as spaces) is a source §1985:IX.2.7.3 SR4 refuses; it is that rule's failure (PB6682), not GR3's.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem",
+   "digest": "f56e5b842296a265b679d8ab00125a7b6417f003f4c8ef0d131145d3182e2e37"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+   "digest": "b477ee5e5786465cc9a2df7012649608bcbc5eaae6aecc0ad22e7a2665f1a86c"
+  }
+ ]
 }

@@ -162,13 +162,13 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// <summary>A record key's registration window (§2023:12.4.5.12 / §2023:12.4.5.6): its byte offset and, when a
     /// variable-length member of its record precedes it, the record type's layout expression — the offset is then
     /// the key's FIXED-run offset and the connector locates the key per record (kb/Work PB1025; docs/CONFORMANCE.md
-    /// §3 D-KWV). ONE reader, <see cref="Binding.Model.RecordLayout.KeyWindowOf"/>, the same one the SORT/MERGE
+    /// §3 D-KWV). ONE reader, <see cref="Binding.Model.FileKeyMatching.KeyWindowOf"/>, the same one the SORT/MERGE
     /// key and the §2023:12.4.5.12.3 SR4 / §2023:12.4.5.6.3 SR5 screens read. Null when the key has no locatable window.</summary>
     private (int Offset, string Layout)? KeyWindow(Binding.Model.DataItem key, IReadOnlyList<int> occurrence, bool fixedForm)
     {
         var root = key;
         while (root.Parent is { } p) root = p;
-        if (Binding.Model.RecordLayout.KeyWindowOf(root, key, key.ByteWidth, occurrence) is { FollowsVariable: true } win
+        if (Binding.Model.FileKeyMatching.KeyWindowOf(root, key, key.ByteWidth, occurrence) is { FollowsVariable: true } win
             && places.Of(root) is { } place)
             // ⛔ In a file of FIXED-length records (D-FRA (vi)) every record has the one fixed form, so the key sits at
             // ONE position — the fixed-run offset plus the MAXIMUM extent of every member that precedes it

@@ -136,5 +136,12 @@
   "evidence": "Same members as MERGE (SortAddFileKeys, SortKeyAdmission, FileModel.RecordSizeRange). Probes at --std 85: so-occsub (unsubscripted key under an OCCURS group) refused COBOL1757 citing §1985:XI.4.4.3 SR4 e); so-f3-bad (Format 3 12 TO 20, key at 15..20) refused COBOL0874 min 12; so-f3-ok (key at 5..8) compiles; so-f2-from (VARYING FROM 5, key at 5..8) refused min 5; so-f2-noint (VARYING without integers, key at 15..20, records 20 and 12) refused min 12 (§1985:VII.3.8.4 GR6); so-norec (no RECORD clause, records 20 and 12, key at 15..20) compiles: the implementor's choice of fixed records under §1985:II.2.1.4.3 is recorded (docs/conformance/7/DOC-A.1-147.md), so f) does not apply; so-fileq (S-K1 OF SRT, S-Q IN S-REC2 IN SRT) compiles; so-table (a 2002 Format 2 table SORT) refused at 85 COBOL0900. Format 3 with integer-4 below the smallest record (so-f3-low) takes x from the records, per §1985:VII.3.8.4 GR14. cite.py: OK §1985:XI.4.4.3 SR4; OK §1985:VII.3.8.4 GR6; OK §1985:VII.3.8.4 GR14; OK §1985:II.2.1.4.3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+   "digest": "b477ee5e5786465cc9a2df7012649608bcbc5eaae6aecc0ad22e7a2665f1a86c"
+  }
+ ]
 }
