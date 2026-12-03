@@ -64,6 +64,29 @@ public sealed class ReceivingOperandFormDriftTests
         }
     }
 
+    /// <summary>Every row's message closes each parenthesis it opens, at every edition (kb/Work PB6678): the LINAGE-COUNTER row
+    /// carried its closing parenthesis inside the 1985 arm of a two-arm citation, so at 2023 the message ended "(ISO
+    /// §2023:13.18.34.4 GR7b", unclosed; at 85 it balanced only because the 1985 arm's own text held the parenthesis.</summary>
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void EveryNonReceivableFormMessage_BalancesItsParentheses(int edition)
+    {
+        foreach (var (form, rule) in ReceivingOperandForms.Rules)
+        {
+            string message = rule.Message("X", EditionInfo.Of(edition));
+            int depth = 0;
+            foreach (char c in message)
+            {
+                depth += c switch { '(' => 1, ')' => -1, _ => 0 };
+                Assert.True(depth >= 0, $"NonReceivableForm.{form} at {edition} closes a parenthesis it never opened: {message}");
+            }
+            Assert.True(depth == 0, $"NonReceivableForm.{form} at {edition} leaves {depth} parenthesis open: {message}");
+        }
+    }
+
     /// <summary>The grammar's superset rule spells exactly the alternatives <see cref="ReceivingOperandForms.FormOf"/>
     /// reads — an alternative added to the rule without a form would reach FormOf's last arm and be refused under the
     /// wrong rule.</summary>
