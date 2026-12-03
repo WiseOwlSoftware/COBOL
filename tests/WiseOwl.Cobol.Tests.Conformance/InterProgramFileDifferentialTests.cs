@@ -312,8 +312,10 @@ public sealed class InterProgramFileDifferentialTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>Without the sibling module the CALL still raises the EC-PROGRAM-NOT-FOUND surface (§2023:14.9.4.4
-    /// GR3b) — the probe is a quiet miss, never a behavior change for genuinely absent programs.</summary>
+    /// <summary>Without the sibling module the CALL still fails as a program that cannot be made available — the probe is a
+    /// quiet miss, never a behavior change for genuinely absent programs. The caller is compiled at COBOL-85, so the message
+    /// cites the 1985 rule, §1985:X.5.2.4 GR3 (COBOL-85 names no exception condition; kb/Work PB6712, PB4950), where
+    /// COBOL-2023's is EC-PROGRAM-NOT-FOUND (§2023:14.9.4.4 GR3b).</summary>
     [Fact]
     public void Call_AbsentSiblingModule_StillNotFound()
     {
@@ -323,7 +325,7 @@ public sealed class InterProgramFileDifferentialTests
             CompileTo(XasmCaller, dir, "XASMC1");
             var (ok, _, detail) = CutRunner.Run(Path.Combine(dir, "XASMC1.dll"), dir);
             Assert.False(ok, "a CALL to an absent program must terminate the run unit loudly (no exception phrase)");
-            Assert.Contains("EC-PROGRAM-NOT-FOUND", detail);
+            Assert.Contains("program not found in the run unit (§1985:X.5.2.4 GR3)", detail);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

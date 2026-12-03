@@ -17,9 +17,9 @@ site's `EditionInfo.CiteRule` to `ProgramTable.CallProgram` as `notFoundRule` (ย
 rule stands, so emitted code at 2002 and later is unchanged).
 
 The run-time half of the net: `RuntimeMessageEditionRatchetDriftTests` counts the runtime source lines whose string literal names a ยง2023
-clause, per file (303 lines in 67 files), as a ratchet that only shrinks. Goldens: refusals `pb6712-switch-mnemonic-as-condition` (all editions,
+clause, per file (297 lines in 66 files, re-measured after main's PB6606 split of ActivationRelations), as a ratchet that only shrinks. Goldens: refusals `pb6712-switch-mnemonic-as-condition` (all editions,
 COBOL2318) and `pb6712-address-unreserved-receiver` (85, COBOL1639); `RunTimeMessageEditionCitationTests` runs the CALL at 85 and 2023.
-`pb1673-null-undeclared-at-85` follows the new words. PB6712 stays `half`: the 303 lines are the remaining sweep.
+`pb1673-null-undeclared-at-85` follows the new words. PB6712 stays `half`: the 297 lines are the remaining sweep.
 
 Targeted tests: Conformance `WiseOwlRefusal*`, `EditionCitationNet*`, `RunTimeMessageEditionCitation*`, `RunTimeLocateFault*` Passed 12759 of 12759;
 RepoDrift `RuntimeMessageEditionRatchet*` Passed 7 of 7.
