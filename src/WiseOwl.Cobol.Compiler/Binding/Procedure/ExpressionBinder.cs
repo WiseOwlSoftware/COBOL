@@ -423,20 +423,17 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// store it is.</summary>
     internal BoundFigurative FigurativeOperand(char kind)
     {
-        var configuration = ctx.Data.State.Configuration;
+        var literals = ctx.Data.LiteralEnv;
         return new(kind)
         {
-            AlphanumericDigit = FillDigit(kind, configuration, PicCategory.Alphanumeric),
-            NationalDigit = FillDigit(kind, configuration, PicCategory.National),
+            AlphanumericDigit = FillDigit(kind, literals, PicCategory.Alphanumeric),
+            NationalDigit = FillDigit(kind, literals, PicCategory.National),
         };
     }
 
     /// <summary>The figurative's fill character in the <paramref name="context"/> sequence when it is a digit, else null.</summary>
-    private static char? FillDigit(char kind, ConfigurationSlice configuration, PicCategory context) =>
-        kind is 'H' or 'L' or 'Q'
-        && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(kind, configuration.Collating, context,
-            configuration.NationalCollating) is var c and >= '0' and <= '9'
-            ? c : null;
+    private static char? FillDigit(char kind, LiteralEnvironment literals, PicCategory context) =>
+        kind is 'H' or 'L' or 'Q' && literals.FigurativeCharacter(kind, context) is var c and >= '0' and <= '9' ? c : null;
 
     /// <summary>⛔ THE ONE §2023:8.3.3.6.3 SR1a test: "If the literal is restricted to a numeric literal, the only
     /// figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase." The grammar has a distinct

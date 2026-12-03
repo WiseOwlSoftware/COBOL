@@ -2948,7 +2948,7 @@ internal static class RuntimeApi
 
     /// <summary>The registered RECORD BUILDER of a non-numeric elementary formal (<see cref="WiseOwl.Cobol.Runtime.MoveLanding"/>;
     /// kb/Work PB2587): a static lambda over the sending operand <paramref name="parameter"/> whose body
-    /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MoveEmitter.MovedRecord</c>).</summary>
+    /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MovedRecordBuilder.MovedRecord</c>).</summary>
     public static string MoveLandingNew(string parameter, string record) =>
         $"new {nameof(MoveLanding)}(static {parameter} => {record})";
 

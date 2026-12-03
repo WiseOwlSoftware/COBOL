@@ -1770,7 +1770,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // An ELEMENTARY non-numeric formal's record is the MOVE's (kb/Work PB2587's sweep), so an edited formal's
             // insertion positions keep their own characters (`SPACE` into PIC XX/XX is "  /  ", §2023:14.9.25.4 GR6).
             else if (a.ContentFill is { } fill)
-                Decl("string", CallEmitter.IsMovedFormal(a.Formal) ? U.Move.RecordValue(fill, a.Formal)
+                Decl("string", CallEmitter.IsMovedFormal(a.Formal) ? U.Records.RecordValue(fill, a.Formal)
                     : CallEmitter.FigurativeArgumentImage(fill, a.Formal, Ctx.Data));
             else if (OoVarGroupCarried(a.Formal))
             {
@@ -1860,11 +1860,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 // A GROUP argument BY CONTENT into an ELEMENTARY formal is §2023:14.2.3 GR9's MOVE into the formal's record,
                 // and a group sender makes it §2023:14.9.25.4 GR4's group move (kb/Work PB2587's sweep): the receiver's
                 // JUSTIFIED still applies and a national or bit formal decodes the group's bytes — the CALL lane's one
-                // record value (MoveEmitter.RecordValue), not a plain width fit. A literal into such a formal (a bit or
+                // record value (MovedRecordBuilder.RecordValue), not a plain width fit. A literal into such a formal (a bit or
                 // national group is "treated as an elementary item") is the elementary MOVE into its record.
                 Decl("string", a.ByContent && CallEmitter.IsMovedFormal(a.Formal)
                                && (a.Source is { } gms ? new BoundFieldOperand(gms) : literal) is { } moved
-                    ? U.Move.RecordValue(moved, a.Formal)
+                    ? U.Records.RecordValue(moved, a.Formal)
                     : RuntimeApi.StrStore(read, $"{fw}"));
             }
             else if (stringCarried)
@@ -1876,7 +1876,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                         // §2023:14.2.3 GR9's MOVE into a non-numeric formal's record (kb/Work PB2587's sweep): a JUSTIFIED formal
                         // right-justifies the literal and an edited one edits it (§2023:14.9.25.4 GR6), as the CALL lane does.
                         : CallEmitter.IsMovedFormal(a.Formal)
-                            ? U.Move.RecordValue(slit, a.Formal)
+                            ? U.Records.RecordValue(slit, a.Formal)
                             : RuntimeApi.StrStore(CsLiteral(slit.Value), $"{CallEmitter.ElementaryFormalWindow(a.Formal)}")
                     // A numeric literal into a formal of ANOTHER category (alphanumeric, numeric-edited, national):
                     // §2023:14.8.2.3.3 rule 2d's MOVE, stored by the receiving category's ONE MOVE store — the store the

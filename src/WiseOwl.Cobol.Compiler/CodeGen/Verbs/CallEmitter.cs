@@ -19,7 +19,7 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// the ONE CALL-boundary string-carrier trio (<see cref="CallPlaceIsString"/>/<see cref="CallStringRead"/>/
 /// <see cref="CallStringWrite"/>) Report Writer and the program-class emission reuse.</summary>
 internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, CallUnitState callState,
-    EcEmitter ec, MoveEmitter move, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
+    EcEmitter ec, MoveEmitter move, MovedRecordBuilder records, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
 {
     internal static string CallBool(bool b) => b ? "true" : "false";
 
@@ -238,16 +238,21 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>⛔ THE RULE THE RUN-TIME "PROGRAM NOT FOUND" MESSAGE CITES, AT THE EDITION THE CALL WAS COMPILED UNDER (kb/Work PB4950's
     /// decision, PB6712): the run time has no edition, so the call site hands it the citation its edition chooses, as
-    /// <c>EditionInfo.CiteRule</c> prints it, and nothing where that is the rule the run time already cites (§2023:14.9.4.4 GR3b,
-    /// EC-PROGRAM-NOT-FOUND). COBOL-85 has no exception condition by name: its rule is §1985:X.5.2.4 GR3, "the program specified by
-    /// the CALL statement cannot be made available for execution".</summary>
+    /// <c>EditionInfo.CiteRule</c> prints it, and nothing where that is the text the run time already writes (COBOL-2023's). COBOL-85
+    /// has no exception condition by name: its rule is §1985:X.5.2.4 GR3, "the program specified by the CALL statement cannot be made
+    /// available for execution". COBOL-2002 and COBOL-2014 state EC-PROGRAM-NOT-FOUND in the paragraph that closes their CALL GR3 b
+    /// (§2002:14.8.4.3 GR3, §2014:14.9.4.3 GR3: "If the program cannot be located ... the EC-PROGRAM-NOT-FOUND exception condition is
+    /// set to exist"), COBOL-2023 in GR3b itself (§2023:14.9.4.4 GR3b).</summary>
     private string NotFoundRuleText()
     {
-        var edition = Editions.EditionInfo.Of(ctx.Data.DialectLevel);
-        string rule = edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b");
-        return rule == Editions.EditionInfo.Of(2023).CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b")
-            ? "" : $", notFoundRule: {CsLiteral(rule)}";
+        string rule = NotFoundRule(Editions.EditionInfo.Of(ctx.Data.DialectLevel));
+        return rule == NotFoundRule(Editions.EditionInfo.Of(2023)) ? "" : $", notFoundRule: {CsLiteral(rule)}";
     }
+
+    /// <summary>The citation <see cref="NotFoundRuleText"/> passes, at <paramref name="edition"/>.</summary>
+    private static string NotFoundRule(Editions.EditionInfo edition) =>
+        edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND",
+            y2002: "§2002:14.8.4.3 GR3 — EC-PROGRAM-NOT-FOUND", y2014: "§2014:14.9.4.3 GR3 — EC-PROGRAM-NOT-FOUND");
 
     /// <summary>The current statement's enabled level-3 names that a <see cref="CobolCallException"/> can
     /// actually carry (empty when none / no wrapper). ONE filter, asked once and split two ways below: an
@@ -614,7 +619,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// the same profile and the same carrier type argument <see cref="LandedForFormal"/> lands with, from the one
     /// <see cref="NumericLandingPic"/>. A non-numeric ELEMENTARY formal (<see cref="IsMovedFormal"/>) states its RECORD
     /// BUILDER instead (<c>MoveLanding</c>; kb/Work PB2587) — GR9's "otherwise, a MOVE statement", the receiving half
-    /// rendered by the MOVE emitter (<c>MoveEmitter.MovedRecord</c>) over the sending half the activating element states.
+    /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states.
     /// Never null: an element that states nothing is the unstated <c>new BoundaryItem(null)</c>, so the array stays
     /// positional.</summary>
     internal string RegisteredFormal(Place p, bool describe, ActivationDescription? description) =>
@@ -629,7 +634,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     {
         const string sending = "__s";
         return NumericLandingPic(formal) is { } pic ? RuntimeApi.CarrierLanding(pic.ClrType)
-            : IsMovedFormal(formal) ? RuntimeApi.MoveLandingNew(sending, move.MovedRecord(formal, sending))
+            : IsMovedFormal(formal) ? RuntimeApi.MoveLandingNew(sending, records.MovedRecord(formal, sending))
             : null;
     }
 
@@ -938,7 +943,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // the MOVE — read through the same omitted-formal guard as the snapshot below, so a forwarded omitted formal
             // stays omitted and is never read (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12).
             if (MovedFormal(a) is { } record)
-                return MovedArgText(Forwarded(probe, $"ManagedPointer<string>.Cell({move.RecordValue(new BoundFieldOperand(p), record)})"));
+                return MovedArgText(Forwarded(probe, $"ManagedPointer<string>.Cell({records.RecordValue(new BoundFieldOperand(p), record)})"));
             // ⛔ …AND A KNOWN GROUP FORMAL's is GR4's non-elementary MOVE (kb/Work PB3562): "no conversion of data from one
             // form of internal representation to another", so a USAGE BIT or USAGE NATIONAL elementary argument crosses as
             // its STORAGE image (packed bits, UTF-16BE pairs), the one codec a MOVE to the group uses
@@ -979,7 +984,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // GR6), a literal into a JUSTIFIED formal is right-justified, and a figurative fills an edited formal's data
             // positions while its insertion positions keep their own characters.
             case { } sent when sent is not BoundPredefinedNull && MovedFormal(a) is { } record:
-                return MovedArgText($"ManagedPointer<string>.Cell({move.RecordValue(sent, record)})");
+                return MovedArgText($"ManagedPointer<string>.Cell({records.RecordValue(sent, record)})");
             // ⛔ A national literal (usage national, §2023:8.3.3.5.4 GR3a) into a KNOWN GROUP formal is GR4's unconverted move, so
             // it crosses as its storage image (kb/Work PB3562: OperandText.NonElementaryMoveSender, the one sending codec);
             // into any other formal it crosses as its characters.
@@ -1153,7 +1158,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// length of the corresponding argument", not the one symbol its PICTURE spells (measured: `01 AL PIC 1 ANY LENGTH`
     /// received B"1000" as B"1" while the category test came first). Otherwise §2023:14.8.2.3.3 rule 2d makes the crossing a MOVE
     /// with the argument as its sending operand, so the value is that MOVE's sender (<see cref="BoundBoolOperand"/>, at
-    /// §2023:8.8.2 GR10's width) and the record is the MOVE's own (<see cref="MoveEmitter.RecordValue"/>): the one receiving
+    /// §2023:8.8.2 GR10's width) and the record is the MOVE's own (<see cref="MovedRecordBuilder.RecordValue"/>): the one receiving
     /// store of every category — a BOOLEAN receiver pads and truncates in boolean ZEROS (§2023:14.6.8.6), an ALPHANUMERIC or
     /// NATIONAL one in spaces with the boolean characters moved as-is (§2023:14.9.25.4 GR6a — "If the sending item is of class
     /// boolean, its boolean value shall be moved"), an alphanumeric-edited or national-edited one EDITS them (GR6 —
@@ -1168,7 +1173,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         if (formal.IsPlainGroup)
             return RuntimeApi.StrStore(OperandText.AsString(sender, num), $"{BoundaryImageWidth(formal)}");
         return IsMovedFormal(formal)
-            ? move.RecordValue(sender, formal)
+            ? records.RecordValue(sender, formal)
             : throw new InvalidOperationException(
                 $"CallEmitter.BooleanArgumentRecord: a BY CONTENT boolean argument reached formal '{formal.CobolName}', which no MOVE fills (bind refuses it)");
     }
