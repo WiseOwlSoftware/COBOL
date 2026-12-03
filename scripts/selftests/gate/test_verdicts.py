@@ -124,6 +124,18 @@ def case_08_host_exhaustion_is_not_run_naming_the_resource(expect):
                == ["Conformance: N.Conf.A", "Conformance: N.Conf.B"], o.line)
 
 
+def case_08a_a_starved_non_observation_alone_is_not_run_naming_processor_time(expect):
+    """kb/Work PB6643: a gate whose only red is a harness non-observation on a saturated host measured nothing about the
+    change: NOT RUN [host-exhausted] naming processor time, so the train lane blames no member on it."""
+    root, sink, gate, said = fixtures.world()
+    o, _ = gate("x-starved", plant={"starved-alone"})
+    expect("a starved non-observation alone is NOT RUN [host-exhausted], exit 2, naming processor time and one unjudged "
+           "case, and says to wait for the processors, not the commit",
+           o.verdict == "NOT RUN [host-exhausted]" and o.exit_code == 2
+           and "HOST EXHAUSTED (processor time exhausted)" in o.line and "1 case(s) UNJUDGED" in o.line
+           and "RepoDrift RED" not in o.line and "free commit" not in o.line and "processors are free" in o.line, o.line)
+
+
 def case_09_secondary_symptoms_alone_stay_red(expect):
     root, sink, gate, said = fixtures.world()
     o, _ = gate("empty-only", plant={"empty-only"})

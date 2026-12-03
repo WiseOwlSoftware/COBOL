@@ -24,7 +24,7 @@ def case_00_each_row_has_its_observed_text_and_matches_only_it(expect):
 
 
 def case_01_each_primary_signature_exhausts_naming_its_resource(expect):
-    for tag in ("pagefile-quota", "commitment-limit", "out-of-memory"):
+    for tag in ("pagefile-quota", "commitment-limit", "out-of-memory"):   # starved-child: case_07 (no secondary rides it)
         j = judge([HostEvidence("Conformance", True, True, {"C.one": OBSERVED[tag], "C.two": OBSERVED["empty-output"]})])
         res = next(s.resource for s in hr.SIGNATURES if s.tag == tag)
         expect(f"a run whose one primary signature is {tag} is exhausted, names {res}, and holds no genuine red: the "
@@ -99,6 +99,30 @@ def case_06_the_real_reading(expect):
            "that is not running reads None",
            c is not None and c.limit > 0 and c.charge > 0 and (me[os.getpid()] or 0) > 0 and me[0x7FFFFFF0] is None,
            f"{c} {me}")
+
+
+def case_07_a_starved_non_observation_is_the_hosts_and_only_its(expect):
+    """kb/Work PB6643: a harness non-observation whose both attempts ran on a host at least 90 % busy is the host's
+    processor time, not a test red; on a host with processors to spare it stays a test red; and a CPU-starved run makes
+    no commit symptom the host's."""
+    starved = OBSERVED["starved-child"]
+    j = judge([HostEvidence("RepoDrift", True, True, {"R.build": starved})])
+    expect("a non-observation on a 100 %-busy host exhausts processor time, unjudged, and the whole red is the host's",
+           j.exhausted and j.resources == ("cpu",) and j.unjudged == {"RepoDrift": ("R.build",)} and not j.genuine
+           and j.host_is_the_hosts("RepoDrift") and j.named() == "processor time exhausted", str(j))
+    idle = starved.replace("100 % busy across the attempt", "41 % busy across the attempt", 1)
+    expect("a non-observation whose first attempt ran on a host 41 % busy is no row's: a test red",
+           not hr.primaries(idle) and not judge([HostEvidence("RepoDrift", True, True, {"R.build": idle})]).exhausted)
+    expect("an assertion that names a host load is no row's either (no non-observation)",
+           not hr.primaries("Expected: TimedOut\nActual:   SurvivedKill\n  attempt1: x; host: 32 logical processor(s), "
+                            "100 % busy across the attempt\n  attempt2: y; host: 32 logical processor(s), 100 % busy "
+                            "across the attempt"))
+    j = judge([HostEvidence("RepoDrift", True, True, {"R.build": starved}),
+               HostEvidence("Conformance", True, True, {"C.e": OBSERVED["empty-output"]})])
+    expect("a CPU-starved run makes no commit symptom the host's: the empty output stays a genuine red",
+           j.exhausted and j.unjudged == {"RepoDrift": ("R.build",)} and j.genuine == {"Conformance": ("C.e",)}, str(j))
+    expect("every resource has its verdict spelling and its kind",
+           sorted(hr.RESOURCES) == sorted(hr.RESOURCE_WORDS) == sorted(hr.RESOURCE_KIND))
 
 
 if __name__ == "__main__":
