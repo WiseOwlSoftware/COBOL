@@ -548,7 +548,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         && a.Mode is CobolPassMode.Content or CobolPassMode.Value
         && a.Formal is { } f
         && NumericLandingPic(f) is { } fp
-            ? RuntimeApi.ArgLandForFormal(built, fp.ProfileInitializer(ctx.SignEncoding), $"{fp.Scale}",
+            ? RuntimeApi.ArgLandForFormal(built, RuntimeApi.NumProfileOf(fp, ctx.SignEncoding), $"{fp.Scale}",
                                           fp.ClrType, ecState.SizeTruncationChecking)
             : built;
 
@@ -577,7 +577,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// §2023:4.3).</summary>
     internal static string? BoundaryProfile(DataItem? item, SignEncoding signEncoding) =>
         item is { Pic: { Category: PicCategory.Numeric } pp } && pp.Usage is not Usage.Index
-            ? pp.ProfileInitializer(signEncoding)
+            ? RuntimeApi.NumProfileOf(pp, signEncoding)
             : null;
 
     /// <summary>⛔ THE REGISTERED DESCRIPTION of a unit's RETURNING item (<c>BoundaryItem</c>, kb/Work PB1040): the same

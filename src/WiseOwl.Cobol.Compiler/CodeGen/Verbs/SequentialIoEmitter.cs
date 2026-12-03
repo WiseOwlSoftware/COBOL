@@ -600,7 +600,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private string RenderStep(PlanStep step)
     {
         string profile = step.Pic is { } pic && step.Kind is RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric or RecordStepKind.Float
-            ? $", {step.Pic!.ProfileInitializer(ctx.SignEncoding)}" : "";
+            ? $", {RuntimeApi.NumProfileOf(step.Pic!, ctx.SignEncoding)}" : "";
         string bits = step.Bits is { } b ? $"{(profile.Length == 0 ? ", default" : "")}, Bits: new int[] {{ {string.Join(", ", b)} }}" : "";
         return $"new {nameof(RecordStep)}({nameof(RecordStepKind)}.{step.Kind}, {step.Offset}, {step.Length}{profile}{bits})";
     }

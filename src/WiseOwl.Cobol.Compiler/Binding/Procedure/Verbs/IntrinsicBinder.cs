@@ -3120,7 +3120,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity — screened above, belt and braces
         // A BINARY float usage's extreme is a carrier value the text only images (BoundNumLiteral.Carrier —
         // kb/Work PB1196): §2023:15.43.4 RV2's "represented in argument-1" is that exact binary32/binary64 value.
-        BinaryFloatCarrier? carrier = pic.IsFloat && pic.ClrType is "float" or "double"
+        BinaryFloatCarrier? carrier = pic.IsBinaryFloat
             ? (pic.IsSingle ? BinaryFloatCarrier.Binary32 : BinaryFloatCarrier.Binary64)
             : null;
         switch (sig.Name)

@@ -312,7 +312,8 @@ public static class StrongTypeModel
         IsCharacterEdited, IsAlphabetic, IsWide, IsIntegerDescription, IsUnscaledInteger, TrailingPScaling, LeadingPScaling,
         HasPScaling, IsClassNumericFixedPoint, IsClassNumeric, IsUnsignedWideBinary, IsUnsignedLongBinary, UnscaledDigitBound,
         DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, IsStringCarrier, ClrType, IsFloat, IsSingle, DefaultInitializer, ByteForm,
-        HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth,
+        HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth, HasSeparateSign, ZonedWidth,
+        IsBinaryFloat,
     }
 
     /// <summary>Every <see cref="ProfileMember"/>, in key-slot order.</summary>
@@ -384,6 +385,11 @@ public static class StrongTypeModel
         ProfileMember.Truncation => (ProfileCompare.Not, ProfileKeySlot.Value, p.Truncation),
         ProfileMember.BytesPerPosition => (ProfileCompare.Not, ProfileKeySlot.Value, p.BytesPerPosition),
         ProfileMember.StorageWidth => (ProfileCompare.Not, ProfileKeySlot.Value, p.StorageWidth),
+        // functions of SignKind, Signed, Digits and Usage, listed after the key text was fixed (kb/Work PB3252): neither compared
+        // nor keyed, so no emitted type-identity key changes
+        ProfileMember.HasSeparateSign => (ProfileCompare.Not, ProfileKeySlot.None, p.HasSeparateSign),
+        ProfileMember.ZonedWidth => (ProfileCompare.Not, ProfileKeySlot.None, p.ZonedWidth),
+        ProfileMember.IsBinaryFloat => (ProfileCompare.Not, ProfileKeySlot.None, p.IsBinaryFloat),
         _ => throw new ArgumentOutOfRangeException(nameof(m), m, "a profile member with no compare, key slot or value"),
     };
 

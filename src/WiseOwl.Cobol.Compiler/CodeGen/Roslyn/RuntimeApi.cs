@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
@@ -332,6 +333,30 @@ internal static class RuntimeApi
     /// <c>CobolValueClass.IsInArithmeticRange</c> against the mode's intermediate extremes.</summary>
     public static string ValueClassIsInArithmeticRange(string dec, string farthest, string nearest) =>
         $"{nameof(CobolValueClass)}.{nameof(CobolValueClass.IsInArithmeticRange)}({dec}, {farthest}, {nearest})";
+
+    /// <summary>
+    /// The C# initializer of the runtime <see cref="NumProfile"/> of a numeric item described by <paramref name="pic"/>
+    /// (threaded into every numeric store so arithmetic obeys the receiver's PICTURE+USAGE). Emitted once per numeric
+    /// item as a static readonly field. The backend spells it from the model's typed facts; the model carries no C#
+    /// (kb/Work PB3252, DESIGN-backend-abstraction §1.2).
+    /// <para>⛔ THE PROFILE CARRIES A COMPILE OPTION (kb/Work PB803): the over-punch convention (<c>--sign-encoding</c>,
+    /// Annex A.1 items 177/178) is a property of the COMPILED PROGRAM, and this is the ONE place a <c>NumProfile</c>
+    /// of a data item is written, so a required parameter here is what makes every emitted profile state the
+    /// program's convention.</para>
+    /// <para>⛔ Invariant culture: a negative scale (<c>PIC 99P</c>) printed U+2212 under sv-SE (kb/Work PB3257's
+    /// sibling), which is no C# token.</para>
+    /// </summary>
+    /// <param name="signEncoding">The compilation's over-punch convention (<c>EmitContext.SignEncoding</c>).</param>
+    public static string NumProfileOf(PicInfo pic, SignEncoding signEncoding) => string.Create(CultureInfo.InvariantCulture,
+        $"new {nameof(NumProfile)} {{ Digits = {pic.Digits}, FractionDigits = {pic.Scale}, "
+        + $"Signed = {(pic.Signed ? "true" : "false")}, SignKind = {nameof(NumericSign)}.{pic.SignKind}, "
+        + $"Truncation = {nameof(NumericTruncation)}.{pic.Truncation}, ByteForm = {nameof(NumericByteForm)}.{pic.ByteForm}, "
+        // HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8, kb/Work PB164 wave 2) — stated only when set, so
+        // the emitted profile of every big-endian item (the documented default) is byte-identical to before.
+        + $"StorageLength = {pic.StorageWidth}{(pic.FloatLittleEndian ? ", FloatLittleEndian = true" : "")}"
+        // Likewise the over-punch convention: SignEncoding.Ibm is the documented default (kb/Work PB803), so an
+        // ordinary compile's emitted profiles are byte-identical to those from before the option existed.
+        + $"{(signEncoding is SignEncoding.Ibm ? "" : $", SignEncoding = {nameof(SignEncoding)}.{signEncoding}")} }}");
 
     /// <summary>The rule-2 checked sending read on the STRING channel — <c>CobolNum.SendingImage</c>: a ZONED
     /// window is handed on VERBATIM (its stored image is its text), having first been tested against the numeric

@@ -704,7 +704,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // of 2002+ spreads its digits over the receiver's scale (kb/Work PB426, PB5351).
         bool integerSender = level1985 || source is BoundFigurative;
         int width = level1985
-            ? edited ? pic.Length : pic.Digits + (pic.SignKind is "LeadingSeparate" or "TrailingSeparate" && pic.Signed ? 1 : 0)
+            ? edited ? pic.Length : pic.ZonedWidth
             : edited ? pic.DigitPositions : pic.Digits;
         // The ONE receiver-scale rule (PicInfo.ReceiverScale, kb/Work PB2653): a masked edited receiver's is its mask's, a
         // LOCALE or numeric receiver's its PIC scale. An integer sender has scale 0.

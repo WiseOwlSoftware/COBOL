@@ -294,7 +294,7 @@ public sealed class RedefinesClassificationTests
         // StoreAsImage/Storage is computed once by the group-tail StorageFormPass, which this bare resolve-only
         // harness never runs — so assert the resolve-time COLLECTED FACT, the exact thing the classifier owns.
         Assert.Contains(b, d.State.ImageForcedItems);
-        Assert.Equal("BinaryMinus", b.Pic!.SignKind);   // untouched: the sign lives in the two's-complement bytes
+        Assert.Equal(WiseOwl.Cobol.Runtime.NumericSign.BinaryMinus, b.Pic!.SignKind);   // untouched: the sign lives in the two's-complement bytes
     }
 
     /// <summary>The FLIPPED lock (the Step D arm-1 dissolution — this fact previously pinned the Tier-C
