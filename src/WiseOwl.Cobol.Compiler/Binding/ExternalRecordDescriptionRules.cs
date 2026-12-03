@@ -68,19 +68,26 @@ internal static class ExternalRecordDescriptionRules
             }
     }
 
-    /// <summary>What the edition's rule compares and <paramref name="b"/> does not share with <paramref name="a"/>, or null when
-    /// they agree. COBOL-85 compares the size alone: its EXTERNAL record writes no VALUE clause (§1985:X.4.5.3 SR3). The size of a
-    /// variable-length record is not its description's (<see cref="ExternalRecordDescription.DefinesItsSize"/>), so it is not
-    /// compared: a description of its dynamic-capacity table that disagrees is EC-DATA-INCOMPATIBLE at run time (§2014:14.6.12.2
-    /// rule 6, the suite's pb1042_dyn_table_agreement).</summary>
+    /// <summary>What the edition's rule compares and <paramref name="backing"/>'s description does not share with
+    /// <paramref name="first"/>'s, or null when they agree: the one agreement rule of the run time
+    /// (<see cref="ExternalRecordDescriptor.Disagreement"/>; kb/Work PB6605) over the facts the edition's text names. COBOL-85
+    /// compares the size alone: its EXTERNAL record writes no VALUE clause (§1985:X.4.5.3 SR3); COBOL-2002 and COBOL-2014 add the
+    /// VALUE clause specification (§2002:13.16.20.3 GR4). The size of a variable-length record is not its description's
+    /// (<see cref="ExternalRecordDescription.DefinesItsSize"/>, a null <see cref="ExternalRecordDescriptor.ByteCount"/>), so the
+    /// rule does not compare it: a description of its dynamic-capacity table that disagrees is EC-DATA-INCOMPATIBLE at run time
+    /// (§2014:14.6.12.2 rule 6, the suite's pb1042_dyn_table_agreement).</summary>
     private static string? Difference(CallExternalBacking first, CallExternalBacking backing, EditionContext edition)
     {
-        ExternalDescriptor a = ExternalRecordDescription.Of(first), b = ExternalRecordDescription.Of(backing);
-        if (ExternalRecordDescription.DefinesItsSize(first) && ExternalRecordDescription.DefinesItsSize(backing) && a.ByteCount != b.ByteCount)
-            return $"their size ({b.ByteCount} {edition.Edition.Cite("character positions", "bytes")} against {a.ByteCount})";   // each text's own unit
-        if (edition.DialectLevel >= 2002 && !string.Equals(a.ValueImage, b.ValueImage, StringComparison.Ordinal))
-            return $"the VALUE clause of the record name ({Shown(b.ValueImage)} against {Shown(a.ValueImage)})";
-        return null;
+        ExternalRecordDescriptor a = ExternalRecordDescription.Of(first), b = ExternalRecordDescription.Of(backing);
+        var compared = edition.DialectLevel >= 2002 ? ExternalRecordFacts.Size | ExternalRecordFacts.ValueClause : ExternalRecordFacts.Size;
+        return a.Disagreement(b, compared) switch
+        {
+            ExternalRecordFacts.Size =>
+                $"their size ({b.ByteCount} {edition.Edition.Cite("character positions", "bytes")} against {a.ByteCount})",   // each text's own unit
+            ExternalRecordFacts.ValueClause => $"the VALUE clause of the record name ({Shown(b.ValueImage)} against {Shown(a.ValueImage)})",
+            ExternalRecordFacts.None => null,
+            var fact => throw new InvalidOperationException($"ExternalRecordDescriptionRules: {fact} is not a fact this rule compares"),
+        };
         static string Shown(string? v) => v is null ? "none" : "VALUE " + v;
     }
 }

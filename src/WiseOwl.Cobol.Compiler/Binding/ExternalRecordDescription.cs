@@ -7,7 +7,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE DEFINITION OF WHAT A SOURCE ELEMENT SAYS OF AN EXTERNAL RECORD, as the run unit compares it (kb/Work PB5996): the
-/// run time's own <see cref="ExternalDescriptor"/> of kind <c>record</c>, composed here and nowhere else. Two checks read it:
+/// run time's own <see cref="ExternalRecordDescriptor"/>, composed here and nowhere else, whose one agreement rule
+/// (<see cref="ExternalRecordDescriptor.Disagreement"/>) both checks ask (kb/Work PB6605). Two checks read it:
 /// the compile-time agreement of the descriptions in one compilation group (<see cref="ExternalRecordDescriptionRules"/>,
 /// COBOL7735) and the run-time registration each describer makes at its activation entry
 /// (<see cref="CallExternalBacking.Descriptor"/>, rendered by <c>OoEmitter.EmitExternalDescribes</c> and compared by
@@ -27,8 +28,7 @@ internal static class ExternalRecordDescription
     /// <summary>The description <paramref name="backing"/>'s source element gives of its external record: its size in the
     /// characters (bytes) of its one shared image (null for a variable-length record, <see cref="DefinesItsSize"/>), the record name's OWN VALUE clause specification as a canonical key
     /// (<see cref="ValueSpecificationKey"/>), the external strong TYPE name (upper-folded), and the CONSTANT RECORD presence.</summary>
-    public static ExternalDescriptor Of(CallExternalBacking backing) => new(
-        "record",
+    public static ExternalRecordDescriptor Of(CallExternalBacking backing) => new(
         ByteCount: DefinesItsSize(backing) ? backing.Width : null,
         ValueImage: backing.Record.RawValue is { } rv ? ValueSpecificationKey(rv) : null,
         StrongTypeKey: backing.Record.StrongType && backing.Record.TypeName is { } tn ? CobolNames.UpperFold(tn) : null,
@@ -36,7 +36,7 @@ internal static class ExternalRecordDescription
 
     /// <summary>Whether the record's description defines its size. A variable-length record, one holding a dynamic-length item or
     /// a dynamic-capacity table (<see cref="RecordLayout.IsVariableLengthRecord"/>, §2014:8.5.1.9), has its number of bytes set at
-    /// run time, so its <see cref="ExternalDescriptor.ByteCount"/> is not a size its description defines, and a description of
+    /// run time, so its <see cref="ExternalRecordDescriptor.ByteCount"/> is not a size its description defines, and a description of
     /// its table that does not agree with the table's internal format is the run time's EC-DATA-INCOMPATIBLE (§2014:14.6.12.2,
     /// its rule 6).</summary>
     public static bool DefinesItsSize(CallExternalBacking backing) => !RecordLayout.IsVariableLengthRecord(backing.Record);
