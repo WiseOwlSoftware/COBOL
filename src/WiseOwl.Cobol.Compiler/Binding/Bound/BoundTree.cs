@@ -302,7 +302,17 @@ public sealed record BoundParagraph(string CobolName, IReadOnlyList<IReadOnlyLis
 
 /// <summary>A bound numeric expression — a tree of resolved operands and operators (no parse context).</summary>
 [BoundNode]
-public closed record BoundExpr;
+public closed record BoundExpr
+{
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR THE OPERATION THIS EXPRESSION IS (kb/Work PB5648 review R1-1): under ARITHMETIC IS
+    /// STANDARD, set on the root of an arithmetic expression or numeric or integer function that is an operation of its own
+    /// (<c>NativeArithmeticOperations.IsOwnOperation</c>): true when one of its own operands has a usage of binary-char …
+    /// float-extended (§2002:8.8.1.3), false when none has. Null otherwise: a nested expression is evaluated by the operation
+    /// that covers it, and an expression of another arithmetic by what is in force. The binder bound it under the same
+    /// decision (<c>BinderContext.OperationArithmetic</c>); the numeric and intrinsic renderers push it, so a statement whose
+    /// operations disagree evaluates each by its own arithmetic.</summary>
+    public bool? NativeArithmeticOperation { get; init; }
+}
 
 /// <summary>A numeric literal, kept as raw source text (e.g. <c>"3.5"</c>, <c>"-12"</c>); the backend scales it.
 /// <paramref name="Carrier"/> is set only where the value is a BINARY floating-point carrier value that the text

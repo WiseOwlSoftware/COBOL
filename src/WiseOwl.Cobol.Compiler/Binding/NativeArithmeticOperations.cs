@@ -18,8 +18,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>Two readers ask it, over the parse tree: the <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> detector
 /// (<c>FlagConformancePass</c>, §2002:7.2.12.3 GR2), one operation at a time, with the items the binder resolved; and
 /// <c>StatementBinder.BindStatement</c>, which asks <see cref="StatementUsesNativeArithmetic"/> before the statement binds,
-/// with the resolver's silent probe, and puts native arithmetic in force for the statement
-/// (<see cref="OptionsModel.InForce"/>). Each passes how a data reference is described; neither restates the operation
+/// with the resolver's silent probe, and puts native arithmetic in force for a statement every operation of which is native
+/// (<see cref="OptionsModel.InForce"/>); and the expression and intrinsic binders, which ask <see cref="IsOwnOperation"/> and
+/// <see cref="UsesNativeArithmetic"/> of each operation as it binds, so an operation of a statement whose operations disagree
+/// is evaluated by its own arithmetic. Each passes how a data reference is described; neither restates the operation
 /// set.</para>
 /// </summary>
 internal static class NativeArithmeticOperations
@@ -192,27 +194,39 @@ internal static class NativeArithmeticOperations
             or CobolParserCore.MultiplyStatementContext or CobolParserCore.DivideStatementContext
             or CobolParserCore.ComputeStatementContext;
 
-    /// <summary>Whether <paramref name="statement"/> performs an operation that uses native arithmetic: an arithmetic
-    /// statement, or an arithmetic expression or numeric or integer function outside one, none covered by an enclosing
-    /// operation (<see cref="IsCoveredArithmetic"/>), whose operands include a native item. The statements nested in it (an
-    /// IF's branches, a conditional phrase's statements) are not its own: each is asked when it binds.</summary>
+    /// <summary>Whether <paramref name="node"/> is an operation of its own (§2002:8.8.1.3): an arithmetic statement, or an
+    /// arithmetic expression or numeric or integer function that no enclosing operation covers
+    /// (<see cref="IsCoveredArithmetic"/>). The arithmetic in force is decided for each such operation, over its own operands.</summary>
+    internal static bool IsOwnOperation(ParserRuleContext node) => IsOperationRoot(node) && !IsCoveredArithmetic(node);
+
+    /// <summary>The arithmetic in force for <paramref name="statement"/> as a whole: true when it performs at least one operation
+    /// of its own and EVERY one uses native arithmetic (each operation decided over its own operands, §2002:8.8.1.3: "When a data
+    /// item described with a usage of binary-char ... is an operand in an arithmetic expression, an arithmetic statement ... the
+    /// techniques used shall be those specified for native arithmetic"). An arithmetic statement is one operation. A statement
+    /// whose operations disagree (<c>IF FL &gt; 1 AND D / 3 * 3 = 20</c>) is false: standard as a statement, and each of its
+    /// native operations puts native arithmetic in force for itself where it binds and renders (kb/Work PB5648 review R1-1;
+    /// <c>BinderContext.OperationArithmetic</c>, <c>BoundExpr.NativeArithmeticOperation</c>). The statements nested in it (an IF's
+    /// branches, a conditional phrase's statements) are not its own: each is asked when it binds.</summary>
     internal static bool StatementUsesNativeArithmetic(CobolParserCore.StatementContext statement,
         Func<CobolParserCore.DataReferenceContext, PicInfo?> picOf)
     {
-        return Holds(statement);
+        bool anyNative = false, anyStandard = false;
+        Visit(statement);
+        return anyNative && !anyStandard;
 
-        bool Holds(IParseTree node)
+        void Visit(IParseTree node)
         {
-            for (int i = 0; i < node.ChildCount; i++)
+            for (int i = 0; i < node.ChildCount && !anyStandard; i++)
             {
                 var child = node.GetChild(i);
                 if (child is CobolParserCore.StatementContext or CobolParserCore.ConditionalPhrasesContext) continue;
-                if (child is ParserRuleContext rule && IsOperationRoot(rule) && !IsCoveredArithmetic(rule)
-                    && UsesNativeArithmetic(rule, picOf))
-                    return true;
-                if (Holds(child)) return true;
+                if (child is ParserRuleContext rule && IsOperationRoot(rule) && !IsCoveredArithmetic(rule))
+                {
+                    if (UsesNativeArithmetic(rule, picOf)) anyNative = true; else anyStandard = true;
+                    if (IsArithmeticStatement(rule)) continue;   // its expressions are its operands, covered by it
+                }
+                Visit(child);
             }
-            return false;
         }
     }
 

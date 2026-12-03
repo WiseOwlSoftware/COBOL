@@ -52,6 +52,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>Render a numeric-result intrinsic as a scaled value.</summary>
     public NumX RenderNum(BoundIntrinsicCall ic)
     {
+        using var arithmetic = ctx.InOperationArithmetic(ic);   // an operation of its own renders by its own arithmetic (PB5648)
         var sig = ic.Sig;
         if (sig.Bind == IntrinsicBind.Deferred)
             return new NumX(EmitText.LoudValue("long", $"FUNCTION {sig.Name} (catalogued, not yet implemented)"), 0);
@@ -1933,6 +1934,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// </summary>
     public string RenderString(BoundIntrinsicCall ic)
     {
+        using var arithmetic = ctx.InOperationArithmetic(ic);
         string value = RenderStringValue(ic);
         return ic.RefMod is { } rm ? RuntimeApi.StrRefMod(value, rm) : value;
     }
