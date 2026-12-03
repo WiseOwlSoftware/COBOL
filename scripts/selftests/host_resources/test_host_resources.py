@@ -3,6 +3,7 @@
 Every failure text is one run 000004-20261115T203340Z recorded (`host_resources.OBSERVED`); every commit reading is
 injected, so no case exhausts the host."""
 import os
+import pathlib
 import sys
 
 import selftest_cases
@@ -123,6 +124,51 @@ def case_07_a_starved_non_observation_is_the_hosts_and_only_its(expect):
            j.exhausted and j.unjudged == {"RepoDrift": ("R.build",)} and j.genuine == {"Conformance": ("C.e",)}, str(j))
     expect("every resource has its verdict spelling and its kind",
            sorted(hr.RESOURCES) == sorted(hr.RESOURCE_WORDS) == sorted(hr.RESOURCE_KIND))
+
+
+def case_08_the_csharp_texts_render_what_the_starved_row_matches(expect):
+    """kb/Work PB6643 (review lead R1-1): the starved-child row reads text two C# files write, tests/_shared/ProcessObserver.cs
+    (the non-observation and its attempt lines) and tests/_shared/HostLoad.cs (the host's load). The message is rendered
+    here from those files' own templates, so a reworded template reds this case, not a train."""
+    import re
+    root = pathlib.Path(__file__).resolve().parents[3]
+    observer = (root / "tests/_shared/ProcessObserver.cs").read_text(encoding="utf-8")
+    host_load = (root / "tests/_shared/HostLoad.cs").read_text(encoding="utf-8")
+
+    def literal(src: str, starts: str) -> str:
+        """The first one-line C# string literal (plain or interpolated) whose text starts with `starts`."""
+        for line in src.splitlines():
+            m = re.search(r'\$?"((?:[^"\\]|\\.)*)"', line)
+            if m and m.group(1).startswith(starts):
+                return m.group(1).replace("\\n", "\n")
+        return ""
+
+    header = literal(observer, "\u26d4 HARNESS NON-OBSERVATION")
+    attempt1 = literal(observer, "  attempt1: {first.Outcome}")
+    attempt2 = literal(observer, "  attempt2: {second.Outcome}")
+    killed = re.search(r'ReportKilled\([^,]+,[^,]+,\s*\$"(\{used\}; \{host\}; \{flush\})"', observer)
+    busy = re.search(r'\$"\{100\.0 \*[^"]*:0\}( % busy across the attempt)"', host_load)
+    describe = re.search(r'return \$"(host: \{Environment\.ProcessorCount\}[^"]*)";', host_load)
+    expect("ProcessObserver.cs and HostLoad.cs still carry every template the starved-child row reads",
+           header.startswith("\u26d4 HARNESS NON-OBSERVATION") and attempt1 and attempt2 and killed and busy and describe,
+           f"{header!r} {attempt1!r} {attempt2!r} {bool(killed)} {bool(busy)} {bool(describe)}")
+    if not (header and attempt1 and attempt2 and killed and busy and describe):
+        return
+
+    def host(pct: int) -> str:
+        return (describe.group(1).replace("{Environment.ProcessorCount}", "32")
+                .replace("{busy}", f"{pct}{busy.group(1)}").replace("{queue}", ""))
+
+    def message(pct: int) -> str:
+        detail = killed.group(1).replace("{used}", "it had used 10.8 s of processor time itself").replace(
+            "{host}", host(pct)).replace("{flush}", "durable flush on the run volume: median 1.4 ms")
+        lines = (header, attempt1.replace("{first.Outcome}", "TimedOut").replace("{first.Detail}", detail),
+                 attempt2.replace("{second.Outcome}", "SurvivedKill").replace("{second.Detail}", detail))
+        return "".join(lines).replace("{command}", "dotnet build")
+
+    expect("the message rendered from the C# templates on a 100 %-busy host is the starved-child row's",
+           [p.tag for p in hr.primaries(message(100))] == ["starved-child"], message(100))
+    expect("and on a 41 %-busy host no row's", not hr.primaries(message(41)), message(41))
 
 
 if __name__ == "__main__":
