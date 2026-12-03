@@ -285,7 +285,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
                 data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
                     + "is a file-name, and a file-name cannot qualify " + reg + ": only a report-name can ("
                     + $"{EditionInfo.Designated(CounterQualificationRule(reg))}"
-                    + data.Edition.Edition.Cite("; §1985:XIII.3.5.3 SR3 — \"Report-name-1 is the highest permissible qualifier\"", "") + ")");
+                    + data.Edition.Edition.Cite("; §1985:XIII.3.5.3 SR3 — \"Report-name-1 is the highest permissible qualifier\"", "", y2002: "", y2014: "") + ")");
                 return null;
             }
             // The qualifier names no report this program can see: a report-name declared in another program is referenced here
