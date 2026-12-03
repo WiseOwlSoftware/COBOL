@@ -71,6 +71,38 @@ public sealed class WindowLevelStepDriftTests
             + string.Join("\n  ", offenders));
     }
 
+    /// <summary>The compiler sources that compose a Tier-B window with <c>RedefViewPlace.For</c> other than the one step's
+    /// <c>WindowScope.ViewOf</c> — each with the reason it is not a second reading of the per-level law.</summary>
+    private static readonly Dictionary<string, string> WindowComposers = new(StringComparer.Ordinal)
+    {
+        [Path.Combine("Binding", "Procedure", "Verbs", "IntrinsicBinder.cs")] =
+            "FUNCTION LENGTH's variable-length composer addresses a dynamic-length component's SLOT in a cell-backed group (its "
+            + "window offset is never read; the slot is found by its component ordinal, shifted per fixed occurrence it unrolls) - "
+            + "a sibling walk reported with kb/Work PB6327 for the cursor, which it does not yet take",
+    };
+
+    /// <summary>Structure: a Tier-B window is composed through <c>WindowScope.ViewOf</c> — by the resolver's walk and by the group
+    /// cursor every group walker takes, CORRESPONDING included (kb/Work PB6327: its private <c>CorrAccess</c> re-anchored a view
+    /// group's members with its own copy of the class-offset and component-ordinal law). A verb binder that composes a window
+    /// itself is a second reading of the layout.</summary>
+    [Fact]
+    public void NoSecondWalker_ComposesATierBWindow()
+    {
+        var compose = new Regex(@"RedefViewPlace\s*\.\s*For\s*\(", RegexOptions.CultureInvariant);
+        string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        var offenders = Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Select(f => Path.GetRelativePath(compiler, f))
+            .Where(r => r != Path.Combine("Binding", "Model", "WindowScope.cs") && !WindowComposers.ContainsKey(r))
+            .Where(r => compose.IsMatch(File.ReadAllText(Path.Combine(compiler, r))))
+            .ToList();
+        Assert.True(offenders.Count == 0,
+            "a Tier-B window is composed outside WindowScope.ViewOf (kb/Work PB6314, PB6327); walk the group through PlaceCursor:\n  "
+            + string.Join("\n  ", offenders));
+        string[] stale = [.. WindowComposers.Keys.Where(r => !compose.IsMatch(File.ReadAllText(Path.Combine(compiler, r))))];
+        Assert.True(stale.Length == 0, "these exemptions no longer compose a window — delete them:\n  " + string.Join("\n  ", stale));
+    }
+
     private static PicInfo Picture(string name, string picture)
     {
         var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(2023), $"data item '{name}'",

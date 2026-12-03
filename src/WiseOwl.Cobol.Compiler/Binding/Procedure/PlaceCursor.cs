@@ -14,7 +14,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// strongly-typed group items (§2023:8.8.4.2.12 — "each elementary item of the first operand is compared with the
 /// corresponding elementary item of the second operand"). It was INITIALIZE's private record until kb/Work PB1469
 /// needed the same walk; a second copy of the three storage-form arms would have been two readings of one layout
-/// law, which is how the BIT unit went missing from three window builders at once (kb/Work PB203).</para></summary>
+/// law, which is how the BIT unit went missing from three window builders at once (kb/Work PB203). VALIDATE, the group
+/// MOVE of §2023:14.6.9.2 and a cell-backed group's leaf vector walk it too, and so does CORRESPONDING, from the group's
+/// statement-start anchor (<c>CorrespondingBinder.CorrOperand</c>, kb/Work PB6327: its private copy of the view re-anchor
+/// law is gone).</para></summary>
 internal closed record PlaceCursor(DataItem Item)
 {
     /// <summary>The cursor at <paramref name="child"/>, an immediate subordinate of <see cref="Item"/>, or null for
