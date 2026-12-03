@@ -26,7 +26,7 @@ internal sealed record ClassConfiguration(ConfigurationSlice Slice, SymbolTable 
 /// sealed records of an abstract record whose only constructor is private, so no other arm can exist;
 /// <see cref="ConfigurationStep.Produce"/> switches over them.
 /// </summary>
-internal abstract record ConfigurationSource
+internal closed record ConfigurationSource
 {
     private ConfigurationSource() { }
 

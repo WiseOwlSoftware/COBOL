@@ -55,6 +55,20 @@ internal static class TestRepo
     /// <summary><c>src/</c> — the product projects and the build's own Roslyn components.</summary>
     public static string Src(params string[] segments) => At(["src", .. segments]);
 
+    /// <summary>⛔ THE REPORT SECTION'S BINDER, AS SOURCES (kb/Work PB6669; DESIGN-architecture-review.md §8.3 (12)): its driver,
+    /// <c>Binding/ReportSectionBinder.cs</c>, first, then every file of its parts' folder, <c>Binding/ReportSection/</c>, in
+    /// ordinal order, as absolute paths. A test that reads the report section reads it here, so a step of the decomposition that
+    /// moves a member into a part edits a test only where it names a member or a type, never to follow a path.</summary>
+    public static IReadOnlyList<string> ReportSectionSources() =>
+    [
+        Src("WiseOwl.Cobol.Compiler", "Binding", "ReportSectionBinder.cs"),
+        .. Directory.GetFiles(Src("WiseOwl.Cobol.Compiler", "Binding", "ReportSection"), "*.cs").Order(StringComparer.Ordinal),
+    ];
+
+    /// <summary>The text of <see cref="ReportSectionSources"/>, the files joined by a line break in that order: what a test that
+    /// asks whether the report section's binder says something reads.</summary>
+    public static string ReportSectionText() => string.Join("\n", ReportSectionSources().Select(File.ReadAllText));
+
     /// <summary>
     /// The build configuration (<c>Debug</c> | <c>Release</c>) and target framework this test assembly was
     /// built for, read from its own output path.

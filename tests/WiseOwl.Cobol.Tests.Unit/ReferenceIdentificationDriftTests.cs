@@ -132,7 +132,6 @@ public sealed class ReferenceIdentificationDriftTests
             ["FileControlBinder.cs"] = "data-division clause operands (the KEY phrases of a SELECT), never a procedure-division operand",
             ["FileControlBinder.IoControl.cs"] = "data-division clause operands (the I-O-CONTROL paragraph), never a procedure-division operand",
             ["FileControlBinder.Resolve.cs"] = "data-division clause operands (RECORD KEY, ASSIGN USING), never a procedure-division operand",
-            ["ReportSectionBinder.cs"] = "data-division clause operands (the report clauses), never a procedure-division operand",
             ["DataBinder.cs"] = "data-division clause operands (ResolveClauseOperand: FILE STATUS, LINAGE, RELATIVE KEY and the other file clauses), never a procedure-division operand",
             ["TypeExpansion.cs"] = "a data-division clause operand (SAME AS data-name-1), never a procedure-division operand",
             ["DataBinder.Configuration.cs"] = "counts the data items spelled as a constant-name at the constant's own tier (an ambiguity count, no item used)",
@@ -145,6 +144,9 @@ public sealed class ReferenceIdentificationDriftTests
             ["Declarations.cs"] = "the declaration questions of the data division, answered as facts, no item used",
         };
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
+        // The report section's binder, every file of it (kb/Work PB6669): data-division clause operands (the report clauses), never a
+        // procedure-division operand.
+        var reportSection = TestRepo.ReportSectionSources().ToHashSet(StringComparer.Ordinal);
         // Every member that answers the data items a written data-name names, wherever a binder file reaches it: the procedure
         // division's verdict, the table's identification beneath it, and the clause, region and record sets beside it (review R1-3
         // of step 6b's remainder slice 1: matching DataItemNamed alone let a file call ctx.Symbols.IdentifyDataName, or the qualified
@@ -160,7 +162,7 @@ public sealed class ReferenceIdentificationDriftTests
                               || code.Contains("FindReportedItem(", StringComparison.Ordinal)
                               // the data-name Identify; SymbolTable.Identify of another name class (a file-name, a cd-name) screens nothing
                               || Regex.IsMatch(code, @"(?<!Symbols\.)\bIdentify\(");
-            if (noProcedureReference.ContainsKey(name))
+            if (noProcedureReference.ContainsKey(name) || reportSection.Contains(file))
             {
                 Assert.False(asksScreen, $"{name} is named as a file whose lookups are no procedure-division reference, yet it asks the linkage screen: drop it from the list.");
                 continue;

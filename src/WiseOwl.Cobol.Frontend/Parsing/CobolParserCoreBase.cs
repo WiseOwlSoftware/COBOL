@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// Base class for the ANTLR-generated CobolParserCore.
 /// Provides semantic predicates for paragraph detection.
 /// </summary>
-public abstract class CobolParserCoreBase : Parser
+public closed class CobolParserCoreBase : Parser
 {
     /// <summary>
     /// The targeted edition (rearch P2.7): the SINGLE source of the dialect year the parser's edition reads

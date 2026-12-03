@@ -65,6 +65,8 @@ true try typeof unchecked unsafe using virtual volatile while""".split())
 #: which also open a `ref` type), and a local function's: the one vocabulary (scripts/csharp_modifiers.py, kb/Work PB6170).
 MODIFIERS = csharp_modifiers.DECLARATION
 LOCAL_MODIFIERS = csharp_modifiers.LOCAL_FUNCTION
+#: The accessibility modifiers: no part of a member's text digest (`CSharpSymbols.member_digest`, kb/Work PB6669).
+ACCESS = csharp_modifiers.ACCESS
 #: The contextual words of a pattern: `(1, true) or (3, true) => ...` in a switch expression is an arm, never a local function.
 PATTERN_WORDS = frozenset(("and", "or", "not", "when"))
 #: The two-character operators kept whole (never `>>`: a generic argument list closes one `>` at a time).
@@ -759,12 +761,15 @@ class CSharpSymbols:
         """THE DIGEST OF A MEMBER'S TEXT (kb/Work PB6614; DESIGN-spec-conformance-review.md 10.6.1): the SHA-256 of the tokens of
         every span the declared name `symbol` has in this file (overloads and partial parts alike, the outermost span of each),
         declaration and body, attributes included, as the lexer reads them: comments, white space, indentation and line endings
-        are no token, so they cannot change it and nothing else can. None when the file declares no such name."""
+        are no token, so they cannot change it. Nor can an ACCESSIBILITY modifier (`ACCESS`: public, private, protected and
+        internal, reserved words that stand nowhere else): a member moved out of the type it was private to must widen its
+        access to be called from the type it left, and access does not change what the member computes, which is what the read
+        judged (kb/Work PB6669). Nothing else can. None when the file declares no such name."""
         spans = sorted({sp for key in self.member_keys(symbol) for sp in self.spans[key]})
         spans = [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
         if not spans:
             return None
-        body = "\n".join(" ".join(self.tokens[a:b]) for a, b in spans)
+        body = "\n".join(" ".join(t for t in self.tokens[a:b] if t not in ACCESS) for a, b in spans)
         return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
     def words(self) -> list[str]:

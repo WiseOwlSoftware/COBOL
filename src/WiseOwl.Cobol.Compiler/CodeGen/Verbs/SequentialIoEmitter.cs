@@ -19,20 +19,9 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// store (§2023:12.4.5.8.4 GR1 NOTE 1: an inherited GLOBAL file stores into its owner's item, one of the file's clause operands), the
 /// record-area image splice, and the RETRY/lock renders KeyedIo consumes.</summary>
 internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places,
-    DispatchState dispatch, EcState ecState, KeyedIoEmitter keyedIo,
-    ArithmeticEmitter arith, EcEmitter ec, MoveEmitter move)
+    DispatchState dispatch, EcState ecState,
+    ArithmeticEmitter arith, EcEmitter ec, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, ConditionRenderer conditions)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (the AT END / AT EOP /
-    /// NOT-ON phrase bodies nest arbitrary statement lists, a cyclic edge no ctor order can satisfy).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
-    /// <summary>The USE FOR DEBUGGING trigger emitter — property-wired by <see cref="UnitEmitters"/> (docs/CONTROL_FLOW_DESIGN.md D20).</summary>
-    internal DebugTriggerEmitter Debug { get; set; } = null!;
-
-    /// <summary>The condition renderer — property-wired by <see cref="UnitEmitters"/>: the SELECT WHEN selector registered with a file
-    /// (<see cref="EmitRecordFormatRegistration"/>) compiles the level-88 entries the clauses name, in the code that runs them.</summary>
-    internal ConditionRenderer Cond { get; set; } = null!;
-
     /// <summary>The declarative hook after a verb's FILE STATUS store (GR6 — after the standard status routine,
     /// BEFORE the statement's phrase branches). A statement with ENABLED EC-I-O checking for this file (>>TURN,
     /// ISO §2023:7.3.25) calls the EC-aware <c>__IoCheckEc</c> variant instead — same F1 behavior plus the §2023:9.1.13.1
@@ -339,7 +328,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// with no hook to pass cannot render a NOT phrase here, so the gate cannot be dropped on the way
     /// (kb/Work PB3237, review round 1).</summary>
     internal void EmitNotPhrase(UseHookResult hook, IReadOnlyList<BoundStatement> body) =>
-        ConditionalPhrase.EmitNot(ctx.Writer, Statements, body, new NotPhraseCondition(null, ComplementsPhrase: false, hook.NotPhraseGate));
+        ConditionalPhrase.EmitNot(ctx.Writer, statements, body, new NotPhraseCondition(null, ComplementsPhrase: false, hook.NotPhraseGate));
 
 
 
@@ -358,10 +347,12 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="EmitUncoveredFatalTermination"/> takes.</summary>
     internal readonly record struct UncoveredFatal(string? NoProcedure);
 
-    /// <summary>Emit the file registry init + one <c>Register</c> per SELECTed sequential file (at <c>Main</c> start).
-    /// The ASSIGN target becomes a host path at run time (the runtime's <c>ResolveHostPath</c>); the record width is the
-    /// FD record-area image width. A non-sequential file is skipped here (its verbs emit loud guards).</summary>
-    public void EmitFileRegistration(CodeWriter w)
+    /// <summary>Emit one <c>Register</c> per SELECTed file (at <c>Main</c> start): a sequential file and a report file here; a relative
+    /// or indexed file through <paramref name="keyedIo"/>'s <see cref="KeyedIoEmitter.EmitRegistration"/>, which the caller hands in so
+    /// that this emitter holds no reference to the keyed one (the keyed emitter takes this one at construction; kb/Work PB6264). The
+    /// ASSIGN target becomes a host path at run time (the runtime's <c>ResolveHostPath</c>); the record width is the FD record-area
+    /// image width.</summary>
+    public void EmitFileRegistration(CodeWriter w, KeyedIoEmitter keyedIo)
     {
         foreach (var file in ctx.Data.Files.Declared)
         {
@@ -574,7 +565,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             if (selecting[i] is not { } sw) continue;
             if (sw.IsOther) { w.Line($"return {i};   // SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)"); break; }
             if (sw.Condition is not { } cond || places.Of(cond.Parent) is not { } parent) continue;
-            w.Line($"if ({Cond.Render(new BoundCondition88(parent, cond))}) return {i};   // SELECT WHEN {sw.ConditionName} of '{records[i].CobolName}'");
+            w.Line($"if ({conditions.Render(new BoundCondition88(parent, cond))}) return {i};   // SELECT WHEN {sw.ConditionName} of '{records[i].CobolName}'");
         }
         w.Line($"return {nameof(RecordFormat)}.{nameof(RecordFormat.NoSelection)};   // no record description entry selected: I-O status 45 (§2023:13.18.51.4 GR4)");
         w.Outdent();
@@ -922,7 +913,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// both render through it, so a NOT phrase cannot have a gate in one pair and none in the other.</summary>
     internal void EmitPhrasePair(string phraseCond, IReadOnlyList<BoundStatement>? phrase,
         IReadOnlyList<BoundStatement>? notPhrase, string successCond, UseHookResult hook)
-        => ConditionalPhrase.EmitPair(ctx.Writer, Statements, phraseCond, phrase, notPhrase,
+        => ConditionalPhrase.EmitPair(ctx.Writer, statements, phraseCond, phrase, notPhrase,
             new NotPhraseCondition(successCond, ComplementsPhrase: false, hook.NotPhraseGate));
 
     /// <summary>WRITE record [FROM x] [ADVANCING …] (ISO §2023:14.9.51): a FROM operand first MOVEs into the record area,
@@ -930,9 +921,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     public void EmitWrite(BoundWrite wr)
     {
         var w = ctx.Writer;
-        if (wr.Unsupported is { } u) { w.Line(LoudStmt(u)); Debug.LandBeforeIo(); return; }
+        if (wr.Unsupported is { } u) { w.Line(LoudStmt(u)); debug.LandBeforeIo(); return; }
         if (wr.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
-        Debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
+        debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         string name = FileKeyExpr(wr.File);
         string image = SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
         // ⛔ ONE CALL FOR EVERY WRITE SHAPE (kb/Work PB683). §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): the governed
@@ -997,7 +988,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         {
             using (w.Block($"if ({IoStatusClass.Successful(wst!)} && {RuntimeApi.FileEndOfPage(name)})"))
             {
-                if (wr.AtEop is { } at) Statements.EmitStatementList(at);
+                if (wr.AtEop is { } at) statements.EmitStatementList(at);
             }
             if (wr.NotAtEop is { } not)
                 using (w.Block($"else if ({IoStatusClass.Successful(wst!)})"))
@@ -1094,7 +1085,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     public void EmitRead(BoundRead rd)
     {
         var w = ctx.Writer;
-        if (rd.Unsupported is { } u) { w.Line(LoudStmt(u)); Debug.LandAfterAction(); return; }
+        if (rd.Unsupported is { } u) { w.Line(LoudStmt(u)); debug.LandAfterAction(); return; }
         string name = FileKeyExpr(rd.File);
         string tmp = $"__rd{ctx.Names.NextRead()}";
         // The read record is made available in the WHOLE record area — store through the LARGEST record's view
@@ -1146,7 +1137,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs; rule 2 b: a READ that
             // delivered a record runs its file-name section, with the record read in DEBUG-CONTENTS (D20).
             if (rd.IntoMove is { } intoMove) move.Emit(intoMove);
-            using (Debug.OweAfterAction())
+            using (debug.OweAfterAction())
             {
                 if (rd.NotAtEnd is { } not) EmitNotPhrase(hook, not);
                 // §2023:14.9.30.4 GR13c — on a successful READ "control is transferred to the end of the READ statement,
@@ -1157,7 +1148,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 // sequential-organization READ raises no '2x' status (§2023:9.1.13.5), so the condition cannot exist.
                 if (rd.InvalidKey?.NotInvalid is { } notInvalid) EmitNotPhrase(hook, notInvalid);
             }
-            Debug.LandAfterActionKeeping();   // after the NOT phrases, which are inside the READ (kb/Work PB5295); kept for the arm below: a READ that delivered none runs the section too unless its AT END statement ran
+            debug.LandAfterActionKeeping();   // after the NOT phrases, which are inside the READ (kb/Work PB5295); kept for the arm below: a READ that delivered none runs the section too unless its AT END statement ran
         }
         using (w.Block("else"))
         {
@@ -1174,22 +1165,22 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             if (rd.AtEnd is { } at)
             {
                 using (w.Block($"if ({IoStatusClass.AtEnd(RuntimeApi.FileStatus(name))})"))
-                    Statements.EmitStatementList(at);
-                if (Debug.HasFileNameAfterAction)
+                    statements.EmitStatementList(at);
+                if (debug.HasFileNameAfterAction)
                     using (w.Block("else"))
-                        Debug.LandFileNameAfterFailure();
+                        debug.LandFileNameAfterFailure();
             }
-            else Debug.LandFileNameAfterFailure();
-            Debug.DiscardAfterAction();
+            else debug.LandFileNameAfterFailure();
+            debug.DiscardAfterAction();
         }
     }
 
     public void EmitRewrite(BoundRewrite rw)
     {
         var w = ctx.Writer;
-        if (rw.Unsupported is { } u) { w.Line(LoudStmt(u)); Debug.LandBeforeIo(); return; }
+        if (rw.Unsupported is { } u) { w.Line(LoudStmt(u)); debug.LandBeforeIo(); return; }
         if (rw.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
-        Debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
+        debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         string image = SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY sequential REWRITE routes through the governed runtime
         // entry — the pre-operation conflict check on the last-read record (51 leaves the record unrewritten)

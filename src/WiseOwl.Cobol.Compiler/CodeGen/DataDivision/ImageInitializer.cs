@@ -280,7 +280,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             // `PhysicalModel` computes it — `BitLayout.RunsOf` excludes them itself, so the two agree by
             // construction rather than by both remembering to filter first.
             var runs = BitLayout.RunsOf(item.Children);
-            var parts = item.Children.Where(c => (c.IsGroup || c.IsElementary) && c.RedefinesTargetName is null)
+            var parts = item.StorageChildren.Where(c => c.IsGroup || c.IsElementary)
                 .Select(c => InitImageOfMember(c, runs, useValues, subs, recipe));
             return item.Children.Count > 0 ? "(" + string.Join(" + ", parts) + ")" : "\"\"";
         }

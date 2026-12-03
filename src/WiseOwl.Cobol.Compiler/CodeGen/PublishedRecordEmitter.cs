@@ -68,7 +68,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// components: those of the storage children before it, each times its occurrences — the order
     /// <see cref="CellComponents.Of"/> numbers them in.</summary>
     private static int OrdinalWithin(DataItem group, DataItem member) =>
-        RecordLayout.ItemSize(group.Children.TakeWhile(c => !ReferenceEquals(c, member)).Where(c => c.RedefinesTargetName is null)
+        RecordLayout.ItemSize(group.StorageChildren.TakeWhile(c => !ReferenceEquals(c, member))
             .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, RecordLayout.Times(CellComponents.PerOccurrence(c), c))));
 
     /// <summary>The minimum capacity of a dynamic-capacity table, integer-4 of its FROM phrase ("If integer-4 is absent,
@@ -112,7 +112,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
 
     /// <summary>The record's members: its named, non-redefining subordinates, in source order.</summary>
     private static IEnumerable<DataItem> MembersOf(DataItem group) =>
-        group.Children.Where(c => Occupies(c) && c.CobolName is not null && c.RedefinesTargetName is null);
+        group.StorageChildren.Where(c => Occupies(c) && c.CobolName is not null);
 
     /// <summary>The width of the record's image in characters, one per byte of its storage.</summary>
     internal static int Width(DataItem group) => group.ByteWidth;

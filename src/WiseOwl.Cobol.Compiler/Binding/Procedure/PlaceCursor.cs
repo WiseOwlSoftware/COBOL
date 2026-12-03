@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// corresponding elementary item of the second operand"). It was INITIALIZE's private record until kb/Work PB1469
 /// needed the same walk; a second copy of the three storage-form arms would have been two readings of one layout
 /// law, which is how the BIT unit went missing from three window builders at once (kb/Work PB203).</para></summary>
-internal abstract record PlaceCursor(DataItem Item)
+internal closed record PlaceCursor(DataItem Item)
 {
     /// <summary>The cursor at <paramref name="child"/>, an immediate subordinate of <see cref="Item"/>, or null for
     /// a storage form this cursor cannot reach.</summary>
