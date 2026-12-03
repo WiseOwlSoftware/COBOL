@@ -1801,7 +1801,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // InvalidCastException, or a Roslyn CS error on generated user source for a sealed
                 // class, which the G4 no-CS-on-user-source rule forbids.
                 if (!relationTurnsOnFormal && host.OoClasses?.Names.InterfaceOf(rd) is { } tiface
-                    && !host.OoClasses.ImplementsClosure(cur, host.OoInFactory).Contains(tiface))
+                    && !ObjectReferenceFacts.ImplementsClosure(cur, host.OoInFactory).Contains(tiface))
                     yield return
                         $"the {(host.OoInFactory ? "factory" : "instance")} "
                         + $"definition of class '{cur.Name}' does not IMPLEMENT interface '{tiface.Name}' "

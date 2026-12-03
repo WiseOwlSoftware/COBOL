@@ -294,7 +294,7 @@ internal static class BackendContract
         new("L9", ["PB3252"],
         [
             "Model.PicInfo.ClrType", "Model.PicInfo.DefaultInitializer", "Model.PicInfo.ProfileInitializer()",
-            "Model.PicInfo.SignKind", "Model.PicInfo.SignKindFor()", "Model.PicRecord.SignKind", "Model.ObjectRefDescriptor.ClrTypeName",
+            "Model.ObjectRefDescriptor.ClrTypeName",
             "Model.OmittedFormalGuard.Presence", "Model.OmittedFormalGuard.PresenceMember()",
             "Model.OmittedProbe+Carrier.CarrierField",
             "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ElementType", "Model.DataItem.FieldType", "Model.DataItem.ListedFieldType",
