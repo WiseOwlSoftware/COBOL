@@ -25,18 +25,13 @@ internal sealed class ProgramClassEmitter
 {
     private readonly ProgramEmitter _owner;
     private readonly DispatchState _dispatchState;
-    private readonly EcState _ecState;
-    private readonly CallUnitState _callState;
     private readonly OoEmitter _oo;
     private readonly ActivatedFormalEmitter _formals;
 
-    internal ProgramClassEmitter(ProgramEmitter owner, DispatchState dispatchState, EcState ecState, CallUnitState callState,
-        OoEmitter oo, ActivatedFormalEmitter formals)
+    internal ProgramClassEmitter(ProgramEmitter owner, DispatchState dispatchState, OoEmitter oo, ActivatedFormalEmitter formals)
     {
         _owner = owner;
         _dispatchState = dispatchState;
-        _ecState = ecState;
-        _callState = callState;
         _oo = oo;
         _formals = formals;
     }
@@ -47,24 +42,11 @@ internal sealed class ProgramClassEmitter
     internal void EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
-        _owner.BeginUnit(w, data, unit.Places, unit.Parent);
+        // The program's facts are built once, here, as the root of its unit's emission context (kb/Work PB6335): a containing
+        // program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a no-local-match (ISO §2023:14.9.49.4 GR4b).
+        _owner.BeginUnit(w, data, unit.Places, unit.Parent,
+            ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: ChainHasGlobalUse(unit.Parent)));
         var places = _owner.Current.Places;
-        _callState.SelfPath = unit.RegistryKey;
-        _callState.ReturningPlace = data.Linkage.Returning is { } ret ? places.Of(ret) : null;
-        // §2023:8.8.4.8.4 GR1c forwarding (kb/Work PB165) — of this unit's own formals AND of every container formal it sees
-        // as a GLOBAL name, whose forward passes on the same carrier, presence and argument area (kb/Work PB2096).
-        _callState.Formals = [.. data.Linkage.Formals, .. unit.InheritedFormals];
-        _ecState.UnitHasF3 = unit.Bound.Declaratives?.Any(d => d.EcEntries is not null) ?? false;   // → __EcDispatch exists
-        _ecState.UnitHasF3Perform = unit.Bound.Ec?.HasF3Perform ?? false;   // → __EcPerform + the F3-frame interceptor (§2023:14.9.28)
-        _ecState.UnitHasF4 = unit.Bound.Declaratives?.Any(d => d.Eo is not null) ?? false;   // → __EcObjDispatch exists (EC-OO F4)
-        // §2023:7.3.21.4 GR1 — this program or function's automatic propagation (kb/Work PB1119), read at its fatal default.
-        _ecState.Propagation = AutomaticPropagation.Of(data.UnitChecking.AutomaticPropagation, inMethod: false);
-        // §2023:14.6.13.1.5 GR1 and GR2 (its EXIT or GOBACK arm) — this element's header RAISING census (kb/Work PB1121), read by every GOBACK /
-        // EXIT … RAISING LAST EXCEPTION and by the activator's pickup, PROPAGATE ON or not.
-        _ecState.PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(unit.RaisingObjects);
-        // A containing program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a
-        // no-local-match (ISO §2023:14.9.49.4 GR4b) — consumed by EmitDispatcher/EmitUseMachinery.
-        _dispatchState.OuterGlobalUse = ChainHasGlobalUse(unit.Parent);
 
         // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an AREA formal (a
         // group / redefined / addressed one) is laid over its argument's cell, and its crossing names the carrier it

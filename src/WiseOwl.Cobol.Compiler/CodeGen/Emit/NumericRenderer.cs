@@ -53,7 +53,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// EC-SIZE-UNDERFLOW leaves it the bare operator.</summary>
     private string? RangeChecksOf(SizeChecks raised)
     {
-        if (_rcv.Receiverless && ecState.ComposeSizeChecking) return RuntimeApi.SizeChecksEnabled;
+        if (_rcv.Receiverless && ecState.ComposeSizeChecking.Over(false)) return RuntimeApi.SizeChecksEnabled;
         var taken = Taken & raised;
         return taken == SizeChecks.None ? null : RuntimeApi.SizeChecksText(taken);
     }
@@ -1919,7 +1919,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// (<c>CobolFloat.BeyondCarrier</c>), so it is checked only where that condition is taken (kb/Work PB4092) — in the report
     /// compose's CHECKED twin, where the presenting statement's own enablement decides at run time.</summary>
     internal string CheckedFlag =>
-        _rcv.Receiverless && ecState.ComposeSizeChecking ? $", checkedLanding: {RuntimeApi.SizeTruncationChecking}"
+        _rcv.Receiverless && ecState.ComposeSizeChecking.Over(false) ? $", checkedLanding: {RuntimeApi.SizeTruncationChecking}"
         : CheckedLanding ? ", checkedLanding: true" : "";
 
     // Internal (not private): the intrinsic renderer converts float-family arguments to double through THIS

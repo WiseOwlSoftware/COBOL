@@ -14,7 +14,7 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>The control-flow verb emitter (P7 Step 9i — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>): IF, inline/out-of-line PERFORM (TIMES/UNTIL/VARYING), serial SEARCH, and
-/// GO TO … DEPENDING. The out-of-line PERFORM's bounded dispatch reads <see cref="DispatchState.DispatchName"/>;
+/// GO TO … DEPENDING. The out-of-line PERFORM's bounded dispatch reads <see cref="ElementEmissionScope.DispatchName"/>;
 /// VARYING/SEARCH index advances ride the ONE SET-target store pair on <see cref="SetEmitter"/>.</summary>
 internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond,
     DispatchState dispatch, SetEmitter set, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, EcEmitter ec)
@@ -34,7 +34,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         w.Line($"int __dep{id} = {RuntimeApi.HostInt32(NumericRenderer.Align(num.AsNum(d.Selector, ReceiverContext.None), 0))};");
         // X3.23-1985 USE FOR DEBUGGING (VCR 7.17): an in-range GO TO … DEPENDING transfer is DEBUG-CONTENTS SPACES,
         // DEBUG-LINE the GO TO DEPENDING statement's own line.
-        string cause = dispatch.DebugActive ? $" {dispatch.DebugCauseAssignments("Transfer", d.SourceLine)}" : "";
+        string cause = ctx.Element.DebugActive ? $" {dispatch.DebugCauseAssignments(ctx.Element, "Transfer", d.SourceLine)}" : "";
         using (w.Block($"switch (__dep{id})"))
             for (int k = 0; k < d.Targets.Count; k++)
                 w.Line($"case {k + 1}:{cause} __pc = {d.Targets[k]}; break;");   // this `break` is the SELECTOR switch's own
@@ -171,7 +171,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     /// <summary>The <c>__useActive</c> re-entrancy-array id of an appended handler pc — its slot sits above the
     /// declarative slots (§2023:9.1): <c>DeclCount + (pc − F3HandlerBasePc)</c>.</summary>
-    private int HandlerUseId(int pc) => dispatch.DeclCount + (pc - dispatch.F3HandlerBasePc!.Value);
+    private int HandlerUseId(int pc) => ctx.Element.DeclCount + (pc - ctx.Element.F3HandlerBasePc!.Value);
 
     /// <summary>An out-of-line PERFORM is a recursive bounded <c>Dispatch(start, end)</c> over the target pc range
     /// (the C# call stack is the return-address stack, DESIGN §5.4). X3.23-1985 USE FOR DEBUGGING (VCR 7.17):
@@ -201,7 +201,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             lastUsed = $"__segIter{ctx.Names.NextLoop()}";
             w.Line($"bool {lastUsed} = false;   // false until the range has been entered once (§1985:XVI.1.4.3)");
         }
-        if (dispatch.DebugActive)
+        if (ctx.Element.DebugActive)
         {
             // §1985:XV.3.2.4 GR20: "If the transfer of control from the control mechanism associated with a PERFORM
             // statement caused the debugging section ... to be executed": DEBUG-LINE identifies the PERFORM statement
@@ -210,7 +210,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             // per execution, and the first one is no exception (DB101A SIMPLE-PERFORM-TEST).
             EmitPerform(p.Control, () =>
             {
-                dispatch.EmitDebugCause(w, "PerformLoop", p.SourceLine, p.Range);
+                dispatch.EmitDebugCause(ctx.Element, w, "PerformLoop", p.SourceLine, p.Range);
                 EmitPerformedRange(p, lastUsed);
             }, inline: false);
         }
@@ -234,7 +234,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// every frame and killed the run unit with an unhandled .NET exception.</summary>
     private void EmitPerformedRange(BoundOutOfLinePerform p, string? lastUsedFlag)
     {
-        if (!(p.EntersDeclarative && dispatch.UnitHasResume))
+        if (!(p.EntersDeclarative && ctx.Element.UnitHasResume))
         {
             statements.EmitProcedureRange(p.Range, lastUsedFlag: lastUsedFlag);
             return;

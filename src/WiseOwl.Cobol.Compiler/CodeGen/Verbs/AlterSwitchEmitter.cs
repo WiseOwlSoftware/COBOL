@@ -104,7 +104,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
         var w = ctx.Writer;
         // X3.23-1985 USE FOR DEBUGGING (VCR 7.17): an altered GO TO transfer is DEBUG-CONTENTS SPACES (Transfer),
         // DEBUG-LINE the GO TO statement's own line.
-        dispatch.EmitDebugCause(w, "Transfer", g.SourceLine);
+        dispatch.EmitDebugCause(ctx.Element, w, "Transfer", g.SourceLine);
         w.Line(dispatch.ExplicitTransferOut(g.AlterField));
     }
 
@@ -124,10 +124,10 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     /// GR7: once per statement for a name written twice, under the TO phrase last in effect.</summary>
     private void EmitDebugTriggers(BoundAlter al)
     {
-        if (!dispatch.DebugActive) return;
+        if (!ctx.Element.DebugActive) return;
         var w = ctx.Writer;
         foreach (var altered in al.Entries.GroupBy(e => e.AlteredPc))
-            foreach (var subject in dispatch.DebugByPc[altered.Key].Where(s => !s.IsSection))
+            foreach (var subject in ctx.Element.DebugByPc[altered.Key].Where(s => !s.IsSection))
             {
                 string name = CsLiteral(subject.SubjectName), contents = CsLiteral(altered.Last().NewName);
                 w.Line($"if (__DebugReady) __RunDebugRef({al.SourceLine}, {name}, {contents}, {subject.SectionStartPc}, {subject.SectionEndPc});");

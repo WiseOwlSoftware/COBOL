@@ -11,12 +11,12 @@ namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  The emitter's mutable state model (P7 Step 9b; the phase doc's AS-BUILT PLAN). The cross-partial mutable
-//  fields formerly scattered over the CSharpEmitter partials become three cohesive per-scope objects so the
-//  Step-9 collaborator emitters receive their shared state EXPLICITLY (ctor-threaded), never through a god
-//  class's private fields. All three are RUN-UNIT lifetime (fields of ProgramEmitter since Step 9n, like
-//  NameAllocator); the "per unit" / "per statement" designations below document the MUTATION discipline —
-//  which emitter writes the field, and when — preserved exactly from the pre-split partials (byte-exactness
-//  gate: the 32 characterization snapshots).
+//  fields formerly scattered over the CSharpEmitter partials become cohesive objects so the Step-9 collaborator
+//  emitters receive their shared state EXPLICITLY (ctor-threaded), never through a god class's private fields. The two
+//  here are RUN-UNIT lifetime (fields of ProgramEmitter since Step 9n, like NameAllocator) and hold only what is
+//  written while an element's code is emitted (the pc, the transfer scope, the statement's checking state); the facts of
+//  the source element itself are one immutable ElementEmissionScope per element, the root of its unit's EmitContext
+//  or a method's scope pushed over it (kb/Work PB6335), so no fact of one element is left over for the next.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 /// <summary>The lexical region governing what an <c>EXIT PERFORM</c> compiles to (ISO §2023:14.9.14.4 GR4/GR5 /
@@ -61,49 +61,9 @@ internal sealed class DispatchState
     /// <summary>Restore <see cref="F3Cur"/> to a value captured by <see cref="SetF3Region"/>.</summary>
     public void RestoreF3Region((F3Region Region, int Id) saved) => F3Cur = saved;
 
-    /// <summary>The unit's declarative count and the first appended Format-3 handler pc — the emitter derives a
-    /// handler's <c>__useActive</c> id as <c>DeclCount + (pc − F3HandlerBasePc)</c> (the handler pc-ranges reuse
-    /// <c>__RunUse</c>'s re-entrancy array above the declarative slots). Set per unit by the dispatcher emission;
-    /// <see cref="F3HandlerBasePc"/> is null for a non-F3 unit.</summary>
-    public int DeclCount { get; set; }
-    public int? F3HandlerBasePc { get; set; }
-
-    /// <summary>The unit contains a RESUME statement (<c>EcFeatures.HasResume</c>) — so a <c>ResumeSignal</c> can
-    /// be thrown at all, and a PERFORM that enters a declarative needs its §2023:14.9.33.4 GR2b landing. Set per unit
-    /// beside <see cref="DeclCount"/>; a unit without RESUME emits byte-identical PERFORMs.</summary>
-    public bool UnitHasResume { get; set; }
-
-    /// <summary>The <c>__useActive</c> ids of this unit's <c>USE … GLOBAL</c> declaratives — empty when it
-    /// declares none. Set per unit beside <see cref="DeclCount"/>, and cleared around an OO method body (a
-    /// method has no USE declaratives of its own).</summary>
-    public IReadOnlyList<int> GlobalDeclIds { get; set; } = [];
-
-    /// <summary>ISO §2023:14.9.18.4 GR6's run-time question, rendered — "is one of THIS program's GLOBAL declarative
-    /// procedures currently activated and not yet returned", i.e. is the executing statement within its RANGE —
-    /// or null when the unit declares no GLOBAL declarative and the test can never be true.
-    /// <para>⛔ IT IS THE SAME ARRAY §2023:14.9.49.4 GR2's re-entrancy guard uses, and that is the point (kb/Work
-    /// PB409): "within the range of a declarative procedure" is a DYNAMIC relation — a declarative may PERFORM
-    /// arbitrary procedures — so no bind-time "is this paragraph inside a declarative" test can answer it, and
-    /// <c>__RunUse</c> already maintains exactly the activated-and-not-yet-returned flag the rule asks for.
-    /// "Specified in the same program as the GOBACK statement" comes free: the array is per program instance,
-    /// and a container's GLOBAL declarative selected on behalf of a contained program (GR4 b)) runs in the
-    /// CONTAINER's instance.</para>
-    /// <para>It is the ONE test of "within a global declarative's range" for BOTH rules that ask it: §2023:14.9.18.4 GR6's
-    /// EC-FLOW-GLOBAL-GOBACK (<c>CallEmitter.EmitGoback</c>) and §2023:14.9.33.4 GR1's RESUME-is-CONTINUE
-    /// (<c>EcEmitter.EmitResume</c>, kb/Work PB1160).</para></summary>
-    public string? InGlobalDeclarativeRangeTest =>
-        GlobalDeclIds.Count == 0 ? null : string.Join(" || ", GlobalDeclIds.Select(i => $"__useActive[{i}]"));
-
     /// <summary>The goto target NEXT SENTENCE jumps to (null in the last sentence). Written per sentence by the
     /// paragraph-body emission.</summary>
     public string? SentenceEndLabel { get; set; }
-
-    /// <summary>The dispatch-method NAME the statement emitters call for a bounded range (out-of-line PERFORM,
-    /// SORT/MERGE procedures): <c>__Dispatch</c> for a program's instance method; <c>__MDispatch</c> while a
-    /// COBOL-class METHOD body emits — its dispatcher is a LOCAL FUNCTION of the emitted method, so the
-    /// method's LINKAGE/LOCAL-STORAGE locals are capturable (OO deep-dive D3/D6, slice 2). Saved/swapped/
-    /// restored around each OO method body.</summary>
-    public string DispatchName { get; set; } = "__Dispatch";
 
     /// <summary>Render the bounded dispatch call for ONE resolved procedure range — the single place a
     /// <see cref="PcRange"/> becomes a <c>__Dispatch(start, end)</c> statement (out-of-line PERFORM, SORT/MERGE
@@ -122,15 +82,15 @@ internal sealed class DispatchState
     /// argument and sets it, so the PERFORM's first execution of the range is the explicit transfer it is and every later
     /// one is the implicit transfer from the control mechanism, which enters an independent segment in its last-used state
     /// (§1985:XVI.1.4.3, the last-used case (1); §1985:IV.4.4.2 GR1; kb/Work PB5380).</para></summary>
-    public string DispatchCall(PcRange range, string comment = "", string? lastUsedFlag = null)
+    public string DispatchCall(ElementEmissionScope element, PcRange range, string comment = "", string? lastUsedFlag = null)
     {
         if (range.IsEmpty)
             throw new InvalidOperationException(
-                $"internal: {DispatchName}{range} requested for an EMPTY procedure range — an empty specified "
+                $"internal: {element.DispatchName}{range} requested for an EMPTY procedure range — an empty specified "
                 + $"set of statements has no first statement to transfer to (ISO §2023:14.9.28.4 GR4/GR5)");
         string arg = lastUsedFlag is null ? "" : ", " + lastUsedFlag;
         string mark = lastUsedFlag is null ? "" : $" {lastUsedFlag} = true;";
-        return $"if ({DispatchName}({range.Start}, {range.End}, {DirectParam}{arg}) == {Returned}) return {Returned};{mark}{comment}";
+        return $"if ({element.DispatchName}({range.Start}, {range.End}, {DirectParam}{arg}) == {Returned}) return {Returned};{mark}{comment}";
     }
 
     // ── The return to the activator: direct where every frame tests for it (kb/Work PB6140) ─────────────────
@@ -344,28 +304,11 @@ internal sealed class DispatchState
         $"if ({RuntimeApi.Access.DispatchResultSuppressesFatal}({resultVar})) throw new RaiseResumeSignal({resultVar});"
         + "   // RESUME leaves the statement the activation was specified in (§2023:14.9.33.4 GR2a.2)";
 
-    /// <summary>The program being emitted declares USE procedures (drives the <c>__IoCheck</c> hooks). Set per
-    /// unit by the dispatcher emission; cleared by the OO class-unit emission (a class owns no USE
-    /// declaratives).</summary>
-    public bool UseDecls { get; set; }
-
-    /// <summary>A CONTAINING program has USE … GLOBAL declaratives (ISO §2023:14.9.49.4 GR4b — the child's
-    /// <c>__IoCheck</c> walks outward). Set per unit by the program-class emission.</summary>
-    public bool OuterGlobalUse { get; set; }
-
     /// <summary>The reports whose GENERATE / TERMINATE statements in the unit being emitted pass a USE BEFORE
     /// REPORTING selector (ISO §2023:14.9.49.4 GR4 / GR8; kb/Work PB369) — the reports the unit emitted a selector
     /// member for. Written per unit by <c>ReportWriterEmitter.EmitBeforeReportingSelectors</c> before any statement
     /// of the unit is emitted; cleared by the OO class-unit emission.</summary>
     public HashSet<Binding.ReportModel> BeforeReportingSelectors { get; } = new(ReferenceEqualityComparer.Instance);
-
-    /// <summary>The program being emitted has an ACTIVE X3.23-1985 USE FOR DEBUGGING procedure-trigger facility
-    /// (WITH DEBUGGING MODE + a procedure-subject, data-name or cd-name debugging declarative; VCR Table 7 row 7.17). Gates the debug
-    /// scaffolding — the <c>__dbgItem</c>/<c>__dbgCause</c> fields, the <c>__RunDebug</c> and <c>__RunDebugRef</c> helpers, the per-subject
-    /// entry triggers, and the DEBUG-CONTENTS cause assignments threaded through every transfer of control — so a
-    /// non-debug program's generated source is byte-identical (the zero-scaffolding invariant). Set per unit by the
-    /// dispatcher emission; a class unit owns no debug facility.</summary>
-    public bool DebugActive { get; set; }
 
     /// <summary>True when the program's dispatcher returns an independent segment's ALTERed GO TOs to their initial state on
     /// entry from another segment (§1985:XVI.1.4.3; kb/Work PB5084; CONTROL_FLOW_DESIGN D4): the program has an
@@ -374,36 +317,27 @@ internal sealed class DispatchState
     /// (<see cref="AlterSwitchEmitter.EmitSegmentState"/>).</summary>
     public bool SegmentEntry { get; set; }
 
-    /// <summary>The debug trigger subjects grouped by their pc (empty unless <see cref="DebugActive"/>), a section subject and its first paragraph sharing one:
-    /// the dispatch-method emission injects a <c>__RunDebug(...)</c> per subject at the case entry.</summary>
-    public ILookup<int, BoundDebugSubject> DebugByPc { get; set; } =
-        Enumerable.Empty<BoundDebugSubject>().ToLookup(s => s.SubjectPc);
-
-    /// <summary>A debug subject is a USE procedure (§1985:XV.3.2.4 GR21): each statement then records its line before it runs
-    /// (<c>__dbgLine</c>), the DEBUG-LINE of the statement that "causes execution of the USE procedure".</summary>
-    public bool DebugUseProcedure { get; set; }
-
     /// <summary>Emit a DEBUG-CONTENTS cause + DEBUG-LINE assignment at a transfer of control, but ONLY when the
     /// debug facility is active (else nothing — the zero-scaffolding gate). <paramref name="cause"/> is a
     /// <c>DebugCause</c> enumerand name (the emitted file has <c>using WiseOwl.Cobol.Runtime;</c>);
     /// <paramref name="causingLine"/> is the source line of the CAUSING (transferring) statement — the X3.23-1985
     /// DEBUG-LINE (VCR 7.17). A non-positive line is omitted (e.g. START PROGRAM, whose DEBUG-LINE is the subject's
     /// own first statement, applied in __RunDebug).</summary>
-    public void EmitDebugCause(CodeWriter w, string cause, int causingLine = 0, PcRange? performed = null)
+    public void EmitDebugCause(ElementEmissionScope element, CodeWriter w, string cause, int causingLine = 0, PcRange? performed = null)
     {
-        if (!DebugActive) return;
+        if (!element.DebugActive) return;
         // §1985:XV.3.2.4 GR1: "Automatic execution of a debugging section is not caused by a statement appearing in a debugging section." The
         // causing statement's place is known here, so the transfer says whether a debugging section wrote it (kb/Work PB5292; START PROGRAM is no statement's): the one fact
         // __RunDebug reads, in place of a run-time flag that suppressed every trigger while any debugging section ran.
-        w.Line(DebugCauseAssignments(cause, causingLine, performed));
+        w.Line(DebugCauseAssignments(element, cause, causingLine, performed));
     }
 
     /// <summary>The statements that record a transfer's cause for the next debug trigger: <see cref="EmitDebugCause"/>'s text, for a transfer written inside another construct's
     /// own arm (GO TO ... DEPENDING's in-range case), where every transfer arm gives <c>__dbgInSection</c> its value with the cause (kb/Work PB5292).</summary>
-    public string DebugCauseAssignments(string cause, int causingLine = 0, PcRange? performed = null)
+    public string DebugCauseAssignments(ElementEmissionScope element, string cause, int causingLine = 0, PcRange? performed = null)
     {
-        string inSection = $"__dbgInSection = {(cause != "StartProgram" && InDebugSection ? "true" : "false")};";
-        string from = $"__dbgFrom = {DebugEntryFrom(cause, performed)};";
+        string inSection = $"__dbgInSection = {(cause != "StartProgram" && InDebugSection(element) ? "true" : "false")};";
+        string from = $"__dbgFrom = {DebugEntryFrom(element, cause, performed)};";
         return causingLine > 0
             ? $"__dbgCause = DebugCause.{cause}; __dbgLine = {causingLine}; {from} {inSection}"
             : $"__dbgCause = DebugCause.{cause}; {from} {inSection}";
@@ -414,19 +348,15 @@ internal sealed class DispatchState
     /// paragraph that makes it, and START PROGRAM and a CALL's entry come from no paragraph (-1). A PERFORM or SORT/MERGE procedure that names
     /// only part of the section (<paramref name="performed"/> ends before the section's last pc) executes some of its paragraphs, not the section:
     /// it is "from" its own first pc, inside the section (kb/Work PB5414).</summary>
-    private string DebugEntryFrom(string cause, PcRange? performed)
+    private string DebugEntryFrom(ElementEmissionScope element, string cause, PcRange? performed)
     {
         if (cause == "StartProgram") return "-1";
-        if (performed is { } r && DebugByPc[r.Start].Any(s => s.IsSection && s.SubjectEndPc > r.End)) return r.Start.ToString();
+        if (performed is { } r && element.DebugByPc[r.Start].Any(s => s.IsSection && s.SubjectEndPc > r.End)) return r.Start.ToString();
         return CurrentPc.ToString();
     }
 
     /// <summary>Whether the statement being emitted lies in a debugging section (§1985:XV.3.2.4 GR1).</summary>
-    public bool InDebugSection => DebugSectionRanges.Any(r => CurrentPc >= r.Start && CurrentPc <= r.End);
-
-    /// <summary>The pc ranges of the program's debugging sections (a procedure subject's, a data-name's or a cd-name's), the paragraphs whose own
-    /// statements cause no debugging section (§1985:XV.3.2.4 GR1). Empty unless <see cref="DebugActive"/>.</summary>
-    public IReadOnlyList<(int Start, int End)> DebugSectionRanges { get; set; } = [];
+    public bool InDebugSection(ElementEmissionScope element) => element.DebugSectionRanges.Any(r => CurrentPc >= r.Start && CurrentPc <= r.End);
 }
 
 /// <summary>The exception-condition emission state (ISO §2023:14.6.13 / §2023:7.3.25) shared by the EC wrappers, the
@@ -436,38 +366,6 @@ internal sealed class EcState
     /// <summary>Group-level: ANY EC feature in use (gates every machinery emission). Restored once per run unit
     /// from the immutable <c>BoundCompilation</c>.</summary>
     public bool Active { get; set; }
-
-    /// <summary>The program class being emitted has F3 declaratives (→ <c>__EcDispatch</c> exists). Set per
-    /// unit.</summary>
-    public bool UnitHasF3 { get; set; }
-
-    /// <summary>The program class being emitted has an exception-checking (Format-3) PERFORM (§2023:14.9.28) → the funnel
-    /// emits <c>__EcPerform</c> (consult the ambient F3-frame stack before the USE dispatch) and the pc-range
-    /// handler machinery is installed, EVEN when the unit declares no F3 USE declaratives (the <c>UnitHasF3</c>
-    /// gate alone is insufficient — §9.5). Set per unit from <c>EcFeatures.HasF3Perform</c>; false for OO methods
-    /// (F3-in-method is loud-rejected). A non-F3 unit emits byte-identical source.</summary>
-    public bool UnitHasF3Perform { get; set; }
-
-    /// <summary>… has F4 (EXCEPTION OBJECT) declaratives (→ <c>__EcObjDispatch</c> exists). Set per unit.</summary>
-    public bool UnitHasF4 { get; set; }
-
-    /// <summary>The source element being emitted runs with AUTOMATIC PROPAGATION enabled (ISO §2023:7.3.21.4 GR1 — a
-    /// <c>&gt;&gt;PROPAGATE ON</c> precedes it; kb/Work PB1119), or null when it does not (GR4's OFF default). Set per
-    /// program unit and per METHOD, restored after each; read only by <c>EcEmitter</c>, where the fatal default is
-    /// decided (§2023:14.6.13.1.3 GR6) and where an activator disposes of an exception object (§2023:14.6.13.1.5).</summary>
-    public AutomaticPropagation? Propagation { get; set; }
-
-    /// <summary>⛔ THE ONE CENSUS OF "AN APPLICABLE CLASS OR INTERFACE … SPECIFIED IN THE RAISING PHRASE OF THE
-    /// PROCEDURE DIVISION HEADER" (ISO §2023:14.6.13.1.5 EXIT/GOBACK items 1 and 3; kb/Work PB1121): the C# types an
-    /// exception object must be an instance of for the element being emitted — each class entry's own type (a
-    /// FACTORY OF entry: the factory type, "the presence or absence of the FACTORY phrase is the same", item 1 a)),
-    /// and each interface entry's implementing types (item 1 b)). EVERY element with a header has one, so item 1
-    /// (<c>GOBACK … RAISING LAST EXCEPTION</c> of an object status) and item 3 (the activator's automatic propagation
-    /// under <c>&gt;&gt;PROPAGATE ON</c>) ask the same list; it used to exist only under PROPAGATE ON, which is how
-    /// item 1 went untested. Empty when the header has no RAISING phrase (no object is then applicable). Set per
-    /// program unit and per METHOD, saved and restored beside <see cref="Propagation"/>; rendered by
-    /// <c>EcEmitter.ObjectApplicableTest</c>.</summary>
-    public IReadOnlyList<string> PdRaisingObjectCsTypes { get; set; } = [];
 
     /// <summary>Build <see cref="PdRaisingObjectCsTypes"/> for an element whose header RAISING phrase's classes and
     /// interfaces the binder resolved to <paramref name="raising"/> (<see cref="Binding.Model.RaisingObject"/>; kb/Work
@@ -528,13 +426,13 @@ internal sealed class EcState
         return checks;
     }
 
-    /// <summary>True while the report compose renders its CHECKED twin of one of its numeric renders (kb/Work PB4031):
+    /// <summary>Pushed true (read <c>Over(false)</c>) while the report compose renders its CHECKED twin of one of its numeric renders (kb/Work PB4031):
     /// the compose is compiled once, outside every statement, and runs as part of whichever GENERATE or TERMINATE
     /// presents the line, so it is rendered both ways and selects at run time on the presenting statement's EC-SIZE
     /// enablement (<c>ReportWriterEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
     /// then pass that enablement, read at run time (<c>RuntimeApi.SizeChecksEnabled</c>), to the checked operators
     /// instead of a compile-time <see cref="SizeChecks"/> (kb/Work PB4092).</summary>
-    public bool ComposeSizeChecking { get; set; }
+    public Scoped<bool> ComposeSizeChecking { get; } = new();
 
     /// <summary>The conditions the arithmetic statement being emitted TAKES (kb/Work PB4092, PB4093) — set with
     /// <see cref="SizeErrVar"/> by the two-phase wrapper (<c>ArithmeticEmitter.EmitArith</c>) and clear outside it.
@@ -575,77 +473,6 @@ internal sealed class EcState
     public string? SizeErrEcVar { get; set; }
 }
 
-/// <summary>The inter-program emission state of the unit being emitted (INTERPROGRAM_DESIGN D1–D5).</summary>
-internal sealed class CallUnitState
-{
-    /// <summary>The emitted unit's qualified program path (<see cref="BoundUnit.RegistryKey"/>) — the CALL/CANCEL calling-path
-    /// argument (§2023:8.4.6.3). Set per unit; <see cref="NoProgramPath"/> in a method body.</summary>
-    public string SelfPath { get; set; } = NoProgramPath;
-
-    /// <summary>The calling path of a CALL or CANCEL written in a METHOD: a method is contained in no program, so
-    /// §2023:8.4.6.3 SR3)'s outermost programs are the only ones it can name. No unit's path is empty (an outermost path is
-    /// rooted at a non-empty externalized name), so this path names no program. The class name used to stand here,
-    /// and it named any program whose path is spelled like it, exposing that program's containees to the method
-    /// (kb/Work PB2843). It is not null: a null calling path is an activator outside every program, the host
-    /// boundary (DESIGN-external-repository §4.1).</summary>
-    public const string NoProgramPath = "";
-
-    /// <summary>The LINKAGE RETURNING item's place (null when none) — the EXIT PROGRAM / GOBACK result store.
-    /// Set per unit (methods deliver results via slice-2 RETURNING, never the program ABI).</summary>
-    public Place? ReturningPlace { get; set; }
-
-    /// <summary>This unit's PROCEDURE DIVISION USING formals (ISO §2023:14.2.3 GR2), so a CALL site can recognize
-    /// an argument that IS a whole formal parameter and forward its ARGUMENT CARRIER rather than a freshly
-    /// built one (kb/Work PB165). That recognition is what realizes §2023:8.8.4.8.4 GR1c — "the omitted-argument
-    /// condition is true … if the argument corresponding to data-name-1 is itself a formal parameter for which
-    /// the omitted-argument condition is true" — and §2023:14.9.4.4 GR12's "except as an argument" exemption: a
-    /// rebuilt carrier answers <c>IsNull</c> false, so the next callee saw a PRESENT argument, and a rebuilt
-    /// BY CONTENT snapshot READ the omitted formal and raised EC-PROGRAM-ARG-OMITTED where the exemption
-    /// applies. ⛔ The recognition is STRUCTURAL (identity against these items), never a <c>__lnk</c> name
-    /// match: the name match only ever saw a CARRIER-RESIDENT formal, which is exactly why a GROUP formal —
-    /// whose carrier is a copy-in field, not the caller's storage — lost its omission.
-    /// Set per unit alongside <see cref="ReturningPlace"/>.</summary>
-    public IReadOnlyList<LinkageFormal> Formals { get; set; } = [];
-
-    /// <summary>The formals of the METHOD whose body is being emitted (empty outside a method body) — the method
-    /// arm of the same recognition (kb/Work PB757): a method formal forwarded as a CALL or INVOKE argument carries
-    /// its omitted-presence flag on, per §2023:8.8.4.8.4 GR1c. Set and cleared by <c>OoEmitter.EmitMethod</c>.</summary>
-    public IReadOnlyList<OoFormal> MethodFormals { get; set; } = [];
-
-    /// <summary>⛔ THE AREA A WHOLE FORMAL OF THIS SOURCE ELEMENT OCCUPIES, when <paramref name="p"/> is one (ISO §2023:14.2.3
-    /// GR8; kb/Work PB2087, PB2089): the expression a forward of it BY REFERENCE states as its argument's area, so an area
-    /// formal of the next activation is laid over the same positions. A program formal: a resident one's kept
-    /// <c>ArgumentAreaField</c>, an area one's own pointer. A method formal: a resident one's area PARAMETER, an area
-    /// one's own pointer. Null when <paramref name="p"/> is not a whole formal; "null" text when the formal has no area
-    /// (a BY VALUE formal, a formal no cell carries).</summary>
-    public string? WholeFormalArea(Place p)
-    {
-        if (p is RefModPlace) return null;
-        foreach (var f in Formals)
-            if (ReferenceEquals(f.Item, p.Item))
-                return f.KeepsArgumentArea ? f.ArgumentAreaField : f.IsArea ? $"{f.CarrierField} as CellPointer" : "null";
-        foreach (var f in MethodFormals)
-            if (ReferenceEquals(f.Item, p.Item))
-                return f is { CarrierResident: true, ByValue: false } ? f.AreaParam : f.IsArea ? $"{f.AreaPointerClrName} as CellPointer" : "null";
-        return null;
-    }
-
-    /// <summary>⛔ THE ONE "IS THIS ARGUMENT A WHOLE FORMAL PARAMETER?" RECOGNITION, over BOTH activation ABIs
-    /// (§2023:8.8.4.8.4 GR1c; kb/Work PB165 program arm, PB757 method arm): the presence fact to carry on, or null
-    /// when the place is not a whole formal. A REFERENCE-MODIFIED view is never the formal itself (GR1c speaks
-    /// of an argument that "is itself a formal parameter"); identity against the level-01/77 item is the
-    /// whole-item test, since a subitem resolves to its own item and a level-01 entry carries no OCCURS.</summary>
-    public OmittedProbe? WholeFormalProbe(Place p)
-    {
-        if (p is RefModPlace) return null;
-        foreach (var f in Formals)
-            if (ReferenceEquals(f.Item, p.Item)) return f.Probe;
-        foreach (var f in MethodFormals)
-            if (ReferenceEquals(f.Item, p.Item)) return f.Probe;
-        return null;
-    }
-}
-
 /// <summary>How an element compiled under <c>&gt;&gt;PROPAGATE ON</c> performs the "as if a GOBACK statement with the
 /// RAISING LAST EXCEPTION phrase were executed" of ISO §2023:14.6.13.1.3 GR6 / §2023:14.6.13.1.5 (kb/Work PB1119).</summary>
 /// <param name="InMethod">The element is a METHOD: GOBACK returns through <c>MethodReturn</c> and there is always an
@@ -655,7 +482,7 @@ internal sealed class CallUnitState
 internal sealed record AutomaticPropagation(bool InMethod)
 {
     /// <summary>The element's automatic propagation, or null when it is OFF. The exception-OBJECT half of the
-    /// §2023:14.6.13.1.5 disposition tests the element's header census, <see cref="EcState.PdRaisingObjectCsTypes"/>,
+    /// §2023:14.6.13.1.5 disposition tests the element's header census, <see cref="ElementEmissionScope.PdRaisingObjectCsTypes"/>,
     /// which every element has whether or not it is under PROPAGATE ON.</summary>
     public static AutomaticPropagation? Of(bool on, bool inMethod) => on ? new(inMethod) : null;
 }

@@ -24,16 +24,13 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 internal sealed class ActivatedFormalEmitter
 {
     private readonly GroupAtomTable _atoms;
-    private readonly CallUnitState _callState;
     private readonly OoEmitter _oo;
 
     /// <param name="atoms">The module's one §2023:8.5.1.12 atom table.</param>
-    /// <param name="callState">The run unit's CALL state (the current unit's RETURNING place).</param>
     /// <param name="oo">The OO emitter, whose activation pointer seeds a cached-singleton program re-seeds at each entry.</param>
-    internal ActivatedFormalEmitter(GroupAtomTable atoms, CallUnitState callState, OoEmitter oo)
+    internal ActivatedFormalEmitter(GroupAtomTable atoms, OoEmitter oo)
     {
         _atoms = atoms;
-        _callState = callState;
         _oo = oo;
     }
 
@@ -253,7 +250,7 @@ internal sealed class ActivatedFormalEmitter
             // "the length of the corresponding … returning item of the activating runtime element", which only the
             // activator's receiver (__ret) states. The item is seeded with that length before the first statement runs,
             // so FUNCTION LENGTH, a MOVE and the delivery below all see n (kb/Work PB1167).
-            if (_callState.ReturningPlace is { DescribedItem: { IsAnyLength: true, Pic: { } anyPic } } anyRet)
+            if (ctx.Element.ReturningPlace is { DescribedItem: { IsAnyLength: true, Pic: { } anyPic } } anyRet)
                 w.Line(PlaceRenderer.Write(anyRet, RuntimeApi.ArgAdaptReturningSeed("__ret", anyPic)));
             w.Line("__asCalled = true;");
             // The activation's LOCAL-STORAGE cells end with it (ISO §2023:8.6.4 — "persists while that instance of the runtime
@@ -300,7 +297,7 @@ internal sealed class ActivatedFormalEmitter
                         }
                 }
             }
-            if (_callState.ReturningPlace is { } ret)
+            if (ctx.Element.ReturningPlace is { } ret)
                 w.Line($"{ReturningDelivery(ret)};");
         }
     }

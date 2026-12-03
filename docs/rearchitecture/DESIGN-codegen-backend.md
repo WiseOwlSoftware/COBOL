@@ -485,8 +485,8 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   `EmitContext`. Move `FieldEmitter`→`CodeGen/DataDivision/*`; unify `FigurativeConstants`. Purely structural; guard
   green after each verb group.
   *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `CodeGen/` root) +
-  `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState`/
-  `CallUnitState` typed state model (`EmitterState.cs`). `FieldEmitter` is split five ways — the physical-field
+  `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState` run-unit state
+  (`EmitterState.cs`) beside the per-element `ElementEmissionScope` (kb/Work PB6335). `FieldEmitter` is split five ways — the physical-field
   model is a distinct 5th concern (`DataDivision/PhysicalModel`), a DECLARATION-ONLY layout since kb/Work PB6279: a
   field's initializer is `FieldInitializer`'s (asked where the field is written), so the layout sits below the VALUE
   recipe (`ValueInitializer`), the image initializer, the group-area slicer and `FieldInitializer`, and the `DataEmitter`

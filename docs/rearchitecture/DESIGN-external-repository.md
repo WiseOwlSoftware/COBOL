@@ -1970,7 +1970,7 @@ composing a run unit (§11.4) and the probe all reach a module through that memb
    and SORT stores, and `ProgramTable.ClassHalfPath` (`.../OBJECT`, `.../FACTORY`) is each half's EXTERNAL describer
    identity, so two modules that each DECLARE `CLASS-ID. ACCT` (one `AS "LEDGER-ACCT"`) share no connector and no
    describer (kb/Work PB2920). A CALL or CANCEL written in a METHOD names no program as its calling path
-   (`CallUnitState.NoProgramPath`), never its class's name.
+   (`ElementEmissionScope.NoProgramPath`), never its class's name.
 A refusal is a `CobolCallException` with EC-PROGRAM-NOT-FOUND and the reason, the condition the activation that
 needed the module raises anyway, so `CarriedNames` is unchanged; reached from the probe it is the probe's failure
 reason (below).

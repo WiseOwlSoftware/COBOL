@@ -108,7 +108,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 return new UseHookResult(notNormalLabel is not null, $"__ior{id} == {RuntimeApi.Access.DispatchResultNormal}",
                     Uncovered(verbDisposes ? $"{noHandler} && {notEnabled}" : noHandler));
             }
-            if (!dispatch.UseDecls)
+            if (!ctx.Element.UseDecls)
             {
                 EmitItem8Rollback(Item8Question());   // no declarative: the question and the ROLLBACK are adjacent
                 Completed("false");
@@ -290,7 +290,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (ec.IoMaskFor(named) is not (not 0 and var mask))
         {
             string item8 = EmitItem8Question(fileKeyExpr, "false");
-            if (!dispatch.UseDecls)
+            if (!ctx.Element.UseDecls)
             {
                 EmitItem8Rollback(item8);   // no declarative: question and ROLLBACK adjacent
                 return null;
