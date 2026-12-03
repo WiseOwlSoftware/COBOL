@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -52,7 +53,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         BoundCondition Bind(Core.ConditionContext c)
         {
             string scopeKey = ctx.Refs.VaryingScope is { } scope
-                ? string.Join(",", scope.Where(v => ReportSectionBinder.HasWord(c, v.Name)).Select(v => v.Uid)) : "";
+                ? string.Join(",", scope.Where(v => ReportGroupRules.HasWord(c, v.Name)).Select(v => v.Uid)) : "";
             // A condition §2023:13.15.3 SR16 refused at data bind was reported there, under its rule; binding it would word
             // the same report-section reference again under §2023:13.8.6.2.3 (kb/Work PB4226).
             if (!memo.TryGetValue((c, scopeKey), out var b))
@@ -690,7 +691,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// and in page heading and page footing groups the control data-names themselves. Asked by
     /// <c>StatementBinder.BindStatement</c> of every statement bound in a USE BEFORE REPORTING procedure, over the references
     /// the statement WRITES itself (<see cref="BoundReferences.Of"/>: a nested statement is asked at its own position), through
-    /// the one relation the SOURCE half asks (<see cref="ReportSectionBinder.ControlDataReferenceOf"/>). The procedure is
+    /// the one relation the SOURCE half asks (<see cref="ReportGroupRules.ControlDataReferenceOf"/>). The procedure is
     /// the declarative section the USE statement heads; a procedure it PERFORMs is not asked, as the segment rule of a
     /// PERFORM range asks only the procedures it names (docs/CONFORMANCE.md section 3.8). COBOL-2002 and later carry no
     /// such rule.</summary>
@@ -704,13 +705,13 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         // read a reference to the alias RX, itself the control data item, as one to the item RX renames, and Place.DenotedItem
         // (null for a reference-modified slice) let DISPLAY WS-KEY (1:1) escape the rule (kb/Work PB5801, review R1-1).
         foreach (var place in BoundReferences.Of(core).Places)
-            if (place.NamedItem is var item && ReportSectionBinder.ControlDataReferenceOf(report, group.Kind, item) is { } hit)
+            if (place.NamedItem is var item && ReportGroupRules.ControlDataReferenceOf(report, group.Kind, item) is { } hit)
             {
                 ctx.Edition.Error(DiagnosticCatalog.ReportSourceControlData, "this statement of USE BEFORE REPORTING declarative "
                     + $"section '{use.SectionName}', which names the "
-                    + $"{ReportSectionBinder.ReportGroupTypeWords(group.Kind).ToLowerInvariant()} report group '{group.Name}' of "
+                    + $"{ReportGroupRules.ReportGroupTypeWords(group.Kind).ToLowerInvariant()} report group '{group.Name}' of "
                     + $"RD '{report.Name}', references '{item.CobolName}', which {hit.Relation} '{hit.Control.Display}'; "
-                    + ReportSectionBinder.ControlDataRuleWords(group.Kind, "USE statements"));
+                    + ReportGroupRules.ControlDataRuleWords(group.Kind, "USE statements"));
                 return true;
             }
         return false;
@@ -718,7 +719,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
 
     /// <summary>Does a store through <paramref name="stored"/> alter the value of <paramref name="b"/>: does the storage the
     /// store can reach share a byte with it (kb/Work PB5808)? The layout's <see cref="StorageExtent"/> answers, the same overlap
-    /// <c>ReportSectionBinder.ControlDataReferenceOf</c> asks (§1985:XIII.4.9.3 SR4), and it covers the item, a group holding it,
+    /// <c>ReportGroupRules.ControlDataReferenceOf</c> asks (§1985:XIII.4.9.3 SR4), and it covers the item, a group holding it,
     /// an item beneath it, a REDEFINES and a RENAMES. The storage is the occurrence and window the store names when both are
     /// literals (<see cref="StorageExtent.OfStore"/>), so a store into a part of a record or REDEFINES that touches no byte of
     /// the control data item alters nothing. Where the store's extent is a run-time quantity the whole item stands: the Parent

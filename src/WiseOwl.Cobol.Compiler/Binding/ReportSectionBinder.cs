@@ -13,6 +13,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Compiler.Binding.ReportSection;
+using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 
 using Core = CobolParserCore;
@@ -45,7 +46,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// the end of <see cref="DataBinder.BindDeclarations"/> — after this unit's own report-name and data-names are declared, so
     /// a name it declares hides the container's (§2023:8.4.6.2), and BEFORE <see cref="DataBinder.BindResolve"/>, so every clause of
     /// this unit's own data division that names a report item (FILE STATUS, RELATIVE KEY, OCCURS … DEPENDING ON,
-    /// ASSIGN … USING) finds the inherited report when it asks <see cref="ReportEntryReferenceRefused"/> (§2023:13.8.6.2.3).
+    /// ASSIGN … USING) finds the inherited report when it asks <see cref="ReportSectionBinder.ReportEntryReferenceRefused"/> (§2023:13.8.6.2.3).
     /// Inheriting after the whole <c>Bind</c> left those clauses telling a programmer that a name the container's
     /// report declares is "not defined" (kb/Work PB3766).</summary>
     internal void InheritContainerReports()
@@ -444,59 +445,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         Edition.Error(DiagnosticCatalog.ReportSourceControlData, $"RD '{model.Name}': the SOURCE operand '{source.Written}' of a "
             + $"{ReportGroupTypeWords(group.Kind).ToLowerInvariant()} report group {hit.Relation} '{hit.Control.Display}'; "
             + ControlDataRuleWords(group.Kind, "SOURCE clauses"));
-    }
-
-    /// <summary>The ONE reading of §1985:XIII.3.20.3 SR5's subject (kb/Work PB5079, PB5424): whether a reference to
-    /// <paramref name="item"/> from a report group of kind <paramref name="kind"/> of <paramref name="model"/> references control
-    /// data the rule forbids, and which CONTROL operand it meets; null when the group's kind is not one the rule names (control
-    /// footing, page heading, page footing, report footing) or the item meets none. The edition is the caller's question.</summary>
-    internal static (string Relation, ReportControlModel Control)? ControlDataReferenceOf(ReportModel model, ReportGroupKindModel kind,
-        DataItem item)
-    {
-        if (kind is not (ReportGroupKindModel.ControlFooting or ReportGroupKindModel.PageHeading
-                or ReportGroupKindModel.PageFooting or ReportGroupKindModel.ReportFooting)) return null;
-        bool pageGroup = kind is ReportGroupKindModel.PageHeading or ReportGroupKindModel.PageFooting;
-        foreach (var control in model.Controls)
-            if (control.Item is { } controlItem && SourceControlRelation(item, controlItem, pageGroup) is { } relation)
-                return (relation, control);
-        return null;
-    }
-
-    /// <summary>The rule's words for a diagnostic about <paramref name="what"/> ("SOURCE clauses", "USE statements") in a report
-    /// group of kind <paramref name="kind"/>, ending with the citation.</summary>
-    internal static string ControlDataRuleWords(ReportGroupKindModel kind, string what) =>
-        (kind is ReportGroupKindModel.PageHeading or ReportGroupKindModel.PageFooting
-            ? $"in page heading and page footing report groups {what} must not reference control data-names, nor a group "
-              + "containing, an item subordinate to, or a redefinition or renaming of a control data item"
-            : $"in control footing and report footing report groups {what} must not reference a group item containing a "
-              + "control data item, a data item subordinate to one, or a redefinition or renaming of any part of one")
-        + " (§1985:XIII.3.20.3 SR5)";
-
-    /// <summary>How a SOURCE operand's <paramref name="item"/> relates to a control data item in the ways §1985:XIII.3.20.3 SR5
-    /// forbids, as a phrase for the diagnostic ("is …"); null for none. The control data item ITSELF is forbidden in a page
-    /// heading or page footing only (<paramref name="pageGroup"/>), the closing sentence of the rule.</summary>
-    private static string? SourceControlRelation(DataItem item, DataItem control, bool pageGroup)
-    {
-        if (ReferenceEquals(item, control)) return pageGroup ? "is the control data item" : null;
-        if (IsAncestorOf(item, control)) return "is a group item containing the control data item";
-        if (IsAncestorOf(control, item)) return "is a data item subordinate to the control data item";
-        // c) — a redefinition or renaming of ANY PART of the control data item. Neither ancestry nor descent holds here, so a
-        // shared byte can come only through a REDEFINES or a RENAMES: the question is the STORAGE overlap the layout proves
-        // (StorageExtent), never the shape of the REDEFINES chains. A RENAMES item is the storage its alias covers, and a
-        // table element is every one of its occurrences (a table that redefines the control data item redefines part of
-        // it if ANY occurrence shares a byte). An extent the compiler cannot prove (a variable-length item) is not asked.
-        if (StorageExtent.OfEveryOccurrence(item) is { } itemExtents && StorageExtent.OfItem(control) is { } controlExtent
-            && itemExtents.Overlaps(controlExtent))
-            return item.Renames is not null ? "is a renaming of part of the control data item"
-                : "is a redefinition of part of the control data item";
-        return null;
-    }
-
-    private static bool IsAncestorOf(DataItem ancestor, DataItem item)
-    {
-        for (var x = item.Parent; x is not null; x = x.Parent)
-            if (ReferenceEquals(x, ancestor)) return true;
-        return false;
     }
 
     /// <summary>The level of the RESET operand against the control footing that holds the SUM clause. A level is the operand's
@@ -2749,54 +2697,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// next line (see the determination on <see cref="RepeatedLine"/>). The first occurrence never reads it.</summary>
     private const int BareNextPageInterval = 1;
 
-    /// <summary>True when any entry in <c>[start, end)</c> carries a LINE clause with an ABSOLUTE operand
-    /// (ISO §2023:13.18.38.3 SR25a/SR25b).</summary>
-    private static bool AbsoluteLineClauseIn(Core.ReportGroupEntryContext[] entries, int start, int end)
-    {
-        for (int k = start; k < end; k++)
-            foreach (var clause in entries[k].reportGroupBody().reportGroupClause())
-                if (clause.reportLineClause() is { } lc
-                    && lc.reportLineOperand().Any(o => o.reportRelativeSign() is null && o.integerOperand() is not null))
-                    return true;
-        return false;
-    }
-
-    /// <summary>True when any entry in <c>[start, end)</c> carries a COLUMN clause with an ABSOLUTE operand
-    /// (ISO §2023:13.18.38.3 SR25c / SR25 d)).</summary>
-    private static bool AbsoluteColumnClauseIn(Core.ReportGroupEntryContext[] entries, int start, int end)
-    {
-        for (int k = start; k < end; k++)
-            foreach (var clause in entries[k].reportGroupBody().reportGroupClause())
-                if (clause.reportColumnClause() is { } cc && cc.reportColumnOperand().Any(o => o.reportRelativeSign() is null))
-                    return true;
-        return false;
-    }
-
-    /// <summary>True when the entry at <paramref name="self"/> is a report GROUP — the entry after it is subordinate to it
-    /// (§2023:13.15.4 GR1: "The report group is defined by this entry and all its subordinate entries"); otherwise it is
-    /// ELEMENTARY. The ONE reader of that fact for the flat screens (<see cref="ScreenReportEntryClausePresence"/>,
-    /// <see cref="DataBinder.ScreenReportSignClauses"/>), over one run of the flat entry array.</summary>
-    internal static bool IsReportGroupEntry(Core.ReportGroupEntryContext[] entries, int self) =>
-        int.TryParse(entries[self].levelNumber().GetText(), out int level)
-        && self + 1 < entries.Length
-        && int.TryParse(entries[self + 1].levelNumber().GetText(), out int next) && next > level;
-
-    /// <summary>True when <paramref name="self"/> "is subordinate to an entry with a LINE clause" — the
-    /// qualifier ISO §2023:13.18.38.3 SR25 (the "is subordinate to an entry with a LINE clause" leg) and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. An ANCESTOR is a
-    /// preceding entry with a strictly lower level-number, taken innermost-first (the §2023:13.15 level hierarchy).</summary>
-    private static bool SubordinateToLineClause(Core.ReportGroupEntryContext[] entries, int self)
-    {
-        if (!int.TryParse(entries[self].levelNumber().GetText(), out int level)) return false;
-        for (int k = self - 1; k >= 0; k--)
-        {
-            if (!int.TryParse(entries[k].levelNumber().GetText(), out int lv) || lv >= level) continue;
-            level = lv;
-            if (entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) return true;
-            if (lv == 1) break;
-        }
-        return false;
-    }
-
     /// <summary>The number of report LINES one occurrence of a vertically repeating entry occupies — the span
     /// ISO §2023:13.18.38.3 SR26 measures ("sufficient to prevent the overlapping of any line (in the case of
     /// vertical repetition) … of any two consecutive repetitions"). All-relative lines span
@@ -2833,49 +2733,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         if (anyAbsolute) return absoluteHigh - absoluteLow + 1;
         return anyRelative ? relativeSpan : 0;
     }
-
-    /// <summary>True when <paramref name="tree"/> contains a word terminal spelled <paramref name="word"/>
-    /// (case-insensitive) — the VARYING-counter / report-section-name reference scans.</summary>
-    internal static bool HasWord(Antlr4.Runtime.Tree.IParseTree tree, string word)
-    {
-        if (tree is Antlr4.Runtime.Tree.ITerminalNode t)
-            return CobolNames.Same(t.GetText(), word);
-        for (int i = 0; i < tree.ChildCount; i++)
-            if (HasWord(tree.GetChild(i), word)) return true;
-        return false;
-    }
-
-    /// <summary>THE ONE TYPE READER: the report group type a TYPE clause names (ISO §2023:13.18.57 Format 2 + the SR9
-    /// abbreviations). <see cref="BindGroupType"/> and the flat-entry screens that need the TYPE before the group is
-    /// built (<see cref="ScreenReportLineClauses"/>) both read it here.</summary>
-    private static ReportGroupKindModel GroupKindOf(Core.ReportGroupTypeContext t) => t.Start.Type switch
-    {
-        // Decided by the phrase's FIRST token (and the word after REPORT / PAGE / CONTROL): `PAGE` is also a
-        // terminal of a control heading's OR PAGE phrase (§2023:13.18.57.2), so a test on `t.PAGE()` would classify
-        // `CONTROL HEADING CX OR PAGE` as a page heading.
-        CobolLexer.RH => ReportGroupKindModel.ReportHeading,
-        CobolLexer.PH => ReportGroupKindModel.PageHeading,
-        CobolLexer.CH => ReportGroupKindModel.ControlHeading,
-        CobolLexer.DE or CobolLexer.DETAIL => ReportGroupKindModel.Detail,
-        CobolLexer.CF => ReportGroupKindModel.ControlFooting,
-        CobolLexer.PF => ReportGroupKindModel.PageFooting,
-        CobolLexer.REPORT => t.HEADING() is not null ? ReportGroupKindModel.ReportHeading : ReportGroupKindModel.ReportFooting,
-        CobolLexer.PAGE => t.HEADING() is not null ? ReportGroupKindModel.PageHeading : ReportGroupKindModel.PageFooting,
-        CobolLexer.CONTROL => t.HEADING() is not null ? ReportGroupKindModel.ControlHeading : ReportGroupKindModel.ControlFooting,
-        _ => ReportGroupKindModel.ReportFooting,   // RF — the last of the seven alternatives
-    };
-
-    /// <summary>The group type a level-01 entry's written TYPE clause names, for the flat-entry screens that run
-    /// before the group is built (<see cref="ScreenReportLineClauses"/>, <see cref="ScreenReportEntryClausePresence"/>):
-    /// through <see cref="GroupKindOf"/>, and <see cref="ReportGroupKindModel.Detail"/> — the group model's own
-    /// default — when the entry writes none.</summary>
-    private static ReportGroupKindModel WrittenGroupKind(Core.ReportGroupEntryContext ge) =>
-        WrittenGroupType(ge) is { } t ? GroupKindOf(t) : ReportGroupKindModel.Detail;
-
-    /// <summary>The TYPE phrase an entry writes (the last one when a repeated clause was written — §2023:13.18.57 has no
-    /// ellipsis and <see cref="UnrepeatedElements"/> diagnoses it elsewhere), or null.</summary>
-    private static Core.ReportGroupTypeContext? WrittenGroupType(Core.ReportGroupEntryContext ge) =>
-        ge.reportGroupBody().reportGroupClause().Select(c => c.reportTypeClause()?.reportGroupType()).LastOrDefault(t => t is not null);
 
     /// <summary>Map a TYPE clause (ISO §2023:13.18.57 Format 2 + the SR9 abbreviations) onto the group model,
     /// capturing the CH/CF control operand.</summary>
@@ -4125,21 +3982,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         return null;
     }
 
-    /// <summary>SR4 f) — within ONE report description, the report types of the SUM entry's group (<paramref name="current"/>)
-    /// and of the group that defines data-name-1 (<paramref name="defining"/>) that are permitted together.
-    /// "Associated with a lower level of control" is a LARGER index in the control hierarchy, which runs major → minor
-    /// (§2023:13.18.16.4 GR1); a body group is a detail, a control heading or a control footing (§2023:13.18.57.3 SR15).</summary>
-    private static bool GroupCombinationPermitted(ReportGroupModel current, ReportGroupModel defining) => current.Kind switch
-    {
-        ReportGroupKindModel.ControlFooting => defining.Kind == ReportGroupKindModel.Detail
-            || (defining.Kind == ReportGroupKindModel.ControlFooting && defining.ControlLevel > current.ControlLevel),
-        ReportGroupKindModel.Detail => defining.Kind == ReportGroupKindModel.Detail,
-        ReportGroupKindModel.ReportFooting => defining.Kind != ReportGroupKindModel.ReportHeading,
-        ReportGroupKindModel.PageFooting => defining.Kind is ReportGroupKindModel.Detail
-            or ReportGroupKindModel.ControlHeading or ReportGroupKindModel.ControlFooting,
-        _ => false,
-    };
-
     /// <summary>⛔ SR4 e) — "Any chain of reference shall terminate at an entry that does not contain a SUM clause
     /// referring to a data-name-1 defined in the report section." A SUM entry that rolls up a counter that rolls up
     /// the first is a cycle no addition order resolves (GR6 asks "the additions necessary to compute its value are
@@ -4240,18 +4082,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (det.Owner is { } owner && !ReferenceEquals(owner, model) && !owner.UponTriggeredTerms.Contains(term))
                 owner.UponTriggeredTerms.Add(term);
     }
-
-    /// <summary>A report group's TYPE in the standard's own words, for a diagnostic (ISO §2023:13.18.57.2).</summary>
-    internal static string ReportGroupTypeWords(ReportGroupKindModel kind) => kind switch
-    {
-        ReportGroupKindModel.ReportHeading => "REPORT HEADING",
-        ReportGroupKindModel.PageHeading => "PAGE HEADING",
-        ReportGroupKindModel.ControlHeading => "CONTROL HEADING",
-        ReportGroupKindModel.ControlFooting => "CONTROL FOOTING",
-        ReportGroupKindModel.PageFooting => "PAGE FOOTING",
-        ReportGroupKindModel.ReportFooting => "REPORT FOOTING",
-        _ => "DETAIL",
-    };
 
     /// <summary>The §2023:13.15.3 SR16 scan: no PRESENT WHEN condition of <paramref name="model"/> may reference
     /// LINE-COUNTER, PAGE-COUNTER, a sum counter, or another report section data item (group / printable-entry
@@ -4443,20 +4273,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
     private IEnumerable<string> SubscriptWordsOf(Antlr4.Runtime.Tree.IParseTree node) =>
         ParseTreeWalk.SelfAndDescendants(node).OfType<Core.DataReferenceContext>().SelectMany(SubscriptWordsOfReference);
-
-    /// <summary>How many report entries the written reference also reaches in the SAME source element as
-    /// <paramref name="dataItems"/> (the tier the data-name lookup leaves standing, <c>NameSet.NearestInNameSet</c>): a
-    /// report entry is a data-name §2023:8.4.2.2.3 SR1 counts with the ordinary ones (kb/Work PB3232, PB3767 review R1-2), so the
-    /// ambiguity's wording counts it too.</summary>
-    internal int ReportEntriesInTierOf(NameCandidates<DataItem> dataItems, string name, IReadOnlyList<string> qualifiers)
-    {
-        // Free for a unit with no report: the data-name lookup (SymbolTable.IdentifyDataName) asks it for EVERY reference (kb/Work PB5775).
-        if (_scope.Visible.Count == 0) return 0;
-        var entries = _d.Symbols.Declared.ReportEntriesNamed(name, qualifiers);
-        return entries.Count != 0 && dataItems.Any(item => _d.State.Forest.DeclaringDepth(item) == entries[0].Depth)
-            ? entries.Count
-            : 0;
-    }
 
     /// <summary>⛔ THE ONE ASK OF A DATA DIVISION CLAUSE'S OPERAND THAT NO DATA ITEM ANSWERS BUT A REPORT ENTRY MAY (kb/Work PB5361):
     /// the edition's two verdicts in one place, so a clause arm cannot take the 2002 section rule at COBOL-85 or forget the 85 reading.

@@ -556,12 +556,28 @@ public sealed class SymbolTable
         // DA and a report group DA is nonunique, never the storage item (the report entry is named by DA OF the-report). It counts
         // WITH the items and resolves to none, and only beside one: a name the report section alone declares is the report-item
         // refusal's (ReportSectionBinder.ReportEntryReferenceRefused).
-        int reportEntries = tier.Count == 0 ? 0 : _data.ReportSection.ReportEntriesInTierOf(new NameCandidates<DataItem>(tier), name, quals);
+        int reportEntries = tier.Count == 0 ? 0 : ReportEntriesInTier(new NameCandidates<DataItem>(tier), name, quals);
         // ⛔ AT COBOL-85 A CONDITION-NAME OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER NAME OF THE SAME DISJOINT SET (kb/Work
         // PB5972, §1985:IV.4.2.2.1.1): counted with the items as the report entries are, so `DISPLAY X` over a data item X and a
         // level-88 X is nonunique (SRL2.1); `X OF R2` that reaches the data item alone is not.
         int conditionNames = tier.Count == 0 ? 0 : ConditionNamesRivalingData(name, quals, scope, _data.State.Forest.DeclaringDepth(tier[0]));
         return new NameCandidates<DataItem>(tier, reportEntries, conditionNames);
+    }
+
+    /// <summary>How many report entries the written reference also reaches in the SAME source element as
+    /// <paramref name="dataItems"/> (the tier the data-name lookup leaves standing, <c>NameSet.NearestInNameSet</c>): a
+    /// report entry is a data-name §2023:8.4.2.2.3 SR1 counts with the ordinary ones ("uniqueness shall be established through a
+    /// sequence of qualifiers"; kb/Work PB3232, PB3767 review R1-2), so the ambiguity's wording counts it too. It answers and
+    /// reports nothing, so it is the table's (kb/Work PB6672): <see cref="DataNameCandidates"/> and
+    /// <c>NameResolution.ReportUnidentified</c> ask it here.</summary>
+    internal int ReportEntriesInTier(NameCandidates<DataItem> dataItems, string name, IReadOnlyList<string> qualifiers)
+    {
+        // Free for a unit with no report: the data-name lookup (IdentifyDataName) asks it for EVERY reference (kb/Work PB5775).
+        if (_data.State.Reports.Visible.Count == 0) return 0;
+        var entries = Declared.ReportEntriesNamed(name, qualifiers);
+        return entries.Count != 0 && dataItems.Any(item => _data.State.Forest.DeclaringDepth(item) == entries[0].Depth)
+            ? entries.Count
+            : 0;
     }
 
     /// <summary>The §2023:8.4.2.2 candidate set of <paramref name="name"/> WITHIN one record: every entry of <paramref name="root"/>'s

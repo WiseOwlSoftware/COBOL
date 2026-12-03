@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -66,7 +67,7 @@ public sealed partial class DataBinder
             using var _ = Edition.At(ge);
             if (sign.SEPARATE() is null)
                 ConstructRegistry.Check(Edition.Edition, Edition.Sink, Constructs.ReportSignWithoutSeparate2002, where);
-            if (ReportSectionBinder.IsReportGroupEntry(entries, i))
+            if (ReportGroupRules.IsReportGroupEntry(entries, i))
                 ConstructRegistry.Check(Edition.Edition, Edition.Sink, Constructs.ReportGroupSign2002, where);
         }
     }

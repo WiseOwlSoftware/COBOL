@@ -93,5 +93,12 @@
   "evidence": "Read ReportSectionBinder#ScreenReportGroupCensus (keyed per ReportModel by (kind, control level); DETAIL skipped) and its call in ResolveReports after the CH/CF level resolution. Probes at --std 85 under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-251/runs: tworpt.cob (two RDs, each with RH, PH, CH FINAL, DE, CF FINAL, PF, RF, one spelled abbreviated and the other in full) EXIT 0, both report files carry RHn PHn HFn 1 FFn PFn RFn: the census is per report, not per program. unnamedrh2.cob (two unnamed 01 TYPE RH / TYPE REPORT HEADING groups) refused COBOL2749 'second REPORT HEADING'. twode.cob (two DETAIL groups, GENERATE data-name only) EXIT 0, D1 D2 D1: DETAIL is not counted, as SR2 does not list it. cite.py: 'OK  §1985:XIII.3.20.3 SR2  (3.20.3 Syntax Rules)  the text is in SR2'. Cosmetic only: an unnamed 1985 group is named 'FILLER' in the message (FILLER is a 2002 report-group form) and the message cites §2023 SR13.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupKindOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#GroupKindOf",
+   "digest": "7e370688bd3df299a82491c1e876597009cae8f890d04fd88283dd0e36d1bbfb"
+  }
+ ]
 }
