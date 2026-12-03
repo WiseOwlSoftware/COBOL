@@ -1,4 +1,4 @@
-## PB3252 slice 1 and two PB6234 steps: the sign position is a typed fact, and the override resolution and the object-reference facts leave the class table
+## Entry 4298 — 2026-12-02 20:26 PST — PB3252 slice 1 and two PB6234 steps: the sign position is a typed fact, and the override resolution and the object-reference facts leave the class table
 
 Wave 20262278 group A (kb/Work PB1754's fix lane) was dispatched with five notes that share no file: PB2622, PB3231,
 PB3252, PB3289 and PB6234. Each is a mechanism of its own, and none was started by the predecessor (w20262274a), so this
@@ -69,3 +69,4 @@ cases: CLASS, METHOD, INVOKE, INTERFACE, PROPERTY, OVERRIDE, FINAL, INHERITS, pa
 With `ObjectReferenceFacts`: `=== ARCH-ORACLE: IDENTICAL — 24065 cases (baseline 2cddf1110f40, new f168f4cbfc07-dirty) ===` (the
 dirty tree is this step's diff); Unit `Passed! - Failed: 0, Passed: 44093`; RepoDrift `Passed! - Failed: 0, Passed: 273`;
 Conformance (the OO filter above plus OBJECT, IMPLEMENTS and §14.9.39) `Passed! - Failed: 0, Passed: 2695`.
+
