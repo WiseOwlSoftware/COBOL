@@ -172,7 +172,7 @@ public sealed class UserWordDeclarationDriftTests
     public void TheCensus_IsRecordedOnlyByTheDeclarationAndReferenceFunnels()
     {
         var sources = CompilerSources();
-        Assert.Equal(["OoClassTable.cs", "UserWordDeclarations.cs"],
+        Assert.Equal(["SourceElementScopes.cs", "UserWordDeclarations.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"(?:WordCensus|Words)\.Record\(")).Select(s => s.Name).Order());
         Assert.Equal(["ObjectClassNames.cs", "UserWordDeclarations.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"\.RecordReferenceUse\(")).Select(s => s.Name).Order());

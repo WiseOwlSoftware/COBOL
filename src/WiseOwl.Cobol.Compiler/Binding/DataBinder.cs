@@ -1461,7 +1461,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// (§2023:8.4.6.1: each element "may use identical user-defined words") — until it also USES it, which
     /// <see cref="UserWordDeclarations.RecordConfigurationNameUse"/> records here (kb/Work PB3153). The constructing driver passes the
     /// element's census from
-    /// <see cref="NameTables.SourceElementScopes.CensusOf"/>, the object the element's class-name references record into too
+    /// <see cref="SourceElementScopes.CensusOf"/>, the object the element's class-name references record into too
     /// (kb/Work PB3132); the default serves a binder no driver made (a TYPE expansion's, a unit test's).</summary>
     internal UserWordCensus OwnWords { get; init; } = new();
 

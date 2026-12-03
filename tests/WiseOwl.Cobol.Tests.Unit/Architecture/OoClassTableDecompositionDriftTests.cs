@@ -15,8 +15,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// the §2023:11.8.4 GR2 implements closure and the one derivation of an operand that the SET table and the run-time
 /// descriptions read are <see cref="ObjectReferenceFacts"/>'s, static as well. The group-tier step took the per-source-element working
 /// state out: the entry store, the memoized §2023:8.4.6.4 REPOSITORY scopes and the §2023:8.3.2.2 censuses of every source element,
-/// programs included, are <c>Binding.NameTables.SourceElementScopes</c>'s, which the bind session makes before the table, so a
-/// program reaches them without the OO table. A later step adds its type's row here.
+/// programs included, are <c>Binding.SourceElementScopes</c>'s, which the bind session makes before the table, so a
+/// program reaches them without the OO table; and the §2023:12.3.8.3 SR6 / SR9 / SR16 specifier answers are
+/// <see cref="RepositorySpecifierAnswers"/>'s, constructed over the table and that tier. A later step adds its type's row here.
 /// </summary>
 public sealed class OoClassTableDecompositionDriftTests
 {
@@ -28,8 +29,10 @@ public sealed class OoClassTableDecompositionDriftTests
     {
         { "WiseOwl.Cobol.Compiler.Oo.OverrideResolver", ["ResolveOverrides", "MarkRoster", "ScreenInheritedPropertyNames", "NameMethodSlots"] },
         { "WiseOwl.Cobol.Compiler.Oo.ObjectReferenceFacts", ["ImplementsClosure", "SetOperand", "DescribedOperand", "SetOperands", "Facts"] },
-        { "WiseOwl.Cobol.Compiler.Binding.NameTables.SourceElementScopes",
+        { "WiseOwl.Cobol.Compiler.Binding.SourceElementScopes",
             ["Entries", "RepositoryScopeFor", "RecordReferenceUse", "CensusOf", "SourceElementOf"] },
+        { "WiseOwl.Cobol.Compiler.Oo.RepositorySpecifierAnswers",
+            ["UnansweredClassSpecifier", "UnansweredInterfaceSpecifier", "DeferPropertySpecifier", "CheckPropertySpecifiers", "ClassHasProperty"] },
     };
 
     [Theory]
