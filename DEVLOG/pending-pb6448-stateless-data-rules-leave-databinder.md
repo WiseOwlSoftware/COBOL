@@ -28,3 +28,15 @@ code-locations moved by three `record_verdicts` batches (2023: 8 rows, 2002: 3, 
 `BackendContractDriftTests` required. Tests: Unit whole project `Passed! - Failed: 0, Passed: 43434`; RepoDrift whole
 project `Passed! - Failed: 0, Passed: 264`; targeted Conformance `Passed! - Failed: 0, Passed: 99`; `work.py check` ✓;
 `semgrep/verify.py` PASS (no rule count rose). No goldens: behavior-neutral restructuring, no inventory row.
+
+**Replayed on main 9da03345c3 (wave 20262277 group B).** The branch's three commits were cherry-picked onto current main.
+Two conflicts: main had moved the VALUE-literal screen out of `DataBinder.cs` into `ValueLiteralScreen` (PB6464), so the
+comment that names the group-level VALUE's home now changes there; and `binder-member-readers.json` was rebuilt from main's
+copy less the twelve moved members. Train 20261129T232916Z had gone RED on CITATIONS for this note: line 77 cited
+DESIGN-architecture-review's §8.3 and §5.1 without naming the document. The citations now name it. Main had also gained the
+2002 row `2002-SR-13.16.58.2-13`, which names the deleted `DataBinder.UsageDeclaration.cs`. A 2002 batch re-sites it to
+`DataItem.IsUnderStrongTypeDeclaration` (rows changed 1, GAP 1025 → 1025). Evidence at the replayed head:
+`=== ARCH-ORACLE: IDENTICAL — 24065 cases (baseline 9da03345c337, new 768b511d4892) ===`; Unit
+`Passed! - Failed: 0, Passed: 44055`; RepoDrift `Passed! - Failed: 0, Passed: 271`; targeted Conformance
+`Passed! - Failed: 0, Passed: 198`; semgrep PASS. `gate.py --audits-only` is RED only on CODE READ LANDING: the two 1985
+reads named above still need their reader-and-refuter re-read before the branch can land.
