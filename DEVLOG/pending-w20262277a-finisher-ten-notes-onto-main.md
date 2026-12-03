@@ -1,10 +1,10 @@
-## Wave 20262277 A: five stranded branches carried onto main in one branch, one train red fixed at its root
+## Wave 20262277 A: four stranded branches carried onto main in one branch, one train red fixed at its root
 
-Wave 20262277 group A was a finisher. Five predecessor branches had returned SPLIT with finished work that never landed:
+Wave 20262277 group A was a finisher. Five predecessor branches had returned SPLIT with finished work that never landed. Four of them are carried here:
 worktree-wf_af497aee-26c-3 (PB5610, PB5686, PB6071), worktree-wf_af497aee-26c-8 (PB5716, PB5685, PB5704),
-worktree-wf_2fd6cbd8-660-2 (PB5674, PB6436), worktree-wf_bd30c11f-c3a-1 (PB2737, its two own commits only) and
-worktree-wf_05bb8d55-c0a-5 (PB2316). The branch also merges train-20261203T001030Z (PB6706, PB2622, PB6685), as the dispatch
-asked. Each predecessor's entry stays beside this one; this entry says what the carrying changed.
+worktree-wf_2fd6cbd8-660-2 (PB5674, PB6436) and worktree-wf_bd30c11f-c3a-1 (PB2737, its two own commits only). The fifth,
+worktree-wf_05bb8d55-c0a-5 (PB2316), is not carried (below). The branch also merges train-20261203T001030Z (PB6706, PB2622,
+PB6685), as the dispatch asked. Each predecessor's entry stays beside this one; this entry says what the carrying changed.
 
 **Main had moved under every branch.** `ActivationRelations` is now `ActivationMatch`, `ArgumentConformance`, `ActivationSignature`
 and `ReturningConformance` (kb/Work PB6606), so PB5686's `NameBoundParameterViolation` went into `ArgumentConformance` beside
@@ -12,9 +12,7 @@ and `ReturningConformance` (kb/Work PB6606), so PB5686's `NameBoundParameterViol
 dialect level. Main had used DialectBehavior 61 to 77 and VCR rows 7.117 to 7.133, so the carried behaviours were renumbered:
 `MethodResolutionBySignatureMatch` 78 (VCR 7.134), `ActiveClassRaisingAgreesOnFactory` 79 (7.135) and `SetIndexOutsideTableStored`
 80 (7.136). The facts file and the 2002 lineage screen were regenerated from the tree. The runtime major went to 39 through
-`abi_pin.py bump --runtime-major`, because PB6436 removes public members. The citation baseline was rewritten after PB2316's move
-(1842 to 1835 entries, so it shrank), and one 2002 row main had added since (`2002-GR-13.16.55.3-8`) was re-sited to
-`ReportGroupPresentation#LowerLimit` through a record_verdicts batch.
+`abi_pin.py bump --runtime-major`, because PB6436 removes public members. The citation baseline was rewritten for the moved lines (1842 entries, none added).
 
 **PB5704 was not carried; it is retired as a duplicate.** Main's kb/Work PB6107 had landed the same defect first through
 `ExceptionNameRule.NameInEdition`. Re-probed on this build at `--std 2002`, the note's two repros print `CAUGHT=EC-PROGRAM-NOT-FOUND`,
@@ -29,6 +27,11 @@ copy of that golden was dropped.
 PB6247 forbids. The raise is the SET statement's raise-and-decide, so it moved to `Runtime/Verbs/SetIndexTableRange`
 (`WithinTable`, `AugmentWithinTable`), above the values layer. The emitter calls it through `RuntimeApi.IndexWithinTable` and
 `IndexAugmentWithinTable`. Its two 2002 rows were re-sited by batch, and `CobolIndex` is back at its measured 5.
+
+**PB2316 was carried, then reverted.** The CobolReport extract built and passed Unit and RepoDrift. Then the gate audit CODE READ
+LANDING went RED: the move touches 71 stored 1985 code reads (9 pure re-sites and 62 owed a reader and a refuter, kb/Work PB6614).
+So it was reverted to keep the eight behaviour notes landable. `kb/Work/PB2316/2026-12-02-owed-1985-code-reads.md` gives its
+finisher the four steps, and `worktree-wf_05bb8d55-c0a-5` still carries the work.
 
 **Not done:** PB5580 (CLASS-ID multiple inheritance). Its own design addendum sizes it as several mechanisms, each needing a full gate,
 so it is left open for its own campaign starting at slice (a). It is not held on this branch.
