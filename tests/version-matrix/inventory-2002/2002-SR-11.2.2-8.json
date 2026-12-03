@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.2.2-8",
+ "rule-digest": "9208d14f0e43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#ScreenInheritsNames",
+ "test-ref": "conformance:wiseowl/cases/11.3-CLASS-ID/oo-inherits-same-base-twice; conformance:cases/_unassigned/pb1020-inherits-repeated-class",
+ "notes": "kb/Work PB5580 with PB1020. A class name written twice in one INHERITS clause is refused COBOL2791 (ScreenInheritsNames, asked on the written names before any link), at 2002 as at 2023 (oo-inherits-same-base-twice refuses at 2002, 2014, 2023)."
+}

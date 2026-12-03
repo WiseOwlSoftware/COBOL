@@ -1713,9 +1713,9 @@ everywhere (§11.1); conditional phrases are always active. The differential har
    owner's prior choice), or rename to `ManagedRef`? The `feedback_one_mechanism_per_job` memory text still describes the
    byte form (the abandoned byte-substrate era).
 
-8. **Multiple class inheritance (OO).** v1 restricts to single inheritance (sufficient for the whole corpus) and
-   rejects 2+ `INHERITS FROM` bases loudly. When a multi-base program appears: (a) linearize to one C# base + extract
-   secondary supers as C# interfaces the class IMPLEMENTS (with member forwarding), or (b) declare it unsupported.
+8. **Multiple class inheritance (OO).** Implemented (kb/Work PB5580) by the copy model: one C# base, every other
+   superclass re-emitted as a copy type above it, carried classes typed by their interfaces (`docs/OO_DESIGN.md`,
+   Hard problems).
 
 9. **Int128 substrate timing.** `PicInfo.WidePrecision` + `CobolNum`/`CobolInt` `Int128` overloads are needed before
    any 19–38-digit picture compiles. Is there a corpus program needing >18 digits in the early NIST waves (NC/SM/IC/
@@ -2276,8 +2276,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     `>>TURN`/phrases; an unhandled **fatal** EC terminates the run unit with a diagnostic + nonzero exit.
 17. **VALIDATE.** Implemented in stages (docs/rearchitecture/DESIGN-validate-facility.md; docs/CONFORMANCE.md §4 item 3): the statement validates and raises
     EC-VALIDATE-FORMAT; the clauses no stage builds yet are refused by name (COBOL1708); it is marked obsolete (2023 Table 13).
-18. **OO multiple inheritance.** Single inheritance in v1 (covers the whole current corpus); a multi-base program
-    triggers an owner decision then (linearize one C# base + `IMPLEMENTS` interfaces with forwarding).
+18. **OO multiple inheritance.** Implemented by the copy model (kb/Work PB5580; `docs/OO_DESIGN.md`, Hard problems).
 19. **Intrinsic internals.** Never `decimal` — exact via unscaled `long`/`Int128`, float via `double` (extends the
     owner's decimal ban into intrinsic internals; the `BigInteger` ban has the one exception of invariant 2, the exact
     intermediate past the 256-bit form, `CobolBig`).

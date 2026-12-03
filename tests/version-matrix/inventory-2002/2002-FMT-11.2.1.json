@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-11.2.1",
+ "rule-digest": "1c6b7f76cc0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#Build",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/g2-classid-as-externalized",
+ "notes": "kb/Work PB5580 (wave 20262297 B). Every phrase of the §2002:11.2.1 format compiles at --std 2002: AS literal-1 (g2-classid-as-externalized), IS FINAL, INHERITS FROM {class-name-2}... with two superclasses (pb5580_multiple_inheritance, P58D INHERITS FROM P58B P58C; COBOL0849, the former refusal of the repetition, is retired) and USING {parameter-name-1}... (pb759_parameterized_class, accepted at 2002)."
+}
