@@ -72,6 +72,15 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
             ? NativeArithmeticOperations.UsesNativeArithmetic(node, d => refs.Probe(d)?.Item.OperandPic)
             : null;
 
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE REPORT SUM CLAUSE (kb/Work PB6730): §2002:8.8.1.3 names "the SUM clause" among the operations
+    /// that use native arithmetic when an operand has a usage of binary-char … float-extended, and §2023:13.18.54.4 GR9 sums the clause's
+    /// addends together, so the clause is ONE operation (<see cref="NativeArithmeticOperations.SumClauseUsesNativeArithmetic"/>). Null when
+    /// the arithmetic is not STANDARD: the clause binds and renders under what is in force.</summary>
+    public bool? SumClauseArithmetic(IEnumerable<Antlr4.Runtime.Tree.IParseTree> written, IEnumerable<Antlr4.Runtime.Tree.IParseTree> sources) =>
+        ArithmeticIsStandard
+            ? NativeArithmeticOperations.SumClauseUsesNativeArithmetic(written, sources, d => refs.Probe(d)?.Item.OperandPic)
+            : null;
+
     /// <summary>Puts the arithmetic <see cref="OperationArithmetic"/> decided in force for the operation now binding.</summary>
     public Scoped<bool>.RestoreScope InOperationArithmetic(bool native) => data.Procedure.NativeArithmeticOperation.Push(native);
 
