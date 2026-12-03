@@ -14,3 +14,7 @@ DEVLOG. Its replayer, `train-20261203T101247Z-b1`, goes with it.
 
 PB6717's open work continues on `worktree-wf_d1fa6548-dfb-5` (wave 20262297 group D, READY, report
 `w20262297d-PB6717-report.md`). That branch is new work on top of main, not a replay of these two.
+
+`train-20261203T101247Z-b1` ABANDONED: the same three PB6717 commits (`git cherry origin/main` marks all three `-`) and
+one train merge commit, de3d90e0a3. With its two sources deleted, it carries nothing that main lacks except the numbered
+pending DEVLOG.
