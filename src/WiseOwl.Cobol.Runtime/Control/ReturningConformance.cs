@@ -41,7 +41,7 @@ public static class ReturningConformance
                 ? null
                 : $"the returning item ({sending}) and the receiving item ({receiving}) are not described with the same "
                   + $"clauses (ISO {c.ReturningElementary}, \"Additionally\" 5))"
-                  + ActivationClauses.ClauseDifference(receiving, sending, "receiving item", "returning item");
+                  + ActivationClauses.ClauseDifference(receiving, sending, c, "receiving item", "returning item");
         return PairViolation(receiving, sending, c);
     }
 
@@ -51,10 +51,11 @@ public static class ReturningConformance
     public static string? ReturningViolation(ActivationDescription receiving, ActivationDescription sending,
         ConformanceClauses? clauses = null)
     {
+        var c = clauses ?? ConformanceClauses.Iso2023;
         if (sending.AnyLength)
             return "the returning item is described with the ANY LENGTH clause, which a method invoked through a "
-                + "universal object reference shall not have (ISO §2023:14.9.23.4 GR7c)";
-        return PairViolation(receiving, sending, clauses ?? ConformanceClauses.Iso2023);
+                + $"universal object reference shall not have (ISO {c.UniversalInvoke})";
+        return PairViolation(receiving, sending, c);
     }
 
     /// <summary>⛔ ISO §2023:14.8.3.3 rule 2 — the conformance of an ACTIVE-CLASS returning item, which depends on HOW THE METHOD
@@ -113,7 +114,7 @@ public static class ReturningConformance
                     + $"(ISO {c.ReturningElementary})";
             if (sending.ObjectKind is ObjectReferenceKind.ActiveClass) return null;
             return ObjectReferenceSet.Refusal(ActivationClauses.ObjectOperand(sending), ActivationClauses.ObjectOperand(receiving),
-                    ObjectReferenceSet.Rules2023) is { } why
+                    c.SetRules) is { } why
                 ? $"the returning item ({sending}) is not a valid sending operand of a SET into the receiving item "
                   + $"({receiving}): {why} (ISO {c.ReturningElementary} rule 1)"
                 : null;
@@ -122,9 +123,9 @@ public static class ReturningConformance
             return receiving.StrongType is not null
                    && string.Equals(receiving.StrongType, sending.StrongType, StringComparison.Ordinal)
                 ? null
-                : $"the returning items ({sending} / {receiving}) are not of the same type (ISO {c.ReturningGroups}; §2023:8.5.3.1)";
+                : $"the returning items ({sending} / {receiving}) are not of the same type (ISO {c.ReturningGroups}; {c.TypeEquivalence})";
         if (receiving.Shape is ActivationShape.VariableLengthGroup || sending.Shape is ActivationShape.VariableLengthGroup)
-            return ActivationClauses.VariableLengthViolation(receiving, sending, "receiving item", "returning item");
+            return ActivationClauses.VariableLengthViolation(receiving, sending, "receiving item", "returning item", c);
         // §2023:14.8.3.2: an alphanumeric group opposite "an alphanumeric group item or an elementary item of category
         // alphanumeric", and "the receiving operand shall be of the same length as the sending operand" — which an ANY
         // LENGTH sending item is by construction: §2023:13.18.2.4 GR1b gives it "n repetitions of the picture symbol …,
