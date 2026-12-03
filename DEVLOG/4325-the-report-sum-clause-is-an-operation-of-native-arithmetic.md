@@ -1,4 +1,4 @@
-## The report SUM clause is an operation of native arithmetic under ARITHMETIC IS STANDARD
+## Entry 4325 — 2026-12-03 09:41 PST — The report SUM clause is an operation of native arithmetic under ARITHMETIC IS STANDARD
 
 PB6730 asked whether the SUM clause reads the arithmetic in force. §2002:8.8.1.3 (and §2014:8.8.1.3) lists "the SUM clause" beside the arithmetic
 statements as an operation that uses native arithmetic when an operand has a usage of binary-char through float-extended. PB5648 decided the
@@ -21,3 +21,4 @@ Passed 1977 of 1977; Unit filter Flag/Report/NativeArith/SumOperand Passed 1000 
 
 Open edge: a rolled addend whose SOURCE names an entry of another report resolves through the enclosing report of the counter, so a native item
 reachable only through the other report's scope reads as standard; no probe reaches it.
+
