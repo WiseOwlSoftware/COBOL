@@ -55,7 +55,7 @@ internal static class OoClassTableBuilder
         // §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1 — the AS phrase's literal, screened by the ONE screen
         // every AS site shares (kb/Work PB303). §2023:11.3.3 SR1 is the outlier: it omits the zero-length
         // exclusion its four siblings carry, so CLASS-ID passes rejectZeroLength: false. Absent, or on a
-        // rejected literal, the externalized name IS the declared word (§2023:8.3.2.2 2)).
+        // rejected literal, the externalized name IS the declared word, mapped as the implementor defines (§2023:8.3.2.2).
         string Externalized(Core.ExternalizedNamePhraseContext? phrase, string declared,
             string kind, string rule, bool rejectZeroLength = true)
         {
@@ -177,7 +177,7 @@ internal static class OoClassTableBuilder
                     edition.Error(DiagnosticCatalog.MethodPrototypeOverrideOrFinal,
                         $"interface '{iname}', method '{pname}': the FINAL clause shall not be specified in a "
                         + "method prototype (ISO §2023:11.7.3 SR8)");
-                // §2023:10.6.2 SR4 a)-f) — the ONE prototype-body screen every prototype kind shares (kb/Work PB894), asking
+                // §2023:10.6.2 SR4 (its restrictions a) to f)) — the ONE prototype-body screen every prototype kind shares (kb/Work PB894), asking
                 // of a method prototype only what the method placement tables that also screen it do not (kb/Work PB6239).
                 PrototypeUnitRules.ScreenBody($"interface '{iname}', method '{pname}'", m.optionsParagraph(),
                     m.environmentDivision(), m.dataDivision(), pd, methodPrototype: true, edition);
