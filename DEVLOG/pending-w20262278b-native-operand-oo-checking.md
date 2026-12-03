@@ -6,7 +6,7 @@ Wave 20262278, fix-lane group B (PB6042, PB6353, PB6512, PB5648, PB6511, PB5900)
 operation that has a binary-char..float-extended operand. Re-probe: `FUNCTION SQRT` of a FLOAT-LONG 2 and of a BINARY-LONG 2
 under STANDARD took §2002:15.68.3 RV2's 32-digit truncated root (…724210), not RV3's binary64 approximation. Fix: the operation
 census moved from `FlagConformancePass.Flag85.cs` into one home, `Binding/NativeArithmeticOperations.cs`, which the 1985 flag pass
-and the binder now share. `StatementBinder.BindStatement` asks `StatementUsesNativeArithmetic` once per statement (nested
+and the binder now share. `StatementBinder.BindStatement` asks `BinderContext.NativeArithmeticOperation` (which asks `StatementUsesNativeArithmetic`) once per statement (nested
 statements and conditional phrases are skipped) and pushes `ProcedureBindState.NativeArithmeticOperation`. `OptionsModel.InForce`
 turns STANDARD into NATIVE for that statement, the bound statement carries the answer, and `StatementEmitter.EmitStatement`
 pushes it into `EmitContext`, so the binder and emitter read one value. The granularity is per statement
@@ -41,3 +41,13 @@ result. `X + 1` stores NaN, which is what DOC-A.1-70 says a NaN value does. Fixi
 
 Tests: Unit filtered 198/198, 3627/3627 and 38/38 passed, StandardCompareTests 36/36 passed. Conformance filtered 322/322
 (PB5648) and 424/424 (OO, PB6353 goldens Passed) and, after the RunUnit sweep, 429/429 passed; Unit 21/21 (ActivationStack, UncheckedAbort, FactoryInitializationFailure, ExceptionRaiseHelperDrift). `generate.py --check` GREEN.
+
+**Train 20261203T031552Z red, fixed (wave 20262286 group A).** The train's preflight stopped on
+`ArchitectureEdgesDriftTests.EveryProductDependency_IsAllowedOrATolerated_ListedPair`: the PB5648 decision, written inline in
+`StatementBinder.BindStatement` (namespace `Binding.Bound`), added the pairs `StatementBinder -> ConfigurationSlice` and
+`StatementBinder -> NativeArithmeticOperations` to the tolerated `Binding.Bound -> Binding` row, which may only shrink (41 walk uses
+measured 43). The decision moved, unchanged, to `BinderContext.NativeArithmeticOperation` (namespace `Binding.Procedure`, the same
+layer as `Binding`), and the funnel calls it. The branch was replayed onto 3c0ce93063 (the PublicAPI baseline re-ordered with
+`public_api_baselines.py --write`, the cite-resolve baseline rewritten with `audit_code_citations.py --write-baseline`, 1837 entries).
+PB6042 re-probed again on the replayed build (`nanoff`: MAX 0, MIN 1, ABS 0, ADD NaN) and stays open (addendum 2026-12-03).
+Tests: RepoDrift 273/273, Unit 44114/44114, Conformance filtered 274/274 (the four PB5648 / PB6353 goldens Passed).
