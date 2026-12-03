@@ -1040,7 +1040,7 @@ public sealed class DataItem
     /// two for a GROUP-USAGE NATIONAL group: the image of a group IS its storage, so a national member contributes the
     /// bytes it occupies whether it is fixed or dynamic-length (CONFORMANCE.md A.1 items 57 and 63). The ONE reader of the
     /// unit: the group composer, the contiguous layout of a declared and of a cell-backed group, the dynamic-length
-    /// structure (<see cref="FileModel.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
+    /// structure (<see cref="RecordLayout.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
     public int ImageUnit => Pic?.BytesPerPosition
         ?? PicInfo.BytesPerPositionOf(GroupUsage is GroupUsage.National ? Usage.National : Usage.Display);
 
@@ -1477,12 +1477,10 @@ public sealed class DataItem
     public bool CurrentExtentMessageImageCapable => HoldsOnlyMessageTagSlots && CurrentExtentTransferImageCapable;
 
     /// <summary>An OCCURS DEPENDING table whose elements are variable-length groups, at any depth beneath
-    /// <paramref name="g"/> (REDEFINES subtrees aside): a record of this shape needs a count source to be read back
+    /// <paramref name="g"/> (the one walk, <see cref="OdoTableBeneath"/>): a record of this shape needs a count source to be read back
     /// when it does not state its own (kb/Work PB2497; <c>PlaceRenderer.WriteVarGroupContiguous</c>).</summary>
     internal static bool HasOdoTableOfVariableLengthElements(DataItem g) =>
-        g.IsGroup && g.StorageChildren.Any(c => c.IsGroup
-            && ((c.OccursSpec?.DependingOperand is not null && DataItem.HasVariableLengthSubordinate(c))
-                || HasOdoTableOfVariableLengthElements(c)));
+        OdoTableBeneath(g) is { IsGroup: true } table && HasVariableLengthSubordinate(table);
 
     private bool ComposesCurrentExtent(bool transfer) =>
         IsGroup && DataItem.HasVariableLengthSubordinate(this)
@@ -1534,16 +1532,29 @@ public sealed class DataItem
           || (c.IsGroup && !c.IsDynamicTable && c.Occurs is not null && c.OccursSpec?.DependingOperand is null
               && !HasOdoOnOrBeneath(c) && c.ComposesCurrentExtent(transfer))
           || (c.IsGroup && !c.IsDynamicTable && c.OccursSpec?.DependingOperand is not null
-              && !c.StorageChildren.Any(HasOdoOnOrBeneath) && c.ComposesCurrentExtent(transfer));
+              && !HasOdoBeneath(c) && c.ComposesCurrentExtent(transfer));
 
-    /// <summary>The OCCURS DEPENDING table that is <paramref name="c"/> itself or lies beneath it, or null.
-    /// §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only by entries
-    /// subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of
-    /// every group that contains it — the fact the current-extent composer's character-prefix law rests on.</summary>
+    /// <summary>The OCCURS DEPENDING table that is <paramref name="c"/> itself or lies beneath it (<see cref="OdoTableBeneath"/>),
+    /// or null.</summary>
     internal static DataItem? OdoTableOnOrBeneath(DataItem c) =>
-        c.OccursSpec?.DependingOperand is not null ? c
-        : c.IsGroup ? c.StorageChildren.Select(OdoTableOnOrBeneath).FirstOrDefault(t => t is not null)
-        : null;
+        c.OccursSpec?.DependingOperand is not null ? c : OdoTableBeneath(c);
+
+    /// <summary>⛔ THE ONE WALK TO THE OCCURS DEPENDING TABLE BENEATH A GROUP (kb/Work PB6658): the first occurs-depending table
+    /// among <paramref name="g"/>'s STRICT subordinates in the order written, REDEFINES subtrees aside, or null; every other
+    /// question about it (<see cref="OdoTableOnOrBeneath"/>, <see cref="HasOdoBeneath"/>, <see cref="HasOdoOnOrBeneath"/>) is
+    /// this walk. A first match is exact: §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only
+    /// by entries subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of every
+    /// group that contains it — the fact the current-extent composer's character-prefix law and <c>OdoModel.GeometryOf</c> rest on.
+    /// A redefinition is skipped because §2023:13.18.44.3 SR5 refuses an occurs-depending table in either the original definition
+    /// or the redefinition (COBOL0855), so on a program that compiles no table lies there. Three more walks once answered this —
+    /// two of them stepped into a redefinition and this one did not, so one record had two answers.</summary>
+    internal static DataItem? OdoTableBeneath(DataItem g)
+    {
+        if (!g.IsGroup) return null;
+        foreach (var m in g.StorageChildren)
+            if (OdoTableOnOrBeneath(m) is { } table) return table;
+        return null;
+    }
 
     /// <summary>⛔ THE ONE "can this item cross an activation boundary as an image?" predicate (kb/Work PB204):
     /// a fixed-length group through its <c>AsImage</c>/<c>FromImage</c> record codec, a variable-length group
@@ -1567,16 +1578,14 @@ public sealed class DataItem
     /// current-extent composer must classify (see <see cref="CurrentExtentImageCapable"/>). The composer screens
     /// MEMBERS, where the clause may sit on the member itself; <see cref="HasOdoBeneath"/> is the question about a
     /// group's own subordinates.</summary>
-    internal static bool HasOdoOnOrBeneath(DataItem c) =>
-        c.OccursSpec?.DependingOperand is not null || HasOdoBeneath(c);
+    internal static bool HasOdoOnOrBeneath(DataItem c) => OdoTableOnOrBeneath(c) is not null;
 
     /// <summary>An OCCURS DEPENDING clause on a SUBORDINATE of <paramref name="g"/> at any depth, REDEFINES subtrees
     /// aside - NOT on <paramref name="g"/> itself. Its extent varies at run time (§2023:8.5.1.8), so a group struct whose
     /// subordinates hold one takes the table's current count (<c>__odo</c>) in its current-extent methods; a group
     /// that is itself the table (a struct of one OCCURRENCE) does not. THE one definition (the intrinsic binder's
-    /// LENGTH builder asks it too).</summary>
-    internal static bool HasOdoBeneath(DataItem g) =>
-        g.IsGroup && g.StorageChildren.Any(HasOdoOnOrBeneath);
+    /// LENGTH builder asks it too), over the one walk <see cref="OdoTableBeneath"/>.</summary>
+    internal static bool HasOdoBeneath(DataItem g) => OdoTableBeneath(g) is not null;
 
     /// <summary>The character width of this item's image — meaningful for an <see cref="IsCharacterImage"/> item. For a
     /// group it is the sum of each child's TOTAL image contribution, i.e. the child's per-occurrence image width × its

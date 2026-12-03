@@ -32,7 +32,7 @@ ONE GATE, ONE SHAPE (owner 2026-10-11, kb/Work PB3015 Q1a, PB3022; DESIGN-test-b
   2. a fresh RUN DIRECTORY `TestResults/build-local/<n>-<UTC stamp>Z/` (n = the run's number in its run root, taken under
      `runs.lock`, so start order never depends on the clock) holding the listings, every trx and log, the first-classes
      file and the verdict file; five are kept;
-  3. the toolchain (toolchain.env's versions, kb/Work PB4007), then the change's LANE (scripts/lane_classification.py: inert;
+  3. the toolchain (the versions of the toolchain.env the merged tree carries, kb/Work PB4007, PB5459), then the change's LANE (scripts/lane_classification.py: inert;
      tooling, a change no compiler test or build reads, kb/Work PB4395; or a code lane with or without TOOLING touched),
      then the audits (the one list below, run CONCURRENTLY; when the change touches tooling one of them is every script
      self-test, found by scripts/self_tests.py — kb/Work PB2563, PB4326), started BESIDE everything after them: the inert
@@ -92,7 +92,7 @@ It is GREEN only when every host is green and every population is exact.
 Exit codes: 0 GREEN (reused or run) · 1 RED (or the build failed), or HUNG (the hang watchdog killed a test host and named
 its test: scripts/gate_watchdog.py, kb/Work PB6487) · 2 NOT RUN [<cause>] (the population could not be
 listed, the driver failed, the gate's process DIED with no verdict (`--await`, or the follower): BRANCH, the tree's own
-code; the toolchain is not toolchain.env's, or a tool's version could not be read: ENVIRONMENT; NOT_RUN_CAUSES
+code; the toolchain is not the merged tree's toolchain.env's, or a tool's version could not be read: ENVIRONMENT; NOT_RUN_CAUSES
 classifies every cause once) · 3 BUSY (another
 gate holds this worktree's gate lock: nothing ran and nothing is red; wait for it and re-run, or `--await` its run,
 kb/Work PB3527) · 4 PENDING (`--await`: no verdict within `--wait-s`). `read_verdict` is the ONE reader of a verdict
@@ -132,6 +132,7 @@ from gate_generated import Generations  # noqa: E402
 from gate_legs import Legs  # noqa: E402
 import gate_watchdog  # noqa: E402  — THE hang watchdog's record (kb/Work PB6487)
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case (kb/Work PB4333)
+import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice is what a toolchain refusal says (kb/Work PB5459)
 
 
 #: The cases a gate could not judge because the host ran out (kb/Work PB5697), one `<assembly>: <case>` per line.
@@ -330,9 +331,9 @@ class Gate:
         cause, tools = host_tools.cause, host_tools.tools
         if cause == "toolchain":
             return self._finish(out, run, NOT_RUN_CAUSES["toolchain"].verdict,
-                                f"this host's tools are not toolchain.env's: {tools}. Install the manifest's versions "
-                                "(winget on the Windows dev box, scripts/wsl/setup-wsl.sh in WSL; `python "
-                                f"scripts/toolchain.py check --scope host` lists them); nothing ran (run {run.name})", 2)
+                                f"this host's tools are not the merged tree's toolchain.env: {tools}; "
+                                f"{toolchain.bump_advice(host_tools.expected)} (`python scripts/toolchain.py check "
+                                f"--scope gate` lists them); nothing ran (run {run.name})", 2)
         if cause == "toolchain-unread":
             return self._finish(out, run, NOT_RUN_CAUSES["toolchain-unread"].verdict,
                                 f"this host could not read a tool's version just now: {tools}. The tool is NOT shown "
@@ -342,7 +343,7 @@ class Gate:
         if cause is not None:
             raise ValueError(f"Host.toolchain answered the cause {cause!r}, which the gate does not stop on")
         out.toolchain = tools
-        self.say(f"build-local: toolchain (toolchain.env) {tools}")
+        self.say(f"build-local: toolchain ({host_tools.expected.source if host_tools.expected else 'toolchain.env'}) {tools}")
         lane = self.host.lane(out.base, out.tree)
         out.lane, out.tooling = lane.name, lane.tooling
         self.say(f"build-local: {lane.name} lane (scripts/lane_classification.py) — {lane.reason}")

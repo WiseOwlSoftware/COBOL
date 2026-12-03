@@ -560,7 +560,8 @@ def traced_env(env: dict[str, str], tracer_dir: Path, trace_out: Path, repo: Pat
 #: form not declared here is NOT UNDERSTOOD, and its read is UNKEYED: the runner fails the self-test (the owner
 #: 2026-11-10), never keys a guess. Declared: the subcommands the self-tests run in the real checkout (a traced run of
 #: the whole phase, 2026-11-11: `ls-files`, `rev-parse`; `ls-tree`, which ci_plan.py's self-test runs on the real
-#: HEAD's tree to plan the real targets file) and `log` and `grep`, cheap to model exactly.
+#: HEAD's tree to plan the real targets file), `log` and `grep`, cheap to model exactly, and `merge-base` and `show`
+#: (toolchain.expected, which gate_host.Host.toolchain runs on the real checkout: kb/Work PB5459).
 #:
 #: HISTORY. A command that reads history (`log`, `rev-parse <rev>`, a `<rev>:<path>`) answers from COMMITS, which no
 #: working-tree key holds, and a ref moves on every commit. Its read is keyed by what it names: each REVISION it
@@ -609,6 +610,11 @@ GIT_GRAMMAR = {
         "history", "tree-ish",
         flags=frozenset({"-r", "-t", "-d", "-z", "-l", "--long", "--name-only", "--name-status", "--object-only",
                          "--full-name", "--full-tree"})),
+    # `merge-base <a> <b>` and `show <rev>:<path>`: a function of the objects their revisions name, so keyed by them as
+    # `rev-parse` is (toolchain.expected reads the merge base with origin/main and the manifest at it, kb/Work PB5459).
+    "merge-base": GitGrammar("history", "revisions", flags=frozenset({"--all"})),
+    "show": GitGrammar("history", "revisions", flags=frozenset({"--no-color", "--no-patch", "-s"}),
+                       valued=frozenset({"--format", "--pretty"})),
     "log": GitGrammar(
         "history", "revisions",
         flags=frozenset({"--oneline", "--no-merges", "--reverse", "--first-parent", "-p", "--stat", "--name-only",

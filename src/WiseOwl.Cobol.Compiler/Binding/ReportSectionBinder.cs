@@ -610,7 +610,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             : codeRefMod && (codeSfx.RefMods > 1 || codeSfx.NonLiteral || codeSfx.BeyondHostLimit || codeSfx.Start is null)
                 ? "is reference-modified with a leftmost-position or length that is not a single integer literal, so the "
                   + "characters it occupies in every logical record (§2023:13.18.12.4 GR2) are not a fixed number"
-            : OdoModel.TableUnder(item) is { } odo
+            : DataItem.OdoTableBeneath(item) is { } odo
                 ? $"is a group with the occurs-depending-on table '{odo.CobolName ?? odo.ClrName}' subordinate to it"
             : item.IsGroup && DataItem.HasVariableLengthSubordinate(item)
                 ? "is a variable-length group"
@@ -4899,7 +4899,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"is subject to the OCCURS clause on '{innermost.CobolName ?? innermost.ClrName}': data-name-1 shall "
                 + $"not be subject to any OCCURS clauses ({edition.CiteRule("§1985:XIII.3.7.3 SR1", "§2023:13.18.16.3 SR3")})");
-        if (OdoModel.TableUnder(item) is { } odo)
+        if (DataItem.OdoTableBeneath(item) is { } odo)
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"has the occurs-depending table '{odo.CobolName ?? odo.ClrName}' subordinate to it: the "
                 + "entry specified by data-name-1 shall not have an occurs-depending table subordinate to it "

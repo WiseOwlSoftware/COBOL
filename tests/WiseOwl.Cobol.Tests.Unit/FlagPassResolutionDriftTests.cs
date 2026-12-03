@@ -34,6 +34,9 @@ public sealed class FlagPassResolutionDriftTests
     [InlineData(@"\b(DataItemNamed|IdentifyFile|IdentifyReport|IdentifyConditionName|IdentifyIndexName|IdentifyDataName)\b|\.Identify\(",
         "a symbol-table identification")]
     [InlineData(@"\b(FileWhoseRecordIs|NamesConstant)\b", "a name-table question about an operand")]
+    // kb/Work PB6679: the subject an abbreviated relation omits is the one the condition binder inserted (InsertedSubjectOf);
+    // the pass carried its own (a RelationSubject threaded through the condition walk, `subject.Operand = left`).
+    [InlineData(@"\bRelationSubject\b|\.Operand\s*=\s*\w", "a carried abbreviation subject")]
     public void ThePass_ResolvesNoName(string pattern, string what)
     {
         var rx = new Regex(pattern);
