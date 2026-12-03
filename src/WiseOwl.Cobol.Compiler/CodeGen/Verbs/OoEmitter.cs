@@ -1030,7 +1030,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         : OoUnivImageBridged(p.Item) ? PlaceRenderer.Write(new NumericImagePlace(p), $"(string){box}!")
         : p.Item.Pic is { Category: PicCategory.ObjectReference } pic
             ? PlaceRenderer.Write(p, RuntimeApi.ObjNarrowUniversal(pic.ClrType.TrimEnd('?'), box,
-                $"INVOKE (universal) delivery into '{p.Item.CobolName}'", "ISO §2023:14.9.23.4 GR7c; §2023:14.8.3.3 rule 1"))
+                $"INVOKE (universal) delivery into '{p.Item.CobolName}'", "ISO §2023:14.9.23.4 GR7c; §2023:14.8.3.3"))
         : PlaceRenderer.Write(p, $"({p.Item.ElementType}){box}!");
 
     /// <summary>
