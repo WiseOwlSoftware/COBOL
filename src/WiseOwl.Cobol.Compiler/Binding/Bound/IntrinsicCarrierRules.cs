@@ -305,7 +305,7 @@ internal static class IntrinsicCarrierRules
     /// classification the bound layer owns, kb/Work PB6257): the
     /// unary exact-family arms whose returned value has an EQUIVALENT ARITHMETIC EXPRESSION over their argument —
     /// ABS (§2023:15.7.4 RV1), SIGN (§2023:15.81.4 RV1), INTEGER-PART (§2023:15.49.4 RV1) and FRACTION-PART (§2023:15.42.4 RV1) — and so,
-    /// under a standard arithmetic mode, equal that expression evaluated in the SDIDI (§2023:15.4.1 r1).
+    /// under a standard arithmetic mode, equal that expression evaluated in the SDIDI (§2023:15.4.1 RVL2.1).
     /// </summary>
     /// <remarks>
     /// <para>The expression's operand <c>argument-1</c> is converted into the SDIDI and "if the operand value cannot be
@@ -318,7 +318,7 @@ internal static class IntrinsicCarrierRules
     /// 170141183460469231731687303715884100000, a value its receiver holds, where the Int128 body answered the
     /// size error of an |Int128.MinValue| the SDIDI never forms.</para>
     /// <para>⛔ INTEGER (<c>Floor</c>) IS DELIBERATELY ABSENT. §2023:15.44.4 RV1 gives it no equivalent arithmetic expression
-    /// — "the greatest integer less than or equal to the value of argument-1" — so §2023:15.4.1 r1 does not make its
+    /// — "the greatest integer less than or equal to the value of argument-1" — so §2023:15.4.1 RVL2.1 does not make its
     /// argument an operand of an arithmetic expression, and the value of a data item argument is the item's own
     /// (INTEGER-PART's EAE reaches INTEGER with an argument that is ALREADY an SDIDI, the ABS term). MAX / MIN /
     /// ORD-MAX / ORD-MIN are absent for the same reason (§2023:15.59.4 / §2023:15.63.4 return the CONTENT of an argument).
