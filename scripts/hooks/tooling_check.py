@@ -144,14 +144,17 @@ def permission_mode_line(payload: dict | None, default_mode: str | None) -> tupl
 
 
 def toolchain_line(run=None) -> tuple[str, str, str]:
-    """(status, what, detail) for every tool of toolchain.env on this host (scripts/toolchain.py check --scope host):
+    """(status, what, detail) for every tool of the toolchain.env the gate holds this host to (toolchain.expected: the
+    merged tree's, kb/Work PB5459) on this host (scripts/toolchain.py compare, the host scope):
     OK when each reports the manifest's version; ASK-OWNER naming each tool that is absent or of another version, since
     installing or upgrading a tool (winget on the Windows dev box) is the owner's machine to change; UNREAD naming each
     tool whose version the host could not read just now (toolchain.Reported.unread, kb/Work PB5616), which is no
     install for the owner to make and must not be reported as one."""
     import toolchain   # scripts/, on the path above
     try:
-        manifest = toolchain.load()
+        # The manifest the gate holds this host to (toolchain.expected, kb/Work PB5459): origin/main's unless this
+        # tree moves it, so a worktree cut before a bump that has landed is not reported as a host to change.
+        manifest = toolchain.expected().manifest
     except (OSError, ValueError) as exc:
         return "ASK-OWNER", "toolchain (toolchain.env)", f"the manifest cannot be read: {exc}"
     found = toolchain.compare(manifest, "host", *([run] if run else []))
@@ -160,9 +163,8 @@ def toolchain_line(run=None) -> tuple[str, str, str]:
     said = []
     if found.bad:
         said.append(f"{'; '.join(found.bad)} — the gate refuses this host (NOT RUN [toolchain]) while a tool it runs "
-                    "differs: ask the owner to install the manifest's versions (winget on the Windows dev box, "
-                    "scripts/wsl/setup-wsl.sh in WSL), or move toolchain.env forward if the installed one is a newer "
-                    "release (`python scripts/toolchain.py latest`)")
+                    "differs. A session installs nothing and edits no toolchain.env: a host's tools move only in a "
+                    "toolchain bump, the operator's unit (toolchain.env's header, kb/Work PB5459), so ask the owner")
     if found.unread:
         said.append(f"{'; '.join(found.unread)} — {toolchain.UNREAD_ADVICE}; the gate stops NOT RUN "
                     "[toolchain-unread] while a tool it runs is unread")
@@ -422,9 +424,10 @@ def self_test() -> int:
         fails.append(f"core.hooksPath is not repaired to {HOOKS_PATH} and then OK: {got}")
     # kb/Work PB4007: a tool reporting another version than toolchain.env's, or none, is ASK-OWNER naming it.
     import toolchain
-    manifest = toolchain.load()
+    manifest = toolchain.expected().manifest
     status, _, detail = toolchain_line(lambda command: toolchain.NotOnPath())
-    if status != "ASK-OWNER" or "absent (not on PATH) (toolchain.env" not in detail or "NOT RUN [toolchain]" not in detail:
+    if (status != "ASK-OWNER" or "absent (not on PATH) (toolchain.env" not in detail or "NOT RUN [toolchain]" not in detail
+            or "installs nothing and edits no toolchain.env" not in detail):   # kb/Work PB5459: no session's install
         fails.append(f"a host with no tools is not ASK-OWNER naming each: {status} — {detail}")
     # kb/Work PB5616: a tool that did not answer is no install to ask the owner for; it is named as what happened.
     status, _, detail = toolchain_line(lambda command: toolchain.TimedOut(toolchain.PROBE_LIMIT_S))

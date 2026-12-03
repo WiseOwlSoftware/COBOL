@@ -516,7 +516,7 @@ fi
 if [ ! -f WiseOwl.Cobol.sln ]; then
   echo "=== LINUX GATE: NOT RUN [tree] (not at a repository root: $(pwd)) ==="; exit 2
 fi
-# ⛔ THE TOOLCHAIN (kb/Work PB4007): CI runs exactly toolchain.env's versions, so a Linux run under any other measures
+# ⛔ THE TOOLCHAIN (kb/Work PB4007, PB5459): CI runs exactly the versions of the toolchain.env the merged tree carries, so a Linux run under any other measures
 # what CI will not run; the Windows gate holds its own host to the manifest the same way (gate_host.Host.toolchain).
 # A tool whose version could not be read just now (check's exit 3, toolchain.EXIT_UNREAD: it did not answer, could not
 # start, or answered no version) is its own cause, never an install to make (kb/Work PB5616).
@@ -527,7 +527,7 @@ if [ "$toolchain_rc" -eq 3 ]; then
   echo "=== LINUX GATE: NOT RUN [toolchain-unread] (this host could not read a tool's version just now; it is not shown to be missing, so install nothing — the lines above say what happened) ==="; exit 2
 elif [ "$toolchain_rc" -ne 0 ]; then
   printf '%s\n' "$toolchain_report"
-  echo "=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not toolchain.env's — run scripts/wsl/setup-wsl.sh) ==="; exit 2
+  echo "=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not the merged tree's toolchain.env — the check's last line says why; a worker installs nothing and edits no toolchain.env: a host's tools move only in a toolchain bump, the operator's unit, toolchain.env's header, kb/Work PB5459) ==="; exit 2
 fi
 echo "linux-gate: toolchain (toolchain.env) $(printf '%s\n' "$toolchain_report" | tail -1 | sed 's/^=== TOOLCHAIN: GREEN — gate: //; s/ ===$//')"
 tree="$(pwd)"
