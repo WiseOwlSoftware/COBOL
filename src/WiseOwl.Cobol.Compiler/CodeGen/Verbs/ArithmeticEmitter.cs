@@ -300,7 +300,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         string qt = $"__q{ctx.Names.NextStoreTmp()}";
         w.Line($"Int128 {qt} = {RuntimeApi.NumDivide(dividend.Expr, $"{dividend.Scale}", divisor.Expr, $"{divisor.Scale}", $"{qs}", CobolRounding.Truncation)};");
         // Its digit bound is the quotient's own, so the back-multiply is decided on it rather than on the carrier's 39.
-        int qDigits = Math.Min(NumericRenderer.QuotientDigitBound(dividend, divisor, qs), PicInfo.CarrierDigitBound);
+        int qDigits = Math.Min(NumericLanes.QuotientDigitBound(NumericRenderer.Facts(dividend), NumericRenderer.Facts(divisor), qs), PicInfo.CarrierDigitBound);
         return (dividend, divisor, new NumX(qt, qs, Digits: qDigits), mode => mode == CobolRounding.Truncation
             ? new NumX(qt, qs)
             : new NumX(RuntimeApi.NumDivide(dividend.Expr, $"{dividend.Scale}", divisor.Expr, $"{divisor.Scale}", $"{qs}", mode), qs));

@@ -200,6 +200,18 @@ ACCEPT/DISPLAY SYSTEM SOURCES — WiseOwl.Cobol.Runtime.CobolSystem with an inje
   // ACCEPT X FROM DATE  → X = CobolString.Store(CobolSystem.DateYYMMDD(), width)  (or numeric Store if X is numeric)
   // DISPLAY A B UPON SYSERR → System.Console.Error.WriteLine(imageA + imageB)
 
+THE CARRIER-BODY TABLE (kb/Work PB6267). Which runtime body serves a numeric function on each EXACT carrier is one table,
+`CodeGen/Emit/IntrinsicCarrierBodies.cs`: a row per catalog function, a column per carrier — the SDIDI body in every arithmetic
+mode or per mode (`Row.SdidiFor`, read by `IntrinsicRenderer.RenderDec`), the body over a run-time-scaled exact argument
+(`RenderExactUnary`), the body over the exact wide intermediate (`RenderWide`) and the native cross-aligning list's whole value
+(`RenderWholeAligned`). Each body carries its INTAKE (how its argument list is built) and its RESULT carrier or SHAPE, and the
+renderer holds one arm per intake or shape, never one per function. The binary64 column is `IntrinsicRenderer.Binary64Bodies`
+(function-keyed already, with the intake refinements `WholeRangeBodies`, `WideBodies` and `ExactListBodies`), and the scaled
+Int128 column is `RenderNum`'s explicit switch, whose arms each take their arguments their own way. Which column a call takes is
+the lane decision (`RenderNum`, `IntrinsicCarrierRules`), not the table's. The bound layer's restatement of the SDIDI column
+(`IntrinsicCarrierRules.NativeSdidiBodies` and its two result sets) is held to the rows by `FunctionValueLaneDriftTests`, which
+reads the rows themselves.
+
 ## Hard problems
 
 ### Intrinsic return type vs the native scaled-long substrate: SUM/INTEGER-PART must stay exact base-10, SQRT/trig are inherently floating, FACTORIAL overflows long.

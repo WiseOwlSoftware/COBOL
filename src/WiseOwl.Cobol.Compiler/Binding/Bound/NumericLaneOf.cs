@@ -171,65 +171,22 @@ internal static partial class NumericLanes
                 // ExactBinary / ExactQuotient; a final quotient (a floating-point edited receiver) is the SDIDI.
                 return op == '/' && finalQuotient ? NodeLane.Of(NumericLane.Sdidi) : NodeLane.Of(NumericLane.Exact);
         }
-        // CombineNative: the Int128 lane and its wide form, decided by the digit bounds.
+        // CombineNative: the Int128 lane and its wide form, decided by the digit bounds (the ONE exact-lane digit law, kb/Work PB6307).
         if (!known) return NodeLane.Any(NumericLane.Scaled, NumericLane.Wide, NumericLane.Exact);
         return op switch
         {
-            '+' or '-' => Additive(l, r),
-            '*' => Product(l, r),
-            '/' => Quotient(l, r, ctx, finalQuotient),
+            '+' or '-' => Lane(Additive(Facts(l), Facts(r))),
+            '*' => Lane(Product(Facts(l), Facts(r))),
+            '/' => finalQuotient ? NodeLane.Of(NumericLane.Sdidi) : Lane(NestedQuotient(Facts(l), Facts(r), ctx.ReceiverScale)),
             _ => l,
         };
     }
 
-    private static int Bound(NodeLane x) => x.Digits > 0 ? x.Digits : PicInfo.CarrierDigitBound;
+    /// <summary>The digit law's facts of a node on one known exact lane (the Int128 lane or the wide form).</summary>
+    private static ExactFacts Facts(NodeLane x) => new(x.Single, x.Scale, x.Digits, x.Precision);
 
-    private static int? Carried(NodeLane a, NodeLane b, int value) => a.Precision is null && b.Precision is null ? null : value;
-
-    /// <summary><c>NumericRenderer.CombineAdditive</c>.</summary>
-    private static NodeLane Additive(NodeLane a, NodeLane b)
-    {
-        int s = Math.Max(a.Scale, b.Scale);
-        int? precision = Carried(a, b, Math.Max(a.FractionPrecision, b.FractionPrecision));
-        int digits = a.Digits > 0 && b.Digits > 0 ? Math.Max(a.Digits + (s - a.Scale), b.Digits + (s - b.Scale)) + 1 : 0;
-        if (a.Single == NumericLane.Wide || b.Single == NumericLane.Wide)
-        {
-            int wideDigits = Math.Max(Bound(a) + (s - a.Scale), Bound(b) + (s - b.Scale)) + 1;
-            return wideDigits <= CobolWide.MaxDigits ? NodeLane.Of(NumericLane.Wide, s, wideDigits, precision) : NodeLane.Of(NumericLane.Exact);
-        }
-        bool shifted = a.Scale != s || b.Scale != s;
-        int alignedBound = Math.Max(Bound(a) + (s - a.Scale), Bound(b) + (s - b.Scale));
-        bool alignmentLeavesLane = shifted && alignedBound > PicInfo.ScaledCarrierDigits;
-        bool knownSumLeavesLane = digits > PicInfo.ScaledCarrierDigits && a.Digits <= PicInfo.ScaledCarrierDigits
-            && b.Digits <= PicInfo.ScaledCarrierDigits;
-        if (alignmentLeavesLane || knownSumLeavesLane) return NodeLane.Of(NumericLane.Exact);
-        if (digits > PicInfo.ScaledCarrierDigits) digits = 0;
-        return NodeLane.Of(NumericLane.Scaled, s, digits, precision);
-    }
-
-    /// <summary><c>NumericRenderer.Multiply</c> (a node that is not the final transfer).</summary>
-    private static NodeLane Product(NodeLane a, NodeLane b)
-    {
-        int digits = Bound(a) + Bound(b);
-        int? precision = Carried(a, b, a.FractionPrecision + b.FractionPrecision);
-        if (a.Single == NumericLane.Wide || b.Single == NumericLane.Wide || digits > PicInfo.ScaledCarrierDigits)
-            return digits <= CobolWide.MaxDigits ? NodeLane.Of(NumericLane.Wide, a.Scale + b.Scale, digits, precision) : NodeLane.Of(NumericLane.Exact);
-        return NodeLane.Of(NumericLane.Scaled, a.Scale + b.Scale, digits, precision);
-    }
-
-    /// <summary><c>NumericRenderer.Divide</c> over two exact operands (a node that is not the final transfer).</summary>
-    private static NodeLane Quotient(NodeLane a, NodeLane b, LaneContext ctx, bool finalQuotient)
-    {
-        if (finalQuotient) return NodeLane.Of(NumericLane.Sdidi);   // ExactFinalQuotient: no nested quotient
-        int precision = Math.Max(a.FractionPrecision, b.FractionPrecision);
-        int w = CobolNum.NestedQuotientScale(ctx.ReceiverScale, precision);
-        int digits = Math.Max(0, Bound(a) - a.Scale + b.Scale) + w;
-        bool wide = a.Single == NumericLane.Wide || b.Single == NumericLane.Wide;
-        if (!wide && digits <= PicInfo.ScaledCarrierDigits) return NodeLane.Of(NumericLane.Scaled, w, digits, precision);
-        int divisorDigits = Bound(b) + Math.Max(0, a.Scale - b.Scale - w);
-        if (digits <= CobolWide.MaxDigits && divisorDigits <= CobolWide.MaxDigits) return NodeLane.Of(NumericLane.Wide, w, digits, precision);
-        return NodeLane.Of(NumericLane.Exact);
-    }
+    /// <summary>The node lane of the digit law's answer.</summary>
+    private static NodeLane Lane(ExactFacts x) => NodeLane.Of(x.Lane, x.Scale, x.Digits, x.Precision);
 
     /// <summary><c>NumericRenderer.Visit(BoundPower)</c> / <c>Power</c> (a node that is not the final transfer).</summary>
     private static NodeLane PowerLane(BoundPower pw, LaneContext ctx)
@@ -253,24 +210,25 @@ internal static partial class NumericLanes
                 var baseLane = bl;
                 if (!(baseLane is NumericLane.Wide or NumericLane.Exact) || !integer)
                     baseLane = baseLane is NumericLane.Wide or NumericLane.Exact ? NumericLane.Sdidi : baseLane;
-                if (!IsBinary64(baseLane) && lowered == NumericLane.Scaled && integer)
+                // The power's lane is the ONE rule's (NumericLanes.Power, kb/Work PB6307), as the renderer dispatches on it.
+                var lane = Power(baseLane, lowered, integer, decimalEngine: false);
+                if (lane == NumericLane.Exact)
                 {
                     // The literal arm: a positive literal exponent over an Int128-lane or wide base with a stated bound is wide (the base
                     // itself for 1); every other integer power is the run-time exact power.
-                    if (n is { } k && k >= 1 && b.Known && b.Digits > 0 && baseLane is NumericLane.Scaled or NumericLane.Wide
-                        && (long)b.Digits * (long)k <= CobolWide.MaxDigits)
-                        lanes.Add(k == 1 ? baseLane : NumericLane.Wide);
+                    if (n is { } k && b.Known && LiteralPower(new ExactFacts(baseLane, b.Scale, b.Digits, b.Precision), k) is { } literal)
+                        lanes.Add(literal.Lane);
                     else if (n is { } k1 && k1 >= 1 && !b.Known && baseLane is NumericLane.Scaled or NumericLane.Wide)
                         lanes.UnionWith([baseLane, NumericLane.Wide, NumericLane.Exact]);
                     else lanes.Add(NumericLane.Exact);
                     continue;
                 }
                 // A non-integer power over a run-time exact operand is formed in that carrier; any other is the engine's binary64.
-                if (bl == NumericLane.Exact || elane == NumericLane.Exact) { lanes.Add(NumericLane.Exact); continue; }
-                lanes.Add(bl == NumericLane.Binary64 || elane == NumericLane.Binary64 ? NumericLane.Binary64 : NumericLane.Approximation);
+                lanes.Add(bl == NumericLane.Exact || elane == NumericLane.Exact ? NumericLane.Exact : lane);
             }
-        if (lanes.Count == 1 && lanes.Single() == NumericLane.Wide && n is { } m && b.Known && m > 1)
-            return NodeLane.Of(NumericLane.Wide, b.Scale * (int)m, b.Digits * (int)m, b.Precision is null ? null : b.FractionPrecision * (int)m);
+        if (lanes.Count == 1 && lanes.Single() == NumericLane.Wide && n is { } m && b.Known && m > 1
+            && LiteralPower(Facts(b), m) is { } power)
+            return Lane(power);
         if (lanes.Count == 1 && n == 1 && b.Known && lanes.Single() == b.Single) return b;
         return lanes.Count == 1 && lanes.Single() is not (NumericLane.Scaled or NumericLane.Wide)
             ? NodeLane.Of(lanes.Single())
