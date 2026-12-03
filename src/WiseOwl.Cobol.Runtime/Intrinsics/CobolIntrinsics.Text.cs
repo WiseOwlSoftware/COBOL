@@ -714,8 +714,8 @@ public static partial class CobolIntrinsics
                 + "implementor)" + (LocaleCollationResolver.ResolveLocale(orderingTable).Failure is { } failure
                     ? $": its site collation data cannot be used ({failure.Message})" : ""));
         if (lvl is < 1 or > 4)
-            return OrderNotSupported($"ordering level {lvl} is not defined in the ordering table "
-                + $"{(orderingTable is null ? "the default ordering table" : $"'{orderingTable}'")}, which defines levels 1..4 "
+            return OrderNotSupported($"ordering level {lvl} is not defined in "
+                + $"{(orderingTable is null ? "the default ordering table" : $"the ordering table '{orderingTable}'")}, which defines levels 1..4 "
                 + "(ISO §2023:15.85.4 r2)");
 
         // The table and level are resolved and cached once per program (kb/Work PB2763); the operands are trimmed as spans,
