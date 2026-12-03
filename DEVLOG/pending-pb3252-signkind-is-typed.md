@@ -1,0 +1,39 @@
+## PB3252 slice 1: the sign position is a typed fact, and the separate-sign width rule is written once
+
+Wave 20262278 group A (kb/Work PB1754's fix lane) was dispatched with five notes that share no file: PB2622, PB3231,
+PB3252, PB3289 and PB6234. Each is a mechanism of its own, and none was started by the predecessor (w20262274a), so this
+branch takes the first slice of PB3252 and leaves the other four open and untouched.
+
+**The re-measure.** On main b841e50e51, `PicInfo.SignKind` was a `string` holding a runtime `NumericSign` member's name
+(`"TrailingOverpunch"`), and three readers decided COBOL rules on that text: `DataItem.ElementaryImageWidth` and
+`DataItem.DisplayTextWidthOf` (`SignKind is "LeadingSeparate" or "TrailingSeparate"`), `MoveEmitter`'s 1985 figurative
+width (the same pattern again), and the CODE-SET screen (`!SignKind.Contains("Separate")`, now in
+`CheckCodeSetRecordItemsPass`). `IntrinsicBinder.FoldFrom` chose the HIGHEST-ALGEBRAIC carrier by comparing
+`PicInfo.ClrType` with `"float"` and `"double"`.
+
+**The fix.** `PicInfo.SignKind`, `PicInfo.SignKindFor` and `PicRecord.SignKind` are `NumericSign`. `PicInfo.HasSeparateSign` and
+`PicInfo.ZonedWidth` state the §2023:13.18.52.4 GR6a rule once, and the four readers ask them. The repository attribute keeps
+the member's name, so the persisted schema is unchanged: the renderer writes the enum's name, and
+`RepositoryReader.Fields.NamedKind` reads it back and refuses a name no member carries. `PicInfo.IsBinaryFloat` is the
+typed fact `IntrinsicBinder` asks, and `ClrType`'s float arm reads it. Three new `PicInfo` members join
+`StrongTypeModel.ProfileMember` neither compared nor keyed, so no type-identity key changes. The `BackendContract` L9 row
+loses three members, and DESIGN-backend-abstraction §1.3 L9 says what was removed.
+
+**What was tried and reverted.** Moving `PicInfo.ProfileInitializer` to the backend as `RuntimeApi.NumProfileOf` built and
+passed, but `code_read_landing.py` refused it: the stored 1985 code read `1985-GR-VI.5.12.4-4` names
+`PicInfo.cs#ProfileInitializer`, and a static function's text differs from the method's (`pic.` before every member), so it
+is not a pure move and owes a re-read. The move waits for that read; the addendum
+`kb/Work/PB3252/2026-12-02-slice-1-signkind-typed.md` lists it, the `ClrType`/`DefaultInitializer` slice (keyed members of the
+type-identity key, with `ElementType`, `FieldType`, `ListedFieldType` and `HostType.CsType` behind them), the
+`ObjectRefDescriptor` slice and the omitted-formal names. PB3252 is `half`.
+
+**Self-review.** Architecture: the model carries the runtime enum, which `compiler.model` may name; no C# text was added.
+Full code: each replaced pattern was `Signed && SignKind is LeadingSeparate or TrailingSeparate` (the `is` binds before
+`&&`), which is `HasSeparateSign` exactly; `IsBinaryFloat` is true exactly where `ClrType` answered `"float"` or `"double"`
+(category numeric, a float usage, not FLOAT-DECIMAL). Performance: no allocation added; an enum compare replaces string
+compares. Duplication: no copy of the separate-sign rule is left in the compiler (the runtime's `ZonedLayout` is the
+runtime's own).
+
+**Targeted tests.** Unit: `Passed! - Failed: 0, Passed: 44087`. RepoDrift: `Passed! - Failed: 0, Passed: 273`.
+Conformance (SIGN, CODE-SET, HIGHEST/SMALLEST, TYPEDEF, STRONG, LENGTH, the external repository, TierC):
+`Passed! - Failed: 0, Passed: 2197`. No inventory row changed.
