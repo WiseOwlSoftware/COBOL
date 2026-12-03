@@ -293,6 +293,13 @@ public static partial class CobolIntrinsics
     /// is simply NaN — ACOS/ASIN of |x|&gt;1 (§2023:15.8.3/§2023:15.10.3), SQRT of a negative (§2023:15.84.3).</para>
     /// <para>±∞ is deliberately NOT screened here, exactly as <see cref="FromDouble"/> does not screen it: an
     /// overflowing EXP is a legal huge result, not a domain error (CA24).</para>
+    /// <para>⛔ ONLY A DOMAIN ROW'S RESULT PASSES HERE (kb/Work PB6042; <c>IntrinsicRenderer.DomainScreenedResult</c>). A NaN
+    /// result means "argument outside the domain" only for a function whose catalog row carries a §15.x.3 value domain
+    /// (ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE): its screen (<see cref="DomainScaled"/> and its carrier twins)
+    /// raises and returns NaN, and a NaN argument is outside every domain, since it satisfies no bound the rules state
+    /// (§2023:15.3 AR14). Every other row's NaN result is a NaN argument carried through (MAX, ABS, SIN of a NaN float item),
+    /// a value whose reference is §2023:14.6.13.2 GR3's EC-DATA-NOT-FINITE and which transfers unchanged with that checking
+    /// off (DOC-A.1-70). Screening it here named the wrong condition and replaced the value by 0.</para>
     /// </summary>
     public static double RealResult(double d) => double.IsNaN(d)
         ? Exceptions.ExceptionState.ArgumentError("floating-point intrinsic argument out of domain (NaN result)")
@@ -451,11 +458,13 @@ public static partial class CobolIntrinsics
     /// had been specified"), TRUNCATION for a nested intermediate. A new call site must decide, not inherit.</param>
     public static Int128 FromDouble(double d, int scale, CobolRounding mode, bool checkedLanding = false)
     {
-        // EC-ARGUMENT-FUNCTION raise point (§2023:14.6.13.1.6 — the exception-condition table gives it Fatal): the
-        // §2023:15.3 default 0 when checking is off, the raise (throw) when the statement carries enabled checking (the
-        // ambient gate). NaN only — an over-range ±∞ is a legal overflow that saturates like a finite over-range
-        // value (the receiver store size-truncates).
-        if (double.IsNaN(d)) return Exceptions.ExceptionState.ArgumentError("floating-point intrinsic argument out of domain (NaN result)");
+        // ⛔ NO NaN SCREEN HERE (kb/Work PB6042). A NaN reaching this landing is a VALUE: a NaN argument the body carried
+        // through (§2023:14.6.13.2 GR3 raised EC-DATA-NOT-FINITE at the argument's reference, or checking for it is off), and a
+        // non-finite binary64 in a fixed-point landing stores zero (DOC-A.1-70), the CobolFloat.ToScaled* disposition below.
+        // An argument-domain violation never arrives as a NaN: the renderer lands a domain row's result through RealResult
+        // first, which turns the screen's NaN into the §2023:15.3 default (IntrinsicRenderer.DomainScreenedResult). Reading
+        // every NaN as EC-ARGUMENT-FUNCTION here raised that condition for `COMPUTE N = FUNCTION ABS (X)`, X a NaN float item.
+        //
         // ⛔ THE VALUE IS THE APPROXIMATION'S, AND ITS LANDING IS THE ONE EVERY OTHER CHANNEL TAKES (kb/Work PB4516). The
         // binary64 this family returns is an engine-produced APPROXIMATION, not a float item's content, so it lands by its
         // shortest round-trip decimal (CobolFloat.ToScaledApproximation*: CobolDec.FromApproximation, then the decimal

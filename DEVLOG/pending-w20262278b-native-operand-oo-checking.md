@@ -1,4 +1,4 @@
-## Native arithmetic under ARITHMETIC IS STANDARD, checking-gated EC-OO-NULL / EC-OO-METHOD, and a STANDARD-COMPARE message
+## Native arithmetic under ARITHMETIC IS STANDARD, checking-gated EC-OO-NULL / EC-OO-METHOD, a NaN function argument kept, and a STANDARD-COMPARE message
 
 Wave 20262278, fix-lane group B (PB6042, PB6353, PB6512, PB5648, PB6511, PB5900).
 
@@ -60,3 +60,19 @@ test as a float-to-SDIDI witness. `OoSpineTests.SetTypedFromExceptionObject_Wron
 checking off, which §2023:14.6.13.1.1 forbids. Rewriting it as a checked test exposed a gap in PB6353's sweep: the SET had no
 `EcBinder.NodeKindRaises` row, so no guard set `OoUniversalChecking` and the enabled check raised nothing. The row is added, and the
 test now has an unchecked twin. Branch replayed onto 887b6b4ceb with no conflicts.
+
+**PB6042 (landed, wave 20262295 A).** The branch was replayed a third time, onto c665d941ff (12 commits, no conflicts; build 0/0;
+the replayed tests 209/209). PB6042 re-probed on it (`w20262295a/runs/nan1-001`, `nan2-001`): with EC-DATA-NOT-FINITE checking off,
+`COMPUTE S = FUNCTION MAX (X Y)`, `ABS (X)` and `SIN (X)` (X a NaN FLOAT-BINARY-64) each stored 0, or raised EC-ARGUMENT-FUNCTION when
+that was enabled, and `IF FUNCTION ABS (X) = 0` was TRUE. The cause was the intrinsic result boundary: `CobolIntrinsics.RealResult` and
+`FromDouble` read EVERY NaN result as an argument-domain breach. The predecessors judged the fix a redesign (producing the default at the
+violation). It was not needed: only a row with a §15.x.3 value domain (`IntrinsicSig.Domain`) answers NaN for a rejected argument, and
+the renderer knows that statically. `IntrinsicRenderer.DomainScreenedResult` now wraps `RealResult` around a domain row's call and no other,
+before every arm, and `FromDouble` lost its own NaN screen (a NaN lands as `CobolFloat.ToScaled*` lands any non-finite value: zero,
+DOC-A.1-70). A NaN argument of a domain row is still a breach, because it satisfies no bound the rule states (§2023:15.3 AR14). After the fix:
+`MAX NaN`, `ABS NaN`, `SIN NaN`, the relation false, no EC-ARGUMENT-FUNCTION; `ACOS (2)` and `SQRT (X)` still raise it. The sibling sweep
+(`nan3`: SUM, MEDIAN, MIDRANGE, RANGE, VARIANCE, FRACTION-PART, INTEGER-PART, REM, ATAN, EXP, a nested `MAX (X Y) + 1`) gives NaN for each,
+and LOG (a domain row) raises. Under ARITHMETIC IS STANDARD-DECIMAL a NaN float argument still ends the run unit with EC-DATA-INCOMPATIBLE at
+its lift into the intermediate, exactly as `X + 1` does there. Golden `14.6.13.2-Incompatible-data/pb6042_nan_argument_is_not_a_domain_breach`
+(2014, 2023) and its refusal below 2014. Tests: Conformance filtered 1027/1027 (both pb6042 tests Passed in the trx), the 14 NaN- and
+infinity-bearing goldens 18/18, Unit filtered (Intrinsic, Float, CarrierLandingForm, EcRaiseSite) 24062/24062.
