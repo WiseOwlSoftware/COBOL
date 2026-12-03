@@ -1,3 +1,4 @@
-## An enum's entries are units of the in-flight partition, so different-entry edits no longer hold each other (PB6740)
+## Entry 4328 — 2026-12-03 10:44 PST — An enum's entries are units of the in-flight partition, so different-entry edits no longer hold each other (PB6740)
 
 `scripts/arch/source_units.py` read a C# enum as one unit, so two branches that edited different entries of one enum held each other in `inflight.hold`, though git merges such edits cleanly. This held account 1's PB6723 finisher (47d-1, which appends DialectBehavior entry 81) behind c0a-5 (PB2316, which edits the doc comments of entries 4, 26 and 27). Each entry, with its doc comment and attributes, is now a unit `Enum.Entry`, and the enum is a type body whose header and brace are `Enum.<own>`. A claim on the whole enum still meets every entry. Self-test: `=== SOURCE UNITS SELF-TEST: PASS (0 failed) ===`. On the two branches, `meet` is None. kb/Work PB2316 records the decision to finish c0a-5, with its 1985 re-reads read at its merged head.
+
