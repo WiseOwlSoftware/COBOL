@@ -477,7 +477,7 @@ public static class PictureAnalyzer
               EditingRules = editRules };
         }
 
-        string signKind = PicInfo.SignKindFor(usage, signed, sign);
+        NumericSign signKind = PicInfo.SignKindFor(usage, signed, sign);
 
         // BLANK WHEN ZERO on a category-numeric picture DEFINES the item as numeric-edited (ISO §2023:13.18.8.4 GR2;
         // §2023:13.18.8.3 SR1 admits it only without 'S', SR2 only usage display/national) — NC108M's `PIC 9(9) BLANK

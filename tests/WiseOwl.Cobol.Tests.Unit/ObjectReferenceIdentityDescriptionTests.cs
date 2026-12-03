@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// environment"; §2023:11.6.4 GR1 for an interface), and the run-time relations compare the descriptions of the two (§2023:14.9.4.4
 /// GR3 d), §2023:14.8.2.3.2 rule 3: "the same object-class-name"). So <c>ActivationDescriptions.Of</c> spells the class or
 /// interface a description names, and every class and interface of its facts, by the externalized name, while the
-/// compile-time SET table (<c>OoClassTable.SetOperand</c>), which relates two descriptions of one scope, keeps the words.
+/// compile-time SET table (<c>ObjectReferenceFacts.SetOperand</c>), which relates two descriptions of one scope, keeps the words.
 /// The fixture's class and interface are each declared with one word and externalized under another.
 /// </summary>
 public sealed class ObjectReferenceIdentityDescriptionTests
@@ -113,7 +113,7 @@ public sealed class ObjectReferenceIdentityDescriptionTests
     public void TheCompileTimeSetOperand_KeepsTheWords()
     {
         var (item, _, classes, _) = Bind();
-        var operand = classes.SetOperand(item.Pic!.ObjectRef!.Value);
+        var operand = ObjectReferenceFacts.SetOperand(classes, item.Pic!.ObjectRef!.Value);
         Assert.Equal("K1", operand.Name);
         Assert.Equal(["K1", "BASE"], operand.Classes);
         Assert.Equal(["I1"], operand.Interfaces);

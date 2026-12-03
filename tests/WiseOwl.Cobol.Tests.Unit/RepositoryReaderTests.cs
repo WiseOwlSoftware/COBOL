@@ -144,7 +144,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         false, false, false, false, false, 0, null, null, false, false, false, false, false, false, null, RepositoryGroupUsage.None, pic,
         RecordList<DescriptionRecord>.Empty);
 
-    private static readonly PicRecord Numeric = new(RepositoryCategory.Numeric, RepositoryUsage.Display, 5, 5, 2, true, "TrailingOverpunch",
+    private static readonly PicRecord Numeric = new(RepositoryCategory.Numeric, RepositoryUsage.Display, 5, 5, 2, true, NumericSign.TrailingOverpunch,
         false, null, null, null, null, false, false, false, null, null, null, false, null, null, null, null, ObjectReferenceKind.None, null,
         null, false, false, false);
 
