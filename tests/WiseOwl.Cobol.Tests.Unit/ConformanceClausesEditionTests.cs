@@ -82,6 +82,80 @@ public sealed class ConformanceClausesEditionTests
         }
     }
 
+    /// <summary>One reason per rule of another chapter a conformance reason cross-references (kb/Work PB6717's second half): the
+    /// type equivalence, the predefined NULL, the group move, the SET rules, the arithmetic expression, the variable-length
+    /// group and the universal INVOKE's ANY LENGTH ban. Each is a violation, and each names the rule as <paramref name="c"/>
+    /// numbers it.</summary>
+    private static (string Arm, string Reason, string Designator)[] CrossReferences(ConformanceClauses c) =>
+    [
+        ("strongly-typed sentence, type equivalence",
+            ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, Strong("T1"), Strong("T2"), true, c)!, c.TypeEquivalence),
+        ("BY CONTENT NULL into a numeric formal",
+            ArgumentConformance.CallArgumentViolation(CobolPassMode.Content, new ActivationDescription { Shape = ActivationShape.PredefinedNull },
+                Elementary(ActivationCategory.Numeric), true, c)!, c.NullOperand),
+        ("BY CONTENT expression into a group formal",
+            ArgumentConformance.CallArgumentViolation(CobolPassMode.Content,
+                new ActivationDescription { Shape = ActivationShape.Expression, Category = ActivationCategory.Numeric }, Group(4), true, c)!,
+            c.GroupMove),
+        ("BY CONTENT rule 2 b), the SET into an index formal",
+            ArgumentConformance.CallArgumentViolation(CobolPassMode.Content, Elementary(ActivationCategory.Alphanumeric),
+                Elementary(ActivationCategory.Index), true, c)!, c.SetRules + " SR2 / SR3"),
+        ("BY CONTENT rule 2 a), the COMPUTE's sending operand",
+            ArgumentConformance.CallArgumentViolation(CobolPassMode.Content, Elementary(ActivationCategory.Alphanumeric),
+                Elementary(ActivationCategory.Numeric), true, c)!, c.ArithmeticExpressions),
+        ("BY REFERENCE variable-length group opposite an elementary item",
+            ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, Elementary(ActivationCategory.Alphanumeric),
+                new ActivationDescription { Shape = ActivationShape.VariableLengthGroup, Category = ActivationCategory.Alphanumeric },
+                true, c)!, c.VariableLengthGeneral),
+        ("returning items, type equivalence",
+            ReturningConformance.CallReturningViolation(Strong("T1"), Strong("T2"), c)!, c.TypeEquivalence),
+        ("universal INVOKE, an ANY LENGTH returning item",
+            ReturningConformance.ReturningViolation(Elementary(ActivationCategory.Alphanumeric),
+                Elementary(ActivationCategory.Alphanumeric) with { AnyLength = true }, c)!, c.UniversalInvoke),
+    ];
+
+    /// <summary>⛔ BELOW COBOL-2023 NO CONFORMANCE REASON PRINTS A §2023 NUMBER (kb/Work PB6717): neither the chapter's clause nor a rule
+    /// of another chapter it cross-references. A rule the edition lacks (a variable-length group at COBOL-2002) cites the edition
+    /// that introduced it, never COBOL-2023's number; at COBOL-2023 no reason prints an older edition's number.</summary>
+    [Theory]
+    [MemberData(nameof(Years))]
+    public void EveryCrossReference_CitesItsEditionsRule(int year)
+    {
+        var clauses = ConformanceChapter.Of(EditionInfo.Of(year));
+        foreach (var (arm, reason, designator) in CrossReferences(clauses).Concat(Reasons(clauses)))
+        {
+            Assert.NotNull(reason);
+            Assert.True(reason.Contains(designator, StringComparison.Ordinal), $"{arm} at {year}: '{reason}' does not cite {designator}");
+            if (year < 2023)
+                Assert.True(!reason.Contains("§2023:", StringComparison.Ordinal), $"{arm} at {year} cites a 2023 rule: '{reason}'");
+            else
+                Assert.True(!reason.Contains("§2002:", StringComparison.Ordinal) && !reason.Contains("§2014:", StringComparison.Ordinal),
+                    $"{arm} at 2023 cites an older edition's rule: '{reason}'");
+        }
+    }
+
+    /// <summary>The cross-referenced rules, as each edition prints them (each checked with <c>scripts/spec/cite.py --check</c>).</summary>
+    [Fact]
+    public void TheTable_NumbersTheCrossReferencedRulesAsEachEditionPrintsThem()
+    {
+        static string[] Row(ConformanceClauses c) =>
+            [c.TypeEquivalence, c.VariableLengthGroups, c.VariableLengthGeneral, c.VariableLengthMatching, c.NullOperand, c.GroupMove,
+             c.SetRules, c.ArithmeticExpressions, c.UniversalInvoke, c.Parameters, c.ArgumentCount, c.Returning, c.ReturningGeneral];
+        Assert.Equal(["§2002:8.5.3", "§2014:8.5.1.9", "§2014:8.5.1.9", "§2014:8.5.1.9.2", "§2002:8.4.2.10.2", "§2002:14.8.24.3 GR2",
+                "§2002:14.8.35.2", "§2002:8.8.1", "§2002:14.8.22.3 GR7c", "§2002:14.7.1", "§2002:14.7.1", "§2002:14.7.2", "§2002:14.7.2"],
+            Row(ConformanceClauses.Iso2002));
+        Assert.Equal(["§2014:8.5.3", "§2014:8.5.1.9", "§2014:8.5.1.9", "§2014:8.5.1.9.2", "§2014:8.4.2.10.2", "§2014:14.9.24.3 GR4",
+                "§2014:14.9.35.2", "§2014:8.8.1", "§2014:14.9.22.3 GR7c", "§2014:14.8.1", "§2014:14.8.1", "§2014:14.8.2", "§2014:14.8.2"],
+            Row(ConformanceClauses.Iso2014));
+        Assert.Equal(["§2023:8.5.3.1", "§2023:8.5.1.12", "§2023:8.5.1.12.1", "§2023:8.5.1.12.3", "§2023:8.4.3.10.3", "§2023:14.9.25.4 GR4",
+                "§2023:14.9.39.3", "§2023:8.8.1.1", "§2023:14.9.23.4 GR7c", "§2023:14.8.2", "§2023:14.8.2.1", "§2023:14.8.3", "§2023:14.8.3.1"],
+            Row(ConformanceClauses.Iso2023));
+        // The SET clause is ObjectReferenceSet's, the one home OoConformance.SetRules reads too.
+        Assert.Equal(OoConformance.SetRules(EditionInfo.Of(2002)), ConformanceClauses.Iso2002.SetRules);
+        Assert.Equal(OoConformance.SetRules(EditionInfo.Of(2014)), ConformanceClauses.Iso2014.SetRules);
+        Assert.Equal(OoConformance.SetRules(EditionInfo.Of(2023)), ConformanceClauses.Iso2023.SetRules);
+    }
+
     [Fact]
     public void TheTable_NumbersTheChapterAsEachEditionPrintsIt()
     {

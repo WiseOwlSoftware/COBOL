@@ -203,7 +203,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         // (PtrBindBasedAndAddressablesPass). The one argument left is storage no claim reaches (a LINKAGE item that
         // is not a formal): a copy of its image would silently drop the references, so it is refused HERE, naming why.
         if (ActivationCrossing.LeafCarried(formal)
-            && SlotCarrierResidue(arg.Mode is CobolPassMode.Reference or CobolPassMode.Content ? arg.Place : null) is { } residue)
+            && SlotCarrierResidue(arg.Mode is CobolPassMode.Reference or CobolPassMode.Content ? arg.Place : null, ctx.Edition.Edition)
+               is { } residue)
         {
             ctx.Edition.Error(site.Conformance,
                 $"{site.Callee} argument {position}: formal parameter '{formal.CobolName}' is a strongly-typed group with "
@@ -323,7 +324,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                         sendPic.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith ?? ObjectRefDescriptor.Universal),
                     recvPic.ObjectRef ?? ObjectRefDescriptor.Universal, WiseOwl.Cobol.Compiler.Oo.OoConformance.SetRules(ctx.Edition.Edition))
                     is { } setReason
-                    ? $"{setReason} (§2023:14.8.3.3 rule 1 — the conformance of a SET statement from the activated returning "
+                    ? $"{setReason} ({EditionInfo.Designated(Clauses.ReturningElementary)} rule 1 — the conformance of a SET statement from the activated returning "
                       + "item into the activating one)"
                     : null
                 : null;
@@ -340,19 +341,21 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// PB1116, PB1940): a strong group with no character image is delivered into its receiver's AREA
     /// (<c>CobolArgAdapt.StoreReturnArea</c>), so the receiver must be storage that is a cell. Null when it is. Not asked
     /// by INVOKE, whose boundary carries the leaf vector.</summary>
-    internal static string? ReturningCarrierResidue(DataItem activated, Place receiver) =>
-        ActivationCrossing.LeafCarried(activated) && SlotCarrierResidue(receiver) is { } residue
+    internal static string? ReturningCarrierResidue(DataItem activated, Place receiver, EditionInfo edition) =>
+        ActivationCrossing.LeafCarried(activated) && SlotCarrierResidue(receiver, edition) is { } residue
             ? $"the returning item '{activated.CobolName}' is a strongly-typed group with an object-reference or pointer "
               + $"leaf; {residue}"
             : null;
 
     /// <summary>Why <paramref name="operand"/> cannot carry a group whose values ride managed slots across a program
     /// activation (kb/Work PB1940), or null when its storage is a cell: the boundary carries such a group only as a cell
-    /// AREA, and a character image would drop its references.</summary>
-    private static string? SlotCarrierResidue(Place? operand) =>
+    /// AREA, and a character image would drop its references. The passing rules it names are the edition's own (kb/Work
+    /// PB6717); a strongly-typed group came with COBOL-2002, whose number stands at COBOL-85.</summary>
+    private static string? SlotCarrierResidue(Place? operand, EditionInfo edition) =>
         operand is { Item.Root.Class: { IsCellBacked: true } } ? null
         : "this activation boundary carries such a group only as a storage area of a cell, and the operand's storage is "
-          + "not one (§2023:14.2.3 GR8 / GR9; INTERPROGRAM_DESIGN, area formals)";
+          + $"not one ({edition.CiteRuleFrom2002("§2002:14.1.3 GR8 / GR9", "§2023:14.2.3 GR8 / GR9", "§2014:14.2.3 GR8 / GR9")}; "
+          + "INTERPROGRAM_DESIGN, area formals)";
 
     /// <summary>⛔ THE ONE reading of a figurative ZERO argument into an elementary NUMERIC formal (kb/Work PB1617
     /// for INVOKE, PB1634 for CALL). §2023:14.8.2.3.3 2) a): "If the formal parameter is numeric, the conformance rules
