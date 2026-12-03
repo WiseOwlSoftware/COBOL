@@ -1,4 +1,4 @@
-## PB5685: goldens for the CANCEL implicit-CLOSE paths that raise nothing, and the declarative paths
+## Entry 4311 — 2026-12-03 02:20 PST — PB5685: goldens for the CANCEL implicit-CLOSE paths that raise nothing, and the declarative paths
 
 Train 20261203T043632Z carried wave 20262277 A's work, which main had already landed through train 20261203T041156Z
 (DEVLOG 4301). What this branch adds on top of it is the answer to its review's finding R1-1 (kb/Work PB5685): only the
@@ -18,3 +18,4 @@ review fix R1-1 (a JUSTIFIED formal takes the fixed-image group carrier), kept t
 and removed the branch's six pending DEVLOG entries, which DEVLOG 4301 already records.
 
 Also filed: addenda to kb/Work PB6641 and PB5970 (two harness non-observations of one gate at 100 % host load).
+
