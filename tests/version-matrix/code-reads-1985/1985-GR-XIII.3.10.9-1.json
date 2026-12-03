@@ -93,5 +93,12 @@
   "evidence": "x03_pf_relative_first (PF LINE PLUS 2) is refused COBOL2199, citing §1985:XIII.3.15.3 SR9. So every 1985 PF starts with an absolute line, and GroupLimits' FOOTING + 1 bound covers that first line. x15: PF LINE 10 with FOOTING 9 is printed on 10 on both pages. x17: PF LINE 9 with FOOTING 8 is printed on 9. x13 (2002's LINE + 2 in a PF) is refused COBOL0900. OK  §1985:XIII.3.10.9 GR1  the text is in GR1 ['adding one to the value of integer-5']; OK  §1985:XIII.3.15.3 SR9  the text is in SR9 ['The first LINE NUMBER clause specified within a PAGE FOOTING report group must be an absolute LINE NUMBER clause']",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  }
+ ]
 }

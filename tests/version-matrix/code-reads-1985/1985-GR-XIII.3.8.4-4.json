@@ -101,5 +101,12 @@
    "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore: DialectBehavior.TerminateDiscardsSavedNextGroup (85 keeps the save location). It was not listed for this rule."
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+   "digest": "706efc78c5f818bfa78187094dd1a40060687dd92d00270d3aaa0f5270cfe579"
+  }
+ ]
 }

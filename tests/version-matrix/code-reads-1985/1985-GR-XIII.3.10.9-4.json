@@ -112,5 +112,12 @@
   "evidence": "BindNextGroupClauses at 85: the absolute PF case refuses an integer above the page limit (!Has(2002)) or at or below the final print line, and the relative case refuses last + integer > limit. x16: NEXT GROUP PLUS 0 in a PF is refused COBOL2386, since 1985 NEXT GROUP has no 'may be zero' allowance (LINE NUMBER SR1 has one). x07: PF LINE 16 NEXT GROUP 18 sets LINE-COUNTER to 18 (5a), and RF LINE 17 is refused against the upper limit 19. x17: with no PF NEXT GROUP, RF PLUS 1 is on 10 (5c). OK  §1985:XIII.3.10.9 GR4  the text is in GR4 ['must not be greater than the line number specified by integer-1']",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+   "digest": "04cbd699b131828bcf0f481b51bc45a512a099d0ee076e24e4f7387bfddebf33"
+  }
+ ]
 }
