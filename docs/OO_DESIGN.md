@@ -250,7 +250,7 @@ exactly three askers, each naming which side is interface-1 (and passing the nam
 — the overriding method; COBOL0829) and the interface relation (`InterfaceConformsTo` — GOBACK §2023:14.9.18.3 SR4b
 / EXIT §2023:14.9.14.3 SR5b). Rule 9 covers every element of interface-1's RAISING phrase: a) the same exception-name;
 b) the same class or a superclass with the same FACTORY presence, or an interface the factory/instance object
-implements (`OoClassTable.ImplementsClosure`); c) the same interface or one it inherits. The override pass was a
+implements (`ObjectReferenceFacts.ImplementsClosure`); c) the same interface or one it inherits. The override pass was a
 second hand-written copy of rules 1–6 and 8 until kb/Work PB972, with rule 9 in neither;
 `MethodConformanceRuleSetDriftTests` keeps every asker free of rule text of its own.
 
@@ -409,7 +409,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    `MoveContentMismatch`, `ContentValueMismatch`, the two literal arms and the `ContentValue` input type are deleted.
    ⚠ DESIGN CORRECTION (wave 1078): two object references BY CONTENT stay with the class table
    (`OoConformance.ObjectReferenceContentMismatch`), as the returning arm's pair does: the compile-time SET reads the
-   class facts AS A PAIR (`OoClassTable.SetOperands`, a parameterized class's formal standing for the most favourable
+   class facts AS A PAIR (`ObjectReferenceFacts.SetOperands`, a parameterized class's formal standing for the most favourable
    actual, kb/Work PB2937) and an ACTIVE-CLASS formal's alternatives are conditions on the invocation, which no
    description carries. The relation gained what the bind-time copy had and it lacked — §2023:14.8.2.2's strongly-typed
    sentence in BY CONTENT mode (`StrongTypeViolation`, both modes), §2023:14.9.25.3 SR6 / SR7 for a figurative argument
@@ -535,7 +535,7 @@ static C# interface dispatch behind the same GR5 null guard; `ObjectRefAssignmen
 interface branch (class→implemented-interface via the closure; interface→inherited-interface) and ALL
 NEW/RETURNING/argument paths route through it. The §2023:14.9.39.3 SR8 / SR10 / SR12 / SR14 table itself is the runtime's
 `ObjectReferenceSet.Refusal` over two `ObjectReferenceOperand`s (kb/Work PB2463): the compiler builds each operand's
-class facts from its class table (`OoClassTable.SetOperand` — the class and its ancestors, the §2023:11.8.4 GR2 implements
+class facts from its class table (`ObjectReferenceFacts.SetOperand` — the class and its ancestors, the §2023:11.8.4 GR2 implements
 closure, an interface and the interfaces it inherits) and the run time reads the same facts from the
 `ActivationDescription`s that cross a universal INVOKE or a CALL located at run time, so the two phases ask ONE table. PROPERTY (§2023:13.18.42) DECLARATIONS are LIVE: the clause
 synthesizes accessors per GR1/GR2 under the PINNED §2023:11.7.4 GR1a names `__GET_<P>`/`__SET_<P>` — the
@@ -768,7 +768,7 @@ Table 16 to the printed table cell for cell.
 Rule 6 for an OBJECT REFERENCE returning item is the §2023:14.9.39 Format 5 table (`ObjectReferenceSet.Refusal`, the one
 copy the compiler's SET screens ask too) over CLASS FACTS each description carries (`ActivationDescription.ObjectClasses`
 — the class, for ACTIVE-CLASS "the class containing the data item", and its ancestors; `ObjectInterfaces` — the
-interfaces its objects implement, or an interface and those it inherits), built by `OoClassTable.DescribedOperand` (kb/Work
+interfaces its objects implement, or an interface and those it inherits), built by `ObjectReferenceFacts.DescribedOperand` (kb/Work
 PB2463), `SetOperand`'s derivation with every class and interface spelled by its EXTERNALIZED name, because a description
 is compared with one of another, separately compiled group (DESIGN-external-repository §6.4; kb/Work PB2104): a method returning an unrelated class, an interface the receiver's class is not, a universal reference into a
 typed item, or an ACTIVE-CLASS item of a class that is not the receiver's or a subclass does not match, and the search
@@ -900,7 +900,7 @@ because the formal IS that alternative; the measured universal stand-in drew fiv
 **a question that turns on WHICH class or interface the formal names is each expansion's; every other question is
 asked of the skeleton.** Concretely: (a) a SET-style pair (§2023:14.9.39.3, the BY CONTENT and RETURNING conformances that
 are "as if a SET") is asked with the formal side standing for the actual MOST FAVOURABLE to the pair
-(`OoClassTable.SetOperands`), so only what no actual can change is refused — the FACTORY and ONLY axes (SR12 a)1./a)3.:
+(`ObjectReferenceFacts.SetOperands`), so only what no actual can change is refused — the FACTORY and ONLY axes (SR12 a)1./a)3.:
 `SET ONE TO X` with ONE `T ONLY` and X `T` is refused in every expansion), a universal sender into a formal-typed
 receiver, a formal-typed sender into ACTIVE-CLASS (SR14), an interface formal into a class-typed receiver; two
 references to the SAME parameter-name are one class (opaque identity). (b) An identical-description question

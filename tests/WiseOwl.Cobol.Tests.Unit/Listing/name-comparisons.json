@@ -327,7 +327,7 @@
       "reason": "compares two symbols already resolved (type equivalence, conformance, control identity): no written name is resolved"
     },
     {
-      "site": "SAME Oo/OoClassTable.cs WiseOwl.Cobol.Compiler.Oo.OoClassTable.SetOperands CobolNames.Same(send.Name, recv.Name)",
+      "site": "SAME Oo/ObjectReferenceFacts.cs WiseOwl.Cobol.Compiler.Oo.ObjectReferenceFacts.SetOperands CobolNames.Same(send.Name, recv.Name)",
       "class": "SAMESYMBOL",
       "reason": "compares two symbols already resolved (type equivalence, conformance, control identity): no written name is resolved"
     },

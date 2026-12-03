@@ -106,8 +106,8 @@ public static class OoConformance
         var adapters = new List<AdapterPair>();
         foreach (var cls in table.ClassDefinitions)
         {
-            Check(cls, table.ImplementsClosure(cls, factory: false), factory: false);
-            Check(cls, table.ImplementsClosure(cls, factory: true), factory: true);
+            Check(cls, ObjectReferenceFacts.ImplementsClosure(cls, factory: false), factory: false);
+            Check(cls, ObjectReferenceFacts.ImplementsClosure(cls, factory: true), factory: true);
         }
         return adapters;
 
@@ -246,7 +246,7 @@ public static class OoConformance
     ///     identified by that object-class-name, including the FACTORY phrase if and only if the RAISING phrase in
     ///     interface-1 specifies the FACTORY phrase", or "the name of an interface implemented by the factory
     ///     object of that class" (FACTORY) / "by the instance object of that class" (no FACTORY) — implemented in
-    ///     the §2023:11.8.4 GR2 sense, <see cref="OoClassTable.ImplementsClosure"/>;</item>
+    ///     the §2023:11.8.4 GR2 sense, <see cref="ObjectReferenceFacts.ImplementsClosure"/>;</item>
     ///   <item>c) an interface-name — "the same interface-name or the name of an interface inherited by that
     ///     interface" (the INHERITS closure, §2023:9.3.10).</item>
     /// </list>
@@ -293,7 +293,7 @@ public static class OoConformance
                     && CobolNames.Same(u.Name, c.Name)))
                 return true;
         if (cls is null) return false;
-        var implemented = table.ImplementsClosure(cls, factory: t.Factory);
+        var implemented = ObjectReferenceFacts.ImplementsClosure(cls, factory: t.Factory);
         return other.Any(u => u.Kind is RaisingTargetKind.Interface
             && implemented.Any(i => CobolNames.Same(i.Name, u.Name)));
     }
@@ -506,7 +506,7 @@ public static class OoConformance
 
     /// <summary>ISO §2023:14.8.2.3.3 for an OBJECT-REFERENCE argument BY CONTENT / BY VALUE into an object-reference formal —
     /// the one pair the activation entry (<c>ParameterConformance.ContentConformanceReason</c>) does not ask the run-time
-    /// relation of, because its answer reads the class table AS A PAIR (<see cref="OoClassTable.SetOperands"/>) and, for an
+    /// relation of, because its answer reads the class table AS A PAIR (<see cref="ObjectReferenceFacts.SetOperands"/>) and, for an
     /// ACTIVE-CLASS formal, how the method is invoked. "If the formal parameter is of class pointer or an object reference
     /// described without the ACTIVE-CLASS phrase, the conformance rules shall be the same as if a SET statement were
     /// performed in the activating runtime element with the argument as the sending operand and the corresponding formal
@@ -529,7 +529,7 @@ public static class OoConformance
     /// is the runtime's <see cref="ObjectReferenceSet.Refusal"/>, the ONE copy the run time asks too for the pairs no
     /// single compilation sees (§2023:9.3.6 match rule 6 across a universal invocation, a CALL located at run time; kb/Work
     /// PB2463); this resolves each description's class facts through the group's class table
-    /// (<see cref="OoClassTable.SetOperand"/>) and asks it.
+    /// (<see cref="ObjectReferenceFacts.SetOperand"/>) and asks it.
     /// <para><paramref name="activeClassSenderAdmitted"/> false is §2023:9.3.8.2.3 GR5's reading, which enumerates no
     /// ACTIVE-CLASS sender into an interface-typed or class-typed receiver (see <see cref="ObjectReferenceSet"/>).</para>
     /// <para>Null-tolerant on <paramref name="table"/> (no class table in the group ⇒ no OO checking — preserving the
@@ -548,8 +548,8 @@ public static class OoConformance
     public static string? ObjectRefAssignmentMismatch(OoClassTable table, ObjectRefDescriptor send,
         ObjectRefDescriptor recv, string setRules, bool activeClassSenderAdmitted = true)
     {
-        // A formal side stands for the actual most favourable to the pair (OoClassTable.SetOperands; kb/Work PB2937).
-        var (s, r) = table.SetOperands(send, recv);
+        // A formal side stands for the actual most favourable to the pair (ObjectReferenceFacts.SetOperands; kb/Work PB2937).
+        var (s, r) = ObjectReferenceFacts.SetOperands(table, send, recv);
         return ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted);
     }
 

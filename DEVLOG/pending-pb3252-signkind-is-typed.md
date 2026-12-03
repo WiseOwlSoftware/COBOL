@@ -1,4 +1,4 @@
-## PB3252 slice 1 and PB6234 step 1: the sign position is a typed fact, and the override resolution leaves the class table
+## PB3252 slice 1 and two PB6234 steps: the sign position is a typed fact, and the override resolution and the object-reference facts leave the class table
 
 Wave 20262278 group A (kb/Work PB1754's fix lane) was dispatched with five notes that share no file: PB2622, PB3231,
 PB3252, PB3289 and PB6234. Each is a mechanism of its own, and none was started by the predecessor (w20262274a), so this
@@ -36,6 +36,13 @@ source map, as `OoConformance.ValidateInterfaceInheritance` does, and `BinderDri
 `OoClassTableDecompositionDriftTests` pins the seam. Two `record_verdicts` batches re-site the witnesses
 (`resite-pb6234-2023.json`: 6 rows changed, GAP 0 → 0; `resite-pb6234-2002.json`: 6 rows, GAP 1025 → 1025). PB6234 is
 `half`, and its addendum orders the four remaining steps.
+
+**PB6234's second step: `ObjectReferenceFacts`.** The static `Oo/ObjectReferenceFacts.cs` takes the §2023:11.8.4 GR2
+implements closure (`ImplementsClosure`) and the one derivation of an `ObjectReferenceOperand` (`Facts`, behind `SetOperand`,
+`DescribedOperand` and the pair `SetOperands`) that the SET table and the run-time descriptions read. The text is unchanged but
+for `table.Names` and the table as first parameter; seven callers name the new type. The drift test gains its row, and two
+`record_verdicts` batches re-site the witnesses (`resite-pb6234-facts-2023.json`: 5 rows, GAP 0 → 0;
+`resite-pb6234-facts-2002.json`: 3 rows, GAP 1025 → 1025). The addendum `2026-12-02-step-object-reference-facts.md` records it.
 
 **Self-review.** Architecture: the model carries the runtime enum, which `compiler.model` may name; no C# text was added.
 Full code: each replaced pattern was `Signed && SignKind is LeadingSeparate or TrailingSeparate` (the `is` binds before

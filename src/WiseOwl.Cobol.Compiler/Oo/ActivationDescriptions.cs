@@ -27,7 +27,7 @@ public static class ActivationDescriptions
     /// <summary>The description of <paramref name="item"/>, or null when the item has no universal crossing form — a
     /// group with neither a character image, a variable-length carrier nor (strongly typed) a leaf vector, or a
     /// PICTURE-less elementary item. An object reference carries its class facts from <paramref name="classes"/>, the
-    /// group's class table (<see cref="OoClassTable.SetOperand"/>; kb/Work PB2463), which §2023:9.3.6 match rule 6 and the
+    /// group's class table (<see cref="ObjectReferenceFacts.SetOperand"/>; kb/Work PB2463), which §2023:9.3.6 match rule 6 and the
     /// SET conformance of §2023:14.8.2.3.3 / §2023:14.8.3.3 relate at run time; with no table it carries none.</summary>
     public static ActivationDescription? Of(DataItem item, OoClassTable? classes)
     {
@@ -101,7 +101,7 @@ public static class ActivationDescriptions
             var d = p.ObjectRef ?? ObjectRefDescriptor.Universal;
             // The class facts by IDENTITY (the externalized names, DESIGN-external-repository §6.4): a description is
             // compared with one of another, separately compiled group, whose words are its own.
-            var facts = classes?.DescribedOperand(d);
+            var facts = classes is null ? (ObjectReferenceOperand?)null : ObjectReferenceFacts.DescribedOperand(classes, d);
             return new ActivationDescription
             {
                 Shape = ActivationShape.ObjectReference,
