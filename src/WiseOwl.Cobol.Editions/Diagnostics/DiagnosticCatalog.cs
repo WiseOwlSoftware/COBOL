@@ -8039,7 +8039,7 @@ public static class DiagnosticCatalog
     /// half (the clause-placement table's ElementaryOnly row), and SR2 / SR3's qualification half / SR5 / SR6, asked of
     /// the item that carries the clause by <c>OoDataBinder.BindPropertyClauses</c>, and SR4 (the subject's data-name is
     /// a property-name defined in a superclass), asked once every roster of the group is complete by
-    /// <c>OoClassTable.ResolveOverrides</c> (kb/Work PB1274 — source-order free). The site names the rule it caught.
+    /// <c>OverrideResolver.ResolveOverrides</c> (kb/Work PB1274 — source-order free). The site names the rule it caught.
     /// §2023:13.16.3 SR21 keeps COBOL2333.</summary>
     public static readonly DiagnosticDescriptor PropertyClauseRule = new(
         "COBOL2563", "property-clause-rule", EditionSeverity.Error,
@@ -8639,7 +8639,7 @@ public static class DiagnosticCatalog
     // PB3342), and this comment stands where it did so it is not re-added. It refused, as an "implementation
     // restriction", a class that overrides an inherited method spelled like the class — legal COBOL (the method-name
     // and the object-class-name sit in different source elements, §2023:8.3.2.2 / §2023:10.5) — because the override kept the
-    // base member's C# name, which C# forbids a type to declare (CS0542). OoClassTable.NameMethodSlots now names every
+    // base member's C# name, which C# forbids a type to declare (CS0542). OverrideResolver.NameMethodSlots now names every
     // method slot (an override chain with the interface prototypes it implements) away from every type that declares
     // a member of it. The id is retired, never reallocated.
 

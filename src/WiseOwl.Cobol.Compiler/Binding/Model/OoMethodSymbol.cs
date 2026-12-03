@@ -117,7 +117,7 @@ public sealed record OoMethodSymbol
 
     /// <summary>True when <see cref="ClrName"/> is a fact no compilation of this group may change — a standard method's (the
     /// runtime's member) or an imported one's (the built assembly's, DESIGN-external-repository §10.1, §10.6) — so
-    /// <c>OoClassTable.NameMethodSlots</c> names a slot after it and never renames it.</summary>
+    /// <c>OverrideResolver.NameMethodSlots</c> names a slot after it and never renames it.</summary>
     public bool HasFixedClrName => Origin is OoSymbolOrigin.Standard or OoSymbolOrigin.Imported;
 
     /// <summary>The method's own OPTIONS paragraph folded over the class channel's model (§2023:10.6.1 method
@@ -153,7 +153,7 @@ public sealed record OoMethodSymbol
 
     /// <summary>The base-chain method this method OVERRIDES (slice 3a — §2023:9.3.6 dispatch is on the runtime
     /// class; D7: emitted as C# <c>override</c>), or null for a fresh <c>virtual</c> slot. Marked by roster key
-    /// by <see cref="OoClassTable.ResolveOverrides"/> once every roster — PROPERTY-clause accessors included — is
+    /// by <see cref="OverrideResolver.ResolveOverrides"/> once every roster — PROPERTY-clause accessors included — is
     /// complete (kb/Work PB1274); the SIGNATURE conformance (§2023:9.3.8.2) validates right after
     /// (<see cref="OoConformance.ValidateOverrideSignatures"/>).</summary>
     public OoMethodSymbol? OverrideOf { get; set; }

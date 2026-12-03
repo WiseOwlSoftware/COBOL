@@ -154,7 +154,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         // a clause INHERITED from a containing group — §2023:13.18.52.4 GR1 applies the group's clause "for each
         // numeric item subordinate to the group to which it applies" — which is why this pass runs after
         // InheritSignClauses rather than at the FD (kb/Work PB536).
-        else if (pic is { Signed: true } sp && !sp.SignKind.Contains("Separate"))
+        else if (pic is { Signed: true, HasSeparateSign: false })
             binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET: the signed numeric {subject} '{name}' {signRule}");
     }
 }
