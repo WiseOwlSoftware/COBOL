@@ -66,3 +66,6 @@ Conformance (SIGN, CODE-SET, HIGHEST/SMALLEST, TYPEDEF, STRONG, LENGTH, the exte
 comparison's classification still named `OoClassTable`), fixed in `name-comparisons.json`, then
 `Passed! - Failed: 0, Passed: 11` for it and the new drift test; RepoDrift `Passed! - Failed: 0, Passed: 273`; Conformance (the OO
 cases: CLASS, METHOD, INVOKE, INTERFACE, PROPERTY, OVERRIDE, FINAL, INHERITS, parameterized) `Passed! - Failed: 0, Passed: 2227`.
+With `ObjectReferenceFacts`: `=== ARCH-ORACLE: IDENTICAL — 24065 cases (baseline 2cddf1110f40, new f168f4cbfc07-dirty) ===` (the
+dirty tree is this step's diff); Unit `Passed! - Failed: 0, Passed: 44093`; RepoDrift `Passed! - Failed: 0, Passed: 273`;
+Conformance (the OO filter above plus OBJECT, IMPLEMENTS and §14.9.39) `Passed! - Failed: 0, Passed: 2695`.
