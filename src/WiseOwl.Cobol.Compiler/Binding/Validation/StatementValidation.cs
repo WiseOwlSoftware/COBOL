@@ -697,7 +697,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// the resolved item: a reference modifier rides on the <see cref="RefModPlace"/> DECORATOR and
     /// <c>PlaceDecorator.Item</c> answers with the INNER item, so a ref-modified group passed the group test
     /// and the prohibition went unchecked — the same blindness kb/Work PB347 measured at RELEASE. What caught
-    /// it instead was an accident of the access-path factory (<c>CorrAccess.Create</c>'s default arm), under a
+    /// it instead was an accident of the access-path factory (<c>CorrOperand.Create</c>'s default arm), under a
     /// storage-shape message naming neither the rule nor reference modification; and once that factory started
     /// switching on <c>Place.Undecorated</c> (kb/Work PB393) the accident stopped catching it at all, so
     /// <c>MOVE CORRESPONDING G1(1:3) TO G2</c> silently moved the WHOLE group with the modifier discarded. The
