@@ -1,4 +1,4 @@
-## PB6728: stale DECISION branches held the partition; seven abandoned as superseded
+## Entry 4313 — 2026-12-03 02:52 PST — PB6728: stale DECISION branches held the partition; seven abandoned as superseded
 
 Wave 20262292 (campaign PB6561) planned 0 groups at origin/main 887b6b4ceb: 98 notes waited on same-member collisions,
 many held by DECISION worktrees the planner no longer plans finishers for. kb/Work PB6728 files the defect (the finisher
@@ -10,3 +10,4 @@ ABANDONED in their lead notes' addenda: `worktree-wf_31376f43-8da-1` (PB2622), `
 `worktree-wf_7ad07ffe-10a-2` and `train-20261203T031552Z` (PB5648, now carried by `worktree-wf_0d38d17f-b52-1`). Each
 had only DEVLOG entries, or work a later branch carries, absent from main. The other sixteen are to finish; the list is
 in `kb/Work/PB6728/2026-12-03-resume-decisions.md`. No code changed.
+
