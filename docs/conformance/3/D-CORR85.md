@@ -19,7 +19,7 @@
   start of the execution of the statement"` → OK), and every verb is identified once (§2023:14.7.6); §2002:F.1 item 16
   records the 2002 freeze as a change that the earlier text only "implied". So: per pair for MOVE below 2002, once at the
   start for ADD and SUBTRACT at every edition and for MOVE from 2002. Implemented at `CorrespondingBinder.cs#Bind`
-  (`perPair`, `pairIdentification`) and `#CorrAccess`, and `CorrespondingEmitter.Emit`; pinned by
+  (`perPair`, `pairIdentification`) and `#CorrOperand`, and `CorrespondingEmitter.Emit`; pinned by
   `conformance:cases/VI.6.19@1985-MOVE-STATEMENT/pb5185_move_corresponding_subscript_per_pair`,
   `conformance:cases/VI.6.19@1985-MOVE-STATEMENT/pb5767_move_corresponding_redefined_subscript_per_pair_85`,
   `conformance:cases/14.9.25-MOVE/pb5185_move_corresponding_subscript_frozen`,
