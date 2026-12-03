@@ -20,6 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ratchet each step lowers and none may raise. A count below the constant is red too, so the step that lowers it records the
 /// new count.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ReportSectionDecompositionDriftTests
 {
     private const string Namespace = "WiseOwl.Cobol.Compiler.Binding.ReportSection";
