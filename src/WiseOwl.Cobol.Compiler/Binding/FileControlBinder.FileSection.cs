@@ -504,7 +504,7 @@ public sealed partial class FileControlBinder
     /// <summary>⛔ THE ONE LINKER of a file's implicitly shared record area — §2023:13.18.33.4 GR3: "Multiple level 1
     /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area". Every record
     /// with a CHARACTER WINDOW becomes an implicit redefinition of the first such record (the FD and SD arms used
-    /// to spell this loop twice). An OUT-OF-LINE record (<see cref="FileModel.IsOutOfLineRecord"/> — a
+    /// to spell this loop twice). An OUT-OF-LINE record (<see cref="RecordLayout.IsOutOfLineRecord"/> — a
     /// dynamic-length record, a variable-length group, a pointer-class record) is NOT linked: it has no window
     /// over the character area (§2023:8.5.1.10.3 lets its storage be "located elsewhere"; a pointer has no character
     /// image, CONFORMANCE.md A.1 item 216), and it shares the area at the transfer boundary instead
@@ -515,7 +515,7 @@ public sealed partial class FileControlBinder
         if (file.CharacterAnchor is not { } anchor) return;
         foreach (var record in file.Records)
             if (!ReferenceEquals(record, anchor) && record.RedefinesTarget is null
-                && !FileModel.IsOutOfLineRecord(record))
+                && !RecordLayout.IsOutOfLineRecord(record))
                 record.SetRedefinition(anchor, RedefinitionKind.ImplicitFileRecord);
     }
 

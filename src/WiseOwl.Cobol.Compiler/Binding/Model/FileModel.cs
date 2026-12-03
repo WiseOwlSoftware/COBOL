@@ -441,16 +441,16 @@ public sealed class FileModel
     /// for a file that is not external. ISO §2023:13.18.22.4 GR4b makes "the data contained in all record description entries"
     /// external and GR5 externalizes the FILE name, so every describer of the file computes the same cell whatever it names its
     /// records: the character half of the area (every record with a window) is ONE cell named for the file, and each
-    /// OUT-OF-LINE record (<see cref="IsOutOfLineRecord"/>) has its own, numbered by its ordinal among the file's out-of-line
+    /// OUT-OF-LINE record (<see cref="RecordLayout.IsOutOfLineRecord"/>) has its own, numbered by its ordinal among the file's out-of-line
     /// records in declaration order. Read by the re-basing (<c>LinkageBinder.CallBindExternalAndGlobal</c>) and by the
     /// corresponding-external-item identity (<see cref="DataItem.ExternalItemIdentity(IReadOnlyList{int})"/>), so the two agree.</summary>
     public string? ExternalAreaName(DataItem record)
     {
         if (!IsExternal || ExternalName is not { } file) return null;
-        if (!IsOutOfLineRecord(record)) return ExternalAreaPrefix + file;
+        if (!RecordLayout.IsOutOfLineRecord(record)) return ExternalAreaPrefix + file;
         int k = 0;
         foreach (var r in _records)
-            if (IsOutOfLineRecord(r))
+            if (RecordLayout.IsOutOfLineRecord(r))
             {
                 k++;
                 if (ReferenceEquals(r, record)) break;
@@ -845,17 +845,17 @@ public sealed class FileModel
 
     /// <summary>The variable-length minimum record size in BYTES — integer-2 when the clause states it, else
     /// ISO §2023:13.18.43.4 GR9's "the least number of bytes described for a record in that file" (each record by
-    /// <see cref="MinRecordSize"/>, GR8 a); −1 for fixed-length records.
+    /// <see cref="RecordLayout.MinRecordSize"/>, GR8 a); −1 for fixed-length records.
     /// <para>⛔ ONE formula for BOTH arms that reach it — an explicit Format 2/3 clause that omits integer-2, and
     /// the implied Format 2 clause of <see cref="ImpliesVariableFormat"/> (§2023:13.18.43.4 GR5b) states the implied
     /// integer-2 as the same smallest record). <see cref="VaryMax"/> is its twin.</para></summary>
     public int VaryMin => !RecordSizeVaries ? -1
         : Varying is { BoundsEnforced: true, Min: { } stated } ? stated
-        : Records.Count == 0 ? 1 : Records.Min(MinRecordSize);
+        : Records.Count == 0 ? 1 : Records.Min(RecordLayout.MinRecordSize);
 
     /// <summary>The variable-length maximum record size in BYTES — integer-3 when the clause states it, else
     /// ISO §2023:13.18.43.4 GR10's "the greatest number of bytes described for a record in that file" (each record by
-    /// <see cref="MaxRecordSize"/>, GR8 b — a dynamic-length member at its maximum), which is
+    /// <see cref="RecordLayout.MaxRecordSize"/>, GR8 b — a dynamic-length member at its maximum), which is
     /// <see cref="RecordMax"/>; −1 for fixed-length records.
     /// <para>⛔ ONE formula for BOTH arms (kb/Work PB1276). The explicit arm used to read <see cref="RecordWidth"/>
     /// — the CHARACTER AREA's width, which leaves out every out-of-line and dynamic extent — while the implied
@@ -881,11 +881,11 @@ public sealed class FileModel
     /// <para>⛔ A FORMAT 3 CLAUSE WHOSE INTEGERS DO NOT BOUND THE RECORDS (<see cref="VaryingRecordInfo.BoundsEnforced"/> false, --std 85,
     /// kb/Work PB5731) DESCRIBES EACH RECORD AT ITS MAXIMUM: §1985:VII.3.8.4 GR15 makes the size of a format 3 record "the sum of the
     /// maximum number of characters in any variable length item subordinate to the record", so an OCCURS DEPENDING ON table counts at its
-    /// maximum occurrences (<see cref="MaxRecordSize"/>), not at the minimum GR5a gives a Format 2 record (<see cref="MinRecordSize"/>).
+    /// maximum occurrences (<see cref="RecordLayout.MaxRecordSize"/>), not at the minimum GR5a gives a Format 2 record (<see cref="RecordLayout.MinRecordSize"/>).
     /// That is the size the SORT/MERGE rules compare. <see cref="VaryMin"/> stays the descriptions' own minimum: it is the bound of
     /// the connector, which §1985:VII.3.8.4 GR13 lets carry variable length records, so a WRITE of a shorter ODO record stays legal.</para></summary>
     public (int Min, int Max) RecordSizeRange => !RecordSizeVaries ? (RecordWidth, RecordWidth)
-        : Varying is { BoundsEnforced: false } ? (Records.Count == 0 ? 1 : Records.Min(MaxRecordSize), VaryMax)
+        : Varying is { BoundsEnforced: false } ? (Records.Count == 0 ? 1 : Records.Min(RecordLayout.MaxRecordSize), VaryMax)
         : (VaryMin, VaryMax);
 
     /// <summary>⛔ DETERMINATION D-FRA (docs/CONFORMANCE.md §3, kb/Work PB981) — ISO §2023:13.18.43.4 GR5: "If the
@@ -915,17 +915,17 @@ public sealed class FileModel
     /// (<c>SequentialIoEmitter.EmitRecordAreaStore</c>, which every READ organization and the sort RETURN route through) and
     /// the indexed key registration (<c>KeyedIoEmitter.KeyWindow</c>: the key sits at ONE position, its fixed-form offset);
     /// the WRITE side needs no answer, because a fixed-type connector applies the form to every record it is sent with
-    /// its layout's extent table, and a REWRITE's record-name-1 size is <see cref="MaxRecordSize"/>
+    /// its layout's extent table, and a REWRITE's record-name-1 size is <see cref="RecordLayout.MaxRecordSize"/>
     /// (<c>SequentialIoEmitter.RewriteLengthArg</c>).</summary>
     public bool FixedFormRecords =>
         !IsSortMerge && Varying is null && RecordContains is not null && Records.Any(RecordLayout.IsVariableLengthRecord);
 
     /// <summary>The maximum size specified by the record description entries — ISO §2023:14.9.30.4 GR14/GR15's
     /// truncation bound ("the record is truncated on the right to the maximum size"), computed by
-    /// <see cref="MaxRecordSize"/>. It equals <see cref="RecordWidth"/> for every file whose records are all
+    /// <see cref="RecordLayout.MaxRecordSize"/>. It equals <see cref="RecordWidth"/> for every file whose records are all
     /// character-window records; it exceeds it only for a variable-length record, whose dynamic members reach
     /// past the character area (D-FRA).</summary>
-    public int RecordMax => Records.Count == 0 ? 0 : Math.Max(RecordWidth, Records.Max(MaxRecordSize));
+    public int RecordMax => Records.Count == 0 ? 0 : Math.Max(RecordWidth, Records.Max(RecordLayout.MaxRecordSize));
 
     /// <summary>⛔ THE RECORD CLAUSE SIZES A RECORD LARGER THAN EVERY RECORD DESCRIPTION (kb/Work PB5785): a Format 1
     /// <c>RECORD CONTAINS integer-1</c> whose integer-1 exceeds the largest description (legal — the descriptions may be
@@ -938,7 +938,7 @@ public sealed class FileModel
     /// variable-length record, whose contiguous image the area already states (D-FRA).</summary>
     public bool RecordClauseExceedsDescriptions =>
         Records.Count > 0 && !Records.Any(RecordLayout.IsVariableLengthRecord)
-        && (Varying is { } v ? v.VaryingClause && VaryMax > Records.Max(MaxRecordSize) : RecordContains > Records.Max(MaxRecordSize));
+        && (Varying is { } v ? v.VaryingClause && VaryMax > Records.Max(RecordLayout.MaxRecordSize) : RecordContains > Records.Max(RecordLayout.MaxRecordSize));
 
     /// <summary>⛔ THE ONE READER of WHICH §2023:13.18.43.2 GENERAL FORMAT this file description entry's RECORD clause
     /// was written in, and of the integers it states — the projection every §2023:13.18.43.3 syntax rule is stated
@@ -956,41 +956,7 @@ public sealed class FileModel
         : RecordContains is { } n ? new RecordClauseFacts(RecordClauseFormat.Fixed, null, n, RecordClauseAt)
         : null;
 
-    /// <summary>The MAXIMUM byte size of one record description (ISO §2023:13.18.43.4 GR8b): "The maximum number of
-    /// table elements described in the record is used in the summation above to determine the maximum number of
-    /// bytes associated with the record description" — the twin of <see cref="MinRecordSize"/>, and the quantity
-    /// §2023:13.18.43.3 SR3 and SR4's upper arm compare against.
-    /// <para>⛔ IT IS <see cref="DataItem.ByteWidth"/>, not a second summation, and this member exists to say so
-    /// ONCE: GR8's opening sentence is "the sum of the number of bytes in all elementary data items EXCLUDING
-    /// REDEFINITIONS AND RENAMINGS", which is exactly the sum <c>ByteWidth</c> already computes (it skips every
-    /// <c>RedefinesTargetName is not null</c> child, and lays a bit-bearing subtree out by the §2023:8.5.1.6.3 walk,
-    /// which is GR4's "the entire byte in which that data item ends"), and an occurs-depending table's
-    /// <see cref="DataItem.Occurs"/> is its MAXIMUM occurrence count, which is GR8 b)'s own choice.</para>
-    /// <para>⛔ IN BYTES, NEVER CHARACTER POSITIONS (kb/Work PB1277): GR3 sizes a record by "the number of bytes
-    /// required to store the logical record, regardless of the types of characters used". This read
-    /// <see cref="DataItem.ImageWidth"/> — the CARRIER's character positions, which count a national position
-    /// once where D-N1 stores two bytes — so a national record measured half its size against the RECORD
-    /// integers: legal source was refused and oversize source accepted.</para></summary>
-    internal static int MaxRecordSize(DataItem item) =>
-        RecordLayout.IsVariableLengthRecord(item) ? RecordLayout.SaturatedBound(RecordLayout.MaxDynamicExtent(item)) : item.ByteWidth;
-
-    /// <summary>⛔ THE ONE "does this record have a fixed character window?" predicate — D-FRA
-    /// (docs/CONFORMANCE.md §3, kb/Work PB981). A record description that is a dynamic-length elementary item,
-    /// a variable-length group (§2023:8.5.1.12.1), or an elementary item of a pointer class is an OUT-OF-LINE record:
-    /// it does not overlay the file's character record area, so bind time does NOT make it an implicit
-    /// redefinition of the first record (§2023:13.18.33.4 GR3 / §2023:12.4.6.4.4 GR2).
-    /// <para>The standard permits exactly this placement: "Dynamic-length elementary items may be physically
-    /// located in memory within the record they are subordinate to, or they may be located elsewhere in the
-    /// computer's memory" (§2023:8.5.1.10.3), a dynamic-length item's internal structure is implementor-defined
-    /// (§2023:8.5.1.10.2), and a pointer-class item holds a managed reference with no character image
-    /// (CONFORMANCE.md A.1 items 210/216). The ONE area is realized at the transfer boundary, where it is
-    /// observable: a READ / RETURN makes the record available in EVERY record of the area
-    /// (<see cref="OutOfLineRecords"/>), and a WRITE / REWRITE / RELEASE of an out-of-line record sends its
-    /// contiguous image (§2023:8.5.1.11.2).</para></summary>
-    public static bool IsOutOfLineRecord(DataItem record) =>
-        RecordLayout.IsVariableLengthRecord(record) || (record.IsElementary && SlotWindow.CarriedBySlot(record));
-
-    /// <summary>The records of this file's area that ride OUT OF LINE (<see cref="IsOutOfLineRecord"/>) and are
+    /// <summary>The records of this file's area that ride OUT OF LINE (<see cref="RecordLayout.IsOutOfLineRecord"/>) and are
     /// not <see cref="AreaRecord"/> itself, together with those of every file that shares the area through a
     /// record-area SAME clause (§2023:12.4.6.4.4 GR2 — "two or more files ... are to share a memory area for
     /// processing the current logical record"). A READ / RETURN on this file makes the current record available
@@ -1010,7 +976,7 @@ public sealed class FileModel
     /// disagree about which records they reach.</summary>
     public IEnumerable<DataItem> OutOfLineRecordsOfArea(DataItem? except) =>
         AreaFiles.SelectMany(f => f.Records)
-            .Where(r => IsOutOfLineRecord(r) && !ReferenceEquals(r, except)).Distinct();
+            .Where(r => RecordLayout.IsOutOfLineRecord(r) && !ReferenceEquals(r, except)).Distinct();
 
     /// <summary>Every I-O-CONTROL SAME clause that names this file, in source order — the ONE model of the clause's
     /// membership (§2023:12.4.6.2 Formats 1-3: SAME AREA, SAME RECORD AREA, SAME SORT AREA, SAME SORT-MERGE AREA), recorded
@@ -1049,41 +1015,7 @@ public sealed class FileModel
     /// <summary>The first record of this file that has a character window — the anchor every other
     /// character-window record implicitly redefines (§2023:13.18.33.4 GR3), or null when every record is out of
     /// line.</summary>
-    public DataItem? CharacterAnchor => Records.FirstOrDefault(r => !IsOutOfLineRecord(r));
-
-    /// <summary>The MINIMUM byte size of one record description (ISO §2023:13.18.43.4 GR8a): "The minimum number of
-    /// table elements described in the record is used in the summation above to determine the minimum number of
-    /// bytes associated with the record description" — the twin of <see cref="MaxRecordSize"/> (a bare
-    /// <c>RECORD IS VARYING</c> over an ODO record — RL211A — has minimum 120, not its 140-byte maximum).
-    /// <para>⛔ It is <see cref="DataItem.ByteWidth"/> with the varying tables at their minimum, NOT a second
-    /// re-summation of leaves (kb/Work PB1277): wherever no table varies beneath an item, the item's minimum IS
-    /// its <c>ByteWidth</c> — BYTES (GR3, so a national position counts two, D-N1) laid out by the one
-    /// §2023:8.5.1.6.3 walk (GR4, so two 3-bit items share a byte). The re-summation this replaced counted each leaf
-    /// in character positions and rounded each bit leaf to a byte of its own, so a record of two
-    /// <c>PIC 1(3) USAGE BIT</c> items had minimum 2 and maximum 1 and no WRITE of it could succeed.</para></summary>
-    internal static int MinRecordSize(DataItem item) => RecordLayout.SaturatedBound(MinExtent(item));
-
-    /// <summary>GR8 a)'s summation, per occurrence of <paramref name="item"/> (a parent multiplies by the item's
-    /// own <see cref="DataItem.MinimumOccurrences"/>). Three arms, the first two adding
-    /// <see cref="RecordLayout.MinimumStructureOverhead"/> (a dynamic-length item is zero bytes at its minimum, but its length
-    /// field and delimiter are not, <see cref="RecordLayout.StructureOverhead"/>):
-    /// <list type="bullet">
-    ///   <item>no table varies beneath the item — its <see cref="DataItem.ByteWidth"/>, the fixed GR8 sum;</item>
-    ///   <item>a bit-bearing subtree over an occurs-depending table — the §2023:8.5.1.6.3 placement of that table (the
-    ///         record's unique trailing variable part, §2023:13.18.38.3 SR22) plus its minimum run, rounded up to the
-    ///         byte it ends in (GR4) — counted in BITS for the reason <see cref="OdoModel.WrapGroup"/> gives: a
-    ///         character sum of shared-byte bit runs over-counts;</item>
-    ///   <item>otherwise the sum over the non-redefining children, each at its minimum occurrence count.</item>
-    /// </list></summary>
-    private static long MinExtent(DataItem item) =>
-        item.IsElementary || !DataItem.HasOdoBeneath(item)
-            ? RecordLayout.Plus(RecordLayout.ExactByteWidth(item), RecordLayout.MinimumStructureOverhead(item))
-        : item.HasBitDescendant && DataItem.OdoTableBeneath(item) is { OccursSpec: { } os } table
-                && BitLayout.StartBitOf(item, table) is >= 0 and var start
-            ? BitLayout.Characters(start
-                + BitLayout.TableBits(table, os.Min)) + RecordLayout.MinimumStructureOverhead(item)
-        : item.StorageChildren
-            .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, RecordLayout.Product(MinExtent(c), c.MinimumOccurrences)));
+    public DataItem? CharacterAnchor => Records.FirstOrDefault(r => !RecordLayout.IsOutOfLineRecord(r));
 
     /// <summary>⛔ THE RECORD AREA'S WIDTH IN BYTES — what every connector registration, the SORT/MERGE record
     /// length and the fixed-file attributes read (ISO §2023:13.18.43.4 GR2: "The implicit or explicit RECORD clause
@@ -1149,7 +1081,7 @@ public sealed class FileModel
     /// whole area, so every area-wide store/read (sequential and keyed READ, sort RETURN) must go through THIS
     /// record's view — a shorter <c>Records[0]</c> window would truncate the splice (ST111A's 50/75/100 FD,
     /// RL106A's 56/102 pair). Null when the FD has no record description.</summary>
-    /// <para>⛔ AN OUT-OF-LINE RECORD (<see cref="IsOutOfLineRecord"/>) IS NEVER CHOSEN WHILE A CHARACTER-WINDOW
+    /// <para>⛔ AN OUT-OF-LINE RECORD (<see cref="RecordLayout.IsOutOfLineRecord"/>) IS NEVER CHOSEN WHILE A CHARACTER-WINDOW
     /// RECORD EXISTS (kb/Work PB981): it has no window over the character area, and its image width is not the
     /// area's. When EVERY record is out of line the first one is the area — the file's only storage.</para>
     /// <para>⛔ "Largest" is measured in BYTES — <see cref="Model.RecordLayout.PhysicalWidth"/>, the unit
@@ -1158,7 +1090,7 @@ public sealed class FileModel
     /// <c>PIC X(15)</c> one, and a READ spliced the 20-byte record through the 15-byte view, so the national
     /// record received seven and a half characters.</para>
     public DataItem? AreaRecord => Records.Count == 0 ? null
-        : Records.Where(r => !IsOutOfLineRecord(r)).MaxBy(Model.RecordLayout.PhysicalWidth) ?? Records[0];
+        : Records.Where(r => !RecordLayout.IsOutOfLineRecord(r)).MaxBy(Model.RecordLayout.PhysicalWidth) ?? Records[0];
 
     /// <summary>Whether <see cref="AreaRecord"/> is the ONLY description of this file's record area: the file has one
     /// record and no record-area SAME clause shares the area with another file's records (§2023:13.18.33.4 GR3: multiple
@@ -1185,7 +1117,7 @@ public sealed class FileModel
     /// integer-1 bytes (GR6) — a variable-length file without DEPENDING transfers record-name-1 itself (GR13 b/c).
     /// (2) The file is not LINE SEQUENTIAL, whose transfer is defined outright: a WRITE drops trailing spaces
     /// (§2023:14.9.51.4 GR21) or fills with spaces (GR22), and a REWRITE appends spaces (§2023:14.9.35.4 GR17c).
-    /// (3) record-name-1 has a character window (<see cref="IsOutOfLineRecord"/> records do not overlay the area,
+    /// (3) record-name-1 has a character window (<see cref="RecordLayout.IsOutOfLineRecord"/> records do not overlay the area,
     /// D-FRA), and (4) can be narrower than the area, whose widest such record <see cref="AreaRecord"/> is: it is a
     /// narrower description, or it holds an OCCURS DEPENDING table, whose current size is that of its occurrences at the time
     /// of execution (§2023:13.18.43.4 GR13c)) and so is the area's width only when the table is at its maximum (kb/Work
@@ -1195,7 +1127,7 @@ public sealed class FileModel
     /// overlays nothing in the area, so there is no area content to send past it: the statement sends that item's image and
     /// the runtime pads it as it pads any short record.</para></summary>
     public bool TransfersPastRecord(DataItem record) =>
-        HoldsRecord(record) && Organization != FileOrganization.LineSequential && !IsOutOfLineRecord(record)
+        HoldsRecord(record) && Organization != FileOrganization.LineSequential && !RecordLayout.IsOutOfLineRecord(record)
         && AreaRecord is { } area
         && (Model.RecordLayout.PhysicalWidth(area) > Model.RecordLayout.PhysicalWidth(record) || DataItem.HasOdoBeneath(record))
         && (Varying?.DependingOperand is not null || !RecordSizeVaries);

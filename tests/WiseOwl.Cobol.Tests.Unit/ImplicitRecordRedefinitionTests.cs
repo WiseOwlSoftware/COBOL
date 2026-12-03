@@ -89,7 +89,7 @@ public sealed class ImplicitRecordRedefinitionTests
     /// and before PB836 drew the REDEFINES-clause rules SR12/SR17). It shares the area at the transfer boundary
     /// instead: <see cref="FileModel.OutOfLineRecords"/> is what a READ reaches, and the character-window record is
     /// the <see cref="FileModel.AreaRecord"/>. One row per out-of-line shape, so a new shape added to
-    /// <see cref="FileModel.IsOutOfLineRecord"/> without its binder half fails here. (A dynamic-capacity table is
+    /// <see cref="RecordLayout.IsOutOfLineRecord"/> without its binder half fails here. (A dynamic-capacity table is
     /// never one: it "may be defined in any place, other than the file section", §2023:8.5.1.9.1 SR3 — COBOL1526.)</summary>
     [Theory]
     [InlineData("01 R3 USAGE POINTER.")]
@@ -101,7 +101,7 @@ public sealed class ImplicitRecordRedefinitionTests
         var (d, ed) = Compile(Fd("01 R2 PIC X(10).\n       " + record, ""));
         Assert.Empty(ed.Diagnostics);
         var r3 = d.Forest.ItemNamed("R3");
-        Assert.True(FileModel.IsOutOfLineRecord(r3));
+        Assert.True(RecordLayout.IsOutOfLineRecord(r3));
         Assert.Equal(RedefinitionKind.None, r3.RedefinesKind);
         Assert.Null(r3.RedefinesTarget);
         var file = Assert.Single(d.Files.Declared, f => f.Records.Contains(r3));

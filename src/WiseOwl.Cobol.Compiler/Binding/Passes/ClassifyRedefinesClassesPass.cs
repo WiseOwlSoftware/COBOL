@@ -233,7 +233,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // ⛔ THE IMPLICIT-AREA ARM (kb/Work PB836, narrowed by PB981). No syntax rule forbids a file's records
             // from being a dynamic-length item, a variable-length group or a pointer — §2023:13.18.33.4 GR3 simply makes
             // them share one area — and since PB981 none of those reaches a class at all: they are OUT-OF-LINE
-            // records (FileModel.IsOutOfLineRecord, determination D-FRA), which LinkImplicitRecordArea never links,
+            // records (RecordLayout.IsOutOfLineRecord, determination D-FRA), which LinkImplicitRecordArea never links,
             // and they share the area at the transfer boundary (FileModel.OutOfLineRecords). What can still reach
             // here Rejected is a ComputeTier residue of a CHARACTER-window record (ByteWindowResidueOf), staged
             // LOUD rather than let through. The reason names the rule the program DID use, never §2023:13.18.44.
@@ -416,7 +416,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // STRONG phrase". The FILE SECTION's implicit area, which used to reach it (kb/Work PB836 — a level-1
         // `USAGE POINTER` record beside another record of the same FD, legal by that third rule and joined by
         // §2023:13.18.33.4 GR3 with no REDEFINES clause for SR12/SR14 to bar), no longer does: since kb/Work PB981 a
-        // pointer-class record is an OUT-OF-LINE record (FileModel.IsOutOfLineRecord, determination D-FRA) that
+        // pointer-class record is an OUT-OF-LINE record (RecordLayout.IsOutOfLineRecord, determination D-FRA) that
         // LinkImplicitRecordArea never links. The arm stays the loud guard for any path that would alias a
         // managed slot over a stored string backing — never a silent alias of reserved bytes.
         if (!cls.IsCellBacked && leaves.FirstOrDefault(SlotWindow.CarriedBySlot) is { } managed)

@@ -66,18 +66,18 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         };
         // GR3: a message longer than identifier-1's capacity is EC-MCS-MESSAGE-LENGTH. An elementary message tag is its 8 positions (DOC-A.1-212, the token image of
         // kb/Work PB4838); one that holds an OCCURS DYNAMIC table has no allocated maximum (its capacity is the implementor's maximum, §2023:8.5.1.9.1, which
-        // FileModel.MaxRecordSize leaves out as no record holds one), so no message is too long for it.
+        // RecordLayout.MaxRecordSize leaves out as no record holds one), so no message is too long for it.
         bool unbounded = !SlotWindow.CarriedBySlot(n.Into.Item) && DataItem.SelfAndDescendantsOf(n.Into.Item).Any(i => i.IsDynamicTable);
         string capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth.ToString()
             : unbounded ? $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.UnboundedCapacity)}"
-            : FileModel.MaxRecordSize(n.Into.Item).ToString();
+            : RecordLayout.MaxRecordSize(n.Into.Item).ToString();
         w.Line($"var {m} = {RuntimeApi.AsyncReceive(PlaceRenderer.Read(n.From), capacity, wait, Checking(n))};");
         using (w.Block($"if ({m}.Image is not null)"))
         {
             string image = $"{m}.Image";
             // §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the message" - the sender's storage positions, verbatim, stored as a record area is
             // (a tag's positions decode as a file record's do, DOC-A.1-212). An elementary tag is its 8 positions of the message.
-            if (FileModel.IsOutOfLineRecord(n.Into.Item) && !SlotWindow.CarriedBySlot(n.Into.Item))
+            if (RecordLayout.IsOutOfLineRecord(n.Into.Item) && !SlotWindow.CarriedBySlot(n.Into.Item))
                 seqIo.EmitOutOfLineInto(n.Into, image, $"{m}.Extents", fixedForm: false);
             else if (!SlotWindow.CarriedBySlot(n.Into.Item))
                 seqIo.EmitImageInto(n.Into, image, storesIntoOwnItem: false);

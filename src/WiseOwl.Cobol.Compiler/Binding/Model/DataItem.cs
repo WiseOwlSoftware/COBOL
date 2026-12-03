@@ -1627,7 +1627,7 @@ public sealed class DataItem
     /// DYNAMIC-capacity table (§2023:13.18.38.4 GR16: "Integer-4 is the minimum capacity of the table. If integer-4
     /// is absent, a value of zero is assumed for it" — the binder stores it as <see cref="OccursSpec.Min"/>), and
     /// the fixed count otherwise. Read by <see cref="MinimumLengthIsZero"/> and by the §2023:13.18.43.4 GR8a
-    /// minimum record size (<c>FileModel.MinRecordSize</c>): <see cref="ImageWidth"/> deliberately uses the
+    /// minimum record size (<c>RecordLayout.MinRecordSize</c>): <see cref="ImageWidth"/> deliberately uses the
     /// MAXIMUM, because §2023:8.5.1.8 fixes the allocated physical capacity at compile time.</summary>
     internal int MinimumOccurrences =>
         OccursSpec is { DependingOperand: not null } or { IsDynamic: true } ? OccursSpec.Min
