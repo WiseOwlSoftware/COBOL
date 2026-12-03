@@ -721,6 +721,14 @@ public enum DialectBehavior
     /// typed receiver) (kb/Work PB5686). The consumers are <c>OoEmitter.EmitCobolInvokeCase</c> (the universal dispatch) and
     /// <c>OoBinder.ByReferenceArgumentReason</c> (the typed lane).</summary>
     MethodResolutionBySignatureMatch = 78,
+    /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING
+    /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c and
+    /// §2023:14.9.18.3 SR4c the same). COBOL-2002 asks only that "the class of the object containing the EXIT statement or one
+    /// of the superclasses of that class is specified in the RAISING phrase" (§2002:14.8.13.2 SR5c; GOBACK operates as the EXIT
+    /// statement, §2002:14.8.17.3 GR1, GR3, GR4), and §2002:14.5.12.1.4 turns the FACTORY disagreement into EC-OO-EXCEPTION at run
+    /// time, so below 2014 the statement is accepted and binds as that named raise (kb/Work PB5716). The consumer is
+    /// <c>EcBinder.RaisingObjectMismatch</c>.</summary>
+    ActiveClassRaisingAgreesOnFactory = 79,
 }
 
 /// <summary>
@@ -1100,6 +1108,11 @@ public static class DialectBehaviors
             "a method is bound only when the invocation matches its method resolution signature, and no match ends in "
             + "EC-OO-METHOD, only from COBOL-2014; COBOL-2002 binds the method found by name and asks §2002:14.7 "
             + "conformance of its formal parameters (EC-OO-UNIVERSAL on a violation)"),
+        new(DialectBehavior.ActiveClassRaisingAgreesOnFactory, "active-class-raising-agrees-on-factory", 2014,
+            "7.135", "§2014:14.9.13.2 SR5c", "§2002:14.8.13.2 SR5c",
+            "an EXIT or GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on "
+            + "the FACTORY phrase only from COBOL-2014; COBOL-2002 accepts the disagreement and the statement raises "
+            + "EC-OO-EXCEPTION instead of the object"),
     ];
 
     static DialectBehaviors()

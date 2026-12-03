@@ -287,6 +287,9 @@ internal sealed partial class EcBinder
         // PRECISE: only an activation THROUGH a function-pointer can find the pointer NULL (§2023:8.4.3.2.4 GR6c; PB847).
         new(s => s is BoundCallProgram { IsFunction: true, IsPointerTarget: true }, ["EC-FUNCTION-PTR-NULL"]),
         new(s => s is BoundCancel, ProgramNames),   // CANCEL raises no EC-EXTERNAL — external state persists (§2023:14.9.5.4 GR8)
+        // The implicit CLOSE a CANCEL executes on each open internal file (§2023:14.9.5.4 GR9) is a CLOSE, so §2023:14.9.6.4 GR5
+        // sets EC-REPORT-NOT-TERMINATED for a file with an active report; the CANCEL's checking decides it (kb/Work PB5685).
+        new(s => s is BoundCancel, ["EC-REPORT-NOT-TERMINATED"]),
         // ⛔ THE DEAD RAISE THIS ENUMERATION WAS MISSING (kb/Work PB452): EC-PROGRAM-NOT-FOUND was named ONLY in
         // ProgramNames, so PtrEmitter.EmitSetEntry's checking-gated §2023:8.4.3.13.4 GR4 block could never be emitted.
         new(s => s is BoundSetEntry, ["EC-PROGRAM-NOT-FOUND"]),
