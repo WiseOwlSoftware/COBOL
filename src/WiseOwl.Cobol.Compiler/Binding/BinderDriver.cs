@@ -321,7 +321,7 @@ internal sealed class BinderDriver
 
         // The run unit's rules for an EXTERNAL file connector's file control entries, at every edition: their agreement
         // and the externality of the items their clauses name (ExternalFileConnectorRules; kb/Work PB5069).
-        ExternalFileConnectorRules.Check(units, edition);
+        ExternalFileConnectorRules.Check(units, classes, edition);
         ExternalFileConnectorRules.ShareAdvancing(units, classes);   // the connector's print-file fact is the group's, not each describer's (kb/Work PB5570)
         // The external RECORD rules, over every source element of the group: the external half of the data-name uniqueness rule
         // (kb/Work PB5427) and the agreement of one external record's descriptions (kb/Work PB5996).

@@ -34,7 +34,8 @@ using WiseOwl.Cobol.Runtime;
 /// under strict, a warning under --permissive), the contract the continuity witnesses need: an 85 NIST program that
 /// violates the new rule (IC227A, two differently-named non-external FILE STATUS items) still compiles under permissive.</item>
 /// </list>
-/// The compile-time reach is the group's units; cross-compilation sameness is the run time's
+/// The compile-time reach is the group's source elements, its programs and its classes' OBJECT and FACTORY files (<see cref="Connectors"/>);
+/// cross-compilation sameness is the run time's
 /// (<c>ExternalTable</c>, EC-EXTERNAL-DATA-MISMATCH and EC-EXTERNAL-FILE-MISMATCH).
 /// <para>⛔ EVERY REPORT HERE IS POSITIONED (kb/Work PB2034): this is a group-level pass, so no walker has set the
 /// diagnostic cursor, and each report is made at the clause or entry it is about.</para>
@@ -49,22 +50,27 @@ internal static class ExternalFileConnectorRules
     /// apart from the group is reached by the run time's own merge at its registration (<c>FileRegistry.Register</c>).</summary>
     public static void ShareAdvancing(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes)
     {
-        // The describers are the programs' and the classes' OBJECT and FACTORY files: all key to the one connector.
-        foreach (var group in units.SelectMany(u => u.Data.Files.Declared)
-                     .Concat(classes.SelectMany(c => c.Data.Files.Declared.Concat(c.FactoryData.Files.Declared)))
-                     .Where(f => f is { IsExternal: true, ExternalName: not null })
-                     .GroupBy(f => f.ExternalName!, CobolNames.Comparer))
+        foreach (var group in Connectors(units, classes))
         {
             if (!group.Any(f => f.WrittenWithAdvancing)) continue;
             foreach (var f in group) f.WrittenWithAdvancing = true;
         }
     }
 
-    public static void Check(IReadOnlyList<BoundUnit> units, EditionContext edition)
-    {
-        var byExternalName = units.SelectMany(u => u.Data.Files.Declared)
+    /// <summary>⛔ THE ONE ENUMERATION OF THE GROUP'S EXTERNAL FILE CONNECTORS, each with the file control entries that describe it, in
+    /// source order (kb/Work PB6472). The describers are the programs' files AND the classes' OBJECT and FACTORY files: an external file
+    /// connector "may be referenced from any runtime element that describes that file connector" (§2023:9.1.5 GR1), and §2023:12.4.5.3 GR1 binds "all file control entries in the run unit that reference
+    /// this file connector", whichever source element holds them. <see cref="Check"/> used to read the programs' files alone, so a class
+    /// OBJECT that described a program's external file with another organization compiled clean while two programs were refused.</summary>
+    private static IEnumerable<IGrouping<string, FileModel>> Connectors(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes) =>
+        units.SelectMany(u => u.Data.Files.Declared)
+            .Concat(classes.SelectMany(c => c.Data.Files.Declared.Concat(c.FactoryData.Files.Declared)))
             .Where(f => f is { IsExternal: true, ExternalName: not null })
             .GroupBy(f => f.ExternalName!, CobolNames.Comparer);
+
+    public static void Check(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, EditionContext edition)
+    {
+        var byExternalName = Connectors(units, classes);
         bool is2023 = edition.DialectLevel >= 2023;
         var newIn2023 = EditionSeverityPolicy.For(ConstructAvailability.Removed, edition.Edition);
         foreach (var group in byExternalName)
