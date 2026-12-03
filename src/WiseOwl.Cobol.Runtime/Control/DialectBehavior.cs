@@ -711,6 +711,35 @@ public enum DialectBehavior
     /// Both editions are QUOTED. The consumers are <c>EcEmitter.VerbDisposes</c> (the SORT/MERGE guard) and
     /// <c>SortEmitter.EmitTransferUse</c> (the implicit transfers).</summary>
     SortMergeStatementDisposesItsFatalConditions = 77,
+    /// <summary>§2014:9.3.6 — "if a method with the method-name specified in the invocation is defined in the class of the
+    /// object and that method is an exact match between the method invocation and the method resolution signature as
+    /// specified below, that method is bound" (§2023:9.3.6 the same), and a method that does not match is not bound: the search
+    /// goes up the INHERITS chain and ends in EC-OO-METHOD. COBOL-2002 resolves by the method-name alone: "if a method with
+    /// the method-name specified in the invocation is defined in the class of the object, that method is bound" (§2002:9.3.5),
+    /// and only a name found nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b); the bound method's formal parameters then owe
+    /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
+    /// typed receiver) (kb/Work PB5686). The consumers are <c>OoEmitter.EmitCobolInvokeCase</c> (the universal dispatch) and
+    /// <c>OoBinder.ByReferenceArgumentReason</c> (the typed lane).</summary>
+    MethodResolutionBySignatureMatch = 78,
+    /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING
+    /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c and
+    /// §2023:14.9.18.3 SR4c the same). COBOL-2002 asks only that "the class of the object containing the EXIT statement or one
+    /// of the superclasses of that class is specified in the RAISING phrase" (§2002:14.8.13.2 SR5c; GOBACK operates as the EXIT
+    /// statement, §2002:14.8.17.3 GR1, GR3, GR4), and §2002:14.5.12.1.4 turns the FACTORY disagreement into EC-OO-EXCEPTION at run
+    /// time, so below 2014 the statement is accepted and binds as that named raise (kb/Work PB5716). The consumer is
+    /// <c>EcBinder.RaisingObjectMismatch</c>.</summary>
+    ActiveClassRaisingAgreesOnFactory = 79,
+    /// <summary>ISO/IEC 1989:2014 §2014:14.9.35.3 GR2a.1 and GR4a — SET of an index-name to an occurrence number, or UP / DOWN BY,
+    /// outside the table. From 2014 the only range is the implementor index range of §2014:13.18.38.3 GR2 (EC-RANGE-INDEX), and
+    /// the index "is set to a value causing it to refer to the table element that would correspond in occurrence number …, even
+    /// if that occurrence is not a valid occurrence within this table" (GR2a.1c, GR4b), so the value is stored. COBOL-2002 makes
+    /// such a value an invalid subscript: "otherwise the execution of the SET statement is unsuccessful and the content of the
+    /// receiving operand is unchanged" (§2002:14.8.35.3 GR2a.1; GR3b for UP / DOWN BY), the EC-BOUND-SUBSCRIPT condition of
+    /// §2002:8.4.1.2.3 GR2. At <c>--std 2002</c> with checking for that condition enabled the SET raises it and leaves the index
+    /// unchanged (kb/Work PB5674; VCR row 7.136); with checking not enabled the 2002 outcome is implementor-defined and the value
+    /// is stored (D-SET-INDEX-UNCHECKED). The consumer is <c>SetEmitter</c>, which emits <c>SetIndexTableRange.WithinTable</c> /
+    /// <c>AugmentWithinTable</c> only while this is not active.</summary>
+    SetIndexOutsideTableStored = 80,
 }
 
 /// <summary>
@@ -1085,6 +1114,21 @@ public static class DialectBehaviors
             "a fatal exception condition raised by a SORT or MERGE statement itself, or by one of its implicit transfers, is "
             + "disposed of by the verb's rules (the statement terminates, the run unit continues) only from COBOL-2023; "
             + "COBOL-2002 and 2014 run the declarative and then terminate the run unit abnormally"),
+        new(DialectBehavior.MethodResolutionBySignatureMatch, "method-resolution-by-signature-match", 2014,
+            "7.134", "§2014:9.3.6", "§2002:9.3.5",
+            "a method is bound only when the invocation matches its method resolution signature, and no match ends in "
+            + "EC-OO-METHOD, only from COBOL-2014; COBOL-2002 binds the method found by name and asks §2002:14.7 "
+            + "conformance of its formal parameters (EC-OO-UNIVERSAL on a violation)"),
+        new(DialectBehavior.ActiveClassRaisingAgreesOnFactory, "active-class-raising-agrees-on-factory", 2014,
+            "7.135", "§2014:14.9.13.2 SR5c", "§2002:14.8.13.2 SR5c",
+            "an EXIT or GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on "
+            + "the FACTORY phrase only from COBOL-2014; COBOL-2002 accepts the disagreement and the statement raises "
+            + "EC-OO-EXCEPTION instead of the object"),
+        new(DialectBehavior.SetIndexOutsideTableStored, "set-index-outside-table-stored", 2014,
+            "7.136", "§2014:14.9.35.3 GR2a.1", "§2002:14.8.35.3 GR2a.1",
+            "SET index-name TO / UP BY / DOWN BY an occurrence number outside the table stores it (the only range being the "
+            + "implementor index range) only from COBOL-2014; COBOL-2002 makes it the EC-BOUND-SUBSCRIPT condition, the SET "
+            + "unsuccessful and the index unchanged"),
     ];
 
     static DialectBehaviors()

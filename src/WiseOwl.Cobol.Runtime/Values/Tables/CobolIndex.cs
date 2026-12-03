@@ -56,9 +56,12 @@ public enum SetAmountRule
 /// occurrence number (data-model D3), so the range is the full signed 64-bit interval
 /// [−9 223 372 036 854 775 808, +9 223 372 036 854 775 807] — documented as DOC-A.1-128 in
 /// <c>docs/CONFORMANCE.md</c> §7, which A.1 item 128 requires. A value OUTSIDE it is the EC-RANGE-INDEX case;
-/// a value inside it but outside the TABLE is NOT — every one of these rules ends "even if that occurrence is
+/// a value inside it but outside the TABLE is NOT, from COBOL-2014 — every one of these rules ends "even if that occurrence is
 /// not a valid occurrence within this table", so an index pointing past its own table is legal and must not
-/// raise. A table-bounds test here would reject conforming programs.</para>
+/// raise. A table-bounds test there would reject conforming programs. COBOL-2002 is the exception: its SET makes such a value
+/// the EC-BOUND-SUBSCRIPT condition (§2002:14.8.35.3 GR2a.1, GR3b), tested by <see cref="SetIndexTableRange"/>, a
+/// statement-level raise outside this layer, which the emitter reaches only where
+/// <see cref="DialectBehavior.SetIndexOutsideTableStored"/> is not active (kb/Work PB5674).</para>
 ///
 /// <para><b>Checking off.</b> Every raise routes through an <c>ExceptionState</c> helper that returns when
 /// checking for the condition is not enabled at this statement (§2023:14.6.13.1.1). The callers here then still apply
