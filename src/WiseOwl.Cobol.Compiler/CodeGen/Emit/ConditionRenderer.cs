@@ -21,24 +21,13 @@ namespace WiseOwl.Cobol.Compiler.CodeGen.Emit;
 /// activations then returns the inner predicate, so the activation executes exactly when (and only when) the
 /// containing condition text evaluates (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2 — loop headers re-evaluate it per
 /// iteration, a short-circuited <c>&amp;&amp;</c>/<c>||</c> operand skips it entirely).
+/// <para>The window's pre-ops are statements rendered through <paramref name="statements"/> and captured as text (<see cref="PreOpText"/>): a
+/// CALL activation, and a D18 function-bearing subscript's §2023:15.4 temporary STORE (fix-queue PB17), which so gets the ONE arithmetic store path
+/// (scale alignment, truncation, the wide tier) rather than a second hand-written renderer. <paramref name="ptr"/> renders an address-identifier
+/// relation operand (kb/Work PB1021).</para>
 /// </summary>
-internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : IBoundConditionVisitor<string>
+internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IStatementSink statements, PtrEmitter ptr) : IBoundConditionVisitor<string>
 {
-    /// <summary>The CALL emitter — property-wired by <see cref="UnitEmitters"/> (the per-evaluation
-    /// <see cref="BoundUdfEvaluated"/> window renders the SAME activation text the statement hoist emits;
-    /// the ctor cannot take it — CallEmitter builds after this renderer).</summary>
-    internal CallEmitter Calls { get; set; } = null!;
-
-    /// <summary>The statement emitter — property-wired by <see cref="UnitEmitters"/> for the same reason
-    /// <see cref="Calls"/> is. A per-evaluation window's pre-ops are not all CALLs: a D18 function-bearing
-    /// subscript hoists a §2023:15.4 temporary STORE (fix-queue PB17), which is rendered by capturing this emitter's
-    /// output so the store gets the ONE arithmetic store path (scale alignment, truncation, the wide tier) rather
-    /// than a second hand-written renderer.</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
-    /// <summary>The pointer-value renderer an address-identifier relation operand reads through (kb/Work PB1021).</summary>
-    internal PtrEmitter Ptr { get; set; } = null!;
-
     /// <summary>Render a bound condition as a C# boolean expression. Dispatch is the generated exhaustive
     /// <see cref="IBoundConditionVisitor{T}"/> (PHASE-07 Step 6e): every BoundCondition leaf has a Visit below, so a
     /// new leaf is a COMPILE error — the former loud <c>_ =></c> default is gone.</summary>
@@ -238,7 +227,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     /// statement's <c>BoundActivationSite</c> — never by a <c>goto</c> — and it can run inside the lambda.</para>
     /// <para>The captured text keeps its line breaks: a trailing <c>//</c> comment in it would otherwise swallow
     /// the rest of the lambda.</para></summary>
-    private string PreOpText(BoundStatement s) => ctx.Writer.CaptureText(() => Statements.EmitStatement(s));
+    private string PreOpText(BoundStatement s) => ctx.Writer.CaptureText(() => statements.EmitStatement(s));
 
     private string RenderRelational(BoundRelational r)
     {
@@ -277,7 +266,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             string PtrRead(BoundOperand o) => o switch
             {
                 BoundFieldOperand f => PlaceRenderer.Read(f.Place),
-                BoundAddressOperand ao => Ptr.AddressOperandText(ao),
+                BoundAddressOperand ao => ptr.AddressOperandText(ao),
                 _ => "null",
             };
             string core = $"{RuntimeApi.Access.ManagedPointerSameTarget}({PtrRead(r.Left)}, {PtrRead(r.Right)})";
@@ -293,7 +282,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             string PpRead(BoundOperand o) => o switch
             {
                 BoundFieldOperand f => PlaceRenderer.Read(f.Place),
-                BoundAddressOperand ao => Ptr.AddressOperandText(ao),
+                BoundAddressOperand ao => ptr.AddressOperandText(ao),
                 _ => $"{RuntimeApi.Access.ProgramPointerNull}",
             };
             string core = $"{RuntimeApi.Access.ProgramPointerSameTarget}({PpRead(r.Left)}, {PpRead(r.Right)})";

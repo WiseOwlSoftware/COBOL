@@ -7,6 +7,7 @@
     "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
     "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry",
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
     "WiseOwl.Cobol.Compiler.Binding.TypeExpansion",
@@ -301,6 +302,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder",
       "WiseOwl.Cobol.Compiler.Binding.RefModBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportSectionPart",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.RepositoryPrototypeBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
@@ -1044,6 +1046,24 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::RouteMethodRedefinesBackings": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.OoRouteMethodRedefinesBackingsPass"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::DifferentPresentWhen": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::EachDifferentPresentWhen": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::NominalPlacement": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::NominalPlacements": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::PresentWhenClausesOf": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::RelativeFirstLineFloor": [
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::BindReportSection": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"

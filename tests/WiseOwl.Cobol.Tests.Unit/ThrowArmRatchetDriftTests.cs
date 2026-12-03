@@ -1,0 +1,162 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Tests.Shared;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit;
+
+/// <summary>
+/// ⛔ THE HAND THROW ARMS CAN ONLY FALL (kb/Work PB6169; DESIGN-architecture-review §8.5 "The ratchet"). A switch over a <c>closed</c>
+/// hierarchy that names every case is exhaustive, and a forgotten case is CS8509, an error under <c>TreatWarningsAsErrors</c>; a
+/// <c>_ =&gt; throw</c> or <c>default: throw</c> arm beside it turns that compile error back into a run-time throw. PB6169 removed every
+/// such arm the compiler proves dead (it built with the arm gone) and closed the compiler's and front end's remaining abstract hierarchies
+/// whose cases are all in their assembly. The arms that remain are over a partial function (a switch that covers some cases of a root on
+/// purpose), an enum (whose unnamed values a switch cannot exclude) or another open domain. This test counts them per file, a discard
+/// arm whose expression is a <c>throw</c> and a <c>default:</c> section whose first statement is one, and fails when a file's count
+/// rises above its pin: a new consumer of a closed root names its cases. A count below its pin is reported too, so the pin follows the
+/// count down.
+/// </summary>
+[Trait("Sweep", "tree")]
+public sealed class ThrowArmRatchetDriftTests
+{
+    /// <summary>The pins, measured when PB6169 landed. A file absent here is pinned at zero.</summary>
+    private static readonly Dictionary<string, int> Pins = new(StringComparer.Ordinal)
+    {
+        ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundAccept.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundExceptionSelector.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Bound/NumericLanes.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/DataBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/EcRaiseSite.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/FactSetKind.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs"] = 13,
+        ["WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Binding/ImplementorNameRegistry.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.TypeSix.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Binding/MetadataRepositoryProvider.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/ActivationCrossing.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/HostSurface.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs"] = 6,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/UsagePhrase.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/NameResolution.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/NameTables/DeclarationFact.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Binding/NameTables/DeclarationRefusals.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs"] = 3,
+        ["WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/ArgumentOrder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/OpenModeOperand.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.ArgOmitted.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/RefResolution.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ReportEntryClauseTable.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ReportModel.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryVocabulary.cs"] = 19,
+        ["WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/SymbolTableFinish.cs"] = 3,
+        ["WiseOwl.Cobol.Compiler/Binding/Validation/RecordAreaRule.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupImageCodec.cs"] = 4,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/ExceptionSelectionEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/CodeGen/HostEntryEmitter.cs"] = 3,
+        ["WiseOwl.Cobol.Compiler/CodeGen/ICodeGenBackend.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/PublishedRecordEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/CodeGen/RepositoryAttributeRenderer.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/LocalNames.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs"] = 3,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs"] = 12,
+        ["WiseOwl.Cobol.Compiler/CodeGen/RoslynBackend.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs"] = 3,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CommunicationEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CorrespondingEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/CompilerDriver.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Listing/CrossReferenceBuilder.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Listing/DataMapBuilder.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Listing/DiagnosticSectionBuilder.cs"] = 2,
+        ["WiseOwl.Cobol.Compiler/Listing/DirectiveEffectsBuilder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Listing/IlDisassembler.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Listing/ListingBuilder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Listing/ObjectCodeMapReader.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Listing/ProgramRangeBuilder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Listing/SourceSectionBuilder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Listing/SyntaxSpanBuilder.cs"] = 1,
+        ["WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs"] = 1,
+        ["WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs"] = 1,
+        ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs"] = 3,
+        ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs"] = 1,
+        ["WiseOwl.Cobol.Frontend/Generated/CobolParserCore.cs"] = 150,
+        ["WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs"] = 1,
+        ["WiseOwl.Cobol.Frontend/Parsing/RelationalOperator.cs"] = 1,
+        ["WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs"] = 4,
+    };
+
+    private static Dictionary<string, int> Census()
+    {
+        Dictionary<string, int> counts = new(StringComparer.Ordinal);
+        foreach (string project in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Frontend" })
+        {
+            string dir = TestRepo.Src(project);
+            foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+            {
+                string relative = Path.GetRelativePath(TestRepo.Src(), file).Replace('\\', '/');
+                if (relative.Contains("/obj/", StringComparison.Ordinal) || relative.Contains("/bin/", StringComparison.Ordinal)) continue;
+                var root = CSharpSyntaxTree.ParseText(File.ReadAllText(file)).GetRoot();
+                int arms = root.DescendantNodes().OfType<SwitchExpressionArmSyntax>()
+                    .Count(a => a.Pattern is DiscardPatternSyntax && a.WhenClause is null && a.Expression is ThrowExpressionSyntax);
+                int sections = root.DescendantNodes().OfType<SwitchSectionSyntax>()
+                    .Count(s => s.Labels.Any(l => l is DefaultSwitchLabelSyntax) && s.Statements.FirstOrDefault() is ThrowStatementSyntax);
+                if (arms + sections > 0) counts[relative] = arms + sections;
+            }
+        }
+        return counts;
+    }
+
+    [Fact]
+    public void HandThrowArms_NeverRise_AndThePinsFollowThemDown()
+    {
+        var counts = Census();
+        Assert.True(counts.Count > 0, "The census found no throw arm under the compiler or the front end: the sweep's directories moved, and this test no longer measures anything.");
+        var risen = counts.Where(c => c.Value > Pins.GetValueOrDefault(c.Key)).Select(c => $"{c.Key}: {c.Value} (pin {Pins.GetValueOrDefault(c.Key)})").ToList();
+        var fallen = Pins.Where(p => counts.GetValueOrDefault(p.Key) < p.Value).Select(p => $"{p.Key}: {counts.GetValueOrDefault(p.Key)} (pin {p.Value})").ToList();
+        Assert.True(risen.Count == 0, "A new hand throw arm (kb/Work PB6169): over a closed root, name every case and let CS8509 guard the switch; over "
+            + "a partial function, say so in a comment and raise the pin in the same change:\n  " + string.Join("\n  ", risen) + Listing(counts));
+        Assert.True(fallen.Count == 0, "A file's hand throw arms fell below its pin: lower the pin to the count, so the ratchet holds it there:\n  "
+            + string.Join("\n  ", fallen) + Listing(counts));
+    }
+
+    private static string Listing(Dictionary<string, int> counts) =>
+        "\nThe census, as pins:\n" + string.Join("\n", counts.Select(c => $"        [\"{c.Key}\"] = {c.Value},"));
+}

@@ -758,6 +758,23 @@ public sealed class DataItem
     public IReadOnlyList<DataItem> Children => _children;
     private readonly List<DataItem> _children = [];
 
+    /// <summary>⛔ THE SUBORDINATES THAT OCCUPY STORAGE OF THEIR OWN (kb/Work PB6659): <see cref="Children"/> in source order, without
+    /// an entry that REDEFINES, which overlays its target and adds no storage ("Storage association for the subject of the entry starts at
+    /// the first bit of the data item referenced by data-name-2", §2023:13.18.44.4 GR1). Decided on <see cref="RedefinesTargetName"/>, the
+    /// written clause, so it answers the same before the REDEFINES pass links <see cref="RedefinesTarget"/> as after it; an unresolved
+    /// REDEFINES is demoted by clearing that name (kb/Work PB93), so it occupies storage here as everywhere. Every walk over a group's
+    /// storage reads this, never its own copy of the filter.</summary>
+    [DescriptionCopy(DescriptionCopyKind.None,
+        "a view of Children, the hierarchy a copier REBUILDS itself by cloning each child (ISO §2023:13.18.49.4 GR2a); nothing of its own to copy")]
+    public IEnumerable<DataItem> StorageChildren
+    {
+        get
+        {
+            foreach (var c in _children)
+                if (c.RedefinesTargetName is null) yield return c;
+        }
+    }
+
     /// <summary>The C# names this group's record struct holds — its members' and the struct's own reserved members
     /// (<see cref="CsNames.RecordStructMembers"/>). Created with the first member.</summary>
     private CsNameScope? _memberNames;
@@ -1467,7 +1484,7 @@ public sealed class DataItem
 
     private bool ComposesCurrentExtent(bool transfer) =>
         IsGroup && DataItem.HasVariableLengthSubordinate(this)
-        && Children.Where(c => c.RedefinesTargetName is null && (c.IsGroup || c.IsElementary))
+        && StorageChildren.Where(c => c.IsGroup || c.IsElementary)
             .All(c => CurrentExtentComposes(c, transfer));
 
     /// <summary>⛔ THE ONE MEMBER LAW of <see cref="CurrentExtentImageCapable"/> and, with <paramref name="transfer"/>, of
@@ -1534,8 +1551,8 @@ public sealed class DataItem
     internal static DataItem? OdoTableBeneath(DataItem g)
     {
         if (!g.IsGroup) return null;
-        foreach (var m in g.Children)
-            if (m.RedefinesTargetName is null && OdoTableOnOrBeneath(m) is { } table) return table;
+        foreach (var m in g.StorageChildren)
+            if (OdoTableOnOrBeneath(m) is { } table) return table;
         return null;
     }
 
@@ -1602,7 +1619,7 @@ public sealed class DataItem
         // (§2023:8.5.1.10; §2023:13.18.2.4 GR1 makes an ANY LENGTH item the activating argument's length).
         IsDynamicLength || IsAnyLength
         || (IsElementary ? ElementaryImageWidth == 0
-            : Children.Where(c => c.RedefinesTargetName is null)
+            : StorageChildren
                       .All(c => c.MinimumOccurrences == 0 || c.MinimumLengthIsZero));
 
     /// <summary>⛔ THE ONE "fewest occurrences this entry can have at run time" — integer-1 of a Format-2

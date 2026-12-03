@@ -1082,7 +1082,7 @@ public sealed class FileModel
                 && BitLayout.StartBitOf(item, table) is >= 0 and var start
             ? BitLayout.Characters(start
                 + BitLayout.TableBits(table, os.Min)) + RecordLayout.MinimumStructureOverhead(item)
-        : item.Children.Where(c => c.RedefinesTargetName is null)
+        : item.StorageChildren
             .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, RecordLayout.Product(MinExtent(c), c.MinimumOccurrences)));
 
     /// <summary>⛔ THE RECORD AREA'S WIDTH IN BYTES — what every connector registration, the SORT/MERGE record

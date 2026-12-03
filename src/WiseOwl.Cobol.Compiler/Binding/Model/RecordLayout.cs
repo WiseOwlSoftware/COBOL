@@ -135,8 +135,7 @@ internal static class RecordLayout
     public static long OverStorageChildren(DataItem group, Func<DataItem, long> perOccurrence)
     {
         long sum = 0;
-        foreach (var c in group.Children)
-            if (c.RedefinesTargetName is null) sum = Plus(sum, Times(perOccurrence(c), c));
+        foreach (var c in group.StorageChildren) sum = Plus(sum, Times(perOccurrence(c), c));
         return sum;
     }
 
@@ -383,8 +382,18 @@ internal static class RecordLayout
         if (record.Parent is not null)
             throw new InvalidOperationException($"'{record.CobolName ?? "FILLER"}' is subordinate to '{record.Parent.CobolName ?? "FILLER"}': "
                 + "the offsets of a record's items are measured from the record");
+        return OffsetsInGroupWithEveryIndexOne(record);
+    }
+
+    /// <summary>The offset from <paramref name="group"/>'s own first byte of <paramref name="group"/> (0) and of every item beneath it, at
+    /// the item's occurrence whose every subscript is 1, within one occurrence of <paramref name="group"/>: the one walk
+    /// (<see cref="WalkEveryIndexOne"/>) rooted at the group, so an item's offset in an enclosing group is the difference of the two
+    /// items' entries. For a caller that lays out a group's own image (the standard-data-format layout, <c>ItemLength.StandardLayout</c>;
+    /// kb/Work PB6685); a record is the group <see cref="OffsetsInRootWithEveryIndexOne"/> measures from.</summary>
+    internal static IReadOnlyDictionary<DataItem, int> OffsetsInGroupWithEveryIndexOne(DataItem group)
+    {
         var offsets = new Dictionary<DataItem, int>(ReferenceEqualityComparer.Instance);
-        WalkEveryIndexOne(record, (node, off) =>
+        WalkEveryIndexOne(group, (node, off) =>
         {
             offsets[node] = ItemSize(off);
             return true;
@@ -392,14 +401,14 @@ internal static class RecordLayout
         return offsets;
     }
 
-    /// <summary>⛔ THE ONE OFFSET WALK of a record (kb/Work PB3256, PB6667): visits <paramref name="record"/> and every item
+    /// <summary>⛔ THE ONE OFFSET WALK of a record or group (kb/Work PB3256, PB6667, PB6685): visits <paramref name="origin"/> (at 0) and every item
     /// beneath it in declaration order with the offset of its every-subscript-1 occurrence, until <paramref name="visit"/>
     /// answers false. A REDEFINING child starts where its target does (§2023:13.18.44.4 GR1); the running position advances by
     /// each child's <see cref="ExactPhysicalAdvance"/>, so the offsets and <see cref="PhysicalWidth"/> agree by construction.</summary>
-    private static void WalkEveryIndexOne(DataItem record, Func<DataItem, long, bool> visit)
+    private static void WalkEveryIndexOne(DataItem origin, Func<DataItem, long, bool> visit)
     {
         var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
-        Walk(record, 0);
+        Walk(origin, 0);
 
         bool Walk(DataItem node, long off)
         {
@@ -514,7 +523,7 @@ internal static class RecordLayout
     /// (the data itself is zero bytes at its minimum, §2023:8.5.1.10.1) at the minimum counts.</summary>
     private static long DynamicLeafSum(DataItem item, Func<DataItem, long> leafExtent, bool atMinimum = false) =>
         item.IsDynamicLength ? leafExtent(item)
-        : item.IsGroup ? item.Children.Where(c => c.RedefinesTargetName is null)
+        : item.IsGroup ? item.StorageChildren
             .Aggregate(0L, (sum, c) => Plus(sum, atMinimum
                 ? Product(DynamicLeafSum(c, leafExtent, atMinimum), c.MinimumOccurrences)
                 : Times(DynamicLeafSum(c, leafExtent, atMinimum), c)))
@@ -560,7 +569,7 @@ internal static class RecordLayout
     /// renders exactly as before.</summary>
     internal static bool CarriesStructure(DataItem record) =>
         record.IsDynamicLength ? StructureOf(record) is not null
-        : record.IsGroup && record.Children.Any(c => c.RedefinesTargetName is null && CarriesStructure(c));
+        : record.IsGroup && record.StorageChildren.Any(CarriesStructure);
 
     /// <summary>A record description whose size varies at run time — a dynamic-length elementary item or a
     /// variable-length group (§2023:8.5.1.12.1). The subset of <see cref="FileModel.IsOutOfLineRecord"/> that makes the implied

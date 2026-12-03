@@ -28,10 +28,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class ReportSumOperandCaptureDriftTests
 {
-    private static string BinderPath =>
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReportSectionBinder.cs");
 
-    /// <summary>The methods of <c>ReportSectionBinder.cs</c> that may call <c>KeyReference</c> directly, and why.
+    /// <summary>The methods of the report section's binder (<c>TestRepo.ReportSectionSources</c>) that may call <c>KeyReference</c> directly, and why.
     /// ⛔ Adding a row is an ADJUDICATION: it says this operand genuinely cannot carry a subscript or a
     /// reference modifier, or that the clause's own note says where its residue is tracked.</summary>
     private static readonly Dictionary<string, string> KeyReferenceCallers = new(StringComparer.Ordinal)
@@ -69,24 +67,27 @@ public sealed class ReportSumOperandCaptureDriftTests
     [Fact]
     public void EveryKeyReferenceCapture_IsANamedOperandHelper()
     {
-        string[] lines = File.ReadAllLines(BinderPath);
+        var files = TestRepo.ReportSectionSources().Select(File.ReadAllLines).ToList();
 
         // Population: the scan must actually see the calls it is judging (feedback_green_gates_arent_evidence —
         // a guard that looked at nothing passes for the wrong reason).
-        int calls = lines.Count(l => l.Contains("KeyReference(", StringComparison.Ordinal)
+        int calls = files.SelectMany(l => l).Count(l => l.Contains("KeyReference(", StringComparison.Ordinal)
                                      && !l.Contains("private static", StringComparison.Ordinal));
         Assert.True(calls >= 4,
-            $"only {calls} KeyReference call sites found in ReportSectionBinder.cs — the capture moved, "
+            $"only {calls} KeyReference call sites found in the report section's binder — the capture moved, "
             + "so this guard is judging nothing. Follow it, do not lower the floor.");
 
-        string current = "<file scope>";
         var offenders = new List<string>();
-        for (int i = 0; i < lines.Length; i++)
+        foreach (string[] lines in files)
         {
-            if (MethodDecl.Match(lines[i]) is { Success: true } m) current = m.Groups["name"].Value;
-            if (!lines[i].Contains("KeyReference(", StringComparison.Ordinal)) continue;
-            if (lines[i].Contains("private static", StringComparison.Ordinal)) continue;   // the helper itself
-            if (!KeyReferenceCallers.ContainsKey(current)) offenders.Add($"{current} (line {i + 1})");
+            string current = "<file scope>";
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (MethodDecl.Match(lines[i]) is { Success: true } m) current = m.Groups["name"].Value;
+                if (!lines[i].Contains("KeyReference(", StringComparison.Ordinal)) continue;
+                if (lines[i].Contains("private static", StringComparison.Ordinal)) continue;   // the helper itself
+                if (!KeyReferenceCallers.ContainsKey(current)) offenders.Add($"{current} (line {i + 1})");
+            }
         }
         Assert.True(offenders.Count == 0,
             "a report-section clause operand is captured with the FILE STATUS key helper, which DROPS the "
@@ -99,7 +100,7 @@ public sealed class ReportSumOperandCaptureDriftTests
              // (feedback_measure_the_selectors_complement — a scan proves only what it DID NOT find).
     public void BindSumClause_CapturesThroughTheHelpers_AndNotByFirstWord()
     {
-        string binder = File.ReadAllText(BinderPath);
+        string binder = TestRepo.ReportSectionText();
         Assert.Contains("term.Addends.Add(SumAddendRef(", binder);
         Assert.Contains("UponDetailRef(up, model)", binder);
         Assert.DoesNotContain("cobolWord()?.GetText() ??", binder);
@@ -113,7 +114,7 @@ public sealed class ReportSumOperandCaptureDriftTests
              // every group but one.
     public void SumGroupsOfOneEntry_AreCollected_NotOverwritten()
     {
-        string binder = File.ReadAllText(BinderPath);
+        string binder = TestRepo.ReportSectionText();
         Assert.Contains("sumClause ??= sm", binder);   // the first clause wins; a second is refused once per written entry
         Assert.Contains("BindSumClause(sumClause,", binder);
         Assert.Contains("foreach (var sg in clause.reportSumGroup())", binder);

@@ -143,7 +143,7 @@ public static class PointerImage
     /// as the thing it names lives: held weakly, an entry was collected at the next GC while that thing was alive (nothing else references a record made for
     /// the table, and a saved-locale handle whose only holder is a file token is referenced by nothing at all), and the token read back as a
     /// <see cref="ForeignAddress"/>. The table drops an entry only when <see cref="Ended"/> says the storage it names has ended.</summary>
-    internal abstract record ImagedEntry
+    internal closed record ImagedEntry
     {
         /// <summary>Whether the storage life this entry names has ended (FREE, CANCEL), so the table may drop it.</summary>
         internal virtual bool Ended => false;
