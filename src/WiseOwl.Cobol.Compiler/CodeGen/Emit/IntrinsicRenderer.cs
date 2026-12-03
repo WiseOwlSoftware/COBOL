@@ -1666,7 +1666,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         if (!xs.Any(x => x.Wide) || xs.Any(x => x.Dec || x.Real || x.Exact)) return null;
 
         int s = xs.Max(x => x.Scale);
-        int widest = xs.Max(x => NumericRenderer.DigitBound(x) + (s - x.Scale));
+        int widest = xs.Max(x => NumericLanes.DigitBound(NumericRenderer.Facts(x)) + (s - x.Scale));
         int one = xs[0].Scale;
         string Aligned(int i) => NumericRenderer.WideAligned(xs[i], s);
         // A written argument is the one RawWideArg kept; an element of a table(ALL) argument is a data item, never wide.
@@ -1679,7 +1679,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         string List() => ArgArray(ic, 0, "CobolWide", Element) ?? string.Join(", ", xs.Select((_, i) => Aligned(i)));
         // A table(ALL) argument stands for an unknown number of elements, so SUM charges it nine more digits (as
         // IntrinsicCarrierRules.AlignmentMayLeaveCarrier does), and every argument counts toward the digits of the count.
-        int sumDigits = xs.Select((x, i) => NumericRenderer.DigitBound(x) + (s - x.Scale)
+        int sumDigits = xs.Select((x, i) => NumericLanes.DigitBound(NumericRenderer.Facts(x)) + (s - x.Scale)
                                             + (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace } ? 9 : 0)).Max()
                         + xs.Count.ToString().Length;
 
@@ -1706,7 +1706,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             "MIDRANGE" => (Wide(RuntimeApi.IntrinsicBody.MidrangeWide, List(), s + 1, widest + 2), widest + 2),
             _ => null,
         };
-        return call is { } c && c.Work <= RuntimeApi.WideMaxDigits ? c.Value : null;
+        return call is { } c && c.Work <= CobolWide.MaxDigits ? c.Value : null;
 
         static NumX Wide(string body, string args, int scale, int digits) =>
             new(RuntimeApi.Intrinsic(body, args), scale, Digits: digits, Wide: true);

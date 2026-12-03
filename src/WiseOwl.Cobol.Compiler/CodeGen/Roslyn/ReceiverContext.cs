@@ -116,10 +116,6 @@ internal readonly record struct ReceiverContext(
             FloatEdited: anyFloatEdited);
     }
 
-    /// <summary>Decimal digits the <c>Int128</c> intermediate carrier holds:<c>Int128.MaxValue</c> ≈ 1.7014×10³⁸,
-    /// so any value below 10³⁸ is representable (numeric design D1 — the "Int128 escape boundary").</summary>
-    public const int IntermediateDigits = PicInfo.ScaledCarrierDigits;
-
     /// <summary>
     /// The floor <c>NumericRenderer.Landed</c> uses when it lands an SDIDI intermediate into the exact
     /// <c>Int128</c> lane for a VALUE-SEMANTICS consumer that supplies no scale of its own (an intrinsic argument,
@@ -178,7 +174,7 @@ internal readonly record struct ReceiverContext(
     public int WorkingScale(int floor)
     {
         int want = Math.Max(Scale, floor);
-        int headroom = IntermediateDigits - Math.Clamp(IntegerDigits, 0, IntermediateDigits);
+        int headroom = PicInfo.ScaledCarrierDigits - Math.Clamp(IntegerDigits, 0, PicInfo.ScaledCarrierDigits);
         return Math.Max(0, Math.Min(want, headroom));
     }
 
@@ -230,7 +226,7 @@ internal readonly record struct ReceiverContext(
     /// does — is WRONG, and measurably so: a landing does not know how many multiplications sit above it, so a
     /// guarded scale ACCUMULATES. At <c>CobolNum.NestedQuotientGuardDigits</c>'s 14 a nested float operand would land at scale 23,
     /// and <c>FUNCTION SQRT(10) * FUNCTION SQRT(10)</c> would multiply two scale-23 operands into a scale-46
-    /// product — past the <see cref="IntermediateDigits"/> carrier, where the unchecked no-phrase store WRAPS.
+    /// product — past the <see cref="PicInfo.ScaledCarrierDigits"/> carrier, where the unchecked no-phrase store WRAPS.
     /// <c>Divide</c> can afford a guard only because it adds the guard to its operands' PRECISION, never to an
     /// intermediate's scale, and falls to the SDIDI when its digit bound passes the carrier (kb/Work PB3538: the
     /// guard it once added to the dividend's scale compounded with depth exactly this way); a float landing has

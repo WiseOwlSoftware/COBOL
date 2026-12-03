@@ -967,10 +967,6 @@ internal static class RuntimeApi
     // ── The EXACT WIDE intermediate (CobolWide, kb/Work PB1900) — one spelling per operation, so the renderer never
     //    writes the runtime type's member names out for itself.
 
-    /// <summary>The widest magnitude, in decimal digits, the exact wide form holds (<c>CobolWide.MaxDigits</c>): the bound the
-    /// renderer's digit analysis selects the form against.</summary>
-    public const int WideMaxDigits = CobolWide.MaxDigits;
-
     /// <summary>An <c>Int128</c>-lane value lifted into the exact wide form (same unscaled magnitude; the caller tracks the scale).</summary>
     public static string WideFrom(string int128Expr) => $"{nameof(CobolWide)}.{nameof(CobolWide.From)}({int128Expr})";
 
