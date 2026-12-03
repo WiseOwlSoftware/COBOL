@@ -75,7 +75,7 @@ public static class ActivationSignature
             if (first.Shape is not ActivationShape.VariableLengthGroup || second.Shape is not ActivationShape.VariableLengthGroup)
                 return $"{Both()}: one is a variable-length group and the other is not, and a variable-length group's "
                     + "matching information is part of the method resolution signature (ISO §2023:9.3.5.3 GR7)";
-            if (ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole) is { } vlWhy) return vlWhy;
+            if (ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole, ConformanceClauses.Iso2023) is { } vlWhy) return vlWhy;
             int firstLength = ActivationClauses.AtomsOf(first).Sum(a => a.Chars),
                 secondLength = ActivationClauses.AtomsOf(second).Sum(a => a.Chars);
             return firstLength == secondLength ? null
@@ -96,7 +96,7 @@ public static class ActivationSignature
             ? null
             : $"{Both()} are not described with the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, "
               + "PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.8.2.3 rules 3 / 6)"
-              + ActivationClauses.ClauseDifference(first, second, firstRole, secondRole);
+              + ActivationClauses.ClauseDifference(first, second, ConformanceClauses.Iso2023, firstRole, secondRole);
     }
 
     /// <summary>True when the identity of two object-reference descriptions differs between the expansions of the

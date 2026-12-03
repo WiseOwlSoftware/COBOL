@@ -244,6 +244,19 @@ WiseOwl.Cobol.Runtime.ConformanceClauses.Field.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.GroupItems.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ReturningElementary.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ReturningGroups.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.UniversalInvoke.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.ArithmeticExpressions.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.SetRules.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.GroupMove.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.NullOperand.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthMatching.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGeneral.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGroups.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.TypeEquivalence.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.ReturningGeneral.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.Returning.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.ArgumentCount.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.Parameters.get -> string!
 WiseOwl.Cobol.Runtime.DebugCause.MergeOutput = 6 -> WiseOwl.Cobol.Runtime.DebugCause
 WiseOwl.Cobol.Runtime.DebugCause.SortInput = 4 -> WiseOwl.Cobol.Runtime.DebugCause
 WiseOwl.Cobol.Runtime.DebugCause.SortOutput = 5 -> WiseOwl.Cobol.Runtime.DebugCause
@@ -1164,6 +1177,8 @@ const WiseOwl.Cobol.Runtime.IO.RecordFormat.BySelectWhen = -1 -> int
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.NoSelection = -1 -> int
 const WiseOwl.Cobol.Runtime.NationalImage.BytesPerNational = 2 -> int
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2023 = "§2023:14.9.39.3" -> string!
+const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2014 = "§2014:14.9.35.2" -> string!
+const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2002 = "§2002:14.8.35.2" -> string!
 const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.ReturningItem = -1 -> int
 const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 2 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
