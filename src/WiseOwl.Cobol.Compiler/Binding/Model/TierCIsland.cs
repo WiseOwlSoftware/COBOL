@@ -61,5 +61,5 @@ internal static class TierCIsland
     /// only). Tested on the item itself when elementary.</summary>
     private static bool HasImagelessLeaf(DataItem item) =>
         item.IsElementary ? !item.ElementImageCapable
-        : item.Children.Any(c => c.RedefinesTargetName is null && HasImagelessLeaf(c));
+        : item.StorageChildren.Any(HasImagelessLeaf);
 }
