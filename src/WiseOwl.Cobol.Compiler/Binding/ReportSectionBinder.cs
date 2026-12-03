@@ -1090,7 +1090,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
     /// <summary>⛔ THE UPPER AND LOWER LIMIT OF A REPORT GROUP (ISO §2023:13.18.57.4 GR7 and GR8), computed once the whole
     /// report is bound — the compile-time consumer of §2023:13.18.35.3 SR6c, and the same numbers the run-time page-fit
-    /// test reads for a body group (<c>ReportGroupPresentation.LowerLimit</c>, GR8 d)–f)). GR7: "the uppermost permitted line on
+    /// test reads for a body group (<c>CobolReport.LowerLimit</c>, GR8 d)–f)). GR7: "the uppermost permitted line on
     /// the page that may be occupied by the report group's first line"; GR8: "the lowermost permitted line … that
     /// may be occupied by the report group's last line".
     /// <list type="bullet">
