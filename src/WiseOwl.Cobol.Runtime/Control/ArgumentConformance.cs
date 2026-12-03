@@ -71,11 +71,11 @@ public static class ArgumentConformance
             // the lengths §2023:8.5.1.12.3 gives the PAIR ("the dynamic-capacity table is considered to be the same length
             // as the corresponding table") — the tally the one walk keeps (kb/Work PB965's rule, PB3101).
             var widths = new GroupCharTally();
-            if (ActivationClauses.VariableLengthViolation(argument, formal, "argument", "formal parameter", widths) is { } vlWhy)
+            if (ActivationClauses.VariableLengthViolation(argument, formal, "argument", "formal parameter", c, widths) is { } vlWhy)
                 return vlWhy;
             return (formal.Shape is ActivationShape.AlphanumericGroup || argument.Shape is ActivationShape.AlphanumericGroup)
                    && widths.Second > widths.First
-                ? $"the formal parameter ({widths.Second} character positions, as §2023:8.5.1.12.3 measures the pair) is "
+                ? $"the formal parameter ({widths.Second} character positions, as {c.VariableLengthMatching} measures the pair) is "
                   + $"larger than the argument ({widths.First}) (ISO {c.GroupItems} rule 1)"
                 : null;
         }
@@ -100,7 +100,7 @@ public static class ArgumentConformance
             ? null
             : formal.Shape is ActivationShape.StrongGroup && argument.Shape is ActivationShape.StrongGroup
                 ? $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — two type "
-                  + $"declarations of one type-name are the same type only when equivalent (ISO {c.GroupItems}; §2023:8.5.3.1)"
+                  + $"declarations of one type-name are the same type only when equivalent (ISO {c.GroupItems}; {c.TypeEquivalence})"
                 : $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — a "
                   + $"strongly-typed group item conforms only to a strongly-typed group item of its type (ISO {c.GroupItems})";
 
@@ -206,7 +206,7 @@ public static class ArgumentConformance
             ? null
             : $"the formal parameter ({formal}) and the argument ({argument}) are not described with the same "
               + $"{c.ByReferenceClauses} clauses (ISO {c.ByReference} rule 2"
-              + (formal.AnyLength ? ", \"Additionally\" d))" : ")") + ActivationClauses.ClauseDifference(argument, formal);
+              + (formal.AnyLength ? ", \"Additionally\" d))" : ")") + ActivationClauses.ClauseDifference(argument, formal, c);
     }
 
     /// <summary>§2023:14.8.2.3.3, Elementary items passed by content or by value — and §2023:14.8.2.2 SR2 for a group.</summary>
@@ -223,7 +223,7 @@ public static class ArgumentConformance
                   + $"(ISO {c.ByContent})";
         if (argument.Shape is ActivationShape.PredefinedNull)
             return "NULL is a sending operand only of a SET into a data item of class pointer or object reference, and the "
-                + $"formal parameter ({formal}) is neither (ISO {c.ByContent}; §2023:8.4.3.10.3)";
+                + $"formal parameter ({formal}) is neither (ISO {c.ByContent}; {c.NullOperand})";
         // §2023:14.8.2.2's strongly-typed sentence governs BY CONTENT as it governs BY REFERENCE: a strongly-typed group argument
         // reaches only a formal of its type, whatever a MOVE of the pair would allow (MOVE's SR2 keys only the RECEIVING
         // side, so a strongly-typed group argument into a PIC X formal used to conform here; kb/Work PB3101).
@@ -235,7 +235,7 @@ public static class ArgumentConformance
         if (IsGroup(formal) || IsGroup(argument))
             return argument.Shape is ActivationShape.Expression
                 ? $"an arithmetic expression has no character image for the group move into the formal parameter ({formal}) "
-                  + $"to copy (ISO {c.GroupItems} rule 2; §2023:14.9.25.4 GR4)"
+                  + $"to copy (ISO {c.GroupItems} rule 2; {c.GroupMove})"
                 : ContentMoveViolation(argument, formal, c);
         if (!specifiedProgram) return null;   // rule 1 — the length sentence, BoundaryItem's
         // Rule 2 b): "If the formal parameter is an index data item, … the same as for a SET statement": identifier-2 "shall
@@ -243,13 +243,13 @@ public static class ArgumentConformance
         if (formal.Category is ActivationCategory.Index)
             return argument.Category is ActivationCategory.Index && argument.Shape is ActivationShape.Elementary ? null
                 : $"the argument ({argument}) is not a data item of class index, which a SET into an index data item "
-                  + $"formal parameter requires (ISO {c.ByContent} rule 2 b); §2023:14.9.39.3 SR2 / SR3)";
+                  + $"formal parameter requires (ISO {c.ByContent} rule 2 b); {c.SetRules} SR2 / SR3)";
         // Rule 2 a): "If the formal parameter is numeric, the conformance rules are the same as for a COMPUTE statement" —
         // a numeric sending operand (§2023:8.8.1.1: an identifier of class numeric, a numeric literal, ZERO, an expression).
         if (formal.Category is ActivationCategory.Numeric && !formal.AnyLength)
             return argument.Category is ActivationCategory.Numeric or ActivationCategory.FigurativeZero ? null
                 : $"the argument ({argument}) is not a numeric sending operand of the COMPUTE into the numeric formal "
-                  + $"parameter ({formal}) (ISO {c.ByContent} rule 2 a); §2023:8.8.1.1)";
+                  + $"parameter ({formal}) (ISO {c.ByContent} rule 2 a); {c.ArithmeticExpressions})";
         // Rule 2 c): an ANY LENGTH formal's "length is considered to match" — LENGTH only, so rule 2 d)'s MOVE asks the
         // category pair. Rule 2 d): "Otherwise, the conformance rules are the same as for a MOVE statement".
         return ContentMoveViolation(argument, formal, c);
@@ -311,8 +311,8 @@ public static class ArgumentConformance
                 + $"({(formalRestricted ? argument : formal)}) is not (ISO {c.ByReference})";
         if (!string.Equals(argument.Clauses, formal.Clauses, StringComparison.Ordinal))
             return $"the formal parameter ({formal}) and the argument ({argument}) are restricted pointers that are not of the "
-                + $"same type: their USAGE clauses name different restrictions (ISO {c.ByReference}; §2023:8.5.3.1)"
-                + ActivationClauses.ClauseDifference(argument, formal);
+                + $"same type: their USAGE clauses name different restrictions (ISO {c.ByReference}; {c.TypeEquivalence})"
+                + ActivationClauses.ClauseDifference(argument, formal, c);
         // §2023:8.5.3.1 defines "the same type" for two TYPED items. An item described with no TYPE clause — the unique item an
         // address-identifier creates (§2023:8.4.3.11.4 GR2: "restricted to the type of identifier-1"; INVOKE passes one BY
         // REFERENCE, §2023:14.9.23.3 SR9), an untyped FUNCTION-POINTER TO entry — has no type declaration to compare, and is
@@ -321,7 +321,7 @@ public static class ArgumentConformance
                || string.Equals(argument.PointerType, formal.PointerType, StringComparison.Ordinal) ? null
             : $"the formal parameter ({formal}) and the argument ({argument}) are restricted alike but are not of the same "
               + "type: they are not described with TYPE clauses that reference equivalent type declarations (ISO "
-              + $"{c.ByReference}; §2023:8.5.3.1)";
+              + $"{c.ByReference}; {c.TypeEquivalence})";
     }
 
     /// <summary>⛔ ISO §2023:14.8.2.3.2 rule 4 — the conformance of an ACTIVE-CLASS FORMAL parameter, which depends on HOW THE
