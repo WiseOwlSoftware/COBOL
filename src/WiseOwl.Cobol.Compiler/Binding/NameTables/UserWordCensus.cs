@@ -9,11 +9,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// words already reported as two types. A program's binder is one source element and owns one census; a class
 /// binder also hosts its METHODS, each a source element of its own (§2023:10.5, "A source element is a source unit
 /// excluding any contained source units"), so each method has its own census, which the class table keeps for its symbol
-/// (<see cref="Compiler.Oo.OoClassTable.CensusOf(Model.OoMethodSymbol)"/>; kb/Work PB2921: one shared census refused a METHOD-ID spelled like its
+/// (<see cref="SourceElementScopes.CensusOf(Model.OoMethodSymbol)"/>; kb/Work PB2921: one shared census refused a METHOD-ID spelled like its
 /// CLASS-ID, and a condition-name in one method spelled like a data-name in another, both COBOL2692 on legal
-/// source). Each element's census is the one <see cref="Compiler.Oo.OoClassTable.CensusOf"/> keeps for it. Recorded
+/// source). Each element's census is the one <see cref="SourceElementScopes.CensusOf"/> keeps for it. Recorded
 /// by <see cref="UserWordDeclarations.DeclareUserWord"/> for every declaration, and by
-/// <see cref="Compiler.Oo.OoClassTable.RecordReferenceUse"/> for every reference to an object-class-name,
+/// <see cref="SourceElementScopes.RecordReferenceUse"/> for every reference to an object-class-name,
 /// interface-name or parameter-name, including one another element declares (a method's class, a contained
 /// program's container; kb/Work PB3132), and for every reference to a name a configuration section declares
 /// (<see cref="UserWordDeclarations.RecordConfigurationNameUse"/>, kb/Work PB3153: a contained program's class condition over its

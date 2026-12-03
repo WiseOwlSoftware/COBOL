@@ -772,7 +772,7 @@ walk found too: LANDED, kb/Work PB2401, into the bind session's `SourceMap`); PB
 (`NamingConvention`, `StandardMethod`, `OoMethodBinding`, `OoFormal`, `OoMethodDataScope` and `OptionsModel.cs`'s
 types) to `Binding/Model` (LANDED: `Binding.Model → Compiler.Oo` 5 → 2, `Binding.Bound → Compiler.Oo` 6 → 1, no row grew),
 after an Extract gave `OoMethodDataScope`'s binder working state a binder-side home: its §2023:8.3.2.2 census is the class
-table's per method symbol (`OoClassTable.CensusOf(OoMethodSymbol)`), its constant tables the class half's
+table's per method symbol (`SourceElementScopes.CensusOf(OoMethodSymbol)`), its constant tables the class half's
 `ConstantEntryBinder` keeps per method, and "does the method declare this word" is `MethodTiers.Declares` over the
 method's tables in the symbol table (listing step 6b, kb/Work PB5932), since moved with the scope they would have added
 `Binding.Model → Binding` pairs (kb/Work PB2402's what-if). Five members the backend contract (DESIGN-backend-abstraction
@@ -1366,7 +1366,7 @@ ancestor walk is gone. `OoRepositoryScope.Build`
 (`Oo/OoNameResolution.cs` then; since listing step 6b, `RepositoryScope.Build` in the symbol table's compilation-group
 tier, `ObjectClassNames`, DESIGN-listing.md section 6.7.1), the fourth reader with its own ancestor walk over the REPOSITORY paragraphs (the seventh
 refuter, J2), is NOT a reader of the binder-side slice, and the estimate above was wrong about it: the class table
-resolves names in pass 1 (`OoClassTable.RepositoryScopeFor`: base classes, INHERITS and IMPLEMENTS), before any binder
+resolves names in pass 1 (`SourceElementScopes.RepositoryScopeFor`: base classes, INHERITS and IMPLEMENTS), before any binder
 exists, so its REPOSITORY class- and interface-specifiers (each word and its AS phrase) are a pre-bind product of the
 source elements' parse trees, memoized per source element. They stay with `OoRepositoryScope` until the external-repository
 design widens it into the per-source-element `IdentityScope` (its §8.7, slice 8): the slice owns the specifiers the binders
@@ -1996,7 +1996,7 @@ suffix is the house form the nested tables already use, and each name is the nam
   `SymbolTable.ClosesConstantCycle` answers the re-entered constant and `ConstantEntryBinder` reports it. After the step the
   namespace calls no diagnostic sink and hands no `EditionContext` to a callee, with no classified exception.
   *One thing is not a report and stays:* a recording point records the USE of a word in the §2023:8.3.2.2 census of the element
-  it is written in (`ObjectClassNames.Lookup` through `OoClassTable.RecordReferenceUse`, `SymbolTable.Identify` through
+  it is written in (`ObjectClassNames.Lookup` through `SourceElementScopes.RecordReferenceUse`, `SymbolTable.Identify` through
   `UserWordDeclarations.RecordConfigurationNameUse`), and the census's owner, outside the namespace, reports a conflict. The table calls
   no sink there.
 - *The element's handle on the group's entries.* `ElementEntries`: enter a declaration, the entry of a symbol, join a later answer,
@@ -2483,7 +2483,8 @@ read the folder (`ControlClauseCitationDriftTests`, `OccursOperandCaptureDriftTe
 
 **(13) `WiseOwl.Cobol.Compiler.Oo.OoClassTable`** — the pass-1 class symbol table of a compilation group; the R2 review found it
 (kb/Work PB6234: oo--architecture f2#2 and f1#2; R0-0050 of the 9e65164eb census, 1,149 lines, 59 members, 18 fields).
-**Designed 2026-12-02; `OverrideResolver` and `ObjectReferenceFacts` built (wave 20262278 A).**
+**Designed 2026-12-02; `OverrideResolver` and `ObjectReferenceFacts` built (wave 20262278 A); `SourceElementScopes` and
+`RepositorySpecifierAnswers` built (wave 20262280 A).**
 *Responsibilities, from the members* (at main b841e50e51, one file of 1,153 lines). Five concerns, each with state of its own:
 the pass-1 build and its §2023:11.3.3 / §2023:11.6.3 / §2023:11.7.3 structural screens (`Build` and its local functions,
 `ScreenInheritsNames`); the override marking, the §2023:13.18.42.3 SR4 property-name screen and the C# member-slot naming
@@ -2499,13 +2500,23 @@ screen and the slot naming; the per-source-element scopes, censuses and the `Ent
 `RepositorySpecifierAnswers` owns the SR6 / SR9 / SR16 questions; `ObjectReferenceFacts` owns the operand derivations
 `OoConformance` and `ActivationDescriptions` read.
 *Seams:* each extracted type is static over the built table, or constructed over it, as `OoConformance` already is
-(`OoConformance.ValidateInterfaceInheritance(table, sources, edition)`); no member of `OoClassTable` forwards to one.
+(`OoConformance.ValidateInterfaceInheritance(table, sources, edition)`); no member of `OoClassTable` forwards to one. The group
+tier is the one type made BEFORE the table: `BinderDriver.CollectUnits` makes `Binding/NameTables/SourceElementScopes` (the
+`EntryStore`, the memoized `RepositoryScopeFor`, the §2023:8.3.2.2 censuses `CensusOf` and the reference recorder
+`RecordReferenceUse`) and hands it to `OoClassTable.Build`, whose name tier (`ObjectClassNames`) enters and resolves in it; the
+table answers it the one OO question it has, which method symbol a method definition declares (`OoClassTable.MethodDefinedBy`,
+registered once by the table's constructor through `SourceElementScopes.LocateMethodsBy`). The bind session carries the tier
+(`BindSession.Elements`) and seeds it into every binder (`DataBinder.Elements`), so `SymbolTable`'s entries and
+`UserWordDeclarations.RecordConfigurationNameUse` reach it without the OO table. `RepositorySpecifierAnswers` is constructed over
+the table and the tier, one per bind session (`BindSession.RepositoryAnswers`, seeded as `DataBinder.RepositoryAnswers`); its state
+is the specifiers already asked and the PROPERTY specifiers deferred to SR16, which `BinderDriver.Bind` asks once every roster is
+complete.
 `OverrideResolver.ResolveOverrides(OoClassTable, SourceMap, EditionContext)` is called by `BinderDriver.Bind` once every class's
 data has bound and before any body binds.
 *Steps:* `OverrideResolver` (kb/Work PB6234, wave 20262278 A: built); `ObjectReferenceFacts` (`ImplementsClosure`, `SetOperand`,
-`DescribedOperand`, `SetOperands` and their one derivation `Facts`, static over the table; the same wave: built); the others are
-filed from PB6234's addenda as their own steps, the group-tier move first, because a program-only group reaches its `EntryStore`
-through this table today.
+`DescribedOperand`, `SetOperands` and their one derivation `Facts`, static over the table; the same wave: built); the group-tier
+move, `SourceElementScopes` (wave 20262280 A: built); `RepositorySpecifierAnswers` (the same wave: built); `OoClassTableBuilder`
+(`Build`, its local functions and `ScreenInheritsNames`) last, its own landing (54 inventory rows name `OoClassTable.cs#Build`).
 
 **The codegen seam, as wired (kb/Work PB6264).** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
 `Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor

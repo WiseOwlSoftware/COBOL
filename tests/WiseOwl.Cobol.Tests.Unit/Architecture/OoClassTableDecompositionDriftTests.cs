@@ -13,18 +13,23 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// C# method-slot naming are <see cref="OverrideResolver"/>'s, a static type over the built table that holds no state, and the
 /// table neither declares nor forwards to any of them. The second step built took the object-reference class facts out:
 /// the §2023:11.8.4 GR2 implements closure and the one derivation of an operand that the SET table and the run-time
-/// descriptions read are <see cref="ObjectReferenceFacts"/>'s, static as well. A later step adds its type's row here.
+/// descriptions read are <see cref="ObjectReferenceFacts"/>'s, static as well. The group-tier step took the per-source-element working
+/// state out: the entry store, the memoized §2023:8.4.6.4 REPOSITORY scopes and the §2023:8.3.2.2 censuses of every source element,
+/// programs included, are <c>Binding.NameTables.SourceElementScopes</c>'s, which the bind session makes before the table, so a
+/// program reaches them without the OO table. A later step adds its type's row here.
 /// </summary>
 public sealed class OoClassTableDecompositionDriftTests
 {
     private const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public
                                           | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-    /// <summary>The members each extracted type owns, by name; none may be declared on the table again.</summary>
+    /// <summary>The members each extracted type (by full name) owns, by name; none may be declared on the table again.</summary>
     public static TheoryData<string, string[]> Extracted => new()
     {
-        { nameof(OverrideResolver), ["ResolveOverrides", "MarkRoster", "ScreenInheritedPropertyNames", "NameMethodSlots"] },
-        { nameof(ObjectReferenceFacts), ["ImplementsClosure", "SetOperand", "DescribedOperand", "SetOperands", "Facts"] },
+        { "WiseOwl.Cobol.Compiler.Oo.OverrideResolver", ["ResolveOverrides", "MarkRoster", "ScreenInheritedPropertyNames", "NameMethodSlots"] },
+        { "WiseOwl.Cobol.Compiler.Oo.ObjectReferenceFacts", ["ImplementsClosure", "SetOperand", "DescribedOperand", "SetOperands", "Facts"] },
+        { "WiseOwl.Cobol.Compiler.Binding.NameTables.SourceElementScopes",
+            ["Entries", "RepositoryScopeFor", "RecordReferenceUse", "CensusOf", "SourceElementOf"] },
     };
 
     [Theory]
@@ -35,7 +40,7 @@ public sealed class OoClassTableDecompositionDriftTests
         var back = members.Where(onTable.Contains).ToList();
         Assert.True(back.Count == 0, $"OoClassTable declares {string.Join(", ", back)}, which {owner} owns (kb/Work PB6234)");
 
-        var type = typeof(OoClassTable).Assembly.GetType($"WiseOwl.Cobol.Compiler.Oo.{owner}", throwOnError: true)!;
+        var type = typeof(OoClassTable).Assembly.GetType(owner, throwOnError: true)!;
         var declared = type.GetMembers(Declared).Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
         Assert.All(members, m => Assert.Contains(m, declared));
     }
