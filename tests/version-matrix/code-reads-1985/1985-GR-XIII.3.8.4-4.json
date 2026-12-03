@@ -2,60 +2,85 @@
  "rule-id": "1985-GR-XIII.3.8.4-4",
  "rule-digest": "1c371d89db86",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-039",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-a",
   "sources": {
-   "reader": "7a4457796b771bc74879f8bf7120fb8fc9c0556a64cdcccfa7b290aef2c357e3",
-   "refuter": "5b5e7dacf5d6d220560d67c9a706beed8e27c9d357e0559d6b013433940dd628"
+   "reader": "99e3beb24679cc08ed66c8c810b7b0a4d48825ca6996c542f5fe661f1fc14ede",
+   "refuter": "600d46afe9f256cc7fe88f4ecf70cf4f2eba7fdf0b74ad99a020470a762b05ac"
   },
   "imported": {
-   "reader": "a68d56bc3b9ee14ae8331a4d0d384dfe0cc4e065a084780684b05a94f9b273f5",
-   "refuter": "fe736f1949de65827125026f8b9aa1203196f29222f6e05d96da5c0812fcfd59"
+   "reader": "8028dfb95741ccce948058c5ebd517db765e70d137a9d41d60da74c26c6a2ce8",
+   "refuter": "7ed6dfda811783c59ed48be565f09a2591fe6c20bbb309fa887c334a22a93c6a"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-XIII.3.8.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, each report group type is presented by the 1985 presentation rules tables (§1985:XIII.3.10): upper and lower limits from the PAGE integers, the body-group fit tests 3a-3c with the saved next group integer, first print line positions 4a-4d, the next group rule 5 and final LINE-COUNTER settings 6a-6f, and none of the limit or fit rules when PAGE is omitted. This is a pointer rule: the witnesses cover region boundaries and unpaged placement, not the saved-next-group arm.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeFirstLineFloor; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "rule-id": "1985-GR-XIII.3.8.4-4",
+  "requirement": "At 1985 each report group type is presented by its own presentation rules table (XIII.3.10.6 to XIII.3.10.10): its upper/lower limits, first print line position, next group and final LINE-COUNTER rules, for every LINE/NEXT GROUP combination the table permits.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#AfterHeadingOrFootingNextGroup; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget",
+    "switches": "none: the run-time placement (FirstLineTarget, PresentHeadingFooting, PresentPageFooting, ApplyNextGroup, PageFeed, ReportLinePlacement.FirstLine/AfterHeadingOrFootingNextGroup) consults no edition; the engine's Edition property is read only by other DialectBehaviors (sum size error, saved next group, terminate)",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
-    "switches": "year < 2002: a report footing's upper limit follows the page footing's 1985 final LINE-COUNTER (Cobol85FinalLineCounter, §1985:XIII.3.10.9 GR5) rather than its last line",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: report heading lower limit (FIRST DETAIL - 1 at 85; the page heading's first absolute line from 2002) and report footing upper limit (page footing's final LINE-COUNTER via Cobol85FinalLineCounter at 85; the page footing's last line from 2002); the PH, PF and RF lower limits and the RH and PF upper limits are one arm",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
-    "switches": "Edition.DialectLevel < 2002: a page footing whose first LINE is relative is refused (§1985:XIII.3.15.3 SR9)",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: at 85 the page heading is walked from the report heading's final LINE-COUNTER and the report footing from the page footing's; null from 2002",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
-    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (and the other ReportWriter DialectBehavior arms) per the emitted Edition",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses",
+    "switches": "Edition.Edition.Has(2002): the SR1 page-limit bound of NEXT GROUP integers applies only from 2002; at 85 the page footing's GR4a 'not greater than integer-1' case (!Has(2002)) and the three-significant-digit bound replace it; DialectBehavior.NextGroupNeedsLineNumber (85 SR1). The report heading GR4a/GR4b and page footing GR4a first half/GR4b checks are the same arm at every edition",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of ReportSectionBinder.cs for DialectLevel/year and ReportWriter.cs for DialectBehaviors.IsActive.",
-  "behaviour-differs-by-edition": "yes: the 1985 tables have their own arms (PF first LINE absolute, RF limit after a PF's NEXT GROUP, TERMINATE and the saved next group); the shared arms gave the 1985 answer in every probe",
-  "witnesses-cover": "part: pb1270 (every region boundary of a paged report) and pb484 (unpaged placement); fit test 3b with the saved next group integer, first-line rule 4b, and next group rule 5 were not exercised",
+  "edition-search": "grep -n 'Edition|Dialect|Cobol85|year' over ReportWriter.cs and ReportLinePlacement.cs (no hit in the placement members), and over ReportSectionBinder.cs for every DialectBehaviors.IsActive / Edition.Edition.Has in the members named",
+  "behaviour-differs-by-edition": "yes: the compile-time limits of a page heading after a report heading and of a report footing after a page footing are walked from the preceding group's final LINE-COUNTER only at 85 (at --std 2023 ph6 compiles and the PH is not printed; rf4 compiles and prints RF on line 21 of a 20-line page); run-time placement is one arm",
+  "witnesses-cover": "part: pb1270 and pb484 cover absolute placement in each region; relative first lines after RH/PF NEXT GROUP, the RH NEXT GROUP NEXT PAGE page and the limit refusals are covered by the probes",
   "probes": [
    {
-    "class": "a",
-    "file": "conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "the witness's golden"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/p01_layout.cob",
+    "printed": "RH at 2 (PLUS 1 + HEADING 2 - 1), PH1 4 / PH2 5 (RH NEXT GROUP PLUS 1 -> LC 3), DE 6,7,8 (FIRST DETAIL), PF 16, BEFORE RF LC 017, RF 19; END LC 019",
+    "expected": "RH GR3b, PH GR3b, body GR4b, PF GR3a/GR5b, RF GR3b/GR4a"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r4ng.cob",
-    "printed": "1/05 1/10 2/06 2/08; page 1: PH 1, D1 3, D1 6; page 2: PH 1, D2 6, D2 8",
-    "expected": "1985 body rules: D1 at FIRST DETAIL 3 (4b), 6a -> LC 5; second D1 at 6, 6a -> LC = FOOTING 10, saved 5; D2 fails fit 3b -> page advance, LC = saved 5, presented on LC + 1 = 6 (4b, first paragraph, not 5 + 2), then 6 + 2 = 8"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/c1_rh_np_with_pf.cob",
+    "printed": "RH NEXT GROUP NEXT PAGE: page 1 holds only RH; page 2 PH line 2, DE line 5, PF line 18",
+    "expected": "XIII.3.10.6 GR4c, no other group on page 1"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph8_after_rh_np.cob",
+    "printed": "RH alone on page 1; PH PLUS 5 on page 2 line 5",
+    "expected": "PH GR3b otherwise-branch: HEADING-1+5"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-039/r4ng2.cob",
-    "printed": "error COBOL2284: integer-1 2 shall lie between the FIRST DETAIL integer 3 and the FOOTING integer 10",
-    "expected": "refused by next group rule 5; r4ng11.cob (11) the same"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph6_after_rh_ng_past.cob",
+    "printed": "COBOL2199 PH reaches line 6 after RH final LC 3, past line 5",
+    "expected": "XIII.3.10.7 GR2"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/rf4_after_pf_ng_past.cob",
+    "printed": "COBOL2199 RF reaches 21 after PF final LC 19, past page limit 20",
+    "expected": "XIII.3.10.10 GR2"
    }
   ],
   "citations": [
@@ -64,29 +89,17 @@
     "check": "OK  §1985:XIII.3.8.4 GR4  (3.8.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "The saved-next-group probe matches the 1985 text exactly, including rule 4b's 'line immediately following' LINE-COUNTER. GroupLimits bounds a report heading by the page heading's first absolute line - 1 instead of 1985's FIRST DETAIL - 1. For a legal program the two refuse the same set, because 1985's PH upper limit follows the RH. Only the diagnosis wording differs.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "A pointer rule: it is met when each group type's table is applied. Run-time placement goes through the one ReportLinePlacement arithmetic for every edition, and the 1985-specific compile-time arms (Cobol85FinalLineCounter, RelativeGroupLowerLimit, GroupLimits) give each type its 1985 limits; every table rule probed in this slice (RH GR1, GR4; PH GR2; PF GR1, GR2, GR4; RF GR2) conforms. Body-group fit tests are probed here only through the default runs."
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.8.4-4",
   "refutation": "UPHELD",
   "classes": "b,c,f",
-  "evidence": "Attacked the 1985 presentation-table arms the reader did not run (refute-1985-039, --std 85): p4a (PAGE 20 HEADING 3 FD 8 LD 12 FOOTING 14; RH LINE PLUS 1 NEXT GROUP PLUS 1, PH LINE PLUS 1, DE LINE PLUS 1, RF LINE PLUS 2, no PF) -> RH line 3 (RH 3b: 1 + integer-2 - 1), PH line 5 (PH 3b: RH final LC 4 + 1), DE 8/9/10 (body 4b), RF line 16 (RF 3b: integer-5 + 2), LC 16 after TERMINATE; p4pfrf (same + PF LINE 15 NEXT GROUP 17, RF LINE PLUS 1) -> PF 15, RF 18 (PF 5a then RF 3b first sentence); p4c (CONTROLS WS-A WS-B, CF WS-B NEXT GROUP PLUS 3) -> NEXT GROUP applied only when CF-B is the highest break level, ignored at an A break and at TERMINATE (body 6b first paragraph); p4d (RH NEXT GROUP NEXT PAGE, D1 NEXT GROUP NEXT PAGE, D2 NEXT GROUP PLUS 6, D3 LINE 4 ON NEXT PAGE, PF LINE 11, RF LINE 2 ON NEXT PAGE) -> page 1 RH alone (RH 4c, no PH/PF), D2 LC 9 (6b), D1 LC 10 = FOOTING (6c), D3 forced to a new page at line 4 (3c/4a), D2 PLUS 6 at line 5 -> LC 10 (6b sum >= FOOTING), RF alone on page 8 line 2 (RF 3c); refusals p4rfng/p4phng (NEXT GROUP in RF/PH, §1985:XIII.3.16.3 SR5) and p4pfnp (NEXT PAGE in PF, SR4) -> COBOL2284; p4pfng (PF NEXT GROUP PLUS 1 to integer-1) compiles. cite.py: OK §1985:XIII.3.8.4 GR4; OK §1985:XIII.3.10.10 (lies in GR3b); OK §1985:XIII.3.10.8 (lies in GR6a); OK §1985:XIII.3.10.6 (lies in GR4c); OK §1985:XIII.3.16.3 SR5. Diagnostics cite §2023 numbers (wording only).",
-  "edition-sites-missed": [],
+  "evidence": "x01_ph_abs_above_rh_lc (RH LINE 1,2,3; PH LINE 2; FD 6) compiles at 85, and the PH is printed on line 4, not on its LINE 2 (E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-a/runs/x01_ph_abs_above_rh_lc-001). x02_ph_abs_le_rh_ng (RH LINE 1 NEXT GROUP 4; PH LINE 4; FD 8) compiles, and the PH is printed on line 4, which equals the RH's final LINE-COUNTER (E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-a/runs/x02_ph_abs_le_rh_ng-001). Both programs break §1985:XIII.3.10.7 GR1, so §1985:I.1.6 makes their results undefined. x06_rh_np_below_fd (RH LINE 10 NEXT GROUP NEXT PAGE, FD 5) and x10_rh_rel_np_below_fd (RH LINE PLUS 15 NEXT GROUP NEXT PAGE): the RH is alone on page 1 at line 10 or 15 (lower limit 2b is the page limit), and DE is on page 2 at FIRST DETAIL. x17_ph_rel_page2_otherwise: page 1 has RH on 1, PH PLUS 2 on 5 (3 + 2, GR3b), DE on 6-8, PF on 9. Page 2 has PH on 2 (HEADING + 2 - 1, the otherwise branch of GR3b) and RF PLUS 1 on 10 (PF final LC 9 + 1, RF GR3b). x18_body_saved_next_group (DE PLUS 1 NEXT GROUP 8, FD 3 LD 9 F 10): DE on 3, DE on 9, then DE on 9 on page 2 and page 3. That is the 1985 body GR6a saved next group, GR3b reapplied and GR4b's line after LINE-COUNTER, the 85 arm of DialectBehavior.SavedNextGroupForcesPageAdvance. x07: RF LINE 17 after PF NEXT GROUP 18 is refused (RF GR1a). x12 (NEXT GROUP NEXT PAGE WITH RESET) and x13 (LINE + 2) are refused COBOL0900 at 85. OK  §1985:XIII.3.8.4 GR4  the text is in GR4 ['The presentation rules for each type of report group are specified in the appropriate paragraph']; OK  §1985:XIII.3.10.7 GR1  the text is in GR1 ['one greater than the final LINE-COUNTER setting established by the report heading']; OK  §1985:I.1.6  (1.6 DEFINITION OF A CONFORMING SOURCE PROGRAM)  the text is in the clause ['The results of violating the formats or rules of Standard COBOL are undefined unless otherwise specified in this standard']",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody: DialectBehavior.SavedNextGroupForcesPageAdvance switches the saved-next-group arm of the body group table (Table 3), which this pointer rule covers. At 85 the fit test comes first. The reader mentioned it only in passing, as 'other DialectBehaviors'. Probed with x18: the 85 arm conforms.",
+   "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore: DialectBehavior.TerminateDiscardsSavedNextGroup (85 keeps the save location). It was not listed for this rule."
+  ],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeFirstLineFloor",
-   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor",
-   "digest": "33c7114795dfec3b16455a52f3da1b58a2c23e59f0f0285daf99d22d5ac40153"
-  }
- ]
+ }
 }
