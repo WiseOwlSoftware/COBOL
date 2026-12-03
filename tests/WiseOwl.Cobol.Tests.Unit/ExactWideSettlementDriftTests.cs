@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -135,6 +136,18 @@ public sealed class ExactWideSettlementDriftTests
         Assert.Contains(": x.Wide ? RuntimeApi.WideFunctionText(x.Expr, x.Scale, deSign, comma)", text);
     }
 
+    /// <summary>The functions with a body over the exact wide intermediate, read from the carrier-body table itself
+    /// (<c>IntrinsicCarrierBodies.Rows</c>, kb/Work PB6267).</summary>
+    private static IEnumerable<string> WideRows() => IntrinsicCarrierBodies.Rows.Where(r => r.Value.Wide is not null).Select(r => r.Key);
+
+    /// <summary>The SDIDI intakes that take each argument as its EXACT value (<c>ExactValueArg</c>, <c>ExactValueArgList</c>; kb/Work
+    /// PB4568), the native bodies that keep a run-time-scaled exact argument's digits.</summary>
+    private static readonly HashSet<IntrinsicCarrierBodies.SdidiIntake> ExactValueIntakes =
+    [
+        IntrinsicCarrierBodies.SdidiIntake.ModeExactPair, IntrinsicCarrierBodies.SdidiIntake.ExactList, IntrinsicCarrierBodies.SdidiIntake.ModeExactList,
+        IntrinsicCarrierBodies.SdidiIntake.ModeExactLeadTail, IntrinsicCarrierBodies.SdidiIntake.ModeExactThenDec,
+    ];
+
     /// <summary>The exact-switch arms of <c>IntrinsicRenderer.RenderNum</c> (the first <c>switch (sig.Name)</c>), each label
     /// with the text of its arm, read up to the switch's <c>default:</c>.</summary>
     private static List<(string Label, string Body)> ExactArms(string src)
@@ -173,8 +186,7 @@ public sealed class ExactWideSettlementDriftTests
         Assert.True(numeric.Count >= 15, "only " + numeric.Count + " numeric exact arms found (" + string.Join(", ", numeric) + ") — the scan is blind");
         Assert.Contains("ABS", numeric);
 
-        string wide = BodyOf(src, "private NumX? RenderWide(");
-        var wideLabels = Regex.Matches(wide, @"""(?<n>[\w-]+)""\s*=>").Select(m => m.Groups["n"].Value).ToHashSet(StringComparer.Ordinal);
+        var wideLabels = WideRows().ToHashSet(StringComparer.Ordinal);
         var missing = numeric.Distinct().Where(n => !wideLabels.Contains(n) && !ImageTakers.ContainsKey(n)).ToList();
         Assert.True(missing.Count == 0,
             "these exact-switch arms take a numeric argument but have no wide body in IntrinsicRenderer.RenderWide, so an argument "
@@ -196,23 +208,19 @@ public sealed class ExactWideSettlementDriftTests
     {
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
         string wide = BodyOf(src, "private NumX? RenderWide(");
-        var wideLabels = Regex.Matches(wide, @"""(?<n>[\w-]+)""\s*=>").Select(m => m.Groups["n"].Value).Distinct().ToList();
-        Assert.True(wideLabels.Count >= 15, "only " + wideLabels.Count + " RenderWide arms found — the scan is blind");
+        var wideLabels = WideRows().ToList();
+        Assert.True(wideLabels.Count >= 15, "only " + wideLabels.Count + " wide bodies found in IntrinsicCarrierBodies.Rows — the table read is blind");
         Assert.Contains("if (xs.Count == 1 && xs[0].Exact) return RenderExactUnary(ic.Sig.Name, xs[0]);", wide);
 
-        int unaryAt = src.IndexOf("private NumX? RenderExactUnary(", StringComparison.Ordinal);
-        Assert.True(unaryAt >= 0, "IntrinsicRenderer no longer declares RenderExactUnary");
-        string unary = src[unaryAt..src.IndexOf("};", unaryAt, StringComparison.Ordinal)];
-        var unaryLabels = Regex.Matches(unary, @"""(?<n>[\w-]+)""\s*=>").Select(m => m.Groups["n"].Value).ToHashSet(StringComparer.Ordinal);
-        string dec = BodyOf(src, "private NumX? RenderDec(");
+        var unaryLabels = IntrinsicCarrierBodies.Rows.Where(r => r.Value.Exact is not null).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
         var missing = wideLabels.Where(n => !unaryLabels.Contains(n)
-            && !Regex.IsMatch(dec, $@"""{n}""\s+when\s+!num\.StandardDecimal\s*=>[^\n]*\bExactValueArg(?:List)?\(")).ToList();
+            && !(IntrinsicCarrierBodies.Of(n)?.SdidiFor(standard: false) is { } native && ExactValueIntakes.Contains(native.Intake))).ToList();
         Assert.True(missing.Count == 0,
-            "these RenderWide bodies have no twin for a run-time-scaled exact argument (NumX.Exact), so an argument expression in which "
-            + "a wide value met an SDIDI operand reaches them as its 34-digit round-to-odd image: give each a RenderExactUnary arm or "
-            + "a native RenderDec arm over ExactValueArg: " + string.Join(", ", missing));
+            "these wide bodies have no twin for a run-time-scaled exact argument (NumX.Exact), so an argument expression in which "
+            + "a wide value met an SDIDI operand reaches them as its 34-digit round-to-odd image: give each row an Exact body or "
+            + "a native SDIDI body over the exact intake (ExactValueArg): " + string.Join(", ", missing));
         var stale = unaryLabels.Where(n => !wideLabels.Contains(n)).ToList();
-        Assert.True(stale.Count == 0, "RenderExactUnary has arms with no wide body: " + string.Join(", ", stale));
+        Assert.True(stale.Count == 0, "these IntrinsicCarrierBodies rows have an Exact body and no wide body: " + string.Join(", ", stale));
     }
 
     /// <summary>The wide form and the run-time-scaled exact value are not carriers: no consumer may dispatch on them, so
