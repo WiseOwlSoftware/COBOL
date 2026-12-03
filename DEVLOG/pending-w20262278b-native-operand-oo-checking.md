@@ -51,3 +51,12 @@ layer as `Binding`), and the funnel calls it. The branch was replayed onto 3c0ce
 `public_api_baselines.py --write`, the cite-resolve baseline rewritten with `audit_code_citations.py --write-baseline`, 1837 entries).
 PB6042 re-probed again on the replayed build (`nanoff`: MAX 0, MIN 1, ABS 0, ADD NaN) and stays open (addendum 2026-12-03).
 Tests: RepoDrift 273/273, Unit 44114/44114, Conformance filtered 274/274 (the four PB5648 / PB6353 goldens Passed).
+
+**The second train red (train 20261203T085605Z, wave 20262289 A).** The whole-population gate failed two Conformance tests, both
+older tests that assumed the behaviour these fixes correct. `arith_standard` (2002) expected `COMPUTE W5 = FL * 3` with FL a COMP-2 to
+run in the standard-decimal intermediate (0.300000000000000016). COMP-2 is this implementation's float-long, so §2002:8.8.1.3 makes
+that operation native: the re-probe printed 0.300000000000000044, the golden now expects it, and D-FLOAT-TO-SDIDI stops citing the
+test as a float-to-SDIDI witness. `OoSpineTests.SetTypedFromExceptionObject_WrongClass_EcOoUniversal` expected EC-OO-UNIVERSAL with
+checking off, which §2023:14.6.13.1.1 forbids. Rewriting it as a checked test exposed a gap in PB6353's sweep: the SET had no
+`EcBinder.NodeKindRaises` row, so no guard set `OoUniversalChecking` and the enabled check raised nothing. The row is added, and the
+test now has an unchecked twin. Branch replayed onto 887b6b4ceb with no conflicts.
