@@ -79,7 +79,7 @@ public static class ActivationMatch
             ? null
             : $"the argument ({argument}) and the formal parameter ({formal}) are not described with the same ALIGNED, "
               + "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.6 "
-              + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal);
+              + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal, ConformanceClauses.Iso2023);
     }
 
     /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's VALUE: the class "specified in the
