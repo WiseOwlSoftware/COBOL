@@ -511,6 +511,20 @@ def load(work_dir: pathlib.Path = WORK) -> list[dict]:
 # their frontmatter said landed) — because flipping `status:` is what `work.py next` reads, so nothing ever
 # contradicted the heading. A reader opening the note sees the heading first.
 HEADING_STATUS = re.compile(r"^#\s+\S+\s+—\s+(?P<status>[A-Z][A-Z\- ]*?)\s+—", re.M)
+#: A hold written in prose (kb/Work PB6183): the phrase unquoted in the title (a quoted one names another note's hold),
+#: or opening the body's first line of text after its heading.
+PROSE_HOLD_TITLE = re.compile(r"(?<!['\"‘“])\bNOT to be fixed now\b", re.I)
+PROSE_HOLD_OPENING = re.compile(r"^[*_\W]*NOT TO BE FIXED NOW\b", re.I)
+
+
+def prose_hold(it: dict) -> bool:
+    """Whether the note says, in its title or its opening line, that it is held (PROSE_HOLD_TITLE, PROSE_HOLD_OPENING)."""
+    if PROSE_HOLD_TITLE.search(str(it.get("title", ""))):
+        return True
+    opening = next((ln for ln in it.get("_body", "").splitlines() if ln.strip() and not ln.startswith("#")), "")
+    return bool(PROSE_HOLD_OPENING.match(opening))
+
+
 # Heading spellings that mean the same thing as a frontmatter status.
 HEADING_ALIASES = {"closed": "landed", "fixed": "landed", "done": "landed"}
 
@@ -801,6 +815,13 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
                 bad.append(f'{it["_file"]}: heading says {h.group("status").strip()!r} but '
                            f'status is {it.get("status")!r} — a landed note that still reads OPEN is how the '
                            f'register lies to a reader (the frontmatter is what work.py next reads)')
+        # ⛔ A HOLD IS A STATUS, NEVER PROSE (kb/Work PB6183). `waiting_on` reads `status: owner` / `blocked`; a note
+        # whose title or opening line says "NOT to be fixed now" under `status: open` is planned anyway, and PB5900 was
+        # planned twelve times, each implementer reading the hold and returning with no work done.
+        if it.get("status") in ("open", "half") and prose_hold(it):
+            bad.append(f'{it["_file"]}: its title or opening line holds it ("NOT to be fixed now") while status is '
+                       f'{it.get("status")!r}, which `work.py next` and the planner read as ready (kb/Work PB6183): '
+                       f'hold it with `status: owner` (an owner order) or `status: blocked`, the reason in the body')
         # ⛔ AN OPEN DEFECT OR ANALYSIS WITH NO HARM FLAG IS INVISIBLE TO `next`, AND SILENCE IS HOW IT STAYS THAT WAY.
         # `actionable` selects on HARM_FLAGS, so a note that sets none of them is filed and then never
         # ranked — the same disappearance the two-flag predicate used to cause for every false-reject. An item
