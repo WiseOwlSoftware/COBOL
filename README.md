@@ -213,8 +213,9 @@ item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/reg
   alphabet, or UTF-8 or UCS-4 as the medium's encoding) is refused (COBOL1672).
 - A file's COLLATING SEQUENCE clause (A.3 items 41–42) orders an alphanumeric record key by any alphabet, LOCALE
   included; a national alphabet defined by literals or by LOCALE, on a national record key, is refused (COBOL1584).
-- Method overloading (COBOL0822, and so the parametric polymorphism of A.3 item 45) is refused; multiple class and
-  interface inheritance are supported.
+- Of the object-orientation optional items (A.4.10), method overloading (COBOL0822, and so the parametric
+  polymorphism of A.3 item 45) is refused; multiple class inheritance (but two shapes, COBOL8989 and COBOL8991) and
+  multiple interface inheritance are supported.
 - The report writer (A.4.11) and dynamic-length items (A.4.5) are partial, and §5 itemizes what each supports.
 
 A NuGet distribution of the compiler as a .NET tool (`WiseOwl.COBOL`, the `cobol` command) and a documentation site
