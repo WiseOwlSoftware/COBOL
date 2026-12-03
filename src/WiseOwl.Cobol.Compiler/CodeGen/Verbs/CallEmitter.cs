@@ -19,16 +19,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// the ONE CALL-boundary string-carrier trio (<see cref="CallPlaceIsString"/>/<see cref="CallStringRead"/>/
 /// <see cref="CallStringWrite"/>) Report Writer and the program-class emission reuse.</summary>
 internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, CallUnitState callState,
-    EcEmitter ec, MoveEmitter move, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets)
+    EcEmitter ec, MoveEmitter move, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (the ON/NOT-ON
-    /// EXCEPTION phrase bodies nest arbitrary statement lists, a cyclic edge no ctor order can satisfy).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
-    /// <summary>The USE FOR DEBUGGING trigger emitter — property-wired by <see cref="UnitEmitters"/>; EXIT PROGRAM lands the after-statement
-    /// sections of the statements enclosing it on its return arm (docs/CONTROL_FLOW_DESIGN.md D20).</summary>
-    internal DebugTriggerEmitter Debug { get; set; } = null!;
-
     internal static string CallBool(bool b) => b ? "true" : "false";
 
     // ── Statement emitters: CALL / CANCEL / GOBACK ──────────────────────────────────────────────────────────
@@ -85,7 +77,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             brackets.Settle(receivers);
             string? propagatedBare = EmitActivationReturned(c, reportRaised: c.NotOnException is not null);
             if (c.NotOnException is { } notBare)
-                ConditionalPhrase.EmitNot(w, Statements, notBare, NotOnException(callErr: null, propagatedBare));
+                ConditionalPhrase.EmitNot(w, statements, notBare, NotOnException(callErr: null, propagatedBare));
             return false;
         }
         int id = ctx.Names.NextCall();
@@ -130,7 +122,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // CALL's staging — and NOT ON EXCEPTION runs only when the pickup raised nothing. A failed activation
         // stages nothing, so the pickup is a no-op on the ON EXCEPTION path.
         string? propagated = EmitActivationReturned(c, reportRaised: c.NotOnException is not null);
-        ConditionalPhrase.EmitPair(w, Statements, $"__callErr{id}", c.OnException, c.NotOnException,
+        ConditionalPhrase.EmitPair(w, statements, $"__callErr{id}", c.OnException, c.NotOnException,
             NotOnException(callErr: $"__callErr{id}", propagated));
         return false;
     }
@@ -1242,7 +1234,6 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     {
         OmittedProbe.Carrier c => $"{c.CarrierField}.IsNull",
         OmittedProbe.MethodFlag m => m.FlagParam,
-        _ => throw new InvalidOperationException($"unmodeled omitted-argument probe {probe}"),
     };
 
     /// <summary>Guard a freshly built argument carrier with the FORWARDED formal's presence (ISO §2023:8.8.4.8.4
@@ -1632,14 +1623,14 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         {
             using (w.Block("if (__asCalled)   // ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one"))
             {
-                Debug.LandBeforeTransfer();   // the return is the transfer: the enclosing statements' after-statement debugging sections run first
+                debug.LandBeforeTransfer();   // the return is the transfer: the enclosing statements' after-statement debugging sections run first
                 w.Line(dispatch.ReturnToActivator(inMethod: false));
             }
             return;
         }
         using (w.Block("if (__asCalled)   // GR2 — a non-called program raises nothing, even with RAISING"))
         {
-            Debug.LandBeforeTransfer();
+            debug.LandBeforeTransfer();
             EmitRaisingStage(ep.Raising, "EXIT PROGRAM");
             w.Line($"{dispatch.ReturnToActivator(inMethod: false)}   // return to the activator (ISO §2023:14.9.14.4 GR3)");
         }

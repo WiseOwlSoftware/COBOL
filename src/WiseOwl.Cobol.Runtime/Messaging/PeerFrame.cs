@@ -25,7 +25,7 @@ internal sealed record MessageBody(string Image, RecordExtents? Extents, Message
 }
 
 /// <summary>One frame of the 2023 facility's protocol, decoded (design 5.3). <see cref="PeerFrameCodec"/> maps it to and from an <see cref="McsFrame"/> payload.</summary>
-internal abstract record PeerFrame
+internal closed record PeerFrame
 {
     /// <summary>The kind this frame travels as.</summary>
     internal abstract McsFrameKind Kind { get; }

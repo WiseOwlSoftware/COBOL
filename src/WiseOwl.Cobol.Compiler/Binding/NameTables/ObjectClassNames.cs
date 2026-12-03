@@ -344,7 +344,7 @@ internal sealed class ObjectClassNames
 
     /// <summary>Record <paramref name="proto"/> as the prototype <paramref name="iface"/> PRESENTS for a method-name it inherits
     /// from several interfaces: §2023:11.6.3 SR5 requires "this interface conforms to all inherited interfaces", so one
-    /// inherited prototype shall conform to every other; <c>OoConformance.ValidateInterfaceInheritance</c> finds it.
+    /// inherited prototype shall conform to every other; <c>OoClassTable.ResolveInheritedPrototypes</c>, its one caller, finds it.
     /// <see cref="OoInterfaceSymbol.PresentedInherited"/>, which the emitter reads, is the interface's chosen set.</summary>
     internal void ChooseInheritedPrototype(OoInterfaceSymbol iface, OoMethodSymbol proto)
     {

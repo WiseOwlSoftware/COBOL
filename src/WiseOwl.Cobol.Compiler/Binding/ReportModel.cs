@@ -746,7 +746,7 @@ public sealed class ReportFieldModel
 }
 
 /// <summary>A printable item's value source, by clause kind.</summary>
-public abstract record ReportFieldSource
+public closed record ReportFieldSource
 {
     /// <summary>The operand-evaluation steps the SOURCE operand's value needs before each evaluation — a function
     /// activation, a §2023:15.4 subscript temporary store (kb/Work PB4517) — or null. Bound with the operand, outside every
@@ -929,7 +929,7 @@ public sealed record ReportDetailRef
 /// <see cref="Extents"/>, outermost level first. §2023:13.18.54.4 GR8 maps an addend's occurrences onto a counter's by
 /// those levels, which is why both kinds of entry carry them.</para>
 /// </summary>
-public abstract class ReportEntryFamily
+public closed class ReportEntryFamily
 {
     /// <summary>The entry's data-name — for a SUM entry GR5's name of the counter, "not the name of the associated
     /// printable item, if any" — or null for an unnamed entry (such an entry can be named by no clause).</summary>

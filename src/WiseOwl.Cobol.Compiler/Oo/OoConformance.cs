@@ -366,48 +366,31 @@ public static class OoConformance
     /// each inherited interface shall be such that this interface conforms to all inherited interfaces", with §2023:9.3.10's
     /// "The inheriting interface shall always conform to each of the inherited interfaces". The inheriting interface
     /// presents ONE method of that name (it may declare none of its own, §2023:11.7.3 SR4b), so the rule is satisfied exactly
-    /// when ONE inherited prototype conforms (<see cref="MethodConformanceMismatches"/>, the §2023:9.3.8.2.3 rule set every
-    /// asker shares) to every other — identical prototypes inherited twice trivially, and a covariant RETURNING pair
-    /// (rule 5) through the more specific one. That prototype is recorded as the interface's own presentation
-    /// (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>), so <see cref="ObjectClassNames.AllPrototypes"/>, the
-    /// IMPLEMENTS pass and <see cref="InterfaceConformsTo"/> all read the conforming one. A violation is COBOL2762 on
-    /// the INHERITING interface — before this pass it surfaced only when some class implemented the interface (COBOL0841
-    /// at the class), and an unimplemented interface was accepted. Runs after every interface's prototype formals bound.</summary>
+    /// when ONE inherited prototype conforms to every other (<see cref="InheritedPrototypeMismatches"/>). The choice is a
+    /// resolution fact of the class table (<see cref="OoClassTable.ResolveInheritedPrototypes"/>, kb/Work PB6252); this
+    /// pass only REPORTS the interfaces it left with no conforming prototype, COBOL2762 on the INHERITING interface (before
+    /// PB1502 a violation surfaced only when some class implemented the interface, COBOL0841 at the class).</summary>
     internal static void ValidateInterfaceInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var isym in table.InterfaceDefinitions)
+        foreach (var (isym, protos) in table.InheritedPrototypeConflicts)
         {
-            var byName = new Dictionary<ExternalizedMethodName, List<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>>();
-            foreach (var inherited in isym.InheritedClosure(includeSelf: false))
-                foreach (var proto in inherited.Prototypes)
-                {
-                    if (!byName.TryGetValue(proto.RosterKey, out var list))
-                        byName[proto.RosterKey] = list = [];
-                    list.Add((inherited, proto));
-                }
-            foreach (var (_, protos) in byName)
-            {
-                if (protos.Count < 2) continue;
-                IEnumerable<string> Mismatches((OoInterfaceSymbol Iface, OoMethodSymbol Proto) one,
-                    (OoInterfaceSymbol Iface, OoMethodSymbol Proto) other) =>
-                    MethodConformanceMismatches(table, one.Proto, other.Proto, $"the '{other.Iface.Name}' prototype",
-                        isym.Name, other.Iface.Name);
-                var chosen = protos.FirstOrDefault(c => protos.All(o => ReferenceEquals(o.Proto, c.Proto) || !Mismatches(c, o).Any()));
-                if (chosen.Proto is not null)
-                {
-                    table.Names.ChooseInheritedPrototype(isym, chosen.Proto);
-                    continue;
-                }
-                var (first, second) = (protos[0], protos.Skip(1).First(o => Mismatches(protos[0], o).Any()));
-                using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
-                edition.Error(DiagnosticCatalog.InterfaceInheritedPrototypesConflict,
-                    $"interface '{isym.Name}': method '{first.Proto.Name}' is inherited from interfaces "
-                    + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.Name}'"))} whose prototypes do not all conform "
-                    + $"to one another, so '{isym.Name}' cannot conform to all inherited interfaces — "
-                    + $"{string.Join("; ", Mismatches(first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");
-            }
+            var first = protos[0];
+            var second = protos.Skip(1).First(o => InheritedPrototypeMismatches(table, isym, first, o).Any());
+            using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
+            edition.Error(DiagnosticCatalog.InterfaceInheritedPrototypesConflict,
+                $"interface '{isym.Name}': method '{first.Proto.Name}' is inherited from interfaces "
+                + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.Name}'"))} whose prototypes do not all conform "
+                + $"to one another, so '{isym.Name}' cannot conform to all inherited interfaces — "
+                + $"{string.Join("; ", InheritedPrototypeMismatches(table, isym, first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");
         }
     }
+
+    /// <summary>The §2023:11.6.3 SR5 comparison of two prototypes <paramref name="inheriting"/> inherits under one method-name: how
+    /// <paramref name="one"/> fails to conform to <paramref name="other"/> by the §2023:9.3.8.2.3 rule set every asker shares
+    /// (<see cref="MethodConformanceMismatches"/>); empty when it conforms. The resolver's choice and the report's message ask it.</summary>
+    internal static IEnumerable<string> InheritedPrototypeMismatches(OoClassTable table, OoInterfaceSymbol inheriting,
+        (OoInterfaceSymbol Iface, OoMethodSymbol Proto) one, (OoInterfaceSymbol Iface, OoMethodSymbol Proto) other) =>
+        MethodConformanceMismatches(table, one.Proto, other.Proto, $"the '{other.Iface.Name}' prototype", inheriting.Name, other.Iface.Name);
 
     /// <summary>⛔ THE PAIR-MODE ENTRY (kb/Work PB3101; OO_DESIGN D6 item 7): are <paramref name="first"/> and
     /// <paramref name="second"/> described the same, as ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 ask of two interfaces'

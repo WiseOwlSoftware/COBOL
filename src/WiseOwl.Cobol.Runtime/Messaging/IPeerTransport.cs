@@ -38,7 +38,7 @@ internal enum ConnectOutcome
 internal readonly record struct ConnectResult(ConnectOutcome Outcome, PeerLinkId Link);
 
 /// <summary>What a transport tells its peer, in the order it happened. The peer feeds them to <see cref="MessagingProtocol"/>.</summary>
-internal abstract record TransportEvent;
+internal closed record TransportEvent;
 
 /// <summary>A whole frame arrived on <paramref name="Link"/>.</summary>
 internal sealed record FrameReceived(PeerLinkId Link, McsFrameKind Kind, byte[] Payload) : TransportEvent;

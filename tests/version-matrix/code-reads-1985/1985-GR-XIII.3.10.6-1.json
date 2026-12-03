@@ -113,5 +113,12 @@
   "evidence": "Rendered the printed Table 1 (1985 PDF page 610, XIII-28; the transcription page is blank): upper limit rule 1 applies to every permissible row with a PAGE clause (A R and R, with absolute, relative, NEXT PAGE or no NEXT GROUP); NP is not a permissible RH sequence. Probes at --std 85 (gen/mkq.py, reader's rh5a harness): q1 HEADING omitted (XIII.3.8.4 GR2a: 1) RH LINE 1 -> P01 L01; q2 HEADING omitted, RH LINE PLUS 2 -> L02 (1 + 2 - 1, GR3b); q3 LINE 4 then LINE 2 (second absolute line above HEADING 3) refused COBOL2199 (order and upper limit); q4 RH LINE 3 ON NEXT PAGE refused (NP not in the RH table); q5 LINE NUMBER IS PLUS 1 NEXT GROUP PLUS 1 -> L03, D1 L06; q6 A R with NEXT GROUP 5 -> R1 L03 R2 L04; q7 LINE 0 refused (COBOL2386 + COBOL2199 above upper limit); q8 R then A (LINE PLUS 1, LINE 2) refused. With the reader's rh5b/rh5e/rh5g refusals, no RH line reaches above HEADING. Minor: the 85 diagnostics cite §2023 and name PRESENT WHEN, a 2002 clause (diagnostic wording only, not this rule). cite.py: OK §1985:XIII.3.10.6 GR1; OK §1985:XIII.3.10.6 GR3b; OK §1985:XIII.3.8.4 GR2a.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeFirstLineFloor",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor",
+   "digest": "33c7114795dfec3b16455a52f3da1b58a2c23e59f0f0285daf99d22d5ac40153"
+  }
+ ]
 }

@@ -174,8 +174,8 @@ children's (path, a name, 0x01, ...), children sort by name, and serials sort fi
 structure is the first `M` key at or after the structure's prefix: one seek. `QueueCounts` holds one row per prefix of every path that
 holds a message, changed in the same statement as the message, so ACCEPT MESSAGE COUNT reads one row.
 
-**Seeding.** `MessageStore.Open` reads `mcs.json` once per run unit and refuses unusable definitions with 91 (`MessageStore.OpenAt`,
-`IsUnusable`). The first statement of a run unit compares the definitions' hash with `Meta`'s. A store that is new, or whose hash differs,
+**Seeding.** `MessageStore.Open` reads `mcs.json` once per run unit, through the one reader of the file the message control peer shares
+(`McsDefinitionsFile.Read`, DESIGN-message-control.md §6), and refuses unusable definitions with 91 (`MessageStore.OpenAt`, `IsUnusable`). The first statement of a run unit compares the definitions' hash with `Meta`'s. A store that is new, or whose hash differs,
 is seeded, landing as a store statement of its own before the first statement's action (§6 "Devices"): every defined endpoint gets its `Endpoints` row; an endpoint the store already held keeps its enabled state
 and its messages, and takes its definition's key, capacity, `deliverTo` and source; an endpoint new to the store takes its definition's
 enabled state and its `messages`; an endpoint the definitions no longer name is deleted with its messages and counts. Deleting a queue or a
