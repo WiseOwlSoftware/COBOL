@@ -194,6 +194,22 @@ public sealed class StandardCompareTests
         }));
     }
 
+    /// <summary>kb/Work PB6512: the level-out-of-range message names its table once in each arm — "the default ordering
+    /// table" when no ordering-name is given, "the ordering table '&lt;name&gt;'" when one is — never both nouns.</summary>
+    [Theory]
+    [InlineData(null, 5L, "FUNCTION STANDARD-COMPARE: ordering level 5 is not defined in the default ordering table, which defines levels 1..4 (ISO §2023:15.85.4 r2)")]
+    [InlineData("ISO 14651_2020_TABLE1", 9L, "FUNCTION STANDARD-COMPARE: ordering level 9 is not defined in the ordering table 'ISO 14651_2020_TABLE1', which defines levels 1..4 (ISO §2023:15.85.4 r2)")]
+    public void UndefinedLevel_MessageNamesTheTableOnce(string? table, long level, string expected)
+    {
+        RunUnit.Run(_ => UnderChecking(() =>
+        {
+            ExceptionState.Clear();
+            var ex = Assert.Throws<CobolFatalException>(
+                () => CobolIntrinsics.StandardCompare("a", "b", table, level));
+            Assert.EndsWith(expected, ex.Message);
+        }));
+    }
+
     /// <summary>kb/Work PB2631 - §2023:15.85.3 AR6: "Argument-4, if specified, shall be a positive nonzero integer". A
     /// SPECIFIED zero or negative level (a data item's run-time value) violates the ARGUMENT rule: EC-ARGUMENT-FUNCTION,
     /// and with checking off the one-character substituted result (row DOC-A.1-90) is one space. Level 0 used to mean
