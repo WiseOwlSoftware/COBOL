@@ -408,12 +408,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
             return BoundOperandError.Refused(ctx.Edition, $"ALL {symWord.GetText()}");
         }
-        var configuration = ctx.Data.State.Configuration;
-        if (fig.zeroWord() is not null) return FigurativeOperand('Z', configuration);
-        if (fig.spaceWord() is not null) return FigurativeOperand('S', configuration);
-        if (fig.highValueWord() is not null) return FigurativeOperand('H', configuration);
-        if (fig.lowValueWord() is not null) return FigurativeOperand('L', configuration);
-        if (fig.quoteWord() is not null) return FigurativeOperand('Q', configuration);
+        if (fig.zeroWord() is not null) return FigurativeOperand('Z');
+        if (fig.spaceWord() is not null) return FigurativeOperand('S');
+        if (fig.highValueWord() is not null) return FigurativeOperand('H');
+        if (fig.lowValueWord() is not null) return FigurativeOperand('L');
+        if (fig.quoteWord() is not null) return FigurativeOperand('Q');
         return BoundOperandError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
     }
 
@@ -422,12 +421,15 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// GR2 repeats that character, GR6/GR7 read it from the receiver's class's sequence; kb/Work PB5677) — the bind-time facts
     /// <see cref="MoveClassifier.SendsNumber"/> reads, so no later phase re-derives the fill character to decide what kind of
     /// store it is.</summary>
-    internal static BoundFigurative FigurativeOperand(char kind, ConfigurationSlice configuration) =>
-        new(kind)
+    internal BoundFigurative FigurativeOperand(char kind)
+    {
+        var configuration = ctx.Data.State.Configuration;
+        return new(kind)
         {
             AlphanumericDigit = FillDigit(kind, configuration, PicCategory.Alphanumeric),
             NationalDigit = FillDigit(kind, configuration, PicCategory.National),
         };
+    }
 
     /// <summary>The figurative's fill character in the <paramref name="context"/> sequence when it is a digit, else null.</summary>
     private static char? FillDigit(char kind, ConfigurationSlice configuration, PicCategory context) =>

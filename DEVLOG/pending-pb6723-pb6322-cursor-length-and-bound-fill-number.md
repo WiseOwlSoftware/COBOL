@@ -21,7 +21,7 @@ forced the receiver into image storage. Now one producer builds every written fi
 national sequences (`BoundFigurative.AlphanumericDigit`, `NationalDigit`). `MoveClassifier.SendsNumber` and `FillDigit`
 pick the digit that matches the receiver's class (§2023:8.3.3.6.4 GR6/GR7, §2023:14.9.25.4 GR7 Table 17). `Kind` answers
 `FillNumber` before the image-fill arm. The emitter takes the bound kind. Its edition test is the new register row
-`DialectBehavior.FillNumberSpansReceiverDigits`, VCR 7.137, which replaces an inline `DialectLevel < 2002`; the
+`DialectBehavior.FillNumberSpansReceiverDigits`, VCR 7.138, which replaces an inline `DialectLevel < 2002`; the
 `InlineEditionComparisonDriftTests` entry for it is deleted. `FillNumberKindDriftTests` pins the shape.
 
 The first version carried only the alphanumeric digit. The targeted conformance run caught the mistake:
