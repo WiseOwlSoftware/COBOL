@@ -9,8 +9,12 @@ census moved from `FlagConformancePass.Flag85.cs` into one home, `Binding/Native
 and the binder now share. `StatementBinder.BindStatement` asks `BinderContext.NativeArithmeticOperation` (which asks `StatementUsesNativeArithmetic`) once per statement (nested
 statements and conditional phrases are skipped) and pushes `ProcedureBindState.NativeArithmeticOperation`. `OptionsModel.InForce`
 turns STANDARD into NATIVE for that statement, the bound statement carries the answer, and `StatementEmitter.EmitStatement`
-pushes it into `EmitContext`, so the binder and emitter read one value. The granularity is per statement
-(docs/NUMERIC_DESIGN.md). Goldens: `wiseowl/cases/15.68@2002-SQRT-FUNCTION/pb5648-native-operand-under-standard` (2002) and the
+pushes it into `EmitContext`, so the binder and emitter read one value. The granularity is per OPERATION, as the rule
+speaks (branch review R1-1 of train 20261203T120035Z: per statement, `IF FL > 1 AND D / 3 * 3 = 20` evaluated the all-fixed-point
+relation natively and printed NE where alone it prints EQ): each arithmetic expression or numeric or integer function that is an
+operation of its own binds under `BinderContext.OperationArithmetic` and carries `BoundExpr.NativeArithmeticOperation` to the
+numeric and intrinsic renderers, and a statement is native as a whole only when every operation of its own is
+(docs/NUMERIC_DESIGN.md; golden `pb5648-operation-granularity`). The report SUM clause is analysis PB6730. Goldens: `wiseowl/cases/15.68@2002-SQRT-FUNCTION/pb5648-native-operand-under-standard` (2002) and the
 refused-at-85 `pb5648-native-operand-before-2002` (COBOL0804). Inventory: batch `batch-pb5648.json` closed
 2002-RV-15.68.3-3 (2002 GAP 1025→1024). 2002-DOC-B.1-96 stays open because the §7 register has no 2002 home.
 

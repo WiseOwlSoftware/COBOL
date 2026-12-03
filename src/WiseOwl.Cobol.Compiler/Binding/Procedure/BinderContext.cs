@@ -49,8 +49,9 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     public OptionsModel Options => data.Procedure.InForce(data.State.Configuration.Options);
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE STATEMENT (kb/Work PB5648), decided before it binds because the result type
-    /// and lane of what it binds depend on it: under ARITHMETIC IS STANDARD a statement whose operation has an operand of usage
-    /// binary-char … float-extended is evaluated by native arithmetic (§2002:8.8.1.3). The source element's own model is read
+    /// and lane of what it binds depend on it: under ARITHMETIC IS STANDARD a statement every operation of which has an operand of
+    /// usage binary-char … float-extended is evaluated by native arithmetic (§2002:8.8.1.3); one whose operations disagree is
+    /// standard as a statement, and each operation decides its own (<see cref="OperationArithmetic"/>). The source element's own model is read
     /// (<see cref="ProcedureBindState.Options"/> over the unit's), not <see cref="Options"/>, so a nested statement decides its
     /// own. Its references are asked through the resolver's silent probe, so the statement's own bind still reports on them
     /// once. Null when the arithmetic is not STANDARD: the statement carries no decision.</summary>
