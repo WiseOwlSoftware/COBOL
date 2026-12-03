@@ -1,4 +1,4 @@
-## PB3252 slice 1: the sign position is a typed fact, and the separate-sign width rule is written once
+## PB3252 slice 1 and PB6234 step 1: the sign position is a typed fact, and the override resolution leaves the class table
 
 Wave 20262278 group A (kb/Work PB1754's fix lane) was dispatched with five notes that share no file: PB2622, PB3231,
 PB3252, PB3289 and PB6234. Each is a mechanism of its own, and none was started by the predecessor (w20262274a), so this
@@ -26,6 +26,16 @@ is not a pure move and owes a re-read. The move waits for that read; the addendu
 `kb/Work/PB3252/2026-12-02-slice-1-signkind-typed.md` lists it, the `ClrType`/`DefaultInitializer` slice (keyed members of the
 type-identity key, with `ElementType`, `FieldType`, `ListedFieldType` and `HostType.CsType` behind them), the
 `ObjectRefDescriptor` slice and the omitted-formal names. PB3252 is `half`.
+
+**PB6234 step 1: `OverrideResolver`.** `OoClassTable` (1,153 lines at the base) held five concerns with state of their own, and
+DESIGN-architecture-review §8.3 had no row for it. Row (13) now designs its decomposition. Step 1 moves the override
+resolution into the static `Oo/OverrideResolver.cs`: the OVERRIDE / FINAL marking (§2023:11.7.3 SR3, SR4 a)), the
+§2023:13.18.42.3 SR4 property-name screen and the C# method-slot naming (`ResolveOverrides`, `MarkRoster`,
+`ScreenInheritedPropertyNames`, `NameMethodSlots`). It reads the table's lists through the table's own members and takes the
+source map, as `OoConformance.ValidateInterfaceInheritance` does, and `BinderDriver.Bind` calls it at the same point.
+`OoClassTableDecompositionDriftTests` pins the seam. Two `record_verdicts` batches re-site the witnesses
+(`resite-pb6234-2023.json`: 6 rows changed, GAP 0 → 0; `resite-pb6234-2002.json`: 6 rows, GAP 1025 → 1025). PB6234 is
+`half`, and its addendum orders the four remaining steps.
 
 **Self-review.** Architecture: the model carries the runtime enum, which `compiler.model` may name; no C# text was added.
 Full code: each replaced pattern was `Signed && SignKind is LeadingSeparate or TrailingSeparate` (the `is` binds before
