@@ -1465,7 +1465,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             {
                 if (host.Params.ChecksConformance
                     && ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith,
-                        OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel) is { } why)
+                        OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel,
+                        ConformanceChapter.Of(ctx.Edition.Edition)) is { } why)
                 {
                     Err($"USING argument '{argText}' does not match or conform to formal parameter "
                         + $"'{formal.CobolName}' BY REFERENCE: {why}"
@@ -2169,7 +2170,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// An operand with no crossing form (a group with no character image, carrier or leaf vector) is refused with the
     /// Tier-C reason, as the universal lane refuses it.</summary>
     internal static string? ByReferenceArgumentReason(Place argument, OoFormal formal, OoClassTable? classes,
-        ObjectRefDescriptor invokedWith, string setRules, int dialectLevel)
+        ObjectRefDescriptor invokedWith, string setRules, int dialectLevel, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
         if (ActivationDescriptions.OfPlace(argument, classes) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
@@ -2188,7 +2189,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return OoConformance.ActiveClassFormalMismatch(null, activeClass,
                 argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true,
                 setRules);
-        return WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f);
+        return WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses);
     }
 
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────

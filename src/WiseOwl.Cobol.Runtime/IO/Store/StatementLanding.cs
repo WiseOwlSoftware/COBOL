@@ -2,8 +2,11 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>The trees one statement edited, each with the root it sets in the meta: <see cref="PrimeRoot"/> for the
-/// prime (relative: record-number) tree, an alternate key's index for its tree.</summary>
+/// <summary>⛔ THE ONE SHAPE OF A TREE A STATEMENT EDITED, WITH THE META ROOT IT SETS (kb/Work PB6611): <see cref="PrimeRoot"/>
+/// for the prime (relative: record-number) tree, an alternate key's index for its tree. A changing statement's edit
+/// (<see cref="Edit"/>) and a ROLLBACK's restored trees (<see cref="IRestoringTrees.Edited"/>) both list their trees so,
+/// <see cref="StatementLanding.Flush"/> flushes every such list, and <see cref="PageStatement.SetRoot"/> is the one reader
+/// of the code.</summary>
 internal readonly record struct TreeChange(BTree Tree, int Root)
 {
     /// <summary>The <see cref="Root"/> of the prime (relative: record-number) tree.</summary>
@@ -58,15 +61,7 @@ internal static class StatementLanding
             addition?.Discard();
             return status;
         }
-        var flushed = StoreStatus.Ok;
-        foreach (var (tree, root) in trees)
-        {
-            if (flushed != StoreStatus.Ok) { tree.Discard(); continue; }
-            flushed = tree.Flush(statement!, out var pointer);
-            if (flushed != StoreStatus.Ok) continue;
-            if (root == TreeChange.PrimeRoot) statement!.SetPrimeRoot(pointer);
-            else statement!.SetAlternateRoot(root, pointer);
-        }
+        var flushed = Flush(trees, statement!);
         if (addition is not null)
         {
             if (flushed == StoreStatus.Ok) flushed = addition.Flush(statement!);
@@ -75,6 +70,22 @@ internal static class StatementLanding
         var completed = statement!.Complete();
         if (flushed == StoreStatus.Ok && completed == StoreStatus.Ok) return StoreStatus.Ok;
         return completed == StoreStatus.Ok ? StoreStatus.PermanentError : completed;
+    }
+
+    /// <summary>⛔ THE ONE FLUSH OF A STATEMENT'S EDITED TREES (kb/Work PB6611): each of <paramref name="trees"/> flushed into
+    /// <paramref name="statement"/> in order and its meta root set (<see cref="PageStatement.SetRoot"/>); after the first refused
+    /// flush every later tree's pending edit is discarded, and that refusal is the answer. <see cref="Complete"/>, a COMMIT's
+    /// retirement or reversal (<c>StorePromotion.Retire</c>) and a ROLLBACK (<c>KeyedStore.RollBack</c>) flush through it.</summary>
+    public static StoreStatus Flush(IReadOnlyList<TreeChange> trees, PageStatement statement)
+    {
+        var flushed = StoreStatus.Ok;
+        foreach (var (tree, root) in trees)
+        {
+            if (flushed != StoreStatus.Ok) { tree.Discard(); continue; }
+            flushed = tree.Flush(statement, out var pointer);
+            if (flushed == StoreStatus.Ok) statement.SetRoot(root, pointer);
+        }
+        return flushed;
     }
 
     /// <summary>Discard every pending edit of <paramref name="trees"/>: the statement is refused before it flushes.</summary>
