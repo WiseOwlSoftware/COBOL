@@ -43,7 +43,8 @@ internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool Floa
 /// over the operands' intake carriers and LOWERED as the intake (<c>IntrinsicRenderer.RawArg</c>) lowers a run-time-scaled exact value to
 /// its SDIDI image. It tracks no digits, so an operation over two operands on the Int128 lane is read as exact however wide its result:
 /// the renderer's wide arm (<c>RenderWide</c>) precedes its SDIDI-argument arm for a function that has one (the kb/Work PB6308 addendum,
-/// difference 3). <see cref="Integral"/> is the scale-0 fact the exact power and a §2023:15.3 type-6 position ask, and
+/// difference 3). Where that arm declines a value whose work passes the wide form's 77 digits, the renderer takes the SDIDI body while
+/// this reads exact (kb/Work PB6257's 2026-12-03 addendum, item 1, a probed wrong answer left to the fix lane). <see cref="Integral"/> is the scale-0 fact the exact power and a §2023:15.3 type-6 position ask, and
 /// <see cref="Aligned"/> the digit bound a cross-aligning function reads (<see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/>).
 /// <para><c>Significance</c>: an SDIDI value into which a final quotient of an argument that keeps significance went
 /// (<see cref="NumericLanes.QuotientIsFinal"/>): an approximation, never the exact value a floating-point literal or NUMVAL's parse is.</para>
