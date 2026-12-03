@@ -7,7 +7,7 @@
 *> ISO/IEC 1989:2002 14.7.2.2 (the returning-items clause COBOL-2023 numbers §2023:14.8.3.3) rule 1: an object-reference
 *> returning item not described ACTIVE-CLASS conforms "the same as if a SET statement were performed in the activated
 *> runtime element with the returning item in the activated element as the sending operand". The standard class BASE's
-*> New returns an object of the class it is invoked on (N6717A), and §2002:14.8.35.2 SR12 a) admits into a receiver
+*> New returns an object of the class it is invoked on (N6717A), and §2002:14.8.35.2 SR12a admits into a receiver
 *> described with a class-name (N6717B) only a sender of that class or a subclass of it: N6717A is neither, so the INVOKE
 *> RETURNING does not conform (§2002:14.8.22.3 GR8 places the result into identifier-4). The refusal can fail two ways:
 *> not refused at all, or refused citing another edition's clause in place of §2002:14.7.2.2 (kb/Work PB6717, the
