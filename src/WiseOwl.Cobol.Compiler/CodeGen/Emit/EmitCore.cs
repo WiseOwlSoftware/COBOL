@@ -47,7 +47,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     public Scoped<OptionsModel> Options { get; } = new();
 
     /// <summary>The OPTIONS model the code now emitted is governed by: the pushed method model, else the unit's, with native
-    /// arithmetic in force for a statement whose operation has a native operand.</summary>
+    /// arithmetic in force for the statement or operation now emitted when it is native.</summary>
     public OptionsModel CurrentOptions => Options.Over(Data.Configuration.Options).InForce(NativeArithmeticOperation.Over(false));
 
     /// <summary>Whether the statement now emitted performs an operation with a native operand under ARITHMETIC IS STANDARD

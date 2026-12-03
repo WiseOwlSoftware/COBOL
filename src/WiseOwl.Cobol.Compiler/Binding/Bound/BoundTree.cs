@@ -1180,8 +1180,9 @@ public closed record BoundStatement
     public int DebugLine { get; internal set; }
 
     /// <summary>⛔ WHETHER THE STATEMENT IS EVALUATED BY NATIVE ARITHMETIC UNDER ARITHMETIC IS STANDARD (kb/Work PB5648): true when
-    /// one of its own operations has an operand of usage binary-char … float-extended (§2002:8.8.1.3, §2014:8.8.1.3; the
-    /// one operation rule is <c>NativeArithmeticOperations.StatementUsesNativeArithmetic</c>), false when none has; null when
+    /// it performs an operation of its own and every one has an operand of usage binary-char … float-extended (§2002:8.8.1.3,
+    /// §2014:8.8.1.3; <c>NativeArithmeticOperations.StatementUsesNativeArithmetic</c>), false otherwise, each operation then
+    /// carrying its own decision (<see cref="BoundExpr.NativeArithmeticOperation"/>); null when
     /// the source element's arithmetic is not STANDARD, and for a node the binder synthesised, which inherits the statement
     /// that encloses it. Stamped by <c>StatementBinder.BindStatement</c> on the outermost node, which bound the statement under
     /// the same decision; <c>StatementEmitter.EmitStatement</c> pushes it so the renderers read the arithmetic in force.</summary>
