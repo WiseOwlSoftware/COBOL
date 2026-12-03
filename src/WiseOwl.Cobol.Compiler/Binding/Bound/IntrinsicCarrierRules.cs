@@ -142,9 +142,9 @@ internal static class IntrinsicCarrierRules
     /// STRING, or a selected argument's own content, shapes no fraction-digit working scale can damage. E (§2023:15.27.3) and
     /// PI (§2023:15.73.3) return, under native arithmetic, "an implementor-defined approximation of the arithmetic expression" and SQRT (§2023:15.84.4) the absolute value of an approximation, all of values with no finite decimal
     /// spelling, which is why they keep the float lane; NUMVAL-F is the one approximating function whose exact value is
-    /// a decimal its argument already spells. <c>IntrinsicRenderer.RenderDec</c> holds the SDIDI arms, so this predicate
-    /// only decides WHEN that lane is taken, never what it does. If it ever returned <c>null</c> there the switch's
-    /// <c>default</c> stages LOUD, never a quiet fallback to a working-scale render.</para>
+    /// a decimal its argument already spells. <c>IntrinsicRenderer.RenderDec</c> renders the SDIDI bodies (the carrier-body
+    /// table's, kb/Work PB6267), so this predicate only decides WHEN that lane is taken, never what it does. If it ever returned
+    /// <c>null</c> there the scaled switch's <c>default</c> stages LOUD, never a quiet fallback to a working-scale render.</para>
     /// </remarks>
     internal static bool ReturnsExactParse(string functionName) => ExactParseFunctions.Contains(functionName);
 
@@ -222,9 +222,9 @@ internal static class IntrinsicCarrierRules
 
     /// <summary>The functions (their catalog names, kb/Work PB2627) <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE
     /// arithmetic — the functions that, handed an SDIDI-carried argument, compute on the SDIDI instead of in binary64.
-    /// <c>FunctionValueLaneDriftTests</c> derives the set from the renderer's switch, so a body added there without a
-    /// line here fails the build of the gate. (SQRT and FACTORIAL have arms too, but only
-    /// <c>when num.StandardDecimal</c>: a native call to either keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
+    /// <c>FunctionValueLaneDriftTests</c> holds the set to the rows of the backend's carrier-body table (<c>IntrinsicCarrierBodies</c>,
+    /// kb/Work PB6267) whose native SDIDI column is filled, so a body added there without a line here fails the gate. (SQRT and
+    /// FACTORIAL have a standard-mode SDIDI body only: a native call to either keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
     /// compared as strings, <see cref="BoundIntrinsicCall.ComparesStrings"/>, has none.)</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodies = new[]
     {
@@ -237,8 +237,8 @@ internal static class IntrinsicCarrierRules
     /// rather than on the SDIDI: SIGN reads an SDIDI argument and returns +1, 0 or -1 (§2023:15.81.1), and ORD-MAX / ORD-MIN
     /// compare on the SDIDI and return "the ordinal number that corresponds to the position of the argument-1 having the
     /// greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1). That value is an ordinary scaled integer, so a function above
-    /// one reads it as an exact operand (<see cref="FunctionValueLane.CarrierKind.Fixed"/>). <c>FunctionValueLaneDriftTests</c> derives this set from
-    /// the renderer's switch (the native arms built as <c>new NumX(...)</c>).</summary>
+    /// one reads it as an exact operand (<see cref="FunctionValueLane.CarrierKind.Fixed"/>). <c>FunctionValueLaneDriftTests</c> holds this set to
+    /// the carrier-body table's native SDIDI bodies returned as an exact scale-0 value (kb/Work PB6267).</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodiesWithExactResult = new[]
     {
         "SIGN", "ORD-MAX", "ORD-MIN",
@@ -253,7 +253,7 @@ internal static class IntrinsicCarrierRules
     /// as the SDIDI (<see cref="FunctionValueLane.CarrierKind.Dec"/>) because that is how the function above one receives them: ANNUITY (MEDIAN (T (ALL)) 3)
     /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="FunctionValueLane.CarrierKind.Fixed"/> sent the same call to a
     /// COMP-2 intermediate in a multi-receiver MOVE (kb/Work PB4980; §2023:15.4.1: "the returned value is the same for all instances of
-    /// a given function"). <c>FunctionValueLaneDriftTests</c> derives this set from the renderer's switch (the native arms built by <c>Exact(...)</c>).</summary>
+    /// a given function"). <c>FunctionValueLaneDriftTests</c> holds this set to the carrier-body table's native SDIDI bodies returned whole (kb/Work PB6267).</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodiesWithWholeResult = new[]
     {
         "SUM", "RANGE", "MEAN", "MIDRANGE", "MAX", "MIN", "MEDIAN",
