@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// <para>Values travel in the mode-independent carrier (<see cref="CtNumeric"/>); a mode governs only what happens
 /// to a value that ENTERS an arithmetic expression and each operation on such values.</para>
 /// </summary>
-public abstract class CompileTimeArithmetic
+public closed class CompileTimeArithmetic
 {
     private CompileTimeArithmetic() { }
 

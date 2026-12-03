@@ -28,13 +28,8 @@ using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 /// <c>DispatchResultProtocolDriftTests</c> pins that (kb/Work PB1122 Task A, PB1761). The values' meanings are
 /// documented once, on <see cref="DispatchResult"/>.</para>
 /// </summary>
-internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState dispatch)
+internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState dispatch, IStatementSink statements)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/>: the EC↔statement
-    /// cycle (<c>EmitChecked</c> re-enters <c>EmitStatement</c>; statements contain EC-checked children) is
-    /// the edge the coupling census proved no ctor order can satisfy.</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     /// <summary>The per-statement raise-site dispatch expression. When this unit has an exception-checking
     /// (Format-3) PERFORM (§2023:14.9.28), every raise site routes through <c>__EcPerform</c> — which consults the
     /// ambient F3-frame stack FIRST (GR17: a matching WHEN preempts the USE declaratives) and falls to
@@ -206,11 +201,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     public bool EmitActivationSite(BoundActivationSite site)
     {
         if (!ecState.Active || !(UnitHasDispatchFunnel || ecState.UnitHasF4))
-            return Statements.EmitStatement(site.Inner);
+            return statements.EmitStatement(site.Inner);
         var w = ctx.Writer;
         int id = ctx.Names.NextEc();
         using (w.Block("try"))
-            Statements.EmitStatement(site.Inner);
+            statements.EmitStatement(site.Inner);
         // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom (PB405).
         w.Line($"catch (RaiseResumeSignal __as{id}) {{ {dispatch.ResumeTransfer($"__as{id}.TargetPc", "")} }}"
             + "   // RESUME after a condition an operand activation propagated: the statement it was specified in "
@@ -614,7 +609,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                         && !(arithmetic && g.Ec.StartsWith("EC-SIZE-", StringComparison.Ordinal)))
             .ToList();
         if (gates.Count == 0)
-            return Statements.EmitStatement(ec.Inner);
+            return statements.EmitStatement(ec.Inner);
 
         var w = ctx.Writer;
         int id = ctx.Names.NextEc();
@@ -626,7 +621,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         using (OpenGateFlags([.. gates.Where(g => g.Flag is not null).Select(g => g.Flag!)]))
         {
             using (w.Block("try"))
-                Statements.EmitStatement(ec.Inner);
+                statements.EmitStatement(ec.Inner);
             // `!Dispatched`: a condition an INNER statement's guard already processed passes through to the boundary
             // (§2023:14.6.13.1.3 #7) — one dispatch per raise, not one per nesting level (kb/Work PB75).
             using (w.Block($"catch (CobolFatalException __af{id}) when (!__af{id}.Dispatched && ({nameTest}))"))

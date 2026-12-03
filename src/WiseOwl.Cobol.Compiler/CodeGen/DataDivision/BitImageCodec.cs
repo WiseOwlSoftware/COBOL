@@ -69,7 +69,7 @@ internal static class BitImageCodec
     /// target and adds none (§2023:13.18.44), and a non-data child (a condition-name entry) is not a member at all.
     /// The one member list for every bit composition below, so they cannot walk different populations.</summary>
     private static IEnumerable<DataItem> BitMembers(DataItem group) =>
-        group.Children.Where(c => c.RedefinesTargetName is null && (c.IsGroup || c.IsElementary));
+        group.StorageChildren.Where(c => c.IsGroup || c.IsElementary);
 
     /// <summary>⛔ THE ONE §2023:8.5.1.6.3 AREA COMPOSITION for a bit group: each member's boolean carrier placed at
     /// the bit position the walk gives it, with the implicit-filler zeros between and after them, for the

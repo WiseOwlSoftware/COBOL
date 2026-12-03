@@ -164,7 +164,6 @@ internal static class PlaceRenderer
         // renderer that forgot to, and it must fail at compile time rather than emit an unbound index variable.
         TableAllPlace a => throw new System.InvalidOperationException(
             $"a table(ALL) argument over '{a.Element.Item.CobolName ?? a.Element.Item.ClrName}' reached a single-value read — the argument-list renderer must enumerate it"),
-        _ => throw Unhandled(p),
     };
 
     /// <summary>The C# read expression for a DEBUG-ITEM register member (X3.23-1985, VCR 7.17) — the C# text the
@@ -414,8 +413,7 @@ internal static class PlaceRenderer
                 FixedTableSegment f => RuntimeApi.TableAt(path, PositionRenderer.Render(f.OneBasedIndex)),
                 DynTableSegment d => $"{path}.{(dir == AccessDir.Sending ? "RefSending" : "RefReceiving")}({PositionRenderer.Render(d.OneBasedIndex)})",
                 CellTableSegment c => RuntimeApi.CellDynTable(path, PositionRenderer.Render(c.Ordinal), c.Min, c.ElementWidth),   // kb/Work PB1042
-                // Every segment kind has its arm: one without would drop its step from the access silently.
-                _ => throw new System.InvalidOperationException($"PlaceRenderer.RenderPath has no arm for {seg.GetType().Name}"),
+                // Every segment kind has its arm, and the closed AccessSegment makes a missing one CS8509 (kb/Work PB6169).
             };
         return path;
     }
@@ -474,7 +472,6 @@ internal static class PlaceRenderer
     {
         RootFieldSegment member => RootStorage(member),
         LocalRootSegment local => LocalNames.Of(local.Local),
-        _ => throw new System.InvalidOperationException($"PlaceRenderer.RootStorage has no arm for {root.GetType().Name}"),
     };
 
     /// <summary>⛔ THE ONE SPELLING OF A <see cref="ContainerAnchor"/> (kb/Work PB1133, PB4320): <paramref name="member"/>
@@ -484,7 +481,6 @@ internal static class PlaceRenderer
     {
         ContainerAnchor.Instance i => RuntimeApi.OuterChain(i.Depth) + member,
         ContainerAnchor.Static s => $"{s.ClassClrName}.{member}",
-        _ => throw new System.InvalidOperationException($"unknown container anchor {anchor}"),
     };
 
     // A Tier-B view's 1-based window start = the 0-based typed offset + 1.
@@ -1375,7 +1371,6 @@ internal static class PlaceRenderer
         // else integer-2; never clamped, never EC-BOUND-ODO).
         AllCount.ReportDepending d => RuntimeApi.ReportDependingCount(
             RuntimeApi.HostInt32(CountRead(d.Depending)), d.MinOccurs, d.MaxOccurs),
-        _ => throw new InvalidOperationException($"unknown occurrence count {c.GetType().Name}"),
     };
 
     /// <summary>The ranges of a <see cref="TableAllPlace"/>'s enumerated levels, outermost first, each a C# lambda over the index vector

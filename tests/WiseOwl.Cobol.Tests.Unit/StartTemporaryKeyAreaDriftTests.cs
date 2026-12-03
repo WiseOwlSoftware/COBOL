@@ -88,7 +88,7 @@ public sealed class StartTemporaryKeyAreaDriftTests
         string site = source[call..end];
         return !site.Contains("OperandText.AsStorageImage", StringComparison.Ordinal)
             && !site.Contains("OperandText.AsString", StringComparison.Ordinal)
-            && source.Contains("string areaImage = SeqIo.RecordAreaSendImage(file)", StringComparison.Ordinal);
+            && source.Contains("string areaImage = seqIo.RecordAreaSendImage(file)", StringComparison.Ordinal);
     }
 
     /// <summary>The body of the KEY-phrase START, matched by signature PREFIX so a later parameter rename cannot

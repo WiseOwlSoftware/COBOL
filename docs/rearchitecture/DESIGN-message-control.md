@@ -709,7 +709,7 @@ loop reads one `Ring` from each connection on its own task with a five-second li
 read and never the accept loop. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
 published its listener (`SocketTransport.Notify`); the peer runs `Activate`, the requestor's side of §5.4.5, with `ServerActivation.Run` on the run unit's
 thread (the run unit's kill cancels the wait), and a failure that is not the command's own end answers `ActionFailed`, EC-MCS-IMP. The peer reads `mcs.json`'s `servers`
-once when it starts (`ServerDefinitions.Read`; `MessagingSettings.Definitions` replaces it for a host or a test), and an unusable file is a start failure, EC-MCS-IMP at the first statement.
+once when it starts (`ServerDefinitions.Read`, through the one reader of the file, `McsDefinitionsFile.Read`; `MessagingSettings.Definitions` replaces it for a host or a test), and an unusable file is a start failure, EC-MCS-IMP at the first statement.
 
 `LinkEnded` is a zero-byte read or any `SocketException`. `Socket.Receive` returns zero "only if zero bytes were requested
 or if no more bytes are available because the peer socket performed a graceful shutdown". That the OS closes a killed
@@ -816,7 +816,9 @@ to the enumeration. `MaxPathBytes` is pinned by S0.
 
 Nothing else is shared: no session, state, lock, thread or process. `RunUnit.MessageControl` stays the communication
 facility's and `RunUnit.Messaging` is this one's; under 2023 `--permissive` both run in one run unit independently. Each
-reads its own members of `mcs.json`; `MessageStoreState.FromDefinitions` reads its four by name and ignores `servers`.
+reads its own members of `mcs.json`; `MessageStoreState.FromDefinitions` reads its four by name and ignores `servers`. The file itself is read by one
+mechanism for both, `McsDefinitionsFile.Read` (kb/Work PB6553): its text is UTF-8 or what its byte order mark names, comments are skipped, an object
+that names a member twice is refused, and the top level is an object, so the two facilities never disagree about whether the file is usable.
 
 ## 7. Tests
 
