@@ -106,7 +106,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// <c>ALPHABET ZQ IS NATIVE</c> beside <c>01 ZQ PIC X</c> compiled and ran. The same TYPE declared twice is no
     /// conflict here (a TYPE expansion re-registers a clone of its template's words); whether two declarations of
     /// one type may coexist is §2023:8.4.2's uniqueness, decided where the type's own registry is. Every element's census
-    /// also records the class-names its references resolve (<see cref="Compiler.Oo.OoClassTable.RecordReferenceUse"/>,
+    /// also records the class-names its references resolve (<see cref="NameTables.SourceElementScopes.RecordReferenceUse"/>,
     /// kb/Work PB3132), so a declaration after such a use is reported here too.</summary>
     private void CheckOneTypePerWord(string word, UserWordKind kind)
     {
@@ -138,13 +138,13 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// <c>Procedure.MnemonicRegistry</c> resolves included: they are the symbol table's too), lands here. §2023:8.3.2.2 counts a USE ("<i>a given user-defined word may be
     /// used as only one type of user-defined word</i>"), and a contained program or a method resolves names its
     /// container declares (§2023:8.4.6.1), so the use is recorded in the census of the element <paramref name="site"/> lies
-    /// in (<see cref="Compiler.Oo.OoClassTable.RecordReferenceUse"/>, the census PB3132's object-class-name references
+    /// in (<see cref="NameTables.SourceElementScopes.RecordReferenceUse"/>, the census PB3132's object-class-name references
     /// record into); a paragraph or data item spelled like it in that element is then refused COBOL2692 at
     /// whichever of the two comes second. A binder no driver made (a TYPE expansion's, a unit test's) has no element
     /// table, and records into its own census.</summary>
     internal void RecordConfigurationNameUse(Antlr4.Runtime.RuleContext? site, string word, UserWordKind kind)
     {
-        if (data.OoClasses?.RecordReferenceUse(site, word, kind) == true) return;
+        if (data.Elements?.RecordReferenceUse(site, word, kind) == true) return;
         using (data.Edition.At(site as Antlr4.Runtime.ParserRuleContext)) CheckOneTypePerWord(word, kind);
     }
 

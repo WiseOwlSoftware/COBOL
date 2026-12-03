@@ -298,6 +298,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// direct construction, which then behaves as an empty group (every typed reference is unknown-class).</summary>
     public OoClassTable? OoClasses { get; set; }
 
+    /// <summary>The compilation group's per-source-element tier (<see cref="SourceElementScopes"/>: the entry store, the §2023:8.3.2.2
+    /// censuses), seeded by <c>BindSession.NewDataBinder</c>. Null only for a binder outside every compilation group (a unit test's,
+    /// a TYPE expansion's, the parameter-name screen of <c>OoExpansion</c>), which is a group of its own.</summary>
+    internal SourceElementScopes? Elements { get; set; }
+
+    /// <summary>The group's §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers (<see cref="RepositorySpecifierAnswers"/>),
+    /// seeded by <c>BindSession.NewDataBinder</c>; null for a binder outside every compilation group, which asks none.</summary>
+    internal RepositorySpecifierAnswers? RepositoryAnswers { get; set; }
+
     /// <summary>The unit's OO role, set ONCE by <c>Oo/OoDriver</c> when it makes the binder of a class's OBJECT or FACTORY half or
     /// of an interface (init-only, so a mid-bind mutation cannot compile); null for a program or a function unit.
     /// Read through <see cref="Oo"/>.</summary>
@@ -470,11 +479,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 specifierWords.Add((re, pn.GetText(), UserWordKind.PropertyName));
                 string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText(), "literal-4");
                 Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
-                // §2023:12.3.8.3 SR16: checked once every class's roster is complete (OoClassTable.CheckPropertySpecifiers, run by BinderDriver).
+                // §2023:12.3.8.3 SR16: checked once every class's roster is complete (RepositorySpecifierAnswers.CheckPropertySpecifiers, run by BinderDriver).
                 // A refused literal-4 (reported by SR2) leaves nothing to search for: the word is not the name the source gave,
                 // so a REPO-1 sentence over it would say what the source never said (kb/Work PB4773).
                 if (propertyExternalized is not null)
-                    OoClasses?.DeferPropertySpecifier(re, pn.GetText(), re.externalizedNamePhrase() is null ? null : propertyExternalized);
+                    RepositoryAnswers?.DeferPropertySpecifier(re, pn.GetText(), re.externalizedNamePhrase() is null ? null : propertyExternalized);
             }
             // §2023:12.3.8.2's program-specifier (kb/Work PB237): `PROGRAM program-prototype-name-1 [AS literal-3]`.
             else if (re.PROGRAM() is not null && re.programPrototypeName() is { } ppn)
@@ -490,7 +499,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 if (re.externalizedNamePhrase() is null) classExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
                 // §2023:12.3.8.3 SR6: without EXPANDS, "there shall be information in the external repository for the class" — REPO-1
                 // at the specifier when the group defines no such class and the repository publishes none (kb/Work PB2104).
-                if (!classLiteralRefused && re.expandsPhrase() is null && OoClasses?.UnansweredClassSpecifier(re, cn.GetText(), classExternalized) is { } searched)
+                if (!classLiteralRefused && re.expandsPhrase() is null && RepositoryAnswers?.UnansweredClassSpecifier(re, cn.GetText(), classExternalized) is { } searched)
                     using (Edition.At(re))
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY CLASS {cn.GetText()}{(classExternalized is null ? "" : $" AS \"{classExternalized}\"")} names no class: no class "
@@ -504,7 +513,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 bool interfaceLiteralRefused = interfaceExternalized is null;   // SR2 reported it (kb/Work PB4773)
                 if (re.externalizedNamePhrase() is null) interfaceExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
                 // §2023:12.3.8.3 SR9: the interface twin of SR6 — REPO-1 at the specifier when nothing answers (kb/Work PB2104).
-                if (!interfaceLiteralRefused && re.expandsPhrase() is null && OoClasses?.UnansweredInterfaceSpecifier(re, inm.GetText(), interfaceExternalized) is { } searched)
+                if (!interfaceLiteralRefused && re.expandsPhrase() is null && RepositoryAnswers?.UnansweredInterfaceSpecifier(re, inm.GetText(), interfaceExternalized) is { } searched)
                     using (Edition.At(re))
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY INTERFACE {inm.GetText()}{(interfaceExternalized is null ? "" : $" AS \"{interfaceExternalized}\"")} names no interface: no "
@@ -1452,7 +1461,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// (§2023:8.4.6.1: each element "may use identical user-defined words") — until it also USES it, which
     /// <see cref="UserWordDeclarations.RecordConfigurationNameUse"/> records here (kb/Work PB3153). The constructing driver passes the
     /// element's census from
-    /// <see cref="Compiler.Oo.OoClassTable.CensusOf"/>, the object the element's class-name references record into too
+    /// <see cref="NameTables.SourceElementScopes.CensusOf"/>, the object the element's class-name references record into too
     /// (kb/Work PB3132); the default serves a binder no driver made (a TYPE expansion's, a unit test's).</summary>
     internal UserWordCensus OwnWords { get; init; } = new();
 

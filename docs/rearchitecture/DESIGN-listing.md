@@ -1035,7 +1035,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     `Resolve`, which calls `Lookup` and words the diagnostic when nothing answers). It is the second recording point, the
     group tier's twin of `Identify`, and it holds the same contract: `written` is the word as the parser read it (one token),
     the answer (`OoNameResult`) is made only inside `SymbolTable` (rule (2)'s companion), and it already records the
-    word's §2023:8.3.2.2 use in the census of the element `site` lies in (`OoClassTable.RecordReferenceUse`). Step 7b records
+    word's §2023:8.3.2.2 use in the census of the element `site` lies in (`SourceElementScopes.RecordReferenceUse`). Step 7b records
     the occurrence there, at `written`, under the same condition it records that use (the word resolved, or named a formal
     parameter-name), into the same occurrence store `Identify` appends to; a site that asks the funnel twice for one written
     word (`RaisingPhrase.Partition` re-asks a formal under FACTORY OF with `OoNameWant.Class`) records one occurrence, keyed
@@ -1767,7 +1767,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       its parent, over section 9's `None` budget, so the table keeps the place itself and the name is read once. "Is this name's
       description open" is the declaration question `Declarations.EntryDeclares(entry, word)`.
     - *The §2023:8.3.2.2 census is a table of the element's names, so it is a type of the table's namespace.* `UserWordCensus` (a top-level type of `Binding.NameTables` since DESIGN-architecture-review section 8.3 (10) step 5), keyed by
-      `CobolName`, made per element as before (`OoClassTable.CensusOf`); the declaration funnel's once-per-word refusals (a letterless
+      `CobolName`, made per element as before (`SourceElementScopes.CensusOf`); the declaration funnel's once-per-word refusals (a letterless
       word, a REPOSITORY intrinsic, §2023:8.3.2.1 SR5) are `DeclarationRefusals.FirstRefusal`, one per binder as before; a specifier that
       names this unit is `PrototypeNames.NamesOwnUnit`, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
     - *A declaration question of the data division's own entries is the table's.* The screen-names' distinct first spellings
@@ -1876,7 +1876,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *One store of entries per compilation group, `EntryStore`.* `Enter(element, NameClass, name, at, symbol)` returns a
       `SymbolId` (an opaque 1-based number, `default` none) and records the entry: the table that made it (null for the group tier),
       its class, its name as written, where it stands and the declaration's symbol. Every element's table and the group tier enter
-      into the one store the group's `OoClassTable.Entries` holds (the one object every binder of the group reaches, through
+      into the one store the group's `SourceElementScopes.Entries` holds (the one object every binder of the group reaches, through
       `DataBinder.OoClasses`), so an id is unique in the group; a binder outside every group (a unit test's, OoExpansion's
       parameter-name screen) is a group of its own.
     - *The id stands beside the symbol in ONE place for every class (correction: "the class's table keeps the id beside the symbol").*

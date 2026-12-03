@@ -24,12 +24,14 @@ using WiseOwl.Cobol.Runtime;
 /// </summary>
 public sealed class OoClassTable
 {
-    private OoClassTable() => Names = new ObjectClassNames(this);
-
-    /// <summary>The compilation group's symbol-table entries (<see cref="EntryStore"/>; docs/rearchitecture/DESIGN-listing.md
-    /// section 6.7.1, "Step 6b, the entry ids"): every element's table and the group tier enter the names they declare here, so an
-    /// entry id is unique in the group. This table is the one object every binder of the group reaches (<c>DataBinder.OoClasses</c>).</summary>
-    internal EntryStore Entries { get; } = new();
+    /// <summary>A table over the group's per-source-element tier (<paramref name="elements"/>; <see cref="SourceElementScopes"/>), which
+    /// the table's name tier resolves in and which learns from the table which method a method definition declares
+    /// (<see cref="MethodDefinedBy"/>).</summary>
+    private OoClassTable(SourceElementScopes elements)
+    {
+        Names = new ObjectClassNames(this, elements);
+        elements.LocateMethodsBy(MethodDefinedBy);
+    }
 
     /// <summary>The group's object-class-names and interface-names: the symbol table's compilation-group tier
     /// (<see cref="ObjectClassNames"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the OO names"), where
@@ -109,92 +111,6 @@ public sealed class OoClassTable
     /// <summary>The interface twin of <see cref="ImportedKey"/>: <c>interface "&lt;identity&gt;"</c>.</summary>
     public static string ImportedInterfaceKey(string identity) => $"interface \"{identity}\"";
 
-    /// <summary>⛔ ISO §2023:12.3.8.3 SR6 FOR ONE CLASS-SPECIFIER WITHOUT EXPANDS (DESIGN-external-repository §8.4): "there shall be
-    /// information in the external repository for the class" the specifier names — a class the group defines, the standard class
-    /// BASE (always there, §2023:16.1), a parameterized definition (an EXPANDS operand), the formal of the definition the specifier lies
-    /// in, or a class the external repository publishes under the identity <c>literal-1 ?? word</c> (<see cref="ImportClass"/>). Null
-    /// when one answers, or the importer refused the question with a finding of its own (REPO-3 … REPO-8, REPO-6); otherwise the
-    /// text REPO-1 says was searched. Asked once per specifier (<paramref name="specifier"/>, the entry), however many source elements
-    /// inherit it (§2023:12.3.4 GR1).</summary>
-    public string? UnansweredClassSpecifier(Core.RepositoryEntryContext specifier, string word, string? externalized)
-    {
-        if (!_specifiersAsked.Add(specifier)) return null;
-        string identity = externalized ?? word;
-        // A parameterized definition or the formal answers before the import is asked; the class is the one the specifier names
-        // (ObjectClassNames.ResolveSpecifier, the one word-to-symbol rule, kb/Work PB6293).
-        if (IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ResolveSpecifier(specifier).Class is not null
-            || _importer?.Refused(identity, isInterface: false) == true)
-            return null;
-        return _importer?.Searched(identity, isInterface: false) ?? "no external repository is named";
-    }
-
-    private readonly HashSet<Antlr4.Runtime.ParserRuleContext> _specifiersAsked = new(ReferenceEqualityComparer.Instance);
-
-    /// <summary>The PROPERTY specifiers awaiting <see cref="CheckPropertySpecifiers"/>, each once: a property is "part of one of the
-    /// classes or interfaces that are declared in this REPOSITORY paragraph" (§2023:12.3.8.3 SR16), and a class's accessors — a
-    /// PROPERTY clause's synthesized pair included — exist only once its data has bound (kb/Work PB1274), so the question is asked
-    /// when every roster is complete.</summary>
-    private readonly List<(Core.RepositoryEntryContext Entry, string Word, string? Externalized)> _propertySpecifiers = [];
-
-    /// <summary>Record a REPOSITORY <c>PROPERTY</c> specifier for <see cref="CheckPropertySpecifiers"/>; the same entry, seen by
-    /// the source elements that inherit it (§2023:12.3.4 GR1), is recorded once.</summary>
-    internal void DeferPropertySpecifier(Core.RepositoryEntryContext entry, string word, string? externalized)
-    {
-        if (_propertySpecifiers.All(p => !ReferenceEquals(p.Entry, entry))) _propertySpecifiers.Add((entry, word, externalized));
-    }
-
-    /// <summary>⛔ ISO §2023:12.3.8.3 SR16, for every PROPERTY specifier recorded: "a) If literal-4 is specified, there shall be information
-    /// in the external repository for the property literal-5 that is part of one of the classes or interfaces that are declared in this
-    /// REPOSITORY paragraph" and "b) … for the property property-name-1" otherwise — a class (a definition of the group or an import,
-    /// base chain and implemented interfaces included) or an interface (its inherited ones included) of THIS paragraph with an accessor
-    /// of the property <c>literal-4 ?? word</c> (DESIGN-external-repository §8.5, determination D-R5). None is REPO-1 at the specifier,
-    /// reported through <paramref name="report"/>, which is handed the text of what was searched.</summary>
-    internal void CheckPropertySpecifiers(Action<Core.RepositoryEntryContext, string, string?> report)
-    {
-        foreach (var (entry, word, externalized) in _propertySpecifiers)
-        {
-            string identity = externalized ?? word;
-            var scope = RepositoryScopeFor(entry);
-            bool found = false;
-            foreach (var other in (entry.Parent as Core.RepositoryParagraphContext)?.repositoryEntry() ?? [])
-            {
-                // A parameterized definition's own paragraph declares its formals (§2023:11.3.3 SR8): which class or interface each
-                // stands for, and so which property it has, is each expansion's (§2023:9.3.12) — whose re-parsed paragraph this rule asks.
-                if (other.className() is { } formalClass && other.CLASS() is not null && scope.IsFormal(formalClass.GetText())
-                    || other.interfaceName() is { } formalInterface && other.INTERFACE() is not null && scope.IsFormal(formalInterface.GetText()))
-                    found = true;
-                else if ((other.CLASS() is not null || other.INTERFACE() is not null) && Names.ResolveSpecifier(other) is var (cls, ifc)
-                    && (cls is not null && ClassHasProperty(cls, identity)
-                        || ifc is not null && ObjectClassNames.AccessorAmong(Names.AllPrototypes(ifc), identity) != '\0'))
-                    found = true;
-            }
-            if (!found) report(entry, word, externalized);
-        }
-    }
-
-    private bool ClassHasProperty(OoClassSymbol cls, string property)
-    {
-        foreach (var c in cls.Lineage())
-            if (ObjectClassNames.AccessorAmong(c.Methods.Concat(c.FactoryMethods), property) != '\0') return true;
-        return ObjectReferenceFacts.ImplementsClosure(cls, factory: false).Concat(ObjectReferenceFacts.ImplementsClosure(cls, factory: true))
-            .Any(i => ObjectClassNames.AccessorAmong(Names.AllPrototypes(i), property) != '\0');
-    }
-
-    /// <summary>ISO §2023:12.3.8.3 SR9 for one interface-specifier without EXPANDS (the twin of
-    /// <see cref="UnansweredClassSpecifier"/>): "there shall be information in the external repository for the interface" — one the
-    /// group defines, a parameterized definition (an EXPANDS operand), the formal of the definition the specifier lies in, or one the
-    /// external repository publishes under <c>literal-2 ?? word</c>. Null when one answers or the importer has reported a finding of
-    /// its own; otherwise the text REPO-1 says was searched. Asked once per specifier.</summary>
-    public string? UnansweredInterfaceSpecifier(Core.RepositoryEntryContext specifier, string word, string? externalized)
-    {
-        if (!_specifiersAsked.Add(specifier)) return null;
-        string identity = externalized ?? word;
-        if (IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ResolveSpecifier(specifier).Interface is not null
-            || _importer?.Refused(identity, isInterface: true) == true)
-            return null;
-        return _importer?.Searched(identity, isInterface: true) ?? "no external repository is named";
-    }
-
     /// <summary>This compilation group's symbol for the standard class BASE (ISO §16; <see cref="OoStandardClasses"/>).
     /// Never in <see cref="Classes"/>: it has no source, binds nothing and emits nothing.</summary>
     public OoClassSymbol StandardBase { get; } = OoStandardClasses.BuildBase();
@@ -207,108 +123,14 @@ public sealed class OoClassTable
     /// paragraph").</summary>
     public bool IsParameterized(string name) => _expansionNames.IsParameterized(name);
     private ExpansionNames _expansionNames = ExpansionNames.None;
-    private int _dialectLevel;   // the edition's year: the spelling the repository AS literals are read in (kb/Work PB2840)
 
-    /// <summary>The §2023:8.4.6.4 name scope visible at <paramref name="site"/> — memoized per SOURCE ELEMENT so the
-    /// ancestor walk runs once per program / class / interface / method definition rather than once per
-    /// reference. ⛔ This table is the GROUP's set and is deliberately NOT the answer to "may this source
-    /// element reference that name": go through <see cref="OoNameResolution.Resolve"/>, which composes the two.</summary>
-    internal RepositoryScope RepositoryScopeFor(Antlr4.Runtime.RuleContext? site)
+    /// <summary>The method symbol <paramref name="md"/> declares: a class's instance or factory method, or an interface's method
+    /// prototype, of this table's definitions or of a parameterized definition bound as itself — the one OO question the group's
+    /// source-element tier asks to find a method's §2023:8.3.2.2 census (<see cref="SourceElementScopes.CensusOf(Antlr4.Runtime.RuleContext)"/>).
+    /// Memoized by the definition's parse node; a definition with no symbol (one refused as a duplicate) is looked up again and
+    /// answers null.</summary>
+    private OoMethodSymbol? MethodDefinedBy(Core.MethodDefinitionContext md)
     {
-        var key = SourceElementOf(site);
-        if (key is null) return RepositoryScope.Empty;
-        // Built from the SOURCE ELEMENT, not from `site`: the two walks are identical (nothing between a
-        // reference and its source element carries a REPOSITORY paragraph or names a class), and starting at
-        // the memo key makes that identity a property of the code rather than an argument about it.
-        if (!_scopes.TryGetValue(key, out var scope))
-            _scopes[key] = scope = RepositoryScope.Build(key, _variables, _dialectLevel);
-        return scope;
-    }
-
-    /// <summary>The compilation group's &gt;&gt;DEFINE timeline — what a FROM constant-name written as an AS phrase's
-    /// operand stands for before any DATA DIVISION binds (<c>PreBindConstants.Identify</c>; kb/Work PB2588).</summary>
-    private DirectiveTimeline<CompilationVariableEvent> _variables = null!;
-
-    // Keyed by parse-tree node IDENTITY: a ParserRuleContext does not override Equals, so the default
-    // comparer already IS reference equality.
-    private readonly Dictionary<Antlr4.Runtime.RuleContext, RepositoryScope> _scopes = [];
-
-    /// <summary>The compilation's diagnostics, for the one rule this table reports at a reference
-    /// (<see cref="RecordReferenceUse"/>). Null only for a table no <see cref="Build"/> made.</summary>
-    private EditionContext? _edition;
-
-    /// <summary>The bind session's source map, which <see cref="Build"/> records each symbol's definition in (kb/Work PB2401): what the
-    /// table's own later questions about a definition (<see cref="MethodAt"/>, <see cref="OverrideResolver.ResolveOverrides"/>) read.</summary>
-    private SourceMap _sources = null!;
-
-    /// <summary>⛔ §2023:8.3.2.2 at a REFERENCE (kb/Work PB3132): "Within a source element, a given user-defined word may be
-    /// used as only one type of user-defined word". The object-class-names, interface-names and parameter-names a
-    /// source element references are often declared by ANOTHER element: a method's by its CLASS (the CLASS-ID, the
-    /// class's REPOSITORY, its USING clause), a contained program's, a factory definition's or an instance definition's
-    /// by a CONTAINING element's REPOSITORY (§2023:12.3.4 GR1), none of which is the referring element (§2023:10.5: "A source element is a source unit
-    /// excluding any contained source units"). So the referring element's census (<see cref="CensusOf"/>) learns each one
-    /// here, from the one funnel every such reference resolves through (<see cref="ObjectClassNames.Lookup"/>),
-    /// whatever kind of element refers. A word the element declares itself as the same type is recorded twice, which
-    /// is no conflict. A METHOD-ID spelled like its CLASS-ID, or a contained program's paragraph spelled like a class
-    /// its container's REPOSITORY declares, is therefore legal until the element references that class-name, and then
-    /// refused COBOL2692 at whichever of the two comes second, here or at the declaration funnel
-    /// (<c>UserWordDeclarations.DeclareUserWord</c>). The names a CONFIGURATION SECTION declares reach a contained element the
-    /// same way (§2023:8.4.6.1), and the data binder records each reference to one here too
-    /// (<c>UserWordDeclarations.RecordConfigurationNameUse</c>, kb/Work PB3153). False, recording nothing, when no census holds
-    /// <paramref name="site"/> (a site in no source element, a table no <see cref="Build"/> made).</summary>
-    internal bool RecordReferenceUse(Antlr4.Runtime.RuleContext? site, string name, UserWordKind kind)
-    {
-        if (_edition is null || CensusOf(site) is not { } elementWords) return false;
-        if (elementWords.Record(name, kind, _edition.Edition) is not { } first) return true;
-        using (_edition.At(site as Antlr4.Runtime.ParserRuleContext))
-            _edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(name, first, kind, _edition.Edition));
-        return true;
-    }
-
-    /// <summary>THE §2023:8.3.2.2 census of the source element <paramref name="site"/> lies in (§2023:10.5), one per element for
-    /// the whole compilation, so the binder that declares the element's words and every reference that uses one
-    /// (<see cref="RecordReferenceUse"/>) record into the same object whatever order they run in. A method's is its
-    /// symbol's (<see cref="CensusOf(OoMethodSymbol)"/>; kb/Work PB2921), found through <see cref="MethodAt"/>. Every
-    /// other element's is kept here by its parse node: a program's (outermost or contained, the node its
-    /// identification division hangs from: <c>BinderDriver.BindUnitData</c> passes that division), an interface's,
-    /// a class definition's, and its factory and instance definitions', each its own: the class definition's
-    /// environment division and CLASS-ID declare their words in the class's census alone, and the factory and
-    /// instance binders inherit those names, never re-declare them (<c>OoDriver.BindClassData</c>; kb/Work PB3154).
-    /// Null for a site in no source element, or in a method that has no symbol (one refused as a duplicate).</summary>
-    internal UserWordCensus? CensusOf(Antlr4.Runtime.RuleContext? site)
-    {
-        var element = SourceElementOf(site);
-        if (element is null) return null;
-        if (element is Core.MethodDefinitionContext) return MethodAt(site) is { } method ? CensusOf(method) : null;
-        if (!_elementWords.TryGetValue(element, out var words))
-            _elementWords[element] = words = new UserWordCensus();
-        return words;
-    }
-
-    /// <summary>The §2023:8.3.2.2 census of <paramref name="method"/>, a source element of its own (§2023:10.5), so its words may repeat,
-    /// as another type, a word of its class or of a sibling method (§2023:8.4.6.1; kb/Work PB2921). One per method symbol for the
-    /// whole compilation: the binder declaring the method's words (<c>OoDataBinder.EnterMethodDeclarations</c>) and every
-    /// reference made inside it (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>) record into this object. Binder working
-    /// state, so it is kept here and not on the method's model scope (kb/Work PB2402).</summary>
-    internal UserWordCensus CensusOf(OoMethodSymbol method)
-    {
-        if (!_methodWords.TryGetValue(method, out var words)) _methodWords[method] = words = new UserWordCensus();
-        return words;
-    }
-
-    // Keyed by parse-tree node IDENTITY, like _scopes.
-    private readonly Dictionary<Antlr4.Runtime.RuleContext, UserWordCensus> _elementWords = [];
-
-    // Keyed by symbol IDENTITY (a method symbol is a record), like every other per-method map of the bind.
-    private readonly Dictionary<OoMethodSymbol, UserWordCensus> _methodWords = new(ReferenceEqualityComparer.Instance);
-
-    /// <summary>The method definition <paramref name="site"/> lies in, when its innermost source element is one: a
-    /// class's instance or factory method, or an interface's method prototype, of this table's definitions or of a
-    /// parameterized definition bound as itself. Memoized by the definition's parse node; a definition with no symbol
-    /// (one refused as a duplicate) is looked up again and answers null.</summary>
-    private OoMethodSymbol? MethodAt(Antlr4.Runtime.RuleContext? site)
-    {
-        if (SourceElementOf(site) is not Core.MethodDefinitionContext md) return null;
         if (_methodsByDefinition.TryGetValue(md, out var known)) return known;
         var found = ClassDefinitions.SelectMany(c => c.Methods.Concat(c.FactoryMethods))
             .Concat(InterfaceDefinitions.SelectMany(i => i.Prototypes))
@@ -319,18 +141,9 @@ public sealed class OoClassTable
 
     private readonly Dictionary<Core.MethodDefinitionContext, OoMethodSymbol> _methodsByDefinition = [];
 
-    /// <summary>The innermost source element containing <paramref name="site"/> — the memo key, and the unit
-    /// whose REPOSITORY (plus its containers') the scope is. A method definition is its own key even though it
-    /// may not carry a REPOSITORY (§2023:12.3.3 SR2): its scope is its class's, and keying on it costs one entry.</summary>
-    private static Antlr4.Runtime.RuleContext? SourceElementOf(Antlr4.Runtime.RuleContext? site)
-    {
-        for (var c = site; c is not null; c = c.Parent)
-            if (c is Core.ProgramUnitContext or Core.NestedProgramContext or Core.ClassDefinitionContext
-                or Core.InterfaceDefinitionContext or Core.MethodDefinitionContext
-                or Core.FactoryParagraphContext or Core.ObjectParagraphContext)
-                return c;
-        return null;
-    }
+    /// <summary>The bind session's source map, which <see cref="Build"/> records each symbol's definition in (kb/Work PB2401): what the
+    /// table's own later question about a definition (<see cref="MethodDefinedBy"/>) reads.</summary>
+    private SourceMap _sources = null!;
 
     /// <summary>
     /// Build the table from the group's class definitions (pass-1: identity + roster only — no data or statement
@@ -352,7 +165,7 @@ public sealed class OoClassTable
     /// "Parametric polymorphism (9.3.5.3)". The CLAUDE.md rule-1 inherited-citation failure, caught at the
     /// point the rows it covers were being witnessed.</para>
     /// </summary>
-    internal static OoClassTable Build(OoExpansion.Result expanded, SourceMap sources, EditionContext edition,
+    internal static OoClassTable Build(OoExpansion.Result expanded, SourceElementScopes elements, SourceMap sources, EditionContext edition,
         DirectiveTimeline<CompilationVariableEvent> variables, IOoImporter? importer = null)
     {
         var classes = expanded.Classes;
@@ -360,15 +173,11 @@ public sealed class OoClassTable
         var parameterizedClasses = expanded.ParameterizedClasses;
         var parameterizedInterfaces = expanded.ParameterizedInterfaces;
         var expansionNames = expanded.Names;
-        var table = new OoClassTable
+        var table = new OoClassTable(elements)
         {
-            _expansionNames = expanded.Names, _variables = variables,
-            _dialectLevel = edition.Edition.Year, _edition = edition, _importer = importer, _sources = sources,
+            _expansionNames = expanded.Names, _importer = importer, _sources = sources,
             Skeletons = expanded.Skeletons,
         };
-        // The group's identifications record the references the program wrote only for a listing of the cross-reference
-        // (DESIGN-listing.md sections 6.7.1 and 9), from the first one the group makes.
-        if (edition.RecordsReferences) table.Entries.RecordReferences(edition.VerifiesStorePairing);
         var usedCsNames = new HashSet<string>(StringComparer.Ordinal);
 
         // §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1 — the AS phrase's literal, screened by the ONE screen

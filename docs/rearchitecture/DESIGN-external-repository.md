@@ -1703,7 +1703,7 @@ type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord
 `ProgramEmitter` uses for the declaration). Formals are classified as the publishing compilation classified them
 (`StorageFormPass.ClassifyImportedMethod`: an elementary method formal is a character channel and a group formal is a
 whole-group operand, so a numeric DISPLAY formal crosses as `ManagedPointer<string>`, a fact of the CLR signature, not of the
-importer). A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `OoClassTable.UnansweredClassSpecifier`;
+importer). A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
 an interface specifier's twin is step 2's, with the interface import); REPO-6 is COBOL5976, two imports whose module
 namespaces coincide or one equal to the compilation's own output's. Interfaces an imported class implements are REPO-11
 until step 2 imports them.
