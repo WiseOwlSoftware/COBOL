@@ -17,72 +17,48 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 //  Every bound statement leaf has a Visit below (bool = "unconditionally transfers control out of the paragraph
 //  case"); the hand-maintained 79-arm switch + its loud `default` are GONE, so a NEW BoundStatement leaf is a
 //  COMPILE error here (a missing Visit), never a silent runtime LoudStmt. Constructed per unit by UnitEmitters
-//  with DIRECT collaborator references (the former CSharpEmitter host shims are deleted); the ctor copies the
-//  refs out of the root — every referenced collaborator is already constructed when the root news this class.
+//  as the FIRST collaborator, before the emitters that take it as their IStatementSink (kb/Work PB6264), so it reads
+//  its own collaborators out of the root when it emits, never when it is constructed.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
+internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatementSink
 {
+    private readonly UnitEmitters _u;
     private readonly EmitContext _ctx;
-    private readonly NumericRenderer _num;
+    private NumericRenderer _num => _u.Num;
     private readonly DispatchState _dispatchState;
-    private readonly MoveEmitter _move;
-    private readonly ArithmeticEmitter _arith;
-    private readonly AlterSwitchEmitter _alterSwitch;
-    private readonly AcceptDisplayEmitter _acceptDisplay;
-    private readonly EvaluateEmitter _evaluate;
-    private readonly InitializeEmitter _initialize;
-    private readonly ValidateEmitter _validate;
-    private readonly CorrespondingEmitter _corresponding;
-    private readonly InspectEmitter _inspect;
-    private readonly StringEmitter _strings;
-    private readonly PtrEmitter _ptr;
-    private readonly SetEmitter _set;
-    private readonly TableHoldEmitter _tableHold;
-    private readonly KeyedIoEmitter _keyedIo;
-    private readonly SequentialIoEmitter _seqIo;
-    private readonly SortEmitter _sort;
-    private readonly TransactionEmitter _transactions;
-    private readonly CommunicationEmitter _communication;
-    private readonly MessagingEmitter _messaging;
-    private readonly ReportWriterEmitter _reportWriter;
-    private readonly ControlFlowEmitter _controlFlow;
-    private readonly CallEmitter _call;
-    private readonly EcEmitter _ecEmit;
-    private readonly ReceiverBracketEmitter _brackets;
-    private readonly DebugTriggerEmitter _debug;
+    private MoveEmitter _move => _u.Move;
+    private ArithmeticEmitter _arith => _u.Arith;
+    private AlterSwitchEmitter _alterSwitch => _u.AlterSwitch;
+    private AcceptDisplayEmitter _acceptDisplay => _u.AcceptDisplay;
+    private EvaluateEmitter _evaluate => _u.Evaluate;
+    private InitializeEmitter _initialize => _u.Initialize;
+    private ValidateEmitter _validate => _u.Validate;
+    private CorrespondingEmitter _corresponding => _u.Corresponding;
+    private InspectEmitter _inspect => _u.Inspect;
+    private StringEmitter _strings => _u.Strings;
+    private PtrEmitter _ptr => _u.Ptr;
+    private SetEmitter _set => _u.Set;
+    private TableHoldEmitter _tableHold => _u.TableHold;
+    private KeyedIoEmitter _keyedIo => _u.KeyedIo;
+    private SequentialIoEmitter _seqIo => _u.SeqIo;
+    private SortEmitter _sort => _u.Sort;
+    private TransactionEmitter _transactions => _u.Transactions;
+    private CommunicationEmitter _communication => _u.Communication;
+    private MessagingEmitter _messaging => _u.Messaging;
+    private ReportWriterEmitter _reportWriter => _u.ReportWriter;
+    private ControlFlowEmitter _controlFlow => _u.ControlFlow;
+    private CallEmitter _call => _u.Call;
+    private EcEmitter _ecEmit => _u.Ec;
+    private ReceiverBracketEmitter _brackets => _u.Brackets;
+    private DebugTriggerEmitter _debug => _u.Debug;
     private readonly OoEmitter _oo;
 
     public StatementEmitter(UnitEmitters u, OoEmitter oo, DispatchState dispatchState)
     {
+        _u = u;
         _ctx = u.Ctx;
-        _num = u.Num;
-        _debug = u.Debug;
         _dispatchState = dispatchState;
-        _move = u.Move;
-        _arith = u.Arith;
-        _alterSwitch = u.AlterSwitch;
-        _acceptDisplay = u.AcceptDisplay;
-        _evaluate = u.Evaluate;
-        _initialize = u.Initialize;
-        _validate = u.Validate;
-        _corresponding = u.Corresponding;
-        _inspect = u.Inspect;
-        _strings = u.Strings;
-        _ptr = u.Ptr;
-        _set = u.Set;
-        _tableHold = u.TableHold;
-        _keyedIo = u.KeyedIo;
-        _seqIo = u.SeqIo;
-        _sort = u.Sort;
-        _transactions = u.Transactions;
-        _communication = u.Communication;
-        _messaging = u.Messaging;
-        _reportWriter = u.ReportWriter;
-        _controlFlow = u.ControlFlow;
-        _call = u.Call;
-        _ecEmit = u.Ec;
-        _brackets = u.Brackets;
         _oo = oo;
     }
 
@@ -92,7 +68,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
     /// when the enclosing statement's guard has run-time checking flags standing they run inside an all-off
     /// <see cref="EcEmitter.EnterCheckingBaseline"/> scope and set only what their own lines enable (§2023:7.3.25.4
     /// GR6; kb/Work PB891). Nothing is emitted around the call when no flag guard encloses it.</summary>
-    internal void EmitProcedureRange(PcRange range, string comment = "", string? lastUsedFlag = null)
+    public void EmitProcedureRange(PcRange range, string comment = "", string? lastUsedFlag = null)
     {
         using (_ecEmit.EnterCheckingBaseline())
             _ctx.Writer.Line(_dispatchState.DispatchCall(range, comment, lastUsedFlag));
@@ -104,7 +80,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
     /// carries its own <c>BoundEcChecked</c> — or none, because §2023:7.3.25.4 GR6 enables nothing at ITS line — so the
     /// enclosing statement's EC region must not stay ambient across it. See
     /// <see cref="EcEmitter.EnterNestedStatements"/> for what leaving it ambient cost §2023:14.9.28.4 GR14.</para></summary>
-    internal bool EmitStatementList(IReadOnlyList<BoundStatement> stmts)
+    public bool EmitStatementList(IReadOnlyList<BoundStatement> stmts)
     {
         using var region = _ecEmit.EnterNestedStatements();
         bool terminated = false;
@@ -124,7 +100,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
     /// landing its raise sites write unwinds to the carrying statement's <see cref="BoundActivationSite"/> — one
     /// decision, here, for the hoisted step, the lambda-captured step (<c>ConditionRenderer.PreOpText</c>) and the
     /// per-operation step (<c>ControlFlowEmitter.RenderPerEvaluation</c>) alike.</summary>
-    internal bool EmitStatement(BoundStatement s)
+    public bool EmitStatement(BoundStatement s)
     {
         // A statement that leaves the sequence owes the after-statement debugging sections of the statements enclosing it first
         // (X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c; DebugTriggerEmitter.LandBeforeTransfer).

@@ -148,7 +148,7 @@ is tracked tooling with a self-test, so the next batch is a command, never a bri
 | preprocessor (`preprocessor`) | `src/WiseOwl.Cobol.Frontend/Preprocessor/**` | — |
 | lexer and grammar (`lexer-grammar`) | `src/WiseOwl.Cobol.Frontend/Grammar/**` `src/WiseOwl.Cobol.Frontend/*.ps1` | — |
 | parser drivers and the syntax tree (`parser-tree`) | `src/WiseOwl.Cobol.Frontend/{Parsing,Cst,Expressions,Pipeline,Common}/**` `src/WiseOwl.Cobol.Frontend/*.csproj` | — |
-| data binding (`data-binding`) | `src/WiseOwl.Cobol.Compiler/Binding/*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Model/**` `src/WiseOwl.Cobol.Compiler/Binding/Passes/**` `src/WiseOwl.Cobol.Compiler/Binding/Repository/**` | `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver*.cs` `src/WiseOwl.Cobol.Compiler/Binding/{CounterResolver,NameResolution,RefModBinder,SubscriptBinder,ObjectPropertyResolver}.cs` `src/WiseOwl.Cobol.Compiler/Binding/RefResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs` `src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` |
+| data binding (`data-binding`) | `src/WiseOwl.Cobol.Compiler/Binding/*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Model/**` `src/WiseOwl.Cobol.Compiler/Binding/Passes/**` `src/WiseOwl.Cobol.Compiler/Binding/Repository/**` `src/WiseOwl.Cobol.Compiler/Binding/ReportSection/**` | `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver*.cs` `src/WiseOwl.Cobol.Compiler/Binding/{CounterResolver,NameResolution,RefModBinder,SubscriptBinder,ObjectPropertyResolver}.cs` `src/WiseOwl.Cobol.Compiler/Binding/RefResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs` `src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` |
 | procedure binding (`procedure-binding`) | `src/WiseOwl.Cobol.Compiler/Binding/Procedure/**` | — |
 | reference resolution (`reference-resolution`) | `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver*.cs` `src/WiseOwl.Cobol.Compiler/Binding/{CounterResolver,NameResolution,RefModBinder,SubscriptBinder,ObjectPropertyResolver}.cs` `src/WiseOwl.Cobol.Compiler/Binding/RefResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs` `src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/NameTables/**` | — |
 | validation and edition gating (`validation`) | `src/WiseOwl.Cobol.Compiler/Validation/**` `src/WiseOwl.Cobol.Compiler/Binding/Validation/**` | — |
@@ -2268,7 +2268,7 @@ with it), blocked by the 1985 re-read of its eight stored reads, is the wave rep
 
 **(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) (kb/Work PB2357) carved whole out of
 `DataBinder`'s `Reports` partial; the R2 review found it (kb/Work PB6669, with PB6670 and PB6671 folded in; PB6672, PB6673, PB6674;
-the R2 pin's census names it R0-0003, a third record's id of that number). **Designed 2026-12-02; not built.** Its notes are R2
+the R2 pin's census names it R0-0003, a third record's id of that number). **Designed 2026-12-02; step 1 built (wave 20262274 A).** Its notes are R2
 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender` does not own them.
 *Responsibilities, from the members* (at main 53149179a4: one file of 5,071 lines, one class of about 120 members and two private
 nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirteen things live in it:
@@ -2437,6 +2437,16 @@ PB6036, PB6118, PB6123, PB6678), so each step is cut from the main of its day an
    `ReportSectionDecompositionDriftTests`: every type of the namespace is in a file of its name; `ReportPageGeometry` is static and
    names no `EditionContext`; and a ratchet over the members `ReportSectionBinder` declares (read by reflection) that every later
    step lowers and none may raise (a count below its constant is red too, so the step that lowers it records the new count).
+   *As built (wave 20262274 A):* the context, the folder, the namespace, the helper (`TestRepo.ReportSectionSources` and
+   `ReportSectionText`) and the drift test as above, the ratchet at 123. `ReportPageGeometry` holds `RelativeFirstLineFloor`,
+   `NominalPlacement(s)`, `PresentWhenClausesOf`, `DifferentPresentWhen` and `EachDifferentPresentWhen`. The vertical-limit chain
+   (`MinimumLastLine`, `RelativeGroupLowerLimit`, `Cobol85FinalLineCounter`, which calls `MinimumLastLine`, and `GroupLimits`) stays
+   in the driver, unchanged: nine stored 1985 reads (1985-GR-XIII.3.8.4-2, 3.8.4-4, 3.10.6-1, 3.10.6-4, 3.10.7-2, 3.10.9-1, 3.10.9-2,
+   3.10.9-4, 3.10.10-2) name those members at pin d615406082, whose text main has since changed, so the move is no pure move and
+   `code_read_landing.py` owes each a re-read. The chain moves into `ReportPageGeometry` in the change that redoes those reads (the
+   1985 lane's), before step 7, which reads it. A move must also widen a member's access (a private member of the driver is
+   `internal` in a static part, `private protected` in the context), so a member's text digest leaves out its accessibility
+   (`code_location.member_digest`, DESIGN-spec-conformance-review.md 10.6.1); without that no step of this design could re-site.
 2. **PB6672** — `ReportGroupRules`, `ReportItemReferences` and `SymbolTable.ReportEntriesInTier`, and the
    `SumCounterOperand85` row of `QualifiedNameClasses` follows its member. Pinned by the decomposition test: outside the folder,
    the code (doc comments aside, which each step corrects with its members) that names `ReportSectionBinder` or a member of it is
@@ -2471,6 +2481,17 @@ read the folder (`ControlClauseCitationDriftTests`, `OccursOperandCaptureDriftTe
 `BinderMemberReadersDriftTests`, whose owners gain each new type in the step that makes it.
 *Steps:* PB6669, PB6672, PB6673, PB6695–PB6698, PB6674, PB6699–PB6703.
 
+**The codegen seam, as wired (kb/Work PB6264).** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
+`Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor
+parameter that `UnitEmitters` builds before its consumer, and the graph's one cycle, nested statement emission, crosses one seam,
+`IStatementSink` (`EmitStatement`, `EmitStatementList`, `EmitProcedureRange`), which `StatementEmitter` implements. `StatementEmitter`
+is built first over the composition root and reads its own collaborators from it when it emits, so every other collaborator takes the
+sink at construction. `KeyedIoEmitter` takes `SequentialIoEmitter` at construction, and the file registration sweep
+(`SequentialIoEmitter.EmitFileRegistration`), which reaches the keyed registrations, takes `KeyedIoEmitter` as an argument of
+the call, so neither holds a back-reference to the other. An extraction below (PB2330's `MembershipRenderer` and `ClassConditionRenderer`, the
+verb emitters') takes its siblings the same way. `EmitterWiringDriftTests` refuses a settable `= null!` reference, or any settable
+collaborator, under `CodeGen`.
+
 **The other 45**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
 carries its order and blockers):
 
@@ -2489,7 +2510,7 @@ carries its order and blockers):
 | `Binding.Procedure.SetBinder` (R0-0019) | the SET format dispatch (landed, kb/Work PB2314: the formats moved to their family binders; the R0-0053 clone pair is one body, PB2155) | `SetContentBinder`; `SetLocaleBinder`; `SetPointerBinder`; `SetAddressBinder`; `SetIndexBinder`; `SetCapacityBinder`; `SetConditionBinder` | SetFormatSelection selects the SetFormat; SetBinder calls the family binder's entry for it (`SetBinderFamilyDriftTests` keeps the dispatch the only thing SetBinder declares) |
 | `Binding.IntrinsicArgumentRules` (R0-0020) | the §2023:15.3 argument screens | the argument schema rows join intrinsics.json (R0-0005) as the row's ONE argument column, an `ArgClass` per written position (kb/Work PB6475 deleted the catalog's second, char-coded `ArgKinds` column); the predicates stay one type | the generated IntrinsicArgumentSchema row of IntrinsicCatalog.g.cs |
 | `Runtime.IO.CobolReport` (R0-0021, `ReportWriter.cs`) | control breaks (`Control`), page advance (`Page`), group presentation, SUM counters | `ReportControlBreaks`; `PageAdvance`; `ReportGroupPresentation`; `SumCounters` | CobolReport keeps the INITIATE / GENERATE / TERMINATE entries the emitted code calls; the four are its owned collaborators (no emitted name changes) |
-| `Compiler.Oo.OoConformance` (R0-0022) | §2023:9.3.8 conformance (`Mismatch`): prototypes, returning items, interfaces | `PrototypeConformance`; `ReturnConformance`; `InterfaceImplementationConformance` | one Conforms(left, right) → ConformanceResult per §2023:9.3.8 rule family |
+| `Compiler.Oo.OoConformance` (R0-0022) | §2023:9.3.8 conformance (`Mismatch`): prototypes, returning items, interfaces | `PrototypeConformance`; `ReturnConformance`; `InterfaceImplementationConformance` | one Conforms(left, right) → ConformanceResult per §2023:9.3.8 rule family; every family is side-effect free: a resolution fact one of them decides, the §2023:11.6.3 SR5 presented prototype, is written by the class table's resolver (`OoClassTable.ResolveInheritedPrototypes`, kb/Work PB6252), which asks the pure comparison, and the validation only reports |
 | `Binding.PictureAnalyzer` (R0-0023) | the PICTURE string parse, editing phrases, the per-edition symbol rows | `PictureParser`; `EditingPhraseAnalyzer`; the per-edition PICTURE symbol rows as data | PicInfo (existing, the parse result) |
 | `CodeGen.CallEmitter` (R0-0024) | the one argument renderer (`ArgText`), call crossings, call sites | `CallArgumentRenderer`; `CallSiteEmitter` | CallArgumentRenderer.Render(argument, CallCrossing) (ArgText's successor; CallCrossing exists) |
 | `CodeGen.ProgramEmitter` (R0-0070) | the run-unit module (preamble, usings, unit order, host entries, atom table), the program class and its ICobolProgram surface, the ACTIVATED half of the §2023:14.2.3 argument boundary, the module registrar and Main | **LANDED (kb/Work PB6286):** ProgramEmitter keeps the orchestration (`Emit`, `BeginUnit`, `Current`); `ProgramClassEmitter` (EmitProgramClass, EmitRunGlobalUse, ChainHasGlobalUse); `ActivatedFormalEmitter` (FormalAdopt, FormalCarrierType, FormalTextCarrier, GroupFormalAtoms, UnboundFactory, EmitCallMethod, ReturningDelivery, FormalAtoms), the twin of CallArgumentRenderer, both halves reading ActivationCrossing; `ModuleRegistrarEmitter` (EmitEntryWrapper, EmitModuleRegistrar, EmitMain, MainUnit) | ProgramClassEmitter.EmitProgramClass(BoundUnit, CodeWriter); ActivatedFormalEmitter.EmitCallMethod(unit, formals, seeds, EmitContext, CodeWriter); ModuleRegistrarEmitter.EmitEntryWrapper(units, CodeWriter, anyFiles, ModuleNamespace, CallEmitter?) and MainUnit(units), the backend's output kind |
@@ -2752,10 +2773,24 @@ measured check (PB6168):
    `WindowCoding`, `CellWindowCoding`, `AllCount`, `AccessSegment`, `RootSegment`, `ContainerAnchor`,
    `InitializeAction`, `TableSortStorage`, `ValidateStep` and `ReceiverBracketKey`. The repository's C# modifier
    vocabularies learned the keyword in the same change.
-2. **PB6169:** remove each `_ => throw` and `default: throw` arm over a `closed` root whose switch then names every
-   case, so a forgotten case becomes a compile error. Arms that group cases on purpose become explicit `or` patterns.
-   Then close the remaining abstract hierarchies of the compiler and front end, each one judged and measured. A runtime
-   type is closed only where no emitted program or user code is meant to derive from it.
+2. **Done (PB6169):** every `_ => throw` arm the compiler proves dead was removed: each discard arm whose expression is a
+   `throw` (single- and multi-line, 169 in the compiler and front end) was deleted, the tree built, and the arm went
+   back wherever the build then reported CS8509, CS8524, CS8655 or CS8846. Eight arms stayed out (`PlaceRenderer` 5,
+   `PositionRenderer`, `CallEmitter`'s `OmittedProbe` render, `SendingValueTemp.Model`), so a forgotten
+   case there is now a compile error. The rest are over a partial function, an enum (whose unnamed values a switch
+   cannot exclude) or a guarded arm, and a `default: throw` section of a switch statement, which C# never checks for
+   exhaustiveness, stays. Closed in the same change, each measured by the build: in the compiler `ConfigurationSource`,
+   `FormalCarrier`, `KeyNameReading`, `OmittedProbe`, `Position`, `StorageForm`, `PlaceCursor`,
+   `ReportFieldSource`, `ReportEntryFamily`, `RepositoryOrigin`, `SymbolAttributes` and `CursorFollowingVisitor`; in the
+   front end `CompileTimeArithmetic`, `CobolLexerBase` and `CobolParserCoreBase`; in the runtime the internal
+   `MessageEndpoint`, `PointerImage.ImagedEntry`, `KeptHandleGiveBack`, `KeyedStore`, `TransportEvent`, `PeerFrame`,
+   `ProtocolAction` and `ProtocolEvent`. Left open on purpose: `NameClassOf` (its case `NameClassOf<T>` is generic, and a
+   closed base must name the type parameter, CS9383), `MethodLocal` (a backend derives its own kind, `CSharpLocal` in
+   compiler.codegen, and a closed root in compiler.model would name it, an edge the layers forbid:
+   `ArchitectureEdgesDriftTests`, so `LocalNames` keeps its arm), `RegionLocks` (the unit tests derive host seams from it, CS9382),
+   and every public runtime type (the runtime ABI: emitted programs derive from `CobolObject`, and the connectors and
+   collations are its surface). The oracle was IDENTICAL over 24,062 cases. The ratchet below is
+   `ThrowArmRatchetDriftTests`.
 3. The `[BoundNode]` visitors stay. Their dispatch (a) is already exhaustive by generation, and converting the visitors
    to switches is a separate change that a measured need must justify.
 
@@ -2772,7 +2807,10 @@ sealed record family under a `closed` base and a total switch.
 
 **The ratchet:** a drift test over the hand arms per file (the `RuntimeApiGuardTests`
 shape), failing on any increase, so a new consumer of a visitor-covered root is a visitor; it drives the hand arms
-toward zero as consumers convert.
+toward zero as consumers convert. *As built (PB6169):* `ThrowArmRatchetDriftTests` counts, per file of the compiler and
+the front end, the discard arms whose expression is a `throw` and the `default:` sections whose first statement is one
+(323 in 95 files when it landed), and fails when a file rises above its pin or falls below it (so the pin follows the
+count down).
 
 ### 8.6 What is given
 

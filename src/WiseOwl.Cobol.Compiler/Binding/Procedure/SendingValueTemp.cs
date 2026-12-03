@@ -733,12 +733,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         BoundFieldOperand f => OfPlace(f.Place),
         BoundCurrentRecord cr => OfPlace(cr.Area),
         BoundComputedOperand c => OfComputed(c, use),
-        // Every leaf of the hierarchy is named above; the arm exists because C# cannot prove a public abstract
-        // record's leaf set is closed. It is LOUD rather than a silent "no hoist", which would let a new operand
-        // form inherit the very defect this class removes (feedback_a_dead_lookup_is_also_unverified).
-        _ => throw new InvalidOperationException(
-            $"SendingValueTemp: the BoundOperand leaf '{op.GetType().Name}' has no §2023:14.9.25.4 GR1 / §2023:14.9.13.4 "
-            + "GR3 intermediate-result description — name it in SendingValueTemp.Model"),
+        // Every leaf of the closed hierarchy is named above and no discard arm stands beside them, so a new operand form is
+        // CS8509 here, never a silent "no hoist" that would let it inherit the very defect this class removes (kb/Work PB6169).
     };
 
     /// <summary>A data item's intermediate: the item's own description, or §2023:8.4.3.3.4 GR6's "unique data item"

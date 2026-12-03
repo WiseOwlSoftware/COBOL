@@ -248,9 +248,10 @@ public sealed class ReportItemReferenceTests
         var reporters = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("Generated", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => File.ReadAllText(f).Contains("DiagnosticCatalog.ReportItemReference", StringComparison.Ordinal))
-            .Select(Path.GetFileName)
             .ToList();
-        Assert.Equal(["ReportSectionBinder.cs"], reporters);
+        // Every reporter is a file of the report section's binder (kb/Work PB6669), and one is.
+        Assert.NotEmpty(reporters);
+        Assert.Empty(reporters.Except(TestRepo.ReportSectionSources(), StringComparer.Ordinal));
     }
 
     /// <summary>kb/Work PB4226: a SEARCH ALL Format 2 condition-name operand the written reference does not reach is the

@@ -12,6 +12,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
+using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
+
 using Core = CobolParserCore;
 using ReportEntryLocation = WiseOwl.Cobol.Compiler.Binding.DataBinder.ReportEntryLocation;
 using ReportNextGroup = WiseOwl.Cobol.Runtime.IO.ReportNextGroup;
@@ -32,19 +35,11 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// reaches the data binder's shared helpers (clause-operand resolution, picture screens, unique ids) through
 /// <paramref name="host"/>, the <see cref="DataBinder"/> that owns it.
 /// </summary>
-internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
+internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
-    private readonly DataBinder _d = host;
-    private readonly ReportScope _scope = scope;
-    private readonly EditionContext Edition = host.Edition;
-
     /// <summary>The syntax rule that CODE's literal-1 shall be an alphanumeric literal (§2023:13.18.12.3 SR1), in the edition in force; at
     /// COBOL-85 it is the rule that asks for a two-character nonnumeric literal (kb/Work PB4950).</summary>
     private string CodeLiteralRule => Edition.Edition.CiteByChain("§2023:13.18.12.3 SR1");
-
-    /// <summary>What a message of a clause COBOL-2002 introduced (PRESENT WHEN, VARYING) adds below 2002: the clause has no COBOL-85
-    /// rule, so it names the edition where it begins and the edition in force, the words of an edition gate (kb/Work PB4950).</summary>
-    private string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "");
 
     /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL REPORTS BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2):
     /// the end of <see cref="DataBinder.BindDeclarations"/> — after this unit's own report-name and data-names are declared, so
@@ -324,18 +319,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
 
     /// <summary>ISO §2023:13.18.39.3 SR5 — "Integer-1 shall not exceed 9999."</summary>
     private const int MaxPageLimit = 9999;
-
-    /// <summary>⛔ THE COBOL-85 DIGIT LIMIT OF THE REPORT SECTION'S VERTICAL INTEGERS, ASKED BY EVERY CLAUSE THAT HAS IT
-    /// (kb/Work PB5252): "must not exceed three significant digits in length" — the PAGE clause's integer-1
-    /// (§1985:XIII.3.8.3 SR2), the LINE NUMBER clause's integer-1 and integer-2 (§1985:XIII.3.15.3 SR1) and the NEXT GROUP
-    /// clause's (§1985:XIII.3.16.3 SR2). A leading zero is not a significant digit, so the value is what is bounded: 999.
-    /// COBOL-2002 replaced the digit count with the page limit, or 9999 (<see cref="ReportModel.VerticalLimit"/>), so the
-    /// test is true only below 2002.</summary>
-    private bool ExceedsThreeSignificantDigits85(int value) =>
-        !DialectBehaviors.IsActive(DialectBehavior.ReportVerticalIntegerLimit, Edition.DialectLevel) && value > MaxThreeSignificantDigits85;
-
-    /// <summary>999, the largest integer of three significant digits.</summary>
-    private const int MaxThreeSignificantDigits85 = 999;
 
     /// <summary>Capture the RD's CODE clause (ISO §2023:13.18.12.2 — <c>CODE IS {literal-1 | identifier-1}</c>; kb/Work
     /// PB1129). literal-1 is screened here (SR1 — "Literal-1 shall be an alphanumeric literal": a numeric, national or
@@ -1246,16 +1229,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 + $"({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR7", "§2023:13.18.57.3 SR15", "§2002:13.16.55.2 SR15", "§2014:13.18.57.2 SR15")})");
         }
     }
-
-    /// <summary>The upper limit a RELATIVE first line is held to (§2023:13.18.57.4 GR7 a), b), e), f)): the HEADING integer for
-    /// a heading (and for a report footing on a page by itself); FOOTING + 1 for a page footing and a report footing
-    /// with no page footing before it. A report footing printed after the page footing has the longer reach — the line
-    /// after the page footing's last — but its first line is then that last line plus integer-2, so the question
-    /// "does integer-2 put the first line above the limit" is answered by the same difference against the lower seed
-    /// (<see cref="MinimumLastLine"/>), which <see cref="GroupLimits"/>'s reach-dependent upper limit would mis-state.</summary>
-    private static int RelativeFirstLineFloor(ReportGroupModel g, ReportModel model) =>
-        g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageHeading
-        || g.Lines is [{ NextPage: true }, ..] ? model.Heading : model.Footing + 1;
 
     /// <summary>⛔ THE LINE SET OF EACH REPORT GROUP (ISO §2023:13.18.35.3 SR6 a)–e); kb/Work PB1222, PB1270), asked once
     /// the group is complete and the page regions are known:
@@ -3994,94 +3967,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             ScreenRolledChains();
     }
 
-    /// <summary>One PLACEMENT of a printable item on a report line, in the line's NOMINAL walk: the field, which of
-    /// its COLUMN operands it is, the operand, its printable-size and the leftmost column the walk puts it in.</summary>
-    private readonly record struct NominalPlacement(
-        ReportFieldModel Field, int Operand, ReportColumnSpec Spec, int Size, int Left)
-    {
-        /// <summary>The rightmost column — the value that becomes the horizontal counter (§2023:13.18.14.4 GR9).</summary>
-        public int Right => Left + Size - 1;
-    }
-
-    /// <summary>⛔ THE ONE NOMINAL HORIZONTAL WALK OF A REPORT LINE (ISO §2023:13.18.14.4 GR6–GR9), read by the line-width
-    /// computation and by <see cref="ScreenReportColumnArrangement"/>, so the two cannot place an item in different
-    /// columns: absolute operands at the leftmost column <see cref="ReportColumnSpec.AbsoluteLeftmost"/> gives,
-    /// relative (PLUS) operands against the line's horizontal counter, a step anchor's later repetitions at the
-    /// anchor plus their displacement (§2023:13.18.38.4 GR12). Every field of <paramref name="ln"/> is present unless
-    /// <paramref name="included"/> says otherwise — presentation-time absence only shrinks what is occupied, so the
-    /// all-present walk is the bound, and the walk over the unconditional fields alone is the floor.</summary>
-    private static List<NominalPlacement> NominalPlacements(ReportLineModel ln, Func<ReportFieldModel, bool>? included = null)
-    {
-        var placements = new List<NominalPlacement>();
-        int hc = 0;
-        var anchors = new Dictionary<int, int>();
-        foreach (var f in ln.Fields)
-        {
-            if (included is not null && !included(f)) continue;
-            int size = f.PrintItem.DisplayTextWidth;   // the printable-size (§2023:13.18.14.4 GR3)
-            for (int op = 0; op < f.Columns.Count; op++)
-            {
-                var spec = f.Columns[op];
-                int left = spec.Kind switch
-                {
-                    ReportColumnKindModel.Absolute => spec.AbsoluteLeftmost(size),   // GR6 b)-d), the ONE computation
-                    ReportColumnKindModel.Relative => hc + spec.Value,
-                    ReportColumnKindModel.AnchorSeed => anchors[spec.AnchorId] = hc + spec.Value,
-                    _ => anchors.GetValueOrDefault(spec.AnchorId) + spec.Value,
-                };
-                var placement = new NominalPlacement(f, op, spec, size, left);
-                placements.Add(placement);
-                hc = placement.Right;   // GR9 — the rightmost column becomes the counter
-            }
-        }
-        return placements;
-    }
-
-    /// <summary>The PRESENT WHEN clauses a printable item is subject to BELOW its report line — the line's own chain
-    /// gates every item on it alike and so tells two of them apart never (§2023:13.18.41.4 GR2b). A GROUP INDICATE clause
-    /// "has the same effect as a PRESENT WHEN clause" (§2023:13.18.28.4 GR1, from §2002:13.16.26.3 GR1): its entry stands
-    /// as that clause. At COBOL-85 it stands as none: the 1985 language has no PRESENT WHEN clause, and its column rule
-    /// has no exception — "Within a given print line, the printable items must be defined in ascending column number
-    /// order such that each printable item defined occupies a unique sequence of contiguous character positions"
-    /// (§1985:XIII.3.11.3 SR2; kb/Work PB5251). <paramref name="year"/> is the edition.</summary>
-    private static List<object> PresentWhenClausesOf(ReportFieldModel f, int year)
-    {
-        var clauses = new List<object>(f.PresentWhenCtxs);
-        if (f.GroupIndicate && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, year)) clauses.Add((object?)f.Entry ?? f);
-        return clauses;
-    }
-
-    /// <summary>"Each subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR7, SR8 a) and §2023:13.18.35.3 SR6 a)–e)):
-    /// each of the two carries a clause the other does not. Two items under the very same clause — or one whose
-    /// clauses the other also has — are present together, which is what the rule exists to refuse.</summary>
-    private static bool DifferentPresentWhen(IReadOnlyList<object> a, IReadOnlyList<object> b) =>
-        a.Any(x => !b.Contains(x)) && b.Any(x => !a.Contains(x));
-
-    /// <summary>"Unless each of them is subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR8c),
-    /// §2023:13.18.35.3 SR6d): every item carries a clause and every pair differs (<see cref="DifferentPresentWhen"/>).
-    /// An item subject to no clause is never excused, so one such item makes the answer no.</summary>
-    private static bool EachDifferentPresentWhen(IReadOnlyList<IReadOnlyList<object>> clauses)
-    {
-        for (int i = 0; i < clauses.Count; i++)
-        {
-            if (clauses[i].Count == 0) return false;
-            for (int j = 0; j < i; j++)
-                if (!DifferentPresentWhen(clauses[i], clauses[j])) return false;
-        }
-        return true;
-    }
-
     private const string ColumnOrderRule =
         "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR7)";
 
     private const string ColumnOverlapRule =
         "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR8a)";
-
-    /// <summary>The words that tell a COBOL-85 compile that the rule it just broke belongs to a construct COBOL-2002 introduced (a
-    /// page width, a multiple COLUMN clause): "; <paramref name="construct"/> is not in COBOL-85, so this rule requires COBOL-2002
-    /// (targeting COBOL-85)", the edition gate's own phrase, and nothing at the editions that have the construct (kb/Work PB4950).</summary>
-    private string NotInCobol85(string construct) => Edition.Edition.Cite(
-        $"; {construct} is not in COBOL-85, so this rule requires COBOL-2002 (targeting COBOL-{Edition.DialectLevel})", "");
 
     /// <summary>⛔ THE PRINTABLE ITEMS OF ONE REPORT LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8; kb/Work PB1222), asked
     /// of each line after the whole source element is described, because the printable-size is a picture's. The

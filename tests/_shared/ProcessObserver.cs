@@ -170,13 +170,14 @@ internal static class ProcessObserver
 
         using (proc)
         {
-            // Read both streams asynchronously BEFORE waiting: a child that fills a redirected pipe blocks
-            // forever otherwise, which would present as a timeout that is really our own deadlock. Each is drained into a
-            // buffer the timeout can read while the child still runs (kb/Work PB6641).
+            // Read both streams BEFORE waiting, each on a thread of its own (StreamPump): a child that fills a redirected
+            // pipe blocks until it is read, and a read that waits for the thread pool waits behind the tests that block the
+            // pool, so the child would hang in its write and be killed at its budget, a non-observation that is really our
+            // own deadlock (kb/Work PB6641). Each is drained into a buffer the timeout can read while the child still runs.
             var outText = new StringBuilder();
             var errText = new StringBuilder();
-            var outTask = Drain(proc.StandardOutput, outText);
-            var errTask = Drain(proc.StandardError, errText);
+            var outTask = StreamPump.Into(proc.StandardOutput, outText, "observe stdout");
+            var errTask = StreamPump.Into(proc.StandardError, errText, "observe stderr");
             try
             {
                 if (stdinText is not null) proc.StandardInput.Write(stdinText);
@@ -202,16 +203,6 @@ internal static class ProcessObserver
             return new ProcessObservation(ProcessOutcome.Completed, proc.ExitCode,
                 outText.ToString(), errText.ToString(), "");
         }
-    }
-
-    /// <summary>Read <paramref name="reader"/> to its end into <paramref name="into"/>, appending under its lock, so
-    /// <see cref="Snapshot"/> can read what has arrived while the child is still writing.</summary>
-    private static async Task Drain(StreamReader reader, StringBuilder into)
-    {
-        char[] buffer = new char[8192];
-        int read;
-        while ((read = await reader.ReadAsync(buffer).ConfigureAwait(false)) > 0)
-            lock (into) into.Append(buffer, 0, read);
     }
 
     private static string Snapshot(StringBuilder text)

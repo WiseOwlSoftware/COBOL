@@ -27,11 +27,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// </list>
 /// </summary>
 internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec,
-    SequentialIoEmitter seqIo, ArithmeticEmitter arith)
+    SequentialIoEmitter seqIo, ArithmeticEmitter arith, IStatementSink statements)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (the exception phrases nest statement lists).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     /// <summary>SEND Format 1 (§2023:14.9.38.4 GR4 to GR6): the server tag lands in data-name-1 when a server took the message.</summary>
     public void Emit(BoundSendToServer n)
     {
@@ -152,7 +149,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
                 else w.Line("// the statement's ON EXCEPTION phrase takes the condition (§2023:14.6.13.1.3 1); §2023:14.6.13.1.4 1))");
             }
         }
-        ConditionalPhrase.EmitPair(w, Statements, $"!{m}.Successful", onException, notOnException,
+        ConditionalPhrase.EmitPair(w, statements, $"!{m}.Successful", onException, notOnException,
             new NotPhraseCondition($"{m}.Successful", ComplementsPhrase: true, gated ? $"!{handled}" : null));
     }
 }

@@ -17,12 +17,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// EC-SIZE two-phase wrapper (writes the <see cref="EcState"/> statement scratch the checked stores read — the
 /// EC↔arithmetic interlock) and the <c>StoreArith</c> store funnel.</summary>
 internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec,
-    ReceiverBracketEmitter brackets, DebugTriggerEmitter debug)
+    ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, IStatementSink statements)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (the phrase bodies
-    /// nest arbitrary statement lists, a cyclic edge no ctor order can satisfy).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     /// <summary>In-place arithmetic (ADD TO / SUBTRACT FROM / MULTIPLY BY): each receiver ← receiver op Σoperands,
     /// rounded by the receiver's ROUNDED mode (ISO §2023:14.7.4), under the statement's ON SIZE ERROR phrase if any.</summary>
     public void EmitInPlace(IReadOnlyList<Receiver> targets, string op, IReadOnlyList<BoundExpr> operands, SizeErrorPhrase? sizeErr)
@@ -760,7 +756,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         if (ecnVar is not null)
             ec.EmitSizeHandling(flag, ecnVar, ecSize, hasPhrase: sizeErr?.OnError is not null);
 
-        ConditionalPhrase.EmitPair(w, Statements, flag, sizeErr?.OnError, sizeErr?.NotOnError,
+        ConditionalPhrase.EmitPair(w, statements, flag, sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseCondition($"!{flag}", ComplementsPhrase: true, Gate: null));
     }
 

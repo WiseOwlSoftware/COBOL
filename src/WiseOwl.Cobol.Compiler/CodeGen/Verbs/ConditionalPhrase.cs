@@ -42,7 +42,7 @@ internal static class ConditionalPhrase
     /// <summary>The pair: <paramref name="phrase"/> under <paramref name="phraseCond"/>, then <paramref name="notPhrase"/> under
     /// <paramref name="not"/> — an <c>else</c> when the NOT test is the bare complement of the phrase test, an <c>else if</c>
     /// otherwise; either phrase may be absent.</summary>
-    public static void EmitPair(CodeWriter w, StatementEmitter statements, string phraseCond,
+    public static void EmitPair(CodeWriter w, IStatementSink statements, string phraseCond,
         IReadOnlyList<BoundStatement>? phrase, IReadOnlyList<BoundStatement>? notPhrase, NotPhraseCondition not)
     {
         if (phrase is null)
@@ -62,7 +62,7 @@ internal static class ConditionalPhrase
 
     /// <summary>A NOT phrase alone: its body under its test, or bare when the test is empty, so a statement nothing can
     /// interrupt emits the list with no branch.</summary>
-    public static void EmitNot(CodeWriter w, StatementEmitter statements, IReadOnlyList<BoundStatement> notPhrase, NotPhraseCondition not)
+    public static void EmitNot(CodeWriter w, IStatementSink statements, IReadOnlyList<BoundStatement> notPhrase, NotPhraseCondition not)
     {
         if (not.Test is null) { statements.EmitStatementList(notPhrase); return; }
         using (w.Block(not.Header("if"))) statements.EmitStatementList(notPhrase);

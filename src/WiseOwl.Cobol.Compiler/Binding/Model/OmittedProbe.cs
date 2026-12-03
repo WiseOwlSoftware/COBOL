@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// by CALL and by INVOKE — reads THIS record, so a third activation ABI is one new case here and a compile error
 /// at every consumer's switch rather than a silently missing arm.</para>
 /// </summary>
-public abstract record OmittedProbe
+public closed record OmittedProbe
 {
     private OmittedProbe() { }
 
