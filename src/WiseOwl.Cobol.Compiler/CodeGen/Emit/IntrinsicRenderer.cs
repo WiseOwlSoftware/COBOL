@@ -53,6 +53,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>Render a numeric-result intrinsic as a scaled value.</summary>
     public NumX RenderNum(BoundIntrinsicCall ic)
     {
+        using var arithmetic = ctx.InOperationArithmetic(ic);   // an operation of its own renders by its own arithmetic (PB5648)
         var sig = ic.Sig;
         if (sig.Bind == IntrinsicBind.Deferred)
             return new NumX(EmitText.LoudValue("long", $"FUNCTION {sig.Name} (catalogued, not yet implemented)"), 0);
@@ -834,8 +835,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // its shortest round-trip decimal (an approximation is not a float data item, whose §2023:8.8.1.5.1 conversion is
         // the exact CobolDec.FromBinary64, kb/Work PB1606) — and lands at the receiver ONCE, instead of truncating to unscaled at a receiver-derived
         // working scale first (the triage rows RV-15.8.4-1 / RV-15.10.4-1 / RV-15.11.4-1 / RV-15.35.4-1 measured
-        // the double quantization). RealResult stays inside the conversion: it is the NaN → EC-ARGUMENT-FUNCTION
-        // raise site, so the screen fires identically in every mode and every receiver shape.
+        // the double quantization). A domain row's RealResult stays inside the conversion: it is the NaN → EC-ARGUMENT-FUNCTION
+        // raise site, so the screen fires identically in every mode and every receiver shape (DomainScreenedResult).
         //
         // ⛔ AND THE ORDER IS STRUCTURAL, NOT POSITIONAL. The native arms live in <see cref="RenderFloatNative"/>,
         // which is not given the mode and cannot test it, so an arm added there CANNOT pre-empt the container rule
@@ -844,16 +845,28 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // Float: true catalog row, so a new float function inherits it without anyone remembering to).
         // The standard-mode lift is the ONE operand lift (NumericRenderer.DecOperand): an approximation enters by its shortest
         // round-trip decimal, a value derived from a float ITEM by §2023:8.8.1.5.1's conversion of the item (CobolDec.FromBinary64).
+        string result = DomainScreenedResult(ic, call);
         return num.StandardDecimal
-            ? new NumX(num.DecOperand(new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.RealResult, call), 0, Real: true, Approximate: approximation)), 0, Dec: true)
-            : RenderFloatNative(call, approximation);
+            ? new NumX(num.DecOperand(new NumX(result, 0, Real: true, Approximate: approximation)), 0, Dec: true)
+            : RenderFloatNative(result, approximation);
     }
+
+    /// <summary>⛔ THE ONE PLACE A BINARY64 RESULT IS READ FOR A DOMAIN VIOLATION, AND ONLY A DOMAIN ROW'S (kb/Work PB6042). A
+    /// row with a §15.x.3 value domain (<see cref="IntrinsicSig.Domain"/>: ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE)
+    /// returns NaN exactly when its screen rejected argument-1 (§2023:15.3 AR14; a NaN argument satisfies no bound the rule
+    /// states, so it is rejected too), and <c>CobolIntrinsics.RealResult</c> turns that NaN into the §2023:15.3 default. Any
+    /// other row's NaN is a NaN ARGUMENT carried through (FUNCTION MAX (X Y), FUNCTION ABS (X), X a NaN FLOAT-LONG item):
+    /// §2023:14.6.13.2 GR3 makes its reference EC-DATA-NOT-FINITE, raised at the argument (<c>CobolFloat.Sending</c>), and
+    /// with that checking off the value transfers unchanged (DOC-A.1-70), so its result is the body's own. Reading every
+    /// NaN as a domain breach raised EC-ARGUMENT-FUNCTION for those and replaced the NaN by 0.</summary>
+    private static string DomainScreenedResult(BoundIntrinsicCall ic, string call) =>
+        ic.Sig.Domain is IntrinsicDomain.None ? call : RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.RealResult, call);
 
     /// <summary>The §2023:15.4.1 float family under NATIVE arithmetic — the receiver-shape arms, and ONLY those.
     /// <para>⛔ It is a separate method so the arithmetic mode is settled before any of this runs: the container
     /// question belongs to <see cref="RenderFloat"/>, this one answers the D16 quantization question. Deliberately
     /// mode-blind (kb/Work PB253).</para></summary>
-    private NumX RenderFloatNative(string call, bool approximation)
+    private NumX RenderFloatNative(string result, bool approximation)
     {
         // ⛔ WHETHER THIS VALUE LANDS AT ALL, AND AT WHAT SCALE AND MODE, IS ONE DECISION TAKEN ONCE ON
         // ReceiverContext (kb/Work PB647, then PB653 — ReceiverContext.FloatLanding carries the derivation):
@@ -900,19 +913,19 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // the unchecked one keeps the low-order digits, so no saturation sentinel is ever stored as a value.
         // This is what makes FUNCTION SQRT(2) and a COMP-2 item holding that value the SAME value everywhere,
         // which OperandText.NumericIntrinsicText already documented as required and the ws = 9 form silently broke.
-        // ⛔ THE UNQUANTIZED ARMS KEEP THE RAISE SITE. FromDouble is where an out-of-domain NaN became the §2023:15.3
-        // EC-ARGUMENT-FUNCTION default (or the raise, under checking); leaving the value in binary64 skips it, so
+        // ⛔ EVERY ARM TAKES THE ONE SCREENED RESULT. FromDouble was once where an out-of-domain NaN became the §2023:15.3
+        // EC-ARGUMENT-FUNCTION default (or the raise, under checking); leaving the value in binary64 skipped it, so
         // `COMPUTE R = FUNCTION ACOS(2)` gave the default 0 while `IF FUNCTION ACOS(2) = 0` propagated a raw NaN
-        // and compared FALSE. RealResult restores the screen without re-quantizing — a function's returned value
-        // must not depend on the SHAPE of its receiver (§2023:15.4), and under EC-ARGUMENT-FUNCTION checking
-        // §2023:14.6.13.1 requires the condition be raised at all. (Found by the Phase-B §2023:15.55 refuter.)
+        // and compared FALSE (found by the Phase-B §2023:15.55 refuter). The screen is now RenderFloat's
+        // DomainScreenedResult, around the call before any arm, so a function's returned value does not depend on the
+        // SHAPE of its receiver (§2023:15.4), and FromDouble lands a NaN as the value it is (kb/Work PB6042).
         // ⛔ THE BINARY64 THAT STAYS IS AN APPROXIMATION THE ENGINE PRODUCED, NOT A FLOAT ITEM'S CONTENT (kb/Work
         // PB1641). It is the SAME value a COMP-2 item holding it would carry, so every receiver-less channel (a
         // relation, the text channel, a MOVE source) still reads one binary64; but as an OPERAND it is flagged
         // Approximate, and NumericRenderer.CombineCore — the one place the lane is chosen — lifts it to the SDIDI
         // (its shortest-round-trip decimal) beside fixed-point operands, so `13.2 + FUNCTION SQRT(16)` is 17.2 and not
         // the 17.1 a truncating store of 13.199999999999999 + 4.0 gives.
-        var value = new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.RealResult, call), 0, Real: true, Approximate: approximation);
+        var value = new NumX(result, 0, Real: true, Approximate: approximation);
         if (!landing.Quantize)
             return value;
         // ⛔ ONE LANDING FOR EVERY FUNCTION OF THE FAMILY, WITH NO CODOMAIN CLAMP (kb/Work PB3829, overturning PB65's
@@ -931,10 +944,9 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` and 0.000001 for `COMPUTE R = 0 + FUNCTION EXP10(-6)`.
         // ⛔ A VALUE DERIVED FROM A FLOAT ITEM LANDS BY THE ITEM'S EXACT BINARY VALUE (kb/Work PB4622), through the landing `COMPUTE R = F`
         // and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its low five digits, not the 00000 of its 17-digit shortest decimal.
-        // RealResult keeps the NaN screen FromDouble owns.
         if (!value.Approximate)
             return new NumX(RuntimeApi.FloatToScaled(value.Expr, value.Approximate, $"{landing.Scale}", landing.Mode, num.CheckedLanding), landing.Scale);
-        return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.FromDouble, $"{call}, {landing.Scale}, {RuntimeApi.RoundingText(landing.Mode)}{CheckedFlag}"), landing.Scale);
+        return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.FromDouble, $"{result}, {landing.Scale}, {RuntimeApi.RoundingText(landing.Mode)}{CheckedFlag}"), landing.Scale);
     }
 
     // ── Argument rendering (the ONE NumericRenderer for every numeric-kind argument) ────────────────────────
@@ -1881,6 +1893,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// </summary>
     public string RenderString(BoundIntrinsicCall ic)
     {
+        using var arithmetic = ctx.InOperationArithmetic(ic);
         string value = RenderStringValue(ic);
         return ic.RefMod is { } rm ? RuntimeApi.StrRefMod(value, rm) : value;
     }

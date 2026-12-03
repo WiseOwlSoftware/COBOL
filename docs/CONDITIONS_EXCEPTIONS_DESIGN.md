@@ -431,7 +431,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   subscript, an INVOKE argument, all rendered inline — and without a phrase "processing proceeds as specified in
   14.6.13.1.3". So `CobolSizeError` IS a `CobolFatalException` (its EcName the Table 13 level-3 name); the binder's
   ambient tail queries the family for every non-arithmetic statement (`EcBinder.EcWrap`) and `EcEmitter.
-  FatalAmbientGates` carries the four names with no flag (unconditional raise sites, like EC-OO-NULL) — a checked
+  FatalAmbientGates` carries the four names with no flag (unconditional raise sites, like EC-PROGRAM-NOT-FOUND) — a checked
   IF / DISPLAY / MOVE gets the generic guard: status set, the F3 selection (USE F3 / the enclosing PERFORM's WHEN,
   #4/#5), RESUME or the abnormal termination (#7). ARITHMETIC statements are excluded from that guard by the
   structural marker `IArithmeticStatement` (every bound statement carrying a `SizeErrorPhrase`; `EmitArith` owns

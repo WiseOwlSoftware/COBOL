@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Compiler.Validation;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Pipeline;
@@ -37,7 +37,7 @@ public sealed class FlagArgumentPositionTests
     {
         if (node is CobolParserCore.FunctionArgumentContext arg && arg.fnArgPhraseWord() is null
             && arg.GetText() is { Length: 1 } name)
-            into.Add($"{name}={FlagConformancePass.ArgumentPosition(arg).Position}");
+            into.Add($"{name}={NativeArithmeticOperations.ArgumentPosition(arg).Position}");
         for (int i = 0; i < node.ChildCount; i++) Collect(node.GetChild(i), into);
     }
 

@@ -114,11 +114,13 @@ public sealed class ActivationResourcesTests
         Assert.Contains("ISO §2023:8.4.3.2.4 GR6c — EC-PROGRAM-RESOURCES", stderr, StringComparison.Ordinal);
     }
 
-    /// <summary>The method arm (§2023:14.9.23.4 GR7b): a factory method that invokes itself with no end.</summary>
+    /// <summary>The method arm (§2023:14.9.23.4 GR7b): a factory method that invokes itself with no end, with EC-OO-METHOD
+    /// checking enabled, so the condition is raised (kb/Work PB6353: unchecked, none is; ActivationStackTests pins that arm).</summary>
     [Fact]
     public void RecursiveMethod_PastTheStack_IsEcOoMethod()
     {
         const string source = """
+            >>TURN EC-OO-METHOD CHECKING ON
             IDENTIFICATION DIVISION.
             CLASS-ID. PB2659CC.
             ENVIRONMENT DIVISION.

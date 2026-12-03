@@ -2910,15 +2910,29 @@ public sealed class OoSpineTests
         Assert.Equal("AFTER", CutRunner.Normalize(stdout));
     }
 
-    /// <summary>§2023:9.3.8.2 :12291 — SET typed TO EXCEPTION-OBJECT narrows at RUNTIME; a wrong-class object
-    /// raises EC-OO-UNIVERSAL.</summary>
+    /// <summary>SET typed TO EXCEPTION-OBJECT narrows at RUNTIME (EXCEPTION-OBJECT is a universal object reference): with
+    /// EC-OO-UNIVERSAL checking enabled at the SET, a wrong-class object raises EC-OO-UNIVERSAL (§2023:14.6.13.1.6 Table 13,
+    /// "A runtime type check failed").</summary>
     [Fact]
-    public void SetTypedFromExceptionObject_WrongClass_EcOoUniversal()
+    public void SetTypedFromExceptionObject_WrongClass_Checked_EcOoUniversal()
     {
-        var (ok, _, detail) = CompileAndRun(EcOoDriver("OOEC12", "",
+        var (ok, _, detail) = CompileAndRun(">>TURN EC-OO-UNIVERSAL CHECKING ON\n" + EcOoDriver("OOEC12", "",
             "    RAISE E.\n    SET X2 TO EXCEPTION-OBJECT."));
         Assert.False(ok);
         Assert.Contains("EC-OO-UNIVERSAL", detail);
+    }
+
+    /// <summary>The unchecked twin (kb/Work PB6353's sweep): with EC-OO-UNIVERSAL checking off (the default), no condition is
+    /// raised (§2023:14.6.13.1.1), and a typed receiver cannot hold an object of another class, so the run unit ends with no
+    /// condition named.</summary>
+    [Fact]
+    public void SetTypedFromExceptionObject_WrongClass_Unchecked_EndsWithNoCondition()
+    {
+        var (ok, _, detail) = CompileAndRun(EcOoDriver("OOEC12U", "",
+            "    RAISE E.\n    SET X2 TO EXCEPTION-OBJECT."));
+        Assert.False(ok);
+        Assert.Contains("SET X2 TO EXCEPTION-OBJECT", detail);
+        Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
     }
 
     /// <summary>The 0848 band: RAISE NULL (SR2), RAISE of a non-object item (SR2), and EXCEPTION-OBJECT as

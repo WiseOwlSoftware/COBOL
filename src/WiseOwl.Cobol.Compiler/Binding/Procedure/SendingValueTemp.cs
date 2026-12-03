@@ -237,7 +237,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <summary>True when <paramref name="c"/> is a function whose returned value the renderer produces as a binary64
     /// (<see cref="FunctionValueLane.ReturnsBinary64"/>): the intermediate that holds it is a binary64 item.</summary>
     private bool ReturnsBinary64Value(BoundOperand c) =>
-        c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsBinary64(call, ctx.Options.Arithmetic);
+        c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsBinary64(call, call.Arithmetic);   // the arithmetic its own operation bound it under (PB5648)
 
     /// <summary>True when <paramref name="c"/> is a function whose binary64 returned value is an implementor-defined
     /// APPROXIMATION (<see cref="FunctionValueLane.ReturnsApproximation"/>: §2023:15.4.1 last paragraph; the renderer flags it
@@ -245,7 +245,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// PB1606). A value derived from a float ITEM's content (ABS, MAX, FRACTION-PART ... of it, kb/Work PB4622) is not: its
     /// intermediate is read as the item it is, by its exact binary value.</summary>
     private bool ReturnsApproximationValue(BoundOperand c) =>
-        c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsApproximation(call, ctx.Options.Arithmetic);
+        c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsApproximation(call, call.Arithmetic);
 
     /// <summary>The widest floating-point numeric-edited PICTURE (kb/Work PB370): §2023:13.18.40.3 SR15's 36 significand
     /// digits and §2023:13.18.40.4 GR13b's four exponent digits, the point after the first digit.</summary>

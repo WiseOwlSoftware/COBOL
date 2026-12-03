@@ -158,6 +158,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     public NumX Render(BoundExpr e, in ReceiverContext rcv, SendingRef sending = SendingRef.Normal, bool outermost = false,
                        bool keepWide = false)
     {
+        using var arithmetic = ctx.InOperationArithmetic(e);   // an operation of its own renders by its own arithmetic (PB5648)
         var saved = _rcv;
         var savedEx = _sending;
         var savedOut = _outermost;
@@ -293,6 +294,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     public NumX AsNum(BoundOperand op, in ReceiverContext rcv, SendingRef sending = SendingRef.Normal, bool outermost = false,
                       bool keepWide = false)
     {
+        using var arithmetic = op is BoundComputedOperand computed ? ctx.InOperationArithmetic(computed.Expr) : null;
         var saved = _rcv;
         var savedEx = _sending;
         var savedOut = _outermost;
@@ -488,7 +490,11 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
             : null;
     }
 
-    public NumX Visit(BoundIntrinsicCall n) => FunctionValue(Intrinsics.RenderNum(n));   // FUNCTION call (ISO §15)
+    public NumX Visit(BoundIntrinsicCall n)   // FUNCTION call (ISO §15)
+    {
+        using var arithmetic = ctx.InOperationArithmetic(n);   // the returned value's SIDI is its own operation's (§2002:15.3.1)
+        return FunctionValue(Intrinsics.RenderNum(n));
+    }
 
     /// <summary>A numeric or integer function's returned value as its consumer reads it: under ARITHMETIC IS STANDARD "the
     /// returned value for numeric and integer functions is contained in a temporary standard intermediate data item"
@@ -520,6 +526,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
         // BoundNegate note above).
         bool outer = _outermost;
         _outermost = false;
+        using var arithmetic = ctx.InOperationArithmetic(n.Expr);
         var v = n.Expr.Accept(this);
         _outermost = outer;
         return v;
