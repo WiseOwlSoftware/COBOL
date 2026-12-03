@@ -95,9 +95,7 @@ public sealed class UncheckedAbortNamesNoConditionTests
     private static readonly Dictionary<string, (int Count, string Why)> AllowedRaiseSites = new()
     {
         ["Exceptions/ExceptionState.cs"] = (1, "ExceptionEngine.FatalIfEnabled: the one raise, taken only when the checking flag is on"),
-        ["Control/CobolObject.cs"] = (5, "EC-OO-UNIVERSAL x3, each behind OoUniversalChecking / the both-elements gate (§2023:14.9.23.4 GR7c); "
-            + "EC-OO-METHOD and EC-OO-NULL, the FLAG = null rows of EcEmitter's gate table (unconditional raise sites)"),
-        ["Control/ActivationStack.cs"] = (1, "EC-OO-METHOD, a FLAG = null row of EcEmitter's gate table (§2023:14.9.23.4 GR7b)"),
+        ["Control/CobolObject.cs"] = (3, "EC-OO-UNIVERSAL x3, each behind OoUniversalChecking / the both-elements gate (§2023:14.9.23.4 GR7c)"),
         ["Control/ProgramRegistry.cs"] = (1, "EC-PROGRAM-NOT-FOUND of a program-address operand, behind the carrying statement's checkNotFound"),
         ["Control/ExternalStore.cs"] = (1, "re-throws a CobolCallException's own condition name at a method activation"),
         ["IO/CobolFile.cs"] = (1, "the I-O condition of a fatal file status nothing covers (§2023:9.1.13.1), Dispatched = true"),
@@ -111,8 +109,7 @@ public sealed class UncheckedAbortNamesNoConditionTests
     {
         ["CodeGen/EcEmitter.cs"] = (2, "FatalTermination and the fatal I-O status arm of __IoCheckEc (behind __en): both Dispatched = true, "
             + "after the selection of an enabled condition (§2023:14.6.13.1.3 GR5/GR7)"),
-        ["CodeGen/Verbs/OoEmitter.cs"] = (2, "OoUnivThrow, behind the GR7c both-elements gate (§2023:14.9.23.4 GR7c); the SET TO EXCEPTION-OBJECT "
-            + "narrow check's EC-OO-UNIVERSAL, an unconditional raise of the same family as the FLAG = null EC-OO-NULL / EC-OO-METHOD rows"),
+        ["CodeGen/Verbs/OoEmitter.cs"] = (1, "OoUnivThrow, behind the GR7c both-elements gate (§2023:14.9.23.4 GR7c)"),
     };
 
     private static readonly Regex Construction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
