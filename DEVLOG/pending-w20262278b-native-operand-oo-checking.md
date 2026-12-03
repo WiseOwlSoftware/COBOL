@@ -21,7 +21,9 @@ default arm and `ActivationStack.RequireForMethod` call `OoNullViolation` / `OoM
 unchecked, `UncheckedAbort` ends the run unit with no condition raised (§2023:14.6.13.1.1). The sweep found a fourth site,
 the emitted SET typed TO EXCEPTION-OBJECT, which threw EC-OO-UNIVERSAL unconditionally. It now narrows through the gated
 `CobolObject.NarrowUniversal`, which carries its rule as a parameter. `grep -rn 'new CobolFatalException("EC-' src/WiseOwl.Cobol.Runtime`
-now finds only gated sites. Goldens: `14.9.23-INVOKE/pb6353_unchecked_oo_null_raises_no_condition` and
+now finds only gated sites. A fifth site, `RunUnit.InitializationFailure` (the class-initialization resource of DOC-A.1-102), built
+its EC-OO-METHOD with a target-typed `new("EC-OO-METHOD", …)` that the PB6298 census regex could not see. It is now gated, the runtime
+census also counts that form, and DOC-A.1-102 was re-recorded with the renamed witnesses (batch w20262278b-pb6353, GAP 0→0). Goldens: `14.9.23-INVOKE/pb6353_unchecked_oo_null_raises_no_condition` and
 `pb6353_unchecked_oo_method_raises_no_condition`, which print only "BEFORE CALL". `ActivationStackTests` now pins both arms.
 The design docs (OO_DESIGN, CONDITIONS_EXCEPTIONS_DESIGN, DESIGN-ec-oo-superbatch) were corrected.
 
@@ -38,4 +40,4 @@ result. `X + 1` stores NaN, which is what DOC-A.1-70 says a NaN value does. Fixi
 **PB5900** was not worked: the 2014 owner hold.
 
 Tests: Unit filtered 198/198, 3627/3627 and 38/38 passed, StandardCompareTests 36/36 passed. Conformance filtered 322/322
-(PB5648) and 424/424 (OO, PB6353 goldens Passed) passed. `generate.py --check` GREEN.
+(PB5648) and 424/424 (OO, PB6353 goldens Passed) and, after the RunUnit sweep, 429/429 passed; Unit 21/21 (ActivationStack, UncheckedAbort, FactoryInitializationFailure, ExceptionRaiseHelperDrift). `generate.py --check` GREEN.
