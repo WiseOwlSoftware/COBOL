@@ -2477,7 +2477,7 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ReportLineCounterReceiving = new(
         "COBOL2197", "report-line-counter-receiving", EditionSeverity.Error,
         "LINE-COUNTER shall not be referenced as a receiving operand.", "ISO §2023:8.4.3.15.3 SR3",
-        Rule1985: "§1985:VII.1.3.7 / §1985:XIII.1.2.3");
+        Rule1985: "§1985:XIII.3.5.6 SR2");
     // ⛔ `ReportCounterQualifierNotReport` (`report-counter-qualifier-not-report`) AND `ReportCounterNoReport`
     // (`report-counter-no-report`) LIVED HERE AND ARE GONE (kb/Work PB1049, PB1456), and this comment stands where
     // they did so neither is re-added. Both reported a PROGRAM that breaks a qualification rule under the
@@ -3401,7 +3401,7 @@ public static class DiagnosticCatalog
         + "of the clause's class; 4) each literal of a THROUGH phrase shall be one character; 5) the characters "
         + "specified shall not outnumber that set. (A LOCALE alphabet under IN is COBOL1669 — SR17 d.)",
         "ISO §2023:12.3.7.3 SR17",
-        Rule1985: "§1985:VI.4.5.3 SR11a / §1985:VI.4.5.3 SR11b / §1985:VI.4.5.3 SR5");
+        Rule1985: "§1985:VI.4.5.3 SR11a / §1985:VI.4.5.3 SR11b / §1985:VI.4.5.3 SR5 / §1985:VI.4.5.4 GR10");
     public static readonly DiagnosticDescriptor CodeSetClauseViolation = new(
         "COBOL1672", "code-set-clause", EditionSeverity.Error,
         "An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2 — "

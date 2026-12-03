@@ -521,7 +521,7 @@ public sealed partial class SpecialNamesBinder
                         + "character set referenced by the IN alphabet (an ALSO group shares one ordinal position, "
                         + $"{Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4d.6", "§2023:12.3.7.4 GR7 k6")}), "
                         + "so it is no single character to begin or end the run of native "
-                        + $"characters a THROUGH phrase expands ({Edition.Edition.CiteRule("§1985:VI.4.5.3 SR11b", "§2023:12.3.7.4 GR12")})");
+                        + $"characters a THROUGH phrase expands ({Edition.Edition.CiteRuleByChain("§2023:12.3.7.4 GR12")})");
                     ok = false;
                     continue;
                 }

@@ -4892,13 +4892,17 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     private static (DiagnosticDescriptor Code, string Clause)? ControlOperandShapeViolation(
         DataItem item, EditionInfo edition, bool occursAdmitted, bool indexAdmitted)
     {
+        // At COBOL-85 no rule names OCCURS here (the lineage records 2023's SR3 NEW, and §1985:XIII.3.7.3 SR1 is the report-section
+        // ban plus "Data-name-1 may be qualified"): 1985 refuses the operand because a data-name in a general format may not be
+        // subscripted unless the format permits it (§1985:III.2), and SR1 permits only qualification. So the 1985 arm is that
+        // composite, written by hand (kb/Work PB6678; it used to cite SR1 alone, which says nothing of OCCURS).
         // "Subject to an OCCURS clause" is §2023:8.4.2.3.3 SR2's question under another name, so it is asked through
         // THE one walk (DataItem.SubscriptLevels, outermost first — kb/Work PB877); the message names the
         // INNERMOST level, which is the one the hand-written self→parent loop used to report.
         if (!occursAdmitted && item.SubscriptLevels() is [.., var innermost])
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"is subject to the OCCURS clause on '{innermost.CobolName ?? innermost.ClrName}': data-name-1 shall "
-                + $"not be subject to any OCCURS clauses ({edition.CiteRule("§1985:XIII.3.7.3 SR1", "§2023:13.18.16.3 SR3")})");
+                + $"not be subject to any OCCURS clauses ({edition.CiteRule("§1985:XIII.3.7.3 SR1: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2", "§2023:13.18.16.3 SR3")})");
         if (DataItem.OdoTableBeneath(item) is { } odo)
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"has the occurs-depending table '{odo.CobolName ?? odo.ClrName}' subordinate to it: the "
