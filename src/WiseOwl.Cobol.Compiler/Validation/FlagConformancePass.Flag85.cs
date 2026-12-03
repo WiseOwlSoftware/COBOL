@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Frontend.Common;               // LiteralClass
 using WiseOwl.Cobol.Editions;             // CobolKeywords
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore; QuotedLiteral
 using WiseOwl.Cobol.Frontend.Preprocessor;// FlagOption
+using static WiseOwl.Cobol.Compiler.Binding.NativeArithmeticOperations;   // the one operation rule of §2002:8.8.1.3 (kb/Work PB5648)
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 
@@ -75,14 +76,6 @@ internal sealed partial class FlagConformancePass
     private static bool AllowsMultipleArithmeticArguments(CobolParserCore.FunctionCallContext call) =>
         IntrinsicOf(call) is { MaxArgs: >= 2 } sig
         && IntrinsicArgumentRules.FlagsAsArithmetic(sig, 0) && IntrinsicArgumentRules.FlagsAsArithmetic(sig, 1);
-
-    /// <summary>The catalog row of the intrinsic function a call names (the <c>FUNCTION</c> form, the reserved-word
-    /// forms LENGTH / SIGN / SUM and RANDOM), or null for a user-defined function.</summary>
-    private static IntrinsicSig? IntrinsicOf(CobolParserCore.FunctionCallContext call)
-    {
-        string? name = call.functionName()?.GetText() ?? call.reservedIntrinsicArgFn()?.GetText() ?? call.RANDOM()?.GetText();
-        return name is not null && IntrinsicCatalog.TryGet(name, out var sig) ? sig : null;
-    }
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a
@@ -277,41 +270,8 @@ internal sealed partial class FlagConformancePass
     /// STANDARD-BINARY / STANDARD-DECIMAL use no native arithmetic (§2014:7.3.13.3 GR2).</summary>
     private bool StandardArithmeticInEffect() => _procedure?.Options.Arithmetic == ArithmeticMode.Standard;
 
-    private static bool IsNativeUsage(Usage usage) =>
-        UsageFamilies.IsFixedWidthBinary(usage)
-        || usage is Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
-            or Usage.Float or Usage.Double;   // COMP-1 / COMP-2: this implementation's float-short / float-long (§2023:13.16.3 comment)
-
     private bool UsesNativeArithmetic(CobolParserCore.DataReferenceContext dref) =>
-        _resolved.ItemOf(dref)?.OperandPic is { } pic && IsNativeUsage(pic.Usage);
-
-    /// <summary>The data references an operation's own operands are — every reference under it, except the ones inside a
-    /// conditional phrase (ON SIZE ERROR …), which are the statements nested there and are flagged on their own, and the
-    /// ones in a function argument or selector that is no arithmetic operand (<see cref="IsArithmeticOperand"/>).</summary>
-    private static IEnumerable<CobolParserCore.DataReferenceContext> OperandsOf(IParseTree operation)
-    {
-        for (int i = 0; i < operation.ChildCount; i++)
-        {
-            var child = operation.GetChild(i);
-            if (child is CobolParserCore.ConditionalPhrasesContext) continue;
-            if (child is CobolParserCore.FunctionArgumentContext arg && !IsArithmeticOperand(arg)) continue;
-            if (child is CobolParserCore.DataReferenceContext dref) yield return dref;
-            foreach (var nested in OperandsOf(child)) yield return nested;
-        }
-    }
-
-    // The ONE query for "is this an arithmetic operation of its own" (kb/Work PB5744). §2002:8.8.1.3 makes an operation use
-    // native arithmetic when a native-usage item "is an operand in an arithmetic expression, an arithmetic statement, the SUM
-    // clause, or certain integer and numeric functions"; the operations asked are therefore
-    //   - the arithmetic statements and the report SUM clause (their own Visit methods);
-    //   - an arithmetic expression outside them (VisitArithmeticExpression): one with an operator, or a sole operand that
-    //     is compared (§2002:8.8.1.3.1, the NOTE of its first rule: "an arithmetic expression that contains only one operand and no
-    //     operator. For example, IF (A = 1)"; §2002:8.8.4.1.1.3 "the comparison proceeds by the rules of native arithmetic" when
-    //     an operand is a native item) or is an argument of a function;
-    //   - a numeric or integer function outside them (VisitFunctionCall → FlagNativeArithmeticFunction), asked over the
-    //     arguments the function's argument schema makes arithmetic operands (IntrinsicArgumentRules.FlagsAsArithmetic).
-    // A sole operand written as a subscript or reference-modification position selects an occurrence or a character and
-    // performs no arithmetic, so it is no operation. The outermost operation asks for all of its nested operands.
+        IsNativeOperand(_resolved.ItemOf(dref)?.OperandPic);
 
     /// <summary>An arithmetic expression that is not part of one of the flagged operations (a condition's, a subscript's, a
     /// function argument's …) is an arithmetic operation of its own when it is an <see cref="IsOperation"/>; only the
@@ -331,119 +291,6 @@ internal sealed partial class FlagConformancePass
         if (_flag.IsOnAt(call.Start.Line, FlagOption.FlagNativeArithmeticOperation)
             && IsArithmeticFunction(call) && !IsCoveredArithmetic(call))
             FlagNativeArithmetic(call, call.Start.Line);
-    }
-
-    private static bool IsArithmeticFunction(CobolParserCore.FunctionCallContext call) =>
-        IntrinsicOf(call) is { Type: IntrinsicType.Numeric or IntrinsicType.Integer };
-
-    /// <summary>Whether the expression is an arithmetic operation: it carries an operator, or it is a sole operand that a
-    /// relation or EVALUATE compares, or it is an arithmetic argument of a function.</summary>
-    private static bool IsOperation(CobolParserCore.ArithmeticExpressionContext expression) =>
-        HasOperator(expression)
-        || expression.Parent switch
-        {
-            CobolParserCore.FunctionArgumentContext arg => IsArithmeticOperand(arg),
-            CobolParserCore.ValueOperandContext { Parent: CobolParserCore.ComparisonOperandContext compared } =>
-                IsComparedOperand(compared),
-            CobolParserCore.ValueOperandContext { Parent: CobolParserCore.EvaluateSubjectContext
-                or CobolParserCore.EvaluateWhenItemContext or CobolParserCore.ValueRangeContext } => true,
-            _ => false,
-        };
-
-    /// <summary>Whether a comparison operand is compared: the operand of a relation, of an abbreviated relation or of a sign
-    /// condition (§2002:8.8.4.1.1.3 and §2002:8.8.4.1.6 compare it with a value). The class condition and the omitted-argument
-    /// condition compare nothing and perform no arithmetic (§2002:7.2.12.3 GR2).</summary>
-    private static bool IsComparedOperand(CobolParserCore.ComparisonOperandContext operand) =>
-        operand.Parent switch
-        {
-            CobolParserCore.AbbreviatedRelationContext => true,
-            // A comparisonExpression with no operator, class name or OMITTED is a bare operand: a condition-name (no native
-            // item, so nothing to flag) or the object of an abbreviated combined relation (IF N = 1 OR B), whose subject and
-            // operator §2002:8.8.4.2.4 item 1 insert, so it IS compared.
-            CobolParserCore.ComparisonExpressionContext expression =>
-                expression.OMITTED() is null && expression.refClassConditionName1 is null,
-            _ => false,
-        };
-
-    /// <summary>Whether a <c>functionArgument</c> (the grammar's one operand rule for function arguments, subscripts and
-    /// reference-modification positions) is an operand of arithmetic. An argument of an intrinsic function is one when the
-    /// function's argument schema makes its WRITTEN position an arithmetic operand (a user-defined function's, never typed by the catalog, is
-    /// assumed one: "has the potential", §2002:7.2.12.3 GR2); a subscript or reference-modification position is one only
-    /// when it carries an operator.</summary>
-    private static bool IsArithmeticOperand(CobolParserCore.FunctionArgumentContext arg)
-    {
-        if (arg.fnArgPhraseWord() is not null) return false;   // LEADING, LAST, START …: a word of the function's format, no operand
-        (CobolParserCore.FunctionCallContext? call, int position) = ArgumentPosition(arg);
-        if (call is null) return HasOperator(arg);
-        return IntrinsicOf(call) is not { } sig || IntrinsicArgumentRules.FlagsAsArithmetic(sig, position);
-    }
-
-    /// <summary>The function call a <c>functionArgument</c> is the Nth argument of — through its argument list, or through
-    /// the subscript list of the reserved-word forms LENGTH / SIGN / SUM and RANDOM — or a null call for a subscript or
-    /// reference-modification position of a data reference. N counts the arguments the way the function's schema does
-    /// (<see cref="ArgSchema.WrittenAt"/>): a phrase word of the format (<c>fnArgPhraseWord</c>: TRIM's LEADING, FIND-STRING's
-    /// LAST and START AFTER, §2023:15.96.2, §2023:15.37.2) is written among the arguments but is no position of the schema,
-    /// so it is not counted (kb/Work PB6648). A phrase word that arrives as a plain name (ANYCASE, HEX …) is not skipped here:
-    /// each follows every operand of the function it belongs to, or (SUBSTITUTE's ANYCASE) precedes a pair of a uniform tail.</summary>
-    internal static (CobolParserCore.FunctionCallContext? Call, int Position) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
-    {
-        switch (arg.Parent)
-        {
-            case CobolParserCore.FunctionArgListContext { Parent: CobolParserCore.FunctionCallContext call } list:
-                return (call, OperandsBefore(list.functionArgument(), arg));
-            case CobolParserCore.SubscriptItemContext
-                { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext { Parent: CobolParserCore.FunctionCallContext call } } list } item:
-                return (call, Array.IndexOf(list.subscriptItem(), item));
-            default:
-                return (null, 0);
-        }
-    }
-
-    private static int OperandsBefore(CobolParserCore.FunctionArgumentContext[] written, CobolParserCore.FunctionArgumentContext arg)
-    {
-        int position = 0;
-        foreach (var each in written)
-        {
-            if (each == arg) return position;
-            if (each.fnArgPhraseWord() is null) position++;
-        }
-        throw new InvalidOperationException("a function argument is not in the argument list its parent names");
-    }
-
-    /// <summary>True when the node sits inside an enclosing arithmetic operation — an arithmetic expression, an arithmetic
-    /// function or one of the arithmetic statements the pass asks as a whole — whose operands include it.</summary>
-    private static bool IsCoveredArithmetic(ParserRuleContext node)
-    {
-        for (RuleContext? c = node.Parent; c is not null; c = c.Parent)
-            switch (c)
-            {
-                // An argument OperandsOf skips is asked by no enclosing operation, so nothing above it covers what it holds.
-                case CobolParserCore.FunctionArgumentContext arg when !IsArithmeticOperand(arg):
-                    return false;
-                case CobolParserCore.ArithmeticExpressionContext outer when IsOperation(outer):
-                case CobolParserCore.FunctionCallContext call when IsArithmeticFunction(call):
-                case CobolParserCore.AddStatementContext:
-                case CobolParserCore.SubtractStatementContext:
-                case CobolParserCore.MultiplyStatementContext:
-                case CobolParserCore.DivideStatementContext:
-                case CobolParserCore.ComputeStatementContext:
-                    return true;
-                case CobolParserCore.ConditionalPhrasesContext:
-                case CobolParserCore.StatementContext:
-                    return false;
-            }
-        return false;
-    }
-
-    private static bool HasOperator(IParseTree expression)
-    {
-        for (int i = 0; i < expression.ChildCount; i++)
-        {
-            var child = expression.GetChild(i);
-            if (child is CobolParserCore.AddOpContext or CobolParserCore.MulOpContext
-                || child is ITerminalNode { Symbol.Type: CobolParserCore.POWER } || HasOperator(child)) return true;
-        }
-        return false;
     }
 
     public override object? VisitReportSumClause(CobolParserCore.ReportSumClauseContext ctx)

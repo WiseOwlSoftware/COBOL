@@ -437,6 +437,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         Ctx.Validation.ScreenSortMergeRecordReferences(s, Ctx.Refs);
         // ⛔ BELOW THE MESSAGE-TAG INTRODUCTION A STATEMENT NAMING A GATED TAG IS THE GATE'S, WHATEVER ITS VERB (kb/Work PB4771, PB4836, PB4868): asked
         // HERE, once, because this is the one funnel every statement passes through, so no verb binder has to remember to stay quiet beside COBOL0900.
+        // ⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT (kb/Work PB5648), decided HERE, once, before it binds (BinderContext.NativeArithmeticOperation).
+        bool? nativeOperation = Ctx.NativeArithmeticOperation(s);
+        using var arithmetic = nativeOperation is { } native ? data.Procedure.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         var core = NamesGatedMessageTag(s) ? new BoundNop() : BindStatementCore(s);   // no-op: the tag's entry draws COBOL0900 in this compilation
         // The statement's position goes onto the node (kb/Work PB1925): the cursor is this statement's here, and the
         // conformance pass — which has no parse tree — positions its bound-arm diagnostics from it. A node the verb
@@ -540,6 +543,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // DESIGN-listing.md section 6.9: the outermost node is the one the backend meets first, so it carries where the statement is written.
         // A node the verb binder returned from a nested statement keeps that statement's own.
         bound.Span ??= SpanOf(s);
+        bound.NativeArithmeticOperation ??= nativeOperation;
         // ⛔ THE ONE CLASSIFICATION OF A STATEMENT'S OCCURRENCES (DESIGN-listing.md section 6.7.1): each occurrence its names recorded
         // since the mark is this statement's, read or at the store position its linked place stands at.
         data.ClassifyOccurrences(occurrenceMark, core.At, s.Start, bound);

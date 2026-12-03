@@ -31,6 +31,17 @@ internal sealed class ProcedureBindState
     /// (<c>ExpressionBinder</c>) and the arithmetic mode (<c>IntrinsicBinder</c>, <c>SetBinder</c>).</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
+    /// <summary>Whether the statement or operation now binding is evaluated by native arithmetic under ARITHMETIC IS STANDARD
+    /// (kb/Work PB5648): pushed by <c>StatementBinder.BindStatement</c> around each statement of a source element whose
+    /// arithmetic is STANDARD, and inside it by <c>BinderContext.InOperationArithmetic</c> around each operation of its own,
+    /// and read only through <see cref="InForce"/>.</summary>
+    public Scoped<bool> NativeArithmeticOperation { get; } = new();
+
+    /// <summary>The OPTIONS model in force for the statement now binding over the unit's <paramref name="root"/>: the pushed
+    /// method model, with native arithmetic in force for the statement or operation now binding when it is native
+    /// (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>
+    public OptionsModel InForce(OptionsModel root) => Options.Over(root).InForce(NativeArithmeticOperation.Over(false));
+
     /// <summary>⛔ THE ONE statement-scoped pending PRE-OP queue — every activation that must run BEFORE the carrying
     /// statement, in REGISTRATION order. Its clients register here:
     /// <list type="bullet">
