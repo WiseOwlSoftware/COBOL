@@ -34,6 +34,10 @@
       *>   TQ  3-position national group into a 4-position one: not the same positions -> EC-OO-UNIVERSAL
       *>   TG  PIC X(4) into a 4-byte group formal: rule 1 holds       -> TG:ABCD
       *>   TX  4-byte group into a PIC X(4) formal: rule 1 holds       -> TX:ABCD
+      *>   TX  8-byte group into the PIC X(4) formal: it shares the leading 4 bytes (2023 14.2.3 GR8) -> TX:1234
+      *>   TJ  8-byte group into a PIC X(4) JUSTIFIED RIGHT formal: JUSTIFIED is category alphanumeric, so rule 1
+      *>       holds the same; MOVE "QR" right-justifies into the 4 shared bytes, the rest survives
+      *>                                                               -> TJ:1234, j8=  QRWXYZ
       *>   TS  strong group of an equivalent type -> TS:WXYZ; a plain group: not the same type -> EC-OO-UNIVERSAL
       *>   TR  a 4-character group returned into PIC X(4)              -> r=RRRR
       *>   TC  an object reference described C5686A returned into a universal one -> SAME
@@ -65,6 +69,8 @@
        01 Q GROUP-USAGE NATIONAL.
           05 Q1 PIC N(3) VALUE N"ABC".
        01 X  PIC X(4) VALUE "ABCD".
+       01 J8.
+          05 J81 PIC X(8) VALUE "1234WXYZ".
        01 SV TYPE ST-T.
        01 RX PIC X(4).
        PROCEDURE DIVISION.
@@ -93,6 +99,9 @@
            INVOKE U "TQ" USING Q
            INVOKE U "TG" USING X
            INVOKE U "TX" USING W
+           INVOKE U "TX" USING J8
+           INVOKE U "TJ" USING J8
+           DISPLAY "j8=" J8
            MOVE "WXYZ" TO S1 OF SV
            INVOKE U "TS" USING SV
            INVOKE U "TS" USING W
@@ -193,6 +202,14 @@
        PROCEDURE DIVISION USING LX.
            DISPLAY "TX:" LX.
        END METHOD TX.
+       METHOD-ID. TJ.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LJ PIC X(4) JUSTIFIED RIGHT.
+       PROCEDURE DIVISION USING LJ.
+           DISPLAY "TJ:" LJ
+           MOVE "QR" TO LJ.
+       END METHOD TJ.
        METHOD-ID. TS.
        DATA DIVISION.
        LINKAGE SECTION.

@@ -771,10 +771,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     }
 
     /// <summary>Whether an ELEMENTARY formal opposite which §2002:14.7.1.1 admits an alphanumeric group argument: an item of
-    /// category alphanumeric with no editing, JUSTIFIED clause or ANY LENGTH (§2002:14.7.1.1: "an elementary item of category
-    /// alphanumeric").</summary>
+    /// category alphanumeric (§2002:14.7.1.1: "an elementary item of category alphanumeric"), the JUSTIFIED clause included —
+    /// it governs only what a MOVE stores into the formal, never which of the argument's positions the formal shares — with
+    /// no editing (alphanumeric-edited is another category) and no ANY LENGTH (that formal's length is the argument's, so it
+    /// shares the whole image and the plain unbox and re-box are already exact).</summary>
     private static bool AcceptsGroupArgumentByName(DataItem item) =>
-        !item.IsGroup && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: null } && !item.Justified && !item.IsAnyLength
+        !item.IsGroup && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: null } && !item.IsAnyLength
         && ActivationCrossing.StringCarried(item);
 
     /// <summary>Whether a group formal or returning item crosses through <see cref="UniversalGroupCarrier"/> — true for
