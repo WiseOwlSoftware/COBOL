@@ -365,6 +365,8 @@ class FakeHost(Host):
         for tag in OBSERVED:
             if f"exhausted-{tag}" in self.plant and asm == "Conformance":
                 return {conf[0]: OBSERVED[tag], conf[1]: OBSERVED["empty-output"]}
+        if "starved-alone" in self.plant and asm == "RepoDrift":   # kb/Work PB6643: a non-observation, nothing beside it
+            return {self.POPULATION["RepoDrift"][0]: OBSERVED["starved-child"]}
         if "empty-only" in self.plant and asm == "Conformance":
             return {conf[0]: OBSERVED["empty-output"], conf[1]: OBSERVED["silent-exit"]}
         if "exhausted-mixed" in self.plant:
