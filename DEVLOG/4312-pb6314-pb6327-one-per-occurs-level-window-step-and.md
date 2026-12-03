@@ -1,4 +1,4 @@
-## PB6314, PB6327: one per-OCCURS-level window step, and CORRESPONDING walks the group cursor
+## Entry 4312 — 2026-12-03 02:21 PST — PB6314, PB6327: one per-OCCURS-level window step, and CORRESPONDING walks the group cursor
 
 Two R2 findings of the PB1754 review, one root: the Tier-B window layout law was written in three places.
 
@@ -31,3 +31,4 @@ the cursor's always did; no hot path. Duplication: the sibling sweep (`new Offse
 
 **Targeted tests.** Unit: `Passed! - Failed: 0, Passed: 89`; RepoDrift: `Passed! - Failed: 0, Passed: 47`; Conformance
 (CORRESPONDING, NC209A and the six differing cases): `Passed! - Failed: 0, Passed: 156`.
+
