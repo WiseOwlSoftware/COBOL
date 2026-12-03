@@ -670,7 +670,8 @@ content-validation half is separately answered by the declined A.4.14 facility (
   `CobolDynTable`'s. In the fixed run a table RESERVES its one-element `ByteWidth` (the D-SLOT pointer reason: every
   following offset is the byte-addressed walk's) and the cell composers cut the reservations out
   (`VarGroupWindow.DynTable` = each component's element width, 0 for a dynamic-length item). A reference walks its
-  subscript levels through ONE walk (`PlaceBuilder.WindowScopeOf`): a fixed level displaces offset, bit offset
+  subscript levels through ONE walk (`PlaceBuilder.WindowScopeOf`, folding the one per-level step `WindowScope.Cross` the
+  group cursor `ViewCursor.Indexed` takes too, kb/Work PB6314): a fixed level displaces offset, bit offset
   and ordinal; a dynamic-capacity level enters the occurrence's element cell (`CellTableSegment` +
   `DynTableSegment`, its accessor the reference's direction). The whole-table path is `BuildTablePath` (its string
   twin was deleted), and the INITIALIZE / MOVE element / CORRESPONDING cursors re-anchor on the window's scope

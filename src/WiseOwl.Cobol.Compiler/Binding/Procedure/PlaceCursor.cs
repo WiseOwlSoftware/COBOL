@@ -94,8 +94,8 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
     public override PlaceCursor? Child(DataItem child)
     {
         if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && child.IsCanonical)
-            return new ViewCursor(Path.Add(new MemberSegment(cls.BackingClrName)),
-                new PositionConstant(child.ClassOffset), child.ClassOffset, child, PlaceBuilder.BuildCellPath(cls));
+            return new ViewCursor(new PositionConstant(child.ClassOffset), child.ClassOffset, child,
+                new WindowScope(PlaceBuilder.BuildCellPath(cls), Path.Add(new MemberSegment(cls.BackingClrName)), OrdinalBase: null, Entry: null, ScopeTable: null));
         if (!child.IsPlainMember) return null;
         return new MemberCursor(Path.Add(new MemberSegment(child.ClrName)), child);
     }
@@ -139,85 +139,45 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
 /// the class's ONE string backing. The window offset = the entry place's offset (<paramref name="Base"/>) + (this
 /// item's in-class offset − the entry item's, <paramref name="BaseOffset"/>) + Σ (index − 1) × per-occurrence storage
 /// width for each OCCURS level crossed (ISO §2023:13.18.44 — a redefined table lays its occurrences end-to-end in the one
-/// backing; the same <see cref="PositionOffset"/> law as <c>PlaceBuilder.WindowScopeOf</c>).</summary>
-/// <param name="Cell">The backing <c>StorageCell</c> path of the cursor's SCOPE, for the three cell-backed surfaces
-/// — what a pointer-class member's managed slot and a variable-length component's slot address (kb/Work PB231,
-/// PB1042; <see cref="SlotWindow"/>, <see cref="CellComponents"/>). Null for a plain REDEFINES class, which cannot
-/// hold such a member.</param>
-internal sealed record ViewCursor(
-    AccessPath Backing, Position Base, int BaseOffset, DataItem Item, AccessPath? Cell = null) : PlaceCursor(Item)
+/// backing). Where the window lives and the displacements of the levels crossed are its <paramref name="Scope"/>, stepped by
+/// THE ONE per-level law a resolved reference takes too (<see cref="WindowScope.Cross"/>, kb/Work PB6314).</summary>
+/// <param name="Scope">The cursor's scope: the class backing and, for the three cell-backed surfaces, its <c>StorageCell</c> —
+/// what a pointer-class member's managed slot and a variable-length component's slot address (kb/Work PB231, PB1042;
+/// <see cref="SlotWindow"/>, <see cref="CellComponents"/>) — or a dynamic-capacity table's element cell.</param>
+internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, WindowScope Scope) : PlaceCursor(Item)
 {
-    /// <summary>The byte displacement terms of the OCCURS levels crossed since the entry.</summary>
-    public IReadOnlyList<OffsetTerm> OccursTerms { get; init; } = [];
-
-    /// <summary>The same displacement in bits (§2023:13.18.1.4 GR2's stride), for a USAGE BIT member.</summary>
-    public IReadOnlyList<OffsetTerm> OccursBitTerms { get; init; } = [];
-
-    /// <summary>The entry place's run-time component ordinal and its item's static one (kb/Work PB1042) — the cursor's
-    /// ordinal displacement at entry is their difference; null when the cursor entered no cell-backed window, or once a
-    /// dynamic-capacity table's element cell opened a scope of its own.</summary>
-    public OrdinalEntry? EntryOrdinal { get; init; }
-
-    /// <summary>The component-ordinal displacement of each fixed level crossed since the entry: <c>(index − 1) ×</c>
-    /// the level's components per occurrence — the ordinal twin of <see cref="OccursTerms"/>.</summary>
-    public IReadOnlyList<OffsetTerm> OrdinalTerms { get; init; } = [];
-
-    /// <summary>The run-time component-ordinal base of the cursor's class scope (<c>PlaceBuilder.CellOrdinalBase</c>,
-    /// kb/Work PB2094) when the cursor entered it whole rather than through a resolved window — null otherwise, and once
-    /// a dynamic-capacity table's element cell opened a scope of its own.</summary>
-    public Position? OrdinalBase { get; init; }
-
-    /// <summary>The dynamic-capacity table whose ELEMENT CELL is the cursor's scope (kb/Work PB1042), or null for
-    /// the class cell's. The table item itself, positioned at one occurrence, is its element at offset zero.</summary>
-    public DataItem? ScopeTable { get; init; }
-
     /// <summary>The cursor over the window <paramref name="rv"/> denotes — re-anchored on its scope's cell, and
     /// positioned at the element when the window is one occurrence of a dynamic-capacity table.</summary>
     public static ViewCursor Over(RedefViewPlace rv)
     {
         var item = rv.ViewItem;
-        bool element = item.IsDynamicTable;
-        return new ViewCursor(rv.Backing, rv.Offset, element ? 0 : item.ClassOffset, item, rv.Cell)
-        {
-            ScopeTable = element ? item : null,
-            EntryOrdinal = rv.DynOrdinal is { } o ? new OrdinalEntry(o, element ? 0 : item.ClassDynOrdinal) : null,
-        };
+        var scope = new WindowScope(rv.Cell, rv.Backing, OrdinalBase: null, Entry: null, ScopeTable: item.IsDynamicTable ? item : null);
+        if (rv.DynOrdinal is { } o) scope = scope with { Entry = new OrdinalEntry(o, scope.StaticOrdinalOf(item)) };
+        return new ViewCursor(rv.Offset, scope.StaticOffsetOf(item), item, scope);
     }
 
     /// <inheritdoc/>
     public override PlaceCursor? Child(DataItem child) =>
         ReferenceEquals(child.Class, Item.Class) ? this with { Item = child } : null;
 
-    // The byte stride and its BIT twin, accumulated together so a USAGE BIT member's occurrences are displaced
-    // by §2023:8.5.1.6.3's "next bit position" rather than by its byte ceiling (kb/Work PB203). The byte stride is the
-    // level's STORAGE extent (ByteWidth), never its character-position count: a NATIONAL element occupies two bytes
-    // per position (§2023:13.18.60.4 GR8 / D-N1, kb/Work PB231), the stride the resolver's window walk uses.
-    /// <inheritdoc/>
-    public override PlaceCursor Indexed(Position oneBasedIndex) =>
-        Item.IsDynamicTable && Cell is { } cell
-            // ONE OCCURRENCE OF A CELL-BACKED dynamic-capacity table (kb/Work PB1042): its element cell is a scope
-            // of its own — its members' offsets and ordinals start at zero there.
-            ? this with
-            {
-                Backing = ElementCell(cell, oneBasedIndex).Add(CellBackingSegment.Instance),
-                Cell = ElementCell(cell, oneBasedIndex),
-                Base = new PositionConstant(0), BaseOffset = 0, OccursTerms = [], OccursBitTerms = [], EntryOrdinal = null,
-                OrdinalBase = null, OrdinalTerms = [],
-                ScopeTable = Item,
-            }
-            : this with
-            {
-                OccursTerms = [.. OccursTerms, new OffsetTerm(oneBasedIndex, Item.ByteWidth)],
-                OccursBitTerms = [.. OccursBitTerms, new OffsetTerm(oneBasedIndex, BitLayout.StrideBits(Item))],   // §2023:13.18.1.4 GR2
-                OrdinalTerms = Cell is null ? OrdinalTerms : [.. OrdinalTerms, new OffsetTerm(oneBasedIndex, CellComponents.PerOccurrence(Item))],
-            };
+    /// <summary>The cursor at one occurrence of <see cref="PlaceCursor.Item"/>, through THE ONE per-level step
+    /// (<see cref="WindowScope.Cross"/>): a fixed level's byte, BIT and ordinal terms, carrying no subscript check because a
+    /// group walk's index is in range by construction (its loop runs over the level's occurrences); a dynamic-capacity level
+    /// opens the occurrence's element cell, a scope of its own whose members' offsets start at zero (kb/Work PB1042).</summary>
+    public override PlaceCursor Indexed(Position oneBasedIndex)
+    {
+        var next = Scope.Cross(Item, oneBasedIndex, bound: null)
+            ?? throw new InvalidOperationException($"'{Item.CobolName}' is a dynamic-capacity table in a class with no storage cell "
+                + "(§2023:13.18.44.3 SR17 keeps one out of a REDEFINES; only a cell surface puts it in a class, kb/Work PB1042)");
+        return Item.IsDynamicTable
+            ? this with { Scope = next, Base = new PositionConstant(0), BaseOffset = 0 }
+            : this with { Scope = next };
+    }
 
     /// <summary>The cell-backed dynamic-capacity table at the cursor (kb/Work PB1042) — what its CAPACITY register,
     /// its per-occurrence INITIALIZE loop and its element cursor are built from; null for any other position.</summary>
     public override AccessPath? StoragePath =>
-        Item.IsDynamicTable && !ReferenceEquals(Item, ScopeTable) && Cell is { } cell
-            ? cell.Add(CellTableSegment.Of(Item, Ordinal(Item)))
-            : null;
+        Item.IsDynamicTable && !ReferenceEquals(Item, Scope.ScopeTable) ? Scope.TableIn(Item) : null;
 
     /// <inheritdoc/>
     public override PlaceCursor? DynamicElement(Position oneBasedIndex) => StoragePath is null ? null : Indexed(oneBasedIndex);
@@ -227,7 +187,8 @@ internal sealed record ViewCursor(
     /// backing it starts from is never read. Null outside a cell-backed class.</summary>
     public static ViewCursor? AtCellTable(DataItem table) =>
         PlaceBuilder.BuildCellPath(table.Class) is { } cell
-            ? new ViewCursor(cell, new PositionConstant(0), 0, table, cell) { OrdinalBase = PlaceBuilder.CellOrdinalBase(table.Class!) }
+            ? new ViewCursor(new PositionConstant(0), 0, table,
+                new WindowScope(cell, cell, PlaceBuilder.CellOrdinalBase(table.Class!), Entry: null, ScopeTable: null))
             : null;
 
     /// <summary>The cursor at an occurrence of the cell-backed dynamic-capacity table <paramref name="table"/> whose
@@ -238,27 +199,14 @@ internal sealed record ViewCursor(
     public static ViewCursor AtElementCell(DataItem table, MethodLocal cellLocal)
     {
         var cell = new AccessPath([new LocalRootSegment(cellLocal)]);
-        return new ViewCursor(cell.Add(CellBackingSegment.Instance), new PositionConstant(0), 0,
-            table, cell) { ScopeTable = table };
-    }
-
-    private AccessPath ElementCell(AccessPath cell, Position oneBasedIndex) =>
-        cell.Add(CellTableSegment.Of(Item, Ordinal(Item))).Add(new DynTableSegment(oneBasedIndex));
-
-    /// <summary>The component ordinal of <paramref name="item"/> at the cursor's position.</summary>
-    private PositionOffset Ordinal(DataItem item)
-    {
-        Position origin = PlaceBuilder.OrdinalOrigin(ReferenceEquals(item, ScopeTable) ? 0 : item.ClassDynOrdinal, OrdinalBase);
-        if (EntryOrdinal is { } entry)   // origin + (the entry's run-time ordinal) − its static one
-            origin = new PositionBinary(new PositionBinary(origin, PositionOperator.Add, new PositionGroup(entry.RunTime)),
-                                        PositionOperator.Subtract, new PositionConstant(entry.Static));
-        return new PositionOffset(origin, OrdinalTerms);
+        return new ViewCursor(new PositionConstant(0), 0, table,
+            new WindowScope(cell, cell.Add(CellBackingSegment.Instance), OrdinalBase: null, Entry: null, ScopeTable: table));
     }
 
     /// <inheritdoc/>
     public override Place ToPlace()
     {
-        int delta = (ReferenceEquals(Item, ScopeTable) ? 0 : Item.ClassOffset) - BaseOffset;
+        int delta = Scope.StaticOffsetOf(Item) - BaseOffset;
         // ⛔ THROUGH THE ONE WINDOW BUILDER (kb/Work PB203). `Base - BaseOffset` is the entry place's
         // RUNTIME displacement with its static in-class offset removed — exactly what the builder needs,
         // because a bit member's own position is already carried in BITS by DataItem.ClassBitOffset and
@@ -268,12 +216,6 @@ internal sealed record ViewCursor(
         Position? displacement = Base.IsSelfEvaluating && Base.ConstantValue == BaseOffset
             ? null
             : new PositionBinary(Base, PositionOperator.Subtract, new PositionConstant(BaseOffset));
-        return RedefViewPlace.For(Backing, Item, new PositionOffset(origin, OccursTerms), displacement, OccursBitTerms,
-            Cell, Cell is null ? null : Ordinal(Item));
+        return Scope.ViewOf(Item, new PositionOffset(origin, Scope.Terms), displacement);
     }
 }
-
-/// <summary>The component ordinal a <see cref="ViewCursor"/> entered a cell-backed window at (kb/Work PB1042): the
-/// window's run-time ordinal and its item's static <see cref="DataItem.ClassDynOrdinal"/>, whose difference displaces
-/// every member's ordinal the cursor reaches.</summary>
-internal readonly record struct OrdinalEntry(Position RunTime, int Static);

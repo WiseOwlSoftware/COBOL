@@ -86,7 +86,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             indexExprs = [.. indexExprs.Skip(outerCount)];
             if (WindowScopeOf(classBacking, BuildCellPath(sc), levels, indexExprs, CellOrdinalBase(sc), OdoReferenceCheckFor) is not { } scope) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
             // A dynamic-capacity table referenced by its subscript IS its element, at offset zero of the element cell.
-            Position origin = new PositionConstant(item.IsDynamicTable ? 0 : item.ClassOffset);
+            Position origin = new PositionConstant(scope.StaticOffsetOf(item));
             // A BASED class's window is displaced by the data-address pointer's runtime offset (ISO §2023:13.18.5
             // — the view addresses wherever the pointer currently points; Phase-4b increment 2). The backing
             // property renders FIRST in both Read and Write, so the Deref null/bounds traps (GR3/GR4) fire
@@ -94,7 +94,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // cell (an area formal may hold one — kb/Work PB2094) has offsets of its own; its component ordinals are
             // displaced the same way (CellOrdinalBase, inside the scope walk).
             Position? based = null;
-            if (sc.BasedPointerField is { } addr && !scope.Nested)
+            if (sc.BasedPointerField is { } addr && scope.ScopeTable is null)
             {
                 based = new PositionPointerOffset(addr);
                 origin = new PositionBinary(based, PositionOperator.Add, origin);
@@ -104,8 +104,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // A class-tier GROUP holding an occurs-depending table is an ODO operand exactly like a struct group
             // (kb/Work PB80: a BASED record — string-canonical — sent its MAXIMUM image; §2023:13.18.38.4 GR8 does not
             // care how the group is stored). ONE wrap rule for both storage shapes.
-            Position? dynOrdinal = scope.Cell is null ? null : scope.OrdinalAt(item.IsDynamicTable ? 0 : item.ClassDynOrdinal);
-            return WrapIfOdoGroup(RedefViewPlace.For(scope.Backing, item, offset, based, scope.BitTerms, scope.Cell, dynOrdinal), item);
+            return WrapIfOdoGroup(scope.ViewOf(item, offset, based), item);
         }
         // A Tier-A view forwards to the canonical (a numeric view reinterprets the shared unscaled value via its own
         // scale, for free). A not-yet-wired (Tier-C) / Rejected view is loud.
@@ -343,12 +342,6 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     internal static Position? CellOrdinalBase(RedefinesClass cls) =>
         cls.BasedPointerField is { } addr ? new PositionPointerDynBase(addr) : null;
 
-    /// <summary>The origin of a component ordinal: the item's static ordinal <paramref name="staticOrdinal"/> in its
-    /// scope, displaced by the scope's run-time ordinal base (<see cref="CellOrdinalBase"/>) when it has one.</summary>
-    internal static Position OrdinalOrigin(int staticOrdinal, Position? ordinalBase) =>
-        ordinalBase is null ? new PositionConstant(staticOrdinal)
-                            : new PositionBinary(new PositionConstant(staticOrdinal), PositionOperator.Add, ordinalBase);
-
     /// <summary>The subscript levels of a reference to <paramref name="item"/> WITHIN its Tier-B class
     /// <paramref name="cls"/>, outermost first: every fixed OCCURS level and every dynamic-capacity table level on
     /// its path (§2023:8.4.2.3.3 SR3 — one subscript per OCCURS clause, a dynamic table's included). The levels are SR3's own
@@ -362,75 +355,28 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         return levels.GetRange(first, levels.Count - first);
     }
 
-    /// <summary>Where a Tier-B class reference's window lives, and its displacements there.</summary>
-    /// <param name="Cell">The scope's <c>StorageCell</c> path (null for a REDEFINES class, which has none).</param>
-    /// <param name="Backing">The scope's character backing — the class backing, or an element cell's <c>Ref</c>.</param>
-    /// <param name="Terms">The byte displacement terms of the fixed levels crossed in the scope.</param>
-    /// <param name="BitTerms">The same displacement in bits, for a USAGE BIT member.</param>
-    /// <param name="OrdinalTerms">The component-ordinal displacement of the same levels (cell only).</param>
-    /// <param name="Nested">True when a dynamic-capacity table level opened an element cell's scope.</param>
-    private readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing, IReadOnlyList<OffsetTerm> Terms,
-                                               IReadOnlyList<OffsetTerm> BitTerms, Position? OrdinalBase,
-                                               IReadOnlyList<OffsetTerm> OrdinalTerms, bool Nested)
-    {
-        /// <summary>The component ordinal of an item whose static ordinal in the scope is <paramref name="staticOrdinal"/>,
-        /// displaced by the scope's run-time ordinal base and its levels.</summary>
-        public PositionOffset OrdinalAt(int staticOrdinal) => new(OrdinalOrigin(staticOrdinal, OrdinalBase), OrdinalTerms);
-    }
-
-    /// <summary>⛔ THE ONE DISPLACEMENT TERM OF A FIXED OCCURS LEVEL (kb/Work PB231, PB3287): <c>(index − 1) ×</c> the
-    /// level's per-occurrence STORAGE extent, <see cref="DataItem.ByteWidth"/> — never its character-position count,
-    /// because the class backing is byte-addressed and a NATIONAL element strides two bytes per position (§2023:13.18.60.4
-    /// GR8 / D-N1). A Tier-B view window (<see cref="WindowScopeOf"/>) and the address of an occurrence
-    /// (<see cref="ResolveForAddressOf"/>) lay a table's occurrences end-to-end in the one cell image and take their
-    /// displacement from here, so a stride fix cannot be made in one of them only.</summary>
-    internal static OffsetTerm FixedLevelTerm(DataItem level, Position index, Func<DataItem, OdoReferenceCheck?>? odo) =>
-        new(index, level.ByteWidth, BoundOf(level, odo));
-
     /// <summary>⛔ THE RANGE A WINDOW'S SUBSCRIPT IS TESTED AGAINST (kb/Work PB5762, PB5605): a Tier-B view locates its element by
     /// arithmetic, not through <c>CobolTable.At</c>, so the checks the table step of an <see cref="AccessPath"/> carries ride the
     /// <see cref="OffsetTerm"/> instead — ISO §2023:8.4.2.3.4 GR2 (the subscript within 1 through the table's highest permissible
     /// occurrence number, the OCCURS integer or an occurs-depending table's integer-2) and §2023:13.18.38.4 GR7 (data-name-1 within
     /// integer-1 through integer-2, tested at a reference through the level, which <paramref name="odo"/> supplies exactly as
     /// <see cref="BuildAccessPath"/> attaches it to a <see cref="FixedTableSegment"/>).</summary>
-    private static OccurrenceBound BoundOf(DataItem level, Func<DataItem, OdoReferenceCheck?>? odo) =>
+    internal static OccurrenceBound BoundOf(DataItem level, Func<DataItem, OdoReferenceCheck?>? odo) =>
         new(level.Occurs ?? throw new InvalidOperationException($"{level.ClrName} is not a fixed table"), odo?.Invoke(level));
 
-    /// <summary>⛔ THE ONE WALK OF A TIER-B REFERENCE'S SUBSCRIPT LEVELS (kb/Work PB1042), outermost first. A fixed
-    /// level displaces the window by <c>(index − 1) ×</c> its per-occurrence STORAGE extent — never its
-    /// character-position count (kb/Work PB231: a NATIONAL element occupies two bytes per position, §2023:13.18.60.4 GR8 /
-    /// D-N1) — its BIT twin by the level's bit stride (kb/Work PB203: `PIC 1(4) USAGE BIT OCCURS 6` strides 4 bits;
-    /// ALIGNED strides whole bytes, §2023:13.18.1.4 GR2), and, in a cell, the component ordinal by the level's components
-    /// per occurrence (<see cref="CellComponents.PerOccurrence"/>). A dynamic-capacity table level — ISO §2023:8.5.1.9.1
-    /// 3): it "may be defined in any place, other than the file section, in which a fixed-capacity table may be
-    /// defined" — opens the SCOPE of its element: the occurrence's element cell (<see cref="CellTableSegment"/> then
-    /// <see cref="DynTableSegment"/>, whose accessor is the reference's direction, §2023:8.5.1.9.2 / §2023:8.5.1.9.3), whose
-    /// <c>Ref</c> is the backing and whose own offsets and ordinals start again at zero. Null when such a level lies in
-    /// a class with no cell.</summary>
+    /// <summary>⛔ THE ONE WALK OF A TIER-B REFERENCE'S SUBSCRIPT LEVELS (kb/Work PB1042), outermost first: the scope at the
+    /// class <paramref name="backing"/> folded through <see cref="WindowScope.Cross"/>, THE ONE per-level step the group cursor
+    /// takes too (kb/Work PB6314), each fixed level's terms carrying the reference's subscript checks (<see cref="BoundOf"/>,
+    /// <paramref name="odo"/> supplying the §2023:13.18.38.4 GR7 one). Null when a dynamic-capacity level lies in a class with
+    /// no cell.</summary>
     private static WindowScope? WindowScopeOf(AccessPath backing, AccessPath? cell, IReadOnlyList<DataItem> levels,
                                               IReadOnlyList<Position> indexExprs, Position? ordinalBase,
                                               Func<DataItem, OdoReferenceCheck?>? odo)
     {
-        List<OffsetTerm> terms = [], bitTerms = [], ordinalTerms = [];
-        bool nested = false;
-        for (int k = 0; k < levels.Count; k++)
-        {
-            var level = levels[k];
-            if (level.IsDynamicTable)
-            {
-                if (cell is null) return null;
-                cell = cell.Add(CellTableSegment.Of(level, new PositionOffset(OrdinalOrigin(level.ClassDynOrdinal, ordinalBase), [.. ordinalTerms])))
-                           .Add(new DynTableSegment(indexExprs[k]));
-                backing = cell.Add(CellBackingSegment.Instance);
-                (terms, bitTerms, ordinalBase, ordinalTerms, nested) = ([], [], null, [], true);
-                continue;
-            }
-            var bound = BoundOf(level, odo);
-            terms.Add(FixedLevelTerm(level, indexExprs[k], odo));
-            bitTerms.Add(new OffsetTerm(indexExprs[k], BitLayout.StrideBits(level), bound));
-            if (cell is not null) ordinalTerms.Add(new OffsetTerm(indexExprs[k], CellComponents.PerOccurrence(level), bound));
-        }
-        return new WindowScope(cell, backing, terms, bitTerms, ordinalBase, ordinalTerms, nested);
+        WindowScope? scope = new WindowScope(cell, backing, ordinalBase, Entry: null, ScopeTable: null);
+        for (int k = 0; k < levels.Count && scope is { } s; k++)
+            scope = s.Cross(levels[k], indexExprs[k], levels[k].IsDynamicTable ? null : BoundOf(levels[k], odo));
+        return scope;
     }
 
     /// <summary>⛔ THE ONE ROOT OF AN ITEM'S ACCESS PATH (kb/Work PB971, PB4320): the item's storage, carrying the
@@ -564,9 +510,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             var outer = SubscriptLevelsWithin(table, cc);
             outer.RemoveAt(outer.Count - 1);   // the table itself
             if (outerIndexExprs.Count < outer.Count) return null;   // an enclosing table with no index — ambiguous
-            return WindowScopeOf(rootCell, rootCell, outer, outerIndexExprs, CellOrdinalBase(cc), null) is { Cell: { } scopeCell } s
-                ? scopeCell.Add(CellTableSegment.Of(table, s.OrdinalAt(table.ClassDynOrdinal)))
-                : null;
+            return WindowScopeOf(rootCell, rootCell, outer, outerIndexExprs, CellOrdinalBase(cc), null)?.TableIn(table);
         }
         var chain = new List<DataItem>();
         for (DataItem? n = table; n is not null; n = n.Parent) chain.Add(n);
