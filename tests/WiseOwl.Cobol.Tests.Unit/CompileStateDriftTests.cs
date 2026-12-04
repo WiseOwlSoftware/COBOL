@@ -71,6 +71,8 @@ public sealed class CompileStateDriftTests
         ["DirectiveSites"] = "the positions the >>TURN / >>PUSH / >>POP bans read, recorded in the source itself",
         ["Retypes"] = "re-derived from the edition and the words map by the re-parse (FragmentParse.ParseUnit)",
         ["OoClasses"] = "the group's class table: bound, not an input",
+        ["Elements"] = "the group's per-source-element scopes, censuses and entry store (kb/Work PB6234): bound, not an input",
+        ["RepositoryAnswers"] = "the group's REPOSITORY specifier answers over the class table (kb/Work PB6234): bound, not an input",
         ["Repository"] = "the group's resolver: bound, not an input",
         ["SearchSpace"] = "where the build reads the repository, not what the source means",
         ["External"] = "the group's repository provider: bound, not an input",

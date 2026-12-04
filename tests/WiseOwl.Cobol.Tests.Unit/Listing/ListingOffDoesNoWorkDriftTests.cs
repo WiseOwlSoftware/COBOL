@@ -185,14 +185,14 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void WithoutTheCrossReference_TheBindRecordsNoOccurrence()
     {
-        var store = Bind(recordsSymbols: true).Session.OoClasses.Entries;
+        var store = Bind(recordsSymbols: true).Session.Elements.Entries;
         Assert.False(store.RecordsReferences);
         Assert.Empty(store.Occurrences());
         Assert.Equal(0, store.LinkMark);
         Assert.False(ListingFacts.ReadsReferences(new ListingRequest { Sections = ListingSectionSet.Of(ListingSection.DataMap) }));
         Assert.False(ListingFacts.ReadsReferences(new ListingRequest()));
 
-        var recorded = Bind(recordsSymbols: true, recordsReferences: true).Session.OoClasses.Entries;
+        var recorded = Bind(recordsSymbols: true, recordsReferences: true).Session.Elements.Entries;
         Assert.Equal(WiseOwl.Cobol.Compiler.Symbols.SymbolUse.Read, Assert.Single(recorded.Occurrences()).Occurrence.Use);
         Assert.True(ListingFacts.ReadsReferences(new ListingRequest { Sections = ListingSectionSet.Of(ListingSection.CrossReference) }));
     }

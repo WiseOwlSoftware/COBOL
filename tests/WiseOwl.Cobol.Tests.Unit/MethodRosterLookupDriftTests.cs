@@ -29,7 +29,7 @@ public sealed class MethodRosterLookupDriftTests
         @"\?\s*[\w.!?]*\.Find(?:Factory)?Method\([^;]*?:\s*[\w.!?]*\.Find(?:Factory)?Method\(", RegexOptions.Compiled);
 
     /// <summary>A search of an interface's prototype closure for ONE prototype (a predicate over all of them, such as
-    /// <c>OoClassTable</c>'s accessor test, selects no method and is not a lookup).</summary>
+    /// <c>RepositorySpecifierAnswers</c>' accessor test, selects no method and is not a lookup).</summary>
     private static readonly Regex PrototypeSearch = new(@"[Pp]rototypes(?:\([^()]*\))?\s*\.\s*(?:FirstOrDefault|First|SingleOrDefault|Single)\(",
         RegexOptions.Compiled);
 
