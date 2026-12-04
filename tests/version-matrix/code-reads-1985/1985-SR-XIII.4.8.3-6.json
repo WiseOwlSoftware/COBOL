@@ -2,62 +2,74 @@
  "rule-id": "1985-SR-XIII.4.8.3-6",
  "rule-digest": "a695256dd9d4",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-167",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-e",
   "sources": {
-   "reader": "509e48487795ec3912577b6c74daa6c42209bd2711676e42df3ac2c40812a80d",
-   "refuter": "675270f0bb4a549b69588b2b0ea9dd94ceeada1dbad64af2f13ff80a395329d0"
+   "reader": "8410f944dffa83519b5e7f4878992d6b4744b351ad1c9b159c9163d6e86cf199",
+   "refuter": "1457f4d2b1a694431e448ee777fe92716a032d20c7f9e64c4d116c4565eede90"
   },
   "imported": {
-   "reader": "c5ba9c745e9e4b6de75f29af780aff8f1de86709d231f480192bc8fa2f05d34d",
-   "refuter": "76c2f3d5bc1e1ab17c6905c0a027607f7addb08eafb9952e2f76d7d17e489934"
+   "reader": "8c4abb48babda68dee1fa8f78c7ab703d8cb55264bc80ee752cda47989b241ef",
+   "refuter": "ecacc67241cfb24ec216381b930d8406f296cbfb8dbbe9eb563a234894c6d2b4"
   }
  },
  "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
   "rule-id": "1985-SR-XIII.4.8.3-6",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 the compiler must refuse a second USE AFTER STANDARD EXCEPTION/ERROR PROCEDURE ON OUTPUT, or a second ON EXTEND, in the declaratives of one Procedure Division, while accepting OUTPUT and EXTEND once each and the same phrase again in a separate (contained) program's Procedure Division.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclEndUseStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectMethodDeclaratives",
+  "requirement": "At 85 the OUTPUT and EXTEND phrases may each appear in at most one USE statement of a procedure division's declaratives: a repeat is refused, one of each is accepted, and a contained program's own procedure division may specify them again.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclEndUseStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectMethodDeclaratives; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OpenModeOperand.cs#ExceptionModeIndex",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
-    "switches": "AFTER/PROCEDURE omission and Formats 3/4 refused below 2002; not the duplicate-mode check",
+    "switches": "at --std 85 refuses Format 1 without AFTER or without PROCEDURE (use-without-after-2002, use-without-procedure-2002) and Formats 3/4 (EC CONDITION / EXCEPTION OBJECT, 2002 introductions); GLOBAL, the mode phrases, file-name lists and BEFORE REPORTING pass ungated",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "the duplicate-mode diagnostic's citation text only (EditionCite.At(year) names §1985:VII.4.6.3 SR6 at 85, §2023:14.9.49.3 SR7 later); the Register/Duplicate decision is the same code at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection",
+    "switches": "the USE FOR DEBUGGING arm (85 only; refused at 2002+ by the version pass); a non-debugging USE takes the same DeclBindUse arm at every edition; ctx.Edition.At only positions diagnostics",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "The _useModes register check in DeclBindUse takes no edition input (read it); the register is per ProcedureTableBuilder, i.e. per bound unit, so per Procedure Division.",
+  "edition-search": "grep -n 'Edition|CobolVersion|Year' over UseTierEmitter.cs, DispatchEmitter.cs, UseStatementBinder.cs, ReportGroupResolution.cs, OpenModeOperand.cs (only citation-text uses); no semantic predicate in CobolControlFlow.g4 useStatement/useOnTarget; VersionConformancePass.VisitUseStatement read whole",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf28_04 shows only the legal half (OUTPUT and EXTEND once each); the refusal of a repeat and the per-Procedure-Division scope are probed here",
+  "witnesses-cover": "part: g85_bf28_04 is the acceptance half; the refusal half and per-procedure-division scope are probes p1 and p8",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-167/sr6outout.cob",
-    "printed": "error COBOL0897: declarative section 'U2': this open mode already has a USE procedure in this procedure division (ISO §2023:14.9.49.3 SR7)",
-    "expected": "refused: OUTPUT specified twice"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p1_dupmodes.cob",
+    "printed": "error COBOL0897 at D-OUT2 and at D-EX2: 'this open mode already has a USE procedure in this procedure division (§1985:VII.4.6.3 SR6)'",
+    "expected": "second OUTPUT and second EXTEND refused"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-167/sr6extext.cob",
-    "printed": "error COBOL0897 ... this open mode already has a USE procedure in this procedure division",
-    "expected": "refused: EXTEND specified twice"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-167/sr6outext.cob",
-    "printed": "U1 / DONE 41",
-    "expected": "accepted; OUTPUT USE runs on the failed second OPEN OUTPUT"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-167/sr6nest.cob",
-    "printed": "OUTER USE OUTPUT 41 / INNER USE OUTPUT 41",
-    "expected": "accepted: each program's Procedure Division specifies OUTPUT once; each program's own USE runs"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p4_rw.cob",
+    "printed": "OUTPUT once (ERROR) and EXTEND once (EXCEPTION) with report files: compiled, each fired once",
+    "expected": "accepted"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-167/sr6noafter.cob",
-    "printed": "error COBOL0900 (AFTER and PROCEDURE omitted require COBOL-2002)",
-    "expected": "refused at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p8_nested.cob",
+    "printed": "container OUTPUT/EXTEND GLOBAL and contained OUTPUT: compiled; B-OUTPUT 41, A-EXTEND 41",
+    "expected": "separate procedure divisions: accepted"
+   },
+   {
+    "class": "e",
+    "file": "conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04.cob",
+    "printed": "EXPECT: MATCH; COUNTS FILES 2 OUTPUT 1 EXTEND 1",
+    "expected": "accepted, each fires once"
    }
   ],
   "citations": [
@@ -66,21 +78,13 @@
     "check": "OK  §1985:XIII.4.8.3 SR6  (4.8.3 Syntax Rules)  the text is in SR6"
    }
   ],
-  "notes": "The repeat check is the same code at 85 and 2023 (sr6outout gives the same COBOL0897 at --std 2023). The diagnostic text cites §2023:14.9.49.3 SR7 even at --std 85; the rule is enforced, only the message's citation names the later edition.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "One register per procedure division (a fresh UseStatementBinder per ProcedureTableBuilder; CollectMethodDeclaratives renews it per method, which 85 cannot reach). The 85 diagnostic cites the Sequential I-O module's SR6, whose text covers this rule's OUTPUT and EXTEND. Classes a, d, f do not apply."
  },
  "refuter": {
   "rule-id": "1985-SR-XIII.4.8.3-6",
   "refutation": "UPHELD",
   "classes": "b,c",
-  "evidence": "I attacked the 1985-only GLOBAL phrase (§1985 IPC USE [GLOBAL]) and the scope of 'a given Procedure Division'. r6globdup.cob: USE GLOBAL ... ON EXTEND plus USE ... ON EXTEND in one Procedure Division was refused with COBOL0897 (correct: EXTEND is specified twice). r6glob.cob: USE GLOBAL ON OUTPUT in the outer program and USE ON OUTPUT in a contained program compiled. Its output was OUTER 41 / INNER 41 / OUTER 41: the inner program's own USE ran, and a contained program with no USE reached the outer GLOBAL one. r6sep.cob: two separately compiled programs in one source, each with USE ON EXTEND, compiled and ran (A 41 / B 41). The register is per Procedure Division as SR6 says. The diagnostic cites §2023:14.9.49.3 SR7 even at --std 85; the reader already noted this, and it is a message-citation issue only. cite: OK  §1985:XIII.4.8.3 SR6  (4.8.3 Syntax Rules)  the text is in SR6.",
+  "evidence": "The same register as IX SR6 (_useModes keyed by mode ordinal, GLOBAL ignored): E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r3_sr6_global.cob refuses a GLOBAL and a non-GLOBAL repeat of one mode with COBOL0897 at 85; the reader's p1 refuses a second OUTPUT and EXTEND and p8 accepts the contained program's own OUTPUT. cite.py: OK §1985:XIII.4.8.3 SR6 'The OUTPUT and EXTEND phrases may each be specified only once'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

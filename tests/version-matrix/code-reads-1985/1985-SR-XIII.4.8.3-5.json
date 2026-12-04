@@ -2,44 +2,73 @@
  "rule-id": "1985-SR-XIII.4.8.3-5",
  "rule-digest": "7f33710f23a7",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-167",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-e",
   "sources": {
-   "reader": "509e48487795ec3912577b6c74daa6c42209bd2711676e42df3ac2c40812a80d",
-   "refuter": "675270f0bb4a549b69588b2b0ea9dd94ceeada1dbad64af2f13ff80a395329d0"
+   "reader": "8410f944dffa83519b5e7f4878992d6b4744b351ad1c9b159c9163d6e86cf199",
+   "refuter": "1457f4d2b1a694431e448ee777fe92716a032d20c7f9e64c4d116c4565eede90"
   },
   "imported": {
-   "reader": "606fc5f9180fd109ded7345d3718aeaaea91640f9455cbd1aa87ea779b77c977",
-   "refuter": "e9599027725df5663db9afa4e6d4ad904178768844fe772bba61a4da3404f4e9"
+   "reader": "07529512c31c01c49ed430e39764238b35a68ef9de6f365281092adaa1efc0f0",
+   "refuter": "1f4d6c09f6484bb6ebfabf3c12f334d47807eac59cf54e08845d20ae35ddc36c"
   }
  },
  "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
   "rule-id": "1985-SR-XIII.4.8.3-5",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 the compiler must accept one USE AFTER STANDARD EXCEPTION/ERROR PROCEDURE statement whose explicit file-name list (or implicit OUTPUT/EXTEND scope) covers files of different organizations and access modes (report/sequential, relative, indexed; sequential, random, dynamic) and bind the one procedure to each of them.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useOnTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitDispatchSelector",
+  "requirement": "At 85 in a program with Report Writer, one USE statement may name report files together with files of other organizations and access modes, and the OUTPUT/EXTEND phrases cover report files and other files alike; the compiler must accept it and run the procedure for an exception on any of them.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useOnTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#ResolveUseFile; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
-    "switches": "Format 1's omitted AFTER / PROCEDURE words refused below 2002, Format 3/4 refused below 2002; nothing about file organization or access",
+    "switches": "at --std 85 refuses Format 1 without AFTER or without PROCEDURE (use-without-after-2002, use-without-procedure-2002) and Formats 3/4 (EC CONDITION / EXCEPTION OBJECT, 2002 introductions); GLOBAL, the mode phrases, file-name lists and BEFORE REPORTING pass ungated",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "the duplicate-file diagnostic's citation text only (EditionCite.At(year, organization)); file resolution and binding are the same code at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+    "switches": "nothing: file-name tier then open-mode tier, emitted edition-invariant (comment cites kb/Work PB344)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+    "switches": "ecState.Active (EC model in use) picks the int RESUME-returning __RunUse/__IoCheck form; not an edition test: at 85 no EC feature can be used so the void form is taken, the same form a 2023 program without EC features takes",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "Read DeclBindUse's file-name arm (no organization/access test at any edition) and grepped UseTierEmitter.cs and EcEmitter.cs for Edition|CobolVersion|Std: no hit; the one edition consult on the path is VersionConformancePass.VisitUseStatement, which does not touch organization or access.",
+  "edition-search": "grep -n 'Edition|CobolVersion|Year' over UseTierEmitter.cs, DispatchEmitter.cs, UseStatementBinder.cs, ReportGroupResolution.cs, OpenModeOperand.cs (only citation-text uses); no semantic predicate in CobolControlFlow.g4 useStatement/useOnTarget; VersionConformancePass.VisitUseStatement read whole",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf28_04 mixes a report (sequential) file and an indexed sequential-access file; relative organization and random/dynamic access are not exercised by it (the probe covers them)",
+  "witnesses-cover": "part: g85_bf28_04 mixes a report file with indexed sequential files; a relative random file with a report file, and report files under the EXTEND phrase, are probes p4 and p8",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-167/sr5mix.cob",
-    "printed": "USE SEQ  S=35 ... / USE REL  ... L=35 / USE IX ... I=35 / USE RPT ... R=42 / COUNT 4",
-    "expected": "one USE ON a sequential, a relative random, an indexed dynamic and a report file compiles, and its procedure runs for the failed OPEN of each and the failed CLOSE of the report file (4 times)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p4_rw.cob",
+    "printed": "USE ON RPT RL: RPT OPEN OUTPUT twice -> USE-FILES 41; RPT OPEN EXTEND twice -> USE-FILES 41; RL random READ missing -> USE-FILES 23",
+    "expected": "report file (sequential) and relative random file in one USE, both served"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-167/sr6noafter.cob",
-    "printed": "error COBOL0900: a USE STANDARD EXCEPTION/ERROR statement without the word AFTER requires COBOL-2002 (targeting COBOL-85); and the same for PROCEDURE",
-    "expected": "§1985 underlines AFTER and PROCEDURE, so the 2002 spelling is refused at 85"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p8_nested.cob",
+    "printed": "A-OUTPUT 41 / B-OUTPUT 41 / A-EXTEND 41",
+    "expected": "mode USEs serve a GLOBAL report file from container and contained program"
+   },
+   {
+    "class": "e",
+    "file": "conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "report file and indexed file in one USE"
    }
   ],
   "citations": [
@@ -48,21 +77,13 @@
     "check": "OK  §1985:XIII.4.8.3 SR5  (4.8.3 Syntax Rules)  the text is in SR5"
    }
   ],
-  "notes": "A permissive rule: nothing on the path restricts the files of one USE by organization or access, and the F1 file tier dispatches per file key. The probe binds one procedure to four files of three organizations and three access modes and it fires for each.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "Same mechanism as IX.4.8.3 SR5: no organization or access test on the USE path. Report files bind as ordinary FileModels and dispatch through the same file-name switch. Classes a, d, f do not apply."
  },
  "refuter": {
   "rule-id": "1985-SR-XIII.4.8.3-5",
   "refutation": "UPHELD",
-  "classes": "e,c",
-  "evidence": "The reader's sr5mix probe covered only an explicit file-name list. I probed the IMPLICIT scope SR5 also reaches. r5out.cob: one USE ... ON OUTPUT with a sequential, a relative RANDOM, an indexed DYNAMIC and an indexed SEQUENTIAL file all open OUTPUT. A second OPEN (41), duplicate relative and indexed WRITEs (22) and an out-of-order indexed WRITE (21) each fired the one procedure: COUNT 4. r5ext.cob: one USE ... ON EXTEND over sequential, relative-sequential and indexed-sequential files open EXTEND, which §1985 Relative/Indexed OPEN allow in sequential access. Results: 41, 41 and 21, COUNT 3. Run dirs: refute-1985-167/runs/r5out-001 and r5ext-001. cite: OK  §1985:XIII.4.8.3 SR5  (4.8.3 Syntax Rules)  the text is in SR5.",
+  "classes": "e",
+  "evidence": "A permission over organization and access including report files; no organization test on the path (read). The reader's p4 (report file and relative random file in one USE) and g85_bf28_04 run; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r2_rw_gr4_global.cob shows a container's GLOBAL report file served across programs. cite.py: OK §1985:XIII.4.8.3 SR5 'need not all have the same organization or access'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
