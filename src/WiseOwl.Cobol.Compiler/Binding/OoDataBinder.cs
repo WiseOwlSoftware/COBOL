@@ -90,7 +90,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
 
     /// <summary>The §2023:8.3.2.2 census of the METHOD whose declarations are bound or collected (<see cref="EnterMethodDeclarations"/>),
     /// null at program/object scope: every user-defined word it declares lands in the method's own census (kb/Work PB2921),
-    /// the one the class table keeps for the method's symbol (<see cref="OoClassTable.CensusOf(OoMethodSymbol)"/>), which a
+    /// the one the group's source-element tier keeps for the method's symbol (<see cref="SourceElementScopes.CensusOf(OoMethodSymbol)"/>), which a
     /// reference made anywhere in the compilation records into too.</summary>
     internal UserWordCensus? BindingMethodWords { get; private set; }
 
@@ -117,9 +117,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// made by the class table, so a binder that declares one always has that table.</summary>
     internal MethodDeclarationScope EnterMethodDeclarations(OoMethodSymbol method)
     {
-        var table = OoClasses ?? throw new InvalidOperationException(
-            $"method '{method.Name}' declares its words with no class table: a method's census is the class table's");
-        (BindingMethodScope, BindingMethodWords) = (method.DataScope, table.CensusOf(method));
+        var elements = data.Elements ?? throw new InvalidOperationException(
+            $"method '{method.Name}' declares its words outside every compilation group: a method's census is the group's");
+        (BindingMethodScope, BindingMethodWords) = (method.DataScope, elements.CensusOf(method));
         return new MethodDeclarationScope(this);
     }
 
