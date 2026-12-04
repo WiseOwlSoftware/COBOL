@@ -23,4 +23,4 @@
   GR7 a) (a nonfatal USING OPEN terminates unless a USE procedure completes normally), GR12 a) (a fatal GIVING OPEN
   followed by a USE that completes normally BYPASSES that file — the other GIVING files are still written), GR12 b)
   (any WRITE exception continues only after a USE that completes normally) and both verbs' write-boundary paragraph
-  (the file is closed and the statement goes on). (kb/Work PB993; golden `2002/pb993_sort_merge_transfer_termination`.)
+  (the file is closed and the statement goes on). (kb/Work PB993; golden `2002/pb993_sort_merge_transfer_termination`; (d) for a MERGE GIVING an indexed file: kb/Work PB6755, golden `pb6755-merge-giving-failed-write-leaves-open`.)
