@@ -4603,8 +4603,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (dref.cobolWord()?.GetText() is { } w && IsReportSectionOnlyName(w))
             {
                 // A sum counter of the CURRENT report is SR4's other admitted report-section item.
-                bool ownCounter = countersOf is not null && _d.Symbols.Declared.IsSumCounterOf(countersOf, w);
-                return ownCounter ? null : dref.GetText();
+                // A counter the written qualifiers reach in ANOTHER report only (SC OF R2) is no counter "defined in the current
+                // report" though the current report also owns a counter of that base word (§1985:XIII.3.19.3 SR5: the
+                // report-name is a sum counter's highest qualifier, so homonyms are legal).
+                bool ownCounter = countersOf is not null && _d.Symbols.Declared.IsSumCounterOf(countersOf, w)
+                    && !_d.Symbols.Reports.NamesOnlyCountersOfOtherReports(dref, countersOf);
+                return ownCounter ? null : WrittenSource.Of(dref);
             }
             // identifier-1 is a qualified-data-name-with-subscripts (§2023:8.4.3.1.2): a name inside a SUBSCRIPT or a
             // reference-modification is an identifier of the clause too (SR4's "any identifier appearing in…"). A
