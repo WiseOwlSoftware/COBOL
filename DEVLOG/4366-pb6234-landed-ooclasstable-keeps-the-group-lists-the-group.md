@@ -1,4 +1,4 @@
-## PB6234 landed: OoClassTable keeps the group lists; the group tier, the specifier answers and the pass-1 build are types of their own
+## Entry 4366 — 2026-12-04 14:31 PST — PB6234 landed: OoClassTable keeps the group lists; the group tier, the specifier answers and the pass-1 build are types of their own
 
 Wave 20262280 group A finished the decomposition DESIGN-architecture-review §8.3 (13) designed for `OoClassTable`, which the
 predecessor (wave 20262278 A) began with `OverrideResolver` and `ObjectReferenceFacts`. Three steps, each behavior-neutral.
@@ -34,3 +34,4 @@ allocation on a hot path (one delegate per compilation). Duplication: none added
 **Verdicts.** `compare_oracle.py`: IDENTICAL, 24069 cases, at 6e899aa77a and at 64248c6d04 (baseline 4649b839444e).
 Unit `Passed! - Failed: 0, Passed: 44111`; RepoDrift `Passed! - Failed: 0, Passed: 273` before the prose batch, and the inventory
 drift class `Passed! - Failed: 0, Passed: 22` after it.
+
