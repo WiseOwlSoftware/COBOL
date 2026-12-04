@@ -66,7 +66,7 @@ public sealed class OoClassSymbol
     /// keyword.</summary>
     public string ClrName { get; }
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>). A <see cref="OoSymbolOrigin.Source"/> class is built by
-    /// <c>OoClassTable.Build</c>, which records its CLASS-ID definition and what made it an expansion in the bind session's
+    /// <c>OoClassTableBuilder.Build</c>, which records its CLASS-ID definition and what made it an expansion in the bind session's
     /// <c>SourceMap</c> (kb/Work PB2401: no parse context rides a symbol); the others are built by <see cref="OoStandardClasses"/> and
     /// <c>MetadataRepositoryProvider</c>.</summary>
     public OoSymbolOrigin Origin { get; }
@@ -172,7 +172,7 @@ public sealed class OoClassSymbol
     /// <summary>⛔ THE ONE WALK OF A CLASS'S INHERITS CHAIN (kb/Work PB6249): this class, then the class it inherits from,
     /// then that class's superclass, nearest first (§2023:11.3.3: one object-class-name-2 per INHERITS clause, so the
     /// lineage is a chain). Cycle-safe: each class is yielded once, so a cyclic chain ends (§2023:11.3.3 SR4 reports the
-    /// cycle and <c>OoClassTable.Build</c> cuts it). Every reader of the lineage (method resolution, §2023:9.3.6; the
+    /// cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the lineage (method resolution, §2023:9.3.6; the
     /// IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules) iterates this, never <c>.Base</c> in a loop of
     /// its own (pinned by <c>InheritanceClosureDriftTests</c>).</summary>
     public IEnumerable<OoClassSymbol> Lineage()

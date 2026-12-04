@@ -8517,7 +8517,7 @@ public static class DiagnosticCatalog
     /// SR7 (a class name written twice); of an INTERFACE-ID paragraph, §2023:11.6.3 SR3 (a cycle) or SR6 (an interface-name
     /// written twice). ONE rule shape for both paragraphs, keyed on the WRITTEN name (docs/CONFORMANCE.md D-INH1).
     /// Asked of EVERY definition, the parameterized skeletons <c>OoExpansion</c> keeps out of the class table included,
-    /// by <c>OoClassTable.Build</c>; SR7 is asked before the declined multiple-inheritance facility
+    /// by <c>OoClassTableBuilder.Build</c>; SR7 is asked before the declined multiple-inheritance facility
     /// (<see cref="MultipleInheritanceDeclined"/>), which counts DISTINCT names. The site names the rule it
     /// caught.</summary>
     public static readonly DiagnosticDescriptor InheritsClauseRule = new(
@@ -8535,7 +8535,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL0820 — two OO definitions of the compilation group declare one name (kb/Work PB1784): two
     /// class definitions (§2023:8.4.6.4 "Object class definitions within a compilation group shall have unique
     /// object-class-names"), two interface definitions (its interface-name twin), or a class and an interface — two
-    /// different kinds of entity under one externalized name (§2023:8.3.2.2). Asked by <c>OoClassTable.Build</c> of the
+    /// different kinds of entity under one externalized name (§2023:8.3.2.2). Asked by <c>OoClassTableBuilder.Build</c> of the
     /// plain definitions and by <c>OoExpansion</c> of the parameterized ones.</summary>
     public static readonly DiagnosticDescriptor OoDefinitionNameNotUnique = new(
         "COBOL0820", "oo-definition-name-not-unique", EditionSeverity.Error,

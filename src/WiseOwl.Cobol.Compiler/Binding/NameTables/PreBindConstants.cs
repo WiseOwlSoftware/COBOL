@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 /// <summary>⛔ THE ONE READING OF A CONSTANT-NAME BEFORE ANY DATA DIVISION BINDS (kb/Work PB2588). An AS phrase's
 /// literal (§2023:8.3.2.2; <c>externalizedNamePhrase</c>) may be a constant-name (§2023:13.10.3 SR2), and three of its readers run
 /// before the constant entry it names is bound: the unit builder (PROGRAM-ID / FUNCTION-ID, <c>BinderDriver.MakeUnit</c>),
-/// the class table (CLASS-ID, INTERFACE-ID, METHOD-ID, a prototype method, <c>OoClassTable.Build</c>) and the OO
+/// the class table (CLASS-ID, INTERFACE-ID, METHOD-ID, a prototype method, <c>OoClassTableBuilder.Build</c>) and the OO
 /// repository scope (a REPOSITORY class- or interface-specifier, <c>RepositoryScope</c>). They read the constant
 /// entry from the parse tree here; the readers inside the data bind ask <c>DataBinder.ReadConstant</c>, which binds the
 /// same entry. Both decode through the same two functions (<see cref="ConstantEntryBinder.LiteralTokenValue"/>,
