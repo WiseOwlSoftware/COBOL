@@ -24,6 +24,62 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// </summary>
 internal static class IntrinsicCarrierRules
 {
+    /// <summary>One argument of a call on the exact WIDE form, as the work bound reads it: its scale, its digit bound
+    /// (<see cref="NumericLanes.DigitBound"/>) and whether it is a <c>table(ALL)</c> argument (an unknown count of elements).</summary>
+    internal readonly record struct WideArgument(int Scale, int Digits, bool TableAll);
+
+    /// <summary>How a function's work on the wide form grows over its widest aligned argument (<see cref="WideWork"/>).</summary>
+    internal enum WideWorkRule
+    {
+        /// <summary>The widest aligned argument's digits: the value is no wider (ABS, SIGN, FRACTION-PART, MOD, REM, MAX, MIN, ORD-MAX, ORD-MIN).</summary>
+        Widest,
+        /// <summary>INTEGER-PART: the digits left of the point, with a negative scale's zeros multiplied in.</summary>
+        Integral,
+        /// <summary>INTEGER: the digits left of the point, plus the one digit a floor of a NEGATIVE fraction carries (-9.5 is -10); a value
+        /// with no fraction digits (a scale of 0 or below) is its own floor and carries none.</summary>
+        Floor,
+        /// <summary>RANGE: one digit more for the difference.</summary>
+        Difference,
+        /// <summary>MEDIAN, MIDRANGE: two digits more for the exact halving one place further.</summary>
+        Halved,
+        /// <summary>SUM, MEAN: a digit per tenfold argument count, and nine more for a table(ALL) argument.</summary>
+        Sum,
+    }
+
+    /// <summary>⛔ EVERY FUNCTION WITH A WIDE ROW IN THE BACKEND'S CARRIER-BODY TABLE, AND THE RULE ITS WORK BOUND FOLLOWS (kb/Work PB6749);
+    /// <c>FunctionValueLaneDriftTests</c> holds the keys to the rows with a wide body.</summary>
+    internal static readonly FrozenDictionary<string, WideWorkRule> WideWorkRules = new Dictionary<string, WideWorkRule>(StringComparer.Ordinal)
+    {
+        ["ABS"] = WideWorkRule.Widest, ["SIGN"] = WideWorkRule.Widest, ["FRACTION-PART"] = WideWorkRule.Widest,
+        ["MOD"] = WideWorkRule.Widest, ["REM"] = WideWorkRule.Widest, ["MAX"] = WideWorkRule.Widest, ["MIN"] = WideWorkRule.Widest,
+        ["ORD-MAX"] = WideWorkRule.Widest, ["ORD-MIN"] = WideWorkRule.Widest,
+        ["INTEGER-PART"] = WideWorkRule.Integral, ["INTEGER"] = WideWorkRule.Floor, ["RANGE"] = WideWorkRule.Difference,
+        ["MEDIAN"] = WideWorkRule.Halved, ["MIDRANGE"] = WideWorkRule.Halved, ["SUM"] = WideWorkRule.Sum, ["MEAN"] = WideWorkRule.Sum,
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    /// <summary>⛔ THE DIGITS A WIDE-FORM CALL'S WORK NEEDS, THE ONE BOUND <c>IntrinsicRenderer.RenderWide</c> TAKES THE CALL ON AND THE
+    /// BIND-TIME PREDICTION READS (kb/Work PB6749). Each argument is aligned up to the common scale (its digits plus the scale gap); the
+    /// rule adds what the function adds. A call whose work passes <see cref="CobolWide.MaxDigits"/> is declined by the renderer and takes its
+    /// SDIDI body, so <see cref="FunctionValueLane"/> predicts that carrier for it from this same number.</summary>
+    internal static int WideWork(string function, IReadOnlyList<WideArgument> args)
+    {
+        int scale = args.Max(a => a.Scale);
+        int widest = args.Max(a => a.Digits + (scale - a.Scale));
+        int one = args[0].Scale;
+        int integral = widest + Math.Max(0, -one);
+        return WideWorkRules[function] switch
+        {
+            WideWorkRule.Widest => widest,
+            WideWorkRule.Integral => integral,
+            WideWorkRule.Floor => one > 0 ? Math.Max(1, widest - one + 1) : integral,
+            WideWorkRule.Difference => widest + 1,
+            WideWorkRule.Halved => widest + 2,
+            WideWorkRule.Sum => args.Max(a => a.Digits + (scale - a.Scale) + (a.TableAll ? 9 : 0))
+                + args.Count.ToString(System.Globalization.CultureInfo.InvariantCulture).Length,
+            var rule => throw new UnreachableException($"FUNCTION {function}: no work rule {rule}"),
+        };
+    }
+
     /// <summary>
     /// ⛔ THE FIRST HALF OF THE ALWAYS-SDIDI SET, AND THE ONLY HALF WITH A STRUCTURAL DEFINITION: the functions whose
     /// native-switch arm in <c>IntrinsicRenderer.RenderNum</c> CROSS-ALIGNS their arguments to one common scale before

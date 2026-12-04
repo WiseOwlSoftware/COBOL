@@ -1564,7 +1564,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// PB4568, so ORD-MAX (P - 1, P, 2.0E0) is 2 and MOD (P, 2 ** 10) 999), and the arguments' digit bounds prove the WORK fits the wide
     /// form's 77 digits: each argument aligned to the common scale (its digits plus the scale gap), plus what the function adds to
     /// it (a digit per tenfold argument count for SUM, nine more for a table(ALL) argument, one for RANGE's difference and
-    /// INTEGER's floor, two for MEDIAN's and MIDRANGE's exact halving one place further). A call past that bound returns null and
+    /// INTEGER's floor of a value with a fraction, two for MEDIAN's and MIDRANGE's exact halving one place further: <see cref="IntrinsicCarrierRules.WideWork"/>,
+    /// the one bound, which <c>FunctionValueLane.DeclinesWide</c> reads to predict the carrier, kb/Work PB6749). A call past that bound returns null and
     /// keeps the SDIDI arm, which under native arithmetic still forms the value from the exact arguments wherever the run-time
     /// values fit the wide form, and from the SDIDI images past it, the determination for an intermediate past 77 digits
     /// (DOC-A.1-123).</para>
@@ -1586,7 +1587,6 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         if (!xs.Any(x => x.Wide) || xs.Any(x => x.Dec || x.Real || x.Exact)) return null;
 
         int s = xs.Max(x => x.Scale);
-        int widest = xs.Max(x => NumericLanes.DigitBound(NumericRenderer.Facts(x)) + (s - x.Scale));
         int one = xs[0].Scale;
         string Aligned(int i) => NumericRenderer.WideAligned(xs[i], s);
         // A written argument is the one RawWideArg kept; an element of a table(ALL) argument is a data item, never wide.
@@ -1597,38 +1597,43 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             return NumericRenderer.WideAligned(num.AsNum(a, NumericArgument), s);
         }
         string List() => ArgArray(ic, 0, "CobolWide", Element) ?? string.Join(", ", xs.Select((_, i) => Aligned(i)));
-        // A table(ALL) argument stands for an unknown number of elements, so SUM charges it nine more digits (as
-        // IntrinsicCarrierRules.AlignmentMayLeaveCarrier does), and every argument counts toward the digits of the count.
-        int sumDigits = xs.Select((x, i) => NumericLanes.DigitBound(NumericRenderer.Facts(x)) + (s - x.Scale)
-                                            + (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace } ? 9 : 0)).Max()
-                        + xs.Count.ToString().Length;
 
         if (ic.ComparesStrings || IntrinsicCarrierBodies.Of(ic.Sig.Name)?.Wide is not { } body) return null;
-        // A negative scale (trailing P positions) is an integer already: its zeros are multiplied in.
-        int integral = widest + Math.Max(0, -one);
-        (NumX Value, int Work) call = body.Shape switch
+        // ⛔ THE WORK BOUND IS THE ONE RULE THE PREDICTION READS (kb/Work PB6749): a call whose work passes the wide form's digits is declined
+        // here and takes its SDIDI body, and FunctionValueLane predicts that carrier from IntrinsicCarrierRules.WideWork, so the two cannot
+        // disagree; an internal compiler error otherwise, as NumericRenderer.AssertLane is for a node.
+        int work = IntrinsicCarrierRules.WideWork(ic.Sig.Name, WideArguments(ic, xs));
+        if (work > RuntimeApi.WideMaxDigits)
+            return FunctionValueLane.DeclinesWide(ic, num.CurrentLaneContext) ? null : throw new InvalidOperationException(
+                $"INTERNAL COMPILER ERROR (kb/Work PB6749): FUNCTION {ic.Sig.Name} needs {work} digits of work, past the wide form's {RuntimeApi.WideMaxDigits}, "
+                + "and falls to its SDIDI body, but FunctionValueLane predicts its exact carrier — IntrinsicCarrierRules.WideWork and the prediction disagree");
+        return body.Shape switch
         {
-            IntrinsicCarrierBodies.WideShape.OwnScale => (Wide(body.Body, Aligned(0), one, widest), widest),
-            IntrinsicCarrierBodies.WideShape.Sign => (new NumX(RuntimeApi.Intrinsic(body.Body, Aligned(0)), 0), widest),
-            IntrinsicCarrierBodies.WideShape.Floor => (Wide(body.Body, $"{Aligned(0)}, {one}", 0, integral + 1), integral + 1),
-            IntrinsicCarrierBodies.WideShape.Truncate => (Wide(body.Body, $"{Aligned(0)}, {one}", 0, integral), integral),
-            IntrinsicCarrierBodies.WideShape.Fraction => (Wide(body.Body, $"{Aligned(0)}, {one}", one, widest), widest),
-            IntrinsicCarrierBodies.WideShape.Pair => (Wide(body.Body, $"{Aligned(0)}, {Aligned(1)}", s, widest), widest),
-            IntrinsicCarrierBodies.WideShape.Selection => (Wide(body.Body, List(), s, widest), widest),
-            IntrinsicCarrierBodies.WideShape.Ordinal => (new NumX(RuntimeApi.Intrinsic(body.Body, List()), 0), widest),
-            IntrinsicCarrierBodies.WideShape.Sum => (Wide(body.Body, List(), s, sumDigits), sumDigits),
-            IntrinsicCarrierBodies.WideShape.Difference => (Wide(body.Body, List(), s, widest + 1), widest + 1),
+            IntrinsicCarrierBodies.WideShape.OwnScale => Wide(body.Body, Aligned(0), one, work),
+            IntrinsicCarrierBodies.WideShape.Sign => new NumX(RuntimeApi.Intrinsic(body.Body, Aligned(0)), 0),
+            // A negative scale (trailing P positions) is an integer already: its zeros are multiplied in (the work bound states them).
+            IntrinsicCarrierBodies.WideShape.Floor or IntrinsicCarrierBodies.WideShape.Truncate => Wide(body.Body, $"{Aligned(0)}, {one}", 0, work),
+            IntrinsicCarrierBodies.WideShape.Fraction => Wide(body.Body, $"{Aligned(0)}, {one}", one, work),
+            IntrinsicCarrierBodies.WideShape.Pair => Wide(body.Body, $"{Aligned(0)}, {Aligned(1)}", s, work),
+            IntrinsicCarrierBodies.WideShape.Selection => Wide(body.Body, List(), s, work),
+            IntrinsicCarrierBodies.WideShape.Ordinal => new NumX(RuntimeApi.Intrinsic(body.Body, List()), 0),
+            IntrinsicCarrierBodies.WideShape.Sum or IntrinsicCarrierBodies.WideShape.Difference => Wide(body.Body, List(), s, work),
             // The one value that is not wide: the exact sum divided ONCE on the SDIDI, the value every other lane forms, returned as the
             // SDIDI the receiver then rounds once.
-            IntrinsicCarrierBodies.WideShape.Mean => (new NumX(RuntimeApi.Intrinsic(body.Body, $"{num.IntermediateMode}, {s}, {List()}"), 0, Dec: true), sumDigits),
-            IntrinsicCarrierBodies.WideShape.Halved => (Wide(body.Body, List(), s + 1, widest + 2), widest + 2),
+            IntrinsicCarrierBodies.WideShape.Mean => new NumX(RuntimeApi.Intrinsic(body.Body, $"{num.IntermediateMode}, {s}, {List()}"), 0, Dec: true),
+            IntrinsicCarrierBodies.WideShape.Halved => Wide(body.Body, List(), s + 1, work),
             _ => throw new UnreachableException($"FUNCTION {ic.Sig.Name}: no value for the wide shape {body.Shape}"),
         };
-        return call.Work <= RuntimeApi.WideMaxDigits ? call.Value : null;
 
         static NumX Wide(string body, string args, int scale, int digits) =>
             new(RuntimeApi.Intrinsic(body, args), scale, Digits: digits, Wide: true);
     }
+
+    /// <summary>The arguments of a wide-form call as <see cref="IntrinsicCarrierRules.WideWork"/> reads them: each rendered argument's scale and
+    /// digit bound, a <c>table(ALL)</c> one marked (it stands for an unknown number of elements).</summary>
+    private static List<IntrinsicCarrierRules.WideArgument> WideArguments(BoundIntrinsicCall ic, List<NumX> xs) =>
+        [.. xs.Select((x, i) => new IntrinsicCarrierRules.WideArgument(x.Scale, NumericLanes.DigitBound(NumericRenderer.Facts(x)),
+            ic.Args[i] is BoundFieldOperand { Place: TableAllPlace }))];
 
     /// <summary>Does any argument render as FLOATING (binary64) rather than as a scaled integer? (PB2.)</summary>
     /// <remarks><para>Asked of the ARGUMENTS, not the receiver: a float argument into a fixed-point receiver still has
