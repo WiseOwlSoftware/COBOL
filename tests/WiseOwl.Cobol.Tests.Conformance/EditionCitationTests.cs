@@ -206,6 +206,41 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain("the qualifier shall name a report", error, StringComparison.Ordinal);
     }
 
+    /// <summary>kb/Work PB6713: LINE-COUNTER and PAGE-COUNTER OF a FILE-name draw COBOL2729 worded as "a file-name cannot qualify
+    /// the counter; only a report-name can" (§1985:XIII.3.5.3 SR3 at 85, the edition's qualification rule otherwise), never the
+    /// GLOBAL report-scope explanation.</summary>
+    [Theory]
+    [InlineData(85, "LINE-COUNTER", "§1985:XIII.3.5.3 SR3")]
+    [InlineData(85, "PAGE-COUNTER", "§1985:XIII.3.5.3 SR3")]
+    [InlineData(2023, "LINE-COUNTER", "§2023:8.4.2.2.3 SR9")]
+    [InlineData(2023, "PAGE-COUNTER", "§2023:8.4.2.2.3 SR10")]
+    public void CounterOfAFileName_SaysOnlyAReportNameQualifies(int std, string counter, string rule)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6713.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT RPT-F ASSIGN TO "ECTR.TXT".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  RPT-F REPORT IS R1.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  D1 TYPE DETAIL LINE PLUS 1.
+                       02  COLUMN 1 PIC 99 SOURCE {counter} OF RPT-F.
+                   PROCEDURE DIVISION.
+                       STOP RUN.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
+        Assert.Contains("is a file-name, and a file-name cannot qualify " + counter + ": only a report-name can", error, StringComparison.Ordinal);
+        Assert.Contains(rule, error, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+    }
+
     /// <summary>The programs of kb/Work PB6010, each refused at every edition by one code, each once citing the wrong edition's
     /// rule (or the wrong 1985 module) at 85. Keyed by a name; the source is in <see cref="Pb6010Source"/>.</summary>
     public static TheoryData<string, string, string, string> Pb6010Cases => new()
