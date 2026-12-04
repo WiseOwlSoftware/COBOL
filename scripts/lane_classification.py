@@ -406,6 +406,8 @@ CLASSIFICATION = Classification(inert={
        "tests/WiseOwl.Cobol.Tests.Unit/Listing/citation-vectors.json": "scripts/spec/citation.py --self-test (the vectors it shares "
                                                                      "with the listing's C# reader, DESIGN-listing.md section 7.3)",
        "tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj": "scripts/linux-gate.sh",
+       "tests/_shared/HostLoad.cs": "scripts/host_resources.py (its self-test renders the host-load line the starved-child row reads, kb/Work PB6643)",
+       "tests/_shared/ProcessObserver.cs": "scripts/host_resources.py (its self-test renders the non-observation the starved-child row reads, kb/Work PB6643)",
        "tests/_shared/SpecClauseText.cs": "scripts/spec/spec_headings.py",
        "tests/_shared/TestRepo.cs": "scripts/spec/drift_rules.py",
        "tests/_shared/one-leg-families.json": "scripts/one_leg_families.py (its self-test reads the committed declaration; "
