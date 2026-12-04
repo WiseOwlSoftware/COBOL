@@ -1383,64 +1383,11 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded.</remarks>
     private bool AnyDecRaw(BoundIntrinsicCall ic) => Operands(ic).Any(x => x.Dec);
 
-    /// <summary>
-    /// The second half of the always-SDIDI set: functions whose standard-mode returned value a RULE fixes
-    /// outright, so the argument carrier cannot matter. Unlike <see cref="IntrinsicCarrierRules.CrossAligningFunctions"/> this half has
-    /// no structural derivation — each member is here for its own cited reason and is listed one by one.
-    /// The NUMVAL family is not listed: <see cref="IntrinsicCarrierRules.ReturnsExactParse"/> (every mode, every
-    /// channel) is the third member of the always-SDIDI union <see cref="RenderDec"/> forms.
-    /// </summary>
-    /// <remarks>
-    /// <list type="bullet">
-    ///   <item><c>Sqrt</c> — §2023:15.84.4 RV2 fixes the 34-digit correctly-rounded root; without this the early-out
-    ///         returned null for a plain-operand call and SQRT fell to binary64 (kb/Work PB116). The arm's own
-    ///         <c>when num.StandardDecimal</c> guard keeps a NATIVE call on the float lane.</item>
-    ///   <item><c>Factorial</c> — §2023:15.36.4 RV1c on the SDIDI, where 34! is exact against the native lane's
-    ///         documented 33 cap (kb/Work PB125); same <c>when</c> guard, same reason.</item>
-    ///   <item><c>Annuity</c> / <c>PresentValue</c> / <c>Variance</c> / <c>StandardDeviation</c> — the four
-    ///         INEXACT-EAE functions: their equivalent arithmetic expressions DIVIDE, so even an all-fixed-point
-    ///         argument list must evaluate in SDIDI form. This is what removed their COBOL0899 stage.</item>
-    /// </list>
-    /// </remarks>
-    private static readonly FrozenSet<string> StandardValueFixedByRule = new[]
-    {
-        "SQRT", "FACTORIAL",
-        "ANNUITY", "PRESENT-VALUE", "VARIANCE", "STANDARD-DEVIATION",
-    }.ToFrozenSet(StringComparer.Ordinal);
-
-    /// <summary>
-    /// ⛔ THE THIRD ROUTE TO THE SDIDI BODY, AND THE ONLY ONE DECIDED FROM THE ARGUMENT'S LIFT (kb/Work PB2965): the
-    /// unary exact-family arms whose returned value has an EQUIVALENT ARITHMETIC EXPRESSION over their argument —
-    /// ABS (§2023:15.7.4 RV1), SIGN (§2023:15.81.4 RV1), INTEGER-PART (§2023:15.49.4 RV1) and FRACTION-PART (§2023:15.42.4 RV1) — and so,
-    /// under a standard arithmetic mode, equal that expression evaluated in the SDIDI (§2023:15.4.1 r1).
-    /// </summary>
-    /// <remarks>
-    /// <para>The expression's operand <c>argument-1</c> is converted into the SDIDI and "if the operand value cannot be
-    /// expressed exactly in an SDIDI, the value is rounded according to the rules in 11.9.11" (§2023:8.8.1.5.2 GR1). The
-    /// exact Int128 body is digit-identical to that evaluation ONLY while the lift is exact (D3's documented
-    /// equivalence), so these arms keep their Int128 body for an argument whose digit bound is within the SDIDI's 34
-    /// digits and take <see cref="RenderDec"/> when the lift would round (<see cref="ArgumentRoundsAtLift"/>, which
-    /// asks <see cref="NumericRenderer.LiftRounds"/> — the SAME predicate the operand lift acts on): a 16-byte binary
-    /// container holds 39 digits, and <c>FUNCTION ABS(S)</c> of S = -2^127 is the rounded
-    /// 170141183460469231731687303715884100000, a value its receiver holds, where the Int128 body answered the
-    /// size error of an |Int128.MinValue| the SDIDI never forms.</para>
-    /// <para>⛔ INTEGER (<c>Floor</c>) IS DELIBERATELY ABSENT. §2023:15.44.4 RV1 gives it no equivalent arithmetic expression
-    /// — "the greatest integer less than or equal to the value of argument-1" — so §2023:15.4.1 r1 does not make its
-    /// argument an operand of an arithmetic expression, and the value of a data item argument is the item's own
-    /// (INTEGER-PART's EAE reaches INTEGER with an argument that is ALREADY an SDIDI, the ABS term). MAX / MIN /
-    /// ORD-MAX / ORD-MIN are absent for the same reason (§2023:15.59.4 / §2023:15.63.4 return the CONTENT of an argument).
-    /// <c>ExactCarrierBoundaryDriftTests</c> pins both facts.</para>
-    /// </remarks>
-    internal static readonly FrozenSet<string> EquivalentExpressionUnaryArms = new[]
-    {
-        "ABS", "SIGN", "INTEGER-PART", "FRACTION-PART",
-    }.ToFrozenSet(StringComparer.Ordinal);
-
     /// <summary>Does lifting this call's argument into the SDIDI round it (§2023:8.8.1.5.2 GR1) under the statement's
-    /// arithmetic mode? Asked only of an <see cref="EquivalentExpressionUnaryArms"/> member under a standard mode.</summary>
+    /// arithmetic mode? Asked only of an <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member under a standard mode.</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded, so no value semantics apply.</remarks>
     private bool ArgumentRoundsAtLift(BoundIntrinsicCall ic) =>
-        num.StandardDecimal && EquivalentExpressionUnaryArms.Contains(ic.Sig.Name)
+        num.StandardDecimal && IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(ic.Sig.Name)
         && Operands(ic).Any(num.LiftRounds);
 
     /// <summary>
@@ -1450,9 +1397,9 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// unscaled landing whose fixed working scale truncated sub-microscale operands to zero.
     /// </summary>
     /// <remarks>
-    /// <para>Routing, in ONE line: <c>CrossAligningFunctions ∪ StandardValueFixedByRule ∪ ReturnsExactParse ∪ ReturnsSdidiQuotient</c> route here for EVERY
+    /// <para>Routing, in ONE line: <c>CrossAligningFunctions ∪ IntrinsicCarrierRules.StandardValueFixedByRule ∪ ReturnsExactParse ∪ ReturnsSdidiQuotient</c> route here for EVERY
     /// argument shape, and everything else routes here only when a RAW argument is Dec or float — or, for an
-    /// <see cref="EquivalentExpressionUnaryArms"/> member, when the argument's lift would ROUND
+    /// <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member, when the argument's lift would ROUND
     /// (<see cref="ArgumentRoundsAtLift"/>, kb/Work PB2965). The remaining NON-aligning exact-EAE functions with an
     /// all-fixed-point list stay on the exact Int128 family, whose every EAE step is
     /// then digit-identical to the SDIDI evaluation (documented equivalence, <c>NUMERIC_DESIGN.md</c> D3;
@@ -1480,7 +1427,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // resolved to r3's exact value. Their argument is a STRING, so AnyDecOrRealRaw is false and the set is the
         // only thing that keeps this early-out from returning null under native.
         string fn = ic.Sig.Name;
-        bool alwaysSdidi = IntrinsicCarrierRules.CrossAligningFunctions.Contains(fn) || StandardValueFixedByRule.Contains(m)
+        bool alwaysSdidi = IntrinsicCarrierRules.CrossAligningFunctions.Contains(fn) || IntrinsicCarrierRules.StandardValueFixedByRule.Contains(fn)
             || IntrinsicCarrierRules.ReturnsExactParse(fn) || IntrinsicCarrierRules.ReturnsSdidiQuotient(fn);
         // ⛔ UNDER ARITHMETIC IS STANDARD EVERY BODY HERE IS THE VALUE (kb/Work PB5575): the exact family's documented equivalence with
         // the SDIDI evaluation is a 34-digit one, and the standard intermediate data item truncates each operation to 32 digits
