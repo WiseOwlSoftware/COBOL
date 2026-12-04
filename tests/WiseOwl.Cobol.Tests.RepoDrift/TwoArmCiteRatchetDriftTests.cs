@@ -26,8 +26,9 @@ public sealed class TwoArmCiteRatchetDriftTests
     /// <summary>The two-arm calls on the tree; only ever lowered (671 when PB6488 landed; PB6452's closed formats cite through
     /// GeneralFormat). Raised once, from 663 to 689, by no new site: kb/Work PB6385 deleted <c>StringUnstringBinder.Sr</c>, a hand
     /// map whose ONE two-arm call stood for the 26 STRING / UNSTRING citations that now each name their rule (24 chain calls, two
-    /// by hand), and turned one <c>CiteAt</c> helper pair, which this scan does not read, into a chain call.</summary>
-    private const int Baseline = 689;
+    /// by hand), and turned one <c>CiteAt</c> helper pair, which this scan does not read, into a chain call. Lowered to 688 by kb/Work
+    /// PB6712: ConditionBinder's class-name arm of a misplaced class word now names §2002:8.8.4.1.3 and §2014:8.8.4.1.3.</summary>
+    private const int Baseline = 688;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)
