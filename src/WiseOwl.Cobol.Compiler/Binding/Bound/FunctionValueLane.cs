@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -97,6 +98,8 @@ internal static class FunctionValueLane
         var lane = Of(call, [.. read.Select(a => a.Significance ? IntakeCarrier.Exact(false) : a)]);
         // DOC-A.1-92b first: a binary64 argument decides, whatever an argument that keeps significance holds.
         if (NumericLanes.IsBinary64(lane)) return new IntakeCarrier(lane);
+        // A wide-form call whose work passes the wide form's digits is declined by RenderWide and takes its SDIDI body (kb/Work PB6749).
+        if (lane == NumericLane.Scaled && HasNativeSdidiBody(call) && DeclinesWide(call, ctx)) lane = OnSdidiBody(sig.Name);
         // Else an argument on the SDIDI takes a function with an SDIDI body there (RenderNum's `AnyDecRaw` arm), as any SDIDI argument does,
         // and the value is an approximation when an argument that kept significance went into it.
         bool significance = read.Any(a => a.Significance);
@@ -104,6 +107,34 @@ internal static class FunctionValueLane
         bool approximation = read.Any(a => a.Approximation) && lane == NumericLane.Sdidi;
         return lane == NumericLane.Scaled ? IntakeCarrier.Exact(IsInteger(call))
             : new IntakeCarrier(lane, Significance: significance && lane == NumericLane.Sdidi, Approximation: approximation);
+    }
+
+    /// <summary>⛔ DOES <c>IntrinsicRenderer.RenderWide</c> DECLINE THIS CALL FOR ITS WIDTH (kb/Work PB6749)? Its conditions, read off the
+    /// arguments' lanes: no decimal engine, a computed argument, a function with a wide row, every argument on a known Int128 or wide lane
+    /// and at least one wide (an SDIDI, binary64 or run-time-scaled argument is not the wide arm's), and the work
+    /// (<see cref="IntrinsicCarrierRules.WideWork"/>, the bound the renderer takes the call on) past the wide form's
+    /// <see cref="CobolWide.MaxDigits"/>. Such a call takes its SDIDI body, and the renderer asserts this answers true where it declines.</summary>
+    internal static bool DeclinesWide(BoundIntrinsicCall call, LaneContext ctx)
+    {
+        var sig = call.CarrierFacts;
+        if (ctx.DecimalEngine || call.ComparesStrings || !call.Args.Any(a => a is BoundComputedOperand)
+            || !IntrinsicCarrierRules.WideWorkRules.ContainsKey(sig.Name)) return false;
+        var args = new List<IntrinsicCarrierRules.WideArgument>(call.Args.Count);
+        bool anyWide = false;
+        for (int i = 0; i < call.Args.Count; i++)
+        {
+            var lane = NumericLanes.LaneOf(call.Args[i], ctx.ArgumentContext(sig.IsIntegerPosition(i)));
+            if (!lane.Known || lane.Single is not (NumericLane.Scaled or NumericLane.Wide)) return false;
+            // A fractional argument at a type-6 (integer) position enters at scale 0 as RawWideArg takes it: a wide one with the digits left of
+            // the point, an Int128 one with no stated bound.
+            var (scale, digits) = !sig.IsIntegerPosition(i) || lane.Scale == 0 ? (lane.Scale, lane.Digits)
+                : lane.Single == NumericLane.Wide ? (0, lane.Scale > 0 ? Math.Max(1, lane.Digits - lane.Scale) : lane.Digits - lane.Scale)
+                : (0, 0);
+            anyWide |= lane.Single == NumericLane.Wide;
+            args.Add(new(scale, NumericLanes.DigitBound(new ExactFacts(lane.Single, scale, digits, lane.Precision)),
+                call.Args[i] is BoundFieldOperand { Place: TableAllPlace }));
+        }
+        return anyWide && IntrinsicCarrierRules.WideWork(sig.Name, args) > CobolWide.MaxDigits;
     }
 
     /// <summary>The carrier of a call over arguments already read (<paramref name="args"/>; an argument that keeps significance read as
