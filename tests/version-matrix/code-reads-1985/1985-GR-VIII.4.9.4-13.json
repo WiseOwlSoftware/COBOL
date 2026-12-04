@@ -2,85 +2,70 @@
  "rule-id": "1985-GR-VIII.4.9.4-13",
  "rule-digest": "5e1a1809cd36",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-030",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-d",
   "sources": {
-   "reader": "6a54b92703dd89d91d8c2c8249243252dc12c32561af6395a54c23c9404933b8",
-   "refuter": "7153369b207d74fd7316f2cab1a1f5813e4a99b184d1b7973a87bc2b7478b0dc"
+   "reader": "729fb1a4f2661d3c58391fdc3679d5d8ba94d6fb994cdb6e98c6c7f22abcde26",
+   "refuter": "24faad2c19c3254fe34090b9f9304373286d7818e00cc4b7e6a3585749715d3e"
   },
   "imported": {
-   "reader": "3b69a81496aef2ff5a340980190cd773ce19719f11c1e0e98914278d7d089477",
-   "refuter": "309115767552e345478940ac43460543b1a4721fa6bf7d2aa1c8d7d60b4e8b68"
+   "reader": "bede9a13d614aabe8c89936f370601a855353238754bda73c0761e5c8c2638df",
+   "refuter": "1b35cd1b91dc1f98714883adaff7f3a71fe08b2a6cfa81d7c8fb787dea9258d2"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VIII.4.9.4-13",
   "verdict": "CONFORMS",
-  "requirement": "For a relative file open I-O with RANDOM or DYNAMIC access, WRITE must insert the record area's content at the relative record number the program placed in the RELATIVE KEY item (not at a sequential number), leave the key item as the program set it, and refuse an occupied slot (22) or an out-of-boundary number (24 at 1985, per GR14/GR15 and VIII.1.3.4) with the record area unaffected.",
+  "requirement": "At 1985 a WRITE on a relative file open I-O in random or dynamic access shall insert the record area's content at the relative record number the program placed in the relative key item (any gap, above the highest, a deleted slot), leaving the key item as set, and an existing record at that number is the invalid key 22 (GR14a); the witness covers one dynamic-access insert.",
   "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SetRelativeKey; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteSharedInStatement; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteAnyOrg; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write",
-    "switches": "DialectBehaviors.IsActive(DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError, Edition) (active from 2014): a random/dynamic key < 1 or > int.MaxValue answers '34' permanent error from 2014, '24' invalid key below it",
+    "switches": "DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError: key < 1 or above the highest permitted number is 24 at 85, 34 from 2014; an in-range insert takes the same code at every edition",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterRelative",
-    "switches": "stores the compiled edition on the connector (FileConnector.Edition) that the gate above reads",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs#Require",
-    "switches": "InForce (Edition.Year < 2002): §1985:VIII.4.9.3 SR3 requires INVALID KEY or an applicable USE on a relative WRITE (COBOL6826); not part of GR13's semantics",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the FILE STATUS item gets IoStatus1985.Report's projection of the runtime condition onto the module's 1985 list; from 2002 the condition itself",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectBehavior|Edition|CobolVersion over RelativeConnector.cs, KeyedConnector.cs, FileRegistry.cs write path and KeyedIoEmitter.cs (KeyedIoEmitter consults none).",
-  "behaviour-differs-by-edition": "yes: only the out-of-range key (0) differs: 24 invalid key at 85, 34 permanent error (sticky) at 2023; the insertion itself is the same code at every edition",
-  "witnesses-cover": "part: the witness covers DYNAMIC access into empty slots only; RANDOM access, a COMP key item, a duplicate slot, key 0 and the largest key value are not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: only the out-of-range key (0) differs, 24 at 85 and 34 at 2023; the insert itself is the same arm",
+  "witnesses-cover": "part: l1c37_relative_io_insert covers a dynamic-access insert; not random access, a COMP relative key, inserting into a deleted slot or above the highest number, the 22 duplicate, a key of 0, or an optional file created by OPEN I-O",
   "probes": [
    {
     "class": "b,d,e,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-030/p13rand.cob",
-    "printed": "W0 48 / W7 OK / W7 00 0007 / W3 00 0003 / WD INVALID / WD 22 DUPL +099 / WZ INVALID / WZ 24 ZERO / W9 00 / R7 00 R007 -012 / R3 00 R003 +033 / R9 00 R9K9 / R4 INVALID / R4 23 / SN INVALID / SN 24 / S5 00 05",
-    "expected": "RANDOM I-O inserts at 7, 3 and 9999 (key unchanged), read back by key; slot 4 absent (23); duplicate 7 -> 22 with INVALID KEY and record area unaffected (GR14 a, GR15); key 0 -> 24 (GR14 b); WRITE before OPEN -> 48"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-d/src/relins.cob",
+    "printed": "runs/relins-002: random, COMP key: WRITE 1, 3, 9999 -> 00; WRITE 5 (exists) -> 22 IK; DELETE 2 then WRITE 2 -> 00; READs 1..6,9999 -> I001 I002 I003 IK A005 IK I999; dynamic: WRITE 4 -> 00, key stays 00004; WRITE 1 -> 22 IK; key 0 -> 24 IK; START/READ NEXT -> 1, 4, AE 10; OPTIONAL not present OPEN I-O -> 05, WRITE 7 -> 00, READ 7 -> O007",
+    "expected": "§1985:VIII.4.9.4 GR13 and GR14a/b, §1985:VIII.1.3.4 statuses 05/22/24: exactly these"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-030/p13rand.cob (--std 2023)",
-    "printed": "WZ 34 ZERO, then 34 on every later statement on the file",
-    "expected": "the 2023 arm (GR29 b) '34'); shows the 85 arm differs and is the 1985 text's '24'"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-030/p5fpi.cob",
-    "printed": "W3 00 0003 / W5 00 then READ NEXT 0005 W05",
-    "expected": "DYNAMIC I-O inserts at the key the program set"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-d/src/later.cob",
+    "printed": "runs/later-001 --compile-only: COBOL0900 'a record-lock phrase ... requires COBOL-2002' on WRITE WITH LOCK and REWRITE WITH NO LOCK; COBOL0900 'the RETRY phrase requires COBOL-2002' on DELETE ... RETRY 3 TIMES",
+    "expected": "the 1985 WRITE/REWRITE/DELETE formats have no lock or RETRY phrase: refused at --std 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.9.4 GR13",
-    "check": "OK  §1985:VIII.4.9.4 GR13  (4.9.4 General Rules)  the text is in GR13"
+    "check": "OK  §1985:VIII.4.9.4 GR13  -- python scripts/spec/cite.py --check \"§1985:VIII.4.9.4 GR13\" \"records are to be inserted in the associated file\""
    },
    {
     "cite": "§1985:VIII.4.9.4 GR14",
-    "check": "OK  §1985:VIII.4.9.4 GR14  (4.9.4 General Rules)  the text is in GR14"
-   },
-   {
-    "cite": "§1985:VIII.4.9.4 GR15",
-    "check": "OK  §1985:VIII.4.9.4 GR15  (4.9.4 General Rules)  the text is in GR15"
+    "check": "OK  §1985:VIII.4.9.4 GR14  -- python scripts/spec/cite.py --check \"§1985:VIII.4.9.4 GR14\" \"the relative key data item specifies a record which already exists in the file\""
    },
    {
     "cite": "§1985:VIII.1.3.4",
-    "check": "OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.3c"
+    "check": "OK  §1985:VIII.1.3.4  -- python scripts/spec/cite.py --check \"§1985:VIII.1.3.4\" \"An attempt is made to write beyond the externally defined boundaries of a relative file\""
    }
   ],
-  "notes": "KeyedIoEmitter.EmitWrite stages the RELATIVE KEY value through FileSetRelativeKey for random/dynamic access and does not move a number back (only the sequential arm does); RelativeConnector.Write takes _pendingKey as the slot. The one edition arm (key out of range) takes the 1985 '24'.",
+  "notes": "EmitWrite stages the relative key item's value through SetRelativeKey for a non-sequential relative file; RelativeConnector#Write then accepts the I-O or output open mode, refuses an occupied slot with 22 and inserts the frame at the staged slot. The MOVE back into the key is emitted only for sequential access, so the program's key is left as set.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "same insertion behaviour; key 0 answers 34 instead of 24",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -89,8 +74,8 @@
  "refuter": {
   "rule-id": "1985-GR-VIII.4.9.4-13",
   "refutation": "UPHELD",
-  "classes": "b,c,e,f",
-  "evidence": "Probes at --std 85 under refute-1985-030: rfpi.cob (DYNAMIC I-O: WRITE 2 -> 00 key 002; DELETE 5 then WRITE 5 -> 00, READ NEXT gives NEW005: a vacated slot is not 'a record which already exists'); rbig.cob (RANDOM I-O, PIC 9(10) COMP-3 key: 2147483647 -> 00 and read back BIG1, 2147483648 -> INVALID KEY 24 with key and record area unchanged, RBIG.REL 28 KB so the store is sparse); rlock.cob (WRITE ... WITH NO LOCK, a 2002 phrase, refused at 85: COBOL0900). RelativeConnector.Write takes _pendingKey as the slot; the only edition switch on the random arm is RelativeWriteKeyOutOfRangeIsPermanentError (24 below 2014), which the reader listed. cite.py: OK §1985:VIII.4.9.4 GR13 'records are to be inserted in the associated file'; OK §1985:VIII.4.9.4 GR14; OK §1985:VIII.1.3.4 (GRL2.3c, status 24).",
+  "classes": "a,b,c,d,f",
+  "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/relw2.cob at --std 85 (runs/relw2-002) I1: random-access relative file RECORD VARYING 2 TO 8 DEPENDING ON VL, OPEN I-O: WRITE key 5 length 3 -> 00, VK 0005 VL 03 kept; WRITE key 3 length 8 -> 00; random READ 5 -> [ABC] VL 03, READ 3 -> [IJKLMNOP] VL 08 (the record area's content at its DEPENDING ON length was inserted at the program's key); WRITE key 5 again -> 22 IK, area and VL unchanged. W3 (dynamic READ NEXT over the file after inserts at 2/4/6 random and 7..9 extend) returns each record at its number. Class c: WRITE FILE / FROM literal refused at 85. cite.py: OK §1985:VIII.4.9.4 GR13 'The value of the relative key data item must be initialized by the program'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

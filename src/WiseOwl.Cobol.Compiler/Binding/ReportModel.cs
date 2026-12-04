@@ -1179,6 +1179,11 @@ public sealed class ReportSumModel
     /// <summary>The group whose processing end resets the counter when no RESET phrase is given (GR2).</summary>
     public required ReportGroupModel PrintedIn { get; init; }
 
+    /// <summary>The arithmetic the SUM clause is one operation of under ARITHMETIC IS STANDARD (§2002:8.8.1.3 "the SUM clause"; kb/Work PB6730):
+    /// true when an addend has an operand of a native usage, so every addition into the counter is native arithmetic; false when none has;
+    /// null when the arithmetic is not STANDARD. Decided once in the procedure phase (<c>ReportWriterBinder</c>), read by the emitter's addition.</summary>
+    public bool? NativeArithmetic { get; set; }
+
     /// <summary>The SUM entry's FULL PRESENT WHEN chain (01 → entry). When any condition is false at a group
     /// presentation the counter is neither printed nor reset for that instance (ISO §2023:13.18.41.4 GR3g /
     /// §2023:13.18.54.4 GR10) — the engine consults the AND of these per presentation.</summary>

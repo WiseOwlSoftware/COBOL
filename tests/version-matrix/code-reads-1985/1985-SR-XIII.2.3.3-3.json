@@ -2,63 +2,113 @@
  "rule-id": "1985-SR-XIII.2.3.3-3",
  "rule-digest": "f86530250e99",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-073",
+  "pin": "8eab9d675a109c1f966e2231717ea803ee70ec6a",
+  "slice": "1985-pb6502-b",
   "sources": {
-   "reader": "1648f90507cba719c3e443f8f0b0e2de6ee890d2a44527f6ff625cbd51f59169",
-   "refuter": "f57489ea91dd4a858b11a93e9901d36bb0c1321db809946d27dc7dc869f597f8"
+   "reader": "366f42ed03250b2c6649b1ed3e4516de729950a1598195ccb4040febe9817d83",
+   "refuter": "7b681bc560f5f494db37c291d3ebb3c846e9e5360fad76e55baf4655322b1c4b"
   },
   "imported": {
-   "reader": "ba9f9e856f50546f422e43ac8bf99628ace84fb6bf314a8d6401ac5ff009f0ee",
-   "refuter": "20243ff3d0c56c302ecb70243592fca0d5f6fe31f36fe790d0ee249328f80890"
+   "reader": "fdcc8d2c70bb6e7cf5d92a5593aa54d01ee974d2517310c843ab3f5d04064c81",
+   "refuter": "480b6fc507804cf81d5fb4c5abd4a9b12b156d754ea8b0c96401a51bed59d19e"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XIII.2.3.3-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 literal-1 of a report file's ASSIGN clause must be a nonnumeric literal that is not a figurative constant: a numeric literal and every figurative constant (SPACE, ZERO, QUOTE, HIGH-VALUES, ALL literal) are refused, while a nonnumeric literal and an implementor-name (with the implementor's rules for their content) are accepted.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#assignTarget; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Text; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Screen; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ResolveHostPath",
+  "requirement": "At 1985 the compiler must refuse, in the file control entry of a report file, a literal-1 of the ASSIGN clause that is a numeric literal or any figurative constant (SPACE, ZERO, QUOTE, HIGH-VALUE, LOW-VALUE, ALL literal), accept a nonnumeric literal, and give implementor-name-1 and the literal's value the implementor's meaning.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#assignTarget; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Text; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#WordText; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Rule1985Of; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyScreen.cs#Screen; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ResolveHostPath",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Screen",
-    "switches": "sortMerge1985 (kind SortMerge and DialectLevel < 2002) suppresses the deferred numeric/figurative findings for a 1985 SD entry only; a report file is not sort-merge, so the findings are reported as at 2023",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyScreen.cs#Screen",
+    "switches": "reports the deferred EntryShapeFindings (numeric literal, figurative constant) unless the 1985 sort-merge ClauseBeyondAssign row is in force; cites edition.Edition.CiteRule(AssignTargetRule.Rule1985Of(organization), §2023:12.4.5.2 SR4)",
     "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Rule1985Of",
+    "switches": "the 1985 citation by organization: VII.2.3.3 SR3 for a sequential (and so a report) file",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Text",
+    "switches": "UnreservedKeywordReference.IsFreeAt(NULL): at 85 NULL is implementor-name-1, not the predefined NULL",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "AssignTargetRule.Text records the numeric-literal and figurative-constant findings on FileModel.EntryShapeFindings and reports the non-alphanumeric/zero-length ones directly; the only edition read is in Screen (sortMerge1985). Grepped AssignTargetRule.cs and FileControlKeyRules.cs for DialectLevel|Year|ConstructRegistry.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb1078 covers \"\" and SPACE (free form); a numeric literal, ALL literal, QUOTE, ZERO and HIGH-VALUES, and the report-file entry, are not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the refusals are the same code at every edition; only the citation differs (§1985:VII.2.3.3 SR3 at 85, §2023:12.4.5.2 SR4 at 2023)",
+  "witnesses-cover": "part: no witness at the edition; probes cover a nonnumeric literal, a numeric literal, SPACE, ZEROS, QUOTE, HIGH-VALUE, ALL literal, an implementor-name and a device-class plus literal on a report file",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-073/r6literal.cob",
-    "printed": "COBOL2645 on each: ASSIGN TO 123 (shall be an alphanumeric literal), SPACE, ALL\"X\", QUOTE, ZERO, HIGH-VALUES (shall not be a figurative constant)",
-    "expected": "refused: literal-1 must be nonnumeric and not a figurative constant"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4ok.cob",
+    "printed": "exit 0; c4.txt holds HELLO",
+    "expected": "accepted"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4num.cob",
+    "printed": "COBOL2645 ASSIGN TO 5: literal-1 shall be an alphanumeric literal (§1985:VII.2.3.3 SR3)",
+    "expected": "refused: literal-1 must be nonnumeric"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4space.cob",
+    "printed": "COBOL2645 ASSIGN TO SPACE: literal-1 shall not be a figurative constant (§1985:VII.2.3.3 SR3)",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4all.cob",
+    "printed": "COBOL2645 ASSIGN TO ALL \"X\": literal-1 shall not be a figurative constant",
+    "expected": "refused: ALL literal is a figurative constant"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4zero.cob",
+    "printed": "COBOL2645 ASSIGN TO ZEROS ...",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4hv.cob",
+    "printed": "COBOL2645 ASSIGN TO HIGH-VALUE ...",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4quote.cob",
+    "printed": "COBOL2645 ASSIGN TO QUOTE ...",
+    "expected": "refused"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-073/r7legalassign.cob",
-    "printed": "A=00 B=00 EXPECT: MATCH; files R7A.RPT (DISK \"R7A.RPT\") and r7bout.txt (implementor-name R7BOUT) written",
-    "expected": "accepted: a nonnumeric literal and an implementor-name, contents defined by the implementor"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4word.cob",
+    "printed": "exit 0; report written to printer1.txt",
+    "expected": "accepted: implementor-name-1, implementor meaning (DOC-A.1-71)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-073/r1anyorder.cob",
-    "printed": "R1ORDER.RPT holds HELLO",
-    "expected": "the nonnumeric literal names the physical file"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6502/probe-b/src/c4dev.cob",
+    "printed": "exit 0; report written to c4d.txt",
+    "expected": "accepted: device class then literal, implementor determination"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.2.3.3 SR3",
     "check": "OK  §1985:XIII.2.3.3 SR3  (2.3.3 Syntax Rules)  the text is in SR3"
+   },
+   {
+    "cite": "§1985:VII.2.3.3 SR3",
+    "check": "OK  §1985:VII.2.3.3 SR3  (2.3.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "The 2023-shaped screen refuses exactly the 1985 forms here; its deferral exists only to spare the 1985 SD entry, which this rule does not reach. The message cites §2023:12.4.5.2 SR4 at --std 85. The implementor-name mapping (R7BOUT -> r7bout.txt, DISK + literal) is the implementor's latitude the rule grants.",
+  "notes": "The refusals cite §1985:VII.2.3.3 SR3, the Sequential I-O rule, not the report file's own XIII.2.3.3 SR3. The wording is identical, and §1985:XIII.2.3.4 GR4 says the report file's entry clauses are those of the Sequential I-O module, so the citation is defensible. At --std 2023 the same probe cites ISO §2023:12.4.5.2 SR4.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "c4space.cob at --std 2023: COBOL2645 (ISO §2023:12.4.5.2 SR4)",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -67,8 +117,8 @@
  "refuter": {
   "rule-id": "1985-SR-XIII.2.3.3-3",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Probes at --std 85 (--compile-only), report file ASSIGN TO: X\"54312E525054\" refused COBOL0900 (hexadecimal literal is COBOL-2002); N\"T2.RPT\" refused COBOL2645 + COBOL0900; LOW-VALUE, ZEROES, SPACES, QUOTES each refused COBOL2645 'shall not be a figurative constant'; -1 and 1.5 refused COBOL2645 'shall be an alphanumeric literal'; \"T7.RPT\" ZERO refused COBOL2645 for ZERO (and COBOL2256, the documented one-operand implementor limit, docs/conformance/7/DOC-A.1-71.md, outside SR3); USING WN refused COBOL0900 (2002 phrase). 'Literal-1 must be a nonnumeric literal and must not be a figurative constant' (OK §1985:XIII.2.3.3 SR3). The reader's r7 covers the accepted nonnumeric literal and implementor-name. Message cites §2023:12.4.5.2 SR4, quality only.",
+  "classes": "b,c,d,e",
+  "evidence": "y4nat.cob ASSIGN TO N\"..\" -> COBOL2645 alphanumeric literal required + COBOL0900; y4hex.cob X\"..\" -> COBOL0900 hex literal requires 2002; y4empty.cob \"\" -> COBOL2645 zero-length; y4using.cob ASSIGN USING data-name -> COBOL0900 requires 2002; y4fname.cob ASSIGN TO FNAME (a WORKING-STORAGE name used as implementor-name-1) -> runs, writes fname.txt (the word, not the item's value: no 2002 data-name semantics leak); y4two.cob two literals -> COBOL2256 under the documented determination DOC-A.1-71. The refusals cite §1985:VII.2.3.3 SR3 rather than §1985:XIII.2.3.3 SR3; the text is word-identical and §1985:XIII.2.3.4 GR4 places the report file entry's clauses in the Sequential I-O module, so the citation misleads no one.",
   "edition-sites-missed": [],
   "corrected": ""
  }

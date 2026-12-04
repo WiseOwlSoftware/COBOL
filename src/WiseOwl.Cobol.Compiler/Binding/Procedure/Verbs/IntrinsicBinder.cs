@@ -58,6 +58,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2 — fix-queue PB8).</summary>
     public BoundExpr BindIntrinsic(Core.FunctionCallContext fc)
     {
+        // A numeric or integer function that is an operation of its own binds under the arithmetic its own operands put in
+        // force (§2002:8.8.1.3, kb/Work PB5648 review R1-1; BinderContext.OperationArithmetic), and carries it to the renderer.
+        if (ctx.OperationArithmetic(fc) is not { } native) return BindIntrinsicCall(fc);
+        using var arithmetic = ctx.InOperationArithmetic(native);
+        return BindIntrinsicCall(fc) with { NativeArithmeticOperation = native };
+    }
+
+    private BoundExpr BindIntrinsicCall(Core.FunctionCallContext fc)
+    {
         // The KEYWORD-OMITTED alternative for a reserved intrinsic name (fix-queue PB9: RANDOM / SIGN / SUM —
         // §2023:8.9-reserved words that are also §2023:8.11 intrinsic function names). §2023:8.4.3.2.3 SR2 permits the omission
         // ONLY when the REPOSITORY declares the function, which the grammar cannot know; enforce it here.

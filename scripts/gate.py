@@ -720,8 +720,8 @@ class Gate:
         hosts = f"; the whole of {', '.join(sorted(whole))} (its host could not run)" if whole else ""
         return (f"HOST EXHAUSTED ({judged.named()}): {judged.unjudged_count():,} case(s) UNJUDGED{hosts} ({some}"
                 f"{' …' if len(names) > 3 else ''}; every one in {run.name}/{UNJUDGED_FILE}), never passed and no test "
-                "red: wait for the host (`python scripts/gate_slot.py status` shows its free commit) and gate again, "
-                "which runs only what this gate did not pass (kb/Work PB5697, PB5099)")
+                f"red: wait for the host ({host_resources.wait_hint(judged.resources)}) and gate again, which runs only "
+                "what this gate did not pass (kb/Work PB5697, PB5099, PB6643)")
 
     def _record(self, out: Outcome, run: Path) -> dict:
         return {"schema": RECORD_SCHEMA, "verdict": out.verdict, "line": out.line, "exit_code": out.exit_code,

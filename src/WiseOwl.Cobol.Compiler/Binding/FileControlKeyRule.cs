@@ -58,7 +58,7 @@ internal sealed record FileControlKeyRule(
     /// arm it restates.</summary>
     public string? Supersedes { get; init; }
 
-    /// <summary>The descriptor <see cref="FileControlKeyRules.Screen"/> reports this row under.</summary>
+    /// <summary>The descriptor <see cref="FileControlKeyScreen.Screen"/> reports this row under.</summary>
     public DiagnosticDescriptor Diagnostic => Code ?? DiagnosticCatalog.FileKeyClauseRule;
 
     /// <summary>Whether this row replaces the 2023 row <paramref name="row"/> where this row is in force: <see cref="Supersedes"/> names

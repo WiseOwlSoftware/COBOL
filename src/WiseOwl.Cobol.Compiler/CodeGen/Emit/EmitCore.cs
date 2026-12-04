@@ -46,8 +46,21 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// is the statement binder's. <see cref="CurrentOptions"/> reads it.</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
-    /// <summary>The OPTIONS model the code now emitted is governed by: the pushed method model, else the unit's.</summary>
-    public OptionsModel CurrentOptions => Options.Over(Data.Configuration.Options);
+    /// <summary>The OPTIONS model the code now emitted is governed by: the pushed method model, else the unit's, with native
+    /// arithmetic in force for the statement or operation now emitted when it is native.</summary>
+    public OptionsModel CurrentOptions => Options.Over(Data.Configuration.Options).InForce(NativeArithmeticOperation.Over(false));
+
+    /// <summary>Whether the statement now emitted performs an operation with a native operand under ARITHMETIC IS STANDARD
+    /// (kb/Work PB5648): <c>StatementEmitter.EmitStatement</c> pushes the flag the binder stamped
+    /// (<see cref="BoundStatement.NativeArithmeticOperation"/>), so the renderers read the arithmetic the binder bound the
+    /// statement under through <see cref="CurrentOptions"/> (<see cref="OptionsModel.InForce"/>, §2002:8.8.1.3).</summary>
+    public Scoped<bool> NativeArithmeticOperation { get; } = new();
+
+    /// <summary>Puts in force the arithmetic the binder decided for the operation <paramref name="e"/> is
+    /// (<see cref="WiseOwl.Cobol.Compiler.Binding.Bound.BoundExpr.NativeArithmeticOperation"/>, kb/Work PB5648 review R1-1): a statement whose operations disagree
+    /// renders each by its own arithmetic (§2002:8.8.1.3). Null for an expression that is no operation of its own.</summary>
+    public Scoped<bool>.RestoreScope? InOperationArithmetic(WiseOwl.Cobol.Compiler.Binding.Bound.BoundExpr e) =>
+        e.NativeArithmeticOperation is { } native ? NativeArithmeticOperation.Push(native) : null;
 
     /// <summary>⛔ THE LOCAL-STORAGE ROOTS OF THE ACTIVATION BEING INITIALIZED, when it is not the unit's own — an OO
     /// METHOD's (kb/Work PB1215). <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>

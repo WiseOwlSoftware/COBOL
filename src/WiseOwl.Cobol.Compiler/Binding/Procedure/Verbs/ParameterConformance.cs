@@ -158,6 +158,10 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// the activation boundary, and every syntax rule of the statement (the passing mode, OMITTED needing OPTIONAL).</summary>
     internal bool ChecksConformance => ctx.Edition.ConformanceChecking;
 
+    /// <summary>The conformance chapter's clauses as the edition in force numbers them, which every reason this class asks of
+    /// <see cref="ArgumentConformance"/> cites (kb/Work PB6717).</summary>
+    private ConformanceClauses Clauses => ConformanceChapter.Of(ctx.Edition.Edition);
+
     /// <summary>⛔ THE ONE STATEMENT OF §2023:14.8.2.1's COUNT RULE, for every activation that knows its callee's formals (CALL, INVOKE,
     /// a function-identifier; kb/Work PB3227): "The number of arguments in the activating element shall be equal to the number of
     /// formal parameters in the activated element, with the exception of trailing formal parameters that are specified with an
@@ -199,11 +203,12 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         // (PtrBindBasedAndAddressablesPass). The one argument left is storage no claim reaches (a LINKAGE item that
         // is not a formal): a copy of its image would silently drop the references, so it is refused HERE, naming why.
         if (ActivationCrossing.LeafCarried(formal)
-            && SlotCarrierResidue(arg.Mode is CobolPassMode.Reference or CobolPassMode.Content ? arg.Place : null) is { } residue)
+            && SlotCarrierResidue(arg.Mode is CobolPassMode.Reference or CobolPassMode.Content ? arg.Place : null, ctx.Edition.Edition)
+               is { } residue)
         {
             ctx.Edition.Error(site.Conformance,
                 $"{site.Callee} argument {position}: formal parameter '{formal.CobolName}' is a strongly-typed group with "
-                + $"an object-reference or pointer leaf; the argument conforms (ISO §2023:14.8.2.2 — both of the same type), but {residue}");
+                + $"an object-reference or pointer leaf; the argument conforms ({EditionInfo.Designated(Clauses.GroupItems)} — both of the same type), but {residue}");
             return;
         }
         if (!ChecksConformance) return;
@@ -265,7 +270,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             || FigurativeAssociation.Sr5ReceiverOf(formal) is not { } receiver) return;
         FigurativeAssociation.GateSr5(ctx.Edition.Edition, ctx.Edition.Sink, value, receiver.Category, receiver.Integer,
             $"{subject}: {figText} BY CONTENT to formal parameter '{formal.CobolName}' "
-            + "(the MOVE ISO §2023:14.8.2.3.3 rule 2 d) requires to be valid)");
+            + $"(the MOVE {EditionInfo.Designated(Clauses.ByContent)} rule 2 d) requires to be valid)");
     }
 
     /// <summary>⛔ ISO §2023:14.8.2.3.2 / §2023:14.8.2.2 FOR A BY REFERENCE ARGUMENT, ASKED OF THE ONE RELATION (kb/Work PB3101,
@@ -283,7 +288,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
-        return ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true);
+        return ArgumentConformance.CallArgumentViolation(CobolPassMode.Reference, a, f, specifiedProgram: true, Clauses);
     }
 
     /// <summary>⛔ THE ONE RETURNING-ITEM HALF OF ISO §2023:14.8.3 — for every activation whose activated element's returning
@@ -319,7 +324,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                         sendPic.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith ?? ObjectRefDescriptor.Universal),
                     recvPic.ObjectRef ?? ObjectRefDescriptor.Universal, WiseOwl.Cobol.Compiler.Oo.OoConformance.SetRules(ctx.Edition.Edition))
                     is { } setReason
-                    ? $"{setReason} (§2023:14.8.3.3 rule 1 — the conformance of a SET statement from the activated returning "
+                    ? $"{setReason} ({EditionInfo.Designated(Clauses.ReturningElementary)} rule 1 — the conformance of a SET statement from the activated returning "
                       + "item into the activating one)"
                     : null
                 : null;
@@ -329,26 +334,28 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(receiving, host.OoClasses) is not { } receivingItem)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving, "receiving item");
-        return ReturningConformance.CallReturningViolation(receivingItem, sending);
+        return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
     }
 
     /// <summary>The CALL lane's twin of <see cref="CheckArgument"/>'s carrier residue for the RETURNING item (kb/Work
     /// PB1116, PB1940): a strong group with no character image is delivered into its receiver's AREA
     /// (<c>CobolArgAdapt.StoreReturnArea</c>), so the receiver must be storage that is a cell. Null when it is. Not asked
     /// by INVOKE, whose boundary carries the leaf vector.</summary>
-    internal static string? ReturningCarrierResidue(DataItem activated, Place receiver) =>
-        ActivationCrossing.LeafCarried(activated) && SlotCarrierResidue(receiver) is { } residue
+    internal static string? ReturningCarrierResidue(DataItem activated, Place receiver, EditionInfo edition) =>
+        ActivationCrossing.LeafCarried(activated) && SlotCarrierResidue(receiver, edition) is { } residue
             ? $"the returning item '{activated.CobolName}' is a strongly-typed group with an object-reference or pointer "
               + $"leaf; {residue}"
             : null;
 
     /// <summary>Why <paramref name="operand"/> cannot carry a group whose values ride managed slots across a program
     /// activation (kb/Work PB1940), or null when its storage is a cell: the boundary carries such a group only as a cell
-    /// AREA, and a character image would drop its references.</summary>
-    private static string? SlotCarrierResidue(Place? operand) =>
+    /// AREA, and a character image would drop its references. The passing rules it names are the edition's own (kb/Work
+    /// PB6717); a strongly-typed group came with COBOL-2002, whose number stands at COBOL-85.</summary>
+    private static string? SlotCarrierResidue(Place? operand, EditionInfo edition) =>
         operand is { Item.Root.Class: { IsCellBacked: true } } ? null
         : "this activation boundary carries such a group only as a storage area of a cell, and the operand's storage is "
-          + "not one (§2023:14.2.3 GR8 / GR9; INTERPROGRAM_DESIGN, area formals)";
+          + $"not one ({edition.CiteRuleFrom2002("§2002:14.1.3 GR8 / GR9", "§2023:14.2.3 GR8 / GR9", "§2014:14.2.3 GR8 / GR9")}; "
+          + "INTERPROGRAM_DESIGN, area formals)";
 
     /// <summary>⛔ THE ONE reading of a figurative ZERO argument into an elementary NUMERIC formal (kb/Work PB1617
     /// for INVOKE, PB1634 for CALL). §2023:14.8.2.3.3 2) a): "If the formal parameter is numeric, the conformance rules
@@ -399,7 +406,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                 : null;
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(formal, host.OoClasses) is not { } f)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(formal, "formal parameter");
-        return ArgumentConformance.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true);
+        return ArgumentConformance.CallArgumentViolation(arg.Mode, a, f, specifiedProgram: true, Clauses);
     }
 
     /// <summary>The ISO §2023:8.5.2.1 Table-2 class of an argument whose corresponding formal is BY VALUE — the question

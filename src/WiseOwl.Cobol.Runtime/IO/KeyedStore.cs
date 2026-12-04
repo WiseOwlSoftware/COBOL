@@ -405,18 +405,18 @@ internal closed class KeyedStore
         var status = TransactionRetirement.Of(file, file.Meta, id, trees.Restore, out var retirement);
         if (status != StoreStatus.Ok || retirement is null)
         {
-            foreach (var (tree, _) in trees.Edited) tree.Discard();
+            StatementLanding.Discard(trees.Edited);
             return status;
         }
         status = file.Begin(StatementBound.Of([.. trees.Edited.Select(t => t.Tree), .. retirement.Trees]), out var statement,
             entered: true);
         if (status != StoreStatus.Ok)
         {
-            foreach (var (tree, _) in trees.Edited) tree.Discard();
+            StatementLanding.Discard(trees.Edited);
             retirement.Discard();
             return status;
         }
-        var flushed = PagedFile.FlushRestored(trees, statement!);
+        var flushed = StatementLanding.Flush(trees.Edited, statement!);
         if (flushed == StoreStatus.Ok) flushed = retirement.Flush(statement!);
         var completed = statement!.Complete();
         return flushed != StoreStatus.Ok ? StoreStatus.PermanentError : completed;
@@ -697,7 +697,7 @@ internal sealed class RelativeStore : KeyedStore
         public StoreStatus Restore(byte[] identity, byte[]? image) =>
             image is null ? tree.Delete(identity, out _) : tree.Put(identity, image);
 
-        public IReadOnlyList<(BTree Tree, int Root)> Edited => [(tree, IRestoringTrees.PrimeRoot)];
+        public IReadOnlyList<TreeChange> Edited => [new(tree, TreeChange.PrimeRoot)];
     }
 }
 
@@ -876,8 +876,8 @@ internal sealed class IndexedStore : KeyedStore
         private readonly BTree _prime = new PagedTree(file, orders.Prime, meta.PrimeRoot);
         private readonly SortedDictionary<int, BTree> _alternates = [];
 
-        public IReadOnlyList<(BTree Tree, int Root)> Edited =>
-            [(_prime, IRestoringTrees.PrimeRoot), .. _alternates.Select(a => (a.Value, a.Key))];
+        public IReadOnlyList<TreeChange> Edited =>
+            [new(_prime, TreeChange.PrimeRoot), .. _alternates.Select(a => new TreeChange(a.Value, a.Key))];
 
         /// <summary>Alternate key <paramref name="key"/>'s tree, or null for a key the file records no tree for (the
         /// DOC-A.1-129 opt-out).</summary>

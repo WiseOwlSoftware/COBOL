@@ -2,53 +2,61 @@
  "rule-id": "1985-GR-VIII.4.6.4-7",
  "rule-digest": "b12994dc235e",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-04",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-d",
   "sources": {
-   "reader": "be50138e22430c137194b3f2f7f1a377dea341308564b9fff83f02392d22c913",
-   "refuter": "ad6e92f9e4d13e42c5e99b7b2fb70a7ba31f653b0e440e19c502cb8f119c6201"
+   "reader": "729fb1a4f2661d3c58391fdc3679d5d8ba94d6fb994cdb6e98c6c7f22abcde26",
+   "refuter": "24faad2c19c3254fe34090b9f9304373286d7818e00cc4b7e6a3585749715d3e"
   },
   "imported": {
-   "reader": "6efddb161224bb44aaf359925b3754a303c82269d77f0b6a38135368a4af54be",
-   "refuter": "389342079cd80188652636512aa8da3e91e2286c02e322c617d0d4d65a8c685d"
+   "reader": "d28107f3b47420f9f9c8ee75c99c3576e455159e8ef478329866665d04c8b3bb",
+   "refuter": "bdfab9aade738caeb396117f6a13b42cb6b3d62e9475f4eafe5ac0227bedf485"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VIII.4.6.4-7",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a REWRITE of a relative file, in every access mode (sequential, random, dynamic) and whether it succeeds or fails (43, invalid key 23), leaves the file position indicator where the previous READ/START put it, so the next sequential READ / READ NEXT returns the record after the one last read.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteAnyOrg; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteKeyed; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard",
+  "requirement": "At 1985 a REWRITE on a relative file (sequential access after a READ, or random/dynamic by the relative key), successful or not, shall leave the file position indicator unchanged, so the next sequential READ selects from the indicator set by the last OPEN/START/READ (§1985:VIII.4.5.4 GR4) or keeps its no-valid-next-record state; the witness covers a successful REWRITE in sequential and dynamic access only.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteKeyed; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteAnyOrg; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRewriteStatement",
-    "switches": "refuses the 2002 FILE phrase and the word RECORD after record-name at 85 (syntax only, not the FPI)",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the FILE STATUS item gets IoStatus1985.Report's projection of the runtime condition onto the module's 1985 list; from 2002 the condition itself",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|IsActive|DialectBehavior over RelativeConnector.Rewrite, FileRegistry REWRITE dispatch, FileConnector.MutationOpenModeGuard/RecordProcessed: none; Rewrite never writes _fpi/FpiValid/_inclusive. The only edition switch in RelativeConnector is the WRITE key-range arm.",
+  "edition-search": "grep DialectBehaviors.IsActive / Edition / CobolVersion over RelativeConnector.cs#Rewrite, FileRegistry.cs RewriteShared*/RewriteAnyOrg and KeyedIoEmitter.cs#EmitRewrite: none. The relative indicator is _fpi/_inclusive/FpiValid, assigned only by ResetPosition (OPEN), ReadSequential, ReadRandom and StartAt; Rewrite assigns none of them nor LastReadUnsuccessful.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness exercises the position after a sequential REWRITE; not exercised: dynamic access REWRITE of a different key than the last read, a failed REWRITE (43, invalid key 23), random READ then REWRITE then READ NEXT",
+  "witnesses-cover": "part: l1c25_rewrite_position_unaffected covers a successful sequential and dynamic REWRITE after a READ; not a failed REWRITE (23, 44), a START-established indicator, a variable-length record, or the no-valid-next-record state",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c2/p2.cob",
-    "printed": "SEQ-READ2=00 REC2---- SEQ-REWR=00 SEQ-NEXT=00 REC3---- | DYN-NEXT=00 (rec 2) DYN-REWR5=00 DYN-NEXT2=00 REC3---- RK=0003 | RW9 INV DYN-REWR9=23 DYN-NEXT3=00 REC4---- | DYN-REWR1=00 DYN-NEXT4=00 rec 2 | DYN-NEXT6=00 DYN5REWR | EOF6 DYN-NEXT7=10",
-    "expected": "§1985:VIII.4.6.4 GR7: each READ NEXT continues from the record last read, unaffected by the REWRITE (whatever key it rewrote)"
+    "class": "a,b,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-d/src/relrwfpi.cob",
+    "printed": "runs/relrwfpi-001: T1 READ 4, REWRITE 10 -> 00, READ NEXT -> 0006; T2 REWRITE 7 -> INVALID KEY 23, READ NEXT -> 0008; T3 REWRITE with DL=1 (below VARYING 2) -> USE 44, READ NEXT -> 0010; T4 START > 4 (FPI 6, inclusive), REWRITE 6 and 2 -> READ NEXT -> 0006 ZZ DL=2; T5 random READ 99 -> 23, REWRITE 12 -> 00, READ NEXT -> USE 46",
+    "expected": "§1985:VIII.4.6.4 GR7 with §1985:VIII.4.5.4 GR4 c/d and GR12: exactly these records and statuses"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-04/c2/p2b.cob",
-    "printed": "SEQ-REWR2=00 SEQ-REWR3=43 SEQ-NEXT2=00 REC4----",
-    "expected": "a failed REWRITE (43) leaves the position too; the next READ gives record 4"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-d/src/later.cob",
+    "printed": "runs/later-001 --compile-only: COBOL0900 'a record-lock phrase ... requires COBOL-2002' on WRITE WITH LOCK and REWRITE WITH NO LOCK; COBOL0900 'the RETRY phrase requires COBOL-2002' on DELETE ... RETRY 3 TIMES",
+    "expected": "the 1985 WRITE/REWRITE/DELETE formats have no lock or RETRY phrase: refused at --std 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.6.4 GR7",
-    "check": "OK  §1985:VIII.4.6.4 GR7  (cite.py --check \"The file position indicator is not affected by the execution of a REWRITE statement\")"
+    "check": "OK  §1985:VIII.4.6.4 GR7  -- python scripts/spec/cite.py --check \"§1985:VIII.4.6.4 GR7\" \"The file position indicator is not affected by the execution of a REWRITE statement.\""
+   },
+   {
+    "cite": "§1985:VIII.1.3.3",
+    "check": "OK  §1985:VIII.1.3.3  -- python scripts/spec/cite.py --check \"§1985:VIII.1.3.3\" \"The setting of the file position indicator is affected only by the CLOSE, OPEN, READ\""
+   },
+   {
+    "cite": "§1985:VIII.4.5.4 GR4",
+    "check": "OK  §1985:VIII.4.5.4 GR4  -- python scripts/spec/cite.py --check \"§1985:VIII.4.5.4 GR4\" \"the first existing record in the file whose relative record number is greater than the file position indicator is selected\""
    }
   ],
-  "notes": "Rewrite reads _lastSlot or the pending relative key, replaces the slot and returns; no FPI field is touched on any path. Probes in sequential and dynamic access, with success, 23 and 43 outcomes, all continue from the last record read.",
+  "notes": "The REWRITE target is _lastSlot (sequential) or the staged relative key (random/dynamic), never the indicator, and every failure returns through Status without InvalidateFilePosition, so a failed REWRITE does not poison the next READ.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,8 +69,8 @@
  "refuter": {
   "rule-id": "1985-GR-VIII.4.6.4-7",
   "refutation": "UPHELD",
-  "classes": "a,b,e",
-  "evidence": "Probe refute-1985-04/c2/r2.cob at --std 85, a RECORD VARYING 2 TO 8 DEPENDING ON relative file in dynamic access, positions the reader did not try: REWRITE of record 1 straight after OPEN I-O (FPI=1, nothing read) then READ NEXT gives NEW1 RK=0001 (the first record, not the second); START KEY NOT LESS THAN 3, REWRITE of key 5, READ NEXT gives REC0003 (the START position survives); a REWRITE that fails 44 (length 9 > 8) leaves the position (next READ NEXT = REC0004); a random READ of 6 then REWRITE of key 2 then READ NEXT gives AT END 10 (the position stays on 6, not on 2). No REWRITE path moves the position. cite.py: OK §1985:VIII.4.6.4 GR7 ('The file position indicator is not affected by the execution of a REWRITE statement'). Side observation (label only, not this rule): COBOL2796 at --std 85 cites §2023:14.5.1.",
+  "classes": "a,b,c,e",
+  "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/relw2.cob at --std 85 (runs/relw2-002): Q1 dynamic READ NEXT to AT END (10), random REWRITE 2 (00), READ NEXT -> USE 46 (REWRITE does not re-establish a next record, §1985:VIII.4.5.4 GR12); Q2 random READ 4 (FPI 4 by READ), REWRITE 6 and 2, READ NEXT -> 6 (first > 4, GR4d; the relative key item 0002 is updated to 0006 by the READ only); Q3 failed START (23), REWRITE 4 (00), READ NEXT -> USE 46; Q4 OPEN I-O (FPI 1), REWRITE 4, READ NEXT -> 2; Q5 sequential access READ 2, REWRITE (00), second REWRITE -> 43, READ NEXT -> 4 (a failed REWRITE leaves the indicator). Read RelativeConnector.cs#Rewrite: target _lastSlot / _pendingKey, never _fpi/_inclusive/FpiValid/LastReadUnsuccessful. Class c: REWRITE FILE refused at 85 (runs/later2-001, COBOL0900). cite.py: OK §1985:VIII.4.6.4 GR7 'The file position indicator is not affected by the execution of a REWRITE statement.'; OK §1985:VIII.4.5.4 GR12; OK §1985:VIII.4.4.4 GR10 'When files are opened with the INPUT or I-O phrase, the file position indicator is set to 1.'",
   "edition-sites-missed": [],
   "corrected": ""
  }

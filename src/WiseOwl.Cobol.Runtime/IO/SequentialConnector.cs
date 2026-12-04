@@ -2247,7 +2247,8 @@ public sealed partial class SequentialConnector : FileConnector
     /// record of the same character positions whose characters take another number of bytes on the medium
     /// (<c>docs/conformance/7/DOC-A.1-115.md</c>) cannot replace the line in place either, and is '44' too: on the medium it
     /// is not the same size. The line character set's refusal stays where the WRITE has it (<see cref="WriteRecord"/>'s
-    /// '71', an implementor-defined unsuccessful status before 2023, <c>docs/conformance/7/DOC-A.1-150.md</c>).</summary>
+    /// '71', the condition a program of an edition before 2023 is told as its documented 9x '99', <see cref="IoStatus1985"/> and
+    /// <see cref="IoStatus2002"/>, <c>docs/conformance/7/DOC-A.1-150.md</c>).</summary>
     private string RewriteFramedRecord(string image, int len, bool national)
     {
         if (InPlaceStream(_lastLineStart) is not { } stream) return NotRewritableInPlace();

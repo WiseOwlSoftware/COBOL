@@ -225,6 +225,11 @@
       "changedIn": 2002
     },
     {
+      "id": "io-status-values-outside-2002-list",
+      "vcrRow": "7.137",
+      "changedIn": 2023
+    },
+    {
       "id": "linage-violating-open-leaves-file-open",
       "vcrRow": "7.84",
       "changedIn": 2002

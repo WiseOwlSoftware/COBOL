@@ -321,7 +321,13 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    rules 3 a)-c), 3 d) 1.-3., 3 e), null or the reason; `Matches` is it plus the ACTIVE-CLASS value half, which the typed
    lane answers statically by §2023:14.8.2.3.2 rule 4 with `invokedWith`) and
    `ArgumentConformance.ParameterViolation` (§2023:14.8.2.2's group rules; GR7 c)'s ANY LENGTH ban bans the bound METHOD's
-   description, not a pair, so it is the universal switch's unconditional stop and never the typed lane's). A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
+   description, not a pair, so it is the universal switch's unconditional stop and never the typed lane's). The relation's reasons cite the
+   chapter's clauses as the edition in force numbers them (§2002:14.7.1, §2014:14.8.1, §2023:14.8.2), and every rule of another chapter a
+   reason cross-references (the type equivalence, variable-length groups, NULL, the group MOVE, the SET rules, arithmetic expressions, the
+   universal INVOKE's ANY LENGTH ban) likewise, a rule COBOL-2002 lacks at the edition that introduced it: `ConformanceClauses` is the one table,
+   the binding model chooses the edition's (`ConformanceChapter.Of`, over `EditionInfo.Choose`), the binder passes it and the generated case names its field (`ConformanceClauses.Field`), the
+   COBOL-2002 name-bound relation is §2002's by definition, and a caller that names none (the run-time CALL lane, which has no edition)
+   cites §2023 (kb/Work PB6717). A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
    §2023:14.8.2.3.3's MOVE rules like any operand (§2023:9.3.6 4 d)). This item is the INVOKE step of item 7, whose pair mode
    (override, implements, property, RETURNING) asks `ActivationSignature.SignatureDifference` over the same
    descriptions. What the one relation settles by
@@ -1131,7 +1137,7 @@ A genuine two-PASS over the compilation group, owned by the BINDER (G4): pass-1 
 
 ### INVOKE on a NULL object reference must raise EC-OO-NULL (§2023:14.9.23.4 GR5) through the EC engine, not throw a raw NullReferenceException.
 
-For a typed INVOKE emit a guard `recv ?? throw new CobolException(EC.OO_NULL)` (or a small `CobolObject.RequireNonNull(recv)` helper) before the call. **CORRECTION (Spec corrections #3):** INVOKE has NO exception phrase in ISO (the §2023:14.9.23.2 format ends at RETURNING, specs/ISO_COBOL_2023.md:28376-28390; the dead sketch's `invokeOnException` must not be revived). INVOKE failures route exclusively through the §2023:14.6.13 EC machinery: EC-OO-NULL (:28506) / EC-OO-METHOD (:28528) raised as fatal exception conditions, handled by USE declaratives / >>TURN checking like every other EC — no per-statement handler. The full EC-OO family (Table 13, :24748-24756) is integrated.
+For a typed INVOKE emit a guard `recv ?? throw new CobolException(EC.OO_NULL)` (or a small `CobolObject.RequireNonNull(recv)` helper) before the call. **CORRECTION (Spec corrections #3):** INVOKE has NO exception phrase in ISO (the §2023:14.9.23.2 format ends at RETURNING, specs/ISO_COBOL_2023.md:28376-28390; the dead sketch's `invokeOnException` must not be revived). INVOKE failures route exclusively through the §2023:14.6.13 EC machinery: EC-OO-NULL (:28506) / EC-OO-METHOD (:28528) raised as fatal exception conditions, handled by USE declaratives / >>TURN checking like every other EC — no per-statement handler. The full EC-OO family (Table 13, :24748-24756) is integrated. EC-OO-NULL and EC-OO-METHOD are raised only when checking for them is enabled at the INVOKE; unchecked, no condition is raised (§2023:14.6.13.1.1) and the run unit terminates (`ExceptionEngine.OoNullViolation` / `OoMethodViolation`, kb/Work PB6353).
 
 ### Method LINKAGE + PROCEDURE DIVISION USING/RETURNING: the live grammar carries USING on procedureDivision and RETURNING gated {is2002()} — but mapping positional COBOL params (BY REFERENCE default) to typed C# params requires per-method param-mode info at the INVOKE site, across units.
 

@@ -1973,9 +1973,10 @@ composing a run unit (§11.4) and the probe all reach a module through that memb
    (`CallUnitState.NoProgramPath`), never its class's name.
 A refusal is a `CobolCallException` with EC-PROGRAM-NOT-FOUND and the reason, the condition the activation that
 needed the module raises anyway, so `CarriedNames` is unchanged; reached from the probe it is the probe's failure
-reason (below).
+reason (below). The probe is its own type, `SiblingModuleProbe` (kb/Work PB6607), the run unit's one reader of the feature
+switch and its one reflection; `ProgramTable.ProbeSiblingModule` asks it and looks the unit up again among the outermost ones.
 ```csharp
-private bool ProbeSiblingModule(string name, bool wantFunction)
+public bool TryRegister(string name, bool wantFunction)                         // SiblingModuleProbe
 {
     if (!_probedNames.Add(ProbeKey(name, wantFunction))) return false;         // one probe per name and kind per run unit
     if (RuntimeFeatures.DynamicProbe) return LocateSiblingModule(name, wantFunction);   // the feature switch (§15.5)
@@ -2040,7 +2041,7 @@ unit** — its name matches a node a module's committed registration created. So
   `Register`): `RegisterModule` commits the staged nodes only after `Register` returns, so a module whose registrar
   faults registered nothing, and nothing of it is located. This is what the landed probe already does (its
   `TargetInvocationException` arm) and what `FunctionLocateResourceWitnessTests.ThrowingRegistrarSiblingModule_…` pins;
-  **landed (kb/Work PB2101):** `RegisterModule` itself makes the classification (`ProgramTable.Stage` / `Commit`: any
+  **landed (kb/Work PB2101):** `RegisterModule` itself makes the classification (`ProgramCatalog.Stage` / `Commit`: any
   exception out of the registrar body, the PB154 and PB2843 guards, a name twice in one module, or a static reset that
   throws, which is adopted BEFORE any node is committed so the module registers nothing, is a `CobolCallException`
   EC-PROGRAM-NOT-FOUND naming the module and the fault), so every route to a module sees it: the probe, the emitted
@@ -2262,7 +2263,7 @@ guarded on both sides of the boundary, each by a recorded version and a fixture 
 (`LoadFromAssemblyPath` and `Assembly.GetType(string)` are IL2026 sites; `GetMethod` on an unannotated `Type` is
 IL2075) and it sits behind the feature switch `WiseOwl.Cobol.Runtime.DynamicProbe` (`RuntimeFeatures.DynamicProbe`, a
 `[FeatureSwitchDefinition]` property whose value is the application's runtime-configuration setting, else ON). **Corrected at landing (kb/Work
-PB2101):** the default is NOT `RuntimeFeature.IsDynamicCodeSupported` (a trimmed self-contained application threw `TypeLoadException` on it), so a native-AOT application must set the switch off itself; one that does not reaches `LoadFromAssemblyPath`, whose `PlatformNotSupportedException` the probe classifies (`ProgramTable.ProbeFaultReason`) as EC-PROGRAM-NOT-FOUND with the reason to set the switch (a CALL with no sibling file in that application is the plain miss, with no reason). Also: the property cannot also be a `[FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]`: the analyzer (IL4000)
+PB2101):** the default is NOT `RuntimeFeature.IsDynamicCodeSupported` (a trimmed self-contained application threw `TypeLoadException` on it), so a native-AOT application must set the switch off itself; one that does not reaches `LoadFromAssemblyPath`, whose `PlatformNotSupportedException` the probe classifies (`SiblingModuleProbe.ProbeFaultReason`) as EC-PROGRAM-NOT-FOUND with the reason to set the switch (a CALL with no sibling file in that application is the plain miss, with no reason). Also: the property cannot also be a `[FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]`: the analyzer (IL4000)
 accepts no body for a switch the application sets at run time, so `LocateSiblingModule` carries
 `[UnconditionalSuppressMessage]` for IL2026 and IL2075 whose justification is the switch, and the method is the one
 suppression in the runtime.

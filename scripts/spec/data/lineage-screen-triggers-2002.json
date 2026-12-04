@@ -558,6 +558,14 @@
     "14.8.47"
    ],
    "why": "the RECORD DELIMITER clause, §2002:12.3.4.11, whose method frames a variable-length record; the READ statement, §2002:14.8.29, whose GR13 makes a record outside the minimum and maximum size a record length conflict; and the WRITE statement, §2002:14.8.47, which writes the record at its size: a file the line delimiter frames keeps those rules until 2023 (kb/Work PB5903, VCR row 7.88)"
+  },
+  "io-status-values-outside-2002-list": {
+   "sections": [
+    "9.1.12",
+    "14.8.33",
+    "14.8.47"
+   ],
+   "why": "the I-O status clause, §2002:9.1.12, whose list has no '06', '09', '62' or '71' and whose 9x (§2002:9.1.12.9 item 1) answers a condition the implementor adds; the REWRITE and WRITE statements, §2002:14.8.33 and §2002:14.8.47, whose refusal of a line-framed record holding a character outside the line set is told '99' until 2023 (kb/Work PB5900, VCR row 7.137)"
   }
  },
  "holds": {

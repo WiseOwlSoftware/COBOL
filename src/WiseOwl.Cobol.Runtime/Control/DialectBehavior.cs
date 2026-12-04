@@ -339,7 +339,8 @@ public enum DialectBehavior
     /// "a list of the values placed in the I-O status for the previously named conditions" for each module and an implementor's
     /// condition the form 9x. So at <c>--std 85</c> the program's I-O status is the runtime's condition projected onto those
     /// lists (<c>IoStatus1985.Report</c>; kb/Work PB5882; VCR row 7.86; docs/FILES_DESIGN.md D33), and from 2002 it is the
-    /// condition itself. Both editions are QUOTED. The consumer is <c>FileConnector.ProgramStatus</c>.</summary>
+    /// condition itself, less the values 2023 adds (<see cref="IoStatusValuesOutside2002List"/>). Both editions are QUOTED.
+    /// The consumer is <c>FileConnector.ProgramStatus</c>.</summary>
     IoStatusValuesOutside1985Lists = 30,
     /// <summary>§2002:13.16.52.3 GR6 and §2023:13.18.54.4 GR6 — "The additions necessary to compute its value are completed before
     /// the adding of the operand into the current sum counter", so a group's rolled additions run in dependency order, and
@@ -740,6 +741,17 @@ public enum DialectBehavior
     /// is stored (D-SET-INDEX-UNCHECKED). The consumer is <c>SetEmitter</c>, which emits <c>SetIndexTableRange.WithinTable</c> /
     /// <c>AugmentWithinTable</c> only while this is not active.</summary>
     SetIndexOutsideTableStored = 80,
+    /// <summary>§2023:9.1.13.10 GR1 — "I-O status =71. An attempt was made to rewrite or write a record to a line sequential
+    /// file and the record area contains one or more characters not in the implementor-defined character set for the file" —
+    /// is a value COBOL-2023 adds, as are its '06' and '09' (§2023:9.1.13.2 GR5, GR7) and its '62' (§2023:9.1.13.9 GR2).
+    /// §2002:9.1.12 lists none of the four, nor does §2014:9.1.12 (the same values), and gives a condition the implementor adds
+    /// the form 9x: "This condition shall not duplicate any condition specified by the I-O status values 00 through 61"
+    /// (§2002:9.1.12.9 item 1, §2014:9.1.12.9 item 1). So before 2023 (and from 2002, <see cref="IoStatusValuesOutside1985Lists"/>)
+    /// the program's I-O status is the runtime's condition with those four reported as COBOL-85 reports them, '71' by its
+    /// documented 9x, '99', '62' by '98', '06' by the record length conflict '04' and '09' by '00' (<c>IoStatus2002.Report</c>;
+    /// kb/Work PB5900; VCR row 7.137; docs/FILES_DESIGN.md D33). Both editions are QUOTED. The consumer is
+    /// <c>FileConnector.ProgramStatus</c>.</summary>
+    IoStatusValuesOutside2002List = 81,
 }
 
 /// <summary>
@@ -1129,6 +1141,11 @@ public static class DialectBehaviors
             "SET index-name TO / UP BY / DOWN BY an occurrence number outside the table stores it (the only range being the "
             + "implementor index range) only from COBOL-2014; COBOL-2002 makes it the EC-BOUND-SUBSCRIPT condition, the SET "
             + "unsuccessful and the index unchanged"),
+        new(DialectBehavior.IoStatusValuesOutside2002List, "io-status-values-outside-2002-list", 2023,
+            "7.137", "§2023:9.1.13.10 GR1", "§2002:9.1.12.9 item 1",
+            "the program's I-O status takes the values '06', '09', '62' and '71' (the line sequential conditions and the DELETE FILE "
+            + "sharing conflict) only from COBOL-2023; at COBOL-2002 and COBOL-2014 each is reported as at COBOL-85, '71' by its "
+            + "documented 9x '99', '62' by '98', '06' by '04' and '09' by '00'"),
     ];
 
     static DialectBehaviors()
