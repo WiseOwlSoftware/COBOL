@@ -434,16 +434,16 @@ public sealed class ExactCarrierBoundaryDriftTests
             $"only {unary.Count} unary arms found ({string.Join(", ", unary.Order())}) — the scan has stopped seeing the exact switch");
         foreach (string arm in unary)
         {
-            bool routed = IntrinsicRenderer.EquivalentExpressionUnaryArms.Contains(arm);
+            bool routed = IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(arm);
             bool exempt = UnaryArmsWithNoEquivalentExpression.Contains(arm);
             Assert.True(routed ^ exempt,
                 $"the unary arm {arm} is " + (routed ? "both routed and exempt" : "neither routed nor exempt")
                 + ": under ARITHMETIC IS STANDARD-DECIMAL a function whose returned value is an equivalent arithmetic "
                 + "expression (§2023:15.4.1 r1) reads its argument as an SDIDI operand, which ROUNDS past 34 digits "
-                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicRenderer.EquivalentExpressionUnaryArms with an SDIDI body in its IntrinsicCarrierBodies row, or "
+                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicCarrierRules.EquivalentExpressionUnaryArms with an SDIDI body in its IntrinsicCarrierBodies row, or "
                 + "name it in UnaryArmsWithNoEquivalentExpression with the clause that gives it no expression (kb/Work PB2965).");
         }
-        foreach (string arm in IntrinsicRenderer.EquivalentExpressionUnaryArms)
+        foreach (string arm in IntrinsicCarrierRules.EquivalentExpressionUnaryArms)
         {
             Assert.Contains(arm, unary);                                // the set is not stale
             Assert.Contains(arm, DecArmLabels());                       // and the routed body exists
@@ -456,7 +456,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     public void ThePureSelectionArms_AreNotRoutedByTheirArgumentLift()
     {
         foreach (string sel in new[] { "MAX", "MIN", "ORD-MAX", "ORD-MIN", "INTEGER" })
-            Assert.False(IntrinsicRenderer.EquivalentExpressionUnaryArms.Contains(sel),
+            Assert.False(IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(sel),
                 $"{sel} returns a value defined without an equivalent arithmetic expression (§2023:15.59.4 r1, §2023:15.63.4 r1, "
                 + "§2023:15.71.4 r1, §2023:15.72.4 r1, §2023:15.44.4 r1), so its argument is not an SDIDI operand and is not rounded (kb/Work PB2965)");
     }
