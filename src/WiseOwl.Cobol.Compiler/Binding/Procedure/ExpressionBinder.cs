@@ -408,13 +408,32 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
             return BoundOperandError.Refused(ctx.Edition, $"ALL {symWord.GetText()}");
         }
-        if (fig.zeroWord() is not null) return new BoundFigurative('Z');
-        if (fig.spaceWord() is not null) return new BoundFigurative('S');
-        if (fig.highValueWord() is not null) return new BoundFigurative('H');
-        if (fig.lowValueWord() is not null) return new BoundFigurative('L');
-        if (fig.quoteWord() is not null) return new BoundFigurative('Q');
+        if (fig.zeroWord() is not null) return FigurativeOperand('Z');
+        if (fig.spaceWord() is not null) return FigurativeOperand('S');
+        if (fig.highValueWord() is not null) return FigurativeOperand('H');
+        if (fig.lowValueWord() is not null) return FigurativeOperand('L');
+        if (fig.quoteWord() is not null) return FigurativeOperand('Q');
         return BoundOperandError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
     }
+
+    /// <summary>⛔ THE ONE PRODUCER OF A WRITTEN FIGURATIVE CONSTANT (kb/Work PB6322): the operand of <paramref name="kind"/>, with
+    /// the digit its character is in the program's alphanumeric and national collating sequences when it is one (§2023:8.3.3.6.4
+    /// GR2 repeats that character, GR6/GR7 read it from the receiver's class's sequence; kb/Work PB5677) — the bind-time facts
+    /// <see cref="MoveClassifier.SendsNumber"/> reads, so no later phase re-derives the fill character to decide what kind of
+    /// store it is.</summary>
+    internal BoundFigurative FigurativeOperand(char kind)
+    {
+        var literals = ctx.Data.LiteralEnv;
+        return new(kind)
+        {
+            AlphanumericDigit = FillDigit(kind, literals, PicCategory.Alphanumeric),
+            NationalDigit = FillDigit(kind, literals, PicCategory.National),
+        };
+    }
+
+    /// <summary>The figurative's fill character in the <paramref name="context"/> sequence when it is a digit, else null.</summary>
+    private static char? FillDigit(char kind, LiteralEnvironment literals, PicCategory context) =>
+        kind is 'H' or 'L' or 'Q' && literals.FigurativeCharacter(kind, context) is var c and >= '0' and <= '9' ? c : null;
 
     /// <summary>⛔ THE ONE §2023:8.3.3.6.3 SR1a test: "If the literal is restricted to a numeric literal, the only
     /// figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase." The grammar has a distinct

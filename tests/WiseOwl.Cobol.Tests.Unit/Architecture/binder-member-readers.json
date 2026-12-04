@@ -311,6 +311,12 @@
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::Elements": [
+      "WiseOwl.Cobol.Compiler.Binding.BindSession",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
+      "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
+      "WiseOwl.Cobol.Compiler.Binding.UserWordDeclarations"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::EntryLevel": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder"
     ],
@@ -463,12 +469,10 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::OoClasses": [
       "WiseOwl.Cobol.Compiler.Binding.BindSession",
-      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.ObjectPropertyResolver",
       "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.UseStatementBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
-      "WiseOwl.Cobol.Compiler.Binding.UserWordDeclarations"
+      "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::OoRole": [
       "WiseOwl.Cobol.Compiler.Binding.BindSession"
@@ -572,6 +576,9 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportSwitchConditionRivalry": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SetAlterBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::RepositoryAnswers": [
+      "WiseOwl.Cobol.Compiler.Binding.BindSession"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReserveInheritedMemberNames": [
       "WiseOwl.Cobol.Compiler.Binding.InheritStep"
