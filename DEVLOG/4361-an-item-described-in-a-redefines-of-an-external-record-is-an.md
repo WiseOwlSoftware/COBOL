@@ -1,4 +1,4 @@
-## An item described in a REDEFINES of an external record is an external data item (PB6741, PB6742)
+## Entry 4361 — 2026-12-04 12:58 PST — An item described in a REDEFINES of an external record is an external data item (PB6741, PB6742)
 
 **PB6741.** The PB6720 re-read refuter found that `01 EXT-R REDEFINES EXT-K` (EXT-K `IS EXTERNAL`) with `REL-KEY` under it, named as the
 RELATIVE KEY of an `FD ... IS EXTERNAL` file, was refused COBOL1624 at every edition, although the runtime shares that storage. Re-probe on
@@ -17,3 +17,4 @@ Goldens: `pb6741-external-relative-key-under-redefines-85` (runs: `W 00`, `KEY=3
 EC-REPORT-PAGE-LIMIT with undefined results; the 2023 syntax rules (13.18.35.3 SR6) bound only absolute lines, and the probe's report
 footing is all relative. The 85 refusal rests on the fixed page-footing LINE-COUNTER 2002+ does not have. With checking on, the probe raises
 EC-REPORT-PAGE-LIMIT.
+
