@@ -241,6 +241,46 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
     }
 
+    /// <summary>kb/Work PB6751: LINAGE-COUNTER OF a REPORT-name or a DATA-name draws COBOL0863 worded as "a report-name (data-name)
+    /// cannot qualify LINAGE-COUNTER; only a file-name whose entry has a LINAGE clause can", never the GLOBAL file-scope explanation.</summary>
+    [Theory]
+    [InlineData(85, "R1", "report-name")]
+    [InlineData(2023, "R1", "report-name")]
+    [InlineData(85, "WS-X", "data-name")]
+    [InlineData(2023, "WS-X", "data-name")]
+    public void LinageCounterOfAWrongKindOfName_SaysOnlyAFileNameQualifies(int std, string qualifier, string kind)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6751.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT P1 ASSIGN TO "ECTR1.TXT".
+                       SELECT P2 ASSIGN TO "ECTR2.TXT".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  P1 REPORT IS R1.
+                   FD  P2 LINAGE IS 10 LINES.
+                   01  P2-REC PIC X(10).
+                   WORKING-STORAGE SECTION.
+                   01  WS-X PIC 9 VALUE 0.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  D1 TYPE DETAIL LINE PLUS 1.
+                       02  COLUMN 1 PIC 99 SOURCE WS-X.
+                   PROCEDURE DIVISION.
+                   MAIN-PARA.
+                       MOVE LINAGE-COUNTER OF {qualifier} TO WS-X.
+                       STOP RUN.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL0863", StringComparison.Ordinal));
+        Assert.Contains($"is a {kind}, and a {kind} cannot qualify LINAGE-COUNTER: only the file-name of a file", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+    }
+
     /// <summary>The programs of kb/Work PB6010, each refused at every edition by one code, each once citing the wrong edition's
     /// rule (or the wrong 1985 module) at 85. Keyed by a name; the source is in <see cref="Pb6010Source"/>.</summary>
     public static TheoryData<string, string, string, string> Pb6010Cases => new()
