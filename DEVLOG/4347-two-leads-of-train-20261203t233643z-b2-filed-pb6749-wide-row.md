@@ -1,3 +1,4 @@
-## Two leads of train 20261203T233643Z-b2 filed: PB6749 (wide-row intrinsic past 77 digits rounds on the SDIDI) and PB6750 (stale LaneOf remark)
+## Entry 4347 — 2026-12-03 20:38 PST — Two leads of train 20261203T233643Z-b2 filed: PB6749 (wide-row intrinsic past 77 digits rounds on the SDIDI) and PB6750 (stale LaneOf remark)
 
 The enqueue unit's clerk filed the two leads of train 20261203T233643Z-b2 (PR #2368, member PB5908/PB6308). PB6749 is a MAJOR wrong-answer defect from the wave report w20262309a-PB5908-report.md and kb/Work PB6257's 2026-12-03 analysis: a wide-row intrinsic whose wide value would pass RuntimeApi.WideMaxDigits (77) falls to its SDIDI body and rounds to 34 digits while NodeLane.Intake predicts exact. PB6257 is now blocked_by PB6749. PB6750 is a LOW comment-staleness lead from review finding R1-1 (w20262309t3-PB5908-report.md): NumericLaneDriftTests still names the deleted FunctionValueLane.LaneOf. Notes only; no code changed.
+
