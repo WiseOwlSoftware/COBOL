@@ -79,8 +79,8 @@ public static class OoConformance
                     if (inherited.Any(m => m.IsFinal))
                         edition.Error(DiagnosticCatalog.InheritsClauseRule,
                             $"class '{cls.Name}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
-                            + "methods with the same name are inherited, none of them may be specified with the FINAL clause (ISO "
-                            + edition.Edition.Cite("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2002: "§2002:11.2.2 SR6", y2014: "§2014:11.3.2 SR6")
+                            + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
+                            + EditionInfo.Designated(edition.Edition.Cite("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2002: "§2002:11.2.2 SR6", y2014: "§2014:11.3.2 SR6"))
                             + ")");
                     if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption (kb/Work PB6127)
                     if (own is null)
@@ -89,8 +89,8 @@ public static class OoConformance
                                 || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.Name}'.'{other.Name}'", cls.Name, other.Owner.Name).Any())))
                             edition.Error(DiagnosticCatalog.InheritsClauseRule,
                                 $"class '{cls.Name}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
-                                + "method with the same method-name shall be declared in this class (ISO "
-                                + edition.Edition.Cite("§2002:11.2.2 SR7", "§2023:9.3.9", y2002: "§2002:11.2.2 SR7", y2014: "§2014:9.3.9")
+                                + "method with the same method-name shall be declared in this class ("
+                                + EditionInfo.Designated(edition.Edition.Cite("§2002:11.2.2 SR7", "§2023:9.3.9", y2002: "§2002:11.2.2 SR7", y2014: "§2014:9.3.9"))
                                 + ")");
                         continue;
                     }
