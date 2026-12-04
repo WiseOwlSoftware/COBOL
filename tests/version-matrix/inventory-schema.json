@@ -467,7 +467,7 @@
     },
     "oo-optional-items-only": {
       "verdict": "DOCUMENTED-NON-SUPPORT",
-      "decision": "docs/conformance/5/A.4.10.md (Annex A.4 row 'A.4.10 | Object orientation optional items | Partial') — item 3 (parametric polymorphism) is NOT claimed; item 1 (CLASS-ID INHERITS repetition of object-class-name-2, multiple class inheritance) is implemented since kb/Work PB5580 and item 2 (INTERFACE-ID INHERITS repetition of interface-name-2) since kb/Work PB285. Licence for the declined item: §4.2.7 + A.4.1; method overloading is refused COBOL0822 (src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#Build). ⚠ §4 carries no A.4.10 item, so the §5 row is the whole of the §4.2.7 user documentation.",
+      "decision": "docs/conformance/5/A.4.10.md (Annex A.4 row 'A.4.10 | Object orientation optional items | Partial') — item 3 (parametric polymorphism) is NOT claimed; item 1 (CLASS-ID INHERITS repetition of object-class-name-2, multiple class inheritance) is implemented since kb/Work PB5580 and item 2 (INTERFACE-ID INHERITS repetition of interface-name-2) since kb/Work PB285. Licence for the declined item: §4.2.7 + A.4.1; method overloading is refused COBOL0822 (src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build). ⚠ §4 carries no A.4.10 item, so the §5 row is the whole of the §4.2.7 user documentation.",
       "$selector": [
         "A rule is SOLELY conditioned on A.4.10 item 3 (parametric polymorphism, method overloading) when its",
         "content only RANKS two or more same-named candidate methods, so that with one candidate per name it has",
