@@ -764,6 +764,16 @@ public enum DialectBehavior
     /// all is the bind-time <c>MoveKind.FillNumber</c> (kb/Work PB6322); the consumer of this row is <c>MoveEmitter.AllLiteralNumber</c>,
     /// which renders that number.</summary>
     FillNumberSpansReceiverDigits = 82,
+    /// <summary>§2002:14.8.23.3 GR12b — the as-if WRITE of a MERGE GIVING file: "If an exception condition exists as a result
+    /// of this implicit WRITE statement and there is an applicable USE procedure that completes normally, the MERGE continues
+    /// execution, otherwise the MERGE statement is terminated" (§2014:14.9.23.3 GR12b, §2023:14.9.24.4 GR12b the same), and
+    /// GR7a's nonfatal as-if OPEN of a USING file, terminated "unless there is an applicable USE procedure that completes
+    /// normally". COBOL-85 has neither sentence: §1985:XI.4.1.4 GR11 performs the implicit functions "such that any associated
+    /// USE AFTER EXCEPTION/ERROR procedures are executed" and terminates nothing; an invalid key condition leaves the as-if
+    /// WRITE "unsuccessful and the file is not affected" (§1985:IX.1.3.5), so the MERGE goes on writing the merged records
+    /// (GR11b) and closes the file (GR11c). Below 2002 the two cells continue (kb/Work PB6755; VCR row 7.139;
+    /// D-SORT-IMPLICIT-TRANSFERS (e)). Both editions are QUOTED. The consumer is <c>SortEmitter.RuleFor</c>.</summary>
+    MergeTerminatesOnUnhandledNonfatalTransfer = 83,
 }
 
 /// <summary>
@@ -1163,6 +1173,11 @@ public static class DialectBehaviors
             "the number a digit fill (a digit-only ALL literal, or a figurative constant whose character is a digit) sends to a "
             + "numeric or numeric-edited MOVE receiver has the receiver's digit count, at its scale for an ALL literal, only from "
             + "COBOL-2002; COBOL-85 repeats the string to the receiver's character positions and moves it as an unsigned integer"),
+        new(DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer, "merge-terminates-on-unhandled-nonfatal-transfer", 2002,
+            "7.139", "§2002:14.8.23.3 GR12b", "§1985:XI.4.1.4 GR11",
+            "a MERGE whose implicit GIVING WRITE (or USING OPEN) fails with a nonfatal status and no applicable USE procedure "
+            + "completes normally is terminated only from COBOL-2002; COBOL-85 terminates nothing, so the MERGE writes the "
+            + "remaining records and closes the GIVING file as if by CLOSE"),
     ];
 
     static DialectBehaviors()
