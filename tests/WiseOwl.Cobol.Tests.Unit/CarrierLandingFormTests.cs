@@ -292,7 +292,7 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void NoEmitterSpellsItsOwnNumericStore()
     {
-        foreach (string file in new[] { "ArithmeticEmitter.cs", "MoveEmitter.cs", "OoEmitter.cs", "StringEmitter.cs" })
+        foreach (string file in new[] { "ArithmeticEmitter.cs", "MoveEmitter.cs", "MovedRecordBuilder.cs", "OoEmitter.cs", "StringEmitter.cs" })
         {
             string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", file));
             Assert.DoesNotContain("nameof(CobolNum.Store)", src);

@@ -29,6 +29,12 @@ public enum MoveKind
     /// receiver — the pre-2023 removed construct's fill semantics (§2023:14.9.25.3 SR5; Annex E.2 item 1). Whether
     /// the fill can be stored (image-backed) or is the narrow loud residue is an EMIT-time storage question.</summary>
     FigurativeToNumericImage,
+    /// <summary>A FILL WHOSE CHARACTERS ARE DIGITS into an elementary numeric or numeric-edited receiver — a digit-only
+    /// <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE whose character the program collating sequence makes a digit
+    /// (kb/Work PB5176, PB5677): it sends a NUMBER, converted or edited by the receiver's category (<see cref="MoveClassifier.SendsNumber"/>;
+    /// the number's width and scale by edition are the <c>FillNumberSpansReceiverDigits</c> row). Decided here, at bind,
+    /// so the storage marking and every backend read one kind (kb/Work PB6322).</summary>
+    FillNumber,
     /// <summary>The ordinary elementary move — rendered by the receiver-category conversion/editing table
     /// (§2023:14.9.25.3 Table 16 / GR5).</summary>
     Convert,
@@ -316,11 +322,44 @@ public static class MoveClassifier
         // used to re-spell the structural test and therefore answered the two sides differently.
         if (IsGroupPlace(target)) return MoveKind.Group;
         if (IsGroupSender(source)) return MoveKind.GroupToElementary;
+        // A slice is never numeric (§2023:8.4.3.3.4 GR6c), so only a whole receiver (one that denotes its item, kb/Work PB602)
+        // can be sent a number by a fill.
+        if (target.DenotedItem is not null && SendsNumber(source, target.Item)) return MoveKind.FillNumber;
         if (ReceivingCategory(target) is PicCategory.Numeric
             && source is BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } or BoundAllLiteral { IsDigitOnly: false })
             return MoveKind.FigurativeToNumericImage;
         return MoveKind.Convert;
     }
+
+    /// <summary>⛔ THE ONE "A FILL SENDS A NUMBER" PREDICATE (kb/Work PB6322): a digit-only <c>ALL "literal"</c> into a numeric
+    /// or numeric-edited receiver at every edition, and a figurative constant whose character is a digit
+    /// (<see cref="FillDigit"/>, kb/Work PB5677) into one that is not floating-point. Asked by <see cref="Kind"/>
+    /// (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the bound tree and the
+    /// generated code cannot disagree about which store converts.</summary>
+    public static bool SendsNumber(BoundOperand source, DataItem receiver) => FillNumberDigits(source, receiver) is not null;
+
+    /// <summary>The digit string a fill that sends a number repeats (<see cref="SendsNumber"/>'s answer, so the predicate and the
+    /// rendering read one switch): a digit-only <c>ALL "literal"</c>'s literal, or a figurative's <see cref="FillDigit"/>; null
+    /// when the fill sends no number to <paramref name="receiver"/>.</summary>
+    public static string? FillNumberDigits(BoundOperand source, DataItem receiver) =>
+        receiver.OperandPic is { Category: PicCategory.Numeric or PicCategory.NumericEdited } pic ? source switch
+        {
+            BoundAllLiteral { IsDigitOnly: true } all => all.Literal,
+            BoundFigurative f when !pic.IsFloat && !pic.IsFloatEdited && FillDigit(f, receiver) is { } digit => digit.ToString(),
+            _ => null,
+        } : null;
+
+    /// <summary>The digit the figurative <paramref name="f"/> fills <paramref name="receiver"/> with, or null when its character
+    /// there is no digit: the figurative's character is read from the sequence of the receiver's CLASS (§2023:14.9.25.4 GR7
+    /// Table 17 over §2023:8.5.2.1 Table 2, kb/Work PB442), so a USAGE NATIONAL numeric-edited receiver takes the national
+    /// sequence's digit and every other numeric receiver the alphanumeric one (kb/Work PB5677).</summary>
+    public static char? FillDigit(BoundFigurative f, DataItem receiver) =>
+        IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)) switch
+        {
+            PicCategory.National => f.NationalDigit,
+            PicCategory.Alphanumeric => f.AlphanumericDigit,
+            _ => null,
+        };
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader
