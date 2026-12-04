@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -354,6 +355,32 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             foreach (string body in BodyName.Matches(arm).Select(b => b.Groups["b"].Value).Distinct(StringComparer.Ordinal))
                 yield return (body, arm);
         }
+        // ⛔ THE SDIDI BODIES ARE ROWS OF A TABLE, THEIR ARGUMENT LISTS ARMS OF THE RENDERER (kb/Work PB6267): a function's SDIDI body
+        // is named in IntrinsicCarrierBodies.Rows with its intake, and the text that renders that intake is the renderer's
+        // `IntrinsicCarrierBodies.SdidiIntake.X =>` arm. Each body is paired with the arm of its intake, read from this source.
+        var intakeArms = SdidiIntakeArms(src);
+        foreach (var row in IntrinsicCarrierBodies.Rows.Values)
+            foreach (var body in new[] { row.SdidiFor(standard: false), row.SdidiFor(standard: true) }.OfType<IntrinsicCarrierBodies.SdidiBody>().Distinct())
+                if (intakeArms.TryGetValue(body.Intake.ToString(), out string? arm))
+                    yield return (TableBodyName.Match(body.Body).Groups["b"].Value, arm);
+    }
+
+    /// <summary>A table body's name, its <c>Dec</c> or <c>Exact</c> carrier suffix dropped as <see cref="BodyName"/> drops it.</summary>
+    private static readonly Regex TableBodyName = new(@"^(?<b>\w+?)(?:Dec|Exact)?$", RegexOptions.Compiled);
+
+    /// <summary>The renderer's arms over an SDIDI intake (<c>IntrinsicCarrierBodies.SdidiIntake.X =&gt;</c>), each intake with the text of
+    /// its arms (a <c>when</c> arm and its plain twin joined), read from the comment-stripped source up to the switch's discard arm.</summary>
+    private static Dictionary<string, string> SdidiIntakeArms(string src)
+    {
+        var arms = new Dictionary<string, string>(StringComparer.Ordinal);
+        var heads = Regex.Matches(src, @"^[ \t]*IntrinsicCarrierBodies\.SdidiIntake\.(?<i>\w+)\b[^\n]*?=>", RegexOptions.Multiline).ToList();
+        for (int k = 0; k < heads.Count; k++)
+        {
+            int end = k + 1 < heads.Count ? heads[k + 1].Index : src.IndexOf("_ =>", heads[k].Index, StringComparison.Ordinal);
+            string i = heads[k].Groups["i"].Value;
+            arms[i] = arms.GetValueOrDefault(i, "") + src[heads[k].Index..end];
+        }
+        return arms;
     }
 
     /// <summary>The detector, shared by the guard and its self-test; an arm that renders no integer intake at all is

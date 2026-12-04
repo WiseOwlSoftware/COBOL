@@ -121,7 +121,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 bool relation = ActivationMatch.Matches(da, null, df, null!)
                     && ArgumentConformance.ParameterViolation(da, df) is null;
                 bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal,
-                    ObjectReferenceSet.Rules2023, 2023) is null;
+                    ObjectReferenceSet.Rules2023, 2023, ConformanceClauses.Iso2023) is null;
                 pairs++;
                 if (binder) matched++;
                 Assert.True(binder == relation,
@@ -157,7 +157,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ArgumentConformance.NameBoundParameterViolation(da, df) is null;
                 bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal,
-                    "§2002:14.8.35.2", 2002) is null;
+                    "§2002:14.8.35.2", 2002, ConformanceClauses.Iso2002) is null;
                 pairs++;
                 Assert.True(binder == relation,
                     $"formal PIC {formal.PictureText} vs argument PIC {argument.Item.PictureText} at 2002: the typed binder says "

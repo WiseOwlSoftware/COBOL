@@ -3322,8 +3322,8 @@ public static class DiagnosticCatalog
         + "implementor; WiseOwl COBOL accepts the default table 'ISO 14651_2020_TABLE1' (case-insensitive, the space "
         + "and the underscore interchangeable) and, as an implementor extension, a CLDR locale tag naming a "
         + "tailored collation. Every FUNCTION STANDARD-COMPARE reference to this ordering-name sets "
-        + "EC-ORDER-NOT-SUPPORTED at run time (§2023:15.85.4 r2). The clause itself stays legal.",
-        "ISO §2023:12.3.7.4 GR17 / §2023:15.85.4 r2",
+        + "EC-ORDER-NOT-SUPPORTED at run time (§2023:15.85.4 RV2). The clause itself stays legal.",
+        "ISO §2023:12.3.7.4 GR17 / §2023:15.85.4 RV2",
         No1985Rule: No1985OrderTable);
     public static readonly DiagnosticDescriptor StandardCompareArgument = new(
         "COBOL1663", "standard-compare-argument", EditionSeverity.Error,
@@ -4741,7 +4741,7 @@ public static class DiagnosticCatalog
     /// bracket around it (ISO §2023:12.4.5.1, kb/Work PB4236): ASSIGN in all four formats, and RECORD KEY in Format 1. The
     /// figure notes say every stacked group is a plain brace (exactly one) or a plain bracket (zero or one), so an
     /// unbracketed clause is a required member of the entry. ONE code for the whole class because the rule is one:
-    /// the table is <c>FileControlKeyRules.RequiredClauses</c>, re-derived from the four printed diagrams by
+    /// the table is <c>FileEntryFormats.RequiredClauses</c>, re-derived from the four printed diagrams by
     /// <c>FileControlKeyRuleDriftTests</c>, so the next unbracketed clause a later edition prints is a row.
     /// <para>The RECORD KEY absence was COBOL0863's until PB4236 moved it here: that code's subject is a key clause
     /// that IS written and breaks a syntax rule, and an absent clause of any kind is a different edit.</para></summary>

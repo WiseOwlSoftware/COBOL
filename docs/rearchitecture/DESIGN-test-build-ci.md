@@ -988,12 +988,19 @@ longest first by the committed weights file. The growth trigger of kb/Work/PB432
   host-resource signatures: PRIMARY rows are the host's own errors as a .NET process or the dotnet host prints them
   (`Insufficient quota to complete the requested service`, ERROR_PAGEFILE_QUOTA 1454 / ERROR_WORKING_SET_QUOTA 1453;
   `0x800705AF` or `The paging file is too small…`, ERROR_COMMITMENT_LIMIT 1455; `0x8007000E`, E_OUTOFMEMORY), each naming
-  its resource (`commit`, `memory`); SECONDARY rows are what a test sees after one (an empty output, `exit non-zero:`
-  with nothing said, `Decoder ran into invalid data`) and count ONLY in a run that also shows a primary signature.
+  its resource (`commit`, `memory`), and one row the harness prints: a HARNESS NON-OBSERVATION (the child never finished,
+  so nothing was learned) whose BOTH attempts ran on a host at least 90 % busy names `cpu` (kb/Work PB6643: on such a
+  host a Release build got 8-10 s of processor time in 360 s; a non-observation on a host with processors to spare stays a
+  test red; that row matches text two C# files write, tests/_shared/ProcessObserver.cs and HostLoad.cs, and the
+  host_resources self-test renders the message from their own templates, so a reworded template reds the self-test, not
+  a train). SECONDARY rows are what a test sees after one (an empty output, `exit non-zero:` with nothing said,
+  `Decoder ran into invalid data`) and count ONLY in a run that also shows a primary signature of the same KIND
+  (`RESOURCE_KIND`: the commit limit and memory are one kind; saturated processors kill no process before it writes).
   `host_resources.judge` reads each red host's failed cases' texts (`test_population.failed_texts`: message, stack trace,
   output), whether its trx explains its red (`PassCarry.red_explained`) and its log. When every red is the host's the
   verdict is `NOT RUN [host-exhausted]` (exit 2, ENVIRONMENT) with `HOST EXHAUSTED (<resource> exhausted): N case(s)
-  UNJUDGED (…; every one in <run>/unjudged.txt)` and what to do: wait for the host and gate again, which runs only what the
+  UNJUDGED (…; every one in <run>/unjudged.txt)` and what to do: wait for the host (`host_resources.wait_hint`: its free
+  commit, or the gates and fleets beside it to finish) and gate again, which runs only what the
   gate did not pass (§3.14.12 item 5: the carry is verdict-blind). A test red beside them keeps the gate RED for that red
   and names the unjudged cases apart. A host that could not start (no trx, a primary signature in its log) is unjudged
   whole. Nothing is retried inside the gate. The record keeps `exhausted`, `unjudged` and `peak_commit_bytes`. The landing

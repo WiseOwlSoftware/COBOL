@@ -418,7 +418,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// THE MARK THAT LANDS A COMPUTED VALUE IN GR9's FIRST REGIME TOO (kb/Work PB3969): the BY CONTENT
     /// argument <paramref name="a"/>'s <c>CobolArg</c> (<paramref name="built"/>) with its <c>Sending</c> stated — what a MOVE's SENDER decides, rendered from the argument's own description, for the activated
     /// unit's <c>MoveLanding</c> to apply the receiver's half to when the program reached is one the element has a
-    /// program-specifier for and the formal is a non-numeric elementary item (<c>ProgramTable.LandArguments</c>):
+    /// program-specifier for and the formal is a non-numeric elementary item (<c>ActivationConformance.LandArguments</c>):
     /// <list type="bullet">
     ///   <item>a GROUP item — §2023:14.9.25.4 GR4's move: its storage image through the one representation codec
     ///     (<see cref="OperandText.NonElementaryMoveSender"/>), flagged so the receiver neither converts nor edits;</item>

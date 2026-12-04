@@ -195,8 +195,11 @@ public sealed class RunUnit
         return created;
     }
 
-    private static CobolFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
-        new("EC-OO-METHOD",
+    /// <summary>The class could not be initialized (§2023:14.9.23.4 GR7b, the resource this implementation checks; DOC-A.1-102).
+    /// EC-OO-METHOD is raised when checking for it is enabled in this run unit's current statement; otherwise the run unit
+    /// terminates with no condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>; kb/Work PB6353). Returns the stop to throw.</summary>
+    private CobolImplementorFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
+        Exceptions.OoMethodViolation(
             $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
             + $"({failure.InnerException?.GetType().Name ?? failure.GetType().Name}; ISO §2023:14.9.23.4 GR7b)");
 

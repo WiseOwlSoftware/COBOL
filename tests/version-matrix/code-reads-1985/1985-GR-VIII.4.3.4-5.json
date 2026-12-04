@@ -2,62 +2,57 @@
  "rule-id": "1985-GR-VIII.4.3.4-5",
  "rule-digest": "b557f31fde18",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-132",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-d",
   "sources": {
-   "reader": "565ab41613f172f4f04dfc492196238647aeeac1cd25d6a2732d504114b4efb9",
-   "refuter": "55a4e5b140cda29191a8ef067d5cd10f9b392c843988601140796bc5057947e0"
+   "reader": "729fb1a4f2661d3c58391fdc3679d5d8ba94d6fb994cdb6e98c6c7f22abcde26",
+   "refuter": "24faad2c19c3254fe34090b9f9304373286d7818e00cc4b7e6a3585749715d3e"
   },
   "imported": {
-   "reader": "db2204dfa064a9bc821b4e160a66257020856a9e36df6c77784b7fa89a72779e",
-   "refuter": "9f10218f7fc23f6ddca578ff56ac45cf506d1f2827a257d3b10df2398cf0a135"
+   "reader": "f6b643a85c5a2bca7fdff5134152b6f23523b0780a62361e3ae4c745ce3c8f27",
+   "refuter": "9bc19c981862a315e22ba32a4f70395886b88fa17c9771b96f7d5680a866b15b"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VIII.4.3.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a relative-file DELETE (sequential, random or dynamic access; successful or not) must leave the record area and the RECORD VARYING DEPENDING ON data item exactly as they were before the statement.",
+  "requirement": "At 1985 a DELETE on a relative file (sequential, random or dynamic access), successful or not, shall leave the record area and the RECORD VARYING ... DEPENDING ON data item unchanged; the witness covers dynamic access with RECORD VARYING, not sequential access, a failed sequential DELETE, an out-of-range DEPENDING value or an OCCURS DEPENDING ON record.",
   "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitDelete; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteSharedInStatement; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteRecordInStatement; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
-    "switches": "the implementor-default sharing mode the DELETE's lock check reads (ALL OTHER at 85, where the file sharing facility is absent; Table 19 modes from 2002)",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "whether the relative store is attached through the shared physical-file table (RelativeConnector#AttachStore); off at 85",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the FILE STATUS item gets IoStatus1985.Report's projection of the runtime condition onto the module's 1985 list; from 2002 the condition itself",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|CobolVersion|DialectBehaviors.IsActive over src/WiseOwl.Cobol.Runtime/IO and KeyedIoEmitter#EmitDelete; the emitter passes the record-area image IN only and emits no store-back into the area or the DEPENDING ON item at any edition; the only edition switches on the path are the sharing posture ones, which do not touch the record area",
+  "edition-search": "grep DialectBehaviors.IsActive / Edition / CobolVersion over KeyedIoEmitter.cs#EmitDelete, FileRegistry.cs DeleteShared*/DeleteRecord*, RelativeConnector.cs#Delete: none. EmitDelete only SENDS the record area image and its extents to FileDeleteShared and then stores the FILE STATUS; no generated statement assigns the record area or the DEPENDING ON item.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf30_03 covers dynamic access success and invalid key and sequential access success; not exercised there: a 43 sequential DELETE, a 49 DELETE (open INPUT or not open), random access, a group record with signed and edited items",
+  "witnesses-cover": "part: g85_bf30_03 covers dynamic access with RECORD VARYING DEPENDING ON, successful and invalid-key DELETE; not sequential access, a 43 or 49 DELETE, a DEPENDING value outside the VARYING range, or an OCCURS DEPENDING ON record",
   "probes": [
    {
-    "class": "a,d,e,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-132/pdel.cob",
-    "printed": "D2=00 SNT1-987654,321] 07 -987.65 ; D2B=23 SNT1-987654,321] 07 ; D49=49 SNT2 ; Q43=43 QSN0 ; QD1=00 QSN1 0001 ; QD1B=43 QSN1",
-    "expected": "record area (group with SIGN LEADING SEPARATE and Z,ZZ9 items) and DEPENDING ON item (WL=07) unchanged after DELETE 00, 23, 49, 43 (GR5)"
+    "class": "a,b,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-d/src/reldel.cob",
+    "printed": "runs/reldel-002: S1 seq READ (SL=04) then area=SENTINEL01 SL=7, DELETE 00 -> 07 [SENTINEL01]; S2 DELETE without READ -> USE 43, 09 [SENTINEL02]; S3 SL=99 (outside 3..10), DELETE 00 -> 99 [SENTINEL03]; D1 random, ODO record '2ZZ', DELETE 00 -> 2 [2ZZ]; D2 invalid key 23 -> 4 [4WXYZ]; D3 open INPUT -> USE 49, 5 [5ABCDE]",
+    "expected": "§1985:VIII.4.3.4 GR5: record area and DEPENDING ON item unchanged in every case, successful or not"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-132/pdel.cob",
-    "printed": "FUSE=49 D0=49 (not open); Q43=43 QSN0 (no prior READ); QD1B=43 (second DELETE in a row)",
-    "expected": "area unaffected on each failing form"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-d/src/later.cob",
+    "printed": "runs/later-001 --compile-only: COBOL0900 'a record-lock phrase ... requires COBOL-2002' on WRITE WITH LOCK and REWRITE WITH NO LOCK; COBOL0900 'the RETRY phrase requires COBOL-2002' on DELETE ... RETRY 3 TIMES",
+    "expected": "the 1985 WRITE/REWRITE/DELETE formats have no lock or RETRY phrase: refused at --std 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.3.4 GR5",
-    "check": "OK  §1985:VIII.4.3.4 GR5  (4.3.4 General Rules)  the text is in GR5"
+    "check": "OK  §1985:VIII.4.3.4 GR5  -- python scripts/spec/cite.py --check \"§1985:VIII.4.3.4 GR5\" \"The execution of a DELETE statement does not affect the content of the record area\""
    }
   ],
-  "notes": "The DELETE emitter sends the record-area image to the runtime (for an indexed prime key) and never writes it back; RelativeConnector#Delete takes no image at all. The same output at --std 2023 for the whole probe.",
+  "notes": "The DELETE emitter passes the whole record area as a read-only image (for the indexed prime key) and the runtime returns only a status; nothing is written back to the area or to the DEPENDING ON item on any path, including the 43/49/23 failures and an out-of-range DEPENDING value.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "identical output",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -66,8 +61,8 @@
  "refuter": {
   "rule-id": "1985-GR-VIII.4.3.4-5",
   "refutation": "UPHELD",
-  "classes": "a,d,f",
-  "evidence": "refute-1985-132/rctl.cob (run rctl-001): RECORD VARYING 6 TO 12 DEPENDING ON WL, record with an ODO table (OCCURS 0 TO 6 DEPENDING ON F-N); DELETE with WL=99 (outside the VARYING range) and WL=0, F-N=0, F-T='QQQQQ': D1=00 99 0 QQQQQ, D2=00 00 0 QQQQQ (no 44, area and DEPENDING ON item untouched); reader's pdel covers 00/23/49/43 with signed/edited items. KeyedIoEmitter.cs has no edition test besides DialectLevel passed to the file registration. cite.py: OK §1985:VIII.4.3.4 GR5 the text is in GR5.",
+  "classes": "a,b,d,e",
+  "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/reld2.cob at --std 85 (runs/reld2-001), relative dynamic file RECORD VARYING 2 TO 8 DEPENDING ON RL, SAME RECORD AREA with a sequential file QF: X1 DELETE on a file never opened -> USE 49, QREC [SENT0001] RL 06 kept; X2 READ 2 (RL 08), area set through the OTHER file's record name to SENT0002 and RL 4, DELETE 00 -> both names show SENT0002, RL 04; X3 DELETE of the deleted record -> 23 IK, [SENT0003] RL 02 kept; X4 START/READ NEXT record 1 (RL 05), area SENT0004 RL 0 (outside the VARYING range), DELETE 00 -> [SENT0004] RL 00 kept; next READ -> record 3 RL 03. Read KeyedIoEmitter.cs#EmitDelete: no store into the record area or the DEPENDING ON item. Class c: later2.cob refusals as above (no DELETE phrase of a later edition beyond the reader's RETRY probe applies). cite.py: OK §1985:VIII.4.3.4 GR5 'does not affect the content of the record area'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

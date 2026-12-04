@@ -2,90 +2,19 @@
  "rule-id": "1985-GR-XIII.3.10.9-4",
  "rule-digest": "f344a870f0f8",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-202",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-a",
   "sources": {
-   "reader": "d62b1f86a5e0c82ef539c77b85d2afa99d230d06d7c725d6a79a4e39518c3e39",
-   "refuter": "a07a7838b5d3e16c51b85a49cfeb493f866f3e26fa43d7e35cf17e83e593fb67"
+   "reader": "99e3beb24679cc08ed66c8c810b7b0a4d48825ca6996c542f5fe661f1fc14ede",
+   "refuter": "600d46afe9f256cc7fe88f4ecf70cf4f2eba7fdf0b74ad99a020470a762b05ac"
   },
   "imported": {
-   "reader": "1f9d101c75445b6707acd6c85be88208fc55db6f329b1bcc2bb205040d058ffa",
-   "refuter": "45e7264f4bfbfe0291dca0e73ccad5ec73fb8810ebfde50a559769078c3d46e4"
+   "reader": "528d47cf7d03528cfc19df47d09d387cdab0c908bdf4fa7e33b68414cf2b91a2",
+   "refuter": "b8b44865cec34dd12699f7803e10001579dbdc295bd579b1611812b891bc7b3b"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-XIII.3.10.9-4",
   "verdict": "CONFORMS",
-  "requirement": "At 85 a page footing's NEXT GROUP must (a) absolute: be greater than the line of the footing's final print line and not greater than PAGE LIMIT integer-1; (b) relative: added to that final line, not exceed integer-1; the compiler must refuse each violation. The witness covers the legal forms of a and b only.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportNextGroupClause",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses",
-    "switches": "Edition.DialectLevel < 2002 adds the §1985:XIII.3.16.3 SR1 check (NEXT GROUP needs a LINE NUMBER clause in the group); the presentation-rule range checks after it take no edition branch",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ExceedsThreeSignificantDigits85",
-    "switches": "DialectLevel < 2002: the 85-only three-significant-digit limit on integer-1/integer-2 (§1985:XIII.3.16.3 SR2), checked before the range checks",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep Edition/DialectLevel/Year in BindNextGroupClauses and MinimumLastLine: the page-footing cases and the page-limit check take no edition branch",
-  "behaviour-differs-by-edition": "no for this rule's limits; at 85 a page footing's first LINE clause must be absolute (Table 4 lists only 'A R'; refused separately as COBOL2199)",
-  "witnesses-cover": "part: the legal forms of a and b (g85_f01_04); no refusal",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-202/src/PFABS17.cob",
-    "printed": "COBOL2284 integer-1 17 shall be greater than the minimum last line number of the page footing (17)",
-    "expected": "refused: the final print line is 17 (GR4a)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-202/src/PFABS21.cob",
-    "printed": "COBOL2284 integer-1 21 exceeds the page limit 20",
-    "expected": "refused: greater than integer-1 20 (GR4a)"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-202/src/PFABS20.cob",
-    "printed": "EXIT 0 RAN (PFABS18 also EXIT 0 RAN)",
-    "expected": "accepted: 18, and 20 = the page limit"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-202/src/PFREL04.cob",
-    "printed": "COBOL2284 minimum last line (17) plus integer-2 4 shall not exceed the page limit 20; PFREL03 EXIT 0",
-    "expected": "17+4=21 refused, 17+3=20 accepted (GR4b)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-202/src/PFRLA19.cob",
-    "printed": "COBOL2199 the first LINE clause of a page footing is relative (§1985:XIII.3.15.3 SR9); PFRLA18 and PFRLR03 also get COBOL2284 from the walked final line 18",
-    "expected": "85 Table 4 permits only 'A R'; refused"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-202/src/PFNXPG.cob",
-    "printed": "COBOL2284 the NEXT PAGE phrase shall not be specified in a page footing",
-    "expected": "refused (§1985:XIII.3.16.3 SR4)"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XIII.3.10.9 GR4a",
-    "check": "OK  §1985:XIII.3.10.9 GR4a  (3.10.9 Page Footing Presentation Rules)  the text is in GR4a"
-   },
-   {
-    "cite": "§1985:XIII.3.10.9 GR4b",
-    "check": "OK  §1985:XIII.3.10.9 GR4b  (3.10.9 Page Footing Presentation Rules)  the text is in GR4b"
-   },
-   {
-    "cite": "§1985:XIII.3.16.3 SR4",
-    "check": "OK  §1985:XIII.3.16.3 SR4  (3.16.3 Syntax Rules)  the text is in SR4"
-   }
-  ],
-  "notes": "Every boundary of a and b is refused or accepted as the text requires: the page-limit half of a is the page-limit check (ng.Value > VerticalLimit), the other halves the PageFooting cases over MinimumLastLine. The diagnostics cite §2023:13.18.37.3 SR1/SR6c/SR7b, which state the same limits.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -93,13 +22,94 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "rule-id": "1985-GR-XIII.3.10.9-4",
+  "requirement": "At 1985 a page footing's absolute NEXT GROUP integer must exceed the PF's final print line and not exceed integer-1 (4a), and a relative NEXT GROUP integer plus that final line must not exceed integer-1 (4b); violations are refused, and the value sets the final LINE-COUNTER (5a/5b).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#AfterHeadingOrFootingNextGroup; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportNextGroupClause",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses",
+    "switches": "Edition.Edition.Has(2002): the SR1 page-limit bound of NEXT GROUP integers applies only from 2002; at 85 the page footing's GR4a 'not greater than integer-1' case (!Has(2002)) and the three-significant-digit bound replace it; DialectBehavior.NextGroupNeedsLineNumber (85 SR1). The report heading GR4a/GR4b and page footing GR4a first half/GR4b checks are the same arm at every edition",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget",
+    "switches": "none: the run-time placement (FirstLineTarget, PresentHeadingFooting, PresentPageFooting, ApplyNextGroup, PageFeed, ReportLinePlacement.FirstLine/AfterHeadingOrFootingNextGroup) consults no edition; the engine's Edition property is read only by other DialectBehaviors (sum size error, saved next group, terminate)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep -n 'Edition|Dialect|Cobol85|year' over ReportWriter.cs and ReportLinePlacement.cs (no hit in the placement members), and over ReportSectionBinder.cs for every DialectBehaviors.IsActive / Edition.Edition.Has in the members named",
+  "behaviour-differs-by-edition": "yes in the arm, no in the outcome: the 'not greater than integer-1' half of 4a is a 1985-only case (!Edition.Edition.Has(2002)); from 2002 the general SR1 page-limit bound refuses the same program (png2 at --std 2023: COBOL2284 citing 2023 13.18.37.3 SR1)",
+  "witnesses-cover": "part: g85_f01_04 runs a legal PF NEXT GROUP; the 4a/4b refusals are probe-only (pb6025-page-footing-absolute-past-page-limit-85 covers 4a's second half)",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/png1_abs_eq_last.cob",
+    "printed": "COBOL2284 integer-1 16 shall be greater than the minimum last line (16) (1985 XIII.3.10.9 GR4a)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/png7_abs_lt_last.cob",
+    "printed": "COBOL2284 integer-1 10 shall be greater than 16",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/png6_twolines_abs_eq_last.cob",
+    "printed": "COBOL2284 PF LINE 16 + PLUS 2 ends on 18; NEXT GROUP 18 refused",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/png2_abs_gt_limit.cob",
+    "printed": "COBOL2284 integer-1 21 is greater than the page limit 20 (1985 XIII.3.10.9 GR4a)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/png4_rel_sum_gt_limit.cob",
+    "printed": "COBOL2284 16 plus integer-2 5 shall not exceed the page limit 20 (GR4b)",
+    "expected": "refused"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/png3_abs_eq_limit.cob",
+    "printed": "NEXT GROUP 20 compiles; END LC 020",
+    "expected": "legal boundary"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/png5_rel_sum_eq_limit.cob",
+    "printed": "NEXT GROUP PLUS 4 compiles; END LC 020",
+    "expected": "legal boundary"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/p01_layout.cob",
+    "printed": "PF LINE 16 NEXT GROUP PLUS 1: BEFORE RF LC 017",
+    "expected": "5b: 16 + 1"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/rf5_after_pf_ngrel_ok.cob",
+    "printed": "PF 16 NEXT GROUP PLUS 3, RF PLUS 1 printed on 20",
+    "expected": "5b then RF GR3b"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.10.9 GR4",
+    "check": "OK  §1985:XIII.3.10.9 GR4  (3.10.9 Page Footing Presentation Rules)  the text is in GR4"
+   }
+  ],
+  "notes": "BindNextGroupClauses refuses every lettered violation using the PF's final print line from MinimumLastLine; ApplyNextGroup sets LINE-COUNTER through AfterHeadingOrFootingNextGroup. Classes a, d (data) and e do not apply."
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.10.9-4",
   "refutation": "UPHELD",
-  "classes": "b,f",
-  "evidence": "Tested the 'A R' sequence (LINE 16, LINE PLUS 2, final line 18; PAGE LIMIT 20, FOOTING 15). PFAA18 was refused COBOL2284 (not greater than 18) and PFAA19 accepted. PFAR2 (18+2=20) was accepted and PFAR3 (18+3=21) refused. MinimumLastLine walks absolute-then-relative lines correctly. cite.py: OK §1985:XIII.3.10.9 GR4a.",
+  "classes": "b,c,f",
+  "evidence": "BindNextGroupClauses at 85: the absolute PF case refuses an integer above the page limit (!Has(2002)) or at or below the final print line, and the relative case refuses last + integer > limit. x16: NEXT GROUP PLUS 0 in a PF is refused COBOL2386, since 1985 NEXT GROUP has no 'may be zero' allowance (LINE NUMBER SR1 has one). x07: PF LINE 16 NEXT GROUP 18 sets LINE-COUNTER to 18 (5a), and RF LINE 17 is refused against the upper limit 19. x17: with no PF NEXT GROUP, RF PLUS 1 is on 10 (5c). OK  §1985:XIII.3.10.9 GR4  the text is in GR4 ['must not be greater than the line number specified by integer-1']",
   "edition-sites-missed": [],
   "corrected": ""
  }

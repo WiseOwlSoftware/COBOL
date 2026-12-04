@@ -103,7 +103,7 @@ public static class ActivationStack
     public static void RequireForMethod(string method, string className)
     {
         if (!IsAvailable())
-            throw new CobolFatalException("EC-OO-METHOD",
+            throw ExceptionState.OoMethodViolation(   // checking-gated, kb/Work PB6353
                 $"INVOKE '{method}' of class '{className}': the stack the method needs {Exhausted} "
                 + "(ISO §2023:14.9.23.4 GR7b; docs/CONFORMANCE.md DOC-A.1-102)");
     }

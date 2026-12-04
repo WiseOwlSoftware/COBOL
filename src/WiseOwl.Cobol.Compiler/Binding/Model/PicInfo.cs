@@ -640,7 +640,7 @@ public sealed record PicInfo(
 
     /// <summary>The most decimal digits a scaled fixed-point value holds on the <see cref="Int128"/> carrier
     /// (<c>Int128.MaxValue</c> ≈ 1.7×10³⁸, so every 38-digit magnitude fits) — the numeric engine's intermediate
-    /// width (<c>ReceiverContext.IntermediateDigits</c>) and the widest item a compiler-synthesized intermediate may
+    /// width (the native renderer's Int128 lane, <c>NumericLanes.Additive</c> and its siblings) and the widest item a compiler-synthesized intermediate may
     /// be described as (<c>SendingValueTemp</c>). One number, so an intermediate item and the engine that stores
     /// into it cannot disagree about where the carrier ends.</summary>
     public const int ScaledCarrierDigits = 38;

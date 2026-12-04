@@ -160,7 +160,7 @@ internal static class StoreKit
             return begun;
         }
         var flushed = tree.Flush(st!, out var root);
-        st!.SetPrimeRoot(root);
+        st!.SetRoot(TreeChange.PrimeRoot, root);
         var completed = st.Complete();
         return flushed != StoreStatus.Ok && completed == StoreStatus.Ok ? StoreStatus.PermanentError : completed;
     }

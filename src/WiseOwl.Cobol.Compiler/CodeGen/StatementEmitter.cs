@@ -107,6 +107,9 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
         if (s is IBoundTransfersControl) _debug.LandBeforeTransfer();
         // DESIGN-listing.md section 6.9: the statement's code is mapped to where it is written, its sequence point at its first line of code.
         using var mapped = _ctx.Writer.MapStatement(s.Span);
+        // kb/Work PB5648: the arithmetic in force for the statement is the one the binder bound it under (§2002:8.8.1.3).
+        using var arithmetic = s.NativeArithmeticOperation is { } native
+            ? _ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         // §1985:XV.3.2.4 GR21 a: the DEBUG-LINE of a USE procedure's debugging section is the statement that causes the procedure to run.
         if (_dispatchState.DebugActive && _dispatchState.DebugUseProcedure && s.DebugLine > 0)
             _ctx.Writer.Line($"__dbgLine = {s.DebugLine}; __dbgRaisedInSection = {(_dispatchState.InDebugSection ? "true" : "false")};");

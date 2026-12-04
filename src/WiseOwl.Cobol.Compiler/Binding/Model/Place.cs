@@ -340,10 +340,11 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// here, so a fourth coding cannot silently inherit the wrong half of the assumption.</summary>
     public bool ReadsCharacterImage => Coding is not SlotWindow;   // a DynSlotWindow / VarGroupWindow reads a string (kb/Work PB1026)
 
-    /// <summary>⛔ THE ONE Tier-B window builder (kb/Work PB203). Three sites compose this window — the resolver
+    /// <summary>⛔ THE ONE Tier-B window builder (kb/Work PB203). Three sites once composed this window — the resolver
     /// (<c>PlaceBuilder.PlaceForItem</c>), the INITIALIZE receiver cursor and the MOVE CORRESPONDING leaf
     /// cursor — and before this factory each carried its own copy of the offset law, which is exactly how the BIT
-    /// unit came to be missing from all three at once.
+    /// unit came to be missing from all three at once. Now the resolver's walk and the group cursor reach it through
+    /// <see cref="WindowScope.ViewOf"/> (kb/Work PB6314), and CORRESPONDING walks that cursor (kb/Work PB6327).
     /// <para>The law: a member's window starts at <paramref name="byteOffset"/> characters into the class
     /// backing, or — when the member is a bit item, whose positions §2023:13.18.44.4 GR1 and §2023:8.5.1.6.3 both count in
     /// BITS — at <c>8 × (the caller's RUNTIME byte displacement) + <see cref="DataItem.ClassBitOffset"/> +

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -44,6 +45,6 @@ internal static class CallSyntaxRules
     /// <paramref name="returning"/>, for returning items (§2023:14.8.3; §2014:14.8.2; §2002:14.7.2) that an activation imports, as
     /// the edition in force numbers it, undesignated. COBOL-85 has neither clause; its 2002 number stands there.</summary>
     public static string Conformance(EditionInfo edition, bool returning = false) => returning
-        ? edition.Cite("§2002:14.7.2", "§2023:14.8.3", "§2002:14.7.2", "§2014:14.8.2")
-        : edition.Cite("§2002:14.7.1", "§2023:14.8.2", "§2002:14.7.1", "§2014:14.8.1");
+        ? ConformanceChapter.Of(edition).Returning
+        : ConformanceChapter.Of(edition).Parameters;
 }
