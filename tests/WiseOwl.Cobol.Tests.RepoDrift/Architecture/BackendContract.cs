@@ -145,6 +145,9 @@ internal static class BackendContract
             "Bound.BoundNumericLiteral.Text", "Bound.BoundProgramAddress.NameLiteral", "Bound.BoundSetEntry.NameLiteral",
             "Bound.BoundSetFunctionAddress.NameLiteral", "Bound.BoundStopLiteral.Text", "Bound.BoundStringLiteral.Value",
             "Bound.BoundUserClassCondition.Members", "Bound.InitializeStoreValue.Raw",
+            // the digit string a digit fill repeats into a numeric MOVE receiver: the ALL literal's own literal or the figurative's
+            // one digit, a COBOL literal value every backend renders as a number (kb/Work PB6322)
+            "Bound.MoveClassifier.FillNumberDigits()",
             "Model.Condition88.FalseValue", "Model.Condition88.Values", "Model.CurrencyDefinition.Text",
             "Model.DataItem.PictureText", "Model.DataItem.RawValue", "Model.DataItem.ValueAt()",
             "Model.KeySuppression.Value", "Model.LocaleEditSpec.Picture",
