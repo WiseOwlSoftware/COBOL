@@ -128,11 +128,12 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
                                               "MSB3021: a language server or an antivirus scan), a full disk or no .NET "
                                               "SDK to start, or git refused a write of the merge (kb/Work PB3673)"),
     NotRunCause("host-exhausted", ENVIRONMENT, "the host ran out of a resource while the test hosts ran (its commit "
-                                               "limit, or memory): every red case or host shows a host-resource "
-                                               "signature (scripts/host_resources.py SIGNATURES, kb/Work PB5697), so "
-                                               "those cases are UNJUDGED, never passed and never a test red; wait for "
-                                               "the host (`python scripts/gate_slot.py status` shows its free commit) "
-                                               "and gate again: the next gate runs only what this one did not pass"),
+                                               "limit, its memory, or its processor time: kb/Work PB6643): every red "
+                                               "case or host shows a host-resource signature (scripts/host_resources.py "
+                                               "SIGNATURES, kb/Work PB5697), so those cases are UNJUDGED, never passed "
+                                               "and never a test red; wait for the host (the verdict line says what "
+                                               "for: host_resources.wait_hint) and gate again: the next gate runs only "
+                                               "what this one did not pass"),
     NotRunCause("driver", BRANCH, "the gate driver (gate.py, the tree's own) failed"),
     NotRunCause("merge-failed", BRANCH, "the landing's clean merge of main could not be completed because of the "
                                         "merged tree itself: the ABI pin or an owned file the settle writes is "

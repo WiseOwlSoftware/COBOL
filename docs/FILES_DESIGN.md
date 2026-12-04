@@ -2580,8 +2580,20 @@ program-visible read already passes the registry; a projection at the producers 
 statement, and a status added later would leak until someone remembered it. `IoStatus1985Tests` enumerates every
 `FileStatusCode` constant by reflection and requires each, on each organization, to report a value of the 1985 lists or a
 documented 9x of the same class, so a new constant fails the build until it has its 1985 answer. The 9x values are the
-conformance statement's section 3.13. 2002 and later report the condition unprojected (2002 is the owner's frozen edition:
-its own lists are not judged here).
+conformance statement's section 3.13.
+**At COBOL-2002 and COBOL-2014 (kb/Work PB5900).** `§2002:9.1.12` lists every condition of the runtime but the four
+COBOL-2023 adds ('06' and '09', `§2023:9.1.13.2 GR5` and `GR7`; '62', `§2023:9.1.13.9 GR2`; '71', `§2023:9.1.13.10 GR1`),
+and `§2014:9.1.12` the same values; a condition the implementor adds is a 9x that "shall not duplicate any condition
+specified by the I-O status values 00 through 61" (`§2002:9.1.12.9 item 1`). So `FileConnector.ProgramStatus` reports
+those four through `IoStatus2002.Report`, by the value COBOL-85 reports each by (`IoStatus1985.OwnValues`, the one table:
+'71' → '99', '62' → '98', '06' → '04', '09' → '00'), and every other condition as it is, through
+`DialectBehavior.IoStatusValuesOutside2002List` (VCR row 7.137); from COBOL-2023 the condition is reported unprojected. The
+reachable one is '71', a WRITE or REWRITE of a record holding a character outside the line set on a file the
+implementor-name LINE-SEQUENTIAL frames; before 2023 the READ already gives '04' and '00' (`LineSequentialFileRules`,
+kb/Work PB5903) and DELETE FILE is 2023 syntax. '99' raises EC-I-O-IMP, a name the edition has, where '71' raised
+EC-I-O-RECORD-CONTENT, which neither 2002 nor 2014 defines. `IoStatus2002Tests` re-reads both editions' lists from their
+transcriptions and requires every `FileStatusCode` constant to be listed, a 9x, or projected to a listed value or a
+documented 9x of the same class and criticality.
 
 ## C# mapping
 
