@@ -212,10 +212,22 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // scope, never of a LINAGE clause the file may well have.
             // The file-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
             if (data.Symbols.IdentifyFile(q, report: true, NameReach.Qualifier) is not { } named)
-                data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
-                    + "names no file this program can reference — a file-name declared in another program is referenced here "
-                    + "only when it is global, its file description entry specifying the GLOBAL clause ("
-                    + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.1", y2002: "§2002:8.4.5.1", y2014: "§2014:8.4.5.1") + ")");
+            {
+                // A visible name of the WRONG KIND (a report-name, a data-name) is a fault of the kind, never of the scope (kb/Work PB6751,
+                // the LINAGE-COUNTER twin of PB6713's ReportOf arm); asked without recording an occurrence, it is no reference to that name.
+                string? kind = data.Symbols.IdentifyReport(q, report: false, NameReach.Qualifier) is not null ? "report-name"
+                    : data.Symbols.IdentifyDataName(new WrittenQualifiedName(q.Start, []), report: false).Count > 0 ? "data-name"
+                    : null;
+                if (kind is not null)
+                    data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
+                        + $"is a {kind}, and a {kind} cannot qualify LINAGE-COUNTER: only the file-name of a file whose file description "
+                        + $"entry contains a LINAGE clause can ({EditionInfo.Designated(LinageCounterRule)})");
+                else
+                    data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
+                        + "names no file this program can reference — a file-name declared in another program is referenced here "
+                        + "only when it is global, its file description entry specifying the GLOBAL clause ("
+                        + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.1", y2002: "§2002:8.4.5.1", y2014: "§2014:8.4.5.1") + ")");
+            }
             else if (named.Linage is null)
                 data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': the qualifier shall name a "
                     + $"file whose file description entry contains a LINAGE clause, and the entry of '{q.GetText()}' has none "
