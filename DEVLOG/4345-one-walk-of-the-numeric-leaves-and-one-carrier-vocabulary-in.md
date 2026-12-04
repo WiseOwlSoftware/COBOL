@@ -1,4 +1,4 @@
-## One walk of the numeric leaves and one carrier vocabulary in compiler.bound (PB6308; PB5908 with it)
+## Entry 4345 — 2026-12-03 19:47 PST — One walk of the numeric leaves and one carrier vocabulary in compiler.bound (PB6308; PB5908 with it)
 
 **Mechanism.** compiler.bound walked every numeric node twice: `NumericLanes.LaneOf` (a switch with a silent "any lane" default) stated
 the lanes the code generator may hold a value on, over `NumericLane`, and `FunctionValueLane.ArgumentCarrier` (a second visitor) stated the
@@ -42,3 +42,4 @@ rounds the 37-digit argument. A behaviour change, so it is a defect lead for the
 found the two moved sets unclassified on the backend input (compiler.bound). They hold intrinsic function names as the catalog
 spells them, so `BackendContract.Table` lists them as neutral COBOL words beside their sibling sets. The branch was replayed onto
 main 422bdd6795 (the citation baseline regenerated: 1809 entries). RepoDrift `Passed!  - Failed:     0, Passed:   273`.
+
