@@ -219,6 +219,15 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
             : null;
     }
 
+    /// <summary>Does the written reference name only sum counters of reports OTHER than <paramref name="report"/>
+    /// (<c>SC OF R2</c> written in a clause of R1, §1985:XIII.3.18.3 SR1, §2023:13.18.53.3 SR4)? True when the qualifier walk over
+    /// every report's counters reaches at least one counter and none belongs to <paramref name="report"/>; false when the name reaches
+    /// a counter of <paramref name="report"/> or none at all (the qualification rule's own error, <c>CounterResolver.SumCounterFamilyFor</c>).</summary>
+    internal bool NamesOnlyCountersOfOtherReports(Core.DataReferenceContext dref, ReportModel report) =>
+        ReferenceResolver.WrittenWordOf(dref) is { } name
+        && SumCountersNamed(name, ReferenceResolver.ReadWritten(dref).Qualifiers, null) is { Count: > 0 } hits
+        && !hits.Any(h => ReferenceEquals(h.Report, report));
+
     /// <summary>The walk of <see cref="SumCountersReached"/> over a name and its qualifiers as read.</summary>
     private List<(ReportModel Report, ReportSumFamily Family)>? SumCountersNamed(string name, IReadOnlyList<string> qualifiers, ReportModel? within)
     {
