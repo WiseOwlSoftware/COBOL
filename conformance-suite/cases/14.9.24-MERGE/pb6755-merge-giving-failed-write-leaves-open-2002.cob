@@ -6,9 +6,11 @@
       *> portable: unverified
       *>---
       *> kb/Work PB6755 - the implicit WRITE of a MERGE GIVING file fails (the merged records carry a duplicate prime key
-      *> of an indexed GIVING file written in sequence) and no USE procedure applies: the MERGE is terminated, and the
-      *> remaining implicit functions, the as-if CLOSE (GR11c / GR12c) among them, are not performed (docs/conformance/3/D-SORT-IMPLICIT-TRANSFERS.md (d)),
-      *> so the GIVING file is still OPEN and the program's own CLOSE succeeds.
+      *> of an indexed GIVING file written in sequence) and no USE procedure applies: "otherwise the MERGE statement is
+      *> terminated" (§2002:14.8.23.3 GR12b; §2014:14.9.23.3 GR12b, §2023:14.9.24.4 GR12b), and the remaining implicit
+      *> functions, the as-if CLOSE (§2002:14.8.23.3 GR12c, §2023:14.9.24.4 GR12c) among them, are not performed
+      *> (docs/conformance/3/D-SORT-IMPLICIT-TRANSFERS.md (d)), so the GIVING file is still OPEN and the program's own
+      *> CLOSE succeeds. COBOL-85 has no such sentence: pb6755-merge-giving-failed-write-closes-85.
       *> Each leg can fail: a CLOSE answering 42 means the MERGE closed the file, against determination (d); the SORT
       *> GIVING that follows must open the closed file again, and its records (AA01, BB02) are what the READs return.
        IDENTIFICATION DIVISION.
