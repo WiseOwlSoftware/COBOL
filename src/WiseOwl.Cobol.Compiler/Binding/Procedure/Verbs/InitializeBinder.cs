@@ -560,7 +560,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// because of the VALUE phrase, but does qualify because of the REPLACING phrase", GR6c "if the data item does
     /// not qualify in accordance with General rules 6a and 6b". Null when GR5c left the item unchanged, and for
     /// GR6a1/GR6a2 whose sending-operand is the predefined NULL the SET arm materializes.</summary>
-    private static BoundOperand? SenderFor(InitializeQualification q, InitializeCategory cat, string? effectiveValue,
+    private BoundOperand? SenderFor(InitializeQualification q, InitializeCategory cat, string? effectiveValue,
         in InitializeSpec spec) => q switch
     {
         // GR6a3 — "the sending-operand is determined by the literal in the VALUE clause specified in the data
@@ -821,14 +821,14 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// message-tag</i>"), which is why GR6c's own table spells the pointer rows "Predefined address NULL" and the
     /// rest "Figurative constant …". A pointer-category receiver never reaches this method at all: §2023:14.9.20.4 GR4
     /// routes it to the SET arm, whose sender is GR6a1/GR6a2's predefined NULL.</para></summary>
-    private static BoundOperand InitializeValueOperand(string raw)
+    private BoundOperand InitializeValueOperand(string raw)
     {
         // Formats 1-5 (ALL optional) and Format 6 (ALL required, literal-1 repeated to the receiver by
         // §2023:8.3.3.6.4 GR2 — "the string of characters is repeated character by character"); the category rides on
         // literal-1 (PB71). Both the glued (`ALL"*"`) and spaced spellings the parse tree can produce are the
         // classifier's business, not this site's.
         var form = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw);
-        if (form.Kind is { } kind) return new BoundFigurative(kind);
+        if (form.Kind is { } kind) return host.Expr.FigurativeOperand(kind);
         if (form.AllLiteral is { } literal1) return ConcatFolder.AllLiteral(literal1);
         string t = raw.Trim();
         // N"…"/B"…" (and the apostrophe forms) VALUE clauses re-produce their category-tagged literal (declaration-time

@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "§2023:8.9 does not reserve the word at this edition"}
+{"refuse-at": ["85"], "expect": "the list of COBOL reserved words (§1985:IV.8) does not hold it"}

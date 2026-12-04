@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -88,5 +89,24 @@ public sealed class EditionCitationNetDriftTests
         Assert.Empty(EditionCitationNet.Contradicted([$"prog.cob(1,8): error {exempt}: planted (ISO §2023:14.9.37.3 SR7)"]));
         string recorded = EditionCitationNet.Rules1985.Keys.Order(StringComparer.Ordinal).First();
         Assert.Empty(EditionCitationNet.Contradicted([$"prog.cob(1,8): error {recorded}: planted (§1985:X.4.5.3 SR2)"]));
+    }
+
+    /// <summary>⛔ A MESSAGE THAT CITES BOTH A 1985 RULE AND A 2023 CLAUSE PASSES THE NET (a 1985 citation beside it is a way out), yet
+    /// one arm of it can still name only the later edition: COBOL2318's switch-mnemonic arm and COBOL1639's unreserved-word arm
+    /// did (kb/Work PB6712). The net cannot tell such an arm from a message that quotes 2023 on purpose, so each arm that note
+    /// closed is pinned here: the refusal's rendered diagnostic at --std 85 names no later edition at all.</summary>
+    [Theory]
+    [InlineData("pb6712-switch-mnemonic-as-condition", "COBOL2318")]
+    [InlineData("pb6712-address-unreserved-receiver", "COBOL1639")]
+    public void AnArmClosedByPb6712_CitesNoLaterEditionAt85(string id, string code)
+    {
+        var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], "85");
+        var lines = result.Errors.Concat(result.Warnings).Where(l => l.Contains(code, StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(lines);
+        Assert.All(lines, l =>
+        {
+            Assert.DoesNotContain("§2023", l, StringComparison.Ordinal);
+            Assert.Contains("§1985:", l, StringComparison.Ordinal);
+        });
     }
 }
