@@ -48,7 +48,7 @@ public sealed class SymbolTable
         _data = data;
         // The group's entries (DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"); a binder outside every compilation
         // group (a unit test's, the parameter-name screen of OoExpansion) is a group of its own.
-        Entries = new ElementEntries(data.OoClasses?.Entries ?? new EntryStore(), this);
+        Entries = new ElementEntries(data.Elements?.Entries ?? new EntryStore(), this);
         Configuration = new ConfigurationNames(Entries);
         Communication = new CommunicationNames(Entries, data.State.Communication);
         DebugRegisters = new DebugRegisterNames(Entries, data.State.Implicit, data.TakeUid);

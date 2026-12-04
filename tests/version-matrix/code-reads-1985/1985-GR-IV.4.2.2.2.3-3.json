@@ -2,62 +2,74 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-3",
  "rule-digest": "6a8b49c1a4c2",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-086",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-g",
   "sources": {
-   "reader": "6a96a82bff65079e8e01d9c2900e21b9ccf2e439b3182b3151de0caa9ffc2dd9",
-   "refuter": "84eead25e060f896dd9a49671c4967dbabf36eb95ce5e2b18c300c9c60583088"
+   "reader": "e82da476704c35b10329d90ed9189c01954493152ca88e7aa725c29de49fe662",
+   "refuter": "f1d1f215ab840195a0bf01788477ba2628afe8fe63883f098483972f9597d0f0"
   },
   "imported": {
-   "reader": "1ebe65038df52731d4c317f96bea4e1109342dde0ea98e0dacac911283f34330",
-   "refuter": "38fdaeb7e017eb7ccbb6ac39be86ab5f0860e4d0d0c51fb7228bb280fe0cec98"
+   "reader": "66a7d574a2776d3943986a067e96c82fc56b7b0a8f1d59d58689cf6d70b6521d",
+   "refuter": "d9bab821693927dba381478bb6f2ef1fd6a1232e3cd04dcf2fe833db11155e03"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.2.2.2.3-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, outside SPECIAL-NAMES, [ALL] HIGH-VALUE(S) is one or more of the character at the highest ordinal position of the PROGRAM collating sequence (native when none is named; under an ALPHABET literal phrase the highest unspecified native character, or the last specified on a tie when every character is specified, §1985:VI.4.5.4 GR5), sized by the associated item; inside SPECIAL-NAMES it is the native highest character (GR7).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#AlphabetDef; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#NativeCollatingSequence; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant",
+  "requirement": "Outside SPECIAL-NAMES, [ALL] HIGH-VALUE(S) must yield the character at the highest ordinal position of the program collating sequence (native when no PCS; under a PCS the last-specified of a top ALSO tie, VI.4.5.4 GR5), repeated to the associated item's size or one character when unassociated; inside SPECIAL-NAMES it is the native highest (VI.4.5.4 GR7).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Extremes; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#IsAlphabetFigurativeWord",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs (HIGH-VALUE, HIGH-VALUES rows)",
-    "switches": "reserved at every edition",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
+    "switches": "nothing on the HIGH/LOW-VALUE path; the class's only edition reads gate 2002+ forms (range-in-alphabet ConstructRegistry.Check, FOR NATIONAL / LOCALE via DialectLevel<2002) and choose citation text",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|DialectLevel|Constructs over CollatingModel.cs, FigurativeConstants.cs, SpecialNamesBinder.Alphabets.cs (only the LOCALE arm's DialectLevel<2002 return and the RangeInAlphabet2002 gate, neither on a 1985 literal-phrase path) and the ResolveProgramCollating block of SpecialNamesBinder.cs (no edition switch); the figurativeConstant grammar rule carries no version predicate",
+  "edition-search": "grep -n 'Version|Edition|Dialect' over CollatingModel.cs, FigurativeConstants.cs, SpecialNamesBinder.Alphabets.cs, SpecialNamesBinder.cs: CollatingModel.cs and FigurativeConstants.cs consult no edition; the extremes are computed from the alphabet table alone at every edition.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness names every native character (ordinals 1-65536) so it exercises GR5's specified-block arm; the native default, the partly specified alphabet (unspecified characters above), ALL HIGH-VALUE, group and numeric receivers, INSPECT and the SPECIAL-NAMES exception are not exercised",
+  "witnesses-cover": "part: the witness g85_bf03_01 covers only a full-repertoire PCS without ties; native default, partial alphabet, ALSO ties and the SPECIAL-NAMES-literal exception are not exercised by it",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/g85_bf03_01.cob",
-    "printed": "MATCH (witness)",
-    "expected": "HIGH-VALUE \"Q\" under the full alphabet"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv1.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv1-001)",
+    "printed": "LV=ZZZ LV-IS-Z VLV=ZZZ GLV=ZZZZ HV-GT-ABC HV-NOT-Z AAA-GT-LV YYY-GT-LV INSP=A*B CONV=A-B Q-LT-HV",
+    "expected": "PCS 'Z' 'Y' 'X': LOW-VALUE is Z (VALUE, MOVE to elementary and group, INSPECT REPLACING/CONVERTING), HIGH-VALUE is the highest unspecified native char, not Z"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv2.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv2-001)",
+    "printed": "LV-IS-B NUL-GT-LV NUL-LT-A C-EQ-A C-LT-D",
+    "expected": "LOW-VALUE written inside the ALPHABET is the NATIVE lowest (VI.4.5.4 GR7), placed at position 2; program LOW-VALUE is B (first specified)"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/h1.cob",
-    "printed": "ORD-HV 65536; C1 EQ (X3 VALUE HIGH-VALUE = HIGH-VALUES); C2 GT (> \"~\"); C5 EQ (group MOVE HIGH-VALUES, ALL HIGH-VALUE); K 01 ORD 65536 (INSPECT REPLACING/TALLYING); C7 EQ (MOVE HIGH-VALUE to PIC 99); MAX 00003",
-    "expected": "native highest character (implementor's native set: 65,536 UTF-16 units, kb/Work R52)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv3.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv3-002)",
+    "printed": "HV=QQQ LV=NNN",
+    "expected": "alphabet specifying every native character, ALSO ties at both ends: HIGH-VALUE the last specified of the top tie (Q), LOW-VALUE the first specified of the bottom tie (N)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv4.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv4-001)",
+    "printed": "LV-LT-SP HV-GT-TILDE HV-GT-z",
+    "expected": "PCS STANDARD-1: LOW-VALUE below space, HIGH-VALUE above every ASCII graphic"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv5.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv5-002)",
+    "printed": "ORDHV=65536 ORDLV=00001 MAXPOS=00002 88-HV 88-LV STR2=00001 S3=Y S4=A REFMOD-HV",
+    "expected": "no PCS: native extremes (ordinals 65536 and 1); VALUE ALL HIGH-VALUE, level-88 VALUE HIGH-VALUE/LOW-VALUE, a one-character LOW-VALUE in STRING (IV.4.2.2.2.3 length rule 2), reference modification at the last position"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/h2.cob",
-    "printed": "ORD-HV 65535; C3 EQ; C4 GT",
-    "expected": "ALPHABET \"B\" ALSO \"C\" \"A\": 65,535 positions, HIGH-VALUE the highest unspecified character"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv7.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv7-001)",
+    "printed": "HV-NOT-FFFF ORD-NATHI=00003 HV-GT-NATHI LV-NOT-0000 LV-LT-NATLO",
+    "expected": "ALPHABET AL IS 'A' 'B' HIGH-VALUE: the SPECIAL-NAMES HIGH-VALUE is native U+FFFF at position 3; outside SPECIAL-NAMES HIGH-VALUE is the PCS highest (above it) and LOW-VALUE is 'A' (below native U+0000)"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/h3.cob",
-    "printed": "ORD-HV 65536 ORD-LV 00001; LV IS U+FFFF; HV ABOVE",
-    "expected": "ALPHABET 65536 \"A\": U+FFFF lowest, HIGH-VALUE the next native character, highest ordinal"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-086/l1.cob",
-    "printed": "ORD-NUL 00002 ORD-HV 65536 C2 GT",
-    "expected": "ALPHABET \"Z\" LOW-VALUE HIGH-VALUE \"A\": inside SPECIAL-NAMES HIGH-VALUE is the native U+FFFF (position 3), the program's HIGH-VALUE is still the highest position"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/hv6.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/hv6-001)",
+    "printed": "ORDHV=65536 LV=A",
+    "expected": "ORD of HIGH-VALUE under a partial PCS is the last position; LOW-VALUE the first specified"
    }
   ],
   "citations": [
@@ -74,7 +86,7 @@
     "check": "OK  §1985:VI.4.5.4 GR7  (4.5.4 General Rules)  the text is in GR7"
    }
   ],
-  "notes": "CollatingTable.Extremes computes the highest position over the whole native repertoire (highest unspecified code unit, else GR5's last-specified tie); FigurativeConstants.FillChar reads it from the program alphabet, and AlphabetFigurative pins the SPECIAL-NAMES use to the native extreme. STANDARD-1/STANDARD-2 are treated as the native order, within §1985:VI.4.5.4 GR4 a's implementor correspondence. Classes a, e, f do not bear on the character chosen.",
+  "notes": "CollatingModel#Extremes takes the largest unspecified native code unit (unspecified characters follow the specified ones), else the last specified at the maximum position; FigurativeConstants#FillChar fills from it, and a SPECIAL-NAMES literal-phrase HIGH-VALUE resolves to native U+FFFF before the table is built. Every probe matched the 1985 text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -88,7 +100,7 @@
   "rule-id": "1985-GR-IV.4.2.2.2.3-3",
   "refutation": "UPHELD",
   "classes": "c,d",
-  "evidence": "Attacks the reader did not try: (1) nested program — 1985 forbids a Configuration Section in a contained program and applies the container's OBJECT-COMPUTER/SPECIAL-NAMES to it; src/hl_nest.cob (ALPHABET \"Z\" THRU \"W\" \"B\" ALSO \"C\" \"A\", descending THROUGH) -> inner program ORD-HV 65535 (7 specified chars in 6 positions + 65529 unspecified), HIGH-VALUE > \"A\" GT: the inner program uses the container's sequence. (2) CLASS clause, a second SPECIAL-NAMES context: src/hl_class.cob (ALPHABET 65536 \"A\"; CLASS HVC IS HIGH-VALUE) -> program HIGH-VALUE (U+FFFE) is OUT of HVC, the program LOW-VALUE (U+FFFF) is IN: inside SPECIAL-NAMES HIGH-VALUE is the native highest, outside it the program's. (3) src/hl_std1.cob PROGRAM COLLATING SEQUENCE STANDARD-1 -> ORD-HV 65536 (U+FFFF): native characters with no X3.4 correspondence are placed by the implementor (GR4a), so this is latitude, not a defect. cite.py: OK §1985:VI.4.5.4 GR5; OK §1985:VI.4.5.4 GR7 'When specified as literals in the SPECIAL-NAMES paragraph, the figurative constants HIGH-VALUE and LOW-VALUE'; OK §1985:VI.4.4.4 GR2; OK §1985:VI.4.5.4 GR1; OK §1985:VI.4.2 'The Configuration Section must not be stated in a program which is contained'; OK §1985:VI.4.5.4 GR4. Side observation (not this rule): hl_std1's IF HIGH-VALUE > \"~\" only WARNS (COBOL3146) though 1985 VI.6.3.1.1 says 'The relation condition must contain at least one reference to a variable'.",
+  "evidence": "Attacked the SPECIAL-NAMES exception beyond the ALPHABET slot the reader probed: refute-1985-r75-g/src/r1.cob (run runs/r1-003, --std 85) has PCS AL IS HIGH-VALUE \"A\" (native U+FFFF first, so program HIGH-VALUE is U+FFFE, the highest unspecified native char) with CLASS CHI IS HIGH-VALUE and SYMBOLIC CHARACTERS NHI IS 65536. Printed HV-NOT-CHI HV-NE-NHI LV-IS-CHI LV-EQ-NHI NHI-LT-A HV-GT-A: the CLASS-clause HIGH-VALUE is the NATIVE highest (GR7) while the program HIGH-VALUE follows the PCS; a group receiver and a contained program (INNER, no Configuration Section, inherits the PCS per VI.4.5.4 GR1 / VI.4.4.4 GR2) give IN-LV-LT-A IN-OK IN-OK2. SpecialNamesBinder.Literals.cs#SpecialNamesFigurative routes every SPECIAL-NAMES literal slot (ALPHABET and CLASS) through AlphabetFigurative (native extremes), consulting no edition. cite.py: OK §1985:IV.4.2.2.2.3 (lies in GR3) 'Except in the SPECIAL-NAMES paragraph, represents one or more of the character that has the highest ordinal position in the program collating sequence'; OK §1985:VI.4.5.4 GR7 'When specified as literals in the SPECIAL-NAMES paragraph, the figurative constants HIGH-VALUE and LOW-VALUE are associated with those characters having the highest and lowest positions'. STANDARD-1/STANDARD-2/implementor-name sequences place non-repertoire native characters by implementor definition (VI.4.5.4 GR4a/4c), so no refutation lies there.",
   "edition-sites-missed": [],
   "corrected": ""
  }
