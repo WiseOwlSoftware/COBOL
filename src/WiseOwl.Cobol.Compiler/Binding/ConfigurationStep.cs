@@ -55,7 +55,7 @@ internal closed record ConfigurationSource
 /// skeleton, the class definition's configuration for a half. What the unit's OWN CONFIGURATION SECTION and OPTIONS
 /// paragraph add is bound over the seeded slice by <c>DataBinder.BindDeclarations</c>.
 /// <para>The REPOSITORY class- and interface-specifiers (<see cref="Compiler.Oo.OoRepositoryScope"/>) are not in the slice:
-/// the class table resolves them in pass 1, before any binder exists (<c>OoClassTable.RepositoryScopeFor</c>), so that scope
+/// the class table resolves them in pass 1, before any binder exists (<c>SourceElementScopes.RepositoryScopeFor</c>), so that scope
 /// stays the pre-bind product of the source elements' parse trees.</para>
 /// </summary>
 internal static class ConfigurationStep

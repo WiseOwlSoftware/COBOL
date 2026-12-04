@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
@@ -20,6 +21,14 @@ internal sealed class BindSession
     /// can decide all three bans. Empty when the source carries none of the three.</summary>
     public IReadOnlyList<Frontend.Preprocessor.DirectiveSite> DirectiveSites { get; init; } = [];
     public required OoClassTable OoClasses { get; init; }
+
+    /// <summary>The group's per-source-element working state, programs included (<see cref="SourceElementScopes"/>: the entry store,
+    /// the REPOSITORY scopes, the §2023:8.3.2.2 censuses), made before the class table and seeded into every binder.</summary>
+    public required SourceElementScopes Elements { get; init; }
+
+    /// <summary>The group's §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers, over <see cref="OoClasses"/> and
+    /// <see cref="Elements"/>, seeded into every binder; <c>BinderDriver.Bind</c> asks SR16 once every roster is complete.</summary>
+    public required RepositorySpecifierAnswers RepositoryAnswers { get; init; }
 
     /// <summary>The COPY statements' text-names and library-names, assigned to the program unit each stands in (kb/Work PB5482;
     /// <see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>UserWordDeclarations.DeclareUserWord</c>.</summary>
@@ -103,7 +112,9 @@ internal sealed class BindSession
     internal DataBinder NewDataBinder(Antlr4.Runtime.RuleContext? censusElement, int firstLine, SourceElementFacts element) => new(Edition)
     {
         OoClasses = OoClasses,
-        OwnWords = OoClasses.CensusOf(censusElement) ?? new(),
+        Elements = Elements,
+        RepositoryAnswers = RepositoryAnswers,
+        OwnWords = Elements.CensusOf(censusElement) ?? new(),
         RefModZeroLength = RefModZeroLength,
         CobolWords = CobolWords,   // >>COBOL-WORDS intrinsic-function-name synonym/removal (§2023:7.3.10)
         Retypes = Retypes,         // the fragment re-parses read words as the tree does (kb/Work PB655)

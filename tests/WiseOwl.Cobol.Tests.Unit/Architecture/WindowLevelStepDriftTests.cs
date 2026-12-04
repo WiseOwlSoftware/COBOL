@@ -72,14 +72,9 @@ public sealed class WindowLevelStepDriftTests
     }
 
     /// <summary>The compiler sources that compose a Tier-B window with <c>RedefViewPlace.For</c> other than the one step's
-    /// <c>WindowScope.ViewOf</c> — each with the reason it is not a second reading of the per-level law.</summary>
-    private static readonly Dictionary<string, string> WindowComposers = new(StringComparer.Ordinal)
-    {
-        [Path.Combine("Binding", "Procedure", "Verbs", "IntrinsicBinder.cs")] =
-            "FUNCTION LENGTH's variable-length composer addresses a dynamic-length component's SLOT in a cell-backed group (its "
-            + "window offset is never read; the slot is found by its component ordinal, shifted per fixed occurrence it unrolls) - "
-            + "a sibling walk reported with kb/Work PB6327 for the cursor, which it does not yet take",
-    };
+    /// <c>WindowScope.ViewOf</c> — each with the reason it is not a second reading of the per-level law. Empty since FUNCTION
+    /// LENGTH's variable-length composer, the last exemption, walks the group cursor (kb/Work PB6723).</summary>
+    private static readonly Dictionary<string, string> WindowComposers = new(StringComparer.Ordinal);
 
     /// <summary>Structure: a Tier-B window is composed through <c>WindowScope.ViewOf</c> — by the resolver's walk and by the group
     /// cursor every group walker takes, CORRESPONDING included (kb/Work PB6327: its private <c>CorrAccess</c> re-anchored a view
