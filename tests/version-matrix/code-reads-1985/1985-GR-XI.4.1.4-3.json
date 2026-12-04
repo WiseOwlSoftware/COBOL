@@ -2,38 +2,52 @@
  "rule-id": "1985-GR-XI.4.1.4-3",
  "rule-digest": "50322eff7727",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-033",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-b",
   "sources": {
-   "reader": "13cc6799f88b464f1d7f9af78e1b13de577101149a37847b7088ad9a74c77d45",
-   "refuter": "455f82c1e6756a1de7d09787d8625dccbb72271f5f57eeb9af65a282f18bd6ae"
+   "reader": "b72d2c552fbae01132544e094bde23e5e4dd4e0084a54e8391999876dbd0d231",
+   "refuter": "a80971354656e5bd3d6bc835e8a3431d935692a68ee85aa6443f790d992329da"
   },
   "imported": {
-   "reader": "bf9b5a9f1f6e7aed17a56b32a3138716a3ad0feadd259292060beacc0c43ccec",
-   "refuter": "ce686e7b39b2801a015b5f04bb4f480b0d946054f173a162eddc75c350a7bb27"
+   "reader": "adc46aba59d33db71ae8d8e9c2ed5d00d9352bcf35d47649d06d007247d6cdd5",
+   "refuter": "8b514b453e89421d90cc65223a8002ec5d3b1794e26ffeb18352671983f8912b"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-XI.4.1.4-3",
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, MERGE orders records by its key data-names taken left to right across all KEY phrases as major to minor (independent of their positions in the record and of the phrase division), each ASCENDING or DESCENDING as its phrase says, comparing each key by the 1985 relation-condition rules: algebraic value for numeric keys (any usage, sign or scale, zero unique regardless of sign) and the collating sequence for nonnumeric keys (alphanumeric, numeric-edited, group).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeKeyPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare",
-  "edition-consulted": [],
-  "edition-search": "grep -n 'ConstructRegistry|DialectLevel|DialectBehavior|Edition.Edition|CobolVersion' over SortBinder.cs and Runtime/IO/SortKeyColumns.cs: two hits, SortBinder.cs#BindRelease (DialectLevel < 2002: an out-of-range RELEASE fails the statement) and SortBinder.cs#ScreenSameClauses (Year < 2002: SORT GIVING in one SAME RECORD AREA), neither on the key-order path; the key list (SortAddFileKeys, in phrase order) and the comparison (SortKeyColumns.Compare, numeric columns as algebraic Int128, character columns under the key's sequence) read no edition.",
+  "rule-id": "1985-GR-XI.4.1.4-3",
+  "requirement": "MERGE must order records by the key data-names in written order of decreasing significance regardless of how they are split into KEY phrases, each ASCENDING key low-to-high and each DESCENDING key high-to-low, under the relation-condition comparison rules (numeric keys algebraically, nonnumeric keys incl. numeric-edited by the collating sequence).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeKeyPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMergeOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#LaneOf",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys",
+    "switches": "citation wording and SortKeyAdmission clause names only; key order/direction built identically",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of SortBinder.cs, SortMergePhraseBinder.cs, SortEmitter.cs, CobolSort.cs and SortKeyColumns.cs for Edition/CobolVersion/DialectBehavior/IsAtLeast/Std: the only edition reads on the key path are ctx.Edition.Edition.Cite/CiteRule (diagnostic wording) and SortKeyAdmission.Violation/Clause (which key items are admissible, not their ordering); the ordering (SortAddFileKeys builds keys in written order; SortKeyColumns.Compare) consults no edition. VersionConformancePass.VisitSortStatement gates only the Format-2 table SORT, absent here.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1c18 covers key significance across divided phrases, DESCENDING transitivity, a signed DISPLAY key and equal-key file order; it does not exercise a major key placed after a minor key in the record, a SIGN LEADING SEPARATE scaled key, -0 equal to +0, a numeric-edited key (nonnumeric comparison) or a group key, nor keys described only in a second SD record description.",
+  "witnesses-cover": "part: l1c18_merge_key_order_ties covers major-to-minor order across differently split KEY phrases with alphanumeric keys; not numeric-edited keys compared as nonnumeric, binary signed keys",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-033/src/m1keys.cob",
-    "printed": "M1: A+15T21 B+15T11 A-00T12 A+00T23 Z+00T22 A-05T13 A-20T14 B-20T24; M2:  3A0T21  3A1T11  3B0T22 -1A0T23 -5A2T12",
-    "expected": "M1 (DESCENDING K2 S9V9 LEADING SEPARATE, then ASCENDING K1 earlier in the record): 1.5 A,B; 0 ties -0/+0 on K1 A in file order (T12 F1 before T23 F2) then Z; -0.5; -2.0 A,B. M2 (ASCENDING numeric-edited KE PIC -9 and group KG, described only in the second record): nonnumeric order, space before '-', so ' 3' keys before '-1' before '-5', KG A0<A1<B0"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/MRGKEYS.cob",
+    "printed": "F1-01 A  3 +09 / F2-01 A  3 +02 / F1-02 A  3 -04 / F2-02 A -5 +10 / F1-03 A -5 +07 / F2-03 A -5 +07 / F2-04 B  3 +05 / F1-04 B  3 +01 / OUTPUT END / AFTER MERGE 08",
+    "expected": "ASC M-A, ASC M-E (PIC -9 numeric-edited, compared as nonnumeric so ' 3' < '-5'), DESC M-N (S99 COMP algebraic): exactly that order"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-033/src/m1keys.cob",
-    "printed": "A-00T12 then A+00T23 (adjacent, file order)",
-    "expected": "zero is one value regardless of sign, so -0.0 and +0.0 tie and GR4's file order decides"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-b/src/MRGKEYS.cob",
+    "printed": "first run (input FD records 10 bytes vs SD 9): error COBOL1757 ... (§1985:XI.4.1.3 SR3)",
+    "expected": "refusal of oversize USING records (SR3), a neighbouring syntax rule"
    }
   ],
   "citations": [
@@ -42,30 +56,20 @@
     "check": "OK  §1985:XI.4.1.4 GR3  (4.1.4 General Rules)  the text is in GR3"
    },
    {
-    "cite": "§1985:XI.4.1.4 GR3b",
-    "check": "OK  §1985:XI.4.1.4 GR3b  (4.1.4 General Rules)  the text is in GR3b"
-   },
-   {
-    "cite": "§1985:VI.6.3.1.1.1",
-    "check": "OK  §1985:VI.6.3.1.1.1  (6.3.1.1.1 Comparison of Numeric Operands)  the text is in the clause"
+    "cite": "§1985:XI.4.1.4 GR4",
+    "check": "OK  §1985:XI.4.1.4 GR4  (4.1.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "Keys are collected in written order across phrases with their direction, and SortKeyColumns compares numeric keys algebraically and character keys (numeric-edited and group included) by sequence, most significant first. A first probe run with an input file out of key order was discarded (GR6 territory); the rerun with in-order files matches the derivation.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "Keys are appended in source order across all mergeKeyPhrase nodes, each carrying its own DESCENDING bit; SortKeyColumns.Compare walks them most significant first, inverting per key. Numeric keys decode algebraically through the item's own profile; a numeric-edited key takes the alphanumeric slice lane, which is the 1985 nonnumeric comparison. Probe matched exactly."
  },
  "refuter": {
   "rule-id": "1985-GR-XI.4.1.4-3",
   "refutation": "UPHELD",
-  "classes": "d,f",
-  "evidence": "r6num.cob at --std 85 (refute-1985-033/r6num-001), usages the reader did not try, chosen so byte order differs from algebraic order: MERGE SM ON ASCENDING KEY K1 (S9(3) COMP-3) DESCENDING K2 (S9(4) COMP) ASCENDING K3 (S99 trailing overpunch), BY-less third phrase. Printed '-005 0002 00 T11 / -005 -0001 -12 T12 / -005 -0001 05 T21 / 003 0007 -12 T22 / 003 0007 05 T13 / 003 -0009 00 T23', the derived order (negative packed and binary keys algebraic, -12 before 05). r6col.cob (r6col-001): nonnumeric KA ascending then P-scaled KP PIC 9PP descending, under MERGE COLLATING SEQUENCE IS EBC (ALPHABET EBC IS EBCDIC) printed 'a 500 F1-1 / a 300 F2-1 / A 700 F2-2 / A 200 F1-2 / A 100 F2-3 / 1 900 F1-3 / 1 100 F2-4' (EBCDIC a<A<1 for the relation-condition comparison, scaled key algebraic). cite.py: OK §1985:XI.4.1.4 GR3, GR3a, GR5a (each 'the text is in').",
-  "edition-sites-missed": [],
+  "classes": "c,d,f",
+  "evidence": "Read SortKeyColumns.LaneOf/Compare/NumericKey: numeric keys decode algebraically via the key's own profile, alphanumeric keys compare per-key under the selected sequence. Probe E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/src/MRGALSO.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/runs/MRGALSO-001, EXPECT MATCH): MERGE ASC X key under COLLATING SEQUENCE alphabet \"Z\" \"A\" ALSO \"B\" (A and B equal, so the DESC S9(3) SIGN LEADING SEPARATE minor key decides across files) plus a -000 (F1) / +000 (F2) tie that must fall to file order (GR4): GOT Z+001a / A+005b / B+003d / B-000e / C-000c / C+000g / D+000f, exactly as derived. Class c: E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/src/MRGFOR.cob (2002 'COLLATING SEQUENCE FOR ALPHANUMERIC') refused at 85 with COBOL0872. cite.py --check: OK §1985:XI.4.1.4 GR3 (the text is in GR3); OK §1985:XI.4.1.4 GR4; OK §1985:XI.4.1.4 GR5.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating: ChoiceIndicators.AlphabetPair(ctx.Edition, ...) admits only the single alphabet-name COLLATING SEQUENCE form at 85 (FOR ALPHANUMERIC refused, COBOL0872); syntax only, the ordering arm is the same"
+  ],
   "corrected": ""
  }
 }
