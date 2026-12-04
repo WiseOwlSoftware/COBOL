@@ -11,3 +11,5 @@ lists it. `test_work.py` case_25 pins both refused shapes and the two that pass.
 The branch's first gate (run 000001-20261203T200632Z) was RED only on harness non-observations (NIST OBSQ4A, OBSQ5A;
 RepoDrift AnalyzerBuildsOnce) on a host at 100 % load. PB6643 (DEVLOG 4331) now reads that as `NOT RUN [host-exhausted]`;
 the branch is gated again in its train.
+
+On replay (wave 20262315), PB5900 had itself landed on main (0dc5905b2a), so its `status: owner` move and addendum were dropped; the check and case_25 stand.
