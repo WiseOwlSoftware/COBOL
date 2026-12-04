@@ -2,44 +2,44 @@
  "rule-id": "1985-GR-XI.4.4.4-1",
  "rule-digest": "cdebd9b7987b",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-143",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-i",
   "sources": {
-   "reader": "d6f5754ea6b503f937777c5361bf6adaf6363a918b1fb3366588b677ebe2604f",
-   "refuter": "fa1600c9e0ab9c13be7e4cc4a4eb952e187c8956152dfb8fbf2c3150a943f909"
+   "reader": "73831f0223f63bd6277af3cd36df4636b774a09efd9080d87f2cf1237a0e2f5c",
+   "refuter": "153e0cb7ff78a312adbd8cf644c79a8878a3e71e118d4663e4bc3dcaf2482f93"
   },
   "imported": {
-   "reader": "3545c140e0e47015f7efd4a83528a7e18fa37564629aa550e32232493b464412",
-   "refuter": "987fb0842f8ffc097da70757b7479909c17e3e1075c72f699b088162dd422dd5"
+   "reader": "ac29c6e16e316aa2a4a2f2be6cf64105390e239e3ec6ac657e28332ac6b52f84",
+   "refuter": "f5bf0568c3d72a666835a9ee5c597c7d8f5e9ab888eed3942363616901031bd5"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XI.4.4.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when the SD (file-name-1) contains only fixed length records (an explicit RECORD CONTAINS integer-1, or the implementor's implied fixed format), every record read from a USING file (file-name-2, of any organization: sequential, relative, indexed) that is shorter than that fixed length must be released to the sort space-filled on the right from the first position after its last character; a variable-length SD gets no fill (each record released at the size it was read).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortVaryingOf; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Runtime/IO/RecordFill.cs#Fit",
-  "edition-consulted": [],
-  "edition-search": "grep -n 'Edition|CobolVersion|Dialect|IsAtLeast|Std' over SortEmitter.cs: no match; grep 'Edition|CobolVersion|Dialect' over src/WiseOwl.Cobol.Runtime/IO: only connector, status and report-writer files, not CobolSort, RecordFill or SortKeyColumns; SortBinder's edition reads (RELEASE range at line 517, SAME RECORD AREA at line 927) are not on this path; FileModel.RecordSizeVaries / ImpliesVariableFormat read no edition (the implied RECORD clause is the edition-independent determination D-FRA).",
-  "behaviour-differs-by-edition": "no (the national-space arm of ShortRecordFillNational is unreachable at 85, which has no national class; the alphanumeric space is the 1985 fill)",
-  "witnesses-cover": "part: g85_bf33_01 leg U covers a variable-length sequential USING file into a fixed SD; not exercised are a shorter FIXED-length USING file, relative and indexed USING files, several USING files of different lengths in one statement, and an OPTIONAL absent USING file",
+  "requirement": "At 1985, when the sort file (file-name-1) has only fixed length records, each USING record (file-name-2, of any organization, fixed or variable) shorter than that fixed length is space filled on the right from the position after its last character as it is released to the sort file.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortVaryingOf; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Runtime/IO/RecordFill.cs#Fit",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize sets BoundsEnforced for a Format 3 RECORD clause; at 85 Format 3 still yields variable length records (the implementor choice §1985:VII.3.8.4 GR13 allows), only its integers do not bound the record; the fixed/variable answer the fill keys on is the same at every edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition/DialectLevel/DialectBehavior/CobolVersion in SortEmitter.cs, CobolSort.cs, RecordFill.cs, SortMergePhraseBinder.cs: the only hit on the fill path is EcEmitter.SortMergeDisposesFatalConditions (fatal-status disposition, not the fill); the fill condition is varying==null (SortVaryingOf over FileModel.RecordSizeVaries), edition-free",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witness sorts a fixed USING file; variable (RECORD VARYING and Format 3) USING files, relative and indexed USING files and an ODO-record USING file were probed here",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-143/src/sf1.cob",
-    "printed": "U-[A444  ] U-[B4RL  ] U-[C3I   ] U-[D444  ] U-[E4RL  ] U-[F3I   ] DONE",
-    "expected": "fixed 4-char sequential, 4-char relative and 3-char indexed USING records all released to the 6-char SD padded with spaces (the record area was preset to X before each RETURN); the OPTIONAL absent OPT2 contributes nothing"
+    "class": "a,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-i/sortu.cob",
+    "printed": "[A01-TWO-10          ] SP=10|[B01-ONE-10          ] SP=10|[C02XX               ] SP=15|[D02-TWELVE-Y        ] SP=08|[E02-TWENTY-CHARS-OK!] SP=00|[F03-REL-10          ] SP=10|[G04-IDX-10          ] SP=10 (EXPECT MATCH)",
+    "expected": "fixed SD of 20: fixed 10 sequential, RECORD VARYING 5/12/20 (stale X/Y beyond the written length), relative 10 and indexed 10 USING records each space filled to 20; the output procedure pre-fills the area with # so a missing fill shows"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_bf33_01.cob",
-    "printed": "EXPECT: MATCH (g85_bf33_01.out)",
-    "expected": "RECORD VARYING USING records of 2, 4, 6 chars space filled to 6"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-143/src/sf4.cob",
-    "printed": "error COBOL1757: SORT USING file 'BIG': 'SD6' describes fixed-length records of 6 bytes but 'BIG' describes fixed-length records of 8 bytes",
-    "expected": "SR3: a USING record larger than the fixed SD record is refused (the case GR1 does not cover)"
+    "class": "a,c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-i/sortu2.cob",
+    "printed": "[A051QQQQQQQQQQQQQQQQ] SP=00|[B053QQQQQQQQQQQQQQQQ] SP=00|[C06-TWENTY-CHARS-OK!] SP=00|[D06ZZZ              ] SP=14",
+    "expected": "Format 3 (RECORD CONTAINS 5 TO 20, variable at 85 by the implementor choice) 6-char record filled to 20: matches. The ODO-record file with no RECORD clause is written as fixed 20-byte records (in5.dat is 40 bytes), the implementor choice §1985:II.2.1.4.3 allows, so its records are not short and no fill applies: consistent"
    }
   ],
   "citations": [
@@ -48,19 +48,15 @@
     "check": "OK  §1985:XI.4.4.4 GR1  (4.4.4 General Rules)  the text is in GR1"
    },
    {
-    "cite": "§1985:XI.4.4.3 SR3",
-    "check": "OK  §1985:XI.4.4.3 SR3  (4.4.3 Syntax Rules)  the text is in SR3"
-   },
-   {
-    "cite": "§1985:VII.3.8.4 GR3",
-    "check": "OK  §1985:VII.3.8.4 GR3  (3.8.4 General Rules)  the text is in GR3"
-   },
-   {
     "cite": "§1985:II.2.1.4.3",
     "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR13",
+    "check": "OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13"
    }
   ],
-  "notes": "EmitInputFile releases each as-if READ record through CobolSort.FillTo(tmp, sdWidth, national) when the SD is fixed (SortVaryingOf null), which RecordFill.Fit pads with spaces; a varying SD releases FileCurrentRecord at the read length. Whether a file without a RECORD clause is fixed is implementor defined at 1985 (II.2.1.4.3); the compiler's D-FRA answer (fixed unless a record is variable-length) is applied uniformly.",
+  "notes": "For a fixed SD the USING loop releases SortFillTo(image, sdWidth, national=false at 85) which RecordFill.Fit pads with spaces; a variable SD releases the record at its read size (GR9b). The national arm cannot arise at 85 (no national class). Class b/d/f do not apply to a general rule about record padding; a failed open of a USING file ends the transfer through the as-if READ status, which belongs to GR9 not this rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -73,8 +69,8 @@
  "refuter": {
   "rule-id": "1985-GR-XI.4.4.4-1",
   "refutation": "UPHELD",
-  "classes": "a,e",
-  "evidence": "su1.cob (runs/su1-005, --std 85): USING an ODO sequential file, a RECORD VARYING indexed file (records of 6 and 3) and a relative file with 01s of 6 and 2, into a fixed 6-char SD: [SZTUVW] [RSTUVW] [HMN   ] [GHIJKL] [5ABCDE] [2XYCDE] [1QYCDE]. The indexed 3-char record is space filled. The ODO and two-01 files have no RECORD clause; the compiler writes them as fixed 6-byte records (su1u.dat is 18 bytes, 5ABCDE2XYCDE1QYCDE), so they are read at 6 and no fill applies. That is the implementor choice §1985:II.2.1.4.3 leaves open ('OK  §1985:II.2.1.4.3 ... the text is in the clause'). su2.cob (runs/su2-001): an SD with RECORD CONTAINS 8 CHARACTERS and a 6-char 01 (legal by 'OK  §1985:VII.3.8.3 SR1'), USING a 6-char file, GIVING a RECORD CONTAINS 10 file: su2g.dat holds 'AFIRST    BSECND    ', so the fill is to the SD's fixed length, not to its 01's size. cite.py 'OK  §1985:XI.4.4.4 GR1  (4.4.4 General Rules)  the text is in GR1'.",
+  "classes": "a,d,e",
+  "evidence": "Attack: the fill must be in place before the sort compares keys, not only in the returned image the reader displayed. Probe refute-1985-r75-i/src/sortk.cob --std 85 (runs/sortk-001): fixed SD of 20 with key SK at 11-20 DESCENDING, USING a fixed-20 file (keys ALL '!' and LOW-VALUES), a fixed-10 file and a RECORD VARYING file whose 10-char record has stale Z beyond its length: printed 1-BANG [!!!!!!!!!!] / 2-SHORT [spaces] / 3-STALE-ZZ [spaces] / 1-LOW LOW - the short records sort as space keys (between '!' and LOW-VALUES), so the fill is spaces and precedes the comparison; stale bytes do not leak. A Format 1 SD wider than its record description (RECORD CONTAINS 25, 01 of 20) took USING records of 10 without complaint (runs/sortr-001). An SD with no RECORD clause is fixed or variable by implementor choice (§1985 II.2.1.4.3), so no reading of that form can overturn. cite.py: OK §1985:XI.4.4.4 GR1; OK §1985:VII.3.8.4 GR3; OK §1985:VII.3.8.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
  }

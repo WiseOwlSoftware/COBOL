@@ -2,119 +2,104 @@
  "rule-id": "1985-SR-XIII.3.18.3-1",
  "rule-digest": "60105b9e4eb9",
  "read": {
-  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
-  "slice": "1985-226",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-h",
   "sources": {
-   "reader": "3ea24128ece6257870afbb626f5a12a2062043a2fe62843bdf80fee9defc9a2d",
-   "refuter": "72e4a837b9f57d04b8ca2ef0ee37583050ad98fdb6ed32b939ff82a827a9f3a7"
+   "reader": "75581598592b90baf0ef18d76fd919a32bc02c780427cb48920282efde96d647",
+   "refuter": "21de9d449f10c404660b7c7dbb32032f9589ca328131b4f956605ac86936c733"
   },
   "imported": {
-   "reader": "f32f75ba4b74c9650fc8a5281a7f6612c9ebdef55a10b23538f1ced89a0e7bb8",
-   "refuter": "6d98db8678ba78dbdeede1ccc6e01617b1602141bf9bfa38f2a181881614c4d5"
+   "reader": "8a4b4d90d71beba7ee229d02bbb3d59d67877f8feca5c1c60a40a5ad17673127",
+   "refuter": "a6aa4fa07f9e754035416037598bcf381d0d995dc5ca921b21e3124f4bb99ce1"
   }
  },
  "reader": {
-  "rule-id": "1985-SR-XIII.3.18.3-1",
-  "verdict": "CONFORMS",
-  "requirement": "At COBOL-85 a SOURCE clause's identifier-1 may name an item of any Data Division section (file, working-storage, linkage), and when it names a Report Section item it must be PAGE-COUNTER, LINE-COUNTER or a sum counter of the report whose description holds the SOURCE clause; any other report-section name (report group, group entry, printable item, another report's sum counter) is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#IsReportSectionOnlyName; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportSectionOnlyNames; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor",
-  "edition-consulted": [],
-  "edition-search": "Read the SOURCE arm of ResolveReports (the FieldReferenceSource case calling ReportSectionNameIn with the current ReportModel), ReportSectionNameIn, IsReportSectionOnlyName, ReportSectionOnlyNames and CounterResolver.SumCounterFamilyFor; grep of ReportSectionBinder.cs for Edition.DialectLevel / Edition.Edition / SubscriptedClauseOperands / CobolVersion finds edition arms only in other clauses (CONTROL shape, SUM placement, column, PRESENT WHEN, SumCounterOperand85 for non-report clauses), none on the SOURCE section screen or the counter lookup.",
-  "behaviour-differs-by-edition": "no: the screen and the current-report sum counter lookup are one path at every edition; later editions add an arithmetic-expression operand form, which 1985 lacks (a separate rule).",
-  "witnesses-cover": "part: the witnesses exercise a subscripted/ref-modified WS operand, an own sum counter and the WS/report homonym; they do not exercise PAGE-COUNTER, LINE-COUNTER, a file or linkage section operand, or the refusal of a printable item, group entry, report group or another report's sum counter at 1985.",
-  "probes": [
-   {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src1legal.cob",
-    "printed": "report lines '01 01 XYZ E3 E ABCDE', '01 02 XYZ E3 E ABCDE', '0012 0012 03' (PAGE-COUNTER, LINE-COUNTER, file-section item, subscript, ref-mod at the last position and full length, own sum counter)",
-    "expected": "SR1: any Data Division section; a report section item that is PAGE-COUNTER, LINE-COUNTER or own sum counter is legal"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src2printable.cob",
-    "printed": "error COBOL2144: SOURCE 'DAMT' names the report section item 'DAMT', which is neither a report counter nor a sum counter of this report",
-    "expected": "refused (printable item is not a/b/c)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src3group.cob",
-    "printed": "error COBOL2144 on 'DLN' (group entry)",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src4rgroup.cob",
-    "printed": "error COBOL2144 on 'DET' (report group)",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src5othertot.cob",
-    "printed": "error COBOL2144 on 'TOT2' (sum counter of R2 written in R1)",
-    "expected": "refused (c: sum counter must be part of the report holding the SOURCE clause)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src6othertotq.cob",
-    "printed": "error COBOL2144 on 'TOT2 OF R2' (message renders it 'TOT2OFR2')",
-    "expected": "refused"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src7owntotq.cob",
-    "printed": "EXIT 0 (SOURCE TOT1 OF R1 in R1)",
-    "expected": "legal"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src8pcq.cob",
-    "printed": "EXIT 0 (SOURCE PAGE-COUNTER OF R2 in R1)",
-    "expected": "legal (a: PAGE-COUNTER)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src9homtot.cob",
-    "printed": "R1 lines '005', '0005 0005' (TOT1 in both R1 and R2, SOURCE TOT1 in R1 resolves to R1's counter)",
-    "expected": "legal; the own report's counter"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/src10link.cob",
-    "printed": "EXIT 0 (SOURCE of a LINKAGE SECTION item)",
-    "expected": "legal: any section of the Data Division"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/pb5775-source-homonym-85.cob",
-    "printed": "error COBOL1639: 'DFLD' does not uniquely identify a data item (ISO §1985:IV.4.3.8.1 SRL2.1)",
-    "expected": "refused (ambiguous reference)"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XIII.3.18.3 SR1",
-    "check": "OK  §1985:XIII.3.18.3 SR1  (3.18.3 Syntax Rules)  the text is in SR1"
-   }
-  ],
-  "notes": "Conforms on every probed form. Two cosmetic diagnostic issues, not verdict-bearing: COBOL2144 at --std 85 cites §2023:13.18.53.3 SR4 rather than the 1985 rule, and a qualified operand is rendered without spaces ('TOT2OFR2') because the message uses DataReferenceContext.GetText().",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-SR-XIII.3.18.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985 a SOURCE identifier-1 may name an item of any Data Division section; when it names a Report Section item it must be PAGE-COUNTER, LINE-COUNTER or a sum counter of the same report (any other report item, and another report's sum counter, are refused); 1985's SOURCE takes an identifier only.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#IsReportSectionOnlyName; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
+    "switches": "CiteRule picks §1985:XIII.3.18.3 SR1 vs §2023:13.18.53.3 SR4 for the message; the check is one arm",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportSourceClause",
+    "switches": "refuses an arithmetic expression or function as a SOURCE operand below 2002 (Constructs.ReportSourceExpression2002, COBOL0900, probe so4), so only the identifier arm of the section screen is reachable at 85",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no for identifier-1: the same screen; the expression form exists only from 2002 and is refused at 85",
+  "witnesses-cover": "part: pb1292 forms, pb429 counters and pb5775 homonym; another report's sum counter and another report's counters are not exercised",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/so1.cob",
+    "printed": "SOURCE from WS, PAGE-COUNTER, LINE-COUNTER, File Section FK and own sum counter SC1: report 'A 01 01 Q / B 01 02 Q / 010 010'",
+    "expected": "legal: any section; counters and the own sum counter"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/so2.cob",
+    "printed": "COBOL2144 SOURCE 'PRT1' names the report section item 'PRT1' (§1985:XIII.3.18.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/so3.cob",
+    "printed": "COBOL2144 SOURCE 'SC2' (a sum counter of report R2) refused (§1985:XIII.3.18.3 SR1)",
+    "expected": "refused: item c requires a sum counter of the same report"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/so5.cob",
+    "printed": "SOURCE PAGE-COUNTER OF R1: compiles, runs",
+    "expected": "legal"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/so6.cob",
+    "printed": "SOURCE LINE-COUNTER OF R2 / PAGE-COUNTER OF R2 in R1: compiles, runs",
+    "expected": "legal: items a and b do not restrict to the own report"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/so4.cob",
+    "printed": "COBOL0900 an arithmetic expression or function as a SOURCE operand requires COBOL-2002",
+    "expected": "refused at 85"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.18.3 SR1",
+    "check": "OK  §1985:XIII.3.18.3 SR1  the text is in the rule: \"Sum counter that is part of the report within which the SOURCE clause appears\""
+   }
+  ],
+  "notes": "ReportSectionNameIn admits the two counter registers of any report and a sum counter of the current report only, and refuses any other report-section-only name. Each admitted kind and each refusal probed. Classes a/e/f do not apply."
  },
  "refuter": {
   "rule-id": "1985-SR-XIII.3.18.3-1",
-  "refutation": "UPHELD",
-  "classes": "b,c,d,e",
-  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-226/: s1fn.cob (SOURCE FUNCTION UPPER-CASE(WS-X) and its ref-modified form, an alphanumeric function-identifier, which §1985:IV.4.3.8.3.3 SR3 admits wherever an identifier is) EXIT 0, report 'ABC BC'; s4cd.cob (SOURCE of two COMMUNICATION SECTION CD fields, 'any section of the Data Division') EXIT 0, report 'QUEUE1       000042'; s2expr.cob (SOURCE WS-AMT + 1, the 2002 arithmetic-expression form) refused COBOL0900 'requires COBOL-2002'; s3intfn.cob (SOURCE FUNCTION INTEGER(...), refused at 85 by §1985:IV.4.3.8.3.3 SR4) refused COBOL0900; s5rname.cob (SOURCE R1, a report-name) refused COBOL1639. Together with the reader's printable/group/report-group/other-report sum counter refusals and PAGE-COUNTER/LINE-COUNTER/own sum counter/file/linkage admissions, every operand class of SR1 behaves as the 1985 text says. cite.py: 'OK  §1985:XIII.3.18.3 SR1  (3.18.3 Syntax Rules)  the text is in SR1'; 'OK  §1985:IV.4.3.8.3.3 SR3 ... the text is in SR3'; 'OK  §1985:IV.4.3.8.3.3 SR4 ... the text is in SR4'.",
+  "refutation": "DOUBTFUL",
+  "classes": "b,c,d",
+  "evidence": "The SR1 screen ReportSectionBinder.cs#ReportSectionNameIn admits a sum counter by its BASE WORD only (IsSumCounterOf(countersOf, w)), ignoring the qualifier. Probe E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-h/src/so_q1.cob at --std 85: R1 and R2 each define a sum counter SC (legal, §1985:XIII.3.19.3 SR5 'The highest permissible qualifier of a sum counter is the report-name'); R1 writes SOURCE SC OF R2 (another report's sum counter, which SR1c bars). Printed: \"error COBOL2145: 'SC OF R2': 'SC' is a sum counter (§1985:XIII.3.19.4 GR5), but none is subordinate to the qualifiers written ... (§1985:XIII.3.19.3 SR5)\". The program is refused, as SR1c requires, but by CounterResolver.cs#SumCounterFamilyFor's current-report-only candidate set, and the diagnostic states a falsehood (R2's SC IS subordinate to R2) and cites the qualification rule, not SR1. Controls: so_q5.cob (SOURCE SC2 OF R2, no homonym in R1) -> COBOL2144 citing §1985:XIII.3.18.3 SR1, right; so_q2.cob (SOURCE SC OF R1 beside the R2 homonym) compiles and prints '005  005', right; so_h1.cob (SOURCE WK, WK in WS and in the report) -> COBOL1639 nonunique, right; rw_cd.cob SOURCE of a Communication Section item compiles and prints. cite.py: OK §1985:XIII.3.18.3 SR1 \"Sum counter that is part of the report within which the SOURCE clause appears\"; OK §1985:XIII.3.19.3 SR5. The reading the verdict rests on: every program SR1 bars is refused, so CONFORMS holds if a refusal under a false reason counts; under the brief's harm vocabulary the qualified cross-report homonym is misleads-diagnosis. kb/Work: no note names this shape (PB1292, landed, is the note behind the current-report-only candidate set; PB1456 is the counter-register sibling).",
   "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportSourceClause: refuses at 85 any SOURCE operand other than a bare identifier or function-identifier (ReportSourceExpression2002), plus SOURCES/multi-operand and ROUNDED",
-   "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateReportSourceFunctions: refuses at 85 a numeric or integer function written as the SOURCE operand, admits an alphanumeric one"
+   "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor: restricts SOURCE sum-counter candidates to the current report at every edition, so it, not the SR1 screen, refuses 'SC OF R2' when the current report has a homonym SC, with a COBOL2145 that misstates the cause"
   ],
-  "corrected": ""
+  "corrected": "CONFORMS on outcome; if a misleading diagnosis counts, misleads-diagnosis for SOURCE <counter> OF <other report> when the current report has a same-named counter (cause b: one arm at every edition)."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "Every SOURCE operand SR1 bars is refused, so the rule holds; the refuter's DOUBTFUL is the message: a cross-report sum counter with a same-named counter in the current report draws COBOL2145 with a false reason. That is a misleads-diagnosis defect filed as kb/Work PB6754, not a breach of SR1.",
+  "ref": "kb/Work/PB6754.md"
  }
 }
