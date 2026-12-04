@@ -164,21 +164,23 @@ public sealed class FunctionValueLaneDriftTests
         Assert.DoesNotContain("Real: true, Approximate: true);", renderer, StringComparison.Ordinal);
     }
     /// <summary>
-    /// ⛔ EVERY ARM OF THE ARGUMENT-CARRIER WALK DECIDES THE APPROXIMATION MARK (kb/Work PB5893 review R5-1). The delivery of a value to a
-    /// floating-point receiver asks whether it is an SDIDI approximation (<c>FunctionValueLane.DeliversByNearest</c>), and the power arm
-    /// returned an SDIDI carrier without its base's mark, so <c>ABS ((A / 3 * 3) ** 2)</c> landed 48.99999999999999 by truncation for 49.
-    /// The visitor interfaces make every node kind an arm (a compile error otherwise); this test, over the kinds those interfaces name by
-    /// reflection, requires each arm's body to decide the mark by one of the walk's own forms: <c>Carrier.Exact(</c> (an exact value, never
-    /// an approximation), <c>Marked(</c> (the marks of its inputs), <c>=> n.Child.Accept(this);</c> alone (the child's carrier, marks and all),
-    /// <c>Of(n, ctx)</c> (a function: the marks of its arguments), <c>Literal(</c> or <c>OfPlace(</c> (a value read as it is stored, never
-    /// an approximation of one), or a <c>new Carrier(</c> that names <c>Approximation</c>.
+    /// ⛔ EVERY ARM OF THE ONE LANE WALK DECIDES THE INTAKE'S APPROXIMATION MARK (kb/Work PB5893 review R5-1; kb/Work PB6308 made the walk
+    /// one). The delivery of a value to a floating-point receiver asks whether it is an SDIDI approximation
+    /// (<c>FunctionValueLane.DeliversByNearest</c>), and the power arm returned an SDIDI carrier without its base's mark, so
+    /// <c>ABS ((A / 3 * 3) ** 2)</c> landed 48.99999999999999 by truncation for 49. The visitor interfaces make every node kind an arm of
+    /// <c>NumericLanes.LaneWalk</c> (a compile error otherwise); this test, over the kinds those interfaces name by reflection, requires each
+    /// arm to be one of the walk's forms, and each form that builds an intake carrier from inputs to decide the mark: <c>Whole</c> (an
+    /// integer, never an approximation), <c>LiteralLane(</c> and <c>PlaceLane(</c> (a value read as written or stored, never an
+    /// approximation of one), <c>LaneOf(n.Expr, ctx)</c> (the expression's own lane, marks and all), <c>NegateLane(</c> (the operand's intake
+    /// kept), and <c>BinaryLane(</c>, <c>PowerLane(</c> and <c>CallLane(</c>, whose bodies carry the marks of their inputs
+    /// (<c>Marked(</c>, or <c>FunctionValueLane.Of</c>, which states them for a function).
     /// </summary>
     [Fact]
-    public void EveryArgumentCarrierArm_DecidesTheApproximationMark()
+    public void EveryLaneWalkArm_DecidesTheApproximationMark()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "FunctionValueLane.cs"));
-        int walk = source.IndexOf("private sealed class ArgumentCarrier(", StringComparison.Ordinal);
-        Assert.True(walk >= 0, "FunctionValueLane declares no ArgumentCarrier walk - it was renamed; update this test");
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "NumericLaneOf.cs"));
+        int walk = source.IndexOf("private sealed class LaneWalk(", StringComparison.Ordinal);
+        Assert.True(walk >= 0, "NumericLaneOf.cs declares no LaneWalk - it was renamed; update this test");
         string body = source[walk..];
         var kinds = new[] { typeof(IBoundExprVisitor<>), typeof(IBoundOperandVisitor<>) }
             .SelectMany(i => i.GetMethods())
@@ -186,18 +188,29 @@ public sealed class FunctionValueLaneDriftTests
             .Select(m => m.GetParameters()[0].ParameterType.Name)
             .Distinct().Order(StringComparer.Ordinal).ToList();
         Assert.True(kinds.Count >= 20, $"expected at least 20 visited node kinds, found {kinds.Count}: the reflection is blind");
-        string[] decisions = ["Carrier.Exact(", "Marked(", "Of(n, ctx)", "Literal(", "OfPlace(", "Approximation"];
-        var passThrough = new Regex(@"^\s*=>\s*n\.\w+\.Accept\(this\);\s*$");
+        string[] forms = ["=> Whole;", "LiteralLane(", "PlaceLane(", "=> LaneOf(n.Expr, ctx);", "NegateLane(", "BinaryLane(", "PowerLane(", "CallLane("];
         var undecided = new List<string>();
         foreach (string kind in kinds)
         {
-            var arm = Regex.Match(body, $@"public Carrier Visit\({kind} n\)(?<body>.*?)(?=\n\s*(public Carrier Visit|private static|///|// ──))",
-                RegexOptions.Singleline);
+            var arm = Regex.Match(body, $@"public NodeLane Visit\({kind} n\)(?<body>[^\n]*)");
             if (!arm.Success) { undecided.Add($"{kind}: no arm"); continue; }
-            string armBody = arm.Groups["body"].Value;
-            if (!passThrough.IsMatch(armBody) && !decisions.Any(d => armBody.Contains(d, StringComparison.Ordinal))) undecided.Add(kind);
+            if (!forms.Any(f => arm.Groups["body"].Value.Contains(f, StringComparison.Ordinal))) undecided.Add(kind);
+        }
+        // The forms that build an intake from inputs carry their inputs' marks.
+        foreach (var (helper, decides) in new[]
+        {
+            ("private static NodeLane BinaryLane(BoundBinary b", "BinaryIntake("),
+            ("private static IntakeCarrier BinaryIntake(", "Marked("),
+            ("private static NodeLane PowerLane(BoundPower pw", "Marked("),
+            ("private static NodeLane NegateLane(", "o.Intake"),
+            ("private static NodeLane CallLane(", "FunctionValueLane.Of("),
+        })
+        {
+            int at = source.IndexOf(helper, StringComparison.Ordinal);
+            int end = at < 0 ? -1 : source.IndexOf("\n    }", at, StringComparison.Ordinal);
+            if (at < 0 || end < 0 || !source[at..end].Contains(decides, StringComparison.Ordinal)) undecided.Add($"{helper}: no {decides}");
         }
         Assert.True(undecided.Count == 0,
-            "these ArgumentCarrier arms do not decide the approximation mark (kb/Work PB5893 R5-1):\n  " + string.Join("\n  ", undecided));
+            "these LaneWalk arms do not decide the approximation mark (kb/Work PB5893 R5-1):\n  " + string.Join("\n  ", undecided));
     }
 }
