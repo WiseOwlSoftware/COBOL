@@ -4789,7 +4789,7 @@ public static class DiagnosticCatalog
         + "(§2023:8.4.3.14 / §2023:13.18.34.4 GR7a) names a file description entry the same way and lands here too. "
         + "The site names the rule it caught.",
         "ISO §2023:12.4.5.1 / §2023:12.4.5.2 / §2023:12.4.5.12.3 / §2023:12.4.5.6.3 / §2023:12.4.5.13.3 / §2023:8.4.3.14 / §2023:13.18.34",
-        Rule1985: "§1985:II.6.2.1 / §1985:IV.4.3.8.2.3 SR4 / §1985:IX.2.3.2 / §1985:IX.2.5.3 SR2 / §1985:IX.2.5.3 SR3 / §1985:IX.2.5.3 SR4 / §1985:IX.2.5.3 SR5 / §1985:IX.2.7.3 SR2 / §1985:IX.2.7.3 SR3 / §1985:IX.2.7.3 SR4 / §1985:VII.2.6.3 GR3 / §1985:VIII.2.3.2 / §1985:VIII.2.4.2 / §1985:VIII.2.4.3 SR2 / §1985:VIII.2.4.3 SR3 / §1985:X.1.3.8.2 GR1");
+        Rule1985: "§1985:II.6.2.1 / §1985:IV.4.3.8.2.3 SR4 / §1985:IX.2.3.2 / §1985:IX.2.5.3 SR2 / §1985:IX.2.5.3 SR3 / §1985:IX.2.5.3 SR4 / §1985:IX.2.5.3 SR5 / §1985:IX.2.7.3 SR2 / §1985:IX.2.7.3 SR3 / §1985:IX.2.7.3 SR4 / §1985:VII.2.6.3 GR3 / §1985:VII.3.7.4 GR9 / §1985:VIII.2.3.2 / §1985:VIII.2.4.2 / §1985:VIII.2.4.3 SR2 / §1985:VIII.2.4.3 SR3 / §1985:X.1.3.8.2 GR1");
 
     /// <summary>COBOL1900 — §2023:12.4.5.2 SR8, SR9 and SR11's SECOND sentence, which all print verbatim: "The
     /// associated file description entry shall not be a sort-merge file description entry" (kb/Work PB742,
@@ -8517,7 +8517,7 @@ public static class DiagnosticCatalog
     /// SR7 (a class name written twice); of an INTERFACE-ID paragraph, §2023:11.6.3 SR3 (a cycle) or SR6 (an interface-name
     /// written twice). ONE rule shape for both paragraphs, keyed on the WRITTEN name (docs/CONFORMANCE.md D-INH1).
     /// Asked of EVERY definition, the parameterized skeletons <c>OoExpansion</c> keeps out of the class table included,
-    /// by <c>OoClassTable.Build</c>; SR7 is asked before the declined multiple-inheritance facility
+    /// by <c>OoClassTableBuilder.Build</c>; SR7 is asked before the declined multiple-inheritance facility
     /// (<see cref="MultipleInheritanceDeclined"/>), which counts DISTINCT names. The site names the rule it
     /// caught.</summary>
     public static readonly DiagnosticDescriptor InheritsClauseRule = new(
@@ -8535,7 +8535,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL0820 — two OO definitions of the compilation group declare one name (kb/Work PB1784): two
     /// class definitions (§2023:8.4.6.4 "Object class definitions within a compilation group shall have unique
     /// object-class-names"), two interface definitions (its interface-name twin), or a class and an interface — two
-    /// different kinds of entity under one externalized name (§2023:8.3.2.2). Asked by <c>OoClassTable.Build</c> of the
+    /// different kinds of entity under one externalized name (§2023:8.3.2.2). Asked by <c>OoClassTableBuilder.Build</c> of the
     /// plain definitions and by <c>OoExpansion</c> of the parameterized ones.</summary>
     public static readonly DiagnosticDescriptor OoDefinitionNameNotUnique = new(
         "COBOL0820", "oo-definition-name-not-unique", EditionSeverity.Error,
