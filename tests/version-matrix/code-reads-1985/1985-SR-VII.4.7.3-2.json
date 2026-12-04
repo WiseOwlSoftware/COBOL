@@ -2,68 +2,97 @@
  "rule-id": "1985-SR-VII.4.7.3-2",
  "rule-digest": "439e82672dd2",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-064",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-a",
   "sources": {
-   "reader": "48b002003a3c2ef3cb7a7d1862c2bfec9faf954dfb6195f7b3e599d8a9f95474",
-   "refuter": "9bc47292e6c90111ca481f4753bcfbb8d97487629c58dc018abb14f77a8ebd41"
+   "reader": "73775c0fc94d3cdea2332e11b62218f6646dba374d9b0d9271a45db8099ad2c2",
+   "refuter": "91375d53277b5f59769c893aac8537bbd7bf7fa8912eea01c0101be70cde4e9b"
   },
   "imported": {
-   "reader": "a1040aa213373b9fbf65af53ff9ba69ca9affbbfe8cd7521eee28f76d07d6c36",
-   "refuter": "86d914f953f9521b8a026836be8a8253625d1d675a030a005eb625fed8e6e0fd"
+   "reader": "0735a3e82cfb98087d0fa9dd06287078b65dcea6e61fc81eb6a479329b6dd47a"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.4.7.3-2",
-  "verdict": "CONFORMS",
-  "requirement": "At 1985 the WRITE operand record-name-1 must be the name of a logical record of a file description entry in the File Section, qualified where needed and with no reference modification; a working-storage item, a subordinate item, an ambiguous name, a file-name and an SD record are refused, and the 2002 FILE file-name-1 alternative does not exist.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveWriteRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#FileWhoseRecordIs",
+  "verdict": "PARTIAL",
+  "requirement": "At 1985 the operand of a WRITE of a sequential file must be the name of a logical record (a level-01 record description) of a File Section entry, optionally qualified (by its file-name); a working-storage item, an item subordinate to a record or a reference-modified record must be refused, and every legal record-name, including a containing program's GLOBAL record referenced from a contained program (§1985:X.4.6.3 SR1, §1985:X.4.6.4 GR2), must compile and run.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveWriteRecord; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileWhoseRecordIs; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceTable.cs#FileStatusOf; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitWriteStatement",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName",
+    "switches": "DialectLevel < 2002: a record made visible by its own GLOBAL clause under a non-GLOBAL FD of a containing program resolves to the container's file (1985 has no containing-program rule); from 2002 it is refused (§2023:14.9.51.3 SR21 / §2023:14.9.35.3 SR3). Every other arm is shared; the message's citation is Edition.CiteRule",
+    "same-arm-as-latest": false
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitWriteStatement",
-    "switches": "GateFilePhrase: WRITE FILE file-name-1 refused below 2002 (COBOL0900); GateRetryLockPlace for the lock phrases",
+    "switches": "the 2002 phrases of WRITE (FILE file-name-1) are COBOL0900 at 1985",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of SequentialIoBinder.cs and StatementValidation.cs for DialectLevel/CobolVersion/ConstructRegistry/Permissive: the record-name identity test consults no edition",
-  "behaviour-differs-by-edition": "yes: the FILE file-name-1 alternative is refused at 85 and accepted from 2002; the record-name-1 rule itself is the same code",
-  "witnesses-cover": "part: the witness covers a qualified record-name of a sequential FD at 85; refusals, two FDs sharing a record-name, a variable-length file and a relative file are not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 1985 a WRITE in a contained program of a containing program's GLOBAL record under a non-GLOBAL FD is legal and accepted; at 2002 and later it is refused by the containing-program rule",
+  "witnesses-cover": "part: cases/14.9.32-RELEASE/pb347_record_name_identity_85 covers a qualified and an unqualified record-name of a sequential file; the sequential organization, the refusal forms and the 1985-only GLOBAL-record-in-a-contained-program form are not exercised by it",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-064/src/w2a.cob",
-    "printed": "A=AAA B=BBB / V LEN=02 [SS] / V LEN=04 [3X] / R=RRRR (EXPECT: MATCH)",
-    "expected": "REC OF FA and REC IN FB (qualified, same name in two FDs), both records of a RECORD VARYING DEPENDING ON file (one with OCCURS DEPENDING ON), and RREC OF FR (relative) are each accepted and written"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c3-accept.cob",
+    "printed": "S1[S01ZZZZZ] 00 / S2[S02YYYYY] 00 / RW 00 / RR 00 / R1[R01QQQQQ] 00 / XW 00 / XR 00 / X1[X01PPPPP] 00",
+    "expected": "WRITE/REWRITE of REC OF SF, REC IN SF, the second record REC2, REC OF RLF and REC OF XF (three same-named records qualified by file-name) accepted and run on sequential, relative and indexed files"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-064/src/w2b.cob",
-    "printed": "COBOL1757 WREC not a logical record; COBOL1757 KEYF subordinate to REC; COBOL1757 reference-modified record; COBOL1639 REC ambiguous; COBOL0900 WRITE FILE requires 2002; COBOL1692 SD file SF; COBOL1639 FA is a file-name",
-    "expected": "each operand that is not a File Section logical record name is refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c3-refuse.cob",
+    "printed": "COBOL1757 for WRITE/REWRITE of a working-storage record, of subordinate items (SDAT, SKEY, RDAT, XDAT) and of reference-modified records (SREC (1:3), RREC (2:2), XREC (1:2)) on all three organizations",
+    "expected": "refused: not the name of a logical record; a record-name may be qualified and no more"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c3-edition.cob",
+    "printed": "COBOL0900 WRITE FILE file-name-1 requires COBOL-2002; COBOL0900 the word RECORD after the record-name of a REWRITE requires COBOL-2002",
+    "expected": "the 2002 alternatives refused at 1985"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c3-notopen.cob",
+    "printed": "DECL 48 / AFTER WRITE 48",
+    "expected": "WRITE on an unopened file: status 48, the USE procedure runs, the next statement executes"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c3-global2.cob",
+    "printed": "G[INNERREC] exit 0",
+    "expected": "a contained program's WRITE of the container's GLOBAL record (FD without GLOBAL, no FILE STATUS) is legal at 1985 and writes the record"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c3-global.cob",
+    "printed": "exit 70: internal compiler error ... InvalidOperationException: no Place was built for data item 'SST' when binding finished (PlaceTable.FileStatusOf, from the WRITE emitter)",
+    "expected": "the same legal 1985 form with a FILE STATUS clause on the file compiles, the contained program's WRITE runs and the status item is set"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.4.7.3 SR2",
-    "check": "OK  §1985:VII.4.7.3 SR2  (4.7.3 Syntax Rules)  the text is in SR2"
+    "check": "OK  §1985:VII.4.7.3 SR2  the text is in SR2"
+   },
+   {
+    "cite": "§1985:X.4.6.3 SR1",
+    "check": "OK  §1985:X.4.6.3 SR1  (║4.6.3 Syntax Rules║)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:X.4.6.4 GR2",
+    "check": "OK  §1985:X.4.6.4 GR2  (║4.6.4 General Rules║)  the text is in GR2"
    }
   ],
-  "notes": "ResolveRecordName is the one identity test for WRITE/REWRITE/RELEASE and runs before the sequential/keyed reroute, so every organization is covered. Cosmetic: the COBOL1757 message prints the operand from rn.GetText(), so KEYF OF REC OF FA reads KEYFOFRECOFFA (DataBinder.WrittenText would keep the spaces); not a rule failure.",
+  "notes": "The identity check (ResolveRecordName, asked before the sequential/keyed reroute) is right on every organization: qualified names bind; working-storage items, subordinate items and reference-modified records are refused. The 1985-only arm that resolves a containing program's GLOBAL record under a non-GLOBAL FD binds, but when that file has a FILE STATUS clause the WRITE emitter asks PlaceTable.FileStatusOf for the container's status item, for which no Place was built in the contained program, and the compiler crashes. With the FD itself GLOBAL (c3-global3.cob) the same program runs at 85 and 2023, so the defect belongs to the 1985 arm alone.",
   "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "harm": "crashes",
+  "cause": "a",
+  "at-2023": "refused COBOL1757 by §2023:14.9.51.3 SR21 / §2023:14.9.35.3 SR3 (the FD lacks GLOBAL), which is that edition's rule; no crash",
+  "repro": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c3-global.cob",
+  "expected": "§1985:VII.4.7.3 SR2: record-name-1 \"is the name of a logical record in the File Section of the Data Division\"; §1985:X.4.6.4 GR2: a contained program \"may reference that name without describing it again\": the program compiles and the WRITE runs",
+  "observed": "internal compiler error (exit 70): no Place was built for data item 'SST' (PlaceTable.FileStatusOf)",
+  "known_note": "none (kb/Work PB5628 introduced the 1985 GLOBAL-record arm for RELEASE/RETURN; PB2375, which the message names, is the PlaceTable extraction; neither records this crash)"
  },
- "refuter": {
-  "rule-id": "1985-SR-VII.4.7.3-2",
-  "refutation": "UPHELD",
-  "classes": "b,e",
-  "evidence": "r5c.cob (r5c-002): a contained program writes GREC OF FG, the record of the containing program's GLOBAL FD, and the outer writes the record of an EXTERNAL FD: both accepted and the records read back G=GGGG E=EEEE. r5b.cob: a contained program's WRITE of the container's non-global record LREC refused COBOL1639 (not visible); 66 RENAMES of the 01 refused. The reader's w2b covers WS item, subordinate item, ref-mod, ambiguous name, SD record, file-name and WRITE FILE (2002) refusals. cite.py: OK §1985:VII.4.7.3 SR2.",
-  "edition-sites-missed": [],
-  "corrected": ""
- }
+ "work": "PB6752"
 }
