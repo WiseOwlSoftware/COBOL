@@ -2,119 +2,97 @@
  "rule-id": "1985-SR-XIII.3.7.3-1",
  "rule-digest": "026ac7bcdf51",
  "read": {
-  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
-  "slice": "1985-226",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-h",
   "sources": {
-   "reader": "3ea24128ece6257870afbb626f5a12a2062043a2fe62843bdf80fee9defc9a2d",
-   "refuter": "72e4a837b9f57d04b8ca2ef0ee37583050ad98fdb6ed32b939ff82a827a9f3a7"
+   "reader": "75581598592b90baf0ef18d76fd919a32bc02c780427cb48920282efde96d647",
+   "refuter": "21de9d449f10c404660b7c7dbb32032f9589ca328131b4f956605ac86936c733"
   },
   "imported": {
-   "reader": "755d8310257022c39e64b02c945f110cce46093f8d21c4c172a3dc3beab702b7",
-   "refuter": "26b0b788cd6eceade68612822a3b91efc6ea2ab1a3b5fab876f10bfa99d3ffb8"
+   "reader": "df367344e886b36b36bd253e53da6641a8e75d81aa1373844bde9664e0ea82cf",
+   "refuter": "29fd89bb720af4db77cd5694f8bdaaead2b14dd4a89a8be4e197b85a2cb9b863"
   }
  },
  "reader": {
-  "rule-id": "1985-SR-XIII.3.7.3-1",
-  "verdict": "CONFORMS",
-  "requirement": "At COBOL-85 each data-name-1 of a CONTROL clause must name a data item defined outside the Report Section (file, working-storage or linkage), possibly qualified (OF/IN); a name defined only in the Report Section (report group, group entry, printable item, sum counter) is refused, and a name that is both is a nonunique reference unless qualified to the non-report item.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#LookupQualified; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#IsReportSectionOnlyName; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportSectionOnlyNames; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
-    "switches": "Edition.DialectLevel < 2002 picks the cited rule text of the nonunique-reference message (§1985:IV.4.3.8.1 SR3 vs §2023:8.4.2.2.3 SR1); the verdict is the same",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "Read the CONTROL operand loop of ResolveReports (LookupQualified, then IsReportSectionOnlyName -> ReportControlOperandShape COBOL1699, else ReportControlOperandUnresolved). The SR1 arm itself has no edition test; the following branches (Edition.SubscriptedClauseOperands, Edition.Edition.ControlOperandMayBeIndexDataItem) belong to SR3 and the index-item rule, not SR1.",
-  "behaviour-differs-by-edition": "no: the refusal of a report-section name and the admission of a qualified non-report name are one code path at every edition; only the cited rule in the ambiguity message differs.",
-  "witnesses-cover": "part: the witnesses cover qualified file and working-storage controls and the unqualified WS/report homonym; not the refusal of a printable item, group entry, report group or sum counter, nor the qualified homonym legal form.",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/ctl1print.cob",
-    "printed": "error COBOL1699: CONTROL operand 'DAMT' names a report section data item",
-    "expected": "refused (printable item defined in Report Section)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/ctl2group.cob",
-    "printed": "error COBOL1699 on 'DLN' (group entry)",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/ctl3rgroup.cob",
-    "printed": "error COBOL1699 on 'DET' (report group)",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/ctl4sum.cob",
-    "printed": "error COBOL1699 on 'TOT1' (sum counter); same at --std 2023",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/ctl9damtq.cob",
-    "printed": "error COBOL1699 on 'DAMT OF DET' (qualified report item)",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/ctl7linec.cob",
-    "printed": "error COBOL0899: CONTROL operand 'LINE-COUNTER' does not resolve to a data item (PAGE-COUNTER likewise, ctl8pagec.cob)",
-    "expected": "refused (a report counter is no data-name defined outside the Report Section)"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/ctl5qual.cob",
-    "printed": "EXIT 0 (CONTROL IS FINAL WS-K OF WS-G; IN form ctl6qualin.cob also EXIT 0)",
-    "expected": "legal: data-name-1 may be qualified"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/ctl10homq.cob",
-    "printed": "COMPILED AND RAN (W-KEY OF WS-A while W-KEY is also a sum counter)",
-    "expected": "legal: qualification selects the non-report item"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_f29_01.cob",
-    "printed": "EXPECT: MATCH (file-section and working-storage controls, qualified)",
-    "expected": "the witness's derived output"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5775-control-homonym-85.cob",
-    "printed": "error COBOL1639: CONTROL operand 'W-KEY' does not uniquely identify a data item (ISO §1985:IV.4.3.8.1 SR3)",
-    "expected": "refused (nonunique)"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XIII.3.7.3 SR1",
-    "check": "OK  §1985:XIII.3.7.3 SR1  (3.7.3 Syntax Rules)  the text is in SR1"
-   }
-  ],
-  "notes": "Conforms on every probed form. COBOL1699 at --std 85 cites §2023:13.18.16.3 SR2 instead of §1985:XIII.3.7.3 SR1 (message text only).",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-SR-XIII.3.7.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985 a CONTROL clause data-name-1 must name an item of a Data Division section other than the Report Section (a report group entry, a sum counter or a special register is refused) and may be written qualified (a qualified name is accepted and resolved; an unqualified nonunique one is refused).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#LookupQualified; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#IsReportSectionOnlyName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
+    "switches": "CiteRuleByChain renders §1985:XIII.3.7.3 SR1 at 85; Edition.SubscriptedClauseOperands (2002+ subscripted operand arm) and ControlOperandShapeViolation(edition) serve the shape rules, not the section check",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
+    "switches": "ScreenControlItemsDistinct is COBOL-85 only (SR2, not this rule)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the report-section refusal and the qualified lookup are one arm; at 85 a TYPE clause operand may not be qualified (a separate rule, refused COBOL0900)",
+  "witnesses-cover": "part: g85_f29_01, pb5775 (unqualified homonym refused) and pb5801 (level 66) cover parts; a report group item, a sum counter, and a qualified name driving a break are not exercised",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/ct1.cob",
+    "printed": "COBOL1699 CONTROL operand 'PRT1' names a report section data item (§1985:XIII.3.7.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/ct2.cob",
+    "printed": "COBOL1699 CONTROL operand 'SC1' (a sum counter) names a report section data item (§1985:XIII.3.7.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/ct5.cob",
+    "printed": "COBOL0899 CONTROL operand 'PAGE-COUNTER' does not resolve to a data item",
+    "expected": "refused: not a data-name of another section"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/ct6.cob",
+    "printed": "COBOL1639 CONTROL operand 'WK' does not uniquely identify a data item (2 declarations) (§1985:IV.4.3.8.1 SR3)",
+    "expected": "refused: qualification is required"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/ct4.cob",
+    "printed": "CONTROL IS FK OF FREC (File Section, qualified): compiles, runs DONE",
+    "expected": "legal: any non-report section, qualified"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-h/src/ct9.cob",
+    "printed": "CONTROL IS WAMT OF WS-A with CF WAMT SUM: report 'A 05 / 005 / A 07 / 007'",
+    "expected": "the qualified control drives the break on WAMT 5 -> 7"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.7.3 SR1",
+    "check": "OK  §1985:XIII.3.7.3 SR1  the text is in the rule: \"Data-name-1 must not be defined in the Report Section. Data-name-1 may be qualified.\""
+   }
+  ],
+  "notes": "The CONTROL operand resolves through the one qualified resolver over ordinary storage; a name that fails and is report-section-only gets the SR1 refusal. Probes that qualify a nonunique control and name it in TYPE CF (ct3, ct7, ct8) are refused by the 1985 TYPE rules (an unqualified data-name in TYPE), not by this rule. Classes a/e/f do not apply."
  },
  "refuter": {
   "rule-id": "1985-SR-XIII.3.7.3-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d,e",
-  "evidence": "c1link.cob at --std 85: CONTROL IS LK-K AUX-F OF AUX, a LINKAGE SECTION item and a FILE SECTION item qualified by its file-name, in a contained program called three times; EXIT 0 and the report shows the control break 'AA','AA','CF-K','BB'. s4cd.cob: CONTROL IS CD-Q, a COMMUNICATION SECTION item, EXIT 0. c2refmod.cob: CONTROL IS LK-K(1:1) refused COBOL0900 'a reference-modified control name ... requires COBOL-2002' (SR1 permits qualification only at 85). With the reader's refusals of every report-section name class and admission of qualified homonyms, the rule holds. cite.py: 'OK  §1985:XIII.3.7.3 SR1  (3.7.3 Syntax Rules)  the text is in SR1'.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportControlClause: asks GateCobol85ControlName for each CONTROL operand",
-   "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateCobol85ControlName: refuses a reference-modified control name at 85 (ReportControlReferenceModification2002)"
-  ],
+  "classes": "b,c,d",
+  "evidence": "ReportSectionBinder.cs#ResolveReports resolves the operand through #LookupQualified (DataBinder#UniqueOrReportAmbiguous counts report-section homonyms) and gives SR1 its own refusal for a report-section-only name. Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-h/src/: ct_h1.cob, a WS item WK and a report entry WK, CONTROL IS WK unqualified -> COBOL1639 'does not uniquely identify ... (§1985:IV.4.3.8.1 SR3)', so the 2023-style 'ordinary storage first' comment in the code does not let a report homonym through at 85 (§1985:IV.4.3.8.1 SRL2.1 requires the qualifier); rw_cd.cob, a 1985-only Communication Section item as control (CONTROL IS IN-K, a CD record field) -> compiles and breaks: 'A 05 / CF / B 05 / CF'; rw_cd2.cob CONTROL IS IN-K OF IN-CD (cd-name qualifier, format 1) is accepted by the CONTROL clause (the refusal there is the 1985 TYPE clause's COBOL0900, a different rule); ct_ix2.cob a USAGE INDEX item as control (§1985:XIII.3.7.4 GR3b) -> compiles and breaks. cite.py: OK §1985:XIII.3.7.3 SR1 \"Data-name-1 must not be defined in the Report Section. Data-name-1 may be qualified.\"; OK §1985:XIII.3.7.4 GR3; OK §1985:IV.4.3.8.1 SRL2.1.",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

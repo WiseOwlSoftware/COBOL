@@ -2,56 +2,61 @@
  "rule-id": "1985-GR-XIII.4.9.4-1",
  "rule-digest": "e9e33befd2b9",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-204",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-f",
   "sources": {
-   "reader": "dffb0e24abb8dbf7a5dca9f2740d667c494a7beae275ada08d1fc408f2742f3c",
-   "refuter": "cf5adc8b29c2f9f8c7b939135d61e7541a5ad8d238409d167c4ec071b65784a6"
+   "reader": "344c4fffd9131929d66c06eb26455d477e512480b9e34eac59cf95ab62a1dd95",
+   "refuter": "4b934c3ab1a40985c03d9dc619a88d5a3d72f638a7a01adf369caa05b4d18d18"
   },
   "imported": {
-   "reader": "fa29323d97d1242a77d15d9266747638a50a13b641760f4eb01ce65b34dad7d1",
-   "refuter": "fc30943d0118982fb79a249660a9f714209c51c89d6db417e97b8b80e852e6a2"
+   "reader": "b5a453572fb284d7a2d1a0ee4619083861e03797f56d0cfc400facc073502fc6",
+   "refuter": "4ff2df1a161ee1240bda5f29146f8df065bd168f99402c39610e041a75071656"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.9.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a USE BEFORE REPORTING declarative must be accepted in any program, whether it contains or is contained in another, and its procedures must execute just before each production of the report group identifier-1 names (any group type), during the execution of that program (with the X.5.6.4 precedence for a GLOBAL report's groups produced by a contained program).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#RunUseCall; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|DialectLevel|DialectBehavior|Construct in ReportWriterEmitter.cs (only EmitReportConstruction bakes Edition, not the selectors), EmitterState.cs (none), ProcedureTableBuilder.cs (only ctx.Edition as the diagnostic sink), ReportWriterBinder.cs (ctx.Edition as sink; DialectLevel < 2002 only for GENERATE report-name detail count), ReportWriter.cs#RunBeforeReporting/BeginGroup (none). The selection, the hook and its placement before the presentation take one path at every edition",
+  "requirement": "At 1985 a USE BEFORE REPORTING declarative, in a containing or a contained program alike, must run just before its named report group is produced for every group type (RH, PH, CH including FINAL, DE including GENERATE report-name summary processing, CF including FINAL, PF, RF), in the TYPE clause's step order (§1985:XIII.3.20.4 GR9a, GR10c after crossfoot/roll, GR11b after subtotalling, GR12 before a page advance), with prior control values in a control footing's procedure (GR13a).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#RunUseCall; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#WithPageGroupControlValues",
+    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues: at 85 page groups reached during a control footing phase see current values (§1985:XIII.3.20.4 GR13c)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+    "switches": "nothing edition-specific; the containment walk (§1985:X.5.6.4 GR1) is the same at every edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "Grepped ReportWriter.cs for Edition/DialectBehaviors: RunBeforeReporting and BeginGroup consult no edition; the edition arms in the runtime are SUM size error, GROUP INDICATE, NEXT GROUP save and page-group control values. The last is the only 85 arm near USE procedures, and §1985:XIII.3.20.3 SR5 forbids a PH/PF USE procedure from referencing a control data-name, which the compiler enforces (gr13c probe), so that arm never reaches a USE procedure's control reference.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f06_08 covers two separately compiled programs each with its own report and declarative; nested (contained) programs, a GLOBAL report produced by a contained program, a declarative for every group type, and an empty declarative section were probed here",
+  "witnesses-cover": "part: the witness covers DETAIL groups in a containing and a contained program; heading, footing, control groups, summary GENERATE, TERMINATE-time groups and page-advance ordering are not exercised",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/use1.cob",
-    "printed": "OUTER USE O-PH LC=00 / OUTER USE O-DET LC=01 / OUTER AFTER LC=03 / OUTER GLOBAL USE G-DET / OUTER NON-GLOBAL USE G-DET2 / INNER USE I-DET LC=00 / INNER USE I-DET LC=03 / (inner GENERATEs of the GLOBAL report) OUTER GLOBAL USE G-DET only; report files: O 'OPH', 'DECL'; I 'IDCL','IDCL'; G GDET GDT2 GDET GDT2",
-    "expected": "declaratives in the containing and the contained program each run before their own groups, values moved in them appear in the group produced; for the contained program's GENERATE of the outer GLOBAL report only the GLOBAL declarative qualifies (§1985:X.5.6.4 GR1 b)"
-   },
-   {
-    "class": "b,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/use2.cob",
-    "printed": "USE O-DT2 SEES SET1 / AFTER DECL; file: MAIN, DECL, DECL",
-    "expected": "an empty declarative section (SR1: zero paragraphs) compiles and runs nothing; the other declarative runs just before its group, after the main program's MOVE, and its MOVE is in the printed line"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/gr1all2.cob",
+    "printed": "GEN 01 / U-RH 0 / U-PH 1 / U-CHF / U-CHK 1 / U-DE 01 LC= 4 ... GEN 05 / U-CFK 1 / U-CHK 2 / U-PF 9 / U-PH 0 / U-DE 05 LC= 3 ... SUMMARY / U-DE 09 LC= 7 / TERM / U-CFK 2 / U-CFF / U-PF 9 / U-RF",
+    "expected": "each hook runs before its group with LINE-COUNTER as before presentation; CF hook sees prior control value 1 (GR13a); CH hook runs before the page advance it triggers (GR12); GENERATE report-name runs the DETAIL hook (GR11b); TERMINATE runs CF, CFF, PF then RF hooks (TYPE GR6, GR7b, GR8)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/term1.cob",
-    "printed": "USE RH1, PH1, CHF, CHK, DE1, CFK, CFF, PF1, RF1 each before its group",
-    "expected": "a declarative runs for every group type it names"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/gr13c.cob",
+    "printed": "COBOL6825 USE BEFORE REPORTING section 'S-PH'/'S-PF' references control data item 'WS-K' (§1985:XIII.3.20.3 SR5)",
+    "expected": "refused at 85: page heading/footing USE statements must not reference control data-names"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/use1.cob (--std 2023)",
-    "printed": "identical stdout (plus an EXIT PROGRAM archaic warning)",
-    "expected": "same at the latest edition"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/sr2nest.cob",
+    "printed": "OUTER GEN U-OUTER 05 INNER GEN U-INNER 07",
+    "expected": "a contained program's declarative is invoked for its own GENERATE of the container's GLOBAL report (GR1 'contained within another program'; §1985:X.5.6.4 GR1a)"
    },
    {
-    "class": "witness",
-    "file": "conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/g85_f06_08.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "O USE LC=03 / O AFTER LC=04 / I USE LC=00 / I AFTER LC=03"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/fmtglobal.cob",
+    "printed": "U-GLOBAL / END",
+    "expected": "declarative runs before DET on a sequential report file opened OUTPUT"
    }
   ],
   "citations": [
@@ -60,15 +65,35 @@
     "check": "OK  §1985:XIII.4.9.4 GR1  (4.9.4 General Rules)  the text is in GR1"
    },
    {
-    "cite": "§1985:XIII.4.9.4 GR4",
-    "check": "OK  §1985:XIII.4.9.4 GR4  (4.9.4 General Rules)  the text is in GR4"
+    "cite": "§1985:XIII.3.20.4 GR9a",
+    "check": "OK  §1985:XIII.3.20.4 GR9a  (3.20.4 General Rules)  the text is in GR9a"
+   },
+   {
+    "cite": "§1985:XIII.3.20.4 GR10c",
+    "check": "OK  §1985:XIII.3.20.4 GR10c  (3.20.4 General Rules)  the text is in GR10c"
+   },
+   {
+    "cite": "§1985:XIII.3.20.4 GR11b",
+    "check": "OK  §1985:XIII.3.20.4 GR11b  (3.20.4 General Rules)  the text is in GR11b"
+   },
+   {
+    "cite": "§1985:XIII.3.20.4 GR12",
+    "check": "OK  §1985:XIII.3.20.4 GR12  (3.20.4 General Rules)"
+   },
+   {
+    "cite": "§1985:XIII.3.20.4 GR13a",
+    "check": "OK  §1985:XIII.3.20.4 GR13a  (3.20.4 General Rules)"
+   },
+   {
+    "cite": "§1985:XIII.3.20.3 SR5",
+    "check": "OK  §1985:XIII.3.20.3 SR5  (3.20.3 Syntax Rules)  the text is in SR5"
    },
    {
     "cite": "§1985:X.5.6.4 GR1",
-    "check": "OK  §1985:X.5.6.4 GR1  (5.6.4 General Rules)  the text is in GR1"
+    "check": "OK  §1985:X.5.6.4 GR1  (║5.6.4 General Rules║)  the text is in GR1"
    }
   ],
-  "notes": "Each program gets selectors (EmitBeforeReportingSelectors) passed into Generate/Terminate; every presentation path funnels through BeginGroup -> RunBeforeReporting before any line is placed, and a contained program's selector walks outward to GLOBAL declaratives only. For a body group the hook precedes the page-fit test, as §1985:XIII.3.20.4 GR11 b/GR12 order it.",
+  "notes": "Every presentation path (PresentBody, PresentPageHeading, PresentPageFooting, PresentHeadingFooting) funnels through BeginGroup to RunBeforeReporting, which calls the emitted per-report selector; probes show the right hook, order and LINE-COUNTER for all seven group types and for summary GENERATE and TERMINATE. The one 85 runtime arm near this path (page groups see current control values) cannot reach a USE procedure's control reference because SR5 is enforced.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -81,8 +106,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.9.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "refute-1985-204/us1.cob at --std 85 (runs/us1-002): two reports in one file each with a detail named DL; USE BEFORE REPORTING DL OF RA and DL IN RB (qualified identifier-1) each run only before their own report's DL; a NONPRINTABLE detail (01 DN TYPE DETAIL, no LINE) and a nonprintable CONTROL FOOTING each run their declarative when processed (USE DN 03, USE CFK 04 before USE DN 04 on the break, USE CFK at TERMINATE). GENERATE report-name of a report with 2 details is refused COBOL6823 (§1985:XIII.3.20.3 SR6), correctly. Contained/containing programs and GLOBAL precedence were already probed by the reader (use1.cob). cite.py: OK §1985:XIII.4.9.4 GR1 'invoked just before the named report group is produced'.",
+  "classes": "c,d,f",
+  "evidence": "Attacked the 1985 step orders and precedence at --std 85. (1) rollord.cob: CF WS-K with SK SUM WS-V, CF FINAL with SF SUM SK; the CFK USE displays SK and SF then ADD 100 TO SK. Printed U-CFK SK=+003 SF=+0003 / U-CFK SK=+010 SF=+0013 / U-CFF SF=+0013, report lines 103, 110, 0013: the roll forward precedes the USE and the USE's alteration is not rolled, as §1985:XIII.3.20.4 GR10 a-b-c orders (BeginGroup's ApplyRolled(crossFoot:false) after the declarative serves another case; the 85 roll is already done). (2) prec3.cob, three-level nesting, GLOBAL RD: OUT non-GLOBAL USE DET1 + GLOBAL USE DET2, MID non-GLOBAL USE DET2, INN none: INN GENERATE DET1 runs nothing, INN GENERATE DET2 runs OUT's GLOBAL one (MID's non-GLOBAL skipped), MID GENERATE DET2 runs MID's own, MID GENERATE DET1 runs nothing: §1985:X.5.6.4 GR1 a/b/c. (3) rfprior.cob: GENERATE K=1, K=2, MOVE 9 TO K, TERMINATE: U-CFK K=2, U-CFF K=2, U-RF K=2, AFTER K=9 (GR13b prior values for CF and RF at TERMINATE; CH after the break sees 2, GR13c). (4) rhalone.cob: RH NEXT GROUP NEXT PAGE and RF LINE 5 ON NEXT PAGE: U-RH PC=1, U-PH PC=2 (no PH hook on the RH-only page), U-PF PC=2, U-RF PC=2 (no PF hook on the RF-only page): GR3a/GR7a. cite.py: OK §1985:XIII.3.20.4 GR10; OK GR13b; OK GR3; OK §1985:X.5.6.4 GR1; OK §1985:XIII.3.19.4 GR9b.",
   "edition-sites-missed": [],
   "corrected": ""
  }
