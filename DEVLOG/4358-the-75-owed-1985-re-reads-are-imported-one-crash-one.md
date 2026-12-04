@@ -1,4 +1,4 @@
-## The 75 owed 1985 re-reads are imported; one crash, one adjudication, two new notes
+## Entry 4358 — 2026-12-04 12:42 PST — The 75 owed 1985 re-reads are imported; one crash, one adjudication, two new notes
 
 The 1985 code reads owed 75 re-reads: 73 rows whose cited code had changed text since their pin, and 2 rows PB6497 fixed.
 Two Workflow batches read them at pin 3a9a10a454 (wf_d385d642-14b, slices a-e; wf_faec7913-65c, slices f-i), each slice
@@ -16,3 +16,4 @@ read by an Opus adjudicator and refuted by an Opus refuter.
   a same-named counter in R1 draws COBOL2145 with a false reason. The row is adjudicated CONFORMS, naming the note.
 - **PB6755 (analysis, open):** a MERGE GIVING whose implicit WRITE fails with status 21 leaves the GIVING file open; the
   question is whether §1985:XI.4.1.4 GR11c's implicit CLOSE still applies.
+
