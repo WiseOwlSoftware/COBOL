@@ -2,58 +2,74 @@
  "rule-id": "1989-RV-A.2.13.4-2",
  "rule-digest": "a60bd50a7801",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-179",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-i",
   "sources": {
-   "reader": "752918f740d4701b243063a8a209b3ca969e7b471059a84e46d1ca15127b7cc4",
-   "refuter": "b120f52bcc190465b82233b0e0a336aa1189a5c292619628f87a891951c462ce"
+   "reader": "73831f0223f63bd6277af3cd36df4636b774a09efd9080d87f2cf1237a0e2f5c",
+   "refuter": "153e0cb7ff78a312adbd8cf644c79a8878a3e71e118d4663e4bc3dcaf2482f93"
   },
   "imported": {
-   "reader": "27a839c108a76cc14d50317e4fe2b16e913c0d7cb3e9e0b63b915c971789f587",
-   "refuter": "230b342ad483231460451edc94a765b0b64cd847f5209e426cb8ed317a95a30d"
+   "reader": "9461e39e6addd81d43ec164f84f073ca3ac637afd6fabba666c9f92f2afbe204",
+   "refuter": "baa7742d17e8be86a12b6971e5de98308b51d14cd3f80860cd2c00bdc883b12b"
   }
  },
  "reader": {
   "rule-id": "1989-RV-A.2.13.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the value DAY-OF-INTEGER returns is an integer of the form YYYYDDD: the Gregorian year times 1000 plus the day of that year (001-365/366), so a 9(4)/9(3) split of a 9(7) receiver gives the year and the day.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearAndDayOf; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+  "requirement": "At 1985 (Amendment 1) FUNCTION DAY-OF-INTEGER returns, for a positive integer argument counting days after 1600-12-31, the integer YYYY*1000+DDD of the corresponding Gregorian year and day of that year (DDD 1..365, 366 in a leap year); the 1989 module bounds the argument below only.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/IntegerDateForm.cs#YearAndDayOf; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
-    "switches": "the D8 window sig.IntroducedIn (85): admitted at 85",
-    "same-arm-as-latest": true
+    "switches": "DialectBehavior.IntegerDateFormBounded inactive at 85 -> unbounded: true; arguments above 3,067,671 are converted at 85 and refused (0) from 2002",
+    "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
-    "switches": "DialectBehavior.IntegerDateFormBounded inactive at 85: the YYYY part may exceed 9999 (YYYYDDD with a five-digit year)",
+    "site": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger",
+    "switches": "an invalid argument at 85 terminates the run unit (undefined result) where 2023 returns 0",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "as for RV1; the year*1000+day composition in CobolDate.DayOfInteger takes no edition input.",
-  "behaviour-differs-by-edition": "yes: only past 9999-12-31, where 85 returns e.g. 10000001 (year 10000, day 001) and 2023 returns 0; the form year*1000+day is the same code.",
-  "witnesses-cover": "part: g85_f35_03 checks the form through a 9(4)/9(3) REDEFINES at 2000366; the leap-day day 366 and the day-001 forms are covered, a year of more than four digits is not.",
+  "edition-search": "grep IntegerDateFormBounded / IntegerDateFormUnbounded across src; read CobolDate.DayOfInteger and IntegerDateForm.YearAndDayOf",
+  "behaviour-differs-by-edition": "yes: 3067672 -> 10000001 at 85, 0 at 2023; an invalid argument terminates at 85 and yields 0 at 2023; in-range values identical",
+  "witnesses-cover": "part: the witness checks Julian-form values; leap-year day 366, century non-leap 1700, 2000, the 9999/10000 edge, ODO-subscripted and expression arguments, zero and the 18-digit argument were probed here",
   "probes": [
    {
-    "class": "c,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-179/doi2.cob",
-    "printed": "D1=01601001 D366=01602001 DMAX=09999365 D3067672=10000001 D12001=+000000000013601001",
-    "expected": "YYYYDDD: 1601001, 1602001, 9999365, 10000001 (year 10000 day 1), 13601001 (year 13601 day 1)"
+    "class": "a,c,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-i/doi.cob",
+    "printed": "1 1601001|59 1601059|60 1601060|365 1601365|1155 1604060|1461 1604366|36218 1700059|36219 1700060|145791 2000060|3067671 9999365|3067672 10000001|Y2K 2000001|ODO 2000060 (EXPECT MATCH); at --std 2023 the 3067672 row prints 00000000",
+    "expected": "YYYYDDD of each day count, day 366 only in leap years"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.13@1985-DAY-OF-INTEGER-FUNCTION/g85_f35_03.cob (witness, read)",
-    "printed": "SPLIT YYYY=2000 DDD=366 (the witness's recorded output)",
-    "expected": "YYYY=2000 DDD=366"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-i/dxdayofinteger0.cob",
+    "printed": "abnormal run-unit termination: DAY-OF-INTEGER argument 0 is not a positive integer (§1989:A.2.13.3 AR1); ... undefined (§1989:A.2.2 p3)",
+    "expected": "zero is outside the domain; undefined at 1985"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-i/dxdayofinteger273800000000.cob",
+    "printed": "R +007496389386735196",
+    "expected": "a day count near 2.738E15 is in year 7496389386735; YYYYDDD form 7496389386735196"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-i/doibad.cob",
+    "printed": "COBOL1504: FUNCTION DAY-OF-INTEGER takes 1 argument(s); 2 given",
+    "expected": "refused: exactly one argument"
    }
   ],
   "citations": [
    {
     "cite": "§1989:A.2.13.4 RV2",
     "check": "OK  §1989:A.2.13.4 RV2  (2.13.4 Returned Values)  the text is in RV2"
+   },
+   {
+    "cite": "§1989:A.2.13.3 AR1",
+    "check": "OK  §1989:A.2.13.3 AR1  (2.13.3 Arguments)  the text is in AR1"
    }
   ],
-  "notes": "The returned value is year*1000 + day of year from one Gregorian day count; the 1985 arm only lifts the 9999 cap, which the 1989 text never set. A year beyond 9999 yields more than seven digits, which RV2's YYYY reads as four digits; with no upper bound in the 1989 argument rule, the five-digit year is the only value the rule can mean, so this is recorded as conforming.",
+  "notes": "DayOfInteger returns year*1000+dayOfYear from the shared YearAndDayOf. FUNCTION DAY-OF-INTEGER(999999999999999999) returns a 19-digit value (year 2737907006990108, day 232) that an S9(18) receiver truncates to 737907006990108232 (probe dxdayofintegerbig.cob); that is the COMPUTE's size behaviour, not this rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -66,8 +82,8 @@
  "refuter": {
   "rule-id": "1989-RV-A.2.13.4-2",
   "refutation": "UPHELD",
-  "classes": "c,f",
-  "evidence": "Same probe rdoi1-001: every value is year*1000 + day of year, including day 366 of 3600 and year 1900's day 365. The only contestable point is a year above 9999 (five or more digits of YYYY): under the reading that RV2's four-letter YYYY implicitly bounds the argument, such an argument violates a constraint and the result is undefined (§1989 A.1.2.2), so any value conforms; under the reader's reading the value year*1000+day is the only one RV2 can mean. Either reading leaves the compiler conforming. cite.py: OK  §1989:A.2.13.4 RV2  (2.13.4 Returned Values)  the text is in RV2.",
+  "classes": "c,d,f",
+  "evidence": "Same probe as A.2.12.4 RV2: refute-1985-r75-i/src/doi2.cob --std 85 (runs/doi2-002) computes FUNCTION DAY-OF-INTEGER for the same 48 counts, expected YYYY*1000+day-of-year from Python's proleptic Gregorian calendar: EXPECT: MATCH, including day 366 only in leap years (1604, 2000) and day 365 in 1700/1800/1900. Past 9999 (1989 lower-only year bound, §1989:A.2.17.3 AR1 a. 'greater than 1600'): 3067672 -> 10000001, 3652425 -> 11600366 (11600 divisible by 400, leap), 3652426 -> 11601001, 14609701 -> 41601001. Round trip FUNCTION DAY-OF-INTEGER(FUNCTION INTEGER-OF-DAY(2000366)) printed 2000366. DayOfInteger shares YearAndDayOf with DateOfInteger, the edition arm is the same unbounded flag. cite.py: OK §1989:A.2.13.4 RV2; OK §1989:A.2.12.3 AR1 (same argument wording at A.2.13.3).",
   "edition-sites-missed": [],
   "corrected": ""
  }
