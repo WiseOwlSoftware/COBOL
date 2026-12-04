@@ -237,7 +237,7 @@ internal static class IntrinsicCarrierRules
     /// rather than on the SDIDI: SIGN reads an SDIDI argument and returns +1, 0 or -1 (§2023:15.81.1), and ORD-MAX / ORD-MIN
     /// compare on the SDIDI and return "the ordinal number that corresponds to the position of the argument-1 having the
     /// greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1). That value is an ordinary scaled integer, so a function above
-    /// one reads it as an exact operand (<see cref="FunctionValueLane.CarrierKind.Fixed"/>). <c>FunctionValueLaneDriftTests</c> holds this set to
+    /// one reads it as an exact operand (an intake carrier on <see cref="NumericLane.Scaled"/>). <c>FunctionValueLaneDriftTests</c> holds this set to
     /// the carrier-body table's native SDIDI bodies returned as an exact scale-0 value (kb/Work PB6267).</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodiesWithExactResult = new[]
     {
@@ -250,8 +250,8 @@ internal static class IntrinsicCarrierRules
     /// content (<c>CobolIntrinsics.TryBinary64Body</c>, kb/Work PB4923), VARIANCE, STANDARD-DEVIATION, ANNUITY and PRESENT-VALUE, which do the same
     /// for the same reason (kb/Work PB4979), and MAX / MIN / MEDIAN, which return "the content of the argument"
     /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole (kb/Work PB4730). They are predicted
-    /// as the SDIDI (<see cref="FunctionValueLane.CarrierKind.Dec"/>) because that is how the function above one receives them: ANNUITY (MEDIAN (T (ALL)) 3)
-    /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="FunctionValueLane.CarrierKind.Fixed"/> sent the same call to a
+    /// as the SDIDI (<see cref="NumericLane.Sdidi"/>) because that is how the function above one receives them: ANNUITY (MEDIAN (T (ALL)) 3)
+    /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="NumericLane.Scaled"/> sent the same call to a
     /// COMP-2 intermediate in a multi-receiver MOVE (kb/Work PB4980; §2023:15.4.1: "the returned value is the same for all instances of
     /// a given function"). <c>FunctionValueLaneDriftTests</c> holds this set to the carrier-body table's native SDIDI bodies returned whole (kb/Work PB6267).</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodiesWithWholeResult = new[]
@@ -272,6 +272,61 @@ internal static class IntrinsicCarrierRules
     internal static readonly FrozenSet<string> SelectionFunctions = new[]
     {
         "MAX", "MIN", "ORD-MAX", "ORD-MIN", "MEDIAN",
+    }.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The second half of the always-SDIDI set <c>IntrinsicRenderer.RenderDec</c> routes by (a function classification the bound
+    /// layer owns, kb/Work PB6257, so a second backend asks it rather than copying it): functions whose standard-mode returned value a RULE fixes
+    /// outright, so the argument carrier cannot matter. Unlike <see cref="CrossAligningFunctions"/> this half has
+    /// no structural derivation — each member is here for its own cited reason and is listed one by one.
+    /// The NUMVAL family is not listed: <see cref="ReturnsExactParse"/> (every mode, every
+    /// channel) is the third member of the always-SDIDI union <c>IntrinsicRenderer.RenderDec</c> forms.
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    ///   <item><c>Sqrt</c> — §2023:15.84.4 RV2 fixes the 34-digit correctly-rounded root; without this the early-out
+    ///         returned null for a plain-operand call and SQRT fell to binary64 (kb/Work PB116). The arm's own
+    ///         <c>when num.StandardDecimal</c> guard keeps a NATIVE call on the float lane.</item>
+    ///   <item><c>Factorial</c> — §2023:15.36.4 RV1c on the SDIDI, where 34! is exact against the native lane's
+    ///         documented 33 cap (kb/Work PB125); same <c>when</c> guard, same reason.</item>
+    ///   <item><c>Annuity</c> / <c>PresentValue</c> / <c>Variance</c> / <c>StandardDeviation</c> — the four
+    ///         INEXACT-EAE functions: their equivalent arithmetic expressions DIVIDE, so even an all-fixed-point
+    ///         argument list must evaluate in SDIDI form. This is what removed their COBOL0899 stage.</item>
+    /// </list>
+    /// </remarks>
+    internal static readonly FrozenSet<string> StandardValueFixedByRule = new[]
+    {
+        "SQRT", "FACTORIAL",
+        "ANNUITY", "PRESENT-VALUE", "VARIANCE", "STANDARD-DEVIATION",
+    }.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// ⛔ THE THIRD ROUTE TO THE SDIDI BODY, AND THE ONLY ONE DECIDED FROM THE ARGUMENT'S LIFT (kb/Work PB2965; a function
+    /// classification the bound layer owns, kb/Work PB6257): the
+    /// unary exact-family arms whose returned value has an EQUIVALENT ARITHMETIC EXPRESSION over their argument —
+    /// ABS (§2023:15.7.4 RV1), SIGN (§2023:15.81.4 RV1), INTEGER-PART (§2023:15.49.4 RV1) and FRACTION-PART (§2023:15.42.4 RV1) — and so,
+    /// under a standard arithmetic mode, equal that expression evaluated in the SDIDI (§2023:15.4.1 RVL2.1).
+    /// </summary>
+    /// <remarks>
+    /// <para>The expression's operand <c>argument-1</c> is converted into the SDIDI and "if the operand value cannot be
+    /// expressed exactly in an SDIDI, the value is rounded according to the rules in 11.9.11" (§2023:8.8.1.5.2 GR1). The
+    /// exact Int128 body is digit-identical to that evaluation ONLY while the lift is exact (D3's documented
+    /// equivalence), so these arms keep their Int128 body for an argument whose digit bound is within the SDIDI's 34
+    /// digits and take <c>IntrinsicRenderer.RenderDec</c> when the lift would round (<c>IntrinsicRenderer.ArgumentRoundsAtLift</c>, which
+    /// asks <c>NumericRenderer.LiftRounds</c> — the SAME predicate the operand lift acts on): a 16-byte binary
+    /// container holds 39 digits, and <c>FUNCTION ABS(S)</c> of S = -2^127 is the rounded
+    /// 170141183460469231731687303715884100000, a value its receiver holds, where the Int128 body answered the
+    /// size error of an |Int128.MinValue| the SDIDI never forms.</para>
+    /// <para>⛔ INTEGER (<c>Floor</c>) IS DELIBERATELY ABSENT. §2023:15.44.4 RV1 gives it no equivalent arithmetic expression
+    /// — "the greatest integer less than or equal to the value of argument-1" — so §2023:15.4.1 RVL2.1 does not make its
+    /// argument an operand of an arithmetic expression, and the value of a data item argument is the item's own
+    /// (INTEGER-PART's EAE reaches INTEGER with an argument that is ALREADY an SDIDI, the ABS term). MAX / MIN /
+    /// ORD-MAX / ORD-MIN are absent for the same reason (§2023:15.59.4 / §2023:15.63.4 return the CONTENT of an argument).
+    /// <c>ExactCarrierBoundaryDriftTests</c> pins both facts.</para>
+    /// </remarks>
+    internal static readonly FrozenSet<string> EquivalentExpressionUnaryArms = new[]
+    {
+        "ABS", "SIGN", "INTEGER-PART", "FRACTION-PART",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>An exact scaled operand: its unscaled digits (<c>NumX.Digits</c>, 0 when it has no bound of its own: an
