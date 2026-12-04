@@ -2824,9 +2824,13 @@ measured check (PB6168):
 
 **The numeric carrier is a re-model, not a conversion, and it is not an R4 step.** The defect class (one rule
 corrected in one arm: PB2, PB13, PB14, PB28, PB32, PB33) lives in the flag record, so the target is `NumX` itself: a
-closed carrier of four cases (scaled, unsigned-wide, standard-decimal, binary64) replacing the exclusive `Dec`, `Real`
-and `U` flags, with `Approximate` legal only on the binary64 case, so an illegal flag combination stops being
-representable and a missing arm is a compile error. `NumX` carries C# text (`Expr`) through every renderer, so the
+closed carrier replacing the exclusive `Dec`, `Real`, `Wide`, `Exact` and `U` flags, so an illegal flag combination
+stops being representable and a missing arm is a compile error. ⛔ The closed carrier's cases ARE the bound layer's
+`NumericLane` (amended by kb/Work PB6308): `NumX` carries the lane the bound layer decided (Int128, wide, run-time exact,
+SDIDI, binary64, an engine's approximation, with the unsigned-wide form as the Int128 lane's unsigned container), never a
+third carrier vocabulary of its own. The bound layer has one: PB6308 deleted `FunctionValueLane`'s second walk and its
+`CarrierKind` enum, so the walk of `NumericLanes.LaneOf` states every node's lanes and the carrier the intrinsic intake reads
+it on (`NodeLane.Intake`, an `IntakeCarrier` over `NumericLane`). `NumX` carries C# text (`Expr`) through every renderer, so the
 change re-types every numeric path that builds or reads a `NumX` (`EmitCore.cs:178-188`, `NumericRenderer`,
 `IntrinsicRenderer`, `ConditionRenderer`, `OperandText`, `RuntimeApi`, `StatementEmitter` and thirteen verb emitters).
 It is its own note, PB2411, after R0-0026's carrier law moved into the bound layer (`NumericLanes`, kb/Work PB6307: PB2321's
