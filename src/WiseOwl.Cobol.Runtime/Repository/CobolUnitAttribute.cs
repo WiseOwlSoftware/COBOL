@@ -71,6 +71,11 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     /// §2002:9.3.5 item L2.2 inspects them in that order); absent for a root class and for an interface.</summary>
     public string[]? Superclasses { get; set; }
 
+    /// <summary>The externalized name of the superclass whose type the class's type derives from, when that is not the first of
+    /// <see cref="Superclasses"/>: the class carries every other class of its lineage as a copy (multiple inheritance, kb/Work
+    /// PB5580), so this says which type of its derivation renders each superclass's methods; absent otherwise.</summary>
+    public string? EmittedBase { get; set; }
+
     /// <summary>Some class of the class's compilation carries it as a copy of its definitions (multiple inheritance, kb/Work PB5580),
     /// so its module declares its class and factory interfaces and every reference to it that admits a subclass is typed by
     /// them.</summary>
