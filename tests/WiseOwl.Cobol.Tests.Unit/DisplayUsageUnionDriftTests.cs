@@ -176,7 +176,7 @@ public sealed class DisplayUsageUnionDriftTests
             // rejected BY THE STANDARD.
             ["Binding/Procedure/Verbs/StringUnstringBinder.cs"] = (0, 1),
 
-            // DISPLAY-ONLY and PAIR — SPEC-REQUIRED, verbatim (kb/Work PB5577). §2002:13.16.16.3 GR1 a) "the item is implicitly or
+            // DISPLAY-ONLY and PAIR — SPEC-REQUIRED, verbatim (kb/Work PB5577). §2002:13.16.16.3 GR1a "the item is implicitly or
             // explicitly of usage display or national and contains all spaces" (the pair) and b) "all the item's subordinate elementary
             // data items are implicitly or explicitly of usage display" (display-only): when a VALIDATE default is established.
             ["Binding/Procedure/Verbs/ValidateBinder.cs"] = (1, 1),

@@ -6,8 +6,8 @@
       *> portable: unverified
       *>---
       *> ISO §2023:13.18.17 DEFAULT and §2023:13.18.18 DESTINATION
-      *> (ISO/IEC 1989:2002 §13.16.16, §13.16.17), the VALIDATE
-      *> statement's stage two, input distribution (§2023:14.9.50.4 GR6 b).
+      *> (§2002:13.16.16, §2002:13.16.17), the VALIDATE
+      *> statement's stage two, input distribution (§2023:14.9.50.4 GR6b).
       *> A default is established for an elementary item that is invalid
       *> on format, or of usage display or national and all spaces; for an
       *> alphanumeric group whose elementary items are all display, all
@@ -28,7 +28,7 @@
       *> "   5" moves; G-NONE is spaces with DEFAULT NONE, so OUT-GN keeps
       *> ".." (DEFAULT GR4: "if the data item contains all spaces", whatever
       *> its subordinates); G-TAB has 3 occurrences when stage one counts them
-      *> (§2023:14.9.50.4 GR7 c), and its DESTINATION writes OUT-E and then
+      *> (§2023:14.9.50.4 GR7c), and its DESTINATION writes OUT-E and then
       *> CNT: 1, the default 7 for the invalid "X", then 2, so [2][2].
       *> Line 4: the national group is spaces, so its INITIALIZE default
       *> ("  " and national zeros 00); N-X is spaces, so its default "QQ";
