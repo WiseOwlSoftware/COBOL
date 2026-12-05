@@ -678,7 +678,7 @@ EC-MCS-IMP. The requestor releases the lock, closes and deletes `n/<r>`, and con
 
 `ServerActivation.Run` does the lock and the second enumeration; `ServerActivation.Launch` does the rest and is the one launch (the conformance suite's `servers` field uses it, Q9).
 `start` is a command line or an array of the program and its arguments; the process gets no standard input, and its standard output and error are drained into the log
-while the start is awaited and for as long as its pipes last. The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
+while the start is awaited and for as long as its pipes last. **The wait for the start uses no thread-pool thread (kb/Work PB6793):** the notify socket's blocking accept and each pipe's drain run on a dedicated thread (`MessagingThreads.Start`), and the calling thread itself waits for the accept's answer in 20 ms slices, looking at the process's end and the kill between them (`ServerActivationTests` start servers while every pool thread is blocked, and kill a requestor whose server never notifies). The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
 `WISEOWL_COBOL_MCS_LOG`, appended (`ServerLog`: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
 and the launched process is killed; one whose server has published leaves it running.
 
@@ -721,17 +721,17 @@ or if no more bytes are available because the peer socket performed a graceful s
 process's sockets so its peer reads end-of-stream or a reset is unverified from documentation, for Windows AF_UNIX above
 all, and S0 decides it first. Exactly once, as programs see it, follows from `ACK` preceding the server's return.
 
-**A read the OS leaves pending (kb/Work PB6486).** The end can reach the socket and not the read waiting on it. Under a full
-Unit host's load a requestor's receive on Windows AF_UNIX stayed `STATUS_PENDING` for good after its server was killed, while
-`Poll` reported the socket readable with nothing available (its peer gone), so no `LinkLost` was posted and a RECEIVE with no
-CONTINUE AFTER waited for ever. So a statement's wait is bounded by `MessagingPeer.RearmInterval` (one second, on the wake's own
-wait, since it is no COBOL deadline): each interval that passes with nothing taken calls `SocketTransport.RearmReads`, which
-cancels every link's pending read (`PeerLink.Rearm`), and the pump issues the same read again into the same buffer. A read
-that did not complete transferred nothing, so no byte of a frame is lost (`McsFrame.Read` takes the pump's read as a
-function and keeps what it has filled); a stream that has ended answers the read issued again with its end at once, and a live
-one waits as before. The pump's own read is a `Socket.Poll` of at most 250 ms and a read of what the poll reported, so it never holds a
-receive pending: every poll asks the OS afresh, and a re-arm is seen within one slice. A test's seam (`SocketTransport.ReadStreamAsync`)
-replaces that read to leave one pending the way the OS was seen to.
+**No read is left pending (kb/Work PB6486, PB6800).** The end can reach the socket and not a receive waiting on it. Under load,
+an asynchronous receive on Windows AF_UNIX can stay `STATUS_PENDING` for good after its peer is killed, while `Poll` reports the
+socket readable with nothing available (its peer gone); a pump waiting on that receive would post no `LinkLost`, and a RECEIVE with
+no CONTINUE AFTER would wait for ever. So the pump issues no receive that can wait: its read (`PeerLink.ReadWhenReadable`) is a `Socket.Poll`
+of at most 250 ms, repeated while the socket is silent, and then a read of at most the bytes the socket holds (`Socket.Available`),
+which completes at once; readable with nothing held is the stream's end. Every poll asks the OS afresh, so a link's end is posted
+within one slice, on the pump's own thread, whatever the thread pool is doing, and a statement's wait (`MessagingPeer.Run`) needs no
+bound of its own: it waits on the wake, which every post signals. A frame that arrives in pieces is assembled across reads
+(`McsFrame.Read` takes the pump's read as a function and keeps what it has filled).
+`MessagingPeerTests.AServerKilledWhileEveryThreadPoolThreadIsBlockedElsewhereIsAbnormalTerminationAtTheRequestor` kills a server
+with every pool thread held.
 
 ### 5.6 Run-unit end
 
