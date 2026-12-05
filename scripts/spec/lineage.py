@@ -650,6 +650,27 @@ def self_test() -> int:
        and pairing_text("IS &lt; x &#60; y &#x3C;") == pairing_text("IS < x < y <"),
        "the transcription's markup is typography: a Markdown hard break is a line break and a character entity is its "
        "character (the merge of PB5268, whose split dash lists end each item in a hard break)")
+    import text_units  # noqa: PLC0415  (the units' type; kb/Work PB5449, 2002)
+
+    def unit(label: str, text: str, shape: str = "paragraph") -> "text_units.Unit":
+        return text_units.Unit(label, shape, text, 1)
+    older_units = {"9.1.15": [unit("p1", "Locks are held \u2014 until closed."), unit("p2", "Same."), unit("p3", "Same."),
+                              unit("p4", "Only in 2002.")],
+                   "14.4": [unit("T13.1", "MOVE | ON SIZE ERROR", "table-row"), unit("p1", "MOVE | ON SIZE ERROR")]}
+    newer_units = {"9.1.16": [unit("p1", "Locks are held - until closed."), unit("p2", "Same.")],
+                   "9.1.17": [unit("p1", "Same.")], "14.5.1": [unit("T12.4", "MOVE | ON SIZE ERROR", "table-row")]}
+    newer_blocks = {"_comment": "planted", "9.1.16": {"units": [
+        {"unit": "p1", "digest": text_units.digest("Locks are held - until closed."), "order": 0, "disposition": "GR"}]}}
+    got = unit_candidates(older_units, newer_units, newer_blocks)
+    ok([(p["clause"], p["unit"], p["order"], [(h["clause"], h["unit"], h["disposition"]) for h in p["candidates"]])
+        for p in got["units"]]
+       == [("9.1.15", "p1", 0, [("9.1.16", "p1", "GR")]),
+           ("9.1.15", "p2", 0, [("9.1.16", "p2", "pending"), ("9.1.17", "p1", "pending")]),
+           ("9.1.15", "p3", 1, [("9.1.16", "p2", "pending"), ("9.1.17", "p1", "pending")]),
+           ("14.4", "T13.1", 0, [("14.5.1", "T12.4", "pending")])]
+       and got["counts"] == {"units": 6, "paired": 4, "decided": 1, "ambiguous": 2},
+       "a unit's candidate is the next edition's unit of the same shape and words, typography erased, in any clause, with "
+       "its disposition (pending when undecided); a unit of other words or another shape has none (decision PB6779)")
     print(f"=== LINEAGE SELF-TEST: {'PASS' if not fails else 'FAIL - ' + str(len(fails))} ===")
     return 1 if fails else 0
 
@@ -715,6 +736,56 @@ def candidates(older: Iterable[dict[str, Any]], newer: Iterable[dict[str, Any]])
     return {"counts": counts, "pairs": pairs, "unpaired": unpaired}
 
 
+def unit_candidates(older: dict[str, list], newer: dict[str, list], newer_blocks: dict[str, dict]) -> dict[str, Any]:
+    """THE CANDIDATE OF A UNIT OF UNNUMBERED TEXT (decision PB5448 point 6; kb/Work PB5449, 2002): each unit of `older`
+    (an edition's units by clause, text_units.Unit) whose shape and words, typography erased (`pairing_text`), are a unit's
+    of `newer` (the next held edition's units by clause), with that unit's clause, label and disposition in `newer_blocks`
+    (the newer edition's `paragraph-blocks`; `pending` when it has none yet). NO JUDGMENT, as `candidates`: a candidate is
+    where the older unit's adjudication starts, decided like any disposition, its refuter record included ("2002 spec
+    covers 2002 rules", owner 2026-11-14). It is DERIVED when the older edition's dispositions are dispatched and never
+    stored in its manifest, since the newer edition's dispositions move while they are adjudicated (decision PB6779)."""
+    decided: dict[str, dict[tuple[str, int], str]] = {
+        clause: {(e.get("digest"), e.get("order", 0)): e.get("disposition") for e in info.get("units", [])}
+        for clause, info in newer_blocks.items() if not clause.startswith("_")}
+    by_words: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for clause, units in newer.items():
+        seen: dict[str, int] = {}
+        for u in units:
+            order = seen.get(u.digest, 0)
+            seen[u.digest] = order + 1
+            by_words.setdefault((u.shape, pairing_text(u.text)), []).append(
+                {"clause": clause, "unit": u.label,
+                 "disposition": decided.get(clause, {}).get((u.digest, order), "pending")})
+    out, units = [], 0
+    for clause, of_clause in older.items():
+        seen = {}
+        for u in of_clause:
+            order = seen.get(u.digest, 0)
+            seen[u.digest] = order + 1
+            units += 1
+            if hits := by_words.get((u.shape, pairing_text(u.text))):
+                out.append({"clause": clause, "unit": u.label, "digest": u.digest, "order": order, "candidates": hits})
+    counts = {"units": units, "paired": len(out),
+              "decided": sum(any(h["disposition"] != "pending" for h in p["candidates"]) for p in out),
+              "ambiguous": sum(len(p["candidates"]) > 1 for p in out)}
+    return {"counts": counts, "units": out}
+
+
+def unit_candidates_of(year: int) -> dict[str, Any]:
+    """`unit_candidates` of the held edition `year` against its next held edition, as the trees' units and the newer
+    edition's committed manifest give them now (extract_rule_catalog.units_by_locator, manifest_of)."""
+    import extract_rule_catalog  # noqa: PLC0415  (the units' reader; only this derivation needs it)
+    import spec_pdf  # noqa: PLC0415
+    newer = edition(year).next_held
+    if newer is None:
+        raise SystemExit(f"--unit-candidates: {year} is the newest held edition; its units carry into no later one")
+
+    def units(y: int) -> dict[str, list]:
+        return extract_rule_catalog.units_by_locator(y, spec_pdf.markdown(y).read_text(encoding="utf-8").splitlines())
+    blocks = extract_rule_catalog.manifest_of(extract_rule_catalog.ISO[newer])[1]
+    return {"edition": year, "next": newer, **unit_candidates(units(year), units(newer), blocks)}
+
+
 def candidates_path(year: int) -> pathlib.Path:
     return inventory_schema.REPO / "docs" / "rearchitecture" / f"spec-lineage-candidates-{year}.json"
 
@@ -743,9 +814,21 @@ def main(argv: list[str] | None = None) -> int:
                          "with no YEAR, of every older held edition (inventory_schema.HELD): the gate's LINEAGE "
                          "CANDIDATES audit, so a newly held edition needs no new audit line")
     ap.add_argument("--check", action="store_true", help="with --candidates: fail when the committed pairing is stale")
+    ap.add_argument("--unit-candidates", type=int, metavar="YEAR",
+                    help="write the candidate of each unit of unnumbered text of the held edition YEAR (unit_candidates: "
+                         "the next held edition's unit of the same words and its disposition) to TestResults/, for the "
+                         "dispatch of YEAR's dispositions; derived, never committed (decision PB6779)")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
+    if a.unit_candidates is not None:
+        doc = unit_candidates_of(a.unit_candidates)
+        out = inventory_schema.REPO / "TestResults" / f"unit-candidates-{a.unit_candidates}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"{a.unit_candidates} -> {doc['next']}: " + ", ".join(f"{k} {v}" for k, v in doc["counts"].items()))
+        print(f"wrote {out.relative_to(inventory_schema.REPO).as_posix()}")
+        return 0
     if a.candidates is not None:
         years = [a.candidates] if a.candidates else [y for y in inventory_schema.HELD if not edition(y).newest]
         stale = []

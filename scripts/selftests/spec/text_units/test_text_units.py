@@ -4,7 +4,9 @@ ending, a colon unit's dash list and closing tail, numbered prose items and a he
 the lowercase and continuation-word joins, the three table kinds), the key (digest and order), the dispositions'
 regeneration and every refusal of their audit, and the 42 blank-line joins of the 2023 text kept as data; and the three
 defects kb/Work PB5998 fixed: a numbered list printed one item per line and two lists in one clause, a table continued
-across pages, and 1985's folio pointer ("See page VI-13, <title>.")."""
+across pages, and 1985's folio pointer ("See page VI-13, <title>."); and (kb/Work PB5449 item 3, 2002) the one reading
+of a rule block's paragraphs every edition's reader shares: its lead-ins, its paragraphs after a rule keyed across the
+clause, and the margin paragraphs numbered on after the clause's own."""
 import json
 import sys
 
@@ -477,6 +479,31 @@ def case_17_one_reading_of_the_displays(expect):
                  [False, True, True, True, False, True, True, True, True, True, True, True, False])
     expect.equal("segment makes no unit of code; the HTML table is read as a table (its unit)",
                  [x.text for x in _seg("\n".join(text))], ["Prose one.", "After two.", "c", "End three."])
+
+
+def case_18_one_reading_of_a_rule_blocks_paragraphs(expect):
+    # kb/Work PB5449 item 3, 2002: the ISO reader and the 1985 reader hand their rules' lines to the same functions.
+    rules = [("GR1", [(10, "When compared."), (11, ""), (12, "   with no rounding."), (13, ""),
+                      (14, "The same words again."), (15, ""), (16, "a) an item stays the paragraph's.")]),
+             ("GR2", [(20, "When moved."), (21, ""), (22, "The same words again."), (23, ""),
+                      (24, "1. a numbered item is the rule's.")])]
+    after = U.paragraphs_after("8.8.1.3.1.3", rules, lambda no: 100 + no // 20)
+    expect.equal("every later paragraph of each rule, an indented continuation, an item and a list staying the rule's",
+                 [(p.follows, p.unit.text, p.order, p.page) for p in after],
+                 [("GR1", "The same words again. a) an item stays the paragraph's.", 0, 100),
+                  ("GR2", "The same words again.", 0, 101)])
+    twice = U.paragraphs_after("c", [("GR1", [(1, "x."), (2, ""), (3, "Same.")]),
+                                     ("GR2", [(4, "y."), (5, ""), (6, "Same.")])], lambda no: 1)
+    expect.equal("equal words are keyed by their order across the clause's rules",
+                 [p.key for p in twice], [("c", U.digest("Same."), 0), ("c", U.digest("Same."), 1)])
+    lead = _seg("Rounding occurs as follows:\n\nA second lead-in paragraph.\n\n| a | b |\n|---|---|\n| 1 | 2 |")
+    expect.equal("the lead-ins are the lead's paragraphs, never its table",
+                 [(p.follows, p.unit.text) for p in U.lead_paragraphs("c", lead, lambda no: 7)],
+                 [("", "Rounding occurs as follows:"), ("", "A second lead-in paragraph.")])
+    expect.equal("a margin paragraph is p<n> numbered on after the clause's paragraphs, whatever its label was",
+                 [(u.label, u.text) for u in U.numbered_on(lead, [after[1].unit])],
+                 [("p1", "Rounding occurs as follows:"), ("p2", "A second lead-in paragraph."), ("T1.1", "1 | 2"),
+                  ("p3", "The same words again.")])
 
 
 if __name__ == "__main__":
