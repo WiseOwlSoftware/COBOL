@@ -578,7 +578,23 @@ def case_26_the_mechanical_spellings_are_each_a_class(expect):
     expect.equal("a kept hyphen whose joined form the Markdown spells stays PUNCT", kept[0], "PUNCT")
     expect.equal("and says why", "vocabulary does not hold" in kept[1], True)
     once = _spelled("general" + D.JOIN + "purpose", "general-purpose", corpus + ["general-purpose"])
-    expect.equal("a hyphenated form the Markdown spells once is no vocabulary", once[0], "PUNCT")
+    expect.equal("a compound spelled once whose continuation is no word of its own stays PUNCT", once[0], "PUNCT")
+    compound = _spelled("general" + D.JOIN + "purpose", "general-purpose", corpus + ["general-purpose", "purpose"])
+    expect.equal("a compound spelled once, its joined form never, its continuation a word: kept", compound[0],
+                 "LINE-END-HYPHEN")
+    joined_too = _spelled("general" + D.JOIN + "purpose", "general-purpose",
+                          corpus + ["general-purpose", "purpose", "generalpurpose"])
+    expect.equal("a compound spelled once whose joined form the Markdown spells stays PUNCT", joined_too[0], "PUNCT")
+    expect.equal("a hyphen beside a digit is never a soft one", _spelled("0250" + D.JOIN + "02A8,", "0250-02A8,")[0],
+                 "LINE-END-HYPHEN")
+    expect.equal("a hyphen beside a digit after a letter", _spelled("0D4A" + D.JOIN + "0D4D,", "0D4A-0D4D,")[0],
+                 "LINE-END-HYPHEN")
+    majority = corpus + ["file-name-3"] * 3 + ["filename-3"]
+    expect.equal("the hyphenated form spelled more often than the joined one: kept",
+                 _spelled("file" + D.JOIN + "name-3", "file-name-3", majority)[0], "LINE-END-HYPHEN")
+    minority = corpus + ["file-name-3"] * 2 + ["filename-3"] * 2
+    expect.equal("spelled no more often than the joined one: PUNCT",
+                 _spelled("file" + D.JOIN + "name-3", "file-name-3", minority)[0], "PUNCT")
     both = _spelled("ﬁle-name" + D.JOIN + "2", "file-name-2", corpus + ["file-name-2", "file-name-2"])
     expect.equal("two rules take the first listed and name both", (both[0], "ligature" in both[1]), ("LINE-END-HYPHEN", True))
     expect.equal("a case difference", _spelled("Section", "SECTION")[0], "CASE")
@@ -623,8 +639,13 @@ def case_27_a_readers_verdict_explains_its_rows_by_content(expect):
     twice = {5: _rows(pdf, md) + _rows(pdf, md)}
     expect.equal("a verdict that judged one row of two is STALE", len(D.apply_verdicts(twice, [_verdict(row)])), 1)
     expect.equal("a page not measured checks none", D.apply_verdicts({6: _rows(pdf, md)}, [_verdict(row)]), [])
-    explained = {5: _rows("the file is open", "the file is open.")}
+    explained = {5: _rows("the Association.. is open", "the Association is open")}
+    expect.equal("the row a rule explains", [r["class"] for r in explained[5]], ["LEADER"])
     expect.equal("a verdict explains only a row a reader owes", len(D.apply_verdicts(explained, [_verdict(explained[5][0])])), 1)
+    owed = {5: _rows("the file is open", "the file is open.")}
+    D.apply_verdicts(owed, [_verdict(owed[5][0])])
+    expect.equal("a punctuation row is owed and a verdict explains it", (owed[5][0]["class"], owed[5][0]["read_class"]),
+                 ("READ-EXPLAINED", "PUNCT"))
     back = D.apply_verdicts({5: _rows(pdf, md)}, [_verdict(row, D.REPAIRED, rows=0)])
     expect.equal("a repaired Markdown error measured again", (len(back), "repaired" in back[0]), (1, True))
     expect.equal("a repaired error not measured again", D.apply_verdicts({5: []}, [_verdict(row, D.REPAIRED, rows=0)]), [])

@@ -98,20 +98,20 @@
   }
  ],
  "counts": {
-  "pairs": 1770,
-  "marked": 1309,
+  "pairs": 1777,
+  "marked": 1316,
   "ambiguous": 2,
   "normalized": 38,
-  "absent-from-2014": 29,
+  "absent-from-2014": 35,
   "definition-changed": 316,
-  "definition-dropped": 359,
+  "definition-dropped": 362,
   "cross-reference": 28,
-  "pending-clause": 621,
-  "behaviour-switch": 480,
+  "pending-clause": 627,
+  "behaviour-switch": 481,
   "held": 6,
-  "band-formats": 84,
-  "clause-identity": 1767,
-  "communication-reach": 186,
+  "band-formats": 85,
+  "clause-identity": 1774,
+  "communication-reach": 190,
   "removed-element": 6,
   "deferral": 27,
   "pending": {
@@ -1079,12 +1079,12 @@
      "newer": "type declaration entry for which"
     },
     {
-     "older": "defined by thattypedef clause",
+     "older": "defined by that typedef clause",
      "newer": ""
     },
     {
-     "older": "atype",
-     "newer": "any type"
+     "older": "a",
+     "newer": "any"
     },
     {
      "older": "",
@@ -2413,7 +2413,7 @@
    "title": "Conformance between interfaces",
    "counterpart-by": "title",
    "counterpart": "9.3.8.2.3",
-   "ratio": 0.938,
+   "ratio": 0.936,
    "class": "near",
    "differs": [
     {
@@ -2449,8 +2449,8 @@
      "newer": "the"
     },
     {
-     "older": "## page 185",
-     "newer": ""
+     "older": "interface-name ## page 185",
+     "newer": "interface- name"
     },
     {
      "older": "a class-name",
@@ -7206,6 +7206,12 @@
    "behaviour-switch": "any-length-admits-value",
    "communication-reach": "clause 13.14 is reached by the 2002 communication section (Annex A, the CD entry)"
   },
+  "2002-SR-13.14.2-4": {
+   "absent-from-2014": "its whole text is not in the 2014 transcription",
+   "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)",
+   "behaviour-switch": "any-length-admits-value",
+   "communication-reach": "clause 13.14 is reached by the 2002 communication section (Annex A, the CD entry)"
+  },
   "2002-SR-13.14.2-7": {
    "behaviour-switch": "any-length-admits-value",
    "communication-reach": "clause 13.14 is reached by the 2002 communication section (Annex A, the CD entry)"
@@ -7607,6 +7613,11 @@
    "definition-changed": "procedure",
    "definition-dropped": "report (newer: 13.18.46.2)"
   },
+  "2002-SR-13.16.55.2-2": {
+   "absent-from-2014": "its whole text is not in the 2014 transcription",
+   "definition-dropped": "type | for type declaration (newer: 8.5.3)",
+   "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)"
+  },
   "2002-SR-13.16.55.2-3": {
    "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)"
   },
@@ -7618,6 +7629,11 @@
    "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)"
   },
   "2002-SR-13.16.55.2-7": {
+   "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)"
+  },
+  "2002-SR-13.16.55.2-8": {
+   "absent-from-2014": "its whole text is not in the 2014 transcription",
+   "definition-dropped": "object reference (newer: 9.3.2); type | for type declaration (newer: 8.5.3)",
    "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)"
   },
   "2002-SR-13.16.55.2-9": {
@@ -7640,6 +7656,16 @@
    "communication-reach": "clause 13.16.58 is reached by the 2002 communication section (Annex A, the CD entry)"
   },
   "2002-SR-13.16.58.2-16": {
+   "communication-reach": "clause 13.16.58 is reached by the 2002 communication section (Annex A, the CD entry)"
+  },
+  "2002-SR-13.16.58.2-17": {
+   "absent-from-2014": "its whole text is not in the 2014 transcription",
+   "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)",
+   "communication-reach": "clause 13.16.58 is reached by the 2002 communication section (Annex A, the CD entry)"
+  },
+  "2002-SR-13.16.58.2-18": {
+   "absent-from-2014": "its whole text is not in the 2014 transcription",
+   "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)",
    "communication-reach": "clause 13.16.58 is reached by the 2002 communication section (Annex A, the CD entry)"
   },
   "2002-SR-13.16.58.2-19": {
@@ -7751,6 +7777,10 @@
    "communication-reach": "clause 13.16.61 is reached by the 2002 communication section (Annex A, the CD entry)"
   },
   "2002-SR-13.16.61.2-29": {
+   "communication-reach": "clause 13.16.61 is reached by the 2002 communication section (Annex A, the CD entry)"
+  },
+  "2002-SR-13.16.61.2-6": {
+   "band-formats": "band-formats [1, 2, 3, 5] against [[1]]",
    "communication-reach": "clause 13.16.61 is reached by the 2002 communication section (Annex A, the CD entry)"
   },
   "2002-SR-13.16.61.2-7": {
@@ -8137,6 +8167,11 @@
   },
   "2002-SR-14.8.32.2-3": {
    "definition-changed": "alphanumeric group item"
+  },
+  "2002-SR-14.8.32.2-4": {
+   "absent-from-2014": "its whole text is not in the 2014 transcription",
+   "definition-dropped": "type | for type declaration (newer: 8.5.3)",
+   "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)"
   },
   "2002-SR-14.8.33.2-10": {
    "behaviour-switch": "io-status-values-outside-2002-list, select-when-only-for-file-phrase-statements"
@@ -9481,16 +9516,16 @@
    "clause-identity": "clause 13.13: 3 of its 21 rows pair with no single newer rule (first 2002-FMT-13.13.1)"
   },
   "2002-GR-13.14.3-1": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-GR-13.14.3-2": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-GR-13.14.3-3": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-GR-13.14.3-4": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-GR-13.15.3-1": {
    "clause-identity": "clause 13.15: 3 of its 13 rows pair with no single newer rule (first 2002-FMT-13.15.1)"
@@ -10165,22 +10200,22 @@
    "clause-identity": "clause 13.16.54: 3 of its 6 rows pair with no single newer rule (first 2002-FMT-13.16.54.1)"
   },
   "2002-GR-13.16.55.3-2": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-GR-13.16.55.3-4": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-GR-13.16.55.3-5": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-GR-13.16.55.3-6": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-GR-13.16.55.3-7": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-GR-13.16.55.3-8": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-GR-13.16.56.3-1": {
    "clause-identity": "clause 13.16.56: 2 of its 5 rows pair with no single newer rule (first 2002-FMT-13.16.56.1)"
@@ -10195,37 +10230,37 @@
    "clause-identity": "clause 13.16.57: 1 of its 3 rows pair with no single newer rule (first 2002-FMT-13.16.57.1)"
   },
   "2002-GR-13.16.58.3-12": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-13": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-15": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-16": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-17": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-2": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-4": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-6": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-7": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-8": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.58.3-9": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-GR-13.16.59.3-1": {
    "clause-identity": "clause 13.16.59: 3 of its 7 rows pair with no single newer rule (first 2002-FMT-13.16.59.1)"
@@ -10255,43 +10290,43 @@
    "clause-identity": "clause 13.16.60: 6 of its 17 rows pair with no single newer rule (first 2002-FMT-13.16.60.1)"
   },
   "2002-GR-13.16.61.3-1": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-11": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-15": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-16": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-19": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-2": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-20": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-21": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-22": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-23": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-24": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-5": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.61.3-9": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-GR-13.16.62.3-1": {
    "clause-identity": "clause 13.16.62: 3 of its 10 rows pair with no single newer rule (first 2002-FMT-13.16.62.1)"
@@ -10762,7 +10797,7 @@
    "clause-identity": "clause 14.8.31: 4 of its 7 rows pair with no single newer rule (first 2002-FMT-14.8.31.1)"
   },
   "2002-GR-14.8.32.3-4": {
-   "clause-identity": "clause 14.8.32: 7 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
+   "clause-identity": "clause 14.8.32: 6 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
   },
   "2002-GR-14.8.33.3-1": {
    "clause-identity": "clause 14.8.33: 16 of its 37 rows pair with no single newer rule (first 2002-FMT-14.8.33.1)"
@@ -12169,34 +12204,37 @@
    "clause-identity": "clause 13.13: 3 of its 21 rows pair with no single newer rule (first 2002-FMT-13.13.1)"
   },
   "2002-SR-13.14.2-1": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-14": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-15": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-17": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-18": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-19": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-2": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-20": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-21": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+  },
+  "2002-SR-13.14.2-4": {
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.14.2-7": {
-   "clause-identity": "clause 13.14: 13 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
+   "clause-identity": "clause 13.14: 12 of its 27 rows pair with no single newer rule (first 2002-FMT-13.14.1)"
   },
   "2002-SR-13.15.2-1": {
    "clause-identity": "clause 13.15: 3 of its 13 rows pair with no single newer rule (first 2002-FMT-13.15.1)"
@@ -12736,85 +12774,97 @@
    "clause-identity": "clause 13.16.54: 3 of its 6 rows pair with no single newer rule (first 2002-FMT-13.16.54.1)"
   },
   "2002-SR-13.16.55.2-1": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-11": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-12": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-13": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-14": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-15": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-16": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+  },
+  "2002-SR-13.16.55.2-2": {
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-3": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-4": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-5": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-6": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-7": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+  },
+  "2002-SR-13.16.55.2-8": {
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.55.2-9": {
-   "clause-identity": "clause 13.16.55: 6 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
+   "clause-identity": "clause 13.16.55: 4 of its 25 rows pair with no single newer rule (first 2002-FMT-13.16.55.1)"
   },
   "2002-SR-13.16.56.2-1": {
    "clause-identity": "clause 13.16.56: 2 of its 5 rows pair with no single newer rule (first 2002-FMT-13.16.56.1)"
   },
   "2002-SR-13.16.58.2-1": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-12": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-14": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-15": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-16": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+  },
+  "2002-SR-13.16.58.2-17": {
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+  },
+  "2002-SR-13.16.58.2-18": {
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-19": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-2": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-3": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-5": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-6": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-7": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-8": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.58.2-9": {
-   "clause-identity": "clause 13.16.58: 13 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
+   "clause-identity": "clause 13.16.58: 11 of its 37 rows pair with no single newer rule (first 2002-FMT-13.16.58.1)"
   },
   "2002-SR-13.16.59.2-1": {
    "clause-identity": "clause 13.16.59: 3 of its 7 rows pair with no single newer rule (first 2002-FMT-13.16.59.1)"
@@ -12841,52 +12891,55 @@
    "clause-identity": "clause 13.16.60: 6 of its 17 rows pair with no single newer rule (first 2002-FMT-13.16.60.1)"
   },
   "2002-SR-13.16.61.2-10": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-11": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-12": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-14": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-15": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-16": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-17": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-20": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-21": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-22": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-23": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-25": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-26": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-27": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-29": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+  },
+  "2002-SR-13.16.61.2-6": {
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.61.2-7": {
-   "clause-identity": "clause 13.16.61: 25 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
+   "clause-identity": "clause 13.16.61: 24 of its 54 rows pair with no single newer rule (first 2002-FMT-13.16.61.1)"
   },
   "2002-SR-13.16.62.2-1": {
    "clause-identity": "clause 13.16.62: 3 of its 10 rows pair with no single newer rule (first 2002-FMT-13.16.62.1)"
@@ -13342,13 +13395,16 @@
    "clause-identity": "clause 14.8.31: 4 of its 7 rows pair with no single newer rule (first 2002-FMT-14.8.31.1)"
   },
   "2002-SR-14.8.32.2-2": {
-   "clause-identity": "clause 14.8.32: 7 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
+   "clause-identity": "clause 14.8.32: 6 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
   },
   "2002-SR-14.8.32.2-3": {
-   "clause-identity": "clause 14.8.32: 7 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
+   "clause-identity": "clause 14.8.32: 6 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
+  },
+  "2002-SR-14.8.32.2-4": {
+   "clause-identity": "clause 14.8.32: 6 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
   },
   "2002-SR-14.8.32.2-5": {
-   "clause-identity": "clause 14.8.32: 7 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
+   "clause-identity": "clause 14.8.32: 6 of its 11 rows pair with no single newer rule (first 2002-FMT-14.8.32.1)"
   },
   "2002-SR-14.8.33.2-10": {
    "clause-identity": "clause 14.8.33: 16 of its 37 rows pair with no single newer rule (first 2002-FMT-14.8.33.1)"
