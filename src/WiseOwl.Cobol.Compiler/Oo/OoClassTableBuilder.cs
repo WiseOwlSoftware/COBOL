@@ -396,24 +396,30 @@ internal static class OoClassTableBuilder
         }
         foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
 
-        // ⛔ THE CARRIED CLASSES (kb/Work PB5580): a class some class of the group carries as a COPY of its definitions
-        // (OoClassSymbol.CopiedSuperclasses) has objects whose emitted type does not derive from its own, so every reference
-        // to it is typed by its class interface. Decided here, once the links are final and before any data binds.
+        // ⛔ THE EMITTED BASES AND THE CARRIED CLASSES (kb/Work PB5580): each class of several superclasses derives its emitted
+        // halves from one of them (ChooseEmittedBase) and carries every other class of its lineage as a COPY of its definitions
+        // (OoClassSymbol.CopiedSuperclasses). A carried class has objects whose emitted type does not derive from its own, so every
+        // reference to it is typed by its class interface. Decided here, once the links are final and before any data binds.
+        foreach (var sym in table.Classes.Where(c => c.Superclasses.Count > 1))
+        {
+            if (ChooseEmittedBase(sym) is { } derived)
+            {
+                if (!ReferenceEquals(derived, sym.Base)) sym.DeriveFrom(derived);
+                continue;
+            }
+            // A copy is made from the superclass's bound source: the standard class BASE and an imported class have none here, and
+            // no superclass's lineage holds every such class of this one's in the order this one's lineage inspects them.
+            var uncopyable = sym.Lineage().Skip(1).Where(c => c.Origin is not OoSymbolOrigin.Source).Select(c => $"'{c.Name}'");
+            using var atClause = edition.At(sources.Of(sym).classIdParagraph().className(1));
+            edition.Error(DiagnosticCatalog.InheritedCopyUnavailable,
+                $"class '{sym.Name}' inherits {string.Join(", ", uncopyable)}, whose definitions this compilation does not hold (the "
+                + "standard class BASE, or a class imported from the external repository), and no one superclass's lineage holds "
+                + "them all in the order this class's lineage inspects them, so one would have to be copied into the subclass "
+                + $"({edition.Edition.Cite("§2002:9.3.9", "§2023:9.3.9", y2002: "§2002:9.3.9", y2014: "§2014:9.3.9")}; kb/Work PB5580)");
+        }
         foreach (var sym in table.Classes)
             foreach (var carried in sym.CopiedSuperclasses())
-            {
-                if (carried.Origin is OoSymbolOrigin.Source)
-                {
-                    carried.IsCarried = true;
-                    continue;
-                }
-                // A copy is made from the superclass's bound source: the standard class BASE and an imported class have none here.
-                using var atClause = edition.At(sources.Of(sym).classIdParagraph().className(1));
-                edition.Error(DiagnosticCatalog.InheritedCopyUnavailable,
-                    $"class '{sym.Name}' inherits '{carried.Name}' off the lineage of its first superclass '{sym.Base!.Name}', and "
-                    + $"'{carried.Name}' is {(carried.Origin is OoSymbolOrigin.Standard ? "the standard class BASE" : "a class imported from the external repository")}, "
-                    + "whose definitions this compilation cannot copy into the subclass (§2002:9.3.9; kb/Work PB5580)");
-            }
+                carried.IsCarried = true;
 
         // The PARAMETERIZED class definitions (kb/Work PB1505). OoExpansion keeps each out of the table — it is a
         // skeleton, and its expansions are the classes — but it is a class definition all the same, and §2023:11.3.3's rules
@@ -537,4 +543,25 @@ internal static class OoClassTableBuilder
                 + "than once in an INHERITS clause (ISO §2023:11.3.3 SR7)");
         }
     }
+    /// <summary>⛔ THE SUPERCLASS A CLASS OF SEVERAL DERIVES ITS EMITTED HALVES FROM (kb/Work PB5580; docs/OO_DESIGN.md, "multiple
+    /// inheritance"). Every class of the lineage off that superclass's lineage is re-emitted from its own source as a copy stacked
+    /// above it (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), so the choice is the FIRST
+    /// superclass, in the order written, whose lineage (a) holds every class this compilation cannot copy (the standard class BASE,
+    /// which the runtime implements, and a class imported from the external repository, whose record carries no method bodies),
+    /// and (b) appears in <paramref name="sym"/>'s lineage in its own order, so C# dispatch below the copies inspects its classes
+    /// in the order method resolution does (§2002:9.3.5 item L2.2). The first superclass always meets (b); null when none meets
+    /// both (COBOL8989).</summary>
+    private static OoClassSymbol? ChooseEmittedBase(OoClassSymbol sym)
+    {
+        var lineage = sym.Lineage().ToList();
+        foreach (var candidate in sym.Superclasses)
+        {
+            var derived = candidate.Lineage().ToList();
+            var held = new HashSet<OoClassSymbol>(derived, ReferenceEqualityComparer.Instance);
+            if (lineage.Skip(1).Any(c => c.Origin is not OoSymbolOrigin.Source && !held.Contains(c))) continue;
+            if (lineage.Where(held.Contains).SequenceEqual(derived, ReferenceEqualityComparer.Instance)) return candidate;
+        }
+        return null;
+    }
+
 }

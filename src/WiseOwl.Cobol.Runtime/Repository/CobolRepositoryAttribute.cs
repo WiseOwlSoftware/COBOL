@@ -23,8 +23,10 @@ public sealed class CobolRepositoryAttribute(int schemaVersion, string runtimeVe
     /// <summary>The schema version the compiler writes today (§6.6). A reader implements exactly one version. Version 2
     /// (kb/Work PB2100) adds <see cref="Units"/>, <see cref="HasSignatures"/>, <see cref="CompilerVersion"/> and
     /// <see cref="Edition"/> to version 1's <see cref="Registrar"/> and the unit and description attributes; no compatibility
-    /// layer reads version 1, whose cure is recompiling.</summary>
-    public const int CurrentSchemaVersion = 2;
+    /// layer reads version 1, whose cure is recompiling. Version 3 (kb/Work PB5580) records a class's every superclass
+    /// (<see cref="CobolUnitAttribute.Superclasses"/>, which replaced version 2's one <c>BaseIdentity</c>) and whether it is
+    /// carried (<see cref="CobolUnitAttribute.Carried"/>); no layer reads version 2 either.</summary>
+    public const int CurrentSchemaVersion = 3;
 
     /// <summary>The repository schema this record follows.</summary>
     public int SchemaVersion { get; } = schemaVersion;

@@ -62,13 +62,21 @@ public sealed class OoClassTablePositionTests
             """ },
         { "MULTIPLE-BASES", """
             IDENTIFICATION DIVISION.
-            CLASS-ID. PB1.
-            END CLASS PB1.
+            CLASS-ID. PBZ.
+            END CLASS PBZ.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PB2 INHERITS BASE.
+            CLASS-ID. PB1 INHERITS PBZ.
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             REPOSITORY.
+                CLASS PBZ.
+            END CLASS PB1.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. PB2 INHERITS PBZ BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS PBZ
                 CLASS BASE.
             END CLASS PB2.
             IDENTIFICATION DIVISION.
