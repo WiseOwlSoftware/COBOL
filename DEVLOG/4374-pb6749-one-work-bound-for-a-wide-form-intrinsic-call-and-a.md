@@ -1,4 +1,4 @@
-## PB6749: one work bound for a wide-form intrinsic call, and a call past it formed exactly
+## Entry 4374 — 2026-12-04 17:23 PST — PB6749: one work bound for a wide-form intrinsic call, and a call past it formed exactly
 
 `FUNCTION REM (FUNCTION INTEGER (A * B * C), 1000)` with A PIC S9(31), B PIC S9(30)V9 VALUE 123456.7 and C PIC 9(15) VALUE 1 displayed `+000000000`, while the same program with a 14-digit C displayed the exact `+000000543`. The answer depended on a picture width.
 
@@ -13,3 +13,4 @@
 **Goldens.** `15.44-INTEGER/pb6749_wide_floor_work_bound` (2002, 2014, 2023; expected values derived: ...876543 gives REM 543, the negated product floors to ...876544 giving -544, RANGE at 76 digits 998, MEDIAN 3) and `pb6749_wide_floor_below_2002` (refused at 85 with COBOL0802); `15.61.4-Returned-value-rules/pb6749_wide_nested_call_past_the_wide_form` (MEDIAN, MIDRANGE, RANGE, SUM, MEAN, MAX and ORD-MAX over a nested wide call or an expression containing one, INTEGER and MOD of a 79-digit integer at scale -6; values derived by exact rational arithmetic) and its refusal twin. Drift tests: `WideWorkRules_AreTheTablesWideRows`, `WideWork_StatesWhatTheFunctionAdds`.
 
 **Tests.** Unit filter (FunctionValueLane, ExactWideSettlement, IntrinsicCarrier, NumericLane, WholeRangeBodies, IntrinsicArgumentIntake, IntrinsicRealArg): Passed 126 of 126. Conformance filter `DisplayName~pb6749`: Passed 4 of 4; the wider pb3953/pb3268/pb4750/pb4568/pb1900/pb4575 set: Passed 63 of 63.
+
