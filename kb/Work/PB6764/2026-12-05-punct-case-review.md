@@ -33,6 +33,23 @@ The 2002 catalog was regenerated (`extract_rule_catalog.py --edition 2002`, `--c
 CONFORMS against the repaired text through `record_verdicts.py --edition 2002`. Only the rule-digest moved, GAP stayed at
 1010, and `inventory_view.py --check` is GREEN.
 
+**What the repairs did to the 2002 lineage.** Once the repairs closed up the spacing, seven repaired rules matched their
+2023 rules word for word. The candidate pairs grew from 1770 to 1777, and the lineage candidates and screen were
+regenerated. Two of the seven, 2002-SR-13.16.55.2-8 (TYPE SR8) and 2002-SR-14.8.32.2-4 (RETURN SR4), were stored as own
+verdicts from pointers (reads u-17 and u-26), recorded while the rule had no pair. LINEAGE READS now refused them by name:
+"the rule has a candidate pair: its read writes a KEPT record". Two steps fixed that:
+- **A second read.** `lineage-reads-2002/v-01.json` supersedes u-17 and u-26, answers the screen's three flags on each
+  pair, and decides SAME. The flags were absent-from-2014, definition-dropped and pending-clause. absent-from-2014 is a
+  2014 transcription error: `specs/ISO_COBOL_2014.md` lines 16831 and 22874 carry the same missing space, and the 2014
+  repairs wait under the owner's order of 2026-11-15. An independent Opus refuter upheld both reads, with every citation
+  checked. The KEPT records came from `audit_batch.py change-batch --state` and were recorded with `record_verdicts.py
+  --edition 2002`, retiring the rows' code-location witnesses. GAP stays at 1010.
+- **A writer rule.** `record_verdicts.py` refused to empty the verdict ("would go from 8 characters to empty"), while a
+  KEPT row may hold no verdict (`lineage.next_errors`), so no record could make the change. `inventory_schema.statement_losses`
+  now excuses a verdict field when the row after the record is chained: the verdict moved to the chain's newest rule.
+  `audit_witness_loss.py --self-test` covers both cases: an own verdict that becomes KEPT, and a verdict emptied on a row
+  that is not chained, which is still a loss. `DESIGN-spec-conformance-review.md` §10.6 item 3 says so.
+
 **The TOOL rows, fixed in the tool.** `explain_spelling`'s LINE-END-HYPHEN now asks `kept_hyphen` whether a soft hyphen
 could stand where the Markdown keeps the printed line-end hyphen. It cannot:
 - **beside a digit.** A typesetter hyphenates words of letters only, so this covers the 8 code-point ranges (`0250-`

@@ -16,6 +16,12 @@ and one refuter.
 The 2002 catalog was regenerated. Nine rule texts changed digest, and the seven of them that were adjudicated were restated
 CONFORMS against the new text, with GAP unchanged. One unit changed digest and is still pending.
 
+**What the repairs did to the 2002 lineage.** Seven repaired rules now pair word for word with their 2023 rules, and the
+lineage candidates and screen were regenerated. Two of them had been stored as own verdicts from pointers. A second read,
+`lineage-reads-2002/v-01`, superseded their first reads and answered the screen's flags, and an Opus refuter upheld it.
+The two rules are KEPT now. To allow that, the writer no longer counts a verdict emptied by a KEPT record as a statement
+loss (`statement_losses`), since the verdict moves to the chain.
+
 **TOOL rows, fixed in the tool.** A printed line-end hyphen that the Markdown keeps is now LINE-END-HYPHEN wherever a
 soft hyphen cannot stand (`kept_hyphen`). That covers three cases:
 - beside a digit, as in the code-point ranges `0250-02A8`;
