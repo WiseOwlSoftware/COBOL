@@ -9,12 +9,15 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>⛔ NO RUN-TIME MESSAGE JOINS THE ONES THAT CITE ONLY THE 2023 STANDARD UNCOUNTED (kb/Work PB6712, PB4950's decision: "a
 /// diagnostic cite the rule of the edition the program was compiled under"). The conformance suite's <c>EditionCitationNet</c> reads
 /// the rendered text of compile-time diagnostics, so it never sees a message the run time builds, and a run-time message cited
-/// §2023 at <c>--std 85</c> (the CALL of a program not found) without any test noticing. The run time has no edition, so a message
-/// that must cite another edition's rule takes it from its call site (<c>ProgramTable.CallProgram</c>'s <c>notFoundRule</c>, chosen
-/// by <c>EditionInfo.CiteRule</c> in the emitter). This ratchet counts, per runtime source file, the code lines holding a string
-/// literal that names a §2023 clause: a file's count above its recorded one is a NEW message citing the 2023 rule alone (give it
-/// its call site's edition, or, where the rule has no earlier counterpart, record the count here with the reason in the note that
-/// owns the sweep); a count below it fails until the entry is lowered, so the file only shrinks. The counts are the open sweep of
+/// §2023 at <c>--std 85</c> (the CALL of a program not found) without any test noticing. A message that must cite another edition's
+/// rule takes it one of two ways: from the executing element's edition (<c>ExceptionState.EditionRule</c>, a COBOL-85 activation
+/// against every later one), or from its call site, chosen by <c>EditionInfo.CiteRule</c> in the emitter, where the message's
+/// rule differs in every edition (the CALL's failed activation: <c>ProgramTable.CallProgram</c>'s <c>notFoundRule</c>,
+/// <c>resourcesRule</c> and <c>recursiveCallRule</c>, read through <c>CallSiteRules</c>, whose COBOL-2023 defaults are counted here).
+/// This ratchet counts, per runtime source file, the code lines holding a string literal that names a §2023 clause and no
+/// earlier edition's rule in a literal beside it: a file's count above its recorded one is a NEW message citing the 2023 rule alone
+/// (give it the edition by one of those two ways, or, where the rule has no earlier counterpart, record the count here with the
+/// reason in the note that owns the sweep); a count below it fails until the entry is lowered, so the file only shrinks. The counts are the open sweep of
 /// the run-time half of PB6712, read from <c>runtime-message-2023-ratchet.json</c>; setting <c>WISEOWL_COBOL_RECORD_RUNTIME_RATCHET</c>
 /// to a file path writes the measured counts there and asserts nothing.</summary>
 [Trait("Sweep", "tree")]
@@ -26,12 +29,32 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
 
     private static string RatchetFile => TestRepo.At("tests", "WiseOwl.Cobol.Tests.RepoDrift", "runtime-message-2023-ratchet.json");
 
-    /// <summary>The code lines of <paramref name="source"/> that hold a string literal naming a §2023 clause: the text before a
-    /// line comment (a <c>//</c> outside a literal) is read, a whole-line comment is not.</summary>
-    public static int Count2023Literals(IEnumerable<string> source) => source.Count(Has2023Literal);
+    /// <summary>The code lines of <paramref name="source"/> that hold a string literal naming a §2023 clause and choose no other
+    /// edition's rule beside it: the text before a line comment (a <c>//</c> outside a literal) is read, a whole-line comment is not.
+    /// A line whose §2023 literal is one arm of an edition choice, another literal on the line naming an earlier edition's rule
+    /// (<c>ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")</c>, the run time's twin of
+    /// <c>EditionInfo.CiteRule</c>), or whose §2023 literal is the later arm of an <c>EditionRule</c> call whose 1985 arm a member
+    /// computes (<c>EditionRule(IoStatus1985.CriticalStatusRule(org), "§2023:9.1.13.1")</c>), already cites the executing element's
+    /// edition and is not counted; one literal naming both editions is the same text at every edition and is.</summary>
+    public static int Count2023Literals(IEnumerable<string> source) => source.Count(CitesOnly2023);
 
-    private static bool Has2023Literal(string line)
+    private static readonly string[] EarlierEditions = ["§1985", "§1989", "§2002", "§2014"];
+
+    private static bool CitesOnly2023(string line)
     {
+        var literals = Literals(line);
+        return literals.Any(Names2023)
+            && !line.Contains("EditionRule(", StringComparison.Ordinal)
+            && !literals.Any(l => !Names2023(l) && EarlierEditions.Any(e => l.Contains(e, StringComparison.Ordinal)));
+    }
+
+    private static bool Names2023(string literal) => literal.Contains("§2023", StringComparison.Ordinal);
+
+    /// <summary>The string literals of the code part of <paramref name="line"/>; a literal still open at the end of the line (a raw
+    /// or verbatim string) is read to the end.</summary>
+    private static List<string> Literals(string line)
+    {
+        var literals = new List<string>();
         bool inString = false;
         int literalStart = -1;
         for (int i = 0; i < line.Length; i++)
@@ -42,15 +65,15 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
                 if (c == '\\') i++;
                 else if (c == '"')
                 {
-                    if (line.AsSpan(literalStart, i - literalStart).Contains("§2023", StringComparison.Ordinal)) return true;
+                    literals.Add(line[literalStart..i]);
                     inString = false;
                 }
             }
             else if (c == '"') { inString = true; literalStart = i + 1; }
-            else if (c == '/' && i + 1 < line.Length && line[i + 1] == '/') return false;
+            else if (c == '/' && i + 1 < line.Length && line[i + 1] == '/') return literals;
         }
-        // A literal still open at the end of the line (a raw or verbatim string) is read to the end.
-        return inString && line.AsSpan(literalStart).Contains("§2023", StringComparison.Ordinal);
+        if (inString) literals.Add(line[literalStart..]);
+        return literals;
     }
 
     private static SortedDictionary<string, int> Measure()
@@ -82,8 +105,8 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
         foreach (var (path, _) in recorded)
             if (!measured.ContainsKey(path)) problems.Add($"{path}: no line cites a §2023 clause any more — remove the entry");
         Assert.True(problems.Count == 0,
-            "the run time has no edition, so a message it builds that cites §2023 at --std 85 contradicts kb/Work PB4950's decision; take the "
-            + $"citation from the call site (see ProgramTable.CallProgram's notFoundRule) — {RatchetFile}:\n  " + string.Join("\n  ", problems));
+            "a message the run time builds that cites §2023 alone at --std 85 contradicts kb/Work PB4950's decision; cite through ExceptionState.EditionRule or take the "
+            + $"citation from the call site (ProgramTable.CallProgram's notFoundRule, resourcesRule, recursiveCallRule) — {RatchetFile}:\n  " + string.Join("\n  ", problems));
     }
 
     [Theory]
@@ -93,6 +116,9 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
     [InlineData("    // §2023:14.9.4.4 GR3b in a comment", false)]
     [InlineData("var s = \"a\"; // §2023:14.9.4.4 GR3b in a trailing comment", false)]
     [InlineData("var s = \"http://x §2023:14.9.4.4 GR3b\";", true)]
+    [InlineData("x(EditionRule(\"§1989:A.2.14.3 AR1\", \"§2023:15.36.3 AR1\"));", false)]
+    [InlineData("x(\"(ISO §2023:8.4.3.2.4 GR6b, §2002:8.4.2.2.3 GR5)\");", true)]
+    [InlineData("x(EditionRule(Rule1985(org), \"§2023:9.1.13.1\"));", false)]
     public void TheCount_ReadsALiteralAndNeverAComment(string line, bool counted) =>
         Assert.Equal(counted ? 1 : 0, Count2023Literals([line]));
 }
