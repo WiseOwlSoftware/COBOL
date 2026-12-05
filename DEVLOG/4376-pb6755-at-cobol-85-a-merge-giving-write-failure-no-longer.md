@@ -1,4 +1,4 @@
-## PB6755: at COBOL-85 a MERGE GIVING write failure no longer ends the MERGE; the file is written on and closed
+## Entry 4376 — 2026-12-04 18:06 PST — PB6755: at COBOL-85 a MERGE GIVING write failure no longer ends the MERGE; the file is written on and closed
 
 Re-probe of the 1985 re-read's observation (indexed GIVING file, duplicate key, no USE procedure: MERGE answers 21, then
 SORT GIVING and OPEN answer 41). The first round called it determination (d) of D-SORT-IMPLICIT-TRANSFERS at every
@@ -17,3 +17,4 @@ The first round's 85 golden expected CLOSE 00 and was re-derived as
 BB02). `pb6755-merge-giving-failed-write-use-85` adds the USE-procedure path. The `-2002` golden (2002, 2014, 2023:
 terminated, left open) stays, with its citations corrected (R1-2). `SortTransferRuleDriftTests` pins every cell at every
 edition. Note PB6755 records the revised verdict.
+
