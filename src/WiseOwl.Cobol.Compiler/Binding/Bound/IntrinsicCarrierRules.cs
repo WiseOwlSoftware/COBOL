@@ -57,10 +57,11 @@ internal static class IntrinsicCarrierRules
         ["MEDIAN"] = WideWorkRule.Halved, ["MIDRANGE"] = WideWorkRule.Halved, ["SUM"] = WideWorkRule.Sum, ["MEAN"] = WideWorkRule.Sum,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
-    /// <summary>⛔ THE DIGITS A WIDE-FORM CALL'S WORK NEEDS, THE ONE BOUND <c>IntrinsicRenderer.RenderWide</c> TAKES THE CALL ON AND THE
-    /// BIND-TIME PREDICTION READS (kb/Work PB6749). Each argument is aligned up to the common scale (its digits plus the scale gap); the
-    /// rule adds what the function adds. A call whose work passes <see cref="CobolWide.MaxDigits"/> is declined by the renderer and takes its
-    /// SDIDI body, so <see cref="FunctionValueLane"/> predicts that carrier for it from this same number.</summary>
+    /// <summary>⛔ THE DIGITS A WIDE-FORM CALL'S WORK NEEDS, THE ONE BOUND <c>IntrinsicRenderer.RenderWide</c> TAKES THE CALL ON (kb/Work
+    /// PB6749). Each argument is aligned up to the common scale (its digits plus the scale gap); the rule adds what the function adds. A call
+    /// whose work passes <see cref="CobolWide.MaxDigits"/> is formed on the run-time-scaled exact form instead: the bound chooses between the
+    /// two exact forms, as <see cref="NumericLanes.Product"/>'s does for a product, and never the carrier, so <see cref="FunctionValueLane"/>
+    /// does not read it (review R1-1).</summary>
     internal static int WideWork(string function, IReadOnlyList<WideArgument> args)
     {
         int scale = args.Max(a => a.Scale);

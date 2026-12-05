@@ -104,8 +104,8 @@ public sealed class FunctionValueLaneDriftTests
     }
 
     /// <summary>⛔ A FUNCTION WITH A WIDE ROW HAS A WORK RULE (kb/Work PB6749): <see cref="IntrinsicCarrierRules.WideWorkRules"/> is
-    /// exactly the functions whose carrier-body row has a wide body, so <c>IntrinsicRenderer.RenderWide</c> and the prediction
-    /// (<c>FunctionValueLane.DeclinesWide</c>) never ask the work bound of a function it does not name.</summary>
+    /// exactly the functions whose carrier-body row has a wide body, so <c>IntrinsicRenderer.RenderWide</c> never asks the work bound of a
+    /// function it does not name.</summary>
     [Fact]
     public void WideWorkRules_AreTheTablesWideRows()
     {
