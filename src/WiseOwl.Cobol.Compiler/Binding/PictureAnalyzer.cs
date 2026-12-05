@@ -488,7 +488,7 @@ public static class PictureAnalyzer
         // national" — so the display-only arm silently DROPPED the clause on `PIC 9(3) USAGE NATIONAL BLANK
         // WHEN ZERO`: measured storing 000 where GR1 requires spaces, once SR12's staging stopped hiding the
         // shape. The usage pair is asked of UsageFamilies.IsDisplayOrNational, the predicate SR2's own screen
-        // (DataBinder.BlankWhenZeroViolation) asks, so the screen and this promotion cannot name different usages
+        // (ClauseSubjectRules.BlankWhenZeroViolation) asks, so the screen and this promotion cannot name different usages
         // (BlankWhenZeroUsagePairDriftTests).
         // COBOL-85 has no bar on S beside the clause, and its GR2 is about the PICTURE alone: "When the BLANK WHEN ZERO clause
         // is used for an item whose PICTURE is numeric, the category of the item is considered to be numeric edited"

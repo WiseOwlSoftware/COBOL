@@ -23,7 +23,9 @@ Four independent checks, because a rule set can fail in several opposite directi
      reported (`--gaps` lists them): the text rules of check 0 still match across it -- measured on the product tree, where
      the regexes and an independent Python pass agree file by file. ANYTHING ELSE fails and names the file: a whole-file
      "Syntax error" removes the file from every rule (a text rule's hit there is dropped too), and a timeout or a rule
-     error is a rule that did not run. No count is a measurement while one stands.
+     error is a rule that did not run. No count is a measurement while one stands. Every scan runs with no per-file time
+     limit (`--timeout 0`), and only a parse failure makes a file "unreadable": a timeout under host load used to read as
+     one, so the check named a different set of files each run (kb/Work PB5977).
   3. The greenfield tree's finding count must not EXCEED the recorded baseline. New violations fail the check;
      fixing violations is expected and prints a reminder to lower the baseline.
 
@@ -87,18 +89,64 @@ WHOLE_FILE_UNREADABLE = {
 #: `pattern-either`, a `pattern-not-regex` or a `metavariable-regex` is a combination semgrep evaluates over a parse tree.
 TEXT_RULE_KEYS = frozenset({"id", "languages", "severity", "message", "paths", "pattern-regex", "metadata"})
 
+#: No per-file time limit on any scan (kb/Work PB5977). semgrep's default (`--timeout 5`, seconds per rule per file, at
+#: 14 jobs) is exceeded under gate load by the largest files, and a timed-out file was then read as a file semgrep cannot
+#: read at all: check 2 FAILed on a different set of "unreadable" files each run (RuntimeApi.cs, DataBinder.cs, …) and
+#: PASSed on a rerun. A scan is measured whole or not at all; SCAN_LIMIT_S bounds a hung scan. Every scan goes through
+#: `scan`, which carries both, so no caller can drop either (the PB5977 branch review: r2_inputs ran with no limit).
+NO_FILE_TIMEOUT = ["--timeout", "0"]
+
+#: The whole scan's limit in seconds. A scan that exceeds it stops its caller, naming the limit: it measured nothing.
+SCAN_LIMIT_S = 900
+
+#: The `errors[]` types that mean semgrep's grammar rejected the whole file. Anything else that is not a partial parse
+#: (a timeout, an out-of-memory, a fatal error) means the scan did not finish, never that the file is unreadable.
+PARSE_FAILURE_TYPES = frozenset({"Syntax error", "Lexical error", "Other syntax error"})
+
+
+def scan(args: list[str], cwd: pathlib.Path = REPO) -> subprocess.CompletedProcess:
+    """`semgrep scan --metrics=off --json -q --timeout 0 <args>` run from `cwd`, the ONE way any script runs semgrep: no
+    per-file time limit, and the whole scan bounded by SCAN_LIMIT_S. A scan past the limit, or one that printed nothing,
+    exits naming why; it never returns as a result."""
+    cmd = ["semgrep", "scan", "--metrics=off", "--json", "-q", *NO_FILE_TIMEOUT, *args]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(cwd),
+                              timeout=SCAN_LIMIT_S)
+    except subprocess.TimeoutExpired:
+        sys.exit(f"semgrep did not finish within {SCAN_LIMIT_S} s, so it measured nothing (kb/Work PB5977): {' '.join(cmd)}")
+    if not proc.stdout.strip():
+        sys.exit(f"semgrep produced no output.\n{proc.stderr[-2000:]}")
+    return proc
+
+
+#: A semgrep scan started by a script: Python's argument list (`"semgrep", "scan"`) or a shell's command (`semgrep scan`,
+#: `semgrep --config`, `semgrep ci`); `semgrep --version` (toolchain.py) scans nothing.
+_SCAN_CALL = {".py": re.compile(r"""["']semgrep["']\s*,\s*["'](?:scan|ci|--config)"""),
+              ".ps1": re.compile(r"\bsemgrep(?:\.exe)?\s+(?:scan|ci|--config)\b", re.I),
+              ".sh": re.compile(r"\bsemgrep\s+(?:scan|ci|--config)\b")}
+
+
+def semgrep_runners() -> list[str]:
+    """`<path>:<function>` (or `<path>:<line>` outside a Python function) for every place under scripts/ that starts a
+    semgrep scan, sorted: the drift guard over `scan` being the only one."""
+    found = set()
+    for path in sorted((REPO / "scripts").rglob("*")):
+        pattern = _SCAN_CALL.get(path.suffix)
+        if pattern is None or not path.is_file():
+            continue
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        rel = path.relative_to(REPO).as_posix()
+        for n, line in enumerate(lines):
+            if pattern.search(line):
+                owner = next((m.group(1) for ln in reversed(lines[:n + 1])
+                              if (m := re.match(r"def (\w+)\(", ln))), None) if path.suffix == ".py" else None
+                found.add(f"{rel}:{owner or n + 1}")
+    return sorted(found)
+
 
 def run(config: pathlib.Path, targets: list[str], no_git_ignore: bool = False) -> dict:
     """One `semgrep scan --json`, whole: `results` AND `errors` (PB4462: this used to return `results` alone)."""
-    cmd = ["semgrep", "scan", "--config", str(config), "--metrics=off", "--json", "-q"]
-    if no_git_ignore:
-        cmd.append("--no-git-ignore")
-    cmd += targets
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", cwd=str(REPO), timeout=900)
-    if not proc.stdout.strip():
-        sys.exit(f"semgrep produced no output.\n{proc.stderr[-2000:]}")
-    return json.loads(proc.stdout)
+    return json.loads(scan(["--config", str(config), *(["--no-git-ignore"] if no_git_ignore else []), *targets]).stdout)
 
 
 def rule_ids(config: pathlib.Path) -> list[str]:
@@ -201,6 +249,12 @@ def is_partial_parse(e: dict) -> bool:
     return isinstance(kind, list) and bool(kind) and kind[0] == "PartialParsing"
 
 
+def is_parse_failure(e: dict) -> bool:
+    """A whole-file parse failure: semgrep's grammar rejected the file (never a timeout or another unfinished scan)."""
+    kind = e.get("type")
+    return isinstance(kind, str) and kind in PARSE_FAILURE_TYPES and bool(error_path(e))
+
+
 def error_path(e: dict) -> str:
     """The file an `errors[]` entry names, forward-slashed ('' when it names none, as a timeout does)."""
     return str(e.get("path") or "").replace("\\", "/")
@@ -232,15 +286,20 @@ def partial_spans(errors: list[dict]) -> list[tuple[str, int, int]]:
 def unreadable_files(cwd: pathlib.Path = REPO, targets: list[str] = GREENFIELD) -> tuple[set[str], list[str]]:
     """(the files under `targets` that semgrep's grammar cannot read at all, the spans it reads only in part), paths as
     semgrep prints them for these targets run from `cwd`. A throwaway AST pattern forces the parse of every file, which no
-    text rule does until it has a hit."""
-    proc = subprocess.run(["semgrep", "scan", "--pattern", "class $C { ... }", "--lang", "csharp", "--metrics=off", "--json", "-q",
-                           *targets], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(cwd),
-                          timeout=900)
-    if not proc.stdout.strip():
-        sys.exit(f"semgrep produced no output.\n{proc.stderr[-2000:]}")
-    errors = json.loads(proc.stdout)["errors"]
-    whole = {error_path(e) for e in errors if not is_partial_parse(e) and error_path(e)}
-    return whole, classify_errors(errors)[0]
+    text rule does until it has a hit. A forced parse that did not finish (a timeout, any error that is neither a parse
+    failure nor a partial parse) stops the caller with the entries named: it measured nothing (kb/Work PB5977)."""
+    errors = json.loads(scan(["--pattern", "class $C { ... }", "--lang", "csharp", *targets], cwd).stdout)["errors"]
+    return whole_file_failures(errors), classify_errors(errors)[0]
+
+
+def whole_file_failures(errors: list[dict]) -> set[str]:
+    """The files a forced parse's `errors[]` shows semgrep's grammar rejects wholly; exits naming every entry that is
+    neither that nor a partial parse, since such a scan did not finish and its file is not known to be unreadable."""
+    unfinished = [describe_error(e) for e in errors if not is_partial_parse(e) and not is_parse_failure(e)]
+    if unfinished:
+        sys.exit("semgrep's forced parse did not finish, so no file is known unreadable (kb/Work PB5977):\n  "
+                 + "\n  ".join(unfinished))
+    return {error_path(e) for e in errors if is_parse_failure(e)}
 
 
 def exception_drift(found: set[str], named: dict[str, str]) -> tuple[list[str], list[str]]:
@@ -397,6 +456,54 @@ def self_test() -> int:
         print(f"  {'ok  ' if ok else 'FAIL'} {label}" + ("" if ok else f": got {got!r}, want {want!r}"))
         if not ok:
             failures.append(label)
+
+    syntax = {"type": "Syntax error", "path": "src/A.cs", "message": "Syntax error at line src/A.cs:1:"}
+    timeout = {"type": "Timeout", "path": "src/B.cs", "message": "Timeout when running - on src/B.cs"}
+    partial = {"type": ["PartialParsing", [{"path": "src/C.cs", "start": {"line": 1}, "end": {"line": 2}}]]}
+    expect("a whole-file syntax error is a parse failure, a timeout and a partial parse are not",
+           [is_parse_failure(e) for e in (syntax, timeout, partial)], [True, False, False])
+    expect("the forced parse's unreadable files are its parse failures only",
+           whole_file_failures([syntax, partial]), {"src/A.cs"})
+    try:
+        whole_file_failures([syntax, timeout])
+        stopped = ""
+    except SystemExit as stop:
+        stopped = str(stop.code)
+    expect("a timed-out forced parse stops, naming the file, and never counts it unreadable",
+           "src/B.cs  Timeout" in stopped, True)
+    expect("every scan runs with no per-file time limit", NO_FILE_TIMEOUT, ["--timeout", "0"])
+    # `scan` itself (the PB5977 branch review R1-1, R1-2): the command carries `--timeout 0` and the call the scan limit,
+    # and a scan past the limit exits rather than returning
+    seen: list = []
+    real_run = subprocess.run
+
+    def fake_run(cmd, **kw):
+        seen.append((cmd, kw))
+        return subprocess.CompletedProcess(cmd, 0, stdout='{"results": [], "errors": []}', stderr="")
+    subprocess.run = fake_run
+    try:
+        run(pathlib.Path("cfg.yml"), ["src"])
+        unreadable_files(REPO, ["src"])
+    finally:
+        subprocess.run = real_run
+    expect("both callers scan through `scan`, with no per-file limit and the whole-scan limit",
+           [(c[c.index("--timeout"):c.index("--timeout") + 2], kw.get("timeout")) for c, kw in seen],
+           [(["--timeout", "0"], SCAN_LIMIT_S)] * 2)
+
+    def hung_run(cmd, **kw):
+        raise subprocess.TimeoutExpired(cmd, kw.get("timeout"))
+    subprocess.run = hung_run
+    try:
+        scan(["src"])
+        outcome = "returned"
+    except SystemExit as e:
+        outcome = "exit: " + ("names the limit" if str(SCAN_LIMIT_S) in str(e.code) else str(e.code))
+    finally:
+        subprocess.run = real_run
+    expect("a scan past the whole-scan limit exits, naming the limit", outcome, "exit: names the limit")
+    # the drift guard (the PB5977 branch review, round 2 lead R2-1): `scan` stays the ONE place any script runs semgrep,
+    # so no caller can again run it without `--timeout 0` or the whole-scan limit
+    expect("no script but `scan` runs a semgrep scan", semgrep_runners(), ["scripts/semgrep/verify.py:scan"])
 
     expect("the real invariants.yml is all text (check 0 refuses nothing)",
            parser_dependence(CONFIG.read_text(encoding="utf-8")), [])

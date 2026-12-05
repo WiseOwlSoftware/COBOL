@@ -46,7 +46,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
     {
         foreach (var item in binder.CompositionForest())
         {
-            if (!binder.IsConstantRecordItem(item)) continue;
+            if (!item.IsWithinConstantRecord) continue;
             bool subordinate = !item.IsConstantRecord;
             using var _ = binder.Edition.At(item);
             string name = item.CobolName ?? "FILLER";
