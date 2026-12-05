@@ -50,11 +50,14 @@ public enum InvokeForm
 /// method name is the ROSTER's exact spelling — COBOL names compare case-insensitively, §2023:8.3.2.2, and the
 /// C# override chain must reuse one spelling — the legacy trap-#2 rule); <paramref name="Returning"/> receives
 /// the invocation result (NEW's created object, or the method's <paramref name="ReturningSource"/> item per
-/// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (D6 — GR3).</summary>
+/// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (D6 — GR3).
+/// <paramref name="Method"/> is the method the binder selected, when it selected one of a class: a SUPER call's code
+/// generator asks whether the emitted derivation reaches it by a base call (<c>OoClassSymbol.SuperCallReaches</c>;
+/// kb/Work PB5580).</summary>
 public sealed record BoundInvoke(
     InvokeForm Form, string? ClassClrName, Place? Receiver, string? MethodClrName, Place? Returning,
     IReadOnlyList<BoundInvokeArg>? Args = null, DataItem? ReturningSource = null,
-    string? OwnerClrName = null)
+    string? OwnerClrName = null, OoMethodSymbol? Method = null)
     : BoundStatement, IProfiledStatement
 {
     /// <inheritdoc/>

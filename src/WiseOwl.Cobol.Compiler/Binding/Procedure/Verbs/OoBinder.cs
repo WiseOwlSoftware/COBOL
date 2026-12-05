@@ -114,7 +114,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 else
                     close.Add(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
-                        null, op.OwnerClrNameOf(op.Set)));
+                        null, op.OwnerClrNameOf(op.Set), op.Set));
             }
             if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp),[.. open.Select(Operand)], [.. close.Select(Operand)]));
             else
@@ -155,7 +155,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     }
 
     private BoundInvoke GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
-        new(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get));
+        new(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get);
 
     /// <summary>Drain the property references registered since <paramref name="mark"/> for a PER-EVALUATION
     /// window (<c>OperandEvaluationWindow.AttachPerEvaluation</c> — a PERFORM UNTIL / VARYING condition, a SEARCH WHEN, an
@@ -429,7 +429,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
             }
             var selfForm = isSuper ? InvokeForm.Super : InvokeForm.Self;
-            if (isSuper) cur.RecordSuperSelection(sm);   // what C#'s base call must reach (OoConformance.ValidateSuperSelections; kb/Work PB5580)
+            if (isSuper) cur.RecordSuperSelection(sm);   // what the SUPER call must reach (OoConformance.ResolveSuperSelections; kb/Work PB5580)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
             var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false);
@@ -865,7 +865,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 receiverClass?.ClrName, receiver, null, ret),
             // FactoryObject is an ordinary instance call on the runtime BASE's virtual member (a COBOL override
             // adopts its ClrName), so the Instance/Self/Super rendering and its GR5 null guard apply unchanged.
-            _ => new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName),
+            _ => new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName, m),
         };
     }
     /// <summary><c>INVOKE identifier-1 "method" …</c>: virtual dispatch through a TYPED object reference; the
@@ -1063,7 +1063,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return new BoundUnsupported($"the inline method invocation of \"{m.Name}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
             return new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
-                m.ProfileOwnerClrName);
+                m.ProfileOwnerClrName, m);
         }
         if (retRef is not null && m.Binding!.Returning is null)
         {
@@ -1100,7 +1100,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             retPlace = rp;
         }
-        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName);
+        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m);
     }
 
     /// <summary>The INVOKE general rule that places the method's result into identifier-4 (§2023:14.9.23.4 GR8), as the edition in
