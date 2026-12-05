@@ -144,6 +144,23 @@ def _refusal(call) -> str:
     return "not refused"
 
 
+def case_065_a_dispatch_its_report_answered_refuses_no_claim(expect):
+    # the review's R2-4: the planner holds nothing for an answered dispatch, so the claim check reads the reports too
+    import owner  # noqa: PLC0415
+    d = _ledger([_entry("50", "a", ["PB1"], ["src/A.cs"], at=time.time() - 3600)])
+    for e in coord.ledger_groups(d):
+        e["lane"] = "operator"
+    coord.write_json(d / coord.DISPATCH_LEDGER, {"groups": coord.ledger_groups(d)})
+    rp = scratch_dir("ledger-claim-reports-") / "w50a-PB1-report.md"
+    rp.write_text("DONE\n# x\n**Status:** DONE · **branch:** `b` · **HEAD:** `1234567`\n", encoding="utf-8", newline="\n")
+    rep = reports.parse_report(rp)
+    status = {"PB1": "open"}
+    expect.equal("an UNANSWERED dispatch of the other lane refuses the claim", _refusal(
+        lambda: owner.claim(d, ["PB1"], "x", status, "mythos", lambda: "90")).startswith("already held"), True)
+    e = owner.claim(d, ["PB1"], "x", status, "mythos", lambda: "91", [rep])
+    expect.equal("an ANSWERED one refuses none, as the planner holds none for it", e["slug"], "w91c")
+
+
 def case_070_a_claim_is_no_dispatch_to_the_progress_report(expect):
     # the review's R1-1: progress read a claim as NOT STARTED and mailed "release it", which would undo the claim
     import owner  # noqa: PLC0415
