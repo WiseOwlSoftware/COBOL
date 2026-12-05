@@ -1119,7 +1119,12 @@ D5), because it changes the landing contract.
   over-counting only holds early; an unknown account id counts every event and says so), converted to weekly points
   per model with `model_rules.json`'s calibration (`tokens_per_point`, counting the token kinds named in
   `counted_token_kinds`).
-- **Weekly estimate** = anchor weekly % + points since the anchor.
+- **Weekly estimate** = anchor weekly % + points since the anchor, bounded by the meter itself (kb/Work PB6806): the
+  reading carries `seen_at`, the last time any of the account's status lines still showed that figure for that week.
+  Because the meter shows whole percents, the week had not reached the next percent by then, so the estimate is at most
+  the figure + 1 + the points spent after `seen_at`. Without the bound, a calibration that over-counts adds up while
+  the figure stands for hours: on 2026-12-05, 83 % stood for 10 h, the estimate read 96.9 %, and the operator stopped
+  work with 17 % unspent. The budget line says "still shown <age> ago" when the bound applies.
 - **Allowance** = day N × 14.3 % (day 1 starts at the account's weekly reset), plus `--borrow-days` days the owner
   allowed for that run (none stands since 2026-11-11, kb/Work PB5357: an account above its day line holds until the
   line passes its reading, and spends its remainder by the late evening before its own reset), capped at the weekly cap (`weekly_cap_pct`, 97 by the owner's 2026-10-07 instruction, kb/Work R69 §6).
