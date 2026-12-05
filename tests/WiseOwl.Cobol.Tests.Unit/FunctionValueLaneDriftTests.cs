@@ -103,6 +103,37 @@ public sealed class FunctionValueLaneDriftTests
                 $"SelectionFunctions names FUNCTION {fn}, which has no native SDIDI body in NativeSdidiBodies (kb/Work PB6311)");
     }
 
+    /// <summary>⛔ A FUNCTION WITH A WIDE ROW HAS A WORK RULE (kb/Work PB6749): <see cref="IntrinsicCarrierRules.WideWorkRules"/> is
+    /// exactly the functions whose carrier-body row has a wide body, so <c>IntrinsicRenderer.RenderWide</c> never asks the work bound of a
+    /// function it does not name.</summary>
+    [Fact]
+    public void WideWorkRules_AreTheTablesWideRows()
+    {
+        var wide = new SortedSet<string>(IntrinsicCarrierBodies.Rows.Where(r => r.Value.Wide is not null).Select(r => r.Key), StringComparer.Ordinal);
+        var ruled = new SortedSet<string>(IntrinsicCarrierRules.WideWorkRules.Keys, StringComparer.Ordinal);
+        Assert.True(wide.SetEquals(ruled),
+            "IntrinsicCarrierRules.WideWorkRules must name exactly the functions with a wide body in IntrinsicCarrierBodies.Rows.\n"
+            + "  in the table only: [" + string.Join(", ", wide.Except(ruled)) + "]\n"
+            + "  in WideWorkRules only: [" + string.Join(", ", ruled.Except(wide)) + "]");
+    }
+
+    /// <summary>The work bound's values at the 77-digit boundary, derived from what each function adds: INTEGER of a value with a fraction
+    /// keeps its digits left of the point plus the one a floor of a negative carries, so 77 digits at scale 1 need 77; a scale-0 value is its
+    /// own floor; RANGE adds one, MEDIAN two, SUM the digits of the count (and nine for a table(ALL) argument).</summary>
+    [Theory]
+    [InlineData("INTEGER", 1, 77, 77)]
+    [InlineData("INTEGER", 0, 77, 77)]
+    [InlineData("INTEGER", 77, 77, 1)]
+    [InlineData("INTEGER", -3, 70, 73)]
+    [InlineData("INTEGER-PART", -3, 70, 73)]
+    [InlineData("RANGE", 0, 77, 78)]
+    [InlineData("MEDIAN", 0, 75, 77)]
+    [InlineData("MIDRANGE", 0, 76, 78)]
+    [InlineData("SUM", 0, 76, 77)]
+    [InlineData("MOD", 0, 77, 77)]
+    public void WideWork_StatesWhatTheFunctionAdds(string function, int scale, int digits, int expected) =>
+        Assert.Equal(expected, IntrinsicCarrierRules.WideWork(function, [new(scale, digits, false)]));
+
     [Fact]
     public void NativeSdidiBodies_AreTheTablesNativeSdidiRows()
     {
