@@ -512,7 +512,8 @@ UNIT_CASES = [
     ("git commit -q -m 'x' && xargs -n1 git -C " + OTHER + " push origin < refs.txt", True),   # git wherever it stands in the step
     # this repository, but its refspecs come from xargs, unreadable to the scan, after a commit: rule 2c (kb/Work PB6136)
     ("git commit -q -m 'x' && xargs -n1 git push origin < refs.txt", True),
-    ("git status && git push origin HEAD", False),
+    ("git status && git push origin HEAD", True),                 # no git call before a push (kb/Work PB6785 review R1-3)
+    ("cd . && echo pushing && git push origin HEAD", False),   # a location change and a literal print may
     # the branch review of PB3198, R1-1: a push inside a command substitution is a push
     ("out=$(git -C /e/claude-skills push origin main 2>&1)", True),
     ("out=$(git push -q origin HEAD:main 2>&1)", True),
@@ -602,8 +603,8 @@ if not ("ocr.json:1" in _said and "per-copy licence stamp naming a purchaser" in
 # R1-2, a shape broken across a line break; R1-3, an annotated tag's message, by name and through `--follow-tags`
 LATER_CASES = [
     ("cd " + CLEAN + " && echo x > f.txt && git add f.txt && git commit -q -m x && git push -u origin HEAD", True),
-    ("cd " + CLEAN + " && git add f.txt && git status && git push origin HEAD:pb-topic", False),
-    ("cd " + CLEAN + " && git fetch -q origin && git push origin HEAD:pb-topic", False),
+    ("cd " + CLEAN + " && git add f.txt && git status && git push origin HEAD:pb-topic", True),   # no git call before a push
+    ("cd " + CLEAN + " && git fetch -q origin && git push origin HEAD:pb-topic", True),          # (PB6785 review R1-3)
     ("cd " + CLEAN + " && git checkout -q main && git push origin HEAD:pb-topic", True),
     ("cd " + CLEAN + " && git ci -m x && git push origin HEAD:pb-topic", True),              # an alias: fails closed
     ("git -C " + CLEAN + " merge x; git -C " + CLEAN + " push origin HEAD:pb-topic", True),
@@ -647,7 +648,7 @@ fails += [(f"[redirected] {c}", True) for c in REDIRECTED if not blocked(c)]
 _HOME = scratch_dir("fc-home-")
 (_HOME / ".gitconfig").write_text('[url "' + THIS_ORIGIN + '"]' + NL + "    pushInsteadOf = " + ELSEWHERE + NL,
                                   encoding="utf-8", newline=NL)
-GH ="WiseOwlSoftware/COBOL"
+GH = "WiseOwlSoftware/COBOL"
 DESTINATION = [
     "cd " + OTHER + " && git remote set-url origin " + THIS_ORIGIN + " && git push origin HEAD:pb-topic",
     "cd " + OTHER + " && git config remote.origin.url " + THIS_ORIGIN + " && git push origin HEAD:pb-topic",
@@ -662,6 +663,15 @@ DESTINATION = [
     "HOME=" + _HOME.as_posix() + " git -C " + OTHER + " push origin HEAD:pb-topic",
     "export XDG_CONFIG_HOME=" + _HOME.as_posix() + "; git -C " + OTHER + " push origin HEAD:pb-topic",
     "X=" + THIS_ORIGIN + " git -C " + OTHER + " --config-env=remote.origin.pushurl=X push origin HEAD:pb-topic",
+    # the PB6785 branch review, round 1: each passed the first fix
+    "cd " + OTHER + " && printf '[remote " + '"origin"' + "]'>>.git/config && git push origin HEAD:pb-topic",   # R1-1
+    "cd " + OTHER + " && uniq evil.cfg .git/config && git push origin HEAD:pb-topic",                           # R1-2
+    "cd " + OTHER + " && sort -o .git/config evil.cfg && git push origin HEAD:pb-topic",
+    "printf -vHOME " + _HOME.as_posix() + "; git -C " + OTHER + " push origin HEAD:pb-topic",
+    "cd " + CLEAN + " && git fetch -q . +HEAD:pb-topic && git push origin pb-topic",                            # R1-3
+    "git -C " + OTHER + " -c core.fsmonitor=x status && git -C " + OTHER + " push origin HEAD:pb-topic",
+    "HOME+=/x git -C " + OTHER + " push origin HEAD:pb-topic",                                                    # R1-4
+    "cd " + OTHER + " && echo $(git remote set-url origin " + THIS_ORIGIN + ") && git push origin HEAD:pb-topic",
 ]
 fails += [(f"[destination] {c}", True) for c in DESTINATION if not blocked(c)]
 DESTINATION_PS = [
@@ -672,8 +682,8 @@ fails += [(f"[destination, PowerShell] {c}", True) for c in DESTINATION_PS if ho
 # and what still passes: a push of another repository after steps that only read or print, and its own remote's URL in
 # another spelling of a DIFFERENT repository
 DESTINATION_PASS = [
-    "cd " + OTHER + " && git status && git log -1 && echo done && git push origin HEAD:pb-topic",
-    "cd " + OTHER + " && git fetch -q origin 2>/dev/null; git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && echo done && ls && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && echo done 2>&1 >/dev/null; pwd; git push origin HEAD:pb-topic",
     "cd " + OTHER + " && git push https://github.com:443/WiseOwlSoftware/claude-skills.git HEAD:pb-topic",
 ]
 fails += [(f"[destination] {c}", False) for c in DESTINATION_PASS if blocked(c)]
