@@ -72,7 +72,7 @@ internal static class BackendContract
             // wrote, the externalized names (identities, ISO §2023:8.13) and the entry convention's name, in the persisted vocabulary
             "Model.RepositoryRecord.Name", "Model.RepositoryRecord.ExternalizedName", "Model.RepositoryRecord.EntryConvention",
             "Model.RepositoryRecord.CobolEntryConvention", "Model.RaisingRecord.Identity", "Model.FormalRecord.Name",
-            "Model.ClassRecord.BaseIdentity", "Model.ClassRecord.Implements", "Model.ClassRecord.FactoryImplements",
+            "Model.ClassRecord.Superclasses", "Model.ClassRecord.Implements", "Model.ClassRecord.FactoryImplements",
             "Model.MethodRecord.Name", "Model.MethodRecord.ExternalizedName", "Model.MethodRecord.PropertyName",
             "Model.MethodRecord.EntryConvention", "Model.PropertyRecord.Name", "Model.PropertyRecord.ExternalizedName",
             "Model.PrototypeRecord.ExternalizedName", "Model.StructureRecord.Name", "Model.StructureRecord.PhysicalStructureName",
@@ -136,6 +136,7 @@ internal static class BackendContract
             "Model.NamingConvention.ClassInterfaceName()", "Model.NamingConvention.ClassInterfacePrefix",
             "Model.NamingConvention.FactoryInterfaceName()", "Model.NamingConvention.FactoryInterfacePrefix",
             "Model.NamingConvention.CopyClassName()", "Model.NamingConvention.CopyClassPrefix",
+            "Model.NamingConvention.SuperTargetName()", "Model.NamingConvention.SuperTargetPrefix",
             "Model.NamingConvention.OnLastSegment()",
             "Model.OoInterfaceSymbol.ImplementedClrNames", "Model.OoMethodBinding.FormalName()", "Model.OoFormal.ParamName",
             "Model.OoFormal.AreaParam", "Model.OoFormal.OmittedFlag", "Model.ImportedFrom.ClrNamespace", "Model.ImportedFrom.AssemblyName",

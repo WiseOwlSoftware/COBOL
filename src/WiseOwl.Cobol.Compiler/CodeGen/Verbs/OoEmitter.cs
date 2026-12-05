@@ -1626,9 +1626,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         return (retType, string.Join(", ", parameters));
     }
 
-    /// <summary>A method's repository attributes, on the lines before its declaration: its <c>[CobolMethod]</c> and its
-    /// RETURNING item's <c>[return: CobolReturning, CobolDescription…]</c> (DESIGN-external-repository §6.2). Nothing without
-    /// a record (a module built with <c>--repository-update off</c>).</summary>
     /// <summary>The method slot of a method its type renders as a SUPER TARGET (<see cref="EmitMethod"/>): the slot's modifiers and
     /// repository record, its body a call of the target with the slot's own parameters, as a covariant adapter passes them
     /// (<see cref="AdapterExtras"/>), so the method has one body however it is reached (kb/Work PB5580).</summary>
@@ -1642,6 +1639,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         w.Line();
     }
 
+    /// <summary>A method's repository attributes, on the lines before its declaration: its <c>[CobolMethod]</c> and its
+    /// RETURNING item's <c>[return: CobolReturning, CobolDescription…]</c> (DESIGN-external-repository §6.2). Nothing without
+    /// a record (a module built with <c>--repository-update off</c>).</summary>
     private static void EmitMethodRecord(MethodRecord? record, CodeWriter w)
     {
         if (record is null) return;

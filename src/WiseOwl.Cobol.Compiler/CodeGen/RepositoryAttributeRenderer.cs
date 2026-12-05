@@ -112,7 +112,8 @@ internal static class RepositoryAttributeRenderer
             if (r.Class is { } c)
             {
                 named.Flag(nameof(CobolUnitAttribute.Final), c.Final);
-                named.Text(nameof(CobolUnitAttribute.BaseIdentity), c.BaseIdentity);
+                if (c.Superclasses.Count > 0) named.Texts(nameof(CobolUnitAttribute.Superclasses), c.Superclasses);
+                named.Flag(nameof(CobolUnitAttribute.Carried), c.Carried);
                 if (c.Implements.Count > 0) named.Texts(nameof(CobolUnitAttribute.Implements), c.Implements);
                 if (c.FactoryImplements.Count > 0) named.Texts(nameof(CobolUnitAttribute.FactoryImplements), c.FactoryImplements);
                 named.Text(nameof(CobolUnitAttribute.FactoryType), c.FactoryType);

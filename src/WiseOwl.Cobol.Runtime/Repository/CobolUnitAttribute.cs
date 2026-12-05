@@ -67,8 +67,14 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     /// <summary>CLASS-ID … IS FINAL (ISO §2023:11.3.4 GR3: the class shall not be a superclass).</summary>
     public bool Final { get; set; }
 
-    /// <summary>The externalized name of the class's superclass (its INHERITS clause, ISO §2023:11.3.2); absent for an interface.</summary>
-    public string? BaseIdentity { get; set; }
+    /// <summary>The externalized names of the class's superclasses, in the order its INHERITS clause writes them (ISO §2023:11.3.2;
+    /// §2002:9.3.5 item L2.2 inspects them in that order); absent for a root class and for an interface.</summary>
+    public string[]? Superclasses { get; set; }
+
+    /// <summary>Some class of the class's compilation carries it as a copy of its definitions (multiple inheritance, kb/Work PB5580),
+    /// so its module declares its class and factory interfaces and every reference to it that admits a subclass is typed by
+    /// them.</summary>
+    public bool Carried { get; set; }
 
     /// <summary>The externalized names of the interfaces the class's object IMPLEMENTS (ISO §2023:11.8.2), or that an interface
     /// INHERITS (ISO §2023:11.6.2), in the order written.</summary>
