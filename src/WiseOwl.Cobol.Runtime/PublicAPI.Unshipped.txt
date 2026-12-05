@@ -135,6 +135,7 @@ WiseOwl.Cobol.Runtime.ActivationMatch
 WiseOwl.Cobol.Runtime.ActivationSignature
 WiseOwl.Cobol.Runtime.ArgumentConformance
 WiseOwl.Cobol.Runtime.AsyncMessaging
+WiseOwl.Cobol.Runtime.BASE.__SUPER_4_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
 WiseOwl.Cobol.Runtime.CobolDec.AdjustedExponent.get -> int
@@ -963,8 +964,6 @@ WiseOwl.Cobol.Runtime.Repository.CobolTypeDeclarationAttribute.Declaration.get -
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Carried.get -> bool
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Carried.set -> void
-WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EmittedBase.get -> string?
-WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EmittedBase.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CobolUnitAttribute(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! name, string! externalizedName) -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CurrencyClass.get -> WiseOwl.Cobol.Runtime.Repository.RepositoryLiteralClass[]?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CurrencyClass.set -> void
@@ -974,6 +973,8 @@ WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CurrencyText.get -> string![
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CurrencyText.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.DecimalPointIsComma.get -> bool
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.DecimalPointIsComma.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EmittedBase.get -> string?
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EmittedBase.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EntryConvention.get -> string?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EntryConvention.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.ExpandsActuals.get -> string![]?
@@ -1177,6 +1178,7 @@ WiseOwl.Cobol.Runtime.StandardDataPart.StandardDataPart(int offset, int width, W
 WiseOwl.Cobol.Runtime.StorageCell.Received(System.ReadOnlySpan<long> path, long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Received(long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.VarGroupAt(int fixedAt, int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.OdoTail tail, int count, WiseOwl.Cobol.Runtime.CellGroupShape?[]? elems = null, bool byReference = false) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+WiseOwl.Cobol.Runtime.__FACTORY_BASE.__SUPER_4_BASE___New() -> WiseOwl.Cobol.Runtime.CobolObject?
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeBoolean = "figurative-boolean" -> string!
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSpace = "figurative-space" -> string!
 const WiseOwl.Cobol.Runtime.AsyncMessaging.UnboundedCapacity = 2147483647 -> int
@@ -1729,5 +1731,3 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
-WiseOwl.Cobol.Runtime.BASE.__SUPER_4_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
-WiseOwl.Cobol.Runtime.__FACTORY_BASE.__SUPER_4_BASE___New() -> WiseOwl.Cobol.Runtime.CobolObject?
