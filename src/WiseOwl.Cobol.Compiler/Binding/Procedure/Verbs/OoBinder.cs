@@ -429,6 +429,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
             }
             var selfForm = isSuper ? InvokeForm.Super : InvokeForm.Self;
+            if (isSuper) cur.RecordSuperSelection(sm);   // what C#'s base call must reach (OoConformance.ValidateSuperSelections; kb/Work PB5580)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
             var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false);
@@ -677,19 +678,32 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // The formal superclass named as object-class-name-1: SR4 holds (it IS the class the INHERITS clause names).
             if (lookup.IsFormal && ObjectClassNames.NamesFormalBase(qualifier, cur)) return (cur, null);
             var named = lookup.Class;
-            if (named is null || !ReferenceEquals(named, cur.Base))
+            if (named is null || !cur.Superclasses.Contains(named))
             {
                 if (report)
                     ctx.Edition.Error(DiagnosticCatalog.SuperQualifierNotInherited,
                     $"{position} {written}: '{WrittenSource.Of(qualifier)}' is "
                     + (named is null ? "not a class this source element may reference"
                         : cur.Base is null ? $"not inherited — class '{cur.Name}' has no INHERITS clause"
-                        : $"not the class the INHERITS clause of '{cur.Name}' names ('{cur.Base.Name}')")
+                        : $"not a class the INHERITS clause of '{cur.Name}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.Name}'"))})")
                     + " (ISO §2023:8.4.3.8.3 SR4 — object-class-name-1 shall be the name of a class specified in the "
                     + "INHERITS clause of the containing class definition)");
                 return null;
             }
             return (cur, named);
+        }
+        if (cur.Superclasses.Count > 1)
+        {
+            // §2023:8.4.3.8.3 SR5 (§2002:8.4.2.8.2 SR5): with several superclasses the search has no one place to start, so
+            // the qualifier names it (kb/Work PB5580).
+            if (report)
+                ctx.Edition.Error(DiagnosticCatalog.SuperQualifierRequired,
+                    $"{position} SUPER in class '{cur.Name}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.Name))}: "
+                    + "if the INHERITS clause of the containing class definition specifies more than one object-class-name, "
+                    + "object-class-name-1 shall be specified ("
+                    + EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2002: "§2002:8.4.2.8.2 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
+                    + ")");
+            return null;
         }
         if (cur.Base is { } b) return (cur, b);   // GR3 — the restricted search STARTS at the base class
         if (cur.FormalBaseName is not null) return (cur, null);   // … at the actual of a formal superclass (PB2937)

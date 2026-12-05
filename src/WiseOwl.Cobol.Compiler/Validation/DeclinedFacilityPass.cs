@@ -105,9 +105,16 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : CursorFollo
     internal static Antlr4.Runtime.RuleContext? EnclosingDeclinedConstruct(Antlr4.Runtime.RuleContext node)
     {
         for (var a = node.Parent; a is not null; a = a.Parent)
-            if (DeclinedConstructRoots.Contains(a.GetType())) return a;
+            if (DeclinedConstructRoots.Contains(a.GetType()) && !(a is CobolParserCore.ValidationClauseContext v && IsBuilt(v))) return a;
         return null;
     }
+
+    /// <summary>True for a clause of the validation group whose stage is BUILT, so it is this implementation's syntax and is neither
+    /// declined nor exempt from the passes that diagnose syntax: DEFAULT (§2002:13.16.16) and DESTINATION (§2002:13.16.17), stage two of
+    /// docs/rearchitecture/DESIGN-validate-facility.md (kb/Work PB5577), bound by <c>ValidateBinder</c>. The other alternatives stay declined
+    /// until their stages land.</summary>
+    internal static bool IsBuilt(CobolParserCore.ValidationClauseContext ctx) =>
+        ctx.validateDefaultClause() is not null || ctx.validateDestinationClause() is not null;
 
     /// <summary>The §2023:13.16.2 "validation-clauses" group of the DECLINED A.4.14 VALIDATE facility: CLASS
     /// (§2023:13.18.11), DEFAULT (§2023:13.18.17), DESTINATION (§2023:13.18.18), INVALID (§2023:13.18.31), PRESENT WHEN format 2
@@ -125,6 +132,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : CursorFollo
     /// not.</para></summary>
     public override object? VisitValidationClause(CobolParserCore.ValidationClauseContext ctx)
     {
+        if (IsBuilt(ctx)) return null;   // DEFAULT and DESTINATION bind (ValidateBinder; kb/Work PB5577)
         _edition.Declined(DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
             $"the {ClauseName(ctx)} clause of the §2023:13.16.2 validation-clauses group");
         return null;   // nothing below a declined A.4 clause is diagnosed (§2023:4.2.7 / A.4.1: the element's
