@@ -87,7 +87,6 @@ public sealed class ConstantNameLiteralPositionDriftTests
             + "literal",
         ["valueOfEntry"] = "the VALUE OF clause of the file description entry, " + Removed2002 + " and constant entries begin at 2002",
         ["screenFromClause"] = Screen,
-        ["validateDefaultClause"] = Validate,
         ["validateStatusClause"] = Validate,
     };
 

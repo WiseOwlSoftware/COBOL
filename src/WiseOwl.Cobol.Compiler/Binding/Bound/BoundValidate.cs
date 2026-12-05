@@ -47,14 +47,15 @@ public closed record ValidateStep
 /// <summary>One element of a VALIDATE operand. <see cref="FormatValid"/> is stage one's test (§2023:14.9.50.4 GR6 a: "Each elementary data item is
 /// checked for compatibility with the PICTURE, SIGN, and USAGE clauses, as applicable"), true when the content is valid for the item's description;
 /// null for an element every content suits (an alphanumeric item, a group). Only an element with a stage to take part in is bound.
-/// <para>An element whose entry wrote a DESTINATION clause (§2002:13.16.17; kb/Work PB5577) carries stage two. <see cref="DefaultStore"/> establishes
-/// its default value at stage one in the statement's default temporary (§2002:13.16.16.3 GR2 the literal or identifier, GR3 the implicit INITIALIZE
-/// value; null for DEFAULT NONE, whose default is never moved, GR4). <see cref="DefaultApplies"/> is GR1's circumstance, read per occurrence: the
+/// <para>An element whose entry wrote a DESTINATION clause (§2002:13.16.17; kb/Work PB5577) carries stage two. Stage one establishes its default value
+/// in the statement's default temporary: <see cref="DefaultFromClause"/> moves the DEFAULT clause's literal or identifier there (§2002:13.16.16.3
+/// GR2), <see cref="DefaultInitialize"/> gives it the implicit INITIALIZE value (GR3), and neither is present for DEFAULT NONE, whose default is
+/// never moved (GR4). <see cref="DefaultApplies"/> is GR1's circumstance, read per occurrence: the
 /// element is invalid on format, or is a display or national item, an alphanumeric group or a national group that contains all spaces.
 /// <see cref="FromActual"/> moves the item's content to every identifier-1 of the clause in the order written (§2002:13.16.17.3 GR2, GR6) and
 /// <see cref="FromDefault"/> its default value (GR3); with DEFAULT NONE and a default established the receivers are unchanged (GR4).</para></summary>
 public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
-    BoundStatement? DefaultStore = null, BoundCondition? DefaultApplies = null, IReadOnlyList<BoundMove>? FromActual = null,
+    BoundMove? DefaultFromClause = null, BoundInitialize? DefaultInitialize = null, BoundCondition? DefaultApplies = null, IReadOnlyList<BoundMove>? FromActual = null,
     IReadOnlyList<BoundMove>? FromDefault = null) : ValidateStep
 {
     /// <summary>True when the element takes part in stage two (input distribution, §2002:14.8.46.3 GR6 b).</summary>
