@@ -21,10 +21,10 @@
       *>   Leg 4 RANGE (A * A2 * D, 1) = A * A2 * D - 1; A * A2 * D ends in 999 ((-1)**3 mod 1000), so REM is +998. Its work is
       *>         76 + 1 = 77 digits, still on the wide form.
       *>   Leg 5 MEDIAN (A * A2 * C, 1, 3) is the middle of the sorted three, 3 (§2023:15.61.4 RV1); its work is 77 + 2 = 79 digits,
-      *>         so it takes its SDIDI body, and the middle value 3 is exact there: +003.
+      *>         past the wide form, so it is formed on the run-time-scaled exact form, and the middle value 3 is exact there: +003.
       *> Each leg can fail on its own: legs 1 and 3 if INTEGER's work bound charges the carry digit of a floor to a value with a
       *> fraction, leg 2 if the width of a picture changes the answer, leg 4 if the bound moved below RANGE's one digit, leg 5 if a
-      *> call past the bound stops agreeing with its predicted SDIDI carrier (an internal compiler error).
+      *> call past the bound stops being formed exactly.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6749WF.
        DATA DIVISION.

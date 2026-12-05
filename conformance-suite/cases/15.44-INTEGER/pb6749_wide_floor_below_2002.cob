@@ -6,8 +6,8 @@
 *>---
       *> kb/Work PB6749 - the negative of pb6749_wide_floor_work_bound. The wide form's 77 digits exist because COBOL-2002 allows
       *> fixed-point items and literals of 19 through 31 digits (the edition's digit capacity, EditionInfo.MaxDigits); COBOL-85
-      *> limits them: "The number of digit positions that can be represented in the PICTURE character-string must range from 1 to 18
-      *> inclusive" (§1985:VI.5.9.4 GR6a.1, cite.py: OK), so a PICTURE of 31 digits is refused by code COBOL0802 at 85.
+      *> limits a numeric item: "The number of digit positions that can be described by the PICTURE character-string must range from 1
+      *> to 18 inclusive" (§1985:VI.5.9.4 GR3a, cite.py: OK), so a PICTURE of 31 digits is refused by code COBOL0802 at 85.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6749WG.
        DATA DIVISION.
