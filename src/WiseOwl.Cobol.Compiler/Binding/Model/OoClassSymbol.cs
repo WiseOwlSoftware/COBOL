@@ -28,11 +28,6 @@ public enum OoSymbolOrigin
     Clr,
 }
 
-/// <summary>The assembly an imported class or interface was taken from (DESIGN-external-repository §10.1): its file, its
-/// module version id and the CLR namespace its types live in (<c>Cobol.&lt;assembly&gt;</c>, §2023:4.5), which is how
-/// <c>MetadataRepositoryProvider.NamespaceCollision</c> finds two assemblies a compilation needs that share a namespace (REPO-6) — and its
-/// assembly simple name, which is how another assembly's <c>AssemblyRef</c> table names it (<c>ExpansionPlacementPass</c>: an existing expansion
-/// serves a compilation only when it is compiled against the assemblies that compilation's classes live in; ISO §2023:9.3.12).</summary>
 /// <summary>One override of a SUPER entry (<see cref="OoClassSymbol.SuperEntryOverrides"/>; kb/Work PB5580): the entry of
 /// <paramref name="Containing"/> for <paramref name="Key"/> in one half, which in an object of the overriding class reaches
 /// <paramref name="Answer"/> (§2023:8.4.3.8.4 GR3).</summary>
@@ -43,6 +38,11 @@ public sealed record SuperEntryOverride(OoClassSymbol Containing, ExternalizedMe
         ?? throw new InvalidOperationException($"class '{Containing.Name}' has a SUPER entry for '{Key}' that reaches no method");
 }
 
+/// <summary>The assembly an imported class or interface was taken from (DESIGN-external-repository §10.1): its file, its
+/// module version id and the CLR namespace its types live in (<c>Cobol.&lt;assembly&gt;</c>, §2023:4.5), which is how
+/// <c>MetadataRepositoryProvider.NamespaceCollision</c> finds two assemblies a compilation needs that share a namespace (REPO-6) — and its
+/// assembly simple name, which is how another assembly's <c>AssemblyRef</c> table names it (<c>ExpansionPlacementPass</c>: an existing expansion
+/// serves a compilation only when it is compiled against the assemblies that compilation's classes live in; ISO §2023:9.3.12).</summary>
 public sealed record ImportedFrom(string AssemblyFile, Guid Mvid, string ClrNamespace, string AssemblyName);
 
 /// <summary>One class of the pass-1 table: identity, base link, and the method roster (name → symbol,
@@ -199,7 +199,7 @@ public sealed class OoClassSymbol
     /// (<see cref="SuperCallReaches"/>), chiefly <c>class-name-1 OF SUPER</c> naming a later superclass whose method an earlier
     /// lineage also defines (§2023:8.4.3.8.4 GR4). That type renders the method's body under a non-virtual name
     /// (<see cref="NamingConvention.SuperTargetName"/>), which the call reaches directly. Written once every method body has bound,
-    /// by <c>OoConformance.ResolveSuperSelections</c>.</summary>
+    /// by <c>OoClassTable.ResolveSuperCalls</c>.</summary>
     public IReadOnlyList<(int Position, OoMethodSymbol Method)> SuperTargets => _superTargets;
     private readonly List<(int Position, OoMethodSymbol Method)> _superTargets = [];
 
@@ -238,7 +238,7 @@ public sealed class OoClassSymbol
     /// lineage (<see cref="SuperEntries"/>) where this class, as the runtime class, answers the search otherwise than what
     /// reaches it from below (<see cref="SuperSearchAnswer"/>, <see cref="SuperEntryBelow"/>), with that answer: chiefly a
     /// diamond's second arm, whose SUPER in an object of the subclass selects the first arm's method. Written once every method
-    /// body has bound, by <c>OoConformance.ResolveSuperSelections</c>, which also makes each answer reachable from this class's
+    /// body has bound, by <c>OoClassTable.ResolveSuperCalls</c>, which also makes each answer reachable from this class's
     /// own type (a base call or a SUPER target).</summary>
     public IReadOnlyList<SuperEntryOverride> SuperEntryOverrides => _superEntryOverrides;
     private readonly List<SuperEntryOverride> _superEntryOverrides = [];
@@ -360,7 +360,7 @@ public sealed class OoClassSymbol
 
     /// <summary>The methods a SUPER in this class's method bodies selected (an INVOKE, an inline invocation or an object
     /// property's accessor; §2023:8.4.3.8.4 GR3/GR4), in bind order — what a class with several superclasses checks its emitted
-    /// derivation reaches, or else records as a SUPER target (<c>OoConformance.ResolveSuperSelections</c>; kb/Work PB5580).</summary>
+    /// derivation reaches, or else records as a SUPER target (<c>OoClassTable.ResolveSuperCalls</c>; kb/Work PB5580).</summary>
     public IReadOnlyList<OoMethodSymbol> SuperSelections => _superSelections;
     private readonly List<OoMethodSymbol> _superSelections = [];
 
@@ -376,7 +376,7 @@ public sealed class OoClassSymbol
     /// GR3): the searches whose answer depends on the runtime class, where <c>object-class-name-1 OF SUPER</c>'s does not (GR4). A
     /// source class records them as its bodies bind; an imported class's come from its repository entry
     /// (<c>CobolUnitAttribute.SuperSearches</c>), so a subclass compiled later asks the same question
-    /// (<c>OoConformance.ValidateSuperRuntimeClasses</c>; kb/Work PB5580).</summary>
+    /// (<c>OoClassTable.ResolveSuperCalls</c>; kb/Work PB5580).</summary>
     public IReadOnlyList<(ExternalizedMethodName Key, bool Factory)> UnqualifiedSuperSearches => _unqualifiedSuperSearches;
     private readonly List<(ExternalizedMethodName Key, bool Factory)> _unqualifiedSuperSearches = [];
 

@@ -460,7 +460,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>The receiver and C# method name of a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4),
     /// made in the type being rendered: a non-virtual C# base call when the emitted derivation reaches the selected method below
     /// it, else the selected method's SUPER TARGET in the type that defines it, reached directly (kb/Work PB5580;
-    /// <c>OoConformance.ResolveSuperSelections</c> recorded it).</summary>
+    /// <c>OoClassTable.ResolveSuperCalls</c> recorded it).</summary>
     private (string Target, string Method) SuperCallTarget(OoMethodSymbol? selected, string methodClrName)
     {
         if (selected is null || _frame is not { } f || f.Stack.SuperCallReaches(f.Position, selected))
