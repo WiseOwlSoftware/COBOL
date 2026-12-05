@@ -228,6 +228,15 @@ and the three clipped `Z` flags of page 738, which the first pass had kept as un
 
 **The fifth pass over the 1985 transcription** (kb/Work PB6051, run wf_10fdbb6c-b56) compared all 976 pages again: 16 claims, 4 confirmed and applied, 12 refuted; the ledger holds them with `pass: 5`. The confirmed claims: page 532's FD Format 2 RECORD clause set `[DEPENDING ON data-name-1]` as a fourth alternative of the brace instead of the IS VARYING alternative's indented continuation (normative); page 240's two `<pre>` blocks inside the box around all of 3.4 carried no box sides; page 419's rule (8) b read a box edge as an underline; page 32's Qualification rows were set one column off. The sibling sweeps found the continuation fault in the SD's RECORD clause (page 559), the SUM clause's `[RESET ON]` bracket (pages 210 and 632) and the RECORD clause's Format 2 (page 404); an unmarked boxed format on page 387; and Amendment 1's flat intrinsic-function summary (page 835 and its applied copy on page 59). `heading_levels.check_box_markup` now holds the two box-marking classes: an underline that crosses a box side, and a figure between box-marked lines with no box sides of its own. No further full pass runs (kb/Work PB6135): the transcription is finished by one mechanical check per error class and a PDF text-layer diff.
 
+**The PDF text-layer diff** (`scripts/spec/text_layer_diff.py`; the spec-reconciliation README's "The PDF text-layer diff")
+classes every word difference of each page's text layer against its Markdown. Every LIKELY-ERROR, UNEXPLAINED and
+UNCOVERED row is explained by a reader's verdict keyed to the row's content (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`).
+`--require-zero` still fails on both editions:
+- 1985 leaves 1,590 punctuation and case rows that no rule explains, and 93 Amendment entries not located (kb/Work PB6135).
+- 2002 leaves 45 punctuation and case rows, and 12 rows where the converter dropped a space from the Markdown
+  (`thatTYPEDEF`). Five siblings of those 12 are hidden behind a second OCR reading that misreads them the same way
+  (kb/Work PB6764).
+
 **The reserved-word list (Section IV, paragraph 8; PDF pages 191 and 192) is swept and held to its order** (kb/Work
 PB5060). Read against the rendered pages, the printed list has no misprint and no entry out of order, and its 350
 words are the set the compiler reserves at COBOL-85 (`tests/version-matrix/reserved-words.json`, taken from GnuCOBOL's

@@ -1080,7 +1080,7 @@ names → the standard `__outer` ref-bridges), `StatementValidation.ResolveRecor
 operand rule, shared by WRITE §2023:14.9.51.3 SR5, REWRITE §2023:14.9.35.3 SR1 and RELEASE §2023:14.9.32.3 SR1, and the
 successor to `SequentialIoBinder.FileOfRecord`, which tested CONTAINMENT where the rule says IDENTITY
 (`FILES_DESIGN.md` §"The `record-name-1` operand") — resolves a contained WRITE/REWRITE of the owner's
-record through the merge, and the I-O status routes to the owner's local status item (§2023:12.4.5.8.4 GR1 NOTE 1). The owner's FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON and LINAGE items are the FILE's operands, not names the contained program writes (§2023:8.4.5: an implicit reference resolves in the element that holds the clause; §2023:13.18.27.4 GR2 lets a contained program name only the global names): `FileModel.ClauseOperandItems` is the one list, and the roots on it (`DataBinder.GlobalFileOperandRoots`) are bridged and placed in the contained unit like a global root and offered as no name (`InheritStep.ContainerBridgedRootsOf`; kb/Work PB4454; `FileClauseOperandDriftTests`).
+record through the merge, and the I-O status routes to the owner's local status item (§2023:12.4.5.8.4 GR1 NOTE 1). The owner's FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON and LINAGE items are the FILE's operands, not names the contained program writes (§2023:8.4.5: an implicit reference resolves in the element that holds the clause; §2023:13.18.27.4 GR2 lets a contained program name only the global names): `FileModel.ClauseOperandItems` is the one list, and the roots on it (`DataBinder.GlobalOperandRoots`, which also takes the roots a GLOBAL entry's DEFAULT and DESTINATION operands reach, kb/Work PB5577 review R2-1) are bridged and placed in the contained unit like a global root and offered as no name (`InheritStep.ContainerBridgedRootsOf`; kb/Work PB4454; `FileClauseOperandDriftTests`).
 A record may be GLOBAL when its FD is not (§2023:13.18.27.3 SR1b): the record-name is visible in a contained program
 and its FILE is not, so the container's non-global FileModels are kept in `InheritedGlobals.ContainerLocalFiles` for ONE
 question — `ResolveRecordName` refuses a contained WRITE / REWRITE of such a record by WRITE §2023:14.9.51.3 SR21 /
@@ -1713,9 +1713,9 @@ everywhere (§11.1); conditional phrases are always active. The differential har
    owner's prior choice), or rename to `ManagedRef`? The `feedback_one_mechanism_per_job` memory text still describes the
    byte form (the abandoned byte-substrate era).
 
-8. **Multiple class inheritance (OO).** v1 restricts to single inheritance (sufficient for the whole corpus) and
-   rejects 2+ `INHERITS FROM` bases loudly. When a multi-base program appears: (a) linearize to one C# base + extract
-   secondary supers as C# interfaces the class IMPLEMENTS (with member forwarding), or (b) declare it unsupported.
+8. **Multiple class inheritance (OO).** Implemented (kb/Work PB5580) by the copy model: one C# base, every other
+   superclass re-emitted as a copy type above it, carried classes typed by their interfaces (`docs/OO_DESIGN.md`,
+   Hard problems).
 
 9. **Int128 substrate timing.** `PicInfo.WidePrecision` + `CobolNum`/`CobolInt` `Int128` overloads are needed before
    any 19–38-digit picture compiles. Is there a corpus program needing >18 digits in the early NIST waves (NC/SM/IC/
@@ -1938,7 +1938,8 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
                SequentialConnector/RelativeConnector/IndexedConnector, FileRegistry.cs (ONE polymorphic
                registry), RecordFraming.cs (the ONE 4-byte-LE framing), CobolFile.cs (static facade →
                RunUnit.Current.Files), FileStatus.cs, FileSupport.cs, Clock.cs (IClock/SystemClock),
-               AcceptSource.cs, CobolSort.cs, ReportWriter.cs, Sharing/PhysicalFileTable.cs
+               AcceptSource.cs, CobolSort.cs, ReportWriter.cs (CobolReport over ReportControlBreaks.cs,
+               PageAdvance.cs, ReportGroupPresentation.cs, SumCounters.cs), Sharing/PhysicalFileTable.cs
   Control/     RunUnit.cs (the ONE run-unit-state owner: Programs/Exceptions/External/Modules/Switches/
                Files/Clock, ambient AsyncLocal), ProgramTable.cs (+ ProgramRegistry.cs static shim),
                ExternalTable.cs (+ ExternalStore.cs shim), ModuleStack.cs (+ CobolModule.cs shim),
@@ -2276,8 +2277,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     `>>TURN`/phrases; an unhandled **fatal** EC terminates the run unit with a diagnostic + nonzero exit.
 17. **VALIDATE.** Implemented in stages (docs/rearchitecture/DESIGN-validate-facility.md; docs/CONFORMANCE.md §4 item 3): the statement validates and raises
     EC-VALIDATE-FORMAT; the clauses no stage builds yet are refused by name (COBOL1708); it is marked obsolete (2023 Table 13).
-18. **OO multiple inheritance.** Single inheritance in v1 (covers the whole current corpus); a multi-base program
-    triggers an owner decision then (linearize one C# base + `IMPLEMENTS` interfaces with forwarding).
+18. **OO multiple inheritance.** Implemented by the copy model (kb/Work PB5580; `docs/OO_DESIGN.md`, Hard problems).
 19. **Intrinsic internals.** Never `decimal` — exact via unscaled `long`/`Int128`, float via `double` (extends the
     owner's decimal ban into intrinsic internals; the `BigInteger` ban has the one exception of invariant 2, the exact
     intermediate past the 256-bit form, `CobolBig`).

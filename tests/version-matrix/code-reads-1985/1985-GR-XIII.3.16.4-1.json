@@ -2,64 +2,106 @@
  "rule-id": "1985-GR-XIII.3.16.4-1",
  "rule-digest": "d56758e86d42",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-146",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-d",
   "sources": {
-   "reader": "56366494aea5ec4e06ce1598d7ce21691365b3bac4e45db00a320a0e89505f44",
-   "refuter": "db4bfb5fe13af4f720492392954309b2223394c15d7a072b8045b8ef690e7e5b"
+   "reader": "a574394eeb6f675df0179fc7cdfd4462c80b4e19c5ddf91e6d69382c69817278",
+   "refuter": "bd49c0646240e4ba21ab0950bb235d678d4a25e1936e27b2a3347511ca6b942b"
   },
   "imported": {
-   "reader": "fc58c742d7f515058638af3552a61a40f6ba5313865aa4425f53e4b7bd7fd9f4",
-   "refuter": "e8062d32161b48f5aaa306c2d7b96e03b8a9be6e16f05e9be13abf64a86034a0"
+   "reader": "fe44832705771b56a05c1f9ff1afa26bf095736f13ca35ae0039dd663d73bdce",
+   "refuter": "3684aea7c0f4537e4446cdae3d397364e80f7cefab5b60057d97ae631b5af1b3"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.16.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the page positioning a NEXT GROUP clause specifies takes effect only after the last line of its own report group is presented: the group itself prints where its LINE clauses put it, and only the following group sees the moved LINE-COUNTER.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup",
+  "requirement": "The page positioning a NEXT GROUP clause specifies (absolute, PLUS, NEXT PAGE; in a report heading, body group or page footing) takes effect only after the report group carrying it has been presented: its own lines are placed without it, and it moves LINE-COUNTER (or the page) for what follows; a group not presented (SUPPRESSed) applies none.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#AfterHeadingOrFootingNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportNextGroupClause",
-    "switches": "WITH RESET on NEXT GROUP NEXT PAGE is a 2002 construct, refused at 85",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (2002): at 85 a saved absolute NEXT GROUP integer is consulted only after a failed page-fit test (§1985:XIII.3.10.8 GR3); from 2002 it forces the advance",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
-    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (from 2002): at 85 a saved absolute next-group integer survives into TERMINATE's control footings",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (2002): at 85 the save location survives into TERMINATE's control footings",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportNextGroupClause",
+    "switches": "Constructs.ReportNextPageReset2002: NEXT GROUP NEXT PAGE WITH RESET refused at 85",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportRelativeSign",
+    "switches": "Constructs.ReportPlusSymbol2002: the '+' spelling of PLUS refused at 85",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "ApplyNextGroup and its three call sites have no edition test (grep of ReportWriter.cs for Edition|Dialect); the only NEXT GROUP edition arm is TerminateCore's DialectBehavior.",
-  "behaviour-differs-by-edition": "no for when the positioning applies (after the group, at every edition); the TERMINATE save-location arm differs (see GR2).",
-  "witnesses-cover": "part: g85_bf36_03 covers relative NEXT GROUP on CFs, an RH absolute and a PF absolute; absolute, saved and NEXT PAGE forms on body groups are not exercised",
+  "edition-search": "ApplyNextGroup consults no edition (grep Edition|DialectBehavior in ReportGroupPresentation.cs finds only PresentBody); ReportLinePlacement.FirstLine / SubsequentLine, ReportGroupPresentation.PresentLine / PresentLines / FirstLineTarget / ApplyNextGroup and PageAdvance.Print consult no edition: grep of ReportLinePlacement.cs, ReportGroupPresentation.cs and PageAdvance.cs for Edition|DialectBehavior|CobolVersion finds only the PresentBody SavedNextGroupForcesPageAdvance test.",
+  "behaviour-differs-by-edition": "no for the timing (after the group's last line at every edition); the consumers of a saved absolute integer differ (SavedNextGroupForcesPageAdvance, TerminateDiscardsSavedNextGroup), and WITH RESET / '+' exist only from 2002",
+  "witnesses-cover": "part: g85_bf36_03 covers a detail NEXT GROUP; not exercised: report heading NEXT GROUP NEXT PAGE and PLUS, page footing NEXT GROUP before a report footing, a control footing's NEXT GROUP before the control heading that follows, a SUPPRESSed group's NEXT GROUP",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-146/src/ng_paged.cob",
-    "printed": "D1 (NEXT GROUP 10) printed on line 4, then LC 10; D2 (NEXT GROUP PLUS 5) on 11, then LC 16; D3 (NEXT GROUP NEXT PAGE) on 17, then LC 20; PF (NEXT GROUP 22) on 21, then RF on 23",
-    "expected": "each group prints at its own LINE position; NEXT GROUP moves only LINE-COUNTER afterwards"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_ln.cob",
+    "printed": "D2 NEXT GROUP PLUS 2 prints its own LINE-COUNTER 5/11/14, then 'UBR D1 LC 7' and 'UBR D1 LC 16' (14+2 clamped to FOOTING); RB: E1 NEXT GROUP NEXT PAGE at L3, next group 'UBR E3 LC 16' and a new page; E2 NEXT GROUP 10 at L4 -> 'UBR E3 LC 10', E3 at L11; E2 at L12 -> saved, E3 on P3 L11",
+    "expected": "the clause applied after the group's presentation"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_ng.cob",
+    "printed": "RH LINE 3 NEXT GROUP NEXT PAGE alone on P1 (no PH, no PF); CF L8 NEXT GROUP PLUS 3 -> CH at L12; a SUPPRESSed detail with NEXT GROUP NEXT PAGE leaves the next D1 on the same page (L7)",
+    "expected": "after presentation; nothing for an unpresented group"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_rf.cob",
+    "printed": "PF L8 NEXT GROUP 9 -> report footing at 10",
+    "expected": "§1985:XIII.3.16.4 GR4 page footing to report footing"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-146/src/c_ng_reset.cob",
-    "printed": "error COBOL0900: the WITH RESET phrase of NEXT GROUP NEXT PAGE ... requires COBOL-2002 (accepted at 2023)",
-    "expected": "refused at 85: §1985:XIII.3.16.2 has no WITH RESET"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b8_ng_reset.cob",
+    "printed": "COBOL0900 the WITH RESET phrase of NEXT GROUP NEXT PAGE ... requires COBOL-2002",
+    "expected": "refused"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-146/src/c_ng_plus_sign.cob",
-    "printed": "error COBOL0900: the '+' symbol for PLUS ... requires COBOL-2002",
-    "expected": "refused at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b8_ng_plus_sym.cob",
+    "printed": "COBOL0900 the '+' symbol for PLUS ... requires COBOL-2002",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b10_ng_nolines.cob",
+    "printed": "COBOL2284 ... must not contain a NEXT GROUP clause unless ... at least one LINE NUMBER clause (§1985:XIII.3.16.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/b11_ng_abs_unpaged.cob",
+    "printed": "COBOL2284 ... only the relative form of the NEXT GROUP clause (§1985:XIII.3.16.3 SR3)",
+    "expected": "refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.16.4 GR1",
-    "check": "OK  §1985:XIII.3.16.4 GR1  (3.16.4 General Rules)  the text is in GR1 (\"takes place after the presentation of the report group in which the clause appears\")"
+    "check": "OK  §1985:XIII.3.16.4 GR1  (3.16.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:XIII.3.10.8 GR6",
+    "check": "OK  §1985:XIII.3.10.8 GR6  (3.10.8 Body Group Presentation Rules)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:XIII.3.10.6 GR4",
+    "check": "OK  §1985:XIII.3.10.6 GR4  (3.10.6 Report Heading Group Presentation Rules)  the text is in GR4"
    }
   ],
-  "notes": "ApplyNextGroup is called only after PresentLines returns, in each of the three presentation methods that can carry the clause. Probes confirm each group prints at its LINE position before LINE-COUNTER moves. g85_bf36_03 matches its golden.",
+  "notes": "ApplyNextGroup is called only after PresentLines returns whole, from PresentBody, PresentPageFooting and PresentHeadingFooting; BeginGroup returns false for a SUPPRESSed or dummy group before any of them. Classes a, d, e do not apply.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -72,8 +114,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.16.4-1",
   "refutation": "UPHELD",
-  "classes": "e,c",
-  "evidence": "ngcf (--std 85): CH-1 NEXT GROUP 8 printed on line 3 (its own LINE PLUS 1 from FIRST DETAIL), and the following DE printed on 9. CF-2 NEXT GROUP PLUS 3 printed on 11, and the next DE printed on 15. CH-1 NEXT GROUP 8 at line 18 printed there and then set LC to FOOTING with the save. PF NEXT GROUP PLUS 2 printed on 26, and RF followed on 29. Each group printed where its LINE clauses put it, and only the next group saw the moved LINE-COUNTER. cite.py: OK §1985:XIII.3.16.4 GR1 (\"takes place after the presentation of the report group\").",
+  "classes": "b,c,f",
+  "evidence": "q1.cob RX (CONTROLS WS-KA WS-KB; CF KB LINE PLUS 1 NEXT GROUP PLUS 4; CF KA LINE PLUS 1 NEXT GROUP PLUS 2). Minor break: CFB at L4, next detail at L9 (4+4+1). Major break: CFB at L10 with its NEXT GROUP ignored (§1985:XIII.3.16.4 GR3), CFA at L11, next detail at L14 (11+2+1). TERMINATE: CFB L15, CFA L16. Each clause moves LINE-COUNTER only after its own group's lines: ApplyNextGroup runs after PresentLines, from PresentBody, PresentPageFooting and PresentHeadingFooting. q1.cob RV: V1's NEXT GROUP 10 takes effect after V1 prints at L3 (the second V1 prints at L11), and is saved when V1 ends at 11. z7: D1 LINE 5 NEXT GROUP 0006, and the next D1 takes the 3a page advance. cite: OK  §1985:XIII.3.16.4 GR1  (3.16.4 General Rules)  the text is in GR1; OK  §1985:XIII.3.16.4 GR3  (3.16.4 General Rules)  the text is in GR3.",
   "edition-sites-missed": [],
   "corrected": ""
  }

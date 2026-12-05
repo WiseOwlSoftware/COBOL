@@ -279,6 +279,40 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
     }
 
+    /// <summary>kb/Work PB6772: the same wrong-kind explanation when the counter is written in a REPORT SECTION clause, which binds
+    /// once the procedure-names are collected: a paragraph-name or section-name qualifier is "a procedure-name", never the GLOBAL
+    /// report-scope explanation.</summary>
+    [Theory]
+    [InlineData(85, "LINE-COUNTER", "MAIN-PARA")]
+    [InlineData(85, "PAGE-COUNTER", "MAIN-SEC")]
+    [InlineData(2023, "LINE-COUNTER", "MAIN-SEC")]
+    [InlineData(2023, "PAGE-COUNTER", "MAIN-PARA")]
+    public void CounterOfAProcedureNameInAReportClause_SaysOnlyAReportNameQualifies(int std, string counter, string qualifier)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6772.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  WS-X PIC 9 VALUE 0.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  D1 TYPE DETAIL LINE PLUS 1.
+                       02  COLUMN 1 PIC 99 SOURCE {counter} OF {qualifier}.
+                   PROCEDURE DIVISION.
+                   MAIN-SEC SECTION.
+                   MAIN-PARA.
+                       MOVE 1 TO WS-X.
+                       STOP RUN.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
+        Assert.Contains("is declared as a procedure-name", error, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify " + counter, error, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+    }
+
     /// <summary>kb/Work PB6751: LINAGE-COUNTER OF a REPORT-name or a DATA-name draws COBOL0863 worded as "a report-name (data-name)
     /// cannot qualify LINAGE-COUNTER; only a file-name whose entry has a LINAGE clause can", never the GLOBAL file-scope explanation.</summary>
     [Theory]
