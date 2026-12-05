@@ -2,61 +2,72 @@
  "rule-id": "1985-GR-XIII.4.7.4-3",
  "rule-digest": "be579e54610f",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-204",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-h",
   "sources": {
-   "reader": "dffb0e24abb8dbf7a5dca9f2740d667c494a7beae275ada08d1fc408f2742f3c",
-   "refuter": "cf5adc8b29c2f9f8c7b939135d61e7541a5ad8d238409d167c4ec071b65784a6"
+   "reader": "06e7c27a1ec0edddb8e529c6b54b5edf21a531f56e09103a2ddca7d997f5c1c0",
+   "refuter": "81eda4d7664570fa4e770a100ff35898412fd61f09ef147aa89d0733d0edfe3e"
   },
   "imported": {
-   "reader": "20620ff87790ab3f4aa5725d61801d2a2d2bcf63ec55cb1746eb5d2439b372ce",
-   "refuter": "db49a28094578e96c54469ab4310aa2d11335ab7f62f457c0f6e5bf183173860"
+   "reader": "7c25635d3b5e3f91ae946e1ae9e74a488dd9953f5c9b9b76f7c9a6a7ea879933",
+   "refuter": "bfee70ffabba5f579c217ff51ab1027a1a8681e2e0b6e4bdfe1c167cd7cef945"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.7.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, whenever the RWCS must advance to a new page to present a body group (a detail, control heading or control footing, during GENERATE or TERMINATE), it must process the page footing (on the old page) and the page heading (on the new page), each only if defined, before presenting that body group; a body group that is not presented (SUPPRESS) causes no advance and so no page footing/heading.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings",
+  "requirement": "Whenever presenting a body group (detail, control heading or control footing, during GENERATE or TERMINATE) needs a new page (failed fit test, LINE ... NEXT PAGE, NEXT GROUP NEXT PAGE), the RWCS must automatically process the page footing (if defined) on the old page and the page heading (if defined) on the new one, then present the body group; with neither defined, only the page feed occurs. The witness covers one advance.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#Feed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#WithPageGroupControlValues",
-    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues (2002): at 85 the PH/PF a control footing's page advance processes see the CURRENT control values (§1985:XIII.3.20.4 GR13 c), from 2002 the PRIOR ones; at 85 SR5 forbids PH/PF SOURCE and USE references to control items, so the difference is not observable through those groups",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (from 2002): at 85 a saved NEXT GROUP integer is read only after the failed fit test's page advance; from 2002 it forces the advance",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#WithPageGroupControlValues",
+    "switches": "reached from AdvancePage through WithFootingPhasePageGroupValues: DialectBehavior.ControlFootingPageGroupsSeePriorControlValues; at 85 the PF and PH of a footing-caused advance see current control values",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
-    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (2002): at 85 a saved absolute NEXT GROUP integer stays for the fit test of the control footings TERMINATE produces (so it can force their page advance); from 2002 it is discarded",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup: at 85 the save stays and can cause TERMINATE's advance",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior in ReportWriter.cs; AdvancePage, PageFeed, PresentPageFooting, PresentPageHeading and the fit test in PresentBody consult no edition themselves",
-  "behaviour-differs-by-edition": "no for the probed forms (term2.cob prints the same at --std 85 and --std 2023); the two edition arms on the path change which control values the page groups see (unobservable at 85 by SR5) and whether a saved NEXT GROUP integer survives into TERMINATE's footings",
-  "witnesses-cover": "part: g85_f01_03 covers a detail overflow during GENERATE and a CF FINAL overflow during TERMINATE with PH and PF both defined; overflow of a control heading and of a control footing at a GENERATE control break, a report with a PF but no PH, and a SUPPRESSed detail that would not fit were probed here",
+  "edition-search": "grep DialectBehaviors.IsActive across the report runtime files.",
+  "behaviour-differs-by-edition": "yes: whether a saved absolute NEXT GROUP forces the advance or is consulted after it (and whether TERMINATE keeps it) differs; the PH and PF processing around the advance is the same",
+  "witnesses-cover": "part: g85_f01_03 covers one advance; not exercised there are an advance caused by a control footing during TERMINATE, LINE ... ON NEXT PAGE and NEXT GROUP NEXT PAGE causes, and a report with no page heading or footing",
   "probes": [
    {
-    "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/term2.cob",
-    "printed": "page 1: PH CHK DE01-03 PF; suppressed DE04 at LC 06: USE DE1 only, no PF/PH; DE05 at LC 06: USE DE1, USE PF1 PG 01, USE PH1 PG 02, DE05 at line 3; break B: CFK fits at line 6, CHK at LC 06 does not: USE PF1 PG 02, USE PH1 PG 03, CHK B at line 3; break C: CHK overflow likewise to page 4; TERMINATE: CFK C at line 6, PF at line 11",
-    "expected": "PF then page feed then PH before every body group that needed an advance (detail, control heading); none for a suppressed group (§1985:XIII.3.20.4 GR11 c)"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/w_f01_03.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "witness golden"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/term3.cob",
-    "printed": "no PH defined; break C: CFK B at LC 06 PLUS 4 > FOOTING 9: USE PF1 PG 03, then CFK B at page 4 line 3, CHK C, DE10; TERMINATE CFK C fits at line 9; no PH line anywhere",
-    "expected": "a control footing overflow during GENERATE takes the advance with PF; the undefined PH is not processed"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p5a_terminate_page_advance.cob",
+    "printed": "TERMINATE: [CFB 1][CFA A][PF 1] <FF> [PH 2][CFF] ... [PF 2][RF]; USE PF PC=1, USE PH PC=2; RPT2 (no PH/PF, PAGE LIMIT 4): [R2D 1..4] <FF> [R2D 5][R2D 6]",
+    "expected": "the FINAL footing that does not fit (6+1>6) causes PF on page 1, page feed, PH on page 2, then CFF at FIRST DETAIL; without PH/PF only the feed (GR3)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-204/term2.cob (--std 2023)",
-    "printed": "same stdout as --std 85 (diff differs only in line endings)",
-    "expected": "same at the latest edition"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p4b_terminate_saved_next_group.cob",
+    "printed": "85: <FF> [PH 2] then [CF   05]",
+    "expected": "85 arm: page advance with PH, then the saved integer (XIII.3.10.8 GR3b)"
    },
    {
-    "class": "witness",
-    "file": "conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f01_03.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "R1 CF FINAL PG 2 LC 04 / R1 PF PG 2 LC 04 / R1 PH PG 3 LC 00 / R1 PF PG 3 LC 02"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p3b_nosuppress_control.cob",
+    "printed": "NEXT GROUP NEXT PAGE and LINE 5 ON NEXT PAGE each give <FF> then [PH n] before the next body group",
+    "expected": "PH processed on each advance taken for a body group"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-h/p6a_use_every_group.cob",
+    "printed": "GENERATE DE 3: USE DE LC=07, USE PF LC=07, USE PH LC=00; file [PF] <FF> [] [PH][DE 3]",
+    "expected": "advance during GENERATE: PF, then PH, then the detail"
    }
   ],
   "citations": [
@@ -65,15 +76,11 @@
     "check": "OK  §1985:XIII.4.7.4 GR3  (4.7.4 General Rules)  the text is in GR3"
    },
    {
-    "cite": "§1985:XIII.3.20.4 GR12",
-    "check": "OK  §1985:XIII.3.20.4 GR12  (3.20.4 General Rules)  the text is in GR12"
-   },
-   {
-    "cite": "§1985:XIII.3.20.4 GR11",
-    "check": "OK  §1985:XIII.3.20.4 GR11  (3.20.4 General Rules)  the text is in GR11"
+    "cite": "§1985:XIII.3.10.8 GR3",
+    "check": "OK  §1985:XIII.3.10.8 GR3  (3.10.8 Body Group Presentation Rules)  the text is in GR3"
    }
   ],
-  "notes": "Every body group presentation (PresentBody, used by GENERATE and by TERMINATE's ProcessControlFootings) runs its USE procedure, then the page-fit test, and on failure AdvancePage: PF if defined, PageFeed, PH if defined. A suppressed group returns from BeginGroup before the fit test. At 85 the probe confirmed that PH/PF SOURCE or USE references to a control item are refused (COBOL6825, §1985:XIII.3.20.3 SR5), which is why the WithPageGroupControlValues arm cannot change output here.",
+  "notes": "AdvancePage is the one page-advance sequence (PF if defined, PageFeed, CODE, PH if defined, OR PAGE headings), reached from PresentBody's failed fit test and from PlaceAfterSavedNextGroup, for GENERATE and TERMINATE alike. Seed sites named in ReportWriter.cs now live in ReportGroupPresentation.cs (AdvancePage, BeginGroup, PageFeed, PresentBody, PresentOrPageHeadings, PresentPageFooting, PresentPageHeading).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -86,8 +93,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.7.4-3",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "Aimed at the 1985-only fit-test arms of the Body Group Presentation Rules the GR points to: refute-1985-204/pg1.cob at --std 85 (runs/pg1-001), PAGE LIMIT 12 HEADING 1 FIRST DETAIL 3 LAST DETAIL 9 FOOTING 10, PH line 1, PF line 11, with USE procedures tracing PG/LC. (1) 'LINE 5 ON NEXT PAGE' detail as the first body group: presented on page 1 line 5 with no advance (rule 3c, no body group yet on the page). (2) the same detail after a body group: PF, PH, then line 5 of page 2. (3) absolute LINE 6 detail with LC 5: same page; with LC 6: PF, PH, page 3 line 6 (rule 3a). (4) NEXT GROUP NEXT PAGE detail sets LC 10 (rule 6c); the next relative detail takes PF, PH and lands on FIRST DETAIL line 3 (rules 3b, 4b). (5) TERMINATE: PF on the last page. Every advance for a body group processed PF on the old page then PH on the new one, in that order, and none without a body group needing one. cite.py: OK §1985:XIII.4.7.4 GR3 'process page heading and page footing report groups, if defined'; OK §1985:XIII.3.10.8 (GR3b) 'If no body group has yet been presented on the page to which the report is currently positioned'.",
+  "classes": "c,d",
+  "evidence": "Class c: r3a_or_page.cob (CH ... OR PAGE, which AdvancePage's PresentOrPageHeadings would reprint) is refused at 85 with COBOL0900, and r3b_bare_next_page.cob (bare LINE NEXT PAGE) is refused with COBOL0900 (XIII.3.15.2 has only integer-1 ON NEXT PAGE). Probe r3c_rf_own_page.cob: a detail that no longer fits after a CH runs USE PF, then PF 1, a form feed, USE PH, PH 2, and DET 3. The report footing LINE 4 ON NEXT PAGE is not a body group: after PF 2 and a feed it prints alone with no page heading and no page footing (XIII.3.20.4 GR3a/GR7a, cite.py OK). cite.py: OK §1985:XIII.4.7.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
  }
