@@ -1,4 +1,4 @@
-## 2002 Stage 0: the PDF text-layer diff made edition-generic and run on 2002 (PB6764, PB6765)
+## Entry 4380 — 2026-12-04 19:04 PST — 2002 Stage 0: the PDF text-layer diff made edition-generic and run on 2002 (PB6764, PB6765)
 
 `scripts/spec/text_layer_diff.py` (PB6135) was 1985-only. It now takes a required `--edition {1985,2002}`; one `Run` row
 per edition (`RUNS`) names the PDF and Markdown (from `spec_pdf.EDITIONS`), the ledger, the committed result
@@ -17,3 +17,4 @@ the `&#42;` and `\*` rows (LIKELY-ERROR 198 to 195, UNEXPLAINED 554 to 552).
 rows left for a reader sit in tables whose multi-line cells the layer and tesseract read row by row; the sampled
 LIKELY-ERROR rows are that class, not Markdown errors (PB6764). PB6765 records that 2002 Stage 0 runs on this diff, not a
 reading pass. No Markdown was repaired here.
+
