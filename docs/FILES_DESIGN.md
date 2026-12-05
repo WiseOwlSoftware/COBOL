@@ -2109,8 +2109,9 @@ the SORT/MERGE key rule (§1985:XI.4.4.3 SR4f), read by `FileControlKeyRules.Bey
 It is the clause's own lower integer where that integer bounds a WRITE (format 2; format 3 from 2002, §2023:13.18.43.4
 GR19), else the descriptions' smallest (GR9). At `--std 85` a format 3 integer-4 bounds nothing (`BoundsEnforced`
 false, kb/Work PB5197) and *"the size of each data record is completely defined in the record description entry"*
-(§1985:VII.3.8.4 GR14), so the run writes each record at its own size down to `VaryMin`, and the minimum is the smaller
-of integer-4 and that smallest record: a key the run can write a record without is refused at compile time.
+(§1985:VII.3.8.4 GR14), so a record described smaller than integer-4 is written at its own size, and the minimum is the
+smaller of integer-4 and the smallest record described, each record sized as GR15 sizes a format 3 record (its variable
+length items at their maximum, `RecordSizeRange`, kb/Work PB5731): a key such a record lacks is refused at compile time.
 
 **SR7 and SR8 need no row, and the absence is DERIVED.** §2023:5.5 SR1 — *"When the term 'integer-n' (n = 1, 2, …) is
 used in a general format and associated rules, it refers to a fixed-point integer literal that shall be unsigned
