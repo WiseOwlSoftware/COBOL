@@ -3021,4 +3021,91 @@ public sealed class OoSpineTests
             CLASS-ID. CUV18.
             END CLASS CUV18.
             """), "COBOL0868");
+
+    /// <summary>kb/Work PB5580 (round-2 review lead 2): a PROPERTY SUPER on a diamond's second arm is refused (COBOL8991, §2023:8.4.3.8.4 GR3),
+    /// and the message names it as the source writes it, <c>P OF SUPER</c> and <c>GET PROPERTY P</c>, never the accessor's roster key
+    /// <c>__GET_P</c> (§2023:11.7.4 GR1a), which no programmer wrote.</summary>
+    [Fact]
+    public void PropertySuperOnASecondArm_IsRefusedInTheSourcesOwnWords()
+    {
+        var errors = string.Join('\n', ErrorsOf("""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QA INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS BASE.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. GET PROPERTY P.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION RETURNING R.
+            MOVE 1 TO R.
+            END METHOD.
+            END OBJECT.
+            END CLASS QA.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QB INHERITS FROM QA.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QA.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. GET PROPERTY P OVERRIDE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION RETURNING R.
+            MOVE 2 TO R.
+            END METHOD.
+            END OBJECT.
+            END CLASS QB.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QC INHERITS FROM QA.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QA.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. N.
+            PROCEDURE DIVISION.
+            DISPLAY P OF SUPER.
+            END METHOD N.
+            END OBJECT.
+            END CLASS QC.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. QD INHERITS FROM QB QC.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QB
+            CLASS QC.
+            END CLASS QD.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. P3.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+            CLASS QD.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O USAGE OBJECT REFERENCE QD.
+            PROCEDURE DIVISION.
+            INVOKE QD "NEW" RETURNING O
+            INVOKE O "N"
+            STOP RUN.
+            END PROGRAM P3.
+            """));
+        Assert.Contains("COBOL8991", errors, StringComparison.Ordinal);
+        Assert.Contains("P OF SUPER", errors, StringComparison.Ordinal);
+        Assert.Contains("'GET PROPERTY P'", errors, StringComparison.Ordinal);
+        Assert.DoesNotContain("__GET_", errors, StringComparison.Ordinal);
+    }
 }

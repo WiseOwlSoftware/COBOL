@@ -129,11 +129,13 @@ public static class OoConformance
                     var answer = runtime.SuperSearchAnswer(containing, key, factory);
                     if (ReferenceEquals(bound, answer)) continue;
                     refused.Add(runtime);
+                    // the SUPER as the source writes it: a property accessor's roster key (__GET_P, §2023:11.7.4 GR1a) is never the user's
+                    var super = (bound ?? answer) is { Accessor: 'G' or 'S', PropertyName: { } property } ? $"{property} OF SUPER" : $"SUPER \"{key}\"";
                     using var at = edition.At(sources.Of(runtime).classIdParagraph().className(0));
                     edition.Error(DiagnosticCatalog.SuperThroughCopyUnsupported,
-                        $"class '{runtime.Name}': SUPER \"{key}\" in a{(factory ? " factory" : "n instance")} method of '{containing.Name}' selects "
-                        + (bound is null ? "no method" : $"'{bound.Owner.Name}'.'{bound.Name}'") + $" in an object of '{containing.Name}', but in an "
-                        + $"object of '{runtime.Name}' it selects " + (answer is null ? "no method" : $"'{answer.Owner.Name}'.'{answer.Name}'")
+                        $"class '{runtime.Name}': {super} in a{(factory ? " factory" : "n instance")} method of '{containing.Name}' selects "
+                        + (bound is null ? "no method" : $"'{bound.Owner.Name}'.'{bound.SourceName}'") + $" in an object of '{containing.Name}', but in an "
+                        + $"object of '{runtime.Name}' it selects " + (answer is null ? "no method" : $"'{answer.Owner.Name}'.'{answer.SourceName}'")
                         + ": the search is based on the methods of the runtime class and ignores only the containing class and its subclasses ("
                         + edition.Edition.Cite("§2002:8.4.2.8.3 GR3", "§2023:8.4.3.8.4 GR3", y2002: "§2002:8.4.2.8.3 GR3", y2014: "§2014:8.4.2.8.3 GR3")
                         + "), and a SUPER that dispatches on the runtime class is not implemented (kb/Work PB5580, docs/OO_DESIGN.md)");
