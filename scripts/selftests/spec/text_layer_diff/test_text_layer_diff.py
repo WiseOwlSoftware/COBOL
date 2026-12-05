@@ -370,71 +370,166 @@ def case_17_an_insertion_is_anchored_on_the_entrys_own_run_inside_a_wide_block(e
     expect.equal("the anchor is three words", D.ANCHOR, 3)
 
 
-def _table_classes(pdf: str, md: str):
-    """The classes of a planted page whose table headers are read from its Markdown (`table_header_groups`)."""
+def _printed(*lines: str) -> list:
+    """A planted text layer: each argument one printed line, top to bottom (12 points apart), of `word@x` items (the word's
+    left edge; a bare word stands right of the one before it), in the layer's stream order line by line. A word written
+    `word@-` has no box (a word the reading joined)."""
+    out: list = []
+    for y, text in enumerate(lines):
+        x = 0.0
+        for item in text.split():
+            word, _, at = item.partition("@")
+            if at == "-":
+                out.append(word)
+                continue
+            x = float(at) if at else x + 60.0
+            out.append(D.Word(word, (x, 12.0 * y, x + 6.0 * len(word), 12.0 * y + 10.0)))
+    return out
+
+
+def _groups(md: str) -> list[tuple[int, int]]:
+    return [(g.lo, g.hi) for g in D.table_header_groups(PAGE + md + "\n").get(5, [])]
+
+
+def _table_classes(pdf, md: str):
+    """The classes of a planted page whose table headers are read from its Markdown (`table_header_groups`). `pdf` is a
+    planted layer (`_printed`) or a string of words with no box."""
     page = PAGE + md + "\n"
     words = [(w, False, n) for w, _, n in D.markdown_pages(page)[5]]
     lex = D.Lexicon.of(CORPUS + "ELEMENT STD 2ND 3RD ELEMENT STD 2ND 3RD".split())  # the document spells its header words many times
-    return sorted(r["class"] for r in D.classify_page(pdf.split(), words, [], lex, headers=D.table_header_groups(page).get(5)))
+    layer = pdf.split() if isinstance(pdf, str) else pdf
+    return sorted(r["class"] for r in D.classify_page(layer, words, [], lex, headers=D.table_header_groups(page).get(5)))
 
 
 def case_18_a_table_header_the_layer_reads_in_another_order_is_one_reading(expect):
-    """kb/Work PB6135: a header cell that wraps is read line by line across the columns by the layer. The leftover words
-    beside the header row must be the same words, as a bag, as the header row's leftover words in the Markdown."""
+    """kb/Work PB6135, PB6209: a header cell that wraps is read line by line across the columns by the layer. The leftover
+    words beside the header row must be the same words, as a bag, as the header row's leftover words in the Markdown (a
+    necessary condition), and the header's whole reading must hold the printed layout of the Markdown's cells: each cell's
+    words in its order, and the cells where the grid puts them (a swap of two cells is a bag the rule once excused)."""
     pipe = "| ELEMENT | 2ND STD | 3RD STD |\n|---|---|---|\n| name | file | open |"
-    expect.equal("the header groups are the header row's line", D.table_header_groups(PAGE + pipe + "\n"), {5: [(3, 3)]})
-    expect.equal("a header cell wrapped to rows: the layer's order is one reading",
-                 _table_classes("2ND 3RD ELEMENT STD STD name file open", pipe), ["TABLE-HEADER"])
-    expect.equal("the same words, in the Markdown's own order, are no difference", _table_classes("ELEMENT 2ND STD 3RD STD name file open", pipe), [])
+    body = "name@10 file@200 open@300"
+    wrapped = _printed("2ND@200 3RD@300", "ELEMENT@10 STD@200 STD@300", body)
+    expect.equal("the header groups are the header row's line", _groups(pipe), [(3, 3)])
+    expect.equal("a header cell wrapped to rows: the layer's order is one reading", _table_classes(wrapped, pipe), ["TABLE-HEADER"])
+    expect.equal("the same words, in the Markdown's own order, are no difference",
+                 _table_classes(_printed("ELEMENT@10 2ND@200 STD 3RD@300 STD", body), pipe), [])
     expect.equal("a header word the layer reads as another word is not a reading",
-                 "TABLE-HEADER" in _table_classes("2ND 3RD ELEMENT STD FOR name file open", pipe), False)
-    expect.equal("a header word the layer lacks is not a reading", "TABLE-HEADER" in _table_classes("2ND ELEMENT STD STD name file open", pipe), False)
-    expect.equal("a header word the layer has twice is not a reading", "TABLE-HEADER" in _table_classes("2ND 3RD ELEMENT STD STD STD name file open", pipe), False)
+                 "TABLE-HEADER" in _table_classes(_printed("2ND@200 3RD@300", "ELEMENT@10 STD@200 FOR@300", body), pipe), False)
+    expect.equal("a header word the layer lacks is not a reading",
+                 "TABLE-HEADER" in _table_classes(_printed("2ND@200", "ELEMENT@10 STD@200 STD@300", body), pipe), False)
+    expect.equal("a header word the layer has twice is not a reading",
+                 "TABLE-HEADER" in _table_classes(_printed("2ND@200 3RD@300", "ELEMENT@10 STD@200 STD@300 STD@400", body), pipe), False)
+    # PB6209 item 1: the same bag in another layout is no reading of the Markdown's header
+    expect.equal("two header cells swapped across the columns (the print's 3RD STD stands left of its 2ND STD)",
+                 "TABLE-HEADER" in _table_classes(_printed("3RD@200 2ND@300", "ELEMENT@10 STD@200 STD@300", body), pipe), False)
+    expect.equal("two single-word cells swapped on one line",
+                 "TABLE-HEADER" in _table_classes(_printed("STD@10 ELEMENT@200", "name@10 file@200"),
+                                                  "| ELEMENT | STD |\n|---|---|\n| name | file |"), False)
+    expect.equal("a cell whose words the print stacks in another order",
+                 "TABLE-HEADER" in _table_classes(_printed("STD@200 3RD@300", "ELEMENT@10 2ND@200 STD@300", body), pipe), False)
+    expect.equal("a header word with no printed box fails closed",
+                 "TABLE-HEADER" in _table_classes(_printed("2ND@- 3RD@300", "ELEMENT@10 STD@200 STD@300", body), pipe), False)
     expect.equal("a body row is no header: the same words are unexplained",
-                 "TABLE-HEADER" in _table_classes("name file open note 2ND STD", "| name | file | open |\n|---|---|---|\n| 2ND STD | note |"), False)
-    expect.equal("no table, no header", "TABLE-HEADER" in _table_classes("2ND 3RD ELEMENT STD STD", "ELEMENT 2ND STD 3RD STD"), False)
+                 "TABLE-HEADER" in _table_classes(_printed("name@10 file@200 open@300", "note@10 2ND@200 STD"),
+                                                  "| name | file | open |\n|---|---|---|\n| 2ND STD | note |"), False)
+    expect.equal("no table, no header", "TABLE-HEADER" in _table_classes(wrapped[:5], "ELEMENT 2ND STD 3RD STD"), False)
     expect.equal("a stray header word far from the header is no part of it",
-                 "TABLE-HEADER" in _table_classes("2ND ELEMENT STD name file open " + "x " * 8 + "3RD STD",
+                 "TABLE-HEADER" in _table_classes(_printed("2ND@200", "ELEMENT@10 STD@200", body, "x " * 8, "3RD@300 STD@300"),
                                                   pipe + "\n" + " ".join("x" for _ in range(8))), False)
     html = "<table>\n<tr>\n<th>ELEMENT</th>\n<th>2ND<br>STD</th>\n</tr>\n<tr>\n<th>3RD STD</th>\n</tr>\n<tr><td>name</td><td>file</td></tr>\n</table>"
-    expect.equal("`<th>` rows with only tags between them are one header group", D.table_header_groups(PAGE + html + "\n"), {5: [(5, 9)]})
-    expect.equal("a wrapped HTML header read in another order", _table_classes("2ND 3RD ELEMENT STD STD name file", html), ["TABLE-HEADER"])
+    expect.equal("`<th>` rows with only tags between them are one header group", _groups(html), [(5, 9)])
+    expect.equal("a wrapped HTML header read in another order",
+                 _table_classes(_printed("2ND@200", "ELEMENT@10 STD@200", "3RD@10 STD", "name@10 file@200"), html), ["TABLE-HEADER"])
     expect.equal("a body row between header rows ends the group",
-                 D.table_header_groups(PAGE + "<tr><th>a</th></tr>\n<tr><td>b</td></tr>\n<tr><th>c</th></tr>\n"), {5: [(3, 3), (5, 5)]})
+                 _groups("<tr><th>a</th></tr>\n<tr><td>b</td></tr>\n<tr><th>c</th></tr>"), [(3, 3), (5, 5)])
+    # PB6209 item 2: a `<td>` row is a body row; the transcription marks a printed header `<th>` (pp. 612, 617)
+    expect.equal("a table whose top row is `<td>` has no header", _groups("<table>\n<tr><td>a</td><td>b</td></tr>\n</table>"), [])
+    # the grid: a rowspan and a colspan take their places, and a spanning cell stands above the cells it spans
+    span = ("<table>\n<tr><th rowspan=\"2\">FIRST</th><th colspan=\"2\">SECOND SYMBOL</th></tr>\n"
+            "<tr><th>left</th><th>right</th></tr>\n<tr><td>name</td><td>file</td><td>open</td></tr>\n</table>")
+    cells = D.table_header_groups(PAGE + span + "\n")[5][0].cells
+    expect.equal("the cells of a header with a rowspan and a colspan, placed in the grid",
+                 [(c.rows, c.cols, c.keys) for c in cells],
+                 [((0, 2), (0, 1), ("first",)), ((0, 1), (1, 3), ("second", "symbol")), ((1, 2), (1, 2), ("left",)),
+                  ((1, 2), (2, 3), ("right",))])
+    printed = _printed("SECOND@200 SYMBOL", "FIRST@10 left@200 right@300", "name@10 file@200 open@300")
+    expect.equal("a spanning cell read across its children's line: one reading", _table_classes(printed, span), ["TABLE-HEADER"])
+    under = _printed("FIRST@10 left@200 right@300", "SECOND@200 SYMBOL", "name@10 file@200 open@300")
+    expect.equal("a spanning cell printed under the cells it spans is no reading",
+                 "TABLE-HEADER" in _table_classes(under, span), False)
+    expect.equal("lines that mix pipe and HTML cells have no grid", D.header_cells(["| a | b |", "<th>c</th>"]), None)
 
 
-def case_19_a_marker_renumbered_by_one_offset_with_the_text_equal(expect):
-    """kb/Work PB6135: the transcription numbers footnotes (and rules) higher than the print, after an Amendment's insertion;
-    each marker needs the words beside it equal, one positive offset per shape that never falls, and a second marker of the
-    page at that offset."""
-    base = "alpha beta {0} the file is open {1} the name is open {2} corner of the file"
-    print_ = base.format("(1)", "(2)", "(3)")
+def case_18b_a_layer_word_keeps_its_printed_box(expect):
+    """The header's layout is read from each text-layer word's box: the stamp's removal keeps the other words' boxes, and a
+    typeset row's words (2002) take their spans' boxes at their characters' share."""
+    stamp = "Copyright by INCITS. Licensed to X. Downloaded 1. Copying and networking prohibited.".split()
+    words = [D.Word("the", (1, 2, 3, 4))] + stamp + [D.Word("open", (5, 6, 7, 8))]
+    kept = D.drop_licence_stamp(words)
+    expect.equal("the stamp goes, the words around it keep their boxes", [(w, D.box_of(w)) for w in kept],
+                 [("the", (1, 2, 3, 4)), ("open", (5, 6, 7, 8))])
+    expect.equal("a word the stamp cuts keeps its outside part as text",
+                 D.drop_licence_stamp(("is " + " ".join(stamp) + "x more").split()), ["is", "x", "more"])
+    row = [D.text_layer.Span("Final Value", "Cambria", 10.0, 100.0, 50.0, 155.0, 60.0),
+           D.text_layer.Span(",", "Cambria", 10.0, 155.0, 50.0, 157.0, 60.0)]
+    placed = D.placed_words(row)
+    expect.equal("a typeset row's words with their boxes", [(w, D.box_of(w)) for w in placed],
+                 [("Final", (100.0, 50.0, 125.0, 60.0)), ("Value,", (130.0, 50.0, 157.0, 60.0))])
+    expect.equal("the row reads as set_apart reads it", " ".join(placed), D.text_layer.set_apart(row, D.PRINTED_GAP))
 
-    def classes(md: str, pdf: str = print_) -> list[str]:
-        return _classes(pdf, md)
 
-    expect.equal("three markers one higher: one reading each",
-                 classes(base.format("(2)", "(3)", "(4)")), ["FOOTNOTE-RENUMBERED"] * 3)
-    expect.equal("the markers unchanged are no difference", classes(print_), [])
-    expect.equal("a lone renumbered marker is not a renumbering", classes(base.format("(1)", "(2)", "(4)")), ["UNEXPLAINED"])
-    expect.equal("a marker numbered lower than the print is no renumbering", classes(base.format("(0)", "(1)", "(2)")), ["UNEXPLAINED"] * 3)
-    expect.equal("an offset that falls on the page", classes(base.format("(2)", "(4)", "(4)")).count("FOOTNOTE-RENUMBERED"), 0)
-    expect.equal("the offset that rises is still a renumbering", classes(base.format("(2)", "(3)", "(5)")).count("FOOTNOTE-RENUMBERED"), 2)
-    expect.equal("words beside the marker that differ",
-                 classes(base.format("(2)", "(3)", "(4)").replace("the name is open", "my name is open")).count("FOOTNOTE-RENUMBERED"), 2)
-    expect.equal("a marker of another shape is not the same marker", classes(base.format("2.", "(3)", "(4)")).count("FOOTNOTE-RENUMBERED"), 2)
-    expect.equal("a word that is another word in the hunk",
-                 classes(base.format("(2) file", "(3)", "(4)")).count("FOOTNOTE-RENUMBERED"), 2)
-    d = "alpha beta (1) file-name-l. the file is open (2) the name is open (3) corner"
-    expect.equal("the layer's damaged word beside the marker is the same reading",
-                 classes("alpha beta (2) file-name-1. the file is open (3) the name is open (4) corner", d), ["FOOTNOTE-RENUMBERED"] * 3)
-    expect.equal("a hunk at the page's edge has no word beside it", classes("(2) the file", "(1) the file"), ["UNEXPLAINED"])
-    expect.equal("rules numbered `n.` are a shape of their own",
-                 classes("alpha 5. the file is open 6. the name is open 7. corner", "alpha 3. the file is open 4. the name is open 5. corner"),
-                 ["FOOTNOTE-RENUMBERED"] * 3)
-    expect.equal("two shapes, each with its own offset, in one hunk",
-                 classes("alpha 8. (3) the file is open 9. (4) corner", "alpha 7. (1) the file is open 8. (2) corner"),
-                 ["FOOTNOTE-RENUMBERED"] * 2)
+def _renumbered(md_pages: dict[int, str], pdf_pages: dict[int, str]) -> dict[int, int]:
+    """page -> its FOOTNOTE-RENUMBERED rows, for a planted document of several pages: the marker series is proven over the
+    whole document (`proven_renumberings`), as `main` proves it, then each page is classified."""
+    text = "".join(f"## Page {p}\n\n{md}\n" for p, md in md_pages.items())
+    md = D.markdown_pages(text)
+    pdf = {p: s.split() for p, s in pdf_pages.items()}
+    proven = D.proven_renumberings(md, pdf)
+    lex = D.Lexicon.of(CORPUS)
+    return {p: [r["class"] for r in D.classify_page(pdf[p], md[p], [], lex, proven=proven)].count("FOOTNOTE-RENUMBERED")
+            for p in md}
+
+
+#: An Amendment inserted rule (1) on page 5 and the transcription numbers every later rule one higher; page 6 continues.
+MD5 = "alpha beta\n(1) gamma delta epsilon zeta\n(2) the file is open now\n(3) the name is open here"
+PRINT5 = "alpha beta (1) the file is open now (2) the name is open here"
+MD6 = "omega\n(4) corner of the file\n(5) data-name-1 is evaluated twice"
+PRINT6 = "omega (3) corner of the file (4) data-name-1 is evaluated twice"
+
+
+def case_19_a_marker_renumbered_is_proven_by_its_whole_series(expect):
+    """kb/Work PB6135, PB6209: the transcription numbers rules (and footnotes) higher than the print after an Amendment's
+    insertion. A marker hunk is FOOTNOTE-RENUMBERED only when its series proves it, across pages: the Markdown's markers
+    consecutive from the series' 1, the print numbering the same text, and the offset rising only across a marker the
+    print does not number. The in-page evidence alone (one offset, seen twice on the page) once excused a renumbering that
+    is wrong on the page after the insertion."""
+    expect.equal("the series across two pages: each renumbered marker one reading",
+                 _renumbered({5: MD5, 6: MD6}, {5: PRINT5, 6: PRINT6}), {5: 1, 6: 2})
+    expect.equal("the markers as printed are no difference",
+                 _renumbered({5: MD5.replace("(1) gamma delta epsilon zeta\n", "").replace("(2)", "(1)").replace("(3)", "(2)")},
+                             {5: PRINT5}), {5: 0})
+    expect.equal("a wrong renumbering on the page after the insertion (one offset, twice on its page) is none of it",
+                 _renumbered({5: MD5, 6: MD6.replace("(5)", "(6)").replace("(4)", "(5)")}, {5: PRINT5, 6: PRINT6}), {5: 1, 6: 0})
+    expect.equal("a lone renumbered marker on the next page is proven by its series",
+                 _renumbered({5: MD5, 6: "omega\n(4) corner of the file"}, {5: PRINT5, 6: "omega (3) corner of the file"}),
+                 {5: 1, 6: 1})
+    expect.equal("a series that does not start at its 1 proves nothing",
+                 _renumbered({5: MD5.replace("(1) gamma delta epsilon zeta\n", ""), 6: MD6},
+                             {5: PRINT5.replace("(1)", "(0)").replace("(2)", "(1)"), 6: PRINT6}), {5: 0, 6: 0})
+    expect.equal("an offset that rises with no marker inserted before it is none of it",
+                 _renumbered({5: "alpha beta\n(1) the file is open now\n(2) the name is open here"},
+                             {5: "alpha beta (1) the file is open now (1) the name is open here"}), {5: 0})
+    expect.equal("a marker whose text the print does not number is not proven",
+                 _renumbered({5: MD5, 6: MD6}, {5: PRINT5, 6: PRINT6.replace("data-name-1 is", "my name is")})[6], 1)
+    expect.equal("a hunk with another word in it is none of it",
+                 _renumbered({5: MD5, 6: MD6}, {5: PRINT5, 6: PRINT6.replace("omega (3)", "sigma (3)")})[6], 1)
+    expect.equal("a marker numbered lower than the print is no renumbering",
+                 _renumbered({5: "alpha beta\n(1) the file is open now\n(1) the name is open here"},
+                             {5: "alpha beta (1) the file is open now (2) the name is open here"}), {5: 0})
+    expect.equal("rules numbered `n.` are a series of their own, and the layer's damaged word beside one is no other word",
+                 _renumbered({5: "alpha\n1. gamma delta epsilon\n2. the file-name-1. is open\n3. corner of the file"},
+                             {5: "alpha 1. the file-name-l. is open 2. corner of the file"}), {5: 1})
+    expect.equal("a marker inside a line is no rule marker", _renumbered({5: MD5.replace("\n(3)", " (3)")}, {5: PRINT5}), {5: 0})
 
 
 def case_20_an_uncovered_run_is_weighed_by_the_second_reading_too(expect):
