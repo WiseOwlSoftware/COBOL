@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-11.6.3-2",
  "rule-digest": "4a0f5cab2daf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#MarkRoster; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#FindInheritedMethod; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitCopy",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#MarkRoster; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitCopy; src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#FindInherited",
  "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2002-gr-11-6-3-3-final-method-inherited",
- "notes": "kb/Work PB5580. OVERRIDE overrides the inherited method found over the whole lineage (FindInheritedMethod): P58D's WHO OVERRIDE replaces P58B's override and P58A's original, and runs for an object of P58D through every reference (A WHO P58D) and through SELF in a method inherited from the second superclass (C SEES P58D); a copy type's method that a lower copy defines is a C# override, so dispatch reaches the subclass's."
+ "notes": "kb/Work PB5580. OVERRIDE overrides the inherited method found over the whole lineage (MethodRoster.FindInherited): P58D's WHO OVERRIDE replaces P58B's override and P58A's original, and runs for an object of P58D through every reference (A WHO P58D) and through SELF in a method inherited from the second superclass (C SEES P58D); a copy type's method that a lower copy defines is a C# override, so dispatch reaches the subclass's. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#FindInheritedMethod (kb/Work PB5577 review R1-6: the inherited-method lookup moved to MethodRoster.FindInherited)"
 }
