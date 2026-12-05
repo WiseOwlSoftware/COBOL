@@ -961,8 +961,6 @@ WiseOwl.Cobol.Runtime.Repository.CobolTypeDeclarationAttribute
 WiseOwl.Cobol.Runtime.Repository.CobolTypeDeclarationAttribute.CobolTypeDeclarationAttribute(int declaration, int ordinal, int parent) -> void
 WiseOwl.Cobol.Runtime.Repository.CobolTypeDeclarationAttribute.Declaration.get -> int
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute
-WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Superclasses.get -> string![]?
-WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Superclasses.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Carried.get -> bool
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Carried.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CobolUnitAttribute(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! name, string! externalizedName) -> void
@@ -1005,6 +1003,8 @@ WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingIdentity.get -> strin
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingIdentity.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingKind.get -> WiseOwl.Cobol.Runtime.Repository.RepositoryRaisingKind[]?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingKind.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Superclasses.get -> string![]?
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Superclasses.set -> void
 WiseOwl.Cobol.Runtime.Repository.PassingMode
 WiseOwl.Cobol.Runtime.Repository.PassingMode.Reference = 0 -> WiseOwl.Cobol.Runtime.Repository.PassingMode
 WiseOwl.Cobol.Runtime.Repository.PassingMode.Value = 1 -> WiseOwl.Cobol.Runtime.Repository.PassingMode
