@@ -479,6 +479,16 @@ def case_22_a_converted_page_is_read_as_its_converter_read_it(expect):
                  "alpha beta gamma delta epsilon zeta".split())
 
 
+def case_23_markdown_markup_is_no_part_of_a_word(expect):
+    """A character reference is decoded (2002 indents with `&emsp;`, 1096 of them; 1985 writes `&#42;` for `*`) and a hard
+    line break (2002 ends 3,484 lines with `\\`) belongs to no word: neither is a difference from the print."""
+    expect.equal("&emsp; is a space", D.words_of_markdown("&emsp;&emsp;Alphabetic class"), ["Alphabetic", "class"])
+    expect.equal("a hard break", D.words_of_markdown("the group item\\"), ["the", "group", "item"])
+    expect.equal("an escaped backslash at the end is a backslash", D.words_of_markdown("a \\\\"), ["a", "\\"])
+    expect.equal("&lt; and &gt; still read as text", D.words_of_markdown("a &lt;b&gt; c"), ["a", "c"])
+    expect.equal("no difference left", _classes("the file is open", "&emsp;the file is\\\nopen"), [])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

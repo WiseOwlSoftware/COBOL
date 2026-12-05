@@ -77,6 +77,7 @@ import argparse
 import collections
 import dataclasses
 import hashlib
+import html
 import json
 import os
 import pathlib
@@ -218,7 +219,10 @@ def markdown_pages(text: str) -> dict[int, list[tuple[str, bool, int]]]:
 
 
 def words_of_markdown(line: str) -> list[str]:
-    line = line.replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+    """A Markdown line's words: every HTML character reference decoded (`&emsp;`, 2002's indent, is a space, not part of
+    the word it stands before; `&#42;` is `*`), and a hard line break (a line ending in `\\`) no part of its last word."""
+    line = re.sub(r"(?<!\\)\\\s*$", "", line)
+    line = html.unescape(line)
     line = TAG.sub(" ", line)
     line = BOX.sub(" ", line)
     line = re.sub(r"^\s*#{1,6}\s+", "", line)
