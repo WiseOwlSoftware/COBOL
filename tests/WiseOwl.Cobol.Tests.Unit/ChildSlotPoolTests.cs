@@ -64,6 +64,7 @@ public sealed class ChildSlotPoolTests : IDisposable
         string dir = Path.Combine(_work, "cap");
         Directory.CreateDirectory(dir);
         var pool = new ChildSlotPool(dir);
+        // child-budget-exempt: asserts the budget's own default, sizes nothing.
         Assert.Equal(Environment.ProcessorCount, pool.Cap);
         File.WriteAllText(Path.Combine(dir, ChildSlotPool.CapFile), "5");
         Assert.Equal(5, pool.Cap);

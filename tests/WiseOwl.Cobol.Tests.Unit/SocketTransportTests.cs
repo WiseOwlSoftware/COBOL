@@ -191,6 +191,7 @@ public sealed class SocketTransportTests : IDisposable
     internal static ManualResetEventSlim BlockEveryPoolThread()
     {
         var release = new ManualResetEventSlim();
+        // child-budget-exempt: thread-pool blockers that starve the pool by construction, no child process.
         int blockers = Environment.ProcessorCount * 8 + 16;
         for (int i = 0; i < blockers; i++) ThreadPool.UnsafeQueueUserWorkItem(static state => ((ManualResetEventSlim)state!).Wait(), release, preferLocal: false);
         return release;
