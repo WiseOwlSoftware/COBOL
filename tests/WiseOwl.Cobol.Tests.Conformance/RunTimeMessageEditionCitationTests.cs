@@ -116,6 +116,52 @@ public sealed class RunTimeMessageEditionCitationTests
         if (edition != 2023) Assert.DoesNotContain("§2023", stderr, StringComparison.Ordinal);
     }
 
+    /// <summary>A CALL through a program-pointer that still holds the predefined address NULL (kb/Work PB6782).</summary>
+    private const string PointerNullSource = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PB6782N.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01  PTR USAGE PROGRAM-POINTER.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            CALL PTR.
+            STOP RUN.
+        """;
+
+    /// <summary>A program that CALLs itself through a program-pointer it set to its own entry, without the RECURSIVE attribute.</summary>
+    private const string PointerRecursiveSource = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PB6782R.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01  PTR USAGE PROGRAM-POINTER.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            SET PTR TO ENTRY "PB6782R".
+            CALL PTR.
+            STOP RUN.
+        """;
+
+    /// <summary>A CALL through a program-pointer cites, as a CALL by name does, the rule of its own edition (kb/Work PB6782):
+    /// the NULL pointer is the first sentence of CALL GR3 b in §2002:14.8.4.3 and §2014:14.9.4.3 (EC-PROGRAM-PTR-NULL) and
+    /// §2023:14.9.4.4 GR3b; the active program without the RECURSIVE attribute is §2002:14.8.4.3 GR3e, §2014:14.9.4.3 GR3e and
+    /// §2023:14.9.4.4 GR3f. COBOL-85 has no program-pointer.</summary>
+    [Theory]
+    [InlineData(2002, PointerNullSource, "(ISO §2002:14.8.4.3 GR3 — EC-PROGRAM-PTR-NULL)")]
+    [InlineData(2014, PointerNullSource, "(ISO §2014:14.9.4.3 GR3 — EC-PROGRAM-PTR-NULL)")]
+    [InlineData(2023, PointerNullSource, "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL)")]
+    [InlineData(2002, PointerRecursiveSource, "(ISO §2002:14.8.4.3 GR3e — EC-PROGRAM-RECURSIVE-CALL)")]
+    [InlineData(2014, PointerRecursiveSource, "(ISO §2014:14.9.4.3 GR3e — EC-PROGRAM-RECURSIVE-CALL)")]
+    [InlineData(2023, PointerRecursiveSource, "(ISO §2023:14.9.4.4 GR3f — EC-PROGRAM-RECURSIVE-CALL)")]
+    public void ACallThroughAProgramPointer_CitesTheCallStatementRuleOfItsEdition(int edition, string source, string expected)
+    {
+        var (exit, _, stderr) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(source);
+        Assert.NotEqual(0, exit);
+        Assert.Contains(expected, stderr, StringComparison.Ordinal);
+        if (edition != 2023) Assert.DoesNotContain("§2023", stderr, StringComparison.Ordinal);
+    }
+
     /// <summary>An OPEN INPUT of a file that is not there (I-O status 35) on a file with no FILE STATUS clause and no USE procedure.</summary>
     private static string UncoveredStatusSource(string organization) => $"""
         IDENTIFICATION DIVISION.
