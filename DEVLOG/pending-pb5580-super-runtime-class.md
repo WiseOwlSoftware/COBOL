@@ -14,6 +14,9 @@ compilation could reach.
   name its unqualified SUPERs search for, in each half. The entry lives in the type that renders the class's definitions,
   whether that is the class's own type or a copy.
 - The entry's default reaches the superclass's answer, and every unqualified SUPER calls the entry.
+- Entries and targets name their class by its externalized name (`NamingConvention.SuperClassKey`), not its C# type name.
+  Review R1-1 found that two modules' classes `QX AS "QX-ONE"` and `QX AS "QX-TWO"` on one lineage gave a subclass two
+  members with one name (CS0111). No two classes of one run unit share an externalized name (§2023:8.3.2.2).
 - Each class of the compilation, acting as the runtime class, overrides every entry of its lineage whose answer it changes.
   `OoClassTable.ResolveSuperCalls` is the one writer of SUPER targets and entry overrides. It replaces
   `OoConformance.ResolveSuperSelections` and `ValidateSuperRuntimeClasses`, both deleted.
@@ -39,6 +42,10 @@ overrides. D-SUPER-RUNTIME-CLASS, A.4.10, OO-OPTIONAL-ITEMS, README and migratin
   - A SUPER into an imported class's copy.
   - A property SUPER on a second arm.
   - BASE's New reached by SUPER on a diamond.
+  - Two classes of one lineage that share a class-name across two modules (X2-M, P-M).
+  - A repository class record whose emitted base is none of its superclasses is malformed, and one that names a superclass reads.
+- Filed PB6804 (review lead R1-3, which predates this branch): a carried class that overrides BASE's New or FactoryObject fails
+  in Roslyn.
 
 **Rows.**
 - 2002-GR-8.4.2.8.3-3 and 2002-GR-8.4.2.8.3-4 change from PARTIAL to CONFORMS, which moves the 2002 GAP from 1010 to 1008.
