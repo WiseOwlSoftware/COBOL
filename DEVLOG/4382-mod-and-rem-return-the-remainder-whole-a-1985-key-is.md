@@ -1,4 +1,4 @@
-## MOD and REM return the remainder whole; a 1985 key is measured against integer-4 of RECORD CONTAINS
+## Entry 4382 — 2026-12-04 20:42 PST — MOD and REM return the remainder whole; a 1985 key is measured against integer-4 of RECORD CONTAINS
 
 Three notes of one wave group (20262326 A): PB6766, PB6739, PB6682.
 
@@ -26,3 +26,4 @@ so a 6-character record held no key and a READ answered 23. SR4's x is "the mini
 Self-review: the architecture lens found no second copy of the minimum (the three readers now ask one member); the full-code lens checked that 2002 and later
 are unchanged (their `Varying.Min` is what `VaryMin` already returned); the performance lens found nothing on a hot path (compile-time members).
 Targeted tests: unit 188/188 (carrier, drift and file-rule classes), conformance 30/30 for pb6766, pb6682, pb5731, pb1025.
+
