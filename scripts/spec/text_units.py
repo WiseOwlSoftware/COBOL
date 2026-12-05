@@ -536,6 +536,31 @@ def entries_of(blocks: dict[str, dict]) -> dict[str, list[dict]]:
     return {clause: info.get("units", []) for clause, info in blocks.items() if not clause.startswith("_")}
 
 
+def decided(blocks: dict[str, dict]) -> dict[str, dict[tuple[str, int], dict]]:
+    """The disposition entries of a `paragraph-blocks` map by clause and key (digest, order)."""
+    return {clause: {(e.get("digest"), e.get("order", 0)): e for e in es} for clause, es in entries_of(blocks).items()}
+
+
+def carved_lines(units: dict[str, list[Unit]], margin: list[BlockParagraph], blocks: dict[str, dict],
+                 span) -> frozenset[int]:
+    """THE CARVE, every edition's (decision PB5448 point 4; kb/Work PB5452 for 1985, PB5456 for the ISO editions): the
+    1-based lines of every DECIDED margin paragraph, a unit of `units` that `margin` (the paragraphs after a rule printed
+    at the block's margin) holds and whose disposition in `blocks` (a `paragraph-blocks` map) is not pending. Those lines
+    leave the text of the rule they follow, so the paragraph's words are counted once: in its own row, or nowhere when it
+    is `restates` or `not-a-rule`. A pending one stays in its rule's text. `span(clause, unit)` gives the lines a unit's
+    text lies on, as the edition's reader knows them (1985's `_spans`, which reads past its box sides; an ISO unit's own
+    `lines`)."""
+    entries = decided(blocks)
+    glued = {(p.clause, p.unit.line) for p in margin}
+    out: set[int] = set()
+    for clause, us in units.items():
+        for u, order in keyed(us):
+            e = entries.get(clause, {}).get((u.digest, order))
+            if (clause, u.line) in glued and e is not None and e.get("disposition") != PENDING:
+                out.update(span(clause, u))
+    return frozenset(out)
+
+
 #: The outcome a refuter record must carry for a disposition to stand (kb/Work PB5374's form: the refuter tried to state
 #: the obligation the unit imposes that the named rules, or nothing, do not, and failed).
 UPHELD = "UPHELD"
