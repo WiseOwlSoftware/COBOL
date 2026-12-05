@@ -768,6 +768,17 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   suite test that declares it. Case files run in parallel. A declared file lies there at its place beside the test's source, so a library text in a library folder
   (`<library>/<file>`) keeps its library; `run.py` (`Run.staged`) and the in-process runner (`ConformanceSuiteRunner.Stage`)
   stage it the same way.
+- **A compiler that is slow to start may name a warm compile worker** (kb/Work PB6808; DESIGN-test-build-ci.md §3.20): the adapter's
+  optional `compile-server` is `{"command": [argv template], "operations": [compile and/or flag]}`, a process that reads one JSON
+  request per line on standard input (`{"args": [...], "cwd": "...", "env": {...}}`: what a cold start of the operation would get after
+  its program name, the directory it would run in and its whole environment) and answers one per line (`{"exit": N, "stdout":
+  "<base64>", "stderr": "<base64>"}`: what that cold process would have exited with and written). `run.py` starts at most
+  `--compile-workers` of them (default a quarter of `--jobs`, at least one; 0 starts none and every compile is its own process), sends
+  each served operation to an idle worker, and never sends a `run`: a program is its own process, so its crash or hang cannot touch
+  another test. A worker that ends before it answers, or does not answer within the hang guard, ends that one request, which is
+  NO VERDICT (`its compile worker ended (exit N)`, or the hang guard's reason), and the next request starts a fresh worker. A flagged
+  test's control is compiled once per edition and run, however many flagged tests name it: only whether it translated is read of it.
+  The WiseOwl adapter's worker is `cobol serve`.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a
