@@ -3022,13 +3022,13 @@ public sealed class OoSpineTests
             END CLASS CUV18.
             """), "COBOL0868");
 
-    /// <summary>kb/Work PB5580 (round-2 review lead 2): a PROPERTY SUPER on a diamond's second arm is refused (COBOL8991, §2023:8.4.3.8.4 GR3),
-    /// and the message names it as the source writes it, <c>P OF SUPER</c> and <c>GET PROPERTY P</c>, never the accessor's roster key
-    /// <c>__GET_P</c> (§2023:11.7.4 GR1a), which no programmer wrote.</summary>
+    /// <summary>kb/Work PB5580 (round-2 review lead 2): a PROPERTY SUPER on a diamond's second arm dispatches on the runtime class like
+    /// any unqualified SUPER (§2023:8.4.3.8.4 GR3: the search ignores only the containing class and its subclasses). <c>P OF SUPER</c> in
+    /// QC's N reads QA's P (1) in a QC object, and in a QD object, whose lineage is QD QB QA QC, QB's override (2).</summary>
     [Fact]
-    public void PropertySuperOnASecondArm_IsRefusedInTheSourcesOwnWords()
+    public void PropertySuperOnASecondArm_ReadsTheRuntimeClassesProperty()
     {
-        var errors = string.Join('\n', ErrorsOf("""
+        var (ok, stdout, detail) = CompileAndRun("""
             IDENTIFICATION DIVISION.
             CLASS-ID. QA INHERITS FROM BASE.
             ENVIRONMENT DIVISION.
@@ -3070,7 +3070,8 @@ public sealed class OoSpineTests
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             REPOSITORY.
-            CLASS QA.
+            CLASS QA
+            PROPERTY P.
             IDENTIFICATION DIVISION.
             OBJECT.
             PROCEDURE DIVISION.
@@ -3093,19 +3094,21 @@ public sealed class OoSpineTests
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             REPOSITORY.
-            CLASS QD.
+            CLASS QD
+            CLASS QC.
             DATA DIVISION.
             WORKING-STORAGE SECTION.
             01 O USAGE OBJECT REFERENCE QD.
+            01 C USAGE OBJECT REFERENCE QC.
             PROCEDURE DIVISION.
+            INVOKE QC "NEW" RETURNING C
+            INVOKE C "N"
             INVOKE QD "NEW" RETURNING O
             INVOKE O "N"
             STOP RUN.
             END PROGRAM P3.
-            """));
-        Assert.Contains("COBOL8991", errors, StringComparison.Ordinal);
-        Assert.Contains("P OF SUPER", errors, StringComparison.Ordinal);
-        Assert.Contains("'GET PROPERTY P'", errors, StringComparison.Ordinal);
-        Assert.DoesNotContain("__GET_", errors, StringComparison.Ordinal);
+            """);
+        Assert.True(ok, detail);
+        Assert.Equal("1\n2", CutRunner.Normalize(stdout));
     }
 }
