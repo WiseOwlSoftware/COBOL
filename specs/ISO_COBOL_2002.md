@@ -7613,7 +7613,7 @@ If an interface interface-1 and an interface interface-2 are the same interface,
 
    a) If the parameter in interface-2 is a universal object reference, the corresponding parameter in interface-1 is a universal object reference.
 
-   b) If the parameter in interface-2 is described with an interface-name, the corresponding parameter in interface-1 is described with the same interface- name.
+   b) If the parameter in interface-2 is described with an interface-name, the corresponding parameter in interface-1 is described with the same interface-name.
 
 ## Page 185
 

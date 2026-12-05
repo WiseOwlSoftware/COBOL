@@ -2,7 +2,7 @@
  "edition": 2002,
  "pdf_pages": 882,
  "inputs": {
-  "markdown_sha256": "738348f684b224335924a9941c4241cfcf294553b4e9212764dcd9258682ecd4",
+  "markdown_sha256": "86190cc839f30e68829fe8519a841b5f2a075f48ce30e4df60199c2cd46fc7fa",
   "ledger_sha256": "3f8cc196b561f9b877d0a8937685c171830d4b258991c2bf54af6a296674fd9f",
   "script_sha256": "584cdcf2e0f894437a599fa2965c3ef13ed59491e097da4c8890ec7203882871",
   "reader_sha256": "74f3e4f29961ab0ec25b86af4b84499fac83f155e845a83cbc4cea33af54280b",
@@ -5782,20 +5782,19 @@
   },
   "184": {
    "counts": {
-    "OCR-ARBITRATED": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "OCR-ARBITRATED",
-     "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
-     "pdf": "interfacename.",
-     "md": "interface- name.",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
+     "pdf": "interface-name.",
+     "md": "interface-name.",
      "line": 7616,
      "words": [
       1,
-      2
-     ],
-     "tesseract": "the same interface, they conform to"
+      1
+     ]
     }
    ]
   },
