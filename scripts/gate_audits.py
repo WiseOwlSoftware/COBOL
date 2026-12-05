@@ -83,8 +83,9 @@ AUDITS = (
     # kb/Work PB4850: the 1985 transcription is publishable and agrees with its reconciliation ledger (LEDGER-1985.json).
     ("SPEC CORRECTIONS 1985", ["scripts/spec/verify_publishable.py", "--edition", "1985"]),
     # kb/Work PB6135: the committed PDF text-layer diff of each paged transcription (TEXT-LAYER-DIFF-<edition>.json) was
-    # measured from the Markdown, the ledger and the script as they are; a change of any of them without a re-run is RED,
-    # naming the command. It reads no PDF. What the result holds unexplained is printed (`--require-zero` is PB6051's
+    # measured from the Markdown, the ledger, the readers' verdicts (TEXT-LAYER-RESIDUAL-VERDICTS.json), the script and, for
+    # 2002, the converter's reader (text_layer.py) as they are; a change of any of them without a re-run is RED,
+    # naming the command. It reads no PDF. What the result leaves for a reader is printed (`--require-zero` is PB6051's
     # close), never red here. LOCAL GATE ONLY: CI's `audits` job does not run it (no PDF there to re-measure after a
     # Markdown edit; the re-run needs the private submodule and tesseract), so a merge cannot turn CI red on it; a branch
     # editing that Markdown re-runs `text_layer_diff.py --edition <edition> --arbitrate` before its gate.

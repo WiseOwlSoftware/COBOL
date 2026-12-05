@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.2.2-6",
+ "rule-digest": "1e4c0fde27f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateMultipleInheritance",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580-final-inherited-twice; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance",
+ "notes": "kb/Work PB5580. First sentence: two DIFFERENT same-named methods inherited, one FINAL, is refused COBOL2791 (pb5580-final-inherited-twice: P58FA's M1 FINAL and P58FB's M1 inherited by P58FC). Second sentence: one FINAL method reached through two intermediates is accepted (pb5580_multiple_inheritance: P58A's TAG FINAL through P58B and P58C prints A TAG FINAL). ValidateMultipleInheritance compares the methods by owner, so the diamond's shared method is one method."
+}
