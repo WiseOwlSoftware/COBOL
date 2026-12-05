@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.8.2-4",
+ "rule-digest": "9aed9bd36ec2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoPredefinedSearchRoot",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/8.4.3.8-SELF-and-SUPER/pb1425-super-qualifier-not-inherited",
+ "notes": "kb/Work PB5580. class-name-1 OF SUPER is accepted when class-name-1 is any class of the containing class's INHERITS clause (P58B OF SUPER and P58C OF SUPER in P58D) and refused COBOL2777 otherwise (pb1425-super-qualifier-not-inherited, refused at 2002)."
+}

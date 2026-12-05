@@ -45,7 +45,8 @@ internal sealed partial class OoBinder
                 return null;
             }
             // §2023:14.9.23.3 SR4 f)–i): a factory method's SELF / SUPER resolve over the FACTORY interface.
-            return new(isSuper ? InvokeForm.Super : InvokeForm.Self, null, root.SearchRoot, null, host.OoInFactory);
+            return new(isSuper ? InvokeForm.Super : InvokeForm.Self, null, root.SearchRoot, null, host.OoInFactory,
+                SuperFrom: isSuper ? root.Current : null);
         }
         if (po.predefinedNull() is not null)
         {

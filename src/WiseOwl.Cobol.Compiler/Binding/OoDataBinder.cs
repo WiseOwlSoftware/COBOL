@@ -225,7 +225,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     + "linkage or local-storage section of a method definition (ISO §2023:13.18.60.3 SR16)");
                 return ObjectRefDescriptor.Universal;
             }
-            return ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
+            var active = ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
+            return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false };   // kb/Work PB5580
         }
 
         if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
@@ -296,7 +297,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // class imported from another assembly, its full CLR name (DESIGN-external-repository §6.4, §10.1).
         var cls = resolved.Class!;
         return ObjectRefDescriptor.ObjectClass(cls.Name, factory, only)
-            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null);
+            .Resolved(cls.ExternalizedName, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null) with { Carried = cls.IsCarried };
     }
 
     /// <summary>
