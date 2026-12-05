@@ -15,7 +15,6 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// correctly, JIT-compiled, and only these checks see it. They read the PE headers (a ReadyToRun image carries a managed native
 /// header), as <see cref="ReadyToRunRuntimeDriftTests"/> does for the runtime, and count: no assembly of the CLI's closure is IL-only.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class ReadyToRunCompilerDriftTests
 {
     /// <summary>Every managed assembly beside <c>cobol.exe</c> (the closure it loads), found by listing the CLI's output so a new
