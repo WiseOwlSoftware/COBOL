@@ -49,3 +49,11 @@ SR-14.9.49.3-11 follows the moved method. The verdicts stay DOCUMENTED-NON-SUPPO
   >>COBOL-WORDS synonym counts (§2023:7.3.10.4 GR2). The drift classes the change reached, re-run: `Passed! - Failed: 0, Passed: 118`
   and `Passed! - Failed: 0, Passed: 113`.
 - `python scripts/semgrep/verify.py`: PASS, no rule count grew.
+
+**Review round 1 (finisher, 2026-12-05).** The clause operands now resolve in the scope of the source element that declares the entry
+(`DataBinder.EnterScopeOf`): a method's DESTINATION B had been refused COBOL1639. A contained program validating its container's GLOBAL
+record had skipped stage two silently; it now takes the container's clauses (`InheritedGlobals.ValidationClauses`), and an operand a
+nearer declaration hides there is a recorded COBOL7363 refusal (kb/Work PB5577/2026-12-05-finisher-review-r1.md). GR9 and GR10 compare
+the operand and the clause's item as subscripted (`StorageExtent.CertainlyOverlap`), so `VALIDATE ENT(2)` with `DESTINATION B OF ENT(1)`
+compiles. DESTINATION SR3 asks the subscripts' names. Method lookups by name all go through `MethodRoster` (`FindOwn`, `FindInherited`).
+Targeted runs: Conformance `Passed! - Failed: 0, Passed: 437`; Unit `Passed! - Failed: 0, Passed: 94`.

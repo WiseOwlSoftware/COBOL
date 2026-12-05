@@ -106,7 +106,7 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
 - **S2 (BUILT, kb/Work PB5577)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
   captures the clauses with their entry (`ClauseFacts.RecordValidationClauses`); `ValidateBinder.ScreenClauses` asks their syntax rules once
   per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
-  method's entry, the object's for the object's, even inside a method's VALIDATE; `ValidateBinder.InDeclaringElement`), and each
+  method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterScopeOf`), and each
   statement's stage two resolves the operands in the same scope (DEFAULT SR1 and DESTINATION SR3 are COBOL9097, SR3 asking every
   data-name of identifier-1, its subscripts' and reference modifier's included; DEFAULT SR2 and DESTINATION SR1 are the
   MOVE statement's own screen, `MoveBinder.ScreenImplicitMove`); a second DEFAULT or DESTINATION in one entry is COBOL2423 (the
