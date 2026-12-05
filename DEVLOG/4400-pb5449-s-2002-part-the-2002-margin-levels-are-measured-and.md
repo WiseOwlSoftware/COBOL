@@ -24,3 +24,12 @@ A 2002 unit's `candidate` (the 2023 unit with the same words, and its dispositio
 The ISO carve of a decided margin paragraph belongs to the edition's mint, and until the carve exists such a decision is
 refused. Decisions: kb/Work PB6779. PB5449 narrows to 2023, and PB5456 is blocked by nothing.
 
+
+The first landing left the merge queue on the Linux inert watch (run 47507612460, shard 6/16). RepoDrift's
+`ArchReviewFleetDriftTests` runs `r2_collect.py --self-test`, which checks 2023 citations through `cite.check`. Its units
+now come from `iso_reading`, and that reading applied the standing lists, so the test opened
+`docs/rearchitecture/spec-element-standing-2023.json`, a path the inert lane classes as read by no test. The units need no
+row `status`, so `extract` takes `standings` and `iso_reading` passes False: no list is read and no standing line is reported.
+A CPython audit-hook trace of the self-test shows the cause and the fix. With the lists forced on, it opens that file; as
+built, it opens no watched path, and both runs print `=== R2 COLLECT SELF-TEST: PASS ===`. The local gate could not see
+this, because the inert watch runs only on Linux CI (kb/Work PB6786, filed).
