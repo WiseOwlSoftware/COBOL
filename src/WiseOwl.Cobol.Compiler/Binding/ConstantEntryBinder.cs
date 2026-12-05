@@ -66,8 +66,12 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// (<see cref="LengthOperandItem"/>; the record-order half is <c>DataBinder.EntryOrder.cs</c>). It used to be filled
 /// in declaration order, and every reference that preceded its entry was refused as undefined.</para>
 /// </summary>
-internal sealed class ConstantEntryBinder(DataBinder owner)
+internal sealed partial class ConstantEntryBinder(DataBinder owner)
 {
+    /// <summary>A parenthesised repetition word of a PICTURE string, <c>(NAME)</c>.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"\(\s*([A-Za-z][A-Za-z0-9-]*)\s*\)")]
+    private static partial System.Text.RegularExpressions.Regex PicRepetitionWord();
+
     // The constant-names themselves (each element's declared and bound entries, a method's other words, the containers'
     // GLOBAL constants) and their resolution are SymbolTable's (ConstantNames.cs; docs/rearchitecture/DESIGN-listing.md
     // section 6.7.1, listing step 6b slice 3): this binder declares the entries, binds them in order or on the table's
@@ -1014,8 +1018,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// leaves the diagnosis to the binder of the same entry, so one bad repetition word is reported once.</param>
     internal string ExpandPicConstants(Antlr4.Runtime.IToken picture, string where, bool diagnose = true)
     {
-        return System.Text.RegularExpressions.Regex.Replace(picture.Text,
-            @"\(\s*([A-Za-z][A-Za-z0-9-]*)\s*\)",
+        return PicRepetitionWord().Replace(picture.Text,
             m =>
             {
                 string word = m.Groups[1].Value;
