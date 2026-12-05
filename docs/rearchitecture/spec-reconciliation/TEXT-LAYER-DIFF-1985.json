@@ -4,7 +4,7 @@
  "inputs": {
   "markdown_sha256": "0c7b416d86541ad2cc2acb6c777694b7d3df374122c4051fcf9bc158473a35f3",
   "ledger_sha256": "7dddebbbe1fb87c2a8802fc686ffa6c161127a8664e7bcd61587b0cf09b2914b",
-  "script_sha256": "5c9740e9977882329f8fb5edcc5f5a6b441faca97c6bfbbb28320f589193688f",
+  "script_sha256": "bc94a0268ac0ad8059296a4a1c0a0784f70a2dcee14fa5741ab50bcd751a484a",
   "tesseract": "tesseract v5.4.0.20240606"
  },
  "classes": [
@@ -21622,8 +21622,7 @@
     "OCR-NOISE": 3,
     "PUNCT": 8,
     "CORRECTION": 1,
-    "OCR-ARBITRATED": 1,
-    "LIKELY-ERROR": 1
+    "OCR-ARBITRATED": 1
    },
    "differences": [
     {
@@ -21769,18 +21768,6 @@
       1
      ],
      "tesseract": "Words.) Collating Sequence. The sequence"
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "",
-     "md": "(&#42;)",
-     "line": 5362,
-     "words": [
-      0,
-      1
-     ],
-     "tesseract": "an asterisk in the indicator"
     }
    ]
   },
@@ -62333,34 +62320,12 @@
   },
   "361": {
    "counts": {
-    "OCR-NOISE": 6,
     "PUNCT": 2,
-    "OCR-ARBITRATED": 4,
-    "UNEXPLAINED": 2
+    "OCR-NOISE": 4,
+    "OCR-ARBITRATED": 5,
+    "UNEXPLAINED": 1
    },
    "differences": [
-    {
-     "class": "OCR-NOISE",
-     "reason": "stray text-layer mark",
-     "pdf": "Valid/3b*",
-     "md": "",
-     "line": 14742,
-     "words": [
-      1,
-      0
-     ]
-    },
-    {
-     "class": "OCR-NOISE",
-     "reason": "stray text-layer mark",
-     "pdf": "Valid/3a* Valid/3b*",
-     "md": "",
-     "line": 14743,
-     "words": [
-      2,
-      0
-     ]
-    },
     {
      "class": "PUNCT",
      "reason": "same letters, different punctuation",
@@ -62465,15 +62430,15 @@
     },
     {
      "class": "UNEXPLAINED",
-     "reason": "a different word",
-     "pdf": "No/3b Valid/3b*",
-     "md": "Valid/3b&#42;",
+     "reason": "text layer has words the Markdown lacks",
+     "pdf": "No/3b",
+     "md": "",
      "line": 14742,
      "words": [
       1,
-      1
+      0
      ],
-     "tesseract": "No/3c Valid/3a No/3b Integer data item"
+     "tesseract": "No/3c Valid/3a No/3b Integer data"
     },
     {
      "class": "OCR-ARBITRATED",
@@ -62488,16 +62453,16 @@
      "tesseract": "RECEIVING ITEM SENDING ITEM INTEGER"
     },
     {
-     "class": "UNEXPLAINED",
-     "reason": "a different word",
-     "pdf": "Valid/3a* Valid/3b* I",
-     "md": "Valid/3a&#42; Valid/3b&#42;",
-     "line": 14743,
+     "class": "OCR-ARBITRATED",
+     "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
+     "pdf": "I",
+     "md": "",
+     "line": 14747,
      "words": [
       1,
-      2
+      0
      ],
-     "tesseract": "literal No/3c Valid/3a No/3b Integer data item"
+     "tesseract": "Valid/3a Valid/3b* Index data item"
     }
    ]
   },
@@ -137388,11 +137353,10 @@
    "counts": {
     "OCR-NOISE": 17,
     "CASE": 1,
-    "PUNCT": 1,
     "OCR-ARBITRATED": 11,
-    "UNEXPLAINED": 5,
-    "LIKELY-ERROR": 5,
-    "UNCOVERED": 4
+    "UNEXPLAINED": 4,
+    "UNCOVERED": 5,
+    "LIKELY-ERROR": 3
    },
    "differences": [
     {
@@ -137403,17 +137367,6 @@
      "line": 31677,
      "words": [
       6,
-      0
-     ]
-    },
-    {
-     "class": "OCR-NOISE",
-     "reason": "stray text-layer mark",
-     "pdf": "arguments*",
-     "md": "",
-     "line": 31680,
-     "words": [
-      1,
       0
      ]
     },
@@ -137458,17 +137411,6 @@
      "line": 31683,
      "words": [
       2,
-      0
-     ]
-    },
-    {
-     "class": "OCR-NOISE",
-     "reason": "stray text-layer mark",
-     "pdf": "arguments*",
-     "md": "",
-     "line": 31684,
-     "words": [
-      1,
       0
      ]
     },
@@ -137583,14 +137525,25 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
-     "pdf": "*A",
-     "md": "A",
-     "line": 31695,
+     "class": "OCR-NOISE",
+     "reason": "a run the layer reads in another order",
+     "pdf": "upOn arguments*",
+     "md": "upon arguments*",
+     "line": 31679,
      "words": [
-      1,
-      1
+      2,
+      2
+     ]
+    },
+    {
+     "class": "OCR-NOISE",
+     "reason": "a run the layer reads in another order",
+     "pdf": "upOn arguments*",
+     "md": "upon arguments*",
+     "line": 31683,
+     "words": [
+      2,
+      2
      ]
     },
     {
@@ -137641,25 +137594,13 @@
      "tesseract": "TYPE VALUE RETURNED MAX Al... or Depends Value of maximum argument Il or"
     },
     {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "",
-     "md": "upon arguments\\",
-     "line": 31679,
-     "words": [
-      0,
-      2
-     ],
-     "tesseract": "or Depends Value of maximum argument"
-    },
-    {
      "class": "OCR-ARBITRATED",
      "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
      "pdf": "upOn arguments*",
      "md": "MEAN N1",
      "line": 31680,
      "words": [
-      1,
+      0,
       2
      ],
      "tesseract": "maximum argument Il or upon N1..."
@@ -137737,25 +137678,13 @@
      "tesseract": "Al... or Depends Value of maximum argument Il or upon"
     },
     {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "",
-     "md": "upon arguments\\",
-     "line": 31683,
-     "words": [
-      0,
-      2
-     ],
-     "tesseract": "or Depends Value of maximum argument"
-    },
-    {
-     "class": "UNEXPLAINED",
-     "reason": "a different word",
+     "class": "UNCOVERED",
+     "reason": "Markdown words the text layer lacks",
      "pdf": "upOn arguments*",
      "md": "MOD I1, I2",
      "line": 31684,
      "words": [
-      1,
+      0,
       3
      ],
      "tesseract": "maximum argument Il or upon N1... or"

@@ -22,6 +22,7 @@ public sealed class SortTransferRuleDriftTests
     /// otherwise) · (nonfatal, USE completed) · (nonfatal, otherwise). The default is §2023:9.1.13.1's — a fatal status
     /// transfers control "to the end of the statement that produced the fatal exception condition", the SORT/MERGE
     /// — and §2023:14.6.13.1.4's nonfatal "execution continues".</summary>
+    /// <para>The cells are COBOL-2002's and later; <see cref="Cells85"/> lists the two COBOL-85 differs on.</para>
     public static TheoryData<bool, string, string> Cells => new()
     {
         // SORT — §2023:14.9.40.4 GR12 a)/b) (USING), GR15 (GIVING): fatal terminates, nonfatal continues, USE or not.
@@ -43,6 +44,16 @@ public sealed class SortTransferRuleDriftTests
         { true, "GivingClose", "TTCC" },
     };
 
+    /// <summary>The COBOL-85 cells that differ (kb/Work PB6755; DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer):
+    /// §1985:XI.4.1.4 GR7 and GR11 perform the implicit functions "such that any associated USE AFTER EXCEPTION/ERROR
+    /// procedures are executed" and print neither GR7 a)'s nor GR12 b)'s termination (both begin at §2002:14.8.23.3), so
+    /// a nonfatal status continues whether or not a USE procedure ran. Every other cell is the same at 85.</summary>
+    public static TheoryData<bool, string, string> Cells85 => new()
+    {
+        { true, "UsingOpen", "TTCC" },
+        { true, "GivingWrite", "CTCC" },
+    };
+
     private static string Letters(TransferRule r)
     {
         static char L(Disposition d) => d switch { Disposition.Continue => 'C', Disposition.Terminate => 'T', _ => 'B' };
@@ -52,7 +63,19 @@ public sealed class SortTransferRuleDriftTests
     [Theory]
     [MemberData(nameof(Cells))]
     public void EveryCell_IsTheRuleThatDecidesIt(bool merge, string io, string cells)
-        => Assert.Equal(cells, Letters(RuleFor(merge, Enum.Parse<TransferIo>(io))));
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            Assert.Equal(cells, Letters(RuleFor(merge, Enum.Parse<TransferIo>(io), edition)));
+    }
+
+    /// <summary>At COBOL-85 each cell is <see cref="Cells85"/>'s where it lists one, and the later editions' otherwise.</summary>
+    [Theory]
+    [MemberData(nameof(Cells))]
+    public void EveryCell_At85_IsThe1985Rule(bool merge, string io, string cells)
+    {
+        var differs = Cells85.Where(row => (bool)row[0] == merge && (string)row[1] == io).Select(row => (string)row[2]).ToArray();
+        Assert.Equal(differs.Length == 1 ? differs[0] : cells, Letters(RuleFor(merge, Enum.Parse<TransferIo>(io), 85)));
+    }
 
     [Fact]
     public void TheCellTable_CoversEveryVerbAndEveryAsIfStatement()
@@ -70,9 +93,11 @@ public sealed class SortTransferRuleDriftTests
         foreach (bool merge in new[] { false, true })
             foreach (var io in Enum.GetValues<TransferIo>())
             {
-                var r = RuleFor(merge, io);
-                bool any = Letters(r).Contains('B');
-                if (any) Assert.Equal(TransferIo.GivingOpen, io);
+                foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+                {
+                    bool any = Letters(RuleFor(merge, io, edition)).Contains('B');
+                    if (any) Assert.Equal(TransferIo.GivingOpen, io);
+                }
             }
     }
 
