@@ -160,21 +160,30 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
     }
 
     /// <summary>Design 5.4.5: a requestor killed while it waits for a server that never notifies ends the wait (an interrupted start, EC-MCS-IMP) and the launched command
-    /// is killed. The kill arrives once the command is running (it has written its process id), and the run unit's kill is the only cancellation: no guard cancels the
-    /// wait, so a wait that ignores the kill fails at the guard instead of passing.</summary>
+    /// is killed. The kill arrives once the command is running (its process id file is in place), and the run unit's kill is the only cancellation: no guard cancels the
+    /// wait, so a wait that ignores the kill fails at the guard instead of passing. The command is watched from a thread of its own: a <see cref="FileSystemWatcher"/> raises its
+    /// events on the pool, which is starved for the whole wait.</summary>
     [Fact]
     public void KillingTheRequestorWhileItsServerHasNotNotifiedEndsTheWaitAndKillsTheLaunchedCommand()
     {
         using var kill = new CancellationTokenSource();
+        using var testEnded = new CancellationTokenSource();
         var killer = new Thread(() =>
         {
-            var waited = Stopwatch.StartNew();
-            while (!File.Exists(HungPidFile) && waited.Elapsed < Guard) Thread.Sleep(10);
+            while (!File.Exists(HungPidFile) && !testEnded.IsCancellationRequested) Thread.Sleep(10);
             kill.Cancel();
         }) { IsBackground = true, Name = "pb6793 killer" };
         killer.Start();
-
-        var interrupted = Assert.Throws<IOException>(() => LaunchWhilePoolIsStarved(["hang", HungPidFile], kill.Token));
+        IOException interrupted;
+        try
+        {
+            interrupted = Assert.Throws<IOException>(() => LaunchWhilePoolIsStarved(["hang", HungPidFile], kill.Token));
+        }
+        finally
+        {
+            testEnded.Cancel();
+            killer.Join();
+        }
 
         Assert.Contains("interrupted before its server was published", interrupted.Message);
         Assert.True(File.Exists(HungPidFile), "the kill came before the command ran: the test did not reach the wait it pins");
