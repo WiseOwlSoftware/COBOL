@@ -1,4 +1,18 @@
-## A switch mnemonic-name and a computer-name draw the message that names what they are (PB6711, PB6714)
+## Entry 4386 — 2026-12-04 21:21 PST — COBOL0863 and COBOL2729 say a visible name of any other kind cannot qualify the counter; A switch mnemonic-name and a computer-name draw the message that names what they are (PB6711, PB6714); COBOL2144 names a LINE-COUNTER or PAGE-COUNTER addend as written
+
+### COBOL0863 and COBOL2729 say a visible name of any other kind cannot qualify the counter
+
+PB6762: `LINAGE-COUNTER OF` a condition-name, index-name or paragraph-name drew the GLOBAL file-scope explanation. Re-probe: the
+`LinageFileOf` probe enumerated report-name and data-name only. The fix is one helper, `CounterResolver.DeclaredAsOtherThan`, which asks
+`Declarations.NearestDeclaration` (the name set's one ranking of every class) and then the new `ProcedureNames.Declares`; no kind is
+enumerated, so a new name class is covered. The sibling arm, `ReportOf` (LINE-/PAGE-COUNTER OF), enumerated file-name only; it uses the
+same helper now, so a data-name, condition-name, index-name or paragraph-name there also says only a report-name qualifies. Wording is
+now "is declared as <class phrase>, and only a file-name / report-name can qualify ...", and the PB6713 and PB6751 tests follow it.
+Goldens: `pb6762-linage-counter-qualified-by-paragraph-name` (COBOL0863 at every edition); theories for condition, index, paragraph and
+section in both directions in EditionCitationTests. Lead: a paragraph-name qualifier inside a REPORT SECTION clause still draws the GLOBAL
+wording (the procedure names are collected after the report section binds).
+
+### A switch mnemonic-name and a computer-name draw the message that names what they are (PB6711, PB6714)
 
 Wave 20262301, group A. The branch carried the three commits of `notes-1985-diag-defects-20261202` (the notes PB6711 to PB6714 and
 their entry, DEVLOG 4321) and finished PB6711 and PB6714 at their roots.
@@ -31,3 +45,16 @@ and in the whole train, so they were not this branch's. Adversarial re-probes of
 2023: `COMPUTE X = A- .` (the MINUS sits in the tree as an operator), `ADD 1 TO X-.` and `MOVE 1- TO X.` each draw exactly one
 report (COBOL2773, or COBOL2993 for the operator), so no fault is ever counted and left unreported. Targeted tests: Conformance
 `Passed! - Failed: 0, Passed: 13108`, Unit `Passed! - Failed: 0, Passed: 31313`.
+
+### COBOL2144 names a LINE-COUNTER or PAGE-COUNTER addend as written
+
+PB6763. A SUM addend such as `WAMT + LINE-COUNTER OF R1` was refused, as §2023:13.18.54.3 SR6 requires, but the message
+quoted `LINE-COUNTEROFR1`: the LINE-COUNTER/PAGE-COUNTER arm of `ReportSectionBinder.ReportSectionNameIn` returned
+`dref.GetText()`, which joins tokens without spaces. PB6754 had changed the sum-counter arm of the same method to
+`WrittenSource.Of`; this arm was missed. The arm now returns `WrittenSource.Of(dref)`. The method's other returns already
+use `WrittenSource.Of` or a single word.
+
+Goldens: `pb6763-sum-line-counter-written-name` and `pb6763-sum-page-counter-written-name`, each refused at 85, 2002, 2014
+and 2023, expecting the text `'LINE-COUNTER OF R1', which`. Targeted run: 8 passed, 0 failed (Conformance.trx).
+No rows closed: a message-wording defect.
+
