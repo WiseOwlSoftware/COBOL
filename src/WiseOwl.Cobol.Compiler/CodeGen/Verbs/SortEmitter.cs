@@ -597,14 +597,27 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// </list>
     /// <para>⚠ DETERMINATION — "an exception condition exists" means an UNSUCCESSFUL status (first character not
     /// '0'). A successful '0x' (an OPTIONAL file's '05', say) runs no USE procedure (§2023:14.9.49.4 GR6: "upon the
-    /// unsuccessful execution") and leaves the connector usable, so it never terminates a transfer.</para></summary>
-    internal static TransferRule RuleFor(bool merge, TransferIo io) => (merge, io) switch
+    /// unsuccessful execution") and leaves the connector usable, so it never terminates a transfer.</para>
+    /// <para><b>COBOL-85</b> (<paramref name="editionYear"/> 85) has neither MERGE sentence that terminates on a nonfatal
+    /// status (<see cref="DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer"/>, kb/Work PB6755): §1985:XI.4.1.4 GR11
+    /// performs the implicit functions "such that any associated USE AFTER EXCEPTION/ERROR procedures are executed" and
+    /// nothing more, and an invalid key leaves the as-if WRITE "unsuccessful and the file is not affected" (§1985:IX.1.3.5),
+    /// so those two cells continue and GR11c's as-if CLOSE is performed. A critical status (§1985:IX.1.3.4: 3x, 4x, and the
+    /// implementor's critical 9x) is the implementor's ("the implementor determines what action is taken"), and keeps the
+    /// later editions' cells (D-SORT-IMPLICIT-TRANSFERS (e)).</para></summary>
+    internal static TransferRule RuleFor(bool merge, TransferIo io, int editionYear)
     {
-        (true, TransferIo.UsingOpen) => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Terminate),
-        (true, TransferIo.GivingOpen) => new(Disposition.Bypass, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
-        (true, TransferIo.GivingWrite) => new(Disposition.Continue, Disposition.Terminate, Disposition.Continue, Disposition.Terminate),
-        _ => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
-    };
+        // §2002:14.8.23.3 GR7a / GR12b: "otherwise the MERGE statement is terminated" — no 1985 counterpart.
+        var unhandledNonfatal = DialectBehaviors.IsActive(DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer, editionYear)
+            ? Disposition.Terminate : Disposition.Continue;
+        return (merge, io) switch
+        {
+            (true, TransferIo.UsingOpen) => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, unhandledNonfatal),
+            (true, TransferIo.GivingOpen) => new(Disposition.Bypass, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
+            (true, TransferIo.GivingWrite) => new(Disposition.Continue, Disposition.Terminate, Disposition.Continue, unhandledNonfatal),
+            _ => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
+        };
+    }
 
     /// <summary>The as-if statement's USE hook and its disposition, in that order (the USE procedure runs first —
     /// every rule above is stated "after" it). <paramref name="status"/> is the C# expression of the status the
@@ -640,7 +653,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         bool successArm = false)
     {
         // A successful statement's hook has no disposition to turn on its completion: nothing is disposed of.
-        string? used = !successArm && RuleFor(tx.Merge, io).NeedsCompletion ? $"__sru{ctx.Names.NextSort()}" : null;
+        string? used = !successArm && RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion ? $"__sru{ctx.Names.NextSort()}" : null;
         var hook = seqIo.EmitUseHook(file, "SORT/MERGE", atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
             sortMergeTransfer: true, verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompletedVar: used, successArm: successArm);
         tx.Terminable |= hook.Terminable;
@@ -683,7 +696,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         var w = ctx.Writer;
         if (hook.Uncovered is { } uncovered)
             seqIo.EmitUncoveredFatalTermination(file, $"{(tx.Merge ? "MERGE" : "SORT")} {AsIfStatement(io)}", uncovered.NoProcedure);
-        var rule = RuleFor(tx.Merge, io);
+        var rule = RuleFor(tx.Merge, io, ctx.Data.DialectLevel);
         string fatal = Render(rule.FatalCompleted, rule.FatalOtherwise, hook.Used, tx);
         string nonfatal = Render(rule.NonfatalCompleted, rule.NonfatalOtherwise, hook.Used, tx);
         string tag = $"   // {(tx.Merge ? "MERGE" : "SORT")} {io} — the implicit-transfer rule (kb/Work PB993)";

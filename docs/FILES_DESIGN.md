@@ -1788,7 +1788,11 @@ answer -1 when a procedure ran and completed normally and -3 when none applied (
 bool), and the transfer passes `__verbRule` so a fatal status under EC-I-O checking is the verb's to dispose of
 (§2023:14.6.13.1.3 GR2 precedes 5)/7)). A terminated statement performs none of its remaining implicit functions, so a
 GIVING file whose WRITE terminated it is still open afterwards (determination in `docs/CONFORMANCE.md` §3).
-`SortTransferRuleDriftTests` pins every cell and that the hook is reached from ONE place in the emitter. Witness:
+The table has an edition axis: the two MERGE cells that terminate on a nonfatal status with no USE procedure completing
+normally (GR7 a), GR12 b)) are 2002 text with no 1985 counterpart, so at `--std 85` they continue and the GIVING file is
+closed as if by CLOSE (§1985:XI.4.1.4 GR11c; `DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer`, VCR row
+7.139, kb/Work PB6755; D-SORT-IMPLICIT-TRANSFERS (e)).
+`SortTransferRuleDriftTests` pins every cell at every edition and that the hook is reached from ONE place in the emitter. Witness:
 `2002/pb993_sort_merge_transfer_termination` (nine legs, one per cell family).
 
 **Before the table, the question every explicit I-O statement asks (kb/Work PB2700; DOC-A.1-103).** The table is what
