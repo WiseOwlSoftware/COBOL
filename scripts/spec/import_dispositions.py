@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """THE IMPORT OF ADJUDICATED DISPOSITIONS into a content-keyed manifest (kb/Work PB5452; decision PB5448 point 3).
 
-A disposition campaign (kb/Work PB5450 for 2023, PB5452 for 1985) writes, per slice of an edition's units of unnumbered
+A disposition campaign (kb/Work PB5450 for 2023, PB5452 for 1985, PB5456 for 2002) writes, per slice of an edition's units of unnumbered
 text, a READER's records (`<slice>.json`: one record per unit, keyed by clause, unit label, digest and order, its
 disposition SR/GR/AR/RV/DOC, `restates` with `rules`, `not-a-rule` with `class`, or `pending` with a `repair` or a
 `hold`) and an independent REFUTER's (`<slice>-refute.jsonl`, or `.json`: the attempt, `outcome` UPHELD or OVERTURNED,
@@ -36,10 +36,17 @@ record's own `digest` is rewritten to it, the one it read kept as `digest_read`)
 The committed refuter files are `<--into>/<slice>-refute.jsonl`, one record per line, a record's `unit` the unit's label
 on the tree now (the label it was read under kept as `unit_read` when a re-segmentation relabelled it).
 
+EVERY EDITION, ONE READING (kb/Work PB5456): the tree's units, the row id a unit takes and the content-keyed scan's
+blocks come from `extract_rule_catalog.manifest_units(<edition>, ...)`: 1985's reader keyed as its manifest keys a
+clause (`§1985:IV.1`), an ISO edition's units (`units_by_locator`, 2002's margin paragraphs placed) by the bare clause
+number (`8.8.1.3.1.3`). The records key a unit the same way. `--blocks` needs the scan's block digest, which only the 1985
+reader keeps (2002 has no `not-rules` block); an ISO edition refuses it.
+
     python scripts/spec/import_dispositions.py --edition 1985 --records <dir> --slices 85u-01,...,85x-02 \\
         --skip <skip.json> --blocks 85b-01 [--write]
     python scripts/spec/import_dispositions.py --edition 1985 --records <dir> [--records <dir> ...] \\
         --slices 85w-01,...,85y-02 [--write]          # a later campaign: the earlier imports' entries stand
+    python scripts/spec/import_dispositions.py --edition 2002 --records <dir> --slices 02u-01,...,02u-45 [--write]
 A slice is read from the first `--records` directory holding its `<slice>.json` (a later campaign's corrections are
 refuted in a slice of their own, which may live in another directory).
     Its cases: scripts/selftests/spec/import_dispositions/test_import_dispositions.py
@@ -58,8 +65,14 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-#: Where an edition's committed refuter records live: beside its content-keyed manifest (kb/Work PB5452).
-INTO = {1985: "docs/rearchitecture/spec-dispositions-1985"}
+#: The editions whose content-keyed manifest disposes units of unnumbered text (decision PB5448): every held edition
+#: but 2014, whose rows are not catalogued.
+EDITIONS = (1985, 2002, 2023)
+
+
+def into(edition: int) -> str:
+    """Where an edition's committed refuter records live: beside its content-keyed manifest (kb/Work PB5452)."""
+    return f"docs/rearchitecture/spec-dispositions-{edition}"
 
 Key = tuple[str, str, int]   # (clause, digest, order): a unit's key on the tree (decision PB5448 point 3)
 
@@ -281,7 +294,7 @@ def _write_jsonl(path: pathlib.Path, records: list[dict]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--edition", type=int, required=True, choices=sorted(INTO))
+    ap.add_argument("--edition", type=int, required=True, choices=EDITIONS)
     ap.add_argument("--records", type=pathlib.Path, required=True, action="append",
                     help="a campaign's records directory (repeatable: a slice is read from the first holding it)")
     ap.add_argument("--slices", required=True, help="the slices, comma-separated, in precedence order (later wins)")
@@ -292,7 +305,9 @@ def main() -> int:
     import extract_rule_catalog as erc  # noqa: PLC0415
     import spec_pdf  # noqa: PLC0415
     lines = spec_pdf.markdown(args.edition).read_text(encoding="utf-8").splitlines()
-    cat, units, _after, _margin = erc.units_1985(lines)
+    units, row_id, measured = erc.manifest_units(args.edition, lines)
+    if args.blocks and measured is None:
+        sys.exit(f"--blocks: the {args.edition} reader keeps no digest of a not-rules block to refute it against")
     tree = {c: [(u.label, u.digest, o) for u, o in text_units.keyed(us)] for c, us in units.items()}
     slices = []
     for name in args.slices.split(","):
@@ -309,20 +324,18 @@ def main() -> int:
                     refuters.append(r)
         slices.append((name, load(reader), refuters))
     skip = json.loads(args.skip.read_text(encoding="utf-8")) if args.skip else []
-    into = INTO[args.edition]
-    import rule_catalog_1985  # noqa: PLC0415
+    home_of = into(args.edition)
     manifest = erc.UNHARVESTED_OF[args.edition]
     raw = json.loads(manifest.read_text(encoding="utf-8"))
     standing = {(c, e["digest"], e.get("order", 0)): e for c, es in text_units.entries_of(raw[erc.PARAGRAPH_BLOCKS]).items()
                 for e in es}
     catalog_ids = {r["id"] for r in json.loads(erc.catalog_path(args.edition).read_text(encoding="utf-8"))["rules"]}
-    outcome = decide(tree, slices, skip, lambda name: f"{into}/{name}-refute.jsonl", rule_catalog_1985.unit_rule_id,
-                     standing, catalog_ids)
+    outcome = decide(tree, slices, skip, lambda name: f"{home_of}/{name}-refute.jsonl", row_id, standing, catalog_ids)
     block_records: list[dict] = []
     if args.blocks:
         raw["blocks"], block_records, refused = refute_blocks(
-            raw["blocks"], cat.unharvested, load(args.records[0] / f"{args.blocks}-refute.jsonl"),
-            f"{into}/{args.blocks}-refute.jsonl")
+            raw["blocks"], measured, load(args.records[0] / f"{args.blocks}-refute.jsonl"),
+            f"{home_of}/{args.blocks}-refute.jsonl")
         outcome.refusals += refused
     counts: dict[str, int] = {}
     for clause, es in outcome.entries.items():
@@ -350,10 +363,10 @@ def main() -> int:
         raw[erc.NOT_RULES_REFUTED] = True
     manifest.write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     for name, recs in outcome.records.items():
-        _write_jsonl(REPO / into / f"{name}-refute.jsonl", recs)
+        _write_jsonl(REPO / home_of / f"{name}-refute.jsonl", recs)
     if args.blocks:
-        _write_jsonl(REPO / into / f"{args.blocks}-refute.jsonl", block_records)
-    print(f"wrote {manifest.relative_to(REPO)} and {len(outcome.records) + bool(args.blocks)} refuter file(s) in {into}")
+        _write_jsonl(REPO / home_of / f"{args.blocks}-refute.jsonl", block_records)
+    print(f"wrote {manifest.relative_to(REPO)} and {len(outcome.records) + bool(args.blocks)} refuter file(s) in {home_of}")
     return 0
 
 
