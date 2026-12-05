@@ -304,10 +304,10 @@ def _push_repository(args: tuple[str, ...]) -> str | None:
 # there can carry a `pushInsteadOf`, and the hook's git reads its own; kb/Work PB6785), a URL rewrite given with `-c`,
 # and `--config-env`, whose value the hook's git reads never see. A push that carries one is refused outright.
 _GIT_ENV_WORD = re.compile(r"^(?:\$?env:)?(?:GIT_(?:DIR|COMMON_DIR|CONFIG\w*)|HOME|XDG_CONFIG_HOME|USERPROFILE|HOMEDRIVE"
-                           r"|HOMEPATH)(?:=|$)", re.I)
+                           r"|HOMEPATH)(?:\+?=|$)", re.I)   # `X=`, `X+=` (the PB6785 review R1-4), or the bare name
 #: The same variables set through .NET from PowerShell (`[Environment]::SetEnvironmentVariable('HOME', …)`), which every
 #: process the line starts afterwards inherits.
-_SET_ENV_CALL = re.compile(r"SetEnvironmentVariable\(\s*['\"](?:GIT_|HOME|XDG_CONFIG_HOME|USERPROFILE)", re.I)
+_SET_ENV_CALL = re.compile(r"SetEnvironmentVariable\(\s*['\"](?:GIT_|HOME|XDG_CONFIG_HOME|USERPROFILE)", re.I)  # HOME*
 _URL_REWRITE = re.compile(r"^url\..*\.(?:push)?insteadof=", re.I)
 
 
@@ -401,8 +401,8 @@ if os.environ.get("COBOL_COORD_DIR"):
 # `_push_sources`, `--not --remotes=<remote>`), read whole at that commit, those commits' messages and the annotated tags
 # it sends, through verify_publishable's tree matcher; the scan is git_pre_push.scan, the one git's own pre-push hook
 # (`.githooks/pre-push`) runs for a push made any other way. The rule runs before any step of the command line, so a push
-# to ANY repository that follows a step that could change what it publishes or where (anything but a location change, a
-# `_READS_ONLY` git call or a `_PRINTS_ONLY` program: `_writes_nothing`, kb/Work PB6785), or that takes its refspecs from
+# to ANY repository that follows a step that could change what it publishes or where (anything but a location change or
+# a literal `_PRINTS_ONLY` program, and any git call: `_writes_nothing`, kb/Work PB6785), or that takes its refspecs from
 # xargs, is refused and pushed in its own command. A push whose destination cannot be determined from a directory that
 # is this repository, or whose commits git cannot read, is refused: the rule fails closed, and a git that does not answer
 # in time refuses the push from any directory (the watchdog, kb/Work PB6780; `git_pre_push.GitDidNotAnswer` inside the
@@ -449,45 +449,34 @@ def _tracking_remote(args: tuple[str, ...]) -> str | None:
     return None if re.search(r"[:/]", repo.replace(chr(92), "/")) else repo
 
 
-#: The git subcommands that move no ref and create no commit or tag (`add` stages only, `fetch` moves only the
-#: remote-tracking refs, which can only shrink what a push sends): the only git calls a scanned push may follow on one
-#: command line. The scan runs when the hook does, BEFORE any step of the line, so a commit, merge, cherry-pick, rebase,
-#: am, revert, tag, checkout, reset, `branch -f`, `update-ref` or alias earlier on the line would change what the push
-#: publishes after it was judged (kb/Work PB6136 branch review R1-1: `git add f && git commit -m x && git push -u origin
-#: HEAD` passed a planted stamp). Anything outside this set, an alias included, is refused for such a push: it fails closed.
-_READS_ONLY = frozenset({"add", "status", "log", "diff", "show", "rev-parse", "rev-list", "ls-files", "ls-tree",
-                         "ls-remote", "cat-file", "describe", "grep", "shortlog", "blame", "fetch", "for-each-ref",
-                         "show-ref", "merge-base", "version", "help", "cherry", "range-diff", "whatchanged", "check-ignore",
-                         "check-attr"})
-#: The programs a push may follow on one command line besides a location change and a `_READS_ONLY` git call: each reads
-#: and prints, and none writes a file unless the step redirects its output (`_writes_nothing`).
-_PRINTS_ONLY = frozenset({"ls", "dir", "pwd", "echo", "printf", "true", "false", "cat", "head", "tail", "grep", "wc", "cut",
-                          "sort", "uniq", "date", "whoami", "hostname", "test", "[", "write-output", "write-host",
-                          "get-childitem", "gci", "get-location", "gl", "get-content", "gc", "test-path",
-                          "select-string", "select-object", "where-object"})
-#: An output redirection and its target in the same word (`>x`, `2>>x`, `*>x`); a bare operator's target is the next word.
-_OUT_REDIRECT = re.compile(r"^[0-9&*]*(?:>>?|>\|)(.*)$")
-_DISCARD = {"/dev/null", "$null", "nul", "&1", "&2"}
+#: The programs a push may follow on one command line besides a location change: each prints literal text or a listing,
+#: and has no option that writes a file or sets a variable (kb/Work PB6785 review R1-2: `uniq a .git/config`, `sort -o`
+#: and `printf -vHOME` write, so a list of "readers" is not a list of programs that cannot write). No git call is here:
+#: `git -c core.fsmonitor=<cmd> status` runs a command, `git fetch . +wip:topic` moves a branch and `git log --output=f`
+#: writes a file (R1-3), so a push follows no git call on its line.
+_PRINTS_ONLY = frozenset({"echo", "ls", "dir", "pwd", "true", "write-output", "write-host", "get-location", "gl",
+                          "get-childitem", "gci"})
+#: An output discarded (`2>&1`, `>/dev/null`, `*> $null`, `> nul`): no file is written.
+_DISCARDED = re.compile(r"[0-9&*]*>>?\s*(?:&[0-9]\b|/dev/null\b|\$null\b|nul\b)", re.I)
+#: What makes a step's text more than literal words: a redirection (`>`, joined to its word or not: `'x'>>.git/config`,
+#: R1-1), an expansion or substitution (`$`, a backquote, cmd's `%`), each of which can write or set what git reads.
+_ACTIVE = re.compile(r"[>$`%]")
 
 
 def _writes_nothing(step) -> bool:
     """Whether a step that runs before a push on its line can change neither what the push publishes nor where: a location
-    change, git calls that are all `_READS_ONLY`, a `_PRINTS_ONLY` program, or a PowerShell literal piped into what
-    follows (`'y' | …`), each with no output redirection to a file. Anything else (`git commit`, `git remote set-url`,
-    `git config`, a script, `printf … >> .git/config`) runs before the push yet after this hook has judged it (kb/Work
-    PB6136 review R1-1, PB6785)."""
-    words = step.words
-    for k, w in enumerate(words):
-        if m := _OUT_REDIRECT.match(w):
-            target = m.group(1) or (words[k + 1] if k + 1 < len(words) else "")
-            if target.lower() not in _DISCARD:
-                return False
+    change, a `_PRINTS_ONLY` program, or a PowerShell literal piped into what follows (`'y' | …`), whose text holds no
+    redirection to a file, expansion or substitution (`_ACTIVE`). Anything else (any git call, a script, `printf … >>
+    .git/config`) runs before the push yet after this hook has judged it, so it fails closed (kb/Work PB6136 review R1-1,
+    PB6785 and its review)."""
+    if _ACTIVE.search(_DISCARDED.sub("", step.text)):
+        return False
     if step.location is not None:
         return True
-    calls = shell_location.git_calls(step)
-    if calls:
-        return all(c.subcommand in _READS_ONLY for c in calls) and shell_location.program(words[0]) == "git"
-    if (step.shell == shell_location.POWERSHELL and len(words) == 1 and step.text.strip()[:1] in ("'", '"')):
+    words = step.words
+    if shell_location.git_calls(step):
+        return False
+    if step.shell == shell_location.POWERSHELL and len(words) == 1 and step.text.strip()[:1] in ("'", '"'):
         return True
     return bool(words) and shell_location.program(words[0]) in _PRINTS_ONLY
 
@@ -498,14 +487,13 @@ def _push_follows_a_writer(_k: int) -> None:
     set-url origin <this> && git push` was judged by the OLD url and passed)."""
     here = GIT_CALL_STEP[_k]
     writer = next((st for st in STEPS[:here] if not _writes_nothing(st)), None)
-    mover = next((c for c, s in zip(GIT_CALLS[:_k], GIT_CALL_STEP[:_k]) if s == here and c.subcommand not in _READS_ONLY),
-                 None)
+    mover = next((c for c, s in zip(GIT_CALLS[:_k], GIT_CALL_STEP[:_k]) if s == here), None)
     if writer is not None or mover is not None:
         what = ("`git " + (mover.subcommand or "") + "`") if mover is not None else "`" + writer.text.strip()[:80] + "`"
         block(f"this `git push` follows {what} on the same command line, and the push is judged when this hook runs, before "
               "any step of the line has run, so a step that commits, rewrites a remote or a configuration, or writes a file "
               "would change what it publishes, or where, after it was judged (kb/Work PB6136 review R1-1, PB6785). Run the "
-              "push as its own command after the others have run.")
+              "push as its own command after the others have run (a location change, `echo` or `ls` may come before it).")
 
 
 _STAMP_REMEDY = ("Remove it from the file (and from any commit message), rebuild the commits that carry it (`git commit "
