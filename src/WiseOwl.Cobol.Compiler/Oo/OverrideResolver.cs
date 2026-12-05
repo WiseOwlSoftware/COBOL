@@ -79,7 +79,7 @@ internal static class OverrideResolver
 
     /// <summary>Mark each method of one half of <paramref name="sym"/> (its <paramref name="factory"/> or instance interface,
     /// §2023:11.4) that overrides a method of the same half of a superclass, found over the superclasses' matching halves in
-    /// <see cref="OoClassSymbol.Lineage"/> order (<see cref="OoClassSymbol.FindInheritedMethod"/>, §2023:9.3.6; kb/Work PB5580).</summary>
+    /// <see cref="OoClassSymbol.Lineage"/> order (<see cref="MethodRoster.FindInherited"/>, §2023:9.3.6; kb/Work PB5580).</summary>
     private static void MarkRoster(OoClassSymbol sym, bool factory, SourceMap sources, EditionContext edition)
     {
         string kind = factory ? "factory " : "";
@@ -89,7 +89,7 @@ internal static class OverrideResolver
             // refuses the only way one can meet a superclass method of its name.
             if (m.PropertySubject is not null) continue;
             using var atMethod = edition.At(sources.Of(m));
-            var baseM = sym.FindInheritedMethod(m.RosterKey, factory);   // the roster key (PB303), over the superclasses in Lineage order
+            var baseM = MethodRoster.Of(sym, factory).FindInherited(m.RosterKey);   // the roster key (PB303), over the superclasses in Lineage order
             if (baseM is null)
             {
                 if (m.HasOverride)

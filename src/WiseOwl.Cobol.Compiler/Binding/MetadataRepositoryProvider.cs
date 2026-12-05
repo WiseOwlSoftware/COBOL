@@ -698,7 +698,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
                     $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
                     + $"externalized \"{m.ExternalizedName}\" (ISO §2023:8.13)");
             else if (dm.Record.Override)
-                m.OverrideOf = symbol.FindInheritedMethod(m.RosterKey, dm.Record.IsFactory);
+                m.OverrideOf = MethodRoster.Of(symbol, dm.Record.IsFactory).FindInherited(m.RosterKey);
         }
 
         void Implemented(List<OoInterfaceSymbol> into, RecordList<string> identities)

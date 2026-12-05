@@ -11013,15 +11013,15 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL9097 — a syntax rule of the DEFAULT or DESTINATION clause that the MOVE statement's rules do not already ask (kb/Work
     /// PB5577; the MOVE validity of §2002:13.16.16.2 SR2 and §2002:13.16.17.2 SR1 is the MOVE statement's own diagnostic, framed as the
-    /// clause's implicit move): DEFAULT SR1, the subject of class index, object or pointer; DESTINATION SR3, a global subject whose
-    /// identifier-1 names a data item that is not a global name; and a clause written twice in one entry (the general format brackets each
-    /// once, §2002:13.14.1).</summary>
+    /// clause's implicit move): DEFAULT SR1, the subject of class index, object or pointer; and DESTINATION SR3, a global subject whose
+    /// identifier-1 names, as its item, in a subscript or in a reference modifier, a data item that is not a global name. A clause written
+    /// twice in one entry is the clause-cardinality diagnostic's (COBOL2423), not this one.</summary>
     public static readonly DiagnosticDescriptor ValidationClauseRule = new(
         "COBOL9097", "validation-clause-rule", EditionSeverity.Error,
         "A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall not be of "
-        + "class index, object, or pointer; §2002:13.16.17.2 SR3 — if the subject of the entry is a global name, every data-name appearing in "
-        + "identifier-1 shall be a global name; or the clause is written more than once in one data description entry (§2002:13.14.1).",
-        "§2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3 / §2002:13.14.1",
+        + "class index, object, or pointer; or §2002:13.16.17.2 SR3 — if the subject of the entry is a global name, every data-name appearing in "
+        + "identifier-1 shall be a global name.",
+        "§2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3",
         No1985Rule: No1985Validate);
 
     /// <summary>COBOL9098 — a VALIDATE operand that contains or overlaps a data item a DESTINATION or DEFAULT clause of its elements names

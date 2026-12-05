@@ -239,15 +239,11 @@ public sealed class OoClassSymbol
         if (!_superSelections.Contains(selected)) _superSelections.Add(selected);
     }
 
-    /// <summary>The superclasses' methods of one half (§2023:11.4), searched in <see cref="Lineage"/> order without this class's
-    /// own: what an OVERRIDE overrides (§2023:11.7.3 SR3) and where an unqualified SUPER search starts (§2023:8.4.3.8.4 GR3).</summary>
-    public OoMethodSymbol? FindInheritedMethod(ExternalizedMethodName name, bool factory)
-    {
-        foreach (var c in Lineage().Skip(1))
-            if ((factory ? c._factoryMethods : c._methods).TryGetValue(name, out var m))
-                return m;
-        return null;
-    }
+    /// <summary>The method THIS class's own definition declares under <paramref name="name"/> in one half (§2023:11.4), its superclasses
+    /// not searched, or null: the one step every roster walk takes per class. Read through <see cref="MethodRoster"/>
+    /// (<c>FindOwn</c>, <c>FindInherited</c>), never by a reader of its own (<c>MethodRosterLookupDriftTests</c>).</summary>
+    internal OoMethodSymbol? OwnMethod(ExternalizedMethodName name, bool factory) =>
+        (factory ? _factoryMethods : _methods).TryGetValue(name, out var m) ? m : null;
 
     /// <summary>Resolve a FACTORY method by name over THIS class and its base chain (§2023:9.3.6 — factory
     /// resolution walks INHERITS exactly like instance resolution, over the factory interface).</summary>
