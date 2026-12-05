@@ -1,6 +1,6 @@
 {
  "rule-id": "2002-SR-13.16.55.2-8",
- "rule-digest": "712b2295d5f8",
+ "rule-digest": "752277c6c17e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#TypeObjectReferenceFileSection; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
  "test-ref": "conformance:cases/13.18.57-TYPE/pb545-type-file-objref-nested",

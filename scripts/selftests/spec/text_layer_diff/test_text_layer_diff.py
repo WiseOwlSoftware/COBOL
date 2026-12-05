@@ -578,7 +578,23 @@ def case_26_the_mechanical_spellings_are_each_a_class(expect):
     expect.equal("a kept hyphen whose joined form the Markdown spells stays PUNCT", kept[0], "PUNCT")
     expect.equal("and says why", "vocabulary does not hold" in kept[1], True)
     once = _spelled("general" + D.JOIN + "purpose", "general-purpose", corpus + ["general-purpose"])
-    expect.equal("a hyphenated form the Markdown spells once is no vocabulary", once[0], "PUNCT")
+    expect.equal("a compound spelled once whose continuation is no word of its own stays PUNCT", once[0], "PUNCT")
+    compound = _spelled("general" + D.JOIN + "purpose", "general-purpose", corpus + ["general-purpose", "purpose"])
+    expect.equal("a compound spelled once, its joined form never, its continuation a word: kept", compound[0],
+                 "LINE-END-HYPHEN")
+    joined_too = _spelled("general" + D.JOIN + "purpose", "general-purpose",
+                          corpus + ["general-purpose", "purpose", "generalpurpose"])
+    expect.equal("a compound spelled once whose joined form the Markdown spells stays PUNCT", joined_too[0], "PUNCT")
+    expect.equal("a hyphen beside a digit is never a soft one", _spelled("0250" + D.JOIN + "02A8,", "0250-02A8,")[0],
+                 "LINE-END-HYPHEN")
+    expect.equal("a hyphen beside a digit after a letter", _spelled("0D4A" + D.JOIN + "0D4D,", "0D4A-0D4D,")[0],
+                 "LINE-END-HYPHEN")
+    majority = corpus + ["file-name-3"] * 3 + ["filename-3"]
+    expect.equal("the hyphenated form spelled more often than the joined one: kept",
+                 _spelled("file" + D.JOIN + "name-3", "file-name-3", majority)[0], "LINE-END-HYPHEN")
+    minority = corpus + ["file-name-3"] * 2 + ["filename-3"] * 2
+    expect.equal("spelled no more often than the joined one: PUNCT",
+                 _spelled("file" + D.JOIN + "name-3", "file-name-3", minority)[0], "PUNCT")
     both = _spelled("ﬁle-name" + D.JOIN + "2", "file-name-2", corpus + ["file-name-2", "file-name-2"])
     expect.equal("two rules take the first listed and name both", (both[0], "ligature" in both[1]), ("LINE-END-HYPHEN", True))
     expect.equal("a case difference", _spelled("Section", "SECTION")[0], "CASE")

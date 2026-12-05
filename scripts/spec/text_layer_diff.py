@@ -48,8 +48,9 @@ never noise: they are UNEXPLAINED.
   LIGATURE, LEADER, LINE-END-HYPHEN  the words are the same letters and digits and one mechanical rule makes the PDF word
               the Markdown's (`explain_spelling`, each its own class so a reader can audit it): a compatibility ligature
               (U+FB00-U+FB06) whose NFKC form is the Markdown's letters; a dot leader run into the word or its page number
-              (`.149`, `Association..`); a hyphen printed at a line end that the Markdown keeps in a word of its own
-              vocabulary (the hyphenated form spelled elsewhere in the Markdown, the joined form never);
+              (`.149`, `Association..`); a hyphen printed at a line end that the Markdown keeps where a soft hyphen cannot
+              stand (`kept_hyphen`: beside a digit, a hyphenated form the Markdown spells twice and more often than the
+              joined one, or a compound spelled once whose joined form it never spells and whose continuation is a word);
   PUNCT, CASE the words are the same letters and digits and differ in punctuation or in letter case in a way no rule above
               explains: neither is folded away, both are counted and left for a reader;
   UNCOVERED   Markdown words with no text-layer counterpart (the layer omits a table, a figure's labels, a block of prose,
@@ -65,8 +66,8 @@ never noise: they are UNEXPLAINED.
               LIKELY-ERROR (two readings without words the Markdown adds), and otherwise it stays UNCOVERED;
   UNEXPLAINED anything else, including a word the PDF has and the Markdown dropped, a moved single word, and a different
               word;
-  READ-EXPLAINED  a LIKELY-ERROR, UNEXPLAINED or UNCOVERED row of an arbitrated measure that a reader judged against the
-              rendered page (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`, `apply_verdicts`): the print agrees with the
+  READ-EXPLAINED  a PUNCT, CASE, LIKELY-ERROR, UNEXPLAINED or UNCOVERED row of an arbitrated measure that a reader judged
+              against the rendered page (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`, `apply_verdicts`): the print agrees with the
               Markdown (LAYER-ERROR, ORDER, TABLE/FIGURE, AMENDMENT with its C-numbers, STRUCTURE, SOURCE). The row keeps its
               old class as `read_class` and carries the verdict and its evidence. A verdict is keyed to the row's content (its
               page and a digest of its text-layer and Markdown words, `row_key`), never to an index or a line, and judges
@@ -872,8 +873,10 @@ PAGE_NUMBER = re.compile(r"^\d+[,.;]?$")
 #: The explained spellings, each its own class so a reader can audit it (kb/Work PB6764, PB6135), most specific first: a
 #: word that needs two rules takes the class of the first listed and names both in its reason.
 SPELLING_RULES = {
-    "LINE-END-HYPHEN": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated "
-                       "form occurs elsewhere in the Markdown and the joined form never does)",
+    "LINE-END-HYPHEN": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, "
+                       "or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more "
+                       "often than the joined form, or a compound whose joined form the Markdown never spells and whose "
+                       "continuation is a word of its own)",
     "LEADER": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
     "LIGATURE": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
 }
@@ -884,9 +887,9 @@ def explain_spelling(p: str, m: str, lex: Lexicon | None) -> tuple[str, str] | N
     hyphen the layer joined). The class is one of `SPELLING_RULES` when those rules alone make the PDF word the Markdown's,
     else PUNCT (punctuation) or CASE (letter case), which no rule explains:
       LIGATURE         each U+FB00-U+FB06 glyph of the PDF word replaced by its NFKC letters;
-      LINE-END-HYPHEN  the PDF word's line-end join (`JOIN`) read as the hyphen it prints, where the Markdown spells the
-                       hyphenated word at least twice (here and elsewhere) and the joined word never (`lex`); the join read
-                       as no hyphen (a soft hyphen) is the same word, as before this rule;
+      LINE-END-HYPHEN  the PDF word's line-end join (`JOIN`) read as the hyphen it prints, where the Markdown keeps it and a
+                       soft hyphen cannot stand there (`kept_hyphen`); the join read as no hyphen (a soft hyphen) is the
+                       same word, as before this rule;
       LEADER           a run of dots on one edge of one side only: two dots or more (`Association..`, 1985's leaders), or
                        dots before a page number (`.149`, 2002's index: the leader's last dot touches the number)."""
     rules: list[str] = []
@@ -895,7 +898,7 @@ def explain_spelling(p: str, m: str, lex: Lexicon | None) -> tuple[str, str] | N
         rules.append("LIGATURE")
     if JOIN in q:
         soft, hard = q.replace(JOIN, ""), q.replace(JOIN, "-")
-        if hard == m and hard != soft and lex is not None and lex.count[lexkey(m)] >= 2 and lex.count[lexkey(soft)] == 0:
+        if hard == m and hard != soft and lex is not None and kept_hyphen(q, lex):
             q = hard
             rules.append("LINE-END-HYPHEN")
         else:
@@ -913,6 +916,26 @@ def explain_spelling(p: str, m: str, lex: Lexicon | None) -> tuple[str, str] | N
     if JOIN in p and printed(LIGATURE_GLYPHS.sub(lambda g: unicodedata.normalize("NFKC", g.group(0)), p)) == m:
         return "PUNCT", "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold"
     return "PUNCT", "same letters, different punctuation"
+
+
+def kept_hyphen(q: str, lex: Lexicon) -> bool:
+    """A line-end hyphen (`JOIN` in `q`) the Markdown keeps is the printed hyphen, not a soft one, when a soft hyphen cannot
+    stand there (kb/Work PB6764: the 2002 PUNCT/CASE page review's TOOL rows):
+      * a digit on either side of it: a typesetter hyphenates a word of letters only, so `0250-` `02A8,` (a code-point
+        range) and `data-name-` `1` keep their hyphen;
+      * the Markdown spells the hyphenated word at least twice and more often than the joined word (`file-name-1` 248
+        times, the print's own `filename-1` twice);
+      * a compound the Markdown spells once: the joined word never spelled, and the continuation a word of three letters
+        or more the Markdown spells on its own (`general-` `purpose`, `cross-` `reference`). A soft hyphen splits a word
+        whose joined form is a word (`char-` `acter`, `character` spelled 1,425 times), so it never meets this."""
+    before, _, after = q.partition(JOIN)
+    if before[-1:].isdigit() or after[:1].isdigit():
+        return True
+    hard, soft = lexkey(q.replace(JOIN, "-")), lexkey(q.replace(JOIN, ""))
+    if lex.count[hard] >= 2 and lex.count[hard] > lex.count[soft]:
+        return True
+    continuation = lexkey(after).split("-")[0]
+    return lex.count[soft] == 0 and len(continuation) >= 3 and continuation.isalpha() and lex.present(continuation)
 
 
 def _leader(q: str, m: str) -> bool:
@@ -1191,15 +1214,17 @@ def arbitrate_rows(rows: list[dict], tess_text: str) -> None:
 
 # ---------------------------------------------------------------- the readers' verdicts (kb/Work PB6135, PB6764)
 
-#: The classes a reader's verdict may explain: the rows no rule of this script explains and `--arbitrate` leaves open.
-READ_CLASSES = ("LIKELY-ERROR", "UNEXPLAINED", "UNCOVERED")
+#: The classes a reader's verdict may explain: the rows no rule of this script explains and `--arbitrate` leaves open (every
+#: `OPEN` class: the punctuation and case rows were read page by page too, kb/Work PB6135, PB6764).
+READ_CLASSES = ("PUNCT", "CASE", "LIKELY-ERROR", "UNEXPLAINED", "UNCOVERED")
 #: The verdicts that explain a row: the print agrees with the Markdown and the difference is the layer's or the reading's.
 EXPLAINING = {
     "LAYER-ERROR": "the print agrees with the Markdown; the text layer misread it",
     "ORDER": "the same words, read by the layer in another order",
     "TABLE/FIGURE": "a table or figure rendered by design; the printed content is the same",
     "AMENDMENT": "an Amendment or Errata change applied in place under its CORRECTED note",
-    "STRUCTURE": "the transcription's own structure (a part heading, a divider), by design",
+    "STRUCTURE": "the transcription's own structure or markup, by design (a part heading, a divider, a general format's "
+                 "or a table's rendering of the printed words)",
     "SOURCE": "printed content the transcription takes from another recorded source",
 }
 #: A row a reader found to be a Markdown error: repaired in the Markdown, so it must never be measured again.
