@@ -7,6 +7,7 @@ import contextlib
 import inspect
 import io
 import json
+import os
 import sys
 
 import fixtures as F
@@ -991,6 +992,53 @@ def case_34_a_move_that_widens_access_is_resited_and_any_other_modifier_is_a_cha
     repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_NESTED.replace("internal void", "internal static void")})
     expect("a moved member that became static is a re-read, never a re-site",
            F.refused(lambda: C.resite(ctx, store, F.GR8, base), "not a pure move", F.LOCATION, "no member of the files the change touched"))
+
+
+def case_35_a_partial_clone_reads_the_pins_in_one_fetch_and_a_dead_reader_raises(expect):
+    """kb/Work PB6776, the merge-queue bounce of pull request #2412 (run 47489961478): CI checks out a `filter: blob:none`
+    partial clone, and every read at a pin fetched its absent blob by itself (608 round trips in the ledger's re-read plan),
+    until one failed fetch ended the `git cat-file` mid-audit; the reader took the closed output for "no such file" and the
+    close raised BrokenPipeError over the cause. Now `reread` reads every pin ahead in ONE fetch, counted from git's own
+    trace, with the answers of a full clone; and a reader whose git has ended raises GitError, never None."""
+    repo, pin = F.tree()
+    ctx = F.context(repo.path)
+    reads, store = repo.path / "reads", repo.path / "store"
+    F.plant(reads, "s-01", [F.read(F.GR8), F.read(F.GR12, "PARTIAL")], [F.refute(F.GR8)])
+    C.store.write(C.import_reads(ctx, reads, store, pin)[0], store)
+    C.store.write(C.attach_work(ctx, store, F.GR12, "PB1"), store)
+    records = C.load(ctx, store)
+    repo.commit("a fix renames the member and lands its note", {
+        F.CODE_FILE: F.CODE.replace("BindEntry", "BindItem"), "kb/Work/PB1.md": F.note("PB1", "landed")})
+    full = [(r.rule_id, r.fixed, r.moved) for r in C.reread(ctx, records)]
+    repo.git("config", "uploadpack.allowFilter", "true")
+    repo.git("config", "uploadpack.allowAnySHA1InWant", "true")
+    partial = repo.path.parent / "partial"
+    repo.git("clone", "-q", "--filter=blob:none", repo.path.as_uri(), str(partial), cwd=repo.path.parent)
+    trace = repo.path.parent / "trace2.json"
+    os.environ["GIT_TRACE2_EVENT"] = str(trace)
+    try:
+        got = [(r.rule_id, r.fixed, r.moved) for r in C.reread(F.context(partial), records)]
+    finally:
+        del os.environ["GIT_TRACE2_EVENT"]
+    events = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()] if trace.exists() else []
+    fetches = [e for e in events if e.get("event") == "start" and "fetch" in (e.get("argv") or [])]
+    expect.equal("the partial clone owes the re-reads the full clone owes", [(r, f, len(m)) for r, f, m in got],
+                 [(F.GR8, None, 1), (F.GR12, "PB1", 1)])
+    expect("each with the same reasons, the pin's absent note and code file read", got == full, f"{got} != {full}")
+    expect.equal("the pin's absent blobs came in ONE fetch", len(fetches), 1)
+
+    with C.code_location.PinnedTrees(repo.path) as pins:
+        at_pin = pins.at(pin)
+        expect.equal("a read before git ends is answered", at_pin.text(F.CODE_FILE), F.CODE)
+        at_pin._proc.kill()
+        at_pin._proc.wait()
+        try:
+            answer, raised = at_pin.text("kb/Work/PB1.md"), ""
+        except C.code_location.git_batch.GitError as e:
+            answer, raised = None, str(e)
+        expect("a read after its git has ended raises GitError naming the read: an unanswered read is never 'no such file'",
+               "before answering" in raised and f"{pin}:kb/Work/PB1.md" in raised, f"answer {answer!r}, raised {raised!r}")
+    expect("closing the trees after it raised nothing (the `with` ended)", True)
 
 
 if __name__ == "__main__":

@@ -2473,7 +2473,11 @@ not parse to its shape, a rule the edition lacks, a citation that does not parse
 hold or does not check, a read with no citation of an anchoring edition (the third acceptance), a code-location of no inventory shape, a held part edited since its import, a digest or pin of the wrong shape, an
 adjudication whose `ref` is no file, and a contradicted record whose `work` is no note; stale, undecided, owed and the reads owed a re-read are
 printed, never red. A note's status at a pin and every location at a pin are read through one `git cat-file --batch`
-process per pin (`code_reads.pins_open`): a process per read cost the audit 33 s of its 47 on a busy host.
+process per pin (`code_reads.pins_open`): a process per read cost the audit 33 s of its 47 on a busy host. The re-read plan
+reads every file and note it will ask about at every pin AHEAD (`code_location.PinnedTrees.read_ahead`: the blob ids from
+`git ls-tree`, the blobs of all the pins in one `git_batch.blobs`), so CI's `filter: blob:none` partial clone fetches the
+pins' absent blobs in ONE request rather than one lazy fetch per blob (kb/Work PB6776: 608 round trips, one of which failed
+and bounced pull request #2412); a pin reader whose `git cat-file` has ended raises, never answers "no such file".
 
 **A read is evidence at its pin; the tree moving is no failure (kb/Work PB5863, 2026-11-16).** A record names compiler members
 (`code-location`), and code moves: a fix renames, moves or removes a member a read named. Until 2026-11-16 the C# battery
