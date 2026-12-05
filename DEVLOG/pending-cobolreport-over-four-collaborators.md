@@ -40,3 +40,12 @@ ReportWriter.cs, 2 in ReportGroupPresentation.cs and 3 in SumCounters.cs (moved,
 72 reads: 9 pure moves were re-sited with `code_reads.py resite` (each member's text the same at the read's pin and now),
 and 63 owe a re-read by a reader and a refuter, because the moved bodies now read their fields through the collaborator
 that owns them. That re-read is a code-read fleet step; until it is imported the branch does not pass CODE READ LANDING.
+
+**The 1985 re-reads the move owed (account 2, 2026-12-05).** The 63 1985 rows whose code-location named a moved
+ReportWriter.cs member were read again at this branch's head 575132cefd by eight Opus readers and eight refuters
+(workflow wf_da9f324e-da3, harness `E:/COBOL-coord/scratch/reread-1985-pb2316/`), each decided fresh from the 1985 text
+with probes at `--std 85`, and imported with `code_reads.py import --replace` (12 code-locations re-sited after the pure
+move). All 63 CONFORM; the refuters upheld 61 and marked two DOUBTFUL. `1985-GR-XIII.3.10.8-6` rests on the recorded
+determination D-85-TERMINATE-BREAK (kb/Work PB5824). `1985-GR-XIII.3.10.10-3`, a NEXT PAGE report footing when the
+current page holds no report group, rests on a reading no ruling records yet: filed as kb/Work PB6778.
+`code_reads.py --check 1985`: GREEN.
