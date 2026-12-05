@@ -240,7 +240,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             if (host.Expr.ResolveReceiving(dref) is not { } receiver) return true;   // reported by ScreenClauses' resolution
             // GR9: stage two never changes the operand it distributes.
-            if (StorageExtent.StoreMayReach(receiver, operand.Place.Item))
+            if (StorageExtent.SameStorageLine(receiver, operand.Place.Item))
             {
                 ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
                     $"VALIDATE '{operand.Written}': the DESTINATION clause of '{name}' names '{WrittenSource.Of(dref)}', which '{operand.Written}' contains "
@@ -268,7 +268,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (clauses.Default is { } explicitDefault)
             {
                 if (DefaultSender(explicitDefault) is not { } sender) return true;   // reported by ScreenClauses
-                if (sender is BoundFieldOperand { Place: var from } && StorageExtent.StoreMayReach(from, operand.Place.Item))
+                if (sender is BoundFieldOperand { Place: var from } && StorageExtent.SameStorageLine(from, operand.Place.Item))
                 {
                     // GR10's exception, a DEFAULT clause that follows the description of the item it names inside identifier-1, reads that item's
                     // OWN default when one is established (§2002:13.16.16.3 GR1: "any subsequent reference ... uses the default value"): stage S4's.

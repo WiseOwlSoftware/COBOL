@@ -110,7 +110,7 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   validation-clauses sub-figure is counted, `ClauseCardinalities` MetaTerms). Each element with a DESTINATION clause carries a default
   temporary of its description, the store that fills it at stage one (the literal or identifier by MOVE, else the implicit INITIALIZE
   value; none for DEFAULT NONE), the per-occurrence condition of §2002:13.16.16.3 GR1 (GR4's own for NONE), and one MOVE per receiver from
-  the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.StoreMayReach`. NOT in S2: a DEFAULT identifier that
+  the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.SameStorageLine`. NOT in S2: a DEFAULT identifier that
   is itself an element of the operand (GR10's exception: it reads that item's own default, S4; COBOL7363), a variable-length group with a
   DESTINATION clause (COBOL7363), and a later reference to a defaulted item by stages three and four (S3, S4).
 - **S3** CLASS and the level-88 VALID/INVALID entries (stage 3); `VARYING` validation leg.

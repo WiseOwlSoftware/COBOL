@@ -21,7 +21,7 @@ What S2 builds, from §2002:13.16.16, §2002:13.16.17 and §2002:14.8.46.3:
   wider than GR1 b: the golden's `G-NONE` group holds a numeric item.
 - The emitter runs stage two whether or not checking is enabled. It holds each top-level table's occurrence count before stage one
   (GR7 c), so a DESTINATION that writes the DEPENDING item does not change the loop (the golden's `CNT`).
-- GR9 and GR10 are COBOL9098, through `StorageExtent.StoreMayReach`. That method is moved from `ReportWriterBinder.SameStorageLine`,
+- GR9 and GR10 are COBOL9098, through `StorageExtent.SameStorageLine`, moved there unchanged from `ReportWriterBinder`,
   so the report writer's USE restriction and VALIDATE ask one answer.
 
 Not in S2, each refused by name (COBOL7363) until its stage:
