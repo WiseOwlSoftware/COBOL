@@ -124,7 +124,11 @@ no space, a figure an HTML block, an HTML comment no text). Every difference is 
 a ledger correction, an Amendment applied in place, a table header read in another order, a renumbered marker, and the
 three mechanical spellings LIGATURE, LEADER and LINE-END-HYPHEN), or a second OCR reading arbitrates it, or a reader's
 verdict explains it (READ-EXPLAINED), or it is LEFT FOR A READER: PUNCT, CASE, UNCOVERED, LIKELY-ERROR, UNEXPLAINED, and
-each Amendment entry a note names that was not located. `--require-zero` fails on anything left.
+each Amendment entry a note names that was not located. `--require-zero` fails on anything left. An Amendment applied in
+place is checked against the text of the ONE change its `> ⚠ **CORRECTED` note names. That text is read from the
+Markdown's own transcription of the Amendment change lists (1985: PDF pages 831-856 and 913-960, `Run.amendments`),
+which the diff checks against their print like any other page. A note locates its change by its page, its page cell
+and its quoted instruction.
 
 A reader judges a left row from the page rendered by `render-spec-page.py` and records the verdict in
 `<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json` by the row's content key, never by its index or line. A verdict that no

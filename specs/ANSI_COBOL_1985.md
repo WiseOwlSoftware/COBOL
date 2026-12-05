@@ -10231,7 +10231,7 @@ One, two or three subscripts are permitted in level 1. ║One through seven subs
 
 The availability of function-identifiers is dependent on whether the Intrinsic Function module is supported by the implementation.
 
-> ⚠ **CORRECTED — see the Errata (C123).** The standard prints `1.3.6 Reference Modification (the paragraph it precedes)` (page 234, folio VI-2). Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-2 (page 848, folio A-18), applied in place: "add new paragraph 1.3.5 without boxing as follows: 1.3.5 Function-Identifier" (kb/Work PB5045). Corrected to `1.3.5 Function-Identifier. The availability of function-identifiers is dependent on whether the Intrinsic Function module is supported by the implementation.`.
+> ⚠ **CORRECTED — see the Errata (C123).** The standard prints `1.3.6 Reference Modification (the paragraph it precedes)` (page 234, folio VI-2). Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-2 (page 848, folio A-18), applied in place: "Renumber paragraphs 1.3.5 and 1.3.6 to 1.3.6 and 1.3.7, respectively; and add new paragraph 1.3.5 without boxing as follows: 1.3.5 Function-Identifier" (kb/Work PB5045). Corrected to `1.3.5 Function-Identifier. The availability of function-identifiers is dependent on whether the Intrinsic Function module is supported by the implementation.`.
 
 #### ║1.3.6 Reference Modification║
 
@@ -12126,7 +12126,7 @@ Identifier-1 must reference a data item whose usage is explicitly or implicitly 
 
 When used, NOT and the next key word specify one class condition that defines the class test to be executed for truth value; e.g. NOT NUMERIC is a truth test for determining that an operand is nonnumeric. When the class condition includes the word NOT and identifier-1 is a zero-length group item, the result of the class test is always true.
 
-> ⚠ **CORRECTED — see the Errata (C219).** The standard prints `When used, NOT and the next key word specify one class condition that defines the class test to be executed for truth value; e.g., NOT NUMERIC is a truth test for determining that an operand is nonnumeric.` (page 289, folio VI-57). Amendment 2 (ANSI X3.23b-1993), its change for page VI-57 (A-18) (page 921, folio B-9), applied in place: the same change, its second paragraph (kb/Work PB5045). Corrected to `... When the class condition includes the word NOT and identifier-1 is a zero-length group item, the result of the class test is always true.`.
+> ⚠ **CORRECTED — see the Errata (C219).** The standard prints `When used, NOT and the next key word specify one class condition that defines the class test to be executed for truth value; e.g., NOT NUMERIC is a truth test for determining that an operand is nonnumeric.` (page 289, folio VI-57). Amendment 2 (ANSI X3.23b-1993), its change for page VI-57 (A-18) (page 921, folio B-9), applied in place: "Paragraph 6.3.1.2 entitled Class Condition, replace the first paragraph after the general format beginning with 'Identifier-1 must reference' and the second paragraph after the general format beginning with 'When used, NOT and' with the following", its second paragraph (kb/Work PB5045). Corrected to `... When the class condition includes the word NOT and identifier-1 is a zero-length group item, the result of the class test is always true.`.
 
 The NUMERIC test cannot be used with an item whose data description describes the item as alphabetic or as a group item composed of elementary items whose data description indicates the presence of operational sign(s). If the data description of the item being tested does not indicate the presence of an operational sign, the item being tested is determined to be numeric only if the content is numeric and an operational sign is not present. If the data description of the item does indicate the presence of an operational sign, the item being tested is determined to be numeric only if the content is numeric and a valid operational sign is present. Valid operational signs for data items described with the SIGN IS SEPARATE clause are the standard data format characters + and -; the implementor defines what constitutes valid sign(s) for data items not described with the SIGN IS SEPARATE clause.
 
@@ -13541,7 +13541,7 @@ Nucleus - INSPECT
 
 (1) For the purpose of determining its length, identifier-1 is treated as if it were a sending data item. (See page VI-26, The OCCURS Clause).
 
-> ⚠ **CORRECTED — see the Errata (C230).** The standard prints `(no rule before the old general rule 1)` (page 328, folio VI-96). Amendment 2 (ANSI X3.23b-1993), its change for page VI-96 (page 922, folio B-10), applied in place: the same change: its new general rule 1 (kb/Work PB5045). Corrected to `(1) For the purpose of determining its length, identifier-1 is treated as if it were a sending data item. (See page VI-26, The OCCURS Clause).`.
+> ⚠ **CORRECTED — see the Errata (C230).** The standard prints `(no rule before the old general rule 1)` (page 328, folio VI-96). Amendment 2 (ANSI X3.23b-1993), its change for page VI-96 (page 922, folio B-10), applied in place: "Paragraph 6.18.4 of the INSPECT statement, insert the following as a new general rule 1 and renumber old general rules 1 through 7 as new general rules 2 through 8; renumber old general rules 8 through 17 as new general rules 10 through 19": its new general rule 1 (kb/Work PB5045). Corrected to `(1) For the purpose of determining its length, identifier-1 is treated as if it were a sending data item. (See page VI-26, The OCCURS Clause).`.
 
 (2) Inspection (which includes the comparison cycle, the establishment of boundaries for the BEFORE or AFTER phrase, and the mechanism for tallying and/or replacing) begins at the leftmost character position of the data item referenced by identifier-1, regardless of its class, and proceeds from left to right to the rightmost character position as described in general rules 6 through 8.
 
@@ -17053,7 +17053,7 @@ VII-53
 
 Sequential I-O - WRITE
 
-> ⚠ **CORRECTED — see the Errata (C263).** The standard prints `║b. If the execution of the WRITE statement is unsuccessful, after updating the I-O status of the file-name associated with record-name-1, and after executing the procedure, if any, specified by a USE AFTER STANDARD EXCEPTION PROCEDURE statement applicable to the file-name associated with record-name-1.║` (page 428, folio VII-54). Amendment 2 (ANSI X3.23b-1993), its change for page VII-53 (page 927, folio B-15), applied in place: the same change: its subparagraph b, on page 428 (kb/Work PB5045). Corrected to `(deleted: general rule 9 replaced, above)`.
+> ⚠ **CORRECTED — see the Errata (C263).** The standard prints `║b. If the execution of the WRITE statement is unsuccessful, after updating the I-O status of the file-name associated with record-name-1, and after executing the procedure, if any, specified by a USE AFTER STANDARD EXCEPTION PROCEDURE statement applicable to the file-name associated with record-name-1.║` (page 428, folio VII-54). Amendment 2 (ANSI X3.23b-1993), its change for page VII-53 (page 927, folio B-15), applied in place: "Paragraph 4.7.4 of the WRITE statement in the Sequential I-O module, replace general rule 9, including subparagraphs a and b, with the following": its subparagraph b, on page 428 (kb/Work PB5045). Corrected to `(deleted: general rule 9 replaced, above)`.
 
 (10) If the execution of the WRITE statement is unsuccessful, the I-O status of the file-name associated with record-name-1 is updated and control is transferred according to the rules of the USE statement following the execution of any USE AFTER EXCEPTION procedure applicable to the file-name associated with record-name-1. (See page VII-50, The USE Statement).
 
@@ -38088,7 +38088,7 @@ Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-2 (page 848, 
 | **Printed** | `1.3.6 Reference Modification (the paragraph it precedes)` |
 | **This transcription** | `1.3.5 Function-Identifier. The availability of function-identifiers is dependent on whether the Intrinsic Function module is supported by the implementation.` |
 
-Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-2 (page 848, folio A-18), applied in place: "add new paragraph 1.3.5 without boxing as follows: 1.3.5 Function-Identifier" (kb/Work PB5045).
+Amendment 1 (ANSI X3.23a-1989), Addendum 1, its change for page VI-2 (page 848, folio A-18), applied in place: "Renumber paragraphs 1.3.5 and 1.3.6 to 1.3.6 and 1.3.7, respectively; and add new paragraph 1.3.5 without boxing as follows: 1.3.5 Function-Identifier" (kb/Work PB5045).
 
 <a id="errata-c124"></a>
 
@@ -39144,7 +39144,7 @@ Amendment 2 (ANSI X3.23b-1993), its change for page VI-57 (A-18) (page 921, foli
 | **Printed** | `When used, NOT and the next key word specify one class condition that defines the class test to be executed for truth value; e.g., NOT NUMERIC is a truth test for determining that an operand is nonnumeric.` |
 | **This transcription** | `... When the class condition includes the word NOT and identifier-1 is a zero-length group item, the result of the class test is always true.` |
 
-Amendment 2 (ANSI X3.23b-1993), its change for page VI-57 (A-18) (page 921, folio B-9), applied in place: the same change, its second paragraph (kb/Work PB5045).
+Amendment 2 (ANSI X3.23b-1993), its change for page VI-57 (A-18) (page 921, folio B-9), applied in place: "Paragraph 6.3.1.2 entitled Class Condition, replace the first paragraph after the general format beginning with 'Identifier-1 must reference' and the second paragraph after the general format beginning with 'When used, NOT and' with the following", its second paragraph (kb/Work PB5045).
 
 <a id="errata-c220"></a>
 
@@ -39265,7 +39265,7 @@ Amendment 2 (ANSI X3.23b-1993), its change for page VI-96 (page 922, folio B-10)
 | **Printed** | `(no rule before the old general rule 1)` |
 | **This transcription** | `(1) For the purpose of determining its length, identifier-1 is treated as if it were a sending data item. (See page VI-26, The OCCURS Clause).` |
 
-Amendment 2 (ANSI X3.23b-1993), its change for page VI-96 (page 922, folio B-10), applied in place: the same change: its new general rule 1 (kb/Work PB5045).
+Amendment 2 (ANSI X3.23b-1993), its change for page VI-96 (page 922, folio B-10), applied in place: "Paragraph 6.18.4 of the INSPECT statement, insert the following as a new general rule 1 and renumber old general rules 1 through 7 as new general rules 2 through 8; renumber old general rules 8 through 17 as new general rules 10 through 19": its new general rule 1 (kb/Work PB5045).
 
 <a id="errata-c231"></a>
 
@@ -39628,7 +39628,7 @@ Amendment 2 (ANSI X3.23b-1993), its change for page VII-53 (page 927, folio B-15
 | **Printed** | `║b. If the execution of the WRITE statement is unsuccessful, after updating the I-O status of the file-name associated with record-name-1, and after executing the procedure, if any, specified by a USE AFTER STANDARD EXCEPTION PROCEDURE statement applicable to the file-name associated with record-name-1.║` |
 | **This transcription** | `(deleted: general rule 9 replaced, above)` |
 
-Amendment 2 (ANSI X3.23b-1993), its change for page VII-53 (page 927, folio B-15), applied in place: the same change: its subparagraph b, on page 428 (kb/Work PB5045).
+Amendment 2 (ANSI X3.23b-1993), its change for page VII-53 (page 927, folio B-15), applied in place: "Paragraph 4.7.4 of the WRITE statement in the Sequential I-O module, replace general rule 9, including subparagraphs a and b, with the following": its subparagraph b, on page 428 (kb/Work PB5045).
 
 <a id="errata-c264"></a>
 
