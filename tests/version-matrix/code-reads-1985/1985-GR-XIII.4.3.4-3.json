@@ -71,5 +71,17 @@
   "evidence": "Read §1985:XIII.4.3.4 GR3 and ReportWriter.cs GenerateCore (Prior = Get() at the first GENERATE; Prior = current[i] after the CF phase) and Initiate (Prior = null). The USE-procedure attack (a CH procedure changing a control item after the save) is closed by §1985:XIII.4.9.3 SR4 (OK  §1985:XIII.4.9.3 SR4) 'A USE BEFORE REPORTING procedure must not alter the value of any control data item'. Probe r3two at --std 85: two reports R and S on one file with the SAME control item K; each report keeps its own saved set (first GENERATE SDT at K=2 saves 2 for S without a break; R breaks RCF 1 then RCF 2; S later SCF 2); TERMINATE R then INITIATE R: the next first GENERATE saves afresh (RDT 5 twice, no break), TERMINATE R S gives RCF 5 and SCF 3 (S's own prior). The -0/+0 defect is the comparison class (kept on 3.7.4-2/3, PB5782), not the save/renew this rule states. cite: OK  §1985:XIII.4.3.4 GR3  (4.3.4 General Rules)  the text is in GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SaveCurrentRestorePriors",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#SaveCurrentRestorePriors",
+   "digest": "f820ee823ef918550d23dd38fca980b80bcc919d88d70f9e8dcaa58bde60e94b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+   "digest": "d36bb1f971ec1e275bbb946beb458fb1843bc893d93e12732a39dcba515b7189"
+  }
+ ]
 }
