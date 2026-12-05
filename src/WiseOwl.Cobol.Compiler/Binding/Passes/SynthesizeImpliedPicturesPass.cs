@@ -38,7 +38,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IBindPass
 
     /// <summary>The same synthesis over one subtree's WRITTEN entries — what <see cref="DataBinder.CompleteDescriptionAhead"/>
     /// runs for an operand a constant's length phrase measures before the pipeline reaches it (kb/Work PB2465). The
-    /// pass is idempotent (an entry with a PICTURE fails <see cref="DataBinder.IsPictureLessLeaf"/>), so the pipeline's own run
+    /// pass is idempotent (an entry with a PICTURE fails <see cref="DataItem.IsPictureLessLeaf"/>), so the pipeline's own run
     /// later passes over these entries.</summary>
     internal static void SynthesizeImpliedPicturesUnder(DataBinder binder, DataItem root)
     {
@@ -55,7 +55,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IBindPass
         // reference (its PICTURE is the referenced description's — §2023:13.18.57.4 GR3, §2023:13.18.49.4 GR1), and it
         // is what makes this pass IDEMPOTENT: an entry that already has a PICTURE (written or
         // usage-synthesized) fails it.
-        if (!DataBinder.IsPictureLessLeaf(item)) return;
+        if (!item.IsPictureLessLeaf) return;
         // ⛔ FORMAT 1 ONLY. SR9's grant is worded "specified in the DATA-ITEM FORMAT of the VALUE clause",
         // which is §2023:13.18.63.2 Format 1 (`VALUE IS literal-1`) — DataItem.RawValue. The Format-2 (table)
         // carrier, DataItem.TableValues, is a different format and SR9 does not reach it, so a picture-less
