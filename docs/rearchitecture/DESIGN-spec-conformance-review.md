@@ -506,8 +506,10 @@ they close nothing.
 6. **Every held edition, one mechanism.** 2002 runs the ISO extractor unchanged; 1985's reader
    (`rule_catalog_1985.py`) takes the same segmentation, dispositions and level data (a 1985 unit also carries its
    `box`). 1985's margin levels need the 1985 PDF measurement before its rule-block margins can be decided at all.
-   A 2002 unit whose words are a 2023 unit's takes the 2023 disposition as its `candidate`, the 2002 manifest's
-   existing field; a candidate is decided like any disposition, refuter record included.
+   A 2002 unit whose shape and words are a 2023 unit's has that unit, with its disposition, as its `candidate`
+   (`lineage.unit_candidates`, `extract_rule_catalog.py --edition 2002 --unit-candidates`); a candidate is decided like any disposition,
+   refuter record included. It is DERIVED when the 2002 dispositions are dispatched, never stored in the 2002
+   manifest, since the 2023 dispositions move while they are adjudicated (decision kb/Work PB6779).
 7. **Existing ids and chains do not move; a carved row inherits nothing.** The 18 PB284 rows are reproduced byte for
    byte (their clauses have no dash list, no table and no ".)" ending; a drift test holds it). A numbered row from
    which a margin paragraph is carved keeps its id and loses the carved text: the carve is ONE mechanical operation of
@@ -647,6 +649,26 @@ against its corrected text (its store record re-stamped through `record_verdicts
 stale until it is read again). Pending units: 2023 2,298 before and after, 2002 1,766 before and after (three tables
 relabelled), 1985 956 to 1,026 (the 15 list units re-segmented into 81 items, §1989:A.2.4's 42 table rows relabelled
 `T1.1` to `T1.42`, and 4 more margin paragraphs at level 0).
+
+**Step 1, its 2002 part (kb/Work PB5449 item 3 for 2002; decision PB6779).** The ISO extraction's rule scan keeps
+each numbered rule's lines (`extract`'s `rule_bodies`), and every edition's reader hands them to the same three functions
+of `text_units` (`paragraphs_after`, `lead_paragraphs`, `numbered_on`, with `BlockParagraph`), so 1985's reader and the
+ISO reader read a rule block's paragraphs one way. `IsoEdition.margins_measured` says whether an edition's paragraphs
+after a rule are measured: for 2002 they are, `extract_rule_catalog.margin_levels_of` reads
+`scripts/spec/data/margin-levels-2002.json`, a level-0 paragraph is a pending unit numbered on after its clause's own
+(still in its rule's text, point 4), and a paragraph the data does not hold fails `--check`. `iso_reading` is the ISO
+reader's one extraction that `units_by_locator` (so cite.py and catalog_prose_holes.py) and `measure_margin_levels.py`
+read. The 2002 PDF's typeset text layer gives each line's position, and its block margin is read from its LAYOUT (the
+left edge of its `1)` rule labels by page parity: 56.7 pt on an even page, 73.7 pt on an odd one; `MARGIN_OF`), never
+from a page's own leftmost edge, which on a page of rule text is the hanging indent (§2002:13.16.38.3 GR13's symbol
+paragraphs, page 339) and on a page with a table's legend lies left of the margin (§2002:12.2.6.3, page 222). The 2002
+transcription indents a continuation three spaces, so of its rules only 40 hold a paragraph after the rule at column 0:
+5 measure at level 0 (§2002:8.8.1.3.1.3 p2, §2002:15.2 p3 to p6), 34 deeper, and 1 ambiguous, read on page 221 as
+continuing its rule (`margin-readings-2002.json`). The 2002 pending units went from 1,766 to 1,771, its `rules` array
+byte-identical, 2023 and 1985 byte-identical. A DECIDED level-0 ISO paragraph is refused (`IsoCatalog.margin_levels`)
+until the edition's mint carves it out of its rule, as the 1985 mint does (`carved_lines`): the ISO carve is PB5456's for
+2002 and PB5451's for 2023. 2023's reader is built (445 paragraphs after a rule); what 2023 still owes is the 2023 PDF's
+measurement, its readings and `margins_measured`.
 
 **Step 6 as built (kb/Work PB5452, the 1985 mint).** The campaign's records enter the manifest through ONE importer,
 `scripts/spec/import_dispositions.py` (later slices win, an OVERTURNED refuter's correction wins, a `restates` chain
@@ -1891,8 +1913,10 @@ rule-shaped headings no kind types (§2002:8.8.1.3.1.3 "Rounding rules", §2002:
 "Rules"), which wait for the content-keyed manifest's adjudication.
 
 **Unnumbered text** takes the dispositions of "Phase A, continued" of section 3 of this document (kb/Work PB479, step
-PB5456): a 2002 unit whose words are a 2023 unit's carries that unit's disposition as its `candidate`, decided like any
-disposition (its refuter record included), and its pending units join the lower bound below.
+PB5456): a 2002 unit whose shape and words are a 2023 unit's has that unit and its disposition as its `candidate`,
+derived at dispatch (`extract_rule_catalog.py --edition 2002 --unit-candidates`, decision kb/Work PB6779) and decided like any disposition (its
+refuter record included), and its pending units join the lower bound below. Its paragraphs after a rule are measured on
+the 2002 PDF (`margin-levels-2002.json`, "Step 1, its 2002 part" in section 3).
 
 **The content-keyed manifest** (`spec-unharvested-rule-blocks-2002.json`) measures 92 clauses (395 ordinals). None is word
 for word a clause of the 2023 manifest, so none carried a disposition: every one is `pending`, and its rules are outside
