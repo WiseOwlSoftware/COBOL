@@ -690,7 +690,10 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         symbol.IsCarried = facts.Carried;
         // The superclass the imported class's type derives from, so its copies are where its module emitted them (kb/Work PB5580).
         // The reader refused a record whose emitted base is none of its superclasses; one that resolved to nothing is reported above.
-        if (facts.EmittedBase is { } emittedBase && symbol.Superclasses.FirstOrDefault(c => c.ExternalizedName == emittedBase) is { } derived)
+        // A resolved superclass keeps its own spelling of its externalized name (a class of this group as written), so the two are
+        // compared by the mapping rule, the Annex C fold (§2023:8.3.2.2; ExternalizedNames.Same), never ordinally.
+        if (facts.EmittedBase is { } emittedBase
+            && symbol.Superclasses.FirstOrDefault(c => ExternalizedNames.Same(c.ExternalizedName, emittedBase)) is { } derived)
             symbol.DeriveFrom(derived);
         // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them (kb/Work PB5580).
         foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
