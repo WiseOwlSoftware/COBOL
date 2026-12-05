@@ -70,10 +70,6 @@ internal sealed class SocketTransport : IPeerTransport
     /// transport has ended (kb/Work PB4920). The loop waits for the task's result, so the default is the synchronous accept, which needs no pool thread to complete (kb/Work PB6789).</summary>
     internal Func<Socket, CancellationToken, ValueTask<Socket>> AcceptSocketAsync { get; set; } = static (socket, _) => ValueTask.FromResult(socket.Accept());
 
-    /// <summary>One read of a link's stream, as each <see cref="PeerLink"/> issues it; a test sets it to leave a read pending the way the OS was seen to (kb/Work PB6486).
-    /// Null is the link's own read, a poll and a read that complete on the pump's thread.</summary>
-    internal Func<Stream, Memory<byte>, CancellationToken, ValueTask<int>>? ReadStreamAsync { get; set; }
-
     public void Publish(PeerEndpoint endpoint)
     {
         ThrowIfDead();
@@ -155,13 +151,6 @@ internal sealed class SocketTransport : IPeerTransport
                 // design 5.4.1: a ring decides nothing, and a lost one costs one enumeration
             }
         }
-    }
-
-    /// <summary>Issues every link's pending read again (<see cref="PeerLink.Rearm"/>, kb/Work PB6486): the waiting run unit's cure for a read the OS left pending
-    /// after its link ended, which would otherwise leave the statement waiting for an end that is never posted. A read that is answered goes on as before.</summary>
-    internal void RearmReads()
-    {
-        foreach (var (_, link) in _links) link.Rearm();
     }
 
     public bool TryTake(out TransportEvent transportEvent)
@@ -273,7 +262,7 @@ internal sealed class SocketTransport : IPeerTransport
         {
             if (!_linksClosed)
             {
-                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post, ReadStreamAsync);
+                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post);
                 _links[link.Id.Value] = link;
                 return link;
             }
