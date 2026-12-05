@@ -1,4 +1,4 @@
-## Every punctuation and case row is read; 2002's text-layer diff reaches zero; 1985 leaves only 93 Amendment entries
+## Entry 4399 — 2026-12-05 02:00 PST — Every punctuation and case row is read; 2002's text-layer diff reaches zero; 1985 leaves only 93 Amendment entries
 
 The text-layer diff (`scripts/spec/text_layer_diff.py`) left 57 rows on 2002 and 1,590 on 1985 that no rule explained.
 Most were PUNCT and CASE. Workflow wf_d34bf03b-6a9 at 5fef99efc3 read every one against the rendered page, with Opus readers
@@ -43,3 +43,4 @@ cells read in another order, so it is recorded as TABLE/FIGURE.
 |---|---|---|---|
 | 2002 | 57 → 0 | exit 0 | nothing; PB6764 is landed |
 | 1985 | 1,683 → 93 | exit 1 | Amendment entries the layer does not locate, on 30 Amendment pages; PB6051 and PB6135 stay open |
+
