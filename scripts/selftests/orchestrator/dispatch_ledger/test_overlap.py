@@ -126,8 +126,33 @@ def case_060_a_claim_holds_a_note_from_the_other_account_and_never_from_its_own(
             refused.append(True)
     expect.equal("a terminal note, a note that does not exist and a claim with no reason are refused", refused,
                  [True, True, True])
+    expect.equal("a note the OTHER account already claimed is refused, naming its claim (the review's R1-3)",
+                 _refusal(lambda: owner.claim(d, ["PB2"], "mine too", status, "operator", lambda: "80")),
+                 "already held, so not claimed: PB2 (held by account lane `mythos`'s claim w77c (it blocks my branch))")
+    expect.equal("the release the claim prints is what plan_wave.py --release takes (the review's R1-2)",
+                 (owner.release_selector(e), [g["slug"] for g in dl.release_dispatch(d, owner.release_selector(e))]),
+                 ("77c", ["w77c"]))
     expect.equal("the claim ends when its notes are terminal, as a dispatch does",
                  sorted(dl.held_by_dispatch(d, [], lambda i: True, "operator")), [])
+
+
+def _refusal(call) -> str:
+    try:
+        call()
+    except ValueError as e:
+        return str(e)
+    return "not refused"
+
+
+def case_070_a_claim_is_no_dispatch_to_the_progress_report(expect):
+    # the review's R1-1: progress read a claim as NOT STARTED and mailed "release it", which would undo the claim
+    import owner  # noqa: PLC0415
+    import progress  # noqa: PLC0415
+    d = _ledger([])
+    owner.claim(d, ["PB1"], "x", {"PB1": "open"}, "mythos", lambda: "81")
+    got = progress.progress(d, NOW - 7200, now=NOW + 7200, work_dir=d, agent_dirs=[])
+    expect.equal("a claim two hours old is no group of the progress report: not NOT STARTED, not queued, not running",
+                 {k: v for k, v in got["groups"].items() if v}, {})
 
 
 if __name__ == "__main__":

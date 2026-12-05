@@ -160,7 +160,7 @@ def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, 
     number of its own (`allocate`), `lane` and `claim: <reason>`, written by THE ledger writer. From then on another
     account's planner holds those notes (dispatch_ledger.held_by_dispatch) and its renderer refuses a group on them
     (in_flight_overlaps), while the claimant's own plan and render pass it by (is_own_claim). The claim ends as a
-    dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release <slug>`), or stale after
+    dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release <wave>c`), or stale after
     dispatch_ledger.STALE_DAYS. A mailed claim reaches no planner: account 2's loop dispatched PB6789 eighteen minutes
     after acknowledging one. `status` is each note's status, None for a note that does not exist."""
     import dispatch_ledger  # noqa: PLC0415
@@ -168,12 +168,23 @@ def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, 
     bad = [i for i in ids if status.get(i) is None or status[i] in work.TERMINAL_STATUSES]
     if bad:
         raise ValueError(f"only an open kb/Work note can be claimed: {', '.join(bad)} is missing or terminal")
+    terminal = lambda n: status.get(n) in work.TERMINAL_STATUSES  # noqa: E731
+    held = dispatch_ledger.held_by_dispatch(cdir, [], terminal, lane)
+    taken = [f"{i} (held by {held[i]})" for i in ids if i in held]
+    if taken:   # two accounts claiming one note would each hold it from the other until STALE_DAYS (its review R1-3)
+        raise ValueError(f"already held, so not claimed: {'; '.join(taken)}")
     if not reason.strip():
         raise ValueError("a claim names its reason (--reason): the other account's planner prints it")
     entry, = dispatch_ledger.record_dispatch(cdir, allocate(), [{"letter": "C", "notes": list(ids), "files": [],
                                                                  "claim": reason.strip()}],
-                                             lambda n: status.get(n) in work.TERMINAL_STATUSES, lane=lane)
+                                             terminal, lane=lane)
     return entry
+
+
+def release_selector(entry: Mapping[str, Any]) -> str:
+    """What `plan_wave.py --release` takes for a ledger entry: `<wave><letter>` (dispatch_ledger.release_dispatch; the
+    `w`-prefixed slug matches nothing, the claim's review R1-2)."""
+    return f"{entry['wave']}{str(entry['letter']).lower()}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -200,11 +211,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"⛔ {err}")
             return 2
         print(f"CLAIMED {', '.join(e['notes'])} for `{me}` as {e['slug']}: release it with plan_wave.py --release "
-              f"{e['slug']}")
+              f"{release_selector(e)}")
     if a.claims:
         for g in coord.ledger_groups(cdir):
             if g.get("claim"):
-                print(f"{g.get('slug')}: `{g.get('lane')}` claims {', '.join(g.get('notes', []))}: {g['claim']}")
+                print(f"{g.get('slug')}: `{g.get('lane')}` claims {', '.join(g.get('notes', []))}: {g['claim']} "
+                      f"(release: plan_wave.py --release {release_selector(g)})")
     if not a.reports:
         return 0
     accounts = Accounts.read(cdir, reports_mod.load_reports(coord.reports_dir(str(cdir))), me)

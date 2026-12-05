@@ -26,3 +26,11 @@ covering:
 - release when the notes are terminal.
 
 The file is RED on main's `dispatch_ledger.py`. `test_owner.py` and `test_planner.py` are GREEN.
+
+**Review round 1 (FINDINGS 1, two leads), answered:**
+- R1-1: `progress.py` read a claim as NOT STARTED and mailed "release it". It now reads no claim (case 070).
+- R1-2: the printed release used the `w`-prefixed slug, which `release_dispatch` does not match. `owner.release_selector`
+  gives `<wave><letter>`, and the case releases with it.
+- R1-3: a claim on a note the other account already holds is refused, naming the holder.
+
+Case 060 and the new case 070 pass at 25 expectations across the file's 7 cases.
