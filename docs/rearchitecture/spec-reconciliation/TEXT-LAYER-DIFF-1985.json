@@ -2,10 +2,10 @@
  "edition": 1985,
  "pdf_pages": 976,
  "inputs": {
-  "markdown_sha256": "0c7b416d86541ad2cc2acb6c777694b7d3df374122c4051fcf9bc158473a35f3",
+  "markdown_sha256": "4466b2f57da8ec3d37174f463b446dae5ffc55ee37d3cdc1c0ce4b1d0fdde296",
   "ledger_sha256": "7dddebbbe1fb87c2a8802fc686ffa6c161127a8664e7bcd61587b0cf09b2914b",
-  "script_sha256": "584cdcf2e0f894437a599fa2965c3ef13ed59491e097da4c8890ec7203882871",
-  "verdicts_sha256": "5f65143e53cb026a1a2b53b101ecf3bd17e77ab37fc36f00bb8f8b5550f80e57",
+  "script_sha256": "958b53e3c0d0fee3c6e911cb9f2a0581071e4ac3bf4bffd6c9c85f965b7b0c52",
+  "verdicts_sha256": "f2b0dd52adb64c54cc2142c2909ab98a14aba0f83d3862c8a5fab8a061bdd853",
   "tesseract": "tesseract v5.4.0.20240606"
  },
  "classes": [
@@ -26,7 +26,7 @@
   "LIKELY-ERROR",
   "UNEXPLAINED"
  ],
- "amendment_entries_not_located": 93,
+ "amendment_entries_not_located": 0,
  "pages": {
   "1": {
    "counts": {
@@ -3028,8 +3028,8 @@
   },
   "20": {
    "counts": {
-    "AMENDMENT-APPLIED": 2,
-    "READ-EXPLAINED": 2
+    "AMENDMENT-APPLIED": 3,
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
@@ -3055,23 +3055,14 @@
      ]
     },
     {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
      "pdf": "",
      "md": "(Third Standard COBOL)",
      "line": 1134,
      "words": [
       0,
       3
-     ],
-     "tesseract": "Existing Programs ........+6++. XVII-42 2.2 Substantive Changes",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print: '2.1 Substantive Changes Not Affecting Existing Programs ...... XVII-42' with no '(Third Standard COBOL)'. The Markdown's '(Third Standard COBOL)' qualifier is Amendment 2's replacement entries, CORRECTED note C181 on page 20."
-     ],
-     "c_numbers": [
-      "C181"
      ]
     },
     {
@@ -3098,11 +3089,44 @@
   },
   "21": {
    "counts": {
+    "AMENDMENT-APPLIED": 3,
     "CORRECTION": 1,
-    "OCR-NOISE": 1,
-    "READ-EXPLAINED": 3
+    "OCR-NOISE": 1
    },
    "differences": [
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "11",
+     "md": "12",
+     "line": 1169,
+     "words": [
+      1,
+      1
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "Segmentation,",
+     "line": 1169,
+     "words": [
+      0,
+      1
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "Segmentation.",
+     "md": "Intrinsic Function.",
+     "line": 1169,
+     "words": [
+      1,
+      2
+     ]
+    },
     {
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
@@ -3123,66 +3147,6 @@
      "words": [
       1,
       1
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "11",
-     "md": "12",
-     "line": 1169,
-     "words": [
-      1,
-      1
-     ],
-     "tesseract": "standard defines 11 functional processing",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print: 'The standard defines 11 functional processing modules'. The Markdown's '12' is Amendment 1's change, CORRECTED note C40 on page 21."
-     ],
-     "c_numbers": [
-      "C40"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "Segmentation,",
-     "line": 1169,
-     "words": [
-      0,
-      1
-     ],
-     "tesseract": "Communication, Debug, and Segmentation. Nine",
-     "read_class": "UNEXPLAINED",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print: '... Communication, Debug, and Segmentation.' The Markdown's 'Debug, Segmentation, and Intrinsic Function.' moves 'Segmentation,' per Amendment 1's change, CORRECTED note C40."
-     ],
-     "c_numbers": [
-      "C40"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "Segmentation.",
-     "md": "Intrinsic Function.",
-     "line": 1169,
-     "words": [
-      1,
-      2
-     ],
-     "tesseract": "SCOPE AND PURPOSE The scope of",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print ends the module list 'and Segmentation.'; the Markdown ends it 'and Intrinsic Function.' per CORRECTED note C40 (Amendment 1)."
-     ],
-     "c_numbers": [
-      "C40"
      ]
     }
    ]
@@ -24160,8 +24124,8 @@
   },
   "131": {
    "counts": {
-    "AMENDMENT-APPLIED": 4,
-    "READ-EXPLAINED": 4,
+    "AMENDMENT-APPLIED": 6,
+    "READ-EXPLAINED": 2,
     "CORRECTION": 1
    },
    "differences": [
@@ -24248,6 +24212,17 @@
      ]
     },
     {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "which is a function, a function-identifier is used.",
+     "line": 5618,
+     "words": [
+      0,
+      8
+     ]
+    },
+    {
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "the",
@@ -24259,43 +24234,14 @@
      ]
     },
     {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "which is a function, a function-identifier is used.",
-     "line": 5618,
-     "words": [
-      0,
-      8
-     ],
-     "tesseract": "data item. The rules for ‘identifier’ associated with the general formats may,",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Printed III-11 reads 'Identifier. A syntactically correct combination of a data-name, with its qualifiers, subscripts, and reference modifiers, as required for uniqueness of reference, that names a data item. The rules for 'identifier' associated with the general formats may, however, specifically prohibit qualification, subscripting, or reference modification.' The Markdown's '... When referencing a data item which is a function, a function-identifier is used. ... specifically prohibit reference to functions, qualification, ...' is Amendment 1's replacement definition, named by the CORRECTED note C75 on this page."
-     ],
-     "c_numbers": [
-      "C75"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
      "pdf": "",
      "md": "reference to functions,",
      "line": 5618,
      "words": [
       0,
       3
-     ],
-     "tesseract": "specifically prohibit qualification, subscripting, or reference modification.",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Printed III-11 reads 'Identifier. A syntactically correct combination of a data-name, with its qualifiers, subscripts, and reference modifiers, as required for uniqueness of reference, that names a data item. The rules for 'identifier' associated with the general formats may, however, specifically prohibit qualification, subscripting, or reference modification.' The Markdown's '... When referencing a data item which is a function, a function-identifier is used. ... specifically prohibit reference to functions, qualification, ...' is Amendment 1's replacement definition, named by the CORRECTED note C75 on this page."
-     ],
-     "c_numbers": [
-      "C75"
      ]
     }
    ]
@@ -24303,9 +24249,9 @@
   "132": {
    "counts": {
     "CORRECTION": 7,
-    "READ-EXPLAINED": 7,
-    "AMENDMENT-APPLIED": 1,
-    "OCR-NOISE": 2,
+    "AMENDMENT-APPLIED": 4,
+    "READ-EXPLAINED": 4,
+    "OCR-NOISE": 1,
     "OCR-ARBITRATED": 2
    },
    "differences": [
@@ -24365,6 +24311,28 @@
      ]
     },
     {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "data item,",
+     "md": "literal which is an integer,",
+     "line": 5668,
+     "words": [
+      2,
+      5
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "it",
+     "line": 5668,
+     "words": [
+      0,
+      1
+     ]
+    },
+    {
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "not",
@@ -24373,6 +24341,17 @@
      "words": [
       1,
       0
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "neither",
+     "line": 5668,
+     "words": [
+      0,
+      1
      ]
     },
     {
@@ -24428,17 +24407,6 @@
      ]
     },
     {
-     "class": "OCR-NOISE",
-     "reason": "a run the layer reads in another order",
-     "pdf": "data item,",
-     "md": "data item",
-     "line": 5662,
-     "words": [
-      2,
-      2
-     ]
-    },
-    {
      "class": "READ-EXPLAINED",
      "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
      "pdf": "position",
@@ -24467,72 +24435,9 @@
      "line": 5662,
      "words": [
       1,
-      27
+      29
      ],
      "tesseract": "decimal point. When the term '‘integer' appears in general formats, integer must not be a numeric data item, and must no ...",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Printed III-12 reads 'Integer. A numeric literal or a numeric data item that does not include any digit position to the right of the assumed decimal point. When the term 'integer' appears in general formats, integer must not be a numeric data item, and must not be signed, nor zero unless explicitly allowed by the rules of that format.' The Markdown's '(1) ... digit positions ... (2) A numeric data item defined in the Data Division ... (3) An integer function. Where the term 'integer' appears in the general formats, integer must be a numeric literal which is an integer, and it must be neither signed nor zero ...' is Amendment 1's replacement definition (CORRECTED note C76), with item (3) as Amendment 2 changed it (C192)."
-     ],
-     "c_numbers": [
-      "C76",
-      "C192"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "data item,",
-     "md": "literal which is an integer,",
-     "line": 5668,
-     "words": [
-      0,
-      5
-     ],
-     "tesseract": "A numeric literal or a numeric data item that",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Printed III-12 reads 'Integer. A numeric literal or a numeric data item that does not include any digit position to the right of the assumed decimal point. When the term 'integer' appears in general formats, integer must not be a numeric data item, and must not be signed, nor zero unless explicitly allowed by the rules of that format.' The Markdown's '(1) ... digit positions ... (2) A numeric data item defined in the Data Division ... (3) An integer function. Where the term 'integer' appears in the general formats, integer must be a numeric literal which is an integer, and it must be neither signed nor zero ...' is Amendment 1's replacement definition (CORRECTED note C76), with item (3) as Amendment 2 changed it (C192)."
-     ],
-     "c_numbers": [
-      "C76",
-      "C192"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "it",
-     "line": 5668,
-     "words": [
-      0,
-      1
-     ],
-     "tesseract": "file and before the execution",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Printed III-12 reads 'Integer. A numeric literal or a numeric data item that does not include any digit position to the right of the assumed decimal point. When the term 'integer' appears in general formats, integer must not be a numeric data item, and must not be signed, nor zero unless explicitly allowed by the rules of that format.' The Markdown's '(1) ... digit positions ... (2) A numeric data item defined in the Data Division ... (3) An integer function. Where the term 'integer' appears in the general formats, integer must be a numeric literal which is an integer, and it must be neither signed nor zero ...' is Amendment 1's replacement definition (CORRECTED note C76), with item (3) as Amendment 2 changed it (C192)."
-     ],
-     "c_numbers": [
-      "C76",
-      "C192"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "neither",
-     "line": 5668,
-     "words": [
-      0,
-      1
-     ],
-     "tesseract": "to be processed by performing",
      "read_class": "LIKELY-ERROR",
      "verdict": "AMENDMENT",
      "evidence": [
@@ -25125,8 +25030,8 @@
   "139": {
    "counts": {
     "CORRECTION": 4,
-    "OCR-NOISE": 1,
-    "READ-EXPLAINED": 1
+    "AMENDMENT-APPLIED": 1,
+    "OCR-NOISE": 1
    },
    "differences": [
     {
@@ -25163,6 +25068,17 @@
      ]
     },
     {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "It includes a delimiting left parenthesis separator, the leftmost character position, a colon separator, optionally a le ...",
+     "line": 5955,
+     "words": [
+      0,
+      23
+     ]
+    },
+    {
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Reference Modification.)",
@@ -25182,26 +25098,6 @@
      "words": [
       1,
       1
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "It includes a delimiting left parenthesis separator, the leftmost character position, a colon separator, optionally a le ...",
-     "line": 5955,
-     "words": [
-      0,
-      23
-     ],
-     "tesseract": "data item identifies the logical record that is obtained from, deleted from, or placed into a relative or indexed file.  ...",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Printed III-19 reads 'Reference Modifier. The leftmost-character-position and length used to establish and reference a data item. (See page IV-22, Reference Modification.)'. The Markdown's 'Reference-Modifier. A syntactically correct combination of character-strings and separators that defines a unique data item. It includes a delimiting left parenthesis separator, ...' is Amendment 1's replacement definition, named by the CORRECTED note C80 on this page."
-     ],
-     "c_numbers": [
-      "C80"
      ]
     }
    ]
@@ -25387,27 +25283,19 @@
   },
   "144": {
    "counts": {
-    "READ-EXPLAINED": 2
+    "AMENDMENT-APPLIED": 1,
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
      "pdf": "which",
      "md": "that",
      "line": 6151,
      "words": [
       1,
       1
-     ],
-     "tesseract": "operator or a relation character.",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Printed III-24 reads 'Subscript. An occurrence number represented by either an integer, ... or an index-name optionally followed by an integer with the operator + or -, which identifies a particular element in a table.' The Markdown's '... that identifies a particular element in a table. A subscript may be the word ALL when the subscripted identifier is used as a function argument. (See page A-28, Arguments.)' is Amendment 1's replacement definition (Addendum text at Markdown line 30890 reads 'that identifies'), named by the CORRECTED note C78 on this page."
-     ],
-     "c_numbers": [
-      "C78"
      ]
     },
     {
@@ -55162,8 +55050,9 @@
   "323": {
    "counts": {
     "CORRECTION": 7,
-    "READ-EXPLAINED": 10,
-    "OCR-NOISE": 2
+    "READ-EXPLAINED": 4,
+    "OCR-NOISE": 1,
+    "AMENDMENT-APPLIED": 6
    },
    "differences": [
     {
@@ -55271,14 +55160,69 @@
      ]
     },
     {
-     "class": "OCR-NOISE",
-     "reason": "a run the layer reads in another order",
-     "pdf": "with an ELSE",
-     "md": "with an ELSE",
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "encountered is matched with the nearest preceding IF that either has not been already matched with an ELSE",
      "line": 13347,
      "words": [
-      3,
-      3
+      0,
+      18
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "has not been implicitly or explicitly terminated. Any",
+     "line": 13347,
+     "words": [
+      0,
+      8
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "considered to apply to",
+     "md": "matched with",
+     "line": 13347,
+     "words": [
+      4,
+      2
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "immediately",
+     "md": "nearest",
+     "line": 13347,
+     "words": [
+      1,
+      1
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "already paired with an ELSE",
+     "md": "implicitly",
+     "line": 13347,
+     "words": [
+      5,
+      1
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "END-IF.",
+     "md": "explicitly terminated.",
+     "line": 13347,
+     "words": [
+      1,
+      2
      ]
     },
     {
@@ -55340,126 +55284,6 @@
      "c_numbers": [
       "C221",
       "C222"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "encountered is matched with the nearest preceding IF that either has not been already matched with an ELSE",
-     "line": 13347,
-     "words": [
-      0,
-      15
-     ],
-     "tesseract": "the ELSE phrase, if specified, is ignored and control passes to the next executable sentence. c. If the condition is fal ...",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print rule 3, second paragraph: \"IF statements within IF statements may be considered as paired IF, ELSE, and END-IF combinations, proceeding from left to right. Thus, any ELSE or END-IF encountered is considered to apply to the immediately preceding IF that has not been already paired with an ELSE or END-IF.\" The Markdown carries the Amendment 2 replacement (\"...any ELSE encountered is matched with the nearest preceding IF that either has not been already matched with an ELSE...\") under the CORRECTED note C223."
-     ],
-     "c_numbers": [
-      "C223"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "has not been implicitly or explicitly terminated. Any",
-     "line": 13347,
-     "words": [
-      0,
-      8
-     ],
-     "tesseract": "statement~-l or its surrogate NEXT SENTENCE is ignored, control is transferred to",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print rule 3, second paragraph has no \"has not been implicitly or explicitly terminated. Any\"; it reads \"...the immediately preceding IF that has not been already paired with an ELSE or END-IF.\" The Markdown's replacement paragraph comes from Amendment 2 under the CORRECTED note C223."
-     ],
-     "c_numbers": [
-      "C223"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "considered to apply to",
-     "md": "matched with",
-     "line": 13347,
-     "words": [
-      4,
-      2
-     ],
-     "tesseract": "condition is true and the NEXT SENTENCE phrase",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print: \"any ELSE or END-IF encountered is considered to apply to the immediately preceding IF\"; the Markdown's 'matched with' is Amendment 2's replacement wording (CORRECTED note C223)."
-     ],
-     "c_numbers": [
-      "C223"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "immediately",
-     "md": "nearest",
-     "line": 13347,
-     "words": [
-      1,
-      1
-     ],
-     "tesseract": "If the condition is true",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print: \"the immediately preceding IF\"; the Markdown's 'the nearest preceding IF' is Amendment 2's replacement wording (CORRECTED note C223)."
-     ],
-     "c_numbers": [
-      "C223"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "already paired with an ELSE",
-     "md": "implicitly",
-     "line": 13347,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "not been already paired with an ELSE or END-IF.",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print: \"has not been already paired with an ELSE or END-IF.\"; the Markdown's '...has not been ║implicitly or║ explicitly terminated' is Amendment 2's replacement wording (CORRECTED note C223)."
-     ],
-     "c_numbers": [
-      "C223"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "END-IF.",
-     "md": "explicitly terminated.",
-     "line": 13347,
-     "words": [
-      1,
-      2
-     ],
-     "tesseract": "statement~-l or its surrogate NEXT SENTENCE",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print ends the paragraph \"...paired with an ELSE or END-IF.\"; the Markdown ends \"...has not been implicitly or explicitly terminated.\", Amendment 2's replacement (CORRECTED note C223)."
-     ],
-     "c_numbers": [
-      "C223"
      ]
     }
    ]
@@ -59672,9 +59496,10 @@
   },
   "345": {
    "counts": {
-    "READ-EXPLAINED": 11,
-    "OCR-NOISE": 6,
+    "READ-EXPLAINED": 2,
+    "OCR-NOISE": 5,
     "CORRECTION": 5,
+    "AMENDMENT-APPLIED": 9,
     "OCR-ARBITRATED": 4
    },
    "differences": [
@@ -59739,6 +59564,39 @@
      ]
     },
     {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "the associated index",
+     "md": "identifier-3, index-name-2, or literal-1",
+     "line": 14217,
+     "words": [
+      3,
+      4
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "execution of the",
+     "line": 14217,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "be set",
+     "md": "correspond",
+     "line": 14217,
+     "words": [
+      2,
+      1
+     ]
+    },
+    {
      "class": "READ-EXPLAINED",
      "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
      "pdf": "table.",
@@ -59758,6 +59616,17 @@
      ]
     },
     {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "associated with index-name-1.",
+     "line": 14217,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "index-name-2 or index-name-4",
@@ -59769,6 +59638,50 @@
      ]
     },
     {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "the data item referenced by identifier-2",
+     "md": "identifier-6, index-name-4,",
+     "line": 14217,
+     "words": [
+      6,
+      2
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "identifier-5",
+     "md": "literal-3",
+     "line": 14217,
+     "words": [
+      1,
+      1
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "",
+     "md": "execution of the",
+     "line": 14217,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "be equal",
+     "md": "correspond",
+     "line": 14217,
+     "words": [
+      2,
+      1
+     ]
+    },
+    {
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "a",
@@ -59776,6 +59689,17 @@
      "line": 14217,
      "words": [
       1,
+      1
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "index-name-2 or index-name-4.",
+     "md": "index-name-3.",
+     "line": 14217,
+     "words": [
+      3,
       1
      ]
     },
@@ -59821,17 +59745,6 @@
      "words": [
       1,
       1
-     ]
-    },
-    {
-     "class": "OCR-NOISE",
-     "reason": "a run the layer reads in another order",
-     "pdf": "index-name-2 or",
-     "md": "index-name-2, or",
-     "line": 14217,
-     "words": [
-      2,
-      2
      ]
     },
     {
@@ -59881,188 +59794,6 @@
       2
      ],
      "tesseract": "PERFORM statement. If the condition is true"
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "the associated index",
-     "md": "identifier-3, index-name-2, or literal-1",
-     "line": 14217,
-     "words": [
-      3,
-      2
-     ],
-     "tesseract": "set of statements is performed until the condition",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print reads 'If index-name-1 or index-name-3 is specified, the value of the associated index at the beginning of the PERFORM statement must be set to an occurrence number of an element in the table. If index-name-2 or index-name-4 is specified, the value of the data item referenced by identifier-2 or identifier-5 ... must be equal to an occurrence number ... associated with index-name-2 or index-name-4.' The Markdown carries Amendment 2's replacement sentences ('If index-name-1 is specified, the value of identifier-3, index-name-2, or literal-1 ... must correspond ...'), as the CORRECTED note C246 states."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "execution of the",
-     "line": 14217,
-     "words": [
-      0,
-      3
-     ],
-     "tesseract": "is the PERFORM UNTIL. The specified set",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Part of the rule 10d sentences Amendment 2 replaced: print 'at the beginning of the PERFORM statement'; Markdown 'at the beginning of the execution of the PERFORM statement' per CORRECTED note C246.",
-      "Print 'at the beginning of the PERFORM statement' (second sentence); Markdown 'at the beginning of the execution of the PERFORM statement' per CORRECTED note C246."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "be set",
-     "md": "correspond",
-     "line": 14217,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "statement must be set to an",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 'must be set to an occurrence number'; Markdown 'must correspond to an occurrence number', Amendment 2's replacement text per CORRECTED note C246."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "associated with index-name-1.",
-     "line": 14217,
-     "words": [
-      0,
-      3
-     ],
-     "tesseract": "the table. If index-name-2 or index-name-4 is",
-     "read_class": "UNCOVERED",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 'an element in the table.'; Markdown 'an element in the table associated with index-name-1.', Amendment 2's replacement text per CORRECTED note C246."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "the data item referenced by identifier-2",
-     "md": "identifier-6, index-name-4,",
-     "line": 14217,
-     "words": [
-      6,
-      2
-     ],
-     "tesseract": "set of statements is performed until the condition specified by",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 'the value of the data item referenced by identifier-2 or identifier-5'; Markdown 'the value of identifier-6, index-name-4, or literal-3', Amendment 2's replacement text per CORRECTED note C246."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "identifier-5",
-     "md": "literal-3",
-     "line": 14217,
-     "words": [
-      1,
-      1
-     ],
-     "tesseract": "specified or implied,|no transfer to",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 'identifier-5'; Markdown 'literal-3' in the replaced fifth sentence of rule 10d, per CORRECTED note C246."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "",
-     "md": "execution of the",
-     "line": 14217,
-     "words": [
-      0,
-      3
-     ],
-     "tesseract": "is the PERFORM UNTIL. The specified set",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Part of the rule 10d sentences Amendment 2 replaced: print 'at the beginning of the PERFORM statement'; Markdown 'at the beginning of the execution of the PERFORM statement' per CORRECTED note C246.",
-      "Print 'at the beginning of the PERFORM statement' (second sentence); Markdown 'at the beginning of the execution of the PERFORM statement' per CORRECTED note C246."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "be equal",
-     "md": "correspond",
-     "line": 14217,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "statement must be set to an",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 'must be equal to an occurrence number'; Markdown 'must correspond to an occurrence number' per CORRECTED note C246."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "index-name-2 or index-name-4.",
-     "md": "index-name-3.",
-     "line": 14217,
-     "words": [
-      1,
-      1
-     ],
-     "tesseract": "associated with the operands specified in condition-1",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 'a table associated with index-name-2 or index-name-4.'; Markdown 'the table associated with index-name-3.' per CORRECTED note C246."
-     ],
-     "c_numbers": [
-      "C246"
-     ]
     }
    ]
   },
@@ -70861,10 +70592,9 @@
   },
   "420": {
    "counts": {
-    "READ-EXPLAINED": 7,
+    "READ-EXPLAINED": 5,
     "CORRECTION": 6,
-    "OCR-NOISE": 1,
-    "AMENDMENT-APPLIED": 3
+    "AMENDMENT-APPLIED": 5
    },
    "differences": [
     {
@@ -70908,6 +70638,17 @@
      ]
     },
     {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "phrase.",
+     "md": "imperative-statement-1.",
+     "line": 16783,
+     "words": [
+      1,
+      1
+     ]
+    },
+    {
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "STANDARD",
@@ -70919,14 +70660,14 @@
      ]
     },
     {
-     "class": "OCR-NOISE",
-     "reason": "the layer's damaged reading of a well-formed word",
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
      "pdf": "file-name-l",
-     "md": "file-name-1",
+     "md": "the file connector referenced by file-name-1",
      "line": 16783,
      "words": [
       1,
-      1
+      6
      ]
     },
     {
@@ -71045,46 +70786,6 @@
       "Print shows lower-case 'c. The standard beginning reel/unit label procedure.'; the Markdown agrees (all three 'c.' items on the page are printed lower-case).",
       "Print shows lower-case 'c. If the AT END phrase is not specified, a USE AFTER EXCEPTION procedure must be associated ...'; the Markdown agrees.",
       "Print shows lower-case 'c. If no exception condition exists, the record is made available in the record area ...'; the Markdown agrees."
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "phrase.",
-     "md": "imperative-statement-1.",
-     "line": 16783,
-     "words": [
-      1,
-      1
-     ],
-     "tesseract": "at end condition. (See page",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 10b: 'control is transferred to imperative-statement-1 in the AT END phrase. Any USE AFTER STANDARD EXCEPTION procedure associated with file-name-1 is not executed.' The Markdown carries Amendment 2's replacement ('... transferred to the AT END imperative-statement-1. ... Execution then continues ... imperative-statement-1.'), per CORRECTED note C256."
-     ],
-     "c_numbers": [
-      "C256"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "file-name-l",
-     "md": "the file connector referenced by file-name-1",
-     "line": 16783,
-     "words": [
-      0,
-      5
-     ],
-     "tesseract": "associated with file-name-] to indicate the at end condition. (See",
-     "read_class": "UNCOVERED",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 10b 'associated with file-name-1 is not executed'; the Markdown's 'associated with the file connector referenced by file-name-1' is Amendment 2's replacement rule per CORRECTED note C256."
-     ],
-     "c_numbers": [
-      "C256"
      ]
     },
     {
@@ -75869,7 +75570,8 @@
    "counts": {
     "CORRECTION": 8,
     "OCR-NOISE": 5,
-    "READ-EXPLAINED": 3,
+    "AMENDMENT-APPLIED": 1,
+    "READ-EXPLAINED": 2,
     "OCR-ARBITRATED": 1
    },
    "differences": [
@@ -75948,6 +75650,17 @@
      "words": [
       2,
       0
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "phrase.",
+     "md": "imperative-statement-1.",
+     "line": 18025,
+     "words": [
+      1,
+      1
      ]
     },
     {
@@ -76043,26 +75756,6 @@
       0
      ],
      "tesseract": "the MOVE statement without the"
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "phrase.",
-     "md": "imperative-statement-1.",
-     "line": 18025,
-     "words": [
-      1,
-      1
-     ],
-     "tesseract": "at end condition. (See page",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 10b: 'control is transferred to imperative-statement-1 in the AT END phrase. Any USE AFTER STANDARD EXCEPTION procedure associated with file-name-1 is not executed.' The Markdown carries Amendment 2's replacement ('... to the AT END imperative-statement-1. ...'), per CORRECTED note C271."
-     ],
-     "c_numbers": [
-      "C271"
-     ]
     },
     {
      "class": "READ-EXPLAINED",
@@ -78024,8 +77717,9 @@
   "474": {
    "counts": {
     "OCR-NOISE": 3,
-    "READ-EXPLAINED": 9,
+    "READ-EXPLAINED": 8,
     "CORRECTION": 1,
+    "AMENDMENT-APPLIED": 1,
     "OCR-ARBITRATED": 5
    },
    "differences": [
@@ -78084,6 +77778,17 @@
      ],
      "c_numbers": [
       "C278"
+     ]
+    },
+    {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "without",
+     "md": "when",
+     "line": 18512,
+     "words": [
+      1,
+      1
      ]
     },
     {
@@ -78173,26 +77878,6 @@
      "verdict": "AMENDMENT",
      "evidence": [
       "Print 3b: 'I-O Status = 22. An attempt is made to write or rewrite a record that would create a duplicate prime record key [or a duplicate alternate record key without the DUPLICATES phrase in an indexed file.]'. The Markdown carries Amendment 2's text 'An attempt is made ║either:║ ║1)║ to write a record that would create a duplicate prime record key║; or║ ║2) ...║', per CORRECTED note C278 (the note follows C138)."
-     ],
-     "c_numbers": [
-      "C278"
-     ]
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "without",
-     "md": "when",
-     "line": 18512,
-     "words": [
-      1,
-      1
-     ],
-     "tesseract": "Invalid Key Condition With Unsuccessful",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print reads 'duplicate alternate record key without the DUPLICATES phrase'; the Markdown's '2) to write or rewrite a record that would create a duplicate alternate record key when the DUPLICATES phrase is not specified for that alternate record key' is Amendment 2's replacement, per CORRECTED note C278."
      ],
      "c_numbers": [
       "C278"
@@ -81232,7 +80917,8 @@
    "counts": {
     "CORRECTION": 7,
     "OCR-NOISE": 7,
-    "READ-EXPLAINED": 3,
+    "AMENDMENT-APPLIED": 1,
+    "READ-EXPLAINED": 2,
     "OCR-ARBITRATED": 3
    },
    "differences": [
@@ -81347,6 +81033,17 @@
      ]
     },
     {
+     "class": "AMENDMENT-APPLIED",
+     "reason": "an Amendment's text applied in place (the page's CORRECTED note quotes the printed words)",
+     "pdf": "phrase.",
+     "md": "imperative-statement-1.",
+     "line": 19399,
+     "words": [
+      1,
+      1
+     ]
+    },
+    {
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "STANDARD",
@@ -81441,26 +81138,6 @@
       2
      ],
      "tesseract": "does not occur if the execution"
-    },
-    {
-     "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: AMENDMENT (an Amendment or Errata change applied in place under its CORRECTED note)",
-     "pdf": "phrase.",
-     "md": "imperative-statement-1.",
-     "line": 19399,
-     "words": [
-      1,
-      1
-     ],
-     "tesseract": "at end condition. (See page",
-     "read_class": "LIKELY-ERROR",
-     "verdict": "AMENDMENT",
-     "evidence": [
-      "Print 10b: 'control is transferred to imperative-statement-1 in the AT END phrase. Any USE AFTER STANDARD EXCEPTION procedure associated with file-name-1 is not executed.' The Markdown carries Amendment 2's replacement '... to the AT END imperative-statement-1. ...', per CORRECTED note C282."
-     ],
-     "c_numbers": [
-      "C282"
-     ]
     },
     {
      "class": "READ-EXPLAINED",
