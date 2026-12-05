@@ -4,7 +4,7 @@
  "inputs": {
   "markdown_sha256": "86190cc839f30e68829fe8519a841b5f2a075f48ce30e4df60199c2cd46fc7fa",
   "ledger_sha256": "3f8cc196b561f9b877d0a8937685c171830d4b258991c2bf54af6a296674fd9f",
-  "script_sha256": "958b53e3c0d0fee3c6e911cb9f2a0581071e4ac3bf4bffd6c9c85f965b7b0c52",
+  "script_sha256": "f656a71ede4c0e34cdf3a8ee4f14aa7fbec454cea46532877fa5542a7d955cfb",
   "reader_sha256": "74f3e4f29961ab0ec25b86af4b84499fac83f155e845a83cbc4cea33af54280b",
   "verdicts_sha256": "6a394ab9a65bfc9b9b76a5d9d88a1a8e0b787b963b08db01d447b145ec0c1396",
   "tesseract": "tesseract v5.4.0.20240606"
@@ -25,7 +25,9 @@
   "CASE",
   "UNCOVERED",
   "LIKELY-ERROR",
-  "UNEXPLAINED"
+  "UNEXPLAINED",
+  "INDENT",
+  "INDENT-UNMEASURED"
  ],
  "amendment_entries_not_located": 0,
  "pages": {
