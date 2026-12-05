@@ -994,7 +994,7 @@ def case_052_renders_through_the_template(expect):
     global CFG77, FILES, e, gjson, specs
     # 7. the group JSON renders through the real template and passes check_practices' same-file rule
     gjson = [as_group_json(g, "77", notes, "COBOL0001-COBOL0003") for g in p["groups"]]
-    CFG77 = {"wave": "77", "base": "abc", "scratch": str(TMP), "stop_file": str(coord.fleet_stop(TMP, "w77"))}
+    CFG77 = {"wave": "77", "base": "abc", "scratch": str(TMP), "stop_file": str(coord.fleet_stop(TMP, "w77")), "account": "operator"}
     FILES = lambda g: sorted(mds.group_claim(g, lambda ids: Claim()).files)  # noqa: E731  (a fixture note declares no files)
     try:
         specs = [mds.render(CFG77, g, FILES(g)) for g in gjson]
@@ -2479,7 +2479,7 @@ def case_130_make_dispatch_specs_records_every_render(expect):
     global MDS
     MDS = TMP / "coord-mds"
     MDS.mkdir()
-    MCFG = {"wave": "1070", "groups": [{"letter": "A", "slug": "w1070a", "notes": "PB970, PB971", "file_set": ["src/M.cs"],
+    MCFG = {"wave": "1070", "account": "operator", "groups": [{"letter": "A", "slug": "w1070a", "notes": "PB970, PB971", "file_set": ["src/M.cs"],
                                         "member_set": {"src/M.cs": ["T.M"]}},
                                        {"letter": "B", "slug": "w1070b", "notes": "PB972"}]}
     mds.record(MCFG, MDS, terminal=lambda i: False, claim_of=lambda ids: Claim.of({f"src/{i}.cs" for i in ids}))
@@ -2488,6 +2488,8 @@ def case_130_make_dispatch_specs_records_every_render(expect):
           [(g["slug"], g["notes"], g["files"], g["members"])
            for g in coord.read_json(MDS / coord.DISPATCH_LEDGER, {})["groups"]],
           [("w1070a", ["PB970", "PB971"], ["src/M.cs"], {"src/M.cs": ["T.M"]}), ("w1070b", ["PB972"], ["src/PB972.cs"], {})])
+    expect.equal("... under the groups file's dispatching account, the lane owner.py reads a branch's owner from (kb/Work PB6759)",
+                 [g.get("lane") for g in coord.read_json(MDS / coord.DISPATCH_LEDGER, {})["groups"]], ["operator", "operator"])
 
 
 def case_131_and_the_in_flight_enumeration_reads_a_re(expect):
@@ -4001,6 +4003,23 @@ def case_224_block(expect):
           [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
                                     budget_points=100, locked={"worktree-wf_other-1": ""})["groups"] if "PB301" in g.notes],
           [["PB301", "PB303", "PB302"]])
+
+
+def case_224_pb6759_another_accounts_branch_gets_no_finisher(expect):
+    # PB6759 (PB6059): a SPLIT branch another account owns (prune_worktrees.foreign_rows) is held like a locked one: each
+    # account finishes its own branches, and the hold names why
+    LK = "worktree-wf_un-1"
+    why = "OTHER ACCOUNT: account lane `mythos` owns it (its report's account field (w1053b-PB301-report.md))"
+    fo = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES, budget_points=100,
+                 foreign={LK: why})
+    expect.equal("PB6759: another account's SPLIT branch gets no finisher, and each note waits naming that account's ownership",
+                 ([g.notes for g in fo["groups"] if {"PB301", "PB303"} & set(g.notes)],
+                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` owns it" in fo["waiting"].get(i, ""))
+                   for i in ("PB301", "PB303")]), ([], [True, True]))
+    expect.equal("PB6759: a foreign entry for another branch holds nothing here",
+                 [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
+                                           budget_points=100, foreign={"worktree-wf_other-1": why})["groups"] if "PB301" in g.notes],
+                 [["PB301", "PB303", "PB302"]])
 
 
 def case_225_pb3653_and_an_unlanded_branch_with_no_re(expect):
