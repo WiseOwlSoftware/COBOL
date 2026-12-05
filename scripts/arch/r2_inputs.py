@@ -136,10 +136,8 @@ def run_semgrep(pin: Path):
     (PB4462 review R1-1). The unreadable files come from a forced parse (`verify.unreadable_files`), so a file with no hit
     is named too; any other error stops the step."""
     cfg = pin / "scripts" / "semgrep" / "invariants.yml"
-    r = subprocess.run(["semgrep", "scan", "--config", str(cfg), "--metrics=off", "--json", "-q", *semgrep_verify.NO_FILE_TIMEOUT,
-                        str(pin / "src")],
-                       capture_output=True, text=True, encoding="utf-8")
-    if r.returncode not in (0, 1) or not r.stdout.strip():
+    r = semgrep_verify.scan(["--config", str(cfg), str(pin / "src")])   # no per-file limit, the whole scan bounded
+    if r.returncode not in (0, 1):
         raise SystemExit("semgrep failed (exit %d): %s" % (r.returncode, r.stderr[-2000:]))
     doc = json.loads(r.stdout)
     unread = set(semgrep_verify.unreadable_files(pin, ["src"])[0])

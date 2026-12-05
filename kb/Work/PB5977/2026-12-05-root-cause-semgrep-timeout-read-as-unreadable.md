@@ -19,7 +19,7 @@ the invariant scan's "rule did not run" stop, so that file's rules silently did 
 
 **Fix (branch `pb5977-semgrep-timeout-not-unreadable`).**
 - Every scan runs with `NO_FILE_TIMEOUT` (`--timeout 0`): `verify.run`, `verify.unreadable_files` and `r2_inputs.run_semgrep`.
-  The subprocess's 900 s limit still bounds a hung scan.
+  `verify.scan` is the one way any script runs semgrep: it carries `--timeout 0` and bounds the whole scan by `SCAN_LIMIT_S` (900 s), exiting when that runs out (the branch review R1-1: `r2_inputs` had lost its bound).
 - Only `PARSE_FAILURE_TYPES` (`Syntax error`, `Lexical error`, `Other syntax error`) make a file unreadable
   (`is_parse_failure`, `whole_file_failures`).
 - Any other non-partial entry from the forced parse (a timeout, out of memory, a fatal error) stops the caller and names
