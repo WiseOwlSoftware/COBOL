@@ -113,6 +113,7 @@ internal static class RepositoryAttributeRenderer
             {
                 named.Flag(nameof(CobolUnitAttribute.Final), c.Final);
                 if (c.Superclasses.Count > 0) named.Texts(nameof(CobolUnitAttribute.Superclasses), c.Superclasses);
+                if (c.EmittedBase is { } emittedBase) named.Text(nameof(CobolUnitAttribute.EmittedBase), emittedBase);
                 named.Flag(nameof(CobolUnitAttribute.Carried), c.Carried);
                 if (c.SuperSearches.Count > 0) named.Texts(nameof(CobolUnitAttribute.SuperSearches), c.SuperSearches);
                 if (c.FactorySuperSearches.Count > 0) named.Texts(nameof(CobolUnitAttribute.FactorySuperSearches), c.FactorySuperSearches);
