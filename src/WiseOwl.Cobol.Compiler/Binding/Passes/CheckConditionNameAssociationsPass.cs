@@ -161,14 +161,14 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         // ⛔ THE DECLARATION SIDE, not the post-expansion StrongTypeModel.StrongRoot — the rule's subject is
         // "a type declaration", i.e. the TYPEDEF STRONG template entry the programmer wrote, and a TYPE
         // REFERENCE to it is governed by a different rule (§2023:13.18.57.3 SR2 bars an 88 immediately after any
-        // TYPE-clause entry, COBOL1537). The parent walk is UnderStrongTypeDeclaration, shared with
+        // TYPE-clause entry, COBOL1537). The parent walk is DataItem.IsUnderStrongTypeDeclaration, shared with
         // §2023:13.18.60.3 SR14, whose second arm is the same words. The second arm here is confined to GROUP items
         // because the letter says "a group item subordinate to such a type declaration": an ELEMENTARY member
         // of a strong template may carry a condition-name.
         new('g', "A type declaration described with the STRONG phrase, or a group item subordinate to such a "
                 + "type declaration.",
             "a STRONG type declaration or a group item subordinate to one",
-            static d => d.DeclaresStrongType || (d.IsGroup && DataBinder.UnderStrongTypeDeclaration(d))),
+            static d => d.DeclaresStrongType || (d.IsGroup && d.IsUnderStrongTypeDeclaration)),
 
         // h) A variable-length group.
         // §2023:8.5.1.12.1: "A variable-length group is a group item whose data description has at least one
