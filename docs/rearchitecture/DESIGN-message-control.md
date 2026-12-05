@@ -699,7 +699,7 @@ because the connection says that the listener is published.
 
 The protocol stays single-threaded. Each `PeerLink` runs one read pump on a dedicated thread (`MessagingThreads.Start`), a loop over `McsFrame.Read`
 that polls its socket in 250 ms slices while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
-to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is the socket's synchronous connect.
+to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is a non-blocking connect that polls in 50 ms slices (no pool thread), sees the transport's end between slices, and throws an `IOException` once 10 s pass with the listener not taking the connection (kb/Work PB6798: a stopped or hung listener leaves its backlog full).
 **No transport call waits on the thread pool (kb/Work PB6789):** a run unit's own blocking work can hold every pool thread, the pool adds one
 only about every half second, and the runtime completes an asynchronous socket operation on a pool thread, so a pool-based accept or pump made a
 SEND wait for as many injections as threads were blocked ahead of it (a gate's `MessagingPeerTests` SEND that did not return in 2 m 13 s;

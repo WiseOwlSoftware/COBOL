@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
+using System.Net;
 using System.Net.Sockets;
 using WiseOwl.Cobol.Runtime.Mcs;
 
@@ -29,6 +30,9 @@ internal sealed class SocketTransport : IPeerTransport
     private static readonly TimeSpan AcceptRetryDelay = TimeSpan.FromMilliseconds(50);
 
     private const int ListenBacklog = 128;
+
+    /// <summary>How long one poll of an unfinished connect waits before the transport's end is looked at again.</summary>
+    private static readonly TimeSpan ConnectSlice = TimeSpan.FromMilliseconds(50);
 
     private sealed class Listener(Socket socket, CancellationTokenSource stop, string path)
     {
@@ -61,6 +65,9 @@ internal sealed class SocketTransport : IPeerTransport
         _runId = runId;
         _wake = wake;
     }
+
+    /// <summary>How long a connect may stay unfinished before it is an <see cref="IOException"/>; a test shortens it to fill a backlog and see the bound.</summary>
+    internal TimeSpan ConnectBound { get; set; } = TimeSpan.FromSeconds(10);
 
     /// <summary>Called by <see cref="Publish"/> after the listener is bound and listening and before its file takes its final name: the window design 5.4.1
     /// closes. A test that enumerates, connects or rings here proves that no one sees a listener that is not yet listening.</summary>
@@ -229,14 +236,16 @@ internal sealed class SocketTransport : IPeerTransport
     }
 
     /// <summary>Connects to the socket file <paramref name="path"/>. Null when its owner has ended: a refused connect deletes the file and a file already gone is skipped
-    /// (the refusal rule, design 5.4.1). Any other failure is an <see cref="IOException"/>, a path no AF_UNIX socket can hold among them (<see cref="McsSocketDirectory.EndPointOf"/>).</summary>
-    private static Socket? ConnectTo(string path)
+    /// (the refusal rule, design 5.4.1). Any other failure is an <see cref="IOException"/>, a path no AF_UNIX socket can hold among them (<see cref="McsSocketDirectory.EndPointOf"/>),
+    /// and so is a connect still unfinished after <see cref="ConnectBound"/> (kb/Work PB6798: a listener that is stopped or hung leaves its backlog full, and a blocking connect would wait for ever).</summary>
+    private Socket? ConnectTo(string path)
     {
         var endPoint = McsSocketDirectory.EndPointOf(path);
         var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         try
         {
-            socket.Connect(endPoint);       // synchronous: an asynchronous connect completes on a pool thread (kb/Work PB6789); a listener accepts on its own thread, so its backlog never stays full
+            ConnectWithin(socket, endPoint, ConnectBound);
+            socket.Blocking = true;
             return socket;
         }
         catch (SocketException e)
@@ -249,6 +258,56 @@ internal sealed class SocketTransport : IPeerTransport
             }
             if (!File.Exists(path)) return null;
             throw new IOException($"cannot connect to '{path}': {e.Message}", e);
+        }
+        catch (TimeoutException)
+        {
+            socket.Dispose();
+            throw new IOException($"cannot connect to '{path}': the listener did not take the connection within {ConnectBound.TotalSeconds:0.###} s");
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Connects without holding the thread for the listener's whole wait and without a pool thread (kb/Work PB6789, PB6798): the socket is non-blocking, an answer that
+    /// the connect is unfinished is polled in <see cref="ConnectSlice"/>s, and the transport's end (<see cref="Abort"/>, <see cref="Dispose"/>) is seen between slices. A full
+    /// backlog answers <see cref="SocketError.WouldBlock"/> (Linux) or <see cref="SocketError.NoBufferSpaceAvailable"/> (Windows), and a Windows connect answers WouldBlock even with
+    /// room (kb/Work PB4739), so a poll that reports writable decides only after a zero-byte send finds the socket connected; the connect is issued again otherwise.
+    /// Throws <see cref="TimeoutException"/> when <paramref name="bound"/> passes.</summary>
+    private void ConnectWithin(Socket socket, EndPoint endPoint, TimeSpan bound)
+    {
+        socket.Blocking = false;
+        long deadline = Environment.TickCount64 + (long)bound.TotalMilliseconds;
+        while (true)
+        {
+            bool pending;
+            try
+            {
+                socket.Connect(endPoint);
+                return;
+            }
+            catch (SocketException e) when (e.SocketErrorCode is SocketError.IsConnected) { return; }
+            catch (SocketException e) when (e.SocketErrorCode is SocketError.WouldBlock or SocketError.InProgress or SocketError.AlreadyInProgress or SocketError.NoBufferSpaceAvailable)
+            {
+                pending = e.SocketErrorCode != SocketError.NoBufferSpaceAvailable;
+            }
+            long left = deadline - Environment.TickCount64;
+            if (left <= 0) throw new TimeoutException();
+            ThrowIfDead();
+            int slice = (int)Math.Min(left, ConnectSlice.TotalMilliseconds);
+            if (pending && socket.Poll(slice * 1000, SelectMode.SelectWrite))
+            {
+                if (socket.GetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Error) is int error and not 0) throw new SocketException(error);
+                try
+                {
+                    socket.Send(ReadOnlySpan<byte>.Empty, SocketFlags.None);          // a connected stream socket accepts zero bytes, an unconnected one throws
+                    return;
+                }
+                catch (SocketException) { /* not connected: the connect was refused for room (Linux EAGAIN), so it is issued again */ }
+            }
+            else if (!pending) Thread.Sleep(slice);              // the answer was immediate: no socket event will say when the backlog has room
         }
     }
 
