@@ -142,10 +142,76 @@ INSPECT ITEM TALLYING
 
 def planted_1985(root, rows, text=TRANSCRIPTION_1985):
     """`root` holding the planted transcription `text` and a committed 1985 catalog of `rows`."""
-    spec = C.catalog_prose_holes.spec_pdf.markdown(1985, root)
+    return planted_text(1985, root, rows, text)
+
+
+def planted_text(edition, root, rows, text):
+    """`root` holding the planted transcription `text` of `edition` and its committed catalog of `rows`."""
+    spec = C.catalog_prose_holes.spec_pdf.markdown(edition, root)
     spec.parent.mkdir(parents=True)
     spec.write_text(text, encoding="utf-8", newline="\n")
-    cat = root / C.catalog_prose_holes.MEASURED[1985]
+    cat = root / C.catalog_prose_holes.READERS[edition].catalog
     cat.parent.mkdir(parents=True)
     cat.write_text(json.dumps({"rules": rows}), encoding="utf-8", newline="\n")
     return root
+
+
+#: A 2002 transcription in the shape text_layer.py writes it (kb/Work PB6775): `## Page N` markers, numbered clause
+#: headings, `1\)` rule ordinals, a NOTE inside a prose clause, a table under its caption, a general format's `<pre>`, an
+#: in-clause group label, a clause of the frame (clause 5, outside the normative region) and a clause whose numbered
+#: list the content-keyed manifest holds as a block.
+TRANSCRIPTION_2002 = """## Page 10
+
+### 5.1 Frame
+
+The implementor shall do something in the frame clause of the standard.
+
+### 6.1 Prose clause
+
+The compiler shall reject every undeclared name in the source text.
+
+This paragraph states a description with no requirement at all in it.
+
+   NOTE This note is informative and stays inside the unit it follows here.
+
+Table 1 — A caption of a table in the clause
+
+| Name | Value |
+|---|---|
+| A long cell of the table that is no paragraph | 1 |
+
+## Page 11
+
+### 6.2 Rule clause
+
+#### 6.2.1 General format
+
+<pre style="line-height:1">
+ADD identifier-1 TO identifier-2 and other long words here
+</pre>
+
+#### 6.2.2 Syntax rules
+
+1\\) Identifier-1 shall reference a numeric data item in every format.
+
+FORMAT 2
+
+2\\) Literal-1 shall be a numeric literal of any length at all.
+
+### 6.3 Listed clause
+
+The conditions on the list are the following ones:
+
+1\\) The first condition of the list is a held item.
+
+2\\) The second condition of the list is a held item.
+"""
+
+#: The rows the 2002 extraction makes of `TRANSCRIPTION_2002`: its general format and its two syntax rules.
+ROWS_2002 = [
+    {"id": "2002-FMT-6.2.1", "section": "6.2.1", "kind": "FMT", "text": "ADD identifier-1 TO identifier-2"},
+    {"id": "2002-SR-6.2.2-1", "section": "6.2.2", "kind": "SR",
+     "text": "Identifier-1 shall reference a numeric data item in every format."},
+    {"id": "2002-SR-6.2.2-2", "section": "6.2.2", "kind": "SR",
+     "text": "Literal-1 shall be a numeric literal of any length at all."},
+]
