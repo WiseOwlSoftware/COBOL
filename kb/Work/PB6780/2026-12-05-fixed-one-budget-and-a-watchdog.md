@@ -45,3 +45,19 @@ Report: brent-tools:silent-failure-hunter. Scratch: `E:\COBOL-coord\scratch\revi
 - **Not changed, recorded.** The watchdog needs the GIL. A stamp regex that backtracked badly inside one C call could hold
   it past the 30 s kill. No such regex is known; this is the mechanism only. Measured after the fix:
   `test_forbidden_commands.py` 408/408 GREEN; main's hook 404/408 on the same file.
+
+**Round 2 of the hunt (on 4c54b3274e) found the second commit's own exception exploitable. Fixed in the third commit.**
+Scratch: `E:\COBOL-coord\scratch\review-pb6780-r2\`.
+- **The "directory does not exist" pass.** The hook reads the disk before any step of the line runs. So
+  `git -C d init && git -C d remote add origin <this> && git -C d push …`, `git clone <this> d && cd d && … && git push`,
+  and `HOME=x; cd ~/clone; … git push` (the shared parser expands `~` from the hook's own home) each pushed from a directory
+  the hook judged absent. Exit 0, and git's own pre-push hook does not run in a new clone. The pass is gone: every unknown
+  destination is refused, with a message that says to push as its own command. Refusing costs nothing where the directory
+  never appears. New cases: `[made by the line]` x2. The three old cases that pushed from directories that do not exist
+  (a relative submodule, a path with a space, in Bash and PowerShell) now push from real scratch repositories, so each case
+  keeps its intent.
+- **`_fail_closed`** re-raises only exit code 2 (`block()`). Any other `SystemExit` from a module the rules read refuses.
+- **The budget** is kept within 0 to 25 s, so the watchdog always decides before Claude Code's 30 s kill. Only
+  `WISEOWL_COBOL_GUARD_SELFTEST=1` (the self-test, which runs the hook outside that kill) raises the ceiling to 600 s.
+- **Measured:** `test_forbidden_commands.py` 410/410 GREEN; main's hook 404/410 on it (the six new cases);
+  `test_pre_push.py` PASS. An ordinary push of this branch from its own worktree passes the hook in 0.5 s.

@@ -54,6 +54,13 @@ REWRITE = same_origin("fc-rewrite-", (f"url.{ELSEWHERE}.pushInsteadOf", THIS_ORI
 # names no repository is resolved from ITS branch and configuration, so no verdict depends on which branch the
 # developer's or the gate's checkout is on (kb/Work PB5227: the hook asked the real checkout `git symbolic-ref HEAD`).
 SESSION = same_origin("fc-session-", branch="unit-work")
+# Directories that EXIST, for the cases that push from another repository by a relative path or a path with a space: a
+# push from a directory that does not exist is refused, since its destination cannot be determined (kb/Work PB6780).
+ScratchRepo.init(pathlib.Path(SESSION) / "tools" / "claude-skills").git("remote", "add", "origin", ELSEWHERE)
+SPACED_DIR = scratch_dir("fc-wise owl-")
+ScratchRepo.init(SPACED_DIR).git("remote", "add", "origin", ELSEWHERE)
+SPACED = SPACED_DIR.as_posix()                                                    # E:/…/fc-wise owl-…
+SPACED_MSYS = "/" + SPACED[0].lower() + SPACED[2:]                                # /e/…/fc-wise owl-…, as Git Bash spells it
 # kb/Work PB6136, rule 2c: scratch repositories whose origin is this repository, each with a commit a push would publish.
 # The planted stamp is built at run time, so this file holds no stamp of its own.
 PLANTED = "Licensed to " + "Jane" + " Doe"
@@ -111,7 +118,7 @@ CASES = [
     ("cd /e/COBOL/tools && git push origin main", True),                               # its parent folder is still this repo
     # every location change the shared parser reads (kb/Work PB2599), not only a bare `cd`
     ("pushd /e/claude-skills && git push -q origin main", False),
-    ('cd "/e/Sites/wise owl" && git push origin main', False),                          # a quoted path with a space
+    ('cd "' + SPACED_MSYS + '" && git push origin main', False),                        # a quoted path with a space
     ("ls; cd /e/claude-skills && git push origin main", False),
     ("pushd /e/COBOL && git push origin main", True),
     ("python - <<'EOF'\nprint('a" + BS + "nb')\nEOF", False),          # one backslash arrives intact (kb/Work PB5234)
@@ -322,7 +329,7 @@ CASES = [
 PS_CASES = [
     ("Set-Location E:/claude-skills; git push -q origin main", False),
     ("sl E:/claude-skills; git push -q origin main", False),
-    ("Push-Location -Path 'E:/Sites/wise owl'; git push origin main", False),
+    ("Push-Location -Path '" + SPACED + "'; git push origin main", False),
     ("Set-Location E:/COBOL; git push origin main", True),
     ("git push origin HEAD:main", True),
     ("git stash", True),
@@ -439,6 +446,7 @@ def hook(cmd: str, unit: bool = False, tool: str = "Bash", budget: str = CASE_BU
     if unit:
         env["COBOL_COORD_DIR"] = "E:/COBOL-coord"
     env["WISEOWL_COBOL_GUARD_BUDGET_S"] = budget
+    env["WISEOWL_COBOL_GUARD_SELFTEST"] = "1"   # the hook runs outside Claude Code's 30 s kill here
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps({"tool_name": tool, "tool_input": {"command": cmd},
                                                                         "cwd": SESSION}),
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=HANG_GUARD,
@@ -613,6 +621,13 @@ if _timer.returncode != 2 or "PB6780" not in _timer.stderr:
 REDIRECTED = ["cd " + OTHER + " && git --git-dir=" + STAMPED + "/.git push origin HEAD:pb-topic",
               "cd " + OTHER + " && GIT_DIR=" + STAMPED + "/.git git push origin HEAD:pb-topic"]
 fails += [(f"[redirected] {c}", True) for c in REDIRECTED if not blocked(c)]
+# the PB6780 review, round 2: a directory the line itself creates does not exist when the hook reads the disk, so its
+# push cannot be judged and is refused (it once passed as "nothing can run there")
+LATER_DIR = (scratch_dir("fc-later-") / "made-by-the-line").as_posix()
+REDIRECTED += ["git -C " + LATER_DIR + " init -q && git -C " + LATER_DIR + " remote add origin " + THIS_ORIGIN
+               + " && git -C " + LATER_DIR + " push origin HEAD:pb-topic",
+               "git clone -q " + CLEAN + " " + LATER_DIR + " && cd " + LATER_DIR + " && git push origin HEAD:pb-topic"]
+fails += [(f"[made by the line] {c}", True) for c in REDIRECTED[2:] if not blocked(c)]
 STAMP_TOTAL = (len(STAMP_CASES) + 3 + 1 + 1 + len(LATER_CASES) + 1 + 1 + len(BUDGET_QUIET) + 1 + 1
                + len(REDIRECTED))
 # the PowerShell tool inside a unit: its environment assignments redirect git the same way (kb/Work PB5269)
