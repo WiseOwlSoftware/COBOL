@@ -4503,14 +4503,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier or DESTINATION identifiers names - the identifier
     /// itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
-    /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>). A word that identifies no single
-    /// item names none here: that resolution reports it.</summary>
+    /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
+    /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
     private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
     {
         var references = new List<Core.DataReferenceContext>();
         if (clauses.Default?.dataReference() is { } d) references.Add(d);
         if (clauses.Destination is { } dest) references.AddRange(dest.dataReference());
-        var scope = ScopeOf(clauses.Item.Root ?? clauses.Item);
         foreach (var reference in references)
         {
             var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
@@ -4518,8 +4517,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 if (!SubscriptBinder.IsNameToken(tokens[i])) continue;
                 var written = WrittenQualifiedName.Of(tokens, i, SubscriptBinder.IsNameToken, out int last);
-                if (Symbols.IdentifyDataName(written, scope, report: false).Single is { } item) yield return item;
-                else if (Symbols.Indexes.IndexCandidates(NameKeys.Key(written.Name), written.QualifierWords, scope) is { Single: { } index })
+                if (Symbols.IdentifyDataName(written, report: false).Single is { } item) yield return item;
+                else if (Symbols.IdentifyIndexName(written, report: false) is { Single: { } index })
                     yield return index.Table;
                 i = last;
             }
