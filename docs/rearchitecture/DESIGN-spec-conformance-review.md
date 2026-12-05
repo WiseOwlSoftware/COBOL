@@ -2088,7 +2088,12 @@ edition's, and a key of no such family (`pointer-1985`, `clause-2023`) is contex
    review R1-2): a read whose `to` differs is refused by name (`targets are not the pairing's`). A rule with NO candidate
    pair (the slices `t-*` and `u-*` read the rules no word-identical twin pairs: their `to` is a nearest-rule POINTER, or
    empty) is never KEPT: its SAME is the work item `own-verdict-from-pointer` (the row is recorded with its own verdict,
-   citing the pointer's witness once it runs at the edition), and the import leaves it OPEN in the run;
+   citing the pointer's witness once it runs at the edition), and the import leaves it OPEN in the run. When such a rule
+   later GAINS a candidate pair (a transcription repair makes it word-identical to its newer rule, kb/Work PB6764), its own
+   verdict no longer stands (LINEAGE READS refuses it by name): a second read superseding the first answers the screen's
+   flags on the pair, its refuter attacks it, and the KEPT record `change-batch --state` writes empties the row's verdict
+   and retires its code-location witnesses. That emptied verdict is no statement loss (`statement_losses` excuses a
+   verdict field when the row after the record is chained): it moved to the chain's newest rule;
 4. the evidence is at the row's own edition and of the KIND the rule needs, at EVERY older edition (review R1-1; kb/Work
    PB5675: one rule, and no schema key names it; owner 2026-11-15: "the same argument for the 2002 rules applies
    equally to the 1985 rules"). `lineage_reads.Witnesses` is the

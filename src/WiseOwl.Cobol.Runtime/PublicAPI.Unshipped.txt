@@ -339,6 +339,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.ReportCodeClauseOperand = 38 -> WiseOwl.Co
 WiseOwl.Cobol.Runtime.DialectBehavior.ReportControlDataReferences = 39 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ReportControlOperandUniqueness = 36 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ReportEntryClauseRules = 46 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.ReportFootingNextPageAlwaysAdvances = 84 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ReportGroupPageFitAtCompileTime = 42 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ReportGroupVerticalLimits = 43 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ReportPageWidth = 34 -> WiseOwl.Cobol.Runtime.DialectBehavior

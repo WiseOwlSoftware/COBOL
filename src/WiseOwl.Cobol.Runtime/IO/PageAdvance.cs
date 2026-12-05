@@ -54,14 +54,47 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     /// <summary>No body group has been presented since the INITIATE: the §2023:13.18.35.4 GR4 page-fit exemption.</summary>
     internal bool FirstBodySinceInitiate { get; set; }
 
+    /// <summary>⛔ THE ONE PER-PAGE FACT: which kinds of report group have been presented on the current page. INITIATE and
+    /// every page feed empty it; <see cref="Presented"/> adds a group's kind once its lines have been placed (a dummy group and
+    /// a SUPPRESSed one present nothing and add nothing, §2023:8.4.3.15.4 GR5, §2023:14.9.45.4 GR3). Every placement and
+    /// page rule that asks what the page already holds reads it here (kb/Work PB6778): there is no second flag per
+    /// question.</summary>
+    private PageGroups _onThisPage;
+
+    /// <summary>The kinds of report group a page can hold, as <see cref="_onThisPage"/> records them.</summary>
+    [Flags]
+    private enum PageGroups
+    {
+        None = 0,
+        ReportHeading = 1,
+        PageHeading = 2,
+        Body = 4,
+        PageFooting = 8,
+        ReportFooting = 16,
+    }
+
+    /// <summary>Record that a group of <paramref name="kind"/> has been presented on the current page.</summary>
+    internal void Presented(ReportGroupKind kind) => _onThisPage |= kind switch
+    {
+        ReportGroupKind.ReportHeading => PageGroups.ReportHeading,
+        ReportGroupKind.PageHeading => PageGroups.PageHeading,
+        ReportGroupKind.PageFooting => PageGroups.PageFooting,
+        ReportGroupKind.ReportFooting => PageGroups.ReportFooting,
+        _ => PageGroups.Body,   // detail, control heading, control footing (§2023:13.18.57.3 SR15)
+    };
+
     /// <summary>No body group has been presented on this page: the §2023:13.18.35.4 GR5b.3 FIRST DETAIL placement.</summary>
-    internal bool FirstBodyOnPage { get; set; }
+    internal bool FirstBodyOnPage => (_onThisPage & PageGroups.Body) == 0;
 
     /// <summary>A report heading printed on the current page (§2023:13.18.35.4 GR5b.2).</summary>
-    internal bool ReportHeadingOnThisPage { get; set; }
+    internal bool ReportHeadingOnThisPage => (_onThisPage & PageGroups.ReportHeading) != 0;
 
     /// <summary>A page footing printed on the current page (§2023:13.18.35.4 GR5b.5).</summary>
-    internal bool PageFootingOnThisPage { get; set; }
+    internal bool PageFootingOnThisPage => (_onThisPage & PageGroups.PageFooting) != 0;
+
+    /// <summary>Some report group has been presented on the current page: §1985:XIII.3.10.10 GR3c's "a page on which no
+    /// other report group has been presented" is its negation (<see cref="DialectBehavior.ReportFootingNextPageAlwaysAdvances"/>).</summary>
+    internal bool AnyGroupOnThisPage => _onThisPage != PageGroups.None;
 
     /// <summary>The page line number the device stands on (null = nothing printed on this page yet). ⛔ NOT 0 for "empty"
     /// (kb/Work PB5853): line 0 is a real line of a report not divided into pages — INITIATE leaves LINE-COUNTER 0
@@ -91,9 +124,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         LineCounter = 0;                               // GR1b
         PageCounter = 1;                               // GR1c
         FirstBodySinceInitiate = true;
-        FirstBodyOnPage = true;
-        ReportHeadingOnThisPage = false;
-        PageFootingOnThisPage = false;
+        _onThisPage = PageGroups.None;
         _physLine = null;
         NextGroupSave = 0;                             // §2023:13.18.37.4 — no NEXT GROUP carries across an INITIATE
         ResetPageCounterAtAdvance = false;
@@ -122,9 +153,7 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
         PageCounter = ResetPageCounterAtAdvance ? 1 : PageCounter + 1;
         ResetPageCounterAtAdvance = false;
         LineCounter = 0;                                                     // GR6e
-        FirstBodyOnPage = true;
-        ReportHeadingOnThisPage = false;
-        PageFootingOnThisPage = false;
+        _onThisPage = PageGroups.None;                                       // the new page holds no report group
     }
 
     /// <summary>The most recent report line, composed but NOT YET WRITTEN, and the physical page line it will
