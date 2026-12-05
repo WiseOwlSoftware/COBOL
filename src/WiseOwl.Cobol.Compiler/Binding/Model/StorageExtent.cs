@@ -40,6 +40,26 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         return bExtent is { } whole && StorageExtent.OfEveryOccurrence(a) is { } every && every.Overlaps(whole);
     }
 
+    /// <summary>⛔ THE EXACT ANSWER FOR A RULE THAT REFUSES: do the storage areas two references name CERTAINLY share a byte, whatever
+    /// value a run-time subscript or bound takes? <see cref="SameStorageLine"/> answers "may a store alter it", so it calls a store
+    /// through a variable subscript or into an unprovable extent overlapping; a rule that refuses legal source on that answer refuses
+    /// what the standard admits (kb/Work PB5577 review R1-2: <c>VALIDATE ENT(2)</c> with <c>DESTINATION B OF ENT(1)</c>). Each reference
+    /// is the occurrence and window it names when both are literals (<see cref="OfStore"/>), so two occurrences of one table are
+    /// disjoint; where either is a run-time quantity, the overlap is certain only when one reference names the whole of an item no
+    /// OCCURS clause governs and the other's item is that item or lies below it (every occurrence it can name is inside it).</summary>
+    public static bool CertainlyOverlap(Place a, Place b)
+    {
+        if (OfStore(a) is { } ea && OfStore(b) is { } eb) return ea.Overlaps(eb);
+        return Covers(a, b) || Covers(b, a);
+
+        static bool Covers(Place outer, Place inner)
+        {
+            if (outer.Undecorated is not MemberPlace { MemberItem: { IsTableElement: false } whole }) return false;
+            for (DataItem? x = inner.Item; x is not null; x = x.Parent) if (ReferenceEquals(x, whole)) return true;
+            return false;
+        }
+    }
+
     /// <summary>True when the two extents lie in ONE area and share at least one byte.</summary>
     public bool Overlaps(StorageExtent other) =>
         ReferenceEquals(Area, other.Area) && Start < other.Start + other.Length && other.Start < Start + Length;

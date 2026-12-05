@@ -105,12 +105,20 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   of §2023:13.18.17 and the edited-picture format check, both in S2/S4.
 - **S2 (BUILT, kb/Work PB5577)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
   captures the clauses with their entry (`ClauseFacts.RecordValidationClauses`); `ValidateBinder.ScreenClauses` asks their syntax rules once
-  per entry at the start of the procedure phase (DEFAULT SR1 and DESTINATION SR3 are COBOL9097; DEFAULT SR2 and DESTINATION SR1 are the
+  per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
+  method's entry, the object's for the object's, even inside a method's VALIDATE; `ValidateBinder.InDeclaringElement`), and each
+  statement's stage two resolves the operands in the same scope (DEFAULT SR1 and DESTINATION SR3 are COBOL9097, SR3 asking every
+  data-name of identifier-1, its subscripts' and reference modifier's included; DEFAULT SR2 and DESTINATION SR1 are the
   MOVE statement's own screen, `MoveBinder.ScreenImplicitMove`); a second DEFAULT or DESTINATION in one entry is COBOL2423 (the
   validation-clauses sub-figure is counted, `ClauseCardinalities` MetaTerms). Each element with a DESTINATION clause carries a default
   temporary of its description, the store that fills it at stage one (the literal or identifier by MOVE, else the implicit INITIALIZE
   value; none for DEFAULT NONE), the per-occurrence condition of §2002:13.16.16.3 GR1 (GR4's own for NONE), and one MOVE per receiver from
-  the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.SameStorageLine`. NOT in S2: a DEFAULT identifier that
+  the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.CertainlyOverlap`: the operand as subscripted against
+  the clause's operand as subscripted, refused only where the overlap is certain at compile time (two literal occurrences of one table are
+  disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). A contained program
+  validating its container's GLOBAL record takes the container's clauses (`InheritedGlobals.ValidationClauses`). NOT in S2: a container's
+  clause whose operand a nearer declaration hides in the contained program (resolving it in the container's own scope; COBOL7363, decision
+  kb/Work PB5577/2026-12-05-finisher-review-r1.md), a DEFAULT identifier that
   is itself an element of the operand (GR10's exception: it reads that item's own default, S4; COBOL7363), a variable-length group with a
   DESTINATION clause (COBOL7363), and a later reference to a defaulted item by stages three and four (S3, S4).
 - **S3** CLASS and the level-88 VALID/INVALID entries (stage 3); `VARYING` validation leg.

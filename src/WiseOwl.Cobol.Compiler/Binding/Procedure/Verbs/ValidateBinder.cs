@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -43,7 +44,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             int errors = ctx.Edition.ErrorsRecorded;
             var mark = host.Window.Mark;
-            ScreenEntry(clauses);
+            using (InDeclaringElement(clauses.Item)) ScreenEntry(clauses);
             host.Window.DrainPerEvaluation(mark);   // a screen evaluates nothing: what its resolutions staged is each statement's own to bind
             if (ctx.Edition.ErrorsRecorded != errors) _refusedClauses.Add(clauses.Item);
         }
@@ -73,13 +74,77 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 using var at = ctx.Edition.At(dref);
                 if (host.Expr.ResolveReceiving(dref) is not { } receiver) continue;   // reported by the resolver
-                if (item.IsGlobalName && receiver.Item is { IsGlobalName: false } local)
+                if (item.IsGlobalName && (receiver.Item is { IsGlobalName: false } ? receiver.Item.CobolName ?? "FILLER" : LocalNameInPositions(dref)) is { } local)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                        $"'{name}' is a global name and its DESTINATION clause names '{local.CobolName ?? "FILLER"}', which is not; if the subject of the "
+                        $"'{name}' is a global name and its DESTINATION clause names '{local}', which is not; if the subject of the "
                         + "entry is a global name, every data-name appearing in identifier-1 shall be a global name ("
                         + $"{Rule("§2002:13.16.17.2 SR3", "§2014:13.18.18.2 SR3", "§2023:13.18.18.3 SR3")})");
                 host.Move.ScreenImplicitMove(new BoundFieldOperand(subject), [receiver], ImplicitMovePhrase.ValidateDestination);
             }
+    }
+
+    /// <summary>⛔ THE SCOPE AN ENTRY'S CLAUSE OPERANDS ARE RESOLVED IN (kb/Work PB5577 review R1-1): the source element that declares the
+    /// entry, as for every reference its data division makes (<c>DataBinder.ScopeOf</c>). A METHOD's entry names its method's own items
+    /// first (§2023:11.7.4 GR5), and an entry of the object, factory or program names that element's items even while a method's statement
+    /// is bound, where the method's own items of the same spelling would otherwise hide them. Entered around the screen and around each
+    /// statement's stage-two resolution alike, so both resolve the clause the same way.</summary>
+    private Cursor<OoMethodDataScope?>.RestoreScope InDeclaringElement(DataItem item) =>
+        ctx.Data.Procedure.ActiveMethodScope.Enter(ctx.Data.Oo.RootOwner.GetValueOrDefault(item.Root)?.DataScope);
+
+    /// <summary>The first data-name or index-name written in a subscript or a reference modifier of <paramref name="dref"/> that is not a
+    /// global name, or null: §2002:13.16.17.2 SR3's "every data-name appearing in identifier-1" covers those words as well as the item
+    /// identifier-1 names (whose qualifiers are its ancestors, global with it, §2023:8.4.6.2.2).</summary>
+    private string? LocalNameInPositions(Core.DataReferenceContext dref) =>
+        NamesInPositions(dref).Where(n => !n.Item.IsGlobalName).Select(n => n.Name).FirstOrDefault();
+
+    /// <summary>Each data-name or index-name written in a subscript or a reference modifier of <paramref name="dref"/>, with the item it
+    /// names (an index-name's table). Each word is identified with the qualifiers written after it, through the probing resolver (the
+    /// reference's own resolution reported any fault).</summary>
+    private IEnumerable<(string Name, DataItem Item)> NamesInPositions(Core.DataReferenceContext dref)
+    {
+        var names = ctx.Refs.Prober.Names;
+        foreach (var suffix in dref.dataReferenceSuffix())
+        {
+            var parts = new List<Antlr4.Runtime.ParserRuleContext>();
+            if (suffix.subscriptPart() is { } subscripts) parts.Add(subscripts);
+            if (suffix.refModPart() is { } refMod) parts.Add(refMod);
+            if (suffix.qualification() is { } q) { parts.AddRange(q.subscriptPart()); parts.AddRange(q.refModPart()); }
+            foreach (var part in parts)
+            {
+                var tokens = ParseTreeWalk.SelfAndDescendants(part).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
+                for (int i = 0; i < tokens.Count; i++)
+                {
+                    if (!SubscriptBinder.IsNameToken(tokens[i])) continue;
+                    var written = WrittenQualifiedName.Of(tokens, i, SubscriptBinder.IsNameToken, out int last);
+                    if (names.DataItemNamed(written) is { } named) yield return (named.CobolName ?? "FILLER", named);
+                    else if (names.ResolveIndexName(written, tokens[i]) is { Outcome: IndexRefOutcome.Resolved, Decl: { } index })
+                        yield return (index.Name, index.Table);
+                    i = last;
+                }
+            }
+        }
+    }
+
+    /// <summary>The DEFAULT and DESTINATION clauses <paramref name="item"/>'s entry wrote, and how many containment levels out that entry is
+    /// declared: 0 for this unit's own entry, n for an entry of its n-th container (a GLOBAL record a contained program validates,
+    /// §2023:13.18.27.4 GR2), whose clauses are that container's (<see cref="InheritedGlobals.ValidationClauses"/>).</summary>
+    private (ValidationClauses? Clauses, int Depth) ClausesOf(DataItem item)
+    {
+        if (ctx.Data.State.Clauses.ValidationClausesOf(item) is { } own) return (own, 0);
+        foreach (var (facts, depth) in ctx.Data.State.Inherited.ValidationClauses)
+            if (facts.ValidationClausesOf(item) is { } inherited) return (inherited, depth);
+        return (null, 0);
+    }
+
+    /// <summary>For a clause a container's entry wrote (<paramref name="depth"/> levels out): the first name in <paramref name="dref"/>,
+    /// resolved here, that a declaration NEARER than the container holds, or null. The clause names what its own program sees; a name
+    /// declared nearer than <paramref name="depth"/> is a different item that hides it here (§2023:8.4.6.2.1 GR3a), while every
+    /// declaration at the container's depth or beyond is the one the container itself names (nearest first in both).</summary>
+    private string? NearerDeclaration(Core.DataReferenceContext dref, DataItem resolved, int depth)
+    {
+        var forest = ctx.Data.State.Forest;
+        if (forest.DeclaringDepth(resolved) < depth) return resolved.CobolName ?? "FILLER";
+        return NamesInPositions(dref).Where(n => forest.DeclaringDepth(n.Item) < depth).Select(n => n.Name).FirstOrDefault();
     }
 
     /// <summary>The rule the edition in force numbers, designated for a message (the facility begins at 2002, so no 1985 rule exists).</summary>
@@ -223,12 +288,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private bool AddElement(List<ValidateStep> steps, Place place, BoundCondition? format, Operand operand)
     {
         var item = place.Item;
-        if (ctx.Data.State.Clauses.ValidationClausesOf(item) is not { Destination: { } destination } clauses || _refusedClauses.Contains(item))
+        var (declared, depth) = ClausesOf(item);
+        if (declared is not { Destination: { } destination } clauses || _refusedClauses.Contains(item))
         {
             if (format is not null) steps.Add(new ValidateElement(place, format));
             return true;   // no stage two, or a clause ScreenClauses refused under the failed compile
         }
         string name = item.CobolName ?? "FILLER";
+        using var declaring = InDeclaringElement(item);
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
         {
             // The default temporary of a variable-length group would need the extent stage one fixes (GR7 c), which S4 holds.
@@ -239,8 +306,15 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         foreach (var dref in destination.dataReference())
         {
             if (host.Expr.ResolveReceiving(dref) is not { } receiver) return true;   // reported by ScreenClauses' resolution
-            // GR9: stage two never changes the operand it distributes.
-            if (StorageExtent.SameStorageLine(receiver, operand.Place.Item))
+            if (depth > 0 && NearerDeclaration(dref, receiver.Item, depth) is { } hidden)
+            {
+                UnbuiltHidden(operand, name, "DESTINATION", hidden);
+                return false;
+            }
+            // GR9: stage two never changes the operand it distributes. "The data item referenced by identifier-1", as subscripted, against the
+            // data item the clause specifies, as subscripted: refused only where the overlap is certain at compile time (two occurrences of
+            // one table are disjoint; kb/Work PB5577 review R1-2).
+            if (StorageExtent.CertainlyOverlap(receiver, operand.Place))
             {
                 ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
                     $"VALIDATE '{operand.Written}': the DESTINATION clause of '{name}' names '{WrittenSource.Of(dref)}', which '{operand.Written}' contains "
@@ -268,7 +342,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (clauses.Default is { } explicitDefault)
             {
                 if (DefaultSender(explicitDefault) is not { } sender) return true;   // reported by ScreenClauses
-                if (sender is BoundFieldOperand { Place: var from } && StorageExtent.SameStorageLine(from, operand.Place.Item))
+                if (depth > 0 && sender is BoundFieldOperand { Place: var named } && explicitDefault.dataReference() is { } defaultRef
+                    && NearerDeclaration(defaultRef, named.Item, depth) is { } hidden)
+                {
+                    UnbuiltHidden(operand, name, "DEFAULT", hidden);
+                    return false;
+                }
+                if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place))
                 {
                     // GR10's exception, a DEFAULT clause that follows the description of the item it names inside identifier-1, reads that item's
                     // OWN default when one is established (§2002:13.16.16.3 GR1: "any subsequent reference ... uses the default value"): stage S4's.
@@ -297,6 +377,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         steps.Add(new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none: held is null), fromActual, fromDefault));
         return true;
     }
+
+    /// <summary>A container's clause whose operand a nearer declaration hides here: resolving it in the container's own scope from a contained
+    /// program is not built, so the operand is refused by name (COBOL7363) rather than distributed to the item the name finds here.</summary>
+    private void UnbuiltHidden(Operand operand, string name, string clause, string hidden) =>
+        Unbuilt(operand.Written, $"the {clause} clause of '{name}' is written in a containing program and names '{hidden}', which a nearer "
+            + "declaration hides here; this stage does not resolve the clause in its own program's scope");
 
     /// <summary>Whether <paramref name="subject"/>'s entry follows <paramref name="named"/>'s within the subordinate items of
     /// <paramref name="operand"/> (§2002:14.8.46.3 GR10's exception): both are below it and the named item is defined first.</summary>

@@ -19,7 +19,11 @@ order: 3
      `conformance:wiseowl/cases/14.9.50-VALIDATE/pb3568-validate-legal-operands-inert`.
    * the **`DEFAULT` and `DESTINATION` clauses** (§2023:13.18.17, §2023:13.18.18; built with the statement's stage two, kb/Work PB5577):
      their syntax rules are asked once per entry, DEFAULT SR1 and DESTINATION SR3 as **COBOL9097**, the MOVE validity each defines (DEFAULT
-     SR2, DESTINATION SR1) through the MOVE statement's own screen; each is written at most once in an entry (**COBOL2423**). Pinned by
+     SR2, DESTINATION SR1) through the MOVE statement's own screen; each is written at most once in an entry (**COBOL2423**). Their operands
+     name what the entry's own source element sees (a method's items for a method's entry); a contained program's VALIDATE of its
+     container's GLOBAL record distributes by the container's clauses, and one whose operand a nearer declaration hides there is refused
+     (**COBOL7363**, a staged refusal). GR9 and GR10 refuse only an overlap certain at compile time (another occurrence of the operand's
+     table is legal). Pinned by
      `conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination` and its refusals.
    * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `CLASS` (§2023:13.18.11), `INVALID`
      (§2023:13.18.31), `PRESENT WHEN` **format 2** (§2023:13.18.41),

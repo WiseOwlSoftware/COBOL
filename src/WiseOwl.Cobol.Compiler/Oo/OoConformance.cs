@@ -72,7 +72,7 @@ public static class OoConformance
                     var inherited = cls.Superclasses.Select(s => MethodRoster.Of(s, factory).Find(key)).OfType<OoMethodSymbol>()
                         .Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
                     if (inherited.Count < 2) continue;
-                    var own = (factory ? cls.FactoryMethods : cls.Methods).FirstOrDefault(m => m.RosterKey == key);
+                    var own = MethodRoster.Of(cls, factory).FindOwn(key);
                     using var at = edition.At(own is not null ? sources.Of(own) : sources.Of(cls).classIdParagraph().className(1));
                     string kind = factory ? "factory method" : "method";
                     string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.Name}'.'{m.Name}'"));
@@ -142,7 +142,7 @@ public static class OoConformance
             var inPrimary = MethodRoster.Of(primary, factory).Find(key);
             if (inPrimary is not null) return inPrimary;
             for (int j = i; j < copies.Count; j++)
-                if ((factory ? copies[j].FactoryMethods : copies[j].Methods).FirstOrDefault(m => m.RosterKey == key) is { } m)
+                if (MethodRoster.Of(copies[j], factory).FindOwn(key) is { } m)
                     return m;
             return null;
         }

@@ -34,7 +34,8 @@ internal static class InheritStep
         // OFFERED here and made visible by the unit's own data division at the end of its declaration half
         // (ReportSectionBinder.InheritContainerReports / InheritContainerGlobalData), so the unit's own clauses that name one
         // (FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING) see it (kb/Work PB3766).
-        inherited.OfferContainerGlobals(ContainerGlobalReportsOf(unit, binders), [.. ContainerGlobalRootsOf(unit, binders).Select(r => (r.Root, r.Depth))]);
+        inherited.OfferContainerGlobals(ContainerGlobalReportsOf(unit, binders), [.. ContainerGlobalRootsOf(unit, binders).Select(r => (r.Root, r.Depth))],
+            ContainerClausesOf(unit, binders));
         int depth = 0;   // the containment distance, 1 for the parent
         for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
         {
@@ -154,6 +155,18 @@ internal static class InheritStep
             roots.AddRange(binders.Of(anc).Data.GlobalFileOperandRoots().Select(root => (anc, root, depth)));
         }
         return roots;
+    }
+
+    /// <summary>The DEFAULT and DESTINATION clause facts of every container of <paramref name="unit"/>, nearest container first, each with
+    /// its containment distance (<see cref="InheritedGlobals.ValidationClauses"/>). A container's data division is bound before its
+    /// children's, so its clauses are all recorded when the child is seeded.</summary>
+    private static List<(ClauseFacts Clauses, int Depth)> ContainerClausesOf(BoundUnit unit, ElementBinders binders)
+    {
+        var facts = new List<(ClauseFacts Clauses, int Depth)>();
+        int depth = 0;
+        for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
+            facts.Add((binders.Of(anc).Data.State.Clauses, ++depth));
+        return facts;
     }
 
     /// <summary>The GLOBAL report description entries of every container of <paramref name="unit"/>, nearest container
