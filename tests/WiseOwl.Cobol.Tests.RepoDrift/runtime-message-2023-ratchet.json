@@ -26,7 +26,6 @@
   "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs": 1,
   "src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs": 2,
   "src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs": 1,
-  "src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs": 1,
   "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs": 10,
   "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs": 5,
   "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs": 5,

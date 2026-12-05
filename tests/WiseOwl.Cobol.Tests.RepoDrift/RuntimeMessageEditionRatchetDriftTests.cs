@@ -33,8 +33,9 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
     /// edition's rule beside it: the text before a line comment (a <c>//</c> outside a literal) is read, a whole-line comment is not.
     /// A line whose §2023 literal is one arm of an edition choice, another literal on the line naming an earlier edition's rule
     /// (<c>ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 rule 1")</c>, the run time's twin of
-    /// <c>EditionInfo.CiteRule</c>), already cites the executing element's edition and is not counted; one literal naming both
-    /// editions is the same text at every edition and is.</summary>
+    /// <c>EditionInfo.CiteRule</c>), or whose §2023 literal is the later arm of an <c>EditionRule</c> call whose 1985 arm a member
+    /// computes (<c>EditionRule(IoStatus1985.CriticalStatusRule(org), "§2023:9.1.13.1")</c>), already cites the executing element's
+    /// edition and is not counted; one literal naming both editions is the same text at every edition and is.</summary>
     public static int Count2023Literals(IEnumerable<string> source) => source.Count(CitesOnly2023);
 
     private static readonly string[] EarlierEditions = ["§1985", "§1989", "§2002", "§2014"];
@@ -43,6 +44,7 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
     {
         var literals = Literals(line);
         return literals.Any(Names2023)
+            && !line.Contains("EditionRule(", StringComparison.Ordinal)
             && !literals.Any(l => !Names2023(l) && EarlierEditions.Any(e => l.Contains(e, StringComparison.Ordinal)));
     }
 
@@ -116,6 +118,7 @@ public sealed class RuntimeMessageEditionRatchetDriftTests
     [InlineData("var s = \"http://x §2023:14.9.4.4 GR3b\";", true)]
     [InlineData("x(EditionRule(\"§1989:A.2.14.3 AR1\", \"§2023:15.36.3 rule 1\"));", false)]
     [InlineData("x(\"(ISO §2023:8.4.3.2.4 GR6b, §2002:8.4.2.2.3 GR5)\");", true)]
+    [InlineData("x(EditionRule(Rule1985(org), \"§2023:9.1.13.1\"));", false)]
     public void TheCount_ReadsALiteralAndNeverAComment(string line, bool counted) =>
         Assert.Equal(counted ? 1 : 0, Count2023Literals([line]));
 }
