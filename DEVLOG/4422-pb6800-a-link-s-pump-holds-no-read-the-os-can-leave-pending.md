@@ -1,4 +1,4 @@
-## PB6800: a link's pump holds no read the OS can leave pending, so a killed server's end reaches a starved requestor
+## Entry 4422 — 2026-12-05 09:31 PST — PB6800: a link's pump holds no read the OS can leave pending, so a killed server's end reaches a starved requestor
 
 **Mechanism.** A gate's `MessagingPeerTests.ARequestorWhoseReadsTheOsLeavesPendingStillTakesItsFramesAndSeesItsServerKilled` waited
 out the unit guard at the RECEIVE after `server.Abort()`. A re-probe on this tree reproduced it deterministically: the note's seam
@@ -15,3 +15,4 @@ pool. Design §5.5 is rewritten.
 **Witnesses.** A server killed with every pool thread held, at the peer and at the transport, and a frame that arrives in three
 pieces. Targeted: Unit messaging classes 128/128, Conformance messaging 73/73; load (8 concurrent hosts x 3 rounds under a CPU soak)
 24/24 hosts green. No inventory row (closes_rows: []).
+
