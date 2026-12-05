@@ -1124,12 +1124,6 @@ def units(lines: list[str], rows: list[dict], declared: dict[str, dict], margin:
 # ── THE MINT (kb/Work PB5452, decision PB5448 points 2 and 4): a unit disposed a row kind is a row of the catalog ───────
 
 
-def _decided(blocks: dict[str, dict]) -> dict[str, dict[tuple[str, int], dict]]:
-    """The disposition entries of a `paragraph-blocks` map by clause and key (digest, order)."""
-    return {clause: {(e.get("digest"), e.get("order", 0)): e for e in es}
-            for clause, es in text_units.entries_of(blocks).items()}
-
-
 def _spans(lines: list[str], cat: Catalog, units: dict[str, list], after: list[text_units.BlockParagraph]
            ) -> dict[tuple[str, int], tuple[int, ...]]:
     """Where each unit's text lies in the transcription, by (clause, its first line): the 1-based lines from its first
@@ -1169,19 +1163,11 @@ def _spans(lines: list[str], cat: Catalog, units: dict[str, list], after: list[t
 
 def carved_lines(lines: list[str], cat: Catalog, units: dict[str, list], blocks: dict[str, dict],
                  after: list[text_units.BlockParagraph], margin: list[text_units.BlockParagraph]) -> frozenset[int]:
-    """The 1-based lines of every DECIDED margin paragraph (a unit of `margin`, the paragraphs after a rule printed at
-    the block's margin, whose disposition is not pending): they leave the text of the rule they follow (decision PB5448
-    point 4; kb/Work PB5452), so `parse` reads the rule without them. A pending one stays in its rule's text."""
-    decided = _decided(blocks)
+    """The 1-based lines of every DECIDED margin paragraph (`text_units.carved_lines`, the one carve of every edition),
+    each read on its 1985 span (`_spans`): they leave the text of the rule they follow (decision PB5448 point 4; kb/Work
+    PB5452), so `parse` reads the rule without them. A pending one stays in its rule's text."""
     spans = _spans(lines, cat, units, after)
-    glued = {(p.clause, p.unit.line) for p in margin}
-    out: set[int] = set()
-    for clause, us in units.items():
-        for u, order in text_units.keyed(us):
-            e = decided.get(clause, {}).get((u.digest, order))
-            if (clause, u.line) in glued and e is not None and e.get("disposition") != text_units.PENDING:
-                out.update(spans[clause, u.line])
-    return frozenset(out)
+    return text_units.carved_lines(units, margin, blocks, lambda clause, u: spans[clause, u.line])
 
 
 def _box(lines: list[str], span: tuple[int, ...], furn: list[str | None]) -> str:
@@ -1203,7 +1189,7 @@ def mint(cat: Catalog, lines: list[str], units: dict[str, list], blocks: dict[st
     names (definitional, informative, ...; section 1.1), decided after the mint, so the row never pre-judges it. Every row a list holds, numbered rule or item, then takes the words of the
     colon unit that leads its list as its `lead` (outside `text`, so no digest moves; design point 1)."""
     from cite import unit_designator  # noqa: PLC0415
-    decided = _decided(blocks)
+    decided = text_units.decided(blocks)
     spans = _spans(lines, cat, units, after)
     furn, page_of, below = furniture(lines), pages_of(lines), folios_below(lines)
     recon = reconstructed(lines)
