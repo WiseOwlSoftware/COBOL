@@ -1772,8 +1772,7 @@ def self_test() -> int:
         arm("a first ticket with a slot free waits for COMMIT while the admission refuses, then takes it (kb/Work PB5697)", commit_admission)
         arm("a waiting gate says why a later ticket is served first (fix before implementer) and what the gate next in line waits for", passer_explained)
         arm("a queued gate whose place does not move still writes a heartbeat line at every interval (kb/Work PB5097)", heartbeat)
-        arm("the host-wide child budget: a counting semaphore across threads and processes, waits ledgered, a killed holder frees "
-            "its slot, the directory's cap file (kb/Work PB6807)", child_budget)
+        arm("the host-wide child budget: threads and processes hold at most the cap, waits are ledgered, a killed holder frees its slot (kb/Work PB6807)", child_budget)
     finally:
         alive.unlink(missing_ok=True)
         for pr in procs:

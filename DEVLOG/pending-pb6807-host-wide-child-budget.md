@@ -30,6 +30,6 @@ threads of one process. The cap is the directory's `cap` file, else the processo
 other gates running; peak = `cobol.exe` descendants of the test host, sampled every 300 ms): before `aa2026f619` peak 244, wall 1,261 s,
 above 32 in 107 of 376 samples; after peak 32, wall 1,020 s, above 32 in 0 of 492; the same 30,235 passed.
 
-**Tests.** Unit `ChildSlotPoolTests` (8: cap, threads, cap file, a Python holder excluding the C# pool and freed by the OS when killed,
-the git common directory, the leaf/supervisor split, the credited budget, the ledger sum); `gate_slot.py --self-test` arm 17;
+**Tests.** Unit `ChildSlotPoolTests` (6: cap, threads, cap file,
+the leaf/supervisor split, the credited budget, the ledger sum), Conformance `ChildSlotCrossLanguageTests` (a Python holder excluding the C# pool and freed by the OS when killed; the git common directory); `gate_slot.py --self-test` arm 17;
 RepoDrift `ChildBudgetDriftTests` (4); `run.py --self-test` (its stub processes draw slots from a pool of their own).

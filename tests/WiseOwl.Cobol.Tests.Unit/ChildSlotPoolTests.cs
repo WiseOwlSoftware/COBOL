@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -72,46 +71,6 @@ public sealed class ChildSlotPoolTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => pool.Cap);
     }
 
-    /// <summary>A PYTHON holder (<c>gate_slot.py child-run</c>, what run.py's every child is) excludes this pool, its label is
-    /// visible here, and the OS frees its slot when it dies: the two languages are one semaphore.</summary>
-    [Fact]
-    public void APythonHolderExcludesThePool_AndTheOsFreesItsSlotWhenItDies()
-    {
-        string dir = Path.Combine(_work, "shared");
-        Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, ChildSlotPool.CapFile), "1");
-        var psi = new ProcessStartInfo("python") { WorkingDirectory = TestRepo.Root };
-        psi.Environment[ChildSlotPool.DirectoryVariable] = dir;
-        psi.Environment["PYTHONIOENCODING"] = "utf-8";
-        foreach (string a in (string[])[TestRepo.At("scripts", "gate_slot.py"), "child-run", "--label", "python-holder", "--",
-                     "python", "-c", "import sys; print('held', flush=True); sys.stdin.read()"])
-            psi.ArgumentList.Add(a);
-        using var holder = LiveProcess.Start(psi);
-        Assert.Equal("held", holder.ExpectLine());
-
-        var pool = new ChildSlotPool(dir);
-        Assert.Null(pool.TryAcquire("csharp", pool.Cap));
-        Assert.Contains("python-holder", Assert.Single(pool.Held()).Value);
-
-        holder.Kill();
-        Assert.True(SpinWait.SpinUntil(() => pool.Held().Count == 0, ObservationBudget.UnitMs),
-            "the killed Python holder's slot was never freed by the operating system");
-        using var taken = pool.TryAcquire("csharp", pool.Cap);
-        Assert.NotNull(taken);
-    }
-
-    /// <summary>The slot directory is the git common directory's, found from the files git keeps and equal to what git says, in
-    /// a main checkout and in a linked worktree alike (gate_slot.py's <c>slot_dir</c> asks git).</summary>
-    [Fact]
-    public void TheGitCommonDirectoryIsWhatGitSays()
-    {
-        var psi = new ProcessStartInfo("git") { WorkingDirectory = TestRepo.Root };
-        foreach (string a in (string[])["rev-parse", "--git-common-dir"]) psi.ArgumentList.Add(a);
-        string said = ProcessObserver.ObserveOrThrow(psi).Stdout.Trim();
-        string expected = Path.GetFullPath(said, TestRepo.Root);
-        Assert.Equal(expected, ChildSlotPool.GitCommonDirectory(TestRepo.Root), StringComparer.OrdinalIgnoreCase);
-    }
-
     /// <summary>A supervisor of slot holders holds no slot and is the only observed process that does not; the units are the
     /// same as <see cref="ObservationBudget.ForChildren"/>'s.</summary>
     [Fact]
@@ -136,7 +95,7 @@ public sealed class ChildSlotPoolTests : IDisposable
         // The ledger says 4000 ms of waits over two at a time: 2000 ms more. The process exits at 5000 ms.
         long now = 0;
         bool exited = ProcessObserver.WaitForExitWithCredit(ms => { now += ms; return now >= 5000; }, () => now, budget,
-            () => now >= 3000 ? 4000 / 2 : 0, out long allowed);
+            () => now >= 3000 ? 4000 / 2 : 0, out int allowed);
         Assert.True(exited);
         Assert.Equal(5000, allowed);
 
