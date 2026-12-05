@@ -1,4 +1,4 @@
-## PB6770: at --std 85 the minimum record size of a format 3 file is the smaller of integer-4 and the smallest record
+## Entry 4432 — 2026-12-05 15:07 PST — PB6770: at --std 85 the minimum record size of a format 3 file is the smaller of integer-4 and the smallest record
 
 PB6682 made `FileModel.SpecifiedMinRecordSize` the one answer to "the minimum record size specified for the file" and
 took integer-4 of a format 3 RECORD clause. The 1985 re-read (slice 1985-r0505-a) found the case it missed: with
@@ -14,3 +14,4 @@ The first cut measured the smallest record by `VaryMin` (each OCCURS DEPENDING O
 gate went red on PB5731's two accepted witnesses: §1985:VII.3.8.4 GR15 sizes a format 3 record with its variable length
 items at their maximum, so the smallest record is `RecordSizeRange.Min`, the measure PB5731 already chose. Left for a
 ruling: such an ODO record is still written at its current extent, below its GR15 size.
+
