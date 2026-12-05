@@ -198,4 +198,51 @@ public sealed class OoClassTable
     /// inheriting interface and every prototype it inherits under that name; asking before the resolution ran is a compiler defect.</summary>
     internal IReadOnlyList<(OoInterfaceSymbol Inheriting, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)> Protos)> InheritedPrototypeConflicts =>
         _inheritedPrototypeConflicts ?? throw new InvalidOperationException("the §2023:11.6.3 SR5 choice is read before OoClassTable.ResolveInheritedPrototypes ran");
+
+    /// <summary>⛔ THE ONE WRITER OF HOW A SUPER CALL REACHES ITS METHOD: every SUPER reaches the method it selected, and an unqualified
+    /// SUPER the runtime class's (kb/Work PB5580). Asked once, by <c>BinderDriver.Bind</c>, after every method body has bound (the
+    /// selections are recorded as the bodies bind), of each class of the compilation as the runtime class:
+    /// <list type="bullet">
+    /// <item>Each SUPER selection made in a definition its emitted types carry (<see cref="OoClassSymbol.SuperSelections"/>: its
+    /// own, then each copy's, <see cref="OoClassSymbol.CopiedSuperclasses"/>): a C# base call there runs the nearest definition
+    /// below it (<see cref="OoClassSymbol.BaseCallReach"/>); where that is not the method §2023:8.4.3.8.4 GR3 / GR4 selected,
+    /// chiefly <c>class-name-1 OF SUPER</c> naming a later superclass whose method an earlier lineage also defines, the call
+    /// reaches the method's SUPER TARGET in the type that holds its definition.</item>
+    /// <item>Each SUPER entry of a class of its lineage (<see cref="OoClassSymbol.SuperEntries"/>): GR3 bases an unqualified
+    /// SUPER's search on the methods of the runtime class, ignoring the containing class and its subclasses
+    /// (<see cref="OoClassSymbol.SuperSearchAnswer"/>). Where this class's answer differs from what reaches its own type from below
+    /// (<see cref="OoClassSymbol.SuperEntryBelow"/>), a diamond's second arm above all, its own type overrides the entry with its
+    /// answer (<see cref="OoClassSymbol.RecordSuperEntryOverride"/>), which it reaches the same way.</item>
+    /// </list>
+    /// A SUPER target in a class of this compilation is recorded on the type that renders it (<see cref="OoClassSymbol.RecordSuperTarget"/>);
+    /// a class imported from the external repository renders every method's target, for its module published its record, and so
+    /// do the standard class BASE's runtime types (DESIGN-external-repository §6.2, the SUPER contract), so no SUPER is refused.</summary>
+    internal void ResolveSuperCalls()
+    {
+        foreach (var cls in Classes.Where(c => c.Origin is OoSymbolOrigin.Source))
+        {
+            // Each definition the class's emitted type carries, nearest first: the class itself, then each copy.
+            var stack = new List<OoClassSymbol> { cls };
+            stack.AddRange(cls.CopiedSuperclasses());
+            for (int i = 0; i < stack.Count; i++)
+                foreach (var selected in stack[i].SuperSelections)
+                    Reach(cls, i, selected);
+            foreach (var containing in cls.Lineage().Skip(1))
+                foreach (var (key, factory) in containing.SuperEntries)
+                {
+                    if (cls.SuperSearchAnswer(containing, key, factory) is not { } answer
+                        || ReferenceEquals(answer, cls.SuperEntryBelow(containing, key, factory))) continue;
+                    cls.RecordSuperEntryOverride(new SuperEntryOverride(containing, key, factory, answer));
+                    Reach(cls, 0, answer);
+                }
+        }
+
+        // A method reached from the definition at `position` of cls's derivation: by a base call, else by its SUPER target.
+        static void Reach(OoClassSymbol cls, int position, OoMethodSymbol method)
+        {
+            if (cls.SuperCallReaches(position, method)) return;
+            var (host, at) = cls.DefinitionSite(method.Owner);
+            if (host.Origin is OoSymbolOrigin.Source) host.RecordSuperTarget(at, method);
+        }
+    }
 }
