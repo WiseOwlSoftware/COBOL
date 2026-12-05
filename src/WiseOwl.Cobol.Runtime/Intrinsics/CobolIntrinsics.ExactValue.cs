@@ -167,26 +167,28 @@ public static partial class CobolIntrinsics
             : CobolExact.FromDec(CobolExact.Quotient(Total(xs), CobolExact.From(xs.Length, 0), mode, jam: false));
     }
 
-    /// <summary>MOD (§2023:15.64.4): <c>argument-1 − argument-2 × FUNCTION INTEGER (argument-1 / argument-2)</c>, the floored modulus of the
-    /// exact values (the renderer passes the §2023:15.3 type-6 integers; <see cref="ModWide"/>), rounded once. A zero divisor is §2023:15.64.3
-    /// r2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
-    public static CobolDec ModExact(CobolRounding mode, CobolExact a, CobolExact b)
+    /// <summary>MOD (§2023:15.64.4 RV1): <c>argument-1 − argument-2 × FUNCTION INTEGER (argument-1 / argument-2)</c>, the floored modulus of the
+    /// exact values (the renderer passes the §2023:15.3 type-6 integers; <see cref="ModWide"/>), returned WHOLE for the receiver to round once
+    /// (§2023:14.7.4.3), never cut to the SDIDI's 34 digits: the value is below the divisor's magnitude, which may be 62 digits, and the 34-digit
+    /// image of <c>MOD (AP * AP * E, A * A2)</c> stored zeros where the exact value's low 31 digits are 0000000099999899999999999000002
+    /// (kb/Work PB6766). A zero divisor is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
+    public static CobolExact ModWhole(CobolExact a, CobolExact b)
     {
-        if (b.Sign == 0) return CobolDec.From(ModZeroDivisor(), 0);
+        if (b.Sign == 0) return CobolExact.From(ModZeroDivisor(), 0);
         return CobolExact.TryAlign([a, b], out CobolWide[] v, out int s)
-            ? ModWide(v[0], v[1]).ToDecRounded(s, mode)
-            : CobolExact.Remainder(a, b, floored: true).ToDecRounded(mode);
+            ? CobolExact.FromWide(ModWide(v[0], v[1]), s)
+            : CobolExact.Remainder(a, b, floored: true);
     }
 
-    /// <summary>REM (§2023:15.77.4): <c>argument-1 − argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2)</c>, the truncated
-    /// remainder of the exact values (<see cref="RemWide"/>), rounded once. A zero divisor is §2023:15.77.3 AR2's one raise site
-    /// (<see cref="RemZeroDivisor"/>).</summary>
-    public static CobolDec RemExact(CobolRounding mode, CobolExact a, CobolExact b)
+    /// <summary>REM (§2023:15.77.4 RV1): <c>argument-1 − argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2)</c>, the truncated
+    /// remainder of the exact values (<see cref="RemWide"/>), returned whole (see <see cref="ModWhole"/>). A zero divisor is §2023:15.77.3 AR2's
+    /// one raise site (<see cref="RemZeroDivisor"/>).</summary>
+    public static CobolExact RemWhole(CobolExact a, CobolExact b)
     {
-        if (b.Sign == 0) return CobolDec.From(RemZeroDivisor(), 0);
+        if (b.Sign == 0) return CobolExact.From(RemZeroDivisor(), 0);
         return CobolExact.TryAlign([a, b], out CobolWide[] v, out int s)
-            ? RemWide(v[0], v[1]).ToDecRounded(s, mode)
-            : CobolExact.Remainder(a, b, floored: false).ToDecRounded(mode);
+            ? CobolExact.FromWide(RemWide(v[0], v[1]), s)
+            : CobolExact.Remainder(a, b, floored: false);
     }
 
     /// <summary>⛔ VARIANCE (§2023:15.98.4 RV1) OF THE EXACT ARGUMENTS, DIVIDED ONCE (kb/Work PB4111): the mean of the squared deviations from

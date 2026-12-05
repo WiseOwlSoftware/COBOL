@@ -69,8 +69,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
 
             // The native SDIDI lane's exact-argument body (kb/Work PB4568) and the exact wide body (kb/Work PB3953).
             var exactValue = Assert.Throws<CobolFatalException>(() => fn == "MOD"
-                ? CobolIntrinsics.ModExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0))
-                : CobolIntrinsics.RemExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0)));
+                ? CobolIntrinsics.ModWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image
+                : CobolIntrinsics.RemWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image);
             var wide = Assert.Throws<CobolFatalException>(() =>
                 fn == "MOD" ? CobolIntrinsics.ModWide(CobolWide.From(11), CobolWide.From(0)) : CobolIntrinsics.RemWide(CobolWide.From(11), CobolWide.From(0)));
 
@@ -101,8 +101,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         {
             Assert.Equal(0, (double)CobolIntrinsics.ModScaled(11, 0));
             Assert.Equal(0, CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0)).ToDouble());
-            Assert.Equal(0, CobolIntrinsics.ModExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0)).ToDouble());
-            Assert.Equal(0, CobolIntrinsics.RemExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0)).ToDouble());
+            Assert.Equal(0, CobolIntrinsics.ModWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image.ToDouble());
+            Assert.Equal(0, CobolIntrinsics.RemWhole(CobolExact.From(11, 0), CobolExact.From(0, 0)).Image.ToDouble());
             Assert.Equal(0, (double)CobolIntrinsics.RemScaled(11, 0));
             Assert.Equal(0, CobolIntrinsics.RemReal(11d, 0d));
         }
