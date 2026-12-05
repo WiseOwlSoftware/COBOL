@@ -15,3 +15,12 @@ ended raises `GitError`, and `git_batch.path_ids` cuts long path lists into runs
 `Observe_ReportsATimeoutWithoutThrowing` alone (`SurvivedKill`, a host 88-96 % busy). The observer was right; the one
 test that kills a real child asserted that its exit is seen within the observer's 5 s kill wait. It now accepts either
 killed outcome and requires a survivor to exit within the retry's own survivor wait.
+
+**The second fix gate's red, root-fixed here (kb/Work PB6602).** The fix gate of PB6707 went RED on
+`filter_population.py --self-test` alone: on a host 99 % busy its first discovery of a live class answered nothing,
+and the guard read that as `DEAD FILTER TERM`, while the next cases found the same class live. The guard read a
+missing observation as a finding, on both sides of the self-test and in the gate's own DEAD check. A discovery now
+counts zero only when vstest says `No test matches` with exit 0; anything else is a failed discovery (exit 2, naming
+the project and quoting vstest), a failed unfiltered discovery is no longer "not here", a term is DEAD only in an
+assembly that lists tests, and the self-test answers `SELF-TEST CANNOT RUN` (exit 2) for every observation it could
+not make. Offline cases prove each refusal without a build.
