@@ -47,6 +47,7 @@ from typing import Any, Callable, Iterable, Mapping
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "spec"))   # work: the register `claim` reads (kb/Work PB6792 review R3-1)
 import coord  # noqa: E402
 import mailbox  # noqa: E402  (account_lane: THE lane of the account a process runs under; PARTIES: the lanes)
 from standard_streams import ensure_utf8  # noqa: E402
