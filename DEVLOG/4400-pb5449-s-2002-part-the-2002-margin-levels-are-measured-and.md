@@ -1,4 +1,4 @@
-## PB5449's 2002 part: the 2002 margin levels are measured, and PB5456 is unblocked
+## Entry 4400 — 2026-12-05 02:01 PST — PB5449's 2002 part: the 2002 margin levels are measured, and PB5456 is unblocked
 
 The owner's 2002 plan is measure first, complete the catalog, pilot, then scale. Completing the catalog is PB5456,
 which waited on PB5449's 2002 part. That part was item 3: the printed level of every paragraph after a numbered rule,
@@ -23,3 +23,4 @@ A 2002 unit's `candidate` (the 2023 unit with the same words, and its dispositio
 `extract_rule_catalog.py --edition 2002 --unit-candidates` and is never stored. Of 1,772 units, 1,040 have one, and 5 of those are decided.
 The ISO carve of a decided margin paragraph belongs to the edition's mint, and until the carve exists such a decision is
 refused. Decisions: kb/Work PB6779. PB5449 narrows to 2023, and PB5456 is blocked by nothing.
+
