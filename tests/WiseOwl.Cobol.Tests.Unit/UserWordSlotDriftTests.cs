@@ -116,7 +116,7 @@ public sealed class UserWordSlotDriftTests
         string Body(string rule) => Rule.Matches(all).Single(m => m.Groups[1].Value == rule).Groups[2].Value;
         Assert.Matches(@"TYPE\s+TO\?\s+cobolWord", Body("typeClause"));
         Assert.Matches(@"^\s*cobolWord\s*\|\s*intrinsicKeywordName\s*$", Body("functionName"));
-        Assert.Matches(@"^\s*cobolWord\s+\(COMMA\?\s+cobolWord\)\*\s*$", Body("indexNameList"));
+        Assert.Matches(@"^\s*cobolWord\s+\(\s*PRED\s+COMMA\?\s+cobolWord\)\*\s*$", Body("indexNameList"));
         Assert.DoesNotContain("dataReferenceList", Body("occursClause"), StringComparison.Ordinal);
     }
 
