@@ -553,12 +553,20 @@ def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Sch
     A CHAINED (KEPT) ROW'S DERIVATION goes by the same rule (kb/Work PB5822): it holds no verdict of its own, so the
     verdict it is judged under is its chain's, and the caller that holds the next edition's rows passes `chain_closed`
     (`lineage.chain_of`; None for every other row). Without it the row's empty verdict would excuse every loss.
+
+    A ROW THAT BECOMES CHAINED gives its verdict to its chain (kb/Work PB6764): an own verdict recorded while the rule had
+    no candidate pair (`own-verdict-from-pointer`) must be emptied when a KEPT record carries it into its pair, because a
+    chained row holds none of `next.verdict_fields` (`lineage.next_errors`). So a verdict field going empty is no loss
+    when `after` is chained (`chain_closed` is not None): the statement moved to the chain's newest rule; the row's
+    `notes` must still say why (it is not excused).
     """
     out: list[StatementLoss] = []
     for field in ADJUDICATED:
         if field in WITNESS_FIELDS or not (was := statement_text(before, field)) or statement_text(after, field):
             continue
         if field == schema.derivation_field and schema.derivation_superseded(after, chain_closed):
+            continue
+        if chain_closed is not None and field in schema.next.verdict_fields:
             continue
         out.append(StatementLoss(before.get("rule-id", ""), field, len(was)))
     return out

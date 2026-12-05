@@ -226,7 +226,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         if (c.IsPointerTarget && c.DynamicName is BoundFieldOperand pf)
             return c.IsFunction
                 ? $"{RuntimeApi.Access.ProgramRegistryCallFunctionPointer}({PlaceRenderer.Read(pf.Place)}, {head}{site});"
-                : $"{RuntimeApi.Access.ProgramRegistryCallPointer}({PlaceRenderer.Read(pf.Place)}, {head}{site});";
+                : $"{RuntimeApi.Access.ProgramRegistryCallPointer}({PlaceRenderer.Read(pf.Place)}, {head}{site}{SiteRulesText(pointer: true)});";
         string nameExpr = c.LiteralName is { } literal
             ? CsLiteral(literal)
             : RuntimeApi.ExternalizedNameInEdition(OperandText.AsString(c.DynamicName!, num),
@@ -247,14 +247,21 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// CALL GR3 b (§2002:14.8.4.3 GR3, §2014:14.9.4.3 GR3: "If the program cannot be located ... the EC-PROGRAM-NOT-FOUND exception
     /// condition is set to exist"), EC-PROGRAM-RESOURCES in GR3 c and EC-PROGRAM-RECURSIVE-CALL in GR3 e; COBOL-2023 in GR3b, GR3c
     /// and GR3f (§2023:14.9.4.4).</summary>
-    private string SiteRulesText()
+    private string SiteRulesText(bool pointer = false)
     {
         var edition = Editions.EditionInfo.Of(ctx.Data.DialectLevel);
         var latest = Editions.EditionInfo.Latest;
         return RuleArgument("notFoundRule", NotFoundRule(edition), NotFoundRule(latest))
             + RuleArgument("resourcesRule", ResourcesRule(edition), ResourcesRule(latest))
-            + RuleArgument("recursiveCallRule", RecursiveCallRule(edition), RecursiveCallRule(latest));
+            + RuleArgument("recursiveCallRule", RecursiveCallRule(edition), RecursiveCallRule(latest))
+            + (pointer ? RuleArgument("pointerNullRule", PointerNullRule(edition), PointerNullRule(latest)) : "");
     }
+
+    /// <summary>The citation for a CALL through a program-pointer holding NULL (<see cref="SiteRulesText"/>), at <paramref name="edition"/>;
+    /// COBOL-85 has no program-pointer, so its arm is never emitted.</summary>
+    private static string PointerNullRule(Editions.EditionInfo edition) =>
+        edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL",
+            y2002: "§2002:14.8.4.3 GR3 — EC-PROGRAM-PTR-NULL", y2014: "§2014:14.9.4.3 GR3 — EC-PROGRAM-PTR-NULL");
 
     /// <summary>The named argument that passes <paramref name="rule"/>, or nothing where it is COBOL-2023's text, the run time's default.</summary>
     private static string RuleArgument(string parameter, string rule, string latest) =>

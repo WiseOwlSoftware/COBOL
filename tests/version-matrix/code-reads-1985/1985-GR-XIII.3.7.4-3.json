@@ -72,5 +72,12 @@
    "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings: DialectBehavior.ControlFootingPageGroupsSeePriorControlValues decides the values that page groups see, not the break test."
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+   "digest": "d36bb1f971ec1e275bbb946beb458fb1843bc893d93e12732a39dcba515b7189"
+  }
+ ]
 }

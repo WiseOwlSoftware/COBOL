@@ -1433,6 +1433,17 @@ kb/Work PB5256), its change records do not yet.
   units, disposed on their own records); and 14 of the 16 were lines of fenced code the measure read as prose although
   the segmentation makes no unit of code (the measure had read `<pre>` but not a fence as a display: 38 fenced lines of
   the region, 24 of them counted covered by a row). 16 became 2, both pending units of VI.6.18.5 (p1, p7), and 0 when the 19 units were disposed on their refuter records (slices 85e-01 to 85e-04: three rows, p1, p7 and T4.1; 5 lead-ins; 11 `restates`).
+  **One measure, one per-edition table** (kb/Work PB6775): `READERS` holds each edition's walk, the field of a row that
+  holds its locator and the no-prose classes its text prints; the row test, the covers, the floor and the lead are one
+  code. 2002's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
+  reading `iso_units` takes: a correction note, page furniture, a heading and a group label are no text), its region
+  `IsoEdition.normative` (clause 6 on, Annexes A to D), its units `iso_units` over the committed catalog's numbered rows,
+  its blocks the 2002 manifest's (a `not-rules` block's record keyed by the clause's label, as the ISO audit keys it).
+  Its own no-prose class is a table's or figure's caption (`text_units.caption_number`, `FIGURE_CAPTION`); an informative
+  NOTE is no class: it is text of the unit it follows, and leaves the count by that unit's disposition. Each counted
+  paragraph names why (`Uncovered.why`: a pending unit, a unit with no entry, a disposition whose record does not stand,
+  a pending block's list, in no unit), and `--classes` counts everything left out by class. The 1985 result is
+  byte-identical through the change.
 - **The scan's own defects.** The scan prints folios X-11 and X-12 twice (PDF pages 527-528); the transcription keeps
   both copies under `citation.SCAN_REPEAT_85`'s comment, and the catalog reads no rule from the repeat.
 - **The scan's missing pages come from another scan** (kb/Work PB4952, PB5789). Our scan lacks printed pages XIII-30,
@@ -2077,7 +2088,12 @@ edition's, and a key of no such family (`pointer-1985`, `clause-2023`) is contex
    review R1-2): a read whose `to` differs is refused by name (`targets are not the pairing's`). A rule with NO candidate
    pair (the slices `t-*` and `u-*` read the rules no word-identical twin pairs: their `to` is a nearest-rule POINTER, or
    empty) is never KEPT: its SAME is the work item `own-verdict-from-pointer` (the row is recorded with its own verdict,
-   citing the pointer's witness once it runs at the edition), and the import leaves it OPEN in the run;
+   citing the pointer's witness once it runs at the edition), and the import leaves it OPEN in the run. When such a rule
+   later GAINS a candidate pair (a transcription repair makes it word-identical to its newer rule, kb/Work PB6764), its own
+   verdict no longer stands (LINEAGE READS refuses it by name): a second read superseding the first answers the screen's
+   flags on the pair, its refuter attacks it, and the KEPT record `change-batch --state` writes empties the row's verdict
+   and retires its code-location witnesses. That emptied verdict is no statement loss (`statement_losses` excuses a
+   verdict field when the row after the record is chained): it moved to the chain's newest rule;
 4. the evidence is at the row's own edition and of the KIND the rule needs, at EVERY older edition (review R1-1; kb/Work
    PB5675: one rule, and no schema key names it; owner 2026-11-15: "the same argument for the 2002 rules applies
    equally to the 1985 rules"). `lineage_reads.Witnesses` is the
