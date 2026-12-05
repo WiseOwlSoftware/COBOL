@@ -307,7 +307,7 @@ public sealed class OoClassSymbol
 
     /// <summary>The methods a SUPER in this class's method bodies selected (an INVOKE, an inline invocation or an object
     /// property's accessor; §2023:8.4.3.8.4 GR3/GR4), in bind order — what a class with several superclasses checks its emitted
-    /// derivation reaches (<c>OoConformance.ValidateSuperSelections</c>; kb/Work PB5580).</summary>
+    /// derivation reaches, or else records as a SUPER target (<c>OoConformance.ResolveSuperSelections</c>; kb/Work PB5580).</summary>
     public IReadOnlyList<OoMethodSymbol> SuperSelections => _superSelections;
     private readonly List<OoMethodSymbol> _superSelections = [];
 
