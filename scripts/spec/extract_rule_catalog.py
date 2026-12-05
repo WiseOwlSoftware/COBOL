@@ -448,20 +448,27 @@ def unharvested_drift(measured: dict[str, dict], declared: dict[str, dict]) -> t
             sorted(s for s in set(measured) & set(declared) if measured[s]["ordinals"] != declared[s]["ordinals"]))
 
 
-def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dict[str, dict]) -> dict[str, list]:
+def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dict[str, dict],
+              margin: list | None = None) -> dict[str, list]:
     """THE UNITS OF UNNUMBERED TEXT of an ISO edition's normative region (kb/Work PB5449, decision PB5448 point 1), by
     clause, in the order of the text: every clause of `ed.normative` but a general format's is segmented by
     text_units.segment, with the edition's page furniture removed.
 
     ⛔ WHAT LIES IN A ROW'S TEXT IS NO UNIT. A clause whose numbered scan yields rows contributes only its LEAD-IN, the
-    text before its first column-0 ordinal (the rows' text runs from that ordinal to the clause's end, and a paragraph
-    the page prints at the block's margin after a rule stays in that rule's text until the margin-level measurement
-    separates it, decision PB5448 point 4). A clause whose numbered list a content-keyed `blocks` disposition holds
+    text before its first column-0 ordinal (the rows' text runs from that ordinal to the clause's end), and its MARGIN
+    PARAGRAPHS: `margin` holds the paragraphs after a rule that the margin-level data measures at the block's margin
+    (level 0, `measure_margin_levels.at_margin`, kb/Work PB5449 item 3), each a unit numbered on after the clause's own
+    (text_units.numbered_on), and while pending also still in its rule's text (decision PB5448 point 4). An edition
+    whose paragraphs after a rule are not measured (`IsoEdition.margins_measured`) gives none, so they stay in their
+    rules' text. A clause whose numbered list a content-keyed `blocks` disposition holds
     (`not-rules`, or 2002's `pending`) contributes its text but not that list's items. A table a row of the clause names
     is that row's content (`held-by`), never a unit. `rules` holds the numbered rule rows (`shape` absent); it is read
     before the general formats' and the implementor-defined list's rows exist, so a general-format clause (its title
     says so: its FMT row holds its whole text) is skipped by its title, and the list's clause is a numbered one."""
     numbered = {r["section"] for r in rules if "shape" not in r} | {ed.doc_list}
+    glued: dict[str, list] = {}
+    for p in margin or ():
+        glued.setdefault(p.clause, []).append(p.unit)
     named: dict[str, set[int]] = {}
     for r in rules:
         named.setdefault(r["section"], set()).update(text_units.tables_named(r["text"]))
@@ -479,8 +486,8 @@ def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dic
         # A list is held by its marker (kb/Work PB6001): a rule block's or a declared block's lists are the ones its
         # scan measures (ORDINAL); a prose clause, or one its block decides unit by unit (text_units.UNITS), holds none.
         prose = clause not in numbered and declared.get(clause, {}).get("disposition", text_units.UNITS) == text_units.UNITS
-        units = [u for u in text_units.segment(body, held=None if prose else ORDINAL)
-                 if not (u.table and u.table in named.get(clause, ()))]
+        units = text_units.numbered_on([u for u in text_units.segment(body, held=None if prose else ORDINAL)
+                                        if not (u.table and u.table in named.get(clause, ()))], glued.get(clause, []))
         if units:
             out[clause] = units
     return out
@@ -584,6 +591,11 @@ class IsoEdition:
     normative_annexes: str = ""
     #: The clause of the intrinsic functions, where a rule is an argument or a returned-value rule (§2023:5.3.1).
     function_clause: str = "15"
+    #: Are the paragraphs after a numbered rule measured on the PDF (kb/Work PB5449 item 3, decision PB5448 point 4)? Then
+    #: `scripts/spec/data/margin-levels-<year>.json` records each one's printed level (measure_margin_levels.py), a
+    #: level-0 paragraph is a unit, and a paragraph the data does not hold fails `--check`. 2002's are (its PDF's text
+    #: layer gives each line's position); 2023's are not yet, and stay in their rules' text (kb/Work PB5449, 2023's part).
+    margins_measured: bool = False
 
     def normative(self, clause: str) -> bool:
         """Is `clause` in the normative region whose unnumbered text holds units (decision PB5448)?"""
@@ -729,7 +741,7 @@ ISO: dict[int, IsoEdition] = {
         },
         conventions=frozenset({"5.2.1", "5.2.2", "5.2.3", "5.2.4"}),
         toc=toc_pattern("dotted"), toc_lists="clauses", edition_rows=True,
-        normative_annexes="ABCD"),
+        normative_annexes="ABCD", margins_measured=True),
 }
 
 
@@ -799,15 +811,23 @@ class IsoCatalog:
     pending: list[str] = dataclasses.field(default_factory=list)
     #: The units of unnumbered text, by clause (`iso_units`): the manifest's `paragraph-blocks` disposes of each.
     units: dict[str, list] = dataclasses.field(default_factory=dict)
+    #: The rule blocks' lead-in paragraphs and the paragraphs after a rule (text_units.BlockParagraph): the margin-level
+    #: measurement's calibration and candidates (measure_margin_levels.py, kb/Work PB5449 item 3).
+    leads: list = dataclasses.field(default_factory=list)
+    after: list = dataclasses.field(default_factory=list)
+    #: A paragraph after a rule the margin-level data does not hold, a record no paragraph has
+    #: (measure_margin_levels.refusals), and a decided margin paragraph no carve took out: `--check` fails on any.
+    margin_levels: list[str] = dataclasses.field(default_factory=list)
 
 
-def manifest_of(ed: IsoEdition) -> tuple[dict[str, dict], dict[str, dict]]:
-    """The content-keyed manifest of `ed`: its declared `blocks`, and the dispositions of its units of unnumbered text
-    (`paragraph-blocks`: clause ⇒ {title, why?, units: [{unit, digest, order, disposition, ...}]}, kb/Work PB5449;
-    `_comment` documents the key and is not a clause)."""
-    if not ed.unharvested.exists():
+def manifest_of(ed: IsoEdition, root: pathlib.Path = REPO) -> tuple[dict[str, dict], dict[str, dict]]:
+    """The content-keyed manifest of `ed` in the tree at `root`: its declared `blocks`, and the dispositions of its units
+    of unnumbered text (`paragraph-blocks`: clause ⇒ {title, why?, units: [{unit, digest, order, disposition, ...}]},
+    kb/Work PB5449; `_comment` documents the key and is not a clause)."""
+    path = root / ed.unharvested.relative_to(REPO)
+    if not path.exists():
         return {}, {}
-    raw = json.loads(ed.unharvested.read_text(encoding="utf-8"))
+    raw = json.loads(path.read_text(encoding="utf-8"))
     return raw.get("blocks", {}), {s: v for s, v in raw.get(PARAGRAPH_BLOCKS, {}).items() if not s.startswith("_")}
 
 
@@ -865,14 +885,35 @@ def measured_peers_of(ed: IsoEdition) -> set[str]:
             if path.exists() else set())
 
 
+def margin_levels_of(ed: IsoEdition, root: pathlib.Path = REPO) -> dict[tuple[str, str, int], dict] | None:
+    """The margin-level data of `ed` (measure_margin_levels.load), or None when its paragraphs after a rule are not
+    measured (`IsoEdition.margins_measured`). A measured edition without its data file holds every paragraph after a
+    rule unrecorded, so `--check` fails on each: never a silent empty."""
+    if not ed.margins_measured:
+        return None
+    import measure_margin_levels  # noqa: PLC0415
+    return measure_margin_levels.load(ed.year, root)
+
+
+def iso_reading(ed: IsoEdition, lines: list[str], root: pathlib.Path = REPO) -> IsoCatalog:
+    """THE ISO READER'S EXTRACTION of `lines` as the manifest and the margin-level data in the tree at `root` give it,
+    without the citation check: the one reading every reader of an ISO edition's units makes (`units_by_locator`, which
+    cite.py and catalog_prose_holes.py read, and measure_margin_levels.py, which measures its paragraphs after a rule)."""
+    declared, paragraph_blocks = manifest_of(ed, root)
+    return extract(ed, lines, declared, paragraph_blocks, measured_peers_of(ed), cite=False,
+                   margin_levels=margin_levels_of(ed, root))
+
+
 def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragraph_blocks: dict[str, dict],
             measured_peers: set[str], standing: pathlib.Path | None = None, cite: bool = True,
-            refute_blocks: bool = False) -> IsoCatalog:
+            refute_blocks: bool = False, margin_levels: dict[tuple[str, str, int], dict] | None = None) -> IsoCatalog:
     """THE ISO EXTRACTION, one for every ISO edition: read `lines` (the transcription of `ed`) into its rule rows, with
     the content-keyed manifest's `declared` blocks and `paragraph_blocks`, the sub-lists `measured_peers` holds at the
     margin and the standing lists at `standing` (the edition's, by default). Pure but for the standing lists' and the
     citations' reads: `--self-test` drives it on planted text. `cite` validates each row's citation against the
-    edition's committed transcription, which a planted text is not."""
+    edition's committed transcription, which a planted text is not. `margin_levels` is the edition's margin-level data
+    (`margin_levels_of`: the printed level of every paragraph after a rule, kb/Work PB5449 item 3), or None for an
+    edition whose paragraphs after a rule are not measured yet (`IsoEdition.margins_measured`)."""
     say_lines: list[str] = []
     say = say_lines.append
     findings: list[Finding] = []
@@ -904,6 +945,11 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     page = 0
     cur: tuple[str, str] | None = None           # (section-number, kind) of the block being read
     buf: list[str] = []
+    # The open rule's lines as (1-based line, text), its first with its ordinal removed: where its paragraphs after the
+    # rule are read (text_units.paragraphs_after, kb/Work PB5449 item 3). `rule_bodies` holds each flushed rule's, by
+    # clause, as (its designator, its lines).
+    buf_lines: list[tuple[int, str]] = []
+    rule_bodies: dict[str, list[tuple[str, list[tuple[int, str]]]]] = {}
     ordinal = 0
     # A rule block can contain MORE THAN ONE numbered list — the standard restarts numbering under an unheaded
     # sub-list (e.g. §2023:7.2.3.4 General rules runs 1..n for COPY, then restarts 1..n for text-word matching). Keyed
@@ -1010,7 +1056,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         raise AssertionError(f"place({n}{form}) was given an ordinal `explained` refuses")
 
     def flush() -> None:
-        nonlocal buf, ordinal
+        nonlocal buf, buf_lines, ordinal
         if cur and ordinal and (text := " ".join(x.strip() for x in buf).strip()):
             sec, kind = cur
             if cur_kinds is not None:
@@ -1040,7 +1086,8 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
                     row["band-formats"] = numbers
             rules.append(row)
             blocks_with_rules.add(cur)
-        buf, ordinal = [], 0
+            rule_bodies.setdefault(sec, []).append((citation.rule_designator(kind, ordinal, cur_sublist), buf_lines))
+        buf, buf_lines, ordinal = [], [], 0
 
     for line_no, line in enumerate(lines, start=1):
         if m := PAGE.match(line):
@@ -1117,6 +1164,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
                      "its parent rule; indent it to its printed level (cite.py reports its path wrong until then)")
                 last_indented = n
                 buf.append(line)
+                buf_lines.append((line_no, line))
                 continue
             if ordinal and not explained(n, form):
                 find("unexplained-ordinal", ed.label(cur[0]), line_no,
@@ -1124,6 +1172,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
                      f"{[(f, s, l) for f, s, l in levels]}, indented run {last_indented}): kept in the text of rule "
                      f"{ordinal}, never a row of its own")
                 buf.append(line)
+                buf_lines.append((line_no, line))
                 continue
             flush()
             cur_sublist = place(n, form)
@@ -1131,10 +1180,12 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
             rule_page = page
             rule_band = band
             buf = [m.group("text")]
+            buf_lines = [(line_no, m.group("text"))]
         elif ordinal:
             if im := INDENTED_ORDINAL.match(line):
                 last_indented = int(im.group("n"))
             buf.append(line)
+            buf_lines.append((line_no, line))
     flush()
 
     # ---- THE UNITS OF UNNUMBERED TEXT, and the rows a disposition makes of them (kb/Work PB5449, decision PB5448) ---
@@ -1145,7 +1196,23 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     # part 3: §2023:9.1.16 to 9.1.18 state record locking as running prose); a pending unit is outside the denominator
     # and counted (`catalog_document`'s `outside-denominator`).
     paragraph_defects: list[str] = []
-    units = iso_units(ed, lines, rules, declared)
+    # THE PARAGRAPHS AFTER A RULE (kb/Work PB5449 item 3, decision PB5448 point 4): every later paragraph a numbered
+    # rule's text holds is a candidate margin paragraph; the margin-level data, measured on the edition's PDF
+    # (measure_margin_levels.py), makes each it prints at the block's margin (level 0) a unit of the clause, and holds
+    # every candidate to the data. While pending, such a unit ALSO stays in its rule's text (design point 4).
+    def page_at(no: int) -> int:
+        return pages[no - 1]
+    after = [p for sec, bodies in rule_bodies.items() for p in text_units.paragraphs_after(sec, bodies, page_at)]
+    margin_refusals: list[str] = []
+    margin: list[text_units.BlockParagraph] = []
+    if margin_levels is not None:
+        import measure_margin_levels  # noqa: PLC0415  (it reads this module's extraction as the ISO editions' reader)
+        margin_refusals = measure_margin_levels.refusals(after, margin_levels)
+        margin = measure_margin_levels.at_margin(after, margin_levels)
+    units = iso_units(ed, lines, rules, declared, margin)
+    # The lead-ins (the measurement's calibration): a rule block's paragraphs before its first rule.
+    leads = [p for sec, bodies in rule_bodies.items() for p in text_units.lead_paragraphs(
+        sec, [u for u in units.get(sec, []) if u.line < bodies[0][1][0][0]], page_at)]
     heading_at = {m.group(1): i for i, ln in enumerate(lines) if (m := citation.ISO_HEADING.match(ln))}
     decided = {clause: {(e.get("digest"), e.get("order", 0)): e.get("disposition") for e in es}
                for clause, es in text_units.entries_of(paragraph_blocks).items()}
@@ -1299,6 +1366,26 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
                 buf.append(line)
         else:
             flush_a1()
+
+    # A DECIDED margin paragraph leaves its rule's text, as a 1985 one does at its mint (rule_catalog_1985.carved_lines,
+    # kb/Work PB5452). The ISO carve is the edition's mint's (kb/Work PB5451 for 2023, PB5456 for 2002) and is not built
+    # yet: until it is, a decision on such a unit is refused rather than left to count its words twice.
+    glued = {p.key for p in margin}
+    for sec, of_clause in units.items():
+        for u, order in text_units.keyed(of_clause):
+            if (sec, u.digest, order) in glued and decided.get(sec, {}).get((u.digest, order), "pending") != "pending":
+                margin_refusals.append(f"{ed.label(sec)} {u.label}: a decided paragraph after a rule, which the ISO "
+                                       "carve (the edition's mint, kb/Work PB5456 for 2002) must take out of its rule's "
+                                       "text first: it is not built")
+    if margin_levels is not None:
+        tally = measure_margin_levels.tally(list(margin_levels.values()))
+        say(f"{'⛔' if margin_refusals else '✓'} {len(after)} paragraphs after a rule, by printed level "
+            f"({measure_margin_levels.data_path(ed.year).relative_to(REPO).as_posix()}): "
+            + ", ".join(f"{k} {n}" for k, n in tally.items()) + f"; {len(margin)} margin paragraphs are units"
+            + "".join(f"\n      ⛔ {r}" for r in margin_refusals))
+    else:
+        say(f"   {len(after)} paragraphs after a rule, not measured (IsoEdition.margins_measured, kb/Work PB5449 item "
+            "3): each stays in its rule's text")
 
     # ---- THE DISPOSITIONS AUDIT of the units (kb/Work PB5449): read now that every row exists, since a `restates` may
     # name a general format's or an implementor-defined item's row and the shape guard reads every row's sentences.
@@ -1520,7 +1607,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         "(element_standing.findings):\n      " + "\n      ".join(standing_findings))
     pending = [s for s, v in declared.items() if v.get("disposition") == "pending"]
     return IsoCatalog(rules, len(blocks_seen), [{"section": s, "kind": k} for s, k in gaps], findings, say_lines, pending,
-                      units)
+                      units, leads, after, margin_refusals)
 
 
 #: The catalog key that names what its count leaves out (`catalog_document`; read by `inventory_schema.Edition.outside`).
@@ -1614,14 +1701,17 @@ def main_iso(ed: IsoEdition, args: argparse.Namespace) -> int:
     lines = ed.spec.read_text(encoding="utf-8", errors="replace").splitlines()
     declared, paragraph_blocks = manifest_of(ed)
     refute = refute_blocks_of(ed.unharvested)
-    cat = extract(ed, lines, declared, paragraph_blocks, measured_peers_of(ed), refute_blocks=refute)
+    levels = margin_levels_of(ed)
+    cat = extract(ed, lines, declared, paragraph_blocks, measured_peers_of(ed), refute_blocks=refute,
+                  margin_levels=levels)
     if not args.check and (fresh_blocks := regenerate_dispositions(ed.unharvested, cat.units, lines, ed.year,
                                                                    ed.rule_id)) is not None:
         # The manifest entered a new unit pending, or dropped a pending entry no unit has: extract again over it, so
         # the catalog written is the one the committed manifest yields (`--check` reproduces it).
         print(f"wrote {ed.unharvested.relative_to(REPO)}  ({text_units.pending(fresh_blocks)} units pending)")
         declared, paragraph_blocks = manifest_of(ed)
-        cat = extract(ed, lines, declared, paragraph_blocks, measured_peers_of(ed), refute_blocks=refute)
+        cat = extract(ed, lines, declared, paragraph_blocks, measured_peers_of(ed), refute_blocks=refute,
+                      margin_levels=levels)
     print("\n".join(cat.report))
     print()
     print("\n".join(findings_summary(cat.findings)))
@@ -1653,8 +1743,12 @@ def main_iso(ed: IsoEdition, args: argparse.Namespace) -> int:
               f"{'' if ed.year == 2023 else f' --edition {ed.year}'}")
         print("   (then python scripts/spec/inventory_view.py --check, which refuses any adjudication decided against changed text).")
 
+    if cat.margin_levels:
+        print(f"\n⛔ {len(cat.margin_levels)} paragraph(s) after a rule the margin-level data does not hold, or a decided "
+              "one no carve took out (above): measure_margin_levels.py --edition "
+              f"{ed.year} --write, then regenerate")
     if args.check:
-        return 1 if stale or (ed.reconciled and cat.findings) else 0
+        return 1 if stale or cat.margin_levels or (ed.reconciled and cat.findings) else 0
     ed.catalog.parent.mkdir(parents=True, exist_ok=True)
     ed.catalog.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"\nwrote {ed.catalog.relative_to(REPO)}  ({ed.catalog.stat().st_size / 1_048_576:.1f} MB)")
@@ -1681,10 +1775,10 @@ def units_1985(lines: list[str], root: pathlib.Path = REPO):
     return cat, rule_catalog_1985.units(lines, cat.rules, cat.declared, margin), after, margin
 
 
-def units_by_locator(edition: int, lines: list[str], rows: list[dict], root: pathlib.Path = REPO) -> dict[str, list]:
+def units_by_locator(edition: int, lines: list[str], root: pathlib.Path = REPO) -> dict[str, list]:
     """THE UNITS OF UNNUMBERED TEXT of `edition`, by bare locator, as its catalog's mint reads them: 1985 (and Amendment
-    1's `§1989:` clauses) through `units_1985`, an ISO edition through `iso_units` over `rows`, the committed catalog's
-    rows (its numbered rule rows are the ones the extraction segments around: no unit row, no general format). A
+    1's `§1989:` clauses) through `units_1985`, an ISO edition through its extraction (`iso_reading`: its units with its
+    margin paragraphs, which only the rule scan places), each reading the catalog from the text as its mint does. A
     citation's extent is read from them (cite.rule_book, kb/Work PB6014): a row minted from a unit holds exactly its
     unit's lines, and no row holds a line another unit holds."""
     source = citation.SOURCE_EDITION.get(edition, edition)
@@ -1695,9 +1789,7 @@ def units_by_locator(edition: int, lines: list[str], rows: list[dict], root: pat
             if cited.edition == edition:
                 out[cited.locator] = units
         return out
-    ed = ISO[source]
-    declared, _blocks = manifest_of(ed)
-    return iso_units(ed, lines, [r for r in rows if "shape" not in r and r["kind"] != "FMT"], declared)
+    return iso_reading(ISO[source], lines, root).units
 
 
 def main_1985(args: argparse.Namespace) -> int:
@@ -1945,6 +2037,41 @@ def self_test() -> int:
            and any(f.kind == "paragraph-admission" and "no disposition entry" in str(f) for f in bare.findings)
            and not any(r.get("shape") for r in bare.rules),
            f"a typed block's lead-in is its one unit, an undisposed unit is refused, and it makes no row ({lead})")
+        # kb/Work PB5449 item 3, 2002: a paragraph after a rule. The rule scan holds each rule's lines; a column-0
+        # paragraph after rule 2 is a candidate, the indented one after rule 1 continues it and is none. The margin-level
+        # data decides: level 0 makes it a pending unit numbered after the lead-in, still in its rule's text; a candidate
+        # the data does not hold, and a decided margin paragraph (no ISO carve is built), are refused.
+        glued = "When rounded, the digits are as specified in 14.6.3."
+        after_text = led.replace("1\\) When compared.\n\n2\\) When moved.\n",
+                                 "Rounding occurs as follows:\n\n1\\) When compared.\n\n   with no rounding.\n\n"
+                                 "2\\) When moved.\n\n" + glued + "\n")
+        unmeasured = extract(ed, after_text.splitlines(), {}, admitted_unit, set(), standing, cite=False)
+        cand = [(p.clause, p.follows, p.unit.text) for p in unmeasured.after if p.clause == "8.8.1.3.1.3"]
+        ok(cand == [("8.8.1.3.1.3", "GR2", glued)] and not unmeasured.margin_levels
+           and [p.unit.text for p in unmeasured.leads if p.clause == "8.8.1.3.1.3"] == ["Rounding occurs as follows:"],
+           f"the paragraph at the margin after rule 2 is the candidate, the indented one continues rule 1, the lead-in "
+           f"calibrates, and an unmeasured edition refuses nothing ({cand})")
+        key = unmeasured.after[[p.unit.text for p in unmeasured.after].index(glued)].key
+        level0 = {key: {"clause": key[0], "follows": "GR2", "level": 0}}
+        measured = extract(ed, after_text.splitlines(), {}, admitted_unit, set(), standing, cite=False,
+                           margin_levels=level0)
+        units = [(u.label, u.text) for u in measured.units["8.8.1.3.1.3"]]
+        rule2 = next(r for r in measured.rules if r["id"] == "2002-GR-8.8.1.3.1.3-2")
+        ok(units == [("p1", "Rounding occurs as follows:"), ("p2", glued)] and not measured.margin_levels
+           and rule2["text"].endswith(glued) and rule2 == next(r for r in unmeasured.rules if r["id"] == rule2["id"]),
+           f"a level-0 paragraph is a unit numbered after the lead-in, and while pending stays in its rule's text, the "
+           f"row unchanged ({units})")
+        missing = extract(ed, after_text.splitlines(), {}, admitted_unit, set(), standing, cite=False, margin_levels={})
+        ok(any("does not record" in r for r in missing.margin_levels) and "8.8.1.3.1.3" not in {
+            c for c, us in missing.units.items() if any(u.text == glued for u in us)},
+           f"a measured edition refuses a candidate its data does not record, which is no unit ({missing.margin_levels})")
+        decided = {**admitted_unit, "8.8.1.3.1.3": {"title": "Rounding rules", "units": [
+            {"unit": "p1", "digest": text_units.digest("Rounding occurs as follows:"), "order": 0,
+             "disposition": "pending"},
+            {"unit": "p2", "digest": text_units.digest(glued), "order": 0, "disposition": "GR"}]}}
+        carved = extract(ed, after_text.splitlines(), {}, decided, set(), standing, cite=False, margin_levels=level0)
+        ok(any("a decided paragraph after a rule" in r for r in carved.margin_levels),
+           f"a decided margin paragraph is refused while no ISO carve takes it out of its rule ({carved.margin_levels})")
     print(f"=== extract_rule_catalog self-test: {'PASS' if not failures else f'FAIL ({len(failures)})'} ===")
     return 1 if failures else 0
 
