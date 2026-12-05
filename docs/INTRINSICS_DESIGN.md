@@ -1233,8 +1233,12 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   call with a wide argument and no SDIDI or binary64 one (a call with one returns its value on the SDIDI, below) whose arguments'
   digit bounds prove the work fits 77 digits: ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART at the argument's scale; MOD and REM over their type-6 integers;
   MAX, MIN, ORD-MAX, ORD-MIN, SUM, RANGE, MEDIAN and MIDRANGE over the arguments aligned to the common scale, as the `…Scaled`
-  bodies take them (`CobolIntrinsics.Wide.cs`). A call past the bound keeps the SDIDI arm, DOC-A.1-123's determination past 77
-  digits. `ExactWideSettlementDriftTests.EveryExactArmTakingANumericArgument_HasAWideBody` holds the family closed: a new
+  bodies take them (`CobolIntrinsics.Wide.cs`). A call past the bound (`IntrinsicCarrierRules.WideWork`, kb/Work PB6749) is formed exactly on
+  the run-time-scaled exact form instead (`IntrinsicRenderer.RenderPastWide`: SUM, RANGE, MEDIAN and MIDRANGE through their whole-value
+  bodies, the selections and ordinals through their exact-value bodies, MEAN through its one SDIDI quotient, a unary function over its
+  run-time-scaled argument), as an arithmetic expression past 77 digits is: the bound chooses between the two exact forms and never the
+  carrier, so the bind-time prediction (`FunctionValueLane`) reads the call as exact without it, whatever digit bound a nested call
+  argument has. `ExactWideSettlementDriftTests.EveryExactArmTakingANumericArgument_HasAWideBody` holds the family closed: a new
   exact-switch arm with a numeric intake needs a wide body or a stated reason its value cannot depend on the lost digits
   (COMBINED-DATETIME: argument-2 is below 86 401 and the value is formed on the SDIDI).
 - **The value it returns is wide and is settled like a nested product.** The result is a `NumX.Wide` where it can be as wide as an
