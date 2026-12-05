@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.2.3-2",
+ "rule-digest": "ef2f8cb3c22d",
+ "verdict": "PARTIAL",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#Lineage; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#CopiedSuperclasses; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitCopy",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance",
+ "notes": "kb/Work PB5580. The classes of the INHERITS clause are inherited according to §2002:9.3.9 by the copy model (docs/OO_DESIGN.md): the first superclass is the C# base, every other class of the lineage is re-emitted from its own source as a copy type, so the subclass has all the methods and data of each (pb5580_multiple_inheritance). PARTIAL: two shapes are refused, decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md: a superclass off the first one's lineage that reaches the standard class BASE or an imported class (COBOL8989), and the external repository records only the first superclass of an imported class."
+}
