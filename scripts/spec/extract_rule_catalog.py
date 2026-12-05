@@ -470,19 +470,12 @@ def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dic
         if not ed.normative(clause) or GENERAL_FORMAT_TITLE.fullmatch(title.strip()) or clause in ed.conventions:
             continue
         body: list[tuple[int, str]] = []
-        note = False
-        for i in range(start + 1, end):
-            line = lines[i]
-            if CORRECTION_NOTE.match(line) or (note and line.startswith(">")):
-                note = True
-                continue
-            note = False
-            if (ed.running_header.match(line) or PAGE.match(line) or PAGE_ANCHOR.match(line) or ed.furniture.match(line)
-                    or ANY_HEADING.match(line) or GROUP_LABEL.match(line)):
+        for no, line, skip in iso_body(ed, lines, start, end):
+            if skip:
                 continue
             if clause in numbered and ORDINAL.match(line):
                 break
-            body.append((i + 1, line))
+            body.append((no, line))
         # A list is held by its marker (kb/Work PB6001): a rule block's or a declared block's lists are the ones its
         # scan measures (ORDINAL); a prose clause, or one its block decides unit by unit (text_units.UNITS), holds none.
         prose = clause not in numbered and declared.get(clause, {}).get("disposition", text_units.UNITS) == text_units.UNITS
@@ -491,6 +484,34 @@ def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dic
         if units:
             out[clause] = units
     return out
+
+
+#: The classes of a clause body's line that is no text of the clause (`iso_body`), each named so a measure can count it.
+ISO_NO_TEXT = ("correction note", "furniture", "heading", "group label")
+
+
+def iso_body(ed: IsoEdition, lines: list[str], start: int, end: int):
+    """THE BODY OF AN ISO CLAUSE, ONE READING (kb/Work PB6775): each line of the region `start` (its heading) to `end`
+    as (1-based line, text, the class of `ISO_NO_TEXT` it is, or "" for the clause's text). No text: an editorial
+    correction note and its `>` continuation (`CORRECTION_NOTE`), the edition's page furniture (a running header, a page
+    marker or anchor, a footer), a heading, and an in-clause group label (`GROUP_LABEL`, "FORMAT 2"). The units
+    (`iso_units`) and the prose-holes measure (catalog_prose_holes) read the body here, so the two agree on its text."""
+    note = False
+    for i in range(start + 1, end):
+        line = lines[i]
+        if CORRECTION_NOTE.match(line) or (note and line.startswith(">")):
+            note = True
+            yield i + 1, line, "correction note"
+            continue
+        note = False
+        if ed.running_header.match(line) or PAGE.match(line) or PAGE_ANCHOR.match(line) or ed.furniture.match(line):
+            yield i + 1, line, "furniture"
+        elif ANY_HEADING.match(line):
+            yield i + 1, line, "heading"
+        elif GROUP_LABEL.match(line):
+            yield i + 1, line, "group label"
+        else:
+            yield i + 1, line, ""
 
 
 
