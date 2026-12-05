@@ -128,8 +128,9 @@ every coordination tool, never an assumption:
   `dispatch_ledger.record_dispatch`. The other account's planner holds the claimed notes (`held_by_dispatch`, naming the
   claimant and the reason), and its renderer refuses a group on them (`in_flight_overlaps`). Both readers pass the
   claimant's own claims by (`is_own_claim`, keyed on the lane), so the claimant plans and renders them. A claim ends as a
-  dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release w<N>c`), or when it is stale
-  after `STALE_DAYS`. `owner.py --claims` lists the live ones. A mailed claim is no claim: on 2026-12-05 account 2's loop
+  dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release <N>c`), or when it is stale
+  after `STALE_DAYS`. A note the other account already holds, by its claim or its dispatch, is refused. The progress report
+  reads no claim, because a claim is not a dispatch that never started. `owner.py --claims` lists the live ones. A mailed claim is no claim: on 2026-12-05 account 2's loop
   dispatched PB6789 eighteen minutes after acknowledging account 1's mailed claim on it.
 
 ## 3. Unit types
