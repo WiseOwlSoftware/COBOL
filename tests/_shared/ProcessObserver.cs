@@ -218,9 +218,9 @@ internal static class ProcessObserver
             catch (IOException) { /* the child closed stdin first — legitimate, and not our observation */ }
             try { proc.StandardInput.Close(); } catch (IOException) { /* same */ }
 
-            var clock = System.Diagnostics.Stopwatch.StartNew();
+            long startedAt = Environment.TickCount64;
             long allowedMs = budget.Ms;
-            if (!WaitForExitWithCredit(proc.WaitForExit, () => clock.ElapsedMilliseconds, budget,
+            if (!WaitForExitWithCredit(proc.WaitForExit, () => Environment.TickCount64 - startedAt, budget,
                     () => ledger is null ? 0 : ChildSlotPool.CreditMs(ledger, budget.Parallel), out allowedMs))
             {
                 // Read before the kill: what the process itself had used, and what the host was doing meanwhile.
