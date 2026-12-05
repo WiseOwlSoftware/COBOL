@@ -601,7 +601,20 @@ BUDGET_QUIET = ["git status", "echo hello", "git -C " + CLEAN + " log -1"]
 fails += [(f"[git budget] {c}", False) for c in BUDGET_QUIET if hook(c, budget="0").returncode != 0]
 if hook("echo hello", budget="soon").returncode != 0:
     fails.append(("[git budget] an unreadable budget falls back to the default and the hook still runs", False))
-STAMP_TOTAL = len(STAMP_CASES) + 3 + 1 + 1 + len(LATER_CASES) + 1 + 1 + len(BUDGET_QUIET) + 1
+# the watchdog's own thread (a budget still left when git is first read): no push's rules finish in 0.1 s here (a git
+# process each, the scan's imports), and either way a spent budget refuses, so this case never passes a push
+_timer = hook("cd " + CLEAN + " && git push origin HEAD:pb-topic", budget="0.1")
+if _timer.returncode != 2 or "PB6780" not in _timer.stderr:
+    fails.append(("[git budget] the watchdog thread refuses a push still being read when the budget runs out: "
+                  + f"exit {_timer.returncode} {_timer.stderr!r}", True))
+# kb/Work PB6780 review: an UNKNOWN destination is not "elsewhere". A push redirected to a clone of this repository by
+# `--git-dir` or `GIT_DIR`, from a directory that is not it, used to pass unscanned (git's own pre-push hook does not
+# run for it either)
+REDIRECTED = ["cd " + OTHER + " && git --git-dir=" + STAMPED + "/.git push origin HEAD:pb-topic",
+              "cd " + OTHER + " && GIT_DIR=" + STAMPED + "/.git git push origin HEAD:pb-topic"]
+fails += [(f"[redirected] {c}", True) for c in REDIRECTED if not blocked(c)]
+STAMP_TOTAL = (len(STAMP_CASES) + 3 + 1 + 1 + len(LATER_CASES) + 1 + 1 + len(BUDGET_QUIET) + 1 + 1
+               + len(REDIRECTED))
 # the PowerShell tool inside a unit: its environment assignments redirect git the same way (kb/Work PB5269)
 UNIT_PS = [("$env:GIT_DIR = '" + OTHER + "/.git'; git push origin HEAD", True),
            ("$env:GIT_DIR='" + OTHER + "/.git'; git push", True),

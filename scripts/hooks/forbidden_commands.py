@@ -78,16 +78,20 @@ def block(reason: str) -> None:
 
 
 def _budget_s() -> float:
-    """GUARD_BUDGET_S: WISEOWL_COBOL_GUARD_BUDGET_S when it reads as a number (the self-test sets it so that no case's
-    verdict depends on the host's load), else 20 s."""
+    """GUARD_BUDGET_S: 15 s, or WISEOWL_COBOL_GUARD_BUDGET_S when it reads as a number, kept within 0 to 600 (a timer
+    longer than that overflows on Windows, and `inf` would leave no watchdog at all). A value above 15 is for the
+    self-test alone, which runs the hook outside Claude Code's 30 s kill so that no case's verdict depends on the host's
+    load; in a session it would let the kill decide, which is not a refusal."""
     try:
-        return max(0.0, float(os.environ.get("WISEOWL_COBOL_GUARD_BUDGET_S") or 20))
+        budget = float(os.environ.get("WISEOWL_COBOL_GUARD_BUDGET_S") or 15)
     except ValueError:
-        return 20.0
+        return 15.0
+    return min(600.0, budget) if budget > 0 else 0.0   # NaN compares false: it is 0, which refuses
 
 
 #: The seconds this hook may spend reading git for a push's rules (2b, 2c), counted from its start (kb/Work PB6780).
 #: Claude Code kills the hook at its settings.json timeout (30 s), and a killed hook is not a refusal: the command runs.
+#: 15 s leaves the rest of the 30 s for the interpreter's start, which `_START` does not see, on a host at 100 % CPU.
 #: So no git read has a limit of its own, which used to turn a slow git into a "no" (10 s per read: a push from a clone of
 #: this repository outside it passed unscanned under gate load). The first git read starts a watchdog instead, and the
 #: command is refused when the budget runs out before the hook has decided.
@@ -96,13 +100,16 @@ _WATCHDOG: list[object] = []
 
 
 def _out_of_time() -> None:
-    """Refuse the command now, from any thread (`sys.exit` would end only the watchdog's own thread)."""
-    sys.stderr.write("BLOCKED by scripts/hooks/forbidden_commands.py: git did not answer within this guard's "
-                     f"{GUARD_BUDGET_S:g} s budget, so this push's rules could not be checked and it is refused unchecked "
-                     "(kb/Work PB6780: an unchecked push could publish a per-copy licence stamp to a public repository). "
-                     "The host may be busy: run the command again.\n")
-    sys.stderr.flush()
-    os._exit(2)
+    """Refuse the command now, from any thread (`sys.exit` would end only the watchdog's own thread). The exit runs even
+    when writing the reason fails."""
+    try:
+        sys.stderr.write("BLOCKED by scripts/hooks/forbidden_commands.py: git did not answer within this guard's "
+                         f"{GUARD_BUDGET_S:g} s budget, so this push's rules could not be checked and it is refused "
+                         "unchecked (kb/Work PB6780: an unchecked push could publish a per-copy licence stamp to a public "
+                         "repository). The host may be busy: run the command again.\n")
+        sys.stderr.flush()
+    finally:
+        os._exit(2)
 
 
 def _start_watchdog() -> None:
@@ -115,7 +122,10 @@ def _start_watchdog() -> None:
     import threading  # only a push reads git: importing it for every tool call would cost each one
     timer = threading.Timer(left, _out_of_time)
     timer.daemon = True
-    timer.start()
+    try:
+        timer.start()
+    except Exception:  # noqa: BLE001 — no thread (a host out of memory): git cannot be timed, so it is not read
+        _out_of_time()
     _WATCHDOG.append(timer)
 
 
@@ -222,7 +232,7 @@ def _git_out(cwd: pathlib.Path, *args: str, config: tuple[str, ...] = ()) -> lis
     _start_watchdog()
     try:
         r = subprocess.run(["git", "-C", str(cwd), *[w for kv in config for w in ("-c", kv)], *args],
-                           capture_output=True, text=True)   # bounded by the watchdog, never by a limit of its own
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")   # bounded by the watchdog
     except (OSError, subprocess.SubprocessError) as e:
         block(f"git cannot be started ({type(e).__name__}), so this push's rules cannot be checked and it is refused "
               "unchecked (kb/Work PB6780).")
@@ -323,7 +333,23 @@ def _pushes_elsewhere(call) -> bool:
     return here is None or not all(here)
 
 
-if os.environ.get("COBOL_COORD_DIR"):
+
+
+def _fail_closed(rules) -> None:
+    """Run a push's rules (2b, 2c); any exception in them refuses the command (kb/Work PB6780). A crashed hook is not a
+    refusal (Claude Code runs the command), so an ImportError in the scan's modules, an OSError starting a process or
+    an undecodable line must never let a push through unchecked. The other rules keep the module's policy: anything
+    unparseable passes."""
+    try:
+        rules()
+    except SystemExit:
+        raise
+    except Exception as e:  # noqa: BLE001 — every failure of a push's rules is a refusal, never a pass
+        block(f"this `git push` could not be checked ({type(e).__name__}: {str(e)[:200]}), so it is refused unchecked "
+              "(kb/Work PB6780: an unchecked push could publish a per-copy licence stamp to a public repository).")
+
+
+def _unit_push_rule() -> None:
     for call in GIT_CALLS:
         if call.subcommand == "push" and _pushes_elsewhere(call):
             block("a `git push` to another repository (or one whose remote this hook cannot read) is refused inside an "
@@ -331,6 +357,10 @@ if os.environ.get("COBOL_COORD_DIR"):
                   "`python scripts/orchestrator/enqueue.py land <branch>`; a change to ANOTHER repository (the public "
                   "skills repo, a site) is never published by a unit: hand it off as an owed push and the attended "
                   "session or the owner publishes it (kb/Work/PB2044).")
+
+
+if os.environ.get("COBOL_COORD_DIR"):
+    _fail_closed(_unit_push_rule)
 # 2c. a push to THIS repository that would publish a per-copy licence stamp (kb/Work PB6136). The repository is public,
 # and the gate's tree check (verify_publishable.check_tree) runs after a checkpoint push, not before it: on 2026-11-23 a
 # branch pushed tesseract OCR text carrying a purchaser's name and download date, the gate went RED on it, the branch was
@@ -400,18 +430,25 @@ _READS_ONLY = frozenset({"add", "status", "log", "diff", "show", "rev-parse", "r
 _STAMP_REMEDY = ("Remove it from the file (and from any commit message), rebuild the commits that carry it (`git commit "
                  "--amend`, or a new branch from origin/main with the clean change) so no unpushed commit holds it, and "
                  "push again. Never quote the matched text into a command, a note or a message.")
-for _k, call in enumerate(GIT_CALLS):
-    if call.subcommand != "push":
-        continue
+
+
+def _stamp_push_rule(_k: int, call) -> None:
     _here = _push_destinations(call)
     if _here is None:
-        if _is_this_repo(call.cwd):
-            block("this `git push` runs in this repository, but its destination cannot be determined, so it cannot be "
-                  "scanned for a per-copy licence stamp (kb/Work PB6136; the repository is public). Push a named remote "
-                  "of this repository (`git push origin <branch>`) from a directory git can read.")
-        continue
+        # Unknown is not "elsewhere" (kb/Work PB6780): a push redirected by `--git-dir`, `GIT_DIR` or a URL rewrite, or one
+        # whose git fails, may publish to this repository from any directory, and git's own pre-push hook does not run
+        # for a `--git-dir` push from outside it. Only a push from a directory that does not exist publishes nothing,
+        # since neither the shell nor git can run there; under this repository's name it is refused all the same, as
+        # before (fails closed).
+        if (call.cwd is not None and not _redirected(call) and not _is_this_repo(call.cwd)
+                and not (_HOOK_CWD / call.cwd).is_dir()):
+            return
+        block("this `git push`'s destination cannot be determined (a `--git-dir` or `GIT_DIR` redirect, a URL rewrite, "
+              "or a git that cannot read the directory or its remote), so it may publish to this PUBLIC repository and "
+              "cannot be scanned for a per-copy licence stamp (kb/Work PB6136, PB6780). Push a named remote "
+              "(`git push origin <branch>`) from the repository's own directory, with no redirect.")
     if not any(_here):
-        continue
+        return
     if any(call in shell_location.git_calls(st) and any(shell_location.program(w) == "xargs" for w in st.words)
            for st in STEPS):
         block("this `git push` to this repository takes its refspecs from `xargs`, which this hook cannot read, so what "
@@ -435,6 +472,11 @@ for _k, call in enumerate(GIT_CALLS):
               "download date) to a PUBLIC repository, and GitHub serves a pushed commit by its SHA even after a "
               "force-push (kb/Work PB6136, PB4814): " + "; ".join(_findings[:10])
               + (f"; and {len(_findings) - 10} more" if len(_findings) > 10 else "") + ". " + _STAMP_REMEDY)
+
+
+for _k, call in enumerate(GIT_CALLS):
+    if call.subcommand == "push":
+        _fail_closed(lambda: _stamp_push_rule(_k, call))
 
 # 3. a run of two or more backslashes, not ending at a double quote, inside a Bash heredoc body. Measured 2026-11-10
 # (kb/Work PB5234, its guard-measurements addendum): the Bash tool hands bash `eval '<command>'` with every such run
