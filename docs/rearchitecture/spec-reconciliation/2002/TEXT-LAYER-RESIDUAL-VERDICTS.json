@@ -1,6 +1,6 @@
 {
  "edition": 2002,
- "source": "Workflow wf_ff7fafb6-923 (2 Opus readers), the LIKELY-ERROR, UNEXPLAINED and UNCOVERED rows of TEXT-LAYER-DIFF-2002.json at ee6148f15d",
+ "source": "Workflow wf_ff7fafb6-923 (2 Opus readers), the LIKELY-ERROR, UNEXPLAINED and UNCOVERED rows of TEXT-LAYER-DIFF-2002.json at ee6148f15d; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows and the LIKELY-ERROR and UNEXPLAINED rows of TEXT-LAYER-DIFF-2002.json at 5fef99efc3",
  "keyed": "each record judges the `rows` rows of its page in a class of text_layer_diff.READ_CLASSES whose row_key (a digest of the row's text-layer and Markdown words) is its `key`; MD-ERROR records were repaired and must match no row",
  "records": [
   {
@@ -70,6 +70,117 @@
    ]
   },
   {
+   "page": 76,
+   "key": "f2da024ac4d12789",
+   "pdf": "LISTING",
+   "md": ">>LISTING",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "The general format prints '>>LISTING' with only LISTING underlined (the '>>' is not). The Markdown renders '>><u>LISTING</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
+   ]
+  },
+  {
+   "page": 77,
+   "key": "dbdac5bafa0ab5ef",
+   "pdf": "PAGE",
+   "md": ">>PAGE",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "The general format prints '>>PAGE' with only PAGE underlined (the '>>' is not). The Markdown renders '>><u>PAGE</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
+   ]
+  },
+  {
+   "page": 78,
+   "key": "ef4fb7b71440a2b4",
+   "pdf": "PROPAGATE",
+   "md": ">>PROPAGATE",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "The general format prints '>>PROPAGATE' with only PROPAGATE underlined (the '>>' is not). The Markdown renders '>><u>PROPAGATE</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
+   ]
+  },
+  {
+   "page": 79,
+   "key": "b7b923b3ab62b719",
+   "pdf": "SOURCE",
+   "md": ">>SOURCE",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "The general format prints '>>SOURCE' with only SOURCE underlined (the '>>' is not). The Markdown renders '>><u>SOURCE</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
+   ]
+  },
+  {
+   "page": 80,
+   "key": "f8345565db89a671",
+   "pdf": "TURN",
+   "md": ">>TURN",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "The general format prints '>>TURN' with only TURN underlined (the '>>' is not). The Markdown renders '>><u>TURN</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
+   ]
+  },
+  {
+   "page": 83,
+   "key": "ad797a009a5f2ac0",
+   "pdf": "A, B, Z",
+   "md": "a, b, z",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "Table 2, Basic letters row, Character column prints two lines: 'A, B, ... Z' and 'a, b, ... z'. The Markdown cell holds both ('A, B, ... Z a, b, ... z'); the diff paired the capital line of the layer with the small-letter line of the cell. Nothing differs."
+   ]
+  },
+  {
+   "page": 105,
+   "key": "e41ac685c39a34d4",
+   "pdf": "that TYPEDEF",
+   "md": "thatTYPEDEF",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'that TYPEDEF' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together. The same line also runs together 'a TYPE clause', which the print separates the same way; the fix carries both."
+   ],
+   "fix": {
+    "line": 4132,
+    "text": "4\\) The name is associated with a data description entry that is subordinate to a TYPEDEF clause and the type-name defined by that TYPEDEF clause is not referenced in a TYPE clause."
+   }
+  },
+  {
+   "page": 132,
+   "key": "836708d6a2b5a31b",
+   "pdf": "item. The",
+   "md": "item.The",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'item. The' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together. The same line also runs together 'the TYPE', which the print separates the same way; the fix carries both."
+   ],
+   "fix": {
+    "line": 5381,
+    "text": "Both the class and the category of a strongly-typed group item are the type-name specified in the TYPE clause in the data description of the group item. The class and the category of a group item that is not strongly typed are as follows:"
+   }
+  },
+  {
+   "page": 132,
+   "key": "b97e2f8769ac820c",
+   "pdf": "the TYPE",
+   "md": "theTYPE",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'the TYPE' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together. The same line also runs together 'item. The', which the print separates the same way; the fix carries both."
+   ],
+   "fix": {
+    "line": 5381,
+    "text": "Both the class and the category of a strongly-typed group item are the type-name specified in the TYPE clause in the data description of the group item. The class and the category of a group item that is not strongly typed are as follows:"
+   }
+  },
+  {
    "page": 147,
    "key": "83556152399f27e7",
    "pdf": "B-AND",
@@ -125,6 +236,99 @@
    ]
   },
   {
+   "page": 187,
+   "key": "b6896850d706753f",
+   "pdf": "created. The",
+   "md": "created.The",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'created. The' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together."
+   ],
+   "fix": {
+    "line": 7720,
+    "text": "The inherited data definitions define data for every instance object of the subclass and for its factory object. Each instance object has its own copy of inherited data, distinct from the copy belonging to an instance object of an inherited class. Each factory object has its own copy of inherited data, distinct from the copy belonging to a factory object of an inherited class. Names and attributes of inherited data items are not visible in the inheriting class. The inherited object data is initialized when an object is created. The inherited factory data is allocated independently from the factory data of the inherited class or classes and is initialized when the factory of the subclass is created. The inherited factory data is accessible only via methods and properties specified in the factory definition of the class that describes the data. The inherited object data is accessible only via methods and properties specified in the object definition of the class that describes the data. The subclass inherits all the file definitions in the same way as the data definitions, subject to the same provisions as data definitions. The subclass may define methods in addition to or in place of the inherited methods and may specify data definitions and file definitions in addition to, but not in place of, the inherited data definitions and file definitions."
+   }
+  },
+  {
+   "page": 222,
+   "key": "71afd56c00bd6b63",
+   "pdf": "char-acter",
+   "md": "char-acter",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "The legend in the table box prints 'references a coded char-' at a line end and 'acter set and a space means it does not.' on the next line: a word-break hyphen. The word is 'character' (joined form is in the text layer 1370 times; no 'char-acter' occurs mid-line)."
+   ],
+   "fix": {
+    "line": 9081,
+    "text": "| Legend:<br>Y in the Coded character set column indicates that the alphabet operand in the left column references a coded character set and a space means it does not.<br>Y in the Collating sequence column indicates that the alphabet operand in the left column references a collating sequence and a space means it does not. |  |  |"
+   }
+  },
+  {
+   "page": 275,
+   "key": "3d0bfacb5283aea0",
+   "pdf": "the TYPEDEF",
+   "md": "theTYPEDEF",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'the TYPEDEF' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together. The same line also runs together 'clause. The', which the print separates the same way; the fix carries both."
+   ],
+   "fix": {
+    "line": 11051,
+    "text": "4\\) If the entry-name clause is specified, either the data-name format or the filler format may be specified and the entry-name clause shall immediately follow the level-number. If no entry-name clause is specified, it is as though the filler format of the entry-name clause were specified. The REDEFINES clause, if specified, shall immediately follow the entry-name clause, if specified; otherwise, the REDEFINES clause shall immediately follow the level-number. If the TYPEDEF clause is specified, the data-name format of the entry-name clause shall also be specified and the TYPEDEF clause shall immediately follow the entry-name clause. The remaining clauses may be written in any order."
+   }
+  },
+  {
+   "page": 275,
+   "key": "b02c20c61f8543ec",
+   "pdf": "clause. The",
+   "md": "clause.The",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'clause. The' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together. The same line also runs together 'the TYPEDEF', which the print separates the same way; the fix carries both."
+   ],
+   "fix": {
+    "line": 11051,
+    "text": "4\\) If the entry-name clause is specified, either the data-name format or the filler format may be specified and the entry-name clause shall immediately follow the level-number. If no entry-name clause is specified, it is as though the filler format of the entry-name clause were specified. The REDEFINES clause, if specified, shall immediately follow the entry-name clause, if specified; otherwise, the REDEFINES clause shall immediately follow the level-number. If the TYPEDEF clause is specified, the data-name format of the entry-name clause shall also be specified and the TYPEDEF clause shall immediately follow the entry-name clause. The remaining clauses may be written in any order."
+   }
+  },
+  {
+   "page": 340,
+   "key": "8a902dc2ce717e18",
+   "pdf": "item..",
+   "md": "item.",
+   "rows": 1,
+   "verdict": "LAYER-ERROR",
+   "evidence": [
+    "The print ends the entry with a single period ('item.') and the next picture-symbol entry opens on a new line with the symbol '.' in the symbol column ('.  The symbol '.' (period) represents ...'). The layer's own span ends 'item.' (one period); the doubled period comes from joining it with the next entry's '.' symbol span at x=74.7. Markdown matches the print."
+   ]
+  },
+  {
+   "page": 341,
+   "key": "bf3303a845ac9dd0",
+   "pdf": "respectively..",
+   "md": "respectively.",
+   "rows": 1,
+   "verdict": "LAYER-ERROR",
+   "evidence": [
+    "The print ends the entry with a single period ('respectively.') and the next picture-symbol entry opens on a new line with the symbol '.' in the symbol column ('.  The symbol '.' (period) represents ...'). The layer's own span ends 'respectively.' (one period); the doubled period comes from joining it with the next entry's '.' symbol span at x=74.7. Markdown matches the print."
+   ]
+  },
+  {
+   "page": 342,
+   "key": "0c56457b6cd158e1",
+   "pdf": "9..",
+   "md": "9.",
+   "rows": 1,
+   "verdict": "LAYER-ERROR",
+   "evidence": [
+    "The print ends the entry with a single period ('9.') and the next picture-symbol entry opens on a new line with the symbol '.' in the symbol column ('.  The symbol '.' (period) represents ...'). The layer's own span ends '9.' (one period); the doubled period comes from joining it with the next entry's '.' symbol span at x=74.7. Markdown matches the print."
+   ]
+  },
+  {
    "page": 345,
    "key": "0cf54b384f2453b6",
    "pdf": "picture",
@@ -155,6 +359,17 @@
    "verdict": "TABLE/FIGURE",
    "evidence": [
     "Table 11 first column header prints 'B / 0 / /' stacked; Markdown line 13804 carries 'B<br>0<br>/'. Same symbols; the text layer reads the stacked cell elsewhere. All cells agree."
+   ]
+  },
+  {
+   "page": 348,
+   "key": "541ce3cd0753dd2b",
+   "pdf": "x X",
+   "md": "X x",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "Table of picture-symbol precedence: the 'A / X' row prints 'A' over 'X' stacked in the symbol cell, with 'x' marks in columns 1, 16 and 17 on the A line. The Markdown row '| | A<br>X | x | ... | x | x |' carries the same cell and the same columns (1, 16, 17); the diff read the layer in y order (A, x..., X) against the cell's 'X' then the first 'x'."
    ]
   },
   {
@@ -266,6 +481,52 @@
    "evidence": [
     "'Symbol' is the second line of the stub header cell 'Second / Symbol' of Table 12; the Markdown header has 'Second Symbol'. All cells agree with the print."
    ]
+  },
+  {
+   "page": 377,
+   "key": "b97e2f8769ac820c",
+   "pdf": "the TYPE",
+   "md": "theTYPE",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'the TYPE' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together."
+   ],
+   "fix": {
+    "line": 14853,
+    "text": "8\\) When the TYPE clause is specified in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause."
+   }
+  },
+  {
+   "page": 384,
+   "key": "3d0bfacb5283aea0",
+   "pdf": "the TYPEDEF",
+   "md": "theTYPEDEF",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'the TYPEDEF' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together.",
+    "At 600 dpi the print shows 'the TYPEDEF' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together."
+   ],
+   "fix": {
+    "line": 15129,
+    "text": "17\\) If type-name-1 is specified, the TYPEDEF clause shall be specified for the subject of the entry."
+   }
+  },
+  {
+   "page": 392,
+   "key": "868f4a7be725382b",
+   "pdf": "the VALUE",
+   "md": "theVALUE",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'the VALUE' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together."
+   ],
+   "fix": {
+    "line": 15387,
+    "text": "6\\) If the category of the subject of the entry is boolean, literals in the VALUE clause shall be boolean literals. Boolean literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause. Boolean literals in the VALUE clause of a bit group item shall not exceed the size of the group item."
+   }
   },
   {
    "page": 404,
@@ -400,6 +661,21 @@
    ]
   },
   {
+   "page": 411,
+   "key": "e9e6fde1af84c390",
+   "pdf": "operand. The",
+   "md": "operand.The",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "At 600 dpi the print shows 'operand. The' as two words separated by a narrow justified space (text-layer gap 0.7-1.4 pt; the layer holds two words). The Markdown runs them together."
+   ],
+   "fix": {
+    "line": 16160,
+    "text": "An operand is a sending operand if its contents prior to the execution of a statement may be used by the execution of the statement. An operand is a receiving operand if its contents may be changed by the execution of the statement. Operands may be referenced either explicitly or implicitly by a statement. For some statements, an operand is both a sending operand and a receiving operand. The rules for a statement specify whether operands are sending operands, receiving operands, or both when this is not clear from the context of the statement."
+   }
+  },
+  {
    "page": 420,
    "key": "1dae66246b45a77b",
    "pdf": "suffix)",
@@ -419,6 +695,18 @@
    "verdict": "TABLE/FIGURE",
    "evidence": [
     "Table 14 (Continued) row prints 'EC-USER-suffix (user specifies / suffix)' (suffix italic) | NF | 'Level-3 user-defined exception condition'; Markdown line 16471 '| EC-USER-suffix (user specifies suffix) | NF | Level-3 user-defined exception condition |'. Same words; the text layer reads the wrapped cell's second line 'suffix)' after the Description cell. Every row EC-SORT-MERGE-IMP..EC-VALIDATE-VARYING agrees with the print."
+   ]
+  },
+  {
+   "page": 446,
+   "key": "69c41d6ff505dc6c",
+   "pdf": "imperativestatement-2.",
+   "md": "imperative- statement-2.",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "The print shows, mid-line, 'specified in imperative- statement-2. If a procedure branching' with a visible space after the hyphen (a typesetting artifact in the original, not a line end). The Markdown keeps 'imperative- statement-2.' exactly as printed; the layer holds two words 'imperative-' 'statement-2.' and the diff's layer reading de-hyphenated them into 'imperativestatement-2.' although the hyphen is not at a line end.",
+    "Read as LAYER-ERROR; the operator checked the print and repaired the Markdown (repairs-2002.json, line 17463): a space or hyphen change only."
    ]
   },
   {
@@ -512,6 +800,17 @@
   },
   {
    "page": 500,
+   "key": "77f51e09c8948ca2",
+   "pdf": "Numeric-",
+   "md": "Numeric,",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "Table 17 header prints three lines per cell: 'National,' / 'National-' / 'edited' and 'Numeric,' / 'Numeric-' / 'edited'. The Markdown cells 'National, National-edited' and 'Numeric, Numeric-edited' render the same words; the diff paired the layer's line-final 'National-' with the cell's 'National,'."
+   ]
+  },
+  {
+   "page": 500,
    "key": "7e97d15f394f1832",
    "pdf": "",
    "md": "Numeric",
@@ -552,6 +851,17 @@
    "verdict": "TABLE/FIGURE",
    "evidence": [
     "Table 17 — Validity of types of MOVE statements: stub prints 'Category of / sending / operand' beside 'Category of receiving operand' over Alphabetic, 'Alphanumeric / -edited, / Alphanumeric', Boolean, 'National, / National- / edited', 'Numeric, / Numeric- / edited', Type-name. Markdown line 19466 carries 'Category of sending<br>operand' and 'Category of receiving operand'. Every row (Alphabetic, Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric Integer/Noninteger, Numeric-edited, Type-name) Yes/No value agrees with the print; the text layer reads the multi-line header cells row by row."
+   ]
+  },
+  {
+   "page": 500,
+   "key": "f643bcb898323898",
+   "pdf": "National-",
+   "md": "National,",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "Table 17 header prints three lines per cell: 'National,' / 'National-' / 'edited' and 'Numeric,' / 'Numeric-' / 'edited'. The Markdown cells 'National, National-edited' and 'Numeric, Numeric-edited' render the same words; the diff paired the layer's line-final 'National-' with the cell's 'National,'."
    ]
   },
   {
@@ -666,6 +976,17 @@
   },
   {
    "page": 507,
+   "key": "4f1b13cbb83ac612",
+   "pdf": "read only",
+   "md": "READ ONLY",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "Table 20 prints both forms: the column header in lower-case bold 'sharing with read only' and the row label in capitals 'SHARING WITH READ ONLY'. The Markdown carries both (header row 'sharing with read only', row label 'SHARING WITH READ ONLY'); the diff paired the layer's column header with the Markdown's row label."
+   ]
+  },
+  {
+   "page": 507,
    "key": "529b560401796836",
    "pdf": "Unsuccessful",
    "md": "open",
@@ -743,6 +1064,17 @@
   },
   {
    "page": 507,
+   "key": "7b230b13b64601fa",
+   "pdf": "all other extend",
+   "md": "ALL OTHER EXTEND",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "Table 20 prints both forms: the column header in lower-case bold 'sharing with all other' and the row label in capitals 'SHARING WITH ALL OTHER'. The Markdown carries both (header row 'sharing with all other', row label 'SHARING WITH ALL OTHER'); the diff paired the layer's column header with the Markdown's row label."
+   ]
+  },
+  {
+   "page": 507,
    "key": "a228f1c2fdd154df",
    "pdf": "",
    "md": "read only sharing with all other extend I-O input output extend I-O output input extend I-O output input",
@@ -750,6 +1082,17 @@
    "verdict": "TABLE/FIGURE",
    "evidence": [
     "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+   ]
+  },
+  {
+   "page": 507,
+   "key": "ba13953feaa66b02",
+   "pdf": "sharing with no other",
+   "md": "SHARING WITH NO OTHER",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "Table 20 prints both forms: the column header in lower-case bold 'sharing with no other' and the row label in capitals 'SHARING WITH NO OTHER'. The Markdown carries both (header row 'sharing with no other', row label 'SHARING WITH NO OTHER'); the diff paired the layer's column header with the Markdown's row label."
    ]
   },
   {
@@ -1277,6 +1620,18 @@
   },
   {
    "page": 595,
+   "key": "581f885c43a27aa6",
+   "pdf": "argument*",
+   "md": "argument",
+   "rows": 1,
+   "verdict": "TABLE/FIGURE",
+   "evidence": [
+    "The REVERSE row prints 'Depends upon argument*' (asterisk after 'argument'). The Markdown cell is 'Depends<br>upon<br>argument\\*', which renders 'argument*'. Tool: the diff's Markdown reading dropped the backslash-escaped asterisk instead of unescaping it to '*'.",
+    "Probe at this branch: `words_of_markdown` reads the cell `Depends<br>upon<br>argument\\*` as `argument*` (the escape is read as the printed asterisk); the row is the layer's REVERSE cell paired with the Markdown's `argument` of the next cell (`... characters of the argument`): Table 22's cells read in another order, as the page's other TABLE/FIGURE rows."
+   ]
+  },
+  {
+   "page": 595,
    "key": "74567e62e4736fc8",
    "pdf": "",
    "md": "upon arguments",
@@ -1507,6 +1862,28 @@
    ]
   },
   {
+   "page": 740,
+   "key": "2d9391d8cf8e9e73",
+   "pdf": "imperative-**",
+   "md": "imperative-",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "The diagram prints '**' to the right of the large right brace beside the 'imperative-statement-2' box. The Markdown art carries it on the same row: '│ imperative- ├───────►  ├ **' (line 27932); the diff joined the layer's '**' to the box text 'imperative-'."
+   ]
+  },
+  {
+   "page": 740,
+   "key": "b58d900b04b0e61d",
+   "pdf": "END)*",
+   "md": "END)",
+   "rows": 1,
+   "verdict": "STRUCTURE",
+   "evidence": [
+    "The SEARCH flow diagram prints 'True (AT END)' with a superscript '*' after it. The Markdown box-drawing diagram carries 'True (AT END)   *' (line 27923): the asterisk is placed as its own token in the art; the diff saw the layer's 'END)*' against 'END)'."
+   ]
+  },
+  {
    "page": 857,
    "key": "44712b1ae5395dae",
    "pdf": "",
@@ -1516,6 +1893,21 @@
    "evidence": [
     "Printed page 857 (folio 835, Annex H) ends with '... This error has not been fixed because the PADDING CHARACTER clause is obsolete.' and carries no 'Bibliography and index' text. Markdown line 33186 '# Bibliography and index' is the transcription's part heading placed before '## Page 858'."
    ]
+  },
+  {
+   "page": 860,
+   "key": "385d891e14580876",
+   "pdf": "nu-meric",
+   "md": "nu-meric",
+   "rows": 0,
+   "verdict": "MD-ERROR",
+   "evidence": [
+    "The index entry prints 'MOVE of nonnumeric figurative constants to nu-' and the continuation line 'meric items  833': a word-break hyphen in 'numeric'."
+   ],
+   "fix": {
+    "line": 33382,
+    "text": "&emsp;MOVE of nonnumeric figurative constants to numeric items 833\\"
+   }
   }
  ]
 }
