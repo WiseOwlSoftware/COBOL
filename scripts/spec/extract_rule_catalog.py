@@ -897,23 +897,27 @@ def margin_levels_of(ed: IsoEdition, root: pathlib.Path = REPO) -> dict[tuple[st
 
 def iso_reading(ed: IsoEdition, lines: list[str], root: pathlib.Path = REPO) -> IsoCatalog:
     """THE ISO READER'S EXTRACTION of `lines` as the manifest and the margin-level data in the tree at `root` give it,
-    without the citation check: the one reading every reader of an ISO edition's units makes (`units_by_locator`, which
+    without the citation check and the standing lists (its rows carry no `status`): the one reading every reader of an
+    ISO edition's units makes (`units_by_locator`, which
     cite.py and catalog_prose_holes.py read, and measure_margin_levels.py, which measures its paragraphs after a rule)."""
     declared, paragraph_blocks = manifest_of(ed, root)
     return extract(ed, lines, declared, paragraph_blocks, measured_peers_of(ed), cite=False,
-                   margin_levels=margin_levels_of(ed, root))
+                   margin_levels=margin_levels_of(ed, root), standings=False)
 
 
 def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragraph_blocks: dict[str, dict],
             measured_peers: set[str], standing: pathlib.Path | None = None, cite: bool = True,
-            refute_blocks: bool = False, margin_levels: dict[tuple[str, str, int], dict] | None = None) -> IsoCatalog:
+            refute_blocks: bool = False, margin_levels: dict[tuple[str, str, int], dict] | None = None,
+            standings: bool = True) -> IsoCatalog:
     """THE ISO EXTRACTION, one for every ISO edition: read `lines` (the transcription of `ed`) into its rule rows, with
     the content-keyed manifest's `declared` blocks and `paragraph_blocks`, the sub-lists `measured_peers` holds at the
     margin and the standing lists at `standing` (the edition's, by default). Pure but for the standing lists' and the
     citations' reads: `--self-test` drives it on planted text. `cite` validates each row's citation against the
     edition's committed transcription, which a planted text is not. `margin_levels` is the edition's margin-level data
     (`margin_levels_of`: the printed level of every paragraph after a rule, kb/Work PB5449 item 3), or None for an
-    edition whose paragraphs after a rule are not measured yet (`IsoEdition.margins_measured`)."""
+    edition whose paragraphs after a rule are not measured yet (`IsoEdition.margins_measured`). `standings` False reads
+    no standing list and gives no row its `status`: the units' reader (`iso_reading`) needs neither, and the tests that
+    run cite.py must not open the lists, which the inert lane classes as read by no test (kb/Work PB2878)."""
     say_lines: list[str] = []
     say = say_lines.append
     findings: list[Finding] = []
@@ -1528,7 +1532,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     # THE STANDING of each rule (kb/Work PB4993): archaic and obsolete by the edition's own lists, else normal, read from
     # the lists' data by the call the 1985 arm makes; a disagreement of the data with the text is a finding.
     standing_findings = element_standing.apply(rules, "section", lines, citation.iso_regions(lines),
-                                               standing or ed.standing)
+                                               standing or ed.standing) if standings else []
     for d in standing_findings:
         m = re.match(r"line (\d+): ", d)
         find("standing", f"§{ed.year}", int(m.group(1)) if m else 0, d)
@@ -1600,11 +1604,12 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         + "\n      ".join(paragraph_defects[:40]) + (f"\n      ... and {len(paragraph_defects) - 40} more"
                                                       if len(paragraph_defects) > 40 else ""))
     say("")
-    for line in element_standing.tally(rules):
-        say(line)
-    say("✓ the archaic and obsolete lists' data agree with the text" if not standing_findings else
-        f"⛔ {len(standing_findings)} disagreement(s) of the standing lists' data with the text "
-        "(element_standing.findings):\n      " + "\n      ".join(standing_findings))
+    if standings:
+        for line in element_standing.tally(rules):
+            say(line)
+        say("✓ the archaic and obsolete lists' data agree with the text" if not standing_findings else
+            f"⛔ {len(standing_findings)} disagreement(s) of the standing lists' data with the text "
+            "(element_standing.findings):\n      " + "\n      ".join(standing_findings))
     pending = [s for s, v in declared.items() if v.get("disposition") == "pending"]
     return IsoCatalog(rules, len(blocks_seen), [{"section": s, "kind": k} for s, k in gaps], findings, say_lines, pending,
                       units, leads, after, margin_refusals)
