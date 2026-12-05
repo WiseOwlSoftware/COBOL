@@ -2881,3 +2881,38 @@ file"). An INERT entry is added only with a GREEN Linux watch run: `bash scripts
 3. **A merge-group red is one of five first-run classes, a flake, or infrastructure** (§0 item 5). A flake is a kb/Work defect
    fixed at its root, never retried inside the run; kb/Work PB1957 records each class's differences and rate.
 4. **CI time grows with the suite.** The growth trigger (§3.14.13) fired on 2026-11-15, and the program differential was built: a local gate carries the Conformance cases byte-identical to a passed case.
+
+### 3.19 THE COMPILER PROCESS IS PRECOMPILED — every `cobol` start runs ReadyToRun assemblies, dynamic PGO off (kb/Work PB6808; owner 2026-12-05)
+
+**Measured (2026-12-05, `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/g85_f34_03.cob`, 40 lines, Debug `cobol.exe`, `--std 85 --listing off`, median of 5):**
+a cold compile cost **4.1 s CPU** (4.2 s wall quiet); the same program compiled a second time in the same process cost 0.45 s, so
+~3.7 s was a per-process cost. Process start (`cobol --version`) is 0.09 s. Sampling the cold process (dotnet-trace, thread-time): the
+main thread spent ~2.2 s in Roslyn (JIT of `Microsoft.CodeAnalysis*`, which ship as IL), ~0.8 s in the ANTLR parse (JIT of the
+generated parser and the ATN simulator's first-time DFA construction), ~0.9 s binding and validation, with a worker thread's nullable
+flow analysis in parallel.
+
+| change (cumulative) | CPU, median of 5 |
+|---|---|
+| baseline: IL assemblies, Debug | 4.1-4.3 s |
+| Release IL (no ReadyToRun) | 4.7 s (no gain: Debug versus Release is not the cost) |
+| Roslyn, ANTLR and System.CommandLine ReadyToRun only | 2.8 s |
+| the WiseOwl assemblies ReadyToRun as well | 2.2 s |
+| `TieredPGO` off | 1.8 s |
+| nullable flow analysis off (`#nullable enable annotations`) | 1.8-2.0 s (inside the noise of a loaded host: the pass ran on a worker thread; it is removed, not measured apart) |
+
+- **Mechanism.** `WiseOwl.Cobol.Cli.csproj` target `CobolCliReadyToRunImages` (after Build) runs the SDK's ReadyToRun publish of the
+  CLI itself for the host platform (a nested build, `BuildProjectReferences=false`, as the runtime's images are, §3.16) into
+  `obj/r2r/`, then copies those assemblies over the IL beside `cobol.exe` in the project's output. That directory is the compiler every
+  harness (`run.py`, the NIST runner, `TestRepo.CobolCommand`), `run_probe.py` and `dotnet build` users start, at any configuration;
+  Debug and Release both. The crossgen step is incremental per assembly, so Roslyn and ANTLR are compiled once per checkout and the
+  WiseOwl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL
+  copies and are unchanged.
+- **`TieredPGO` is off** in the command's runtime configuration: a process that lives two seconds pays for the instrumentation and
+  never reaches the tier that profits from it.
+- **Generated code keeps `T?` annotations but no nullable warning context** (`#nullable enable annotations`): `RoslynBackend` sets
+  `NullableContextOptions.Disable` because the driver discards the generated code's warnings, but a bare `#nullable enable` overrode
+  it and ran Roslyn's nullable flow pass over every program. The emitted assemblies are byte-identical (compared on three programs).
+- **Guard: `ReadyToRunCompilerDriftTests`** (RepoDrift) reads the PE headers of every managed assembly beside `cobol.exe` and requires
+  zero IL-only ones, and requires `System.Runtime.TieredPGO` false in `cobol.runtimeconfig.json`. A count, never a time.
+- **Not done here (named in kb/Work PB6808):** a warm compile worker for the harnesses (`cobol serve`), optimizing the Debug src build,
+  the remaining ~1.8 s (ANTLR first-time prediction ~0.6 s, Roslyn ~0.8 s), reference-assembly set and runtime copy per compile.
