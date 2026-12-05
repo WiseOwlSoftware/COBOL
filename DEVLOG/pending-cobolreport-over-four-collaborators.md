@@ -30,3 +30,13 @@ now reads the presentation's file for its line-placement guard.
 Self-review: the GENERATE path allocated a closure per statement in the first draft (a scope helper taking an `Action`);
 it now saves and restores the selector inline. The other ten notes of the group (PB2319 … PB2396) are separate extractions
 in other files and were left for the next agent.
+
+**The replay (wave 20262329 A).** The first landing attempt (wave 20262277 A) was reverted because the gate audit CODE READ
+LANDING, added after this branch gated, found 71 stored 1985 code reads naming moved members. The replay cherry-picked
+8441189687 onto main 054f7bf97f. Three conflicts resolved: DESIGN-architecture-review §8.3 kept main's rows and took the
+landed CobolReport row; GR-14.9.49.4-4 and 2002-GR-13.16.55.3-8 were re-sited by record_verdicts batches; the citation
+baseline was rewritten (1807 to 1800). `runtime-message-2023-ratchet.json` moves its 14 ReportWriter.cs messages to 9 in
+ReportWriter.cs, 2 in ReportGroupPresentation.cs and 3 in SumCounters.cs (moved, not new). The landing check now counts
+72 reads: 9 pure moves were re-sited with `code_reads.py resite` (each member's text the same at the read's pin and now),
+and 63 owe a re-read by a reader and a refuter, because the moved bodies now read their fields through the collaborator
+that owns them. That re-read is a code-read fleet step; until it is imported the branch does not pass CODE READ LANDING.
