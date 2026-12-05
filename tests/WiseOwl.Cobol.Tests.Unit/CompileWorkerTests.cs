@@ -26,7 +26,7 @@ public sealed class CompileWorkerTests
 
     private static readonly string[] Compile = ["p.cob", "--std", "2023", "--source-format", "free", "-o", "p.dll"];
 
-    private sealed record Answer(int Exit, string Stdout, string Stderr);
+    private sealed record Answer(int Exit, string Stdout, string Stderr, string? Refused, bool Overflowed);
 
     private static ProcessStartInfo Cobol(string work, params string[] args)
     {
@@ -37,8 +37,8 @@ public sealed class CompileWorkerTests
         return psi;
     }
 
-    private static string Request(string[] args, string? cwd, Dictionary<string, string>? env) =>
-        JsonSerializer.Serialize(new { args, cwd, env });
+    private static string Request(string[] args, string? cwd, Dictionary<string, string>? env, long? limit = null) =>
+        JsonSerializer.Serialize(new { args, cwd, env, limit });
 
     /// <summary>The whole environment a child of this test host has, plus <paramref name="extra"/>: what run.py sends as a request's <c>env</c>.</summary>
     private static Dictionary<string, string> Env(params (string Name, string Value)[] extra)
@@ -68,7 +68,9 @@ public sealed class CompileWorkerTests
             var root = doc.RootElement;
             return new Answer(root.GetProperty("exit").GetInt32(),
                 Encoding.UTF8.GetString(Convert.FromBase64String(root.GetProperty("stdout").GetString()!)),
-                Encoding.UTF8.GetString(Convert.FromBase64String(root.GetProperty("stderr").GetString()!)));
+                Encoding.UTF8.GetString(Convert.FromBase64String(root.GetProperty("stderr").GetString()!)),
+                root.TryGetProperty("refused", out JsonElement refused) && refused.ValueKind == JsonValueKind.String ? refused.GetString() : null,
+                root.GetProperty("overflowed").GetBoolean());
         }).ToList();
         Assert.Equal(requests.Length, answers.Count);
         return answers;
@@ -161,13 +163,38 @@ public sealed class CompileWorkerTests
                 Request([.. Compile, "--run"], dir, Env(("CN-WORKER-PROBE", "42"))),
                 Request(["serve"], dir, null),
                 "this is not a request",
+                Request([.. Compile, "--run=true"], dir, Env(("CN-WORKER-PROBE", "42"))),
+                Request(Compile, Path.Combine(dir, "no-such-directory"), null),
                 Request(Compile, dir, Env(("CN-WORKER-PROBE", "42"))));
-            Assert.All(answers.Take(3), x => Assert.Equal(64, x.Exit));
+            Assert.All(answers.Take(5), x => { Assert.Equal(64, x.Exit); Assert.False(string.IsNullOrEmpty(x.Refused), "a refusal says it is one, so no harness reads it as a compile's status"); });
             Assert.Contains("--run is not served", answers[0].Stderr, StringComparison.Ordinal);
-            Assert.False(File.Exists(Path.Combine(dir, "p.dll")) && answers[0].Stdout.Length > 0, "a refused --run compiled and ran");
+            Assert.Equal("", answers[0].Stdout);   // nothing compiled, so no compile-time output (the last request makes p.dll, so its file is no witness)
             Assert.Contains("nested serve", answers[1].Stderr, StringComparison.Ordinal);
             Assert.Contains("not a JSON object", answers[2].Stderr, StringComparison.Ordinal);
-            Assert.Equal(0, answers[3].Exit);
+            Assert.Contains("--run is not served", answers[3].Stderr, StringComparison.Ordinal);   // every spelling of the option
+            Assert.Contains("cannot enter", answers[4].Stderr, StringComparison.Ordinal);
+            Assert.Equal(0, answers[5].Exit);
+            Assert.Null(answers[5].Refused);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>A request whose output passes its limit is ended there and says so (<c>overflowed</c>), as the harness ends a cold process that
+    /// prints without end, and the worker serves the next request.</summary>
+    [Fact]
+    public void ARequest_WhoseOutputPassesItsLimit_IsEndedAndSaysSo()
+    {
+        string dir = ScratchDirectory.Create("pb6808limit");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "p.cob"), Probe);
+            var answers = Serve(
+                Request(Compile, dir, Env(), limit: 20),                                  // refused for the unset variable: a diagnostic longer than 20 bytes
+                Request(Compile, dir, Env(("CN-WORKER-PROBE", "42"))));
+            Assert.True(answers[0].Overflowed);
+            Assert.Null(answers[0].Refused);
+            Assert.False(answers[1].Overflowed);
+            Assert.Equal(0, answers[1].Exit);
         }
         finally { ScratchDirectory.Remove(dir); }
     }
