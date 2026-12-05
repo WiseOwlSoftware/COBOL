@@ -141,9 +141,10 @@ internal static class InheritStep
 
     /// <summary>⛔ THE ONE LIST OF THE CONTAINER ROOTS A UNIT'S CLASS BRIDGES (the C# half, <see cref="Merge"/>) AND WHOSE
     /// MEMBER NAMES IT RESERVES (<see cref="Seed"/>): the inherited GLOBAL roots (<see cref="ContainerGlobalRootsOf"/>) and,
-    /// after them, the roots a container's GLOBAL files' own clauses name (<see cref="DataBinder.GlobalFileOperandRoots"/>,
-    /// kb/Work PB4454). The second kind is reached by the unit's I-O statements on the file, never by a name it writes
-    /// (ISO §2023:13.18.27.4 GR2), so it is bridged and placed and is not offered as a name.</summary>
+    /// after them, the roots a container's GLOBAL files' own clauses and its GLOBAL entries' DEFAULT and DESTINATION clauses name
+    /// (<see cref="DataBinder.GlobalOperandRoots"/>, kb/Work PB4454, PB5577 review R2-1). The second kind is reached by the unit's I-O
+    /// statements on the file and by the stage two of its VALIDATE statements on a GLOBAL record, never by a name it writes (ISO
+    /// §2023:13.18.27.4 GR2), so it is bridged and placed and is not offered as a name.</summary>
     private static List<(BoundUnit Container, DataItem Root, int Depth)> ContainerBridgedRootsOf(BoundUnit unit, ElementBinders binders)
     {
         var roots = ContainerGlobalRootsOf(unit, binders);
@@ -151,22 +152,22 @@ internal static class InheritStep
         for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
         {
             depth++;
-            // GlobalFileOperandRoots excludes every global record, so no root is listed twice.
-            roots.AddRange(binders.Of(anc).Data.GlobalFileOperandRoots().Select(root => (anc, root, depth)));
+            // GlobalOperandRoots excludes every global record, so no root is listed twice.
+            roots.AddRange(binders.Of(anc).Data.GlobalOperandRoots().Select(root => (anc, root, depth)));
         }
         return roots;
     }
 
-    /// <summary>The DEFAULT and DESTINATION clause facts of every container of <paramref name="unit"/>, nearest container first, each with
-    /// its containment distance (<see cref="InheritedGlobals.ValidationClauses"/>). A container's data division is bound before its
-    /// children's, so its clauses are all recorded when the child is seeded.</summary>
-    private static List<(ClauseFacts Clauses, int Depth)> ContainerClausesOf(BoundUnit unit, ElementBinders binders)
+    /// <summary>The DEFAULT and DESTINATION clauses of every container of <paramref name="unit"/>, nearest container first
+    /// (<see cref="InheritedGlobals.ContainerValidationClauses"/>): each container's own <see cref="ValidationClauseBindings"/>, whose written
+    /// clauses its data division recorded before this unit is seeded and whose bound operands its procedure phase records before this unit's
+    /// procedure division binds (a container precedes the programs it contains in both phases).</summary>
+    private static List<ValidationClauseBindings> ContainerClausesOf(BoundUnit unit, ElementBinders binders)
     {
-        var facts = new List<(ClauseFacts Clauses, int Depth)>();
-        int depth = 0;
+        var clauses = new List<ValidationClauseBindings>();
         for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
-            facts.Add((binders.Of(anc).Data.State.Clauses, ++depth));
-        return facts;
+            clauses.Add(binders.Of(anc).Data.State.ValidationBindings);
+        return clauses;
     }
 
     /// <summary>The GLOBAL report description entries of every container of <paramref name="unit"/>, nearest container

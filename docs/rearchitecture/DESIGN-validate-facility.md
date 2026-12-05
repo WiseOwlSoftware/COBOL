@@ -116,9 +116,13 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.CertainlyOverlap`: the operand as subscripted against
   the clause's operand as subscripted, refused only where the overlap is certain at compile time (two literal occurrences of one table are
   disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). A contained program
-  validating its container's GLOBAL record takes the container's clauses (`InheritedGlobals.ValidationClauses`). NOT in S2: a container's
-  clause whose operand a nearer declaration hides in the contained program (resolving it in the container's own scope; COBOL7363, decision
-  kb/Work PB5577/2026-12-05-finisher-review-r1.md), a DEFAULT identifier that
+  validating its container's GLOBAL record takes the container's clauses AS THE CONTAINER BOUND THEM (`ValidationClauseBindings`, kb/Work
+  PB5577 review R2-1): the declaring element's `ValidateBinder.ScreenClauses` binds each GLOBAL entry's operands once, in its own scope, and
+  every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
+  container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
+  reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
+  (`DataBinder.GlobalOperandRoots`). NOT in S2: a container's clause operand that evaluates a function or a method at each use (a staged
+  evaluation the screen cannot hand to another program; COBOL7363), a DEFAULT identifier that
   is itself an element of the operand (GR10's exception: it reads that item's own default, S4; COBOL7363), a variable-length group with a
   DESTINATION clause (COBOL7363), and a later reference to a defaulted item by stages three and four (S3, S4).
 - **S3** CLASS and the level-88 VALID/INVALID entries (stage 3); `VARYING` validation leg.

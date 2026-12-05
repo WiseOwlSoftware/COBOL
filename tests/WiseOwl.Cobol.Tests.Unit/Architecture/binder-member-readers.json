@@ -336,7 +336,7 @@
       "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::GlobalFileOperandRoots": [
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::GlobalOperandRoots": [
       "WiseOwl.Cobol.Compiler.Binding.InheritStep"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::GlobalPlaceableItems": [

@@ -59,11 +59,11 @@ public sealed class InheritedGlobals
     /// R1-1).</summary>
     public IReadOnlyList<(DataItem Root, int Depth)> DataRoots { get; private set; } = [];
 
-    /// <summary>The containers' DEFAULT and DESTINATION clause facts (kb/Work PB5577 review R1-1's sibling), nearest container first, each
-    /// with its containment distance. A contained program's VALIDATE statement may name a container's GLOBAL record (§2023:13.18.27.4
-    /// GR2), and the stage two of its elements is the clauses the CONTAINER's entries wrote: the entries are the container's, and so
-    /// are their clauses (<c>ValidateBinder.ClausesOf</c>).</summary>
-    public IReadOnlyList<(ClauseFacts Clauses, int Depth)> ValidationClauses { get; private set; } = [];
+    /// <summary>The containers' DEFAULT and DESTINATION clauses as written and as each container bound them in its own scope (kb/Work PB5577
+    /// review R2-1), nearest container first. A contained program's VALIDATE statement may name a container's GLOBAL record (§2023:13.18.27.4
+    /// GR2), and the stage two of its elements is the clauses the CONTAINER's entries wrote, whose operands name what the container sees
+    /// (<see cref="ValidationClauseBindings"/>, read by <c>ValidateBinder.ClausesOf</c>).</summary>
+    internal IReadOnlyList<ValidationClauseBindings> ContainerValidationClauses { get; private set; } = [];
 
     /// <summary>Record one containing program's files, <paramref name="depth"/> containment levels out: a non-GLOBAL one is known
     /// for the one question <see cref="ContainerLocalFiles"/> answers, and a record that is a GLOBAL name is recorded with its file.
@@ -88,13 +88,13 @@ public sealed class InheritedGlobals
     /// <summary>The containment depth of a GLOBAL file whose file-name the table made visible (<c>FileNames.InheritFiles</c>).</summary>
     internal void SetFileDepth(FileModel file, int depth) => _fileDepths[file] = depth;
 
-    /// <summary>Offer the containers' GLOBAL reports and data roots and their DEFAULT and DESTINATION clause facts, nearest container first. <see cref="InheritStep"/>
+    /// <summary>Offer the containers' GLOBAL reports and data roots and their DEFAULT and DESTINATION clauses, nearest container first. <see cref="InheritStep"/>
     /// only.</summary>
     internal void OfferContainerGlobals(IReadOnlyList<(ReportModel Report, int Depth)> reports, IReadOnlyList<(DataItem Root, int Depth)> roots,
-        IReadOnlyList<(ClauseFacts Clauses, int Depth)> validationClauses)
+        IReadOnlyList<ValidationClauseBindings> validationClauses)
     {
         Reports = reports;
         DataRoots = roots;
-        ValidationClauses = validationClauses;
+        ContainerValidationClauses = validationClauses;
     }
 }

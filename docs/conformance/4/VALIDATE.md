@@ -21,8 +21,9 @@ order: 3
      their syntax rules are asked once per entry, DEFAULT SR1 and DESTINATION SR3 as **COBOL9097**, the MOVE validity each defines (DEFAULT
      SR2, DESTINATION SR1) through the MOVE statement's own screen; each is written at most once in an entry (**COBOL2423**). Their operands
      name what the entry's own source element sees (a method's items for a method's entry); a contained program's VALIDATE of its
-     container's GLOBAL record distributes by the container's clauses, and one whose operand a nearer declaration hides there is refused
-     (**COBOL7363**, a staged refusal). GR9 and GR10 refuse only an overlap certain at compile time (another occurrence of the operand's
+     container's GLOBAL record distributes by the container's clauses through the operands the container bound in its own scope (a local
+     item of the container, or a name the contained program re-declares, is the container's item; kb/Work PB5577 review R2-1), and only
+     an operand that evaluates a function at each use is refused there (**COBOL7363**, a staged refusal). GR9 and GR10 refuse only an overlap certain at compile time (another occurrence of the operand's
      table is legal). Pinned by
      `conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination` and its refusals.
    * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `CLASS` (§2023:13.18.11), `INVALID`

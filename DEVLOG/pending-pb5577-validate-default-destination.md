@@ -57,3 +57,11 @@ nearer declaration hides there is a recorded COBOL7363 refusal (kb/Work PB5577/2
 the operand and the clause's item as subscripted (`StorageExtent.CertainlyOverlap`), so `VALIDATE ENT(2)` with `DESTINATION B OF ENT(1)`
 compiles. DESTINATION SR3 asks the subscripts' names. Method lookups by name all go through `MethodRoster` (`FindOwn`, `FindInherited`).
 Targeted runs: Conformance `Passed! - Failed: 0, Passed: 437`; Unit `Passed! - Failed: 0, Passed: 94`.
+
+**Review round 2 (finisher, 2026-12-05).** R2-1: a contained program validating its container's GLOBAL record looked the clauses'
+operands up in its own scope, so a container's local DEFAULT item (legal: §2002:13.16.16.2 has no global-name rule) was a false COBOL1639,
+and a name the contained program re-declares was the recorded COBOL7363 refusal. The declaring program's clause screen now binds each
+GLOBAL entry's operands once, in its own scope (`ValidationClauseBindings`), every contained program moves through those bound operands,
+and their roots are bridged and placed there (`DataBinder.GlobalOperandRoots`, which also carries a GLOBAL file's clause operands). The
+COBOL7363 refusal is gone; `pb5577-destination-contained-hidden` now prints the container's B. The one refusal left is an operand that
+evaluates a function at each use (COBOL7363, kb/Work PB5577/2026-12-05-finisher-review-r2.md).
