@@ -489,6 +489,106 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    [Fact]   // kb/Work PB5580 (review R1-1; the SUPER contract, DESIGN-external-repository §6.2): two classes of one lineage that share a
+             // class-name, each in its own module and externalized under its own name (P5583X AS "P5583X-ONE", P5583X AS "P5583X-TWO"),
+             // so the source is legal (§2023:8.3.2.2: only one externalized name identifies one class). The SUPER entries and targets are
+             // named by each class's externalized name, never its C# type name, so P5583Z, which overrides both classes' entries for "M",
+             // declares two members, not one twice (CS0111). P5583X-TWO OF SUPER "M" (§2023:8.4.3.8.4 GR4) runs X2-M; its unqualified
+             // SUPER "M" (GR3) searches the lineage of the runtime class P5583Z (§2002:9.3.5: P5583Z P5583P P5583X-TWO P5583X-ONE P5583A
+             // BASE) ignoring P5583X-TWO and its subclasses, and reaches P5583P's M first: P-M.
+    public void TwoClassesOfOneLineageWithOneClassName_HaveTheirOwnSuperEntries()
+    {
+        WithDirectory("class-super-one-name", dir =>
+        {
+            var lib = Compile(dir, "P5583LIB", """
+                CLASS-ID. P5583A INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "A-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5583A.
+                CLASS-ID. P5583X AS "P5583X-ONE" INHERITS FROM P5583A.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "X1-M".
+                    INVOKE SUPER "M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5583X.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5583M", """
+                CLASS-ID. P5583P.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "P-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5583P.
+                CLASS-ID. P5583X AS "P5583X-TWO" INHERITS FROM P5583XONE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583XONE AS "P5583X-ONE".
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "X2-M".
+                    INVOKE SUPER "M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5583X.
+                CLASS-ID. P5583Z INHERITS FROM P5583P P5583X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583P
+                    CLASS P5583X.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. RUNX.
+                PROCEDURE DIVISION.
+                    INVOKE P5583X OF SUPER "M".
+                END METHOD RUNX.
+                END OBJECT.
+                END CLASS P5583Z.
+                PROGRAM-ID. P5583Q.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583Z.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5583Z.
+                PROCEDURE DIVISION.
+                    INVOKE P5583Z "NEW" RETURNING O.
+                    INVOKE O "RUNX".
+                    STOP RUN.
+                END PROGRAM P5583Q.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5583M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "X2-M", "P-M"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
     [Fact]   // DESIGN-external-repository §4.5: a module's namespace is its assembly's name, which may spell a C# keyword: every reference the backend writes
              // to a type of that module (a base class, its factory, a typed object reference, an INVOKE's receiver) must escape it, so
              // the chain compiles and runs whatever the assemblies are called; the net kb/Work PB6338's move of that spelling rides on.

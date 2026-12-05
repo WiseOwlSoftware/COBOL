@@ -25,10 +25,12 @@ so an importer finds the type that holds a selected method's body. `pb5580-super
 are part of the repository contract (DESIGN-external-repository §6.6, version 3 to 4). The reader implements one schema version,
 so a module compiled before the bump is refused as another version and recompiled; there is no reader for version 3.
 
-**Accepted residue: a simple-name collision across modules.** Both names are formed from the module-local type name
-(`OoClassSymbol.TypeName`), not the namespace. Two imported classes with one simple name in two modules, both on one lineage,
-would give two members one name in a subclass's type. One compilation group's classes already have unique names, and two
-modules on one lineage that share a class name is rare enough that the C# compiler's error is an acceptable answer for now.
+**The names are formed from the externalized name (review R1-1).** Both names name the class by its externalized name in its one
+upper-case spelling (`NamingConvention.SuperClassKey`), never its C# type name: two modules may each define a class `QX` (as
+`"QX-ONE"` and `"QX-TWO"`) on one lineage, and a subclass overriding both entries would otherwise declare one member twice (CS0111
+on legal source). Two classes of one run unit never share an externalized name (§2023:8.3.2.2; COBOL2213 refuses it within a
+group), so two classes of one lineage never share a name. `TwoClassesOfOneLineageWithOneClassName_HaveTheirOwnSuperEntries`
+runs that shape.
 
 **Still refused: COBOL8989, a copy of a class with no source.** The copy model re-emits every class off the emitted base's
 lineage from its OWN bound unit (§2002:9.3.9 NOTE). A lineage that no one superclass's lineage holds every no-source class of,

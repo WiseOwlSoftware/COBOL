@@ -137,8 +137,9 @@ internal static class BackendContract
             "Model.NamingConvention.FactoryInterfaceName()", "Model.NamingConvention.FactoryInterfacePrefix",
             "Model.NamingConvention.CopyClassName()", "Model.NamingConvention.CopyClassPrefix",
             "Model.NamingConvention.SuperTargetName()", "Model.NamingConvention.SuperTargetPrefix",
-            // the SUPER entry an unqualified SUPER dispatches through, and the module-local type name both are formed from (kb/Work PB5580)
-            "Model.NamingConvention.SuperEntryName()", "Model.NamingConvention.SuperEntryPrefix", "Model.OoClassSymbol.TypeName",
+            // the SUPER entry an unqualified SUPER dispatches through, and the class key both are formed from (kb/Work PB5580)
+            "Model.NamingConvention.SuperEntryName()", "Model.NamingConvention.SuperEntryPrefix",
+            "Model.NamingConvention.SuperClassKey()", "Model.NamingConvention.SuperName()",
             "Model.NamingConvention.OnLastSegment()",
             "Model.OoInterfaceSymbol.ImplementedClrNames", "Model.OoMethodBinding.FormalName()", "Model.OoFormal.ParamName",
             "Model.OoFormal.AreaParam", "Model.OoFormal.OmittedFlag", "Model.ImportedFrom.ClrNamespace", "Model.ImportedFrom.AssemblyName",

@@ -1269,9 +1269,11 @@ importer knows which classes of an imported class's lineage its module emitted a
 so where each method's body is. The contract an imported class's module keeps, and an importer relies on without a
 record of it: (1) every type of a published class's derivation (the class's own type and every copy in it) renders,
 for each method it defines, a public non-virtual SUPER TARGET `__SUPER_<n>_<OWNER>_<METHOD>` (`NamingConvention.SuperTargetName`,
-OWNER the module-local type name) that runs the method's body, and the runtime's BASE renders `__SUPER_4_BASE___New` and
+OWNER the class's externalized name in its one upper-case spelling, `CobolNames.UpperFold`, written by the injective
+`DataItem.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
+lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_4_BASE___New` and
 `__SUPER_4_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
-a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`) for each name of
+a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`, CLASS the class's `SuperClassKey`) for each name of
 its `SuperSearches` and `FactorySuperSearches`, whose default body reaches the method its superclass resolves the name
 to, and every unqualified SUPER of the class calls it. What an importer overrides: a subclass in another module, as the
 runtime class, overrides each SUPER entry of an imported lineage class whose §2023:8.4.3.8.4 GR3 answer it changes, and

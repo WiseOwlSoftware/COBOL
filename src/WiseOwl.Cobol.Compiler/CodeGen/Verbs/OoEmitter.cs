@@ -472,7 +472,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
                 + $"of '{f.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
         return ($"(({DerivationTypeName(host, position, selected.IsFactory)})this)",
-            NamingConvention.SuperTargetName(selected.Owner.TypeName, selected.ClrName));
+            NamingConvention.SuperTargetName(selected.Owner, selected.ClrName));
     }
 
     /// <summary>The receiver and C# method name of an UNQUALIFIED SUPER call that selected <paramref name="selected"/>, made in the type
@@ -481,7 +481,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// subclass and so no entry, the selected method itself (<see cref="SuperCallTarget"/>).</summary>
     private (string Target, string Method) SuperEntryCall(OoMethodSymbol? selected, string methodClrName) =>
         selected is not null && _frame is { } f && f.Rendered.SuperEntries.Contains((selected.RosterKey, selected.IsFactory))
-            ? ("this", NamingConvention.SuperEntryName(f.Rendered.TypeName, selected.ClrName))
+            ? ("this", NamingConvention.SuperEntryName(f.Rendered, selected.ClrName))
             : SuperCallTarget(selected, methodClrName);
 
     /// <summary>⛔ THE SUPER ENTRIES of the type being rendered (kb/Work PB5580): the virtual entry of each unqualified SUPER search of
@@ -512,7 +512,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 .Concat(OoReturnsAnyLength(declared) ? [RetLenParam] : []));
         var (target, method) = SuperCallTarget(reach, reach.ClrName);
         string conversion = retType == "void" || reach.Standard is not StandardMethod.None || OoReturnClrType(reach) == retType ? "" : $"({retType})";
-        w.Line($"protected {modifier} {retType} {NamingConvention.SuperEntryName(containing.TypeName, declared.ClrName)}({sig}) => "
+        w.Line($"protected {modifier} {retType} {NamingConvention.SuperEntryName(containing, declared.ClrName)}({sig}) => "
             + $"{conversion}{target}.{method}({args});   // SUPER \"{declared.Name}\" of '{containing.Name}': '{reach.Owner.Name}'.'{reach.Name}' "
             + "(ISO §2023:8.4.3.8.4 GR3)");
         w.Line();
@@ -714,7 +714,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                     if (slot) EmitMethod(bound, roster[i], bound.Methods![i], fields, w, methodRecords?[i]);
                     continue;
                 }
-                string target = NamingConvention.SuperTargetName(roster[i].Owner.TypeName, roster[i].ClrName);
+                string target = NamingConvention.SuperTargetName(roster[i].Owner, roster[i].ClrName);
                 EmitMethod(bound, roster[i], bound.Methods![i], fields, w, record: null, superTarget: target);
                 if (slot) EmitSuperTargetSlot(roster[i], target, w, methodRecords?[i]);
             }

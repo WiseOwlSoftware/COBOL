@@ -76,11 +76,6 @@ public sealed class OoClassSymbol
     /// keyword.</summary>
     public string ClrName { get; }
 
-    /// <summary>The class's object-half type name in its own module, <see cref="ClrName"/>'s last segment: an imported class's
-    /// <see cref="ClrName"/> is qualified by its module's namespace, and the names a module that imports the class must spell
-    /// as the class's module did (<see cref="NamingConvention.SuperTargetName"/>, <see cref="NamingConvention.SuperEntryName"/>;
-    /// kb/Work PB5580) are formed from this.</summary>
-    public string TypeName => ClrName[(ClrName.LastIndexOf('.') + 1)..];
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>). A <see cref="OoSymbolOrigin.Source"/> class is built by
     /// <c>OoClassTableBuilder.Build</c>, which records its CLASS-ID definition and what made it an expansion in the bind session's
     /// <c>SourceMap</c> (kb/Work PB2401: no parse context rides a symbol); the others are built by <see cref="OoStandardClasses"/> and

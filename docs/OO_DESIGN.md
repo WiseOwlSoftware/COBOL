@@ -1141,8 +1141,9 @@ definitions"):
   call when the derivation reaches it below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does not
   (chiefly `class-name-1 OF SUPER` naming a later superclass whose method an earlier lineage defines), the type that holds
   the selected method's definition (`DefinitionSite`) renders the method's body under a non-virtual name, a SUPER TARGET
-  (`__SUPER_<n>_<OWNER>_<METHOD>`, `NamingConvention.SuperTargetName`, formed from the owner's module-local type name
-  `OoClassSymbol.TypeName`), the method's slot there calls it, and the SUPER call reaches it directly through a cast to
+  (`__SUPER_<n>_<OWNER>_<METHOD>`, `NamingConvention.SuperTargetName`, OWNER the owner's externalized name in its one
+  upper-case spelling made identifier characters, `NamingConvention.SuperClassKey`: two classes of one run unit never share
+  one, §2023:8.3.2.2, where two modules' classes may share a C# type name), the method's slot there calls it, and the SUPER call reaches it directly through a cast to
   that type. A class of the compilation renders the targets `OoClassTable.ResolveSuperCalls` records
   (`OoClassSymbol.SuperTargets`); a class whose module publishes its repository record (every class a module can import)
   renders EVERY method's target in every type of its derivation, and the runtime's BASE renders New's and FactoryObject's
@@ -1153,7 +1154,8 @@ definitions"):
   `OoClassSymbol.SuperSearchAnswer`), where `class-name-1 OF SUPER` (GR4) does not depend on it; the bound tree keeps them
   apart (`InvokeForm.Super` and `NewSuper`, `InvokeForm.SuperOf` and `NewSuperOf`). Each class that is not FINAL declares a
   virtual SUPER ENTRY per method-name its unqualified SUPERs search for, in each half (`OoClassSymbol.SuperEntries`,
-  `NamingConvention.SuperEntryName`, `protected virtual __SUPERCALL_<n>_<CLASS>_<METHOD>`), in the type that renders its
+  `NamingConvention.SuperEntryName`, `protected virtual __SUPERCALL_<n>_<CLASS>_<METHOD>`, CLASS the class's
+  `SuperClassKey`, as for a target), in the type that renders its
   definitions (its own type, or a copy of it); its body reaches the method its superclass resolves the name to, and the
   SUPER call is `this.<entry>(…)`. Each class of the compilation, as the runtime class, overrides in its own type each
   entry of its lineage whose answer it changes from what reaches it from below (`OoClassSymbol.SuperEntryBelow`, the
