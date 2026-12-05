@@ -892,18 +892,20 @@ public sealed class FileModel
     /// indexed file) and of the SORT and MERGE key rule (§1985:VII.3.8.4 GR14 names the RECORD clause's integer-4 "the minimum number of characters
     /// in the smallest size data record"), and §2023:12.4.5.12.3 SR4's n: the RECORD clause's own lower integer (integer-2 or integer-4) when it
     /// writes one, else the descriptions' smallest (<see cref="RecordSizeRange"/>, §2023:13.18.43.4 GR9). It is NOT <see cref="RecordSizeRange"/>'s
-    /// minimum at --std 85 for a format 3 clause: that range sizes each record at its MAXIMUM (GR15) for the SORT/MERGE size comparison, where
+    /// minimum ALONE at --std 85 for a format 3 clause: that range sizes each record at its MAXIMUM (GR15) for the SORT/MERGE size comparison, where
     /// the connector writes each record at its own size, so a key past integer-4 that the maximum-sized minimum admitted was missing from a shorter
     /// record the WRITE accepted (a READ by it answered 23). Meaningful only when <see cref="RecordSizeVaries"/>.
     /// <para>⛔ AT --std 85 A FORMAT 3 INTEGER-4 IS NOT A FLOOR, SO THE MINIMUM IS THE SMALLER OF IT AND THE SMALLEST RECORD DESCRIBED (kb/Work PB6770).
     /// §1985:VII.3.8.4 GR14 goes on: "the size of each data record is completely defined in the record description entry", and no 1985 rule makes a
-    /// WRITE shorter than integer-4 unsuccessful (<see cref="VaryingRecordInfo.BoundsEnforced"/> false), so the connector writes each record at its own
-    /// size down to <see cref="VaryMin"/>. Integer-4 alone admitted a key past a smaller record the run wrote without it (RECORD CONTAINS 30 TO 50 over a
-    /// 10-character record, a key at 21..25: WRITE 00, READ by the key 23). Where the integers bound the WRITE (format 2, and format 3 from 2002 under
+    /// WRITE shorter than integer-4 unsuccessful (<see cref="VaryingRecordInfo.BoundsEnforced"/> false), so a record described smaller than integer-4 is
+    /// written at its own size. Integer-4 alone admitted a key past such a record (RECORD CONTAINS 30 TO 50 over a 10-character record, a key at 21..25:
+    /// WRITE 00, READ by the key 23). The smallest record described is measured as GR15 sizes a format 3 record, "the sum of the maximum number of
+    /// characters in any variable length item subordinate to the record" (<see cref="RecordSizeRange"/>'s minimum, kb/Work PB5731), not by
+    /// <see cref="VaryMin"/>'s minimum occurrences. Where the integers bound the WRITE (format 2, and format 3 from 2002 under
     /// §2023:13.18.43.4 GR19, which makes a WRITE unsuccessful when the record "is less than integer-4 or greater than integer-5") no shorter record is ever written, and the stated integer is the answer.</para></summary>
     public int SpecifiedMinRecordSize => Varying switch
     {
-        { BoundsEnforced: false, Min: { } stated } => Math.Min(stated, VaryMin),
+        { BoundsEnforced: false, Min: { } stated } => Math.Min(stated, RecordSizeRange.Min),
         { Min: { } stated } => stated,
         _ => RecordSizeRange.Min,
     };
