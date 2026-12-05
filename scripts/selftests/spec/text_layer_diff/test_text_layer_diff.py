@@ -485,7 +485,11 @@ def case_23_markdown_markup_is_no_part_of_a_word(expect):
     expect.equal("&emsp; is a space", D.words_of_markdown("&emsp;&emsp;Alphabetic class"), ["Alphabetic", "class"])
     expect.equal("a hard break", D.words_of_markdown("the group item\\"), ["the", "group", "item"])
     expect.equal("an escaped backslash at the end is a backslash", D.words_of_markdown("a \\\\"), ["a", "\\"])
-    expect.equal("&lt; and &gt; still read as text", D.words_of_markdown("a &lt;b&gt; c"), ["a", "c"])
+    expect.equal("&lt; and &gt; are text, never a tag", D.words_of_markdown("a &lt;b&gt; c"), ["a", "<b>", "c"])
+    expect.equal("a code point in angle brackets", D.words_of_markdown("(&lt;U1EA8&gt;,&lt;U1EA9&gt;);"),
+                 ["(<U1EA8>,<U1EA9>);"])
+    expect.equal("a real tag is markup", D.words_of_markdown("<u>READ</u> file"), ["READ", "file"])
+    expect.equal("&#42; is a printed asterisk", D.words_of_markdown("Valid/3b&#42;"), ["Valid/3b*"])
     expect.equal("no difference left", _classes("the file is open", "&emsp;the file is\\\nopen"), [])
     expect.equal("an escaped asterisk is the printed one", D.words_of_markdown("| -128 [-2\\*\\*7] | argument\\* |"),
                  ["-128", "[-2**7]", "argument*"])

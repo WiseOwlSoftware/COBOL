@@ -4,7 +4,7 @@
  "inputs": {
   "markdown_sha256": "b45874f3bac6713ea3404b36cdae4c3a2854957e02b91a9d1b727ca3384148b4",
   "ledger_sha256": "7dddebbbe1fb87c2a8802fc686ffa6c161127a8664e7bcd61587b0cf09b2914b",
-  "script_sha256": "f62b2e135b51ed27deffdb5459e5a2c84133982111f6cd3c225121ab0d961672",
+  "script_sha256": "bc94a0268ac0ad8059296a4a1c0a0784f70a2dcee14fa5741ab50bcd751a484a",
   "tesseract": "tesseract v5.4.0.20240606"
  },
  "classes": [
@@ -62320,34 +62320,12 @@
   },
   "361": {
    "counts": {
-    "PUNCT": 4,
+    "PUNCT": 2,
     "OCR-NOISE": 4,
     "OCR-ARBITRATED": 5,
     "UNEXPLAINED": 1
    },
    "differences": [
-    {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
-     "pdf": "Valid/3b*",
-     "md": "Valid/3b",
-     "line": 14742,
-     "words": [
-      1,
-      1
-     ]
-    },
-    {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
-     "pdf": "Valid/3a* Valid/3b*",
-     "md": "Valid/3a Valid/3b",
-     "line": 14743,
-     "words": [
-      2,
-      2
-     ]
-    },
     {
      "class": "PUNCT",
      "reason": "same letters, different punctuation",
