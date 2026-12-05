@@ -25,9 +25,17 @@ public enum InvokeForm
     /// (§2023:8.4.3.8.4 GR2: a subclass override wins even when the SELF call sits in an inherited base method —
     /// oo_self_polymorphic). Never null — no guard (slice 3b).</summary>
     Self,
-    /// <summary><c>INVOKE SUPER "M" …</c> → <c>base.M(…)</c> — NON-virtual, resolution STARTS at the base
-    /// class (§2023:8.4.3.8.4 GR3 restricted search), so an override calling its base cannot recurse (slice 3b).</summary>
+    /// <summary><c>INVOKE SUPER "M" …</c>, an UNQUALIFIED SUPER: §2023:8.4.3.8.4 GR3 bases the restricted search on the methods of
+    /// the RUNTIME class, ignoring the containing class and its subclasses, so the call dispatches on the runtime class through
+    /// the containing class's SUPER ENTRY (<c>NamingConvention.SuperEntryName</c>), whose body reaches the selected method
+    /// non-virtually (a base call or a SUPER target) and which each runtime class whose answer differs overrides
+    /// (<c>OoClassSymbol.SuperEntryOverrides</c>; kb/Work PB5580). An override calling its superclass's method cannot recurse
+    /// (slice 3b).</summary>
     Super,
+    /// <summary><c>INVOKE object-class-name-1 OF SUPER "M" …</c>, a QUALIFIED SUPER: §2023:8.4.3.8.4 GR4 searches
+    /// object-class-name-1's methods alone, whatever the runtime class, so the call reaches the selected method non-virtually
+    /// (a base call or a SUPER target; kb/Work PB5580).</summary>
+    SuperOf,
     /// <summary><c>INVOKE class-name "M" …</c> (non-NEW) → <c>__FACTORY_CLS.__Instance.M(…)</c> — a FACTORY
     /// method through the class's factory singleton (§2023:11.4/§2023:9.3.6; brief D11 — never null, no guard;
     /// virtual, so an inherited factory override dispatches).</summary>
@@ -37,11 +45,14 @@ public enum InvokeForm
     /// factory MAKE create the RUNTIME factory's class — the canonical factory pattern). VIRTUAL, like every SELF
     /// call: a subclass's <c>NEW OVERRIDE</c> runs (kb/Work PB1582).</summary>
     NewSelf,
-    /// <summary><c>INVOKE SUPER "New" RETURNING r</c> inside a FACTORY method → <c>r = (T)base.__New()</c> — the
-    /// standard class BASE's own New, reached NON-virtually exactly as every SUPER call is (§2023:8.4.3.8.4 GR3), so a
+    /// <summary><c>INVOKE SUPER "New" RETURNING r</c> inside a FACTORY method: the standard class BASE's own New as
+    /// §2023:8.4.3.8.4 GR3 selects it on the runtime class (<see cref="Super"/>), reached NON-virtually from there, so a
     /// <c>NEW OVERRIDE</c> that delegates to it creates the object instead of recursing into itself (kb/Work
     /// PB1582). The object it creates is still the RUNTIME factory's class (the virtual <c>__Create</c>).</summary>
     NewSuper,
+    /// <summary><c>INVOKE object-class-name-1 OF SUPER "New" RETURNING r</c> inside a FACTORY method: New as GR4 selects it
+    /// (<see cref="SuperOf"/>), reached non-virtually.</summary>
+    NewSuperOf,
 }
 
 /// <summary>A bound INVOKE (ISO §2023:14.9.23; deep-dive D5): the RESOLVED call form plus everything the backend

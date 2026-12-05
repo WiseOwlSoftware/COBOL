@@ -365,7 +365,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         if (record is not null)
             instAttributes.AddRange(RepositoryAttributeRenderer.TableRecords(record)
                 .Concat(RepositoryAttributeRenderer.PropertyRecords(record.Class!, factory: false)));
-        _frame = new(cls.Symbol, 0, Factory: false);
+        // A class whose module publishes its record can be imported and inherited, so every type of its derivation renders each
+        // method's SUPER target, which a SUPER in the importing module reaches (kb/Work PB5580; DESIGN-external-repository §6.2).
+        bool publishes = record is not null && !cls.Symbol.IsFinal;
+        _frame = new(cls.Symbol, 0, Factory: false, publishes);
         EmitTypeHalf(cls.Name, cls.Symbol.ClrName, cls.Symbol.HalfKey(factory: false), instBase,
             cls.Data, cls.Places, cls.Bound, cls.Symbol.Methods, w,
             headerExtras: instExtras.Count > 0 ? instExtras : null,
@@ -419,7 +422,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         if (adopt.Count > 0)
             extras.Add("protected override void __AdoptRunUnitStorage(RunUnit runUnit) { base.__AdoptRunUnitStorage(runUnit); "
                 + string.Join(" ", adopt) + " }   // method WORKING-STORAGE → this run unit (ISO §2023:14.6.2.3.2 / §2023:14.6.11)");
-        _frame = new(cls.Symbol, 0, Factory: true);
+        _frame = new(cls.Symbol, 0, Factory: true, publishes);
         EmitTypeHalf(cls.Name, cls.Symbol.FactoryClrName, cls.Symbol.HalfKey(factory: true), facBase,
             cls.FactoryData, cls.FactoryPlaces, cls.FactoryBound, cls.Symbol.FactoryMethods, w, extras,
             sealedType: cls.Symbol.IsFinal,
@@ -429,12 +432,17 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
 
         if (cls.Symbol.IsCarried) EmitClassInterfaces(cls.Symbol, w);
         for (int k = 0; k < copyUnits.Count; k++)
-            EmitCopy(cls.Symbol, copies, k, copyUnits[k], w);
+            EmitCopy(cls.Symbol, copies, k, copyUnits[k], publishes, w);
     }
 
     /// <summary>The type of a class's emitted derivation being rendered (kb/Work PB5580): <see cref="Stack"/>'s own type
-    /// (<see cref="Position"/> 0) or its <see cref="Position"/>-th copy (<see cref="EmitCopy"/>), one half of it.</summary>
-    private readonly record struct DerivationFrame(OoClassSymbol Stack, int Position, bool Factory);
+    /// (<see cref="Position"/> 0) or its <see cref="Position"/>-th copy (<see cref="EmitCopy"/>), one half of it. With
+    /// <see cref="Publishes"/> it renders every method's SUPER target, not only those a SUPER of the compilation reaches.</summary>
+    private readonly record struct DerivationFrame(OoClassSymbol Stack, int Position, bool Factory, bool Publishes)
+    {
+        /// <summary>The class whose definitions this type renders: the stack's own class, or the class it carries a copy of.</summary>
+        public OoClassSymbol Rendered => Position == 0 ? Stack : Stack.CopiedSuperclasses()[Position - 1];
+    }
 
     /// <summary>The type <see cref="EmitTypeHalf"/> is rendering for a class (null outside a class): what a SUPER call in its method
     /// bodies reaches (<see cref="SuperCallTarget"/>), which of its methods override one below (<see cref="Overrides"/>), and
@@ -452,17 +460,62 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>The receiver and C# method name of a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4),
     /// made in the type being rendered: a non-virtual C# base call when the emitted derivation reaches the selected method below
     /// it, else the selected method's SUPER TARGET in the type that defines it, reached directly (kb/Work PB5580;
-    /// <c>OoConformance.ResolveSuperSelections</c> recorded it).</summary>
+    /// <c>OoClassTable.ResolveSuperCalls</c> recorded it).</summary>
     private (string Target, string Method) SuperCallTarget(OoMethodSymbol? selected, string methodClrName)
     {
         if (selected is null || _frame is not { } f || f.Stack.SuperCallReaches(f.Position, selected))
             return ("base", methodClrName);
         var (host, position) = f.Stack.DefinitionSite(selected.Owner);
-        if (!host.SuperTargets.Contains((position, selected)))
+        // A class of this compilation renders the targets OoClassTable.ResolveSuperCalls recorded; an imported class and the standard
+        // class BASE render every method's (the SUPER contract, DESIGN-external-repository §6.2).
+        if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((position, selected)))
             throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
-                + $"of '{f.Stack.Name}' reaches and no SUPER target renders (OoConformance.ResolveSuperSelections)");
+                + $"of '{f.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
         return ($"(({DerivationTypeName(host, position, selected.IsFactory)})this)",
-            NamingConvention.SuperTargetName(selected.Owner.ClrName, selected.ClrName));
+            NamingConvention.SuperTargetName(selected.Owner, selected.ClrName));
+    }
+
+    /// <summary>The receiver and C# method name of an UNQUALIFIED SUPER call that selected <paramref name="selected"/>, made in the type
+    /// being rendered: the virtual SUPER ENTRY of the class whose definitions the type renders (<see cref="OoClassSymbol.SuperEntries"/>),
+    /// so the call dispatches on the runtime class (§2023:8.4.3.8.4 GR3; kb/Work PB5580), or, in a FINAL class, which has no
+    /// subclass and so no entry, the selected method itself (<see cref="SuperCallTarget"/>).</summary>
+    private (string Target, string Method) SuperEntryCall(OoMethodSymbol? selected, string methodClrName) =>
+        selected is not null && _frame is { } f && f.Rendered.SuperEntries.Contains((selected.RosterKey, selected.IsFactory))
+            ? ("this", NamingConvention.SuperEntryName(f.Rendered, selected.ClrName))
+            : SuperCallTarget(selected, methodClrName);
+
+    /// <summary>⛔ THE SUPER ENTRIES of the type being rendered (kb/Work PB5580): the virtual entry of each unqualified SUPER search of
+    /// the class whose definitions it renders (<see cref="OoClassSymbol.SuperEntries"/>), whose body reaches the method the class's
+    /// superclass resolves the name to, and, in a class's own type, an override of each entry of its lineage where the class, as
+    /// the runtime class, answers §2023:8.4.3.8.4 GR3 otherwise (<see cref="OoClassSymbol.SuperEntryOverrides"/>). Each takes the
+    /// signature of the method its class's superclass resolves the name to and passes its parameters through, as a covariant
+    /// adapter does (<see cref="AdapterExtras"/>).</summary>
+    private void EmitSuperEntries(CodeWriter w)
+    {
+        if (_frame is not { } f) return;
+        foreach (var (key, factory) in f.Rendered.SuperEntries.Where(e => e.Factory == f.Factory))
+            if (f.Rendered.SuperEntryDefault(key, factory) is { } declared)
+                EmitSuperEntry(f.Rendered, declared, declared, "virtual", w);
+        if (f.Position == 0)
+            foreach (var o in f.Stack.SuperEntryOverrides.Where(o => o.Factory == f.Factory))
+                EmitSuperEntry(o.Containing, o.Declared, o.Answer, "override", w);
+    }
+
+    /// <summary>One SUPER entry of <paramref name="containing"/> (see <see cref="EmitSuperEntries"/>), declared with the signature of
+    /// <paramref name="declared"/>, its body reaching <paramref name="reach"/>.</summary>
+    private void EmitSuperEntry(OoClassSymbol containing, OoMethodSymbol declared, OoMethodSymbol reach, string modifier, CodeWriter w)
+    {
+        // A method of the standard class BASE is the runtime's virtual member, typed the universal object reference (OoStandardClasses).
+        var (retType, sig) = declared.Standard is StandardMethod.None ? OoSignatureOf(declared, record: null) : ("CobolObject?", "");
+        string args = declared.Standard is not StandardMethod.None ? ""
+            : string.Join(", ", declared.Binding!.Formals.Select(f => OoArgPair(f.ParamName, f.AreaParam, f.OmittedFlag))
+                .Concat(OoReturnsAnyLength(declared) ? [RetLenParam] : []));
+        var (target, method) = SuperCallTarget(reach, reach.ClrName);
+        string conversion = retType == "void" || reach.Standard is not StandardMethod.None || OoReturnClrType(reach) == retType ? "" : $"({retType})";
+        w.Line($"protected {modifier} {retType} {NamingConvention.SuperEntryName(containing, declared.ClrName)}({sig}) => "
+            + $"{conversion}{target}.{method}({args});   // SUPER \"{declared.Name}\" of '{containing.Name}': '{reach.Owner.Name}'.'{reach.Name}' "
+            + "(ISO §2023:8.4.3.8.4 GR3)");
+        w.Line();
     }
 
     /// <summary>The C# base of the emitted type at <paramref name="position"/> of a class's derivation stack: position 0 is the
@@ -501,7 +554,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <see cref="OoClassSymbol.CopyRenders"/> names (method resolution inspects the lineage in the order §2002:9.3.5 item L2.2
     /// gives, and a copy wins over the emitted base by C# dispatch), and each that a base call there reaches is an override. A copy implements its class's interfaces, so the object is an object of that class (§2023:9.3.9). No repository
     /// record: the copy is no unit (§2023:6.2 "Anchoring").</summary>
-    private void EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, CodeWriter w)
+    private void EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, bool publishes, CodeWriter w)
     {
         var copied = of.Symbol;
         foreach (bool factory in new[] { false, true })
@@ -510,7 +563,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             string baseList = string.Join(", ", new[] { CopyBaseOf(cls, copies, k + 1, factory) }
                 .Concat((factory ? copied.FactoryImplements : copied.Implements).Select(i => i.ClrName))
                 .Append(factory ? NamingConvention.FactoryInterfaceName(copied.ClrName) : NamingConvention.ClassInterfaceName(copied.ClrName)));
-            _frame = new(cls, k + 1, factory);
+            _frame = new(cls, k + 1, factory, publishes);
             try
             {
                 EmitTypeHalf(copied.Name, factory ? NamingConvention.FactoryClassName(type) : type, copied.HalfKey(factory), baseList,
@@ -652,18 +705,20 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 ? frame.Stack.SuperTargets.Where(t => t.Position == frame.Position && t.Method.IsFactory == frame.Factory)
                     .Select(t => t.Method).ToHashSet()
                 : [];
+            bool everyTarget = _frame is { Publishes: true };
             for (int i = 0; i < roster.Count; i++)
             {
                 bool slot = emits?.Invoke(roster[i]) ?? true;
-                if (!targets.Contains(roster[i]))
+                if (!everyTarget && !targets.Contains(roster[i]))
                 {
                     if (slot) EmitMethod(bound, roster[i], bound.Methods![i], fields, w, methodRecords?[i]);
                     continue;
                 }
-                string target = NamingConvention.SuperTargetName(roster[i].Owner.ClrName, roster[i].ClrName);
+                string target = NamingConvention.SuperTargetName(roster[i].Owner, roster[i].ClrName);
                 EmitMethod(bound, roster[i], bound.Methods![i], fields, w, record: null, superTarget: target);
                 if (slot) EmitSuperTargetSlot(roster[i], target, w, methodRecords?[i]);
             }
+            EmitSuperEntries(w);
             EmitCobolInvoke(cobolName, emits is null ? roster : [.. roster.Where(emits)], w);   // D10: the universal-dispatch switch (BOTH halves —
                                                        // a universal reference can hold a factory object)
         }
@@ -1820,11 +1875,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             case InvokeForm.New:
             case InvokeForm.NewSelf:
             case InvokeForm.NewSuper:
+            case InvokeForm.NewSuperOf:
                 EmitNew(inv);
                 return;
             case InvokeForm.Instance:
             case InvokeForm.Self:
             case InvokeForm.Super:
+            case InvokeForm.SuperOf:
             case InvokeForm.Factory:
                 EmitInstanceInvoke(inv);
                 return;
@@ -1847,11 +1904,15 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     {
         var w = Ctx.Writer;
         var ret = inv.Returning!;
-        string factory;
+        string factory, member = OoStandardClasses.NewClrName;
         if (inv.Form is InvokeForm.NewSelf)
             factory = "this";   // SELF in a factory method: the RUNTIME factory, virtually (§2023:14.9.23.3 SR4f) — an override runs
         else if (inv.Form is InvokeForm.NewSuper)
-            factory = "base";   // SUPER: BASE's own New, non-virtually (§2023:8.4.3.8.4 GR3; SR4 h) — never the caller's override (kb/Work PB1582)
+            // SUPER: New as GR3 selects it on the runtime class, through the SUPER entry (§2023:8.4.3.8.4 GR3; SR4 h), reached
+            // non-virtually there — never the caller's override (kb/Work PB1582, PB5580)
+            (factory, member) = SuperEntryCall(inv.Method, member);
+        else if (inv.Form is InvokeForm.NewSuperOf)
+            (factory, member) = SuperCallTarget(inv.Method, member);   // object-class-name-1 OF SUPER: GR4's New, non-virtually
         else if (inv.Receiver is { } recv)
         {
             // A FACTORY OF reference: GR5's null-receiver test comes first, and "execution of the INVOKE statement
@@ -1862,7 +1923,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         else
             factory = $"{FactoryClassOf(inv.ClassClrName)}.{NamingConvention.FactoryInstanceField}";
         w.Line(PlaceRenderer.Write(ret, "null") + "   // §2023:16.2.1.2 GR2 — NULL unless New creates the object");
-        w.Line(PlaceRenderer.Write(ret, $"({ret.Item.Pic!.ClrType}){factory}.{OoStandardClasses.NewClrName}()")
+        w.Line(PlaceRenderer.Write(ret, $"({ret.Item.Pic!.ClrType}){factory}.{member}()")
             + "   // INVOKE … \"New\" (ISO §2023:16.2.1.2)");
         U.Call.EmitActivationReturned(inv);   // a NEW OVERRIDE is a user method (kb/Work PB1582): it returns like any other
     }
@@ -2147,11 +2208,16 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         if (inv.ReturningSource is { IsAnyLength: true, Pic: { } anyRetPic })
             argExprs.Add(inv.Returning is { } anyRecv ? ReceiverLength(anyRecv) : $"{Math.Max(1, anyRetPic.Length)}");
 
-        var (superTarget, method) = inv.Form is InvokeForm.Super ? SuperCallTarget(inv.Method, inv.MethodClrName!) : ("", inv.MethodClrName!);
+        var (superTarget, method) = inv.Form switch
+        {
+            InvokeForm.Super => SuperEntryCall(inv.Method, inv.MethodClrName!),
+            InvokeForm.SuperOf => SuperCallTarget(inv.Method, inv.MethodClrName!),
+            _ => ("", inv.MethodClrName!),
+        };
         string target = inv.Form switch
         {
             InvokeForm.Self => "this",
-            InvokeForm.Super => superTarget,
+            InvokeForm.Super or InvokeForm.SuperOf => superTarget,
             // The factory singleton is never null — no GR5 guard (brief D11); virtual dispatch through the
             // factory hierarchy realizes §2023:9.3.6 factory resolution.
             InvokeForm.Factory => $"{FactoryClassOf(inv.ClassClrName)}.{NamingConvention.FactoryInstanceField}",
