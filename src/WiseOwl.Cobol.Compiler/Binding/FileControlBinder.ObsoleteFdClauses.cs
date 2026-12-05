@@ -139,7 +139,7 @@ public sealed partial class FileControlBinder
                       + "\"cannot be subscripted\"; §1985:IV.4.3.8.2.3 SR4: \"Each table element reference must be subscripted except\" a SEARCH subject, a REDEFINES "
                       + "clause or an OCCURS KEY IS phrase, none of which this is)"
                 : item.Section is not EntrySection.WorkingStorage
-                    ? $"is defined in the {(item.Section is { } s ? DataBinder.SectionWords(s) : "data division")}, not in the "
+                    ? $"is defined in the {(item.Section is { } s ? s.Words() : "data division")}, not in the "
                       + "Working-Storage Section (§1985:VII.3.9.3 SR2: \"Data-name-1 must be in the Working-Storage Section.\")"
                     : null;
             if (fault is null) continue;
