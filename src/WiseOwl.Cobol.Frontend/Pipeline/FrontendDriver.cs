@@ -147,13 +147,17 @@ public sealed class FrontendDriver
             // Every stage from the normalizer on reports into THIS pass's bag; only the converged pass's diagnostics
             // are the compilation's (a DEFINE's SR2 redefinition, a FLAG warning or a line's reference-format gate
             // depends on the state in effect).
+            var preprocessSpan = PhaseTimings.Begin(CompilePhase.Preprocess);   // kb/Work PB6810
             var (passDiagnostics, referenceFormatGates, processed, directives, encounters, formats, copyNames, trace) =
                 RunTextStages(raw, sourcePath, implicitOps, formatOps);
+            preprocessSpan.Dispose();
             var passLineMap = new SourceLineMap(processed.Lines);
             LineMap = passLineMap;
             var passAreas = new FixedFormAreas(passLineMap, formats);
             int diagnosticsBeforeLexing = passDiagnostics.Diagnostics.Count;
+            var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
             var (tree, parsed, sourceDebuggingLines, commentLines, textClasses) = LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
+            lexParseSpan.Dispose();
             // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as LineMap.
             var listed = new ListedPass(trace, formats, RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
                 textClasses);
