@@ -38,6 +38,11 @@ public sealed class MethodRosterLookupDriftTests
     /// conditional pattern above cannot see. Comment lines are skipped: a cref names the member without selecting a method.</summary>
     private static readonly Regex HalfLookup = new(@"\.Find(?:Factory)?Method\b", RegexOptions.Compiled);
 
+    /// <summary>A per-class step or a name comparison written outside the roster (kb/Work PB5580 review R1-6): the class's own-declaration
+    /// lookup <c>OwnMethod</c> asked directly, or a method list searched by comparing its roster key
+    /// (<c>Methods.FirstOrDefault(m => m.RosterKey == key)</c>), which is the lookup again with its own key match.</summary>
+    private static readonly Regex OwnLookup = new(@"\.OwnMethod\(|RosterKey\s*==", RegexOptions.Compiled);
+
     private static readonly string Home = Path.Combine("Binding", "Model", "MethodRoster.cs");
 
     /// <summary>The type that declares the two one-half lookups; its own walks are their definitions.</summary>
@@ -63,7 +68,7 @@ public sealed class MethodRosterLookupDriftTests
             int n = FactoryOrInstance.Matches(text).Count + PrototypeSearch.Matches(text).Count;
             if (rel != Declarer)
                 n += text.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal))
-                    .Sum(l => HalfLookup.Matches(l).Count);
+                    .Sum(l => HalfLookup.Matches(l).Count + OwnLookup.Matches(l).Count);
             if (n > 0) offenders.Add($"{rel} ({n})");
         }
         // The population: the home still writes both selections, so a rename fails here instead of passing vacuously.

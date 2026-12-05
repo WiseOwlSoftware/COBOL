@@ -2191,14 +2191,19 @@ public sealed class OoSpineTests
         Assert.Contains("AFTER 7234", stdout);
     }
 
-    /// <summary>§2023:11.3.2 permits several INHERITS bases; WiseOwl COBOL v1 restricts to SINGLE inheritance and
-    /// rejects 2+ LOUDLY (SSOT §18 #18 / A.4.10 — the R9 fix: the repetition PARSES per the superset-parse
-    /// doctrine, then pass-1 raises 0849; previously the 2nd base was a bare syntax error).</summary>
+    /// <summary>§2023:11.3.2 permits several INHERITS bases, and multiple class inheritance is implemented (kb/Work
+    /// PB5580; it retired the A.4.10 decline COBOL0849): two superclasses that share no BASE compile clean at 2002.</summary>
     [Fact]
-    public void Class_MultiBaseInherits_0849()
-        => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
+    public void Class_MultiBaseInherits_Compiles()
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull("""
             IDENTIFICATION DIVISION.
             CLASS-ID. MBSPK60 INHERITS FROM MBBASEA MBBASEB.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS MBBASEA
+                CLASS MBBASEB.
             END CLASS MBSPK60.
             IDENTIFICATION DIVISION.
             CLASS-ID. MBBASEA.
@@ -2206,7 +2211,9 @@ public sealed class OoSpineTests
             IDENTIFICATION DIVISION.
             CLASS-ID. MBBASEB.
             END CLASS MBBASEB.
-            """), "COBOL0849");
+            """, 2002);
+        Assert.True(ok, string.Join('\n', errors));
+    }
 
     /// <summary>§2023:10.7.3 SR6 — END INTERFACE names its interface (Validation.EndMarkerPass; kb/Work PB988).</summary>
     [Fact]

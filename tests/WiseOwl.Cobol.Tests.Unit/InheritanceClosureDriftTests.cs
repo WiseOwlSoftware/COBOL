@@ -13,7 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A CLASS'S INHERITS LINEAGE AND AN INTERFACE'S INHERITS CLOSURE ARE EACH WALKED IN ONE PLACE (kb/Work PB6249):
-/// <c>OoClassSymbol.Lineage</c> (the class first, nearest first, cycle-safe) and <c>OoInterfaceSymbol.InheritedClosure</c>
+/// <c>OoClassSymbol.Lineage</c> (the class first, then each superclass depth-first in INHERITS-clause order, each class once;
+/// kb/Work PB5580) and <c>OoInterfaceSymbol.InheritedClosure</c>
 /// (nearest first, breadth-first in INHERITS-clause order). About a dozen sites once walked them by hand in three traversal
 /// orders (a stack, a queue, a recursion), so the IMPLEMENTS closure, the method surface and the run-time descriptions listed one
 /// graph in different orders, and a fix to one walk (cycle safety, the order) reached only its own site. This scan fails when a
@@ -55,8 +56,9 @@ public sealed class InheritanceClosureDriftTests
             int inheritsSteps = InheritsStep.Matches(code).Count;
             if (rel == ClassHome)
             {
-                classHomeSeen = baseSteps > 0;
-                baseSteps = 0;
+                // Multiple inheritance (kb/Work PB5580): the lineage is a symbol worklist over Superclasses, not a .Base step.
+                classHomeSeen = worklists > 0;
+                baseSteps = worklists = 0;
             }
             if (rel == InterfaceHome)
             {
@@ -67,7 +69,7 @@ public sealed class InheritanceClosureDriftTests
             if (n > 0) offenders.Add($"{rel} ({n})");
         }
         // The population: each home still writes its walk, so a rename fails here instead of passing vacuously.
-        Assert.True(classHomeSeen, $"{ClassHome} no longer steps .Base in a loop — the guard must follow OoClassSymbol.Lineage");
+        Assert.True(classHomeSeen, $"{ClassHome} no longer keeps a symbol worklist — the guard must follow OoClassSymbol.Lineage");
         Assert.True(interfaceHomeSeen,
             $"{InterfaceHome} no longer keeps a symbol worklist — the guard must follow OoInterfaceSymbol.InheritedClosure");
         Assert.True(offenders.Count == 0,
