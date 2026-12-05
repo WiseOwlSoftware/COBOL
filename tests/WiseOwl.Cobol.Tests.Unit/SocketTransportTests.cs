@@ -454,7 +454,7 @@ public sealed class SocketTransportTests : IDisposable
             FillBacklog(McsSocketDirectory.EndPointOf(FileOf("s", "KILL", serverRun)), held);
             requestor.ConnectBound = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs * 4);
             using var started = new ManualResetEventSlim(false);
-            var connecting = Task.Run(() => Record.Exception(() => { started.Set(); requestor.Connect(Server("KILL", serverRun)); }));
+            var connecting = Task.Factory.StartNew(() => Record.Exception(() => { started.Set(); requestor.Connect(Server("KILL", serverRun)); }), TaskCreationOptions.LongRunning);   // a thread of its own: the connect under test must not wait on the pool
             Assert.True(started.Wait(Guard));
             await Task.Delay(200);
             requestor.Abort();
