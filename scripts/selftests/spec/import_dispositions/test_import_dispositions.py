@@ -5,10 +5,9 @@ an UPHELD record of its own slice, a hold leaves its unit pending, a `restates` 
 take their records; and each refusal fires on its planted failure: a stale key imported, a refutation ignored, a
 pending unit with no record."""
 import copy
-import json
-import pathlib
 import sys
 
+import fixtures as F
 import selftest_cases
 from standard_streams import ensure_utf8
 
@@ -238,10 +237,10 @@ def case_08_a_committed_record_states_the_disposition_it_upheld(expect):
 
 
 def case_09_a_real_2002_block_record_is_written(expect):
-    # kb/Work PB5456 (b): two real 2002 block records copied unchanged into blocks-2002.json, 02u-10's not-rules
+    # kb/Work PB5456 (b): two real 2002 block records copied unchanged into fixtures.BLOCKS_2002, 02u-10's not-rules
     # §2002:8.5.1.2.1 with its UPHELD refuter record and 02u-01's rules §2002:6 with its items map, written through the
     # one block-disposition writer against the 2002 scan's block key.
-    fx = json.loads((pathlib.Path(__file__).parent / "blocks-2002.json").read_text(encoding="utf-8"))["blocks"]
+    fx = F.BLOCKS_2002
     declared = {b["clause"]: b["declared"] for b in fx}
     measured = {b["clause"]: b["measured"] for b in fx}
     slices = [(b["slice"], [b["reader"]], b["refuters"]) for b in fx]

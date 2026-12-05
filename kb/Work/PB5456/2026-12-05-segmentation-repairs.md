@@ -80,7 +80,7 @@ repaired where its transcription is wrong.
   - a pending block no record decides.
 - A run that decides blocks sets `not-rules-refuted`.
 - The proof is `test_import_dispositions.case_09`, run over two real records copied unchanged into
-  `scripts/selftests/spec/import_dispositions/blocks-2002.json`:
+  `scripts/selftests/spec/import_dispositions/fixtures.py` (`BLOCKS_2002`):
   - 02u-10's not-rules record for §2002:8.5.1.2.1, with its UPHELD refuter record;
   - 02u-01's rules record for §2002:6, with its items map.
 - The campaign's records are NOT imported here.
