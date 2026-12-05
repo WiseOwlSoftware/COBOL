@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Net;
 using System.Net.Sockets;
 using WiseOwl.Cobol.Runtime.Mcs;
 using WiseOwl.Cobol.Runtime.Messaging;
@@ -383,6 +384,89 @@ public sealed class SocketTransportTests : IDisposable
         Assert.Equal("ADOPTS", Assert.IsType<BellRung>(Next(bell, bellWake)).Spelling);
         // kb/Work PB6218: on the bell arm the unadoptable socket faults ReadRingAsync, not the accept loop; it must be closed there (its handle released), not left to a finalizer.
         Assert.True(SpinWait.SpinUntil(() => bellSocket!.SafeHandle.IsClosed, Guard), "the unadoptable bell socket was never closed");
+    }
+
+    /// <summary>Fills <paramref name="endPoint"/>'s backlog with raw connects nothing accepts, until the OS answers that it is full.</summary>
+    private static void FillBacklog(EndPoint endPoint, List<Socket> held)
+    {
+        for (int i = 0; i < 4096; i++)
+        {
+            var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+            held.Add(socket);
+            socket.Blocking = false;
+            try { socket.Connect(endPoint); }
+            catch (SocketException e) when (e.SocketErrorCode is SocketError.WouldBlock or SocketError.InProgress)
+            {
+                if (!socket.Poll(50_000, SelectMode.SelectWrite)) return;
+                try { socket.Send(ReadOnlySpan<byte>.Empty, SocketFlags.None); }
+                catch (SocketException) { return; }
+            }
+            catch (SocketException) { return; }
+        }
+        Assert.Fail("the backlog never filled");
+    }
+
+    /// <summary>An accept that never answers: the listener's backlog fills and stays full, as a stopped or hung server's does.</summary>
+    private static Func<Socket, CancellationToken, ValueTask<Socket>> NeverAccepts(CancellationToken release) =>
+        async (_, token) =>
+        {
+            using var both = CancellationTokenSource.CreateLinkedTokenSource(token, release);
+            await Task.Delay(Timeout.Infinite, both.Token);
+            throw new InvalidOperationException("unreachable");
+        };
+
+    [Fact]
+    public void AConnectToAListenerWhoseBacklogIsFullThrowsWithinTheBoundInsteadOfHanging()
+    {
+        // kb/Work PB6798: the connect had no bound, so a listener that is stopped, suspended or hung (its backlog full, nothing accepting) held the requestor's thread for ever.
+        var (server, _, serverRun) = Run();
+        var (requestor, _, _) = Run();
+        using var release = new CancellationTokenSource();
+        server.AcceptSocketAsync = NeverAccepts(release.Token);
+        server.Publish(Server("FULL", serverRun));
+        var held = new List<Socket>();
+        try
+        {
+            FillBacklog(McsSocketDirectory.EndPointOf(FileOf("s", "FULL", serverRun)), held);
+            requestor.ConnectBound = TimeSpan.FromMilliseconds(400);
+            var thrown = Assert.Throws<IOException>(() => requestor.Connect(Server("FULL", serverRun)));
+            Assert.Contains("did not take the connection", thrown.Message);
+        }
+        finally
+        {
+            release.Cancel();
+            foreach (var socket in held) socket.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task AConnectThatIsWaitingEndsWhenTheTransportIsAborted()
+    {
+        // kb/Work PB6798: the run unit's kill is seen between the connect's slices, not after its bound.
+        var (server, _, serverRun) = Run();
+        var (requestor, _, _) = Run();
+        using var release = new CancellationTokenSource();
+        server.AcceptSocketAsync = NeverAccepts(release.Token);
+        server.Publish(Server("KILL", serverRun));
+        var held = new List<Socket>();
+        try
+        {
+            FillBacklog(McsSocketDirectory.EndPointOf(FileOf("s", "KILL", serverRun)), held);
+            requestor.ConnectBound = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs * 4);
+            using var started = new ManualResetEventSlim(false);
+            var connecting = Task.Factory.StartNew(() => Record.Exception(() => { started.Set(); requestor.Connect(Server("KILL", serverRun)); }), TaskCreationOptions.LongRunning);   // a thread of its own: the connect under test must not wait on the pool
+            Assert.True(started.Wait(Guard));
+            var slicesPass = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs / 100);                                   // a few connect slices pass before the kill, so it lands inside the wait
+            await Task.Delay(slicesPass);
+            requestor.Abort();
+            Assert.Same(connecting, await Task.WhenAny(connecting, Task.Delay(Guard)));
+            Assert.IsType<ObjectDisposedException>(await connecting);
+        }
+        finally
+        {
+            release.Cancel();
+            foreach (var socket in held) socket.Dispose();
+        }
     }
 
     [Fact]
