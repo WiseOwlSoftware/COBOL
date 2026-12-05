@@ -167,6 +167,214 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    [Fact]   // kb/Work PB5580: a class of several superclasses is imported with every superclass and its carried classes (schema 3), so a
+             // subclass of another group inherits the whole lineage (§2002:9.3.5 item L2.2: P5580A's WHO before P5580B's) and a reference
+             // to the carried P5580A holds a P5580C or P5580D object (§2023:9.3.9); P5580D's WHO override wins even in P5580B's SHOWB.
+    public void AClassOfSeveralSuperclasses_IsImportedWithItsWholeLineage()
+    {
+        WithDirectory("class-multi", dir =>
+        {
+            var lib = Compile(dir, "P5580LIB", """
+                CLASS-ID. P5580A.
+                OBJECT.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 AV PIC X(4) VALUE "----".
+                PROCEDURE DIVISION.
+                METHOD-ID. SETA.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 P PIC X(4).
+                PROCEDURE DIVISION USING P.
+                    MOVE P TO AV.
+                END METHOD SETA.
+                METHOD-ID. SHOWA.
+                PROCEDURE DIVISION.
+                    DISPLAY "A " AV.
+                    INVOKE SELF "WHO".
+                END METHOD SHOWA.
+                METHOD-ID. WHO.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5580A".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5580A.
+                CLASS-ID. P5580B INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 BV PIC X(4) VALUE "====".
+                PROCEDURE DIVISION.
+                METHOD-ID. SETB.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 P PIC X(4).
+                PROCEDURE DIVISION USING P.
+                    MOVE P TO BV.
+                END METHOD SETB.
+                METHOD-ID. SHOWB.
+                PROCEDURE DIVISION.
+                    DISPLAY "B " BV.
+                    INVOKE SELF "WHO".
+                END METHOD SHOWB.
+                METHOD-ID. WHO.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5580B".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5580B.
+                CLASS-ID. P5580C INHERITS FROM P5580A P5580B.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5580A
+                    CLASS P5580B.
+                END CLASS P5580C.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5580M", """
+                CLASS-ID. P5580D INHERITS FROM P5580C.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5580C.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. WHO OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5580D".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5580D.
+                PROGRAM-ID. P5580M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5580A
+                    CLASS P5580B
+                    CLASS P5580C
+                    CLASS P5580D.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5580C.
+                01 D USAGE OBJECT REFERENCE P5580D.
+                01 A USAGE OBJECT REFERENCE P5580A.
+                01 B USAGE OBJECT REFERENCE P5580B.
+                PROCEDURE DIVISION.
+                    INVOKE P5580C "NEW" RETURNING O.
+                    INVOKE O "SETA" USING "AAAA".
+                    SET A TO O.
+                    INVOKE A "SHOWA".
+                    INVOKE P5580D "NEW" RETURNING D.
+                    INVOKE D "SETB" USING "DDDD".
+                    SET B TO D.
+                    INVOKE B "SHOWB".
+                    SET A TO D.
+                    INVOKE A "SHOWA".
+                    STOP RUN.
+                END PROGRAM P5580M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5580M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "A AAAA", "WHO P5580A", "B DDDD", "WHO P5580D", "A ----", "WHO P5580D"),
+                stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    [Fact]   // kb/Work PB5580 (review R1-1): an unqualified SUPER searches the RUNTIME class's methods, ignoring only the containing class and
+             // its subclasses (§2023:8.4.3.8.4 GR3). P5581X's SUPER "M" selects P5581A's M in a P5581X object; in an object of P5581R, which
+             // another module compiles beside the root class P5581P, the lineage P5581R P5581P P5581X P5581A reaches P5581P's M first. The
+             // imported class's repository entry records its SUPER searches, so the later module asks GR3 too and refuses P5581R COBOL8991
+             // (decision kb/Work/PB5580/2026-12-05-decision-super-runtime-class.md), never running P5581A's M; a single-arm subclass of
+             // P5581X, whose answer does not change, compiles and runs X-M then A-M.
+    public void AnImportedClassesUnqualifiedSuper_IsAskedOfASubclassInAnotherModule()
+    {
+        WithDirectory("class-super-runtime", dir =>
+        {
+            var lib = Compile(dir, "P5581LIB", """
+                CLASS-ID. P5581A INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "A-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581A.
+                CLASS-ID. P5581X INHERITS FROM P5581A.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "X-M".
+                    INVOKE SUPER "M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581X.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var refused = Compile(dir, "P5581R", """
+                CLASS-ID. P5581P.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "P-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581P.
+                CLASS-ID. P5581R INHERITS FROM P5581P P5581X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581P
+                    CLASS P5581X.
+                END CLASS P5581R.
+                """);
+            Assert.False(refused.Success);
+            Assert.Contains("COBOL8991", Codes(refused), StringComparison.Ordinal);
+            Assert.Contains("'P5581P'.'M'", Codes(refused), StringComparison.Ordinal);
+            var r = Compile(dir, "P5581M", """
+                CLASS-ID. P5581S INHERITS FROM P5581X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581X.
+                END CLASS P5581S.
+                PROGRAM-ID. P5581M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581S.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5581S.
+                PROCEDURE DIVISION.
+                    INVOKE P5581S "NEW" RETURNING O.
+                    INVOKE O "M".
+                    STOP RUN.
+                END PROGRAM P5581M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5581M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "X-M", "A-M"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
     [Fact]   // DESIGN-external-repository §4.5: a module's namespace is its assembly's name, which may spell a C# keyword: every reference the backend writes
              // to a type of that module (a base class, its factory, a typed object reference, an INVOKE's receiver) must escape it, so
              // the chain compiles and runs whatever the assemblies are called; the net kb/Work PB6338's move of that spelling rides on.
@@ -277,7 +485,7 @@ public sealed class ExternalRepositoryClassImportTests
             var r = Compile(app, "P2104C", Client("CLASS SAV AS \"P2104-Savings\"", "SAV"), repositories: [sub]);   // the base's directory is not searched
             Assert.False(r.Success);
             Assert.Contains(r.Errors, e => e.Contains("COBOL5971", StringComparison.Ordinal)
-                && e.Contains("its superclass the class \"P2104-Ledger\"", StringComparison.Ordinal));
+                && e.Contains("a superclass the class \"P2104-Ledger\"", StringComparison.Ordinal));
         });
     }
 

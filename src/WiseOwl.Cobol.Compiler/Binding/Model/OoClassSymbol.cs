@@ -97,22 +97,100 @@ public sealed class OoClassSymbol
     /// every walk stays finite.</summary>
     internal void CutSuperclasses() => _superclasses.Clear();
 
-    /// <summary>The PRIMARY superclass, the first the INHERITS clause names (null for a root class): the one whose emitted
-    /// halves a class's emitted halves derive from. Every further superclass reaches the class through
-    /// <see cref="Lineage"/>, and its definitions are the class's own emitted copy (OO deep-dive, "multiple inheritance";
-    /// kb/Work PB5580).</summary>
+    /// <summary>The FIRST superclass the INHERITS clause names (null for a root class): the superclass of a class that has one,
+    /// and where an unqualified SUPER search starts (§2023:8.4.3.8.4 GR3). Every superclass reaches the class through
+    /// <see cref="Lineage"/>; which one the emitted halves derive from is <see cref="EmittedBase"/> (OO deep-dive, "multiple
+    /// inheritance"; kb/Work PB5580).</summary>
     public OoClassSymbol? Base => _superclasses.Count > 0 ? _superclasses[0] : null;
+
+    /// <summary>The superclass whose emitted halves this class's emitted halves derive from (null for a root class): the first
+    /// superclass, unless the lineage holds a class this compilation cannot copy (the standard class BASE, an imported class)
+    /// off the first superclass's lineage; then the first superclass whose lineage holds every such class, in the order this
+    /// class's lineage inspects them (<c>OoClassTableBuilder.ChooseEmittedBases</c>; kb/Work PB5580). Every other class of the
+    /// lineage is a copy (<see cref="CopiedSuperclasses"/>).</summary>
+    public OoClassSymbol? EmittedBase => _emittedBase ?? Base;
+    private OoClassSymbol? _emittedBase;
+
+    /// <summary>Derive the emitted halves from <paramref name="superclass"/>, one of <see cref="Superclasses"/> (see
+    /// <see cref="EmittedBase"/>).</summary>
+    internal void DeriveFrom(OoClassSymbol superclass) =>
+        _emittedBase = _superclasses.Contains(superclass) ? superclass
+            : throw new InvalidOperationException($"class '{Name}' cannot derive from '{superclass.Name}', which it does not inherit");
 
     /// <summary>The classes whose definitions this class carries as a COPY (§2002:9.3.9 NOTE: "the subclasses are treated as if
     /// their source code had a copy of the superclass definitions"; kb/Work PB5580): every class of <see cref="Lineage"/>, in
-    /// its order, that is neither this class nor a class of the primary superclass's lineage — which the emitted class
-    /// reaches by derivation. A diamond's shared class is on the primary lineage once, so its data is added once
-    /// (§2002:11.2.3 GR4). Empty for a class with at most one superclass.</summary>
+    /// its order, that is neither this class nor a class of the <see cref="EmittedBase"/>'s lineage, which the emitted class
+    /// reaches by derivation. A diamond's shared class is on that lineage once, so its data is added once
+    /// (§2002:11.2.3 GR4). Empty for a class with at most one superclass. The emitted derivation stacks the class's own type
+    /// (position 0), then each copy in this order (position k is the k-th copy), then the emitted base.</summary>
     public IReadOnlyList<OoClassSymbol> CopiedSuperclasses()
     {
         if (_superclasses.Count < 2) return [];
-        var primary = new HashSet<OoClassSymbol>(Base!.Lineage(), ReferenceEqualityComparer.Instance);
-        return [.. Lineage().Skip(1).Where(c => !primary.Contains(c))];
+        var derived = new HashSet<OoClassSymbol>(EmittedBase!.Lineage(), ReferenceEqualityComparer.Instance);
+        return [.. Lineage().Skip(1).Where(c => !derived.Contains(c))];
+    }
+
+    /// <summary>Whether the copy at <paramref name="position"/> (1-based, <see cref="CopiedSuperclasses"/>) renders its class's
+    /// method <paramref name="m"/>. A copy stands above the emitted base, so a method it renders wins over the base's by C#
+    /// dispatch: it renders <paramref name="m"/> unless a class of the emitted base's lineage that <see cref="Lineage"/>
+    /// inspects BEFORE the copied class defines the same name (§2002:9.3.5 item L2.2 binds that one first). With the first
+    /// superclass as the base, a copy renders exactly the methods the first lineage lacks.</summary>
+    public bool CopyRenders(int position, OoMethodSymbol m)
+    {
+        var copied = CopiedSuperclasses()[position - 1];
+        var derived = new HashSet<OoClassSymbol>(EmittedBase!.Lineage(), ReferenceEqualityComparer.Instance);
+        foreach (var c in Lineage())
+        {
+            if (ReferenceEquals(c, copied)) return true;
+            if (derived.Contains(c) && c.OwnMethod(m.RosterKey, m.IsFactory) is not null) return false;
+        }
+        throw new InvalidOperationException($"class '{Name}' carries '{copied.Name}', which is not on its lineage");
+    }
+
+    /// <summary>The method a C# base call made in the definition at <paramref name="position"/> of this class's emitted derivation
+    /// (0: the class's own type; k: its k-th copy) runs for the name <paramref name="key"/> in one half: the nearest copy below
+    /// that renders it, else the emitted base's (C# dispatch below the copies follows <see cref="Lineage"/>), or null.</summary>
+    public OoMethodSymbol? BaseCallReach(int position, ExternalizedMethodName key, bool factory)
+    {
+        var copies = CopiedSuperclasses();
+        for (int k = position + 1; k <= copies.Count; k++)
+            if (copies[k - 1].OwnMethod(key, factory) is { } m && CopyRenders(k, m)) return m;
+        return EmittedBase is { } b ? MethodRoster.Of(b, factory).Find(key) : null;
+    }
+
+    /// <summary>Whether a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4), made in the definition at
+    /// <paramref name="position"/> of this class's emitted derivation, is a C# base call: the derivation reaches the selected
+    /// method below the caller. Where it does not, the call reaches the selected method's SUPER TARGET (<see cref="SuperTargets"/>)
+    /// in the type <see cref="DefinitionSite"/> names (kb/Work PB5580).</summary>
+    public bool SuperCallReaches(int position, OoMethodSymbol selected) =>
+        ReferenceEquals(BaseCallReach(position, selected.RosterKey, selected.IsFactory), selected);
+
+    /// <summary>The emitted type, in this class's emitted derivation, that holds the definitions of <paramref name="owner"/> (this
+    /// class or a class of its lineage): a class and a position of that class's own derivation (see <see cref="BaseCallReach"/>),
+    /// so this class's own type, one of its copies, or, down the emitted bases, a type of a superclass's derivation.</summary>
+    public (OoClassSymbol Stack, int Position) DefinitionSite(OoClassSymbol owner)
+    {
+        if (ReferenceEquals(owner, this)) return (this, 0);
+        var copies = CopiedSuperclasses();
+        for (int k = 0; k < copies.Count; k++)
+            if (ReferenceEquals(copies[k], owner)) return (this, k + 1);
+        return EmittedBase is { } b ? b.DefinitionSite(owner)
+            : throw new InvalidOperationException($"class '{owner.Name}' is not on the lineage of '{Name}'");
+    }
+
+    /// <summary>⛔ THE SUPER TARGETS of this class's emitted derivation (kb/Work PB5580): each method, with the position of the type
+    /// that defines it (<see cref="DefinitionSite"/>), that some SUPER call selects and reaches by no base call
+    /// (<see cref="SuperCallReaches"/>), chiefly <c>class-name-1 OF SUPER</c> naming a later superclass whose method an earlier
+    /// lineage also defines (§2023:8.4.3.8.4 GR4). That type renders the method's body under a non-virtual name
+    /// (<see cref="NamingConvention.SuperTargetName"/>), which the call reaches directly. Written once every method body has bound,
+    /// by <c>OoConformance.ResolveSuperSelections</c>.</summary>
+    public IReadOnlyList<(int Position, OoMethodSymbol Method)> SuperTargets => _superTargets;
+    private readonly List<(int Position, OoMethodSymbol Method)> _superTargets = [];
+
+    /// <summary>Record one SUPER target (see <see cref="SuperTargets"/>).</summary>
+    internal void RecordSuperTarget(int position, OoMethodSymbol method)
+    {
+        if (!_superTargets.Contains((position, method))) _superTargets.Add((position, method));
     }
 
     /// <summary>True when an object of a class that does NOT derive from this class's emitted type can still be an object
@@ -229,14 +307,47 @@ public sealed class OoClassSymbol
 
     /// <summary>The methods a SUPER in this class's method bodies selected (an INVOKE, an inline invocation or an object
     /// property's accessor; §2023:8.4.3.8.4 GR3/GR4), in bind order — what a class with several superclasses checks its emitted
-    /// derivation reaches (<c>OoConformance.ValidateSuperSelections</c>; kb/Work PB5580).</summary>
+    /// derivation reaches, or else records as a SUPER target (<c>OoConformance.ResolveSuperSelections</c>; kb/Work PB5580).</summary>
     public IReadOnlyList<OoMethodSymbol> SuperSelections => _superSelections;
     private readonly List<OoMethodSymbol> _superSelections = [];
 
-    /// <summary>Record one SUPER selection (see <see cref="SuperSelections"/>).</summary>
-    internal void RecordSuperSelection(OoMethodSymbol selected)
+    /// <summary>Record one SUPER selection (see <see cref="SuperSelections"/>); an <paramref name="unqualified"/> SUPER's is also one
+    /// of the <see cref="UnqualifiedSuperSearches"/>.</summary>
+    internal void RecordSuperSelection(OoMethodSymbol selected, bool unqualified)
     {
         if (!_superSelections.Contains(selected)) _superSelections.Add(selected);
+        if (unqualified) RecordUnqualifiedSuperSearch(selected.RosterKey, selected.IsFactory);
+    }
+
+    /// <summary>The method names an UNQUALIFIED SUPER in this class's method bodies searches for, each with its half (§2023:8.4.3.8.4
+    /// GR3): the searches whose answer depends on the runtime class, where <c>object-class-name-1 OF SUPER</c>'s does not (GR4). A
+    /// source class records them as its bodies bind; an imported class's come from its repository entry
+    /// (<c>CobolUnitAttribute.SuperSearches</c>), so a subclass compiled later asks the same question
+    /// (<c>OoConformance.ValidateSuperRuntimeClasses</c>; kb/Work PB5580).</summary>
+    public IReadOnlyList<(ExternalizedMethodName Key, bool Factory)> UnqualifiedSuperSearches => _unqualifiedSuperSearches;
+    private readonly List<(ExternalizedMethodName Key, bool Factory)> _unqualifiedSuperSearches = [];
+
+    /// <summary>Record one unqualified SUPER search (see <see cref="UnqualifiedSuperSearches"/>).</summary>
+    internal void RecordUnqualifiedSuperSearch(ExternalizedMethodName key, bool factory)
+    {
+        if (!_unqualifiedSuperSearches.Contains((key, factory))) _unqualifiedSuperSearches.Add((key, factory));
+    }
+
+    /// <summary>⛔ THE METHOD AN UNQUALIFIED SUPER SELECTS IN AN OBJECT OF THIS CLASS (§2023:8.4.3.8.4 GR3: "the method resolution
+    /// is based on the set of methods defined within the runtime class of the object … and ignores all the methods defined in
+    /// the class containing the invocation and all the methods defined in any subclass of that class"; §2002:8.4.2.8.3 GR3 with
+    /// §2002:9.3.5): this class being the runtime class, the first class of its <see cref="Lineage"/> that is neither
+    /// <paramref name="containing"/> nor a subclass of it and defines <paramref name="key"/> in the half, or null. In a lineage of
+    /// single superclasses this is the containing class's superclass's method whatever the runtime class; a lineage that reaches
+    /// another arm before it can answer otherwise (kb/Work PB5580, review R1-1).</summary>
+    public OoMethodSymbol? SuperSearchAnswer(OoClassSymbol containing, ExternalizedMethodName key, bool factory)
+    {
+        foreach (var c in Lineage())
+        {
+            if (c.Lineage().Contains(containing, ReferenceEqualityComparer.Instance)) continue;   // the containing class or a subclass
+            if (c.OwnMethod(key, factory) is { } m) return m;
+        }
+        return null;
     }
 
     /// <summary>The method THIS class's own definition declares under <paramref name="name"/> in one half (§2023:11.4), its superclasses

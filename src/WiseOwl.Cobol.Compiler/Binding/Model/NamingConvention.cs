@@ -67,6 +67,17 @@ public static class NamingConvention
     /// <summary>The <see cref="CopyClassName"/> family's tag.</summary>
     public const string CopyClassPrefix = "__COPY_";
 
+    /// <summary>The non-virtual C# name under which a type of a class's emitted derivation renders a SUPER TARGET, the method a
+    /// SUPER call selects and reaches by no base call (<c>OoClassSymbol.SuperTargets</c>; kb/Work PB5580):
+    /// <c>__SUPER_3_FOO_M1</c> for method <c>M1</c> of class <c>FOO</c>. The owner's name keeps two targets of one derivation
+    /// apart (one class's definitions sit in one type of it), and its length keeps the name injective when either word
+    /// contains an underscore.</summary>
+    public static string SuperTargetName(string ownerClrName, string methodClrName) =>
+        $"{SuperTargetPrefix}{ownerClrName.Length}_{ownerClrName}_{methodClrName}";
+
+    /// <summary>The <see cref="SuperTargetName"/> family's tag.</summary>
+    public const string SuperTargetPrefix = "__SUPER_";
+
     private static string OnLastSegment(string clrName, string prefix)
     {
         int last = clrName.LastIndexOf('.');
@@ -128,7 +139,7 @@ public static class NamingConvention
     [
         FormalParameterPrefix, AddressCarrierPrefix, InstanceFileKeyPrefix, CapacityRegisterPrefix,
         DebugRegisterPrefix, SumCounterPrefix, "__GET_", "__SET_", FactoryClassPrefix, ClassNamedMethodPrefix,
-        ClassInterfacePrefix, FactoryInterfacePrefix, CopyClassPrefix,
+        ClassInterfacePrefix, FactoryInterfacePrefix, CopyClassPrefix, SuperTargetPrefix,
     ];
 
     /// <summary>A method formal's C# <c>ref</c> parameter (the carrier; the body reads the capturable LOCAL
