@@ -2238,7 +2238,6 @@
   "A4": [
    "COBOL0822",
    "COBOL0840",
-   "COBOL0849",
    "COBOL0899",
    "COBOL0900",
    "COBOL0901",
@@ -2278,7 +2277,10 @@
    "COBOL7344",
    "COBOL7351",
    "COBOL7352",
-   "COBOL7353"
+   "COBOL7353",
+   "COBOL8989",
+   "COBOL8990",
+   "COBOL8991"
   ]
  }
 }

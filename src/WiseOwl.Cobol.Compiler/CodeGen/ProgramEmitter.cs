@@ -147,7 +147,7 @@ internal sealed class ProgramEmitter
         foreach (var iface in comp.Interfaces)
             if (comp.Expansions.EmittedHere(iface.ClrName)) _oo.EmitInterfaceUnit(iface, w);
         foreach (var cls in classes)
-            if (comp.Expansions.EmittedHere(cls.Symbol.ClrName)) _oo.EmitClassUnit(cls, w);
+            if (comp.Expansions.EmittedHere(cls.Symbol.ClrName)) _oo.EmitClassUnit(cls, classes, w);
         foreach (var skeleton in comp.Expansions.Skeletons)
             _oo.EmitSkeletonUnit(skeleton, comp.PublishesSignatures, w);
         if (units.Count == 0)

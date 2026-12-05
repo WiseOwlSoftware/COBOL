@@ -163,6 +163,23 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         return new BoundInitialize(actions) { AllocateImplicit = true };
     }
 
+    /// <summary>The default value an item takes in a VALIDATE statement when it has no DEFAULT clause, or DEFAULT NONE (§2002:13.16.16.3 GR3:
+    /// "the default value is that which would be supplied for the data item by the execution of an implicit INITIALIZE statement without a
+    /// REPLACING or VALUE phrase"; kb/Work PB5577): exactly that statement's expansion over <paramref name="target"/>, the statement's default
+    /// temporary of the item's description, so an elementary item, an alphanumeric group and a national group each take the value the ONE
+    /// INITIALIZE mechanism gives them.</summary>
+    public BoundInitialize BindImplicitDefault(Place target)
+    {
+        var spec = new InitializeSpec(WithFiller: false, ToValue: false, ValueCategories: default,
+            Replacements: [], HasReplacing: false, ToDefault: false);
+        var actions = new List<InitializeAction>();
+        if (PlaceCursor.Over(target) is { } cursor)
+            ExpandInitialize(cursor, spec, actions, target.Item, SeedOccurrenceKey(target), identifier1: true);
+        else
+            actions.Add(new InitializeErrorAction($"the VALIDATE default of '{target.Item.CobolName ?? "FILLER"}' (unsupported place kind)"));
+        return new BoundInitialize(actions) { Written = target };
+    }
+
     /// <summary>Expand one identifier-1 (ISO §2023:14.9.20.4 GR5): resolve its FULL data reference (qualification +
     /// subscripts), then walk its subtree in
     /// definition order (GR8) collecting the per-elementary stores. identifier-1 itself MAY have / sit under a
