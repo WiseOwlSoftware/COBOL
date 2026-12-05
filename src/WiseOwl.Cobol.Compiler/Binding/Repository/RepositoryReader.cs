@@ -201,7 +201,7 @@ internal static class RepositoryReader
                 if (name == nameof(CobolPropertyAttribute)) propertyRecords.Add(Property(value, isFactory: true));
         }
         IReadOnlyList<string> superclasses = unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? [];
-        if (unit.Text(nameof(CobolUnitAttribute.EmittedBase)) is { } emittedBase && !superclasses.Contains(emittedBase))
+        if (unit.Text(nameof(CobolUnitAttribute.EmittedBase)) is { } emittedBase && !superclasses.Contains(emittedBase, ExternalizedNames.Comparer))
             throw new MalformedEntry($"the class derives from '{emittedBase}', which is none of its superclasses");
         return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(superclasses),
             unit.Flag(nameof(CobolUnitAttribute.Carried)),
