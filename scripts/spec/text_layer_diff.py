@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Page-by-page word diff of the 1985 PDF text layer against specs/ANSI_COBOL_1985.md (kb/Work PB6135).
+"""Page-by-page word diff of an edition's PDF text layer against its Markdown transcription (kb/Work PB6135): 1985
+(specs/ANSI_COBOL_1985.md) and 2002 (specs/ISO_COBOL_2002.md), one row each of `RUNS`, the per-edition table.
 
 WHY. PB6051 (1985 Markdown accuracy) closed on "a full reading pass finds nothing", and each full agent pass found a new
-handful on pages earlier passes had passed. A reader misses at random; a script does not. The PDF carries a text layer on
-all 976 pages. It is OCR text with its own errors (`file-name-l` for `file-name-1`, `lS` for `IS`), so a difference may be
-the layer's damage or the transcription's. This script aligns the words of each page's text layer with the words of that
+handful on pages earlier passes had passed. A reader misses at random; a script does not. The 1985 PDF carries a text layer
+on all 976 pages. It is OCR text with its own errors (`file-name-l` for `file-name-1`, `lS` for `IS`), so a difference may be
+the layer's damage or the transcription's. The 2002 PDF carries a true (typeset, not OCR) text layer on all 882 pages, the
+layer its Markdown was converted from (text_layer.py); it is read as that converter read it, its running header and
+footer dropped by the converter's own rule (`Run.converted`). This script aligns the words of each page's text layer with the words of that
 page's slice of the Markdown (`## Page N` to the next) and classifies every residual difference.
 
 THE TOLERANCE IS ASYMMETRIC (review R1-1, R1-2). The alignment key of a word is only its letters and digits, lower case: no
@@ -25,7 +28,7 @@ never noise: they are UNEXPLAINED.
   OCR-NOISE   the asymmetric reading above; a stray text-layer mark of no word (`q~7`); a word split or joined by the
               layer's spacing (`FILE - CONTROL` / `FILE-CONTROL`) or a line-end hyphen; a run of two or more words that the
               layer reads in another order (two columns), moved as a matched block;
-  CORRECTION  a recorded deliberate difference: a LEDGER-1985.json claim or sweep `was`/`now` pair, or a `> ⚠ Corrected` note,
+  CORRECTION  a recorded deliberate difference: a LEDGER-<edition>.json claim or sweep `was`/`now` pair, or a `> ⚠ Corrected` note,
               OF THAT PAGE, accounts for THIS hunk: the Markdown words lie in the entry's `now` text and the PDF words in
               its `was` text (or the note quotes both), as one contiguous run with its neighbouring word (a hunk of three
               words or more, or the whole entry, needs no neighbour). No page-wide bag of words;
@@ -57,15 +60,16 @@ never noise: they are UNEXPLAINED.
   UNEXPLAINED anything else, including a word the PDF has and the Markdown dropped, a moved single word, and a different
               word. The verdict line counts these, and `--require-zero` exits non-zero on them.
 
-The result is committed (docs/rearchitecture/spec-reconciliation/TEXT-LAYER-DIFF-1985.json) with the SHA-256 of the three
-inputs it was measured from (the Markdown, the ledger, this script). `--check` needs no licensed PDF: it fails (the gate's
-TEXT LAYER DIFF 1985 audit) when one of them changed since the JSON was written, and names the command that re-measures.
+Each edition's result is committed (docs/rearchitecture/spec-reconciliation/TEXT-LAYER-DIFF-<edition>.json) with the
+SHA-256 of the three inputs it was measured from (the Markdown, the ledger LEDGER-<edition>.json, this script). `--check`
+needs no licensed PDF: it fails (the gate's TEXT LAYER DIFF <edition> audit) when one of them changed since the JSON was
+written, and names the command that re-measures. `--edition` is required: no edition is the default.
 
-    python scripts/spec/text_layer_diff.py                  # measure all pages, write the JSON, print the verdict
-    python scripts/spec/text_layer_diff.py --arbitrate      # the committed result: measure, then the second reading
-    python scripts/spec/text_layer_diff.py --pages 30-40    # a range, printed only
-    python scripts/spec/text_layer_diff.py --check          # the gate: the JSON is current; prints the verdict
-    python scripts/spec/text_layer_diff.py --check --require-zero   # PB6051's closing condition: nothing unexplained
+    python scripts/spec/text_layer_diff.py --edition 1985                # measure all pages, write the JSON, print the verdict
+    python scripts/spec/text_layer_diff.py --edition 1985 --arbitrate    # the committed result: measure, then the second reading
+    python scripts/spec/text_layer_diff.py --edition 2002 --pages 30-40  # a range, printed only
+    python scripts/spec/text_layer_diff.py --edition 2002 --check        # the gate: the JSON is current; prints the verdict
+    python scripts/spec/text_layer_diff.py --edition 1985 --check --require-zero   # PB6051's close: nothing unexplained
 """
 from __future__ import annotations
 
@@ -73,6 +77,7 @@ import argparse
 import collections
 import dataclasses
 import hashlib
+import html
 import json
 import os
 import pathlib
@@ -89,14 +94,59 @@ sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import spec_pdf  # noqa: E402
+import text_layer  # noqa: E402  (the page furniture rule of the converter that made 2002's Markdown)
 
-MARKDOWN = spec_pdf.markdown(1985)
-PDF = spec_pdf.path(1985)  # None when the private submodule is not checked out
-LEDGER = REPO / "docs" / "rearchitecture" / "spec-reconciliation" / "LEDGER-1985.json"
-RESULT = REPO / "docs" / "rearchitecture" / "spec-reconciliation" / "TEXT-LAYER-DIFF-1985.json"
+RECONCILIATION = REPO / "docs" / "rearchitecture" / "spec-reconciliation"
 RESERVED = REPO / "tests" / "version-matrix" / "reserved-words.json"
 CLASSES = ("OCR-NOISE", "OCR-ARBITRATED", "CORRECTION", "AMENDMENT-APPLIED", "TABLE-HEADER", "FOOTNOTE-RENUMBERED", "FIGURE", "PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED")
-RERUN = "python scripts/spec/text_layer_diff.py"
+
+
+@dataclasses.dataclass(frozen=True)
+class Run:
+    """One edition's measurement. Its PDF and Markdown are spec_pdf.EDITIONS' (the one table of the files); a transcription
+    that keeps its pages opens PDF page N with `## Page N` (spec_pdf.PAGE_HEADING), so page N of the one is page N of the
+    other in every edition here. The rest is this row:
+      converted  the Markdown was converted from this text layer by text_layer.py (2002, kb/Work PB4813), so the page is
+                 read as that converter read it (`converted_words`: its words, its rows top to bottom, a two-column page
+                 column by column, the running header and the footer dropped by its rule, which the Markdown never
+                 holds); False reads the layer's words in their stream order, every word kept (1985: an OCR layer of a
+                 scan, whose Markdown keeps its folios and running heads as page text);
+      removed    the PDF pages whose printed content the transcription deliberately holds elsewhere (1985: the base index,
+                 pages 807 to 819, replaced by Amendment 2's, Errata C337): their text-layer words are CORRECTION."""
+    edition: int
+    converted: bool
+    removed: range = range(0)
+
+    @property
+    def markdown(self) -> pathlib.Path:
+        return spec_pdf.markdown(self.edition)
+
+    @property
+    def pdf(self) -> pathlib.Path | None:
+        return spec_pdf.path(self.edition)  # None when the private submodule is not checked out
+
+    @property
+    def ledger(self) -> pathlib.Path:
+        return RECONCILIATION / f"LEDGER-{self.edition}.json"
+
+    @property
+    def result(self) -> pathlib.Path:
+        return RECONCILIATION / f"TEXT-LAYER-DIFF-{self.edition}.json"
+
+    @property
+    def ocr_cache(self) -> pathlib.Path:
+        return REPO / "TestResults" / f"text-layer-ocr-{self.edition}"  # gitignored, per worktree
+
+    @property
+    def rerun(self) -> str:
+        return f"python scripts/spec/text_layer_diff.py --edition {self.edition} --arbitrate"
+
+
+#: THE PER-EDITION TABLE: the editions this diff measures (an edition that keeps its pages and has a PDF text layer).
+RUNS: dict[int, Run] = {
+    1985: Run(1985, converted=False, removed=range(807, 820)),
+    2002: Run(2002, converted=True),
+}
 
 PAGE_HEADING = re.compile(r"^## Page (\d+)\s*$")
 TAG = re.compile(r"</?[A-Za-z][^>]*>")
@@ -169,27 +219,61 @@ def markdown_pages(text: str) -> dict[int, list[tuple[str, bool, int]]]:
 
 
 def words_of_markdown(line: str) -> list[str]:
-    line = line.replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+    """A Markdown line's words: every HTML character reference decoded (`&emsp;`, 2002's indent, is a space, not part of
+    the word it stands before; `&#42;` is `*`), a hard line break (a line ending in `\\`) no part of its last word, and a
+    backslash escape the character it escapes (`-2\\*\\*7` is the printed `-2**7`, never `-2 7`: `ESCAPE`)."""
+    line = re.sub(r"(?<!\\)\\\s*$", "", line)
+    line = ESCAPE.sub(lambda m: chr(HOLD + ord(m.group(1))), line)
+    line = REFERENCE.sub(lambda m: "".join(chr(HOLD + ord(c)) if c in MARKUP else c for c in html.unescape(m.group(0))), line)
     line = TAG.sub(" ", line)
     line = BOX.sub(" ", line)
     line = re.sub(r"^\s*#{1,6}\s+", "", line)
     line = re.sub(r"^\s*>\s?", "", line)
     line = re.sub(r"^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*$", " ", line)  # a table's rule row
     line = line.replace("|", " ").replace("`", "").replace("*", " ")
-    line = re.sub(r"\\([\\`*_{}\[\]()#+.!|<>~-])", r"\1", line)
-    return [w for w in line.translate(QUOTES).split() if re.search(r"[A-Za-z0-9]", w) or len(w) == 1]
+    line = HELD.sub(lambda m: chr(ord(m.group(0)) - HOLD), line)
+    return [w for w in line.translate(QUOTES).split() if any(c.isalnum() for c in w) or len(w) == 1]
+
+
+#: A backslash escape (`\*\*` for the printed `**`, `\|` in a table cell) is the character it escapes, and no markup: it is
+#: held apart (shifted to a private plane) while the markup is stripped, then given back.
+ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+.!|<>~&-])")
+HOLD = 0xF0000
+HELD = re.compile("[\U000F0000-\U000F00FF]")
+#: An HTML character reference is text the same way: `&lt;U1EA8&gt;` is the printed `<U1EA8>`, never a tag, and `&#42;` a
+#: printed `*`, never emphasis; the markup characters it decodes to are held like an escape's.
+REFERENCE = re.compile(r"&(?:#\d+|#[xX][0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]*);")
+MARKUP = set("<>*|`\\#&")
 
 
 # ---------------------------------------------------------------- the PDF side
 
-def pdf_pages(pages: list[int]) -> dict[int, list[str]]:
+def pdf_pages(run: Run, pages: list[int]) -> dict[int, list[str]]:
     import pymupdf  # noqa: PLC0415  (only the measurement needs it)
     out = {}
-    with pymupdf.open(PDF) as doc:
+    with pymupdf.open(run.pdf) as doc:
         for n in pages:
-            words = [w[4] for w in doc[n - 1].get_text("words")]
+            page = doc[n - 1]
+            if run.converted:
+                words = converted_words(text_layer.read_spans(page)[0], page.rect.width, page.rect.height)
+            else:
+                words = [w[4] for w in page.get_text("words")]
             out[n] = drop_licence_stamp([x for w in words for x in w.translate(QUOTES).split()])
     return out
+
+
+def converted_words(spans: list, width: float, height: float) -> list[str]:
+    """A page's words as text_layer.py's converter read them into the Markdown: its words (`read_spans`) in its printed
+    rows (`rows_of`) top to bottom, a two-column page column by column (`two_columns`, `split_columns`), the page furniture
+    dropped by its rule (`is_header`, `footer_of`; the stamp's row is set aside first, as the converter does, so the lowest
+    printed row is the page's own). The stream order of the layer would put a general format's words at the page's end."""
+    rows = [r for r in text_layer.rows_of(s for s in spans if s.text.strip())
+            if not STAMP.search(" ".join(s.text for s in r.spans))]
+    lowest = max(rows, key=lambda r: r.y0) if rows else None
+    body = [s for r in rows if not (text_layer.is_header(r, height) or text_layer.footer_of(r, height, r is lowest))
+            for s in r.spans]
+    columns = text_layer.split_columns(body, width) if text_layer.two_columns(body, width) else [body]
+    return [s.text for column in columns for r in text_layer.rows_of(column) for s in r.spans]
 
 
 STAMP = re.compile(r"Copyright by INCITS\..*?Copying and networking prohibited\.")
@@ -294,9 +378,9 @@ def _keys(text: str) -> list[str]:
     return [k for k in (fold(w) for w in words_of_markdown(text)) if k]
 
 
-def ledger_entries() -> dict[int, list[Entry]]:
+def ledger_entries(ledger: pathlib.Path) -> dict[int, list[Entry]]:
     """page -> its recorded was/now pairs (each a deliberate difference of the Markdown from the printed page)."""
-    data = json.loads(LEDGER.read_text(encoding="utf-8"))
+    data = json.loads(ledger.read_text(encoding="utf-8"))
     out: dict[int, list[Entry]] = {}
 
     def add(page: int, was: str | None, now: str | None) -> None:
@@ -842,7 +926,6 @@ def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list
 
 TESSERACT_DEFAULT = "C:/Program Files/Tesseract-OCR/tesseract.exe"
 OCR_DPI = 300
-OCR_CACHE = REPO / "TestResults" / "text-layer-ocr-1985"  # gitignored, per worktree
 
 
 def tesseract_exe() -> str:
@@ -857,7 +940,7 @@ def tesseract_version(exe: str) -> str:
     return (out.stdout or out.stderr).splitlines()[0].strip()
 
 
-def tesseract_text(page: int, cache: pathlib.Path, exe: str) -> str:
+def tesseract_text(pdf: pathlib.Path, page: int, cache: pathlib.Path, exe: str) -> str:
     """Tesseract's reading of the rendered PDF page (300 dpi, --psm 4), cached per page in `cache` (never committed)."""
     import pymupdf  # noqa: PLC0415
     txt = cache / f"p{page}.txt"
@@ -865,7 +948,7 @@ def tesseract_text(page: int, cache: pathlib.Path, exe: str) -> str:
         return txt.read_text(encoding="utf-8")
     cache.mkdir(parents=True, exist_ok=True)
     png = cache / f"p{page}.png"
-    with pymupdf.open(PDF) as doc:
+    with pymupdf.open(pdf) as doc:
         doc[page - 1].get_pixmap(dpi=OCR_DPI).save(png)
     low = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
     out = subprocess.run([exe, str(png), "-", "--psm", "4"], capture_output=True, text=True, encoding="utf-8", creationflags=low)
@@ -960,14 +1043,15 @@ def digest(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def inputs() -> dict[str, str]:
-    return {"markdown_sha256": digest(MARKDOWN), "ledger_sha256": digest(LEDGER), "script_sha256": digest(pathlib.Path(__file__))}
+def inputs(run: Run) -> dict[str, str]:
+    return {"markdown_sha256": digest(run.markdown), "ledger_sha256": digest(run.ledger),
+            "script_sha256": digest(pathlib.Path(__file__))}
 
 
-def stale(result: dict) -> list[str]:
+def stale(run: Run, result: dict) -> list[str]:
     """The inputs that changed since the result was written, by name."""
     recorded = result.get("inputs", {})
-    return [k.removesuffix("_sha256") for k, v in inputs().items() if recorded.get(k) != v]
+    return [k.removesuffix("_sha256") for k, v in inputs(run).items() if recorded.get(k) != v]
 
 
 def verdict(result: dict) -> int:
@@ -976,7 +1060,7 @@ def verdict(result: dict) -> int:
     on = sum(1 for p in pages.values() if p["counts"].get("UNEXPLAINED", 0) or p["counts"].get("LIKELY-ERROR", 0))
     print("  " + "  ".join(f"{c}={totals[c]}" for c in CLASSES))
     unchecked = totals["PUNCT"] + totals["CASE"]
-    print(f"=== TEXT LAYER DIFF 1985: {totals['LIKELY-ERROR']} likely error(s) · {totals['UNEXPLAINED']} unexplained on {on} page(s) · "
+    print(f"=== TEXT LAYER DIFF {result['edition']}: {totals['LIKELY-ERROR']} likely error(s) · {totals['UNEXPLAINED']} unexplained on {on} page(s) · "
           f"{totals['UNCOVERED']} uncovered · {unchecked} punctuation/case (unchecked) · "
           f"amendment entry not located: {result.get('amendment_entries_not_located', 0)} ===")
     return totals["UNEXPLAINED"] + totals["LIKELY-ERROR"]
@@ -984,19 +1068,22 @@ def verdict(result: dict) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--pages", help="a range such as 30-40,200: measure these only and print, write nothing")
+    ap.add_argument("--edition", type=int, choices=sorted(RUNS), required=True, help="which edition's transcription to measure")
+    ap.add_argument("--pages",help="a range such as 30-40,200: measure these only and print, write nothing")
     ap.add_argument("--check", action="store_true", help="the gate: the committed result is current for its inputs (no PDF needed)")
     ap.add_argument("--require-zero", action="store_true", help="also exit non-zero when anything is UNEXPLAINED (PB6051's close)")
     ap.add_argument("--arbitrate", action="store_true",
                     help="second reading of every UNEXPLAINED and UNCOVERED row by tesseract (needs the PDF and tesseract); the committed result is arbitrated")
-    ap.add_argument("--ocr-cache", type=pathlib.Path, default=OCR_CACHE, help="where tesseract's per-page text is cached (never committed)")
+    ap.add_argument("--ocr-cache", type=pathlib.Path,
+                    help="where tesseract's per-page text is cached (never committed; default TestResults/text-layer-ocr-<edition>)")
     ap.add_argument("--likely", action="store_true", help="with --check: print each LIKELY-ERROR row (page: pdf / md / tesseract)")
     ap.add_argument("--verbose", action="store_true", help="print each UNEXPLAINED record")
     ap.add_argument("--all", action="store_true", help="print every record, not only UNEXPLAINED")
     args = ap.parse_args()
+    run = RUNS[args.edition]
     if args.check:
-        result = json.loads(RESULT.read_text(encoding="utf-8"))
-        changed = stale(result)
+        result = json.loads(run.result.read_text(encoding="utf-8"))
+        changed = stale(run, result)
         unexplained = verdict(result)
         if args.likely:
             for pg, page in result["pages"].items():
@@ -1004,32 +1091,33 @@ def main() -> int:
                     if r["class"] == "LIKELY-ERROR":
                         print(f"p{pg} L{r['line']}: pdf=[{r['pdf']}] md=[{r['md']}] tesseract=[{r.get('tesseract', '')}]")
         if changed:
-            print(f"=== TEXT LAYER DIFF 1985 STALE: {', '.join(changed)} changed since {RESULT.name} was measured; "
-                  f"re-run: {RERUN} ===")
+            print(f"=== TEXT LAYER DIFF {run.edition} STALE: {', '.join(changed)} changed since {run.result.name} was "
+                  f"measured; re-run: {run.rerun} ===")
             return 1
         return 1 if (unexplained and args.require_zero) else 0
-    if PDF is None or not PDF.is_file():
-        sys.exit("FATAL: the 1985 PDF is missing: git submodule update --init specs-private")
-    text = MARKDOWN.read_text(encoding="utf-8")
+    if run.pdf is None:
+        sys.exit(spec_pdf.absent_message(run.edition))
+    text = run.markdown.read_text(encoding="utf-8")
     md = markdown_pages(text)
     total = max(md)
     pages = parse_pages(args.pages, total) if args.pages else list(range(1, total + 1))
-    pdf = pdf_pages(pages)
-    ledger, notes, amended = ledger_entries(), note_entries(text), amendment_notes(text)
+    pdf = pdf_pages(run, pages)
+    ledger, notes, amended = ledger_entries(run.ledger), note_entries(text), amendment_notes(text)
     headers = table_header_groups(text)
     cited = sorted({ch[0] for ns in amended.values() for _, _, ch, _ in ns if ch} - set(pdf))
-    amended, not_located = with_cited_text(amended, {**pdf, **pdf_pages(cited)}, amendment_rows(text))
+    amended, not_located = with_cited_text(amended, {**pdf, **pdf_pages(run, cited)}, amendment_rows(text))
     lex = Lexicon.of([w for words in md.values() for w, _, _ in words], reserved_words())
-    result = {"edition": 1985, "pdf_pages": total, "inputs": inputs(), "classes": list(CLASSES),
+    result = {"edition": run.edition, "pdf_pages": total, "inputs": inputs(run), "classes": list(CLASSES),
               "amendment_entries_not_located": not_located, "pages": {}}
-    measured = {n: classify_page(pdf[n], md[n], ledger.get(n, []) + notes.get(n, []), lex, 807 <= n <= 819,
+    measured = {n: classify_page(pdf[n], md[n], ledger.get(n, []) + notes.get(n, []), lex, n in run.removed,
                                   amended.get(n), headers.get(n)) for n in pages}
     if args.arbitrate:
         exe = tesseract_exe()
         result["inputs"]["tesseract"] = tesseract_version(exe)
+        cache = args.ocr_cache or run.ocr_cache
         todo = [n for n, rows in measured.items() if any(r["class"] in ("UNEXPLAINED", "UNCOVERED") for r in rows)]
         with ThreadPoolExecutor(max_workers=6) as pool:
-            texts = dict(zip(todo, pool.map(lambda n: tesseract_text(n, args.ocr_cache, exe), todo)))
+            texts = dict(zip(todo, pool.map(lambda n: tesseract_text(run.pdf, n, cache, exe), todo)))
         for n in todo:
             arbitrate_rows(measured[n], texts[n])
     for n, rows in measured.items():
@@ -1044,8 +1132,8 @@ def main() -> int:
             if args.all or (r["class"] in ("UNEXPLAINED", "LIKELY-ERROR") and (args.verbose or args.pages)):
                 print(f"p{n} L{r['line']} {r['class']}/{r['reason']}: pdf=[{r['pdf']}] md=[{r['md']}] tesseract=[{r.get('tesseract', '')}]")
     if not args.pages:
-        RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-        print(f"wrote {RESULT.relative_to(REPO)}")
+        run.result.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {run.result.relative_to(REPO)}")
     unexplained = verdict(result)
     return 1 if (unexplained and args.require_zero) else 0
 
