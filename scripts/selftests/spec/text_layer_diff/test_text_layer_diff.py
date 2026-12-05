@@ -195,19 +195,24 @@ AMEND_MD = ("## Page 831\n\n| Page No. | Change |\n|---|---|\n"
             "| I-1 | Replace the sentence the file is open when read it then closed. |\n"
             "| I-7 | Replace the sentence the record is closed after the write |\n"
             "| I-9 | Replace the sentence the key is not valid |\n")
-AMEND_LAYER = ("Page No. Change I-1 Replace the sentence the file is open when read it then closed. I-7 Replace the sentence the record is "
-               "closed after the write I-9 Replace the sentence the key is not valid").split()
+#: the planted change lists: the one page 831
+LISTS = (range(831, 832),)
 
 
-def _note(printed: str, page: str = "I-1", instr: str = "Replace the sentence the file is open when read it then closed.") -> str:
+def _entries(md: str = AMEND_MD, lists=LISTS):
+    return D.amendment_entries(md, lists)
+
+
+def _note(printed: str, page: str = "I-1", instr: str = "Replace the sentence the file is open when read it then closed.",
+          at: int = 831) -> str:
     quote = f': "{instr}"' if instr else ""
     return (f"> ⚠ **CORRECTED — see the Errata (C7).** The standard prints `{printed}` (page 5, folio {page}). Amendment 1, its "
-            f"change for page {page} (page 831, folio A-1), applied in place{quote}. Corrected to the text above.")
+            f"change for page {page} (page {at}, folio A-1), applied in place{quote}. Corrected to the text above.")
 
 
 def _entry_classes(pdf: str, md: str, **note):
     notes = _amendments(_note("the file is shut when read it", **note))
-    am, missing = D.with_cited_text({5: notes}, {831: AMEND_LAYER}, D.amendment_rows(AMEND_MD))
+    am, missing = D.with_cited_text({5: notes}, _entries())
     return _classes(pdf, md, amendments=am[5]), missing
 
 
@@ -224,30 +229,67 @@ def case_14_the_amended_text_is_the_notes_own_entry_of_the_amendment_page(expect
     cls, _ = _entry_classes("a b the file is shut when read it x", "a b the file is read x")
     expect.equal("dropped words the entry does not drop", "AMENDMENT-APPLIED" in cls, False)
     cls, n = _entry_classes("a b the file is shut when read it x", "a b the file is open when read it x", instr="Replace the unknown sentence of nothing here")
-    expect.equal("an instruction no row opens: not located, not applied", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
+    expect.equal("an instruction no change opens: not located, not applied", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
     cls, n = _entry_classes("a b the file is shut when read it x", "a b the file is open when read it x", instr="")
     expect.equal("a note with no instruction: not located", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
     cls, n = _entry_classes("a b the file is shut when read it x", "a b the file is open when read it x", page="I-2")
-    expect.equal("a page cell no row has: not located", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
+    expect.equal("a page cell no change has: not located", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
     twin = AMEND_MD + "| I-1 | Replace the sentence the file is open when read it then closed. |\n"
-    expect.equal("two rows open alike: ambiguous, not located", D.with_cited_text({5: notes}, {831: AMEND_LAYER}, D.amendment_rows(twin))[1], 1)
-    short = "Page No. Change I-1 Replace the sentence".split()
-    expect.equal("an entry whose successor the layer does not show: not located",
-                 D.with_cited_text({5: notes}, {831: short}, D.amendment_rows(AMEND_MD))[1], 1)
-    expect.equal("another Amendment page's text is no evidence",
-                 D.with_cited_text({5: notes}, {832: AMEND_LAYER}, D.amendment_rows(AMEND_MD))[1], 1)
+    expect.equal("two changes open alike: ambiguous, not located", D.with_cited_text({5: notes}, _entries(twin))[1], 1)
+    other = _amendments(_note("the file is shut when read it", at=832))
+    expect.equal("another Amendment page's change is no evidence", D.with_cited_text({5: other}, _entries())[1], 1)
+    expect.equal("a page outside the change lists is no change list", D.with_cited_text({5: notes}, _entries(lists=(range(832, 840),)))[1], 1)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         D.verdict({"edition": 1985, "pages": {}, "amendment_entries_not_located": 3})
     expect.equal("the summary names the count", "amendment entry not located: 3" in out.getvalue(), True)
 
 
+def case_14b_a_change_is_read_in_every_form_the_transcription_sets_it(expect):
+    """kb/Work PB6135 (2026-12-05): the change lists are read from the Markdown's own transcription of their pages, in the
+    three forms it sets a change in (a table row, a paragraph with its page cell in bold, a page cell on lines of its own),
+    across a page break, and never past the end of its list."""
+    md = ("## Page 831\n\n| <u>Page No.</u> | <u>Change to ANSI X3.23-1985</u> |\n|---|---|\n"
+          "| III-1<br>thru<br>III-26 | Replace the definitions as follows:<br><br><u>Data Item</u>. A unit of data. |\n\nA-1\n\n"
+          "## Page 832\n\n<u>Page No.</u> | <u>Change to ANSI X3.23-1985</u>\n\n<u>Key Word</u>. A reserved word or function-name.\n\n"
+          "**IV-21 (T)** Paragraph 4.3.8.2.3, add new syntax rule 7 as follows:\n\n(7) The subscript ALL may be used.\n\n"
+          "> ⚠ **CORRECTED — a note of the transcription.** Never a word of a change.\n\n"
+          "XVII-93\n(A-24)\n\nInsert items 85 through 87 after item 84.\n\n(85) ALPHABET clause.\n\nA-2\n\n"
+          "## Page 833\n\nSECTION A: INTRINSIC FUNCTION MODULE\n")
+    entries = D.amendment_entries(md, (range(831, 833),))
+    expect.equal("three changes", [(sorted(p), c) for p, c, _ in entries],
+                 [([831, 832], D.fold("III-1")), ([832], D.fold("IV-21")), ([832], D.fold("XVII-93"))])
+    words = [" ".join(w) for _, _, w in entries]
+    expect.equal("a change runs on across the page break, its furniture dropped",
+                 words[0], " ".join(D.fold(w) for w in "Replace the definitions as follows: Data Item. A unit of data. Key Word. A reserved word or function-name.".split()))
+    expect.equal("a paragraph change: its instruction and the text it gives", words[1].split()[:2], [D.fold("Paragraph"), D.fold("4.3.8.2.3,")])
+    expect.equal("a note of the transcription is no word of a change", D.fold("transcription") in words[1].split(), False)
+    expect.equal("a page cell on lines of its own is one cell, the instruction below it",
+                 words[2].split()[:3], [D.fold("Insert"), D.fold("items"), D.fold("85")])
+    expect.equal("no change runs on past its list", D.fold("SECTION") in words[2].split(), False)
+    note = D.amendment_notes(PAGE + "governed\n\n" + _note("x", page="III-1 thru III-26", instr="Replace the definitions as follows", at=832) + "\n")[5]
+    expect.equal("a note names the change its page continues", D.with_cited_text({5: note}, entries)[1], 0)
+    long = ("## Page 831\n\n| Page No. | Change |\n|---|---|\n"
+            "| VI-16 | Paragraph 4.5.4 of SPECIAL-NAMES paragraph, general rule 4d, subitem 4, replace the first sentence |\n"
+            "| VI-16 | Paragraph 4.5.4 of SPECIAL-NAMES paragraph, general rule 4d, renumber subitems 4 and 5 |\n")
+    for instr, want in (("Paragraph 4.5.4 of SPECIAL-NAMES paragraph, general rule 4d, renumber subitems 4 and 5", "renumber"),
+                        ("Paragraph 4.5.4 of SPECIAL-NAMES paragraph, general rule 4d, subitem 4, replace the first sentence: 'If'", "subitem")):
+        n = D.amendment_notes(PAGE + "governed\n\n" + _note("x", page="VI-16", instr=instr) + "\n")[5]
+        am, missing = D.with_cited_text({5: n}, D.amendment_entries(long, LISTS))
+        expect.equal(f"two changes that open alike: the one the note opens furthest ({want})",
+                     (missing, D.fold(want) in am[5][0][1][0]), (0, True))
+    short = D.amendment_notes(PAGE + "governed\n\n" + _note("x", page="VI-16", instr="Paragraph 4.5.4 of SPECIAL-NAMES") + "\n")[5]
+    expect.equal("a quote shorter than MATCHED words that opens both: not located",
+                 D.with_cited_text({5: short}, D.amendment_entries(long, LISTS))[1], 1)
+    stray = D.amendment_notes(PAGE + "governed\n\n" + _note("x", page="VI-16", instr="general rule 4d, renumber subitems 4 and 5 to new subitems") + "\n")[5]
+    expect.equal("a quote from the middle of an instruction opens no change", D.with_cited_text({5: stray}, D.amendment_entries(long, LISTS))[1], 1)
+
 
 def case_15_an_insertion_is_anchored_at_its_place_in_the_entry(expect):
     """kb/Work PB6144: a Markdown-only run has no printed side to locate it, so its neighbours must stand around it in the
-    note's entry; and the entry ends before the next row's page cell (the round-4 review probes)."""
+    note's entry; and the entry holds no word of the next change's page cell (the round-4 review probes)."""
     notes = _amendments(_note("the file is shut when read it"))
-    am, _ = D.with_cited_text({5: notes}, {831: AMEND_LAYER}, D.amendment_rows(AMEND_MD))
+    am, _ = D.with_cited_text({5: notes}, _entries())
 
     def applied(pdf: str, md: str, run: str | None = None, amendments=am[5]) -> bool:
         """The row of the inserted `run` (every row when None) is AMENDMENT-APPLIED."""
@@ -262,23 +304,13 @@ def case_15_an_insertion_is_anchored_at_its_place_in_the_entry(expect):
     expect.equal("a run of the entry inserted again after itself", applied("a b the file is shut when read it x", "a b the file is open when read it the file is x", "the file is"), False)
     expect.equal("an insertion whose one neighbour only matches", applied("a b the file is when read it x", "a b the file is open x read x"), False)
     expect.equal("an insertion at the page's edge has no anchor", applied("open when read it x", "the file is open when read it x"), False)
-    expect.equal("a stray next-row page cell", applied("a b the file is shut when read it x", "a b the file is open when read it 17 x", "17"), False)
-    paged = ("Page No. Change page I-1 Replace the sentence the file is open when read it then closed. page I-7 Replace the sentence the record is "
-             "closed after the write page I-9 Replace the sentence the key is not valid").split()
-    for label, layer in (("a page cell", AMEND_LAYER), ("a page cell printed with `page`", paged)):
-        keys = [k for k in (D.fold(w) for w in layer) if k]
-        entry = D.entry_text(D.amendment_rows(AMEND_MD)[831], keys, notes[0][2])
-        expect.equal(f"the entry ends before the next row's {label}", entry[-2:], [D.fold("then"), D.fold("closed")])
-    paged_am, _ = D.with_cited_text({5: notes}, {831: paged}, D.amendment_rows(AMEND_MD))
-    expect.equal("a stray `page` beside the amended text (probe)",
-                 applied("a b the file is shut when read it x", "a b the file is open when read it page x", "page", paged_am[5]), False)
-    expect.equal("the probes' replacement itself is still applied",
-                 applied("a b the file is shut when read it x", "a b the file is open when read it page x", "open", paged_am[5]), True)
+    expect.equal("a stray next-change page cell", applied("a b the file is shut when read it x", "a b the file is open when read it 17 x", "17"), False)
+    entry = D.entry_text(_entries(), notes[0][2])
+    expect.equal("the entry ends at its own last word, before the next change's page cell", entry[-2:], [D.fold("then"), D.fold("closed.")])
 
 
 KEY_MD = ("## Page 831\n\n| Page No. | Change |\n|---|---|\n"
           "| I-1 | Replace the sentence the key is not a name at all. |\n| I-7 | Replace the sentence the record is closed |\n")
-KEY_LAYER = "Page No. Change I-1 Replace the sentence the key is not a name at all. I-7 Replace the sentence the record is closed".split()
 
 
 def case_16_a_note_excuses_only_the_block_it_governs(expect):
@@ -290,8 +322,7 @@ def case_16_a_note_excuses_only_the_block_it_governs(expect):
         """The classes of the rows of `run` (every row when None); the note sits after the first block of `md`."""
         blocks = md.split("\n\n")
         text = PAGE + "\n\n".join([blocks[0], note, *blocks[1:]]) + "\n"
-        am, missing = D.with_cited_text({5: _amendments(page=page_md if page_md is not None else text)}, {831: KEY_LAYER},
-                                        D.amendment_rows(KEY_MD))
+        am, missing = D.with_cited_text({5: _amendments(page=page_md if page_md is not None else text)}, _entries(KEY_MD))
         words = [(w, False, n) for w, _, n in D.markdown_pages(text)[5]]
         rows = D.classify_page(pdf.split(), words, [], D.Lexicon.of(CORPUS), amendments=am[5])
         return [r["class"] for r in rows if run is None or r["md"] == run]
@@ -325,7 +356,7 @@ def case_17_an_insertion_is_anchored_on_the_entrys_own_run_inside_a_wide_block(e
 
     def applied(md: str, run: str = "not") -> bool:
         page = PAGE + md + "\n\n" + note + "\n"
-        am, _ = D.with_cited_text({5: _amendments(page=page)}, {831: KEY_LAYER}, D.amendment_rows(KEY_MD))
+        am, _ = D.with_cited_text({5: _amendments(page=page)}, _entries(KEY_MD))
         words = [(w, False, n) for w, _, n in D.markdown_pages(page)[5]]
         rows = D.classify_page(printed.split(), words, [], D.Lexicon.of(CORPUS), amendments=am[5])
         return "AMENDMENT-APPLIED" in [r["class"] for r in rows if r["md"] == run]
