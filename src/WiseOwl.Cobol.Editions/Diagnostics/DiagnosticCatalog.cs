@@ -8577,32 +8577,31 @@ public static class DiagnosticCatalog
     //    optional element is the Communications facility) and multiple class inheritance is implemented at every edition
     //    (kb/Work PB5580; the copy model, docs/OO_DESIGN.md "multiple inheritance").
 
-    /// <summary>COBOL8989 — the one shape of multiple class inheritance this implementation does not build (kb/Work PB5580,
-    /// decision 2026-12-03): a class whose INHERITS clause reaches, OFF the first superclass's lineage, a class whose
-    /// definitions this compilation does not hold — the standard class BASE (ISO §2023:16.1, implemented by the runtime) or a
-    /// class imported from the external repository. Such a class's definitions are carried as a COPY in the subclass
-    /// (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), and a copy is made from the
-    /// superclass's bound source. Naming that class FIRST, or giving the other superclasses BASE through their own INHERITS,
-    /// is the same class.</summary>
+    /// <summary>COBOL8989 — a shape of multiple class inheritance this implementation does not build (kb/Work PB5580, decision
+    /// 2026-12-03 and its 2026-12-05 addendum): a class of several superclasses derives from one of them and carries every other
+    /// class of its lineage as a COPY made from that class's bound source (§2002:9.3.9 NOTE: "as if their source code had a copy
+    /// of the superclass definitions"), so the superclass it derives from must hold every class the compilation has no source
+    /// for (the standard class BASE, implemented by the runtime, ISO §2023:16.1; a class imported from the external repository)
+    /// in the order the subclass's lineage inspects them. Refused when no superclass does: chiefly two imported classes on two
+    /// lineages, or BASE reached only through a superclass whose own lineage orders a shared class differently.</summary>
     public static readonly DiagnosticDescriptor InheritedCopyUnavailable = new(
         "COBOL8989", "inherited-copy-unavailable", EditionSeverity.Error,
-        "A class that inherits from more than one class carries the definitions of each superclass that is not on its first "
-        + "superclass's lineage as a copy made from that superclass's source; the standard class BASE and a class imported "
-        + "from the external repository have no source in the compilation, so neither can be reached that way. Name it first "
-        + "in the INHERITS clause, or reach it through the first superclass.",
+        "A class that inherits from more than one class derives from one superclass and carries every other class of its "
+        + "lineage as a copy made from that class's source; the standard class BASE and a class imported from the external "
+        + "repository have no source in the compilation, so one superclass's lineage must hold every such class, in the order "
+        + "the subclass's lineage inspects them.",
         "§2002:9.3.9 / §2023:11.3.2", No1985Rule: No1985Oo);
 
-    /// <summary>COBOL8991 — the second shape of multiple class inheritance this implementation does not build (kb/Work PB5580,
-    /// decision 2026-12-03): a SUPER, in a method of a class or of a superclass it carries as a copy, whose selected method
-    /// (§2023:8.4.3.8.4 GR3 / GR4) is not the one the emitted derivation reaches below the calling definition — a copy stacks
-    /// ABOVE the first superclass's lineage, which method resolution inspects first (§2002:9.3.5 item L2.2), so a SUPER that
-    /// must skip a first-lineage override, or one qualified to name a later superclass whose method an earlier one also
-    /// defines, has no base call that reaches it. <c>OoConformance.ValidateSuperSelections</c> asks it.</summary>
+    /// <summary>COBOL8991 — a shape of multiple class inheritance this implementation does not build (kb/Work PB5580, decision
+    /// 2026-12-03 and its 2026-12-05 addendum): a SUPER whose selected method (§2023:8.4.3.8.4 GR3 / GR4) the emitted derivation
+    /// does not reach below the calling definition runs that method's body directly, as a SUPER TARGET its defining type renders
+    /// (<c>OoClassSymbol.SuperTargets</c>); a method of the standard class BASE or of an imported class has no body this
+    /// compilation renders, so such a SUPER is refused. <c>OoConformance.ResolveSuperSelections</c> asks it.</summary>
     public static readonly DiagnosticDescriptor SuperThroughCopyUnsupported = new(
         "COBOL8991", "super-through-copy-unsupported", EditionSeverity.Error,
-        "A class that inherits from more than one class derives from its first superclass and carries every other "
-        + "superclass's definitions as copies above it; a SUPER whose selected method is not the one that derivation reaches "
-        + "below the calling definition cannot be run.",
+        "A class that inherits from more than one class carries some superclasses as copies; a SUPER whose selected method "
+        + "that derivation does not reach runs the method's body directly, which a method of the standard class BASE or of an "
+        + "imported class does not have in this compilation.",
         "§2023:8.4.3.8.4 GR3 / GR4", No1985Rule: No1985Oo);
 
     /// <summary>COBOL8990 — an unqualified SUPER in a method of a class whose INHERITS clause names more than one class

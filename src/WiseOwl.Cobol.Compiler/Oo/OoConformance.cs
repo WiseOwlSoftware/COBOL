@@ -104,47 +104,40 @@ public static class OoConformance
         }
     }
 
-    /// <summary>⛔ A SUPER SELECTION THE EMITTED DERIVATION REACHES (kb/Work PB5580). A class with several superclasses derives from
-    /// its first superclass and carries every other superclass's definitions as copies stacked above it
-    /// (<see cref="OoClassSymbol.CopiedSuperclasses"/>), so a SUPER call runs the nearest definition BELOW the calling
-    /// definition in that stack. That is the method §2023:8.4.3.8.4 GR3 / GR4 select (<see cref="OoClassSymbol.SuperSelections"/>)
-    /// for every class whose superclasses stack in lineage order; where it is not, the program is refused COBOL8991 rather than
-    /// run the wrong method. Asked once every method body has bound, of each class and of each copy it carries.</summary>
-    internal static void ValidateSuperSelections(OoClassTable table, SourceMap sources, EditionContext edition)
+    /// <summary>⛔ EVERY SUPER SELECTION REACHES ITS METHOD (kb/Work PB5580). A class with several superclasses derives from its emitted
+    /// base and carries every other superclass's definitions as copies stacked above it (<see cref="OoClassSymbol.CopiedSuperclasses"/>),
+    /// so a C# base call made in a definition of that stack runs the nearest definition below it
+    /// (<see cref="OoClassSymbol.BaseCallReach"/>). Where that is not the method §2023:8.4.3.8.4 GR3 / GR4 select
+    /// (<see cref="OoClassSymbol.SuperSelections"/>), chiefly <c>class-name-1 OF SUPER</c> naming a later superclass whose method an
+    /// earlier lineage also defines, the type that holds the selected method's definition renders it as a SUPER TARGET the call
+    /// reaches directly (<see cref="OoClassSymbol.RecordSuperTarget"/>). A selected method of a class this compilation does not
+    /// emit (the standard class BASE, an imported class) can render no target, and is refused COBOL8991. Asked once every method
+    /// body has bound, of each class and of each copy it carries.</summary>
+    internal static void ResolveSuperSelections(OoClassTable table, SourceMap sources, EditionContext edition)
     {
         foreach (var cls in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source))
         {
-            var copies = cls.CopiedSuperclasses();
             // Each definition the class's emitted type carries, nearest first: the class itself, then each copy.
             var stack = new List<OoClassSymbol> { cls };
-            stack.AddRange(copies);
+            stack.AddRange(cls.CopiedSuperclasses());
             for (int i = 0; i < stack.Count; i++)
                 foreach (var selected in stack[i].SuperSelections)
                 {
-                    var reached = Reached(cls, copies, i, selected.RosterKey, selected.IsFactory);
-                    if (ReferenceEquals(reached, selected)) continue;
+                    if (cls.SuperCallReaches(i, selected)) continue;
+                    var (host, position) = cls.DefinitionSite(selected.Owner);
+                    if (host.Origin is OoSymbolOrigin.Source && selected.Owner.Origin is OoSymbolOrigin.Source)
+                    {
+                        host.RecordSuperTarget(position, selected);
+                        continue;
+                    }
                     using var at = edition.At(sources.Of(stack[i]).classIdParagraph().className(0));
                     edition.Error(DiagnosticCatalog.SuperThroughCopyUnsupported,
                         $"class '{cls.Name}': SUPER in a method of '{stack[i].Name}' selects '{selected.Owner.Name}'.'{selected.Name}', "
-                        + $"but in an object of '{cls.Name}' the method below it is "
-                        + (reached is null ? "none" : $"'{reached.Owner.Name}'.'{reached.Name}'")
-                        + $" ({edition.Edition.Cite("§2002:8.4.2.8.3 GR3", "§2023:8.4.3.8.4 GR3", y2002: "§2002:8.4.2.8.3 GR3", y2014: "§2014:8.4.2.8.3 GR3")}; "
+                        + $"which an object of '{cls.Name}' reaches by no base call, and '{host.Name}' is "
+                        + (host.Origin is OoSymbolOrigin.Standard ? "the standard class BASE" : "a class imported from the external repository")
+                        + $", whose definitions this compilation does not emit ({edition.Edition.Cite("§2002:8.4.2.8.3 GR3", "§2023:8.4.3.8.4 GR3", y2002: "§2002:8.4.2.8.3 GR3", y2014: "§2014:8.4.2.8.3 GR3")}; "
                         + "the copy model of multiple inheritance, docs/OO_DESIGN.md)");
                 }
-        }
-
-        // The method the emitted derivation of cls runs for a base call made in its i-th carried definition: the nearest copy below
-        // it that defines the name, unless the first superclass's lineage defines it — a copy never carries a definition the first
-        // superclass's lineage has (method resolution inspects that lineage first, §2002:9.3.5 item L2.2).
-        static OoMethodSymbol? Reached(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int i, ExternalizedMethodName key, bool factory)
-        {
-            if (cls.Base is not { } primary) return null;
-            var inPrimary = MethodRoster.Of(primary, factory).Find(key);
-            if (inPrimary is not null) return inPrimary;
-            for (int j = i; j < copies.Count; j++)
-                if (MethodRoster.Of(copies[j], factory).FindOwn(key) is { } m)
-                    return m;
-            return null;
         }
     }
 
