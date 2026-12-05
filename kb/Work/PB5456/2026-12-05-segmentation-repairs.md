@@ -7,32 +7,32 @@ and then the campaign mints in one landing.
 
 **Each hold group and its root fix.** A fix to the segmenter is used where the Markdown is right; the Markdown is
 repaired where its transcription is wrong.
-- §2002:6.1.1 T2.1-3: a table printed across a page break, whose uncaptioned part has the same header. Segmenter:
+- §2002:6.1.1, held T2.1-3: a table printed across a page break, whose uncaptioned part has the same header. Segmenter:
   `text_units._continues`, which applies when the reader passes each line's page (`extract_rule_catalog.iso_units`).
   The rows are now T1.4-6.
-- §2002:6.2 p2: Figure 1's caption. Segmenter: `text_units.figure_caption`, the one figure-caption reading, moved here
+- §2002:6.2, held p2: Figure 1's caption. Segmenter: `text_units.figure_caption`, the one figure-caption reading, moved here
   from catalog_prose_holes. p3-p9 are now p2-p8.
-- §2002:8.2 T1.7 and p2 (page 86): the transcription broke the LC_ALL row's last cell into a paragraph. Markdown: the
+- §2002:8.2, held T1.7 and p2 (page 86): the transcription broke the LC_ALL row's last cell into a paragraph. Markdown: the
   cell is joined, so T1.7 holds its whole text and p2 is gone.
-- §2002:8.8.4.2.3 p1/p2 (pp. 157-158): one paragraph cut by a page break. Segmenter: `text_units.cut_paragraph`. It
+- §2002:8.8.4.2.3, held p1/p2 (pp. 157-158): one paragraph cut by a page break. Segmenter: `text_units.cut_paragraph`. It
   joins text that ends no sentence, leads no list and is no list item. p1 is now 4d43dc7660fd.
-- §2002:8.8.4.2.3 T6: a two-row header that was read as a data table. Segmenter: `text_units.second_header`. T6 is now
+- §2002:8.8.4.2.3, held T6: a two-row header that was read as a data table. Segmenter: `text_units.second_header`. T6 is now
   the entries T6.1-5.
-- §2002:8.9 T1, T2, T3.x (pp. 160-162): one borderless list. Its later parts sit under an empty header on the next page.
+- §2002:8.9, held T1, T2, T3.x (pp. 160-162): one borderless list. Its later parts sit under an empty header on the next page.
   Segmenter: `_continues`. It is now one data table, T1 (56fc7c250c7b).
-- §2002:8.10 T2.x (p. 164): the table continues under its repeated header. Segmenter: `_continues`. T2.1-26 are now
+- §2002:8.10, held T2.x (p. 164): the table continues under its repeated header. Segmenter: `_continues`. T2.1-26 are now
   T1.33-58.
-- §2002:9.2.7 T1.x (p. 182): the page prints no header, but the transcription promoted `black | 0` to one. Markdown: an
+- §2002:9.2.7, held T1.x (p. 182): the page prints no header, but the transcription promoted `black | 0` to one. Markdown: an
   empty header goes in, and `black | 0` becomes body row T1.1 (T1.1-8).
-- §2002:A p4/p5 (pp. 676-677): one list split by the "Table 13, ..." item, transcribed at the margin (line 25618).
+- §2002:A, held p4/p5 (pp. 676-677): one list split by the "Table 13, ..." item, transcribed at the margin (line 25618).
   Markdown: the item is indented to its list, so p4 holds the list and p5 is gone.
-- §2002:A.1.2.4 p2 and A.1.2.5 p2: annex captions (`Table A.1`, `Table A.2`).
+- §2002:A.1.2.4 and §2002:A.1.2.5, each held p2: annex captions (`Table A.1`, `Table A.2`).
   - The one table-number grammar is `citation.TABLE_NUMBER`. It is read by `text_units.CAPTION`, `tables_named`, the
     unit ordinal, and cite.py's `TABLE_DESIGNATOR`, `unit_designator` and `unit_label`. `citation.UNIT_RULE` and `RULE`
     parse `Table A.1` and `Table A.1 row 3`.
   - The units are now TA.1 and TA.2, and the captions are no paragraph.
   - `cite.py --check "§2002:A.1.2.4 Table A.1" "SEND output-cd PURGE ACCEPT MESSAGE COUNT"` gives `OK`.
-- §2002:C.2.1 T1.2, T2, T3.1-3 (pp. 721-722): Table 1 continues on the next page, where the page cut the Greek row.
+- §2002:C.2.1, held T1.2, T2, T3.1-3 (pp. 721-722): Table 1 continues on the next page, where the page cut the Greek row.
   Segmenter: `_continues` for the part, and `text_units._carry_on` for the cut row (the tail is joined cell by cell
   and its line is kept). The rows are T1.1-T1.26, and T1.2 is 13e76c179bdd.
 - §2002:D.2.1 items 1-4 (pp. 723-726): the case-mapping pairs, printed in `<pre>` blocks. Segmenter:

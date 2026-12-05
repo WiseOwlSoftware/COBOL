@@ -27,7 +27,7 @@ and the block writer the mint needs are built here too. The campaign's records a
     (`_continues`);
   - the row the page cut, joined cell by cell (`_carry_on`);
   - a paragraph that ends no sentence, leads no list and is no list item, across the break, as one paragraph
-    (`cut_paragraph`). The first version took a paragraph ending in a dash list as cut (§2002:7.1 p2/p3); the
+    (`cut_paragraph`). The first version took a paragraph ending in a dash list as cut (§2002:7.1, its p2 and p3); the
     list-item test fixed that.
 
 **The transcription (`specs/ISO_COBOL_2002.md`).** Five repairs, each checked on its rendered page:
