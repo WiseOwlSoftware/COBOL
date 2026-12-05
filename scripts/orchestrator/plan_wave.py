@@ -1258,7 +1258,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         print(f"  group pack cap {pack} notes, {rules['wave']['pack_files_cap']} files: {pack_why}")
     p = plan(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points,
              a.max_groups or rules["wave"]["max_groups"], deps=deps, busy=busy,
-             held=held_by_dispatch(cdir, reports, terminal), drain=a.drain, carrier=carrier,
+             held=held_by_dispatch(cdir, reports, terminal, owner_mod.mine(cdir)), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
              lane_findings=lane_findings, foreign=foreign)
