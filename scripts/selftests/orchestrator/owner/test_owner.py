@@ -306,6 +306,21 @@ def case_060_each_accounts_review_lane_reviews_only_its_own(expect):
                  ["operator-bounced", "operator-stopped", "operator-waiting-for-review"])
 
 
+
+def case_070_the_claim_command_runs_as_a_script(expect):
+    # kb/Work PB6792 review R3-1: `owner.py --claim` died on `import work` (scripts/spec was never on its path) while every
+    # in-process case passed, because the self-test harness puts scripts/spec on sys.path. Run it as the shell does.
+    import subprocess  # noqa: PLC0415
+    d = scratch_dir("owner-claim-cli-")
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    r = subprocess.run([sys.executable, str(Path(ow.__file__)), "--coord", str(d), "--claim", "PB0", "--reason", "x"],
+                       capture_output=True, text=True, encoding="utf-8", env=env, timeout=300)
+    expect.equal("with no PYTHONPATH, --claim on a note that does not exist reaches the claim's own refusal (exit 2), "
+                 "never an import error", (r.returncode, "only an open kb/Work note can be claimed" in r.stdout,
+                                          "Traceback" in r.stderr), (2, True, False))
+    expect.equal("and the ledger is untouched", (d / coord.DISPATCH_LEDGER).exists(), False)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

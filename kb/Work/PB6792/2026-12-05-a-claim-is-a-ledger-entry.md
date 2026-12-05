@@ -36,3 +36,6 @@ The file is RED on main's `dispatch_ledger.py`. `test_owner.py` and `test_planne
 Case 060 and the new case 070 pass at 25 expectations across the file's 7 cases.
 - R2-4 (round 2, low): the claim's held-note check read no reports, so a dispatch its report had answered still
   refused a claim. `owner.claim` now takes the loaded reports, as the planner does (case 065). 8 cases, 27 expectations.
+- R3-1 (round 3, medium): `owner.py --claim` died on `import work`, because `scripts/spec` was never on its path; the
+  in-process cases passed only because the harness adds it. `owner.py` now adds it, and `test_owner.py` case 070 runs the
+  command as a script with no PYTHONPATH (RED on the old file: exit 1 with a traceback; GREEN on the fix).
