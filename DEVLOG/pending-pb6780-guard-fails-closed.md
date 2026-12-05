@@ -8,3 +8,5 @@ reading a timeout as "no commit" or "no tag". The self-tests no longer depend on
 A fail-open hunt on the first commit found that a push redirected by `--git-dir` or `GIT_DIR` from another directory
 also passed unscanned (an unknown destination was read as "elsewhere"), and that any exception in the push rules
 let the push run. Both now refuse.
+A second round found that a directory the same line creates (a clone, an init) was judged absent before the line
+ran and so pushed unscanned; every unknown destination is now refused.

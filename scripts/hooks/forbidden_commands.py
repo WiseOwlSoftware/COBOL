@@ -78,15 +78,16 @@ def block(reason: str) -> None:
 
 
 def _budget_s() -> float:
-    """GUARD_BUDGET_S: 15 s, or WISEOWL_COBOL_GUARD_BUDGET_S when it reads as a number, kept within 0 to 600 (a timer
-    longer than that overflows on Windows, and `inf` would leave no watchdog at all). A value above 15 is for the
-    self-test alone, which runs the hook outside Claude Code's 30 s kill so that no case's verdict depends on the host's
-    load; in a session it would let the kill decide, which is not a refusal."""
+    """GUARD_BUDGET_S: 15 s, or WISEOWL_COBOL_GUARD_BUDGET_S when it reads as a number, kept within 0 and 25 s, so the
+    watchdog always decides before Claude Code's 30 s kill (a killed hook is not a refusal). Only the self-test, which
+    runs the hook outside that kill so that no case's verdict depends on the host's load, raises the ceiling to 600 s
+    (WISEOWL_COBOL_GUARD_SELFTEST=1; a longer timer overflows on Windows, and `inf` would leave no watchdog)."""
     try:
         budget = float(os.environ.get("WISEOWL_COBOL_GUARD_BUDGET_S") or 15)
     except ValueError:
         return 15.0
-    return min(600.0, budget) if budget > 0 else 0.0   # NaN compares false: it is 0, which refuses
+    ceiling = 600.0 if os.environ.get("WISEOWL_COBOL_GUARD_SELFTEST") == "1" else 25.0
+    return min(ceiling, budget) if budget > 0 else 0.0   # NaN compares false: it is 0, which refuses
 
 
 #: The seconds this hook may spend reading git for a push's rules (2b, 2c), counted from its start (kb/Work PB6780).
@@ -342,8 +343,11 @@ def _fail_closed(rules) -> None:
     unparseable passes."""
     try:
         rules()
-    except SystemExit:
-        raise
+    except SystemExit as e:
+        if e.code == 2:   # block(): the rules' own refusal
+            raise
+        block(f"this `git push` could not be checked (a module it reads exited {e.code!r}), so it is refused unchecked "
+              "(kb/Work PB6780).")
     except Exception as e:  # noqa: BLE001 — every failure of a push's rules is a refusal, never a pass
         block(f"this `git push` could not be checked ({type(e).__name__}: {str(e)[:200]}), so it is refused unchecked "
               "(kb/Work PB6780: an unchecked push could publish a per-copy licence stamp to a public repository).")
@@ -437,16 +441,15 @@ def _stamp_push_rule(_k: int, call) -> None:
     if _here is None:
         # Unknown is not "elsewhere" (kb/Work PB6780): a push redirected by `--git-dir`, `GIT_DIR` or a URL rewrite, or one
         # whose git fails, may publish to this repository from any directory, and git's own pre-push hook does not run
-        # for a `--git-dir` push from outside it. Only a push from a directory that does not exist publishes nothing,
-        # since neither the shell nor git can run there; under this repository's name it is refused all the same, as
-        # before (fails closed).
-        if (call.cwd is not None and not _redirected(call) and not _is_this_repo(call.cwd)
-                and not (_HOOK_CWD / call.cwd).is_dir()):
-            return
+        # for a `--git-dir` push from outside it. A directory that does not exist YET is refused too: the hook reads the
+        # disk before any step of the line runs, so `git clone <this> d && cd d && git commit … && git push` (or a `cd ~/x`
+        # after the line sets HOME) would push from a directory it judged absent (the PB6780 review, round 2). Refusing
+        # costs nothing where the directory never appears, since git cannot push from it.
         block("this `git push`'s destination cannot be determined (a `--git-dir` or `GIT_DIR` redirect, a URL rewrite, "
-              "or a git that cannot read the directory or its remote), so it may publish to this PUBLIC repository and "
-              "cannot be scanned for a per-copy licence stamp (kb/Work PB6136, PB6780). Push a named remote "
-              "(`git push origin <branch>`) from the repository's own directory, with no redirect.")
+              "a directory that does not exist yet when the line starts, or a git that cannot read the directory or "
+              "its remote), so it may publish to this PUBLIC repository and cannot be scanned for a per-copy licence "
+              "stamp (kb/Work PB6136, PB6780). Push a named remote (`git push origin <branch>`) as its own command, from "
+              "the repository's own directory, with no redirect.")
     if not any(_here):
         return
     if any(call in shell_location.git_calls(st) and any(shell_location.program(w) == "xargs" for w in st.words)
