@@ -147,9 +147,10 @@ public static class ProgramRegistry
     /// <inheritdoc cref="ProgramTable.CallProgram"/>
     public static void CallProgram(string name, string? callerPath, CobolArg[] args, CobolArg? returning,
         string notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string[]? programSpecifiers = null,
-        bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null)
+        bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null,
+        string? recursiveCallRule = null)
         => RunUnit.Current.Programs.CallProgram(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking,
-            programSpecifiers, siteSizeTruncationChecking, asFunction, notFoundRule);
+            programSpecifiers, siteSizeTruncationChecking, asFunction, notFoundRule, resourcesRule, recursiveCallRule);
 
     /// <inheritdoc cref="ProgramTable.Cancel"/>
     public static void Cancel(string name, string? callerPath, bool refusesEveryActiveProgram)

@@ -236,18 +236,64 @@ public sealed class EditionCitationTests
         var (ok, errors) = EditionHarness.Compile(source, std);
         Assert.False(ok);
         string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
-        Assert.Contains("is a file-name, and a file-name cannot qualify " + counter + ": only a report-name can", error, StringComparison.Ordinal);
+        Assert.Contains("is declared as a file-name", error, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify " + counter, error, StringComparison.Ordinal);
         Assert.Contains(rule, error, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+    }
+
+    /// <summary>kb/Work PB6762, the sibling sweep of PB6713: LINE-COUNTER OF a visible data-name, condition-name, index-name or
+    /// paragraph-name says only a report-name qualifies the counter, never the GLOBAL report-scope explanation.</summary>
+    [Theory]
+    [InlineData(85, "WS-X", "a data item")]
+    [InlineData(2023, "WS-X", "a data item")]
+    [InlineData(2023, "WS-C", "a condition-name")]
+    [InlineData(2023, "IX-1", "an index-name")]
+    [InlineData(85, "MAIN-PARA", "a procedure-name")]
+    [InlineData(2023, "MAIN-PARA", "a procedure-name")]
+    public void CounterOfAVisibleNonReportName_SaysOnlyAReportNameQualifies(int std, string qualifier, string kind)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6762.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  WS-X PIC 9 VALUE 0.
+                       88  WS-C VALUE 1.
+                   01  WS-T.
+                       02  WS-E PIC 9 OCCURS 3 INDEXED BY IX-1.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  D1 TYPE DETAIL LINE PLUS 1.
+                       02  COLUMN 1 PIC 99 SOURCE WS-X.
+                   PROCEDURE DIVISION.
+                   MAIN-PARA.
+                       MOVE LINE-COUNTER OF {qualifier} TO WS-X.
+                       STOP RUN.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
+        Assert.Contains($"is declared as {kind}", error, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify LINE-COUNTER", error, StringComparison.Ordinal);
         Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
     }
 
     /// <summary>kb/Work PB6751: LINAGE-COUNTER OF a REPORT-name or a DATA-name draws COBOL0863 worded as "a report-name (data-name)
     /// cannot qualify LINAGE-COUNTER; only a file-name whose entry has a LINAGE clause can", never the GLOBAL file-scope explanation.</summary>
     [Theory]
-    [InlineData(85, "R1", "report-name")]
-    [InlineData(2023, "R1", "report-name")]
-    [InlineData(85, "WS-X", "data-name")]
-    [InlineData(2023, "WS-X", "data-name")]
+    [InlineData(85, "R1", "a report-name")]
+    [InlineData(2023, "R1", "a report-name")]
+    [InlineData(85, "WS-X", "a data item")]
+    [InlineData(2023, "WS-X", "a data item")]
+    [InlineData(85, "WS-C", "a condition-name")]
+    [InlineData(2023, "WS-C", "a condition-name")]
+    [InlineData(85, "IX-1", "an index-name")]
+    [InlineData(2023, "IX-1", "an index-name")]
+    [InlineData(85, "MAIN-PARA", "a procedure-name")]
+    [InlineData(2023, "MAIN-PARA", "a procedure-name")]
+    [InlineData(85, "SEC-1", "a procedure-name")]
+    [InlineData(2023, "SEC-1", "a procedure-name")]
     public void LinageCounterOfAWrongKindOfName_SaysOnlyAFileNameQualifies(int std, string qualifier, string kind)
     {
         string source = $"""
@@ -265,11 +311,15 @@ public sealed class EditionCitationTests
                    01  P2-REC PIC X(10).
                    WORKING-STORAGE SECTION.
                    01  WS-X PIC 9 VALUE 0.
+                       88  WS-C VALUE 1.
+                   01  WS-T.
+                       02  WS-E PIC 9 OCCURS 3 INDEXED BY IX-1.
                    REPORT SECTION.
                    RD  R1 PAGE LIMIT IS 20 LINES.
                    01  D1 TYPE DETAIL LINE PLUS 1.
                        02  COLUMN 1 PIC 99 SOURCE WS-X.
                    PROCEDURE DIVISION.
+                   SEC-1 SECTION.
                    MAIN-PARA.
                        MOVE LINAGE-COUNTER OF {qualifier} TO WS-X.
                        STOP RUN.
@@ -277,7 +327,8 @@ public sealed class EditionCitationTests
         var (ok, errors) = EditionHarness.Compile(source, std);
         Assert.False(ok);
         string error = Assert.Single(errors, e => e.Contains("COBOL0863", StringComparison.Ordinal));
-        Assert.Contains($"is a {kind}, and a {kind} cannot qualify LINAGE-COUNTER: only the file-name of a file", error, StringComparison.Ordinal);
+        Assert.Contains($"is declared as {kind}", error, StringComparison.Ordinal);
+        Assert.Contains("and only the file-name of a file", error, StringComparison.Ordinal);
         Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
     }
 

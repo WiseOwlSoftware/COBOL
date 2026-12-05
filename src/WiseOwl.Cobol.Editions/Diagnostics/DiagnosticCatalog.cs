@@ -9903,7 +9903,7 @@ public static class DiagnosticCatalog
         + "once; SR8 \"The same file-name shall not appear in more than one USE AFTER EXCEPTION statement within the same "
         + "procedure division.\"; SR9 \"Identifier-1 shall reference a report group.\"",
         "ISO §2023:14.9.49.3 SR1, SR2, SR7, SR8, SR9",
-        Rule1985: "§1985:II.2.2.2.1.1 / §1985:II.2.2.2.1.2 / §1985:IX.4.8.3 SR3 / §1985:VII.4.6.3 SR3 / §1985:VII.4.6.3 SR6 / §1985:VIII.4.8.3 SR3");
+        Rule1985: "§1985:II.2.2.2.1.1 / §1985:II.2.2.2.1.2 / §1985:IX.4.8.3 SR3 / §1985:VII.4.6.3 SR3 / §1985:VII.4.6.3 SR6 / §1985:VIII.4.8.3 SR3 / §1985:XIII.4.9.3 SR2");
 
     /// <summary>COBOL5998 — perform when file unknown (kb/Work PB4463).</summary>
     public static readonly DiagnosticDescriptor PerformWhenFileUnknown = new(

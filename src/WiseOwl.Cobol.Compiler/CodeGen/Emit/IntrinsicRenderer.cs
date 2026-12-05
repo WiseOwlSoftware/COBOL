@@ -1503,7 +1503,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             IntrinsicCarrierBodies.SdidiIntake.DecList => RuntimeApi.Intrinsic(body.Body, DecArgList(ic)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecList => RuntimeApi.Intrinsic(body.Body, $"{arithmetic}, {DecArgList(ic)}"),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecLeadTail => LeadThenTail(ic, body.Body, $"{arithmetic}, ", "CobolDec", DecOf),
-            IntrinsicCarrierBodies.SdidiIntake.ModeExactPair => RuntimeApi.Intrinsic(body.Body, $"{mode}, {ExactValueArg(ic, 0)}, {ExactValueArg(ic, 1)}"),
+            IntrinsicCarrierBodies.SdidiIntake.ExactPair => RuntimeApi.Intrinsic(body.Body, $"{ExactValueArg(ic, 0)}, {ExactValueArg(ic, 1)}"),
             IntrinsicCarrierBodies.SdidiIntake.ExactList => RuntimeApi.Intrinsic(body.Body, ExactValueArgList(ic)),
             IntrinsicCarrierBodies.SdidiIntake.ModeExactList => RuntimeApi.Intrinsic(body.Body, $"{mode}, {ExactValueArgList(ic)}"),
             IntrinsicCarrierBodies.SdidiIntake.ModeExactLeadTail => LeadThenTail(ic, body.Body, $"{mode}, ", RuntimeApi.ExactType, a => ExactValueOf(ic, a)),
@@ -1564,10 +1564,10 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// PB4568, so ORD-MAX (P - 1, P, 2.0E0) is 2 and MOD (P, 2 ** 10) 999), and the arguments' digit bounds prove the WORK fits the wide
     /// form's 77 digits: each argument aligned to the common scale (its digits plus the scale gap), plus what the function adds to
     /// it (a digit per tenfold argument count for SUM, nine more for a table(ALL) argument, one for RANGE's difference and
-    /// INTEGER's floor, two for MEDIAN's and MIDRANGE's exact halving one place further). A call past that bound returns null and
-    /// keeps the SDIDI arm, which under native arithmetic still forms the value from the exact arguments wherever the run-time
-    /// values fit the wide form, and from the SDIDI images past it, the determination for an intermediate past 77 digits
-    /// (DOC-A.1-123).</para>
+    /// INTEGER's floor of a value with a fraction, two for MEDIAN's and MIDRANGE's exact halving one place further: <see cref="IntrinsicCarrierRules.WideWork"/>,
+    /// the one bound, kb/Work PB6749). A call past that bound is formed exactly on the run-time-scaled exact form (<see cref="RenderPastWide"/>):
+    /// the bound chooses between the two exact forms and never the carrier, so the bind-time prediction (<c>FunctionValueLane.Of</c>) reads
+    /// the call as exact without it (review R1-1).</para>
     /// <para>WHAT. Every exact-family arm of <see cref="RenderNum"/>'s switch that takes a numeric argument has a body here
     /// (<c>ExactWideSettlementDriftTests</c> holds that closed): ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART at the argument's
     /// own scale; MOD and REM over their type-6 integers; MAX, MIN, ORD-MAX, ORD-MIN, SUM, RANGE, MEDIAN and MIDRANGE over the
@@ -1586,7 +1586,6 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         if (!xs.Any(x => x.Wide) || xs.Any(x => x.Dec || x.Real || x.Exact)) return null;
 
         int s = xs.Max(x => x.Scale);
-        int widest = xs.Max(x => NumericLanes.DigitBound(NumericRenderer.Facts(x)) + (s - x.Scale));
         int one = xs[0].Scale;
         string Aligned(int i) => NumericRenderer.WideAligned(xs[i], s);
         // A written argument is the one RawWideArg kept; an element of a table(ALL) argument is a data item, never wide.
@@ -1597,38 +1596,62 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             return NumericRenderer.WideAligned(num.AsNum(a, NumericArgument), s);
         }
         string List() => ArgArray(ic, 0, "CobolWide", Element) ?? string.Join(", ", xs.Select((_, i) => Aligned(i)));
-        // A table(ALL) argument stands for an unknown number of elements, so SUM charges it nine more digits (as
-        // IntrinsicCarrierRules.AlignmentMayLeaveCarrier does), and every argument counts toward the digits of the count.
-        int sumDigits = xs.Select((x, i) => NumericLanes.DigitBound(NumericRenderer.Facts(x)) + (s - x.Scale)
-                                            + (ic.Args[i] is BoundFieldOperand { Place: TableAllPlace } ? 9 : 0)).Max()
-                        + xs.Count.ToString().Length;
 
         if (ic.ComparesStrings || IntrinsicCarrierBodies.Of(ic.Sig.Name)?.Wide is not { } body) return null;
-        // A negative scale (trailing P positions) is an integer already: its zeros are multiplied in.
-        int integral = widest + Math.Max(0, -one);
-        (NumX Value, int Work) call = body.Shape switch
+        // ⛔ PAST THE WIDE FORM THE CALL STAYS EXACT, NEVER DECLINED (kb/Work PB6749, review R1-1): the work bound
+        // (IntrinsicCarrierRules.WideWork) chooses between the two exact forms only, the wide form and the run-time-scaled one, as the
+        // digit law does for a product (NumericLanes.Product); it never chooses the call's carrier. The prediction (FunctionValueLane.Of)
+        // reads the call as exact without asking the bound, so it needs no argument fact the bound reads, and a nested call (whose digit
+        // bound only this renderer knows) cannot make the two disagree.
+        int work = IntrinsicCarrierRules.WideWork(ic.Sig.Name, WideArguments(ic, xs));
+        if (work > RuntimeApi.WideMaxDigits) return RenderPastWide(ic, body.Shape, xs);
+        return body.Shape switch
         {
-            IntrinsicCarrierBodies.WideShape.OwnScale => (Wide(body.Body, Aligned(0), one, widest), widest),
-            IntrinsicCarrierBodies.WideShape.Sign => (new NumX(RuntimeApi.Intrinsic(body.Body, Aligned(0)), 0), widest),
-            IntrinsicCarrierBodies.WideShape.Floor => (Wide(body.Body, $"{Aligned(0)}, {one}", 0, integral + 1), integral + 1),
-            IntrinsicCarrierBodies.WideShape.Truncate => (Wide(body.Body, $"{Aligned(0)}, {one}", 0, integral), integral),
-            IntrinsicCarrierBodies.WideShape.Fraction => (Wide(body.Body, $"{Aligned(0)}, {one}", one, widest), widest),
-            IntrinsicCarrierBodies.WideShape.Pair => (Wide(body.Body, $"{Aligned(0)}, {Aligned(1)}", s, widest), widest),
-            IntrinsicCarrierBodies.WideShape.Selection => (Wide(body.Body, List(), s, widest), widest),
-            IntrinsicCarrierBodies.WideShape.Ordinal => (new NumX(RuntimeApi.Intrinsic(body.Body, List()), 0), widest),
-            IntrinsicCarrierBodies.WideShape.Sum => (Wide(body.Body, List(), s, sumDigits), sumDigits),
-            IntrinsicCarrierBodies.WideShape.Difference => (Wide(body.Body, List(), s, widest + 1), widest + 1),
+            IntrinsicCarrierBodies.WideShape.OwnScale => Wide(body.Body, Aligned(0), one, work),
+            IntrinsicCarrierBodies.WideShape.Sign => new NumX(RuntimeApi.Intrinsic(body.Body, Aligned(0)), 0),
+            // A negative scale (trailing P positions) is an integer already: its zeros are multiplied in (the work bound states them).
+            IntrinsicCarrierBodies.WideShape.Floor or IntrinsicCarrierBodies.WideShape.Truncate => Wide(body.Body, $"{Aligned(0)}, {one}", 0, work),
+            IntrinsicCarrierBodies.WideShape.Fraction => Wide(body.Body, $"{Aligned(0)}, {one}", one, work),
+            IntrinsicCarrierBodies.WideShape.Pair => Wide(body.Body, $"{Aligned(0)}, {Aligned(1)}", s, work),
+            IntrinsicCarrierBodies.WideShape.Selection => Wide(body.Body, List(), s, work),
+            IntrinsicCarrierBodies.WideShape.Ordinal => new NumX(RuntimeApi.Intrinsic(body.Body, List()), 0),
+            IntrinsicCarrierBodies.WideShape.Sum or IntrinsicCarrierBodies.WideShape.Difference => Wide(body.Body, List(), s, work),
             // The one value that is not wide: the exact sum divided ONCE on the SDIDI, the value every other lane forms, returned as the
             // SDIDI the receiver then rounds once.
-            IntrinsicCarrierBodies.WideShape.Mean => (new NumX(RuntimeApi.Intrinsic(body.Body, $"{num.IntermediateMode}, {s}, {List()}"), 0, Dec: true), sumDigits),
-            IntrinsicCarrierBodies.WideShape.Halved => (Wide(body.Body, List(), s + 1, widest + 2), widest + 2),
+            IntrinsicCarrierBodies.WideShape.Mean => new NumX(RuntimeApi.Intrinsic(body.Body, $"{num.IntermediateMode}, {s}, {List()}"), 0, Dec: true),
+            IntrinsicCarrierBodies.WideShape.Halved => Wide(body.Body, List(), s + 1, work),
             _ => throw new UnreachableException($"FUNCTION {ic.Sig.Name}: no value for the wide shape {body.Shape}"),
         };
-        return call.Work <= RuntimeApi.WideMaxDigits ? call.Value : null;
 
         static NumX Wide(string body, string args, int scale, int digits) =>
             new(RuntimeApi.Intrinsic(body, args), scale, Digits: digits, Wide: true);
     }
+
+    /// <summary>⛔ A WIDE-FORM CALL WHOSE WORK PASSES THE WIDE FORM'S 77 DIGITS (kb/Work PB6749, review R1-1): its value formed EXACTLY from
+    /// its exact arguments on the run-time-scaled exact form (<c>CobolExact</c>, which tries the value on the wide form and leaves it only
+    /// where the value does), as an arithmetic expression past 77 digits is (<see cref="NumericLanes.Product"/>): SUM, RANGE, MEDIAN and
+    /// MIDRANGE through their whole-value bodies (<see cref="RenderWholeAligned"/>, nothing rounded); MAX, MIN, ORD-MAX and ORD-MIN through
+    /// their native exact-value selections (the selected content whole, an ordinal); MEAN through its native body, the exact sum divided once,
+    /// the value its wide shape returns too; a unary function through its body over the run-time-scaled argument
+    /// (<see cref="RenderExactUnary"/>; a negative scale multiplies its zeros in, so INTEGER of a 77-digit value at scale -3 needs 80);
+    /// MOD and REM through their native exact-value bodies (<c>ModWhole</c>, <c>RemWhole</c>: the remainder of the exact type-6 integers returned
+    /// unrounded for the receiver to round once, since a 34-digit image cuts a remainder as wide as the divisor, kb/Work PB6766; an integer intake
+    /// at a negative scale states its zeros the same way).</summary>
+    private NumX RenderPastWide(BoundIntrinsicCall ic, IntrinsicCarrierBodies.WideShape shape, List<NumX> xs) => (shape switch
+    {
+        IntrinsicCarrierBodies.WideShape.Sum or IntrinsicCarrierBodies.WideShape.Difference or IntrinsicCarrierBodies.WideShape.Halved
+            => RenderWholeAligned(ic),
+        IntrinsicCarrierBodies.WideShape.Selection or IntrinsicCarrierBodies.WideShape.Ordinal or IntrinsicCarrierBodies.WideShape.Mean
+            or IntrinsicCarrierBodies.WideShape.Pair => IntrinsicCarrierBodies.Of(ic.Sig.Name)?.SdidiFor(standard: false) is { } native
+                ? Sdidi(ic, native) : null,
+        _ => RenderExactUnary(ic.Sig.Name, new NumX(num.ExactOperand(xs[0]), 0, Exact: true, Precision: xs[0].FractionPrecision)),
+    }) ?? throw new UnreachableException($"FUNCTION {ic.Sig.Name}: no exact body for the wide shape {shape} past {RuntimeApi.WideMaxDigits} digits");
+
+    /// <summary>The arguments of a wide-form call as <see cref="IntrinsicCarrierRules.WideWork"/> reads them: each rendered argument's scale and
+    /// digit bound, a <c>table(ALL)</c> one marked (it stands for an unknown number of elements).</summary>
+    private static List<IntrinsicCarrierRules.WideArgument> WideArguments(BoundIntrinsicCall ic, List<NumX> xs) =>
+        [.. xs.Select((x, i) => new IntrinsicCarrierRules.WideArgument(x.Scale, NumericLanes.DigitBound(NumericRenderer.Facts(x)),
+            ic.Args[i] is BoundFieldOperand { Place: TableAllPlace }))];
 
     /// <summary>Does any argument render as FLOATING (binary64) rather than as a scaled integer? (PB2.)</summary>
     /// <remarks><para>Asked of the ARGUMENTS, not the receiver: a float argument into a fixed-point receiver still has

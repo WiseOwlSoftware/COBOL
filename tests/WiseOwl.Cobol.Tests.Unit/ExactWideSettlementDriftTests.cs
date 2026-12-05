@@ -144,7 +144,7 @@ public sealed class ExactWideSettlementDriftTests
     /// PB4568), the native bodies that keep a run-time-scaled exact argument's digits.</summary>
     private static readonly HashSet<IntrinsicCarrierBodies.SdidiIntake> ExactValueIntakes =
     [
-        IntrinsicCarrierBodies.SdidiIntake.ModeExactPair, IntrinsicCarrierBodies.SdidiIntake.ExactList, IntrinsicCarrierBodies.SdidiIntake.ModeExactList,
+        IntrinsicCarrierBodies.SdidiIntake.ExactPair, IntrinsicCarrierBodies.SdidiIntake.ExactList, IntrinsicCarrierBodies.SdidiIntake.ModeExactList,
         IntrinsicCarrierBodies.SdidiIntake.ModeExactLeadTail, IntrinsicCarrierBodies.SdidiIntake.ModeExactThenDec,
     ];
 

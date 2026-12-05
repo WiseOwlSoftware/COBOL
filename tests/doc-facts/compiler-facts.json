@@ -245,6 +245,11 @@
       "changedIn": 2023
     },
     {
+      "id": "merge-terminates-on-unhandled-nonfatal-transfer",
+      "vcrRow": "7.139",
+      "changedIn": 2002
+    },
+    {
       "id": "method-resolution-by-signature-match",
       "vcrRow": "7.134",
       "changedIn": 2014
