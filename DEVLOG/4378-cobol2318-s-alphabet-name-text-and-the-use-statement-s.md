@@ -1,4 +1,4 @@
-## COBOL2318's alphabet-name text and the USE statement's citations take the edition in force; PB6722 re-verdicted
+## Entry 4378 — 2026-12-04 18:43 PST — COBOL2318's alphabet-name text and the USE statement's citations take the edition in force; PB6722 re-verdicted
 
 Wave 20262321 group C (kb/Work PB6761, PB6746, PB6722).
 
@@ -20,3 +20,4 @@ bind-time refusal there would refuse source those editions accept, and at 2023 t
 
 Targeted tests: EditionCitationNetDriftTests 17 passed; the two new refusals 8 passed (WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic); ExceptionConditionConformanceTests
 and the RepoDrift citation/designation set passed.
+
