@@ -222,7 +222,8 @@ internal static class UsageCollectionPass
             {
                 if (e.FormatValid is { } format) Cond(format);
                 if (e.DefaultApplies is { } applies) Cond(applies);
-                e.DefaultStore?.Accept(this);   // stage one's default value: a MOVE or an INITIALIZE of the default temporary (kb/Work PB5577)
+                if (e.DefaultFromClause is { } fromClause) Visit(fromClause);   // stage one's default value into the default temporary (kb/Work PB5577)
+                if (e.DefaultInitialize is { } init) Visit(init);
                 foreach (var m in e.FromActual ?? []) Visit(m);
                 foreach (var m in e.FromDefault ?? []) Visit(m);
             }

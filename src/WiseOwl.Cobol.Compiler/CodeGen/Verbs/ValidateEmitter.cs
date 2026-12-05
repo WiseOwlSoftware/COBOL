@@ -130,13 +130,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         {
             if (indicators.TryGetValue(e, out var indicator))
                 ctx.Writer.Line($"if (!({cond.Render(e.FormatValid!)}) && {indicator} == {Valid}) {indicator} = {InvalidOnFormat};   // invalid on format; the content is unchanged (GR5)");
-            switch (e.DefaultStore)
-            {
-                case BoundMove m: move.Emit(m); break;
-                case BoundInitialize init: initialize.Emit(init); break;
-                case null: break;
-                default: throw new InvalidOperationException($"VALIDATE: a default store of kind {e.DefaultStore.GetType().Name} has no emitter (kb/Work PB5577)");
-            }
+            if (e.DefaultFromClause is { } fromClause) move.Emit(fromClause);
+            if (e.DefaultInitialize is { } init) initialize.Emit(init);
         }
     }
 

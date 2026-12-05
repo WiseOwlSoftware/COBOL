@@ -2,9 +2,11 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -58,10 +60,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (clauses.Default is { } d)
         {
             using var at = ctx.Edition.At(d);
-            if (IntrinsicArgumentRules.ClassOfPlace(subject) is CobolClass.Index or CobolClass.Object or CobolClass.Pointer)
+            // §2023:13.18.17.3 SR1 names message-tag too, a class only the 2023 edition defines (§2002:13.16.16.2 SR1 names the other three).
+            if (IntrinsicArgumentRules.ClassOfPlace(subject) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
                 ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    $"'{name}': the DEFAULT clause is written for an item of class index, object or pointer; the subject of the entry shall not be "
-                    + "of class index, object, or pointer (§2002:13.16.16.2 SR1)");
+                    $"'{name}' is of class {IntrinsicArgumentRules.Name(cls)} and has a DEFAULT clause; the subject of the entry shall not be of class "
+                    + ctx.Edition.Edition.Cite("", "index, message-tag, object, or pointer", y2002: "index, object, or pointer", y2014: "index, object, or pointer")
+                    + $" ({Rule("§2002:13.16.16.2 SR1", "§2014:13.18.17.2 SR1", "§2023:13.18.17.3 SR1")})");
             else if (DefaultSender(d) is { } sender)
                 host.Move.ScreenImplicitMove(sender, [subject], ImplicitMovePhrase.ValidateDefault);
         }
@@ -73,10 +77,15 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 if (item.IsGlobalName && receiver.Item is { IsGlobalName: false } local)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"'{name}' is a global name and its DESTINATION clause names '{local.CobolName ?? "FILLER"}', which is not; if the subject of the "
-                        + "entry is a global name, every data-name appearing in identifier-1 shall be a global name (§2002:13.16.17.2 SR3)");
+                        + "entry is a global name, every data-name appearing in identifier-1 shall be a global name ("
+                        + $"{Rule("§2002:13.16.17.2 SR3", "§2014:13.18.18.2 SR3", "§2023:13.18.18.3 SR3")})");
                 host.Move.ScreenImplicitMove(new BoundFieldOperand(subject), [receiver], ImplicitMovePhrase.ValidateDestination);
             }
     }
+
+    /// <summary>The rule the edition in force numbers, designated for a message (the facility begins at 2002, so no 1985 rule exists).</summary>
+    private string Rule(string y2002, string y2014, string y2023) =>
+        EditionInfo.Designated(ctx.Edition.Edition.Cite("", y2023, y2002: y2002, y2014: y2014));
 
     /// <summary>The subject of an entry as an operand: the item, at occurrence 1 of every table it lies in.</summary>
     private Place? SubjectPlace(DataItem item) =>
@@ -88,12 +97,15 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         if (d.literal() is { } lit) return host.Expr.LiteralOperand(lit);
         if (IsNone(d)) return null;
+        // A constant-name or symbolic-character stands where literal-1 does (§2023:13.10.3 SR2; kb/Work PB780), asked FIRST as every procedure
+        // operand asks it (ExpressionBinder.FieldOperand).
+        if (host.Expr.LiteralAliasOperand(d.dataReference()) is { } alias) return alias;
         return host.Expr.ResolveSending(d.dataReference()).PlaceOrReported(ctx.Edition) is { } p ? new BoundFieldOperand(p) : null;
     }
 
     /// <summary>DEFAULT NONE (§2002:13.16.16.1): the context-sensitive word, which the grammar reads as a one-word data reference.</summary>
     private static bool IsNone(Core.ValidateDefaultClauseContext d) =>
-        d.dataReference() is { } r && string.Equals(r.GetText(), "NONE", StringComparison.OrdinalIgnoreCase);
+        d.dataReference() is { } r && CobolNames.Same(r.GetText(), "NONE");
 
     /// <summary>Bind <c>VALIDATE { identifier-1 } …</c> (§2023:14.9.50.2).</summary>
     public BoundStatement Bind(Core.ValidateFacilityStatementContext v)
@@ -234,7 +246,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
                     $"VALIDATE '{operand.Written}': the DESTINATION clause of '{name}' names '{WrittenSource.Of(dref)}', which '{operand.Written}' contains "
                     + "or overlaps; the data item referenced by identifier-1 shall not contain or overlap any data item specified in a DESTINATION clause "
-                    + "contained in or subordinate to the description of identifier-1 (§2002:14.8.46.3 GR9)");
+                    + $"contained in or subordinate to the description of identifier-1 ({Rule("§2002:14.8.46.3 GR9", "§2014:14.9.46.3 GR9", "§2023:14.9.50.4 GR9")})");
                 return false;
             }
             receivers.Add(receiver);
@@ -242,7 +254,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         // Stage one's default value (§2002:13.16.16.3 GR2, GR3), held in a temporary of the item's description: "The data item itself remains
         // unchanged", and the receivers take it by the MOVE rules as they would take the item. DEFAULT NONE moves nothing (GR4).
-        BoundStatement? store = null;
+        BoundMove? fromClause = null;
+        BoundInitialize? initialize = null;
         Place? held = null;
         if (clauses.Default is not { } d || !IsNone(d))
         {
@@ -267,13 +280,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                         ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
                             $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.CobolName ?? "FILLER"}', which "
                             + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
-                            + "items of identifier-1 (§2002:14.8.46.3 GR10)");
+                            + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
                     return false;
                 }
-                store = host.Move.BindMoveOf(sender, [tempPlace], ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true });
+                fromClause = host.Move.BindMoveOf(sender, [tempPlace], ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true });
             }
             else
-                store = host.Init.BindImplicitDefault(tempPlace);
+                initialize = host.Init.BindImplicitDefault(tempPlace);
         }
 
         // GR6: "moved to the data item referenced by each identifier-1 in the order specified, according to the rules for the MOVE statement" - one
@@ -282,7 +295,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var phrase = ImplicitMovePhrase.ValidateDestination with { ValidityAskedByStatement = true };
         var fromActual = receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(place), [r], phrase)).ToList();
         var fromDefault = held is null ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
-        steps.Add(new ValidateElement(place, format, store, DefaultApplies(place, item, format), fromActual, fromDefault));
+        steps.Add(new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none: held is null), fromActual, fromDefault));
         return true;
     }
 
@@ -301,15 +314,17 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// stages, GR9): a) an elementary item that is invalid on format, or of usage display or national and all spaces; b) an alphanumeric or
     /// strongly-typed group whose subordinate elementary items are all of usage display, all spaces and none invalid on format; c) a national group
     /// whose subordinate elementary items all contain spaces. A space is valid on format for an alphanumeric or alphabetic item and invalid for a
-    /// numeric or boolean one, so b) holds exactly for a group of alphanumeric and alphabetic display items that contains all spaces. Null when the
-    /// circumstance cannot arise.</summary>
-    private static BoundCondition? DefaultApplies(Place place, DataItem item, BoundCondition? format)
+    /// numeric or boolean one, so b) holds exactly for a group of alphanumeric and alphabetic display items that contains all spaces. With DEFAULT
+    /// NONE (<paramref name="none"/>) the circumstance is GR4's own: "if the data item contains all spaces or the data item is elementary and is
+    /// found to be invalid on format, any DESTINATION clause specified for the data item is ignored", so a group that contains all spaces whatever its
+    /// subordinates. Null when the circumstance cannot arise.</summary>
+    private static BoundCondition? DefaultApplies(Place place, DataItem item, BoundCondition? format, bool none)
     {
         BoundCondition AllSpaces() => new BoundRelational(new BoundFieldOperand(place), "==", new BoundFigurative('S'));
         if (item.IsGroup)
         {
-            if (item.GroupUsage is GroupUsage.National) return AllSpaces();   // c)
             if (item.GroupUsage is GroupUsage.Bit) return null;
+            if (none || item.GroupUsage is GroupUsage.National) return AllSpaces();   // GR4; c)
             return Elementaries(item).All(e => e.Pic is { Usage: Usage.Display, Category: PicCategory.Alphanumeric }) ? AllSpaces() : null;   // b)
         }
         BoundCondition? invalid = format is null ? null : new BoundNot(format);
