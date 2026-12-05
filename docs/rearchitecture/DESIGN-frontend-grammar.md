@@ -2289,7 +2289,7 @@ joined the table the same way, which is the table doing its job: a tenth format 
   that DOES repeat (`ClauseFigure.Repeatable`: the file control entry's ALTERNATE RECORD KEY and collating-sequence
   clauses, the declined validation clauses, the SPECIAL-NAMES clauses with an ellipsis) or as no element of the figure
   at all (`ClauseFigure.NotInFigure`: an error production, another edition's clause or paragraph, which that edition's
-  gate refuses; kb/Work PB5171); `ClosedFormatPass.VisitChildren` counts every clause list's
+  gate refuses; kb/Work PB5171); `ClosedFormatPass.OnRule` counts every clause list's
   elements against it and reports COBOL2423 through the one `UnrepeatedElements` reader the RD entry already uses (a row whose figure sits in choice indicators, `ClauseFigure.ChoiceIndicators`, reports COBOL2104 through `ChoiceIndicators.AtMostOnce` instead: one rule, one code).
   `ClauseCardinalityDriftTests` makes the table total: every closed format is a row or a reviewed exemption
   (I-O-CONTROL repeats its elements, SOURCE-COMPUTER holds one), so a new
@@ -2343,7 +2343,7 @@ joined the table the same way, which is the table doing its job: a tenth format 
 - **Its second error production — a KNOWN phrase in the WRONG position.** `misplacedSpecialNamesForPhrase`
   (kb/Work PB977) parses a SPECIAL-NAMES `FOR {ALPHANUMERIC | NATIONAL}` phrase written AFTER the definition of an
   ALPHABET, CLASS or SYMBOLIC CHARACTERS clause — a position §2023:12.3.7.2 never prints and no dialect owns — so
-  `ClosedFormatPass.VisitMisplacedSpecialNamesForPhrase` refuses it by name (COBOL2315) at every edition, one
+  `ClosedFormatPass.OnMisplacedSpecialNamesForPhrase` refuses it by name (COBOL2315) at every edition, one
   visitor for the three clauses. It replaced two opposite answers to one spelling: the ALPHABET postfix was an
   accepted "historical superset", the CLASS postfix a bare `COBOL0001: unexpected 'FOR'`. The binders read it only
   to recover the intended class (`SpecialNamesBinder.ForPhraseIsNational`).

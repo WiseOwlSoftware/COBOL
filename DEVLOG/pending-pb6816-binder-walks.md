@@ -1,0 +1,13 @@
+## The binder's raw-tree screens share two walks instead of eight (PB6816)
+
+**Problem.** The binder made at least seven whole parse-tree walks plus three partial ones per text, each paying a generic-virtual `Accept`, a base `VisitXxx` virtual and the diagnostic cursor's push and pop per rule node (PB6816; `middle.md` M4).
+
+**Mechanism.** `ParseTreeWalk` walks a text once for several screens. Each screen is an `IRuleWalkParticipant` that registers handlers by context type, for every rule or for every terminal; the walker dispatches through an array indexed by rule index and a handler returns false to prune only its own screen's subtree. Pre-bind: `LevelNumberPass`, `AreaPlacementPass` (its head collection and token screen became one pre-order walk, sound because a head is registered when its node is entered, before any token it concerns), `IntegerOperandPass`, `ProcedureFormatPass`. Post-bind, over `GroupBindContext.Texts`: `ExpressionFormationPass`, `DeclinedFacilityPass`, `ClosedFormatPass` (one every-rule handler, the order of tests of the old `VisitChildren` override).
+
+**Order.** Interleaving would reorder the log, so each screen reports into a `DeferredDiagnostics` lane (`EditionContext.DeferTo`, which stores each record with its cursor) and `BinderDriver` calls `EditionContext.Replay` at the place each old walk reported, with the literal and word-character screens between the post-bind lanes.
+
+**Proof.** `compare_oracle.py` of base 953cceab8714 against the fused tree: IDENTICAL over 24,279 cases (emitted C# and diagnostic order). `BinderTreeWalkCountDriftTests` pins two fused walks per text at 85, 2002 and 2023 and the closed list of rule visitors (ParseArm, FlagConformancePass, the front end's PERFORM scope collector). `GroupTextScreenDriftTests` and `DeclinedFacilityDriftTests` follow the new registration shape.
+
+**Measured** (Debug, mean of 5 runs, Stopwatch in the binder, not committed). The fused screens: `g85_f34_03.cob` 81 ms to 38 ms; `IX113A.cob` 241 ms to 124 ms. Remaining walks (parse arm, flag pass, the two token screens) are named in `kb/Work/PB6816/2026-12-05-fused-walks-landed-remaining-named.md`; PB6816 stays `half`.
+
+**Self-review.** Architecture: one walker, each screen keeps its rule text; no C# in bound nodes. Code: the lane replay goes through the same `AddError` / `AddWarningOnce` paths (counting, once-keys, suppression); the deferral is set around each handler call only and cleared in a `finally`. Performance: dispatch per node is one array index; the handler delegates are built once per walk. Duplication: the five old `Run` entry points and the second area walk are deleted, not wrapped.
