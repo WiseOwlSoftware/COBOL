@@ -1,6 +1,6 @@
 {
  "edition": 1985,
- "source": "Workflow wf_6f4fa5b9-da5 (8 Opus readers, 1 Opus refuter), rows of TEXT-LAYER-DIFF-1985.json at 8b8025eb9b in classes LIKELY-ERROR, UNEXPLAINED, UNCOVERED; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows of TEXT-LAYER-DIFF-1985.json at 5fef99efc3",
+ "source": "Workflow wf_6f4fa5b9-da5 (8 Opus readers, 1 Opus refuter), rows of TEXT-LAYER-DIFF-1985.json at 8b8025eb9b in classes LIKELY-ERROR, UNEXPLAINED, UNCOVERED; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows of TEXT-LAYER-DIFF-1985.json at 5fef99efc3; 30 AMENDMENT records retired 2026-12-05 (kb/Work PB6135) when the Amendment entry each note names was located in the Markdown's transcription of the change list and the diff itself explained their rows (AMENDMENT-APPLIED)",
  "keyed": "each record judges the `rows` rows of its page in a class of text_layer_diff.READ_CLASSES whose row_key (a digest of the row's text-layer and Markdown words) is its `key`; MD-ERROR records were repaired and must match no row",
  "records": [
   {
@@ -835,20 +835,6 @@
   },
   {
    "page": 20,
-   "key": "8a2487b058bced37",
-   "pdf": "",
-   "md": "(Third Standard COBOL)",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print: '2.1 Substantive Changes Not Affecting Existing Programs ...... XVII-42' with no '(Third Standard COBOL)'. The Markdown's '(Third Standard COBOL)' qualifier is Amendment 2's replacement entries, CORRECTED note C181 on page 20."
-   ],
-   "c_numbers": [
-    "C181"
-   ]
-  },
-  {
-   "page": 20,
    "key": "9df333e06f6d7bfd",
    "pdf": "",
    "md": "2.2A Substantive Changes Potentially Affecting Existing Programs (Intrinsic Function Amendment) XVII-80 2.2B Substantive ...",
@@ -859,48 +845,6 @@
    ],
    "c_numbers": [
     "C181"
-   ]
-  },
-  {
-   "page": 21,
-   "key": "137496635293c17f",
-   "pdf": "Segmentation.",
-   "md": "Intrinsic Function.",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print ends the module list 'and Segmentation.'; the Markdown ends it 'and Intrinsic Function.' per CORRECTED note C40 (Amendment 1)."
-   ],
-   "c_numbers": [
-    "C40"
-   ]
-  },
-  {
-   "page": 21,
-   "key": "2cf96dd241d609ba",
-   "pdf": "11",
-   "md": "12",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print: 'The standard defines 11 functional processing modules'. The Markdown's '12' is Amendment 1's change, CORRECTED note C40 on page 21."
-   ],
-   "c_numbers": [
-    "C40"
-   ]
-  },
-  {
-   "page": 21,
-   "key": "68b0bc7b326a0ec9",
-   "pdf": "",
-   "md": "Segmentation,",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print: '... Communication, Debug, and Segmentation.' The Markdown's 'Debug, Segmentation, and Intrinsic Function.' moves 'Segmentation,' per Amendment 1's change, CORRECTED note C40."
-   ],
-   "c_numbers": [
-    "C40"
    ]
   },
   {
@@ -2733,34 +2677,6 @@
   },
   {
    "page": 131,
-   "key": "60e9bcd1f336a179",
-   "pdf": "",
-   "md": "reference to functions,",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Printed III-11 reads 'Identifier. A syntactically correct combination of a data-name, with its qualifiers, subscripts, and reference modifiers, as required for uniqueness of reference, that names a data item. The rules for 'identifier' associated with the general formats may, however, specifically prohibit qualification, subscripting, or reference modification.' The Markdown's '... When referencing a data item which is a function, a function-identifier is used. ... specifically prohibit reference to functions, qualification, ...' is Amendment 1's replacement definition, named by the CORRECTED note C75 on this page."
-   ],
-   "c_numbers": [
-    "C75"
-   ]
-  },
-  {
-   "page": 131,
-   "key": "91a059d0a7239732",
-   "pdf": "",
-   "md": "which is a function, a function-identifier is used.",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Printed III-11 reads 'Identifier. A syntactically correct combination of a data-name, with its qualifiers, subscripts, and reference modifiers, as required for uniqueness of reference, that names a data item. The rules for 'identifier' associated with the general formats may, however, specifically prohibit qualification, subscripting, or reference modification.' The Markdown's '... When referencing a data item which is a function, a function-identifier is used. ... specifically prohibit reference to functions, qualification, ...' is Amendment 1's replacement definition, named by the CORRECTED note C75 on this page."
-   ],
-   "c_numbers": [
-    "C75"
-   ]
-  },
-  {
-   "page": 131,
    "key": "9381f7b1fb1b266a",
    "pdf": "item.",
    "md": "item",
@@ -2818,36 +2734,6 @@
   },
   {
    "page": 132,
-   "key": "60990c3153abbd31",
-   "pdf": "",
-   "md": "neither",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Printed III-12 reads 'Integer. A numeric literal or a numeric data item that does not include any digit position to the right of the assumed decimal point. When the term 'integer' appears in general formats, integer must not be a numeric data item, and must not be signed, nor zero unless explicitly allowed by the rules of that format.' The Markdown's '(1) ... digit positions ... (2) A numeric data item defined in the Data Division ... (3) An integer function. Where the term 'integer' appears in the general formats, integer must be a numeric literal which is an integer, and it must be neither signed nor zero ...' is Amendment 1's replacement definition (CORRECTED note C76), with item (3) as Amendment 2 changed it (C192)."
-   ],
-   "c_numbers": [
-    "C76",
-    "C192"
-   ]
-  },
-  {
-   "page": 132,
-   "key": "844f6092bf9f0836",
-   "pdf": "",
-   "md": "it",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Printed III-12 reads 'Integer. A numeric literal or a numeric data item that does not include any digit position to the right of the assumed decimal point. When the term 'integer' appears in general formats, integer must not be a numeric data item, and must not be signed, nor zero unless explicitly allowed by the rules of that format.' The Markdown's '(1) ... digit positions ... (2) A numeric data item defined in the Data Division ... (3) An integer function. Where the term 'integer' appears in the general formats, integer must be a numeric literal which is an integer, and it must be neither signed nor zero ...' is Amendment 1's replacement definition (CORRECTED note C76), with item (3) as Amendment 2 changed it (C192)."
-   ],
-   "c_numbers": [
-    "C76",
-    "C192"
-   ]
-  },
-  {
-   "page": 132,
    "key": "be34f8f0aaa2da0c",
    "pdf": "",
    "md": "Integer Function. A function whose class and category are numeric and whose definition provides that all digits to the r ...",
@@ -2866,21 +2752,6 @@
    "key": "d544c7fdf5e234e5",
    "pdf": "position",
    "md": "positions",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Printed III-12 reads 'Integer. A numeric literal or a numeric data item that does not include any digit position to the right of the assumed decimal point. When the term 'integer' appears in general formats, integer must not be a numeric data item, and must not be signed, nor zero unless explicitly allowed by the rules of that format.' The Markdown's '(1) ... digit positions ... (2) A numeric data item defined in the Data Division ... (3) An integer function. Where the term 'integer' appears in the general formats, integer must be a numeric literal which is an integer, and it must be neither signed nor zero ...' is Amendment 1's replacement definition (CORRECTED note C76), with item (3) as Amendment 2 changed it (C192)."
-   ],
-   "c_numbers": [
-    "C76",
-    "C192"
-   ]
-  },
-  {
-   "page": 132,
-   "key": "fb90b30f9576f315",
-   "pdf": "data item,",
-   "md": "literal which is an integer,",
    "rows": 1,
    "verdict": "AMENDMENT",
    "evidence": [
@@ -2983,20 +2854,6 @@
    ]
   },
   {
-   "page": 139,
-   "key": "4d4394950ad03e84",
-   "pdf": "",
-   "md": "It includes a delimiting left parenthesis separator, the leftmost character position, a colon separator, optionally a le ...",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Printed III-19 reads 'Reference Modifier. The leftmost-character-position and length used to establish and reference a data item. (See page IV-22, Reference Modification.)'. The Markdown's 'Reference-Modifier. A syntactically correct combination of character-strings and separators that defines a unique data item. It includes a delimiting left parenthesis separator, ...' is Amendment 1's replacement definition, named by the CORRECTED note C80 on this page."
-   ],
-   "c_numbers": [
-    "C80"
-   ]
-  },
-  {
    "page": 140,
    "key": "2554b78cad0cf1fe",
    "pdf": "IS",
@@ -3045,20 +2902,6 @@
    "key": "0762198fd6cf22db",
    "pdf": "",
    "md": "A subscript may be the word ALL when the subscripted identifier is used as a function argument. (See page A-28, Argument ...",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Printed III-24 reads 'Subscript. An occurrence number represented by either an integer, ... or an index-name optionally followed by an integer with the operator + or -, which identifies a particular element in a table.' The Markdown's '... that identifies a particular element in a table. A subscript may be the word ALL when the subscripted identifier is used as a function argument. (See page A-28, Arguments.)' is Amendment 1's replacement definition (Addendum text at Markdown line 30890 reads 'that identifies'), named by the CORRECTED note C78 on this page."
-   ],
-   "c_numbers": [
-    "C78"
-   ]
-  },
-  {
-   "page": 144,
-   "key": "8591c3d7703c7619",
-   "pdf": "which",
-   "md": "that",
    "rows": 1,
    "verdict": "AMENDMENT",
    "evidence": [
@@ -9029,48 +8872,6 @@
   },
   {
    "page": 323,
-   "key": "08dd11402486766b",
-   "pdf": "",
-   "md": "has not been implicitly or explicitly terminated. Any",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print rule 3, second paragraph has no \"has not been implicitly or explicitly terminated. Any\"; it reads \"...the immediately preceding IF that has not been already paired with an ELSE or END-IF.\" The Markdown's replacement paragraph comes from Amendment 2 under the CORRECTED note C223."
-   ],
-   "c_numbers": [
-    "C223"
-   ]
-  },
-  {
-   "page": 323,
-   "key": "18a3bed5d55f9928",
-   "pdf": "END-IF.",
-   "md": "explicitly terminated.",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print ends the paragraph \"...paired with an ELSE or END-IF.\"; the Markdown ends \"...has not been implicitly or explicitly terminated.\", Amendment 2's replacement (CORRECTED note C223)."
-   ],
-   "c_numbers": [
-    "C223"
-   ]
-  },
-  {
-   "page": 323,
-   "key": "231d0af680180464",
-   "pdf": "",
-   "md": "encountered is matched with the nearest preceding IF that either has not been already matched with an ELSE",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print rule 3, second paragraph: \"IF statements within IF statements may be considered as paired IF, ELSE, and END-IF combinations, proceeding from left to right. Thus, any ELSE or END-IF encountered is considered to apply to the immediately preceding IF that has not been already paired with an ELSE or END-IF.\" The Markdown carries the Amendment 2 replacement (\"...any ELSE encountered is matched with the nearest preceding IF that either has not been already matched with an ELSE...\") under the CORRECTED note C223."
-   ],
-   "c_numbers": [
-    "C223"
-   ]
-  },
-  {
-   "page": 323,
    "key": "3fff110067517d3b",
    "pdf": "m",
    "md": "or",
@@ -9105,48 +8906,6 @@
    "c_numbers": [
     "C221",
     "C222"
-   ]
-  },
-  {
-   "page": 323,
-   "key": "aa5c14cd878b8968",
-   "pdf": "already paired with an ELSE",
-   "md": "implicitly",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print: \"has not been already paired with an ELSE or END-IF.\"; the Markdown's '...has not been ║implicitly or║ explicitly terminated' is Amendment 2's replacement wording (CORRECTED note C223)."
-   ],
-   "c_numbers": [
-    "C223"
-   ]
-  },
-  {
-   "page": 323,
-   "key": "cf06b407c6b24ba9",
-   "pdf": "considered to apply to",
-   "md": "matched with",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print: \"any ELSE or END-IF encountered is considered to apply to the immediately preceding IF\"; the Markdown's 'matched with' is Amendment 2's replacement wording (CORRECTED note C223)."
-   ],
-   "c_numbers": [
-    "C223"
-   ]
-  },
-  {
-   "page": 323,
-   "key": "d23be22056500ca3",
-   "pdf": "immediately",
-   "md": "nearest",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print: \"the immediately preceding IF\"; the Markdown's 'the nearest preceding IF' is Amendment 2's replacement wording (CORRECTED note C223)."
-   ],
-   "c_numbers": [
-    "C223"
    ]
   },
   {
@@ -9659,49 +9418,6 @@
   },
   {
    "page": 345,
-   "key": "08ec2bd3cfa48691",
-   "pdf": "index-name-2 or index-name-4.",
-   "md": "index-name-3.",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 'a table associated with index-name-2 or index-name-4.'; Markdown 'the table associated with index-name-3.' per CORRECTED note C246."
-   ],
-   "c_numbers": [
-    "C246"
-   ]
-  },
-  {
-   "page": 345,
-   "key": "25804f9ae0767b3d",
-   "pdf": "",
-   "md": "execution of the",
-   "rows": 2,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Part of the rule 10d sentences Amendment 2 replaced: print 'at the beginning of the PERFORM statement'; Markdown 'at the beginning of the execution of the PERFORM statement' per CORRECTED note C246.",
-    "Print 'at the beginning of the PERFORM statement' (second sentence); Markdown 'at the beginning of the execution of the PERFORM statement' per CORRECTED note C246."
-   ],
-   "c_numbers": [
-    "C246"
-   ]
-  },
-  {
-   "page": 345,
-   "key": "3718d7c3884bdc94",
-   "pdf": "be equal",
-   "md": "correspond",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 'must be equal to an occurrence number'; Markdown 'must correspond to an occurrence number' per CORRECTED note C246."
-   ],
-   "c_numbers": [
-    "C246"
-   ]
-  },
-  {
-   "page": 345,
    "key": "625a64fb48c26ca3",
    "pdf": "C.",
    "md": "c.",
@@ -9713,34 +9429,6 @@
   },
   {
    "page": 345,
-   "key": "65f8d67422d4f884",
-   "pdf": "the associated index",
-   "md": "identifier-3, index-name-2, or literal-1",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print reads 'If index-name-1 or index-name-3 is specified, the value of the associated index at the beginning of the PERFORM statement must be set to an occurrence number of an element in the table. If index-name-2 or index-name-4 is specified, the value of the data item referenced by identifier-2 or identifier-5 ... must be equal to an occurrence number ... associated with index-name-2 or index-name-4.' The Markdown carries Amendment 2's replacement sentences ('If index-name-1 is specified, the value of identifier-3, index-name-2, or literal-1 ... must correspond ...'), as the CORRECTED note C246 states."
-   ],
-   "c_numbers": [
-    "C246"
-   ]
-  },
-  {
-   "page": 345,
-   "key": "6db8a0f298450d54",
-   "pdf": "identifier-5",
-   "md": "literal-3",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 'identifier-5'; Markdown 'literal-3' in the replaced fifth sentence of rule 10d, per CORRECTED note C246."
-   ],
-   "c_numbers": [
-    "C246"
-   ]
-  },
-  {
-   "page": 345,
    "key": "a4a163c24670f0fe",
    "pdf": "table.",
    "md": "table",
@@ -9748,48 +9436,6 @@
    "verdict": "AMENDMENT",
    "evidence": [
     "C246"
-   ],
-   "c_numbers": [
-    "C246"
-   ]
-  },
-  {
-   "page": 345,
-   "key": "aceaffb1996bf5b6",
-   "pdf": "be set",
-   "md": "correspond",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 'must be set to an occurrence number'; Markdown 'must correspond to an occurrence number', Amendment 2's replacement text per CORRECTED note C246."
-   ],
-   "c_numbers": [
-    "C246"
-   ]
-  },
-  {
-   "page": 345,
-   "key": "d8a8147387446beb",
-   "pdf": "",
-   "md": "associated with index-name-1.",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 'an element in the table.'; Markdown 'an element in the table associated with index-name-1.', Amendment 2's replacement text per CORRECTED note C246."
-   ],
-   "c_numbers": [
-    "C246"
-   ]
-  },
-  {
-   "page": 345,
-   "key": "e839721a05d5a305",
-   "pdf": "the data item referenced by identifier-2",
-   "md": "identifier-6, index-name-4,",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 'the value of the data item referenced by identifier-2 or identifier-5'; Markdown 'the value of identifier-6, index-name-4, or literal-3', Amendment 2's replacement text per CORRECTED note C246."
    ],
    "c_numbers": [
     "C246"
@@ -11320,20 +10966,6 @@
   },
   {
    "page": 420,
-   "key": "0cc2c709afd66776",
-   "pdf": "file-name-l",
-   "md": "the file connector referenced by file-name-1",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 10b 'associated with file-name-1 is not executed'; the Markdown's 'associated with the file connector referenced by file-name-1' is Amendment 2's replacement rule per CORRECTED note C256."
-   ],
-   "c_numbers": [
-    "C256"
-   ]
-  },
-  {
-   "page": 420,
    "key": "2cd9c8ab134f8037",
    "pdf": "conditi,on",
    "md": "condition",
@@ -11365,20 +10997,6 @@
    "verdict": "AMENDMENT",
    "evidence": [
     "Print 10b ends 'is not executed.'; the Markdown adds 'Execution then continues according to the rules for each statement specified in imperative-statement-1. If a procedure branching ...', Amendment 2's replacement rule per CORRECTED note C256."
-   ],
-   "c_numbers": [
-    "C256"
-   ]
-  },
-  {
-   "page": 420,
-   "key": "cb0969ec794e2616",
-   "pdf": "phrase.",
-   "md": "imperative-statement-1.",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 10b: 'control is transferred to imperative-statement-1 in the AT END phrase. Any USE AFTER STANDARD EXCEPTION procedure associated with file-name-1 is not executed.' The Markdown carries Amendment 2's replacement ('... transferred to the AT END imperative-statement-1. ... Execution then continues ... imperative-statement-1.'), per CORRECTED note C256."
    ],
    "c_numbers": [
     "C256"
@@ -12355,20 +11973,6 @@
    ]
   },
   {
-   "page": 458,
-   "key": "cb0969ec794e2616",
-   "pdf": "phrase.",
-   "md": "imperative-statement-1.",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 10b: 'control is transferred to imperative-statement-1 in the AT END phrase. Any USE AFTER STANDARD EXCEPTION procedure associated with file-name-1 is not executed.' The Markdown carries Amendment 2's replacement ('... to the AT END imperative-statement-1. ...'), per CORRECTED note C271."
-   ],
-   "c_numbers": [
-    "C271"
-   ]
-  },
-  {
    "page": 459,
    "key": "625a64fb48c26ca3",
    "pdf": "C.",
@@ -12754,20 +12358,6 @@
    "verdict": "AMENDMENT",
    "evidence": [
     "Print ends 3b with 'phrase in an indexed file.'; the Markdown ends with 'is not specified for that alternate record key', Amendment 2's replacement wording per CORRECTED note C278."
-   ],
-   "c_numbers": [
-    "C278"
-   ]
-  },
-  {
-   "page": 474,
-   "key": "de6b8028efe832b1",
-   "pdf": "without",
-   "md": "when",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print reads 'duplicate alternate record key without the DUPLICATES phrase'; the Markdown's '2) to write or rewrite a record that would create a duplicate alternate record key when the DUPLICATES phrase is not specified for that alternate record key' is Amendment 2's replacement, per CORRECTED note C278."
    ],
    "c_numbers": [
     "C278"
@@ -13308,20 +12898,6 @@
    "verdict": "AMENDMENT",
    "evidence": [
     "Print 10b ends 'is not executed.'; the Markdown adds 'Execution then continues according to the rules for each statement specified in imperative-statement-1. ...', Amendment 2's replacement rule per CORRECTED note C282."
-   ],
-   "c_numbers": [
-    "C282"
-   ]
-  },
-  {
-   "page": 500,
-   "key": "cb0969ec794e2616",
-   "pdf": "phrase.",
-   "md": "imperative-statement-1.",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print 10b: 'control is transferred to imperative-statement-1 in the AT END phrase. Any USE AFTER STANDARD EXCEPTION procedure associated with file-name-1 is not executed.' The Markdown carries Amendment 2's replacement '... to the AT END imperative-statement-1. ...', per CORRECTED note C282."
    ],
    "c_numbers": [
     "C282"
