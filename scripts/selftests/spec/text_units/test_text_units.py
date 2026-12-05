@@ -506,6 +506,26 @@ def case_18_one_reading_of_a_rule_blocks_paragraphs(expect):
                   ("p3", "The same words again.")])
 
 
+def case_19_the_carve_takes_only_a_decided_margin_paragraph(expect):
+    # kb/Work PB5456: the one carve of every edition. Two margin paragraphs after a rule and a lead-in; only the margin
+    # paragraph whose disposition is not pending gives its lines, each read on the span the reader gives.
+    rules = [("GR1", [(10, "When compared."), (11, ""), (12, "First margin words."), (13, "and its second line.")]),
+             ("GR2", [(20, "When moved."), (21, ""), (22, "Second margin words.")])]
+    margin = U.paragraphs_after("c", rules, lambda no: 1)
+    lead = _seg("Rounding occurs as follows:")
+    units = {"c": U.numbered_on(lead, [p.unit for p in margin])}
+    entries = U.regenerated(units, {}, lambda c: "Planted")["c"]["units"]
+    blocks = {"c": {"units": [dict(e, disposition={"p2": "GR", "p3": "pending"}.get(e["unit"], "not-a-rule"))
+                              for e in entries]}}
+    expect.equal("the decided margin paragraph's own lines, never a pending one's or a lead-in's",
+                 sorted(U.carved_lines(units, margin, blocks, lambda clause, u: u.lines)), [12, 13])
+    expect.equal("the reader's span decides which lines a carved unit gives",
+                 sorted(U.carved_lines(units, margin, blocks, lambda clause, u: range(u.line, u.line + 3))), [12, 13, 14])
+    expect.equal("nothing is carved while every margin paragraph is pending",
+                 U.carved_lines(units, margin, {"c": {"units": [dict(e, disposition="pending") for e in entries]}},
+                                lambda clause, u: u.lines), frozenset())
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
