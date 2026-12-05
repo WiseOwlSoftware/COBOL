@@ -665,7 +665,6 @@ internal static class Program
         {
             timings.Stop();
             Console.Error.Write(timings.Render());
-            Console.Error.WriteLine($"startup before the compile (process start to Main): {(DateTime.Now - Process.GetCurrentProcess().StartTime - timings.Elapsed).TotalMilliseconds:F0} ms");
         }
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
