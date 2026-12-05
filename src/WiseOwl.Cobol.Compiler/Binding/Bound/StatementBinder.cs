@@ -207,12 +207,15 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written) =>
         Oo.OoApplyObjectView(subject, view, written);
 
-    /// <summary>The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
+    /// <summary>The procedure phase of the data division's clause operands. The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports THIS unit declares, when it declares any. A program unit and a class's method
-    /// roster both ask it, so no unit kind can forget the procedure phase of its own reports.</summary>
-    private void BindDeclaredReportClauses()
+    /// roster both ask it, so no unit kind can forget the procedure phase of its own reports or of its DEFAULT and DESTINATION clauses.</summary>
+    private void BindDeclaredDataClauses()
     {
         if (Ctx.Data.State.Reports.Declared.Count > 0) Rw.BindReportGroupClauses();
+        // The DEFAULT and DESTINATION clauses' syntax rules (kb/Work PB5577): their operands are data references this phase resolves, asked
+        // once per entry beside the report clauses, whether or not a VALIDATE statement reaches the entry.
+        Validate.ScreenClauses();
     }
 
     /// <summary>Bind a program unit's PROCEDURE DIVISION into a <see cref="BoundProgram"/>.</summary>
@@ -221,11 +224,17 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // Report-section PRESENT WHEN conditions + VARYING expressions (§2023:13.18.41/§2023:13.18.64) bind through the
         // procedure-phase binders (they resolve ordinary data references) — before statement binding, and even
         // for a PD-less unit (the report emission does not require a PROCEDURE DIVISION).
-        BindDeclaredReportClauses();
-        if (program.procedureDivision() is not { } pd) return new BoundProgram([]);
+        // ⛔ AFTER the procedure-names are collected when there is a PROCEDURE DIVISION: a clause operand that names a
+        // paragraph or section as a counter's qualifier is explained as a procedure-name only once the names exist (kb/Work PB6772).
+        if (program.procedureDivision() is not { } pd)
+        {
+            BindDeclaredDataClauses();
+            return new BoundProgram([]);
+        }
         var raising = Ec.EcCollectPdRaising(pd);   // the PD-header RAISING list (§2023:14.2.1) — consumed by the GOBACK/EXIT SR2 check
         var table = Ctx.Table;
         table.CollectParagraphs(pd);
+        BindDeclaredDataClauses();
 
         var (bound, handlerBase) = BindPcSpace(enterMethod: null);   // a program unit has no method overlay
         return new BoundProgram(bound, table.EntryPc, table.Declaratives, Ctx.EcState.BuildFeatures(),
@@ -257,7 +266,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // The report section of an object or factory binds its PRESENT WHEN / VARYING / SOURCE / SUM operands exactly
         // as a program unit's does, once, before any method body — a report operand is a written reference bound in the
         // PROCEDURE phase (kb/Work PB482, PB1292), and a class's methods are where that phase runs for it.
-        BindDeclaredReportClauses();
+        BindDeclaredDataClauses();
         var used = new HashSet<string>(StringComparer.Ordinal);
         var methods = new List<BoundMethod>(roster.Count);
         var table = Ctx.Table;

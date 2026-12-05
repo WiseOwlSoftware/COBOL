@@ -337,60 +337,94 @@ internal static class OoClassTableBuilder
                 }
         }
 
-        // Resolve base links AFTER all classes are registered (a base may be defined later in the file).
+        // Resolve the superclass links AFTER all classes are registered (a base may be defined later in the file): every
+        // class-name the INHERITS clause writes, in the order written (§2002:9.3.9 — a subclass "inherits from one or more
+        // classes"; kb/Work PB5580). A name written twice is §2023:11.3.3 SR7 (ScreenInheritsNames) and links once.
         foreach (var sym in table.Classes)
         {
-            if (sym.BaseName is not { } baseName) continue;
-            using var atBase = edition.At(sources.Of(sym).classIdParagraph().className(1));
-            // §2023:11.3.3 SR2: "Object-class-name-2 shall be the name of a class specified in the REPOSITORY
-            // paragraph of this source element" — an INSTANCE of §2023:8.4.6.4, so it resolves through the ONE
-            // funnel and NOT through this table's group-wide Find (kb/Work PB365).
-            if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), sources.Of(sym).classIdParagraph().className(1), OoNameWant.Class,
-                    $"class '{sym.Name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
-                    "ISO §2023:11.3.3 SR2").Class
-                is { } baseSym)
+            var written = sources.Of(sym).classIdParagraph().className().Skip(1).ToList();
+            var repeated = ObjectClassNames.RepeatsAnEarlierWord(written);
+            for (int k = 0; k < written.Count; k++)
             {
-                sym.Base = baseSym;
+                if (repeated[k]) continue;
+                using var atBase = edition.At(written[k]);
+                // §2023:11.3.3 SR2: "Object-class-name-2 shall be the name of a class specified in the REPOSITORY
+                // paragraph of this source element" — an INSTANCE of §2023:8.4.6.4, so it resolves through the ONE
+                // funnel and NOT through this table's group-wide Find (kb/Work PB365).
+                if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), written[k], OoNameWant.Class,
+                        $"class '{sym.Name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
+                        "ISO §2023:11.3.3 SR2").Class
+                    is not { } baseSym) continue;
+                sym.AddSuperclass(baseSym);
                 if (baseSym.IsFinal)
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"class '{sym.Name}': INHERITS FROM '{baseName}', which is declared FINAL; object-class-name-2 "
+                        $"class '{sym.Name}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; object-class-name-2 "
                         + "shall not be the name of a class defined with the FINAL clause (ISO §2023:11.3.3 SR5 / §2023:11.3.4 GR3)");
             }
         }
 
         // §2023:11.3.3 SR3 / SR4 over the RESOLVED links (an AS-literal alias of the class's own name is still itself), and
-        // a cycle would emit circular C# base declarations — so the link is CUT and downstream chain walks stay finite.
-        // Every class ON a cycle breaks SR4 (each one's object-class-name-2 inherits from it), and one that merely
+        // a cycle would emit circular C# base declarations — so the links are CUT and downstream walks stay finite.
+        // Every class ON a cycle breaks SR4 (one of its object-class-name-2s inherits from it), and one that merely
         // inherits INTO a cycle breaks nothing: so the cycle members are found first, over the uncut links, and only
         // then reported and cut — cutting while walking left the later members of a cycle unreported and reported the
         // class that led into it.
-        var onCycle = new List<(OoClassSymbol Sym, List<string> Chain)>();
+        var onCycle = new List<(OoClassSymbol Sym, OoClassSymbol Through, List<string> Chain)>();
         foreach (var sym in table.Classes)
-        {
-            if (sym.Base is not { } first) continue;
-            var chain = new List<string>();
-            foreach (var b in first.Lineage())   // ends at a cycle that does not pass through sym: its own members report it
+            foreach (var first in sym.Superclasses)
             {
-                chain.Add(b.Name);
-                if (ReferenceEquals(b, sym)) { onCycle.Add((sym, chain)); break; }
+                var chain = new List<string>();
+                bool found = false;
+                foreach (var b in first.Lineage())   // ends at a cycle that does not pass through sym: its own members report it
+                {
+                    chain.Add(b.Name);
+                    if (ReferenceEquals(b, sym)) { found = true; break; }
+                }
+                if (!found) continue;
+                onCycle.Add((sym, first, chain));
+                break;   // one report per class
             }
-        }
-        foreach (var (sym, chain) in onCycle)
+        foreach (var (sym, through, chain) in onCycle)
         {
-            using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(1));   // the INHERITS name (a linked class has one)
+            using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(1));   // the INHERITS clause (a linked class has one)
             edition.Error(DiagnosticCatalog.InheritsClauseRule, chain.Count == 1
-                ? $"class '{sym.Name}': INHERITS FROM '{sym.BaseName}' names the class itself; object-class-name-2 "
+                ? $"class '{sym.Name}': INHERITS FROM '{through.Name}' names the class itself; object-class-name-2 "
                   + "shall not be the name of the class declared by this class definition (ISO §2023:11.3.3 SR3)"
-                : $"class '{sym.Name}': INHERITS FROM '{sym.BaseName}', which inherits from '{sym.Name}' (the chain "
+                : $"class '{sym.Name}': INHERITS FROM '{through.Name}', which inherits from '{sym.Name}' (the chain "
                   + $"{string.Join(" -> ", chain)}); object-class-name-2 shall not inherit from object-class-name-1 "
                   + "directly or indirectly (ISO §2023:11.3.3 SR4)");
         }
-        foreach (var (sym, _) in onCycle) sym.Base = null;
+        foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
+
+        // ⛔ THE EMITTED BASES AND THE CARRIED CLASSES (kb/Work PB5580): each class of several superclasses derives its emitted
+        // halves from one of them (ChooseEmittedBase) and carries every other class of its lineage as a COPY of its definitions
+        // (OoClassSymbol.CopiedSuperclasses). A carried class has objects whose emitted type does not derive from its own, so every
+        // reference to it is typed by its class interface. Decided here, once the links are final and before any data binds.
+        foreach (var sym in table.Classes.Where(c => c.Superclasses.Count > 1))
+        {
+            if (ChooseEmittedBase(sym) is { } derived)
+            {
+                if (!ReferenceEquals(derived, sym.Base)) sym.DeriveFrom(derived);
+                continue;
+            }
+            // A copy is made from the superclass's bound source: the standard class BASE and an imported class have none here, and
+            // no superclass's lineage holds every such class of this one's in the order this one's lineage inspects them.
+            var uncopyable = sym.Lineage().Skip(1).Where(c => c.Origin is not OoSymbolOrigin.Source).Select(c => $"'{c.Name}'");
+            using var atClause = edition.At(sources.Of(sym).classIdParagraph().className(1));
+            edition.Error(DiagnosticCatalog.InheritedCopyUnavailable,
+                $"class '{sym.Name}' inherits {string.Join(", ", uncopyable)}, whose definitions this compilation does not hold (the "
+                + "standard class BASE, or a class imported from the external repository), and no one superclass's lineage holds "
+                + "them all in the order this class's lineage inspects them, so one would have to be copied into the subclass "
+                + $"({edition.Edition.Cite("§2002:9.3.9", "§2023:9.3.9", y2002: "§2002:9.3.9", y2014: "§2014:9.3.9")}; kb/Work PB5580)");
+        }
+        foreach (var sym in table.Classes)
+            foreach (var carried in sym.CopiedSuperclasses())
+                carried.IsCarried = true;
 
         // The PARAMETERIZED class definitions (kb/Work PB1505). OoExpansion keeps each out of the table — it is a
         // skeleton, and its expansions are the classes — but it is a class definition all the same, and §2023:11.3.3's rules
-        // on object-class-name-2 are syntax rules of its CLASS-ID paragraph. SR7 and the declined multiple inheritance
-        // are the shared ScreenInheritsNames; SR3 compares the written name (the skeleton's own name resolves to no
+        // on object-class-name-2 are syntax rules of its CLASS-ID paragraph. SR7 is the shared ScreenInheritsNames
+        // (each written name links in order); SR3 compares the written name (the skeleton's own name resolves to no
         // class); SR2 and SR5 resolve the base through the one §2023:8.4.6.4 funnel. A base written as one of the
         // definition's own parameter-names (§2023:11.3.4 GR6 permits it wherever an object-class-name is) names the actual
         // of each expansion, where the expansion's own CLASS-ID answers these rules.
@@ -410,35 +444,40 @@ internal static class OoClassTableBuilder
                     table.Names.DeclareParameterNames(id.ooParameterName());   // bound as itself: its formals are entries (section 6.7.1)
                 }
             ScreenInheritsNames(id, name, edition);
-            if (id.className().Length < 2) continue;
-            var baseCtx = id.className(1);
-            string baseName = baseCtx.GetText();
-            if (ObjectClassNames.NamesOneOf(baseCtx, id.ooParameterName()))
+            var writtenBases = id.className().Skip(1).ToList();
+            var repeatedBase = ObjectClassNames.RepeatsAnEarlierWord(writtenBases);
+            for (int k = 0; k < writtenBases.Count; k++)
             {
-                // The base is a formal: the method search SUPER starts (§2023:8.4.3.8.4 GR3) and SELF continues through is
-                // the actual's, known only in an expansion (kb/Work PB2937).
-                if (sym is not null) sym.FormalBaseName = baseName;
-                continue;
+                if (repeatedBase[k]) continue;
+                var baseCtx = writtenBases[k];
+                string baseName = baseCtx.GetText();
+                if (ObjectClassNames.NamesOneOf(baseCtx, id.ooParameterName()))
+                {
+                    // The base is a formal: the method search SUPER starts (§2023:8.4.3.8.4 GR3) and SELF continues through is
+                    // the actual's, known only in an expansion (kb/Work PB2937).
+                    if (sym is not null) sym.FormalBaseName ??= baseName;
+                    continue;
+                }
+                using var atBase = edition.At(baseCtx);
+                if (ObjectClassNames.NamesOneOf(baseCtx, [id.className(0)]))
+                {
+                    edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                        $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; object-class-name-2 "
+                        + "shall not be the name of the class declared by this class definition (ISO §2023:11.3.3 SR3)");
+                    continue;
+                }
+                var resolvedBase = OoNameResolution.Resolve(table.Names, edition, skeleton, baseCtx, OoNameWant.Class,
+                    $"parameterized class '{name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
+                    "ISO §2023:11.3.3 SR2").Class;
+                // A written class is the skeleton's superclass exactly as it is an ordinary class's (§2023:9.3.9): the search
+                // SUPER starts and the methods SELF inherits are its, whether or not anything expands the definition (kb/Work
+                // PB2937 — the skeleton's bodies bind as themselves). A FINAL one is refused and not inherited, as below.
+                if (sym is not null && resolvedBase is { IsFinal: false }) sym.AddSuperclass(resolvedBase);
+                if (resolvedBase is { IsFinal: true })
+                    edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                        $"parameterized class '{name}': INHERITS FROM '{baseName}', which is declared FINAL; object-class-name-2 "
+                        + "shall not be the name of a class defined with the FINAL clause (ISO §2023:11.3.3 SR5 / §2023:11.3.4 GR3)");
             }
-            using var atBase = edition.At(baseCtx);
-            if (ObjectClassNames.NamesOneOf(baseCtx, [id.className(0)]))
-            {
-                edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                    $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; object-class-name-2 "
-                    + "shall not be the name of the class declared by this class definition (ISO §2023:11.3.3 SR3)");
-                continue;
-            }
-            var resolvedBase = OoNameResolution.Resolve(table.Names, edition, skeleton, baseCtx, OoNameWant.Class,
-                $"parameterized class '{name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
-                "ISO §2023:11.3.3 SR2").Class;
-            // A written class is the skeleton's superclass exactly as it is an ordinary class's (§2023:9.3.9): the search
-            // SUPER starts and the methods SELF inherits are its, whether or not anything expands the definition (kb/Work
-            // PB2937 — the skeleton's bodies bind as themselves). A FINAL one is refused and not inherited, as below.
-            if (sym is not null && resolvedBase is { IsFinal: false }) sym.Base = resolvedBase;
-            if (resolvedBase is { IsFinal: true })
-                edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                    $"parameterized class '{name}': INHERITS FROM '{baseName}', which is declared FINAL; object-class-name-2 "
-                    + "shall not be the name of a class defined with the FINAL clause (ISO §2023:11.3.3 SR5 / §2023:11.3.4 GR3)");
         }
 
         // OVERRIDE / FINAL resolution is NOT done here: a roster is complete only once its class's data has bound,
@@ -488,35 +527,41 @@ internal static class OoClassTableBuilder
 
     /// <summary>The rules on the WRITTEN object-class-name-2 list of a CLASS-ID's INHERITS clause, asked of every class
     /// definition (a parameterized one included): ISO §2023:11.3.3 SR7 — "A given class name shall not appear more than once
-    /// in an INHERITS clause" (kb/Work PB1020) — first, then the declined multiple inheritance (Annex A.4.10 item 1,
-    /// <c>MultipleInheritanceDeclined</c>) over the DISTINCT names, so <c>INHERITS FROM B B</c> reports the rule it breaks and not the
-    /// restriction. The names compare as written words (§2023:8.3.2.2 — case-insensitively), the reading the interface twin
-    /// (§2023:11.6.3 SR6, kb/Work PB1502) takes.</summary>
+    /// in an INHERITS clause" (kb/Work PB1020). Several DISTINCT names are multiple inheritance, which every edition with
+    /// classes provides (§2002:9.3.9; kb/Work PB5580): the links resolve in <c>Build</c>. The names compare as written words
+    /// (§2023:8.3.2.2 — case-insensitively), the reading the interface twin (§2023:11.6.3 SR6, kb/Work PB1502) takes.</summary>
     private static void ScreenInheritsNames(Core.ClassIdParagraphContext id, string name, EditionContext edition)
     {
         var inherits = id.className().Skip(1).ToList();
         var repeated = ObjectClassNames.RepeatsAnEarlierWord(inherits);
-        var distinct = new List<string>();
         for (int k = 0; k < inherits.Count; k++)
         {
-            var written = inherits[k];
-            string w = written.GetText();
-            if (repeated[k])
-            {
-                using var _ = edition.At(written);
-                edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                    $"class '{name}': INHERITS FROM names '{w}' more than once; a given class name shall not appear more "
-                    + "than once in an INHERITS clause (ISO §2023:11.3.3 SR7)");
-                continue;
-            }
-            distinct.Add(w);
+            if (!repeated[k]) continue;
+            using var _ = edition.At(inherits[k]);
+            edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                $"class '{name}': INHERITS FROM names '{inherits[k].GetText()}' more than once; a given class name shall not appear more "
+                + "than once in an INHERITS clause (ISO §2023:11.3.3 SR7)");
         }
-        if (distinct.Count > 1)
-            // §2023:11.3.2 permits several INHERITS bases; WiseOwl COBOL restricts to SINGLE inheritance and refuses the rest
-            // by name through the ONE declined-element seam (SSOT §18 #18; Annex A.4.10 item 1 — multiple inheritance,
-            // not claimed). Silently compiling against only the first base was the R9 silent-miscompile.
-            using (edition.At(id.className(2)))
-                edition.Declined(DiagnosticCatalog.MultipleInheritanceDeclined,
-                    $"class '{name}': INHERITS FROM {distinct.Count} base classes ({string.Join(", ", distinct)})");
     }
+    /// <summary>⛔ THE SUPERCLASS A CLASS OF SEVERAL DERIVES ITS EMITTED HALVES FROM (kb/Work PB5580; docs/OO_DESIGN.md, "multiple
+    /// inheritance"). Every class of the lineage off that superclass's lineage is re-emitted from its own source as a copy stacked
+    /// above it (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), so the choice is the FIRST
+    /// superclass, in the order written, whose lineage (a) holds every class this compilation cannot copy (the standard class BASE,
+    /// which the runtime implements, and a class imported from the external repository, whose record carries no method bodies),
+    /// and (b) appears in <paramref name="sym"/>'s lineage in its own order, so C# dispatch below the copies inspects its classes
+    /// in the order method resolution does (§2002:9.3.5 item L2.2). The first superclass always meets (b); null when none meets
+    /// both (COBOL8989).</summary>
+    private static OoClassSymbol? ChooseEmittedBase(OoClassSymbol sym)
+    {
+        var lineage = sym.Lineage().ToList();
+        foreach (var candidate in sym.Superclasses)
+        {
+            var derived = candidate.Lineage().ToList();
+            var held = new HashSet<OoClassSymbol>(derived, ReferenceEqualityComparer.Instance);
+            if (lineage.Skip(1).Any(c => c.Origin is not OoSymbolOrigin.Source && !held.Contains(c))) continue;
+            if (lineage.Where(held.Contains).SequenceEqual(derived, ReferenceEqualityComparer.Instance)) return candidate;
+        }
+        return null;
+    }
+
 }

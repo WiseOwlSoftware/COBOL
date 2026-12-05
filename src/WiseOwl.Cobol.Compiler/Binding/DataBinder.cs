@@ -358,6 +358,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal Model.Scope ScopeOf(DataItem anchorRoot) =>
         Oo.RootOwner.TryGetValue(anchorRoot, out var m) ? new Model.Scope(m.DataScope) : Model.Scope.Program;
 
+    /// <summary>Resolve as the source element that declares <paramref name="item"/> does, until the returned scope is disposed: the
+    /// active method scope (<see cref="ProcedureBindState.ActiveMethodScope"/>) becomes the method that owns the item's root
+    /// (<see cref="ScopeOf"/>'s owner), or none for a program's, object's or factory's item. For a reference a data description entry wrote
+    /// and the procedure phase resolves (the DEFAULT and DESTINATION operands, kb/Work PB5577 review R1-1): it names what its own
+    /// element sees (§2023:11.7.4 GR5), whichever method's statement asks.</summary>
+    internal Cursor<OoMethodDataScope?>.RestoreScope EnterScopeOf(DataItem item) =>
+        Procedure.ActiveMethodScope.Enter(Oo.RootOwner.GetValueOrDefault(item.Root)?.DataScope);
+
     /// <summary>⛔ THE ONE ANSWER TO "WHOSE NAME INDEX DOES <paramref name="item"/>'S NAME JOIN?" (kb/Work PB3192): the
     /// owning METHOD's scope when its record is the method's (<see cref="ScopeOf"/> of its root), else null — this
     /// binder's own maps. Asked by every registration — a data-name (<see cref="RegisterName"/>), its index-names
@@ -2352,6 +2360,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
+        Core.ValidateDefaultClauseContext? validateDefault = null;          // DEFAULT (§2002:13.16.16; the VALIDATE facility's stage one, kb/Work PB5577)
+        Core.ValidateDestinationClauseContext? validateDestination = null;  // DESTINATION (§2002:13.16.17; its stage two)
 
         // The §2023:13.16.2 Format-1 clause slots this entry WRITES (kb/Work PB487). ⛔ THE operand of every §2023:13.16.3
         // permitted-set rule below — SR12, SR13, SR17, SR18 are all "…in the same data description entry…" rules
@@ -2504,6 +2514,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // entry of every section reaches, so SR1's level screen is made here, once: "only at the 01 level of a record
                     // description entry in the file, linkage, local-storage, or working-storage section" (a 77 is not a record).
                     selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
+                else if (clause.validationClause() is { } vc && (vc.validateDefaultClause() is not null || vc.validateDestinationClause() is not null))
+                {
+                    // DEFAULT and DESTINATION (§2002:13.16.16, §2002:13.16.17; docs/rearchitecture/DESIGN-validate-facility.md S2): captured as
+                    // written, their operands resolved in the procedure phase (ValidateBinder.ScreenClauses). The general format brackets each
+                    // clause once (§2002:13.14.1), so the first one written is the entry's and ClosedFormatPass refuses a second. The other clauses
+                    // of the validation group are still DeclinedFacilityPass's (COBOL1708) until their stages land.
+                    validateDefault ??= vc.validateDefaultClause();
+                    validateDestination ??= vc.validateDestinationClause();
+                }
                 else if (clause.alignedClause() is not null)
                     // ALIGNED (ISO §2023:13.18.1; kb/Work PB487). The COBOL-2002 introduction gate is
                     // VersionConformancePass ParseArm.VisitAlignedClause; §2023:13.18.1.3 SR1 (a bit group item or an
@@ -2628,7 +2647,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause is written in "
                 + (!Oo.IsClassUnit ? "a source element that is not a class definition"
                     : Oo.BindingMethodScope is not null ? "a method definition"
-                    : $"the {SectionWords(section)} of a class definition")
+                    : $"the {section.Words()} of a class definition")
                 + "; the PROPERTY clause may be specified only in the working-storage section of a factory "
                 + "definition or an instance definition (ISO §2023:13.18.42.3 SR1)");
         bool hasGlobal = (written & ~placementRefused & DataClauseKind.Global) != 0;
@@ -3062,6 +3081,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // has run. Exactly the placement argument CheckUsageDeclarations records for §2023:13.18.60.3 SR14.
         item.IsAligned = isAligned;
         if (selectWhen is not null) BindSelectWhen(item, selectWhen);
+        if (validateDefault is not null || validateDestination is not null)
+            State.Clauses.RecordValidationClauses(new ValidationClauses(item, validateDefault, validateDestination));
 
         // ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band — the 08xx declaration
         // band is exhausted, the 1521 precedent). Violations clear the flag so the item binds as ordinary storage
@@ -4453,30 +4474,65 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The roots (a level-01 entry with no data-name too: ISO §2023:13.18.20.3 SR2 assumes FILLER, and its named
     /// subordinates are legal clause operands) OUTSIDE any global record whose storage a program contained in this one reaches through a
-    /// GLOBAL file of this one: the items the file's own clauses name (<see cref="FileModel.ClauseOperandItems"/> - RELATIVE
-    /// KEY, ASSIGN USING, RECORD VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's
-    /// I-O statements on the file read although ISO §2023:13.18.27.4 GR2 lets it name only the global names (kb/Work PB4454).
+    /// GLOBAL name of this one without naming it:
+    /// <list type="bullet">
+    /// <item>the items a GLOBAL file's own clauses name (<see cref="FileModel.ClauseOperandItems"/> - RELATIVE KEY, ASSIGN USING, RECORD
+    /// VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's I-O statements on the file read although
+    /// ISO §2023:13.18.27.4 GR2 lets it name only the global names (kb/Work PB4454);</item>
+    /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
+    /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b; kb/Work PB5577 review
+    /// R2-1): DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element.</item>
+    /// </list>
     /// They are bridged and placed like a global root and are NOT inherited as names. One list: <see cref="GlobalPlaceableItems"/>,
     /// <c>InheritStep</c>'s bridges and its member-name reservation all read it.</summary>
-    internal IReadOnlyList<DataItem> GlobalFileOperandRoots()
+    internal IReadOnlyList<DataItem> GlobalOperandRoots()
     {
         var roots = new List<DataItem>();
+        void Add(DataItem item)
+        {
+            if (item.Root is { } root && !root.IsGlobalName && !roots.Contains(root)) roots.Add(root);
+        }
         foreach (var file in State.Files.Declared)
             if (file.IsGlobal)
-                foreach (var item in file.ClauseOperandItems)
-                    if (item.Root is { } root && !root.IsGlobalName && !roots.Contains(root))
-                        roots.Add(root);
+                foreach (var item in file.ClauseOperandItems) Add(item);
+        foreach (var clauses in State.Clauses.ValidationClauseEntries)
+            if (clauses.Item.IsGlobalName)
+                foreach (var item in ValidationOperandItems(clauses)) Add(item);
         return roots;
+    }
+
+    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier or DESTINATION identifiers names - the identifier
+    /// itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
+    /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
+    /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
+    private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
+    {
+        var references = new List<Core.DataReferenceContext>();
+        if (clauses.Default?.dataReference() is { } d) references.Add(d);
+        if (clauses.Destination is { } dest) references.AddRange(dest.dataReference());
+        foreach (var reference in references)
+        {
+            var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (!SubscriptBinder.IsNameToken(tokens[i])) continue;
+                var written = WrittenQualifiedName.Of(tokens, i, SubscriptBinder.IsNameToken, out int last);
+                if (Symbols.IdentifyDataName(written, report: false).Single is { } item) yield return item;
+                else if (Symbols.IdentifyIndexName(written, report: false) is { Single: { } index })
+                    yield return index.Table;
+                i = last;
+            }
+        }
     }
 
     /// <summary>The items of <see cref="PlaceableItems"/> a CONTAINED program's statements can ask a place of: the ones of
     /// a global record (<see cref="DataItem.IsGlobalName"/>, ISO §2023:8.4.6.2.2 - a GLOBAL clause on the entry or on the file whose
-    /// record it is) and the ones of a root a GLOBAL file's own clauses name (<see cref="GlobalFileOperandRoots"/>, kb/Work
+    /// record it is) and the ones of a root a GLOBAL name's own clauses name (<see cref="GlobalOperandRoots"/>, kb/Work
     /// PB4454). A contained program's <c>PlaceTable</c> takes these from each container and no others (kb/Work PB2375,
     /// review round 1 R1-3: a table over every container item built places no contained program could ask for).</summary>
     internal IEnumerable<DataItem> GlobalPlaceableItems()
     {
-        var operandRoots = GlobalFileOperandRoots();
+        var operandRoots = GlobalOperandRoots();
         return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root));
     }
 

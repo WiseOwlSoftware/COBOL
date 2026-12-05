@@ -8517,9 +8517,10 @@ public static class DiagnosticCatalog
     /// SR7 (a class name written twice); of an INTERFACE-ID paragraph, §2023:11.6.3 SR3 (a cycle) or SR6 (an interface-name
     /// written twice). ONE rule shape for both paragraphs, keyed on the WRITTEN name (docs/CONFORMANCE.md D-INH1).
     /// Asked of EVERY definition, the parameterized skeletons <c>OoExpansion</c> keeps out of the class table included,
-    /// by <c>OoClassTableBuilder.Build</c>; SR7 is asked before the declined multiple-inheritance facility
-    /// (<see cref="MultipleInheritanceDeclined"/>), which counts DISTINCT names. The site names the rule it
-    /// caught.</summary>
+    /// by <c>OoClassTableBuilder.Build</c>. SR6 (two DIFFERENT inherited methods of one name, one of them FINAL) and §2002:11.2.2 SR7
+    /// (two inherited methods of one name whose prototypes no single method conforms to, and no method of that name in the
+    /// class) are the rules of a class with several superclasses (kb/Work PB5580), asked by <c>OverrideResolver</c>. The site
+    /// names the rule it caught.</summary>
     public static readonly DiagnosticDescriptor InheritsClauseRule = new(
         "COBOL2791", "inherits-clause-rule", EditionSeverity.Error,
         "The INHERITS clause of a CLASS-ID or INTERFACE-ID paragraph breaks a syntax rule: §2023:11.3.3 SR3 — "
@@ -8528,8 +8529,10 @@ public static class DiagnosticCatalog
         + "object-class-name-2 shall not be the name of a class defined with the FINAL clause; SR7 — a given class "
         + "name shall not appear more than once in an INHERITS clause; §2023:11.6.3 SR3 — interface-name-2 shall not "
         + "inherit directly or indirectly from interface-name-1; SR6 — a given interface-name shall not appear more "
-        + "than once in an INHERITS clause. The site names the rule it caught.",
-        "ISO §2023:11.3.3 SR3/SR4/SR5/SR7 / §2023:11.6.3 SR3/SR6",
+        + "than once in an INHERITS clause; and of a class that inherits from several classes, §2023:11.3.3 SR6 — two different "
+        + "inherited methods of one name shall not be FINAL, and §2002:11.2.2 SR7 — two inherited methods of one name whose "
+        + "prototypes no one method conforms to require a method of that name in the class. The site names the rule it caught.",
+        "ISO §2023:11.3.3 SR3/SR4/SR5/SR6/SR7 / §2023:11.6.3 SR3/SR6 / §2002:11.2.2 SR7",
         No1985Rule: No1985Oo);
 
     /// <summary>COBOL0820 — two OO definitions of the compilation group declare one name (kb/Work PB1784): two
@@ -8569,18 +8572,47 @@ public static class DiagnosticCatalog
         "ISO §2023:11.6.3 SR2 / §2023:11.4.3 SR1 / §2023:11.8.3 SR1 / §2023:8.4.6.4",
         No1985Rule: No1985Oo);
 
-    /// <summary>COBOL0849 — the DECLINED Annex A.4.10 item 1 (kb/Work PB745): a CLASS-ID INHERITS clause naming
-    /// more than one DISTINCT class. Multiple class inheritance is an OPTIONAL element this implementation does not
-    /// claim (docs/CONFORMANCE.md §5, row A.4.10), refused through <c>EditionContext.Declined</c>; a class name
-    /// written twice is §2023:11.3.3 SR7 (<see cref="InheritsClauseRule"/>), asked first. Item 2, the interface twin, is
-    /// implemented.</summary>
-    public static readonly DiagnosticDescriptor MultipleInheritanceDeclined = new(
-        "COBOL0849", "multiple-inheritance-declined", EditionSeverity.Error,
-        "Multiple inheritance — an INHERITS clause of a CLASS-ID paragraph that names more than one class (the "
-        + "repetition of object-class-name-2, §2023:11.3.2) — is an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 1) whose "
-        + "support WiseOwl COBOL does not claim: a class inherits from at most one class. See docs/CONFORMANCE.md §5.",
-        "ISO §2023:4.2.7 / Annex A.4.10 item 1 / §2023:11.3.2", DeclinedOptionalElement, Annex: DeclinedAnnex.A4,
-        No1985Rule: No1985Oo);
+    // ⛔ COBOL0849 ("multiple-inheritance-declined") is RETIRED — NEVER REALLOCATE IT. It refused a CLASS-ID INHERITS clause
+    //    naming more than one class as the declined Annex A.4.10 item 1; COBOL 2002 has no such licence (§2002:3.1: the only
+    //    optional element is the Communications facility) and multiple class inheritance is implemented at every edition
+    //    (kb/Work PB5580; the copy model, docs/OO_DESIGN.md "multiple inheritance").
+
+    /// <summary>COBOL8989 — a shape of multiple class inheritance this implementation does not build (kb/Work PB5580, decision
+    /// 2026-12-03 and its 2026-12-05 addendum): a class of several superclasses derives from one of them and carries every other
+    /// class of its lineage as a COPY made from that class's bound source (§2002:9.3.9 NOTE: "as if their source code had a copy
+    /// of the superclass definitions"), so the superclass it derives from must hold every class the compilation has no source
+    /// for (the standard class BASE, implemented by the runtime, ISO §2023:16.1; a class imported from the external repository)
+    /// in the order the subclass's lineage inspects them. Refused when no superclass does: chiefly two imported classes on two
+    /// lineages, or BASE reached only through a superclass whose own lineage orders a shared class differently.</summary>
+    public static readonly DiagnosticDescriptor InheritedCopyUnavailable = new(
+        "COBOL8989", "inherited-copy-unavailable", EditionSeverity.Error,
+        "A class that inherits from more than one class derives from one superclass and carries every other class of its "
+        + "lineage as a copy made from that class's source; the standard class BASE and a class imported from the external "
+        + "repository have no source in the compilation, so one superclass's lineage must hold every such class, in the order "
+        + "the subclass's lineage inspects them.",
+        "§2002:9.3.9 / §2023:11.3.2", No1985Rule: No1985Oo);
+
+    /// <summary>COBOL8991 — a shape of multiple class inheritance this implementation does not build (kb/Work PB5580, decision
+    /// 2026-12-03 and its 2026-12-05 addendum): a SUPER whose selected method (§2023:8.4.3.8.4 GR3 / GR4) the emitted derivation
+    /// does not reach below the calling definition runs that method's body directly, as a SUPER TARGET its defining type renders
+    /// (<c>OoClassSymbol.SuperTargets</c>); a method of the standard class BASE or of an imported class has no body this
+    /// compilation renders, so such a SUPER is refused. <c>OoConformance.ResolveSuperSelections</c> asks it.</summary>
+    public static readonly DiagnosticDescriptor SuperThroughCopyUnsupported = new(
+        "COBOL8991", "super-through-copy-unsupported", EditionSeverity.Error,
+        "A class that inherits from more than one class carries some superclasses as copies; a SUPER whose selected method "
+        + "that derivation does not reach runs the method's body directly, which a method of the standard class BASE or of an "
+        + "imported class does not have in this compilation. An unqualified SUPER whose selected method the class, as the runtime "
+        + "class, changes would need a SUPER that dispatches on the runtime class, which is not built.",
+        "§2023:8.4.3.8.4 GR3 / GR4", No1985Rule: No1985Oo);
+
+    /// <summary>COBOL8990 — an unqualified SUPER in a method of a class whose INHERITS clause names more than one class
+    /// (§2023:8.4.3.8.3 SR5; §2002:8.4.2.8.2 SR5: "If the INHERITS clause of the containing class definition specifies more
+    /// than one class-name, class-name-1 shall be specified"; kb/Work PB5580).</summary>
+    public static readonly DiagnosticDescriptor SuperQualifierRequired = new(
+        "COBOL8990", "super-qualifier-required", EditionSeverity.Error,
+        "SUPER in a method of a class that inherits from more than one class shall be qualified: object-class-name-1 OF SUPER "
+        + "names the superclass whose methods the search includes.",
+        "ISO §2023:8.4.3.8.3 SR5", No1985Rule: No1985Oo);
 
     /// <summary>COBOL0822 — the DECLINED Annex A.4.10 item 3 (kb/Work PB745): two methods of one name in a class's
     /// instance or factory definition, or two method prototypes of one name in an interface. Overloading by method
@@ -10964,19 +10996,45 @@ public static class DiagnosticCatalog
         "ISO §2023:13.18.24.4 GR3, GR2 c; ISO/IEC 1989:2002 §13.16.22.3",
         No1985Rule: No1985RecordFormat);
 
-    /// <summary>COBOL7363 — a VALIDATE operand whose elements this stage of the VALIDATE facility does not yet validate (kb/Work PB5577,
-    /// docs/rearchitecture/DESIGN-validate-facility.md section 6): a group holding a table (an OCCURS clause below identifier-1,
-    /// §2023:14.9.50.4 GR7b, or an element whose storage this implementation cannot reach to check. The statement is refused by name, never
-    /// accepted and skipped: a validation that silently covered only part of the operand would report a record valid that the standard
-    /// calls invalid. The refusal ends when the stage that builds the case lands (S4 for tables).</summary>
+    /// <summary>COBOL7363 — a VALIDATE operand holding an element or a clause this stage of the VALIDATE facility does not yet build (kb/Work
+    /// PB5577, docs/rearchitecture/DESIGN-validate-facility.md section 6): an element whose storage this implementation cannot reach or count, an
+    /// edited item (its format check is S4's), or a DEFAULT clause whose identifier-1 is itself an element of the operand (S4: a reference to
+    /// an element during the statement reads its default, §2002:13.16.16.3 GR1). The statement is refused by name, never accepted and skipped:
+    /// a validation that silently covered only part of the operand would report a record valid that the standard calls invalid. The refusal
+    /// ends when the stage that builds the case lands.</summary>
     public static readonly DiagnosticDescriptor ValidateOperandUnbuilt = new(
         "COBOL7363", "validate-operand-unbuilt", EditionSeverity.Error,
-        "A VALIDATE operand holds a table (an OCCURS clause subordinate to identifier-1, §2023:14.9.50.4 GR7 b: each occurrence is processed "
-        + "independently at all five stages) or an element this implementation cannot reach to check, and the VALIDATE facility is built in "
-        + "stages (docs/rearchitecture/DESIGN-validate-facility.md section 6): validating only the part of the operand that is built would "
-        + "report as valid a record the standard calls invalid, so the statement is refused. Subscript the operand to one occurrence (GR7 a) "
-        + "or validate the elements one by one.",
-        "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR7",
+        "A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences "
+        + "cannot be reached or counted, an edited item, or a DEFAULT clause naming another element of the operand), and the VALIDATE facility "
+        + "is built in stages (docs/rearchitecture/DESIGN-validate-facility.md section 6): validating only the part of the operand that is "
+        + "built would report as valid a record the standard calls invalid, so the statement is refused.",
+        "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
+        No1985Rule: No1985Validate);
+
+    /// <summary>COBOL9097 — a syntax rule of the DEFAULT or DESTINATION clause that the MOVE statement's rules do not already ask (kb/Work
+    /// PB5577; the MOVE validity of §2002:13.16.16.2 SR2 and §2002:13.16.17.2 SR1 is the MOVE statement's own diagnostic, framed as the
+    /// clause's implicit move): DEFAULT SR1, the subject of class index, object or pointer; and DESTINATION SR3, a global subject whose
+    /// identifier-1 names, as its item, in a subscript or in a reference modifier, a data item that is not a global name. A clause written
+    /// twice in one entry is the clause-cardinality diagnostic's (COBOL2423), not this one.</summary>
+    public static readonly DiagnosticDescriptor ValidationClauseRule = new(
+        "COBOL9097", "validation-clause-rule", EditionSeverity.Error,
+        "A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall not be of "
+        + "class index, object, or pointer; or §2002:13.16.17.2 SR3 — if the subject of the entry is a global name, every data-name appearing in "
+        + "identifier-1 shall be a global name.",
+        "§2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3",
+        No1985Rule: No1985Validate);
+
+    /// <summary>COBOL9098 — a VALIDATE operand that contains or overlaps a data item a DESTINATION or DEFAULT clause of its elements names
+    /// (§2002:14.8.46.3 GR9, GR10; kb/Work PB5577): stage two would change the operand it is distributing, and stage one would read a default
+    /// from storage the statement validates before that storage's own entry was processed.</summary>
+    public static readonly DiagnosticDescriptor ValidateOperandOverlap = new(
+        "COBOL9098", "validate-operand-overlap", EditionSeverity.Error,
+        "The data item a VALIDATE statement references contains or overlaps a data item that a DESTINATION clause, or a DEFAULT clause that "
+        + "does not follow the description of the item it references, of the operand's elements names. §2002:14.8.46.3 GR9: identifier-1 "
+        + "shall not contain or overlap any data item specified in a DESTINATION clause contained in or subordinate to the description of "
+        + "identifier-1; GR10: nor any data item specified in a DEFAULT clause there, unless that DEFAULT clause follows, within the "
+        + "subordinate items of identifier-1, the description of the data item that the DEFAULT clause references.",
+        "§2002:14.8.46.3 GR9 / GR10",
         No1985Rule: No1985Validate);
 
     /// <summary>COBOL7933 — from COBOL 2014, a SUM written without FUNCTION where a report description entry owes an operand

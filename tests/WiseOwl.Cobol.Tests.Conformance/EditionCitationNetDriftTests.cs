@@ -92,14 +92,15 @@ public sealed class EditionCitationNetDriftTests
     }
 
     /// <summary>⛔ A MESSAGE THAT CITES BOTH A 1985 RULE AND A 2023 CLAUSE PASSES THE NET (a 1985 citation beside it is a way out), yet
-    /// one arm of it can still name only the later edition: COBOL2318's switch-mnemonic arm and COBOL1639's unreserved-word arm
-    /// did (kb/Work PB6712). The net cannot tell such an arm from a message that quotes 2023 on purpose, so each arm that note
+    /// one arm of it can still name only the later edition: COBOL2318's switch-mnemonic arm, COBOL1639's unreserved-word arm and
+    /// COBOL0862's START NOT EQUAL arm did (kb/Work PB6712). The net cannot tell such an arm from a message that quotes 2023 on purpose, so each arm that note
     /// closed is pinned here: the refusal's rendered diagnostic at --std 85 names no later edition at all.</summary>
     [Theory]
     [InlineData("pb6712-switch-mnemonic-as-condition", "COBOL2318")]
     [InlineData("pb6712-address-unreserved-receiver", "COBOL1639")]
     [InlineData("pb6761-alphabet-name-as-condition", "COBOL2318")]
     [InlineData("pb6746-use-before-reporting-not-a-report-group", "COBOL0897")]
+    [InlineData("pb6712-start-not-equal", "COBOL0862")]
     public void AnArmClosedByPb6712_CitesNoLaterEditionAt85(string id, string code)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], "85");

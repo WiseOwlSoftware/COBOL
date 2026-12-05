@@ -114,7 +114,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 else
                     close.Add(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
-                        null, op.OwnerClrNameOf(op.Set)));
+                        null, op.OwnerClrNameOf(op.Set), op.Set));
             }
             if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp),[.. open.Select(Operand)], [.. close.Select(Operand)]));
             else
@@ -155,7 +155,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     }
 
     private BoundInvoke GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
-        new(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get));
+        new(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get);
 
     /// <summary>Drain the property references registered since <paramref name="mark"/> for a PER-EVALUATION
     /// window (<c>OperandEvaluationWindow.AttachPerEvaluation</c> — a PERFORM UNTIL / VARYING condition, a SEARCH WHEN, an
@@ -429,6 +429,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
             }
             var selfForm = isSuper ? InvokeForm.Super : InvokeForm.Self;
+            if (isSuper) cur.RecordSuperSelection(sm, unqualified: superQualifier is null);   // what the SUPER call must reach (OoConformance.ResolveSuperSelections; kb/Work PB5580)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
             var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false);
@@ -677,19 +678,32 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // The formal superclass named as object-class-name-1: SR4 holds (it IS the class the INHERITS clause names).
             if (lookup.IsFormal && ObjectClassNames.NamesFormalBase(qualifier, cur)) return (cur, null);
             var named = lookup.Class;
-            if (named is null || !ReferenceEquals(named, cur.Base))
+            if (named is null || !cur.Superclasses.Contains(named))
             {
                 if (report)
                     ctx.Edition.Error(DiagnosticCatalog.SuperQualifierNotInherited,
                     $"{position} {written}: '{WrittenSource.Of(qualifier)}' is "
                     + (named is null ? "not a class this source element may reference"
                         : cur.Base is null ? $"not inherited — class '{cur.Name}' has no INHERITS clause"
-                        : $"not the class the INHERITS clause of '{cur.Name}' names ('{cur.Base.Name}')")
+                        : $"not a class the INHERITS clause of '{cur.Name}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.Name}'"))})")
                     + " (ISO §2023:8.4.3.8.3 SR4 — object-class-name-1 shall be the name of a class specified in the "
                     + "INHERITS clause of the containing class definition)");
                 return null;
             }
             return (cur, named);
+        }
+        if (cur.Superclasses.Count > 1)
+        {
+            // §2023:8.4.3.8.3 SR5 (§2002:8.4.2.8.2 SR5): with several superclasses the search has no one place to start, so
+            // the qualifier names it (kb/Work PB5580).
+            if (report)
+                ctx.Edition.Error(DiagnosticCatalog.SuperQualifierRequired,
+                    $"{position} SUPER in class '{cur.Name}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.Name))}: "
+                    + "if the INHERITS clause of the containing class definition specifies more than one object-class-name, "
+                    + "object-class-name-1 shall be specified ("
+                    + EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2002: "§2002:8.4.2.8.2 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
+                    + ")");
+            return null;
         }
         if (cur.Base is { } b) return (cur, b);   // GR3 — the restricted search STARTS at the base class
         if (cur.FormalBaseName is not null) return (cur, null);   // … at the actual of a formal superclass (PB2937)
@@ -851,7 +865,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 receiverClass?.ClrName, receiver, null, ret),
             // FactoryObject is an ordinary instance call on the runtime BASE's virtual member (a COBOL override
             // adopts its ClrName), so the Instance/Self/Super rendering and its GR5 null guard apply unchanged.
-            _ => new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName),
+            _ => new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName, m),
         };
     }
     /// <summary><c>INVOKE identifier-1 "method" …</c>: virtual dispatch through a TYPED object reference; the
@@ -1049,7 +1063,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return new BoundUnsupported($"the inline method invocation of \"{m.Name}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
             return new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
-                m.ProfileOwnerClrName);
+                m.ProfileOwnerClrName, m);
         }
         if (retRef is not null && m.Binding!.Returning is null)
         {
@@ -1086,7 +1100,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             retPlace = rp;
         }
-        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName);
+        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m);
     }
 
     /// <summary>The INVOKE general rule that places the method's result into identifier-4 (§2023:14.9.23.4 GR8), as the edition in
