@@ -1,8 +1,32 @@
 {
  "rule-id": "2002-SR-14.8.32.2-4",
- "rule-digest": "fc57624905b1",
- "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckIntoReceiver; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#IntoPhraseRules; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#IsStrongGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#StrongGroupRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveCategoryLegality",
+ "rule-digest": "aa7be7353bd8",
  "test-ref": "conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2002",
- "notes": "Own verdict from the read lineage-reads-2002/u-26.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-14.9.34.3-3, witnessed at 2002 by the cases test-ref names. The read: The words are identical apart from a missing space in the 2002 transcription, and the RETURN general format is identical. 'Strongly-typed group item' (TYPEDEF STRONG) exists in 2002. Both refusal tests run at 2002. Cited: §2002:14.8.32.2 SR4."
+ "notes": "KEPT from the read lineage-reads-2002/v-01.json (superseding u-26): a SAME its refuter UPHELD, every flag of the lineage screen answered. The 2002 spacing repair of kb/Work PB6764 made the rule word-identical to its 2023 rule, which gave it a candidate pair; until then it was recorded as an own verdict from its pointer. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#IntoPhraseRules (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-26, refuter UPHELD), so its verdict and code are its chain newest rule's) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#IsStrongGroup (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-26, refuter UPHELD), so its verdict and code are its chain newest rule's) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#StrongGroupRefusal (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-26, refuter UPHELD), so its verdict and code are its chain newest rule's) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveCategoryLegality (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-26, refuter UPHELD), so its verdict and code are its chain newest rule's) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-26, refuter UPHELD), so its verdict and code are its chain newest rule's) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckIntoReceiver (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-26, refuter UPHELD), so its verdict and code are its chain newest rule's)",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.34.3-3"
+  ],
+  "bridge": true,
+  "answers": {
+   "absent-from-2014": {
+    "flag": "its whole text is not in the 2014 transcription",
+    "answer": "The 2014 transcription carries the same converter error the 2002 repair removed: specs/ISO_COBOL_2014.md line 22874 reads '3\\) If identifier-1 is a strongly-typed group item, there shall be exactly one record area subordinate to the SD for file-name-1.This record area shall be a strongly-typed group item of the same type as identifier-1.', the 2002 rule's words with the space missing. So 2014 keeps the rule; the flag is a 2014 transcription error (2014 repairs wait, owner 2026-11-15), and it does not bear on 2002."
+   },
+   "definition-dropped": {
+    "flag": "type | for type declaration (newer: 8.5.3)",
+    "answer": "'type (for type declaration)' in 2002 is 'A template that contains all the characteristics of a data item and its subordinates' (§2002:4); 2023 drops the clause-4 entry and states the same words as the first sentence of §2023:8.5.3.1. The rule's 'strongly-typed group item' and 'of the same type' are defined by §2002:8.5.3 at 2002 (answered under pending-clause)."
+   },
+   "pending-clause": {
+    "flag": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)",
+    "answer": "Read §2002:8.5.3 (Types), which defines a strongly-typed group item and 'of the same type': 'Two type declarations are considered equivalent when they have the same type-name' and corresponding elementary items. §2023:8.5.3.1 adds that equivalent declarations have 'the same presence or absence of the EXTERNAL clause and the STRONG phrase', plus ALIGNED, DYNAMIC LENGTH and bit positions, facilities 2002 lacks. None of it changes which 2002 programs the rule refuses: identifier-1 and the record area are both strongly typed, so both declarations carry STRONG; a 2002 type declaration never carries EXTERNAL ('The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES, TYPEDEF, or BASED clause', §2002:13.14.2 SR5). Read §2002:8.5.4 (Zero-length items): the rule counts the SD's record areas and compares their type, not their length; a zero-length record is still a record area. Read §2002:14.5.8 (Alignment of data within data items): the move of RETURN INTO is a general rule; SR4 is a syntax rule and moves nothing."
+   }
+  },
+  "source": "lineage-reads-2002/v-01.json",
+  "digests": {
+   "SR-14.9.34.3-3": "aa7be7353bd8"
+  }
+ }
 }
