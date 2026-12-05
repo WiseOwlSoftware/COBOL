@@ -107,7 +107,7 @@ NL = chr(10)
 # AFTER a heredoc (the rules that scanned only the text before the first `<<` passed these) and after a QUOTED `<<`
 # (which made the rest of the line a "heredoc body" for the rules that did not).
 HD = "cat > m.txt <<'EOF'" + NL + "hello" + NL + "EOF" + NL
-QS = 'python -c "print(1<<2)"; '
+QS = 'echo "print(1<<2)"; '
 
 CASES = [
     # (command, expect_block)
@@ -512,7 +512,8 @@ UNIT_CASES = [
     ("git commit -q -m 'x' && xargs -n1 git -C " + OTHER + " push origin < refs.txt", True),   # git wherever it stands in the step
     # this repository, but its refspecs come from xargs, unreadable to the scan, after a commit: rule 2c (kb/Work PB6136)
     ("git commit -q -m 'x' && xargs -n1 git push origin < refs.txt", True),
-    ("git status && git push origin HEAD", False),
+    ("git status && git push origin HEAD", True),                 # no git call before a push (kb/Work PB6785 review R1-3)
+    ("cd . && echo pushing && git push origin HEAD", False),   # a location change and a literal print may
     # the branch review of PB3198, R1-1: a push inside a command substitution is a push
     ("out=$(git -C /e/claude-skills push origin main 2>&1)", True),
     ("out=$(git push -q origin HEAD:main 2>&1)", True),
@@ -602,12 +603,12 @@ if not ("ocr.json:1" in _said and "per-copy licence stamp naming a purchaser" in
 # R1-2, a shape broken across a line break; R1-3, an annotated tag's message, by name and through `--follow-tags`
 LATER_CASES = [
     ("cd " + CLEAN + " && echo x > f.txt && git add f.txt && git commit -q -m x && git push -u origin HEAD", True),
-    ("cd " + CLEAN + " && git add f.txt && git status && git push origin HEAD:pb-topic", False),
-    ("cd " + CLEAN + " && git fetch -q origin && git push origin HEAD:pb-topic", False),
+    ("cd " + CLEAN + " && git add f.txt && git status && git push origin HEAD:pb-topic", True),   # no git call before a push
+    ("cd " + CLEAN + " && git fetch -q origin && git push origin HEAD:pb-topic", True),          # (PB6785 review R1-3)
     ("cd " + CLEAN + " && git checkout -q main && git push origin HEAD:pb-topic", True),
     ("cd " + CLEAN + " && git ci -m x && git push origin HEAD:pb-topic", True),              # an alias: fails closed
     ("git -C " + CLEAN + " merge x; git -C " + CLEAN + " push origin HEAD:pb-topic", True),
-    ("cd " + CLEAN + " && git commit -q -m x && git push other HEAD:pb-topic", False),       # another repository
+    ("cd " + CLEAN + " && git commit -q -m x && git push other HEAD:pb-topic", True),        # any push after a commit (PB6785)
     ("cd " + SPLIT + " && git push origin HEAD:pb-topic", True),
     ("cd " + TAGGED + " && git push origin v-stamped", True),
     ("cd " + TAGGED + " && git push --follow-tags origin HEAD:pb-topic", True),
@@ -615,7 +616,7 @@ LATER_CASES = [
 ]
 fails += [(f"[stamp, review] {c}", e) for c, e in LATER_CASES if blocked(c) != e]
 _said = reason(LATER_CASES[0][0])
-if "follows `git commit`" not in _said or "as its own command" not in _said:
+if "follows `echo x > f.txt`" not in _said or "as its own command" not in _said:   # the first step that writes
     fails.append(("[stamp, review] the refusal names the step and says to push in its own command: " + _said, True))
 # kb/Work PB6780: a git that does not answer in the guard's budget refuses the push from ANY directory. With the budget
 # spent (0), the clean clone's push, which passes with time to spare, is refused naming the cause; a command that reads
@@ -631,8 +632,8 @@ if hook("echo hello", budget="soon").returncode != 0:
 # the watchdog's own thread (a budget still left when git is first read): each git read stalls 120 s, so the timer must
 # fire at 1 s; were it not to, the stall would end and this clean push would PASS, failing the case. No host's speed
 # decides it (the PB6780 branch review: a 0.1 s budget alone passed on a fast Linux host).
-_timer = hook("cd " + CLEAN + " && git push origin HEAD:pb-topic", budget="1", stall="120")
-if _timer.returncode != 2 or "PB6780" not in _timer.stderr:
+_timer = hook("cd " + CLEAN + " && git push origin HEAD:pb-topic", budget="10", stall="120")
+if _timer.returncode != 2 or "PB6780" not in _timer.stderr or "ran out while git ran" not in _timer.stderr:
     fails.append(("[git budget] the watchdog thread refuses a push still being read when the budget runs out: "
                   + f"exit {_timer.returncode} {_timer.stderr!r}", True))
 # kb/Work PB6780 review: an UNKNOWN destination is not "elsewhere". A push redirected to a clone of this repository by
@@ -641,6 +642,76 @@ if _timer.returncode != 2 or "PB6780" not in _timer.stderr:
 REDIRECTED = ["cd " + OTHER + " && git --git-dir=" + STAMPED + "/.git push origin HEAD:pb-topic",
               "cd " + OTHER + " && GIT_DIR=" + STAMPED + "/.git git push origin HEAD:pb-topic"]
 fails += [(f"[redirected] {c}", True) for c in REDIRECTED if not blocked(c)]
+# kb/Work PB6785, from the third round of the PB6780 hunt: four ways the destination was predicted wrongly. OTHER's
+# origin is elsewhere, STAMPED's commits carry a stamp; each line makes its push publish to THIS repository (or may),
+# so each is refused.
+_HOME = scratch_dir("fc-home-")
+(_HOME / ".gitconfig").write_text('[url "' + THIS_ORIGIN + '"]' + NL + "    pushInsteadOf = " + ELSEWHERE + NL,
+                                  encoding="utf-8", newline=NL)
+GH = "WiseOwlSoftware/COBOL"
+DESTINATION = [
+    "cd " + OTHER + " && git remote set-url origin " + THIS_ORIGIN + " && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && git config remote.origin.url " + THIS_ORIGIN + " && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && git remote set-url --push origin " + THIS_ORIGIN + "; git push",
+    "cd " + OTHER + " && printf 'x' >> .git/config && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && python write_config.py && git push origin HEAD:pb-topic",
+    "git -C " + OTHER + " config remote.origin.url " + THIS_ORIGIN + "; git -C " + OTHER + " push origin HEAD:pb-topic",
+    "cd " + STAMPED + " && git push https://github.com:443/" + GH + ".git HEAD:pb-topic",
+    "cd " + STAMPED + " && git push ssh://git@ssh.github.com:443/" + GH + ".git HEAD:pb-topic",
+    "cd " + STAMPED + " && git push git@github.com:/" + GH + ".git HEAD:pb-topic",
+    "cd " + STAMPED + " && git push gh:" + GH + " HEAD:pb-topic",                   # an ~/.ssh/config host alias
+    "HOME=" + _HOME.as_posix() + " git -C " + OTHER + " push origin HEAD:pb-topic",
+    "export XDG_CONFIG_HOME=" + _HOME.as_posix() + "; git -C " + OTHER + " push origin HEAD:pb-topic",
+    "X=" + THIS_ORIGIN + " git -C " + OTHER + " --config-env=remote.origin.pushurl=X push origin HEAD:pb-topic",
+    # the PB6785 branch review, round 1: each passed the first fix
+    "cd " + OTHER + " && printf '[remote " + '"origin"' + "]'>>.git/config && git push origin HEAD:pb-topic",   # R1-1
+    "cd " + OTHER + " && uniq evil.cfg .git/config && git push origin HEAD:pb-topic",                           # R1-2
+    "cd " + OTHER + " && sort -o .git/config evil.cfg && git push origin HEAD:pb-topic",
+    "printf -vHOME " + _HOME.as_posix() + "; git -C " + OTHER + " push origin HEAD:pb-topic",
+    "cd " + CLEAN + " && git fetch -q . +HEAD:pb-topic && git push origin pb-topic",                            # R1-3
+    "git -C " + OTHER + " -c core.fsmonitor=x status && git -C " + OTHER + " push origin HEAD:pb-topic",
+    "HOME+=/x git -C " + OTHER + " push origin HEAD:pb-topic",                                                    # R1-4
+    "cd " + OTHER + " && echo x >> $null.git/config && git push origin HEAD:pb-topic",                             # R2-1
+    "cd " + OTHER + " && echo x > nul.cfg && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && echo x 2>&1x && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && echo $(git remote set-url origin " + THIS_ORIGIN + ") && git push origin HEAD:pb-topic",
+]
+fails += [(f"[destination] {c}", True) for c in DESTINATION if not blocked(c)]
+DESTINATION_PS = [
+    "$env:HOME = '" + _HOME.as_posix() + "'; git -C " + OTHER + " push origin HEAD:pb-topic",
+    "[Environment]::SetEnvironmentVariable('HOME', '" + _HOME.as_posix() + "'); git -C " + OTHER + " push origin HEAD:pb-topic",
+]
+fails += [(f"[destination, PowerShell] {c}", True) for c in DESTINATION_PS if hook(c, tool="PowerShell").returncode != 2]
+# and what still passes: a push of another repository after steps that only read or print, and its own remote's URL in
+# another spelling of a DIFFERENT repository
+DESTINATION_PASS = [
+    "cd " + OTHER + " && echo done && ls && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && echo done 2>&1 >/dev/null; pwd; git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && git push https://github.com:443/WiseOwlSoftware/claude-skills.git HEAD:pb-topic",
+]
+fails += [(f"[destination] {c}", False) for c in DESTINATION_PASS if blocked(c)]
+# the budget a session can set only LOWERS the 15 s default (kb/Work PB6785: a 25 s ceiling left 5 s of the 30 s kill)
+
+
+def budget_read(value: str, selftest: bool) -> str:
+    """GUARD_BUDGET_S as the hook computes it for this environment, read by running the hook's own text on an empty
+    payload (it passes) and printing the module's value."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("WISEOWL_COBOL_GUARD_")}
+    env["WISEOWL_COBOL_GUARD_BUDGET_S"] = value
+    if selftest:
+        env["WISEOWL_COBOL_GUARD_SELFTEST"] = "1"
+    probe = ("import sys; g = {'__name__': 'hook', '__file__': sys.argv[1]}\n"
+             "try:\n    exec(compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec'), g)\n"
+             "except SystemExit:\n    pass\nprint(g['GUARD_BUDGET_S'])")
+    return subprocess.run([sys.executable, "-c", probe, str(HOOK)], input="{}", capture_output=True, text=True,
+                          encoding="utf-8", timeout=HANG_GUARD, env=env).stdout.strip()
+
+
+BUDGET_READS = [("60", False, "15.0"), ("inf", False, "15.0"), ("5", False, "5.0"), ("60", True, "60.0")]
+for _value, _selftest, _want in BUDGET_READS:
+    if (_got := budget_read(_value, _selftest)) != _want:
+        fails.append((f"[git budget] WISEOWL_COBOL_GUARD_BUDGET_S={_value} (self-test {_selftest}) reads {_want}, "
+                      f"not {_got!r}", True))
 # the PB6780 review, round 2: a directory the line itself creates does not exist when the hook reads the disk, so its
 # push cannot be judged and is refused (it once passed as "nothing can run there")
 LATER_DIR = (scratch_dir("fc-later-") / "made-by-the-line").as_posix()
@@ -649,7 +720,7 @@ REDIRECTED += ["git -C " + LATER_DIR + " init -q && git -C " + LATER_DIR + " rem
                "git clone -q " + CLEAN + " " + LATER_DIR + " && cd " + LATER_DIR + " && git push origin HEAD:pb-topic"]
 fails += [(f"[made by the line] {c}", True) for c in REDIRECTED[2:] if not blocked(c)]
 STAMP_TOTAL = (len(STAMP_CASES) + 3 + 1 + 1 + len(LATER_CASES) + 1 + 1 + len(BUDGET_QUIET) + 1 + 1
-               + len(REDIRECTED))
+               + len(REDIRECTED) + len(DESTINATION) + len(DESTINATION_PS) + len(DESTINATION_PASS) + len(BUDGET_READS))
 # the PowerShell tool inside a unit: its environment assignments redirect git the same way (kb/Work PB5269)
 UNIT_PS = [("$env:GIT_DIR = '" + OTHER + "/.git'; git push origin HEAD", True),
            ("$env:GIT_DIR='" + OTHER + "/.git'; git push", True),
