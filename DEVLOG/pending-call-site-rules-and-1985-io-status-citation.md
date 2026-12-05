@@ -32,5 +32,5 @@ and many are reachable only under exception checking, which COBOL-85 cannot turn
 
 Self-review: one mechanism for the CALL rules (the call site picks, the boundary reads); no runtime edition table; the
 2023 defaults live once, in `CallSiteRules`, and the emitter leaves out any rule equal to 2023's. RunTimeMessageEditionCitationTests
-checks the defaults at 2023. Targeted tests: Conformance 246/246 (RunTimeMessageEditionCitationTests, EditionCitationNet,
-ActivationResources, the START and CALL goldens), RepoDrift 282/282, Unit drift 41/41, Characterization snapshots 14/14.
+checks the defaults at 2023. Targeted tests on the final tree: Conformance 282/282 (RunTimeMessageEditionCitationTests, EditionCitationNet,
+ActivationResources, RecordDelimiterClause, the START and CALL goldens), RepoDrift 283/283, Unit drift 202/202, Characterization snapshots 14/14.
