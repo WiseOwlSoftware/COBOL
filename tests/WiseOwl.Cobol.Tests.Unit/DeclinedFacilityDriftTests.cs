@@ -91,7 +91,7 @@ public sealed class DeclinedFacilityDriftTests
     {
         string pass = File.ReadAllText(PassPath);
         var missing = EntryPointRules()
-            .Where(r => !pass.Contains($"Visit{char.ToUpperInvariant(r[0])}{r[1..]}(", StringComparison.Ordinal))
+            .Where(r => !pass.Contains($"rules.On<CobolParserCore.{char.ToUpperInvariant(r[0])}{r[1..]}Context>(", StringComparison.Ordinal))
             .ToList();
         Assert.True(missing.Count == 0,
             "declined-facility grammar rule(s) with NO refusal override in DeclinedFacilityPass — the compiler "

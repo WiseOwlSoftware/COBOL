@@ -1064,7 +1064,7 @@ internal sealed class VersionConformancePass
             string text = number.Digits();
             // THE SPELLING IS PART OF THE RULE (kb/Work PB5379): §1985:III.2 "A segment-number may be expressed either as a one or
             // two digit number", so 010, 001 and 000000000000000010 are no segment-number though their VALUE is in range; the
-            // level-number's form rule (LevelNumberPass.VisitLevelNumber, COBOL1746) is the model. One place for the SEGMENT-LIMIT
+            // level-number's form rule (LevelNumberPass.OnLevelNumber, COBOL1746) is the model. One place for the SEGMENT-LIMIT
             // clause and both section-header forms.
             if (text.Length > MaxSegmentNumberDigits)
             {

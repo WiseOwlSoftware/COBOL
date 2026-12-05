@@ -45,7 +45,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// contributes nothing. That is the migration mode's documented bargain, not a silent wrong answer: the warning
 /// names the facility at every site.</para>
 /// </summary>
-internal sealed class DeclinedFacilityPass(EditionContext edition) : CursorFollowingVisitor(edition)
+internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkParticipant
 {
     private readonly EditionContext _edition = edition;
 
@@ -55,16 +55,23 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : CursorFollo
     private static readonly HashSet<string> Connectives =
         new(CobolNames.Comparer) { "IS", "ARE" };
 
-    public static void Run(GroupBindContext group, EditionContext edition)
+    /// <summary>The screen for the fused post-bind walk of every text of the group (an expansion's text read from the repository too, kb/Work
+    /// PB4483, PB6816), or null below COBOL-2002.</summary>
+    public static DeclinedFacilityPass? For(EditionContext edition)
     {
         // Below COBOL-2002 the facility does not exist, so there is nothing to decline. Its syntax still parses there
         // (the union grammar, kb/Work PB5007) and VersionConformancePass's parse arms (VisitValidationClause,
         // VisitValidateValidPhrase) refuse it with COBOL0900 naming COBOL-2002; telling a COBOL-85 program that this
         // implementation declines an optional element of an edition it does not target would be a second, wrong
         // answer to the same clause. The edge is the registry row's, so the gate and this skip cannot disagree.
-        if (!ConstructRegistry.IsAvailable(edition.Edition, Constructs.ValidationClauses2002)) return;
-        var pass = new DeclinedFacilityPass(edition);
-        foreach (var text in group.Texts) pass.VisitPositioned(text);   // an expansion's text read from the repository too (kb/Work PB4483)
+        return ConstructRegistry.IsAvailable(edition.Edition, Constructs.ValidationClauses2002) ? new DeclinedFacilityPass(edition) : null;
+    }
+
+    public void Register(ParseTreeWalk.RuleSetBuilder rules)
+    {
+        rules.On<CobolParserCore.ProcedureDivisionContext>(_ => false);
+        rules.On<CobolParserCore.ValidationClauseContext>(OnValidationClause);
+        rules.On<CobolParserCore.ValidateValidPhraseContext>(OnValidateValidPhrase);
     }
 
     /// <summary>Do not descend into a PROCEDURE DIVISION: every declined construct this pass refuses is a DATA
@@ -78,7 +85,6 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : CursorFollo
     /// paragraphs spell their method list with the LITERAL tokens <c>PROCEDURE DIVISION DOT
     /// methodDefinition*</c> rather than the <c>procedureDivision</c> rule, so this override never fires
     /// there. <c>conformance:wiseowl/cases/8.4.3.8-SELF-and-SUPER/oo-multi-base-super</c> and the OO corpus exercise the method path.</para></summary>
-    public override object? VisitProcedureDivision(CobolParserCore.ProcedureDivisionContext ctx) => null;
 
     /// <summary>The rule contexts this pass REFUSES WHOLE — exactly the entry-point rules of
     /// <c>Grammar/Core/CobolDeclined.g4</c>, each with its <c>VisitXxx</c> override below.
@@ -130,12 +136,12 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : CursorFollo
     /// A change that made this arm reachable from a report group description entry would silently decline a
     /// claimed facility; <c>conformance:cases/_unassigned/declined_rw_present_varying_control</c> is the witness that it has
     /// not.</para></summary>
-    public override object? VisitValidationClause(CobolParserCore.ValidationClauseContext ctx)
+    private bool OnValidationClause(CobolParserCore.ValidationClauseContext ctx)
     {
-        if (IsBuilt(ctx)) return null;   // DEFAULT and DESTINATION bind (ValidateBinder; kb/Work PB5577)
+        if (IsBuilt(ctx)) return false;   // DEFAULT and DESTINATION bind (ValidateBinder; kb/Work PB5577)
         _edition.Declined(DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
             $"the {ClauseName(ctx)} clause of the §2023:13.16.2 validation-clauses group");
-        return null;   // nothing below a declined A.4 clause is diagnosed (§2023:4.2.7 / A.4.1: the element's
+        return false;   // nothing below a declined A.4 clause is diagnosed (§2023:4.2.7 / A.4.1: the element's
                        // syntax is not this implementation's) — one diagnostic per clause
     }
 
@@ -143,13 +149,13 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : CursorFollo
     /// [WHEN condition-1]</c> — which is what turns an ordinary level-88 VALUE list into the A.4.14 item-7
     /// construct. Its own rule rather than a <c>validationClause</c> alternative because it is a PHRASE of the
     /// VALUE clause, whose formats 1–4 are fully supported: only this tail is declined.</summary>
-    public override object? VisitValidateValidPhrase(CobolParserCore.ValidateValidPhraseContext ctx)
+    private bool OnValidateValidPhrase(CobolParserCore.ValidateValidPhraseContext ctx)
     {
         _edition.Declined(DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
             "the VALUE clause's content-validation entry (ISO §2023:13.18.63 format 5 — the "
             + $"'{(ctx.VALID() is not null ? "VALID" : "INVALID")}' phrase; §2023:13.16.2 format 4, Annex A.4.14 "
             + "item 7); the ordinary condition-name VALUE formats 1, 3 and 4 are unaffected");
-        return null;
+        return false;
     }
 
     /// <summary>Name the clause from its OWN leading keywords — the terminals before the first sub-rule, minus

@@ -78,19 +78,29 @@ internal sealed class BinderDriver
         // first means the user sees the level-number error instead of that cascade, and no bind-time failure on the
         // malformed structure can preempt it. The three sibling passes further down run POST-bind only because they
         // consume the bound model; this one has no such reason to wait. kb/Work PB485.
-        global::WiseOwl.Cobol.Compiler.Validation.LevelNumberPass.Run(tree, edition);
+        // ⛔ ONE FUSED WALK for the four raw-tree screens (LevelNumberPass, AreaPlacementPass, IntegerOperandPass, ProcedureFormatPass;
+        // kb/Work PB6816): they are independent of one another and of the binder, so the tree is walked once, each screen reporting into a
+        // lane of its own, and the lanes are replayed below in the order the four separate walks reported in (ParseTreeWalk).
+        var level = global::WiseOwl.Cobol.Compiler.Validation.LevelNumberPass.For(edition);
+        var area = global::WiseOwl.Cobol.Compiler.Validation.AreaPlacementPass.For(edition);
+        var integer = global::WiseOwl.Cobol.Compiler.Validation.IntegerOperandPass.For(edition);
+        var procedureFormat = global::WiseOwl.Cobol.Compiler.Validation.ProcedureFormatPass.For(edition);
+        var preBind = global::WiseOwl.Cobol.Compiler.Validation.ParseTreeWalk.Run(edition, [tree],
+            area is null ? [level, integer, procedureFormat] : [level, area, integer, procedureFormat]);
+        int lane = 0;
+        edition.Replay(preBind[lane++]);   // LevelNumberPass
         // COBOL-85's areas A and B (kb/Work PB3147): where each token begins its fixed-form line, against the item it
         // heads. Pre-bind for the level-number screen's reason — a pure syntax rule over the raw tree — and silent from
         // COBOL-2002 on, which has no areas (ISO §2023:6.3.1).
-        global::WiseOwl.Cobol.Compiler.Validation.AreaPlacementPass.Run(tree, edition);
+        if (area is not null) edition.Replay(preBind[lane++]);   // AreaPlacementPass
         // ISO §2023:5.5 SR1 — every integer-n is NONZERO unless an associated rule says otherwise (kb/Work PB859). Pre-bind
         // for the level-number screen's reason: a pure syntax rule over the raw tree, and a zero OCCURS bound left to
         // the binder used to reach Roslyn as CS0029 in generated C#.
-        global::WiseOwl.Cobol.Compiler.Validation.IntegerOperandPass.Run(tree, edition);
+        edition.Replay(preBind[lane++]);   // IntegerOperandPass
         // The procedure division's general-format screens the superset grammar leaves to a named refusal (kb/Work
         // PB351, PB1146): a conditional statement as an imperative-statement operand (§2023:14.5.1) and a body mixing
         // §2023:14.2.1 Format 1 and Format 2 (§2023:14.4.1). Pre-bind for the same reason: pure syntax over the raw tree.
-        global::WiseOwl.Cobol.Compiler.Validation.ProcedureFormatPass.Run(tree, edition, edition.Edition);
+        edition.Replay(preBind[lane++]);   // ProcedureFormatPass
         // ISO §2023:10.7.3 — every end marker against the definition it ends, and SR1's presence rule (kb/Work PB988).
         // Pre-bind for the same reason: a pure syntax rule over the raw tree, asked once of EVERY definition the
         // source states (parameterized skeletons included) before the OO table renames anything.
@@ -251,7 +261,15 @@ internal sealed class BinderDriver
         // so neither existing pass's charter covers it. It walks the RAW parse tree once, never once per binding
         // site; the rule itself is the shared frontend ArithmeticFormationRules, which the compile-time
         // expression evaluator invokes on its own trees. kb/Work PB158.
-        global::WiseOwl.Cobol.Compiler.Validation.ExpressionFormationPass.Run(ctx, edition, edition.Edition);
+        // ⛔ ONE FUSED WALK of every text for the three post-bind raw-tree screens (this one, DeclinedFacilityPass and ClosedFormatPass;
+        // kb/Work PB6816), each reporting into a lane of its own: the screens between them (the literal and word-character token screens)
+        // keep their positions, and each lane is replayed at its screen's original place below.
+        var formation = global::WiseOwl.Cobol.Compiler.Validation.ExpressionFormationPass.For(edition);
+        var declinedScreen = global::WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.For(edition);
+        var closedScreen = global::WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass.For(edition);
+        var postBind = global::WiseOwl.Cobol.Compiler.Validation.ParseTreeWalk.Run(edition, ctx.Texts,
+            declinedScreen is null ? [formation, closedScreen] : [formation, declinedScreen, closedScreen]);
+        edition.Replay(postBind[0]);   // ExpressionFormationPass
 
         // The literal-syntax pass (ISO §2023:8.3.3.2.3 SR1/SR6, §2023:8.3.3.4.3 SR1, §2023:8.3.3.5.3 SR1/SR5) — a sibling on the
         // same footing: the length and hexadecimal-grouping rules are properties of the literal TOKEN, whatever
@@ -278,7 +296,7 @@ internal sealed class BinderDriver
         // DATA DIVISION clauses of the A.4.14 VALIDATE facility that no stage builds yet, by name (COBOL1708; kb/Work PB5577); the
         // statement itself binds (ValidateBinder), and a declined module's EXCEPTION-NAMES are refused in the one written-name
         // funnel (EcNameResolution; EC-SCREEN). A no-op below COBOL-2002.
-        global::WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.Run(ctx, edition);
+        if (declinedScreen is not null) edition.Replay(postBind[1]);   // DeclinedFacilityPass
 
         // The closed-general-format pass (ISO §2023:4.2.2) — a FOURTH sibling on the same footing, and the one that
         // ends the grammar's last total sink. `genericClause : IDENTIFIER (IDENTIFIER|literal)*` was reached from
@@ -288,7 +306,7 @@ internal sealed class BinderDriver
         // refuses each instance by name, naming the format and its § from ClosedFormats.ByContext (COBOL1941
         // for §2023:13.16.2, 1970 for the clause-list formats, 1971 for the paragraph-list ones). Runs at EVERY
         // edition — unlike the declined pass there is no edition below which the sink cannot fire. kb/Work PB829.
-        global::WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass.Run(ctx, edition);
+        edition.Replay(postBind[^1]);   // ClosedFormatPass
 
         // The data binding is done (DESIGN-architecture-review §8.3 (1), step 11; kb/Work PB2361): the group tail has run, so the
         // procedure binders' two late doors (a compiler temporary's root, a function result temporary's cell) are shut and every

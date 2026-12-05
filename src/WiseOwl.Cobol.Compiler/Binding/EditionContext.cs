@@ -242,6 +242,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// once (<see cref="RecordErrorOnce"/>).</summary>
     private void AddError(Diagnostic record)
     {
+        if (DeferTo is { } lane) { lane.Entries.Add((record, true, Cursor)); return; }
         ErrorsRecorded++;
         if (_muted == 0 && _gathered is { } gathered) gathered.Add(record);
         else RecordErrorOnce(record);
@@ -255,6 +256,24 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
             _records.Add(record);
             _errorCount++;
         }
+    }
+
+    /// <summary>⛔ The lane a fused parse-tree walk is reporting into (<see cref="global::WiseOwl.Cobol.Compiler.Validation.ParseTreeWalk"/>, kb/Work PB6816): while set,
+    /// every error and warning is held in the lane WITH its cursor instead of reaching the log, so the screens that share one walk can
+    /// be replayed (<see cref="Replay"/>) in the order their separate walks reported in. Null outside such a walk.</summary>
+    internal global::WiseOwl.Cobol.Compiler.Validation.DeferredDiagnostics? DeferTo { get; set; }
+
+    /// <summary>Replay the lane's diagnostics through the ordinary recording path (error counting, once-only keys, suppression, gathering),
+    /// each under the cursor it was reported at, exactly as if the screen had reported them in a walk of its own at this point.</summary>
+    internal void Replay(global::WiseOwl.Cobol.Compiler.Validation.DeferredDiagnostics lane)
+    {
+        var saved = Cursor;
+        foreach (var (record, isError, cursor) in lane.Entries)
+        {
+            Cursor = cursor;
+            if (isError) AddError(record); else AddWarningOnce(record);
+        }
+        Cursor = saved;
     }
 
     /// <summary>The records the innermost open <see cref="Gather"/> holds back, or null when none is open.</summary>
@@ -422,6 +441,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// it is located at the region's EXPANDS entry with the expansion's name (<see cref="Record"/>), which no other text's is.</summary>
     private void AddWarningOnce(Diagnostic record)
     {
+        if (DeferTo is { } lane) { lane.Entries.Add((record, false, Cursor)); return; }
         if (_muted != 0 || Suppression.Mutes(record)) return;
         if (_gathered is { } gathered) { gathered.Add(record); return; }
         string key = KeyOf(record.ToString());

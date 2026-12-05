@@ -27,10 +27,6 @@ public sealed class GroupTextScreenDriftTests
     {
         ["FlagConformancePass.cs"] = "the >>FLAG directives bracket lines the user wrote; a skeleton's recorded CompileState does not carry "
             + "them, so the expansion's own compilation flags nothing either",
-        ["LevelNumberPass.cs"] = "pre-bind, before any expansion exists; an error-only syntax screen the skeleton's own compilation passed "
-            + "under the same state, and the substitution changes only class-name words the written tree's screen asked at the entry",
-        ["IntegerOperandPass.cs"] = "pre-bind and error-only, as LevelNumberPass",
-        ["ProcedureFormatPass.cs"] = "pre-bind and error-only, as LevelNumberPass",
     };
 
     [Fact]
