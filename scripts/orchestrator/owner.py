@@ -3,6 +3,8 @@
 
     python scripts/orchestrator/owner.py                       # this process's account lane
     python scripts/orchestrator/owner.py <report file> ...     # the owner of each report's branch, and how it was read
+    python scripts/orchestrator/owner.py --claim PB#### [...] --reason "<why>"   # claim open notes for this account
+    python scripts/orchestrator/owner.py --claims              # every live claim (`claim`, kb/Work PB6792)
 
 THE RULE (owner 2026-12-04: "Why can't both sessions do their orthogonal work start to finish rather than handing it back
 and forth"). Each account plans, implements, finishes, reviews and lands ITS OWN branches. Two accounts share one machine,
@@ -152,15 +154,57 @@ def passed_over(rows: Iterable[Mapping[str, Any]], acted: Iterable[str], lane: s
             for r in rows if r.get("state") in FOREIGN_STATES and r.get("own_state") in acted]
 
 
+def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, str | None], lane: str,
+          allocate: Callable[[], str]) -> dict[str, Any]:
+    """Record `lane`'s CLAIM on the open notes `ids` (kb/Work PB6792): one dispatch-ledger entry, letter `C` of a wave
+    number of its own (`allocate`), `lane` and `claim: <reason>`, written by THE ledger writer. From then on another
+    account's planner holds those notes (dispatch_ledger.held_by_dispatch) and its renderer refuses a group on them
+    (in_flight_overlaps), while the claimant's own plan and render pass it by (is_own_claim). The claim ends as a
+    dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release <slug>`), or stale after
+    dispatch_ledger.STALE_DAYS. A mailed claim reaches no planner: account 2's loop dispatched PB6789 eighteen minutes
+    after acknowledging one. `status` is each note's status, None for a note that does not exist."""
+    import dispatch_ledger  # noqa: PLC0415
+    import work  # noqa: PLC0415
+    bad = [i for i in ids if status.get(i) is None or status[i] in work.TERMINAL_STATUSES]
+    if bad:
+        raise ValueError(f"only an open kb/Work note can be claimed: {', '.join(bad)} is missing or terminal")
+    if not reason.strip():
+        raise ValueError("a claim names its reason (--reason): the other account's planner prints it")
+    entry, = dispatch_ledger.record_dispatch(cdir, allocate(), [{"letter": "C", "notes": list(ids), "files": [],
+                                                                 "claim": reason.strip()}],
+                                             lambda n: status.get(n) in work.TERMINAL_STATUSES, lane=lane)
+    return entry
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--coord", help=f"coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
+    ap.add_argument("--claim", nargs="+", metavar="PB####", help="claim these open notes for this account (kb/Work "
+                    "PB6792): the other account's planner and renderer leave them to this one")
+    ap.add_argument("--reason", default="", help="why the claim (required with --claim)")
+    ap.add_argument("--claims", action="store_true", help="list every live claim")
     ap.add_argument("reports", nargs="*", type=pathlib.Path, help="report files whose branch's owner to print")
     a = ap.parse_args(argv)
     import reports as reports_mod  # noqa: PLC0415
     cdir = coord.coord_dir(a.coord)
     me = mine(cdir)
     print(f"this process runs as account lane `{me}`")
+    if a.claim:
+        import alloc  # noqa: PLC0415
+        import work  # noqa: PLC0415
+        status = {i.get("id"): i.get("status") for i in work.load()}
+        try:
+            e = claim(cdir, a.claim, a.reason, status, me,
+                      lambda: str(alloc.allocate("wave", 1, HERE.parents[1], cdir)[0]))
+        except ValueError as err:
+            print(f"⛔ {err}")
+            return 2
+        print(f"CLAIMED {', '.join(e['notes'])} for `{me}` as {e['slug']}: release it with plan_wave.py --release "
+              f"{e['slug']}")
+    if a.claims:
+        for g in coord.ledger_groups(cdir):
+            if g.get("claim"):
+                print(f"{g.get('slug')}: `{g.get('lane')}` claims {', '.join(g.get('notes', []))}: {g['claim']}")
     if not a.reports:
         return 0
     accounts = Accounts.read(cdir, reports_mod.load_reports(coord.reports_dir(str(cdir))), me)

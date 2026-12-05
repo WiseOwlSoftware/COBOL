@@ -123,6 +123,14 @@ every coordination tool, never an assumption:
   1's HELD branch `worktree-wf_37bfdf80-1fa-1` one second after account 1 built its own train of it; both lanes read the
   one reports directory and neither knew whose branch it was. `enqueue.py land` reads no owner: an account's own hand
   landing is never blocked.
+- **A note can be claimed before any dispatch** (kb/Work PB6792). `owner.py --claim PB#### --reason "<why>"` records the
+  claim as a dispatch-ledger entry: letter `C` of a wave number of its own, the claimant's lane, `claim: <why>`, written by
+  `dispatch_ledger.record_dispatch`. The other account's planner holds the claimed notes (`held_by_dispatch`, naming the
+  claimant and the reason), and its renderer refuses a group on them (`in_flight_overlaps`). Both readers pass the
+  claimant's own claims by (`is_own_claim`, keyed on the lane), so the claimant plans and renders them. A claim ends as a
+  dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release w<N>c`), or when it is stale
+  after `STALE_DAYS`. `owner.py --claims` lists the live ones. A mailed claim is no claim: on 2026-12-05 account 2's loop
+  dispatched PB6789 eighteen minutes after acknowledging account 1's mailed claim on it.
 
 ## 3. Unit types
 
