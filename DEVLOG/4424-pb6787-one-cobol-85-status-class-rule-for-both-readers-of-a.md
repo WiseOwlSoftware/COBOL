@@ -1,4 +1,4 @@
-## PB6787: one COBOL-85 status-class rule for both readers of a TERMINATES report
+## Entry 4424 — 2026-12-05 10:11 PST — PB6787: one COBOL-85 status-class rule for both readers of a TERMINATES report
 
 PB6783 made an 85 abnormal-end report name the I-O status and file and no EC- exception, since COBOL-85 has none. Its two
 readers then disagreed in opposite directions. `CorpusManifest.AssertAbnormalEndNames` checked only that the 85 report
@@ -23,3 +23,4 @@ on `Regex: "I-O status 4[0-9](?![0-9])"`. Account 1's captured Linux stderr scor
 `regression` with the conditions swapped. `guard-verify.sh --self-test` reported ALL GREEN with six new termination
 witnesses, and `guard-population.sh --self-test` passed 26 checks. The Linux guard leg itself was not run from this
 Windows host.
+
