@@ -1,4 +1,4 @@
-## The 1985 text-layer diff reads each Amendment change from the Markdown's change list; all 93 unlocated entries are accounted for
+## Entry 4411 — 2026-12-05 06:09 PST — The 1985 text-layer diff reads each Amendment change from the Markdown's change list; all 93 unlocated entries are accounted for
 
 **The problem.** A `> ⚠ **CORRECTED` note in `specs/ANSI_COBOL_1985.md` says that an Amendment's change was applied in
 place, and it names that change. `text_layer_diff.py` checks the amended Markdown against the change's own printed text,
@@ -32,3 +32,4 @@ FOOTNOTE-RENUMBERED rules can excuse a real error, and they explain 43 rows of 1
 names three class checks that were never built and never waived. A sweep for the readers of PB6051's closing condition
 found one more stale reader: the SUITE 85 line's transcription term reads a ledger `second_pass` that nothing writes. It
 is filed as PB6791.
+
