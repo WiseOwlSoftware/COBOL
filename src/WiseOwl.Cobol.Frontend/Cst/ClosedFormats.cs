@@ -246,8 +246,11 @@ public static class ClosedFormats
         if (!reserved)
             return head + $"a computer-name is a system-name, which is a COBOL word, never a literal or a number ({EditionInfo.Designated(rule)})";
         const string Later = ": \"Reserved words shall not be used as user-defined words or system-names\"";
+        // LENGTH, RANDOM and SUM are the one family COBOL-85 closes by name, with a rule of its own for them.
         string reservedRule = edition.Cite(
-            "§1985:III.2: a reserved word \"must not appear in the program as user-defined words or system-names\"",
+            (CobolKeywords.Same(word, "LENGTH") || CobolKeywords.Same(word, "RANDOM") || CobolKeywords.Same(word, "SUM"))
+                ? "§1985:IV.4.2.2.1 SR2b: \"The COBOL words LENGTH, RANDOM, and SUM may not be used as a system-name or as a user-defined word regardless of context\""
+                : "§1985:III.2: a reserved word \"must not appear in the program as user-defined words or system-names\"",
             "§2023:8.3.2.1 1)" + Later, y2002: "§2002:8.3.1.1 1)" + Later, y2014: "§2014:8.3.1.1 1)" + Later);
         return head + $"a computer-name is a system-name, and a reserved word is never one ({EditionInfo.Designated(rule)}; {reservedRule})";
     }

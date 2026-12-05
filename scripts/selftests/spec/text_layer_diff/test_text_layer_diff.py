@@ -95,10 +95,15 @@ def case_08_a_figure_is_reported_apart_and_the_stamp_and_hyphen_go(expect):
 
 
 def case_09_the_result_is_bound_to_its_inputs(expect):
-    expect.equal("current inputs are not stale", D.stale({"inputs": D.inputs()}), [])
-    expect.equal("a result with no digests is stale on all three", sorted(D.stale({"inputs": {}})), ["ledger", "markdown", "script"])
-    changed = dict(D.inputs(), markdown_sha256="0" * 64)
-    expect.equal("a changed Markdown is named", D.stale({"inputs": changed}), ["markdown"])
+    for edition, run in D.RUNS.items():
+        expect.equal(f"{edition}: current inputs are not stale", D.stale(run, {"inputs": D.inputs(run)}), [])
+        expect.equal(f"{edition}: a result with no digests is stale on all three", sorted(D.stale(run, {"inputs": {}})),
+                     ["ledger", "markdown", "script"])
+        changed = dict(D.inputs(run), markdown_sha256="0" * 64)
+        expect.equal(f"{edition}: a changed Markdown is named", D.stale(run, {"inputs": changed}), ["markdown"])
+    other = D.inputs(D.RUNS[2002])
+    expect.equal("1985's result is stale against 2002's inputs", sorted(D.stale(D.RUNS[1985], {"inputs": other})),
+                 ["ledger", "markdown"])
 
 
 def _arbitrated(pdf: str, md: str, tess: str):
@@ -228,7 +233,7 @@ def case_14_the_amended_text_is_the_notes_own_entry_of_the_amendment_page(expect
                  D.with_cited_text({5: notes}, {832: AMEND_LAYER}, D.amendment_rows(AMEND_MD))[1], 1)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        D.verdict({"pages": {}, "amendment_entries_not_located": 3})
+        D.verdict({"edition": 1985, "pages": {}, "amendment_entries_not_located": 3})
     expect.equal("the summary names the count", "amendment entry not located: 3" in out.getvalue(), True)
 
 
@@ -406,6 +411,92 @@ def case_20_an_uncovered_run_is_weighed_by_the_second_reading_too(expect):
     expect.equal("tesseract, too, reads the print without them", _arbitrated(pdf, md, "the file is the name"), ["LIKELY-ERROR"])
     expect.equal("tesseract reads them elsewhere only", _arbitrated(pdf, md, "the file is the name corner open or"), ["UNCOVERED"])
     expect.equal("tesseract reads neither", _arbitrated(pdf, md, "corner of for"), ["UNCOVERED"])
+
+
+def case_21_each_edition_is_one_row_of_the_table(expect):
+    """The per-edition table: an edition's PDF and Markdown are spec_pdf's, its ledger and committed result are named for
+    it, and only 2002's page is read as text_layer.py's converter read it (1985's OCR layer keeps its stream order and its
+    running heads, which its Markdown transcribes). No edition is a default: `--edition` is required."""
+    expect.equal("the editions measured", sorted(D.RUNS), [1985, 2002])
+    for edition, run in D.RUNS.items():
+        expect.equal(f"{edition}: the Markdown is spec_pdf's", run.markdown, D.spec_pdf.markdown(edition))
+        expect.equal(f"{edition}: the ledger", run.ledger.name, f"LEDGER-{edition}.json")
+        expect.equal(f"{edition}: the committed result", run.result.name, f"TEXT-LAYER-DIFF-{edition}.json")
+        expect.equal(f"{edition}: the re-run names the edition", f"--edition {edition}" in run.rerun, True)
+    expect.equal("1985 reads the stream", D.RUNS[1985].converted, False)
+    expect.equal("2002 reads as its converter", D.RUNS[2002].converted, True)
+    expect.equal("1985's base index is held elsewhere", (807 in D.RUNS[1985].removed, 819 in D.RUNS[1985].removed,
+                                                          820 in D.RUNS[1985].removed), (True, True, False))
+    expect.equal("2002 holds no page elsewhere", len(D.RUNS[2002].removed), 0)
+    argv, err = sys.argv, io.StringIO()
+    try:
+        sys.argv = ["text_layer_diff.py", "--check"]
+        with contextlib.redirect_stderr(err):
+            try:
+                D.main()
+                code = 0
+            except SystemExit as e:
+                code = e.code
+    finally:
+        sys.argv = argv
+    expect.equal("no --edition is a usage error", (code, "--edition" in err.getvalue()), (2, True))
+
+
+def _span(text: str, x0: float, y0: float, size: float = 10.0):
+    return D.text_layer.Span(text, "Cambria", size, x0, y0, x0 + 4.5 * len(text), y0 + size)
+
+
+def _row(words: str, x0: float, y0: float, size: float = 10.0) -> list:
+    """One printed row: its words left to right, a space's width apart."""
+    out = []
+    for w in words.split():
+        out.append(_span(w, x0, y0, size))
+        x0 = out[-1].x1 + 3.0
+    return out
+
+
+def case_22_a_converted_page_is_read_as_its_converter_read_it(expect):
+    """2002 (kb/Work PB4813): the running header (the edition line and the clause title) and the footer (the folio and the
+    copyright line) are dropped by text_layer.py's own rule, the per-copy stamp with them; the words are read in printed
+    rows top to bottom, so a general format the layer streams at the page's end is read at its place; a two-column page
+    (the index) is read column by column."""
+    page = (_row("ISO/IEC 1989:2002(E)", 56.7, 29.8) + _row("Terms and Definitions", 56.7, 43.0)   # the running header
+            + _row("the file is", 56.7, 300.0)
+            + _row("8", 56.7, 755.7) + _row("©ISO/IEC 2002 - All rights reserved", 390.9, 755.7)  # the footer
+            + _row("open", 56.7, 320.0)
+            + _row("FACTORY. IMPLEMENTS", 56.7, 200.0)                                       # a format streamed last
+            + _row("Copyright by INCITS. Licensed to X. Downloaded 1. Copying and networking prohibited.", 56.7, 772.7, 8.0))
+    expect.equal("furniture and stamp dropped, rows in printed order", D.converted_words(page, 612.0, 792.0),
+                 "FACTORY. IMPLEMENTS the file is open".split())
+    boxed = [_span("adopted", 56.7, 300.0), _span("ii", 56.7, 743.7), _span("©", 80.0, 743.7), _span("ITIC", 95.0, 743.7),
+             _span("2003", 130.0, 743.7)]
+    expect.equal("a boxed page's lowest copyright row is its footer", D.converted_words(boxed, 612.0, 792.0), ["adopted"])
+    expect.equal("a folio-like number in the body stays", D.converted_words([_span("12", 56.7, 300.0)], 612.0, 792.0), ["12"])
+    two = [_span(w, x, y) for y, (left, right) in zip((100.0, 120.0, 140.0), (("alpha", "delta"), ("beta", "epsilon"),
+                                                                               ("gamma", "zeta")))
+           for w, x in ((left, 56.7), (right, 340.0))]
+    expect.equal("two columns, read column by column", D.converted_words(two, 612.0, 792.0),
+                 "alpha beta gamma delta epsilon zeta".split())
+
+
+def case_23_markdown_markup_is_no_part_of_a_word(expect):
+    """A character reference is decoded (2002 indents with `&emsp;`, 1096 of them; 1985 writes `&#42;` for `*`) and a hard
+    line break (2002 ends 3,484 lines with `\\`) belongs to no word: neither is a difference from the print."""
+    expect.equal("&emsp; is a space", D.words_of_markdown("&emsp;&emsp;Alphabetic class"), ["Alphabetic", "class"])
+    expect.equal("a hard break", D.words_of_markdown("the group item\\"), ["the", "group", "item"])
+    expect.equal("an escaped backslash at the end is a backslash", D.words_of_markdown("a \\\\"), ["a", "\\"])
+    expect.equal("&lt; and &gt; are text, never a tag", D.words_of_markdown("a &lt;b&gt; c"), ["a", "<b>", "c"])
+    expect.equal("a code point in angle brackets", D.words_of_markdown("(&lt;U1EA8&gt;,&lt;U1EA9&gt;);"),
+                 ["(<U1EA8>,<U1EA9>);"])
+    expect.equal("a real tag is markup", D.words_of_markdown("<u>READ</u> file"), ["READ", "file"])
+    expect.equal("&#42; is a printed asterisk", D.words_of_markdown("Valid/3b&#42;"), ["Valid/3b*"])
+    expect.equal("no difference left", _classes("the file is open", "&emsp;the file is\\\nopen"), [])
+    expect.equal("an escaped asterisk is the printed one", D.words_of_markdown("| -128 [-2\\*\\*7] | argument\\* |"),
+                 ["-128", "[-2**7]", "argument*"])
+    expect.equal("an unescaped asterisk is emphasis", D.words_of_markdown("**bold** word"), ["bold", "word"])
+    expect.equal("an escaped pipe is no cell edge", D.words_of_markdown("| a\\|b |"), ["a|b"])
+    expect.equal("a word of a letter outside ASCII is a word", D.words_of_markdown("characters such as é."),
+                 ["characters", "such", "as", "é."])
 
 
 if __name__ == "__main__":

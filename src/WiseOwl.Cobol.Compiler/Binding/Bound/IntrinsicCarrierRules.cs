@@ -24,6 +24,63 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// </summary>
 internal static class IntrinsicCarrierRules
 {
+    /// <summary>One argument of a call on the exact WIDE form, as the work bound reads it: its scale, its digit bound
+    /// (<see cref="NumericLanes.DigitBound"/>) and whether it is a <c>table(ALL)</c> argument (an unknown count of elements).</summary>
+    internal readonly record struct WideArgument(int Scale, int Digits, bool TableAll);
+
+    /// <summary>How a function's work on the wide form grows over its widest aligned argument (<see cref="WideWork"/>).</summary>
+    internal enum WideWorkRule
+    {
+        /// <summary>The widest aligned argument's digits: the value is no wider (ABS, SIGN, FRACTION-PART, MOD, REM, MAX, MIN, ORD-MAX, ORD-MIN).</summary>
+        Widest,
+        /// <summary>INTEGER-PART: the digits left of the point, with a negative scale's zeros multiplied in.</summary>
+        Integral,
+        /// <summary>INTEGER: the digits left of the point, plus the one digit a floor of a NEGATIVE fraction carries (-9.5 is -10); a value
+        /// with no fraction digits (a scale of 0 or below) is its own floor and carries none.</summary>
+        Floor,
+        /// <summary>RANGE: one digit more for the difference.</summary>
+        Difference,
+        /// <summary>MEDIAN, MIDRANGE: two digits more for the exact halving one place further.</summary>
+        Halved,
+        /// <summary>SUM, MEAN: a digit per tenfold argument count, and nine more for a table(ALL) argument.</summary>
+        Sum,
+    }
+
+    /// <summary>⛔ EVERY FUNCTION WITH A WIDE ROW IN THE BACKEND'S CARRIER-BODY TABLE, AND THE RULE ITS WORK BOUND FOLLOWS (kb/Work PB6749);
+    /// <c>FunctionValueLaneDriftTests</c> holds the keys to the rows with a wide body.</summary>
+    internal static readonly FrozenDictionary<string, WideWorkRule> WideWorkRules = new Dictionary<string, WideWorkRule>(StringComparer.Ordinal)
+    {
+        ["ABS"] = WideWorkRule.Widest, ["SIGN"] = WideWorkRule.Widest, ["FRACTION-PART"] = WideWorkRule.Widest,
+        ["MOD"] = WideWorkRule.Widest, ["REM"] = WideWorkRule.Widest, ["MAX"] = WideWorkRule.Widest, ["MIN"] = WideWorkRule.Widest,
+        ["ORD-MAX"] = WideWorkRule.Widest, ["ORD-MIN"] = WideWorkRule.Widest,
+        ["INTEGER-PART"] = WideWorkRule.Integral, ["INTEGER"] = WideWorkRule.Floor, ["RANGE"] = WideWorkRule.Difference,
+        ["MEDIAN"] = WideWorkRule.Halved, ["MIDRANGE"] = WideWorkRule.Halved, ["SUM"] = WideWorkRule.Sum, ["MEAN"] = WideWorkRule.Sum,
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    /// <summary>⛔ THE DIGITS A WIDE-FORM CALL'S WORK NEEDS, THE ONE BOUND <c>IntrinsicRenderer.RenderWide</c> TAKES THE CALL ON (kb/Work
+    /// PB6749). Each argument is aligned up to the common scale (its digits plus the scale gap); the rule adds what the function adds. A call
+    /// whose work passes <see cref="CobolWide.MaxDigits"/> is formed on the run-time-scaled exact form instead: the bound chooses between the
+    /// two exact forms, as <see cref="NumericLanes.Product"/>'s does for a product, and never the carrier, so <see cref="FunctionValueLane"/>
+    /// does not read it (review R1-1).</summary>
+    internal static int WideWork(string function, IReadOnlyList<WideArgument> args)
+    {
+        int scale = args.Max(a => a.Scale);
+        int widest = args.Max(a => a.Digits + (scale - a.Scale));
+        int one = args[0].Scale;
+        int integral = widest + Math.Max(0, -one);
+        return WideWorkRules[function] switch
+        {
+            WideWorkRule.Widest => widest,
+            WideWorkRule.Integral => integral,
+            WideWorkRule.Floor => one > 0 ? Math.Max(1, widest - one + 1) : integral,
+            WideWorkRule.Difference => widest + 1,
+            WideWorkRule.Halved => widest + 2,
+            WideWorkRule.Sum => args.Max(a => a.Digits + (scale - a.Scale) + (a.TableAll ? 9 : 0))
+                + args.Count.ToString(System.Globalization.CultureInfo.InvariantCulture).Length,
+            var rule => throw new UnreachableException($"FUNCTION {function}: no work rule {rule}"),
+        };
+    }
+
     /// <summary>
     /// ⛔ THE FIRST HALF OF THE ALWAYS-SDIDI SET, AND THE ONLY HALF WITH A STRUCTURAL DEFINITION: the functions whose
     /// native-switch arm in <c>IntrinsicRenderer.RenderNum</c> CROSS-ALIGNS their arguments to one common scale before
@@ -249,7 +306,8 @@ internal static class IntrinsicCarrierRules
     /// MIDRANGE, which return an exact value so that a binary64 argument a nested selection handed them can make the value a binary64's
     /// content (<c>CobolIntrinsics.TryBinary64Body</c>, kb/Work PB4923), VARIANCE, STANDARD-DEVIATION, ANNUITY and PRESENT-VALUE, which do the same
     /// for the same reason (kb/Work PB4979), and MAX / MIN / MEDIAN, which return "the content of the argument"
-    /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole (kb/Work PB4730). They are predicted
+    /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole (kb/Work PB4730), and MOD and REM, whose value is
+    /// below the divisor's magnitude, which may pass 34 digits (kb/Work PB6766). They are predicted
     /// as the SDIDI (<see cref="NumericLane.Sdidi"/>) because that is how the function above one receives them: ANNUITY (MEDIAN (T (ALL)) 3)
     /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="NumericLane.Scaled"/> sent the same call to a
     /// COMP-2 intermediate in a multi-receiver MOVE (kb/Work PB4980; §2023:15.4.1: "the returned value is the same for all instances of
@@ -257,7 +315,7 @@ internal static class IntrinsicCarrierRules
     internal static readonly FrozenSet<string> NativeSdidiBodiesWithWholeResult = new[]
     {
         "SUM", "RANGE", "MEAN", "MIDRANGE", "MAX", "MIN", "MEDIAN",
-        "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE",
+        "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE", "MOD", "REM",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The pure selections, which a MIXED list takes onto the SDIDI under native arithmetic so the compared and

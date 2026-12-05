@@ -4597,7 +4597,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 // report-name associated with the different report"), so that spelling is legal. A qualifier that
                 // names no report is the qualification rule's own error, reported where the counter is bound
                 // (kb/Work PB1456); it is not a report section NAME and is not flagged here.
-                if (countersOf is null) return dref.GetText();
+                if (countersOf is null) return WrittenSource.Of(dref);
                 return null;
             }
             if (dref.cobolWord()?.GetText() is { } w && IsReportSectionOnlyName(w))
