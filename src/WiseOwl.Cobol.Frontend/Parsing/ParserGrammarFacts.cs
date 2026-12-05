@@ -142,8 +142,9 @@ internal static class ParserGrammarFacts
     /// <summary>⛔ THE ONE EPSILON CLOSURE OF THE GRAMMAR (kb/Work PB6458): every state reachable from
     /// <paramref name="from"/> over epsilon and action edges, and over the edges <paramref name="edges"/> adds, each state
     /// once, <paramref name="from"/> first. The caller reads what it needs from the states it is given (their token edges,
-    /// their calls).</summary>
-    internal static IEnumerable<ATNState> Closure(ATNState from, ClosureEdges edges)
+    /// their calls). <paramref name="enters"/>, when given, says which called rules a call edge enters (a call it refuses is
+    /// not stepped over either: the closure of a rule that must consume a token ends there).</summary>
+    internal static IEnumerable<ATNState> Closure(ATNState from, ClosureEdges edges, Func<int, bool>? enters = null)
     {
         var visited = new HashSet<int>();
         var work = new Stack<ATNState>();
@@ -157,7 +158,7 @@ internal static class ParserGrammarFacts
                 switch (state.Transition(i))
                 {
                     case RuleTransition call:
-                        if ((edges & ClosureEdges.Calls) == 0) break;
+                        if ((edges & ClosureEdges.Calls) == 0 || enters?.Invoke(call.target.ruleIndex) == false) break;
                         work.Push(call.target);
                         if (FirstOf(call.target.ruleIndex).Contains(TokenConstants.EPSILON)) work.Push(call.followState);
                         break;
@@ -169,6 +170,14 @@ internal static class ParserGrammarFacts
                 }
         }
     }
+
+    /// <summary>⛔ IS THE EDGE A NAME SLOT, THE WORDS A USER-DEFINED WORD MAY BE (kb/Work PB6811)? The deserializer INLINES a rule
+    /// that is one set of tokens (<c>ATNDeserializer.InlineSetRules</c>): <c>cobolWord</c>, once it carried no predicate, became a
+    /// 68-token <see cref="SetTransition"/> at each of its call sites, holding <c>IDENTIFIER</c> and the context-sensitive words
+    /// (END-METHOD among them). A fact that asks which tokens a rule SPELLS (the terminator words a statement rule writes, the
+    /// keywords a rule's format prints) reads a keyword's own edges, not the words its name slots admit as names: a set that
+    /// holds <c>IDENTIFIER</c> is a name slot, and no keyword is spelled there.</summary>
+    internal static bool IsNameSlot(Transition edge) => edge is SetTransition && edge.Label.Contains(CobolLexer.IDENTIFIER);
 
     /// <summary>The token edges reachable from <paramref name="from"/> over epsilon edges alone, calling no rule.</summary>
     internal static IEnumerable<Transition> FirstTokenEdges(ATNState from)
@@ -316,7 +325,7 @@ internal static class ParserGrammarFacts
             for (int i = 0; i < state.NumberOfTransitions; i++)
             {
                 var t = state.Transition(i);
-                if (t is not (AtomTransition or SetTransition) || t is NotSetTransition || t.Label is null) continue;
+                if (t is not (AtomTransition or SetTransition) || t is NotSetTransition || t.Label is null || IsNameSlot(t)) continue;
                 foreach (int type in t.Label.ToIntegerList())
                 {
                     string? word = CobolParserCore.DefaultVocabulary.GetLiteralName(type)?.Trim('\'');
@@ -615,12 +624,17 @@ internal static class ParserGrammarFacts
         return result;
     });
 
-    /// <summary>FIRST(<paramref name="rule"/>) over the paths no semantic predicate guards: the tokens the rule opens
-    /// with whatever the token written is.</summary>
+    /// <summary>FIRST(<paramref name="rule"/>) over the paths no semantic predicate guards and no user-defined word is read
+    /// on: the tokens the rule opens with whatever the token written is. A name rule (<c>cobolWord</c>,
+    /// <c>reservedGatedWord</c>) is not entered: the user-defined word a rule may open with (the constant-name of a literal
+    /// position, §2023:13.10.3 SR2) is listed by the position as "a user-defined word", never as one more token of the rule's
+    /// own family, and the names <c>cobolWord</c> offers were once guarded by predicates that this set left out (kb/Work PB6811
+    /// moved those off the rule, which changed no word the position takes).</summary>
     internal static IntervalSet UnguardedFirst(int rule)
     {
         var set = new IntervalSet();
-        foreach (var t in Closure(Atn.ruleToStartState[rule], ClosureEdges.Calls).SelectMany(TokenEdges))
+        foreach (var t in Closure(Atn.ruleToStartState[rule], ClosureEdges.Calls,
+                     called => called is not (CobolParserCore.RULE_cobolWord or CobolParserCore.RULE_reservedGatedWord)).SelectMany(TokenEdges))
             set.AddAll(t.Label);
         set.SetReadonly(true);
         return set;
