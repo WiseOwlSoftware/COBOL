@@ -17,7 +17,7 @@ Each VALIDATE statement binds a stage two over its operand's elements:
 
 The emitter runs stage two whatever checking is enabled, and holds a top-level table's occurrence count before stage one (GR7 c).
 
-GR9 and GR10 are COBOL9098, through `StorageExtent.StoreMayReach`. It is moved from `ReportWriterBinder.SameStorageLine`, so the USE
+GR9 and GR10 are COBOL9098, through `StorageExtent.SameStorageLine`, moved there unchanged from `ReportWriterBinder`, so the USE
 BEFORE REPORTING restriction and VALIDATE share one overlap answer.
 
 **Sibling found and fixed.** A DEFAULT written twice in one entry compiled. The clause-cardinality row treated the whole

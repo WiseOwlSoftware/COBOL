@@ -668,7 +668,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (!BoundStores.StoresInto(core, stored =>
             {
                 foreach (var c in controls)
-                    if (StorageExtent.StoreMayReach(stored, c)) { hit = c; return true; }
+                    if (StorageExtent.SameStorageLine(stored, c)) { hit = c; return true; }
                 return false;
             }, ctx.Refs.Places.ConnectorStores))
             return false;

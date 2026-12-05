@@ -30,7 +30,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// the control data item alters nothing. Where the store's extent is a run-time quantity the whole item stands: the Parent
     /// chain and every occurrence, since the store may reach any of it. An unprovable control extent (a variable-length item)
     /// is asked by the Parent chain alone.</summary>
-    public static bool StoreMayReach(Place stored, DataItem b)
+    public static bool SameStorageLine(Place stored, DataItem b)
     {
         var bExtent = StorageExtent.OfItem(b);
         if (bExtent is { } control && StorageExtent.OfStore(stored) is { } exact) return exact.Overlaps(control);
