@@ -646,8 +646,8 @@ fails += [(f"[redirected] {c}", True) for c in REDIRECTED if not blocked(c)]
 # so each is refused.
 _HOME = scratch_dir("fc-home-")
 (_HOME / ".gitconfig").write_text('[url "' + THIS_ORIGIN + '"]' + NL + "    pushInsteadOf = " + ELSEWHERE + NL,
-                                  encoding="utf-8")
-GH = "WiseOwlSoftware/COBOL"
+                                  encoding="utf-8", newline=NL)
+GH ="WiseOwlSoftware/COBOL"
 DESTINATION = [
     "cd " + OTHER + " && git remote set-url origin " + THIS_ORIGIN + " && git push origin HEAD:pb-topic",
     "cd " + OTHER + " && git config remote.origin.url " + THIS_ORIGIN + " && git push origin HEAD:pb-topic",
