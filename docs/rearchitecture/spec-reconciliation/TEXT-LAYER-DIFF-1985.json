@@ -4,7 +4,7 @@
  "inputs": {
   "markdown_sha256": "b45874f3bac6713ea3404b36cdae4c3a2854957e02b91a9d1b727ca3384148b4",
   "ledger_sha256": "7dddebbbe1fb87c2a8802fc686ffa6c161127a8664e7bcd61587b0cf09b2914b",
-  "script_sha256": "5c9740e9977882329f8fb5edcc5f5a6b441faca97c6bfbbb28320f589193688f",
+  "script_sha256": "1a24514cb95efa81eb1e7f916d048aca450c7412d2afb7ac8df8dc7964fcc5f5",
   "tesseract": "tesseract v5.4.0.20240606"
  },
  "classes": [
