@@ -10,8 +10,9 @@ definition renders the method's body a second time under a non-virtual name (`Na
 The SUPER call reaches it directly by a cast to that type (`OoClassSymbol.SuperCallReaches`, `DefinitionSite`,
 `SuperTargets`; `OoConformance.ResolveSuperSelections` records the targets; `OoEmitter.SuperCallTarget` renders the call).
 This covers the shape the decision named (`class-name-1 OF SUPER` naming a later superclass whose method the first
-lineage defines). It also covers a sibling the old check refused without naming: a SUPER in a copied class whose
-superclass an earlier lineage shadows (a diamond's second arm). The pin is in the shared class's own type.
+lineage defines). The pin is in the shared class's own type. An unqualified SUPER in a copied class whose superclass an
+earlier lineage shadows (a diamond's second arm) is NOT a SUPER target: §2023:8.4.3.8.4 GR3 resolves it on the runtime
+class, so it stays refused, by the separate decision `2026-12-05-decision-super-runtime-class.md` (review R1-1).
 **Still refused (COBOL8991), with the reason:** the selected method belongs to the standard class BASE or to an imported
 class. Neither has a body that this compilation renders. Reaching that body directly would need the runtime, or the other
 module, to publish a non-virtual entry for every method. That is a repository and runtime contract, not a choice the

@@ -311,10 +311,43 @@ public sealed class OoClassSymbol
     public IReadOnlyList<OoMethodSymbol> SuperSelections => _superSelections;
     private readonly List<OoMethodSymbol> _superSelections = [];
 
-    /// <summary>Record one SUPER selection (see <see cref="SuperSelections"/>).</summary>
-    internal void RecordSuperSelection(OoMethodSymbol selected)
+    /// <summary>Record one SUPER selection (see <see cref="SuperSelections"/>); an <paramref name="unqualified"/> SUPER's is also one
+    /// of the <see cref="UnqualifiedSuperSearches"/>.</summary>
+    internal void RecordSuperSelection(OoMethodSymbol selected, bool unqualified)
     {
         if (!_superSelections.Contains(selected)) _superSelections.Add(selected);
+        if (unqualified) RecordUnqualifiedSuperSearch(selected.RosterKey, selected.IsFactory);
+    }
+
+    /// <summary>The method names an UNQUALIFIED SUPER in this class's method bodies searches for, each with its half (§2023:8.4.3.8.4
+    /// GR3): the searches whose answer depends on the runtime class, where <c>object-class-name-1 OF SUPER</c>'s does not (GR4). A
+    /// source class records them as its bodies bind; an imported class's come from its repository entry
+    /// (<c>CobolUnitAttribute.SuperSearches</c>), so a subclass compiled later asks the same question
+    /// (<c>OoConformance.ValidateSuperRuntimeClasses</c>; kb/Work PB5580).</summary>
+    public IReadOnlyList<(ExternalizedMethodName Key, bool Factory)> UnqualifiedSuperSearches => _unqualifiedSuperSearches;
+    private readonly List<(ExternalizedMethodName Key, bool Factory)> _unqualifiedSuperSearches = [];
+
+    /// <summary>Record one unqualified SUPER search (see <see cref="UnqualifiedSuperSearches"/>).</summary>
+    internal void RecordUnqualifiedSuperSearch(ExternalizedMethodName key, bool factory)
+    {
+        if (!_unqualifiedSuperSearches.Contains((key, factory))) _unqualifiedSuperSearches.Add((key, factory));
+    }
+
+    /// <summary>⛔ THE METHOD AN UNQUALIFIED SUPER SELECTS IN AN OBJECT OF THIS CLASS (§2023:8.4.3.8.4 GR3: "the method resolution
+    /// is based on the set of methods defined within the runtime class of the object … and ignores all the methods defined in
+    /// the class containing the invocation and all the methods defined in any subclass of that class"; §2002:8.4.2.8.3 GR3 with
+    /// §2002:9.3.5): this class being the runtime class, the first class of its <see cref="Lineage"/> that is neither
+    /// <paramref name="containing"/> nor a subclass of it and defines <paramref name="key"/> in the half, or null. In a lineage of
+    /// single superclasses this is the containing class's superclass's method whatever the runtime class; a lineage that reaches
+    /// another arm before it can answer otherwise (kb/Work PB5580, review R1-1).</summary>
+    public OoMethodSymbol? SuperSearchAnswer(OoClassSymbol containing, ExternalizedMethodName key, bool factory)
+    {
+        foreach (var c in Lineage())
+        {
+            if (c.Lineage().Contains(containing, ReferenceEqualityComparer.Instance)) continue;   // the containing class or a subclass
+            if (c.OwnMethod(key, factory) is { } m) return m;
+        }
+        return null;
     }
 
     /// <summary>The method THIS class's own definition declares under <paramref name="name"/> in one half (§2023:11.4), its superclasses

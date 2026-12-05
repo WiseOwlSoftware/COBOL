@@ -989,6 +989,8 @@ WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.ExpansionParts.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.ExternalizedName.get -> string!
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactoryImplements.get -> string![]?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactoryImplements.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactorySuperSearches.get -> string![]?
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactorySuperSearches.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactoryType.get -> string?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactoryType.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Final.get -> bool
@@ -1003,6 +1005,8 @@ WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingIdentity.get -> strin
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingIdentity.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingKind.get -> WiseOwl.Cobol.Runtime.Repository.RepositoryRaisingKind[]?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingKind.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.SuperSearches.get -> string![]?
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.SuperSearches.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Superclasses.get -> string![]?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Superclasses.set -> void
 WiseOwl.Cobol.Runtime.Repository.PassingMode

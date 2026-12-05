@@ -429,7 +429,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
             }
             var selfForm = isSuper ? InvokeForm.Super : InvokeForm.Self;
-            if (isSuper) cur.RecordSuperSelection(sm);   // what the SUPER call must reach (OoConformance.ResolveSuperSelections; kb/Work PB5580)
+            if (isSuper) cur.RecordSuperSelection(sm, unqualified: superQualifier is null);   // what the SUPER call must reach (OoConformance.ResolveSuperSelections; kb/Work PB5580)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
             var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false);

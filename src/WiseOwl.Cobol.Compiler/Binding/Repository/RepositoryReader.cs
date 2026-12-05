@@ -202,6 +202,7 @@ internal static class RepositoryReader
         }
         return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? []),
             unit.Flag(nameof(CobolUnitAttribute.Carried)),
+            List(unit.Texts(nameof(CobolUnitAttribute.SuperSearches)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactorySuperSearches)) ?? []),
             List(unit.Texts(nameof(CobolUnitAttribute.Implements)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactoryImplements)) ?? []),
             factoryType, List(propertyRecords), List(methods), md.GetString(type.Name));
 

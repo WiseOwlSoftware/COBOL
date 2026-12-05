@@ -688,6 +688,9 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
             else Unanswered($"{what} a superclass", isInterface: false, identity);
         symbol.IsCarried = facts.Carried;
+        // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them (kb/Work PB5580).
+        foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
+        foreach (var name in facts.FactorySuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: true);
         Implemented(symbol.Implements, facts.Implements);
         Implemented(symbol.FactoryImplements, facts.FactoryImplements);
         if (Decode(hit.Origin.Path, hit.Record, report: true) is not { } decoded) return;

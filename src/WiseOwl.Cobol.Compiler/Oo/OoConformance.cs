@@ -104,6 +104,44 @@ public static class OoConformance
         }
     }
 
+    /// <summary>⛔ AN UNQUALIFIED SUPER SELECTS ON THE RUNTIME CLASS (§2023:8.4.3.8.4 GR3; §2002:8.4.2.8.3 GR3 with §2002:9.3.5; kb/Work
+    /// PB5580, review R1-1). The binder selects an unqualified SUPER's method statically, over the containing class's superclass
+    /// (<c>OoBinder.OoPredefinedSearchRoot</c>), and the emitted call runs that method. GR3 bases the search on the RUNTIME class's
+    /// methods, ignoring only the containing class and its subclasses (<see cref="OoClassSymbol.SuperSearchAnswer"/>). The two agree
+    /// for every runtime class whose lineage reaches no other arm first; a class of this compilation whose lineage does (a
+    /// diamond's second arm: the runtime class inspects the first arm before the containing class's superclass) would need the
+    /// call to dispatch on the runtime class, a per-class SUPER entry that a class compiled in another module must also publish
+    /// and override. That contract is deferred by decision (kb/Work/PB5580/2026-12-05-decision-super-runtime-class.md), so each
+    /// such class is REFUSED COBOL8991, never run with the static answer. Asked of every source class, as the runtime class, for
+    /// every unqualified SUPER search of every class of its lineage, an imported one's read from its repository entry. Returns the
+    /// classes refused, which <see cref="ResolveSuperSelections"/> then skips.</summary>
+    internal static HashSet<OoClassSymbol> ValidateSuperRuntimeClasses(OoClassTable table, SourceMap sources, EditionContext edition)
+    {
+        var refused = new HashSet<OoClassSymbol>(ReferenceEqualityComparer.Instance);
+        foreach (var runtime in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source))
+            foreach (var containing in runtime.Lineage().Skip(1))
+            {
+                // An unqualified SUPER is legal only under one superclass (§2023:8.4.3.8.3 SR5): its static answer is that one's.
+                if (containing.Superclasses is not [var superclass]) continue;
+                foreach (var (key, factory) in containing.UnqualifiedSuperSearches)
+                {
+                    var bound = MethodRoster.Of(superclass, factory).Find(key);
+                    var answer = runtime.SuperSearchAnswer(containing, key, factory);
+                    if (ReferenceEquals(bound, answer)) continue;
+                    refused.Add(runtime);
+                    using var at = edition.At(sources.Of(runtime).classIdParagraph().className(0));
+                    edition.Error(DiagnosticCatalog.SuperThroughCopyUnsupported,
+                        $"class '{runtime.Name}': SUPER \"{key}\" in a{(factory ? " factory" : "n instance")} method of '{containing.Name}' selects "
+                        + (bound is null ? "no method" : $"'{bound.Owner.Name}'.'{bound.Name}'") + $" in an object of '{containing.Name}', but in an "
+                        + $"object of '{runtime.Name}' it selects " + (answer is null ? "no method" : $"'{answer.Owner.Name}'.'{answer.Name}'")
+                        + ": the search is based on the methods of the runtime class and ignores only the containing class and its subclasses ("
+                        + edition.Edition.Cite("§2002:8.4.2.8.3 GR3", "§2023:8.4.3.8.4 GR3", y2002: "§2002:8.4.2.8.3 GR3", y2014: "§2014:8.4.2.8.3 GR3")
+                        + "), and a SUPER that dispatches on the runtime class is not implemented (kb/Work PB5580, docs/OO_DESIGN.md)");
+                }
+            }
+        return refused;
+    }
+
     /// <summary>⛔ EVERY SUPER SELECTION REACHES ITS METHOD (kb/Work PB5580). A class with several superclasses derives from its emitted
     /// base and carries every other superclass's definitions as copies stacked above it (<see cref="OoClassSymbol.CopiedSuperclasses"/>),
     /// so a C# base call made in a definition of that stack runs the nearest definition below it
@@ -115,7 +153,8 @@ public static class OoConformance
     /// body has bound, of each class and of each copy it carries.</summary>
     internal static void ResolveSuperSelections(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var cls in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source))
+        var refused = ValidateSuperRuntimeClasses(table, sources, edition);
+        foreach (var cls in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source && !refused.Contains(c)))
         {
             // Each definition the class's emitted type carries, nearest first: the class itself, then each copy.
             var stack = new List<OoClassSymbol> { cls };
