@@ -1,4 +1,4 @@
-## PB6803: cite.py passes a short quotation that is the whole text of the one unit it cites
+## Entry 4423 — 2026-12-05 10:07 PST — PB6803: cite.py passes a short quotation that is the whole text of the one unit it cites
 
 `cite.py --check` refused every quotation of fewer than four real words (`quote-too-short`, kb/Work PB5317), before
 it read the designator. A unit that is itself that short, a two- or three-word table row (`§2002:8.1.2 Table 2 row 2`
@@ -10,3 +10,4 @@ row), and a short quotation passes only when it equals that unit's whole normali
 (`cite.quoted`). Part of a unit, a whole unit under another unit's designator, and a short quotation against a clause,
 a `Format n` or a captioned `Table n` still fail `quote-too-short`; a quotation of four words or more is checked as
 before. One mechanism for 1985, 2002, 2014 and 2023; five new self-test cases cover the arms across editions.
+
