@@ -246,6 +246,9 @@ public sealed class FileRegistry
     public string SelectNameOf(string cobolName) =>
         _files.TryGetValue(cobolName, out var c) ? c.SelectName : KeyTail(cobolName);
 
+    /// <summary>The rule a fatal I-O status on <paramref name="name"/> that nothing covers cites (<see cref="FileConnector.UncoveredFatalStatusRule"/>).</summary>
+    internal string UncoveredFatalStatusRule(string name) => Require(name).UncoveredFatalStatusRule;
+
     /// <summary>The part of a registry key after its emit-side bands — the fallback display name only.</summary>
     private static string KeyTail(string key)
     {
