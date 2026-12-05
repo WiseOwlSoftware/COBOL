@@ -4,8 +4,8 @@ This file stands beside the note (CLAUDE.md rule 8). It closes the note.
 
 **What changed.**
 - `scripts/hooks/forbidden_commands.py`. No git read has a limit of its own any more. The first git read of a push's rules
-  starts a watchdog (`_start_watchdog`), timed from the hook's start (`GUARD_BUDGET_S`, 20 s, inside the 30 s settings.json
-  timeout). When the budget runs out before the hook has decided, the watchdog refuses the command (`_out_of_time`, exit 2,
+  starts a watchdog (`_start_watchdog`), timed from the hook's start (`GUARD_BUDGET_S`, 15 s, inside the 30 s settings.json
+  timeout, the rest left for the interpreter's start). When the budget runs out before the hook has decided, the watchdog refuses the command (`_out_of_time`, exit 2,
   naming PB6780). A git that cannot be started refuses too. So a slow git is never read as "destination unknown, not this
   repository", from any directory, and the harness's own kill never decides: a killed hook is not a refusal.
 - `scripts/hooks/git_pre_push.py`. `_git` raises `GitDidNotAnswer` on a timeout or an unstartable git, and `scan` and
@@ -23,3 +23,25 @@ This file stands beside the note (CLAUDE.md rule 8). It closes the note.
 
 **Measured.** `test_forbidden_commands.py` 405/405 GREEN in 31 s; `test_pre_push.py` PASS (9 cases, 24 expectations); a
 non-push call of the hook runs in 0.07 s (the watchdog and `threading` are reached only by a push).
+
+**A fail-open hunt on the first commit (9277c58b8a) found more on the same path, all fixed in the second commit.**
+Report: brent-tools:silent-failure-hunter. Scratch: `E:\COBOL-coord\scratch\review-pb6780\`.
+- **Present before PB6780, reproduced.** An UNKNOWN destination was read as "elsewhere". A push redirected by `--git-dir` or
+  `GIT_DIR` to a clone of this repository, run from another directory, passed unscanned. git's own pre-push hook does not
+  run for it either, because `core.hooksPath` is relative. Rule 2c now refuses any push whose destination it cannot
+  determine. The one exception is a directory that does not exist under another repository's name: neither the shell nor
+  git can run there, so it publishes nothing. New cases: `[redirected]` x2, which FAIL on main's hook.
+- **New in the first commit: any exception in a push's rules exited 1.** Examples are an ImportError in the scan's modules,
+  an OSError from `git_batch`'s process start or temp file, and an undecodable git line. Claude Code then runs the push.
+  Rules 2b and 2c now run through `_fail_closed`, which refuses on any exception. The rest of the hook keeps its policy:
+  anything unparseable passes.
+- **Hardening.**
+  - The budget is kept within 0 to 600 s: `inf` overflowed `threading.Timer` and left no watchdog.
+  - The default is 15 s.
+  - `_out_of_time` exits in a `finally`, so the exit runs even when writing the reason fails.
+  - A timer thread that cannot start refuses the command.
+  - `_git_out` decodes with `errors="replace"`.
+  - A new case, `budget=0.1`, goes through the watchdog's own thread; it FAILS on main's hook.
+- **Not changed, recorded.** The watchdog needs the GIL. A stamp regex that backtracked badly inside one C call could hold
+  it past the 30 s kill. No such regex is known; this is the mechanism only. Measured after the fix:
+  `test_forbidden_commands.py` 408/408 GREEN; main's hook 404/408 on the same file.
