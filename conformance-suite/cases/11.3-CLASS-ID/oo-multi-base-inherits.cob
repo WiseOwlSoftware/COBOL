@@ -4,9 +4,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
-*> WiseOwl COBOL v1 single-inheritance restriction (SSOT §18 #18; A.4.10): CLASS-ID ... INHERITS FROM two or
-*> more base classes (legal ISO §2023:11.3.2 syntax) is rejected LOUDLY — never silently compiled against only
-*> the first base (the R9 silent-miscompile this negative pins).
+*> The below-edition twin of pb5580_multiple_inheritance (kb/Work PB5580): a CLASS-ID with two superclasses
+*> (ISO §2023:11.3.2, the INHERITS repetition) is object orientation, a COBOL-2002 introduction, so at --std 85 the
+*> class definition itself is refused (COBOL0900). From 2002 multiple class inheritance is implemented.
 CLASS-ID. MULTIBASE INHERITS FROM BASEA BASEB.
 END CLASS MULTIBASE.
 CLASS-ID. BASEA.

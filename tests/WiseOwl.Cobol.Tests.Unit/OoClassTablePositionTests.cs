@@ -65,10 +65,14 @@ public sealed class OoClassTablePositionTests
             CLASS-ID. PB1.
             END CLASS PB1.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PB2.
+            CLASS-ID. PB2 INHERITS BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
             END CLASS PB2.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PT5 INHERITS PB1 PB2. *> @0849
+            CLASS-ID. PT5 INHERITS PB1 PB2. *> @8989
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             REPOSITORY.
