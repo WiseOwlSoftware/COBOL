@@ -2,7 +2,7 @@
 
 Fixed on the branch:
 - R1-1: a DEFAULT or DESTINATION operand is resolved in the scope of the source element that declares the entry, at the screen and at
-  each statement's stage two (`ValidateBinder.InDeclaringElement`, the owner method read from `OoDataBinder.RootOwner`, as
+  each statement's stage two (`DataBinder.EnterScopeOf`, the owner method read from `OoDataBinder.RootOwner`, as
   `DataBinder.ScopeOf` reads it). A method's entry names the method's items; an object's entry validated inside a method names the
   object's items even where the method declares the same spelling (§2023:11.7.4 GR5). Golden `pb5577-destination-method-scope`.
 - Sibling found in the sweep: a contained program that validated its container's GLOBAL record skipped stage two silently, because the

@@ -358,6 +358,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal Model.Scope ScopeOf(DataItem anchorRoot) =>
         Oo.RootOwner.TryGetValue(anchorRoot, out var m) ? new Model.Scope(m.DataScope) : Model.Scope.Program;
 
+    /// <summary>Resolve as the source element that declares <paramref name="item"/> does, until the returned scope is disposed: the
+    /// active method scope (<see cref="ProcedureBindState.ActiveMethodScope"/>) becomes the method that owns the item's root
+    /// (<see cref="ScopeOf"/>'s owner), or none for a program's, object's or factory's item. For a reference a data description entry wrote
+    /// and the procedure phase resolves (the DEFAULT and DESTINATION operands, kb/Work PB5577 review R1-1): it names what its own
+    /// element sees (§2023:11.7.4 GR5), whichever method's statement asks.</summary>
+    internal Cursor<OoMethodDataScope?>.RestoreScope EnterScopeOf(DataItem item) =>
+        Procedure.ActiveMethodScope.Enter(Oo.RootOwner.GetValueOrDefault(item.Root)?.DataScope);
+
     /// <summary>⛔ THE ONE ANSWER TO "WHOSE NAME INDEX DOES <paramref name="item"/>'S NAME JOIN?" (kb/Work PB3192): the
     /// owning METHOD's scope when its record is the method's (<see cref="ScopeOf"/> of its root), else null — this
     /// binder's own maps. Asked by every registration — a data-name (<see cref="RegisterName"/>), its index-names

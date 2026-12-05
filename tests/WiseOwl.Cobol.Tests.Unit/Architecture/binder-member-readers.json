@@ -603,6 +603,9 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::RootNames": [
       "WiseOwl.Cobol.Compiler.Binding.OoDataBinder"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::EnterScopeOf": [
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ValidateBinder"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScopeOf": [
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",

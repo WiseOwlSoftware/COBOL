@@ -44,7 +44,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             int errors = ctx.Edition.ErrorsRecorded;
             var mark = host.Window.Mark;
-            using (InDeclaringElement(clauses.Item)) ScreenEntry(clauses);
+            // An entry's clause operands name what the source element that declares it sees (kb/Work PB5577 review R1-1): a method's entry its
+            // method's items, an object's entry the object's, whichever method's statement later asks (each stage two enters the same scope).
+            using (ctx.Data.EnterScopeOf(clauses.Item)) ScreenEntry(clauses);
             host.Window.DrainPerEvaluation(mark);   // a screen evaluates nothing: what its resolutions staged is each statement's own to bind
             if (ctx.Edition.ErrorsRecorded != errors) _refusedClauses.Add(clauses.Item);
         }
@@ -82,14 +84,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 host.Move.ScreenImplicitMove(new BoundFieldOperand(subject), [receiver], ImplicitMovePhrase.ValidateDestination);
             }
     }
-
-    /// <summary>⛔ THE SCOPE AN ENTRY'S CLAUSE OPERANDS ARE RESOLVED IN (kb/Work PB5577 review R1-1): the source element that declares the
-    /// entry, as for every reference its data division makes (<c>DataBinder.ScopeOf</c>). A METHOD's entry names its method's own items
-    /// first (§2023:11.7.4 GR5), and an entry of the object, factory or program names that element's items even while a method's statement
-    /// is bound, where the method's own items of the same spelling would otherwise hide them. Entered around the screen and around each
-    /// statement's stage-two resolution alike, so both resolve the clause the same way.</summary>
-    private Cursor<OoMethodDataScope?>.RestoreScope InDeclaringElement(DataItem item) =>
-        ctx.Data.Procedure.ActiveMethodScope.Enter(ctx.Data.Oo.RootOwner.GetValueOrDefault(item.Root)?.DataScope);
 
     /// <summary>The first data-name or index-name written in a subscript or a reference modifier of <paramref name="dref"/> that is not a
     /// global name, or null: §2002:13.16.17.2 SR3's "every data-name appearing in identifier-1" covers those words as well as the item
@@ -295,7 +289,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return true;   // no stage two, or a clause ScreenClauses refused under the failed compile
         }
         string name = item.CobolName ?? "FILLER";
-        using var declaring = InDeclaringElement(item);
+        using var declaring = ctx.Data.EnterScopeOf(item);   // the entry's own element's names, as ScreenClauses resolved them
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
         {
             // The default temporary of a variable-length group would need the extent stage one fixes (GR7 c), which S4 holds.
