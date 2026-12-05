@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
+using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -662,6 +664,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         foreach (var pass in BindPipeline.Build(program))
         {
             State.Require(pass.Requires, pass.Name);   // watermark gate: the declared prerequisite actually RAN (P6 Step 6)
+            using (PhaseTimings.BeginPass(pass.Name))   // kb/Work PB6810: the one span of a resolve pass
             using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
             State.MarkProduced(pass.Produces);
         }
