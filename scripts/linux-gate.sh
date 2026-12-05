@@ -489,7 +489,7 @@ busy.1 ended.2 "
   check "a --shared clone's origin/main is the SOURCE's local main, not the tree's origin/main (the defect the pin answers)" \
         "$(git -C "$pin/clone" rev-parse refs/remotes/origin/main)" "$stale"
   check "a --shared clone's origin URL is the SOURCE's path, not the tree's origin (the defect PB6796's pin answers)" \
-        "$(git -C "$pin/clone" remote get-url origin | sed 's#.*/pin/#pin/#')" "pin/src"   # Git Bash records E:/..., Linux /tmp/...
+        "$(git -C "$pin/clone" remote get-url origin | sed 's#.*/pin/#pin/#')" "pin/src"   # Git Bash records a drive path, Linux a POSIX one
   pin_origin "$pin/clone" "$ahead" "https://example.invalid/tree-origin.git"
   check "pin_origin sets the clone's origin/main to the tree's, so a tool reads the same main as the Windows half" \
         "$(git -C "$pin/clone" rev-parse refs/remotes/origin/main)" "$ahead"
