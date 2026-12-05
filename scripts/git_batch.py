@@ -194,19 +194,41 @@ def tree_entries(repo: pathlib.Path | str, specs: Sequence[str]) -> list[dict[st
 def path_ids(repo: pathlib.Path | str, rev: str, paths: Sequence[str]) -> dict[str, str] | None:
     """{path: blob id} of the files `paths` name in commit `rev` (a directory names its own entries; no recursion), from
     ONE `git ls-tree`, which reads trees only: in a partial clone it fetches no blob, so the ids it gives can be fetched
-    in one batch (`blobs`). A path the commit lacks is absent; None when `rev` names no commit."""
-    r = subprocess.run(["git", "-C", str(repo), "ls-tree", "-z", f"{rev}^{{commit}}", "--", *paths],
-                       capture_output=True)
-    if r.returncode != 0:
-        return None
+    in one batch (`blobs`). A path the commit lacks is absent; None when `rev` names no commit. The paths go on the command
+    line, so a long list is asked in runs of at most PATH_ARGS_BUDGET characters each (Windows caps a command line at
+    32,767), one process per run (kb/Work PB6776: a pin's read-ahead names hundreds of files). The process runs IN `repo`
+    (its working directory, not `-C`): the paths are relative to it, and the self-tests' read tracer resolves a path
+    argument against the process's own directory."""
     out: dict[str, str] = {}
-    for rec in r.stdout.decode("utf-8").split("\0"):
-        if rec:
-            meta, _, path = rec.partition("\t")
-            _, kind, oid = meta.split()
-            if kind == "blob":
-                out[path] = oid
+    for run_of in _argument_runs(list(paths)):
+        r = subprocess.run(["git", "ls-tree", "-z", f"{rev}^{{commit}}", "--", *run_of], cwd=repo, capture_output=True)
+        if r.returncode != 0:
+            return None
+        for rec in r.stdout.decode("utf-8").split("\0"):
+            if rec:
+                meta, _, path = rec.partition("\t")
+                _, kind, oid = meta.split()
+                if kind == "blob":
+                    out[path] = oid
     return out
+
+
+#: The characters of path arguments one `path_ids` process takes: well under Windows' 32,767-character command line.
+PATH_ARGS_BUDGET = 16_000
+
+
+def _argument_runs(args: list[str]) -> Iterator[list[str]]:
+    """`args` in order, cut into runs whose lengths (a separator each included) stay within PATH_ARGS_BUDGET. An empty
+    list is one empty run, so the caller still asks git once."""
+    run_of: list[str] = []
+    size = 0
+    for a in args:
+        if run_of and size + len(a) + 1 > PATH_ARGS_BUDGET:
+            yield run_of
+            run_of, size = [], 0
+        run_of.append(a)
+        size += len(a) + 1
+    yield run_of
 
 
 def blobs(repo: pathlib.Path | str, oids: Iterable[str]) -> Iterator[tuple[str, bytes]]:
@@ -556,6 +578,19 @@ def self_test() -> int:
         check("object_ids: each `<rev>:<path>` as `rev-parse -q --verify` answers it ('' when absent)",
               ids == [repo.run("rev-parse", "-q", "--verify", s).stdout.strip()
                       for s in (f"{merge}:a.txt", f"{merge}:b.txt", f"{root}:b.txt")], ids)
+
+        global PATH_ARGS_BUDGET
+        asked_paths = ["a.txt", "b.txt", "no/such.txt", "kb/Work/PB1.md"]
+        whole, saved = path_ids(r, merge, asked_paths), PATH_ARGS_BUDGET
+        PATH_ARGS_BUDGET = 8   # one path per run
+        try:
+            cut = path_ids(r, merge, asked_paths)
+        finally:
+            PATH_ARGS_BUDGET = saved
+        check("path_ids: a list longer than the command-line budget is asked in runs, with the one run's answer (PB6776)",
+              cut == whole and set(whole or {}) == {"a.txt", "b.txt", "kb/Work/PB1.md"}
+              and list(_argument_runs(["abcd", "efgh", "ij"])) == [["abcd", "efgh", "ij"]], (cut, whole))
+        check("path_ids: a revision that names no commit is None", path_ids(r, "0" * 40, ["a.txt"]) is None)
 
         specs = [f"{root}:kb/Work", f"{merge}:kb/Work", f"{merge}:kb", f"{merge}:no/such/dir"]
         listed = tree_entries(r, specs)
