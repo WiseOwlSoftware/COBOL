@@ -16,7 +16,7 @@ must show that rather than a zero (an input the tool cannot resolve fails loudly
     and a change to that walk reaches both (kb/Work PB5924 review R1-3). The units are `extract_rule_catalog.units_1985`.
   - 2002: the clauses `citation.iso_regions` walks, each body read by `extract_rule_catalog.iso_body`, the reading the
     ISO units (`iso_units`) take, so the measure and the segmentation agree on a clause's text. A clause's locator is its
-    number, the catalog rows' `section`. The units are `iso_units` over the committed catalog's numbered rows.
+    number, the catalog rows' `section`. The units are the ISO reader's (`extract_rule_catalog.units_by_locator`).
 `holes` refuses (SystemExit) when a committed catalog row's locator is no paragraph of the walk: the two have drifted.
 
 THE NORMATIVE REGION (kb/Work PB479, "Phase A, continued" of docs/rearchitecture/DESIGN-spec-conformance-review.md):
@@ -363,15 +363,14 @@ class Clause:
 def walk_iso(year: int) -> Callable[[list[str], list[dict], pathlib.Path], Walk]:
     """THE walk of the ISO transcription of `year` (extract_rule_catalog.ISO[year]): every clause of `citation.iso_regions`,
     its body read by `extract_rule_catalog.iso_body` (its no-text lines counted by class), and what covers its lines,
-    from the units the catalog's extraction segments (`iso_units` over the committed catalog's numbered rows `rows`, a
-    general format's and a minted unit's rows left out as `units_by_locator` leaves them) and the declared `not-rules`
-    blocks whose record stands (text_units.block_refusal, keyed as the ISO audit keys them: the clause's label)."""
+    from the units the catalog's extraction segments (`units_by_locator`: the ISO reader's extraction of the text, its
+    margin paragraphs after a rule included, kb/Work PB5449 item 3) and the declared `not-rules` blocks whose record
+    stands (text_units.block_refusal, keyed as the ISO audit keys them: the clause's label)."""
     def walk(lines: list[str], rows: list[dict], root: pathlib.Path) -> Walk:
         ed = extract_rule_catalog.ISO[year]
         raw = manifest(year, root)
         declared = raw.get("blocks", {})
-        units = extract_rule_catalog.iso_units(ed, lines, [r for r in rows if "shape" not in r and r["kind"] != "FMT"],
-                                               declared)
+        units = extract_rule_catalog.units_by_locator(year, lines, root)
 
         def records(path: str):
             return extract_rule_catalog.refuter_records(path, root)

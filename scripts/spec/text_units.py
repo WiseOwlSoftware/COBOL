@@ -428,6 +428,50 @@ def after_rule(lines: list[tuple[int, str]]) -> list[Unit]:
     return [u for u in segment(lines, held=NUMBERED_ITEM) if u.shape == "paragraph"][1:]
 
 
+@dataclasses.dataclass(frozen=True)
+class BlockParagraph:
+    """A paragraph of a rule block that is no numbered rule (kb/Work PB5449 item 3), in every edition's reader: a LEAD-IN,
+    before the block's first rule (`follows` empty), or a paragraph after a rule, inside the text the catalog gives that
+    rule (`follows` names it: 1985's `(9)` or `L2.(3)`, an ISO edition's `SR9` or `GRL2.3`). `order` keys it among the
+    clause's paragraphs after a rule whose digest is equal, as a unit is keyed (`keyed`); `page` is the PDF page its
+    first line is on. The margin-level measurement (`measure_margin_levels.py`) records each paragraph after a rule by
+    `key`, and calibrates on the lead-ins."""
+    clause: str
+    follows: str
+    unit: Unit
+    order: int
+    page: int
+
+    @property
+    def key(self) -> tuple[str, str, int]:
+        """The key the margin-level data records it under: its clause, its text's digest and its order."""
+        return self.clause, self.unit.digest, self.order
+
+
+def lead_paragraphs(clause: str, units: list[Unit], page) -> list[BlockParagraph]:
+    """The LEAD-IN paragraphs of a rule block among `units` (its lead-in's units), keyed, each on the PDF page
+    `page(line)` gives: the margin-level measurement's calibration (a lead-in prints at the block's margin)."""
+    return [BlockParagraph(clause, "", u, order, page(u.line))
+            for u, order in keyed([u for u in units if u.shape == "paragraph"])]
+
+
+def paragraphs_after(clause: str, rules: list[tuple[str, list[tuple[int, str]]]], page) -> list[BlockParagraph]:
+    """THE PARAGRAPHS AFTER A RULE of one clause, every edition's (design point 4): for each of its numbered rules,
+    `(follows, the rule's lines as after_rule takes them)` in text order, every later paragraph its text holds
+    (`after_rule`), keyed among the clause's paragraphs after a rule, each on the PDF page `page(line)` gives."""
+    found = [(follows, u) for follows, rule in rules for u in after_rule(rule)]
+    return [BlockParagraph(clause, follows, u, order, page(u.line))
+            for (follows, _), (u, order) in zip(found, keyed([u for _, u in found]))]
+
+
+def numbered_on(units: list[Unit], margin: list[Unit]) -> list[Unit]:
+    """A clause's units with its MARGIN PARAGRAPHS after a rule (the level-0 paragraphs of `paragraphs_after`) appended,
+    each a unit `p<n>` numbered on after the clause's own paragraphs (decision PB5448 point 2: `n` counts every margin
+    paragraph of the clause), whatever the edition."""
+    p = sum(u.shape == "paragraph" for u in units)
+    return units + [dataclasses.replace(u, label=f"p{p + i}") for i, u in enumerate(margin, start=1)]
+
+
 def _text(body: list[str]) -> str:
     return re.sub(r"\s+", " ", " ".join(body)).strip()
 

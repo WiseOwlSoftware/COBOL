@@ -1003,24 +1003,6 @@ RULE_LABEL = re.compile(rf"{FORMAT_BAND}|^\s*(?:<u>)?(?:Figure|Table)\s+\d+[.:]"
 FORMAT_LABEL = re.compile(FORMAT_BAND, re.I)
 
 
-@dataclasses.dataclass(frozen=True)
-class BlockParagraph:
-    """A paragraph of a 1985 rule block that is no numbered rule (kb/Work PB5449 item 3): a LEAD-IN, before the block's
-    first `(n)` (`follows` empty), or a paragraph after a rule, inside the text the catalog gives that rule (`follows`
-    names it: `(9)`, or `L2.(3)` in a restarted list). `order` keys it among the clause's paragraphs after a rule whose
-    digest is equal, as a unit is keyed (text_units.keyed); `page` is the PDF page its first line is on."""
-    clause: str
-    follows: str
-    unit: text_units.Unit
-    order: int
-    page: int
-
-    @property
-    def key(self) -> tuple[str, str, int]:
-        """The key the margin-level data records it under: its clause, its text's digest and its order."""
-        return self.clause, self.unit.digest, self.order
-
-
 def _bodies(lines: list[str], rows: list[dict], whole: frozenset[str] = frozenset()
             ) -> dict[str, list[tuple[int, str]]]:
     """The body of every paragraph region of the normative region but a general format's, and of every clause of `whole`
@@ -1081,7 +1063,8 @@ def _rules_of(body: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], list[
     return lead, rules
 
 
-def block_paragraphs(lines: list[str], rows: list[dict]) -> tuple[list[BlockParagraph], list[BlockParagraph]]:
+def block_paragraphs(lines: list[str], rows: list[dict]
+                     ) -> tuple[list[text_units.BlockParagraph], list[text_units.BlockParagraph]]:
     """THE PARAGRAPHS OF THE 1985 RULE BLOCKS THAT ARE NO NUMBERED RULE (kb/Work PB5449 item 3, decision PB5448 point 4):
     every lead-in paragraph of a block (the margin-level measurement's calibration: a lead-in prints at the block's
     margin by definition) and every paragraph the text of a numbered rule holds after the rule's own
@@ -1090,22 +1073,19 @@ def block_paragraphs(lines: list[str], rows: list[dict]) -> tuple[list[BlockPara
     continuation of the rule."""
     numbered = {r["citation"].split(" ")[0] for r in rows if r["kind"] != "FMT" and "shape" not in r}
     page_of = pages_of(lines)
-    leads: list[BlockParagraph] = []
-    after: list[BlockParagraph] = []
+    leads: list[text_units.BlockParagraph] = []
+    after: list[text_units.BlockParagraph] = []
     for clause, body in _bodies(lines, rows).items():
         if clause not in numbered:
             continue
         lead, rules = _rules_of(body)
-        leads += [BlockParagraph(clause, "", u, order, page_of[u.line])
-                  for u, order in text_units.keyed([u for u in text_units.segment(lead, held=ORDINAL)
-                                                    if u.shape == "paragraph"])]
-        found = [(follows, u) for follows, rule in rules for u in text_units.after_rule(rule)]
-        after += [BlockParagraph(clause, follows, u, order, page_of[u.line])
-                  for (follows, _), (u, order) in zip(found, text_units.keyed([u for _, u in found]))]
+        leads += text_units.lead_paragraphs(clause, text_units.segment(lead, held=ORDINAL), page_of.__getitem__)
+        after += text_units.paragraphs_after(clause, rules, page_of.__getitem__)
     return leads, after
 
 
-def units(lines: list[str], rows: list[dict], declared: dict[str, dict], margin: list[BlockParagraph]) -> dict[str, list]:
+def units(lines: list[str], rows: list[dict], declared: dict[str, dict], margin: list[text_units.BlockParagraph]
+          ) -> dict[str, list]:
     """THE UNITS OF 1985'S UNNUMBERED TEXT (kb/Work PB5449, decision PB5448 point 6), by paragraph citation
     (`§1985:VI.5.13.1`, `§1989:A.2.1`: the key the content-keyed manifest's `blocks` already use), in the order of the
     text: the ISO arm's segmentation (text_units.segment) over every paragraph region of the normative region
@@ -1135,8 +1115,7 @@ def units(lines: list[str], rows: list[dict], declared: dict[str, dict], margin:
         prose = clause in whole or (clause not in numbered and clause not in declared)
         found = [u for u in text_units.segment(lead, held=None if prose else ORDINAL)
                  if not (u.table and u.table in named[clause])]
-        p = sum(u.shape == "paragraph" for u in found)
-        found += [dataclasses.replace(u, label=f"p{p + i}") for i, u in enumerate(glued[clause], start=1)]
+        found = text_units.numbered_on(found, glued[clause])
         if found:
             out[clause] = found
     return out
@@ -1151,7 +1130,7 @@ def _decided(blocks: dict[str, dict]) -> dict[str, dict[tuple[str, int], dict]]:
             for clause, es in text_units.entries_of(blocks).items()}
 
 
-def _spans(lines: list[str], cat: Catalog, units: dict[str, list], after: list[BlockParagraph]
+def _spans(lines: list[str], cat: Catalog, units: dict[str, list], after: list[text_units.BlockParagraph]
            ) -> dict[tuple[str, int], tuple[int, ...]]:
     """Where each unit's text lies in the transcription, by (clause, its first line): the 1-based lines from its first
     up to the next thing the clause prints that is no part of it (another unit, a numbered rule, another paragraph after
@@ -1189,7 +1168,7 @@ def _spans(lines: list[str], cat: Catalog, units: dict[str, list], after: list[B
 
 
 def carved_lines(lines: list[str], cat: Catalog, units: dict[str, list], blocks: dict[str, dict],
-                 after: list[BlockParagraph], margin: list[BlockParagraph]) -> frozenset[int]:
+                 after: list[text_units.BlockParagraph], margin: list[text_units.BlockParagraph]) -> frozenset[int]:
     """The 1-based lines of every DECIDED margin paragraph (a unit of `margin`, the paragraphs after a rule printed at
     the block's margin, whose disposition is not pending): they leave the text of the rule they follow (decision PB5448
     point 4; kb/Work PB5452), so `parse` reads the rule without them. A pending one stays in its rule's text."""
@@ -1213,7 +1192,7 @@ def _box(lines: list[str], span: tuple[int, ...], furn: list[str | None]) -> str
 
 
 def mint(cat: Catalog, lines: list[str], units: dict[str, list], blocks: dict[str, dict],
-         after: list[BlockParagraph]) -> int:
+         after: list[text_units.BlockParagraph]) -> int:
     """THE ROWS OF THE UNITS OF UNNUMBERED TEXT (kb/Work PB5452): every unit of `units` whose disposition in `blocks` is
     a row kind becomes a row of `cat`, placed among its clause's rows in the order of the text (cite.py anchors a
     clause's rows in that order), and returns how many. Its id is `<year>-<kind>-<locator>-<label>` (`unit_rule_id`:

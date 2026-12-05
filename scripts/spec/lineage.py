@@ -650,6 +650,32 @@ def self_test() -> int:
        and pairing_text("IS &lt; x &#60; y &#x3C;") == pairing_text("IS < x < y <"),
        "the transcription's markup is typography: a Markdown hard break is a line break and a character entity is its "
        "character (the merge of PB5268, whose split dash lists end each item in a hard break)")
+    class Unit(NamedTuple):
+        """A planted unit: text_units.Unit's fields `unit_candidates` reads (its digest planted as its words)."""
+        label: str
+        shape: str
+        text: str
+        digest: str
+
+    def unit(label: str, text: str, shape: str = "paragraph") -> Unit:
+        return Unit(label, shape, text, text)
+    older_units = {"9.1.15": [unit("p1", "Locks are held \u2014 until closed."), unit("p2", "Same."), unit("p3", "Same."),
+                              unit("p4", "Only in 2002.")],
+                   "14.4": [unit("T13.1", "MOVE | ON SIZE ERROR", "table-row"), unit("p1", "MOVE | ON SIZE ERROR")]}
+    newer_units = {"9.1.16": [unit("p1", "Locks are held - until closed."), unit("p2", "Same.")],
+                   "9.1.17": [unit("p1", "Same.")], "14.5.1": [unit("T12.4", "MOVE | ON SIZE ERROR", "table-row")]}
+    newer_blocks = {"_comment": "planted", "9.1.16": {"units": [
+        {"unit": "p1", "digest": "Locks are held - until closed.", "order": 0, "disposition": "GR"}]}}
+    got = unit_candidates(older_units, newer_units, newer_blocks)
+    ok([(p["clause"], p["unit"], p["order"], [(h["clause"], h["unit"], h["disposition"]) for h in p["candidates"]])
+        for p in got["units"]]
+       == [("9.1.15", "p1", 0, [("9.1.16", "p1", "GR")]),
+           ("9.1.15", "p2", 0, [("9.1.16", "p2", "pending"), ("9.1.17", "p1", "pending")]),
+           ("9.1.15", "p3", 1, [("9.1.16", "p2", "pending"), ("9.1.17", "p1", "pending")]),
+           ("14.4", "T13.1", 0, [("14.5.1", "T12.4", "pending")])]
+       and got["counts"] == {"units": 6, "paired": 4, "decided": 1, "ambiguous": 2},
+       "a unit's candidate is the next edition's unit of the same shape and words, typography erased, in any clause, with "
+       "its disposition (pending when undecided); a unit of other words or another shape has none (decision PB6779)")
     print(f"=== LINEAGE SELF-TEST: {'PASS' if not fails else 'FAIL - ' + str(len(fails))} ===")
     return 1 if fails else 0
 
@@ -713,6 +739,43 @@ def candidates(older: Iterable[dict[str, Any]], newer: Iterable[dict[str, Any]])
               "normalized": sum(p["match"] == "normalized" for p in pairs),
               "ambiguous": sum(len(p["to"]) > 1 for p in pairs), "unpaired": len(unpaired)}
     return {"counts": counts, "pairs": pairs, "unpaired": unpaired}
+
+
+def unit_candidates(older: dict[str, list], newer: dict[str, list], newer_blocks: dict[str, dict]) -> dict[str, Any]:
+    """THE CANDIDATE OF A UNIT OF UNNUMBERED TEXT (decision PB5448 point 6; kb/Work PB5449, 2002): each unit of `older`
+    (an edition's units by clause, text_units.Unit) whose shape and words, typography erased (`pairing_text`), are a unit's
+    of `newer` (the next held edition's units by clause), with that unit's clause, label and disposition in `newer_blocks`
+    (the newer edition's `paragraph-blocks`; `pending` when it has none yet). NO JUDGMENT, as `candidates`: a candidate is
+    where the older unit's adjudication starts, decided like any disposition, its refuter record included ("2002 spec
+    covers 2002 rules", owner 2026-11-14). It is DERIVED when the older edition's dispositions are dispatched and never
+    stored in its manifest, since the newer edition's dispositions move while they are adjudicated (decision PB6779):
+    `extract_rule_catalog.py --unit-candidates <year>` reads the units and writes it (this module reads no unit itself, so
+    the conformance generator, which imports it, reaches no catalog reader)."""
+    decided: dict[str, dict[tuple[str, int], str]] = {
+        clause: {(e.get("digest"), e.get("order", 0)): e.get("disposition") for e in info.get("units", [])}
+        for clause, info in newer_blocks.items() if not clause.startswith("_")}
+    by_words: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for clause, units in newer.items():
+        seen: dict[str, int] = {}
+        for u in units:
+            order = seen.get(u.digest, 0)
+            seen[u.digest] = order + 1
+            by_words.setdefault((u.shape, pairing_text(u.text)), []).append(
+                {"clause": clause, "unit": u.label,
+                 "disposition": decided.get(clause, {}).get((u.digest, order), "pending")})
+    out, units = [], 0
+    for clause, of_clause in older.items():
+        seen = {}
+        for u in of_clause:
+            order = seen.get(u.digest, 0)
+            seen[u.digest] = order + 1
+            units += 1
+            if hits := by_words.get((u.shape, pairing_text(u.text))):
+                out.append({"clause": clause, "unit": u.label, "digest": u.digest, "order": order, "candidates": hits})
+    counts = {"units": units, "paired": len(out),
+              "decided": sum(any(h["disposition"] != "pending" for h in p["candidates"]) for p in out),
+              "ambiguous": sum(len(p["candidates"]) > 1 for p in out)}
+    return {"counts": counts, "units": out}
 
 
 def candidates_path(year: int) -> pathlib.Path:
