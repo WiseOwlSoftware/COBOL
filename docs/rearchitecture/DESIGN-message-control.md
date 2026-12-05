@@ -697,15 +697,20 @@ from outside the run unit and has no budget of its own, so `McsSocketDirectory.E
 fails at the start answers as §5.4 says (the first RECEIVE that needs a requestor is EC-MCS-IMP), and the server connects to no notify socket,
 because the connection says that the listener is published.
 
-The protocol stays single-threaded. Each `PeerLink` runs one thread-pool read pump, an awaited loop (`McsFrame.ReadAsync`)
-that holds no thread while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
-to the transport's event queue; the accept loops post `LinkAccepted` and `BellRung`; every post signals the peer's wake. Pumps
+The protocol stays single-threaded. Each `PeerLink` runs one read pump on a dedicated thread (`MessagingThreads.Start`), a loop over `McsFrame.Read`
+that polls its socket in 250 ms slices while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
+to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is the socket's synchronous connect.
+**No transport call waits on the thread pool (kb/Work PB6789):** a run unit's own blocking work can hold every pool thread, the pool adds one
+only about every half second, and the runtime completes an asynchronous socket operation on a pool thread, so a pool-based accept or pump made a
+SEND wait for as many injections as threads were blocked ahead of it (a gate's `MessagingPeerTests` SEND that did not return in 2 m 13 s;
+`MessagingPeerTests.ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere` blocks the pool and runs the exchange).
+A link or listener costs one thread, never a pool thread, and the threads are background threads; the accept loops post `LinkAccepted` and `BellRung`; every post signals the peer's wake. Pumps
 touch no protocol state; only the run unit's thread runs the protocol and writes. `MessagingPeer` runs a statement by starting
 it and then taking, in this order, the answers owed to its own actions, the transport's events (decoded by
 `MessagingPeer.Decode`, which closes a link whose frame does not decode) and the deadlines that have passed, until the
 protocol completes it; events that arrived between statements are taken before the next begins. The pumps keep a server's
 reply from blocking on a busy requestor, at the price that unreceived replies stay in the requestor's memory. A bell's accept
-loop reads one `Ring` from each connection on its own task with a five-second limit, so a stalled connection costs a pending
+loop reads one `Ring` from each connection on its own thread with a five-second limit, so a stalled connection costs a pending
 read and never the accept loop. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
 published its listener (`SocketTransport.Notify`); the peer runs `Activate`, the requestor's side of §5.4.5, with `ServerActivation.Run` on the run unit's
 thread (the run unit's kill cancels the wait), and a failure that is not the command's own end answers `ActionFailed`, EC-MCS-IMP. The peer reads `mcs.json`'s `servers`
@@ -722,9 +727,11 @@ Unit host's load a requestor's receive on Windows AF_UNIX stayed `STATUS_PENDING
 CONTINUE AFTER waited for ever. So a statement's wait is bounded by `MessagingPeer.RearmInterval` (one second, on the wake's own
 wait, since it is no COBOL deadline): each interval that passes with nothing taken calls `SocketTransport.RearmReads`, which
 cancels every link's pending read (`PeerLink.Rearm`), and the pump issues the same read again into the same buffer. A read
-that did not complete transferred nothing, so no byte of a frame is lost (`McsFrame.ReadAsync` takes the pump's read as a
+that did not complete transferred nothing, so no byte of a frame is lost (`McsFrame.Read` takes the pump's read as a
 function and keeps what it has filled); a stream that has ended answers the read issued again with its end at once, and a live
-one waits as before. The cost is one cancelled and reissued read per link per second of a waiting statement.
+one waits as before. The pump's own read is a `Socket.Poll` of at most 250 ms and a read of what the poll reported, so it never holds a
+receive pending: every poll asks the OS afresh, and a re-arm is seen within one slice. A test's seam (`SocketTransport.ReadStreamAsync`)
+replaces that read to leave one pending the way the OS was seen to.
 
 ### 5.6 Run-unit end
 
