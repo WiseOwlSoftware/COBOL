@@ -905,7 +905,10 @@ DECLARED free word, so it is simply one more operand (`DISPLAY "A=" ALTER` at 20
 keyword token, `cobolWord` does not offer it, and the union grammar's named edition gate answers
 (`DISPLAY X END-DISPLAY` at 85). `declareName` (a grammar action on `dataName` and the SELECT file-name) remains
 only for the §15 function-name words BIT/LENGTH/NATIONAL, which are `cobolWord` alternatives by the gate's one
-exclusion. `OperandListKeywordDriftTests` derives from the ATN the loops that need the predicate and holds that each carries it
+exclusion. A predicate-free `cobolWord` is one set of tokens, which ANTLR's deserializer inlines into every call site (`ATNDeserializer.InlineSetRules`):
+the ATN has no call of it, and a set that holds `IDENTIFIER` is a NAME SLOT (`ParserGrammarFacts.IsNameSlot`), never a keyword the rule spells,
+so facts that ask what a rule spells (`ScopeTerminators`, `ReservationGateRewriter.RuleSpells`) skip it, and `UnguardedFirst` does not enter the
+name rules. `PredicatedDecisionDriftTests` caps the decisions whose lookahead reaches a predicate. `OperandListKeywordDriftTests` derives from the ATN the loops that need the predicate and holds that each carries it
 (the four whose body begins with those words as keyword tokens of its own are exempt by rule), bans hand-written
 `TokenStream.LA(` guards in the parser grammar and proves the GROUP-USAGE family over its derived population.
 
