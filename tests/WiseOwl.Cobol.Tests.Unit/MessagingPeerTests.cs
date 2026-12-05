@@ -84,6 +84,32 @@ public sealed class MessagingPeerTests : IDisposable
     }
 
     [Fact]
+    public void ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere()
+    {
+        // kb/Work PB6789: a run unit's own blocking work (or a neighbouring test's) can hold every pool thread, and the pool injects a new one only about every half second.
+        // The transport's accept loops and pumps must not wait on the pool, or a SEND waits for the pool to grow by as many threads as the blockers queued before it.
+        var release = new ManualResetEventSlim();                                   // never disposed: a blocker that starts late still waits on it, and a set event holds no handle
+        int blockers = Environment.ProcessorCount * 8 + 16;
+        for (int i = 0; i < blockers; i++) ThreadPool.UnsafeQueueUserWorkItem(static state => ((ManualResetEventSlim)state!).Wait(), release, preferLocal: false);
+        try
+        {
+            var server = Peer("STARVED");
+            var requestor = Peer(null);
+            var served = OnThread(() => server.Receive(default, 100, MessageWait.Forever));
+            var sent = Within(() => requestor.Send("STARVED", MessageBody.Of("PING")));
+            Assert.True(sent.Successful);
+            var received = Result(served);
+            Assert.Equal("PING", received.Image);
+            Assert.True(Within(() => server.SendResponse(received.Tag, MessageBody.Of("PONG"), null)).Successful);
+            Assert.Equal("PONG", Within(() => requestor.Receive(sent.Tag, 100, MessageWait.Forever)).Image);
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    [Fact]
     public void TwoRequestorsAndOneServerEachGetTheirOwnReply()
     {
         var server = Peer("TWO");
