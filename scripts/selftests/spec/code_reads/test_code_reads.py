@@ -1027,17 +1027,22 @@ def case_35_a_partial_clone_reads_the_pins_in_one_fetch_and_a_dead_reader_raises
     expect("each with the same reasons, the pin's absent note and code file read", got == full, f"{got} != {full}")
     expect.equal("the pin's absent blobs came in ONE fetch", len(fetches), 1)
 
-    with C.code_location.PinnedTrees(repo.path) as pins:
+    # git ends by itself, as it did in CI: a lazy fetch from a promisor remote that is gone. Never a kill of the process the
+    # reader started: on Windows that is Git for Windows' `cmd\git.exe` or `bin\git.exe` launcher, whose child `git.exe`
+    # holds the pipes and goes on answering (the Windows script self-tests of merge-group runs 47522791777 and 47524435566).
+    dead = repo.path.parent / "dead"
+    repo.git("clone", "-q", "--no-checkout", "--filter=blob:none", repo.path.as_uri(), str(dead), cwd=repo.path.parent)
+    with C.code_location.PinnedTrees(dead) as pins:
         at_pin = pins.at(pin)
-        expect.equal("a read before git ends is answered", at_pin.text(F.CODE_FILE), F.CODE)
-        at_pin._proc.kill()
-        at_pin._proc.wait()
+        expect.equal("a read before git ends is answered (its blob fetched lazily)", at_pin.text(F.CODE_FILE), F.CODE)
+        repo.git("remote", "set-url", "origin", (repo.path.parent / "gone").as_uri(), cwd=dead)
         try:
             answer, raised = at_pin.text("kb/Work/PB1.md"), ""
         except C.code_location.git_batch.GitError as e:
             answer, raised = None, str(e)
         expect("a read after its git has ended raises GitError naming the read: an unanswered read is never 'no such file'",
-               "before answering" in raised and f"{pin}:kb/Work/PB1.md" in raised, f"answer {answer!r}, raised {raised!r}")
+               "ended (exit 128) before answering" in raised and f"{pin}:kb/Work/PB1.md" in raised,
+               f"answer {answer!r}, raised {raised!r}")
     expect("closing the trees after it raised nothing (the `with` ended)", True)
 
 
