@@ -202,7 +202,9 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
     the groups' agents are read from (default agent_evidence.project_dirs(), every account's)."""
     now = time.time() if now is None else now
     reps = reports.load_reports(coord.reports_dir(str(cdir)))
-    ledger = coord.ledger_groups(cdir)
+    # a CLAIM (owner.py --claim, kb/Work PB6792) is no dispatch: nothing runs for it, so it is never NOT STARTED, and
+    # the stall mail's "release it" would drop the claim and let the other account dispatch the note (its review R1-1)
+    ledger = [g for g in coord.ledger_groups(cdir) if not g.get("claim")]
     ats = [g["at"] for g in ledger if isinstance(g.get("at"), (int, float))]
     agents = agent_evidence.group_agents(min(ats), agent_dirs) if ats else {}
     groups: dict[str, int] = {"running": 0, "queued": 0, "not_started": 0, "ended": 0, "clean": 0, "findings": 0,
