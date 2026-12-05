@@ -894,8 +894,19 @@ public sealed class FileModel
     /// writes one, else the descriptions' smallest (<see cref="RecordSizeRange"/>, §2023:13.18.43.4 GR9). It is NOT <see cref="RecordSizeRange"/>'s
     /// minimum at --std 85 for a format 3 clause: that range sizes each record at its MAXIMUM (GR15) for the SORT/MERGE size comparison, where
     /// the connector writes each record at its own size, so a key past integer-4 that the maximum-sized minimum admitted was missing from a shorter
-    /// record the WRITE accepted (a READ by it answered 23). Meaningful only when <see cref="RecordSizeVaries"/>.</summary>
-    public int SpecifiedMinRecordSize => Varying?.Min ?? RecordSizeRange.Min;
+    /// record the WRITE accepted (a READ by it answered 23). Meaningful only when <see cref="RecordSizeVaries"/>.
+    /// <para>⛔ AT --std 85 A FORMAT 3 INTEGER-4 IS NOT A FLOOR, SO THE MINIMUM IS THE SMALLER OF IT AND THE SMALLEST RECORD DESCRIBED (kb/Work PB6770).
+    /// §1985:VII.3.8.4 GR14 goes on: "the size of each data record is completely defined in the record description entry", and no 1985 rule makes a
+    /// WRITE shorter than integer-4 unsuccessful (<see cref="VaryingRecordInfo.BoundsEnforced"/> false), so the connector writes each record at its own
+    /// size down to <see cref="VaryMin"/>. Integer-4 alone admitted a key past a smaller record the run wrote without it (RECORD CONTAINS 30 TO 50 over a
+    /// 10-character record, a key at 21..25: WRITE 00, READ by the key 23). Where the integers bound the WRITE (format 2, and format 3 from 2002 under
+    /// §2023:13.18.43.4 GR19, which makes a record "less than integer-4" unsuccessful) no shorter record is ever written, and the stated integer is the answer.</para></summary>
+    public int SpecifiedMinRecordSize => Varying switch
+    {
+        { BoundsEnforced: false, Min: { } stated } => Math.Min(stated, VaryMin),
+        { Min: { } stated } => stated,
+        _ => RecordSizeRange.Min,
+    };
 
     /// <summary>⛔ DETERMINATION D-FRA (docs/CONFORMANCE.md §3, kb/Work PB981) — ISO §2023:13.18.43.4 GR5: "If the
     /// RECORD clause is not specified, an implicit format 1 or format 2 RECORD clause is assumed to be
