@@ -142,6 +142,9 @@ public sealed class ReferenceIdentificationDriftTests
             ["SymbolTable.cs"] = "the identification itself (IdentifyDataName), and the condition-name identification's existence question "
                 + "(DeclaresConditionName, no item used); its callers are the files this test reads",
             ["Declarations.cs"] = "the declaration questions of the data division, answered as facts, no item used",
+            ["ValidateBinder.cs"] = "re-identifies, through the prober, the subscript and reference-modifier names of a DEFAULT or DESTINATION operand "
+                + "that ReferenceResolver already identified and screened, for the facts DESTINATION SR3 and a contained program's scope ask "
+                + "(global name, declaring depth); no item is used as an operand",
         };
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
         // The report section's binder, every file of it (kb/Work PB6669): data-division clause operands (the report clauses), never a
