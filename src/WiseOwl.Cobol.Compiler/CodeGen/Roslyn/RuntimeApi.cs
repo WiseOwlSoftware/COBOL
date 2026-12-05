@@ -3497,6 +3497,7 @@ internal static class RuntimeApi
         internal const string MinString = nameof(CobolIntrinsics.MinString);
         internal const string MinWide = nameof(CobolIntrinsics.MinWide);
         internal const string ModDec = nameof(CobolIntrinsics.ModDec);
+        internal const string ModExact = nameof(CobolIntrinsics.ModExact);
         internal const string ModScaled = nameof(CobolIntrinsics.ModScaled);
         internal const string ModWhole = nameof(CobolIntrinsics.ModWhole);
         internal const string ModWide = nameof(CobolIntrinsics.ModWide);
@@ -3532,6 +3533,7 @@ internal static class RuntimeApi
         internal const string RangeWide = nameof(CobolIntrinsics.RangeWide);
         internal const string RealResult = nameof(CobolIntrinsics.RealResult);
         internal const string RemDec = nameof(CobolIntrinsics.RemDec);
+        internal const string RemExact = nameof(CobolIntrinsics.RemExact);
         internal const string RemWhole = nameof(CobolIntrinsics.RemWhole);
         internal const string RemReal = nameof(CobolIntrinsics.RemReal);
         internal const string RemScaled = nameof(CobolIntrinsics.RemScaled);
