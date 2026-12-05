@@ -4474,30 +4474,66 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The roots (a level-01 entry with no data-name too: ISO §2023:13.18.20.3 SR2 assumes FILLER, and its named
     /// subordinates are legal clause operands) OUTSIDE any global record whose storage a program contained in this one reaches through a
-    /// GLOBAL file of this one: the items the file's own clauses name (<see cref="FileModel.ClauseOperandItems"/> - RELATIVE
-    /// KEY, ASSIGN USING, RECORD VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's
-    /// I-O statements on the file read although ISO §2023:13.18.27.4 GR2 lets it name only the global names (kb/Work PB4454).
+    /// GLOBAL name of this one without naming it:
+    /// <list type="bullet">
+    /// <item>the items a GLOBAL file's own clauses name (<see cref="FileModel.ClauseOperandItems"/> - RELATIVE KEY, ASSIGN USING, RECORD
+    /// VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's I-O statements on the file read although
+    /// ISO §2023:13.18.27.4 GR2 lets it name only the global names (kb/Work PB4454);</item>
+    /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
+    /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6 b; kb/Work PB5577 review
+    /// R2-1): DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element.</item>
+    /// </list>
     /// They are bridged and placed like a global root and are NOT inherited as names. One list: <see cref="GlobalPlaceableItems"/>,
     /// <c>InheritStep</c>'s bridges and its member-name reservation all read it.</summary>
-    internal IReadOnlyList<DataItem> GlobalFileOperandRoots()
+    internal IReadOnlyList<DataItem> GlobalOperandRoots()
     {
         var roots = new List<DataItem>();
+        void Add(DataItem item)
+        {
+            if (item.Root is { } root && !root.IsGlobalName && !roots.Contains(root)) roots.Add(root);
+        }
         foreach (var file in State.Files.Declared)
             if (file.IsGlobal)
-                foreach (var item in file.ClauseOperandItems)
-                    if (item.Root is { } root && !root.IsGlobalName && !roots.Contains(root))
-                        roots.Add(root);
+                foreach (var item in file.ClauseOperandItems) Add(item);
+        foreach (var clauses in State.Clauses.ValidationClauseEntries)
+            if (clauses.Item.IsGlobalName)
+                foreach (var item in ValidationOperandItems(clauses)) Add(item);
         return roots;
+    }
+
+    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier or DESTINATION identifiers names - the identifier
+    /// itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
+    /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>). A word that identifies no single
+    /// item names none here: that resolution reports it.</summary>
+    private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
+    {
+        var references = new List<Core.DataReferenceContext>();
+        if (clauses.Default?.dataReference() is { } d) references.Add(d);
+        if (clauses.Destination is { } dest) references.AddRange(dest.dataReference());
+        var scope = ScopeOf(clauses.Item.Root ?? clauses.Item);
+        foreach (var reference in references)
+        {
+            var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (!SubscriptBinder.IsNameToken(tokens[i])) continue;
+                var written = WrittenQualifiedName.Of(tokens, i, SubscriptBinder.IsNameToken, out int last);
+                if (Symbols.IdentifyDataName(written, scope, report: false).Single is { } item) yield return item;
+                else if (Symbols.Indexes.IndexCandidates(NameKeys.Key(written.Name), written.QualifierWords, scope) is { Single: { } index })
+                    yield return index.Table;
+                i = last;
+            }
+        }
     }
 
     /// <summary>The items of <see cref="PlaceableItems"/> a CONTAINED program's statements can ask a place of: the ones of
     /// a global record (<see cref="DataItem.IsGlobalName"/>, ISO §2023:8.4.6.2.2 - a GLOBAL clause on the entry or on the file whose
-    /// record it is) and the ones of a root a GLOBAL file's own clauses name (<see cref="GlobalFileOperandRoots"/>, kb/Work
+    /// record it is) and the ones of a root a GLOBAL name's own clauses name (<see cref="GlobalOperandRoots"/>, kb/Work
     /// PB4454). A contained program's <c>PlaceTable</c> takes these from each container and no others (kb/Work PB2375,
     /// review round 1 R1-3: a table over every container item built places no contained program could ask for).</summary>
     internal IEnumerable<DataItem> GlobalPlaceableItems()
     {
-        var operandRoots = GlobalFileOperandRoots();
+        var operandRoots = GlobalOperandRoots();
         return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root));
     }
 

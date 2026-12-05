@@ -46,19 +46,29 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var mark = host.Window.Mark;
             // An entry's clause operands name what the source element that declares it sees (kb/Work PB5577 review R1-1): a method's entry its
             // method's items, an object's entry the object's, whichever method's statement later asks (each stage two enters the same scope).
-            using (ctx.Data.EnterScopeOf(clauses.Item)) ScreenEntry(clauses);
-            host.Window.DrainPerEvaluation(mark);   // a screen evaluates nothing: what its resolutions staged is each statement's own to bind
+            ClauseOperands? bound;
+            using (ctx.Data.EnterScopeOf(clauses.Item)) bound = ScreenEntry(clauses);
+            // A screen evaluates nothing: what its resolutions staged is each statement's own to bind, so operands that staged an
+            // evaluation are no operands another program can move through (kb/Work PB5577 review R2-1).
+            bool perEvaluation = host.Window.DrainPerEvaluation(mark) is not null;
             if (ctx.Edition.ErrorsRecorded != errors) _refusedClauses.Add(clauses.Item);
+            // A GLOBAL entry's operands, bound here in the scope of the element that declares it, for the programs it contains
+            // (ValidationClauseBindings): they never resolve the clause's words in their own scope.
+            else if (bound is not null && clauses.Item.IsGlobalName) ctx.Data.State.ValidationBindings.Record(clauses.Item, perEvaluation ? null : bound);
         }
     }
 
-    private void ScreenEntry(ValidationClauses clauses)
+    /// <summary>Screen one entry's clauses, and answer their operands as bound here (null when the subject has no place, under a refused
+    /// declaration).</summary>
+    private ClauseOperands? ScreenEntry(ValidationClauses clauses)
     {
         var item = clauses.Item;
         string name = item.CobolName ?? "FILLER";
         // The subject as a sending or receiving operand: its first occurrence when it is a table element. The MOVE rules ask its class and
         // category, which every occurrence shares.
-        if (SubjectPlace(item) is not { } subject) return;
+        if (SubjectPlace(item) is not { } subject) return null;
+        BoundOperand? defaultSender = null;
+        var receivers = new List<ClauseReceiver>();
         if (clauses.Default is { } d)
         {
             using var at = ctx.Edition.At(d);
@@ -69,7 +79,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + ctx.Edition.Edition.Cite("", "index, message-tag, object, or pointer", y2002: "index, object, or pointer", y2014: "index, object, or pointer")
                     + $" ({Rule("§2002:13.16.16.2 SR1", "§2014:13.18.17.2 SR1", "§2023:13.18.17.3 SR1")})");
             else if (DefaultSender(d) is { } sender)
+            {
                 host.Move.ScreenImplicitMove(sender, [subject], ImplicitMovePhrase.ValidateDefault);
+                defaultSender = sender;
+            }
         }
         if (clauses.Destination is { } dest)
             foreach (var dref in dest.dataReference())
@@ -82,7 +95,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                         + "entry is a global name, every data-name appearing in identifier-1 shall be a global name ("
                         + $"{Rule("§2002:13.16.17.2 SR3", "§2014:13.18.18.2 SR3", "§2023:13.18.18.3 SR3")})");
                 host.Move.ScreenImplicitMove(new BoundFieldOperand(subject), [receiver], ImplicitMovePhrase.ValidateDestination);
+                receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
             }
+        return new ClauseOperands(defaultSender, receivers);
     }
 
     /// <summary>The first data-name or index-name written in a subscript or a reference modifier of <paramref name="dref"/> that is not a
@@ -119,26 +134,50 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         }
     }
 
-    /// <summary>The DEFAULT and DESTINATION clauses <paramref name="item"/>'s entry wrote, and how many containment levels out that entry is
-    /// declared: 0 for this unit's own entry, n for an entry of its n-th container (a GLOBAL record a contained program validates,
-    /// §2023:13.18.27.4 GR2), whose clauses are that container's (<see cref="InheritedGlobals.ValidationClauses"/>).</summary>
-    private (ValidationClauses? Clauses, int Depth) ClausesOf(DataItem item)
+    /// <summary>The DEFAULT and DESTINATION clauses <paramref name="item"/>'s entry wrote, and, for an entry a container declares (a GLOBAL
+    /// record a contained program validates, §2023:13.18.27.4 GR2), that container's bindings
+    /// (<see cref="InheritedGlobals.ContainerValidationClauses"/>, nearest first); null for this element's own entry.</summary>
+    private (ValidationClauses? Clauses, ValidationClauseBindings? Container) ClausesOf(DataItem item)
     {
-        if (ctx.Data.State.Clauses.ValidationClausesOf(item) is { } own) return (own, 0);
-        foreach (var (facts, depth) in ctx.Data.State.Inherited.ValidationClauses)
-            if (facts.ValidationClausesOf(item) is { } inherited) return (inherited, depth);
-        return (null, 0);
+        if (ctx.Data.State.Clauses.ValidationClausesOf(item) is { } own) return (own, null);
+        foreach (var container in ctx.Data.State.Inherited.ContainerValidationClauses)
+            if (container.ClausesOf(item) is { } inherited) return (inherited, container);
+        return (null, null);
     }
 
-    /// <summary>For a clause a container's entry wrote (<paramref name="depth"/> levels out): the first name in <paramref name="dref"/>,
-    /// resolved here, that a declaration NEARER than the container holds, or null. The clause names what its own program sees; a name
-    /// declared nearer than <paramref name="depth"/> is a different item that hides it here (§2023:8.4.6.2.1 GR3a), while every
-    /// declaration at the container's depth or beyond is the one the container itself names (nearest first in both).</summary>
-    private string? NearerDeclaration(Core.DataReferenceContext dref, DataItem resolved, int depth)
+    /// <summary>The operands of <paramref name="clauses"/> for one VALIDATE statement. For this element's own entry they are resolved here,
+    /// in the scope of the source element that declares the entry (each statement's own resolution). For a container's entry they are the
+    /// operands the container bound in its own scope (<see cref="ValidationClauseBindings"/>, kb/Work PB5577 review R2-1): the clause's words
+    /// name what the container sees, a local item of the container or one this program re-declares, and are never resolved here. Null when
+    /// the operands are refused (reported here) or were reported by their resolution.</summary>
+    private ClauseOperands? OperandsOf(ValidationClauses clauses, ValidationClauseBindings? container, Operand operand)
     {
-        var forest = ctx.Data.State.Forest;
-        if (forest.DeclaringDepth(resolved) < depth) return resolved.CobolName ?? "FILLER";
-        return NamesInPositions(dref).Where(n => forest.DeclaringDepth(n.Item) < depth).Select(n => n.Name).FirstOrDefault();
+        var item = clauses.Item;
+        string name = item.CobolName ?? "FILLER";
+        if (container is not null)
+        {
+            if (!container.TryBound(item, out var bound))
+            {
+                // The container's screen refused the clause, under the failed compile; nothing else leaves a GLOBAL entry's clause unbound.
+                if (!ctx.Edition.HasErrors)
+                    throw new InvalidOperationException($"the clauses of the GLOBAL entry '{name}' were not bound by the program that declares it");
+                return null;
+            }
+            if (bound is null)
+                Unbuilt(operand.Written, $"the DEFAULT or DESTINATION clause of '{name}' is written in a containing program and evaluates a function "
+                    + "or a method at each use, which this stage does not carry into a contained program");
+            return bound;
+        }
+        using var declaring = ctx.Data.EnterScopeOf(item);   // the entry's own element's names, as ScreenClauses resolved them
+        var receivers = new List<ClauseReceiver>();
+        foreach (var dref in clauses.Destination?.dataReference() ?? [])
+        {
+            if (host.Expr.ResolveReceiving(dref) is not { } receiver) return null;   // reported by ScreenClauses' resolution
+            receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
+        }
+        BoundOperand? sender = null;
+        if (clauses.Default is { } d && !IsNone(d) && (sender = DefaultSender(d)) is null) return null;   // reported by ScreenClauses
+        return new ClauseOperands(sender, receivers);
     }
 
     /// <summary>The rule the edition in force numbers, designated for a message (the facility begins at 2002, so no 1985 rule exists).</summary>
@@ -282,42 +321,36 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private bool AddElement(List<ValidateStep> steps, Place place, BoundCondition? format, Operand operand)
     {
         var item = place.Item;
-        var (declared, depth) = ClausesOf(item);
-        if (declared is not { Destination: { } destination } clauses || _refusedClauses.Contains(item))
+        var (declared, container) = ClausesOf(item);
+        if (declared is not { Destination: not null } clauses || _refusedClauses.Contains(item))
         {
             if (format is not null) steps.Add(new ValidateElement(place, format));
             return true;   // no stage two, or a clause ScreenClauses refused under the failed compile
         }
         string name = item.CobolName ?? "FILLER";
-        using var declaring = ctx.Data.EnterScopeOf(item);   // the entry's own element's names, as ScreenClauses resolved them
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
         {
             // The default temporary of a variable-length group would need the extent stage one fixes (GR7 c), which S4 holds.
             Unbuilt(operand.Written, $"the variable-length group '{name}' has a DESTINATION clause, whose default this stage does not build");
             return false;
         }
-        var receivers = new List<Place>();
-        foreach (var dref in destination.dataReference())
+        // A refused operand fails the compile here; one its resolution reported fails it already, and a contained program's refusal is reported.
+        if (OperandsOf(clauses, container, operand) is not { } operands) return container is null;
+        foreach (var (receiver, written) in operands.Receivers)
         {
-            if (host.Expr.ResolveReceiving(dref) is not { } receiver) return true;   // reported by ScreenClauses' resolution
-            if (depth > 0 && NearerDeclaration(dref, receiver.Item, depth) is { } hidden)
-            {
-                UnbuiltHidden(operand, name, "DESTINATION", hidden);
-                return false;
-            }
             // GR9: stage two never changes the operand it distributes. "The data item referenced by identifier-1", as subscripted, against the
             // data item the clause specifies, as subscripted: refused only where the overlap is certain at compile time (two occurrences of
             // one table are disjoint; kb/Work PB5577 review R1-2).
             if (StorageExtent.CertainlyOverlap(receiver, operand.Place))
             {
                 ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-                    $"VALIDATE '{operand.Written}': the DESTINATION clause of '{name}' names '{WrittenSource.Of(dref)}', which '{operand.Written}' contains "
+                    $"VALIDATE '{operand.Written}': the DESTINATION clause of '{name}' names '{written}', which '{operand.Written}' contains "
                     + "or overlaps; the data item referenced by identifier-1 shall not contain or overlap any data item specified in a DESTINATION clause "
                     + $"contained in or subordinate to the description of identifier-1 ({Rule("§2002:14.8.46.3 GR9", "§2014:14.9.46.3 GR9", "§2023:14.9.50.4 GR9")})");
                 return false;
             }
-            receivers.Add(receiver);
         }
+        var receivers = operands.Receivers.Select(r => r.Place).ToList();
 
         // Stage one's default value (§2002:13.16.16.3 GR2, GR3), held in a temporary of the item's description: "The data item itself remains
         // unchanged", and the receivers take it by the MOVE rules as they would take the item. DEFAULT NONE moves nothing (GR4).
@@ -333,15 +366,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 return false;
             }
             held = tempPlace;
-            if (clauses.Default is { } explicitDefault)
+            if (operands.DefaultSender is { } sender)
             {
-                if (DefaultSender(explicitDefault) is not { } sender) return true;   // reported by ScreenClauses
-                if (depth > 0 && sender is BoundFieldOperand { Place: var named } && explicitDefault.dataReference() is { } defaultRef
-                    && NearerDeclaration(defaultRef, named.Item, depth) is { } hidden)
-                {
-                    UnbuiltHidden(operand, name, "DEFAULT", hidden);
-                    return false;
-                }
                 if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place))
                 {
                     // GR10's exception, a DEFAULT clause that follows the description of the item it names inside identifier-1, reads that item's
@@ -371,12 +397,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         steps.Add(new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none: held is null), fromActual, fromDefault));
         return true;
     }
-
-    /// <summary>A container's clause whose operand a nearer declaration hides here: resolving it in the container's own scope from a contained
-    /// program is not built, so the operand is refused by name (COBOL7363) rather than distributed to the item the name finds here.</summary>
-    private void UnbuiltHidden(Operand operand, string name, string clause, string hidden) =>
-        Unbuilt(operand.Written, $"the {clause} clause of '{name}' is written in a containing program and names '{hidden}', which a nearer "
-            + "declaration hides here; this stage does not resolve the clause in its own program's scope");
 
     /// <summary>Whether <paramref name="subject"/>'s entry follows <paramref name="named"/>'s within the subordinate items of
     /// <paramref name="operand"/> (§2002:14.8.46.3 GR10's exception): both are below it and the named item is defined first.</summary>

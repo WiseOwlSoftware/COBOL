@@ -1,16 +1,19 @@
       *>--- conformance-case
       *> id: pb5577-destination-contained-hidden
-      *> rules: [GR-13.18.18.4-2]
+      *> rules: [GR-13.18.18.4-6, GR-13.18.27.4-2, GR-8.4.6.2.1-3]
+      *> accept: [2002, 2014, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
       *> The container's A names its own GLOBAL B in its DESTINATION
-      *> clause; the contained program validates R but declares a B of
-      *> its own, which hides the container's B there (ISO §2023:8.4.6.2.1
-      *> GR3a). Resolving the clause in the container's scope from the
-      *> contained program is not built, so the operand is refused by
-      *> name (COBOL7363) rather than moved to the contained program's B
-      *> (kb/Work PB5577/2026-12-05-finisher-review-r1.md).
+      *> clause; the contained program validates R and declares a B of
+      *> its own. The clause is written in the container, so its B is
+      *> the container's (ISO §2023:8.4.6.2.1 GR3a reads a reference in
+      *> the element that writes it); the contained program's B, which
+      *> would hide the container's in a reference written there, is not
+      *> the receiver. A (7) is valid, so 7 moves to the container's B
+      *> (§2023:13.18.18.4 GR6) and the contained program's B keeps 5
+      *> (kb/Work PB5577 review R2-1: the clause was refused, COBOL7363).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5577HO.
        DATA DIVISION.
