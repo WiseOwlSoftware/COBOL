@@ -331,18 +331,17 @@ internal sealed class OffendingPosition
 
     /// <summary>⛔ IS THE SEPARATOR PERIOD BEFORE AN AREA-A OPENING MISSING (kb/Work PB6011)? The token begins its line in
     /// area A (<see cref="OpensAreaA"/>) and a period lets the sentence that starts at it follow
-    /// (<see cref="APeriodLetsTheSentenceFollow"/>). The parse refuses such a token as an operand
-    /// (<c>CobolParserCoreBase.nextEntryOpensHere</c>), so <c>01 A PIC X VALUE "A"</c> then <c>01 B PIC X.</c> fails a
-    /// prediction AT the 01, whose expected set (predicate-blind) still holds the integer the predicate refused: the
-    /// expected-set reading of hint 14 cannot see the period there, and the area says it is missing. Where the token is
-    /// the one the parse itself yielded to (<see cref="OpensTheNextEntry"/>) no walk is asked: the reference format has
-    /// already said the entry or sentence before it ends there, so its period is missing whatever state the statement
-    /// before it was left in (<c>GO TO P2</c> then <c>P1.</c> fails inside GO TO's Format 2, kb/Work PB6018).</summary>
+    /// (<see cref="APeriodLetsTheSentenceFollow"/>). The token stream already holds the period before an opening of the
+    /// shapes <c>MissingPeriodStream</c> knows (kb/Work PB6811), so a fault AT an opening is one the stream did not name: the
+    /// expected-set reading of hint 14 cannot see the period there, and the area says it is missing. Where the token is one
+    /// the reference format puts after a separator period (<see cref="OpensTheNextEntry"/>) no walk is asked: the entry or
+    /// sentence before it ends there, so its period is missing whatever state the statement before it was left in
+    /// (<c>GO TO P2</c> then <c>P1.</c> fails inside GO TO's Format 2, kb/Work PB6018).</summary>
     public bool PeriodIsMissingBeforeAnAreaAOpening => OpensAreaA && (OpensTheNextEntry || APeriodLetsTheSentenceFollow());
 
     /// <summary>⛔ IS THE TOKEN THE NEXT ENTRY'S LEVEL-NUMBER OR THE NEXT PROCEDURE HEADER'S NAME (kb/Work PB6011, PB6018)?
-    /// The very fact the parse's left-edge predicate yields to (<see cref="CobolParserCoreBase.OpensTheNextEntry"/>,
-    /// <c>nextEntryOpensHere</c>): an integer that begins its line in area A in the data division, or a token that begins
+    /// The fact the token stream's virtual period stands for (<see cref="CobolParserCoreBase.OpensTheNextEntry"/>,
+    /// <c>MissingPeriodStream</c>), read where the parse stands: an integer that begins its line in area A in the data division, or a token that begins
     /// its line in area A in a sentence and writes a header (§1985:IV.7.3.3, §1985:IV.7.3.2). The kind-refusal (hint 0i)
     /// and the ended-statement diagnosis yield to it: what the position expected is no fault of a token the reference
     /// format puts after a separator period.</summary>

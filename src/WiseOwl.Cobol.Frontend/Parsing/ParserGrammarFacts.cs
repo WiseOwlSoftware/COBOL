@@ -120,6 +120,25 @@ internal static class ParserGrammarFacts
     /// The ATN memoizes it on the rule's start state, so nothing is cached here.</summary>
     internal static IntervalSet FirstOf(int rule) => Atn.NextTokens(Atn.ruleToStartState[rule]);
 
+    /// <summary>⛔ THE KEYWORD TOKENS <c>cobolWord</c> OFFERS AS NAMES (kb/Work PB6811): FIRST(<c>cobolWord</c>) without IDENTIFIER, the
+    /// words that are keywords in context and user-defined words elsewhere (generated, <c>scripts/gen-cobol-words.ps1</c>). The
+    /// question <c>keywordContinuesHere</c> asks is about them alone.</summary>
+    internal static bool IsKeywordNameToken(int tokenType) => KeywordNameTokens.Value.Contains(tokenType);
+
+    /// <summary>⛔ THE TOKENS THAT CAN BEGIN A PROCEDURE-NAME (kb/Work PB6811): FIRST(<c>procedureName</c>), an integer, a user-defined word
+    /// or a reservation-gated one, the tokens a paragraph or section header opens with and an operand position takes.
+    /// <c>MissingPeriodStream</c> asks it of a token that begins its line in area A.</summary>
+    internal static bool IsProcedureNameToken(int tokenType) => ProcedureNameTokens.Value.Contains(tokenType);
+
+    private static readonly Lazy<IntervalSet> ProcedureNameTokens = new(static () => FirstOf(CobolParserCore.RULE_procedureName));
+
+    private static readonly Lazy<IntervalSet> KeywordNameTokens = new(static () =>
+    {
+        var names = new IntervalSet(FirstOf(CobolParserCore.RULE_cobolWord));
+        names.Remove(CobolLexer.IDENTIFIER);
+        return names;
+    });
+
     /// <summary>⛔ THE ONE EPSILON CLOSURE OF THE GRAMMAR (kb/Work PB6458): every state reachable from
     /// <paramref name="from"/> over epsilon and action edges, and over the edges <paramref name="edges"/> adds, each state
     /// once, <paramref name="from"/> first. The caller reads what it needs from the states it is given (their token edges,

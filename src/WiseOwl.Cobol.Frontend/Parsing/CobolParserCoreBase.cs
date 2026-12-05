@@ -976,7 +976,12 @@ public closed class CobolParserCoreBase : Parser
     private int _diagnosedErrors;
 
     /// <inheritdoc/>
-    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors;
+    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors + MissingPeriods;
+
+    /// <summary>The virtual separator periods the token stream holds (<see cref="MissingPeriodStream"/>, kb/Work PB6811): each is a
+    /// separator period the source forgot before an area-A opening, a syntax error the parse never meets as such, so the count
+    /// is part of <see cref="NumberOfSyntaxErrors"/> and survives <see cref="Reset"/>, which re-reads the same stream.</summary>
+    public int MissingPeriods { get; set; }
 
     /// <summary>⛔ THE ONE REPORT OF A DIAGNOSED SYNTAX ERROR (kb/Work PB6461): counted as ANTLR's
     /// <c>NotifyErrorListeners</c> counts one, and handed to each listener: TYPED to a <see cref="IParseErrorSink"/>, so its
@@ -1011,9 +1016,15 @@ public closed class CobolParserCoreBase : Parser
 
     /// <summary>⛔ WHICH READING WINS WHEN A WORD COULD BE EITHER (kb/Work PB805 + PB655) — true when the lookahead
     /// word, standing where a greedy operand list could take one more <c>cobolWord</c>, can instead be read as a
-    /// KEYWORD of whatever follows the list in this construct. Every non-IDENTIFIER <c>cobolWord</c> alternative
-    /// carries <c>{!keywordContinuesHere()}?</c> (generated, <c>scripts/gen-cobol-words.ps1</c>), so the list ENDS
-    /// there and the keyword reading wins.
+    /// KEYWORD of whatever follows the list in this construct. The loops whose body can begin with a name (a
+    /// <c>cobolWord</c> at its left edge) and whose follow can hold a keyword-token word carry
+    /// <c>{!keywordContinuesHere()}?</c> at the left edge of their body, so the list ENDS there and the keyword reading
+    /// wins (<c>OperandListKeywordDriftTests</c> holds the set of loops: every loop the ATN says needs it, and no other).
+    /// ⛔ NOT ON <c>cobolWord</c> ITSELF (kb/Work PB6811): ANTLR's LL(1) analysis gives up on any decision with a
+    /// predicate at an alternative's left edge, and a predicate on the alternatives of the rule every name position
+    /// reaches made about a quarter of the parser's decisions adaptive. The predicate sits on the loop bodies instead,
+    /// and asks only about the words <c>cobolWord</c> offers as names (<see cref="ParserGrammarFacts.IsKeywordNameToken"/>), so a body that
+    /// begins with a keyword token of its own is not refused by it.
     /// <para>THE RULE. §2023:8.3.2.1 SR3: "Context-sensitive words may be used as user-defined words and system-names in
     /// contexts other than the language construct in which they are defined" — inside that construct the word IS
     /// its keyword (§2023:5.2.2/§2023:5.2.3), and a word §2023:8.9 reserves is never a user-defined word at all (§2023:8.3.2.1 SR1).
@@ -1036,6 +1047,7 @@ public closed class CobolParserCoreBase : Parser
     protected bool keywordContinuesHere()
     {
         var atn = Interpreter.atn;
+        if (!ParserGrammarFacts.IsKeywordNameToken(TokenStream.LA(1))) return false;
         if (State < 0 || State >= atn.states.Count || atn.states[State] is not Antlr4.Runtime.Atn.DecisionState d)
             return false;
         Antlr4.Runtime.Atn.ATNState? exit = null;
@@ -1559,47 +1571,29 @@ public closed class CobolParserCoreBase : Parser
     /// question the parse and its error recovery (<c>CobolErrorStrategy</c>) ask of a token's reference-format area.</summary>
     internal bool OpensAreaA(IToken token) => AreaAOpenings.Count != 0 && AreaAOpenings.Contains(token.TokenIndex);
 
-    /// <summary>⛔ THE TOKEN AT <c>LT(1)</c> BEGINS THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER, SO NO OPERAND OF THE ENTRY OR
-    /// SENTENCE BEFORE IT TAKES IT (kb/Work PB6011, PB6018). In the COBOL-85 reference format a sentence, entry, phrase or
-    /// clause is continued "by starting subsequent line(s) in area B" (§1985:IV.7.2.2), and "successive sentences or entries
-    /// either begin in area B" (§1985:IV.7.3.3), so a token that begins its line in area A is no more of what stands before
-    /// it. Two arms, one per division whose text the areas govern:
+    /// <summary>⛔ DOES <paramref name="token"/>, WHERE THE PARSE STANDS NOW, BEGIN THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER (kb/Work
+    /// PB6011, PB6018)? In the COBOL-85 reference format a sentence, entry, phrase or clause is continued "by starting subsequent
+    /// line(s) in area B" (§1985:IV.7.2.2), and "successive sentences or entries either begin in area B" (§1985:IV.7.3.3), so a
+    /// token that begins its line in area A is no more of what stands before it. Two arms, one per division whose text the areas
+    /// govern:
     /// <list type="bullet">
     /// <item>the DATA division: an INTEGER there is the next entry's level-number. "Each Data Division entry begins with a
-    /// level indicator or a level-number" and "the last clause is always terminated by a separator period" (§1985:IV.7.4),
-    /// and "each new data description entry may begin any number of positions to the right of margin A" (§1985:IV.7.4):
-    /// <c>01 A PIC X VALUE "A"</c> then <c>01 B PIC X.</c> has lost its period before the 01, and the VALUE list must not
-    /// read <c>01 B</c> as two more operands (PB6011);</item>
+    /// level indicator or a level-number" and "the last clause is always terminated by a separator period" (§1985:IV.7.4);</item>
     /// <item>a SENTENCE of the procedure division: a word or integer that begins its line in area A and writes a header (the
     /// separator period or SECTION follows it) is the next paragraph's or section's name. "The paragraph header or
-    /// paragraph-name starts in area A" (§1985:IV.7.3.3) and "the section header must start in area A" (§1985:IV.7.3.2):
-    /// <c>MOVE "B" TO A</c> then <c>P1.</c> has lost its period before P1, and the MOVE must not read P1 as a second
-    /// receiver (PB6018). Only an operand position asks: a header's own name (<c>paragraphName</c>, <c>sectionName</c>)
-    /// stands outside every sentence, so the arm is false there, in prediction and in the parse alike (the context a
-    /// predicate reads in prediction is the deciding rule's, and the header decisions stand outside a sentence too).</item>
+    /// paragraph-name starts in area A" (§1985:IV.7.3.3) and "the section header must start in area A" (§1985:IV.7.3.2).</item>
     /// </list>
-    /// Every grammar alternative that takes an INTEGERLIT as an operand, every alternative of <c>cobolWord</c> (generated by
-    /// <c>scripts/gen-cobol-words.ps1</c>), <c>procedureName</c>, <c>enterOperand</c> and <c>routineName</c>'s gated arm open
-    /// with <c>{!nextEntryOpensHere()}?</c>
-    /// (<c>AreaAOpeningDriftTests</c> holds the inventory), so the entry or sentence ends there and the recovery reports
-    /// the one missing period. A left-edge predicate: it steers prediction. False at every edition without areas
-    /// (<see cref="AreaAOpenings"/> is empty), so the parse there is unchanged.</summary>
-    protected bool nextEntryOpensHere()
-        => AreaAOpenings.Count != 0 && TokenStream.LT(1) is { } token && OpensTheNextEntry(token, atLookahead: true);
-
-    /// <summary>The same fact for the error recovery (<c>OffendingPosition.OpensTheNextEntry</c>): does
-    /// <paramref name="token"/>, where the parse stands now, begin the next entry or procedure header
-    /// (<see cref="nextEntryOpensHere"/>)? The follower is the next token on the default channel.</summary>
+    /// The parse no longer asks (kb/Work PB6811): the token stream carries the separator period before such a token
+    /// (<see cref="MissingPeriodStream"/>), which ended the entry or sentence before it. The error recovery asks, for a token
+    /// that stands at a fault: the follower is the next token on the default channel. False at every edition without areas
+    /// (<see cref="AreaAOpenings"/> is empty).</summary>
     internal bool OpensTheNextEntry(IToken token)
-        => AreaAOpenings.Count != 0 && OpensTheNextEntry(token, atLookahead: false);
-
-    private bool OpensTheNextEntry(IToken token, bool atLookahead)
     {
-        if (!AreaAOpenings.Contains(token.TokenIndex)) return false;
+        if (AreaAOpenings.Count == 0 || !AreaAOpenings.Contains(token.TokenIndex)) return false;
         for (RuleContext? context = Context; context is not null; context = context.Parent)
         {
             if (context.RuleIndex == CobolParserCore.RULE_sentence)
-                return (atLookahead ? TokenStream.LA(2) : TokenSpan.NextDefault(TokenStream, token.TokenIndex)?.Type ?? TokenConstants.EOF) is CobolLexer.DOT or CobolLexer.SECTION;
+                return (TokenSpan.NextDefault(TokenStream, token.TokenIndex)?.Type ?? TokenConstants.EOF) is CobolLexer.DOT or CobolLexer.SECTION;
             if (context.RuleIndex == CobolParserCore.RULE_dataDivision) return token.Type == CobolLexer.INTEGERLIT;
         }
         return false;
