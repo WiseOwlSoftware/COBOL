@@ -674,9 +674,19 @@ public sealed class ProgramTable
     /// addresses, and a different program ran (kb/Work PB6608).
     /// <para><paramref name="callerPath"/> locates nothing here, for that reason; it stays because the member is shipped
     /// public surface, whose change raises the runtime major (RuntimeAbiPinDriftTests).</para></summary>
+    /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
+    /// COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// <param name="resourcesRule">The citation the CALL site's edition gives a program whose resources are not available, or null
+    /// for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// <param name="recursiveCallRule">The citation the CALL site's edition gives an active program without the RECURSIVE attribute,
+    /// or null for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// <param name="pointerNullRule">The citation the CALL site's edition gives a program-pointer holding NULL, or null for
+    /// COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
     public void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args, CobolArg? returning,
-        bool siteArgMismatchChecking = false, string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false)
+        bool siteArgMismatchChecking = false, string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false,
+        string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null)
     {
+        var rules = new CallSiteRules(notFoundRule, resourcesRule, recursiveCallRule, pointerNullRule);
         // §2023:14.9.4.4 GR3b names TWO DISTINCT conditions and the NULL case is the FIRST of them: "If the data item
         // referenced by identifier-1 contains the predefined address NULL, the EC-PROGRAM-PTR-NULL exception
         // condition is set to exist. If the program cannot be located or identifier-1 references a zero-length
@@ -687,11 +697,11 @@ public sealed class ProgramTable
         if (target.IsNull)
         {
             throw new CobolCallException(
-                "CALL through a NULL program-pointer: the pointer contains the predefined address NULL "
-                + "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL)", "EC-PROGRAM-PTR-NULL");
+                $"CALL through a NULL program-pointer: the pointer contains the predefined address NULL ({rules.PointerNull})",
+                "EC-PROGRAM-PTR-NULL");
         }
         Activate(target.Name!, scopePath: null, args, returning, "EC-PROGRAM-NOT-FOUND", siteArgMismatchChecking,
-            programSpecifiers, siteSizeTruncationChecking, asFunction: false);
+            programSpecifiers, siteSizeTruncationChecking, asFunction: false, rules);
     }
 
     /// <summary>Activate the function a FUNCTION-POINTER holds — a function-identifier written with
