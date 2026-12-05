@@ -2,11 +2,11 @@
  "edition": 2002,
  "pdf_pages": 882,
  "inputs": {
-  "markdown_sha256": "3bc093569f7c9707147ca545e6ea277af4f6cedd197a882043e05e02ac4c80a2",
+  "markdown_sha256": "86190cc839f30e68829fe8519a841b5f2a075f48ce30e4df60199c2cd46fc7fa",
   "ledger_sha256": "3f8cc196b561f9b877d0a8937685c171830d4b258991c2bf54af6a296674fd9f",
-  "script_sha256": "8e958147639db5a7a861c117cc88676328940988c737fa34d6077161c3adf87a",
+  "script_sha256": "584cdcf2e0f894437a599fa2965c3ef13ed59491e097da4c8890ec7203882871",
   "reader_sha256": "74f3e4f29961ab0ec25b86af4b84499fac83f155e845a83cbc4cea33af54280b",
-  "verdicts_sha256": "af38a0292461279ce97431820ad6671b4f613b411d5d1be9a95c7a05f3cfcd99",
+  "verdicts_sha256": "6a394ab9a65bfc9b9b76a5d9d88a1a8e0b787b963b08db01d447b145ec0c1396",
   "tesseract": "tesseract v5.4.0.20240606"
  },
  "classes": [
@@ -3669,36 +3669,24 @@
   },
   "22": {
    "counts": {
-    "PUNCT": 1,
     "LINE-END-HYPHEN": 1,
     "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
-     "pdf": "general-purpose",
-     "md": "general-purpose",
-     "line": 851,
-     "words": [
-      1,
-      1
-     ]
-    },
-    {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
-     "pdf": "object-oriented",
-     "md": "object-oriented",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
+     "pdf": "general-purpose object-oriented",
+     "md": "general-purpose object-oriented",
      "line": 851,
      "words": [
-      1,
-      1
+      2,
+      2
      ]
     },
     {
      "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure (a part heading, a divider), by design)",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "",
      "md": "Clauses 1 to 16",
      "line": 859,
@@ -4029,7 +4017,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-strings",
      "md": "character-strings",
      "line": 1761,
@@ -4127,7 +4115,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "logically-converted",
      "md": "logically-converted",
      "line": 1968,
@@ -4146,7 +4134,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "qualified-data-name-with-subscripts,",
      "md": "qualified-data-name-with-subscripts,",
      "line": 2154,
@@ -4176,7 +4164,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "qualified-data-name-with-subscripts,",
      "md": "qualified-data-name-with-subscripts,",
      "line": 2162,
@@ -4206,7 +4194,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "partial-word-2.",
      "md": "partial-word-2.",
      "line": 2300,
@@ -4258,7 +4246,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "fixed-point",
      "md": "fixed-point",
      "line": 2468,
@@ -4276,7 +4264,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "Compile-time",
      "md": "Compile-time",
      "line": 2514,
@@ -4294,7 +4282,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "method-names",
      "md": "method-names",
      "line": 2550,
@@ -4331,7 +4319,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "arithmetic-expression-2,",
      "md": "arithmetic-expression-2,",
      "line": 2663,
@@ -4384,96 +4372,121 @@
   },
   "76": {
    "counts": {
-    "PUNCT": 1
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "LISTING",
      "md": ">>LISTING",
      "line": 2927,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "The general format prints '>>LISTING' with only LISTING underlined (the '>>' is not). The Markdown renders '>><u>LISTING</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
      ]
     }
    ]
   },
   "77": {
    "counts": {
-    "PUNCT": 1
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "PAGE",
      "md": ">>PAGE",
      "line": 2952,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "The general format prints '>>PAGE' with only PAGE underlined (the '>>' is not). The Markdown renders '>><u>PAGE</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
      ]
     }
    ]
   },
   "78": {
    "counts": {
-    "PUNCT": 1
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "PROPAGATE",
      "md": ">>PROPAGATE",
      "line": 2979,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "The general format prints '>>PROPAGATE' with only PROPAGATE underlined (the '>>' is not). The Markdown renders '>><u>PROPAGATE</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
      ]
     }
    ]
   },
   "79": {
    "counts": {
-    "PUNCT": 1
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "SOURCE",
      "md": ">>SOURCE",
      "line": 3007,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "The general format prints '>>SOURCE' with only SOURCE underlined (the '>>' is not). The Markdown renders '>><u>SOURCE</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
      ]
     }
    ]
   },
   "80": {
    "counts": {
-    "PUNCT": 1,
+    "READ-EXPLAINED": 1,
     "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "TURN",
      "md": ">>TURN",
      "line": 3033,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "The general format prints '>>TURN' with only TURN underlined (the '>>' is not). The Markdown renders '>><u>TURN</u>', underline markup around the word with '>>' outside it; the diff compared the word inside the markup with the whole token."
      ]
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name.",
      "md": "file-name.",
      "line": 3059,
@@ -4486,19 +4499,24 @@
   },
   "83": {
    "counts": {
-    "CASE": 1,
+    "READ-EXPLAINED": 1,
     "OCR-NOISE": 1
    },
    "differences": [
     {
-     "class": "CASE",
-     "reason": "same letters, different case",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "A, B, Z",
      "md": "a, b, z",
      "line": 3131,
      "words": [
       3,
       3
+     ],
+     "read_class": "CASE",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "Table 2, Basic letters row, Character column prints two lines: 'A, B, ... Z' and 'a, b, ... z'. The Markdown cell holds both ('A, B, ... Z a, b, ... z'); the diff paired the capital line of the layer with the small-letter line of the cell. Nothing differs."
      ]
     },
     {
@@ -4521,7 +4539,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "SPECIAL-NAMES",
      "md": "SPECIAL-NAMES",
      "line": 3234,
@@ -4539,7 +4557,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "user-defined",
      "md": "user-defined",
      "line": 3296,
@@ -4557,7 +4575,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "method-names,",
      "md": "method-names,",
      "line": 3365,
@@ -4598,7 +4616,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does); a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own); a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "user-deﬁned",
      "md": "user-defined",
      "line": 3397,
@@ -4616,7 +4634,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-name",
      "md": "program-name",
      "line": 3419,
@@ -4634,7 +4652,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "SPECIAL-NAMES",
      "md": "SPECIAL-NAMES",
      "line": 3477,
@@ -4652,7 +4670,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-name",
      "md": "program-name",
      "line": 3570,
@@ -4663,7 +4681,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "special-character",
      "md": "special-character",
      "line": 3610,
@@ -4699,7 +4717,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "hexadecimal-boolean,",
      "md": "hexadecimal-boolean,",
      "line": 3683,
@@ -4729,7 +4747,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "hex-character-sequence-1",
      "md": "hex-character-sequence-1",
      "line": 3755,
@@ -4759,7 +4777,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "compile-time",
      "md": "compile-time",
      "line": 3907,
@@ -4770,7 +4788,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "hex-character-sequence-1",
      "md": "hex-character-sequence-1",
      "line": 3913,
@@ -4788,7 +4806,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "symbolic-character-1",
      "md": "symbolic-character-1",
      "line": 4059,
@@ -4802,14 +4820,12 @@
   "105": {
    "counts": {
     "LINE-END-HYPHEN": 2,
-    "LIGATURE": 2,
-    "LIKELY-ERROR": 1,
-    "OCR-ARBITRATED": 1
+    "LIGATURE": 2
    },
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "type-name",
      "md": "type-name",
      "line": 4132,
@@ -4831,7 +4847,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-name",
      "md": "data-name",
      "line": 4134,
@@ -4850,30 +4866,6 @@
       1,
       1
      ]
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "that TYPEDEF",
-     "md": "thatTYPEDEF",
-     "line": 4132,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "assigned, by the user, to name"
-    },
-    {
-     "class": "OCR-ARBITRATED",
-     "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
-     "pdf": "a TYPE",
-     "md": "aTYPE",
-     "line": 4132,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "specified in 8.3, Lexical elements, are"
     }
    ]
   },
@@ -4925,7 +4917,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "function-prototype-name-1",
      "md": "function-prototype-name-1",
      "line": 4509,
@@ -5010,7 +5002,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "function-prototype-name-1",
      "md": "function-prototype-name-1",
      "line": 4559,
@@ -5032,7 +5024,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "function-prototype-name-1",
      "md": "function-prototype-name-1",
      "line": 4559,
@@ -5123,7 +5115,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-pointer",
      "md": "data-pointer",
      "line": 4888,
@@ -5134,7 +5126,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "implementor-defined",
      "md": "implementor-defined",
      "line": 4890,
@@ -5152,7 +5144,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-pointer",
      "md": "data-pointer",
      "line": 4924,
@@ -5170,7 +5162,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "implementor-defined",
      "md": "implementor-defined",
      "line": 5038,
@@ -5188,7 +5180,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "condition-names,",
      "md": "condition-names,",
      "line": 5155,
@@ -5199,7 +5191,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-address-identifier,",
      "md": "program-address-identifier,",
      "line": 5175,
@@ -5212,14 +5204,13 @@
   },
   "127": {
    "counts": {
-    "LINE-END-HYPHEN": 2,
-    "LIGATURE": 2,
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 3,
+    "LIGATURE": 2
    },
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-address-identifier:",
      "md": "program-address-identifier:",
      "line": 5179,
@@ -5230,7 +5221,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-name",
      "md": "program-name",
      "line": 5183,
@@ -5262,8 +5253,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "subsequently-compiled",
      "md": "subsequently-compiled",
      "line": 5213,
@@ -5281,7 +5272,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "strongly-typed",
      "md": "strongly-typed",
      "line": 5343,
@@ -5294,8 +5285,7 @@
   },
   "132": {
    "counts": {
-    "LIGATURE": 1,
-    "LIKELY-ERROR": 2
+    "LIGATURE": 1
    },
    "differences": [
     {
@@ -5308,30 +5298,6 @@
       1,
       1
      ]
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "the TYPE",
-     "md": "theTYPE",
-     "line": 5381,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "organized in such a way that"
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "item. The",
-     "md": "item.The",
-     "line": 5381,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "a group may affect the results"
     }
    ]
   },
@@ -5342,7 +5308,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "national-edited.",
      "md": "national-edited.",
      "line": 5488,
@@ -5360,7 +5326,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-pointer.",
      "md": "program-pointer.",
      "line": 5532,
@@ -5378,7 +5344,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "zero-length",
      "md": "zero-length",
      "line": 5588,
@@ -5396,7 +5362,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "sort-merge",
      "md": "sort-merge",
      "line": 5618,
@@ -5409,12 +5375,12 @@
   },
   "139": {
    "counts": {
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "directly-containing",
      "md": "directly-containing",
      "line": 5684,
@@ -5475,7 +5441,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "float-short,",
      "md": "float-short,",
      "line": 5868,
@@ -5588,7 +5554,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "zero-length",
      "md": "zero-length",
      "line": 6266,
@@ -5606,7 +5572,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "zero-length",
      "md": "zero-length",
      "line": 6284,
@@ -5767,7 +5733,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "CODE-SET",
      "md": "CODE-SET",
      "line": 7020,
@@ -5785,7 +5751,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "programmer-specified",
      "md": "programmer-specified",
      "line": 7116,
@@ -5803,7 +5769,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EXCEPTION-OBJECT,",
      "md": "EXCEPTION-OBJECT,",
      "line": 7558,
@@ -5816,20 +5782,19 @@
   },
   "184": {
    "counts": {
-    "OCR-ARBITRATED": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "OCR-ARBITRATED",
-     "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
-     "pdf": "interfacename.",
-     "md": "interface- name.",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
+     "pdf": "interface-name.",
+     "md": "interface-name.",
      "line": 7616,
      "words": [
       1,
-      2
-     ],
-     "tesseract": "the same interface, they conform to"
+      1
+     ]
     }
    ]
   },
@@ -5840,7 +5805,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "strongly-typed",
      "md": "strongly-typed",
      "line": 7678,
@@ -5853,8 +5818,7 @@
   },
   "187": {
    "counts": {
-    "LIGATURE": 2,
-    "LIKELY-ERROR": 1
+    "LIGATURE": 2
    },
    "differences": [
     {
@@ -5878,18 +5842,6 @@
       2,
       2
      ]
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "created. The",
-     "md": "created.The",
-     "line": 7720,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "that is not strongly typed is,"
     }
    ]
   },
@@ -5900,7 +5852,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "interface-names",
      "md": "interface-names",
      "line": 7752,
@@ -6040,7 +5992,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "class-name-1.",
      "md": "class-name-1.",
      "line": 8230,
@@ -6070,7 +6022,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "interface-name",
      "md": "interface-name",
      "line": 8338,
@@ -6158,7 +6110,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "function-prototype",
      "md": "function-prototype",
      "line": 8488,
@@ -6228,7 +6180,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "mnemonic-names,",
      "md": "mnemonic-names,",
      "line": 8590,
@@ -6304,7 +6256,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "device-name-1.",
      "md": "device-name-1.",
      "line": 8904,
@@ -6352,7 +6304,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "numeric-edited",
      "md": "numeric-edited",
      "line": 9028,
@@ -6370,7 +6322,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "SPECIAL-NAMES",
      "md": "SPECIAL-NAMES",
      "line": 9040,
@@ -6383,24 +6335,12 @@
   },
   "222": {
    "counts": {
-    "PUNCT": 1,
     "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
-     "pdf": "char-acter",
-     "md": "char-acter",
-     "line": 9081,
-     "words": [
-      1,
-      1
-     ]
-    },
-    {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "alphabet-name-1",
      "md": "alphabet-name-1",
      "line": 9085,
@@ -6488,7 +6428,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "intrinsic-function-name-1",
      "md": "intrinsic-function-name-1",
      "line": 9265,
@@ -6521,7 +6461,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "interface-name-2.",
      "md": "interface-name-2.",
      "line": 9293,
@@ -6540,7 +6480,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-prototype-name-1",
      "md": "program-prototype-name-1",
      "line": 9319,
@@ -6551,7 +6491,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "property-name-1",
      "md": "property-name-1",
      "line": 9327,
@@ -6562,7 +6502,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "class-specifier",
      "md": "class-specifier",
      "line": 9339,
@@ -6784,7 +6724,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name",
      "md": "file-name",
      "line": 9847,
@@ -7048,7 +6988,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "constant-name-1.",
      "md": "constant-name-1.",
      "line": 10722,
@@ -7059,7 +6999,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "constant-name-1",
      "md": "constant-name-1",
      "line": 10744,
@@ -7077,7 +7017,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "Constant-name-1",
      "md": "Constant-name-1",
      "line": 10754,
@@ -7095,7 +7035,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "local-storage",
      "md": "local-storage",
      "line": 10766,
@@ -7156,8 +7096,7 @@
   "275": {
    "counts": {
     "LIGATURE": 1,
-    "LINE-END-HYPHEN": 2,
-    "LIKELY-ERROR": 2
+    "LINE-END-HYPHEN": 2
    },
    "differences": [
     {
@@ -7173,7 +7112,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "entry-name,",
      "md": "entry-name,",
      "line": 11075,
@@ -7184,7 +7123,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "working-storage",
      "md": "working-storage",
      "line": 11081,
@@ -7192,30 +7131,6 @@
       1,
       1
      ]
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "the TYPEDEF",
-     "md": "theTYPEDEF",
-     "line": 11051,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "specified and the entry-name clause shall"
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "clause. The",
-     "md": "clause.The",
-     "line": 11051,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "Ifthe entry-name clause is specified, either"
     }
    ]
   },
@@ -7255,7 +7170,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-address",
      "md": "data-address",
      "line": 11486,
@@ -7273,7 +7188,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-set",
      "md": "character-set",
      "line": 11836,
@@ -7291,7 +7206,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-name-1",
      "md": "data-name-1",
      "line": 12054,
@@ -7339,7 +7254,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "local-storage,",
      "md": "local-storage,",
      "line": 12375,
@@ -7375,7 +7290,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "strongly-typed",
      "md": "strongly-typed",
      "line": 12993,
@@ -7393,7 +7308,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-name-1",
      "md": "data-name-1",
      "line": 13103,
@@ -7440,7 +7355,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-string-1",
      "md": "character-string-1",
      "line": 13259,
@@ -7451,7 +7366,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "constant-name,",
      "md": "constant-name,",
      "line": 13261,
@@ -7469,7 +7384,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-string-1.",
      "md": "character-string-1.",
      "line": 13300,
@@ -7488,7 +7403,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-string-1;",
      "md": "character-string-1;",
      "line": 13434,
@@ -7513,54 +7428,69 @@
   },
   "340": {
    "counts": {
-    "PUNCT": 1
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: LAYER-ERROR (the print agrees with the Markdown; the text layer misread it)",
      "pdf": "item..",
      "md": "item.",
      "line": 13475,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "LAYER-ERROR",
+     "evidence": [
+      "The print ends the entry with a single period ('item.') and the next picture-symbol entry opens on a new line with the symbol '.' in the symbol column ('.  The symbol '.' (period) represents ...'). The layer's own span ends 'item.' (one period); the doubled period comes from joining it with the next entry's '.' symbol span at x=74.7. Markdown matches the print."
      ]
     }
    ]
   },
   "341": {
    "counts": {
-    "PUNCT": 1
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: LAYER-ERROR (the print agrees with the Markdown; the text layer misread it)",
      "pdf": "respectively..",
      "md": "respectively.",
      "line": 13554,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "LAYER-ERROR",
+     "evidence": [
+      "The print ends the entry with a single period ('respectively.') and the next picture-symbol entry opens on a new line with the symbol '.' in the symbol column ('.  The symbol '.' (period) represents ...'). The layer's own span ends 'respectively.' (one period); the doubled period comes from joining it with the next entry's '.' symbol span at x=74.7. Markdown matches the print."
      ]
     }
    ]
   },
   "342": {
    "counts": {
-    "PUNCT": 1
+    "READ-EXPLAINED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: LAYER-ERROR (the print agrees with the Markdown; the text layer misread it)",
      "pdf": "9..",
      "md": "9.",
      "line": 13595,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "LAYER-ERROR",
+     "evidence": [
+      "The print ends the entry with a single period ('9.') and the next picture-symbol entry opens on a new line with the symbol '.' in the symbol column ('.  The symbol '.' (period) represents ...'). The layer's own span ends '9.' (one period); the doubled period comes from joining it with the next entry's '.' symbol span at x=74.7. Markdown matches the print."
      ]
     }
    ]
@@ -7605,7 +7535,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "zero-suppression",
      "md": "zero-suppression",
      "line": 13719,
@@ -7680,7 +7610,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-string-1",
      "md": "character-string-1",
      "line": 13787,
@@ -7691,7 +7621,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-string-1.",
      "md": "character-string-1.",
      "line": 13789,
@@ -7705,9 +7635,8 @@
   "348": {
    "counts": {
     "CORRECTION": 4,
-    "CASE": 1,
+    "READ-EXPLAINED": 9,
     "OCR-NOISE": 1,
-    "READ-EXPLAINED": 8,
     "OCR-ARBITRATED": 8
    },
    "differences": [
@@ -7756,14 +7685,19 @@
      ]
     },
     {
-     "class": "CASE",
-     "reason": "same letters, different case",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "x X",
      "md": "X x",
      "line": 13821,
      "words": [
       2,
       2
+     ],
+     "read_class": "CASE",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "Table of picture-symbol precedence: the 'A / X' row prints 'A' over 'X' stacked in the symbol cell, with 'x' marks in columns 1, 16 and 17 on the A line. The Markdown row '| | A<br>X | x | ... | x | x |' carries the same cell and the same columns (1, 16, 17); the diff read the layer in y order (A, x..., X) against the cell's 'X' then the first 'x'."
      ]
     },
     {
@@ -8152,7 +8086,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "entry-name-clause",
      "md": "entry-name-clause",
      "line": 14209,
@@ -8199,7 +8133,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-name-1",
      "md": "data-name-1",
      "line": 14407,
@@ -8275,7 +8209,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-name-1",
      "md": "data-name-1",
      "line": 14627,
@@ -8286,7 +8220,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-name-1",
      "md": "data-name-1",
      "line": 14631,
@@ -8300,8 +8234,7 @@
   "376": {
    "counts": {
     "LIGATURE": 1,
-    "FIGURE": 2,
-    "OCR-ARBITRATED": 1
+    "FIGURE": 2
    },
    "differences": [
     {
@@ -8336,25 +8269,12 @@
       0,
       1
      ]
-    },
-    {
-     "class": "OCR-ARBITRATED",
-     "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
-     "pdf": "a TYPE",
-     "md": "aTYPE",
-     "line": 14839,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "under which a report group will"
     }
    ]
   },
   "377": {
    "counts": {
-    "LIGATURE": 2,
-    "UNEXPLAINED": 1
+    "LIGATURE": 2
    },
    "differences": [
     {
@@ -8378,18 +8298,6 @@
       2,
       2
      ]
-    },
-    {
-     "class": "UNEXPLAINED",
-     "reason": "a different word",
-     "pdf": "the TYPE",
-     "md": "theTYPE",
-     "line": 14853,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "8) When theTYPE clause is specified"
     }
    ]
   },
@@ -8430,7 +8338,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-string",
      "md": "character-string",
      "line": 15097,
@@ -8443,8 +8351,7 @@
   },
   "384": {
    "counts": {
-    "LIGATURE": 7,
-    "LIKELY-ERROR": 2
+    "LIGATURE": 5
    },
    "differences": [
     {
@@ -8472,45 +8379,23 @@
     {
      "class": "LIGATURE",
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
-     "pdf": "speciﬁed,",
-     "md": "specified,",
+     "pdf": "speciﬁed, speciﬁed",
+     "md": "specified, specified",
      "line": 15129,
      "words": [
-      1,
-      1
+      2,
+      2
      ]
     },
     {
      "class": "LIGATURE",
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
-     "pdf": "speciﬁed",
-     "md": "specified",
-     "line": 15129,
-     "words": [
-      1,
-      1
-     ]
-    },
-    {
-     "class": "LIGATURE",
-     "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
-     "pdf": "speciﬁed,",
-     "md": "specified,",
+     "pdf": "speciﬁed, speciﬁed",
+     "md": "specified, specified",
      "line": 15131,
      "words": [
-      1,
-      1
-     ]
-    },
-    {
-     "class": "LIGATURE",
-     "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
-     "pdf": "speciﬁed",
-     "md": "specified",
-     "line": 15131,
-     "words": [
-      1,
-      1
+      2,
+      2
      ]
     },
     {
@@ -8523,30 +8408,6 @@
       1,
       1
      ]
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "the TYPEDEF",
-     "md": "theTYPEDEF",
-     "line": 15129,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "be specified in any USAGE clause"
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "the TYPEDEF",
-     "md": "theTYPEDEF",
-     "line": 15131,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "be specified in any USAGE clause"
     }
    ]
   },
@@ -8569,7 +8430,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "BINARY-LONG,",
      "md": "BINARY-LONG,",
      "line": 15179,
@@ -8599,7 +8460,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-pointer",
      "md": "program-pointer",
      "line": 15217,
@@ -8628,7 +8489,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "VALIDATE-STATUS",
      "md": "VALIDATE-STATUS",
      "line": 15313,
@@ -8639,25 +8500,6 @@
     }
    ]
   },
-  "392": {
-   "counts": {
-    "LIKELY-ERROR": 1
-   },
-   "differences": [
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "the VALUE",
-     "md": "theVALUE",
-     "line": 15387,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "literals in the VALUE clause shall"
-    }
-   ]
-  },
   "397": {
    "counts": {
     "LINE-END-HYPHEN": 1
@@ -8665,7 +8507,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "arithmetic-expression-2",
      "md": "arithmetic-expression-2",
      "line": 15598,
@@ -8973,7 +8815,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "non-COBOL",
      "md": "non-COBOL",
      "line": 16136,
@@ -8986,13 +8828,12 @@
   },
   "411": {
    "counts": {
-    "LINE-END-HYPHEN": 1,
-    "LIKELY-ERROR": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "OBJECT-COMPUTER",
      "md": "OBJECT-COMPUTER",
      "line": 16140,
@@ -9000,18 +8841,6 @@
       1,
       1
      ]
-    },
-    {
-     "class": "LIKELY-ERROR",
-     "reason": "a second OCR (tesseract) reads the text layer's words at this place, not the Markdown's",
-     "pdf": "operand. The",
-     "md": "operand.The",
-     "line": 16160,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "and receiving operands 2) On activation"
     }
    ]
   },
@@ -9074,7 +8903,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EXCEPTION-STATUS EXCEPTION-FILE,",
      "md": "EXCEPTION-STATUS EXCEPTION-FILE,",
      "line": 16224,
@@ -9103,7 +8932,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-SCREEN,",
      "md": "EC-SCREEN,",
      "line": 16236,
@@ -9121,7 +8950,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-FLOW-GLOBAL-EXIT",
      "md": "EC-FLOW-GLOBAL-EXIT",
      "line": 16266,
@@ -9139,7 +8968,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-OO-EXCEPTION,",
      "md": "EC-OO-EXCEPTION,",
      "line": 16308,
@@ -9150,7 +8979,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-OO-EXCEPTION",
      "md": "EC-OO-EXCEPTION",
      "line": 16310,
@@ -9186,7 +9015,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-USER",
      "md": "EC-USER",
      "line": 16409,
@@ -9245,7 +9074,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "sort-merge",
      "md": "sort-merge",
      "line": 16510,
@@ -9263,7 +9092,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-SIZE-UNDERFLOW,",
      "md": "EC-SIZE-UNDERFLOW,",
      "line": 16558,
@@ -9274,7 +9103,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "imperative-statement",
      "md": "imperative-statement",
      "line": 16562,
@@ -9292,7 +9121,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-DATA-INCOMPATIBLE",
      "md": "EC-DATA-INCOMPATIBLE",
      "line": 16592,
@@ -9303,7 +9132,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "binary-short,",
      "md": "binary-short,",
      "line": 16602,
@@ -9321,7 +9150,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "binary-short,",
      "md": "binary-short,",
      "line": 16606,
@@ -9332,7 +9161,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "alphabet-name",
      "md": "alphabet-name",
      "line": 16634,
@@ -9362,7 +9191,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "input-output",
      "md": "input-output",
      "line": 16662,
@@ -9375,13 +9204,13 @@
   },
   "427": {
    "counts": {
-    "PUNCT": 1,
+    "LINE-END-HYPHEN": 1,
     "LIGATURE": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "class-name",
      "md": "class-name",
      "line": 16738,
@@ -9428,7 +9257,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-DATA-INCOMPATIBLE",
      "md": "EC-DATA-INCOMPATIBLE",
      "line": 17053,
@@ -9476,7 +9305,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "local-storage,",
      "md": "local-storage,",
      "line": 17361,
@@ -9487,7 +9316,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "address-identifier,",
      "md": "address-identifier,",
      "line": 17363,
@@ -9498,7 +9327,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "address-identifier,",
      "md": "address-identifier,",
      "line": 17365,
@@ -9528,7 +9357,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "strongly-typed",
      "md": "strongly-typed",
      "line": 17389,
@@ -9580,7 +9409,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-PROGRAM-PTR-NULL zero-length EC-PROGRAM-NOT-FOUND",
      "md": "EC-PROGRAM-PTR-NULL zero-length EC-PROGRAM-NOT-FOUND",
      "line": 17443,
@@ -9594,13 +9423,12 @@
   "446": {
    "counts": {
     "LINE-END-HYPHEN": 2,
-    "LIGATURE": 3,
-    "UNEXPLAINED": 1
+    "LIGATURE": 3
    },
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "imperative-statement-1.",
      "md": "imperative-statement-1.",
      "line": 17457,
@@ -9611,13 +9439,13 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
-     "pdf": "imperative-statement-2,",
-     "md": "imperative-statement-2,",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
+     "pdf": "imperative-statement-2. imperative-statement-2,",
+     "md": "imperative-statement-2. imperative-statement-2,",
      "line": 17463,
      "words": [
-      1,
-      1
+      2,
+      2
      ]
     },
     {
@@ -9652,18 +9480,6 @@
       2,
       2
      ]
-    },
-    {
-     "class": "UNEXPLAINED",
-     "reason": "a different word",
-     "pdf": "imperativestatement-2.",
-     "md": "imperative- statement-2.",
-     "line": 17463,
-     "words": [
-      1,
-      2
-     ],
-     "tesseract": "described in 14.1, Procedure division structure;"
     }
    ]
   },
@@ -9692,7 +9508,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-pointer",
      "md": "program-pointer",
      "line": 17555,
@@ -9793,13 +9609,12 @@
   },
   "452": {
    "counts": {
-    "LINE-END-HYPHEN": 2,
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 2
    },
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-REPORT-NOT-TERMINATED",
      "md": "EC-REPORT-NOT-TERMINATED",
      "line": 17670,
@@ -9809,25 +9624,14 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
-     "pdf": "file-name-1",
-     "md": "file-name-1",
-     "line": 17674,
-     "words": [
-      1,
-      1
-     ]
-    },
-    {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
-     "pdf": "file-name-1",
-     "md": "file-name-1",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
+     "pdf": "file-name-1 file-name-1",
+     "md": "file-name-1 file-name-1",
      "line": 17674,
      "words": [
-      1,
-      1
+      2,
+      2
      ]
     }
    ]
@@ -9839,7 +9643,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "partial-expression-1",
      "md": "partial-expression-1",
      "line": 18186,
@@ -9930,7 +9734,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "literal-4,",
      "md": "literal-4,",
      "line": 18252,
@@ -9948,7 +9752,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "imperative-statement-1",
      "md": "imperative-statement-1",
      "line": 18274,
@@ -9985,7 +9789,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "category-name",
      "md": "category-name",
      "line": 18726,
@@ -10025,7 +9829,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "category-name",
      "md": "category-name",
      "line": 18746,
@@ -10043,7 +9847,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-pointer,",
      "md": "program-pointer,",
      "line": 18782,
@@ -10112,7 +9916,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "national-edited",
      "md": "national-edited",
      "line": 18996,
@@ -10199,7 +10003,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "arithmetic-expression-1,",
      "md": "arithmetic-expression-1,",
      "line": 19238,
@@ -10210,7 +10014,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-OO-METHOD",
      "md": "EC-OO-METHOD",
      "line": 19240,
@@ -10228,7 +10032,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-2",
      "md": "file-name-2",
      "line": 19332,
@@ -10239,7 +10043,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-3",
      "md": "file-name-3",
      "line": 19334,
@@ -10250,7 +10054,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-3",
      "md": "file-name-3",
      "line": 19336,
@@ -10268,7 +10072,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-SORT-MERGE-FILE-OPEN",
      "md": "EC-SORT-MERGE-FILE-OPEN",
      "line": 19394,
@@ -10281,12 +10085,12 @@
   },
   "498": {
    "counts": {
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-1",
      "md": "file-name-1",
      "line": 19410,
@@ -10339,32 +10143,41 @@
   },
   "500": {
    "counts": {
-    "PUNCT": 2,
+    "READ-EXPLAINED": 8,
     "OCR-NOISE": 1,
-    "READ-EXPLAINED": 6,
     "OCR-ARBITRATED": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "National-",
      "md": "National,",
      "line": 19468,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "Table 17 header prints three lines per cell: 'National,' / 'National-' / 'edited' and 'Numeric,' / 'Numeric-' / 'edited'. The Markdown cells 'National, National-edited' and 'Numeric, Numeric-edited' render the same words; the diff paired the layer's line-final 'National-' with the cell's 'National,'."
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "Numeric-",
      "md": "Numeric,",
      "line": 19468,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "Table 17 header prints three lines per cell: 'National,' / 'National-' / 'edited' and 'Numeric,' / 'Numeric-' / 'edited'. The Markdown cells 'National, National-edited' and 'Numeric, Numeric-edited' render the same words; the diff paired the layer's line-final 'National-' with the cell's 'National,'."
      ]
     },
     {
@@ -10501,7 +10314,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-DATA-CONVERSION",
      "md": "EC-DATA-CONVERSION",
      "line": 19530,
@@ -10519,7 +10332,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-DATA-INCOMPATIBLE",
      "md": "EC-DATA-INCOMPATIBLE",
      "line": 19560,
@@ -10858,7 +10671,7 @@
   "506": {
    "counts": {
     "LIGATURE": 2,
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
@@ -10884,8 +10697,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own); a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "ﬁle-name-1.",
      "md": "file-name-1.",
      "line": 19693,
@@ -10899,9 +10712,8 @@
   "507": {
    "counts": {
     "LIGATURE": 2,
-    "CASE": 3,
+    "READ-EXPLAINED": 24,
     "OCR-NOISE": 14,
-    "READ-EXPLAINED": 21,
     "OCR-ARBITRATED": 3
    },
    "differences": [
@@ -10928,36 +10740,51 @@
      ]
     },
     {
-     "class": "CASE",
-     "reason": "same letters, different case",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "sharing with no other",
      "md": "SHARING WITH NO OTHER",
      "line": 19725,
      "words": [
       4,
       4
+     ],
+     "read_class": "CASE",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "Table 20 prints both forms: the column header in lower-case bold 'sharing with no other' and the row label in capitals 'SHARING WITH NO OTHER'. The Markdown carries both (header row 'sharing with no other', row label 'SHARING WITH NO OTHER'); the diff paired the layer's column header with the Markdown's row label."
      ]
     },
     {
-     "class": "CASE",
-     "reason": "same letters, different case",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "read only",
      "md": "READ ONLY",
      "line": 19726,
      "words": [
       2,
       2
+     ],
+     "read_class": "CASE",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "Table 20 prints both forms: the column header in lower-case bold 'sharing with read only' and the row label in capitals 'SHARING WITH READ ONLY'. The Markdown carries both (header row 'sharing with read only', row label 'SHARING WITH READ ONLY'); the diff paired the layer's column header with the Markdown's row label."
      ]
     },
     {
-     "class": "CASE",
-     "reason": "same letters, different case",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "all other extend",
      "md": "ALL OTHER EXTEND",
      "line": 19729,
      "words": [
       3,
       3
+     ],
+     "read_class": "CASE",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "Table 20 prints both forms: the column header in lower-case bold 'sharing with all other' and the row label in capitals 'SHARING WITH ALL OTHER'. The Markdown carries both (header row 'sharing with all other', row label 'SHARING WITH ALL OTHER'); the diff paired the layer's column header with the Markdown's row label."
      ]
     },
     {
@@ -11661,7 +11488,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does); a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own); a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "implementor-deﬁned",
      "md": "implementor-defined",
      "line": 19793,
@@ -11810,7 +11637,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "procedure-name-1.",
      "md": "procedure-name-1.",
      "line": 19941,
@@ -11828,7 +11655,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "index-name-1",
      "md": "index-name-1",
      "line": 19963,
@@ -11841,12 +11668,12 @@
   },
   "519": {
    "counts": {
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-1",
      "md": "file-name-1",
      "line": 20175,
@@ -11859,13 +11686,12 @@
   },
   "521": {
    "counts": {
-    "LINE-END-HYPHEN": 3,
-    "PUNCT": 2
+    "LINE-END-HYPHEN": 5
    },
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-1,",
      "md": "file-name-1,",
      "line": 20231,
@@ -11875,8 +11701,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-1,",
      "md": "file-name-1,",
      "line": 20233,
@@ -11887,7 +11713,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "imperative-statement-2.",
      "md": "imperative-statement-2.",
      "line": 20235,
@@ -11898,7 +11724,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "imperative-statement-2",
      "md": "imperative-statement-2",
      "line": 20239,
@@ -11908,8 +11734,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-1",
      "md": "file-name-1",
      "line": 20247,
@@ -11940,30 +11766,18 @@
   },
   "527": {
    "counts": {
-    "LIGATURE": 3,
-    "OCR-ARBITRATED": 1
+    "LIGATURE": 2
    },
    "differences": [
     {
      "class": "LIGATURE",
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
-     "pdf": "identiﬁer-1",
-     "md": "identifier-1",
+     "pdf": "identiﬁer-1 ﬁle-name-1. identiﬁer-1.",
+     "md": "identifier-1 file-name-1. identifier-1.",
      "line": 20464,
      "words": [
-      1,
-      1
-     ]
-    },
-    {
-     "class": "LIGATURE",
-     "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
-     "pdf": "identiﬁer-1.",
-     "md": "identifier-1.",
-     "line": 20464,
-     "words": [
-      1,
-      1
+      3,
+      3
      ]
     },
     {
@@ -11976,18 +11790,6 @@
       1,
       1
      ]
-    },
-    {
-     "class": "OCR-ARBITRATED",
-     "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
-     "pdf": "ﬁle-name-1. This",
-     "md": "file-name-1.This",
-     "line": 20464,
-     "words": [
-      2,
-      1
-     ],
-     "tesseract": "SD for file-name-1.This record area shall"
     }
    ]
   },
@@ -12045,7 +11847,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "arithmetic-expression-2",
      "md": "arithmetic-expression-2",
      "line": 20768,
@@ -12063,7 +11865,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EC-RANGE-SEARCH-NO-MATCH",
      "md": "EC-RANGE-SEARCH-NO-MATCH",
      "line": 20788,
@@ -12202,7 +12004,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-pointer.",
      "md": "program-pointer.",
      "line": 21104,
@@ -12231,7 +12033,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "index-name-3",
      "md": "index-name-3",
      "line": 21160,
@@ -12318,7 +12120,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-2",
      "md": "file-name-2",
      "line": 21386,
@@ -12331,12 +12133,12 @@
   },
   "551": {
    "counts": {
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name-1",
      "md": "file-name-1",
      "line": 21454,
@@ -12354,7 +12156,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "record-key-name-1",
      "md": "record-key-name-1",
      "line": 21580,
@@ -12401,7 +12203,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "zero-length",
      "md": "zero-length",
      "line": 21711,
@@ -12466,7 +12268,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "imperative-statement-1",
      "md": "imperative-statement-1",
      "line": 22079,
@@ -12484,7 +12286,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "imperative-statement-2, imperative-statement-2.",
      "md": "imperative-statement-2, imperative-statement-2.",
      "line": 22087,
@@ -12502,7 +12304,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "exception-name",
      "md": "exception-name",
      "line": 22213,
@@ -12513,7 +12315,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "exception-name",
      "md": "exception-name",
      "line": 22215,
@@ -12578,7 +12380,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "LINAGE-COUNTER",
      "md": "LINAGE-COUNTER",
      "line": 22640,
@@ -12589,7 +12391,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "END-OF-PAGE",
      "md": "END-OF-PAGE",
      "line": 22646,
@@ -12600,7 +12402,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "imperative-statement-2. END-OF-PAGE",
      "md": "imperative-statement-2. END-OF-PAGE",
      "line": 22648,
@@ -13348,20 +13150,25 @@
   },
   "595": {
    "counts": {
-    "PUNCT": 1,
-    "OCR-NOISE": 9,
-    "READ-EXPLAINED": 16
+    "READ-EXPLAINED": 17,
+    "OCR-NOISE": 9
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "argument*",
      "md": "argument",
      "line": 22952,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "TABLE/FIGURE",
+     "evidence": [
+      "The REVERSE row prints 'Depends upon argument*' (asterisk after 'argument'). The Markdown cell is 'Depends<br>upon<br>argument\\*', which renders 'argument*'. Tool: the diff's Markdown reading dropped the backslash-escaped asterisk instead of unescaping it to '*'.",
+      "Probe at this branch: `words_of_markdown` reads the cell `Depends<br>upon<br>argument\\*` as `argument*` (the escape is read as the printed asterisk); the row is the layer's REVERSE cell paired with the Markdown's `argument` of the next cell (`... characters of the argument`): Table 22's cells read in another order, as the page's other TABLE/FIGURE rows."
      ]
     },
     {
@@ -13866,7 +13673,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "argument-3",
      "md": "argument-3",
      "line": 23347,
@@ -13974,7 +13781,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "exception-name",
      "md": "exception-name",
      "line": 23634,
@@ -13992,7 +13799,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "CURRENT-DATE",
      "md": "CURRENT-DATE",
      "line": 24075,
@@ -14034,15 +13841,14 @@
   },
   "646": {
    "counts": {
-    "PUNCT": 1,
-    "LINE-END-HYPHEN": 1,
+    "LINE-END-HYPHEN": 2,
     "OCR-NOISE": 1,
     "FIGURE": 2
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "non-space",
      "md": "non-space",
      "line": 24519,
@@ -14053,7 +13859,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "case-insensitive.",
      "md": "case-insensitive.",
      "line": 24523,
@@ -14104,7 +13910,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-by-character",
      "md": "character-by-character",
      "line": 25016,
@@ -14123,7 +13929,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "case-insensitive.",
      "md": "case-insensitive.",
      "line": 25267,
@@ -14152,7 +13958,7 @@
    "differences": [
     {
      "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure (a part heading, a divider), by design)",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "",
      "md": "Annexes A to H",
      "line": 25570,
@@ -14358,12 +14164,12 @@
   },
   "699": {
    "counts": {
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "cross-reference",
      "md": "cross-reference",
      "line": 26456,
@@ -14381,7 +14187,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "FLOAT-EXTENDED",
      "md": "FLOAT-EXTENDED",
      "line": 26822,
@@ -14399,7 +14205,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "arithmetic-expression-1",
      "md": "arithmetic-expression-1",
      "line": 26856,
@@ -14412,12 +14218,12 @@
   },
   "720": {
    "counts": {
-    "PUNCT": 2
+    "LINE-END-HYPHEN": 2
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "0250-02A8,",
      "md": "0250-02A8,",
      "line": 27151,
@@ -14427,8 +14233,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "03E2-03F3,",
      "md": "03E2-03F3,",
      "line": 27152,
@@ -14441,12 +14247,12 @@
   },
   "721": {
    "counts": {
-    "PUNCT": 6
+    "LINE-END-HYPHEN": 6
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "1FF2-1FF4,",
      "md": "1FF2-1FF4,",
      "line": 27158,
@@ -14456,8 +14262,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "06E5-06E8,",
      "md": "06E5-06E8,",
      "line": 27162,
@@ -14467,8 +14273,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "0B3E-0B43,",
      "md": "0B3E-0B43,",
      "line": 27167,
@@ -14478,8 +14284,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "0C46-0C48,",
      "md": "0C46-0C48,",
      "line": 27169,
@@ -14489,8 +14295,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "0CC6-0CC8,",
      "md": "0CC6-0CC8,",
      "line": 27170,
@@ -14500,8 +14306,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "0D4A-0D4D,",
      "md": "0D4A-0D4D,",
      "line": 27171,
@@ -14531,7 +14337,7 @@
     },
     {
      "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure (a part heading, a divider), by design)",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "A- F",
      "md": "A-F",
      "line": 27207,
@@ -14909,7 +14715,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "multi-dimensional; one-dimensional",
      "md": "multi-dimensional; one-dimensional",
      "line": 27797,
@@ -14922,19 +14728,24 @@
   },
   "740": {
    "counts": {
-    "PUNCT": 2,
+    "READ-EXPLAINED": 2,
     "CORRECTION": 7
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "END)*",
      "md": "END)",
      "line": 27923,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "The SEARCH flow diagram prints 'True (AT END)' with a superscript '*' after it. The Markdown box-drawing diagram carries 'True (AT END)   *' (line 27923): the asterisk is placed as its own token in the art; the diff saw the layer's 'END)*' against 'END)'."
      ]
     },
     {
@@ -14982,14 +14793,19 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "same letters, different punctuation",
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "imperative-**",
      "md": "imperative-",
      "line": 27932,
      "words": [
       1,
       1
+     ],
+     "read_class": "PUNCT",
+     "verdict": "STRUCTURE",
+     "evidence": [
+      "The diagram prints '**' to the right of the large right brace beside the 'imperative-statement-2' box. The Markdown art carries it on the same row: '│ imperative- ├───────►  ├ **' (line 27932); the diff joined the layer's '**' to the box text 'imperative-'."
      ]
     },
     {
@@ -15238,7 +15054,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "working-storage",
      "md": "working-storage",
      "line": 28360,
@@ -15256,7 +15072,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "DUPLICATE-NAME,",
      "md": "DUPLICATE-NAME,",
      "line": 28468,
@@ -15274,7 +15090,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "address-identifiers",
      "md": "address-identifiers",
      "line": 28557,
@@ -15497,7 +15313,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "TEST-DATE-YYYYMMDD",
      "md": "TEST-DATE-YYYYMMDD",
      "line": 28942,
@@ -15552,7 +15368,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "type-name,",
      "md": "type-name,",
      "line": 28986,
@@ -15571,7 +15387,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-address-identifier.",
      "md": "data-address-identifier.",
      "line": 29095,
@@ -15582,7 +15398,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-pointer",
      "md": "data-pointer",
      "line": 29099,
@@ -15593,7 +15409,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "strongly-typed",
      "md": "strongly-typed",
      "line": 29107,
@@ -15622,7 +15438,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-pointers",
      "md": "program-pointers",
      "line": 29179,
@@ -15876,7 +15692,7 @@
   "780": {
    "counts": {
     "LEADER": 2,
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
@@ -15902,8 +15718,8 @@
      ]
     },
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "non-monetary",
      "md": "non-monetary",
      "line": 29758,
@@ -16080,30 +15896,18 @@
   },
   "792": {
    "counts": {
-    "PUNCT": 1,
     "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
-     "pdf": "class-name,",
-     "md": "class-name,",
-     "line": 30310,
-     "words": [
-      1,
-      1
-     ]
-    },
-    {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
-     "pdf": "ACTIVE-CLASS",
-     "md": "ACTIVE-CLASS",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
+     "pdf": "class-name, ACTIVE-CLASS",
+     "md": "class-name, ACTIVE-CLASS",
      "line": 30310,
      "words": [
-      1,
-      1
+      2,
+      2
      ]
     }
    ]
@@ -16616,7 +16420,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "object-oriented",
      "md": "object-oriented",
      "line": 30941,
@@ -16627,7 +16431,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EXCEPTION-OBJECT",
      "md": "EXCEPTION-OBJECT",
      "line": 30947,
@@ -17147,7 +16951,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-address-identifier",
      "md": "program-address-identifier",
      "line": 32220,
@@ -17165,7 +16969,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "FUNCTION-ARGUMENT",
      "md": "FUNCTION-ARGUMENT",
      "line": 32524,
@@ -17183,7 +16987,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "upward-compatibility",
      "md": "upward-compatibility",
      "line": 32640,
@@ -17196,12 +17000,12 @@
   },
   "843": {
    "counts": {
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "full-word",
      "md": "full-word",
      "line": 32687,
@@ -17220,7 +17024,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "well-defined",
      "md": "well-defined",
      "line": 32739,
@@ -17267,7 +17071,7 @@
    "differences": [
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "numeric-edited",
      "md": "numeric-edited",
      "line": 32971,
@@ -17278,7 +17082,7 @@
     },
     {
      "class": "LINE-END-HYPHEN",
-     "reason": "a hyphen printed at a line end, kept by the Markdown in a word of its own vocabulary (the hyphenated form occurs elsewhere in the Markdown and the joined form never does)",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "national-edited",
      "md": "national-edited",
      "line": 32973,
@@ -17291,12 +17095,12 @@
   },
   "853": {
    "counts": {
-    "PUNCT": 1
+    "LINE-END-HYPHEN": 1
    },
    "differences": [
     {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
+     "class": "LINE-END-HYPHEN",
+     "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "Text-names",
      "md": "Text-names",
      "line": 33074,
@@ -17314,7 +17118,7 @@
    "differences": [
     {
      "class": "READ-EXPLAINED",
-     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure (a part heading, a divider), by design)",
+     "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "",
      "md": "Bibliography and index",
      "line": 33186,
@@ -17327,24 +17131,6 @@
      "verdict": "STRUCTURE",
      "evidence": [
       "Printed page 857 (folio 835, Annex H) ends with '... This error has not been fixed because the PADDING CHARACTER clause is obsolete.' and carries no 'Bibliography and index' text. Markdown line 33186 '# Bibliography and index' is the transcription's part heading placed before '## Page 858'."
-     ]
-    }
-   ]
-  },
-  "860": {
-   "counts": {
-    "PUNCT": 1
-   },
-   "differences": [
-    {
-     "class": "PUNCT",
-     "reason": "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold",
-     "pdf": "nu-meric",
-     "md": "nu-meric",
-     "line": 33382,
-     "words": [
-      1,
-      1
      ]
     }
    ]
