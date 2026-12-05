@@ -19,7 +19,7 @@ internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList
 /// non-global item of its own (§2002:13.16.16.2 has no global-name rule for DEFAULT), or a name a program it contains re-declares
 /// (§2023:8.4.6.2.1 GR3a governs a reference written in the contained program, not one written in the container). A program contained in
 /// the declaring one may still VALIDATE the record, which is a global name there (§2023:13.18.27.4 GR2), and stage two then moves through
-/// the container's clauses (§2002:14.8.46.3 GR6 b). So the declaring element binds each GLOBAL entry's operands in its own scope, once
+/// the container's clauses (§2002:14.8.46.3 GR6b). So the declaring element binds each GLOBAL entry's operands in its own scope, once
 /// (<c>ValidateBinder.ScreenClauses</c>), and every contained program's VALIDATE moves through those bound operands; it never resolves the
 /// clause's words again in its own scope. The roots those operands reach are bridged and placed in every contained program
 /// (<see cref="DataBinder.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are.
