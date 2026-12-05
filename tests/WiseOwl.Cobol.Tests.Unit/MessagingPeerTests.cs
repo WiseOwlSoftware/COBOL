@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Host", "ReFS")]
 public sealed class MessagingPeerTests : IDisposable
 {
-    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on the thread pool, so a fixed limit measures the host
+    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
     /// (gate run 000003-20261107T040901Z, on a host also running a Linux gate: 61 s and 91 s, red, for cases that take a fraction of a second, the first two of the class to use a pump).</summary>
     private static readonly TimeSpan Guard = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
 
@@ -43,7 +43,7 @@ public sealed class MessagingPeerTests : IDisposable
         return peer;
     }
 
-    /// <summary>Runs <paramref name="statement"/> on its own thread, never one of the pool's, because a statement blocks and the pumps it waits for need the pool;
+    /// <summary>Runs <paramref name="statement"/> on its own thread, never one of the pool's, because a statement blocks the thread that runs it;
     /// the task's result is the statement's, and a hang is the failure of the guard.</summary>
     private static Task<StatementResult> OnThread(Func<StatementResult> statement) =>
         Task.Factory.StartNew(statement, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).WaitAsync(Guard);
