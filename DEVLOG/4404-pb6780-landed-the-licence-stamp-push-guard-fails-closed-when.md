@@ -1,4 +1,4 @@
-## PB6780 landed: the licence-stamp push guard fails closed when git is slow
+## Entry 4404 — 2026-12-05 03:52 PST — PB6780 landed: the licence-stamp push guard fails closed when git is slow
 
 The push rules of `forbidden_commands.py` read git with a 10 s limit per read and took a timeout as "not this
 repository", so a push from a clone outside `E:\COBOL` passed unscanned under load. Now one budget (15 s, inside the
@@ -10,3 +10,4 @@ also passed unscanned (an unknown destination was read as "elsewhere"), and that
 let the push run. Both now refuse.
 A second round found that a directory the same line creates (a clone, an init) was judged absent before the line
 ran and so pushed unscanned; every unknown destination is now refused.
+
