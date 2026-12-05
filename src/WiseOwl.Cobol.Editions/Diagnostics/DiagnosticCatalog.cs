@@ -10996,19 +10996,45 @@ public static class DiagnosticCatalog
         "ISO §2023:13.18.24.4 GR3, GR2 c; ISO/IEC 1989:2002 §13.16.22.3",
         No1985Rule: No1985RecordFormat);
 
-    /// <summary>COBOL7363 — a VALIDATE operand whose elements this stage of the VALIDATE facility does not yet validate (kb/Work PB5577,
-    /// docs/rearchitecture/DESIGN-validate-facility.md section 6): a group holding a table (an OCCURS clause below identifier-1,
-    /// §2023:14.9.50.4 GR7b, or an element whose storage this implementation cannot reach to check. The statement is refused by name, never
-    /// accepted and skipped: a validation that silently covered only part of the operand would report a record valid that the standard
-    /// calls invalid. The refusal ends when the stage that builds the case lands (S4 for tables).</summary>
+    /// <summary>COBOL7363 — a VALIDATE operand holding an element or a clause this stage of the VALIDATE facility does not yet build (kb/Work
+    /// PB5577, docs/rearchitecture/DESIGN-validate-facility.md section 6): an element whose storage this implementation cannot reach or count, an
+    /// edited item (its format check is S4's), or a DEFAULT clause whose identifier-1 is itself an element of the operand (S4: a reference to
+    /// an element during the statement reads its default, §2002:13.16.16.3 GR1). The statement is refused by name, never accepted and skipped:
+    /// a validation that silently covered only part of the operand would report a record valid that the standard calls invalid. The refusal
+    /// ends when the stage that builds the case lands.</summary>
     public static readonly DiagnosticDescriptor ValidateOperandUnbuilt = new(
         "COBOL7363", "validate-operand-unbuilt", EditionSeverity.Error,
-        "A VALIDATE operand holds a table (an OCCURS clause subordinate to identifier-1, §2023:14.9.50.4 GR7 b: each occurrence is processed "
-        + "independently at all five stages) or an element this implementation cannot reach to check, and the VALIDATE facility is built in "
-        + "stages (docs/rearchitecture/DESIGN-validate-facility.md section 6): validating only the part of the operand that is built would "
-        + "report as valid a record the standard calls invalid, so the statement is refused. Subscript the operand to one occurrence (GR7 a) "
-        + "or validate the elements one by one.",
-        "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR7",
+        "A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences "
+        + "cannot be reached or counted, an edited item, or a DEFAULT clause naming another element of the operand), and the VALIDATE facility "
+        + "is built in stages (docs/rearchitecture/DESIGN-validate-facility.md section 6): validating only the part of the operand that is "
+        + "built would report as valid a record the standard calls invalid, so the statement is refused.",
+        "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
+        No1985Rule: No1985Validate);
+
+    /// <summary>COBOL9097 — a syntax rule of the DEFAULT or DESTINATION clause that the MOVE statement's rules do not already ask (kb/Work
+    /// PB5577; the MOVE validity of §2002:13.16.16.2 SR2 and §2002:13.16.17.2 SR1 is the MOVE statement's own diagnostic, framed as the
+    /// clause's implicit move): DEFAULT SR1, the subject of class index, object or pointer; DESTINATION SR3, a global subject whose
+    /// identifier-1 names a data item that is not a global name; and a clause written twice in one entry (the general format brackets each
+    /// once, §2002:13.14.1).</summary>
+    public static readonly DiagnosticDescriptor ValidationClauseRule = new(
+        "COBOL9097", "validation-clause-rule", EditionSeverity.Error,
+        "A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall not be of "
+        + "class index, object, or pointer; §2002:13.16.17.2 SR3 — if the subject of the entry is a global name, every data-name appearing in "
+        + "identifier-1 shall be a global name; or the clause is written more than once in one data description entry (§2002:13.14.1).",
+        "§2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3 / §2002:13.14.1",
+        No1985Rule: No1985Validate);
+
+    /// <summary>COBOL9098 — a VALIDATE operand that contains or overlaps a data item a DESTINATION or DEFAULT clause of its elements names
+    /// (§2002:14.8.46.3 GR9, GR10; kb/Work PB5577): stage two would change the operand it is distributing, and stage one would read a default
+    /// from storage the statement validates before that storage's own entry was processed.</summary>
+    public static readonly DiagnosticDescriptor ValidateOperandOverlap = new(
+        "COBOL9098", "validate-operand-overlap", EditionSeverity.Error,
+        "The data item a VALIDATE statement references contains or overlaps a data item that a DESTINATION clause, or a DEFAULT clause that "
+        + "does not follow the description of the item it references, of the operand's elements names. §2002:14.8.46.3 GR9: identifier-1 "
+        + "shall not contain or overlap any data item specified in a DESTINATION clause contained in or subordinate to the description of "
+        + "identifier-1; GR10: nor any data item specified in a DEFAULT clause there, unless that DEFAULT clause follows, within the "
+        + "subordinate items of identifier-1, the description of the data item that the DEFAULT clause references.",
+        "§2002:14.8.46.3 GR9 / GR10",
         No1985Rule: No1985Validate);
 
     /// <summary>COBOL7933 — from COBOL 2014, a SUM written without FUNCTION where a report description entry owes an operand

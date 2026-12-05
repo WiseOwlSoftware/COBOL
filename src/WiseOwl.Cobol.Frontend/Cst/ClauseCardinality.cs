@@ -77,9 +77,15 @@ public sealed record ClauseList(GeneralFormat Format, ClauseFigure Figure, Earli
 /// (<c>ChoiceIndicators.AtMostOnce</c>, COBOL2104) and not as a bracket without an ellipsis (§2023:5.2.6.2, §2023:5.2.7;
 /// COBOL2423). A choice-indicator group is order-free by the same clause, so it carries no
 /// <see cref="Sequence"/> (kb/Work PB3133, ISO review R1-1).</param>
+/// <param name="MetaTerms">The alternatives that stand for a meta-language term whose format prints its own sub-figure, so the
+/// elements are that term's alternatives (§2023:13.16.2 and §2002:13.14.1 "where validation-clauses is:"; kb/Work PB5577): each
+/// counted and ranked by its own type, in <see cref="Repeatable"/> when the sub-figure prints its ellipsis.</param>
 public sealed record ClauseFigure(IReadOnlySet<Type> Repeatable, IReadOnlySet<Type> NotInFigure,
-    IReadOnlyList<Type>? Sequence, bool ChoiceIndicators = false)
+    IReadOnlyList<Type>? Sequence, bool ChoiceIndicators = false, IReadOnlySet<Type>? MetaTerms = null)
 {
+    /// <summary>The meta-term alternatives (<see cref="MetaTerms"/>), none when the figure has no sub-figure.</summary>
+    public IReadOnlySet<Type> MetaTerms { get; } = MetaTerms ?? new HashSet<Type>();
+
     /// <summary>Whether <paramref name="element"/> may be written more than once (<see cref="Repeatable"/>).</summary>
     public bool Repeats(Type element) => Repeatable.Contains(element);
 
@@ -133,14 +139,16 @@ public static class ClauseCardinalities
         new Dictionary<Type, ClauseList>
         {
             // §2023:13.16.2 Format 1 prints twenty-one separate brackets, none with an ellipsis. The validation-clauses
-            // meta-term (§2023:13.16.2's own sub-figure) holds `{ INVALID WHEN condition-2 } …` and friends, and the
-            // facility is declined (Annex A.4.14) — recognized and refused by name, so it is not counted. ORDER: free,
+            // meta-term prints its own sub-figure (§2023:13.16.2, §2002:13.14.1): its clauses are elements of the entry, each in
+            // its own bracket, and only INVALID WHEN and the validate-status clause carry an ellipsis (VARYING's is inside its
+            // braces). DEFAULT and DESTINATION are built (kb/Work PB5577); a second one is a bracket written twice. ORDER: free,
             // §2023:13.16.3 SR4 ("The remaining clauses may be written in any order").
             [typeof(Core.DataDescriptionClauseContext)] =
                 new(GeneralFormat.DataDescriptionEntry, new(
-                    new HashSet<Type> { typeof(Core.ValidationClauseContext) },
+                    new HashSet<Type> { typeof(Core.ValidateInvalidClauseContext), typeof(Core.ValidateStatusClauseContext) },
                     new HashSet<Type> { typeof(Core.UnrecognizedDataClauseContext) },
-                    Sequence: null)),
+                    Sequence: null,
+                    MetaTerms: new HashSet<Type> { typeof(Core.ValidationClauseContext) })),
 
             // §2023:13.15.2: sixteen brackets and one braced choice {source | sum | value}, no ellipsis. ORDER: free,
             // §2023:13.15.3 SR2 ("All other clauses may be written in any order").
@@ -324,6 +332,8 @@ public static class ClauseCardinalities
     public static Type? ElementOf(ClauseFigure figure, ParserRuleContext clause)
     {
         if (clause.ChildCount != 1 || clause.GetChild(0) is not ParserRuleContext alternative) return null;
+        // A meta-language term whose format prints its own sub-figure ("where validation-clauses is:"): the element is the term's alternative.
+        if (figure.MetaTerms.Contains(alternative.GetType())) return ElementOf(figure, alternative);
         Type type = alternative.GetType();
         return figure.NotInFigure.Contains(type) ? null : type;
     }

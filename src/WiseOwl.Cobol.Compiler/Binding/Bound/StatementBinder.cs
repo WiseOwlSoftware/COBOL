@@ -213,6 +213,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private void BindDeclaredReportClauses()
     {
         if (Ctx.Data.State.Reports.Declared.Count > 0) Rw.BindReportGroupClauses();
+        // The DEFAULT and DESTINATION clauses' syntax rules (kb/Work PB5577): their operands are data references this phase resolves, asked
+        // once per entry beside the report clauses, whether or not a VALIDATE statement reaches the entry.
+        if (Ctx.Data.State.Clauses.ValidationClauseEntries.Count > 0) Validate.ScreenClauses();
     }
 
     /// <summary>Bind a program unit's PROCEDURE DIVISION into a <see cref="BoundProgram"/>.</summary>
