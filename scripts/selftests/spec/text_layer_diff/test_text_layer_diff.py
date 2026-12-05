@@ -491,6 +491,8 @@ def case_23_markdown_markup_is_no_part_of_a_word(expect):
                  ["-128", "[-2**7]", "argument*"])
     expect.equal("an unescaped asterisk is emphasis", D.words_of_markdown("**bold** word"), ["bold", "word"])
     expect.equal("an escaped pipe is no cell edge", D.words_of_markdown("| a\\|b |"), ["a|b"])
+    expect.equal("a word of a letter outside ASCII is a word", D.words_of_markdown("characters such as é."),
+                 ["characters", "such", "as", "é."])
 
 
 if __name__ == "__main__":
