@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A SERVER'S ACTIVATION OVER A STARVED THREAD POOL (kb/Work PB6793; docs/rearchitecture/DESIGN-message-control.md §5.4.5 and §5.5). The activation's waits (the notify
 /// socket's accept, the command's end, its pipes) run on threads of their own, so a run unit's blocking work that holds every pool thread delays the start by nothing; and a
-/// requestor killed during the wait ends the wait, and the launched command is killed (§5.4.5).
+/// requestor killed during the wait ends the wait, and the launched command is killed (DESIGN-message-control.md §5.4.5).
 /// The started command is one small C# program, compiled once per class with Roslyn and run as <c>dotnet server.dll &lt;mode&gt;</c> (python's socket module has no AF_UNIX on
 /// every host; a file-based <c>dotnet server.cs</c> builds through the SDK on every launch and leaves a build cache under the temporary directory): it connects to
 /// <c>WISEOWL_COBOL_MCS_NOTIFY</c> (the server's notification), ends without it, or hangs.
