@@ -16,7 +16,7 @@
   (§1985:XIII.3.20.4 GR11 b) and d); at every edition, since §2023:14.9.49.4 GR9 performs the procedure "on each occasion that the named
   report group is processed" and GR2's summary reporting is the detail's processing without its printing; GnuCOBOL runs it too, though
   before the subtotal), and a report with several details runs none; the processed detail's entries are added into the SUM counters naming
-  them, §2023:13.18.54.4 GR7a (kb/Work PB5337; `CobolReport.BeginGroup`'s `print: false`). (e) *Table 1 (PB5243)*: at `--std 85` an elementary format 3 entry's clauses must be the cells of one row of §1985:XIII.3.9.3 SR11
+  them, §2023:13.18.54.4 GR7a (kb/Work PB5337; `ReportGroupPresentation.BeginGroup`'s `print: false`). (e) *Table 1 (PB5243)*: at `--std 85` an elementary format 3 entry's clauses must be the cells of one row of §1985:XIII.3.9.3 SR11
   Table 1 (`ReportEntryClauseTable`): SOURCE with JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE and no COLUMN clause is legal there (the entry
   prints nothing), and VALUE with BLANK WHEN ZERO and SUM with JUSTIFIED are refused; at every edition SOURCE, SUM and VALUE are the
   alternatives of one brace (§1985:XIII.3.9.2, §2023:13.15.2) and an entry writing two is refused COBOL2247. Witnesses:

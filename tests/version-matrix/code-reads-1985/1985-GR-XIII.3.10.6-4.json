@@ -2,19 +2,100 @@
  "rule-id": "1985-GR-XIII.3.10.6-4",
  "rule-digest": "6d9fd08a2005",
  "read": {
-  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
-  "slice": "1985-p6720-a",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-b",
   "sources": {
-   "reader": "99e3beb24679cc08ed66c8c810b7b0a4d48825ca6996c542f5fe661f1fc14ede",
-   "refuter": "600d46afe9f256cc7fe88f4ecf70cf4f2eba7fdf0b74ad99a020470a762b05ac"
+   "reader": "97dbd941c6d9721182081c72d30e530b2060391966d52b1aa1e363708a643af3",
+   "refuter": "07f0da399641dac3d6c754da9d845a39e8166abe15c22a58a6d9b2f723daecd4"
   },
   "imported": {
-   "reader": "e159aa1e41c5c528dc7520a2bd1df2e1c809aa40474bbebcc6699a5287c4d7b6",
-   "refuter": "48ea1c30af4285a6e80c19ae55ed57385076517db28bea2e4cea8ed3787c376a"
+   "reader": "c2643e70e2104e2654ad05b3d1c937386b8be1153e02ddb42aedb7cc31009f2c",
+   "refuter": "4be9e618fbe70be970c06ce3e4464b7b10383e12de5968bf3b6b4b168d3c3c7f"
   }
  },
  "reader": {
+  "rule-id": "1985-GR-XIII.3.10.6-4",
   "verdict": "CONFORMS",
+  "requirement": "At --std 85, in a paged report a report heading's absolute NEXT GROUP integer must be greater than the line of the heading's final print line and less than FIRST DETAIL (a), a relative NEXT GROUP integer plus that final line must be less than FIRST DETAIL (b), and NEXT GROUP NEXT PAGE puts the report heading alone on the first page with no other report group (page heading, page footing, body group) processed while positioned there (c); the description that breaks a or b is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOpeningHeadings; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#Feed",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses",
+    "switches": "NextGroupRule/EditionInfo.Designated pick the citation of the COBOL2284 a/b refusals (§1985:XIII.3.10.6 GR4a/GR4b at 85, §2023:13.18.37.3 SR6a/SR7a later); Edition.Edition.Has(2002) gates the page-limit/9999 integer bound, and 85 takes the three-significant-digit bound instead; the a/b comparisons themselves are one arm",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportNextGroupClause",
+    "switches": "the WITH RESET phrase of NEXT GROUP NEXT PAGE is refused at 85 (COBOL0900, a 2002 form)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no for rules a/b/c themselves; the 2002 WITH RESET phrase of NEXT GROUP NEXT PAGE is refused at 85",
+  "witnesses-cover": "part: g85_f01_04 covers one legal form of each (NEXT GROUP 3, PLUS 2, NEXT PAGE) and its LINE-COUNTER; not exercised: the refusals at and past each bound, the A R sequence's final line, NEXT PAGE with a control heading / control footing / report footing in the report",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c5_4.cob",
+    "printed": "RH lines 3,4 NEXT GROUP 4: error COBOL2284 ... integer-1 4 shall be greater than the minimum last line number of the report heading (4) and less than the FIRST DETAIL integer 8 (§1985:XIII.3.10.6 GR4a)",
+    "expected": "refused: 4 is not greater than the final line 4"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c5_8.cob",
+    "printed": "NEXT GROUP 8 (= FIRST DETAIL): error COBOL2284 (§1985:XIII.3.10.6 GR4a)",
+    "expected": "refused: must be less than 8"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c5_5.cob",
+    "printed": "NEXT GROUP 5: compiles; RH 3,4; DE at FIRST DETAIL 8",
+    "expected": "legal lower bound (5 > 4)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c5_7.cob",
+    "printed": "NEXT GROUP 7: compiles; RH 3,4; DE at 8",
+    "expected": "legal upper bound (7 < 8)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c5_PLUS3.cob",
+    "printed": "NEXT GROUP PLUS 3: compiles (4 + 3 = 7 < 8)",
+    "expected": "legal"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c5_PLUS4.cob",
+    "printed": "NEXT GROUP PLUS 4: error COBOL2284 ... (4) plus integer-2 4 shall be less than the FIRST DETAIL integer 8 (§1985:XIII.3.10.6 GR4b)",
+    "expected": "refused (4 + 4 = 8)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c5_NEXTPAGEWITHRESET.cob",
+    "printed": "NEXT GROUP NEXT PAGE WITH RESET: error COBOL0900 requires COBOL-2002",
+    "expected": "refused at 85 (§1985:XIII.3.16.2 has no WITH RESET)"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c5c.cob",
+    "printed": "RH LINE 3 NEXT GROUP NEXT PAGE with PH, CH FINAL, DE, CF FINAL, PF, RF: page 1 holds only RHA (line 3); page 2 PHA 2, CHF 8, DEA 9, CFF 10, PFA 18, RFA 19",
+    "expected": "c: the report heading alone on page 1, no page footing there"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c4a.cob",
+    "printed": "R2 RH LINE 5 / LINE PLUS 2 NEXT GROUP PLUS 1 (HEADING 4, FIRST DETAIL 10) compiles: final line 7 + 1 = 8 < 10; R4 NEXT GROUP 7 with FIRST DETAIL 8 compiles, LC 7 before the detail",
+    "expected": "legal"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.10.6 GR4",
+    "check": "OK  §1985:XIII.3.10.6 GR4  (3.10.6 Report Heading Group Presentation Rules)  the text is in GR4"
+   }
+  ],
+  "notes": "BindNextGroupClauses computes the report heading's final line with MinimumLastLine (the same ReportLinePlacement arithmetic the engine uses; at 1985 every line is unconditional, so the minimum is the line) and refuses integer-1 <= that line or >= FIRST DETAIL, and that line + integer-2 >= FIRST DETAIL. NEXT PAGE is applied by ApplyNextGroup's bare PageFeed after the heading, so no page footing closes page 1 and the page heading follows on page 2. A NEXT GROUP PLUS 0 is refused under the 1985 integer rule (§1985:III.2), outside this rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -22,110 +103,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "rule-id": "1985-GR-XIII.3.10.6-4",
-  "requirement": "At 1985 a report heading's absolute NEXT GROUP integer must exceed the RH's final print line and be less than FIRST DETAIL (4a), a relative one plus that final line must be less than FIRST DETAIL (4b), each refused otherwise; and NEXT GROUP NEXT PAGE must present the RH alone on the first page with no other group processed there (4c).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#AfterHeadingOrFootingNextGroup",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses",
-    "switches": "Edition.Edition.Has(2002): the SR1 page-limit bound of NEXT GROUP integers applies only from 2002; at 85 the page footing's GR4a 'not greater than integer-1' case (!Has(2002)) and the three-significant-digit bound replace it; DialectBehavior.NextGroupNeedsLineNumber (85 SR1). The report heading GR4a/GR4b and page footing GR4a first half/GR4b checks are the same arm at every edition",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget",
-    "switches": "none: the run-time placement (FirstLineTarget, PresentHeadingFooting, PresentPageFooting, ApplyNextGroup, PageFeed, ReportLinePlacement.FirstLine/AfterHeadingOrFootingNextGroup) consults no edition; the engine's Edition property is read only by other DialectBehaviors (sum size error, saved next group, terminate)",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep -n 'Edition|Dialect|Cobol85|year' over ReportWriter.cs and ReportLinePlacement.cs (no hit in the placement members), and over ReportSectionBinder.cs for every DialectBehaviors.IsActive / Edition.Edition.Has in the members named",
-  "behaviour-differs-by-edition": "no for 4a/4b/4c: the report heading cases in BindNextGroupClauses and ApplyNextGroup take one arm at every edition; only the page-limit SR1 bound (2002 and later) and the 3-digit bound (85) differ",
-  "witnesses-cover": "part: g85_f01_04 runs the NEXT PAGE form; the 4a/4b refusals and the relative-first-line RH are probe-only",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ng1_rh_abs_not_gt_last.cob",
-    "printed": "COBOL2284 integer-1 3 shall be greater than the minimum last line (3) (1985 XIII.3.10.6 GR4a)",
-    "expected": "refused 4a first half"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ng2_rh_abs_eq_fd.cob",
-    "printed": "COBOL2284 integer-1 8 ... less than the FIRST DETAIL integer 8",
-    "expected": "refused 4a second half"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ng8_rh_abs_gt_fd.cob",
-    "printed": "COBOL2284 integer-1 12 ... less than FIRST DETAIL 8",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ng4_rh_rel_sum_eq_fd.cob",
-    "printed": "COBOL2284 3 plus integer-2 5 shall be less than FIRST DETAIL 8 (GR4b)",
-    "expected": "refused 4b"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ng6_rh_relfirst_abs_not_gt.cob",
-    "printed": "COBOL2284 RH LINE PLUS 2 with HEADING 2 ends on 3; NEXT GROUP 3 refused",
-    "expected": "refused 4a: final line = 2 + 2 - 1 = 3"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ng7_rh_twolines_abs_not_gt.cob",
-    "printed": "COBOL2284 RH LINE 3 + PLUS 2 ends on 5; NEXT GROUP 5 refused",
-    "expected": "refused 4a: final print line 5"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ng3_rh_abs_ok.cob",
-    "printed": "NEXT GROUP 7 (FD 8) compiles; RH 3, DE 8",
-    "expected": "legal 4a boundary"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ng5_rh_rel_ok.cob",
-    "printed": "NEXT GROUP PLUS 4 (3+4=7 < 8) compiles",
-    "expected": "legal 4b boundary"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph7_after_rh_ng_ok.cob",
-    "printed": "RH LINE 1 NEXT GROUP 3, PH PLUS 2 printed on 5",
-    "expected": "5a: LC = 3, then PH at 3 + 2"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/c1_rh_np_with_pf.cob",
-    "printed": "page 1 only RH (no PH, no PF); page 2 PH, DE, PF",
-    "expected": "4c"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph8_after_rh_np.cob",
-    "printed": "RH alone on page 1, PH on page 2",
-    "expected": "4c"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XIII.3.10.6 GR4",
-    "check": "OK  §1985:XIII.3.10.6 GR4  (3.10.6 Report Heading Group Presentation Rules)  the text is in GR4"
-   },
-   {
-    "cite": "§1985:XIII.3.10.6 GR4",
-    "check": "OK  §1985:XIII.3.10.6 GR4  (3.10.6 Report Heading Group Presentation Rules)  the text is in GR4"
-   }
-  ],
-  "notes": "BindNextGroupClauses computes the RH's final print line with MinimumLastLine (the engine's placement arithmetic; 1985 has no PRESENT WHEN so every line is unconditional) and refuses 4a and 4b violations; ApplyNextGroup's NEXT PAGE arm feeds the page with no page footing or heading on page 1. Classes a, d (data) and e do not apply."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.10.6-4",
   "refutation": "UPHELD",
-  "classes": "b,c,f",
-  "evidence": "The RH arms of BindNextGroupClauses (4a absolute, 4b relative) read MinimumLastLine, which walks the 1985 rule 3b relative first line. The NEXT PAGE arm skips 4a and 4b. x06 and x10: page 1 holds only the RH (no PH, no DE), and DE is on page 2 at FIRST DETAIL 5 (4c; 5c sets LINE-COUNTER to 0). x17: RH LINE 1 NEXT GROUP 3, then PH PLUS 2 on line 5 (5a). x12: 2002's NEXT GROUP NEXT PAGE WITH RESET is refused COBOL0900 at 85. OK  §1985:XIII.3.10.6 GR4  the text is in GR4 ['presented entirely by itself on the first page of the report']",
+  "classes": "b,c,d,e",
+  "evidence": "At --std 85: f4.cob with FIRST DETAIL omitted (integer-3 = integer-2 = 2 by §1985:XIII.3.8.4 GR2b), RH LINE 2 NEXT GROUP PLUS 1 refused COBOL2284 GR4b (and COBOL2199 for lower limit 1); n1.cob R sequence (HEADING 3, LINE PLUS 2, so line 4) with NEXT GROUP 4 refused GR4a, while n2 (NEXT GROUP 5) and n5 (NEXT GROUP 8, FIRST DETAIL 9) compile and place the DE on 9; n3.cob A R final line 6 + PLUS 2 = 8 < 9 compiles; n4.cob unpaged NEXT GROUP PLUS 500 compiles (no next group rule without PAGE). 4c under SUPPRESS: in s1.cob R2, an RH with NEXT GROUP NEXT PAGE whose USE procedure executes SUPPRESS PRINTING causes no page feed, and the PH and DE print on page 1 (§1985:XIII.4.6.4 GR3c inhibits the NEXT GROUP). cite.py: OK §1985:XIII.3.10.6 GR4; OK §1985:XIII.3.8.4 GR2; OK §1985:XIII.4.6.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
  }

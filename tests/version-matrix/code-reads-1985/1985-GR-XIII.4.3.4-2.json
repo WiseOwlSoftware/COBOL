@@ -2,70 +2,69 @@
  "rule-id": "1985-GR-XIII.4.3.4-2",
  "rule-digest": "d92a6f7b6c58",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-151",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-g",
   "sources": {
-   "reader": "a12a58a63be1851511ed40f4a83a570d4b875d4271d26c2b066a5ea013e61409",
-   "refuter": "5325b85cac938cc72a59a6577402dc0d6e1669dcdf81cdb8e6554b02c3e9b1d5"
+   "reader": "1877c961e697ac095e7563673ecafefbfad05256779bb10ae8de6dacf708287d",
+   "refuter": "51655567fd1d5e03787c58a47f7302f50c412ab4efe9b90f933655bc7a21e0b3"
   },
   "imported": {
-   "reader": "acb9f6abda81cdcaa62999ce770bb7d12ef704f640496326e229e0dff7b706c2",
-   "refuter": "8f68197ebf3f0315732d37a65274e1c7ce30833e777d3008ce3482ef9e4181a7"
+   "reader": "c9681f262e637aec5ebddecbad7884b814a1ddc4e6bb5cb162d9d00237f55b03",
+   "refuter": "965a19abe6e84f5aa9b07b6b1c8948668c4181b6d00fb9f278f35fc5e0a1736c"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.3.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 GENERATE data-name-1 performs detail processing (control-break processing, SUM, the detail's USE procedure) for the named detail and normally presents it; presentation is withheld only where the text provides (SUPPRESS, a dummy group).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AdvancePage",
+  "requirement": "At 85, GENERATE data-name performs detail processing for the designated detail group and normally presents that detail group (unless suppressed or not printable).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
-    "switches": "bakes ctx.Data.DialectLevel into CobolReport.Edition, the argument every DialectBehaviors.IsActive question of the engine is asked with; the CONTROL registration (AddControl order, FINAL, image/float/collated arms) is edition-independent",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
+    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (from 2002): at 85 a detail that did not present (SUPPRESS, not printable) leaves the GROUP INDICATE occasion owed; 2002+ consume it with the issued GENERATE",
+    "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
-    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (GROUP INDICATE consumed only by a presentation at 85); the break detection, save and CH/CF ordering beside it is one arm for every edition",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (from 2002): at 85 a saved absolute NEXT GROUP integer is met only after the ordinary page-fit test fails (§1985:XIII.3.10.8 GR3); 2002+ force the advance",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+    "switches": "bakes Edition = the --std dialect level into each CobolReport engine (the argument every runtime DialectBehaviors.IsActive question is asked with)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectBehaviors.IsActive/Edition in ReportWriter.cs GenerateCore and PresentBody: only the GROUP INDICATE consumption is edition-dependent; EmitGenerate takes no edition",
-  "behaviour-differs-by-edition": "yes: at 85 a GROUP INDICATE occasion is consumed only by a presentation (GroupIndicateConsumedByIssuedGenerate), not by an issued GENERATE whose detail did not present",
-  "witnesses-cover": "part: g85_f29_05 presents details; GENERATE of each of two details in one report was probed (p2 report S)",
+  "edition-search": "grep of DialectBehaviors.IsActive / Edition / DialectLevel over src/WiseOwl.Cobol.Runtime/IO/{ReportWriter,ReportGroupPresentation,ReportControlBreaks,SumCounters,PageAdvance,ReportLinePlacement}.cs and the GENERATE binder/emitter; every hit on the rule's path is listed.",
+  "behaviour-differs-by-edition": "no for this rule's presentation: p2upon, p3b and p6dummy print the same at 85 and 2023; the edition arms on the path (GROUP INDICATE consumption, saved NEXT GROUP) touch neighbouring rules",
+  "witnesses-cover": "part: g85_f29_05 covers presentation of the designated detail; multiple details, a dummy detail and a non-detail operand are covered by the probes",
   "probes": [
    {
     "class": "d",
-    "file": "conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_05.cob",
-    "printed": "EXPECT: MATCH (run_probe --std 85 --expect)",
-    "expected": "the case's .out"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p6dummy.cob",
+    "printed": "GENERATE DP-G prints DP +1 a and DP -2 c; GENERATE DX-G (dummy) prints nothing",
+    "expected": "designated detail presented; non-printable not"
    },
    {
-    "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-151/p1hier.cob",
-    "printed": "CONTROLS K1 (group) K2 (S999 COMP-3) K3 (S9V9): G1 CH1 CH2 CH3 DE; minor change CF3 CH3 DE; intermediate CF3 CF2 CH2 CH3 DE; group-subfield change CF3 CF2 CF1 CH1 CH2 CH3 DE; no change DE only; K2 -1 and -999/-9.9 extremes break at K2; two moves between GENERATEs compared against the saved set only; CF USE procedures see prior values, CH/DE current; TERMINATE CF3 CF2 CF1",
-    "expected": "§1985:XIII.3.7.4 GR1/GR2, §1985:XIII.4.3.4 GR3/GR6: highest changed level, CFs minor to major, CHs major to minor, saved set renewed at each break"
-   },
-   {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-151/p2summ.cob",
-    "printed": "R (FINAL K): first GENERATE R prints CHF, CHK +0 (saves); K=1 GENERATE R: CFK 0, CHK +1; GENERATE DTL: DE +1, no break; report S: a change sensed by GENERATE of a different detail SD2 (SCF A, SCH B, SD2 B); +0 to -0 sensed as a break (CFK 0, CHK -0) while IF K = 0 is true",
-    "expected": "breaks as derived; no break between +0 and -0 (§1985:XIII.3.7.4 GR3 a, numeric comparison)"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p3page.cob",
+    "printed": "each GENERATE DE-G printed one DE line, paging as needed",
+    "expected": "the detail presented"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-151/p8gens.cob",
-    "printed": "--compile-only at 85: COBOL6823 GENERATE S: the report description entry holds 2 detail report groups",
-    "expected": "refused (1985 GENERATE SR2 b)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p5nocontrol.cob",
+    "printed": "GENERATE RH-G: error COBOL0899 the named report group is not a DETAIL group (§1985:XIII.4.3.3 SR1)",
+    "expected": "refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.4.3.4 GR2",
-    "check": "OK  §1985:XIII.4.3.4 GR2  (4.3.4 General Rules)  the text is in GR2"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.3.4 GR2\" \"causes the report writer control system to present the designated detail report group\" -> OK §1985:XIII.4.3.4 GR2 the text is in GR2"
    }
   ],
-  "notes": "EmitGenerate calls Generate(detail), which runs the break processing and PresentBody(detail); the 85 arm on GROUP INDICATE is the 1985 text's own reading and does not change whether the detail presents.",
+  "notes": "BindGenerate resolves the detail group; EmitGenerate emits Generate(name); GenerateCore presents it through PresentBody.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -78,8 +77,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.3.4-2",
   "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "Read §1985:XIII.4.3.4 GR2 and the detail processing it points to, §1985:XIII.3.20.4 GR11 a-e (subtotal, USE, then no presentation if SUPPRESS or not printable). Probes at --std 85: r2dum (a nonprintable DETAIL 'DUM' with no LINE clause, SUM N UPON DUM; GENERATE DTL OF R and GENERATE DTL IN R2 with DTL in two RDs): DUM never presented, its USE procedure ran each time with LINE-COUNTER unchanged (3,4,6), its SUM UPON counted 004 then 005, the qualified GENERATEs presented in the right report. r2sup (SUPPRESS PRINTING in USE BEFORE REPORTING DTL on N=1 and N=4, GROUP INDICATE item): suppressed details still summed (CFK 006, 009), GROUP INDICATE printed on the first PRESENTED detail after INITIATE and after the break (the 85 arm). cite: OK  §1985:XIII.4.3.4 GR2  (4.3.4 General Rules)  the text is in GR2; OK  §1985:XIII.3.20.4 GR11  (3.20.4 General Rules)  the text is in GR11.",
+  "classes": "b,d",
+  "evidence": "q9blank (run q9blank-002): GENERATE of a detail that is a bare print line presents it (two blank lines, LC 2 -> 4); q1upon2: GENERATE DE-G after summary GENERATEs presents 'DE 3'; q2gi2: GENERATE of each of two details presents the designated one. cite.py --check \"§1985:XIII.4.3.4 GR2\" \"causes the report writer control system to present the designated detail report group\" -> OK §1985:XIII.4.3.4 GR2 the text is in its rule",
   "edition-sites-missed": [],
   "corrected": ""
  }
