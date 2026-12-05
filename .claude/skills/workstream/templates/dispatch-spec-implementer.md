@@ -13,7 +13,7 @@ worktree, and the worktree-isolation guard REFUSES a shell command that writes t
 `test -f` the report path, and return only once it exists.
 Scratch:  {S}\{slug}\   (YOURS ALONE, MANDATORY-PRACTICES P16, kb/Work PB4466: create it, and write every helper script, probe, batch, log and commit-message file you keep outside
 your worktree ONLY there, never in the session scratchpad your environment notes name, which every agent of the session shares)
-Report your ACTUAL branch (`git branch --show-current`).
+Report your ACTUAL branch (`git branch --show-current`), and write `**account:** `{account}`` in your Status line: the account that dispatched you runs your branch start to finish, and a report with no owner is refused by every lane (kb/Work PB6759).
 {pred}
 THE GROUP IS ONE ROOT: {root}. Your contract is each note's `kb/Work/<id>.md` on your tree — {files} — read whole, each with
 its addenda `kb/Work/<id>/*.md` when that directory exists, with the notes they link: they carry the forensic detail, the

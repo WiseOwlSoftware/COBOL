@@ -1503,7 +1503,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             IntrinsicCarrierBodies.SdidiIntake.DecList => RuntimeApi.Intrinsic(body.Body, DecArgList(ic)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecList => RuntimeApi.Intrinsic(body.Body, $"{arithmetic}, {DecArgList(ic)}"),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecLeadTail => LeadThenTail(ic, body.Body, $"{arithmetic}, ", "CobolDec", DecOf),
-            IntrinsicCarrierBodies.SdidiIntake.ModeExactPair => RuntimeApi.Intrinsic(body.Body, $"{mode}, {ExactValueArg(ic, 0)}, {ExactValueArg(ic, 1)}"),
+            IntrinsicCarrierBodies.SdidiIntake.ExactPair => RuntimeApi.Intrinsic(body.Body, $"{ExactValueArg(ic, 0)}, {ExactValueArg(ic, 1)}"),
             IntrinsicCarrierBodies.SdidiIntake.ExactList => RuntimeApi.Intrinsic(body.Body, ExactValueArgList(ic)),
             IntrinsicCarrierBodies.SdidiIntake.ModeExactList => RuntimeApi.Intrinsic(body.Body, $"{mode}, {ExactValueArgList(ic)}"),
             IntrinsicCarrierBodies.SdidiIntake.ModeExactLeadTail => LeadThenTail(ic, body.Body, $"{mode}, ", RuntimeApi.ExactType, a => ExactValueOf(ic, a)),
@@ -1634,7 +1634,9 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// their native exact-value selections (the selected content whole, an ordinal); MEAN through its native body, the exact sum divided once,
     /// the value its wide shape returns too; a unary function through its body over the run-time-scaled argument
     /// (<see cref="RenderExactUnary"/>; a negative scale multiplies its zeros in, so INTEGER of a 77-digit value at scale -3 needs 80);
-    /// MOD and REM through their native exact-value bodies (an integer intake at a negative scale states its zeros the same way).</summary>
+    /// MOD and REM through their native exact-value bodies (<c>ModWhole</c>, <c>RemWhole</c>: the remainder of the exact type-6 integers returned
+    /// unrounded for the receiver to round once, since a 34-digit image cuts a remainder as wide as the divisor, kb/Work PB6766; an integer intake
+    /// at a negative scale states its zeros the same way).</summary>
     private NumX RenderPastWide(BoundIntrinsicCall ic, IntrinsicCarrierBodies.WideShape shape, List<NumX> xs) => (shape switch
     {
         IntrinsicCarrierBodies.WideShape.Sum or IntrinsicCarrierBodies.WideShape.Difference or IntrinsicCarrierBodies.WideShape.Halved

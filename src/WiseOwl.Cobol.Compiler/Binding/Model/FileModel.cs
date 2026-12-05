@@ -888,6 +888,15 @@ public sealed class FileModel
         : Varying is { BoundsEnforced: false } ? (Records.Count == 0 ? 1 : Records.Min(MaxRecordSize), VaryMax)
         : (VaryMin, VaryMax);
 
+    /// <summary>⛔ THE MINIMUM RECORD SIZE "SPECIFIED FOR THE FILE" (kb/Work PB6682): the x of §1985:IX.2.7.3 SR4 and §1985:IX.2.5.3 SR5 (a key of an
+    /// indexed file) and of the SORT and MERGE key rule (§1985:VII.3.8.4 GR14 names the RECORD clause's integer-4 "the minimum number of characters
+    /// in the smallest size data record"), and §2023:12.4.5.12.3 SR4's n: the RECORD clause's own lower integer (integer-2 or integer-4) when it
+    /// writes one, else the descriptions' smallest (<see cref="RecordSizeRange"/>, §2023:13.18.43.4 GR9). It is NOT <see cref="RecordSizeRange"/>'s
+    /// minimum at --std 85 for a format 3 clause: that range sizes each record at its MAXIMUM (GR15) for the SORT/MERGE size comparison, where
+    /// the connector writes each record at its own size, so a key past integer-4 that the maximum-sized minimum admitted was missing from a shorter
+    /// record the WRITE accepted (a READ by it answered 23). Meaningful only when <see cref="RecordSizeVaries"/>.</summary>
+    public int SpecifiedMinRecordSize => Varying?.Min ?? RecordSizeRange.Min;
+
     /// <summary>⛔ DETERMINATION D-FRA (docs/CONFORMANCE.md §3, kb/Work PB981) — ISO §2023:13.18.43.4 GR5: "If the
     /// RECORD clause is not specified, an implicit format 1 or format 2 RECORD clause is assumed to be
     /// specified. This implicit RECORD clause is defined by the implementor". WiseOwl COBOL implies FORMAT 2 exactly
