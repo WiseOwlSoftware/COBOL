@@ -23,3 +23,11 @@ Goldens `pb6714-length-as-computer-name-85`, `pb6714-enter-as-computer-name-85`,
 Self-review. A helper in `WordCharacterScreen` became internal so the position reads one definition of a word-character token; the
 host's ToUpperInvariant was caught by `CobolNameFoldDriftTests` and replaced by `CobolKeywords.Same`. The python edits had written CRLF
 over three LF files; restored to LF before the commit.
+
+Wave 20262323 (finish). The work commit was cherry-picked onto main 083c1b65ca without conflict. The train gate that bisected to this
+branch (20261204T045640Z-b2) was RED only on two HARNESS NON-OBSERVATIONS (`ListingCliTests.ToStandardOutput_...` timed out at
+120 s using 0.0 s of CPU; `AnalyzerBuildsOnceDriftTests` Release build timed out at 360 s), the same two that went red in the b1 half
+and in the whole train, so they were not this branch's. Adversarial re-probes of the counted-not-reported parse error, each at 85 and
+2023: `COMPUTE X = A- .` (the MINUS sits in the tree as an operator), `ADD 1 TO X-.` and `MOVE 1- TO X.` each draw exactly one
+report (COBOL2773, or COBOL2993 for the operator), so no fault is ever counted and left unreported. Targeted tests: Conformance
+`Passed! - Failed: 0, Passed: 13108`, Unit `Passed! - Failed: 0, Passed: 31313`.
