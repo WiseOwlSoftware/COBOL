@@ -155,7 +155,7 @@ def passed_over(rows: Iterable[Mapping[str, Any]], acted: Iterable[str], lane: s
 
 
 def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, str | None], lane: str,
-          allocate: Callable[[], str]) -> dict[str, Any]:
+          allocate: Callable[[], str], reports: list[Any] | None = None) -> dict[str, Any]:
     """Record `lane`'s CLAIM on the open notes `ids` (kb/Work PB6792): one dispatch-ledger entry, letter `C` of a wave
     number of its own (`allocate`), `lane` and `claim: <reason>`, written by THE ledger writer. From then on another
     account's planner holds those notes (dispatch_ledger.held_by_dispatch) and its renderer refuses a group on them
@@ -169,7 +169,8 @@ def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, 
     if bad:
         raise ValueError(f"only an open kb/Work note can be claimed: {', '.join(bad)} is missing or terminal")
     terminal = lambda n: status.get(n) in work.TERMINAL_STATUSES  # noqa: E731
-    held = dispatch_ledger.held_by_dispatch(cdir, [], terminal, lane)
+    # `reports` as the planner reads them: a dispatch its report answered holds nothing there, so it refuses no claim
+    held = dispatch_ledger.held_by_dispatch(cdir, list(reports or []), terminal, lane)
     taken = [f"{i} (held by {held[i]})" for i in ids if i in held]
     if taken:   # two accounts claiming one note would each hold it from the other until STALE_DAYS (its review R1-3)
         raise ValueError(f"already held, so not claimed: {'; '.join(taken)}")
@@ -206,7 +207,8 @@ def main(argv: list[str] | None = None) -> int:
         status = {i.get("id"): i.get("status") for i in work.load()}
         try:
             e = claim(cdir, a.claim, a.reason, status, me,
-                      lambda: str(alloc.allocate("wave", 1, HERE.parents[1], cdir)[0]))
+                      lambda: str(alloc.allocate("wave", 1, HERE.parents[1], cdir)[0]),
+                      reports_mod.load_reports(coord.reports_dir(str(cdir))))
         except ValueError as err:
             print(f"⛔ {err}")
             return 2
