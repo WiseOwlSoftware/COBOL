@@ -16263,6 +16263,8 @@ VII-32
 
 ## Page 407
 
+Sequential I-O - VALUE OF
+
 ### 3.9 THE VALUE OF CLAUSE
 
 #### 3.9.1 Function
@@ -30830,7 +30832,7 @@ A-6
 
 <u>Page No.</u> | <u>Change to ANSI X3.23-1985 and ISO 1989-1985</u>
 
-| Entry | |
+| | |
 |---|---|
 | NUMVAL function . . . . . . . . . . . . . . . . . . . . . . . . . . . . | 1 ITR |
 | NUMVAL-C function . . . . . . . . . . . . . . . . . . . . . . . . . . . | 1 ITR |
@@ -31387,7 +31389,7 @@ A-22
 
 **XVII-31** Add the following before the entry for "ACCEPT statement":
 
-| Entry | | |
+| | | |
 |---|---|---|
 | Intrinsic functions | N | 1 ITR |
 | &nbsp;&nbsp;ACOS function | N | 1 ITR |

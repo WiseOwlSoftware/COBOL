@@ -495,10 +495,12 @@ public sealed class WordCharacterScreenTests
         Assert.DoesNotContain(errors.Concat(warnings), e => e.Contains("COBOL2773") && !e.Contains($"'{word}'"));
     }
 
-    /// <summary>The joined word is the word the cause names, so it reads at the word's FIRST character and before the parse
-    /// error the split caused: <c>01 A- PIC X.</c> draws COBOL2773 at the <c>A</c>, then COBOL1941 at <c>PIC</c>.</summary>
+    /// <summary>The joined word is the word the report names, at the word's FIRST character, and the parse's death at the token
+    /// after the hyphen the lexer split off is that fault's consequence, never a second report (kb/Work PB6714): <c>01 A- PIC X.</c>
+    /// draws COBOL2773 at the <c>A</c> and no COBOL1941 at <c>PIC</c>, and <c>OBJECT-COMPUTER. A-.</c> draws no COBOL5506 at its
+    /// period. The parse still FAILED: the unit is refused.</summary>
     [Fact]
-    public void AHyphenAtAWordEdge_IsReportedAtTheWordsFirstCharacter_BeforeTheParseError()
+    public void AHyphenAtAWordEdge_IsReportedOnceAtTheWordsFirstCharacter_WithoutTheParseErrorItCauses()
     {
         string source = """
             IDENTIFICATION DIVISION.
@@ -511,10 +513,30 @@ public sealed class WordCharacterScreenTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
-        int cause = errors.ToList().FindIndex(e => e.Contains("COBOL2773") && e.Contains("'A-'"));
-        int effect = errors.ToList().FindIndex(e => e.Contains("COBOL1941"));
-        Assert.True(cause >= 0 && effect > cause, string.Join('\n', errors));
-        Assert.Contains("(5,4)", errors[cause]);
+        var only = Assert.Single(errors);
+        Assert.Contains("COBOL2773", only);
+        Assert.Contains("'A-'", only);
+        Assert.Contains("(5,4)", only);
+    }
+
+    /// <summary>The same at a computer-name (kb/Work PB6714): <c>OBJECT-COMPUTER. A-.</c> is refused once, as a word, with no
+    /// COBOL5506 "unexpected '.'" at the period after the hyphen the lexer cut off.</summary>
+    [Fact]
+    public void AHyphenEndedComputerName_IsReportedOnce()
+    {
+        string source = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB6714H.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            OBJECT-COMPUTER. A-.
+            PROCEDURE DIVISION.
+                STOP RUN.
+            """;
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
+        Assert.False(ok);
+        var only = Assert.Single(errors);
+        Assert.Contains("COBOL2773", only);
     }
 
     /// <summary>A hyphen the TREE made an arithmetic operator is §2023:8.7.1's boundary ("shall be preceded by a space and followed by

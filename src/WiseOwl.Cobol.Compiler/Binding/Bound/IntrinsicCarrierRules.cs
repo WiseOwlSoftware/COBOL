@@ -306,7 +306,8 @@ internal static class IntrinsicCarrierRules
     /// MIDRANGE, which return an exact value so that a binary64 argument a nested selection handed them can make the value a binary64's
     /// content (<c>CobolIntrinsics.TryBinary64Body</c>, kb/Work PB4923), VARIANCE, STANDARD-DEVIATION, ANNUITY and PRESENT-VALUE, which do the same
     /// for the same reason (kb/Work PB4979), and MAX / MIN / MEDIAN, which return "the content of the argument"
-    /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole (kb/Work PB4730). They are predicted
+    /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole (kb/Work PB4730), and MOD and REM, whose value is
+    /// below the divisor's magnitude, which may pass 34 digits (kb/Work PB6766). They are predicted
     /// as the SDIDI (<see cref="NumericLane.Sdidi"/>) because that is how the function above one receives them: ANNUITY (MEDIAN (T (ALL)) 3)
     /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="NumericLane.Scaled"/> sent the same call to a
     /// COMP-2 intermediate in a multi-receiver MOVE (kb/Work PB4980; §2023:15.4.1: "the returned value is the same for all instances of
@@ -314,7 +315,7 @@ internal static class IntrinsicCarrierRules
     internal static readonly FrozenSet<string> NativeSdidiBodiesWithWholeResult = new[]
     {
         "SUM", "RANGE", "MEAN", "MIDRANGE", "MAX", "MIN", "MEDIAN",
-        "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE",
+        "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE", "MOD", "REM",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The pure selections, which a MIXED list takes onto the SDIDI under native arithmetic so the compared and

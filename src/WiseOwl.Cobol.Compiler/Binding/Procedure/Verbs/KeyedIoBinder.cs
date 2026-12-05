@@ -373,11 +373,14 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // operators 'IS NOT EQUAL TO' or 'IS NOT='". The MEMBERSHIP half is the grammar's: comparisonOperator IS
         // the printed general-relation operator set, so `NOT >=` and its spellings never reach this binder (kb/Work
         // PB333 screened them here; kb/Work PB1034 moved the screen to the one rule every condition shares). Only
-        // the EXCLUSION half is START's own.
+        // the EXCLUSION half is START's own. COBOL-85 states it as the KEY phrase's general format, whose operator list has no
+        // NOT EQUAL (§1985:VIII.4.7.2 relative, §1985:IX.4.7.2 indexed; kb/Work PB6712).
         if (op == RelationalOperator.NotEqual)
         {
             ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': the relational operator shall not be "
-                + "'IS NOT EQUAL TO' (ISO §2023:14.9.41.3 SR3)");
+                + "'IS NOT EQUAL TO' (" + ctx.Edition.Edition.CiteRule(
+                    file.Organization == FileOrganization.Relative ? "§1985:VIII.4.7.2" : "§1985:IX.4.7.2", "§2023:14.9.41.3 SR3",
+                    y2002: "§2002:14.8.37.2 SR3", y2014: "§2014:14.9.37.2 SR3") + ")");
             op = RelationalOperator.Equal;
         }
         // WITH LENGTH (§2023:14.9.41.4 GR13–GR14 partial-key count) is a COBOL-2002 introduction; the edition gate fires

@@ -22924,18 +22924,18 @@ Table 22 — Table of functions (Continued)
 | LOG10 | Num1 | Num | Logarithm to base 10 of Num1 |
 | LOWER-CASE | Alph1 or<br>Anum1 or<br>Nat1 | Depends<br>upon<br>argument\* | A character string with any uppercase letters in the argument set to lowercase |
 | LOWEST-ALGEBRAIC | Anum1 or<br>Int1 or<br>Nat1 or<br>Num1 | Int<br>Num | Lowest algebraic value that may be represented in the argument. |
-| MAX | Alph1 ... or<br>Anum1 ... or Ind1 ... or<br>Int1 . . . or<br>Nat1 ... or<br>Num1 ... | Depends<br>upon<br>arguments\* | Value of maximum argument |
+| MAX | Alph1 ... or<br>Anum1 ... or<br>Ind1 ... or<br>Int1 .... or<br>Nat1 ... or<br>Num1 ... | Depends<br>upon<br>arguments\* | Value of maximum argument |
 | MEAN | Num1 ... | Num | Arithmetic mean of arguments |
 | MEDIAN | Num1 ... | Num | Median of arguments |
 | MIDRANGE | Num1 ... | Num | Mean of minimum and maximum arguments |
-| MIN | Alph1 ... or<br>Anum1 ... or Ind1 ... or<br>Int1 ... or<br>Nat1 ... or<br>Num1 ... | Depends<br>upon<br>arguments\* | Value of minimum argument |
+| MIN | Alph1 ... or<br>Anum1 ... or<br>Ind1 ... or<br>Int1 ... or<br>Nat1 ... or<br>Num1 ... | Depends<br>upon<br>arguments\* | Value of minimum argument |
 | MOD | Int1, Int2 | Int | Int1 modulo Int2 |
 | NATIONAL-OF | Anum1, Nat2 | Nat | Usage national representation of argument Anum1 |
 | NUMVAL | Anum1 or Nat1 | Num | Numeric value of simple numeric string |
 | NUMVAL-C | Anum1 or<br>Nat1, Anum2 or Nat2 or Key2 Loc2, Key3 | Num | Numeric value of numeric string with optional commas and currency sign |
 | NUMVAL-F | Anum1 or Nat1 | Num | Numeric value of numeric string representing a floating-point number |
 | ORD | Alph1 or<br>Anum1 or<br>Nat1 | Int | Ordinal position of the argument in collating sequence |
-| ORD-MAX | Alph1 ... or<br>Anum1 ... or Ind1 . . . or<br>Nat1 ... or<br>Num1 ... | Int | Ordinal position of maximum argument |
+| ORD-MAX | Alph1 ... or<br>Anum1 ... or<br>Ind1 .... or<br>Nat1 ... or<br>Num1 ... | Int | Ordinal position of maximum argument |
 
 ## Page 595
 
@@ -22943,7 +22943,7 @@ Table 22 — Table of functions (Continued)
 
 | Intrinsic-function-name | Arguments | Type | Value returned |
 |---|---|---|---|
-| ORD-MIN | Alph1 ... or<br>Anum1 ... or Ind1 ... or<br>Nat1 ... or<br>Num1 ... | Int | Ordinal position of minimum argument |
+| ORD-MIN | Alph1 ... or<br>Anum1 ... or<br>Ind1 ... or<br>Nat1 ... or<br>Num1 ... | Int | Ordinal position of minimum argument |
 | PI |  | Num | The value of π |
 | PRESENT-VALUE | Num1,<br>Num2 ... | Num | Present value of a series of future period-end amounts, Num2, at a discount rate of Num1 |
 | RANDOM | Int1 | Num | Random number |
