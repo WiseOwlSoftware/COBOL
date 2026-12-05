@@ -85,9 +85,13 @@ internal sealed record RepositoryRecord(
 /// <param name="Methods">The methods: the object methods, then the factory methods, each in roster order.</param>
 /// <param name="ClrName">The simple name of the CLR type that carries the unit (its metadata name, never an attribute argument, like
 /// <see cref="MethodRecord.ClrName"/>): the type an importer names in its generated code, in the module's namespace (§2023:4.5).</param>
+/// <param name="EmittedBase">The externalized name of the superclass whose emitted types the class's derive from, when that is not
+/// the first superclass (<c>OoClassSymbol.EmittedBase</c>; kb/Work PB5580): which classes of its lineage the class's module emitted
+/// as copies, and so which type of its derivation renders a method a SUPER in an importing module reaches.</param>
 internal sealed record ClassRecord(bool Final, RecordList<string> Superclasses, bool Carried, RecordList<string> SuperSearches,
     RecordList<string> FactorySuperSearches, RecordList<string> Implements, RecordList<string> FactoryImplements,
-    string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods, string ClrName);
+    string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods, string ClrName,
+    string? EmittedBase = null);
 
 /// <summary>One object property (ISO §2023:8.13 "the object properties of the source unit"; §2023:13.18.42): its name, the externalized
 /// name its accessors carry (ISO §2023:12.3.8.4 GR2), the half it belongs to and which accessors it has.</summary>

@@ -200,11 +200,14 @@ internal static class RepositoryReader
             foreach (var (name, value) in SchemaAttributes(md, factory[0].GetCustomAttributes()))
                 if (name == nameof(CobolPropertyAttribute)) propertyRecords.Add(Property(value, isFactory: true));
         }
-        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? []),
+        IReadOnlyList<string> superclasses = unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? [];
+        if (unit.Text(nameof(CobolUnitAttribute.EmittedBase)) is { } emittedBase && !superclasses.Contains(emittedBase, ExternalizedNames.Comparer))
+            throw new MalformedEntry($"the class derives from '{emittedBase}', which is none of its superclasses");
+        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(superclasses),
             unit.Flag(nameof(CobolUnitAttribute.Carried)),
             List(unit.Texts(nameof(CobolUnitAttribute.SuperSearches)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactorySuperSearches)) ?? []),
             List(unit.Texts(nameof(CobolUnitAttribute.Implements)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactoryImplements)) ?? []),
-            factoryType, List(propertyRecords), List(methods), md.GetString(type.Name));
+            factoryType, List(propertyRecords), List(methods), md.GetString(type.Name), unit.Text(nameof(CobolUnitAttribute.EmittedBase)));
 
         static PropertyRecord Property(Fields p, bool isFactory) => new(p.Fixed<string>(nameof(CobolPropertyAttribute.Name)),
             p.Fixed<string>(nameof(CobolPropertyAttribute.ExternalizedName)), isFactory,

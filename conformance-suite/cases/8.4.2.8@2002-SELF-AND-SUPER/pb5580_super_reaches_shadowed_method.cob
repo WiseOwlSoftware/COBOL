@@ -26,24 +26,31 @@
       *>   words). P58DD's lineage, depth-first left to right (9.3.5
       *>   item L2.2), is P58DD P58DB P58DA P58DC, so P58DA's M, not
       *>   P58DC's (a breadth-first reading would give C-M).
-      *> C-M - P58DC OF SUPER "M": P58DC's M, though P58DB's shadows it.
+      *> C-M / B-M / A-M - P58DC OF SUPER "M": P58DC's M, though
+      *>   P58DB's shadows it. Its SUPER "M" searches the methods of
+      *>   the runtime class P58DD, ignoring P58DC and its subclass
+      *>   P58DD (GR3), so over P58DD P58DB P58DA it selects P58DB's
+      *>   M, whose SUPER selects P58DA's as above.
       *> B-M / A-M - INVOKE O "M" binds P58DB's (9.3.5 item L2.2).
+      *> C-M / A-M - in an object of P58DC the same SUPER "M" searches
+      *>   P58DC's lineage past P58DC: P58DA's M.
       *> Fails if a qualified SUPER runs the first superclass's method,
-      *> or if a SUPER in an inherited method skips the runtime class's
-      *> lineage order. A SUPER in P58DC's M is refused COBOL8991:
-      *> wiseowl/cases/8.4.3.8-SELF-and-SUPER/
-      *> pb5580-super-on-second-arm.
+      *> if a SUPER in an inherited method skips the runtime class's
+      *> lineage order, or if a SUPER binds once for every runtime
+      *> class (P58DA's M in a P58DD object after C-M).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5580S.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS P58TC
-           CLASS P58DD.
+           CLASS P58DD
+           CLASS P58DC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T USAGE OBJECT REFERENCE P58TC.
        01 D USAGE OBJECT REFERENCE P58DD.
+       01 C USAGE OBJECT REFERENCE P58DC.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE P58TC "NEW" RETURNING T.
@@ -56,6 +63,9 @@
            INVOKE D "RUNC".
            DISPLAY "-- M".
            INVOKE D "M".
+           DISPLAY "-- C".
+           INVOKE P58DC "NEW" RETURNING C.
+           INVOKE C "M".
            STOP RUN.
        END PROGRAM PB5580S.
 
@@ -206,6 +216,7 @@
        METHOD-ID. M OVERRIDE.
        PROCEDURE DIVISION.
            DISPLAY "C-M".
+           INVOKE SUPER "M".
        END METHOD M.
        END OBJECT.
        END CLASS P58DC.
