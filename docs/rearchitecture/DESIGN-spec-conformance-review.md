@@ -1433,6 +1433,17 @@ kb/Work PB5256), its change records do not yet.
   units, disposed on their own records); and 14 of the 16 were lines of fenced code the measure read as prose although
   the segmentation makes no unit of code (the measure had read `<pre>` but not a fence as a display: 38 fenced lines of
   the region, 24 of them counted covered by a row). 16 became 2, both pending units of VI.6.18.5 (p1, p7), and 0 when the 19 units were disposed on their refuter records (slices 85e-01 to 85e-04: three rows, p1, p7 and T4.1; 5 lead-ins; 11 `restates`).
+  **One measure, one per-edition table** (kb/Work PB6775): `READERS` holds each edition's walk, the field of a row that
+  holds its locator and the no-prose classes its text prints; the row test, the covers, the floor and the lead are one
+  code. 2002's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
+  reading `iso_units` takes: a correction note, page furniture, a heading and a group label are no text), its region
+  `IsoEdition.normative` (clause 6 on, Annexes A to D), its units `iso_units` over the committed catalog's numbered rows,
+  its blocks the 2002 manifest's (a `not-rules` block's record keyed by the clause's label, as the ISO audit keys it).
+  Its own no-prose class is a table's or figure's caption (`text_units.caption_number`, `FIGURE_CAPTION`); an informative
+  NOTE is no class: it is text of the unit it follows, and leaves the count by that unit's disposition. Each counted
+  paragraph names why (`Uncovered.why`: a pending unit, a unit with no entry, a disposition whose record does not stand,
+  a pending block's list, in no unit), and `--classes` counts everything left out by class. The 1985 result is
+  byte-identical through the change.
 - **The scan's own defects.** The scan prints folios X-11 and X-12 twice (PDF pages 527-528); the transcription keeps
   both copies under `citation.SCAN_REPEAT_85`'s comment, and the catalog reads no rule from the repeat.
 - **The scan's missing pages come from another scan** (kb/Work PB4952, PB5789). Our scan lacks printed pages XIII-30,
