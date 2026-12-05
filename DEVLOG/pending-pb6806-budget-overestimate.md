@@ -1,7 +1,13 @@
-## PB6806 filed: the quota estimate ran 14 points high and stopped account 2's last hours of the week
+## PB6806: a figure the status line still shows now bounds the quota estimate
 
-`budget.py` put account 2 at 96.9 % of a 97 % line. It anchored on a status-line reading of 83 % that was 10 hours old,
-then added its telemetry spend on top. The owner's meter showed 17 % of the week still unspent at the 2026-12-05 09:00
-reset. The operator stopped starting work about an hour early, and that quota was lost. Filed as kb/Work PB6806, with
-the two causes: an over-counting telemetry term, and the owner's stated readings never recorded as anchors. It also
-gives the fix.
+At the end of account 2's week, `budget.py` put the week at 96.9 % while the status line showed 83 %. The operator
+stopped starting work about an hour before the 2026-12-05 09:00 reset, and the 17 % left was lost at the reset.
+
+`budget.py` already read the status line's figure through `statusline_tap.py`'s `rate-limits.json`. It anchored the
+figure at the time it last changed and then added every telemetry point since, about 14 points over 10 hours that the
+meter never showed. The tap also records when each session last saw the figure (`seen_at`); nothing used it.
+
+The meter shows whole percents, so a figure still on screen proves the week has not reached the next percent. The
+estimate is now capped at the figure + 1 + the spend after it was last seen, and the budget line says "still shown
+<age> ago". The self-test reproduces the defect and the bound, 70/70 checks OK. The design doc's Weekly estimate
+paragraph describes the bound.
