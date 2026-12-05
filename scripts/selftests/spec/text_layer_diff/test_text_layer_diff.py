@@ -639,8 +639,13 @@ def case_27_a_readers_verdict_explains_its_rows_by_content(expect):
     twice = {5: _rows(pdf, md) + _rows(pdf, md)}
     expect.equal("a verdict that judged one row of two is STALE", len(D.apply_verdicts(twice, [_verdict(row)])), 1)
     expect.equal("a page not measured checks none", D.apply_verdicts({6: _rows(pdf, md)}, [_verdict(row)]), [])
-    explained = {5: _rows("the file is open", "the file is open.")}
+    explained = {5: _rows("the Association.. is open", "the Association is open")}
+    expect.equal("the row a rule explains", [r["class"] for r in explained[5]], ["LEADER"])
     expect.equal("a verdict explains only a row a reader owes", len(D.apply_verdicts(explained, [_verdict(explained[5][0])])), 1)
+    owed = {5: _rows("the file is open", "the file is open.")}
+    D.apply_verdicts(owed, [_verdict(owed[5][0])])
+    expect.equal("a punctuation row is owed and a verdict explains it", (owed[5][0]["class"], owed[5][0]["read_class"]),
+                 ("READ-EXPLAINED", "PUNCT"))
     back = D.apply_verdicts({5: _rows(pdf, md)}, [_verdict(row, D.REPAIRED, rows=0)])
     expect.equal("a repaired Markdown error measured again", (len(back), "repaired" in back[0]), (1, True))
     expect.equal("a repaired error not measured again", D.apply_verdicts({5: []}, [_verdict(row, D.REPAIRED, rows=0)]), [])
