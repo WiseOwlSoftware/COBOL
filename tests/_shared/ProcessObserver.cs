@@ -219,7 +219,7 @@ internal static class ProcessObserver
             try { proc.StandardInput.Close(); } catch (IOException) { /* same */ }
 
             long startedAt = Environment.TickCount64;
-            long allowedMs = budget.Ms;
+            int allowedMs;
             if (!WaitForExitWithCredit(proc.WaitForExit, () => Environment.TickCount64 - startedAt, budget,
                     () => ledger is null ? 0 : ChildSlotPool.CreditMs(ledger, budget.Parallel), out allowedMs))
             {
@@ -233,7 +233,7 @@ internal static class ProcessObserver
                 try { proc.Kill(entireProcessTree: true); } catch { /* already gone */ }
                 // ⛔ The partial stdout is DELIBERATELY NOT RETURNED as output. Handing a caller a truncated
                 // report is what turned a contention timeout into a golden mismatch in the first place.
-                return ReportKilled(proc.Id, (int)Math.Min(int.MaxValue, allowedMs), $"{used}; {host}; {flush}", proc.WaitForExit, SurvivingProcess.WaitForExitById);
+                return ReportKilled(proc.Id, allowedMs, $"{used}; {host}; {flush}", proc.WaitForExit, SurvivingProcess.WaitForExitById);
             }
             Task.WaitAll(outTask, errTask);
             return new ProcessObservation(ProcessOutcome.Completed, proc.ExitCode,
@@ -248,7 +248,7 @@ internal static class ProcessObserver
     /// clock and the credit are injected, so a test steps both and no wall clock decides.</summary>
     /// <returns>True when the process exited.</returns>
     internal static bool WaitForExitWithCredit(Func<int, bool> waitForExit, Func<long> elapsedMs, ObservationBudget budget,
-        Func<long> creditMs, out long allowedMs)
+        Func<long> creditMs, out int allowedMs)
     {
         allowedMs = budget.Ms;
         while (true)
@@ -257,7 +257,7 @@ internal static class ProcessObserver
             if (remaining > 0 && waitForExit((int)Math.Min(remaining, int.MaxValue))) return true;
             long next = budget.Ms + creditMs();
             if (next <= allowedMs && elapsedMs() >= allowedMs) return false;
-            allowedMs = Math.Max(allowedMs, next);
+            allowedMs = (int)Math.Min(int.MaxValue, Math.Max(allowedMs, next));
         }
     }
 
