@@ -7,7 +7,7 @@ Three notes of one wave group (20262326 A): PB6766, PB6739, PB6682.
 re-probe showed the first argument is past the wide form, so it is a run-time-scaled exact value, `RenderWide` answers null and the call takes the
 native SDIDI arm of `RenderDec`. Both arms ran the same bodies, `ModExact` and `RemExact`, which rounded the remainder once to 34 digits. A remainder is
 below the divisor's magnitude, so it can have as many digits as the divisor. Fix at the one place: `CobolIntrinsics.ModWhole` and `RemWhole` return the
-exact remainder unrounded (`CobolExact`, `SdidiResult.Whole`), `ModExact`/`RemExact` and the rounding-mode intake are deleted, and
+exact remainder unrounded (`CobolExact`, `SdidiResult.Whole`), the rounding-mode intake is gone and `ModExact`/`RemExact` lose their callers (kept byte-identical: the stored 1985 code read 1989-AR-A.2.37.3-2 names `RemExact`, and the CODE READ LANDING audit is RED if it moves before a reader and a refuter re-read the row), and
 `IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult` gains MOD and REM so the bind-time prediction still reads the SDIDI lane. Golden
 `pb6766_mod_rem_past_the_wide_form` (2002, 2014, 2023; MOD, REM, floored negative MOD, truncated negative REM, each as the difference from the exact 62-digit
 value, oracle Python integers) and its COBOL-85 refusal. Docs: `INTRINSICS_DESIGN.md` and the `RenderPastWide` summary.
