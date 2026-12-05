@@ -605,8 +605,8 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationUnitContext Tree,
         BoundCompilation Compilation, BinderDriver Binder)
     {
-        /// <summary>The compilation group's entries (one store, <c>OoClassTable.Entries</c>).</summary>
-        public EntryStore Entries => Binder.Session.OoClasses.Entries;
+        /// <summary>The compilation group's entries (one store, <c>SourceElementScopes.Entries</c>).</summary>
+        public EntryStore Entries => Binder.Session.Elements.Entries;
 
         /// <summary>The symbol table of the program or function named <paramref name="unit"/>.</summary>
         public SymbolTable Table(string unit) =>

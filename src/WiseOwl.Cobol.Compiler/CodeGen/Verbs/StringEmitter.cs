@@ -15,12 +15,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// <see cref="EmitContext"/>, extracted from the CSharpEmitter.StringUnstring partial). Every runtime-member
 /// fragment routes through <see cref="RuntimeApi"/>.</summary>
 internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, EcEmitter ec, MoveEmitter move,
-    ReceiverBracketEmitter brackets)
+    ReceiverBracketEmitter brackets, IStatementSink statements)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (the ON/NOT-ON
-    /// OVERFLOW phrase bodies nest arbitrary statement lists, a cyclic edge no ctor order can satisfy).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     /// <summary>STRING (ISO §2023:14.9.43): the receiver's character image is materialized into ONE working local (its
     /// CURRENT content — GR7 preserves every position the transfer does not touch; there is no space filling), each
     /// sending operand transfers into it via <c>StringTransfer</c> in statement order (GR3), and the
@@ -449,7 +445,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     {
         var w = ctx.Writer;
         ec.EmitOverflow(flag, ecName, hasPhrase: onOverflow is not null);
-        ConditionalPhrase.EmitPair(w, Statements, flag, onOverflow, notOnOverflow,
+        ConditionalPhrase.EmitPair(w, statements, flag, onOverflow, notOnOverflow,
             new NotPhraseCondition($"!{flag}", ComplementsPhrase: true, Gate: null));
     }
 

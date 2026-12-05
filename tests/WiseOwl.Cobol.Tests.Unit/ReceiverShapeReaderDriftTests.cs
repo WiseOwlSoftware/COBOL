@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -78,7 +79,7 @@ public sealed class ReceiverShapeReaderDriftTests
     /// <summary>The functions whose value is the exact parse of their argument
     /// (<see cref="IntrinsicCarrierRules.ExactParseFunctions"/>) or the SDIDI quotient of their equivalent arithmetic expression
     /// (<see cref="IntrinsicCarrierRules.SdidiQuotientFunctions"/>, kb/Work PB3860) have no <c>RenderNum</c> arm of their own - an
-    /// arm is where a receiver test lives - and an SDIDI arm in <c>RenderDec</c>, the one body every mode, channel and receiver
+    /// arm is where a receiver test lives - and an SDIDI body in every mode in their <c>IntrinsicCarrierBodies</c> row (kb/Work PB6267), the one body every mode, channel and receiver
     /// shares.</summary>
     [Fact]
     public void TheReceiverIndependentSdidiFunctions_HaveNoArmOfTheirOwn_AndOneSdidiBody()
@@ -91,8 +92,10 @@ public sealed class ReceiverShapeReaderDriftTests
             // The sets name the FUNCTION (kb/Work PB4370); the renderer's arms are labelled with its runtime body.
             string method = IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn);
             Assert.DoesNotContain($"case \"{method}\"", code, StringComparison.Ordinal);
-            Assert.True(Regex.IsMatch(code, $"\"{method}\"\\s*(=>|when)"),
-                $"RenderDec has no SDIDI arm for FUNCTION {fn} ({method}), which IntrinsicCarrierRules.ReturnsExactParse / ReturnsSdidiQuotient routes to it");
+            var row = IntrinsicCarrierBodies.Of(method);
+            Assert.True(row?.SdidiFor(standard: false) is not null && row.SdidiFor(standard: true) is not null,
+                $"IntrinsicCarrierBodies has no SDIDI body in every arithmetic mode for FUNCTION {fn} ({method}), which "
+                + "IntrinsicCarrierRules.ReturnsExactParse / ReturnsSdidiQuotient routes to RenderDec");
         }
     }
 }

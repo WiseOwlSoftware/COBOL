@@ -253,7 +253,7 @@ public static class ItemCategory
     {
         if (!GroupKindsOf(item).HasFlag(GroupKinds.StronglyTyped))
             return UsageOf(item) is { } usage && usage is not (Usage.Display or Usage.National) ? item : null;
-        foreach (var child in item.Children.Where(c => c.RedefinesTargetName is null))
+        foreach (var child in item.StorageChildren)
         {
             var outside = child.IsGroup ? UsageOutsideDisplayOrNational(child)
                 : child.Pic is { Usage: not (Usage.Display or Usage.National) } ? child : null;

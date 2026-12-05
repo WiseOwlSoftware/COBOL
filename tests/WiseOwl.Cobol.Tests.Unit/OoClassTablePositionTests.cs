@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY OO PASS-1 DIAGNOSTIC CARRIES ITS SOURCE POSITION (kb/Work PB975). <c>OoClassTable.Build</c> reported
+/// ⛔ EVERY OO PASS-1 DIAGNOSTIC CARRIES ITS SOURCE POSITION (kb/Work PB975). <c>OoClassTableBuilder.Build</c> reported
 /// through <c>edition.Error</c> without positioning the diagnostic cursor, so an unresolved INHERITS, a mismatched
 /// END CLASS or a duplicate method printed <c>error COBOL0821: …</c> with no <c>file(line,col):</c> — in a
 /// compilation group of several classes the user could not find the clause. Each source below marks the line a
@@ -62,13 +62,25 @@ public sealed class OoClassTablePositionTests
             """ },
         { "MULTIPLE-BASES", """
             IDENTIFICATION DIVISION.
-            CLASS-ID. PB1.
+            CLASS-ID. PBZ.
+            END CLASS PBZ.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. PB1 INHERITS PBZ.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS PBZ.
             END CLASS PB1.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PB2.
+            CLASS-ID. PB2 INHERITS PBZ BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS PBZ
+                CLASS BASE.
             END CLASS PB2.
             IDENTIFICATION DIVISION.
-            CLASS-ID. PT5 INHERITS PB1 PB2. *> @0849
+            CLASS-ID. PT5 INHERITS PB1 PB2. *> @8989
             ENVIRONMENT DIVISION.
             CONFIGURATION SECTION.
             REPOSITORY.

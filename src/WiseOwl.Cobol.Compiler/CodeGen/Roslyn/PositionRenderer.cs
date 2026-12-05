@@ -35,7 +35,6 @@ internal static class PositionRenderer
         PositionPointerDynBase ptr => RuntimeApi.PtrDynBaseOf(ptr.PointerField),
         PositionOffset o => o.Terms.Aggregate(Render(o.Origin),
             (text, t) => $"{text} + ({RenderIndex(t)} - 1) * {t.Stride.ToString()}"),
-        _ => throw new System.InvalidOperationException($"PositionRenderer has no arm for {p.GetType().Name}"),
     };
 
     /// <summary>A term's one-based index, tested against the range its <see cref="OffsetTerm.Bound"/> carries (ISO §2023:8.4.2.3.4 GR2,

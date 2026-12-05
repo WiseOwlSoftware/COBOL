@@ -393,8 +393,10 @@ public static class BoundStores
         public StoreKind Visit(BoundInitialize n) =>
             (view is StoreView.Operands ? Hit(n.Written) : n.Receivers().Any(matches)) ? StoreKind.Write : StoreKind.None;
 
-        // VALIDATE reads its operand and stores nothing in stage one (§2023:14.9.50.4 GR5: the content of an invalid item does not change); DEFAULT and DESTINATION (stages S2) will.
-        public StoreKind Visit(BoundValidate n) => StoreKind.None;
+        // VALIDATE stores nothing into its operand (§2023:14.9.50.4 GR5: the content of an invalid item does not change); stage two stores into each
+        // DESTINATION clause's identifier-1 (§2002:13.16.17.3 GR6; kb/Work PB5577). The default temporaries are the compiler's, never a program's item.
+        public StoreKind Visit(BoundValidate n) =>
+            n.Elements().Any(e => (e.FromActual ?? []).Any(m => m.Targets.Any(Hit))) ? StoreKind.Write : StoreKind.None;
 
         // ── SET family ──────────────────────────────────────────────────────────────────────────────────
         public StoreKind Visit(BoundSetConditions n) => n.Sets.Any(x => Hit(x.Parent)) ? StoreKind.Write : StoreKind.None;

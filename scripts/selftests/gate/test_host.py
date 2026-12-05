@@ -14,9 +14,10 @@ from gate_host import Host
 def case_00_real_host_reads_toolchain(expect):
     found = Host(gate_mod.REPO).toolchain()
     expect("the real host's toolchain read answers (the NOT RUN cause or None, the versions it found) from "
-           "toolchain.env without raising",
+           "the toolchain.env the merged tree carries (kb/Work PB5459), naming which, without raising",
            found.cause in (None, "toolchain", "toolchain-unread") and found.matched == (found.cause is None)
-           and isinstance(found.tools, str) and bool(found.tools), repr(found))
+           and isinstance(found.tools, str) and bool(found.tools)
+           and found.expected is not None and "toolchain.env" in found.expected.source, repr(found))
 
 
 def case_01_real_host_names_its_lock_and_default_audits(expect):

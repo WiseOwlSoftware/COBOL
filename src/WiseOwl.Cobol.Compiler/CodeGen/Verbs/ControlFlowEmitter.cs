@@ -17,22 +17,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// GO TO … DEPENDING. The out-of-line PERFORM's bounded dispatch reads <see cref="DispatchState.DispatchName"/>;
 /// VARYING/SEARCH index advances ride the ONE SET-target store pair on <see cref="SetEmitter"/>.</summary>
 internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond,
-    DispatchState dispatch, SetEmitter set, ReceiverBracketEmitter brackets)
+    DispatchState dispatch, SetEmitter set, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug, EcEmitter ec)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (IF branches,
-    /// inline-PERFORM bodies, and SEARCH arms nest arbitrary statement lists — a cyclic edge no ctor order
-    /// can satisfy).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
-    /// <summary>The USE FOR DEBUGGING trigger emitter — property-wired by <see cref="UnitEmitters"/> (docs/CONTROL_FLOW_DESIGN.md D20).</summary>
-    internal DebugTriggerEmitter Debug { get; set; } = null!;
-
-    /// <summary>The EC raise-site dispatcher (property-wired by <see cref="UnitEmitters"/>, the same cyclic edge as
-    /// <see cref="Statements"/>) — a SEARCH with EC-RANGE checking ON but NO AT END phrase dispatches the raised
-    /// range EC to an applicable USE declarative / Format-3 WHEN via <see cref="EcEmitter.EcDispatchExpr"/>
-    /// (ISO §2023:14.9.37.4 GR1b.2; CA36).</summary>
-    internal EcEmitter Ec { get; set; } = null!;
-
     /// <summary>Emit <c>GO TO … DEPENDING ON sel</c> (ISO §2023:14.9.17 Format 2; GR2): a 1-based selector picks a pc;
     /// an out-of-range value transfers nowhere and falls through to the next statement. (The clause number was
     /// §2023:14.9.20 here and at the selector read below — that is the INITIALIZE statement; GO TO is §2023:14.9.17.)</summary>
@@ -59,7 +45,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         // only (the fall-through arm reaches their ordinary fires; X3.23-1985 general rules 5 d and 6 c; DebugTriggerEmitter.LandBeforeTransfer).
         using (w.Block($"if (__dep{id} >= 1 && __dep{id} <= {d.Targets.Count})   // in range → explicit transfer (ISO §2023:14.9.17.4 GR2; §2023:14.9.28.4 GR5)"))
         {
-            Debug.LandBeforeTransfer();
+            debug.LandBeforeTransfer();
             w.Line(dispatch.ExplicitTransferJump());
         }
     }
@@ -71,17 +57,17 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     {
         var w = ctx.Writer;
         using (w.Block($"if ({cond.Render(iff.Condition)})"))
-            Statements.EmitStatementList(iff.Then);
+            statements.EmitStatementList(iff.Then);
         if (iff.Else.Count > 0)
             using (w.Block("else"))
-                Statements.EmitStatementList(iff.Else);
+                statements.EmitStatementList(iff.Else);
     }
 
     // EmitPerform(inline:true) brackets the body with a fresh F3Region.Inline(pid) + the __pcont/__pexit labels, so
     // an EXIT PERFORM here targets THIS loop and a nested inline PERFORM (setting its OWN Inline id) targets the inner
     // loop — §2023:14.9.14.4 GR5a "the most closely preceding, and as yet unterminated, inline PERFORM". No manual region reset needed.
     public void EmitInlinePerform(BoundInlinePerform p) =>
-        EmitPerform(p.Control, () => Statements.EmitStatementList(p.Body), inline: true);
+        EmitPerform(p.Control, () => statements.EmitStatementList(p.Body), inline: true);
 
     /// <summary>Emit a Format-3 (exception-checking) PERFORM (ISO §2023:14.9.28 Format 3) via the pc-RANGE interceptor
     /// (design SSOT §9.3.3). imperative-statement-1 is emitted INLINE inside a try (under the bind-time GR14
@@ -108,7 +94,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         void EmitImp1()
         {
             var s = dispatch.SetF3Region(F3Region.Imp1, n);
-            Statements.EmitStatementList(p.Imp1);   // inline, bound under the GR14 overlay
+            statements.EmitStatementList(p.Imp1);   // inline, bound under the GR14 overlay
             dispatch.RestoreF3Region(s);
         }
         using (w.Block("try"))
@@ -133,7 +119,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             // opens (EcEmitter.EnterNestedStatements — kb/Work PB891): its statements set only their own flags, and
             // a standing guard's flags are re-based to all-off around them. A `goto` out of that scope to __f3end is
             // legal C#, so EXIT PERFORM in imp-5 (§2023:14.9.28.4 GR16) still reaches the implicit CONTINUE.
-            Statements.EmitStatementList(fb);   // imp-5 inline; skipped on the fatal-throw path
+            statements.EmitStatementList(fb);   // imp-5 inline; skipped on the fatal-throw path
             dispatch.RestoreF3Region(s);
         }
         w.Line($"__f3end{n}: ;   // end of PERFORM");
@@ -250,13 +236,13 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     {
         if (!(p.EntersDeclarative && dispatch.UnitHasResume))
         {
-            Statements.EmitProcedureRange(p.Range, lastUsedFlag: lastUsedFlag);
+            statements.EmitProcedureRange(p.Range, lastUsedFlag: lastUsedFlag);
             return;
         }
         var w = ctx.Writer;
         int id = ctx.Names.NextEc();
         using (w.Block("try"))
-            Statements.EmitProcedureRange(p.Range, lastUsedFlag: lastUsedFlag);
+            statements.EmitProcedureRange(p.Range, lastUsedFlag: lastUsedFlag);
         w.Line($"catch (ResumeSignal __rp{id}) {{ {dispatch.ResumeTransfer($"__rp{id}.TargetPc", "")} }}"
             + "   // §2023:14.9.33.4 GR2b NEXT STATEMENT → after the range's last statement; GR3 procedure-name → GO TO");
     }
@@ -275,7 +261,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         // before anything nested is emitted: a statement in the body is another statement, with fires of its own.
         var savedLoop = _loop;
         var savedVarying = _varying;
-        _loop = Debug.TakeLoopFires();
+        _loop = debug.TakeLoopFires();
         _varying = control as PerformVarying;
         try
         {
@@ -319,7 +305,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         }
         string held = $"__dbgt{ctx.Names.NextLoop()}";
         w.Line($"bool {held} = {cond.Render(until)};");
-        Debug.EmitLoopPhase(_loop, DebugWhen.LoopTest, level);
+        debug.EmitLoopPhase(_loop, DebugWhen.LoopTest, level);
         w.Line($"if ({held}) break;");
     }
 
@@ -475,7 +461,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private void InitVaryingLevel(PerformVarying v, VaryingLevel lv)
     {
         InitVaryingTarget(v, lv);
-        Debug.EmitLoopPhase(_loop, DebugWhen.LoopInit, LevelOf(lv));
+        debug.EmitLoopPhase(_loop, DebugWhen.LoopInit, LevelOf(lv));
     }
 
     /// <summary>A level's augment, then the section that runs "immediately after each … modification … of the data item" (general rule
@@ -483,7 +469,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private void AugmentLevel(VaryingLevel lv)
     {
         Augment(lv);
-        Debug.EmitLoopPhase(_loop, DebugWhen.LoopAugment, LevelOf(lv));
+        debug.EmitLoopPhase(_loop, DebugWhen.LoopAugment, LevelOf(lv));
     }
 
     /// <summary>Initialize a PERFORM VARYING (or AFTER) level's target from its FROM operand (GR13).
@@ -554,7 +540,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private NumX RenderPerEvaluation(BoundExpr e)
     {
         if (e is not BoundUdfEvaluatedExpr w) return num.RenderOperandLike(e);
-        foreach (var activation in w.Activations) Statements.EmitStatement(activation);
+        foreach (var activation in w.Activations) statements.EmitStatement(activation);
         return num.RenderOperandLike(w.Inner);
     }
 
@@ -641,7 +627,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             {
                 if (checking)
                 {
-                    Ec.EmitConditionSet(ecName, "the search operation is unsuccessful (§2023:14.9.37.4 GR1 b))");
+                    ec.EmitConditionSet(ecName, "the search operation is unsuccessful (§2023:14.9.37.4 GR1 b))");
                     if (dispatchEc) w.Line($"{ecVar} = \"{ecName}\";");
                 }
                 w.Line($"goto __searchAtEnd{id};");
@@ -657,8 +643,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         // NEXT / no handler) fall through to the end of the SEARCH (nonfatal — §2023:14.6.13.1.4 #3/#4).
         if (dispatchEc)
             using (w.Block($"if ({ecVar} != null)"))
-                Ec.EmitSelection(ecVar, terminate: null);   // EC-RANGE-SEARCH-INDEX / -NO-MATCH: both nonfatal (Table 13)
-        bool terminated = s.AtEnd is { } at && Statements.EmitStatementList(at);
+                ec.EmitSelection(ecVar, terminate: null);   // EC-RANGE-SEARCH-INDEX / -NO-MATCH: both nonfatal (Table 13)
+        bool terminated = s.AtEnd is { } at && statements.EmitStatementList(at);
         if (!terminated) w.Line($"goto __searchEnd{id};");
         w.Line($"__searchEnd{id}: ;");
     }
@@ -758,13 +744,13 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     {
         var w = ctx.Writer;
         // The conditions are evaluated at each probe; the phrase flag is set the first time one is (DebugTriggerPlanner.PlanPhrases).
-        var phrases = Debug.TakePhraseFlags();
+        var phrases = debug.TakePhraseFlags();
         for (int k = 0; k < s.Whens.Count; k++)
         {
             var when = s.Whens[k];
             using (w.Block($"if ({phrases.Mark(k, cond.Render(when.Condition))})"))
             {
-                if (!Statements.EmitStatementList(when.Statements)) w.Line($"goto __searchEnd{id};");
+                if (!statements.EmitStatementList(when.Statements)) w.Line($"goto __searchEnd{id};");
             }
         }
     }

@@ -2,44 +2,44 @@
  "rule-id": "1985-GR-XI.4.4.4-13",
  "rule-digest": "52fc11175851",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-143",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-i",
   "sources": {
-   "reader": "d6f5754ea6b503f937777c5361bf6adaf6363a918b1fb3366588b677ebe2604f",
-   "refuter": "fa1600c9e0ab9c13be7e4cc4a4eb952e187c8956152dfb8fbf2c3150a943f909"
+   "reader": "73831f0223f63bd6277af3cd36df4636b774a09efd9080d87f2cf1237a0e2f5c",
+   "refuter": "153e0cb7ff78a312adbd8cf644c79a8878a3e71e118d4663e4bc3dcaf2482f93"
   },
   "imported": {
-   "reader": "5e3ae6ab62173a5f96c2cfb5b64aca969bba84075bb6e1413ffc99850cebee65",
-   "refuter": "ce6c5d1eeb606d46d8b8515cbeb1ab57b9f17d37b3cd605e46bf289bcd43b1fe"
+   "reader": "5866a54f6522deef6f6251bfecd49195c5ce507b58109528f369167bebfc05d0",
+   "refuter": "3a4ecd153f4d68080c0bd337e3fa34a51588d02545a5acf7c5dbe5c72b81e41c"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XI.4.4.4-13",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when a GIVING file (file-name-3) contains only fixed length records, every sorted record shorter than that fixed length must be written to it space-filled on the right from the first position after its last character, for every organization of file-name-3 (sequential, relative, indexed) and whether the shortness comes from a shorter fixed SD, a RECORD VARYING SD or an OCCURS DEPENDING SD record; a variable-length GIVING file gets the record at its returned size.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortVaryingOf; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Runtime/IO/RecordFill.cs#Fit",
-  "edition-consulted": [],
-  "edition-search": "grep -n 'Edition|CobolVersion|Dialect|IsAtLeast|Std' over SortEmitter.cs: no match; grep 'Edition|CobolVersion|Dialect' over src/WiseOwl.Cobol.Runtime/IO: only connector, status and report-writer files, not CobolSort, RecordFill or SortKeyColumns; SortBinder's edition reads (RELEASE range at line 517, SAME RECORD AREA at line 927) are not on this path; FileModel.RecordSizeVaries / ImpliesVariableFormat read no edition (the implied RECORD clause is the edition-independent determination D-FRA).",
+  "requirement": "At 1985, when a GIVING file (file-name-3, of any organization) has only fixed length records, each sorted record shorter than that fixed length is space filled on the right from the position after its last character as it is written to file-name-3; a GIVING file with variable length records gets no fill.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Runtime/IO/RecordFill.cs#Fit",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize (Format 3 bounds); Format 3 is variable at every edition, so the GIVING fill test !output.RecordSizeVaries takes the same arm",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition/DialectLevel/DialectBehavior/CobolVersion in SortEmitter.cs (only SortMergeDisposesFatalConditions, unrelated), CobolSort.cs, RecordFill.cs; EmitGivingFile's fill is gated only by RecordSizeVaries and LineSequential",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf33_01 leg G covers a RECORD VARYING SD into one fixed sequential GIVING file; not exercised are a shorter fixed SD, an OCCURS DEPENDING SD, relative and indexed GIVING files, several GIVING files, a GIVING file without a RECORD clause, and a variable-length GIVING file (no fill)",
+  "witnesses-cover": "part: the witness writes a sequential GIVING file; relative and indexed GIVING files, a variable SD feeding fixed GIVING files and a Format 3 GIVING file were probed here",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-143/src/sf2.cob",
-    "printed": "Q-[A3a   ] Q-[B3b   ] R-[A3a   ] R-[B3b   ] I-[A3a   ] I-[B3b   ] M-[A3a   ] M-[B3b   ] V-[A3a   ][3] V-[B3b   ][3] DONE",
-    "expected": "3-char fixed SD records written space filled to 6 on sequential, relative, indexed and implied-fixed (no RECORD clause, 4- and 6-char 01s) GIVING files; the RECORD VARYING GIVING file receives them at length 3 (W-VL=3)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-143/src/sf3.cob",
-    "printed": "Q-[C512345] Q-[B3PQR  ] Q-[A1Z    ] DONE",
-    "expected": "OCCURS DEPENDING SD records of 3, 5 and 7 chars written to the 7-char fixed GIVING file space filled"
+    "class": "a,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-i/sortg.cob",
+    "printed": "G1[A01XX               ] SP=15|G1[B01-TWELVE-Y        ] SP=08|G1[C01-TWENTY-CHARS-OK!] SP=00 and the same three lines for G2 (relative) and G3 (indexed) (EXPECT MATCH); g1.dat holds 60 bytes with spaces after each short record; g4.dat (Format 3) holds length-prefixed 5/12/20-byte records",
+    "expected": "SD RECORD VARYING 5 TO 20 releasing 5, 12 and 20-char records (stale X/Y beyond the length): fixed 20 sequential, relative and indexed GIVING files receive each record space filled to 20; the variable Format 3 file gets no fill"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-143/src/sf5.cob",
-    "printed": "error COBOL1757: SORT GIVING file 'SML2': 'SML2' describes fixed-length records of 4 bytes but 'SD6' describes fixed-length records of 6 bytes",
-    "expected": "SR10: an SD record larger than the fixed GIVING record is refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-i/sortg.cob",
+    "printed": "first version (G4 with one 20-char record) refused: COBOL1757 ... (§1985:XI.4.4.3 SR10)",
+    "expected": "SR10: the SD's 5-char smallest record is less than G4's smallest described record; refusal is the syntax rule beside this one"
    }
   ],
   "citations": [
@@ -48,15 +48,11 @@
     "check": "OK  §1985:XI.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13"
    },
    {
-    "cite": "§1985:XI.4.4.3 SR10",
-    "check": "OK  §1985:XI.4.4.3 SR10  (4.4.3 Syntax Rules)  the text is in SR10"
-   },
-   {
-    "cite": "§1985:II.2.1.4.3",
-    "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
+    "cite": "§1985:VII.3.8.4 GR13",
+    "check": "OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13"
    }
   ],
-  "notes": "EmitGivingFile pads each returned record with CobolSort.FillTo to output.RecordWidth whenever the GIVING file's size does not vary (and it is not LINE SEQUENTIAL, an organization 1985 does not have), before the as-if WRITE. Witness g85_bf33_01 MATCHes at 85.",
+  "notes": "EmitGivingFile fills each returned record to output.RecordWidth through SortFillTo/RecordFill.Fit (alphanumeric space at 85) unless the GIVING file's records vary; the bytes on disk confirm the fill is written, not supplied by the read-back. No edition arm on the path.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -70,7 +66,7 @@
   "rule-id": "1985-GR-XI.4.4.4-13",
   "refutation": "UPHELD",
   "classes": "a,e",
-  "evidence": "su2.cob (runs/su2-001, --std 85): an 8-char fixed SD (RECORD CONTAINS 8, 01 of 6) GIVING a file with RECORD CONTAINS 10 and an 8-char 01. od of su2g.dat shows 10-byte records 'AFIRST' plus 4 spaces, and READ shows [AFIRST  ] [BSECND  ]. So the fill runs to the GIVING file's declared fixed length beyond its 01, which the reader's probes did not try. The reader's sf2/sf3 cover the sequential, relative, indexed, implied-fixed, ODO-SD and varying-GIVING arms. cite.py 'OK  §1985:XI.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13'.",
+  "evidence": "Attack: a GIVING file whose Format 1 RECORD clause makes its fixed length larger than every record description (legal at 1985: VII.3.8.3 SR1 bounds only the other direction; VII.3.8.4 GR3 says integer-1 is the length of each record) must receive records filled to integer-1, not to the record description. Probe refute-1985-r75-i/src/sortr.cob --std 85 (runs/sortr-001): USING fixed-10 file, SD RECORD CONTAINS 25 (01 of 20), GIVING G RECORD CONTAINS 30 CHARACTERS with 01 GR PIC X(20); g.dat is 60 bytes (2 x 30) and reading it back through a second 30-char FD printed [A01-TWO-10 + 20 spaces] SP=20 and [B01-ONE-10 + 20 spaces] SP=20 - filled with spaces to the clause's 30. The reader's probes already cover relative/indexed GIVING and a variable Format 3 GIVING file (no fill). cite.py: OK §1985:XI.4.4.4 GR13; OK §1985:VII.3.8.4 GR3; OK §1985:VII.3.8.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
  }

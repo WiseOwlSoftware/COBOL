@@ -124,12 +124,12 @@ internal sealed class BinderDriver
         // The compile-time inputs a skeleton is published under and an expansion of one is made under (CompileState, DESIGN-external-repository §6.1).
         var compileInputs = new CompileInputs(edition, words, turn, Propagate: propagate, RefModZeroLength: refModZl,
             LeapSecond: leapSecond, Variables: directives.CompilationVariables);
-        var (units, classes, table, texts, sources) = CollectUnits(tree, edition, compileInputs, external);
+        var (units, classes, table, elements, texts, sources) = CollectUnits(tree, edition, compileInputs, external);
         external.UseClassTable(table);
         var session = new BindSession
         {
             External = external,
-            Turn = turn, OoClasses = table, Edition = edition, RefModZeroLength = refModZl, Propagate = propagate,
+            Turn = turn, OoClasses = table, Elements = elements, RepositoryAnswers = new RepositorySpecifierAnswers(table, elements), Edition = edition, RefModZeroLength = refModZl, Propagate = propagate,
             DirectiveSites = directives.DirectiveSites,
             CobolWords = words,
             Retypes = tree.TokenRetypes,
@@ -152,7 +152,7 @@ internal sealed class BinderDriver
         foreach (var cls in table.ParameterizedClasses) oo.BindParameterized(cls);
         // OVERRIDE / FINAL over COMPLETE rosters — a PROPERTY clause's accessors exist only once its class's data has
         // bound (ISO §2023:13.18.42.4 GR1/GR2; kb/Work PB1274), and every signature comparison below reads the marking.
-        table.ResolveOverrides(edition);
+        OverrideResolver.ResolveOverrides(table, sources, edition);
         // The checking slices of every class half and every method (kb/Work PB2296; CheckingFold), folded once every method
         // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
         // DIVISION HEADER (TurnState.EnabledAtHeader; kb/Work PB1381), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
@@ -178,7 +178,7 @@ internal sealed class BinderDriver
         foreach (var unit in units) BindUnitData(unit, session);
         // §2023:12.3.8.3 SR16, once every roster is complete (the classes' data bound above, ResolveOverrides run) and every REPOSITORY
         // paragraph seen: a PROPERTY specifier needs a property of the classes and interfaces of its own paragraph (kb/Work PB2104).
-        table.CheckPropertySpecifiers((entry, word, externalized) =>
+        session.RepositoryAnswers.CheckPropertySpecifiers((entry, word, externalized) =>
         {
             using var at = edition.At(entry);
             edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
@@ -209,11 +209,17 @@ internal sealed class BinderDriver
         // the external repository" (--repository-check, REPO-9 / REPO-12; DESIGN-external-repository §9.2) — after the
         // pointer types exist, as every signature comparison is.
         RepositoryCheck.Run(units, session);
+        // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact (kb/Work PB6252): the IMPLEMENTS check, the class bodies'
+        // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all
+        // (InheritedPrototypeOrderDriftTests pins this order); the validation after it only reports what it could not choose.
+        table.ResolveInheritedPrototypes();
         OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits (kb/Work PB1502)
         OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
+        OoConformance.ValidateMultipleInheritance(table, sources, edition);   // §2023:11.3.3 SR6, §2002:11.2.2 SR7 (kb/Work PB5580)
         OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
         var ooAdapters = OoConformance.ValidateImplements(table, sources, edition);   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
         foreach (var cls in classes) oo.BindClassBody(cls, units);
+        OoConformance.ResolveSuperSelections(table, sources, edition);   // every SUPER reaches its method: a base call or a SUPER target (kb/Work PB5580)
         // The method BODIES of a parameterized definition nothing expands bind as themselves too, after every emitted
         // class's (kb/Work PB2937; OO deep-dive D12 determination 6): every rule of their text is asked, and a statement
         // that selects a method through a parameter-name is each expansion's (BoundDeferredToExpansion). Nothing emits
@@ -332,7 +338,7 @@ internal sealed class BinderDriver
         // by its run-unit external name, exactly like a program's.
         foreach (var cls in classes) QualifyClassFiles(cls);
         // The finished symbol table, once every file connector has its run-unit name (DESIGN-listing.md sections 6.6 and 6.7.1).
-        if (edition.RecordsSymbols) Symbols = SymbolTableFinish.Of(units, classes, interfaceData, session.Binders, session.OoClasses.Entries,
+        if (edition.RecordsSymbols) Symbols = SymbolTableFinish.Of(units, classes, interfaceData, session.Binders, session.Elements.Entries,
             edition.RecordsNames);
 
         // Declaratives emit the __IoCheck/__RunUse machinery, which reads CobolFile even when the unit declares
@@ -350,7 +356,7 @@ internal sealed class BinderDriver
             || classes.Any(c => (c.Bound.Methods ?? []).Concat(c.FactoryBound.Methods ?? []).Any(m => m.Declaratives.Count > 0));
 
         // The group is bound: what it publishes for its parameterized definitions, and where each expansion lives (§2023:10.5).
-        var expansions = ExpansionPlacementPass.Run(table, sources, classes, session.Binders, external, edition, compileInputs, publishAs);
+        var expansions = ExpansionPlacementPass.Run(table, elements, sources, classes, session.Binders, external, edition, compileInputs, publishAs);
         // What the module publishes (ISO §2023:8.13; DESIGN-external-repository §7.2, §9.1; kb/Work PB4319): the entry units always, and
         // under --repository-update on each published unit's record, encoded LAST, over the finished bound data, so the backend
         // carries a value across the seam and never runs the encoder. A group the binder refused is never emitted (the driver
@@ -376,7 +382,7 @@ internal sealed class BinderDriver
     /// resolve classes defined later in the file. A contained <c>nestedProgram</c> parse context is re-shaped
     /// into a synthetic <c>programUnit</c> context (identical child shape) so the per-unit binders consume one
     /// context type.</summary>
-    private static (List<BoundUnit> Programs, List<OoClassUnit> Classes, OoClassTable Table, IReadOnlyList<ParserRuleContext> Texts, SourceMap Sources) CollectUnits(
+    private static (List<BoundUnit> Programs, List<OoClassUnit> Classes, OoClassTable Table, SourceElementScopes Elements, IReadOnlyList<ParserRuleContext> Texts, SourceMap Sources) CollectUnits(
         Core.CompilationUnitContext tree, EditionContext edition, CompileInputs inputs, IOoImporter importer)
     {
         var variables = inputs.Variables;
@@ -397,7 +403,9 @@ internal sealed class BinderDriver
         // §2023:9.3.12 / §2023:9.3.13 (kb/Work PB759): a parameterized definition is a SKELETON, never a class; each
         // REPOSITORY EXPANDS phrase creates one, and from here on an expansion is an ordinary definition.
         var expanded = OoExpansion.Expand(tree, classDefs, ifaceDefs, edition, inputs.Words, importer, inputs);
-        var table = OoClassTable.Build(expanded, sources, edition, variables, importer);
+        // The group's per-source-element tier first, so a program-only group has it without the class table (kb/Work PB6234).
+        var elements = new SourceElementScopes(edition, variables);
+        var table = OoClassTableBuilder.Build(expanded, elements, sources, edition, variables, importer);
         var classes = table.Classes.Select(sym => new OoClassUnit { Symbol = sym }).ToList();
         // The texts this compilation screens (GroupBindContext.Texts, kb/Work PB4483): the written tree, then each expansion of a skeleton
         // read from the repository whose recorded state binds as this group's at the entry. Under another state the group's screens of the
@@ -405,7 +413,7 @@ internal sealed class BinderDriver
         // never compiled here (its own assembly, an imported one, or COBOL2240: ExpansionPlacementPass), and its own compilation screens it.
         List<ParserRuleContext> texts = [tree, .. expanded.RepositoryTexts()
             .Where(e => e.Origin.Skeleton.State.BindsAs(inputs.At(e.Origin.Entry.Start.Line))).Select(e => e.Text)];
-        return (all, classes, table, texts, sources);
+        return (all, classes, table, elements, texts, sources);
 
         void Collect(Core.ProgramUnitContext ctx, BoundUnit? parent)
         {

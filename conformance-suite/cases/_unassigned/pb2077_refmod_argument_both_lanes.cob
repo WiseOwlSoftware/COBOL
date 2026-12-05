@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2077_refmod_argument_both_lanes
 *> rules: []
-*> accept: [2002]
+*> accept: [2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

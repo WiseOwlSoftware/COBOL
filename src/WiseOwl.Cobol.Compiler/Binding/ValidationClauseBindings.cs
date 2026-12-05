@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding;
+
+/// <summary>One receiver of a DESTINATION clause (§2002:13.16.17.1 identifier-1) as bound, and as written for a message.</summary>
+internal readonly record struct ClauseReceiver(Place Place, string Written);
+
+/// <summary>The operands of one entry's DEFAULT and DESTINATION clauses as bound in the scope of the source element that declares the
+/// entry: <paramref name="DefaultSender"/> the DEFAULT clause's literal-1 or identifier-1 (null for DEFAULT NONE or no DEFAULT clause),
+/// <paramref name="Receivers"/> each identifier-1 of the DESTINATION clause in the order written.</summary>
+internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers);
+
+/// <summary>
+/// ⛔ A GLOBAL RECORD'S DEFAULT AND DESTINATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN (kb/Work PB5577 review R2-1). A data description
+/// entry's clause operands are references written in the source element that declares the entry, so they name what that element sees: a
+/// non-global item of its own (§2002:13.16.16.2 has no global-name rule for DEFAULT), or a name a program it contains re-declares
+/// (§2023:8.4.6.2.1 GR3a governs a reference written in the contained program, not one written in the container). A program contained in
+/// the declaring one may still VALIDATE the record, which is a global name there (§2023:13.18.27.4 GR2), and stage two then moves through
+/// the container's clauses (§2002:14.8.46.3 GR6b). So the declaring element binds each GLOBAL entry's operands in its own scope, once
+/// (<c>ValidateBinder.ScreenClauses</c>), and every contained program's VALIDATE moves through those bound operands; it never resolves the
+/// clause's words again in its own scope. The roots those operands reach are bridged and placed in every contained program
+/// (<see cref="DataBinder.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are.
+/// <para>One per source element (<see cref="DataBindState.ValidationBindings"/>); a contained program reads its containers', nearest first
+/// (<see cref="InheritedGlobals.ContainerValidationClauses"/>).</para>
+/// </summary>
+internal sealed class ValidationClauseBindings(ClauseFacts written)
+{
+    private readonly Dictionary<DataItem, ClauseOperands?> _bound = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The DEFAULT and DESTINATION clauses <paramref name="item"/>'s entry wrote in this source element, or null.</summary>
+    internal ValidationClauses? ClausesOf(DataItem item) => written.ValidationClausesOf(item);
+
+    /// <summary>Whether the declaring element's screen bound <paramref name="item"/>'s clauses, and to what: null operands when they evaluate
+    /// a function or a method at each use (a staged operand evaluation the screen cannot hand to another program). False when the screen
+    /// did not bind them (it refused them, under the failed compile).</summary>
+    internal bool TryBound(DataItem item, out ClauseOperands? operands) => _bound.TryGetValue(item, out operands);
+
+    /// <summary>Record the operands of a GLOBAL entry's clauses as the declaring element bound them (<c>ValidateBinder.ScreenClauses</c>
+    /// only); null when they evaluate per use.</summary>
+    internal void Record(DataItem item, ClauseOperands? operands) => _bound.Add(item, operands);
+}

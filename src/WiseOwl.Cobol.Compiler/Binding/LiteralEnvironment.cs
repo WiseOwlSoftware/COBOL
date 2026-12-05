@@ -85,6 +85,16 @@ internal sealed class LiteralEnvironment
         ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue
         : WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar('L', _collate, cat, _natCollate);
 
+    /// <summary>The character the HIGH-VALUE, LOW-VALUE or QUOTE figurative <paramref name="kind"/> stands for against an operand of
+    /// class <paramref name="cat"/> here: <see cref="HighValue"/> and <see cref="LowValue"/> for the two extremes, the ONE fill-character
+    /// rule for QUOTE (kb/Work PB6322: the procedure binder's digit-fill fact reads it here, not through the code generator's type).</summary>
+    public char FigurativeCharacter(char kind, PicCategory cat) => kind switch
+    {
+        'H' => HighValue(cat),
+        'L' => LowValue(cat),
+        _ => WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(kind, _collate, cat, _natCollate),
+    };
+
     /// <summary>The constant the written word <paramref name="word"/> names here, or null (§2023:13.10.3 SR2), through the
     /// table's one lookup.</summary>
     public ConstantDef? Constant(Antlr4.Runtime.ParserRuleContext word) =>

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Symbols;
@@ -110,6 +111,19 @@ internal sealed class ProcedureNames(ElementEntries entries)
                 scope.Paragraphs.Definitions(name), scope.Sections.Definitions(name), null));
         if (scope.Paragraphs.TryResolve(name, out var paragraph)) return Paragraph(paragraph);
         return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, entries.EntryOf(named)) : null;
+    }
+
+    /// <summary>Whether <paramref name="name"/> is declared as a paragraph-name or a section-name in the scope of the method whose DATA scope is
+    /// <paramref name="active"/> (the program's when null), whatever its qualifiers reach: a declaration question that chooses between two
+    /// MESSAGES (a name of the wrong kind, a name no scope shows), never which declaration a reference names. A method's procedure-names are
+    /// its own (§2023:8.4.6.1), so a name only a sibling method declares is not declared here.</summary>
+    internal bool Declares(string name, OoMethodDataScope? active)
+    {
+        ProcedureScope? scope = active is null ? _procedures
+            : _methodProcedures.FirstOrDefault(m => ReferenceEquals(m.Key.Data, active)).Value;
+        if (scope is null) return false;
+        CobolName key = NameKeys.Key(name);
+        return scope.Paragraphs.CountOf(key) + scope.Sections.CountOf(key) > 0;
     }
 
     /// <summary>The one paragraph a procedure-name identifies, with the entry its definition made.</summary>

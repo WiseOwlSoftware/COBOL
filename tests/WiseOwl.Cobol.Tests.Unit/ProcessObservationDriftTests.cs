@@ -79,7 +79,17 @@ public sealed class ProcessObservationDriftTests
     public void Observe_ReportsATimeoutWithoutThrowing()
     {
         var obs = ProcessObserver.Observe(RunsForever(), null, OneSecond);
-        Assert.Equal(ProcessOutcome.TimedOut, obs.Outcome);
+        // Which of the two killed outcomes a real child gets is the host's, not the observer's (kb/Work PB6707): its exit
+        // seen within KillWaitMs of the kill is TimedOut, seen later is SurvivedKill, which carries the process so the retry
+        // waits for it. On a host 100 % busy a killed child outlived the 5 s wait, and this test went red with no
+        // regression. The arms are each pinned deterministically by the stand-ins below; here the kill must have ended
+        // the child, which a survivor proves by exiting within the wait the retry itself gives it (SurvivorWaitMs).
+        Assert.True(obs.Outcome is ProcessOutcome.TimedOut or ProcessOutcome.SurvivedKill, $"{obs.Outcome}: {obs.Detail}");
+        if (obs.Outcome == ProcessOutcome.SurvivedKill)
+            Assert.True(obs.Survivor!.WaitForExit(ProcessObserver.SurvivorWaitMs),
+                $"the killed process {obs.Survivor.Id} is still alive {ProcessObserver.SurvivorWaitMs} ms after its kill: {obs.Detail}");
+        else
+            Assert.Null(obs.Survivor);
         // ⛔ And it is EMPTY on purpose: the partial stdout of a killed run is exactly what must never reach a
         // comparison. If this ever starts returning content, the A12 defect is back.
         Assert.Equal("", obs.Stdout);

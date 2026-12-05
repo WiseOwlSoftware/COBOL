@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the same shape (<c>CobolParserCoreBase</c>): the behaviour is analyzer-visible C# source, never a block copied into a
 /// generated file, and its word-set data is generated beside it (<see cref="CobolLexerWordSet"/>).
 /// </summary>
-public abstract class CobolLexerBase : Lexer
+public closed class CobolLexerBase : Lexer
 {
     protected CobolLexerBase(ICharStream input, TextWriter output, TextWriter errorOutput)
         : base(input, output, errorOutput)

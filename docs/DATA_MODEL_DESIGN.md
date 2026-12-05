@@ -191,6 +191,15 @@ is not a valid occurrence within this table", so an index legitimately points ou
 table-bounds test here would reject conforming programs. `SetIndexAmountLandingDriftTests` keeps both halves
 true: every SET-family amount site lands, and no emitter narrows an amount with a bare `(long)` cast first.
 
+**The one edition that does test the table (kb/Work PB5674).** COBOL-2002's SET stores an arithmetic-expression-1 only when it is
+"a valid subscript" (§2002:14.8.35.3 GR2a.1; §2002:8.4.1.2.3 GR2: 1 through the highest permissible occurrence number) and makes
+an incremented or decremented index outside the table the same condition (GR3b): EC-BOUND-SUBSCRIPT, the SET unsuccessful, the
+index unchanged. `DialectBehavior.SetIndexOutsideTableStored` (from 2014; VCR row 7.136) not being active makes `SetEmitter` emit, per index-name receiver,
+`SetIndexTableRange.WithinTable` (a Format 1 arithmetic-expression sender only; index-name-2 and identifier-2 are placed unchanged) and
+`SetIndexTableRange.AugmentWithinTable` (SET UP/DOWN BY only; PERFORM VARYING and SEARCH have no such 2002 rule). The table's highest
+permissible occurrence is `SetIndexTarget.Highest`, its OCCURS maximum. With checking for the condition not enabled the 2002
+outcome is implementor-defined and the value is stored (D-SET-INDEX-UNCHECKED), as at every later edition.
+
 ### D4. Level-88 condition-names emit as C# bool properties over the parent Place; level-66 RENAMES emit as alias properties (overlapping-byte RENAMES deferred to G6).
 
 **Rationale.** An 88 is a predicate, not storage; a property is the idiomatic, zero-storage encoding and SET TO TRUE just assigns the parent. RENAMES of single/whole items composes from member images; only the overlapping-byte case needs the byte fallback.
@@ -661,7 +670,8 @@ content-validation half is separately answered by the declined A.4.14 facility (
   `CobolDynTable`'s. In the fixed run a table RESERVES its one-element `ByteWidth` (the D-SLOT pointer reason: every
   following offset is the byte-addressed walk's) and the cell composers cut the reservations out
   (`VarGroupWindow.DynTable` = each component's element width, 0 for a dynamic-length item). A reference walks its
-  subscript levels through ONE walk (`PlaceBuilder.WindowScopeOf`): a fixed level displaces offset, bit offset
+  subscript levels through ONE walk (`PlaceBuilder.WindowScopeOf`, folding the one per-level step `WindowScope.Cross` the
+  group cursor `ViewCursor.Indexed` takes too, kb/Work PB6314): a fixed level displaces offset, bit offset
   and ordinal; a dynamic-capacity level enters the occurrence's element cell (`CellTableSegment` +
   `DynTableSegment`, its accessor the reference's direction). The whole-table path is `BuildTablePath` (its string
   twin was deleted), and the INITIALIZE / MOVE element / CORRESPONDING cursors re-anchor on the window's scope
@@ -919,7 +929,7 @@ bits. Three consequences, each of them a rule rather than a case:
 | surface | rule |
 |---|---|
 | `DataItem.ClassBitOffset` | the member's in-class offset in BITS — `8 × ClassOffset` for every byte-aligned item, and different only where §2023:8.5.1.6.3 shares a byte. `DataBinder.AssignClassBitOffsets` runs NO cursor of its own: it places each child at the group's absolute bit offset plus `BitLayout.ChildStarts`, the RELATIVE §2023:8.5.1.6.3 walk that `ExtentBits` and `StartBitWithin` also read (kb/Work PB1572 — a private absolute-seeded cursor rounded a bit group's first member to the next byte). The per-member ADVANCE inside that walk has ONE authority for every shape — `BitLayout.RunBits` → `WidthBits`, which is where the national two-bytes-per-position extent lives (kb/Work PB231). The advance used to be spelled a second way, `ImageWidth × 8`, and that second spelling was exactly half the truth for a national member |
-| the window builder | ONE factory, `RedefViewPlace.For`. Three sites compose a Tier-B window (the resolver, the INITIALIZE receiver cursor, the MOVE CORRESPONDING leaf cursor) and each carried its own copy of the offset law, which is how the bit unit came to be missing from all three at once |
+| the window builder | ONE factory, `RedefViewPlace.For`. Three sites once composed a Tier-B window (the resolver, the INITIALIZE receiver cursor, the MOVE CORRESPONDING leaf cursor) and each carried its own copy of the offset law, which is how the bit unit came to be missing from all three at once; now two reach it through `WindowScope.ViewOf` (the resolver's walk and the group cursor, kb/Work PB6314), and CORRESPONDING walks the cursor (kb/Work PB6327) |
 | the subscript stride | a bit member's occurrences lie at successive BIT positions, so the stride is `BitLayout.WidthBits`, not the item's `ceil(n/8)` byte ceiling — `PIC 1(4) USAGE BIT OCCURS 6` strides 4 bits |
 
 **And Tier A gained the unit test it always needed.** `ComputeTier`'s alias arm compared CLR carrier type and

@@ -200,7 +200,9 @@ internal static class RepositoryReader
             foreach (var (name, value) in SchemaAttributes(md, factory[0].GetCustomAttributes()))
                 if (name == nameof(CobolPropertyAttribute)) propertyRecords.Add(Property(value, isFactory: true));
         }
-        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), unit.Text(nameof(CobolUnitAttribute.BaseIdentity)),
+        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? []),
+            unit.Flag(nameof(CobolUnitAttribute.Carried)),
+            List(unit.Texts(nameof(CobolUnitAttribute.SuperSearches)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactorySuperSearches)) ?? []),
             List(unit.Texts(nameof(CobolUnitAttribute.Implements)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactoryImplements)) ?? []),
             factoryType, List(propertyRecords), List(methods), md.GetString(type.Name));
 
@@ -363,7 +365,7 @@ internal static class RepositoryReader
         Digits: f.Number(nameof(CobolDescriptionFieldsAttribute.Digits)),
         Scale: f.Number(nameof(CobolDescriptionFieldsAttribute.Scale)),
         Signed: f.Flag(nameof(CobolDescriptionFieldsAttribute.Signed)),
-        SignKind: f.Text(nameof(CobolDescriptionFieldsAttribute.SignKind)) ?? throw new MalformedEntry("an elementary entry states no SignKind"),
+        SignKind: f.NamedKind<NumericSign>(nameof(CobolDescriptionFieldsAttribute.SignKind)),
         IsRecovery: f.Flag(nameof(CobolDescriptionFieldsAttribute.IsRecovery)),
         RestrictedTypeName: f.Text(nameof(CobolDescriptionFieldsAttribute.RestrictedTypeName)),
         RestrictedTypeDeclaration: f.Present(nameof(CobolDescriptionFieldsAttribute.RestrictedTypeDeclaration)),
@@ -491,6 +493,13 @@ internal static class RepositoryReader
         public string? Text(string name) => Read<string>(name, out var v) ? v : null;
 
         public TEnum Kind<TEnum>(string name) where TEnum : struct, Enum => Read<int>(name, out var v) ? Member<TEnum>(v) : default;
+
+        /// <summary>A mandatory enum member persisted by its NAME (<see cref="CobolDescriptionFieldsAttribute.SignKind"/>): an
+        /// entry that states none, or a name no member carries, is refused (kb/Work PB3252).</summary>
+        public TEnum NamedKind<TEnum>(string name) where TEnum : struct, Enum =>
+            Text(name) is not { } text ? throw new MalformedEntry($"an elementary entry states no {name}")
+            : System.Array.IndexOf(Enum.GetNames<TEnum>(), text) is var at and >= 0 ? Enum.GetValues<TEnum>()[at]
+            : throw new MalformedEntry($"[{_attribute}] {name} '{text}' is no member of {typeof(TEnum).Name}");
 
         public IReadOnlyList<char>? Chars(string name) => Array<char>(name);
 

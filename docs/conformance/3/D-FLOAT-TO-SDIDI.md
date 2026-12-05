@@ -3,7 +3,9 @@
   of float-short, float-long, or float-extended into standard-decimal intermediate data items" to the implementor, and
   §2023:8.8.1.5.2 GR1 says an operand that "cannot be expressed exactly in an SDIDI" is "rounded according to the rules in
   11.9.11"; NOTE 3 of that clause names the binary value as the case. WiseOwl COBOL, under ARITHMETIC IS
-  STANDARD-DECIMAL (and STANDARD, which shares the engine): **a floating-point data item enters the SDIDI as its
+  STANDARD-DECIMAL (and STANDARD, which shares the engine, wherever the operation stays standard: under the 2002 and 2014
+  ARITHMETIC IS STANDARD an operation with a float-short, float-long or float-extended operand is NATIVE, §2002:8.8.1.3,
+  kb/Work PB5648): **a floating-point data item enters the SDIDI as its
   binary64's EXACT algebraic value — a double is always a terminating decimal, so "the operand value" is never in doubt —
   rounded ONCE to the SDIDI's 34 significant digits under the program's INTERMEDIATE ROUNDING mode**
   (`CobolDec.FromBinary64`; default NEAREST-AWAY-FROM-ZERO): a COMP-2 holding 0.1 enters as
@@ -59,5 +61,5 @@
   result item provided by the implementor") is read as the approximation it holds (`DataItem.HoldsApproximation`), so
   `MOVE FUNCTION PI TO W1 W2` edits what `MOVE FUNCTION PI TO W3` does.
   Witnesses: `conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb1606_fixed_sender_float_edited_formal`, `conformance:cases/14.9.25-MOVE/pb370_move_function_value_digits`, `conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_conversion`
-  (every position, the rounding modes, the negative and the huge), `15.60.4-Returned-value-rule/arith_standard`,
+  (every position, the rounding modes, the negative and the huge),
   `_unassigned/pb3017_sdidi_divide_remainder_beyond_the_int128_carrier`, `CobolDecBinary64ConversionTests`.

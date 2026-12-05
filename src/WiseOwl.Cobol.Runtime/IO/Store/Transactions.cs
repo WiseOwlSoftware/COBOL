@@ -281,19 +281,16 @@ internal sealed class TransactionRetirement
 /// organization's, over the roots of the meta the statement starts from. <see cref="Restore"/> writes a before-image
 /// back under its identity — a frame with its OLD ordinals, the alternate trees' composite entries rebuilt from the
 /// frame's ordinal vector, the ABSENT marker a delete — in memory; <see cref="Edited"/> lists every tree it changed with
-/// the meta root it sets (<see cref="PrimeRoot"/>, or an alternate key's index). No uniqueness check and no lock test
+/// the meta root it sets (<see cref="TreeChange"/>). No uniqueness check and no lock test
 /// runs: every identity and unique value a rollback re-inserts is a holding of the transaction, which no writer passed
 /// while its owner lived and none after its death without this rollback having run first (findings R3-1, R4-1).</summary>
 internal interface IRestoringTrees
 {
-    /// <summary>The root code of the prime (relative: record-number) tree.</summary>
-    public const int PrimeRoot = -1;
-
     /// <summary>Re-apply <paramref name="image"/> (null: the record is absent) under <paramref name="identity"/>.</summary>
     StoreStatus Restore(byte[] identity, byte[]? image);
 
     /// <summary>Every data tree a restore changed, with the meta root it sets.</summary>
-    IReadOnlyList<(BTree Tree, int Root)> Edited { get; }
+    IReadOnlyList<TreeChange> Edited { get; }
 }
 
 /// <summary>Makes the organization's <see cref="IRestoringTrees"/> over <paramref name="meta"/>'s roots — handed to the

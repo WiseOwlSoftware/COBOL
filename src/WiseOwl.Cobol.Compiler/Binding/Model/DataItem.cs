@@ -548,15 +548,38 @@ public sealed class DataItem
     /// kb/Work PB5888 review R1-1): an <c>AS literal-1</c> record name may hold any character, so no joined string is one.</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity() => ExternalItemIdentity([]);
 
+    /// <summary>⛔ THE EXTERNAL RECORD WHOSE STORAGE THIS ITEM OCCUPIES (kb/Work PB6741): this item's own record when that record has the
+    /// external attribute (<see cref="HasExternalAttribute"/>), else, for a record described by a written REDEFINES of an external
+    /// record, the external record at the end of the REDEFINES chain; null when the storage is not external. A program may describe
+    /// the complete external record again by a REDEFINES (§1985:X.4.5.4 GR2), and "a data item … is external if the storage associated
+    /// with that object is associated with the run unit" (§1985:X.1.3.4), so an item of the redefining record is an external data item
+    /// of the storage it shares (§1985:VIII.2.4.4 GR8; §2023:14.8.4.2 "the same corresponding storage"). The redefining record gains no
+    /// external attribute of its own (§2023:13.16.3 SR5 refuses the EXTERNAL clause beside REDEFINES), so only the identity asks this.</summary>
+    private DataItem? ExternalStorageRecord
+    {
+        get
+        {
+            var record = Root;
+            for (var hops = 0; hops < 64; hops++)
+            {
+                if (record.HasExternalAttribute) return record;
+                if (record.RedefinesKind is not RedefinitionKind.Clause || record.RedefinesTarget is not { } target) return null;
+                record = target.Root;
+            }
+            return null;   // a REDEFINES cycle is refused elsewhere; never loop on one
+        }
+    }
+
     /// <summary>The identity of ONE OCCURRENCE of this item, for a COBOL-2002 clause operand written with integer-literal
     /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and the item's name, the occurrence the
     /// subscripts select, and that occurrence's storage, so two occurrences of one external table are two items. No subscripts
     /// is the item's own identity (<see cref="ExternalItemIdentity()"/>).</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity(IReadOnlyList<int> occurrence)
     {
-        if (!HasExternalAttribute) return null;   // not an external data item
+        var storage = ExternalStorageRecord;
+        if (storage is null) return null;   // not an external data item
         var root = Root;
-        return new ExternalDataItemIdentity(root.ExternalStorageName(),
+        return new ExternalDataItemIdentity(storage.ExternalStorageName(),
             ReferenceEquals(root, this) ? null : CobolNames.UpperFold(CobolName ?? "?"),
             string.Join(",", occurrence.Select(o => o.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             RecordLayout.OffsetOf(this, occurrence), ByteWidth);
@@ -813,6 +836,23 @@ public sealed class DataItem
         "the hierarchy a copier REBUILDS itself by cloning each child (ISO §2023:13.18.49.4 GR2a)")]
     public IReadOnlyList<DataItem> Children => _children;
     private readonly List<DataItem> _children = [];
+
+    /// <summary>⛔ THE SUBORDINATES THAT OCCUPY STORAGE OF THEIR OWN (kb/Work PB6659): <see cref="Children"/> in source order, without
+    /// an entry that REDEFINES, which overlays its target and adds no storage ("Storage association for the subject of the entry starts at
+    /// the first bit of the data item referenced by data-name-2", §2023:13.18.44.4 GR1). Decided on <see cref="RedefinesTargetName"/>, the
+    /// written clause, so it answers the same before the REDEFINES pass links <see cref="RedefinesTarget"/> as after it; an unresolved
+    /// REDEFINES is demoted by clearing that name (kb/Work PB93), so it occupies storage here as everywhere. Every walk over a group's
+    /// storage reads this, never its own copy of the filter.</summary>
+    [DescriptionCopy(DescriptionCopyKind.None,
+        "a view of Children, the hierarchy a copier REBUILDS itself by cloning each child (ISO §2023:13.18.49.4 GR2a); nothing of its own to copy")]
+    public IEnumerable<DataItem> StorageChildren
+    {
+        get
+        {
+            foreach (var c in _children)
+                if (c.RedefinesTargetName is null) yield return c;
+        }
+    }
 
     /// <summary>The C# names this group's record struct holds — its members' and the struct's own reserved members
     /// (<see cref="CsNames.RecordStructMembers"/>). Created with the first member.</summary>
@@ -1079,7 +1119,7 @@ public sealed class DataItem
     /// two for a GROUP-USAGE NATIONAL group: the image of a group IS its storage, so a national member contributes the
     /// bytes it occupies whether it is fixed or dynamic-length (CONFORMANCE.md A.1 items 57 and 63). The ONE reader of the
     /// unit: the group composer, the contiguous layout of a declared and of a cell-backed group, the dynamic-length
-    /// structure (<see cref="FileModel.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
+    /// structure (<see cref="RecordLayout.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
     public int ImageUnit => Pic?.BytesPerPosition
         ?? PicInfo.BytesPerPositionOf(GroupUsage is GroupUsage.National ? Usage.National : Usage.Display);
 
@@ -1546,16 +1586,14 @@ public sealed class DataItem
     public bool CurrentExtentMessageImageCapable => HoldsOnlyMessageTagSlots && CurrentExtentTransferImageCapable;
 
     /// <summary>An OCCURS DEPENDING table whose elements are variable-length groups, at any depth beneath
-    /// <paramref name="g"/> (REDEFINES subtrees aside): a record of this shape needs a count source to be read back
+    /// <paramref name="g"/> (the one walk, <see cref="OdoTableBeneath"/>): a record of this shape needs a count source to be read back
     /// when it does not state its own (kb/Work PB2497; <c>PlaceRenderer.WriteVarGroupContiguous</c>).</summary>
     internal static bool HasOdoTableOfVariableLengthElements(DataItem g) =>
-        g.IsGroup && g.Children.Any(c => c.RedefinesTargetName is null && c.IsGroup
-            && ((c.OccursSpec?.DependingOperand is not null && DataItem.HasVariableLengthSubordinate(c))
-                || HasOdoTableOfVariableLengthElements(c)));
+        OdoTableBeneath(g) is { IsGroup: true } table && HasVariableLengthSubordinate(table);
 
     private bool ComposesCurrentExtent(bool transfer) =>
         IsGroup && DataItem.HasVariableLengthSubordinate(this)
-        && Children.Where(c => c.RedefinesTargetName is null && (c.IsGroup || c.IsElementary))
+        && StorageChildren.Where(c => c.IsGroup || c.IsElementary)
             .All(c => CurrentExtentComposes(c, transfer));
 
     /// <summary>⛔ THE ONE MEMBER LAW of <see cref="CurrentExtentImageCapable"/> and, with <paramref name="transfer"/>, of
@@ -1603,16 +1641,29 @@ public sealed class DataItem
           || (c.IsGroup && !c.IsDynamicTable && c.Occurs is not null && c.OccursSpec?.DependingOperand is null
               && !HasOdoOnOrBeneath(c) && c.ComposesCurrentExtent(transfer))
           || (c.IsGroup && !c.IsDynamicTable && c.OccursSpec?.DependingOperand is not null
-              && !c.Children.Any(m => m.RedefinesTargetName is null && HasOdoOnOrBeneath(m)) && c.ComposesCurrentExtent(transfer));
+              && !HasOdoBeneath(c) && c.ComposesCurrentExtent(transfer));
 
-    /// <summary>The OCCURS DEPENDING table that is <paramref name="c"/> itself or lies beneath it, or null.
-    /// §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only by entries
-    /// subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of
-    /// every group that contains it — the fact the current-extent composer's character-prefix law rests on.</summary>
+    /// <summary>The OCCURS DEPENDING table that is <paramref name="c"/> itself or lies beneath it (<see cref="OdoTableBeneath"/>),
+    /// or null.</summary>
     internal static DataItem? OdoTableOnOrBeneath(DataItem c) =>
-        c.OccursSpec?.DependingOperand is not null ? c
-        : c.IsGroup ? c.Children.Where(m => m.RedefinesTargetName is null).Select(OdoTableOnOrBeneath).FirstOrDefault(t => t is not null)
-        : null;
+        c.OccursSpec?.DependingOperand is not null ? c : OdoTableBeneath(c);
+
+    /// <summary>⛔ THE ONE WALK TO THE OCCURS DEPENDING TABLE BENEATH A GROUP (kb/Work PB6658): the first occurs-depending table
+    /// among <paramref name="g"/>'s STRICT subordinates in the order written, REDEFINES subtrees aside, or null; every other
+    /// question about it (<see cref="OdoTableOnOrBeneath"/>, <see cref="HasOdoBeneath"/>, <see cref="HasOdoOnOrBeneath"/>) is
+    /// this walk. A first match is exact: §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only
+    /// by entries subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of every
+    /// group that contains it — the fact the current-extent composer's character-prefix law and <c>OdoModel.GeometryOf</c> rest on.
+    /// A redefinition is skipped because §2023:13.18.44.3 SR5 refuses an occurs-depending table in either the original definition
+    /// or the redefinition (COBOL0855), so on a program that compiles no table lies there. Three more walks once answered this —
+    /// two of them stepped into a redefinition and this one did not, so one record had two answers.</summary>
+    internal static DataItem? OdoTableBeneath(DataItem g)
+    {
+        if (!g.IsGroup) return null;
+        foreach (var m in g.StorageChildren)
+            if (OdoTableOnOrBeneath(m) is { } table) return table;
+        return null;
+    }
 
     /// <summary>⛔ THE ONE "can this item cross an activation boundary as an image?" predicate (kb/Work PB204):
     /// a fixed-length group through its <c>AsImage</c>/<c>FromImage</c> record codec, a variable-length group
@@ -1636,16 +1687,14 @@ public sealed class DataItem
     /// current-extent composer must classify (see <see cref="CurrentExtentImageCapable"/>). The composer screens
     /// MEMBERS, where the clause may sit on the member itself; <see cref="HasOdoBeneath"/> is the question about a
     /// group's own subordinates.</summary>
-    internal static bool HasOdoOnOrBeneath(DataItem c) =>
-        c.OccursSpec?.DependingOperand is not null || HasOdoBeneath(c);
+    internal static bool HasOdoOnOrBeneath(DataItem c) => OdoTableOnOrBeneath(c) is not null;
 
     /// <summary>An OCCURS DEPENDING clause on a SUBORDINATE of <paramref name="g"/> at any depth, REDEFINES subtrees
     /// aside - NOT on <paramref name="g"/> itself. Its extent varies at run time (§2023:8.5.1.8), so a group struct whose
     /// subordinates hold one takes the table's current count (<c>__odo</c>) in its current-extent methods; a group
     /// that is itself the table (a struct of one OCCURRENCE) does not. THE one definition (the intrinsic binder's
-    /// LENGTH builder asks it too).</summary>
-    internal static bool HasOdoBeneath(DataItem g) =>
-        g.IsGroup && g.Children.Any(m => m.RedefinesTargetName is null && HasOdoOnOrBeneath(m));
+    /// LENGTH builder asks it too), over the one walk <see cref="OdoTableBeneath"/>.</summary>
+    internal static bool HasOdoBeneath(DataItem g) => OdoTableBeneath(g) is not null;
 
     /// <summary>The character width of this item's image — meaningful for an <see cref="IsCharacterImage"/> item. For a
     /// group it is the sum of each child's TOTAL image contribution, i.e. the child's per-occurrence image width × its
@@ -1679,7 +1728,7 @@ public sealed class DataItem
         // (§2023:8.5.1.10; §2023:13.18.2.4 GR1 makes an ANY LENGTH item the activating argument's length).
         IsDynamicLength || IsAnyLength
         || (IsElementary ? ElementaryImageWidth == 0
-            : Children.Where(c => c.RedefinesTargetName is null)
+            : StorageChildren
                       .All(c => c.MinimumOccurrences == 0 || c.MinimumLengthIsZero));
 
     /// <summary>⛔ THE ONE "fewest occurrences this entry can have at run time" — integer-1 of a Format-2
@@ -1731,7 +1780,7 @@ public sealed class DataItem
                 return pic.ByteForm is NumericByteForm.Binary or NumericByteForm.Packed
                         or NumericByteForm.PackedNoSign or NumericByteForm.Ieee32 or NumericByteForm.Ieee64
                     ? pic.StorageWidth
-                    : pic.Digits + (pic.Signed && pic.SignKind is "LeadingSeparate" or "TrailingSeparate" ? 1 : 0);
+                    : pic.ZonedWidth;
             return pic.Length;
         }
     }
@@ -1757,9 +1806,7 @@ public sealed class DataItem
     /// which measures a repeating entry's width before the synthetic print item exists) asks the ONE rule rather
     /// than restating it.</summary>
     public static int DisplayTextWidthOf(PicInfo pic)
-        => pic.Category is PicCategory.Numeric
-            ? pic.Digits + (pic.Signed && pic.SignKind is "LeadingSeparate" or "TrailingSeparate" ? 1 : 0)
-            : pic.Length;
+        => pic.Category is PicCategory.Numeric ? pic.ZonedWidth : pic.Length;
 
     /// <summary>The item's size in BYTES — the FUNCTION BYTE-LENGTH (§2023:15.14) authority (the D7 byte-vs-position
     /// distinction). A group sums each non-redefining child's byte contribution × its own fixed-OCCURS count

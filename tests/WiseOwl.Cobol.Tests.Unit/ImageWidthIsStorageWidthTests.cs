@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -182,9 +183,9 @@ public sealed class ImageWidthIsStorageWidthTests
     /// than a usage: a zoned DISPLAY item stores its sign in its own character position, so it occupies
     /// <c>Digits + 1</c> positions while its picture length is <c>Digits</c>.</summary>
     [Theory]
-    [InlineData("LeadingSeparate")]
-    [InlineData("TrailingSeparate")]
-    public void SignSeparateDisplayLeaf_ImageWidthIsNotThePictureLength(string signKind)
+    [InlineData(NumericSign.LeadingSeparate)]
+    [InlineData(NumericSign.TrailingSeparate)]
+    public void SignSeparateDisplayLeaf_ImageWidthIsNotThePictureLength(NumericSign signKind)
     {
         var pic = Numeric(Usage.Display, 3, signed: true) with { SignKind = signKind };
         var item = Leaf(pic);

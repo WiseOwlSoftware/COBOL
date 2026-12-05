@@ -63,7 +63,7 @@ public sealed class CheckingScopeDriftTests
             .ToList();
         Assert.Equal(["StatementEmitter.cs"], callers);
         var body = Regex.Match(CodeGenFile("StatementEmitter.cs"),
-            @"internal void EmitProcedureRange\([^)]*\)\s*\{(?<b>.*?)\n    \}", RegexOptions.Singleline);
+            @"public void EmitProcedureRange\([^)]*\)\s*\{(?<b>.*?)\n    \}", RegexOptions.Singleline);
         Assert.True(body.Success, "EmitProcedureRange not found in StatementEmitter.cs");
         Assert.Contains("EnterCheckingBaseline()", body.Groups["b"].Value);
     }

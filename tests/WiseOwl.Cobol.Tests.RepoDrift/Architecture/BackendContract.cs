@@ -28,6 +28,10 @@ internal static class BackendContract
             // catalog names since kb/Work PB2627; moved from FunctionValueLane by kb/Work PB6311)
             "Bound.IntrinsicCarrierRules.NativeSdidiBodies", "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult",
             "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult", "Bound.IntrinsicCarrierRules.SelectionFunctions",
+            // ... and the two function classifications that route a call to the SDIDI body (moved from IntrinsicRenderer by kb/Work PB6257)
+            "Bound.IntrinsicCarrierRules.StandardValueFixedByRule", "Bound.IntrinsicCarrierRules.EquivalentExpressionUnaryArms",
+            // ... and the functions with a wide row, keyed to the rule their wide-form work bound follows (kb/Work PB6749)
+            "Bound.IntrinsicCarrierRules.WideWorkRules",
             // a call's catalog facts the bound layer's carrier prediction reads (kb/Work PB5891 review R5-2)
             "Model.IntrinsicCarrierFacts.Name",
             "Model.ApplyCommitModel.Identifiers",
@@ -68,7 +72,7 @@ internal static class BackendContract
             // wrote, the externalized names (identities, ISO §2023:8.13) and the entry convention's name, in the persisted vocabulary
             "Model.RepositoryRecord.Name", "Model.RepositoryRecord.ExternalizedName", "Model.RepositoryRecord.EntryConvention",
             "Model.RepositoryRecord.CobolEntryConvention", "Model.RaisingRecord.Identity", "Model.FormalRecord.Name",
-            "Model.ClassRecord.BaseIdentity", "Model.ClassRecord.Implements", "Model.ClassRecord.FactoryImplements",
+            "Model.ClassRecord.Superclasses", "Model.ClassRecord.SuperSearches", "Model.ClassRecord.FactorySuperSearches", "Model.ClassRecord.Implements", "Model.ClassRecord.FactoryImplements",
             "Model.MethodRecord.Name", "Model.MethodRecord.ExternalizedName", "Model.MethodRecord.PropertyName",
             "Model.MethodRecord.EntryConvention", "Model.PropertyRecord.Name", "Model.PropertyRecord.ExternalizedName",
             "Model.PrototypeRecord.ExternalizedName", "Model.StructureRecord.Name", "Model.StructureRecord.PhysicalStructureName",
@@ -128,6 +132,12 @@ internal static class BackendContract
             "Model.NamingConvention.InstanceFileKeyName()", "Model.NamingConvention.InstanceFileKeyPrefix",
             "Model.NamingConvention.SetAccessorName()", "Model.NamingConvention.SumCounterName()",
             "Model.NamingConvention.SumCounterPrefix", "Model.OoClassSymbol.FactoryOrInstanceClrNames",
+            // the class interfaces and copies of multiple class inheritance (kb/Work PB5580): allocated CLR names of one family
+            "Model.NamingConvention.ClassInterfaceName()", "Model.NamingConvention.ClassInterfacePrefix",
+            "Model.NamingConvention.FactoryInterfaceName()", "Model.NamingConvention.FactoryInterfacePrefix",
+            "Model.NamingConvention.CopyClassName()", "Model.NamingConvention.CopyClassPrefix",
+            "Model.NamingConvention.SuperTargetName()", "Model.NamingConvention.SuperTargetPrefix",
+            "Model.NamingConvention.OnLastSegment()",
             "Model.OoInterfaceSymbol.ImplementedClrNames", "Model.OoMethodBinding.FormalName()", "Model.OoFormal.ParamName",
             "Model.OoFormal.AreaParam", "Model.OoFormal.OmittedFlag", "Model.ImportedFrom.ClrNamespace", "Model.ImportedFrom.AssemblyName",
             // the one carrier and area-pointer name of a formal, both header arms (kb/Work PB3213)
@@ -143,6 +153,9 @@ internal static class BackendContract
             "Bound.BoundNumericLiteral.Text", "Bound.BoundProgramAddress.NameLiteral", "Bound.BoundSetEntry.NameLiteral",
             "Bound.BoundSetFunctionAddress.NameLiteral", "Bound.BoundStopLiteral.Text", "Bound.BoundStringLiteral.Value",
             "Bound.BoundUserClassCondition.Members", "Bound.InitializeStoreValue.Raw",
+            // the digit string a digit fill repeats into a numeric MOVE receiver: the ALL literal's own literal or the figurative's
+            // one digit, a COBOL literal value every backend renders as a number (kb/Work PB6322)
+            "Bound.MoveClassifier.FillNumberDigits()",
             "Model.Condition88.FalseValue", "Model.Condition88.Values", "Model.CurrencyDefinition.Text",
             "Model.DataItem.PictureText", "Model.DataItem.RawValue", "Model.DataItem.ValueAt()",
             "Model.KeySuppression.Value", "Model.LocaleEditSpec.Picture",
@@ -297,7 +310,7 @@ internal static class BackendContract
         new("L9", ["PB3252"],
         [
             "Model.PicInfo.ClrType", "Model.PicInfo.DefaultInitializer", "Model.PicInfo.ProfileInitializer()",
-            "Model.PicInfo.SignKind", "Model.PicInfo.SignKindFor()", "Model.PicRecord.SignKind", "Model.ObjectRefDescriptor.ClrTypeName",
+            "Model.ObjectRefDescriptor.ClrTypeName",
             "Model.OmittedFormalGuard.Presence", "Model.OmittedFormalGuard.PresenceMember()",
             "Model.OmittedProbe+Carrier.CarrierField",
             "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ElementType", "Model.DataItem.FieldType", "Model.DataItem.ListedFieldType",

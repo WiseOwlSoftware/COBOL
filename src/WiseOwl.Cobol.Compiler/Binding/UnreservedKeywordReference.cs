@@ -27,7 +27,10 @@ internal static class UnreservedKeywordReference
     {
         string head = CobolNames.UpperFold(word);
         edition.Error(DiagnosticCatalog.UndefinedReference, $"'{head}' is not defined — no declaration in this "
-            + $"source element gives the name '{head}', and §2023:8.9 does not reserve the word at this edition, so it is "
-            + $"no predefined identifier here ({edition.Edition.Quoted()}). Check the spelling, or declare the item.");
+            + $"source element gives the name '{head}', and "
+            + edition.Edition.Cite("the list of COBOL reserved words (§1985:IV.8) does not hold it",
+                "§2023:8.9 does not reserve the word at this edition", y2002: "§2002:8.9 does not reserve the word at this edition",
+                y2014: "§2014:8.9 does not reserve the word at this edition")
+            + $", so it is no predefined identifier here ({edition.Edition.Quoted()}). Check the spelling, or declare the item.");
     }
 }

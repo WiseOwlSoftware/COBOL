@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// written — implement, through IMPLEMENTS, inheritance of interfaces and inheritance of classes (SR10 b) / c); the
 /// §2023:11.8.4 GR2 closure). Both are null when the name was not resolved, and for a universal description, which names
 /// neither a class nor an interface.</para>
-/// <para>The compiler builds operands from its class table (<c>OoClassTable.SetOperand</c>) for every SET, BY CONTENT
+/// <para>The compiler builds operands from its class table (<c>ObjectReferenceFacts.SetOperand</c>) for every SET, BY CONTENT
 /// argument and RETURNING item it binds; the run time builds them from the <see cref="ActivationDescription"/>s that
 /// cross a universal invocation or a CALL located at run time, which carry the same facts
 /// (<see cref="ActivationDescription.ObjectClasses"/>, <see cref="ActivationDescription.ObjectInterfaces"/>; kb/Work
@@ -77,6 +77,12 @@ public static class ObjectReferenceSet
 {
     /// <summary>The SET statement's syntax-rules clause in COBOL-2023, the one the run time's reasons cite.</summary>
     public const string Rules2023 = "§2023:14.9.39.3";
+
+    /// <summary>The SET statement's syntax-rules clause in COBOL-2014, whose rules SR8 to SR14 are numbered as COBOL-2023's (kb/Work PB5659).</summary>
+    public const string Rules2014 = "§2014:14.9.35.2";
+
+    /// <summary>The SET statement's syntax-rules clause in COBOL-2002, whose rules SR8 to SR14 are numbered as COBOL-2023's (kb/Work PB5659).</summary>
+    public const string Rules2002 = "§2002:14.8.35.2";
 
     /// <summary>Null when a SET of <paramref name="send"/> into <paramref name="recv"/> is valid by §2023:14.9.39.3 SR8 / SR10
     /// / SR12 / SR14, else the clause it violates. An operand whose class or interface was not resolved

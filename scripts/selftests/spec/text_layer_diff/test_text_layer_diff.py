@@ -91,14 +91,24 @@ def case_08_a_figure_is_reported_apart_and_the_stamp_and_hyphen_go(expect):
     expect.equal("inside a figure", _classes("the file is open", "the name is open", figure=True), ["FIGURE"])
     stamp = "the file Copyright by INCITS. Licensed to X. Downloaded 1. Copying and networking prohibited. is open"
     expect.equal("the stamp is dropped", D.drop_licence_stamp(stamp.split()), "the file is open".split())
-    expect.equal("a line-end hyphen joins", D.join_line_end_hyphens("copy- ing".split(), {D.lite("copying")}), ["copying"])
+    expect.equal("a line-end hyphen joins, the hyphen held", D.join_line_end_hyphens("copy- ing".split(), {D.lite("copying")}),
+                 ["copy" + D.JOIN + "ing"])
+    expect.equal("a soft hyphen is no difference", _classes("the file is copy- ing open", "the file is copying open"), [])
 
 
 def case_09_the_result_is_bound_to_its_inputs(expect):
-    expect.equal("current inputs are not stale", D.stale({"inputs": D.inputs()}), [])
-    expect.equal("a result with no digests is stale on all three", sorted(D.stale({"inputs": {}})), ["ledger", "markdown", "script"])
-    changed = dict(D.inputs(), markdown_sha256="0" * 64)
-    expect.equal("a changed Markdown is named", D.stale({"inputs": changed}), ["markdown"])
+    for edition, run in D.RUNS.items():
+        expect.equal(f"{edition}: current inputs are not stale", D.stale(run, {"inputs": D.inputs(run)}), [])
+        named = ["ledger", "markdown", "script"] + (["reader"] if run.converted else []) + \
+                (["verdicts"] if run.verdicts.is_file() else [])
+        expect.equal(f"{edition}: a result with no digests is stale on every input", sorted(D.stale(run, {"inputs": {}})),
+                     sorted(named))
+        changed = dict(D.inputs(run), markdown_sha256="0" * 64)
+        expect.equal(f"{edition}: a changed Markdown is named", D.stale(run, {"inputs": changed}), ["markdown"])
+    other = D.inputs(D.RUNS[2002])
+    expect.equal("1985's result is stale against 2002's inputs", sorted(D.stale(D.RUNS[1985], {"inputs": other})),
+                 ["ledger", "markdown", "verdicts"])
+    expect.equal("2002 is read by text_layer.py's rules: a change there is a stale input", "reader_sha256" in other, True)
 
 
 def _arbitrated(pdf: str, md: str, tess: str):
@@ -185,19 +195,24 @@ AMEND_MD = ("## Page 831\n\n| Page No. | Change |\n|---|---|\n"
             "| I-1 | Replace the sentence the file is open when read it then closed. |\n"
             "| I-7 | Replace the sentence the record is closed after the write |\n"
             "| I-9 | Replace the sentence the key is not valid |\n")
-AMEND_LAYER = ("Page No. Change I-1 Replace the sentence the file is open when read it then closed. I-7 Replace the sentence the record is "
-               "closed after the write I-9 Replace the sentence the key is not valid").split()
+#: the planted change lists: the one page 831
+LISTS = (range(831, 832),)
 
 
-def _note(printed: str, page: str = "I-1", instr: str = "Replace the sentence the file is open when read it then closed.") -> str:
+def _entries(md: str = AMEND_MD, lists=LISTS):
+    return D.amendment_entries(md, lists)
+
+
+def _note(printed: str, page: str = "I-1", instr: str = "Replace the sentence the file is open when read it then closed.",
+          at: int = 831) -> str:
     quote = f': "{instr}"' if instr else ""
     return (f"> ⚠ **CORRECTED — see the Errata (C7).** The standard prints `{printed}` (page 5, folio {page}). Amendment 1, its "
-            f"change for page {page} (page 831, folio A-1), applied in place{quote}. Corrected to the text above.")
+            f"change for page {page} (page {at}, folio A-1), applied in place{quote}. Corrected to the text above.")
 
 
 def _entry_classes(pdf: str, md: str, **note):
     notes = _amendments(_note("the file is shut when read it", **note))
-    am, missing = D.with_cited_text({5: notes}, {831: AMEND_LAYER}, D.amendment_rows(AMEND_MD))
+    am, missing = D.with_cited_text({5: notes}, _entries())
     return _classes(pdf, md, amendments=am[5]), missing
 
 
@@ -214,30 +229,67 @@ def case_14_the_amended_text_is_the_notes_own_entry_of_the_amendment_page(expect
     cls, _ = _entry_classes("a b the file is shut when read it x", "a b the file is read x")
     expect.equal("dropped words the entry does not drop", "AMENDMENT-APPLIED" in cls, False)
     cls, n = _entry_classes("a b the file is shut when read it x", "a b the file is open when read it x", instr="Replace the unknown sentence of nothing here")
-    expect.equal("an instruction no row opens: not located, not applied", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
+    expect.equal("an instruction no change opens: not located, not applied", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
     cls, n = _entry_classes("a b the file is shut when read it x", "a b the file is open when read it x", instr="")
     expect.equal("a note with no instruction: not located", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
     cls, n = _entry_classes("a b the file is shut when read it x", "a b the file is open when read it x", page="I-2")
-    expect.equal("a page cell no row has: not located", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
+    expect.equal("a page cell no change has: not located", ("AMENDMENT-APPLIED" in cls, n), (False, 1))
     twin = AMEND_MD + "| I-1 | Replace the sentence the file is open when read it then closed. |\n"
-    expect.equal("two rows open alike: ambiguous, not located", D.with_cited_text({5: notes}, {831: AMEND_LAYER}, D.amendment_rows(twin))[1], 1)
-    short = "Page No. Change I-1 Replace the sentence".split()
-    expect.equal("an entry whose successor the layer does not show: not located",
-                 D.with_cited_text({5: notes}, {831: short}, D.amendment_rows(AMEND_MD))[1], 1)
-    expect.equal("another Amendment page's text is no evidence",
-                 D.with_cited_text({5: notes}, {832: AMEND_LAYER}, D.amendment_rows(AMEND_MD))[1], 1)
+    expect.equal("two changes open alike: ambiguous, not located", D.with_cited_text({5: notes}, _entries(twin))[1], 1)
+    other = _amendments(_note("the file is shut when read it", at=832))
+    expect.equal("another Amendment page's change is no evidence", D.with_cited_text({5: other}, _entries())[1], 1)
+    expect.equal("a page outside the change lists is no change list", D.with_cited_text({5: notes}, _entries(lists=(range(832, 840),)))[1], 1)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        D.verdict({"pages": {}, "amendment_entries_not_located": 3})
+        D.verdict({"edition": 1985, "pages": {}, "amendment_entries_not_located": 3})
     expect.equal("the summary names the count", "amendment entry not located: 3" in out.getvalue(), True)
 
+
+def case_14b_a_change_is_read_in_every_form_the_transcription_sets_it(expect):
+    """kb/Work PB6135 (2026-12-05): the change lists are read from the Markdown's own transcription of their pages, in the
+    three forms it sets a change in (a table row, a paragraph with its page cell in bold, a page cell on lines of its own),
+    across a page break, and never past the end of its list."""
+    md = ("## Page 831\n\n| <u>Page No.</u> | <u>Change to ANSI X3.23-1985</u> |\n|---|---|\n"
+          "| III-1<br>thru<br>III-26 | Replace the definitions as follows:<br><br><u>Data Item</u>. A unit of data. |\n\nA-1\n\n"
+          "## Page 832\n\n<u>Page No.</u> | <u>Change to ANSI X3.23-1985</u>\n\n<u>Key Word</u>. A reserved word or function-name.\n\n"
+          "**IV-21 (T)** Paragraph 4.3.8.2.3, add new syntax rule 7 as follows:\n\n(7) The subscript ALL may be used.\n\n"
+          "> ⚠ **CORRECTED — a note of the transcription.** Never a word of a change.\n\n"
+          "XVII-93\n(A-24)\n\nInsert items 85 through 87 after item 84.\n\n(85) ALPHABET clause.\n\nA-2\n\n"
+          "## Page 833\n\nSECTION A: INTRINSIC FUNCTION MODULE\n")
+    entries = D.amendment_entries(md, (range(831, 833),))
+    expect.equal("three changes", [(sorted(p), c) for p, c, _ in entries],
+                 [([831, 832], D.fold("III-1")), ([832], D.fold("IV-21")), ([832], D.fold("XVII-93"))])
+    words = [" ".join(w) for _, _, w in entries]
+    expect.equal("a change runs on across the page break, its furniture dropped",
+                 words[0], " ".join(D.fold(w) for w in "Replace the definitions as follows: Data Item. A unit of data. Key Word. A reserved word or function-name.".split()))
+    expect.equal("a paragraph change: its instruction and the text it gives", words[1].split()[:2], [D.fold("Paragraph"), D.fold("4.3.8.2.3,")])
+    expect.equal("a note of the transcription is no word of a change", D.fold("transcription") in words[1].split(), False)
+    expect.equal("a page cell on lines of its own is one cell, the instruction below it",
+                 words[2].split()[:3], [D.fold("Insert"), D.fold("items"), D.fold("85")])
+    expect.equal("no change runs on past its list", D.fold("SECTION") in words[2].split(), False)
+    note = D.amendment_notes(PAGE + "governed\n\n" + _note("x", page="III-1 thru III-26", instr="Replace the definitions as follows", at=832) + "\n")[5]
+    expect.equal("a note names the change its page continues", D.with_cited_text({5: note}, entries)[1], 0)
+    long = ("## Page 831\n\n| Page No. | Change |\n|---|---|\n"
+            "| VI-16 | Paragraph 4.5.4 of SPECIAL-NAMES paragraph, general rule 4d, subitem 4, replace the first sentence |\n"
+            "| VI-16 | Paragraph 4.5.4 of SPECIAL-NAMES paragraph, general rule 4d, renumber subitems 4 and 5 |\n")
+    for instr, want in (("Paragraph 4.5.4 of SPECIAL-NAMES paragraph, general rule 4d, renumber subitems 4 and 5", "renumber"),
+                        ("Paragraph 4.5.4 of SPECIAL-NAMES paragraph, general rule 4d, subitem 4, replace the first sentence: 'If'", "subitem")):
+        n = D.amendment_notes(PAGE + "governed\n\n" + _note("x", page="VI-16", instr=instr) + "\n")[5]
+        am, missing = D.with_cited_text({5: n}, D.amendment_entries(long, LISTS))
+        expect.equal(f"two changes that open alike: the one the note opens furthest ({want})",
+                     (missing, D.fold(want) in am[5][0][1][0]), (0, True))
+    short = D.amendment_notes(PAGE + "governed\n\n" + _note("x", page="VI-16", instr="Paragraph 4.5.4 of SPECIAL-NAMES") + "\n")[5]
+    expect.equal("a quote shorter than MATCHED words that opens both: not located",
+                 D.with_cited_text({5: short}, D.amendment_entries(long, LISTS))[1], 1)
+    stray = D.amendment_notes(PAGE + "governed\n\n" + _note("x", page="VI-16", instr="general rule 4d, renumber subitems 4 and 5 to new subitems") + "\n")[5]
+    expect.equal("a quote from the middle of an instruction opens no change", D.with_cited_text({5: stray}, D.amendment_entries(long, LISTS))[1], 1)
 
 
 def case_15_an_insertion_is_anchored_at_its_place_in_the_entry(expect):
     """kb/Work PB6144: a Markdown-only run has no printed side to locate it, so its neighbours must stand around it in the
-    note's entry; and the entry ends before the next row's page cell (the round-4 review probes)."""
+    note's entry; and the entry holds no word of the next change's page cell (the round-4 review probes)."""
     notes = _amendments(_note("the file is shut when read it"))
-    am, _ = D.with_cited_text({5: notes}, {831: AMEND_LAYER}, D.amendment_rows(AMEND_MD))
+    am, _ = D.with_cited_text({5: notes}, _entries())
 
     def applied(pdf: str, md: str, run: str | None = None, amendments=am[5]) -> bool:
         """The row of the inserted `run` (every row when None) is AMENDMENT-APPLIED."""
@@ -252,23 +304,13 @@ def case_15_an_insertion_is_anchored_at_its_place_in_the_entry(expect):
     expect.equal("a run of the entry inserted again after itself", applied("a b the file is shut when read it x", "a b the file is open when read it the file is x", "the file is"), False)
     expect.equal("an insertion whose one neighbour only matches", applied("a b the file is when read it x", "a b the file is open x read x"), False)
     expect.equal("an insertion at the page's edge has no anchor", applied("open when read it x", "the file is open when read it x"), False)
-    expect.equal("a stray next-row page cell", applied("a b the file is shut when read it x", "a b the file is open when read it 17 x", "17"), False)
-    paged = ("Page No. Change page I-1 Replace the sentence the file is open when read it then closed. page I-7 Replace the sentence the record is "
-             "closed after the write page I-9 Replace the sentence the key is not valid").split()
-    for label, layer in (("a page cell", AMEND_LAYER), ("a page cell printed with `page`", paged)):
-        keys = [k for k in (D.fold(w) for w in layer) if k]
-        entry = D.entry_text(D.amendment_rows(AMEND_MD)[831], keys, notes[0][2])
-        expect.equal(f"the entry ends before the next row's {label}", entry[-2:], [D.fold("then"), D.fold("closed")])
-    paged_am, _ = D.with_cited_text({5: notes}, {831: paged}, D.amendment_rows(AMEND_MD))
-    expect.equal("a stray `page` beside the amended text (probe)",
-                 applied("a b the file is shut when read it x", "a b the file is open when read it page x", "page", paged_am[5]), False)
-    expect.equal("the probes' replacement itself is still applied",
-                 applied("a b the file is shut when read it x", "a b the file is open when read it page x", "open", paged_am[5]), True)
+    expect.equal("a stray next-change page cell", applied("a b the file is shut when read it x", "a b the file is open when read it 17 x", "17"), False)
+    entry = D.entry_text(_entries(), notes[0][2])
+    expect.equal("the entry ends at its own last word, before the next change's page cell", entry[-2:], [D.fold("then"), D.fold("closed.")])
 
 
 KEY_MD = ("## Page 831\n\n| Page No. | Change |\n|---|---|\n"
           "| I-1 | Replace the sentence the key is not a name at all. |\n| I-7 | Replace the sentence the record is closed |\n")
-KEY_LAYER = "Page No. Change I-1 Replace the sentence the key is not a name at all. I-7 Replace the sentence the record is closed".split()
 
 
 def case_16_a_note_excuses_only_the_block_it_governs(expect):
@@ -280,8 +322,7 @@ def case_16_a_note_excuses_only_the_block_it_governs(expect):
         """The classes of the rows of `run` (every row when None); the note sits after the first block of `md`."""
         blocks = md.split("\n\n")
         text = PAGE + "\n\n".join([blocks[0], note, *blocks[1:]]) + "\n"
-        am, missing = D.with_cited_text({5: _amendments(page=page_md if page_md is not None else text)}, {831: KEY_LAYER},
-                                        D.amendment_rows(KEY_MD))
+        am, missing = D.with_cited_text({5: _amendments(page=page_md if page_md is not None else text)}, _entries(KEY_MD))
         words = [(w, False, n) for w, _, n in D.markdown_pages(text)[5]]
         rows = D.classify_page(pdf.split(), words, [], D.Lexicon.of(CORPUS), amendments=am[5])
         return [r["class"] for r in rows if run is None or r["md"] == run]
@@ -315,7 +356,7 @@ def case_17_an_insertion_is_anchored_on_the_entrys_own_run_inside_a_wide_block(e
 
     def applied(md: str, run: str = "not") -> bool:
         page = PAGE + md + "\n\n" + note + "\n"
-        am, _ = D.with_cited_text({5: _amendments(page=page)}, {831: KEY_LAYER}, D.amendment_rows(KEY_MD))
+        am, _ = D.with_cited_text({5: _amendments(page=page)}, _entries(KEY_MD))
         words = [(w, False, n) for w, _, n in D.markdown_pages(page)[5]]
         rows = D.classify_page(printed.split(), words, [], D.Lexicon.of(CORPUS), amendments=am[5])
         return "AMENDMENT-APPLIED" in [r["class"] for r in rows if r["md"] == run]
@@ -406,6 +447,272 @@ def case_20_an_uncovered_run_is_weighed_by_the_second_reading_too(expect):
     expect.equal("tesseract, too, reads the print without them", _arbitrated(pdf, md, "the file is the name"), ["LIKELY-ERROR"])
     expect.equal("tesseract reads them elsewhere only", _arbitrated(pdf, md, "the file is the name corner open or"), ["UNCOVERED"])
     expect.equal("tesseract reads neither", _arbitrated(pdf, md, "corner of for"), ["UNCOVERED"])
+
+
+def case_21_each_edition_is_one_row_of_the_table(expect):
+    """The per-edition table: an edition's PDF and Markdown are spec_pdf's, its ledger and committed result are named for
+    it, and only 2002's page is read as text_layer.py's converter read it (1985's OCR layer keeps its stream order and its
+    running heads, which its Markdown transcribes). No edition is a default: `--edition` is required."""
+    expect.equal("the editions measured", sorted(D.RUNS), [1985, 2002])
+    for edition, run in D.RUNS.items():
+        expect.equal(f"{edition}: the Markdown is spec_pdf's", run.markdown, D.spec_pdf.markdown(edition))
+        expect.equal(f"{edition}: the ledger", run.ledger.name, f"LEDGER-{edition}.json")
+        expect.equal(f"{edition}: the committed result", run.result.name, f"TEXT-LAYER-DIFF-{edition}.json")
+        expect.equal(f"{edition}: the re-run names the edition", f"--edition {edition}" in run.rerun, True)
+    expect.equal("1985 reads the stream", D.RUNS[1985].converted, False)
+    expect.equal("2002 reads as its converter", D.RUNS[2002].converted, True)
+    expect.equal("1985's base index is held elsewhere", (807 in D.RUNS[1985].removed, 819 in D.RUNS[1985].removed,
+                                                          820 in D.RUNS[1985].removed), (True, True, False))
+    expect.equal("2002 holds no page elsewhere", len(D.RUNS[2002].removed), 0)
+    argv, err = sys.argv, io.StringIO()
+    try:
+        sys.argv = ["text_layer_diff.py", "--check"]
+        with contextlib.redirect_stderr(err):
+            try:
+                D.main()
+                code = 0
+            except SystemExit as e:
+                code = e.code
+    finally:
+        sys.argv = argv
+    expect.equal("no --edition is a usage error", (code, "--edition" in err.getvalue()), (2, True))
+
+
+def _span(text: str, x0: float, y0: float, size: float = 10.0):
+    return D.text_layer.Span(text, "Cambria", size, x0, y0, x0 + 4.5 * len(text), y0 + size)
+
+
+def _row(words: str, x0: float, y0: float, size: float = 10.0) -> list:
+    """One printed row: its words left to right, a space's width apart."""
+    out = []
+    for w in words.split():
+        out.append(_span(w, x0, y0, size))
+        x0 = out[-1].x1 + 3.0
+    return out
+
+
+def case_22_a_converted_page_is_read_as_its_converter_read_it(expect):
+    """2002 (kb/Work PB4813): the running header (the edition line and the clause title) and the footer (the folio and the
+    copyright line) are dropped by text_layer.py's own rule, the per-copy stamp with them; the words are read in printed
+    rows top to bottom, so a general format the layer streams at the page's end is read at its place; a two-column page
+    (the index) is read column by column."""
+    page = (_row("ISO/IEC 1989:2002(E)", 56.7, 29.8) + _row("Terms and Definitions", 56.7, 43.0)   # the running header
+            + _row("the file is", 56.7, 300.0)
+            + _row("8", 56.7, 755.7) + _row("©ISO/IEC 2002 - All rights reserved", 390.9, 755.7)  # the footer
+            + _row("open", 56.7, 320.0)
+            + _row("FACTORY. IMPLEMENTS", 56.7, 200.0)                                       # a format streamed last
+            + _row("Copyright by INCITS. Licensed to X. Downloaded 1. Copying and networking prohibited.", 56.7, 772.7, 8.0))
+    expect.equal("furniture and stamp dropped, rows in printed order", D.converted_words(page, 612.0, 792.0),
+                 "FACTORY. IMPLEMENTS the file is open".split())
+    boxed = [_span("adopted", 56.7, 300.0), _span("ii", 56.7, 743.7), _span("©", 80.0, 743.7), _span("ITIC", 95.0, 743.7),
+             _span("2003", 130.0, 743.7)]
+    expect.equal("a boxed page's lowest copyright row is its footer", D.converted_words(boxed, 612.0, 792.0), ["adopted"])
+    expect.equal("a folio-like number in the body stays", D.converted_words([_span("12", 56.7, 300.0)], 612.0, 792.0), ["12"])
+    two = [_span(w, x, y) for y, (left, right) in zip((100.0, 120.0, 140.0), (("alpha", "delta"), ("beta", "epsilon"),
+                                                                               ("gamma", "zeta")))
+           for w, x in ((left, 56.7), (right, 340.0))]
+    expect.equal("two columns, read column by column", D.converted_words(two, 612.0, 792.0),
+                 "alpha beta gamma delta epsilon zeta".split())
+
+
+def case_23_markdown_markup_is_no_part_of_a_word(expect):
+    """A character reference is decoded (2002 indents with `&emsp;`, 1096 of them; 1985 writes `&#42;` for `*`) and a hard
+    line break (2002 ends 3,484 lines with `\\`) belongs to no word: neither is a difference from the print."""
+    expect.equal("&emsp; is a space", D.words_of_markdown("&emsp;&emsp;Alphabetic class"), ["Alphabetic", "class"])
+    expect.equal("a hard break", D.words_of_markdown("the group item\\"), ["the", "group", "item"])
+    expect.equal("an escaped backslash at the end is a backslash", D.words_of_markdown("a \\\\"), ["a", "\\"])
+    expect.equal("&lt; and &gt; are text, never a tag", D.words_of_markdown("a &lt;b&gt; c"), ["a", "<b>", "c"])
+    expect.equal("a code point in angle brackets", D.words_of_markdown("(&lt;U1EA8&gt;,&lt;U1EA9&gt;);"),
+                 ["(<U1EA8>,<U1EA9>);"])
+    expect.equal("a real tag is markup", D.words_of_markdown("<u>READ</u> file"), ["READ", "file"])
+    expect.equal("&#42; is a printed asterisk", D.words_of_markdown("Valid/3b&#42;"), ["Valid/3b*"])
+    expect.equal("no difference left", _classes("the file is open", "&emsp;the file is\\\nopen"), [])
+    expect.equal("an escaped asterisk is the printed one", D.words_of_markdown("| -128 [-2\\*\\*7] | argument\\* |"),
+                 ["-128", "[-2**7]", "argument*"])
+    expect.equal("an unescaped asterisk is emphasis", D.words_of_markdown("**bold** word"), ["bold", "word"])
+    expect.equal("an escaped pipe is no cell edge", D.words_of_markdown("| a\\|b |"), ["a|b"])
+    expect.equal("a word of a letter outside ASCII is a word", D.words_of_markdown("characters such as é."),
+                 ["characters", "such", "as", "é."])
+
+
+
+def case_24_the_markdown_is_read_as_it_renders(expect):
+    """kb/Work PB6764: an inline tag is no space (`<u>SECTION</u>.` is `SECTION.`, 17+ rows on 2002), an asterisk opens
+    emphasis only with its closing run (`*&gt;The` is the printed comment `*>The`), a figure is an HTML block where Markdown
+    is not read (`>>compiler-instruction` is no block quote there), and an HTML comment renders nothing (1985's blank-page
+    notes, p2 to p708)."""
+    expect.equal("an inline tag keeps its period", D.words_of_markdown("<u>PROCEDURE</u> <u>DIVISION</u>."),
+                 ["PROCEDURE", "DIVISION."])
+    expect.equal("an inline tag inside a word", D.words_of_markdown("{ >><u>WHEN</u> x"), ["{", ">>WHEN", "x"])
+    expect.equal("a subscript is set on its word", D.words_of_markdown("(operand-1<sub>n</sub>)"), ["(operand-1n)"])
+    expect.equal("a block tag separates", D.words_of_markdown("shall<br>shall not"), ["shall", "shall", "not"])
+    expect.equal("a comment marker is no emphasis", D.words_of_markdown("*&gt;The comment"), ["*>The", "comment"])
+    expect.equal("paired emphasis is markup", D.words_of_markdown("**bold** and *it* x"), ["bold", "and", "it", "x"])
+    expect.equal("nested emphasis", D.words_of_markdown("**a *b* c**"), ["a", "b", "c"])
+    expect.equal("a figure keeps its >>", D.words_of_markdown(">>compiler-instruction", figure=True), [">>compiler-instruction"])
+    expect.equal("outside a figure > opens a block quote", D.words_of_markdown("> quoted"), ["quoted"])
+    expect.equal("a figure keeps its asterisks", D.words_of_markdown("(XCOUNTER * 2) *", figure=True),
+                 ["(XCOUNTER", "*", "2)", "*"])
+    text = ("## Page 2\n\n<!-- This page is intentionally blank. -->\n\n## Page 3\n\nthe file <!-- a note --> is open\n"
+            "<!-- a note\nover two lines -->\nof the name\n")
+    pages = D.markdown_pages(text)
+    expect.equal("a comment-only page has no words", pages[2], [])
+    expect.equal("comments on a line and over lines are no words", [w for w, _, _ in pages[3]],
+                 "the file is open of the name".split())
+    expect.equal("the line numbers stand", [n for _, _, n in pages[3]][-1], 10)
+    expect.equal("a period beside its tag is no difference", _classes("the file is open.", "the file is <u>open</u>."), [])
+
+
+def case_25_a_typeset_row_is_read_with_its_touching_punctuation(expect):
+    """kb/Work PB6764: the 2002 layer sets a comma, a colon or `>>` as a span of its own that touches its word (a gap of
+    0.01 font sizes or less: p21 `technology` `,`, p31 `orientation)` `:`): the row's spans are joined where the page sets
+    no space (`text_layer.set_apart` at `PRINTED_GAP`), so the word keeps its punctuation; a missed space of the converter
+    (`thatTYPEDEF`, a gap of 0.098) stays a space."""
+    word = _span("technology", 56.7, 300.0)
+    comma = D.text_layer.Span(",", "Univers", 10.0, word.x1 - 0.03, 300.0, word.x1 + 2.0, 310.0)
+    spans = [word, comma, _span("Subcommittee", comma.x1 + 3.0, 300.0)]
+    expect.equal("a touching comma is on its word", D.converted_words(spans, 612.0, 792.0), ["technology,", "Subcommittee"])
+    that = _span("that", 56.7, 300.0)
+    spans = [that, D.text_layer.Span("TYPEDEF", "Univers", 10.0, that.x1 + 0.98, 300.0, that.x1 + 40.0, 310.0)]
+    expect.equal("a narrow word gap is a space", D.converted_words(spans, 612.0, 792.0), ["that", "TYPEDEF"])
+    expect.equal("the converter's own gap is wider", D.text_layer.set_apart(spans), "thatTYPEDEF")
+    expect.equal("the converter's row text is unchanged", D.text_layer.join_spans(spans), "thatTYPEDEF")
+    words = [(w, False, 3) for w in "defined by thatTYPEDEF clause".split()]
+    lex = D.Lexicon.of(CORPUS)
+    expect.equal("an OCR layer's spacing is noise", [r["class"] for r in D.classify_page(
+        "defined by that TYPEDEF clause".split(), words, [], lex)], ["OCR-NOISE"])
+    expect.equal("a typeset layer's spacing is the print's: a difference", [r["class"] for r in D.classify_page(
+        "defined by that TYPEDEF clause".split(), words, [], lex, typeset=True)], ["UNEXPLAINED"])
+
+
+def _spelled(p: str, m: str, corpus=CORPUS):
+    return D.explain_spelling(p, m, D.Lexicon.of(list(corpus)))
+
+
+def case_26_the_mechanical_spellings_are_each_a_class(expect):
+    """kb/Work PB6764, PB6135: a compatibility ligature (NFKC), a dot leader run into its word or page number, and a
+    printed line-end hyphen the Markdown keeps in its own vocabulary are each a class a reader can audit; anything else
+    that differs only in punctuation or case stays PUNCT or CASE."""
+    expect.equal("a ligature", _spelled("speciﬁed", "specified")[0], "LIGATURE")
+    expect.equal("a ligature and a period are not a ligature", _spelled("speciﬁed.", "specified")[0], "PUNCT")
+    expect.equal("leader dots into a page number", _spelled(".149", "149")[0], "LEADER")
+    expect.equal("leader dots into a page number and its comma", _spelled("..149,", "149,")[0], "LEADER")
+    expect.equal("leader dots after an entry", _spelled("Association..", "Association")[0], "LEADER")
+    expect.equal("leader dots the Markdown keeps", _spelled("Sentence", "Sentence......")[0], "LEADER")
+    expect.equal("one period is a period", _spelled("Association.", "Association")[0], "PUNCT")
+    expect.equal("one dot before a word is no leader", _spelled(".when", "when")[0], "PUNCT")
+    corpus = CORPUS + ["data-name-2", "data-name-2", "char-acter", "character", "character"]
+    joined = "data-name" + D.JOIN + "2"
+    expect.equal("a line-end hyphen of the Markdown's vocabulary", _spelled(joined, "data-name-2", corpus)[0], "LINE-END-HYPHEN")
+    expect.equal("the same join read as a soft hyphen is no difference", _spelled("char" + D.JOIN + "acter", "character", corpus), None)
+    kept = _spelled("char" + D.JOIN + "acter", "char-acter", corpus)
+    expect.equal("a kept hyphen whose joined form the Markdown spells stays PUNCT", kept[0], "PUNCT")
+    expect.equal("and says why", "vocabulary does not hold" in kept[1], True)
+    once = _spelled("general" + D.JOIN + "purpose", "general-purpose", corpus + ["general-purpose"])
+    expect.equal("a compound spelled once whose continuation is no word of its own stays PUNCT", once[0], "PUNCT")
+    compound = _spelled("general" + D.JOIN + "purpose", "general-purpose", corpus + ["general-purpose", "purpose"])
+    expect.equal("a compound spelled once, its joined form never, its continuation a word: kept", compound[0],
+                 "LINE-END-HYPHEN")
+    joined_too = _spelled("general" + D.JOIN + "purpose", "general-purpose",
+                          corpus + ["general-purpose", "purpose", "generalpurpose"])
+    expect.equal("a compound spelled once whose joined form the Markdown spells stays PUNCT", joined_too[0], "PUNCT")
+    expect.equal("a hyphen beside a digit is never a soft one", _spelled("0250" + D.JOIN + "02A8,", "0250-02A8,")[0],
+                 "LINE-END-HYPHEN")
+    expect.equal("a hyphen beside a digit after a letter", _spelled("0D4A" + D.JOIN + "0D4D,", "0D4A-0D4D,")[0],
+                 "LINE-END-HYPHEN")
+    majority = corpus + ["file-name-3"] * 3 + ["filename-3"]
+    expect.equal("the hyphenated form spelled more often than the joined one: kept",
+                 _spelled("file" + D.JOIN + "name-3", "file-name-3", majority)[0], "LINE-END-HYPHEN")
+    minority = corpus + ["file-name-3"] * 2 + ["filename-3"] * 2
+    expect.equal("spelled no more often than the joined one: PUNCT",
+                 _spelled("file" + D.JOIN + "name-3", "file-name-3", minority)[0], "PUNCT")
+    both = _spelled("ﬁle-name" + D.JOIN + "2", "file-name-2", corpus + ["file-name-2", "file-name-2"])
+    expect.equal("two rules take the first listed and name both", (both[0], "ligature" in both[1]), ("LINE-END-HYPHEN", True))
+    expect.equal("a case difference", _spelled("Section", "SECTION")[0], "CASE")
+    expect.equal("a leader whose first dot the layer reads on the word", D.join_leaders(["Function.", "....", "A-35"]),
+                 ["Function.....", "A-35"])
+    expect.equal("a leader after a word that took no dot stays apart", D.join_leaders(["Function", "....", "A-35"]),
+                 ["Function", "....", "A-35"])
+    rows = _rows("the speciﬁed file is open", "the specified file is open")
+    expect.equal("the row is classed and the PDF word shown as printed", [(r["class"], r["pdf"]) for r in rows],
+                 [("LIGATURE", "speciﬁed")])
+    rows = _rows("the data-name- 1 is open", "the data-name-1 is open")
+    expect.equal("a line-end hyphen row shows the printed hyphen", [(r["class"], r["pdf"]) for r in rows],
+                 [("LINE-END-HYPHEN", "data-name-1")])
+
+
+def _verdict(row: dict, verdict: str = "LAYER-ERROR", rows: int = 1, page: int = 5, **extra) -> dict:
+    return {"page": page, "key": D.row_key(row), "pdf": row["pdf"], "md": row["md"], "rows": rows, "verdict": verdict,
+            "evidence": ["the print agrees with the Markdown"], **extra}
+
+
+def case_27_a_readers_verdict_explains_its_rows_by_content(expect):
+    """kb/Work PB6135, PB6764: a verdict is keyed to the row's own words (page and a digest of its text-layer and Markdown
+    words), never to its index or line, so an edit above it moves nothing; a verdict that matches another number of rows
+    than it judged is STALE and reported, never dropped; a repaired Markdown error measured again is reported; a word
+    that is no verdict, or an AMENDMENT with no C-number, is fatal."""
+    pdf, md = "the file is open of the name", "the file is open or the name"
+    row = _rows(pdf, md)[0]
+    expect.equal("the planted row is open", row["class"], "UNEXPLAINED")
+    moved = _rows(pdf, "\n\n\n" + md)[0]
+    expect.equal("the key ignores the line", (moved["line"] != row["line"], D.row_key(moved) == D.row_key(row)), (True, True))
+    measured = {5: _rows(pdf, md)}
+    expect.equal("a matching verdict leaves nothing to report", D.apply_verdicts(measured, [_verdict(row)]), [])
+    got = measured[5][0]
+    expect.equal("the row is READ-EXPLAINED with its verdict and evidence",
+                 (got["class"], got["read_class"], got["verdict"], got["evidence"]),
+                 ("READ-EXPLAINED", "UNEXPLAINED", "LAYER-ERROR", ["the print agrees with the Markdown"]))
+    amended = {5: _rows(pdf, md)}
+    D.apply_verdicts(amended, [_verdict(row, "AMENDMENT", c_numbers=["C177"])])
+    expect.equal("an AMENDMENT carries its C-number", amended[5][0]["c_numbers"], ["C177"])
+    stale = D.apply_verdicts({5: _rows(pdf, "the file is open nor the name")}, [_verdict(row)])
+    expect.equal("a verdict whose row changed is STALE", (len(stale), "STALE" in stale[0]), (1, True))
+    twice = {5: _rows(pdf, md) + _rows(pdf, md)}
+    expect.equal("a verdict that judged one row of two is STALE", len(D.apply_verdicts(twice, [_verdict(row)])), 1)
+    expect.equal("a page not measured checks none", D.apply_verdicts({6: _rows(pdf, md)}, [_verdict(row)]), [])
+    explained = {5: _rows("the Association.. is open", "the Association is open")}
+    expect.equal("the row a rule explains", [r["class"] for r in explained[5]], ["LEADER"])
+    expect.equal("a verdict explains only a row a reader owes", len(D.apply_verdicts(explained, [_verdict(explained[5][0])])), 1)
+    owed = {5: _rows("the file is open", "the file is open.")}
+    D.apply_verdicts(owed, [_verdict(owed[5][0])])
+    expect.equal("a punctuation row is owed and a verdict explains it", (owed[5][0]["class"], owed[5][0]["read_class"]),
+                 ("READ-EXPLAINED", "PUNCT"))
+    back = D.apply_verdicts({5: _rows(pdf, md)}, [_verdict(row, D.REPAIRED, rows=0)])
+    expect.equal("a repaired Markdown error measured again", (len(back), "repaired" in back[0]), (1, True))
+    expect.equal("a repaired error not measured again", D.apply_verdicts({5: []}, [_verdict(row, D.REPAIRED, rows=0)]), [])
+    import json as _json
+    import pathlib as _pathlib
+    import tempfile as _tempfile
+    with _tempfile.TemporaryDirectory() as tmp:
+        bad = _pathlib.Path(tmp) / "v.json"
+        for label, record in (("an unknown verdict", _verdict(row, "PROBABLY-FINE")),
+                              ("an AMENDMENT with no C-number", _verdict(row, "AMENDMENT"))):
+            bad.write_text(_json.dumps({"records": [record]}), encoding="utf-8", newline="\n")
+            old, D.REPO = D.REPO, _pathlib.Path(tmp)
+            try:
+                D.read_verdicts(bad)
+                code = 0
+            except SystemExit as e:
+                code = 1 if e.code else 0
+            finally:
+                D.REPO = old
+            expect.equal(f"{label} is fatal", code, 1)
+    for edition, run in D.RUNS.items():
+        records = D.read_verdicts(run.verdicts)
+        expect.equal(f"{edition}: the committed verdicts are keyed by content", all("key" in r and "index" not in r
+                                                                                    for r in records), True)
+
+
+def case_28_require_zero_counts_what_a_reader_still_owes(expect):
+    """PB6051's close: every row of an OPEN class (PUNCT, CASE, UNCOVERED, LIKELY-ERROR, UNEXPLAINED) and every Amendment
+    entry not located is left for a reader; a READ-EXPLAINED row or a rule's class is not."""
+    result = {"edition": 1985, "amendment_entries_not_located": 2,
+              "pages": {"5": {"counts": {"READ-EXPLAINED": 4, "LEADER": 3, "PUNCT": 1}}, "6": {"counts": {"CASE": 1}}}}
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        left = D.verdict(result)
+    expect.equal("left for a reader", left, 4)
+    expect.equal("the verdict line names it", "left for a reader: 4, the rows on 2 page(s)" in out.getvalue(), True)
 
 
 if __name__ == "__main__":

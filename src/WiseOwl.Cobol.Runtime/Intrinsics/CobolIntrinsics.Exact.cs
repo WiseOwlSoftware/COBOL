@@ -136,7 +136,7 @@ public static partial class CobolIntrinsics
     /// bodies and then corrected in only one: the binary64 body read <c>b == 0 ? 0 : …</c>: a SECOND, INDEPENDENT
     /// zero-divisor guard that returned a finite 0.0 and never called <see cref="Exceptions.ExceptionState.ArgumentError"/>,
     /// so the exception condition was not mis-defaulted — it was never SET. Neither screen the renderer relies on
-    /// could see it either, because <c>RealResult</c> and <c>FromDouble</c> both test only for NaN. Measured under
+    /// could see it either, because the result screen (<c>RealResult</c>, a domain row's only) tests only for NaN. Measured under
     /// <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c>: <c>DISPLAY FUNCTION MOD(A ** 2, Z)</c> printed 0 and
     /// execution CONTINUED past a condition Table 13 (§2023:14.6.13.1.1) makes FATAL, while the very next statement —
     /// the same function through the exact body — correctly terminated the run unit.

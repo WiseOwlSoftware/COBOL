@@ -233,18 +233,11 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         if (_currentElement is not null) _currentElement.CallsOrInvokes = true;
     }
 
-    /// <summary>Emit the option's Warning if it is flagging at <paramref name="line"/>, positioned where the sink's
-    /// cursor stands (the walk follows the construct). The Code is per-directive; the ConstructId (suppress-key),
-    /// Message, and Citation are per-option (spec-faithful — each names its own GR4 sub-rule + Annex-E item).</summary>
+    /// <summary>Emit the option's warning (the ONE <see cref="FlagOptions.Warning"/>) if it is flagging at
+    /// <paramref name="line"/>, positioned where the sink's cursor stands (the walk follows the construct).</summary>
     private void Flag(FlagOption option, int line, string where)
     {
-        if (!_flag.IsOnAt(line, option)) return;
-        var info = FlagOptions.Info(option);
-        _sink.Report(new EditionDiagnostic(FlagDirectiveLine.WarningCode(info.Directive), EditionSeverity.Warning,
-            FlagDirectiveLine.ConstructId(info),
-            $"{info.Change} — flagged by >>{FlagDirectiveLine.DirectiveWord(info.Directive)}"
-            + (info.Word == FlagDirectiveLine.DirectiveWord(info.Directive) ? "" : " " + info.Word),
-            where, info.Citation));
+        if (_flag.IsOnAt(line, option)) _sink.Report(FlagOptions.Warning(option, where));
     }
 
     /// <summary><see cref="Flag"/> for a construct that is NOT a parse node of the walk — a compiler directive (the
@@ -538,7 +531,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// source under a directive whose own rule does not cover it.</para></summary>
     private static bool MoveToSameNameFlaggable(DataItem item, bool operandsRefModified)
         => (!operandsRefModified && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: not null })
-        || (OdoModel.TableUnder(item) is { OccursSpec.Depending: { } dep } && OdoModel.IsWithin(dep, item));
+        || (DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: { } dep } && OdoModel.IsWithin(dep, item));
 
     // ── FLAG-02 e RANGE-EXCEPTION-FOR-INDEX (§2023:7.3.14.4 GR4e) — a Format-1 index-assignment (SET … TO) or Format-2
     //    index-arithmetic (SET … UP/DOWN BY) whose receiving field is an INDEX-NAME, flagged when EC-RANGE-INDEX

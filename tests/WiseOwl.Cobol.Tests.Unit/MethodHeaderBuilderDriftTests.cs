@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A METHOD SYMBOL IS BUILT FROM A METHOD-ID IN ONE PLACE (kb/Work PB6238): <c>OoClassTable.Build</c>'s <c>MethodHeader</c>, for an
+/// ⛔ A METHOD SYMBOL IS BUILT FROM A METHOD-ID IN ONE PLACE (kb/Work PB6238): <c>OoClassTableBuilder.Build</c>'s <c>MethodHeader</c>, for an
 /// interface's prototype and a class's instance and factory method alike. The three arms once each derived the roster name of a
 /// GET/SET PROPERTY METHOD-ID (§2023:11.7.4 GR1a), its accessor kind, property-name, C# name and AS-literal screen (§2023:11.7.3
 /// SR1) by hand, and the copies already differed. IMPLEMENTS conformance and the slot naming pair a prototype accessor with a class
@@ -25,7 +25,7 @@ public sealed class MethodHeaderBuilderDriftTests
 {
     private static readonly Regex Construction = new(@"new\s+OoMethodSymbol\s*\(", RegexOptions.Compiled);
 
-    private static readonly string Home = Path.Combine("Oo", "OoClassTable.cs");
+    private static readonly string Home = Path.Combine("Oo", "OoClassTableBuilder.cs");
 
     [Fact]
     public void EachMethodSymbolOrigin_IsBuiltAtOneSite()
@@ -43,7 +43,7 @@ public sealed class MethodHeaderBuilderDriftTests
         }
         Assert.True(counts.GetValueOrDefault(Home) == 1,
             $"{Home} builds a method symbol from a METHOD-ID at {counts.GetValueOrDefault(Home)} sites; the one builder is "
-            + "OoClassTable.Build's MethodHeader (kb/Work PB6238)");
+            + "OoClassTableBuilder.Build's MethodHeader (kb/Work PB6238)");
         var repeated = counts.Where(kv => kv.Value > 1).Select(kv => $"{kv.Key} ({kv.Value})").ToList();
         Assert.True(repeated.Count == 0,
             "a compiler file constructs a method symbol at more than one site — build each origin's symbol once "

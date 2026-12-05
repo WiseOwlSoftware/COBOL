@@ -2,91 +2,106 @@
  "rule-id": "1985-SR-IX.2.5.3-5",
  "rule-digest": "c9b952b3315f",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-046",
+  "pin": "2c7adfc6a3c7d8cb458254bb51dad242d4a0ef28",
+  "slice": "1985-r0505-a",
   "sources": {
-   "reader": "6a7549fbd4d57f686dea1cc5be349852eadfd6130b5348654b454c5ee83af605",
-   "refuter": "a01d34c378e6889baef00ddf26ad4565679549337ef74068668c568978c99cac"
+   "reader": "1e938d3672c01a1890fe173d9d4f11cb9b400c92ca503e07f20a8aa6160bccde",
+   "refuter": "40a28d3ccc880ad861ef7af9fc7bfaca0e0cc2282ea80c2391bb2852dfbabed4"
   },
   "imported": {
-   "reader": "2ecbe4d5e7bdfc77691b01845a6acd7cd85595c9d21f12f7eab6522e4539fdf9",
-   "refuter": "6b950ae9e1b8edf1582e1d0222f1d1afe62d0b455b8532acecf78f7902fc2255"
+   "reader": "e5e8eb3dc5718f7588dd0b3e5b89b75f9e9bcfd56189b20bae4fb2321e8bbe46",
+   "refuter": "0d9db40810879cdfb598e103eff173b72e26ff4eac52645e03425f485ff19c00"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IX.2.5.3-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when an indexed file contains variable length records (RECORD VARYING, and by the implementor's determinations RECORD CONTAINS integer-4 TO integer-5; no RECORD clause gives fixed records per DOC-A.1-147), each alternate record key must lie within the first x character positions, x being integer-2 or, absent it, the smallest record description's size (§1985:VII.3.8.4 GR6).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimum; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowInFile",
+  "requirement": "When an indexed file holds variable length records (format 2; format 3, which WiseOwl makes variable under GR13; a file with no RECORD clause only if the implementor makes it variable, which WiseOwl does not at 1985), the compiler must refuse every ALTERNATE RECORD KEY data item that extends past x, the minimum record size specified for the file: integer-2 of format 2, else the least record described with each ODO table at its minimum occurrences (VII.3.8.4 GR5a, GR6), or integer-4 of format 3 (GR14); the witness covers only format 2 with integer-2 written.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyScreen.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules1985; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimum; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimumMessage; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SpecifiedMinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeVaries; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowInFile; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyWindowOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsVariableLengthRecord",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#RulesFor",
-    "switches": "DialectLevel < 2002 selects Rules85 = the 2023 rows minus those a Rules1985 row Supersedes, plus Rules1985 (the 1985 SR2/SR3 key rows); 2002 selects Rules02",
+    "switches": "rows in force per edition (InForce/ByEdition over each row's EditionWindow): at --std 85 the Rules1985 row 1985-SR-IX.2.5.3-5 (window Cobol85, RemovedIn 2002) is held and Replaces the 2023 row SR-12.4.5.6.3-5",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules1985",
+    "switches": "the 1985 row's own citation and wording ('character positions'); its Applies (f.RecordSizeVaries) and Violated (BeyondMinimum) are the same delegates the 2023 row SR-12.4.5.6.3-5 uses",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Screen",
-    "switches": "sortMerge1985 (SD file below 2002) skips every row; an indexed FD file is not affected",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+    "switches": "VaryingRecordInfo.BoundsEnforced = VARYING written or DialectBehavior.RecordContainsRangeBindsRecordSize active (2002 on): false for a format 3 clause at --std 85",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange",
+    "switches": "a BoundsEnforced-false (85 format 3) clause sizes each record at its maximum (GR15); SpecifiedMinRecordSize reads Varying.Min (integer-4) before it, so this arm never decides x for these rules (PB6682)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyScreen.cs#Screen",
+    "switches": "RulesFor(edition.Edition) selects the row set",
     "same-arm-as-latest": true
    }
   ],
   "edition-search": "",
-  "behaviour-differs-by-edition": "no: row SR-12.4.5.6.3-5 is not superseded at 85; FileModel.VaryMin/RecordSizeVaries read no edition.",
-  "witnesses-cover": "part: pb1025 covers one beyond-minimum key; the unstated integer-2 (smallest record), Format 3, a key in a second record, the exact boundary and the fixed-length negative are probed here.",
+  "behaviour-differs-by-edition": "no: the predicate is shared with the 2023 row; at --std 2023 the same probe (p3fmt3) is refused under §2023:12.4.5.6.3 SR5 with the same minimum 10; only the citation and the unit word differ",
+  "witnesses-cover": "part: the witness exercises format 2 with integer-2 only; format 2 without integer-2 (least record, ODO at minimum occurrences incl. zero), format 3 integer-4 (PB6682), the boundary key ending exactly at x, and the fixed-length cases where the rule is not in force are not exercised by it",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5vary_bad.cob",
-    "printed": "error COBOL0863: ALTERNATE RECORD KEY 'IX-B' occupies bytes 9..12 of the record, but indexed file 'IX' contains variable-length records with minimum size 10",
-    "expected": "refused: key beyond integer-2 = 10"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p1fmt2alt.cob",
+    "printed": "one error only: p1fmt2alt.cob(13,40): error COBOL0863: ALTERNATE RECORD KEY 'FK' occupies bytes 11..12 ... minimum size 10 ... (ANSI §1985:IX.2.5.3 SR5); FB at 9-10 not reported",
+    "expected": "FK (11-12) past x=10 refused; FB ending at 10 legal"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p3fmt3.cob",
+    "printed": "COBOL0863 ALTERNATE RECORD KEY 'FK' occupies bytes 11..12 ... minimum size 10 (ANSI §1985:IX.2.5.3 SR5); prime FH 1-10 not reported",
+    "expected": "format 3 RECORD CONTAINS 10 TO 50: x = integer-4 = 10 (GR14), FK refused"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5vary_nofrom.cob",
-    "printed": "COBOL0863 ... minimum size 10",
-    "expected": "refused: integer-2 omitted, minimum = smallest record (10)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p4bodovary.cob",
+    "printed": "COBOL0863 ALTERNATE RECORD KEY 'R2K' occupies bytes 9..11 ... minimum size 10 (ANSI §1985:IX.2.5.3 SR5); R2J 7-8 not reported",
+    "expected": "RECORD VARYING TO 30 with an ODO record 1 TO 6: x = 5+1+1*4 = 10 (GR5a, GR6); R2K refused, R2J legal"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5contains_bad.cob",
-    "printed": "COBOL0863 ... minimum size 10",
-    "expected": "refused under the implementor's variable reading of Format 3 (§1985:VII.3.8.4 GR13)"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p8odozero.cob",
+    "printed": "COBOL0863 ALTERNATE RECORD KEY 'R2J' occupies bytes 7..8 ... minimum size 6 (ANSI §1985:IX.2.5.3 SR5)",
+    "expected": "ODO 0 TO 6: x = 6, R2J refused"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5vary_rec2.cob",
-    "printed": "COBOL0863: 'SH-A' occupies bytes 5..10 ... minimum size 8",
-    "expected": "refused: key in a second record beyond 8"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p2bfmt2ok.cob",
+    "printed": "EXIT 0, 'P2B COMPILED AND RAN' (prime key 21-30, format 2 TO 60 without FROM, least record 30)",
+    "expected": "legal: key ends exactly at x = 30 (GR6)"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5vary_edge2.cob",
-    "printed": "BYB=BBBB5555666677777777 (exit 0)",
-    "expected": "key ending exactly at x = 12 legal; READ by it finds the record"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p4odo.cob",
+    "printed": "EXIT 0, no diagnostic (no RECORD clause, ODO record minimum 10, alternate key RB2 at 13-22); same at --std 2023 (runs/p4odo-002)",
+    "expected": "implementor defined (§1985:II.2.1.4.3): WiseOwl documents an implied fixed format 1 at 1985 for a file with no RECORD clause (docs/conformance/7/DOC-A.1-147.md), so the file holds fixed-length records and the rule is not in force"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5vary_ok.cob",
-    "printed": "BYA=BBBB5555666677777777 (exit 0)",
-    "expected": "key within minimum legal"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p5fixed.cob",
+    "printed": "R1 00 TAIL1 (no RECORD clause, records 10 and 50, key at 41-45 written and read)",
+    "expected": "fixed-length file: rule not in force, key past the smaller record is legal and works"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5fixed2.cob",
-    "printed": "BYC=BBBB5555666677777777 (exit 0)",
-    "expected": "fixed-length file: rule does not apply"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p6run.cob",
+    "printed": "R1 00 LEN 10 ALT01 / R2 00 LEN 50 BBBBB / R3 INVALID 23 / OPEN G 35 / AFTER RG 47",
+    "expected": "keys inside the minimum of a format 2 DYNAMIC indexed file serve a 10-char and a 50-char record by prime and alternate key; missing key 23; READ after failed OPEN 47"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5odo_ok.cob",
-    "printed": "N=03 BYA=BBBB5555PPQQRR (exit 0)",
-    "expected": "ODO record, no RECORD clause, key before the table legal"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-046/src/c5odo_bad.cob",
-    "printed": "LG-B (bytes 9..12, longer second record) not refused; only the probe's own READ KEY IS IX-A error (COBOL0864)",
-    "expected": "no RECORD clause: fixed length by DOC-A.1-147 (§1985:II.2.1.4.3 latitude), so the rule is not in force"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-a/src/p7later.cob",
+    "printed": "COBOL0900: the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "refused: §1985:IX.2.7.2 prints RECORD KEY IS data-name-1 only"
    }
   ],
   "citations": [
@@ -99,19 +114,27 @@
     "check": "OK  §1985:VII.3.8.4 GR6  (3.8.4 General Rules)  the text is in GR6"
    },
    {
+    "cite": "§1985:VII.3.8.4 GR5",
+    "check": "OK  §1985:VII.3.8.4 GR5  (3.8.4 General Rules)  the text is in GR5"
+   },
+   {
     "cite": "§1985:VII.3.8.4 GR13",
     "check": "OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR14",
+    "check": "OK  §1985:VII.3.8.4 GR14  (3.8.4 General Rules)  the text is in GR14"
    },
    {
     "cite": "§1985:II.2.1.4.3",
     "check": "OK  §1985:II.2.1.4.3  (2.1.4.3 Implementor-Defined Record Types)  the text is in the clause"
    }
   ],
-  "notes": "The beyond-minimum row reads FileModel.VaryMin (integer-2, else the smallest record at its minimum ODO extent) and the key's window in its own record. Which files count as variable is the implementor's under §1985:II.2.1.4.3 and VII.3.8.4 GR13, and the compiler applies DOC-A.1-147 consistently.",
+  "notes": "Decided fresh at 2c7adfc6a3. The 1985 row replaces the 2023 row at --std 85 and shares its predicate; x is FileModel.SpecifiedMinRecordSize, which since PB6682 reads the written lower integer (integer-2 or integer-4) before the descriptions' minimum, so format 3 is measured at integer-4 rather than at GR15's maximum-sized range. A no-RECORD-clause ODO file is fixed at 1985 by the documented implementor choice (§1985:II.2.1.4.3, DOC-A.1-147), so its keys are correctly not screened; a key after an ODO table cannot arise at 1985 (only subordinates may follow one; a key under OCCURS is SR1's).",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "p3fmt3 at --std 2023: same refusal under ISO §2023:12.4.5.6.3 SR5, minimum 10",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -120,17 +143,17 @@
  "refuter": {
   "rule-id": "1985-SR-IX.2.5.3-5",
   "refutation": "DOUBTFUL",
-  "classes": "a,c",
-  "evidence": "r5from6 (VARYING FROM 6 TO 20, smallest record 10, key bytes 7..10) -> COBOL0863 minimum size 6 (correct); r5odomin / r5dep (VARYING with no FROM, ODO record minimum 10, key 9..12; and VARYING DEPENDING ON W) -> COBOL0863 minimum 10 (correct); r5odominok key 7..10 admitted. But r5cont6 (RECORD CONTAINS 6 TO 20, the same records, key bytes 7..10) is ADMITTED at --std 85 (exit 0, N=06 REC=AAAA111122223333XXYY) and REFUSED at --std 2023 (COBOL0863 'minimum size 6'). Cause: FileControlBinder.FileSection.cs#BindRecordClause sets VaryingRecordInfo.BoundsEnforced only for VARYING or DialectBehaviors.IsActive(RecordContainsRangeBindsRecordSize) (from 2002, kb/Work PB5197, a WRITE-bounds fix), and FileModel.cs#VaryMin then ignores integer-4 at 85 and takes the smallest record, so the PB5197 edition switch also moves this key-window rule; the reader's 'behaviour-differs-by-edition: no' and edition-consulted list miss it, and the reader's Format 3 probe (c5contains_bad, integer-4 = smallest record = 10) cannot tell the two readings apart. The verdict rests on a reading: SR5's x is 'the minimum record size specified for the file', and for Format 3 §1985:VII.3.8.4 GR14 says integer-4 refers to the minimum number of characters in the smallest record (so x = integer-4 = 6 and r5cont6 must be refused), while the same GR14 says the size of each record is completely defined in the record description entry (so x = 10, and an integer-4 below the smallest record is a program GR14 does not describe). cite.py: OK  §1985:IX.2.5.3 SR5  (║2.5.3 Syntax Rules║)  the text is in SR5; OK  §1985:VII.3.8.4 GR14  (3.8.4 General Rules)  the text is in GR14; OK  §1985:VII.3.8.4 GR13  (3.8.4 General Rules)  the text is in GR13; OK  §1985:VII.3.8.4 GR6  (3.8.4 General Rules)  the text is in GR6.",
+  "classes": "a,b,c,d,e",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-0505/out/refute-1985-r0505-a/runs: q2dep-001 (format 2 with only DEPENDING ON, records 10 and 50, alternates FB 6-10 and FA 41-45): COBOL0863 on FA only, minimum size 10 - correct (GR6). q5sync-001 (smallest record X(3) + S9(9) COMP SYNC, FA at 8): COBOL0863 'minimum size 7' - consistent with DOC-A.1-197 (no slack bytes, so GR5's implicit FILLER is zero). q4sup-001: SUPPRESS WHEN at 85 refused COBOL0900 (class c). q1fmt3big-001: FORMAT 3 'RECORD CONTAINS 30 TO 50' over records R1 (10 chars) and R2 (50 chars), alternate FA at 21-25: COMPILES with no diagnostic (x taken as integer-4 = 30); at run time 'W1 00' (the 10-character R1 is written: bounds not enforced at 85, connector minimum = descriptions' smallest 10), then READ KEY IS FA = the area's value -> 'RA INVALID 23'. The file's runtime minimum (10) and the key screen's x (30) disagree. Reading under which the verdict is wrong: GR14's 'However ... the size of each data record is completely defined in the record description entry' makes the record descriptions, not integer-4, the file's sizes, so the minimum record size of the file is 10 (WiseOwl's own DOC-A.1-148 85 arm says the same) and FA (21-25) must be refused. Under the reader's reading (x = integer-4 as written, 'specified') the program passes SR5 and is only at odds with GR14's statement that integer-4 refers to the smallest record, which needs no diagnosis. The 1985 text does not settle the case integer-4 > least described record; the reader's requirement and probes (p3fmt3/p3bfmt3prime: integer-4 <= every record) never consider it. Read FileControlKeyRules.cs#Rules1985 (rows 1985-SR-IX.2.5.3-5 / 1985-SR-IX.2.7.3-4: Applies f.RecordSizeVaries, Violated BeyondMinimum), #BeyondMinimum (KeyWindowInFile.MaxEnd > FileModel.SpecifiedMinRecordSize), FileModel.cs#SpecifiedMinRecordSize (Varying?.Min ?? RecordSizeRange.Min), #VaryMin (BoundsEnforced false at 85 for format 3, so the connector's minimum is the descriptions' smallest), FileControlBinder.FileSection.cs#BindRecordClause (lo = integer-4 for format 3; BoundsEnforced = VARYING written or DialectBehavior.RecordContainsRangeBindsRecordSize), RecordLayout.cs#KeyWindowOf; docs/conformance/7/DOC-A.1-148.md says at --std 85 'the integers only document the sizes (GR14) and the file's bounds are the record descriptions' own smallest and largest'. cite.py: OK §1985:IX.2.5.3 SR5 'where x equals the minimum record size specified for the file'; OK §1985:IX.2.7.3 SR4 'the prime record key must be contained within the first x character positions of the record'; OK §1985:VII.3.8.4 GR14 'However, in this case, the size of each data record is completely defined in the record description entry'; OK §1985:VII.3.8.4 GR13 (format 3 fixed or variable is implementor defined); OK §1985:VII.3.8.4 GR4 'Integer-2 specifies the minimum number of character positions to be contained in any record of the file'; OK §1985:VII.3.8.4 GR5 'plus any implicit FILLER due to synchronization'.",
   "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause: DialectBehaviors.IsActive(DialectBehavior.RecordContainsRangeBindsRecordSize, Edition.DialectLevel) sets BoundsEnforced, false for Format 3 below 2002",
-   "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin: reads BoundsEnforced, so at 85 a Format 3 integer-4 is not the key-window minimum (2002 on it is)"
+   "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin: at --std 85 (BoundsEnforced false) the connector's minimum for a format 3 file is the descriptions' smallest record, not integer-4, so the WRITE accepts records shorter than the x the key screen measured against"
   ],
-  "corrected": "Not decided by the text. If SR5's 'specified' minimum is integer-4 for a variable Format 3 file, the 85 arm under-rejects (r5cont6 must be refused, as at 2023) and the cause is (a): PB5197's WRITE-bounds switch leaks into the key-window rule through VaryMin. If GR14's last sentence governs, the verdict stands, but the edition dependence should be recorded."
+  "corrected": "DOUBTFUL (would be NOT CONFORMING, under-rejects, cause c): for a format 3 file at 85 whose integer-4 exceeds the least record described, x should be the least record the file can hold (min of integer-4 and the descriptions' minimum); the compiler admits an alternate key past a 10-character record it then writes, and READ by that key answers 23."
  },
  "adjudication": {
-  "verdict": "CONFORMS",
-  "reason": "The compiler conforms at 85. See below.",
-  "ref": "kb/Work/PB5683/2026-11-15-rulings-code-reads-batch-3.md"
- }
+  "verdict": "PARTIAL",
+  "reason": "§1985:VII.3.8.4 GR14 makes the record descriptions define each record's size, so the minimum record size specified for the file is the smaller of integer-4 and the smallest record described; with integer-4 above it the key check passes a key the run cannot index (refuter probes q1fmt3big, q6fmt3prime)",
+  "ref": "kb/Work/PB6770.md"
+ },
+ "work": "PB6770"
 }

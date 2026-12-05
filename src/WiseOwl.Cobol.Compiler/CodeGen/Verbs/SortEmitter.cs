@@ -22,12 +22,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// typed comparer (DESIGN §8.2).
 /// </summary>
 internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchState dispatch,
-    SequentialIoEmitter seqIo, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec)
+    SequentialIoEmitter seqIo, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec, IStatementSink statements, DebugTriggerEmitter debug)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (the RETURN AT END /
-    /// NOT AT END phrase bodies nest arbitrary statement lists, a cyclic edge no ctor order can satisfy).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     /// <summary>SORT Format 1 (ISO §2023:14.9.40.4 GR9 — the three phases): (a) release — the USING files' records via
     /// implicit OPEN INPUT / READ / RELEASE / CLOSE (GR12), or the INPUT PROCEDURE as a bounded dispatch (GR11);
     /// (b) sequence — one stable key sort (GR8; stability = the GR3 DUPLICATES IN ORDER order, safe without the
@@ -66,7 +62,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: false)};   // §2023:14.9.32.4 GR1 — RELEASE is legal from here to the sequence phase");
                 dispatch.EmitDebugCause(w, "SortInput", so.SourceLine, ip);   // X3.23-1985 USE FOR DEBUGGING GR19 c 1
-                Statements.EmitProcedureRange(ip,"   // INPUT PROCEDURE (GR11 — the bounded return IS the inserted return mechanism)");
+                statements.EmitProcedureRange(ip,"   // INPUT PROCEDURE (GR11 — the bounded return IS the inserted return mechanism)");
             }
 
             // Phase b — sequence (GR9b).
@@ -82,7 +78,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: true)};   // §2023:14.9.34.4 GR1 — RETURN is legal until the statement ends");
                 dispatch.EmitDebugCause(w, "SortOutput", so.SourceLine, op);   // X3.23-1985 USE FOR DEBUGGING GR19 c 2
-                Statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR14— RETURNs request the next sorted record)");
+                statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR14— RETURNs request the next sorted record)");
             }
 
             // The statement's end: "the SORT statement is terminated" skips the REMAINING implicit transfers and the
@@ -241,7 +237,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             {
                 w.Line($"{RuntimeApi.SortEnterProcedure(sd, output: true)};   // §2023:14.9.34.4 GR1 — RETURN is legal until the statement ends");
                 dispatch.EmitDebugCause(w, "MergeOutput", mg.SourceLine, op);   // X3.23-1985 USE FOR DEBUGGING GR19 c 3
-                Statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR9)");
+                statements.EmitProcedureRange(op, "   // OUTPUT PROCEDURE (GR9)");
             }
             if (closeAfterOutputProcedure)
                 foreach (var input in mg.Using)
@@ -601,14 +597,27 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// </list>
     /// <para>⚠ DETERMINATION — "an exception condition exists" means an UNSUCCESSFUL status (first character not
     /// '0'). A successful '0x' (an OPTIONAL file's '05', say) runs no USE procedure (§2023:14.9.49.4 GR6: "upon the
-    /// unsuccessful execution") and leaves the connector usable, so it never terminates a transfer.</para></summary>
-    internal static TransferRule RuleFor(bool merge, TransferIo io) => (merge, io) switch
+    /// unsuccessful execution") and leaves the connector usable, so it never terminates a transfer.</para>
+    /// <para><b>COBOL-85</b> (<paramref name="editionYear"/> 85) has neither MERGE sentence that terminates on a nonfatal
+    /// status (<see cref="DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer"/>, kb/Work PB6755): §1985:XI.4.1.4 GR11
+    /// performs the implicit functions "such that any associated USE AFTER EXCEPTION/ERROR procedures are executed" and
+    /// nothing more, and an invalid key leaves the as-if WRITE "unsuccessful and the file is not affected" (§1985:IX.1.3.5),
+    /// so those two cells continue and GR11c's as-if CLOSE is performed. A critical status (§1985:IX.1.3.4: 3x, 4x, and the
+    /// implementor's critical 9x) is the implementor's ("the implementor determines what action is taken"), and keeps the
+    /// later editions' cells (D-SORT-IMPLICIT-TRANSFERS (e)).</para></summary>
+    internal static TransferRule RuleFor(bool merge, TransferIo io, int editionYear)
     {
-        (true, TransferIo.UsingOpen) => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Terminate),
-        (true, TransferIo.GivingOpen) => new(Disposition.Bypass, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
-        (true, TransferIo.GivingWrite) => new(Disposition.Continue, Disposition.Terminate, Disposition.Continue, Disposition.Terminate),
-        _ => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
-    };
+        // §2002:14.8.23.3 GR7a / GR12b: "otherwise the MERGE statement is terminated" — no 1985 counterpart.
+        var unhandledNonfatal = DialectBehaviors.IsActive(DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer, editionYear)
+            ? Disposition.Terminate : Disposition.Continue;
+        return (merge, io) switch
+        {
+            (true, TransferIo.UsingOpen) => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, unhandledNonfatal),
+            (true, TransferIo.GivingOpen) => new(Disposition.Bypass, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
+            (true, TransferIo.GivingWrite) => new(Disposition.Continue, Disposition.Terminate, Disposition.Continue, unhandledNonfatal),
+            _ => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
+        };
+    }
 
     /// <summary>The as-if statement's USE hook and its disposition, in that order (the USE procedure runs first —
     /// every rule above is stated "after" it). <paramref name="status"/> is the C# expression of the status the
@@ -644,7 +653,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         bool successArm = false)
     {
         // A successful statement's hook has no disposition to turn on its completion: nothing is disposed of.
-        string? used = !successArm && RuleFor(tx.Merge, io).NeedsCompletion ? $"__sru{ctx.Names.NextSort()}" : null;
+        string? used = !successArm && RuleFor(tx.Merge, io, ctx.Data.DialectLevel).NeedsCompletion ? $"__sru{ctx.Names.NextSort()}" : null;
         var hook = seqIo.EmitUseHook(file, "SORT/MERGE", atEndHandled: atEndHandled, notNormalLabel: tx.EndLabel,
             sortMergeTransfer: true, verbDisposes: EcEmitter.SortMergeDisposesFatalConditions(ctx.Data.DialectLevel), useCompletedVar: used, successArm: successArm);
         tx.Terminable |= hook.Terminable;
@@ -687,7 +696,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         var w = ctx.Writer;
         if (hook.Uncovered is { } uncovered)
             seqIo.EmitUncoveredFatalTermination(file, $"{(tx.Merge ? "MERGE" : "SORT")} {AsIfStatement(io)}", uncovered.NoProcedure);
-        var rule = RuleFor(tx.Merge, io);
+        var rule = RuleFor(tx.Merge, io, ctx.Data.DialectLevel);
         string fatal = Render(rule.FatalCompleted, rule.FatalOtherwise, hook.Used, tx);
         string nonfatal = Render(rule.NonfatalCompleted, rule.NonfatalOtherwise, hook.Used, tx);
         string tag = $"   // {(tx.Merge ? "MERGE" : "SORT")} {io} — the implicit-transfer rule (kb/Work PB993)";
@@ -812,10 +821,10 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // MOVE statement's own syntax rules have already been applied to it.
             // X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c: the INTO phrase ran, so its receiver's section runs (D20).
             if (rt.IntoMove is { } intoMove) move.Emit(intoMove);
-            using (seqIo.Debug.OweAfterAction())
+            using (debug.OweAfterAction())
                 if (rt.NotAtEnd is { } not)   // reached only on a record returned: the success arm itself
-                    ConditionalPhrase.EmitNot(ctx.Writer, Statements, not, new NotPhraseCondition(null, ComplementsPhrase: false, Gate: null));
-            if (rt.IntoMove is not null) seqIo.Debug.LandAfterAction();   // §1985:XV.3.2.4 GR5 d: "immediately after execution of that statement" — NOT AT END is inside it (kb/Work PB5295)
+                    ConditionalPhrase.EmitNot(ctx.Writer, statements, not, new NotPhraseCondition(null, ComplementsPhrase: false, Gate: null));
+            if (rt.IntoMove is not null) debug.LandAfterAction();   // §1985:XV.3.2.4 GR5 d: "immediately after execution of that statement" — NOT AT END is inside it (kb/Work PB5295)
         }
         // §2023:14.9.34.4 GR3 — the at end condition: control transfers to imperative-statement-1, and on return from
         // it to the end of the statement. ⚠ The null guard is now DEFENSIVE ONLY, and must not become an empty
@@ -825,7 +834,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // falling through onto a record area the same rule leaves undefined.
         using (w.Block("else"))
         {
-            if (rt.AtEnd is { } at) Statements.EmitStatementList(at);
+            if (rt.AtEnd is { } at) statements.EmitStatementList(at);
         }
     }
 

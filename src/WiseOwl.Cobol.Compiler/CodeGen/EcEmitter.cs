@@ -28,13 +28,8 @@ using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 /// <c>DispatchResultProtocolDriftTests</c> pins that (kb/Work PB1122 Task A, PB1761). The values' meanings are
 /// documented once, on <see cref="DispatchResult"/>.</para>
 /// </summary>
-internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState dispatch)
+internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState dispatch, IStatementSink statements)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/>: the EC↔statement
-    /// cycle (<c>EmitChecked</c> re-enters <c>EmitStatement</c>; statements contain EC-checked children) is
-    /// the edge the coupling census proved no ctor order can satisfy.</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     /// <summary>The per-statement raise-site dispatch expression. When this unit has an exception-checking
     /// (Format-3) PERFORM (§2023:14.9.28), every raise site routes through <c>__EcPerform</c> — which consults the
     /// ambient F3-frame stack FIRST (GR17: a matching WHEN preempts the USE declaratives) and falls to
@@ -206,11 +201,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     public bool EmitActivationSite(BoundActivationSite site)
     {
         if (!ecState.Active || !(UnitHasDispatchFunnel || ecState.UnitHasF4))
-            return Statements.EmitStatement(site.Inner);
+            return statements.EmitStatement(site.Inner);
         var w = ctx.Writer;
         int id = ctx.Names.NextEc();
         using (w.Block("try"))
-            Statements.EmitStatement(site.Inner);
+            statements.EmitStatement(site.Inner);
         // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom (PB405).
         w.Line($"catch (RaiseResumeSignal __as{id}) {{ {dispatch.ResumeTransfer($"__as{id}.TargetPc", "")} }}"
             + "   // RESUME after a condition an operand activation propagated: the statement it was specified in "
@@ -260,9 +255,12 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         ("EC-STORAGE-NOT-AVAIL", "StorageNotAvailChecking"),// §2023:14.9.39 F16 GR37/GR38 — a dynamic-length resize
         // The Report Writer's NONFATAL raise sites (kb/Work PB1247 / PB1130 / PB1188), all raised while a GENERATE or
         // TERMINATE produces the report. Each resumes where §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 put it — "at the next
-        // report item, line, or report group, whichever follows in logical order": CobolReport.PresentLine abandons
+        // report item, line, or report group, whichever follows in logical order": ReportGroupPresentation.PresentLine abandons
         // an overlapping LINE and, past the page limit, the rest of the GROUP; CobolReport.Place abandons an
         // overlapping ITEM; a page-width violation is truncated and printed as §2023:13.18.14.4 GR5 states outright.
+        // EC-REPORT-NOT-TERMINATED is the CANCEL statement's, raised by ProgramTable.Cancel after the implicit CLOSE of a file with an
+        // active report (§2023:14.9.5.4 GR9; §2023:14.9.6.4 GR5; kb/Work PB5685) — an explicit CLOSE decides it at compile time.
+        ("EC-REPORT-NOT-TERMINATED", "ReportNotTerminatedChecking"),
         ("EC-REPORT-LINE-OVERLAP", "ReportLineOverlapChecking"),// §2023:13.18.35.4 GR3 — overlapping report lines (GENERATE / TERMINATE)
         ("EC-REPORT-PAGE-LIMIT", "ReportPageLimitChecking"),    // §2023:13.18.35.4 GR2 — a report group split between two pages
         ("EC-REPORT-COLUMN-OVERLAP", "ReportColumnOverlapChecking"),// §2023:13.18.14.4 GR4 — two printable items in one column
@@ -325,7 +323,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <summary>Open the flag scope of ONE statement guard: save the ambient checking state, set the flags this
     /// statement's own line enables, and (on dispose) emit the <c>finally</c> that restores the saved state. The
     /// caller emits the <c>try</c> block and any <c>catch</c> clauses between the two. An empty flag list is a no-op
-    /// scope (the null-flag gates — EC-OO-NULL, the EC-SIZE family — set nothing). kb/Work PB891: the former
+    /// scope (the null-flag gates — EC-PROGRAM-NOT-FOUND, the EC-SIZE family — set nothing). kb/Work PB891: the former
     /// <c>finally { &lt;Flag&gt; = false; }</c> assumed the flag had been off; a guarded statement executed while an
     /// ENCLOSING statement's guard stood cleared that statement's enable, and a later raise site of the enclosing
     /// statement read "not enabled" (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the
@@ -485,12 +483,6 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         ("EC-OO-ARG-OMITTED", "OoArgOmittedChecking"),          // §2023:14.9.23.4 GR10 — the same reference in an invoked method
         ("EC-OO-RESOURCE", "OoResourceChecking"),               // §2023:16.2.1.2 GR2 — BASE's New could not create the object (kb/Work PB1524)
         ("EC-OO-CONFORMANCE", "OoConformanceChecking"),         // §2023:8.4.3.5.4 GR2–GR6 — an object-view's run-time conformance check (kb/Work PB1425)
-        // ⛔ FLAG = null: these two raise sites are UNCONDITIONAL, so there is no checking flag to set. §2023:14.9.23.4
-        // GR5 ("If identifier-1 is null, the EC-OO-NULL exception condition is set to exist and execution of the
-        // INVOKE statement is terminated") and GR7b (the method could not be located) describe crossings a
-        // typed-native model can never proceed through — there is no lenient value to return, exactly as with a
-        // null dereference. The entry exists so the statement still gets its try/catch and the condition can
-        // reach a USE declarative; a flag nothing reads would be state a future maintainer has to disprove.
         // ⛔ EC-PROGRAM-NOT-FOUND OF A program-address-identifier OPERAND (kb/Work PB1453): the raise site is
         // ProgramRegistry.EntryOfOperand, an unconditional fatal throw whose only switch is the carrying statement's
         // compile-time TURN state (PtrEmitter.ProgramAddressText renders `checkNotFound: true` exactly when this name
@@ -498,9 +490,16 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // the condition its way to a declarative. SET … TO ENTRY and a CALL argument raise it through their own
         // shapes (EmitSetEntry's in-statement selection; CobolCallException), which this catch never sees.
         ("EC-PROGRAM-NOT-FOUND", null),                         // §2023:8.4.3.13.4 GR4 — a program-address-identifier operand's locate miss
-        ("EC-OO-NULL", null),                                   // §2023:14.9.23.4 GR5 — INVOKE on a null receiver
-        ("EC-OO-METHOD", null),                                 // §2023:14.9.23.4 GR7b — method could not be located
-        // FLAGGED, unlike its two neighbours: §2023:14.9.23.4 GR7c raises only when checking is enabled in BOTH
+        // FLAGGED, as every condition whose raise site runs inside the guard (kb/Work PB6353): §2023:14.9.23.4 GR5 ("If identifier-1
+        // is null, the EC-OO-NULL exception condition is set to exist and execution of the INVOKE statement is terminated") and
+        // GR7b (the method is not found, or its activation's resources are not available) raise only when checking is enabled
+        // at the INVOKE (§2023:14.6.13.1.1). The receiver guard (CobolObject.RequireNonNull), the universal dispatch's root
+        // (CobolObject.__CobolInvoke) and the method's resource check (ActivationStack.RequireForMethod, at the head of the
+        // method body, before the method's checking baseline opens) read the flag; unchecked, each terminates the run unit
+        // with no condition raised, since a typed-native INVOKE has no receiver or method to proceed with.
+        ("EC-OO-NULL", "OoNullChecking"),                       // §2023:14.9.23.4 GR5 — INVOKE on a null receiver
+        ("EC-OO-METHOD", "OoMethodChecking"),                   // §2023:14.9.23.4 GR7b — method could not be located
+        // FLAGGED too: §2023:14.9.23.4 GR7c raises only when checking is enabled in BOTH
         // elements, and this flag is how the ACTIVATOR's half reaches the callee's __CobolInvoke, which runs
         // synchronously inside the guard. The method's half is a compile-time literal (OoEmitter.OoUnivStop).
         ("EC-OO-UNIVERSAL", "OoUniversalChecking"),             // §2023:14.9.23.4 GR7c — universal-INVOKE conformance
@@ -574,7 +573,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // occur as a result of … the evaluation of an arithmetic expression" — a condition, a function argument, a
         // subscript, an INVOKE argument — and without a SIZE ERROR phrase the level-3 EC-SIZE-* "is set to exist,
         // and processing proceeds as specified in 14.6.13.1.3". The raise sites are unconditional throws of
-        // CobolSizeError (a CobolFatalException), so FLAG = null exactly as for EC-OO-NULL; the entry gives such a
+        // CobolSizeError (a CobolFatalException), so FLAG = null exactly as for EC-PROGRAM-NOT-FOUND; the entry gives such a
         // statement its try/catch so the condition reaches a USE declarative / PERFORM WHEN (#4/#5) or terminates
         // (#7). ARITHMETIC statements are EXCLUDED below (IArithmeticStatement): EmitArith owns their §2023:14.7.5 shape
         // (phrase, EC-SIZE handling, fatal default) and a second guard would dispatch the same condition twice.
@@ -614,7 +613,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                         && !(arithmetic && g.Ec.StartsWith("EC-SIZE-", StringComparison.Ordinal)))
             .ToList();
         if (gates.Count == 0)
-            return Statements.EmitStatement(ec.Inner);
+            return statements.EmitStatement(ec.Inner);
 
         var w = ctx.Writer;
         int id = ctx.Names.NextEc();
@@ -626,7 +625,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         using (OpenGateFlags([.. gates.Where(g => g.Flag is not null).Select(g => g.Flag!)]))
         {
             using (w.Block("try"))
-                Statements.EmitStatement(ec.Inner);
+                statements.EmitStatement(ec.Inner);
             // `!Dispatched`: a condition an INNER statement's guard already processed passes through to the boundary
             // (§2023:14.6.13.1.3 #7) — one dispatch per raise, not one per nesting level (kb/Work PB75).
             using (w.Block($"catch (CobolFatalException __af{id}) when (!__af{id}.Dispatched && ({nameTest}))"))

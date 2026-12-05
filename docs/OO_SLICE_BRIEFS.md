@@ -36,7 +36,7 @@ public class __FACTORY_FOO : __FACTORY_ANIMAL /* or CobolObject when no INHERITS
 
 **Rejected alternatives.** (a) `static` members on FOO (the deep-dive's original sketch) — fails all three facts above. (b) Nested factory type inside FOO — legal C# (nested can inherit a nested), but breaks the per-unit emitter-state switch uniformity (OoEmitClassUnit emits one top-level type per pass); sibling type keeps the switch identical. (c) `Lazy<T>`/explicit lifecycle — unneeded: §2023:9.3.14.2 (:12499-12504) requires only "created before it is first referenced"; .NET static-readonly type initialization (beforefieldinit) satisfies it exactly. (d) Emitting the factory class only when a FACTORY paragraph exists — rejected: DOG-without-factory still needs its own factory object (fact 1) and a chain node for inherited factory methods (fact 3). **Every CLASS-ID emits a factory class, always** (a class with no factory anywhere in its chain gets an empty `__FACTORY_FOO : CobolObject` + `__Instance` + `__New` — uniform, cheap, and the future FactoryObject/§2023:16.2.2 hook).
 
-**Naming safety (corrected by kb/Work PB2921).** A `__` that BEGINS a name is safe: §2023:8.3.2.1 says "The hyphen or underscore shall not appear as the first or last character in such words", so `DataItem.Sanitize` never yields a leading `__`. A `__` INSIDE a name is not: the word mapping writes each hyphen as `_`, so the suffix form `FOO__FACTORY` this brief first chose was also the identifier of the legal class-name `FOO--FACTORY`, and the compilation group refused the second class. The factory class is therefore the PREFIX family `NamingConvention.FactoryClassName` (`__FACTORY_FOO`), and `OoClassTable.Build` adds it to `usedCsNames` after the class's own name, where a failure is an internal error, never a user diagnostic. `__Instance` / `__New` are members of that class and begin with `__`. The derived singleton needs the C# `new` modifier (`public new static readonly __FACTORY_DOG __Instance = new();`) to suppress CS0108; `__New` overrides use C#-9 covariant returns (`public override DOG __New() => new DOG();`).
+**Naming safety (corrected by kb/Work PB2921).** A `__` that BEGINS a name is safe: §2023:8.3.2.1 says "The hyphen or underscore shall not appear as the first or last character in such words", so `DataItem.Sanitize` never yields a leading `__`. A `__` INSIDE a name is not: the word mapping writes each hyphen as `_`, so the suffix form `FOO__FACTORY` this brief first chose was also the identifier of the legal class-name `FOO--FACTORY`, and the compilation group refused the second class. The factory class is therefore the PREFIX family `NamingConvention.FactoryClassName` (`__FACTORY_FOO`), and `OoClassTableBuilder.Build` adds it to `usedCsNames` after the class's own name, where a failure is an internal error, never a user diagnostic. `__Instance` / `__New` are members of that class and begin with `__`. The derived singleton needs the C# `new` modifier (`public new static readonly __FACTORY_DOG __Instance = new();`) to suppress CS0108; `__New` overrides use C#-9 covariant returns (`public override DOG __New() => new DOG();`).
 
 ## D12 — NEW interplay (§2023:16.2.1 :39170-39189; D4 unchanged)
 
@@ -114,7 +114,7 @@ Process: grammar change → regen both OSes, guard-fast after the grammar commit
 **Runtime**: NO changes. CobolObject (Control/CobolObject.cs) and MethodReturn (Control/MethodReturn.cs) already cover factory classes (they derive CobolObject → future universal __CobolInvoke free).
 
 ## Diagnostics (complete list)
-- **COBOL0836 (NEW)**: "class 'X': a factory method may not be named 'NEW' — the predefined New (ISO §2023:16.2.1) is realized by the generated constructor (deep-dive D4); overriding New is a deferred v1 restriction". Raised in OoClassTable.Build.
+- **COBOL0836 (NEW)**: "class 'X': a factory method may not be named 'NEW' — the predefined New (ISO §2023:16.2.1) is realized by the generated constructor (deep-dive D4); overriding New is a deferred v1 restriction". Raised in OoClassTableBuilder.Build.
 - 0822 (existing): duplicate factory method name within the factory roster.
 - 0825 (existing, new wordings): factory-interface lookup failure (SR3 :28399) at INVOKE class-name; the "it's a factory method" hint on instance-receiver misses.
 - 0826 (existing, reused): SELF "NEW" without RETURNING / with USING; NewSelf receiver conformance.
@@ -299,7 +299,7 @@ methodDefinition                                            // :43–49 today
 - FINAL precedes INHERITS exactly per :12742–12744 — do NOT also accept the reversed order.
 - LL-safe: `className`/`methodName` are single `cobolWord`s; FINAL is never in `cobolWord` ('85-reserved
   continuously), and OVERRIDE appears as a direct token in the attribute slot, so no left-factoring hazard.
-  `id.className(0)` / `id.className(1)` and `m.methodName(0/1)` accessor indices in `OoClassTable.Build` are
+  `id.className(0)` / `id.className(1)` and `m.methodName(0/1)` accessor indices in `OoClassTableBuilder.Build` are
   UNCHANGED (FINAL/IS/OVERRIDE are not className/methodName operands).
 - No new `{is2002()}?` gate: both rules are reachable only through `classDefinition`, already gated at
   `CobolParserCore.g4:123` (`compilationGroup`). At `--std 85` the whole class unit is rejected today; nothing new.

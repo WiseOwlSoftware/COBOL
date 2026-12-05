@@ -38,7 +38,7 @@ public sealed record UnitChecking(
 }
 
 /// <summary>The checking facts of ONE method (DESIGN-architecture-review §8.3 (1)): the method twin of <see cref="UnitChecking"/>, written by
-/// <c>CheckingFold</c> once every method symbol exists (after <c>OoClassTable.ResolveOverrides</c>) and before any
+/// <c>CheckingFold</c> once every method symbol exists (after <c>OverrideResolver.ResolveOverrides</c>) and before any
 /// method body binds, and read by <c>OoEmitter</c> through <c>OoMethodSymbol.Checking</c>.</summary>
 /// <param name="OoUniversalChecking">§2023:14.9.23.4 GR7c's METHOD-side half: EC-OO-UNIVERSAL enabled at the method's
 /// PROCEDURE DIVISION HEADER, the query point of the <c>__CobolInvoke</c> prologue's conformance checks (§2023:7.3.25.4 GR6 /

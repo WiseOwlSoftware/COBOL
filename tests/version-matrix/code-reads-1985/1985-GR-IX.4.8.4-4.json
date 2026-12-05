@@ -2,91 +2,87 @@
  "rule-id": "1985-GR-IX.4.8.4-4",
  "rule-digest": "c458ad37989c",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-100",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-e",
   "sources": {
-   "reader": "9e5378ca97e05fd5bba8e43b47606534d2137f69cec1c0ac4622461e31655677",
-   "refuter": "d533c8ba750d4760f54937eb28a6e16e363a8fe9911fbefaff634446f6c2abe6"
+   "reader": "8410f944dffa83519b5e7f4878992d6b4744b351ad1c9b159c9163d6e86cf199",
+   "refuter": "1457f4d2b1a694431e448ee777fe92716a032d20c7f9e64c4d116c4565eede90"
   },
   "imported": {
-   "reader": "1562a503c516432d88e127a0127aa50d4e0b6a7134dc12e13b63c6cd55cc5319",
-   "refuter": "5f0fa92211f304e6f4d117216e52f0422ee5f9f36d61059a54c01872e5a69497"
+   "reader": "2b88ca7715f9315cf736908a12a70ee475c16b4a22cfbfdc853be8ca96b1ebdb",
+   "refuter": "2af07b92701bdb983ede19dc0d97320f748e554c913edb558f3f66804faab5f6"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-IX.4.8.4-4",
-  "verdict": "CONFORMS",
-  "requirement": "At --std 85, when a USE names file-name-1 explicitly, only that declarative may run for an exception on that file, whatever its organization, access mode, and the open mode it is in or being opened in, and whatever INPUT/OUTPUT/I-O/EXTEND USE also exists.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
-    "switches": "refuses USE Format 3/4 (EC model, COBOL0877) and Format 1 without AFTER/PROCEDURE below 2002",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
-    "switches": "DialectLevel >= 2002 adds the SORT GR17 exit filter to an EC-free __RunUse; 1985 takes the bare try/finally invoker (same dispatch, same return to the caller)",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "UseTierEmitter.EmitScopeTiers (file-name tier then open-mode tier), DispatchEmitter.EmitUseMachinery (__IoCheck), ProgramEmitter.EmitRunGlobalUse/ChainHasGlobalUse consult no edition: grep of Edition|CobolVersion|DialectLevel|DialectBehavior|IsAtLeast over DispatchEmitter.cs, UseTierEmitter.cs, EcEmitter.cs, ProgramEmitter.cs, SequentialIoEmitter.cs, KeyedIoEmitter.cs, IoStatusClass.cs, ProcedureTableBuilder.cs; UseTierEmitter's remarks record the tiers as edition-invariant by determination (kb/Work PB344). The file-name tier's switch (__f) returns before the mode tier is reached.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf28_03 exercises the named files open I-O (WRITE 22) and INPUT (READ 10); not OUTPUT, EXTEND, a failed OPEN, a relative file, or START",
-  "probes": [
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-100/gr4_explicit.cob",
-    "printed": "USE-FILES STEP 01..07 before each step line; statuses 21 (OUTPUT out of order), 21 (EXTEND low key), 10 (INPUT at end), 22 (relative OUTPUT dup), 23 (relative I-O missing), 35 (failed OPEN INPUT, sequential), 23 (START missing); no mode USE line",
-    "expected": "only the explicit file USE runs, in every mode and organization"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-100/gr4_dup.cob",
-    "printed": "COBOL0897: file 'IX-A' already has a USE procedure in this procedure division (ISO §2023:14.9.49.3 SR8)",
-    "expected": "§1985:IX.4.8.3 SR3 refusal of one file-name in two USE statements"
-   },
-   {
-    "class": "e",
-    "file": "conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "golden"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:IX.4.8.4 GR4",
-    "check": "OK  §1985:IX.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4",
-    "quoted": "no other USE statement applies to file-name-1"
-   },
-   {
-    "cite": "§1985:IX.4.8.3 SR3",
-    "check": "OK  §1985:IX.4.8.3 SR3  (4.8.3 Syntax Rules)  the text is in SR3",
-    "quoted": "The same file-name must not appear in more than one USE AFTER EXCEPTION statement"
-   }
-  ],
-  "notes": "The file-name tier is emitted first and each case returns, so a mode USE can never run for a named file. COBOL0897's message cites §2023 at --std 85, a citation-label nit outside this rule.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-IX.4.8.4-4",
+  "verdict": "CONFORMS",
+  "requirement": "At 85, when a USE statement names a file explicitly, only that USE procedure may run for that file's exceptions: an INPUT/OUTPUT/I-O/EXTEND USE must not run for it in any open mode, including an OPEN that fails while the file is in the process of being opened.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UseModeView",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
+    "switches": "at --std 85 refuses Format 1 without AFTER or without PROCEDURE (use-without-after-2002, use-without-procedure-2002) and Formats 3/4 (EC CONDITION / EXCEPTION OBJECT, 2002 introductions); GLOBAL, the mode phrases, file-name lists and BEFORE REPORTING pass ungated",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+    "switches": "nothing: file-name tier then open-mode tier, emitted edition-invariant (comment cites kb/Work PB344)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+    "switches": "ecState.Active (EC model in use) picks the int RESUME-returning __RunUse/__IoCheck form; not an edition test: at 85 no EC feature can be used so the void form is taken, the same form a 2023 program without EC features takes",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "the duplicate-file diagnostic's citation text only (EditionCite.At(year, organization)); file resolution and binding are the same code at every edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep -n 'Edition|CobolVersion|Year' over UseTierEmitter.cs, DispatchEmitter.cs, UseStatementBinder.cs, ReportGroupResolution.cs, OpenModeOperand.cs (only citation-text uses); no semantic predicate in CobolControlFlow.g4 useStatement/useOnTarget; VersionConformancePass.VisitUseStatement read whole; EcEmitter.EmitIoCheckEc is emitted only when EC checking is active (2002+), so it is not on the 85 path",
+  "behaviour-differs-by-edition": "no: the file-name tier is a switch emitted before the open-mode switch at every edition, each case returning after its one declarative",
+  "witnesses-cover": "part: g85_bf28_03 covers explicit files opened I-O and INPUT; OUTPUT, EXTEND and a failed OPEN of a named file are probe p3",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p3_gr4.cob",
+    "printed": "STEP 1 INPUT IXD -> USE-FILES (23); STEP 2 OUTPUT IXS -> USE-FILES (21); STEP 3 I-O IXD -> USE-FILES (22); STEP 4 EXTEND IXS -> USE-FILES (21); STEP 5 failed OPEN INPUT IXM -> USE-FILES (35); STEP 6 control IXC EXTEND -> USE-EXTEND (21); STEP 7 control IXC INPUT -> USE-INPUT (10)",
+    "expected": "every exception on a named file runs only USE-FILES though mode USEs for all four modes exist and the file-name USE is written between them; the unnamed control file goes to the mode USE (GR5b-e)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p8_nested.cob",
+    "printed": "B-OUTPUT 41 then A-EXTEND 41",
+    "expected": "X.5.5.4 GR1 precedence across contained programs"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IX.4.8.4 GR4",
+    "check": "OK  §1985:IX.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:IX.4.8.4 GR5",
+    "check": "OK  §1985:IX.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5"
+   }
+  ],
+  "notes": "EmitScopeTiers emits switch (__f) over every file-name declarative first and each case returns, so the open-mode switch is unreachable for a named file; the order of the sections does not matter (p3 puts the file USE between mode USEs). Classes a, d, f do not apply."
  },
  "refuter": {
   "rule-id": "1985-GR-IX.4.8.4-4",
-  "refutation": "DOUBTFUL",
-  "classes": "b,c,e",
-  "evidence": "r1_prec.cob (r1_prec-001): the container R1OUT has USE GLOBAL ... ON GF (GF is an FD IS GLOBAL file) and contained R1C has USE ... ON INPUT. C's READ of GF (open INPUT, key absent) printed C-INPUT then C RESUMED 23: the compiler ran C's mode declarative for a file another USE names explicitly. GR4 read literally ('no other USE statement applies to file-name-1') and GR5b's own exception ('except those files referenced by file-name-1 in another USE statement specifying the same condition') both say C's INPUT declarative does not apply to GF, so it does not qualify and X.5.5.4 GR1b selects OUTER-GF-NAMED. The compiler's reading is that GR4/GR5b reach only USE statements of the same Procedure Division (as the corrected SR3 is scoped: 'within the same Procedure Division') and X.5.5.4 GR1a then picks C's own declarative first. The 1985 text does not settle which. Within one program the reader's verdict holds: every single-program probe and r5_named.cob (r5_named-001: named USE runs for 47/48/46 and no mode USE exists) agree. cite.py: 'OK  §1985:IX.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4' for 'no other USE statement applies to file-name-1'; 'OK  §1985:IX.4.8.4 GR5b  (4.8.4 General Rules)  the text is in GR5b' for 'except those files referenced by file-name-1 in another USE statement specifying the same condition'; 'OK  §1985:X.5.5.4 GR1a  (║5.5.4 General Rules║)  the text is in GR1a' for 'The declarative within the program that contains the statement which caused the qualifying condition'; 'OK  §1985:IX.4.8.3 SR3  (4.8.3 Syntax Rules)  the text is in SR3'. No kb/Work note found (grep 'USE GLOBAL.{0,120}(file-name|named)').",
+  "refutation": "UPHELD",
+  "classes": "e,c",
+  "evidence": "Attack: a contained program's own USE ON INPUT against the container's USE GLOBAL ... ON F (F a GLOBAL file). E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r1_gr4_global.cob at --std 85 prints 'B-INPUT 41' and 'B-INPUT 10' (same at --std 2023); control E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r1b_control.cob (B without declaratives) prints 'A-FILE (GLOBAL ON F) 41' and '... 10', so the GLOBAL walk works and the inner mode USE wins by X.5.5.4 GR1a. Reading 1 (GR4 'no other USE statement applies to file-name-1' and GR5b's 'another USE statement' unscoped) would require A-FILE; the 1985 text refutes it: SR3 scopes the same-file ban to 'the same Procedure Division', so A and B may both name F, and read across programs GR4 would then make each named USE exclude the other, contradicting GR5a ('If file-name-1 is specified, the associated procedure is executed'); E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r1c_both_named.cob (A USE GLOBAL ON F, B USE ON F) prints 'B-FILE 41' and 'B-FILE 10' as GR1a requires. So GR4/GR5b speak of one Procedure Division and the compiler conforms; kb/Work PB5812 records the same ruling (CONFORMS, 2026-11-16; searched only after deciding). cite.py: OK §1985:IX.4.8.4 GR4 'When file-name-1 is specified explicitly, no other USE statement applies to file-name-1'; OK §1985:IX.4.8.4 GR5 'except those files referenced by file-name-1 in another USE statement specifying the same condition'; OK §1985:IX.4.8.3 SR3 'The same file-name must not appear in more than one USE AFTER EXCEPTION statement within the same Procedure Division'; OK §1985:X.5.5.4 GR1 'The declarative which is selected for execution must satisfy the rules for execution of that declarative'. UseTierEmitter.EmitScopeTiers takes no edition input (read whole); the reader's edition list is complete for this path.",
   "edition-sites-missed": [],
-  "corrected": "Undecided between two readings: if GR4 binds across programs, C-INPUT is wrong (expected OUTER-GF-NAMED 23) and the verdict is non-conforming (wrong-answer, cause b: UseTierEmitter.EmitScopeTiers selects the program's own tiers before the GLOBAL walk at every edition). If GR4 is scoped to its own Procedure Division, CONFORMS stands."
- },
- "adjudication": {
-  "verdict": "CONFORMS",
-  "reason": "A contained program's own USE ON INPUT runs, not the container's USE GLOBAL ON the file (kb/Work PB5812). Decided by the 1985 text: §1985:IX.4.8.3 SR3, word for word the same as §1985:VII.4.6.3 SR3, scope the USE statements to one Procedure Division, so GR4 and GR5b speak of one Procedure Division's statements, and §1985:X.5.5.4 GR1 orders the programs (the contained program's own declarative first).",
-  "ref": "kb/Work/PB5683/2026-11-16-rulings-open-readings.md"
- },
- "work": "PB5812"
+  "corrected": ""
+ }
 }
