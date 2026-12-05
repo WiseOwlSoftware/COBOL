@@ -55,7 +55,7 @@ public sealed partial class DataBinder
         GateSynchronizedGroup(item);
         // §2023:13.18.63.3 SR14 and §2023:13.16.3 SR13: below a group-level VALUE or a CONSTANT RECORD nothing is handed down,
         // not even a clause a subordinate group writes itself (that entry is refused by the rule it breaks).
-        permitted &= !HasGroupValue(item) && !item.IsConstantRecord;
+        permitted &= !item.HasGroupValue && !item.IsConstantRecord;
         var down = item.Synchronized ?? inherited;
         foreach (var c in item.Children) InheritSynchronized(c, down, permitted);
     }
