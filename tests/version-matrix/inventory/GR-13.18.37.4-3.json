@@ -2,8 +2,8 @@
  "rule-id": "GR-13.18.37.4-3",
  "rule-digest": "e9da71e5a808",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB957. RH: relative adds integer-2 (the page heading moves from line 2 to line 3 in the forms golden); absolute sets it; NEXT PAGE puts the RH alone on page 1 and takes PageFeed with no page footing (§13.18.57.4 GR6f 1), PAGE-COUNTER set to 1 under WITH RESET (§14.9.16.4 GR4a) — the control golden's second page heading shows PH 1. The absolute RH arm is covered by the same switch and its SR6a negative; no positive golden prints it."
+ "notes": "kb/Work PB957. RH: relative adds integer-2 (the page heading moves from line 2 to line 3 in the forms golden); absolute sets it; NEXT PAGE puts the RH alone on page 1 and takes PageFeed with no page footing (§13.18.57.4 GR6f 1), PAGE-COUNTER set to 1 under WITH RESET (§14.9.16.4 GR4a) — the control golden's second page heading shows PH 1. The absolute RH arm is covered by the same switch and its SR6a negative; no positive golden prints it. retired-witness: src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup (kb/Work PB2316: the member moved, unchanged, out of CobolReport (ReportWriter.cs) into its owned collaborator; the new location is the same code) retired-witness: src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed (kb/Work PB2316: the member moved, unchanged, out of CobolReport (ReportWriter.cs) into its owned collaborator; the new location is the same code)"
 }

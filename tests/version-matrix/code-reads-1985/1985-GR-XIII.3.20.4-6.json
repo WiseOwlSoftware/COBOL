@@ -2,63 +2,98 @@
  "rule-id": "1985-GR-XIII.3.20.4-6",
  "rule-digest": "9c5f19e99f0b",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-222",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-f",
   "sources": {
-   "reader": "2143dc7714c38ed9934ddc089e7bc875aa28895d5b36864710a263978fe42801",
-   "refuter": "babde845945dabf70792e28bd8e798adb2611d3d7ec91859e2f06a9b9cc79643"
+   "reader": "131e4081ba748c1789229d71afbc23b40119b371780830cacc2333c2203ff4a2",
+   "refuter": "fb2fb11c03a7a00a498fd8a4607b31beac215fc3b30aeb673a5d4932461320a4"
   },
   "imported": {
-   "reader": "9641f6f946cbcf0df118daed588853f8bf684107a6ebec6650fc90e52b4964d3",
-   "refuter": "ea136051d21763665fb897354593364c6ba95f53e1aeccc21fa3c4251e991349"
+   "reader": "9b0bf4ddb36193c0538b7712c632edf26a0930ba8e22919c51fc02c694c3e66d",
+   "refuter": "8d92db4d0431b071885467ff75a69715cb627f7191008f41cf4d068fbe37f1e9"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.20.4-6",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 on a GENERATE that detects a control break the CF groups of the break's highest level and every more minor level are presented (minor first); at TERMINATE, if at least one GENERATE ran since INITIATE, all CF groups are presented, CF FINAL once as the last body group; with no GENERATE none is presented.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody",
+  "requirement": "Control footings are processed at the end of each control group: on a break, from the most minor level up through the highest break level (minor to major); at TERMINATE, all of them including CF FINAL (which is processed once, as the last body group), but only if at least one GENERATE was executed.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentControlFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#ResetLevel",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
-    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (whether a saved absolute NEXT GROUP survives into TERMINATE's footings; placement, not which CFs are presented)",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#WithPageGroupControlValues",
-    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues (values a PF/PH sees during a footing phase; not CF selection)",
-    "same-arm-as-latest": false
-   },
-   {
     "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
-    "switches": "bakes Edition into CobolReport",
+    "switches": "bakes --std into CobolReport.Edition (the argument of every runtime DialectBehaviors question); switches nothing itself",
     "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (2002+): at 85 TERMINATE keeps a saved NEXT GROUP integer for its control footings' fit test; not whether CF/PF/RF are processed",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (2002+): at 85 a saved absolute NEXT GROUP integer is read only after a failed page-fit test (§1985:XIII.3.10.8 GR3); not the TYPE ordering",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Accumulate",
+    "switches": "DialectBehavior.SumSizeErrorRaisedAtAddition (2002+): size-error raise on a SUM addition; not the CF processing order",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Presentable",
+    "switches": "DialectBehavior.SumSizeErrorBlanksPrintableItem: whether a size-errored sum counter prints; not the CF processing order",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions",
+    "switches": "DialectBehavior.SumAdditionsInDependencyOrder (2002+): order of SUM additions; not the CF processing order",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectBehavior|Edition in ReportWriter.cs; ProcessControlFootings (last..breakLevel) and the TERMINATE call ProcessControlFootings(0) under _started consult no edition.",
-  "behaviour-differs-by-edition": "no: the CF selection and order are identical at 85 and 2023 (type1 trace); 85 differs only in NEXT GROUP save handling and the control values page groups see, which are other rules",
-  "witnesses-cover": "part: g85_f01_02 covers a two-level break and TERMINATE with and without GENERATE; a minor-only break in a three-level hierarchy, CF presentation crossing a page advance, GENERATE report-name and a second INITIATE cycle are not exercised",
+  "edition-search": "grep -n DialectBehavior|Edition|CobolVersion over ReportWriter.cs, ReportGroupPresentation.cs, PageAdvance.cs, SumCounters.cs, ReportControlBreaks.cs, ReportLinePlacement.cs and ReportWriterEmitter.cs; grep of the construct id the 85 refusal names to its consumer in VersionConformancePass. The group-ordering members (GenerateCore's first/subsequent arms, PresentOpeningHeadings, PresentControlHeadings, ProcessControlFootings, PresentClosingFootings, AdvancePage, PageFeed, PresentHeadingFooting, BeginGroup, RunBeforeReporting) consult no edition; the probes p1-p4 print byte-identical report files at --std 85 and --std 2023.",
+  "behaviour-differs-by-edition": "no: which CFs are processed and in what order is the same; at 85 a saved NEXT GROUP integer survives into TERMINATE's CF placement (§1985:XIII.3.10.8 GR3) where 2002+ discards it",
+  "witnesses-cover": "part: g85_f01_02 covers one data-name level plus FINAL; not a two-level minor-only break, a CF FINAL-only CONTROL clause, or the no-GENERATE TERMINATE",
   "probes": [
    {
-    "class": "e,b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-222/type1.cob",
-    "printed": "minor break: CFI A1 only; major break: CFI A2, CFA A2; TERMINATE: CFI B2, CFA B2, PF/PH (page 3), CFF B2, PF, RF; R2 (no GENERATE): nothing; R3 summary: CFA A on break, TERMINATE CFA B, CFF B, RF",
-    "expected": "CFs of the break level and more minor; all CFs at TERMINATE after a GENERATE with CF FINAL the last body group; none without GENERATE"
+    "class": "b,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p1.cob",
+    "printed": "page1: RH(1) PH 01(2) CHF(4) CHK A(5) DE 1-3(6-8) CFK A 06(9) PF 01(11); FF; page2: PH 02(1) CHK B(4) DE 4-7(5-8) PF 02(11); FF; page3: PH 03(1) DE 8,9(4,5) CFK B 39(6) CFF 45(7) PF 03(11) RF(12). USE order: U-RH U-PH U-CHF U-CHK at GEN 1; at GEN 4 U-CHK then U-PF U-PH",
+    "expected": "CFK A on the break; TERMINATE: CFK B, CFF (last body group), then PF, RF"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-222/type2.cob",
-    "printed": "CYCLE 1 TERMINATE: CFI B2, CFF B2, RF; CYCLE 2 (INITIATE, TERMINATE): nothing; CYCLE 3: CFI, CFF, RF",
-    "expected": "footings only in a cycle with a GENERATE, once per TERMINATE"
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p3.cob",
+    "printed": "unpaged, CONTROLS K1 K2: GENERATE RPT first -> RH, CH1 A, U-CH2 (dummy CH, nothing printed), no detail line; minor break -> CF2 a 03, U-CH2 b; major break -> CF2 b 03, CF1 A 06, CH1 B, U-CH2; TERMINATE -> CF2 b 04, CF1 B 04, RF B (prior K1 per GR13b); INITIATE+TERMINATE with no GENERATE -> no line, no USE; third instance with RH SUPPRESSed -> U-RH shown, no RH line, CH1 C .. RF C",
+    "expected": "minor break -> CF2 only; major break -> CF2 then CF1; TERMINATE -> CF2, CF1; no CF when no GENERATE"
+   },
+   {
+    "class": "b,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p4.cob",
+    "printed": "RH LINE 2 NEXT GROUP 3 -> PH 01 at 4 (3+1); DE 1-3 at 5-7; page-1 PF SUPPRESSed (U-PF shown, no line); page-2 PH SUPPRESSed (no line), DE 4 at FIRST DETAIL 5; CFF 21 at 8 once; TERMINATE: PF 02 at 9, RF at 10",
+    "expected": "CONTROL FINAL only: CFF once, at TERMINATE, the last body group"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p1.cob",
+    "printed": "p1, p2, p3, p4 rerun at --std 2023: report files byte-identical to --std 85 (cmp SAME)",
+    "expected": "same at every edition"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.20.4 GR6",
-    "check": "OK  §1985:XIII.3.20.4 GR6  (3.20.4 General Rules)  the text is in GR6"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.3.20.4 GR6\" \"All control footing report groups are presented during the execution of the TERMINATE statement\" -> OK"
+   },
+   {
+    "cite": "§1985:XIII.4.3.4 GR6",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.3.4 GR6\" \"Process the control footing report groups in the order minor to major\" -> OK"
+   },
+   {
+    "cite": "§1985:XIII.4.7.4 GR2",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.7.4 GR2\" \"does not cause the report writer control system to produce any report groups\" -> OK"
    }
   ],
-  "notes": "The report file of type1 (type1a.txt) shows CFA, CFF on page 3 followed by blank lines, PF at line 11 and RF at 12, so CF FINAL is the last body group. The CF USE procedures saw the prior control values (A1 at the minor break, A2 at the major), as 1985 GR13 requires.",
+  "notes": "ProcessControlFootings walks levels Count-1 down to breakLevel (0 at TERMINATE, FINAL being level 0); TerminateCore runs it only when _started. ProcessControlFootings lives in ReportWriter.cs, PresentControlFooting in ReportGroupPresentation.cs at this tree.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -71,8 +106,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.20.4-6",
   "refutation": "UPHELD",
-  "classes": "b,e",
-  "evidence": "Probe type4.cob at --std 85 with three control levels: the minor break gave CFI only; the mid break gave CFI, CFD (minor first, nothing above MID); the major break gave CFI, CFD, CFA; TERMINATE gave CFI Z, CFD 2, CFA B, CFF, then PF, then the RF on its own page. CF FINAL appeared once, as the last body group. The CFs SOURCE the prior control values (CFD 1 before CHD 2). Reader's type2 covers the no-GENERATE cycle. cite.py: OK §1985:XIII.3.20.4 GR6 'All control footing report groups are presented during the execution of the TERMINATE statement'.",
+  "classes": "b,c,f",
+  "evidence": "Refusal probes at --std 85 (compile-only, E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-f/runs/c1-001..c9-001): TYPE CF FOR WS-K -> COBOL0900 (word FOR); TYPE CH ON WS-K -> COBOL0900 (word ON); TYPE CONTROL HEADING with no operand -> COBOL0900 + COBOL0899; TYPE CF ALL -> COBOL0001; PH without PAGE clause -> COBOL0899 (§1985:XIII.3.20.3 SR3); second PH -> COBOL2749 (SR2); RH LINE 2 ON NEXT PAGE -> COBOL2199 (§1985:XIII.3.15.3 SR7); RH NEXT GROUP NEXT PAGE WITH RESET -> COBOL0900; RF with NEXT GROUP -> COBOL2284. r1 (E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-f/runs/r1-001): CF WS-K and CF FINAL both NEXT GROUP NEXT PAGE, PF LINE 15 NEXT GROUP PLUS 2, relative RF: page1 PH 01(1) DE 1,2 CFK A(6) PF 01(15); page2 PH 02(1) DE 3,4 CFK B(6) CFF(7) PF 02(15) RF at 18 (=15+2+1, SOURCE LINE-COUNTER 18): no extra page after CF FINAL's NEXT PAGE, PF second to last, RF last on the same page. r3 (E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-f/runs/r3-001): unpaged, no detail group, GENERATE RPT only: RH, CHF, CHK A, CFK A 03, CHK B, then TERMINATE CFK B 07, CFF 10, RF B; USE U-CFK A, U-CFK B, U-RF B (prior value after MOVE Z), AFTER Z. cite.py: OK §1985:XIII.3.20.4 GR2/GR3/GR4/GR5/GR6/GR7/GR8/GR9 (the text is in GRn); OK §1985:XIII.3.20.3 SR3, SR6; OK §1985:XIII.3.15.3 SR7; OK §1985:XIII.4.7.4 GR5; OK §1985:XIII.3.10.10 GR3. Minor to major at a break and at TERMINATE; the non-highest CF's NEXT GROUP ignored (r1 CFK B at 6 then CFF at 7); CF FINAL last body group.",
   "edition-sites-missed": [],
   "corrected": ""
  }

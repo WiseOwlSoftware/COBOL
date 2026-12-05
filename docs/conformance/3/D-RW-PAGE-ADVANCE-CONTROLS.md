@@ -5,7 +5,7 @@
   USE procedure and SOURCE clauses (a), and at TERMINATE to the control footings and the report footing (b); "All other
   data item references within report groups and their USE procedures access the current values" (c). **Pinned choice:
   PER EDITION, each edition's own text (kb/Work PB5128).** At `--std 85` the page footing, page heading and OR PAGE
-  control headings of the advance, and the TERMINATE page footing, see the CURRENT values (`CobolReport.WithPageGroupControlValues`,
+  control headings of the advance, and the TERMINATE page footing, see the CURRENT values (`ReportControlBreaks.WithPageGroupControlValues`,
   `DialectBehavior.ControlFootingPageGroupsSeePriorControlValues`, VCR row 7.54); from 2002 they see the prior ones.
   Witnesses: `conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values` and `.../pb5128_terminate_page_footing_control_values` (each `.85.out` and `.out`).
   The sum-counter side of the same 1985 rule (GR10 a)–c): crossfoot and roll forward BEFORE the USE procedure) is

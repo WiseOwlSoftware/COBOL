@@ -220,9 +220,10 @@ public static class ProgramRegistry
     /// <inheritdoc cref="ProgramTable.CallPointer"/>
     public static void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false, string[]? programSpecifiers = null,
-        bool siteSizeTruncationChecking = false)
+        bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null,
+        string? recursiveCallRule = null, string? pointerNullRule = null)
         => RunUnit.Current.Programs.CallPointer(target, callerPath, args, returning, siteArgMismatchChecking,
-            programSpecifiers, siteSizeTruncationChecking);
+            programSpecifiers, siteSizeTruncationChecking, notFoundRule, resourcesRule, recursiveCallRule, pointerNullRule);
 
     /// <inheritdoc cref="ProgramTable.CallFunctionPointer"/>
     public static void CallFunctionPointer(FunctionPointer target, string callerPath, CobolArg[] args,
