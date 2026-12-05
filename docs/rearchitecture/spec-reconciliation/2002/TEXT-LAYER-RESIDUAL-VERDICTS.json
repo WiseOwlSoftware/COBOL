@@ -1,0 +1,1140 @@
+{
+ "edition": 2002,
+ "source": "Workflow wf_ff7fafb6-923 (2 Opus readers), the LIKELY-ERROR, UNEXPLAINED and UNCOVERED rows of TEXT-LAYER-DIFF-2002.json at ee6148f15d",
+ "records": [
+  {
+   "page": 22,
+   "index": 1,
+   "class": "UNCOVERED",
+   "verdict": "STRUCTURE",
+   "evidence": "Printed page xx carries only the Introduction (ending 'Annex F, Substantive changes list.'); no 'Clauses 1 to 16' text appears. The Markdown's '# Clauses 1 to 16' at line 859 is a part heading the transcription adds by design."
+  },
+  {
+   "page": 43,
+   "index": 11,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 1 — Verbal forms: the Provision cell prints 'a requirement on an implementation or a pro- / gram, strictly to be followed for compliance to / the standard'; the Markdown row carries 'pro-gram,' with the same words. The text layer reads the multi-line cells row by row (interleaving 'shall', 'is required to'). Every cell of Table 1 agrees with the print."
+  },
+  {
+   "page": 43,
+   "index": 12,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 1 first row prints Verbal form 'shall' / 'shall not' and Alternative expressions 'is required to', 'is, is to', 'is not permitted', 'is not allowed', Provision ending 'the standard'; the Markdown row has the same words in the same cells. Difference is the text layer's row-by-row reading of multi-line cells."
+  },
+  {
+   "page": 43,
+   "index": 13,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same Table 1 first row: 'the standard' (Provision) and 'shall not' (Verbal form) print as in the Markdown row; the text layer only reads them in a different place. All cells agree."
+  },
+  {
+   "page": 43,
+   "index": 14,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 1 third row prints Verbal form 'should' / 'should not' with 'it is recommended that', 'is recommended'; the Markdown row line 1698 carries 'should<br><br><br>should not'. All cells agree; the text layer reads the cell lines out of row order."
+  },
+  {
+   "page": 43,
+   "index": 15,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 1 fourth row prints Verbal form 'can' / 'cannot' with 'is able to', 'it is possible to', 'is possible'; the Markdown row line 1699 carries 'can<br><br><br><br>cannot' and the same alternatives. All cells agree."
+  },
+  {
+   "page": 147,
+   "index": 1,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 5 — Combination of symbols in boolean expressions: header 'Second symbol' over 'Identifier or literal', 'B-AND / B-OR / B-XOR', 'B-NOT', '(', ')'; first column 'First Symbol'; rows Identifier or literal (— P — — P), B-AND, B-OR, B-XOR (P — P P —), B-NOT (P — — P —), ( (P — P P —), ) (— P — — P), legend 'P indicates a permissible pair / — indicates an invalid pair'. The Markdown table at line 6043 has every cell the same; the text layer reads the stacked header cells in another order."
+  },
+  {
+   "page": 147,
+   "index": 2,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same Table 5 header: 'Identifier or literal' and 'B-AND' are printed as separate stacked header cells; the Markdown header row line 6043 carries them in the same cells. All cells agree with the print."
+  },
+  {
+   "page": 158,
+   "index": 5,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 6 — Combinations of conditions, logical operators, and parentheses: first header cell prints 'Given the / following / element:'; Markdown line 6564 has 'Given the following element:'. The text layer reads the multi-line header cells row by row. Every cell of Table 6 (rows simple-condition, OR or AND, NOT, (, ) and the NOTE) agrees with the print."
+  },
+  {
+   "page": 158,
+   "index": 6,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 6 header cells print 'May element / be first?', 'May element / be last?'; Markdown line 6566 carries 'May element be first?' and 'May element be last?'. Same words, read row by row in the text layer."
+  },
+  {
+   "page": 158,
+   "index": 7,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 6 header cells print 'Element, when not first, / may be immediately / preceded by only:' and 'Element, when not last, / may be immediately / followed by only:'; Markdown line 6566 carries the same words in those cells. All cells agree."
+  },
+  {
+   "page": 345,
+   "index": 3,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 10 — Results of floating insertion editing: first header cell prints 'Editing symbol in / picture / character-string'; 'Result' spans 'Data item / positive or zero' and 'Data item / negative'; rows '+ | + | –' and '– | space | –'. Markdown lines 13709-13713 carry every cell the same; the text layer reads the three-line header cell row by row."
+  },
+  {
+   "page": 345,
+   "index": 4,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same Table 10 header: 'picture' is the middle line of the cell 'Editing symbol in / picture / character-string'; the Markdown header (line 13709) has it in that cell. All cells agree."
+  },
+  {
+   "page": 348,
+   "index": 6,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 11 — Format 1 picture symbol order of precedence: the stub header prints 'Second / Symbol' spanning the header rows, beside 'First Symbol' over the three groups. Markdown line 13801 carries 'Second Symbol' and 'First Symbol' as header cells. Checked every one of the 24 rows x 24 columns of x marks plus the group labels against the print; all agree. The text layer reads the stacked header cells out of order."
+  },
+  {
+   "page": 348,
+   "index": 7,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 11 group headers print 'Simple, special, and fixed insertion / symbols', 'Zero-suppression and / floating insertion / symbols', 'Other symbols' and the stub 'Second / Symbol'; Markdown line 13802-13803 carries the same headers in the same cells. Table cells all agree with the print."
+  },
+  {
+   "page": 348,
+   "index": 8,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 11 first column header prints 'B / 0 / /' stacked; Markdown line 13804 carries 'B<br>0<br>/'. Same symbols; the text layer reads the stacked cell elsewhere. All cells agree."
+  },
+  {
+   "page": 348,
+   "index": 11,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 11 row stub prints the rotated group label 'Simple, special, and fixed insertion symbols' beside rows 'B 0 /' .. 'cs'; Markdown line 13805 carries it as the first cell of row 'B 0 /'. The text layer instead reads header fragments '0', 'DB', 'X' (from 'B 0 /', 'CR DB', 'A X') here. Row 'B 0 /' x marks (x x x _ x _ _ x _ x x x x x x x x _ x _ x _ x _) match the print."
+  },
+  {
+   "page": 348,
+   "index": 15,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 11 row 'CR / DB' prints x marks 'x x x _ _ _ _ x x x x _ _ x x x _ _ x x x _ _ _'; Markdown line 13811 '| | CR DB | x | x | x | ...' carries the same. The text layer reads 'DB' at another place. All cells agree."
+  },
+  {
+   "page": 348,
+   "index": 16,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Text-layer 'DB Simple,' are fragments of the 'CR / DB' header/row cell and the rotated group label 'Simple, special, and fixed insertion symbols', both present in the Markdown table (lines 13803, 13805, 13811). All cells agree with the print."
+  },
+  {
+   "page": 348,
+   "index": 20,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "'symbols' belongs to the rotated row label 'Other symbols' (print, left of rows 9..E) / the group labels; the Markdown carries 'Other symbols' as the first cell of row 9 (line 13821) and in the header. Row x marks agree with the print."
+  },
+  {
+   "page": 348,
+   "index": 21,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "'Other' is part of the rotated row label 'Other symbols' printed beside rows 9..E; the Markdown carries it in row 9's first cell (line 13821). The text layer reads it at another row. All cells agree."
+  },
+  {
+   "page": 349,
+   "index": 0,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 12 — Format 2 picture symbol order of precedence: stub header prints 'Second / Symbol' beside 'First Symbol' over 9, cs, ., +, Z; rows 9 (X X X X X), cs (_ _ _ X _), . (X X _ X X), + (blank), Z (_ X X X X). Markdown lines 13838-13846 carry every cell the same; the text layer reads the two-line stub header split."
+  },
+  {
+   "page": 349,
+   "index": 1,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "'Second' is the first line of the stub header cell 'Second / Symbol' of Table 12; the Markdown header has 'Second Symbol'. All cells agree with the print."
+  },
+  {
+   "page": 349,
+   "index": 2,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "'Symbol' is the second line of the stub header cell 'Second / Symbol' of Table 12; the Markdown header has 'Second Symbol'. All cells agree with the print."
+  },
+  {
+   "page": 404,
+   "index": 0,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 13 — Procedural statements, row CALL prints Conditional phrase 'ON OVERFLOW / [NOT] ON EXCEPTION' and terminator 'END-CALL'; Markdown line 15871 '| CALL | ON OVERFLOW<br>[NOT] ON EXCEPTION | END-CALL |'. Every row ACCEPT..EXIT on the page agrees with the Markdown; the text layer reads the two-line cell around END-CALL."
+  },
+  {
+   "page": 404,
+   "index": 1,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same CALL row of Table 13: 'END-CALL' is printed in the Explicit scope terminator cell beside the two-line Conditional phrase cell, as in Markdown line 15871. All cells agree."
+  },
+  {
+   "page": 405,
+   "index": 0,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 13 (Continued) row IF prints 'THEN / ELSE' and 'END-IF'; Markdown line 15894 '| IF | THEN<br>ELSE | END-IF |'. Every row FREE..TERMINATE on the page agrees with the Markdown; the text layer reads ELSE after END-IF."
+  },
+  {
+   "page": 405,
+   "index": 1,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same IF row: ELSE is the second line of the Conditional phrase cell 'THEN / ELSE'; the Markdown carries it there. All cells agree."
+  },
+  {
+   "page": 405,
+   "index": 2,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Row READ prints '[NOT] AT END / [NOT] INVALID KEY' and 'END-READ'; Markdown line 15906 '| READ | [NOT] AT END<br>[NOT] INVALID KEY | END-READ |'. All cells agree; the text layer reads END-READ between the cell's two lines."
+  },
+  {
+   "page": 405,
+   "index": 3,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same READ row: 'END-READ' printed in the terminator cell, as in Markdown line 15906. All cells agree."
+  },
+  {
+   "page": 405,
+   "index": 4,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Row RECEIVE prints 'NO DATA / WITH DATA' and 'END-RECEIVE'; Markdown line 15907 '| RECEIVE | NO DATA<br>WITH DATA | END-RECEIVE |'. All cells agree."
+  },
+  {
+   "page": 405,
+   "index": 5,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same RECEIVE row: 'END-RECEIVE' in the terminator cell, as in Markdown line 15907. All cells agree."
+  },
+  {
+   "page": 405,
+   "index": 6,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Row SEARCH prints 'WHEN / AT END' and 'END-SEARCH'; Markdown line 15912 '| SEARCH | WHEN<br>AT END | END-SEARCH |'. All cells agree."
+  },
+  {
+   "page": 405,
+   "index": 7,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same SEARCH row: 'END-SEARCH' in the terminator cell, as in Markdown line 15912. All cells agree."
+  },
+  {
+   "page": 406,
+   "index": 0,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 13 (Continued) row WRITE prints '[NOT] INVALID KEY / [NOT] END-OF-PAGE' and 'END-WRITE'; Markdown line 15932 '| WRITE | [NOT] INVALID KEY<br>[NOT] END-OF-PAGE | END-WRITE |'. Rows UNLOCK, UNSTRING, VALIDATE, WRITE all agree."
+  },
+  {
+   "page": 406,
+   "index": 1,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same WRITE row: 'END-WRITE' in the terminator cell, as in Markdown line 15932. All cells agree."
+  },
+  {
+   "page": 420,
+   "index": 1,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 14 (Continued) row prints 'EC-USER-suffix (user specifies / suffix)' (suffix italic) | NF | 'Level-3 user-defined exception condition'; Markdown line 16471 '| EC-USER-suffix (user specifies suffix) | NF | Level-3 user-defined exception condition |'. Same words; the text layer reads the wrapped cell's second line 'suffix)' after the Description cell. Every row EC-SORT-MERGE-IMP..EC-VALIDATE-VARYING agrees with the print."
+  },
+  {
+   "page": 420,
+   "index": 2,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same EC-USER-suffix row: 'suffix' is the wrapped second line of the Exception-name cell; Markdown line 16471 carries it in that cell. All cells agree."
+  },
+  {
+   "page": 450,
+   "index": 0,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 15 — Relationship of categories of physical files and the format of the CLOSE statement: stub header prints 'CLOSE / statement / format'; 'File category' spans 'Non-unit', 'Sequential / single-unit', 'Sequential / multi-unit', 'Non-sequential / single/multi-unit'; rows CLOSE (c | c,g | a,c,g | c), CLOSE WITH LOCK (c,e | c,e,g | a,c,e,g | c,e), CLOSE WITH NO REWIND (c,h | b,c | a,b,c | N/A), CLOSE UNIT (f | f,g | f,g | N/A), CLOSE UNIT FOR REMOVAL (f | d,f,g | d,f,g | N/A). Markdown lines 17601-17608 carry every cell the same; the text layer reads the multi-line header cells row by row."
+  },
+  {
+   "page": 450,
+   "index": 1,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "'statement' is the second line of the stub header 'CLOSE / statement / format' of Table 15; Markdown line 17601 'CLOSE<br>statement<br>format'. All cells agree."
+  },
+  {
+   "page": 450,
+   "index": 2,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Header cell prints 'Sequential / single-unit' and 'Non-sequential / single/multi-unit'; Markdown line 17603 carries 'Sequential single-unit' and 'Non-sequential single/multi-unit'. Same words, read row by row in the text layer. All cells agree."
+  },
+  {
+   "page": 450,
+   "index": 3,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Header cell prints 'Sequential / multi-unit'; Markdown line 17603 carries 'Sequential multi-unit'. Same words, read row by row in the text layer. All cells agree."
+  },
+  {
+   "page": 465,
+   "index": 0,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 16 — Combination of operands in the EVALUATE statement: stub 'Selection object' beside 'Selection subject' over Identifier, Literal, 'Arithmetic / expression', 'Boolean / expression', Condition, 'TRUE or / FALSE'; rows [NOT] identifier (Y Y Y Y _ _), [NOT] literal (Y _ Y Y _ _), [NOT] arithmetic-expression (Y Y Y _ _ _), [NOT] boolean-expression (Y Y _ Y _ _), [NOT] range-expression (Y Y Y _ _ _), Condition (_ _ _ _ Y Y), Partial-expression (Y Y Y Y _ _), TRUE or FALSE (_ _ _ _ Y Y), ANY (all Y), legend 'The letter 'Y' indicates a permissible combination. / A space indicates an invalid combination.' Markdown lines 18194-18206 carry every cell the same; the text layer reads the header cells out of order."
+  },
+  {
+   "page": 465,
+   "index": 1,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Header cell 'Arithmetic / expression' printed on two lines; Markdown line 18196 'Arithmetic expression'. The text layer reads 'expression' on a later line. All cells agree."
+  },
+  {
+   "page": 465,
+   "index": 2,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Header cell 'Boolean / expression' printed on two lines; Markdown line 18196 'Boolean expression'. The text layer reads 'expression' on a later line. All cells agree."
+  },
+  {
+   "page": 500,
+   "index": 3,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 17 — Validity of types of MOVE statements: stub prints 'Category of / sending / operand' beside 'Category of receiving operand' over Alphabetic, 'Alphanumeric / -edited, / Alphanumeric', Boolean, 'National, / National- / edited', 'Numeric, / Numeric- / edited', Type-name. Markdown line 19466 carries 'Category of sending<br>operand' and 'Category of receiving operand'. Every row (Alphabetic, Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric Integer/Noninteger, Numeric-edited, Type-name) Yes/No value agrees with the print; the text layer reads the multi-line header cells row by row."
+  },
+  {
+   "page": 500,
+   "index": 5,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Header cell prints 'Alphanumeric / -edited, / Alphanumeric'; Markdown line 19468 'Alphanumeric -edited, Alphanumeric'. Same words in the same cell. All cells agree."
+  },
+  {
+   "page": 500,
+   "index": 6,
+   "class": "UNCOVERED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Header cell prints 'National, / National- / edited' with the hyphen at the line end (part of the word per 5.6); Markdown line 19468 'National, National-edited'. The text layer splits it as 'National- ... edited'. All cells agree."
+  },
+  {
+   "page": 500,
+   "index": 7,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Header cells print 'Numeric, / Numeric- / edited' and 'Type-name'; Markdown line 19468 'Numeric, Numeric-edited | Type-name'. The text layer's 'sending Alphanumeric edited edited operand' at this place are the second/third lines of the stub and other header cells read row by row. All cells agree."
+  },
+  {
+   "page": 500,
+   "index": 8,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Row stub 'Numeric' printed as a two-row spanned cell over 'Integer' and 'Noninteger'; Markdown lines 19475-19476 '| Numeric | Integer | No | Yes | No | Yes | Yes | No |' and '|  | Noninteger | No | No | No | No | Yes | No |'. Values agree with the print; the text layer reads 'Numeric' between the two sub-rows."
+  },
+  {
+   "page": 500,
+   "index": 9,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Same spanned 'Numeric' stub (vertically centered between Integer and Noninteger rows); the Markdown places it on the Integer row (line 19475). All cells agree with the print."
+  },
+  {
+   "page": 503,
+   "index": 12,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 503,
+   "index": 13,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 503,
+   "index": 14,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 503,
+   "index": 15,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 503,
+   "index": 16,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 503,
+   "index": 17,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 503,
+   "index": 18,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 503,
+   "index": 19,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 503,
+   "index": 20,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 18 on the printed page: every cell agrees with the Markdown table. HIGH-VALUE row receiving column 'Alphabetic / Alphanumeric / Alphanumeric-edited / National / National-edited / Numeric / Numeric-edited / — if usage is display / — if usage is national', category column 'Alphanumeric x3 / National x2 / Alphanumeric / (blank) / Alphanumeric / National'; SPACE row 'Alphabetic..National-edited' -> 'Alphanumeric x3, National x2'; ZERO row 'Alphanumeric, Alphanumeric-edited, Boolean, National, National-edited, Numeric, Numeric-edited' -> 'Alphanumeric x2, Boolean, National x2, Numeric x2'; ALL literal/ALL symbolic rows '—' with Alphanumeric/Boolean/National. The text layer reads the multi-line cells across rows; content identical."
+  },
+  {
+   "page": 507,
+   "index": 19,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 19, OUTPUT row: the 'File is available' cell prints 'Normal open; the file contains no / records' on two lines; Markdown line 19716 carries 'Normal open; the file contains no records'. The text layer reads the wrapped 'records' after the next column's text. Every Table 19 cell agrees with the print."
+  },
+  {
+   "page": 507,
+   "index": 20,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 19, OUTPUT row: the 'File is available' cell prints 'Normal open; the file contains no / records' on two lines; Markdown line 19716 carries 'Normal open; the file contains no records'. The text layer reads the wrapped 'records' after the next column's text. Every Table 19 cell agrees with the print."
+  },
+  {
+   "page": 507,
+   "index": 21,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 22,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 23,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 24,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 25,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 26,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 27,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 28,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 29,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 30,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 31,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 32,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 33,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 35,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 36,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 38,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 40,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 41,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 507,
+   "index": 42,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 20 on the printed page: header 'sharing with no other' (extend I-O input output), 'sharing with read only' (extend I-O output | input), 'sharing with all other' (extend I-O output | input); rows SHARING WITH NO OTHER EXTEND/I-O/INPUT/OUTPUT: all five 'Unsuccessful open'; SHARING WITH READ ONLY EXTEND I-O: U U U U 'Normal open'; INPUT: U U 'Normal open' U 'Normal open'; OUTPUT: all U; SHARING WITH ALL OTHER EXTEND I-O: U U U N N; INPUT: U N N N N; OUTPUT: all U. Every cell agrees with the Markdown (lines 19723-19731); the text layer reads the two-line cells ('Unsuccessful / open', 'Normal / open') and the vertically-centred row labels row by row of print."
+  },
+  {
+   "page": 508,
+   "index": 2,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 21: the Access mode cells 'Sequential', 'Random', 'Dynamic' are vertically centred spans over 4/5/5 statement rows; the Markdown puts each label on the group's first row (lines 19748, 19753, 19758). All X marks agree with the print: Sequential READ X.X., WRITE .X.X, REWRITE ..X., START X.X.; Sequential (relative and indexed files only) DELETE ..X.; Random READ X.X., WRITE .XX., REWRITE ..X., START none, DELETE ..X.; Dynamic READ X.X., WRITE .XX., REWRITE ..X., START X.X., DELETE ..X.."
+  },
+  {
+   "page": 508,
+   "index": 3,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 21: the Access mode cells 'Sequential', 'Random', 'Dynamic' are vertically centred spans over 4/5/5 statement rows; the Markdown puts each label on the group's first row (lines 19748, 19753, 19758). All X marks agree with the print: Sequential READ X.X., WRITE .X.X, REWRITE ..X., START X.X.; Sequential (relative and indexed files only) DELETE ..X.; Random READ X.X., WRITE .XX., REWRITE ..X., START none, DELETE ..X.; Dynamic READ X.X., WRITE .XX., REWRITE ..X., START X.X., DELETE ..X.."
+  },
+  {
+   "page": 508,
+   "index": 4,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 21: the Access mode cells 'Sequential', 'Random', 'Dynamic' are vertically centred spans over 4/5/5 statement rows; the Markdown puts each label on the group's first row (lines 19748, 19753, 19758). All X marks agree with the print: Sequential READ X.X., WRITE .X.X, REWRITE ..X., START X.X.; Sequential (relative and indexed files only) DELETE ..X.; Random READ X.X., WRITE .XX., REWRITE ..X., START none, DELETE ..X.; Dynamic READ X.X., WRITE .XX., REWRITE ..X., START X.X., DELETE ..X.."
+  },
+  {
+   "page": 508,
+   "index": 5,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 21: the Access mode cells 'Sequential', 'Random', 'Dynamic' are vertically centred spans over 4/5/5 statement rows; the Markdown puts each label on the group's first row (lines 19748, 19753, 19758). All X marks agree with the print: Sequential READ X.X., WRITE .X.X, REWRITE ..X., START X.X.; Sequential (relative and indexed files only) DELETE ..X.; Random READ X.X., WRITE .XX., REWRITE ..X., START none, DELETE ..X.; Dynamic READ X.X., WRITE .XX., REWRITE ..X., START X.X., DELETE ..X.."
+  },
+  {
+   "page": 508,
+   "index": 6,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 21: the Access mode cells 'Sequential', 'Random', 'Dynamic' are vertically centred spans over 4/5/5 statement rows; the Markdown puts each label on the group's first row (lines 19748, 19753, 19758). All X marks agree with the print: Sequential READ X.X., WRITE .X.X, REWRITE ..X., START X.X.; Sequential (relative and indexed files only) DELETE ..X.; Random READ X.X., WRITE .XX., REWRITE ..X., START none, DELETE ..X.; Dynamic READ X.X., WRITE .XX., REWRITE ..X., START X.X., DELETE ..X.."
+  },
+  {
+   "page": 508,
+   "index": 7,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 21: the Access mode cells 'Sequential', 'Random', 'Dynamic' are vertically centred spans over 4/5/5 statement rows; the Markdown puts each label on the group's first row (lines 19748, 19753, 19758). All X marks agree with the print: Sequential READ X.X., WRITE .X.X, REWRITE ..X., START X.X.; Sequential (relative and indexed files only) DELETE ..X.; Random READ X.X., WRITE .XX., REWRITE ..X., START none, DELETE ..X.; Dynamic READ X.X., WRITE .XX., REWRITE ..X., START X.X., DELETE ..X.."
+  },
+  {
+   "page": 512,
+   "index": 6,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "The varying-phrase syntax diagram prints the AFTER line as 'AFTER {identifier-5 / index-name-3} FROM {identifier-6 / index-name-4 / literal-3} [BY {identifier-7 / literal-4}] UNTIL condition-2 ...'. The Markdown's drawn diagram carries 'literal-4' (line 19889, '└ ╰ literal-4 ╯ ┘') with the same content; the text layer reads the stacked choice items in a different vertical order, so 'literal-4' lands after 'literal-3' near the 14.8.27.2 heading."
+  },
+  {
+   "page": 592,
+   "index": 2,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 22 ABS row prints Arguments 'Int1 or / Num1', Type 'Depends / upon / argument', Value 'The absolute value of argument'; Markdown line 22872 carries 'Int1 or<br>Num1 | Depends<br>upon<br>argument | The absolute value of argument'. The text layer reads the wrapped cell lines across columns; every cell on the page agrees with the print."
+  },
+  {
+   "page": 592,
+   "index": 3,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 22 ABS row prints Arguments 'Int1 or / Num1', Type 'Depends / upon / argument', Value 'The absolute value of argument'; Markdown line 22872 carries 'Int1 or<br>Num1 | Depends<br>upon<br>argument | The absolute value of argument'. The text layer reads the wrapped cell lines across columns; every cell on the page agrees with the print."
+  },
+  {
+   "page": 592,
+   "index": 4,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 22 ABS row prints Arguments 'Int1 or / Num1', Type 'Depends / upon / argument', Value 'The absolute value of argument'; Markdown line 22872 carries 'Int1 or<br>Num1 | Depends<br>upon<br>argument | The absolute value of argument'. The text layer reads the wrapped cell lines across columns; every cell on the page agrees with the print."
+  },
+  {
+   "page": 593,
+   "index": 5,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 22 (Continued) HIGHEST-ALGEBRAIC row prints 'Anum1 or / Int1 or / Nat1 or / Num1 | Int / Num | Greatest algebraic value that may be represented in the argument'; Markdown line 22906 has the same cell words. The text layer reads the multi-line cells row by row."
+  },
+  {
+   "page": 593,
+   "index": 6,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table 22 (Continued) HIGHEST-ALGEBRAIC row prints 'Anum1 or / Int1 or / Nat1 or / Num1 | Int / Num | Greatest algebraic value that may be represented in the argument'; Markdown line 22906 has the same cell words. The text layer reads the multi-line cells row by row."
+  },
+  {
+   "page": 593,
+   "index": 7,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-COMPARE row prints Arguments 'Alph1, Anum1, / or / Nat1 / Alph2, Anum2, / or / Nat2 / Loc3', Type 'Anum'; Markdown line 22913 'Alph1, Anum1, or<br>Nat1<br>Alph2, Anum2, or<br>Nat2<br>Loc3' carries the same words (the wrapped 'or' joined to its line). The text layer reads the cell lines in a different order."
+  },
+  {
+   "page": 593,
+   "index": 8,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-COMPARE row prints Arguments 'Alph1, Anum1, / or / Nat1 / Alph2, Anum2, / or / Nat2 / Loc3', Type 'Anum'; Markdown line 22913 'Alph1, Anum1, or<br>Nat1<br>Alph2, Anum2, or<br>Nat2<br>Loc3' carries the same words (the wrapped 'or' joined to its line). The text layer reads the cell lines in a different order."
+  },
+  {
+   "page": 593,
+   "index": 9,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-COMPARE row prints Arguments 'Alph1, Anum1, / or / Nat1 / Alph2, Anum2, / or / Nat2 / Loc3', Type 'Anum'; Markdown line 22913 'Alph1, Anum1, or<br>Nat1<br>Alph2, Anum2, or<br>Nat2<br>Loc3' carries the same words (the wrapped 'or' joined to its line). The text layer reads the cell lines in a different order."
+  },
+  {
+   "page": 593,
+   "index": 10,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-DATE row prints 'Anum1 or / Nat1, / Loc2 | Anum | A character string containing a date specified by argument-1 in a format specified by argument-2 and a locale'; Markdown line 22914 has the same cell words."
+  },
+  {
+   "page": 593,
+   "index": 11,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-DATE row prints 'Anum1 or / Nat1, / Loc2 | Anum | A character string containing a date specified by argument-1 in a format specified by argument-2 and a locale'; Markdown line 22914 has the same cell words."
+  },
+  {
+   "page": 593,
+   "index": 12,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-DATE row prints 'Anum1 or / Nat1, / Loc2 | Anum | A character string containing a date specified by argument-1 in a format specified by argument-2 and a locale'; Markdown line 22914 has the same cell words."
+  },
+  {
+   "page": 594,
+   "index": 9,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-TIME row prints 'Anum1 or / Nat1, / Loc2 | Anum | A character string containing a time specified by argument-1 in a format specified by a locale'; Markdown line 22922 has the same cell words; the text layer reads the cell lines across rows."
+  },
+  {
+   "page": 594,
+   "index": 10,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-TIME row prints 'Anum1 or / Nat1, / Loc2 | Anum | A character string containing a time specified by argument-1 in a format specified by a locale'; Markdown line 22922 has the same cell words; the text layer reads the cell lines across rows."
+  },
+  {
+   "page": 594,
+   "index": 11,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOCALE-TIME row prints 'Anum1 or / Nat1, / Loc2 | Anum | A character string containing a time specified by argument-1 in a format specified by a locale'; Markdown line 22922 has the same cell words; the text layer reads the cell lines across rows."
+  },
+  {
+   "page": 594,
+   "index": 12,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOWER-CASE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | A character string with any uppercase letters in the argument set to lowercase'; Markdown line 22925 carries the same cell words."
+  },
+  {
+   "page": 594,
+   "index": 13,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOWER-CASE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | A character string with any uppercase letters in the argument set to lowercase'; Markdown line 22925 carries the same cell words."
+  },
+  {
+   "page": 594,
+   "index": 15,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOWER-CASE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | A character string with any uppercase letters in the argument set to lowercase'; Markdown line 22925 carries the same cell words."
+  },
+  {
+   "page": 594,
+   "index": 16,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOWEST-ALGEBRAIC row prints 'Anum1 or / Int1 or / Nat1 or / Num1 | Int / Num | Lowest algebraic value that may be represented in the argument.'; Markdown line 22926 carries the same cell words."
+  },
+  {
+   "page": 594,
+   "index": 17,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "LOWEST-ALGEBRAIC row prints 'Anum1 or / Int1 or / Nat1 or / Num1 | Int / Num | Lowest algebraic value that may be represented in the argument.'; Markdown line 22926 carries the same cell words."
+  },
+  {
+   "page": 594,
+   "index": 18,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "MAX row prints Type 'Depends / upon / arguments*', Value 'Value of maximum argument', Arguments 'Alph1 ... or / Anum1 ... or / Ind1 ... or / Int1 .... or / Nat1 ... or / Num1 ...'; Markdown line 22927 carries the same words ('Depends<br>upon<br>arguments* | Value of maximum argument', asterisk escaped). The flagged words agree; the text layer reads the cells row by row. (Aside, not this row's words: the print shows 'Int1 ....' with four periods where the Markdown has 'Int1 . . .'.)"
+  },
+  {
+   "page": 594,
+   "index": 19,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "MAX row prints Type 'Depends / upon / arguments*', Value 'Value of maximum argument', Arguments 'Alph1 ... or / Anum1 ... or / Ind1 ... or / Int1 .... or / Nat1 ... or / Num1 ...'; Markdown line 22927 carries the same words ('Depends<br>upon<br>arguments* | Value of maximum argument', asterisk escaped). The flagged words agree; the text layer reads the cells row by row. (Aside, not this row's words: the print shows 'Int1 ....' with four periods where the Markdown has 'Int1 . . .'.)"
+  },
+  {
+   "page": 594,
+   "index": 20,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "MAX row prints Type 'Depends / upon / arguments*', Value 'Value of maximum argument', Arguments 'Alph1 ... or / Anum1 ... or / Ind1 ... or / Int1 .... or / Nat1 ... or / Num1 ...'; Markdown line 22927 carries the same words ('Depends<br>upon<br>arguments* | Value of maximum argument', asterisk escaped). The flagged words agree; the text layer reads the cells row by row. (Aside, not this row's words: the print shows 'Int1 ....' with four periods where the Markdown has 'Int1 . . .'.)"
+  },
+  {
+   "page": 594,
+   "index": 21,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "MAX row prints Type 'Depends / upon / arguments*', Value 'Value of maximum argument', Arguments 'Alph1 ... or / Anum1 ... or / Ind1 ... or / Int1 .... or / Nat1 ... or / Num1 ...'; Markdown line 22927 carries the same words ('Depends<br>upon<br>arguments* | Value of maximum argument', asterisk escaped). The flagged words agree; the text layer reads the cells row by row. (Aside, not this row's words: the print shows 'Int1 ....' with four periods where the Markdown has 'Int1 . . .'.)"
+  },
+  {
+   "page": 594,
+   "index": 22,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "MIN row prints Type 'Depends / upon / arguments*', Value 'Value of minimum argument', Arguments 'Alph1 ... or / Anum1 ... or / Ind1 ... or / Int1 ... or / Nat1 ... or / Num1 ...'; Markdown line 22931 carries the same words."
+  },
+  {
+   "page": 594,
+   "index": 23,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "MIN row prints Type 'Depends / upon / arguments*', Value 'Value of minimum argument', Arguments 'Alph1 ... or / Anum1 ... or / Ind1 ... or / Int1 ... or / Nat1 ... or / Num1 ...'; Markdown line 22931 carries the same words."
+  },
+  {
+   "page": 594,
+   "index": 24,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "MIN row prints Type 'Depends / upon / arguments*', Value 'Value of minimum argument', Arguments 'Alph1 ... or / Anum1 ... or / Ind1 ... or / Int1 ... or / Nat1 ... or / Num1 ...'; Markdown line 22931 carries the same words."
+  },
+  {
+   "page": 594,
+   "index": 25,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "MIN row prints Type 'Depends / upon / arguments*', Value 'Value of minimum argument', Arguments 'Alph1 ... or / Anum1 ... or / Ind1 ... or / Int1 ... or / Nat1 ... or / Num1 ...'; Markdown line 22931 carries the same words."
+  },
+  {
+   "page": 594,
+   "index": 26,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "NUMVAL-C row prints the name 'NUMVAL-C' vertically centred beside Arguments 'Anum1 or / Nat1, Anum2 / or Nat2 or Key2 / Loc2, Key3', Type 'Num'; Markdown line 22935 'NUMVAL-C | Anum1 or<br>Nat1, Anum2 or Nat2 or Key2 Loc2, Key3 | Num' carries the same words; the text layer reads the centred name after the first argument line."
+  },
+  {
+   "page": 594,
+   "index": 27,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "NUMVAL-C row prints the name 'NUMVAL-C' vertically centred beside Arguments 'Anum1 or / Nat1, Anum2 / or Nat2 or Key2 / Loc2, Key3', Type 'Num'; Markdown line 22935 'NUMVAL-C | Anum1 or<br>Nat1, Anum2 or Nat2 or Key2 Loc2, Key3 | Num' carries the same words; the text layer reads the centred name after the first argument line."
+  },
+  {
+   "page": 594,
+   "index": 28,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "ORD row prints 'Alph1 or / Anum1 or / Nat1 | Int | Ordinal position of the argument in collating sequence'; Markdown line 22937 carries the same cell words; the text layer reads the last cell line 'Nat1' after the next row's start."
+  },
+  {
+   "page": 594,
+   "index": 29,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "ORD row prints 'Alph1 or / Anum1 or / Nat1 | Int | Ordinal position of the argument in collating sequence'; Markdown line 22937 carries the same cell words; the text layer reads the last cell line 'Nat1' after the next row's start."
+  },
+  {
+   "page": 595,
+   "index": 10,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "PRESENT-VALUE row prints 'Num1, / Num2 ... | Num | Present value of a series of future period-end amounts, Num2, at a discount rate of Num1'; Markdown line 22948 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 11,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "PRESENT-VALUE row prints 'Num1, / Num2 ... | Num | Present value of a series of future period-end amounts, Num2, at a discount rate of Num1'; Markdown line 22948 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 12,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "RANGE row prints 'Int1 ... or / Num1 ... | Depends / upon / argument | Value of maximum argument minus value of minimum argument'; Markdown line 22950 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 13,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "RANGE row prints 'Int1 ... or / Num1 ... | Depends / upon / argument | Value of maximum argument minus value of minimum argument'; Markdown line 22950 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 14,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "RANGE row prints 'Int1 ... or / Num1 ... | Depends / upon / argument | Value of maximum argument minus value of minimum argument'; Markdown line 22950 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 15,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "RANGE row prints 'Int1 ... or / Num1 ... | Depends / upon / argument | Value of maximum argument minus value of minimum argument'; Markdown line 22950 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 16,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "REVERSE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | Reverse order of the characters of the argument'; Markdown line 22952 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 17,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "REVERSE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | Reverse order of the characters of the argument'; Markdown line 22952 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 18,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "REVERSE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | Reverse order of the characters of the argument'; Markdown line 22952 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 19,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "SUM row prints 'Int1 ... or / Num1 ... | Depends / upon / arguments | Sum of arguments'; Markdown line 22958 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 20,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "SUM row prints 'Int1 ... or / Num1 ... | Depends / upon / arguments | Sum of arguments'; Markdown line 22958 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 21,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "SUM row prints 'Int1 ... or / Num1 ... | Depends / upon / arguments | Sum of arguments'; Markdown line 22958 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 22,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "TEST-NUMVAL row prints 'Anum1 or / Nat1 | Int | 0 if argument-1 conforms to the requirements of the NUMVAL function; otherwise identifies the character in error'; Markdown line 22962 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 23,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "TEST-NUMVAL row prints 'Anum1 or / Nat1 | Int | 0 if argument-1 conforms to the requirements of the NUMVAL function; otherwise identifies the character in error'; Markdown line 22962 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 24,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "TEST-NUMVAL-F row prints 'Anum1 or / Nat1 | Int | 0 if argument-1 conforms to the requirements of the NUMVAL-F function; otherwise identifies the character in error'; Markdown line 22964 carries the same cell words."
+  },
+  {
+   "page": 595,
+   "index": 25,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "TEST-NUMVAL-F row prints 'Anum1 or / Nat1 | Int | 0 if argument-1 conforms to the requirements of the NUMVAL-F function; otherwise identifies the character in error'; Markdown line 22964 carries the same cell words."
+  },
+  {
+   "page": 596,
+   "index": 1,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "UPPER-CASE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | A character string with any lowercase letters in the argument set to uppercase'; Markdown line 22972 carries the same cell words. The other rows of the page (VARIANCE, WHEN-COMPILED, YEAR-TO-YYYY, the '*' footnote) agree too."
+  },
+  {
+   "page": 596,
+   "index": 2,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "UPPER-CASE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | A character string with any lowercase letters in the argument set to uppercase'; Markdown line 22972 carries the same cell words. The other rows of the page (VARIANCE, WHEN-COMPILED, YEAR-TO-YYYY, the '*' footnote) agree too."
+  },
+  {
+   "page": 596,
+   "index": 3,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "UPPER-CASE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | A character string with any lowercase letters in the argument set to uppercase'; Markdown line 22972 carries the same cell words. The other rows of the page (VARIANCE, WHEN-COMPILED, YEAR-TO-YYYY, the '*' footnote) agree too."
+  },
+  {
+   "page": 596,
+   "index": 4,
+   "class": "LIKELY-ERROR",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "UPPER-CASE row prints 'Alph1 or / Anum1 or / Nat1 | Depends / upon / argument* | A character string with any lowercase letters in the argument set to uppercase'; Markdown line 22972 carries the same cell words. The other rows of the page (VARIANCE, WHEN-COMPILED, YEAR-TO-YYYY, the '*' footnote) agree too."
+  },
+  {
+   "page": 675,
+   "index": 0,
+   "class": "UNCOVERED",
+   "verdict": "STRUCTURE",
+   "evidence": "Printed page 675 (folio 653) ends with 'Invoke aFactoryObject “someFactoryMethodName”.' and carries no 'Annexes A to H' text. Markdown line 25570 '# Annexes A to H' is the transcription's part heading placed before '## Page 676'."
+  },
+  {
+   "page": 687,
+   "index": 3,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table A.1 prints its eleven statement column heads rotated 90 degrees: 'RECEIVE', 'SEND input-output-cd', 'SEND output-cd', 'PURGE', 'ACCEPT MESSAGE COUNT', 'ENABLE INPUT', 'ENABLE INPUT I-O TERMINAL', 'ENABLE OUTPUT', 'ENABLE INPUT', 'DISABLE INPUT I-O TERMINAL', 'DISABLE OUTPUT', then 'Status key value'. The Markdown header (line 26062) carries the same heads in the same order (including the print's second 'ENABLE INPUT'); the text layer reads the rotated words in a scrambled order. Every X mark and status row (00, 10, 10, 15, 20, 20, 21, 30, 50, 60, 65, 70, 80, 9x) agrees with the print."
+  },
+  {
+   "page": 687,
+   "index": 4,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table A.1 prints its eleven statement column heads rotated 90 degrees: 'RECEIVE', 'SEND input-output-cd', 'SEND output-cd', 'PURGE', 'ACCEPT MESSAGE COUNT', 'ENABLE INPUT', 'ENABLE INPUT I-O TERMINAL', 'ENABLE OUTPUT', 'ENABLE INPUT', 'DISABLE INPUT I-O TERMINAL', 'DISABLE OUTPUT', then 'Status key value'. The Markdown header (line 26062) carries the same heads in the same order (including the print's second 'ENABLE INPUT'); the text layer reads the rotated words in a scrambled order. Every X mark and status row (00, 10, 10, 15, 20, 20, 21, 30, 50, 60, 65, 70, 80, 9x) agrees with the print."
+  },
+  {
+   "page": 687,
+   "index": 5,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table A.1 prints its eleven statement column heads rotated 90 degrees: 'RECEIVE', 'SEND input-output-cd', 'SEND output-cd', 'PURGE', 'ACCEPT MESSAGE COUNT', 'ENABLE INPUT', 'ENABLE INPUT I-O TERMINAL', 'ENABLE OUTPUT', 'ENABLE INPUT', 'DISABLE INPUT I-O TERMINAL', 'DISABLE OUTPUT', then 'Status key value'. The Markdown header (line 26062) carries the same heads in the same order (including the print's second 'ENABLE INPUT'); the text layer reads the rotated words in a scrambled order. Every X mark and status row (00, 10, 10, 15, 20, 20, 21, 30, 50, 60, 65, 70, 80, 9x) agrees with the print."
+  },
+  {
+   "page": 688,
+   "index": 1,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table A.2 prints rotated column heads 'SEND', 'PURGE', 'ENABLE OUTPUT', 'DISABLE OUTPUT', 'Error key value'; Markdown line 26087 carries the same heads in order. The text layer reads the rotated words out of order. Rows 0, 1, 2, 4, 5, 6, 7-9, A-Z with their X marks and texts agree with the print."
+  },
+  {
+   "page": 723,
+   "index": 1,
+   "class": "LIKELY-ERROR",
+   "verdict": "STRUCTURE",
+   "evidence": "D.1 rule 1) prints 'using the digits 0-9 and the letters A-' at the end of one line and 'F (for 10 through 15, respectively)' at the start of the next; the Markdown line 27207 joins it as 'the letters A-F'. The text layer's 'A- F' is the line break inside the token; the Markdown has it right."
+  },
+  {
+   "page": 735,
+   "index": 4,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 5,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 6,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 7,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 8,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 9,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 10,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 11,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 12,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 13,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 14,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 15,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 16,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 17,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 18,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 735,
+   "index": 19,
+   "class": "UNEXPLAINED",
+   "verdict": "TABLE/FIGURE",
+   "evidence": "Table E.1: each Lock mode cell prints on two lines ('Automatic / - single', 'Manual / - single', READ 'Manual / -single'); the Markdown renders them as 'Automatic - single' and 'Manual<br>- single' / 'Manual<br>-single' (lines 27704, 27706, 27709, 27711, 27714, 27716, 27719, 27721). Every cell of the table agrees with the print, including READ Manual -single '- on the retrieved record if LOCK specified' and REWRITE Manual - single '- on the rewritten record if LOCK specified'; the text layer reads the centred two-line cells across columns."
+  },
+  {
+   "page": 857,
+   "index": 0,
+   "class": "UNCOVERED",
+   "verdict": "STRUCTURE",
+   "evidence": "Printed page 857 (folio 835, Annex H) ends with '... This error has not been fixed because the PADDING CHARACTER clause is obsolete.' and carries no 'Bibliography and index' text. Markdown line 33186 '# Bibliography and index' is the transcription's part heading placed before '## Page 858'."
+  }
+ ]
+}
