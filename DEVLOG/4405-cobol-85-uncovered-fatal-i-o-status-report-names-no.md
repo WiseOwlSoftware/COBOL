@@ -1,0 +1,8 @@
+## Entry 4405 — 2026-12-05 04:15 PST — COBOL-85 uncovered fatal I-O status report names no exception-name (PB6783)
+
+Re-probe at `--std 85` of an OPEN INPUT on a missing file with no FILE STATUS: the report read `EC-I-O-PERMANENT-ERROR (fatal): I-O status 35 ...`, naming an exception condition COBOL-85 lacks. The 1985 I-O status paragraphs leave the action to the implementor (§1985:VII.1.3.5 p3, VIII.1.3.4 p3, IX.1.3.4 p3), so the report now names the status and file only.
+
+Fix: `CobolFile.TerminateOnUncoveredFatalStatus` throws `CobolImplementorFatalException` when `ExceptionState.IsCobol85` (new static facade over the engine's existing property), the same shape as `RefModViolation`; 2002 and later keep `CobolFatalException` with the status's condition. The sweep found no other fatal throw in `Runtime/IO`. Pinned by extending `RunTimeMessageEditionCitationTests.AnUncoveredFatalIoStatus_CitesTheIoStatusRuleOfItsEdition` (85: no `EC-`; 2023: names EC-I-O-PERMANENT-ERROR); that test class passed 15 of 15. Closes no inventory row (message wording only).
+
+The first Linux gate (conformance leg) went RED on NC401M, ST146A and `NistWrittenFilesTests.St146a_FilesLeftAtTheAbnormalEnd...`: the corpus TERMINATES rows asserted the declared EC name in the 85 run's report. `CorpusManifest.AssertAbnormalEndNames` is now the one reading: the name from 2002 on (`WISEOWL_COBOL_NIST_STD`), at 85 the "I-O status" text and no `EC-`. The shell guard runs at the CLI default edition and still sees the name. Re-run of those, DocA1Item103, CorpusManifestTests and the edition citation tests: 182 passed, 0 failed.
+
