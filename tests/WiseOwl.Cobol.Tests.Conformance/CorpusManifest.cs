@@ -99,6 +99,20 @@ public static class CorpusManifest
     internal static int GoldenRunEdition { get; } =
         int.TryParse(Environment.GetEnvironmentVariable("WISEOWL_COBOL_NIST_STD"), out int v) ? v : 85;
 
+    /// <summary>THE ONE READING OF A TERMINATES ROW'S ABNORMAL-END REPORT (kb/Work PB6783): the run unit must end naming the
+    /// declared exception-name from COBOL-2002 on, and at COBOL-85 (<see cref="GoldenRunEdition"/>), which has no exception
+    /// conditions, on the fatal I-O status alone (§1985:VII.1.3.5 p3: "the implementor determines what action is taken") with
+    /// no <c>EC-</c> name in the report.</summary>
+    internal static void AssertAbnormalEndNames(string ec, string detail)
+    {
+        if (GoldenRunEdition == 85)
+        {
+            Xunit.Assert.Contains("I-O status ", detail);
+            Xunit.Assert.DoesNotContain("EC-", detail);
+        }
+        else Xunit.Assert.Contains(ec, detail);
+    }
+
     /// <summary>The directory of the per-edition report goldens: <c>tests/nist/valid-editions/&lt;E&gt;/&lt;name&gt;.txt</c>
     /// is the report of a program whose output a <see cref="DialectBehaviors"/> row changes at edition E.</summary>
     internal static string EditionGoldenRoot { get; } = Path.Combine(Root, "valid-editions");

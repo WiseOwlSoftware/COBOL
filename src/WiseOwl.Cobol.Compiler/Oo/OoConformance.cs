@@ -45,6 +45,109 @@ public static class OoConformance
             }
     }
 
+    /// <summary>⛔ THE RULES OF A CLASS WITH SEVERAL SUPERCLASSES (kb/Work PB5580), asked of each half (§2023:11.4) of every class
+    /// whose INHERITS clause names more than one class, once every formal has resolved. For each method-name, the methods it
+    /// is inherited as are the DISTINCT methods each superclass resolves it to (§2023:9.3.6 over that superclass's lineage):
+    /// one method reached through two intermediate superclasses (a diamond) is one method.
+    /// <list type="bullet">
+    /// <item>§2023:11.3.3 SR6: "If two or more different methods with the same name are inherited, none of them may be specified
+    /// with the FINAL clause."</item>
+    /// <item>§2002:11.2.2 SR7: when no one of them conforms to all the others (the §2023:9.3.8.2.3 rule set,
+    /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class". 2014
+    /// and 2023 dropped the syntax rule and keep its ground, §2023:9.3.9: "The interface of a subclass shall always conform to
+    /// the interface of the inherited classes".</item>
+    /// <item>§2002:11.6.2 SR9 (§2023:11.7.3 SR9): a method the class declares under that name conforms to EACH inherited method
+    /// (<see cref="ValidateOverrideSignatures"/> asks it of the one <c>OverrideOf</c> names, the first in lineage order).</item>
+    /// </list></summary>
+    internal static void ValidateMultipleInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
+    {
+        foreach (var cls in table.ClassDefinitions)
+        {
+            if (cls.Superclasses.Count < 2) continue;
+            foreach (bool factory in new[] { false, true })
+            {
+                var keys = cls.Lineage().Skip(1).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey).Distinct();
+                foreach (var key in keys)
+                {
+                    var inherited = cls.Superclasses.Select(s => MethodRoster.Of(s, factory).Find(key)).OfType<OoMethodSymbol>()
+                        .Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
+                    if (inherited.Count < 2) continue;
+                    var own = MethodRoster.Of(cls, factory).FindOwn(key);
+                    using var at = edition.At(own is not null ? sources.Of(own) : sources.Of(cls).classIdParagraph().className(1));
+                    string kind = factory ? "factory method" : "method";
+                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.Name}'.'{m.Name}'"));
+                    if (inherited.Any(m => m.IsFinal))
+                        edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                            $"class '{cls.Name}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
+                            + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
+                            + EditionInfo.Designated(edition.Edition.Cite("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2002: "§2002:11.2.2 SR6", y2014: "§2014:11.3.2 SR6"))
+                            + ")");
+                    if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption (kb/Work PB6127)
+                    if (own is null)
+                    {
+                        if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
+                                || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.Name}'.'{other.Name}'", cls.Name, other.Owner.Name).Any())))
+                            edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                                $"class '{cls.Name}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
+                                + "method with the same method-name shall be declared in this class ("
+                                + EditionInfo.Designated(edition.Edition.Cite("§2002:11.2.2 SR7", "§2023:9.3.9", y2002: "§2002:11.2.2 SR7", y2014: "§2014:9.3.9"))
+                                + ")");
+                        continue;
+                    }
+                    foreach (var baseM in inherited.Where(m => !ReferenceEquals(m, own.OverrideOf)))
+                        foreach (var err in MethodConformanceMismatches(table, own, baseM,
+                                     $"the overridden method of class '{baseM.Owner.Name}'", cls.Name, baseM.Owner.Name))
+                            edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
+                                $"class '{cls.Name}', method '{own.Name}' overriding '{baseM.Owner.Name}'.'{baseM.Name}': {err}; ISO §2023:11.7.3 SR9");
+                }
+            }
+        }
+    }
+
+    /// <summary>⛔ A SUPER SELECTION THE EMITTED DERIVATION REACHES (kb/Work PB5580). A class with several superclasses derives from
+    /// its first superclass and carries every other superclass's definitions as copies stacked above it
+    /// (<see cref="OoClassSymbol.CopiedSuperclasses"/>), so a SUPER call runs the nearest definition BELOW the calling
+    /// definition in that stack. That is the method §2023:8.4.3.8.4 GR3 / GR4 select (<see cref="OoClassSymbol.SuperSelections"/>)
+    /// for every class whose superclasses stack in lineage order; where it is not, the program is refused COBOL8991 rather than
+    /// run the wrong method. Asked once every method body has bound, of each class and of each copy it carries.</summary>
+    internal static void ValidateSuperSelections(OoClassTable table, SourceMap sources, EditionContext edition)
+    {
+        foreach (var cls in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source))
+        {
+            var copies = cls.CopiedSuperclasses();
+            // Each definition the class's emitted type carries, nearest first: the class itself, then each copy.
+            var stack = new List<OoClassSymbol> { cls };
+            stack.AddRange(copies);
+            for (int i = 0; i < stack.Count; i++)
+                foreach (var selected in stack[i].SuperSelections)
+                {
+                    var reached = Reached(cls, copies, i, selected.RosterKey, selected.IsFactory);
+                    if (ReferenceEquals(reached, selected)) continue;
+                    using var at = edition.At(sources.Of(stack[i]).classIdParagraph().className(0));
+                    edition.Error(DiagnosticCatalog.SuperThroughCopyUnsupported,
+                        $"class '{cls.Name}': SUPER in a method of '{stack[i].Name}' selects '{selected.Owner.Name}'.'{selected.Name}', "
+                        + $"but in an object of '{cls.Name}' the method below it is "
+                        + (reached is null ? "none" : $"'{reached.Owner.Name}'.'{reached.Name}'")
+                        + $" ({edition.Edition.Cite("§2002:8.4.2.8.3 GR3", "§2023:8.4.3.8.4 GR3", y2002: "§2002:8.4.2.8.3 GR3", y2014: "§2014:8.4.2.8.3 GR3")}; "
+                        + "the copy model of multiple inheritance, docs/OO_DESIGN.md)");
+                }
+        }
+
+        // The method the emitted derivation of cls runs for a base call made in its i-th carried definition: the nearest copy below
+        // it that defines the name, unless the first superclass's lineage defines it — a copy never carries a definition the first
+        // superclass's lineage has (method resolution inspects that lineage first, §2002:9.3.5 item L2.2).
+        static OoMethodSymbol? Reached(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int i, ExternalizedMethodName key, bool factory)
+        {
+            if (cls.Base is not { } primary) return null;
+            var inPrimary = MethodRoster.Of(primary, factory).Find(key);
+            if (inPrimary is not null) return inPrimary;
+            for (int j = i; j < copies.Count; j++)
+                if (MethodRoster.Of(copies[j], factory).FindOwn(key) is { } m)
+                    return m;
+            return null;
+        }
+    }
+
     /// <summary>⛔ ISO §2023:8.4.3.9.3 SR7 — THE TWO ACCESSORS OF ONE PROPERTY DESCRIBE IT THE SAME (kb/Work PB1450): "The
     /// data description of the item specified in the RETURNING phrase of the get property method shall be the same as
     /// the data description of the item specified as the USING parameter of the set property method." Nothing

@@ -188,15 +188,28 @@ def letters(text: str) -> str:
 
 
 def join_spans(spans: list[Span]) -> str:
-    """The spans of one row, left to right, a space between two that the page sets apart."""
+    """The spans of one row, left to right, a space between two that the page sets apart (`set_apart`), the ligatures
+    expanded and a dot leader written as `LEADER`."""
+    return DOT_LEADER.sub(LEADER, re.sub(r"\s+", " ", letters(set_apart(spans)))).strip()
+
+
+#: The gap between two spans of one row, in font sizes, over which the converter writes a space.
+WORD_GAP = 0.15
+
+
+def set_apart(spans: list[Span], gap: float = WORD_GAP) -> str:
+    """The spans of one row, left to right, as printed: a space only between two that the page sets apart (a gap wider
+    than `gap` font sizes), so a comma, a colon or `>>` set as a span of its own (a gap of 0.01 or less) stays on its
+    word. Nothing else is changed: the text-layer diff (text_layer_diff.py) reads a row's words with this, with a finer
+    gap than the converter's, and explains a ligature or a dot leader by a rule of its own."""
     out = ""
     prev: Span | None = None
     for s in spans:
-        if prev is not None and s.x0 - prev.x1 > 0.15 * s.size and not out.endswith(" ") and not s.text.startswith(" "):
+        if prev is not None and s.x0 - prev.x1 > gap * s.size and not out.endswith(" ") and not s.text.startswith(" "):
             out += " "
         out += s.text
         prev = s
-    return DOT_LEADER.sub(LEADER, re.sub(r"\s+", " ", letters(out))).strip()
+    return out
 
 
 def join_lines(parts: Iterable[str]) -> str:

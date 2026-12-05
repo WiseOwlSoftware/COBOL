@@ -282,7 +282,7 @@ public sealed class DerivedVerdictDriftTests
     [Fact]
     public void NoDeclinedOoOptionalItemRow_Diverges() =>
         AssertHeldAtTheDerivedVerdict("oo-optional-items-only",
-            "Annex A.4.10 items 1 and 3 are Not claimed; item 2 IS supported (CONFORMANCE.md §5, kb/Work PB285)");
+            "Annex A.4.10 item 3 is Not claimed; items 1 and 2 ARE supported (docs/conformance/5/A.4.10.md, kb/Work PB285, PB5580)");
 
     [Fact]
     public void NoValidateConditionedRow_Diverges() =>
@@ -472,37 +472,22 @@ public sealed class DerivedVerdictDriftTests
     public void TheOoOptionalItemsSelector_IsStillSharp()
     {
         var (ids, _) = Select("oo-optional-items-only");
-        Assert.InRange(ids.Count, 4, 12);   // 3 when it landed; 6 with item 3's exact-match criteria (R43)
 
-        foreach (string id in (string[])["SR-8.4.3.8.3-5", "SR-11.3.3-7", "GR-11.3.4-4"])
-            Assert.Contains(id, ids);
-
-        // ⛔ ITEM 2 IS SUPPORTED AND THIS IS NOW THE OWNER'S ROW, NOT AN AGENT'S READING (kb/Work PB285).
-        // CobolOO.g4:77 parses `INHERITS FROM interfaceName+`; OoClassTable enforces §2023:11.6.3 SR2 (COBOL0840) and
-        // SR3/SR6 (COBOL2791). SR-11.6.3-6's text is verbatim parallel to SR-11.3.3-7 and matches the pattern, so the
-        // `interface-name` exclusion is the only thing holding it out; if it returns, an implemented, shipping
-        // facility is being documented as unsupported. SR-11.6.3-5 is ordinary work to adjudicate.
-        Assert.DoesNotContain("SR-11.6.3-6", ids);
-        Assert.DoesNotContain("SR-11.6.3-5", ids);
-        // A clause arm over [11.3, 11.6, 8.4.3.8] selects 40 rows where 3 are conditioned, so there is none.
-        Assert.DoesNotContain("FMT-11.3.2", ids);
-        Assert.DoesNotContain("FMT-11.6.2", ids);
-        // Mixed blocks keep their own verdicts: SR-11.3.3-6's second sentence has a satisfiable antecedent in a
-        // LINEAR chain, and GR-9.3.6-L4.3 absorbs the overload tie-break — the sharpest trap for a widening.
-        Assert.DoesNotContain("SR-11.3.3-6", ids);
         // ITEM 3 (kb/Work R43 / PB1519): §2023:9.3.6's exact-match criteria, reached by the sentence that introduces
-        // them — they carry no vocabulary of their own. L4.2 names "an interface-name", so the item-2 exclusion
-        // must stay on the ITEM-1 arm (`excludes-pattern`); as a global exclusion it silently dropped it. (L5 until
-        // kb/Work PB55 folded §2023:9.3.6 3) e)'s nested list, the sub-list numbered before this one.)
-        foreach (string id in (string[])["GR-9.3.6-L4.1", "GR-9.3.6-L4.2", "GR-9.3.6-L4.3"])
-            Assert.Contains(id, ids);
+        // them — they carry no vocabulary of their own. (L5 until kb/Work PB55 folded §2023:9.3.6 3) e)'s nested
+        // list, the sub-list numbered before this one.) The selector is item 3's alone: exactly these three.
+        Assert.Equal((string[])["GR-9.3.6-L4.1", "GR-9.3.6-L4.2", "GR-9.3.6-L4.3"], ids.Order(StringComparer.Ordinal));
+
+        // ⛔ ITEMS 1 AND 2 ARE IMPLEMENTED: item 2 (INTERFACE-ID INHERITS repetition) since kb/Work PB285, item 1
+        // (CLASS-ID INHERITS repetition, multiple class inheritance) since kb/Work PB5580, which retired COBOL0849
+        // and the text arm that selected these rows. If one returns, an implemented facility is being documented
+        // as unsupported.
+        foreach (string id in (string[])["SR-8.4.3.8.3-5", "SR-11.3.3-7", "GR-11.3.4-4", "SR-11.3.3-6",
+                     "SR-11.6.3-6", "SR-11.6.3-5", "FMT-11.3.2", "FMT-11.6.2"])
+            Assert.DoesNotContain(id, ids);
         // The introducing rule is half live (its MOVE-sender sentence), so R43 item 2 gives it the live verdict.
         Assert.DoesNotContain("GR-9.3.6-L3.7", ids);
         Assert.DoesNotContain("GR-9.3.5.3-7", ids);
-        // The pattern is anchored to "in an INHERITS clause"; an unanchored "appear more than once" draft
-        // dragged in the SUM clause and the procedure division header. Measured, not imagined.
-        Assert.DoesNotContain("SR-13.18.54.3-1", ids);
-        Assert.DoesNotContain("SR-14.2.2-1", ids);
     }
 
     [Fact]

@@ -1394,6 +1394,20 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     public static readonly ImplicitMovePhrase GobackReturning =
         new("GOBACK RETURNING", "ISO §2023:14.9.18.4 GR2 (implementor extension)");
 
+    /// <summary>The DEFAULT clause's establishment of a default value at the VALIDATE statement's stage one (kb/Work PB5577): §2002:13.16.16.2 SR2,
+    /// "Literal-1 or the data item referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of
+    /// the entry as the receiving operand". The validity is asked once per entry (<c>ValidateBinder.ScreenClauses</c>), so the move each VALIDATE
+    /// binds takes <see cref="ValidityAskedByStatement"/>.</summary>
+    public static readonly ImplicitMovePhrase ValidateDefault =
+        new("a DEFAULT clause", "§2002:13.16.16.2 SR2");
+
+    /// <summary>The DESTINATION clause's implicit MOVE at the VALIDATE statement's stage two (kb/Work PB5577): §2002:13.16.17.2 SR1, "a
+    /// syntactically correct MOVE statement results when that data item is the receiving operand and the subject of the entry … is the sending
+    /// operand", and §2002:13.16.17.3 GR6, the move "according to the rules for the MOVE statement". Screened once per entry, as
+    /// <see cref="ValidateDefault"/>.</summary>
+    public static readonly ImplicitMovePhrase ValidateDestination =
+        new("a DESTINATION clause", "§2002:13.16.17.2 SR1");
+
     /// <summary>ACCEPT format 2's transfer — ISO §2023:14.9.1.4 GR6, "The ACCEPT statement causes the information
     /// requested to be transferred to the data item specified by identifier-2 according to the rules for the MOVE
     /// statement", the sender being the GR7–GR12 conceptual unsigned integer item of usage display. The statement
