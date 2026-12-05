@@ -239,7 +239,7 @@ public sealed class ProgramTable
     private void ActivateMain(string path)
     {
         var n = _catalog.At(path);
-        var inst = n.Instance ??= Create(n, null, "EC-PROGRAM-NOT-FOUND", function: false);
+        var inst = n.Instance ??= Create(n, null, "EC-PROGRAM-NOT-FOUND", function: false, rules: default);
         n.Active++;
         // NOT "called in this run unit" (§2023:14.9.5.4 GR7; §1985:X.5.3.4 GR8): no CALL entered the main activation, so it
         // leaves CalledSinceCancel alone. From 2002 a CANCEL of the main is refused as ACTIVE before GR7 is asked; at 85
@@ -324,16 +324,24 @@ public sealed class ProgramTable
     /// whose §2023:8.4.6.3 scope locates <paramref name="name"/>; <c>""</c> for a CALL written in a METHOD, which is contained in
     /// no program; <c>null</c> for an activator outside every program, a .NET host — the run unit's OUTERMOST activation
     /// boundary (<see cref="CallFromHost"/>).</param>
+    /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
+    /// COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6712).</param>
+    /// <param name="resourcesRule">The citation the CALL site's edition gives a program whose resources are not available, or null
+    /// for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6760).</param>
+    /// <param name="recursiveCallRule">The citation the CALL site's edition gives an active program without the RECURSIVE attribute,
+    /// or null for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6760).</param>
     public void CallProgram(string name, string? callerPath, CobolArg[] args, CobolArg? returning,
         string notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false,
-        string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null)
+        string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null,
+        string? resourcesRule = null, string? recursiveCallRule = null)
     {
+        var rules = new CallSiteRules(notFoundRule, resourcesRule, recursiveCallRule);
         if (callerPath is null)
             CallFromHost(name, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers, siteSizeTruncationChecking, asFunction,
-                notFoundRule);
+                rules);
         else
             Activate(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers, siteSizeTruncationChecking,
-                asFunction, notFoundRule);
+                asFunction, rules);
     }
 
     /// <summary>⛔ THE RUN UNIT'S OUTERMOST ACTIVATION BOUNDARY UNDER A .NET HOST (owner decision R48; docs/CONFORMANCE.md
@@ -358,14 +366,14 @@ public sealed class ProgramTable
     /// only the .NET runtime's stack margin, which the §2023:14.6.11 file closes must not have to share with the deepest
     /// activation of a recursion that exhausted it.</para></summary>
     private void CallFromHost(string name, CobolArg[] args, CobolArg? returning, string notFoundEc,
-        bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction, string? notFoundRule)
+        bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction, CallSiteRules rules)
     {
         Exception? ending = null;
         try
         {
             CollationRuntime.Initialize();   // inside the boundary, as RunOnThisThread does (kb/Work PB5918)
             Activate(name, scopePath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
-                siteSizeTruncationChecking, asFunction, notFoundRule);
+                siteSizeTruncationChecking, asFunction, rules);
             // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own (kb/Work PB1177,
             // PB3246: the emitted sites ask it after their pickup, CallEmitter.EmitActivationReturned).
             _owner.SortFiles.AfterActivationReturn();
@@ -390,7 +398,7 @@ public sealed class ProgramTable
     /// activator's own scope re-resolves.</param>
     private void Activate(string name, string? scopePath, CobolArg[] args, CobolArg? returning,
         string notFoundEc, bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction,
-        string? notFoundRule = null)
+        CallSiteRules rules = default)
     {
         // The ACTIVATING element's EC-EXTERNAL half (§2023:14.8.4.1 / §2023:14.9.4.4 GR3e): the CALL statement guard's
         // checking flags, read HERE, before this activation's own checking scope opens below. The flags are a
@@ -405,7 +413,7 @@ public sealed class ProgramTable
                     ? $"FUNCTION '{ExternalizedNames.Form(name)}': the user-defined function could not be located in the run unit"
                       + $"{Probe.NotLocatedReason(name, wantFunction: true)} (ISO §2023:8.4.3.2.4 GR6b, §2002:8.4.2.2.3 GR5 — {notFoundEc})"
                     : $"CALL '{ExternalizedNames.Form(name)}': program not found in the run unit{Probe.NotLocatedReason(name, wantFunction: false)} "
-                      + $"({notFoundRule ?? "ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND"})",
+                      + $"({rules.NotFound})",
                 notFoundEc);
         // §2023:14.9.4.4 GR3c / §2023:8.4.3.2.4 GR6c (kb/Work PB2659): "If the program is located but the resources necessary to
         // execute the program are not available, the EC-PROGRAM-RESOURCES exception condition is set to exist, the program
@@ -416,12 +424,11 @@ public sealed class ProgramTable
                 asFunction
                     ? $"FUNCTION '{n.Name}': the stack the function activation needs {ActivationStack.Exhausted} "
                       + "(ISO §2023:8.4.3.2.4 GR6c — EC-PROGRAM-RESOURCES)"
-                    : $"CALL '{n.Name}': the stack the program needs {ActivationStack.Exhausted} "
-                      + "(ISO §2023:14.9.4.4 GR3c — EC-PROGRAM-RESOURCES)",
+                    : $"CALL '{n.Name}': the stack the program needs {ActivationStack.Exhausted} ({rules.Resources})",
                 "EC-PROGRAM-RESOURCES");
         if (n.Active > 0 && !n.Recursive)
             throw new CobolCallException(
-                $"CALL '{n.Name}': program is already active and has no RECURSIVE attribute (ISO §2023:14.9.4.4 GR3f — EC-PROGRAM-RECURSIVE-CALL)",
+                $"CALL '{n.Name}': program is already active and has no RECURSIVE attribute ({rules.RecursiveCall})",
                 "EC-PROGRAM-RECURSIVE-CALL");
         // §2023:14.9.4.4 GR3d and §2023:14.2.3 GR9/GR10's landing at the boundary (ActivationConformance): a refusal leaves
         // nothing of the activation to undo.
@@ -444,12 +451,12 @@ public sealed class ProgramTable
             // control state (§2023:14.6.2.2), each in initial state per activation; the unit's WORKING-STORAGE is
             // STATIC data (§2023:13.5.4 GR1) emitted as STATIC fields — ONE copy in last-used state (§2023:14.6.2.3.3)
             // shared across all concurrent and successive activations, untouched by this fresh instance.
-            inst = Create(n, ParentInstance(n), notFoundEc, asFunction);
+            inst = Create(n, ParentInstance(n), notFoundEc, asFunction, rules);
             n.Instance = inst;   // contained-program factories reach their container through the registry
             if (n.Initial) CancelContained(n);   // contained programs re-initialize too (ISO §2023:11.10.4 GR3)
         }
         else
-            inst = n.Instance ??= Create(n, ParentInstance(n), notFoundEc, asFunction);   // cached singleton — last-used state (§2023:14.6.2.3.3)
+            inst = n.Instance ??= Create(n, ParentInstance(n), notFoundEc, asFunction, rules);   // cached singleton — last-used state (§2023:14.6.2.3.3)
 
         n.Active++;
         n.CalledSinceCancel = true;   // §2023:14.9.5.4 GR7 — called in this run unit (cleared again by CANCEL)
@@ -549,7 +556,7 @@ public sealed class ProgramTable
     /// function, §2023:8.4.3.2.4 GR6b with the loader's message, the activation not successful, never an escaping fatal of another
     /// kind and never one that depends on WHEN the CLR happened to load the assembly (DESIGN-external-repository §11.2). An
     /// exception the program's own code throws while it executes is not one of these and keeps its own meaning.</summary>
-    private static ICobolProgram Create(ProgramNode n, ICobolProgram? parent, string notFoundEc, bool function)
+    private static ICobolProgram Create(ProgramNode n, ICobolProgram? parent, string notFoundEc, bool function, CallSiteRules rules)
     {
         try { return n.Factory(parent); }
         catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e))
@@ -558,8 +565,7 @@ public sealed class ProgramTable
                 function
                     ? $"FUNCTION '{n.Name}': the code of the user-defined function could not be loaded: {CodeLoadFaults.FaultText(e)} "
                       + $"(ISO §2023:8.4.3.2.4 GR6b, §2002:8.4.2.2.3 GR5 — {notFoundEc})"
-                    : $"CALL '{n.Name}': the code of the program could not be loaded: {CodeLoadFaults.FaultText(e)} "
-                      + "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)",
+                    : $"CALL '{n.Name}': the code of the program could not be loaded: {CodeLoadFaults.FaultText(e)} ({rules.NotFound})",
                 notFoundEc);
         }
     }
@@ -668,9 +674,19 @@ public sealed class ProgramTable
     /// addresses, and a different program ran (kb/Work PB6608).
     /// <para><paramref name="callerPath"/> locates nothing here, for that reason; it stays because the member is shipped
     /// public surface, whose change raises the runtime major (RuntimeAbiPinDriftTests).</para></summary>
+    /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
+    /// COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// <param name="resourcesRule">The citation the CALL site's edition gives a program whose resources are not available, or null
+    /// for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// <param name="recursiveCallRule">The citation the CALL site's edition gives an active program without the RECURSIVE attribute,
+    /// or null for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// <param name="pointerNullRule">The citation the CALL site's edition gives a program-pointer holding NULL, or null for
+    /// COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
     public void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args, CobolArg? returning,
-        bool siteArgMismatchChecking = false, string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false)
+        bool siteArgMismatchChecking = false, string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false,
+        string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null)
     {
+        var rules = new CallSiteRules(notFoundRule, resourcesRule, recursiveCallRule, pointerNullRule);
         // §2023:14.9.4.4 GR3b names TWO DISTINCT conditions and the NULL case is the FIRST of them: "If the data item
         // referenced by identifier-1 contains the predefined address NULL, the EC-PROGRAM-PTR-NULL exception
         // condition is set to exist. If the program cannot be located or identifier-1 references a zero-length
@@ -681,11 +697,11 @@ public sealed class ProgramTable
         if (target.IsNull)
         {
             throw new CobolCallException(
-                "CALL through a NULL program-pointer: the pointer contains the predefined address NULL "
-                + "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL)", "EC-PROGRAM-PTR-NULL");
+                $"CALL through a NULL program-pointer: the pointer contains the predefined address NULL ({rules.PointerNull})",
+                "EC-PROGRAM-PTR-NULL");
         }
         Activate(target.Name!, scopePath: null, args, returning, "EC-PROGRAM-NOT-FOUND", siteArgMismatchChecking,
-            programSpecifiers, siteSizeTruncationChecking, asFunction: false);
+            programSpecifiers, siteSizeTruncationChecking, asFunction: false, rules);
     }
 
     /// <summary>Activate the function a FUNCTION-POINTER holds — a function-identifier written with

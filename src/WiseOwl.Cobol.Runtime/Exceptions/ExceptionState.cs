@@ -2507,6 +2507,9 @@ public static class ExceptionState
         set => E.ArgumentFunctionChecking = value;
     }
 
+    /// <inheritdoc cref="ExceptionEngine.IsCobol85"/>
+    public static bool IsCobol85 => E.IsCobol85;
+
     /// <inheritdoc cref="ExceptionEngine.EditionRule"/>
     public static string EditionRule(string rule1985, string later) => E.EditionRule(rule1985, later);
 

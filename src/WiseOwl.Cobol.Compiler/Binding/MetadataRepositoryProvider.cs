@@ -682,11 +682,15 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     {
         var facts = hit.Record.Class!;
         string what = $"the repository entry '{hit.Origin.Path}', class \"{hit.Record.ExternalizedName}\", names";
-        if (facts.BaseIdentity is { } baseIdentity)
-        {
-            if (table.Names.ImportClass(baseIdentity) is { } baseSymbol) symbol.Base = baseSymbol;
-            else Unanswered($"{what} its superclass", isInterface: false, baseIdentity);
-        }
+        // Every superclass, in INHERITS order, so the imported class's lineage is the one its module resolved methods by
+        // (§2002:9.3.5 item L2.2; kb/Work PB5580); a carried class is referenced through its class interfaces.
+        foreach (var identity in facts.Superclasses)
+            if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
+            else Unanswered($"{what} a superclass", isInterface: false, identity);
+        symbol.IsCarried = facts.Carried;
+        // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them (kb/Work PB5580).
+        foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
+        foreach (var name in facts.FactorySuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: true);
         Implemented(symbol.Implements, facts.Implements);
         Implemented(symbol.FactoryImplements, facts.FactoryImplements);
         if (Decode(hit.Origin.Path, hit.Record, report: true) is not { } decoded) return;
@@ -698,7 +702,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
                     $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
                     + $"externalized \"{m.ExternalizedName}\" (ISO §2023:8.13)");
             else if (dm.Record.Override)
-                m.OverrideOf = symbol.Base is { } inherited ? MethodRoster.Of(inherited, dm.Record.IsFactory).Find(m.RosterKey) : null;
+                m.OverrideOf = MethodRoster.Of(symbol, dm.Record.IsFactory).FindInherited(m.RosterKey);
         }
 
         void Implemented(List<OoInterfaceSymbol> into, RecordList<string> identities)

@@ -78,7 +78,7 @@ internal sealed class UnitEmitters
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
         Evaluate = new EvaluateEmitter(Ctx, Cond, Statements, Debug);
         Initialize = new InitializeEmitter(Ctx, Move, Debug);
-        Validate = new ValidateEmitter(Ctx, Cond, Ec);   // the VALIDATE statement (kb/Work PB5577)
+        Validate = new ValidateEmitter(Ctx, Cond, Ec, Move, Initialize);   // the VALIDATE statement (kb/Work PB5577)
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, Ec, Statements);
         Inspect = new InspectEmitter(Ctx, Num, Arith);
         Strings = new StringEmitter(Ctx, Num, Arith, Ec, Move, Brackets, Statements);

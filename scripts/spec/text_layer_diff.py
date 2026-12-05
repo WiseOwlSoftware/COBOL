@@ -25,13 +25,22 @@ A Markdown word that is itself malformed or unknown (`identifier-i`, `comer`, `d
 document's form), a PDF word the document also uses, and two real words of different spelling (`of`/`or`, `B-1`/`B-2`) are
 never noise: they are UNEXPLAINED.
 
-  OCR-NOISE   the asymmetric reading above; a stray text-layer mark of no word (`q~7`); a word split or joined by the
-              layer's spacing (`FILE - CONTROL` / `FILE-CONTROL`) or a line-end hyphen; a run of two or more words that the
+  OCR-NOISE   the asymmetric reading above; a stray text-layer mark of no word (`q~7`); a word split or joined by an OCR
+              layer's spacing (`FILE - CONTROL` / `FILE-CONTROL`; a typeset layer's spacing is the print's, so there it is a
+              difference) or a line-end hyphen; a run of two or more words that the
               layer reads in another order (two columns), moved as a matched block;
   CORRECTION  a recorded deliberate difference: a LEDGER-<edition>.json claim or sweep `was`/`now` pair, or a `> ⚠ Corrected` note,
               OF THAT PAGE, accounts for THIS hunk: the Markdown words lie in the entry's `now` text and the PDF words in
               its `was` text (or the note quotes both), as one contiguous run with its neighbouring word (a hunk of three
               words or more, or the whole entry, needs no neighbour). No page-wide bag of words;
+  AMENDMENT-APPLIED  a `> ⚠ **CORRECTED` note says an Amendment's change was applied in place, and the hunk lies in the
+              block it governs: the layer's words are a run of what the note says the standard printed, and the
+              Markdown's words a run of the amended text, which is the note's own quotes and the text of the ONE change it
+              names (`entry_text`), read from the Markdown's transcription of the Amendment's change list
+              (`amendment_entries`, `Run.amendments`). That transcription is a page of this diff like any other, checked
+              against its own print; the OCR layer of those pages is too damaged to find a change in (`rep1ace the
+              def1n1t10n5`: 93 of 300 notes were not located there, kb/Work PB6135). A note whose change is not located
+              is counted (`amendment entry not located`) and left for a reader;
   TABLE-HEADER  a header row's words the layer reads in another order than the Markdown's cells (a header cell that wraps is
               read line by line across the columns, `2ND 3RD ELEMENT STD STD` for `ELEMENT | 2ND STD | 3RD STD`): the
               words left over beside the header row's place are the same words, as a bag, as the header row's words left
@@ -44,8 +53,14 @@ never noise: they are UNEXPLAINED.
               words that differ beside it, is none of it;
   FIGURE      the difference lies inside a `<pre>` figure: the box and bracket glyphs have no text-layer words, so the
               confidence is lower and it is reported apart;
-  PUNCT, CASE the words are the same letters and digits and differ in punctuation or in letter case: neither is folded
-              away, both are counted and named in the verdict line, and neither is explained, only unchecked here;
+  LIGATURE, LEADER, LINE-END-HYPHEN  the words are the same letters and digits and one mechanical rule makes the PDF word
+              the Markdown's (`explain_spelling`, each its own class so a reader can audit it): a compatibility ligature
+              (U+FB00-U+FB06) whose NFKC form is the Markdown's letters; a dot leader run into the word or its page number
+              (`.149`, `Association..`); a hyphen printed at a line end that the Markdown keeps where a soft hyphen cannot
+              stand (`kept_hyphen`: beside a digit, a hyphenated form the Markdown spells twice and more often than the
+              joined one, or a compound spelled once whose joined form it never spells and whose continuation is a word);
+  PUNCT, CASE the words are the same letters and digits and differ in punctuation or in letter case in a way no rule above
+              explains: neither is folded away, both are counted and left for a reader;
   UNCOVERED   Markdown words with no text-layer counterpart (the layer omits a table, a figure's labels, a block of prose,
               or the Markdown adds them) that the second reading does not confirm either: counted and named in the
               verdict line, for a reader of the page;
@@ -58,18 +73,34 @@ never noise: they are UNEXPLAINED.
               printed text a second reader sees), the second reading's neighbouring words touching without them make it
               LIKELY-ERROR (two readings without words the Markdown adds), and otherwise it stays UNCOVERED;
   UNEXPLAINED anything else, including a word the PDF has and the Markdown dropped, a moved single word, and a different
-              word. The verdict line counts these, and `--require-zero` exits non-zero on them.
+              word;
+  READ-EXPLAINED  a PUNCT, CASE, LIKELY-ERROR, UNEXPLAINED or UNCOVERED row of an arbitrated measure that a reader judged
+              against the rendered page (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`, `apply_verdicts`): the print agrees with the
+              Markdown (LAYER-ERROR, ORDER, TABLE/FIGURE, AMENDMENT with its C-numbers, STRUCTURE, SOURCE). The row keeps its
+              old class as `read_class` and carries the verdict and its evidence. A verdict is keyed to the row's content (its
+              page and a digest of its text-layer and Markdown words, `row_key`), never to an index or a line, and judges
+              a stated number of rows: a verdict that matches another number (STALE), or a repaired Markdown error (MD-ERROR)
+              measured again, stops the measure, which writes nothing until the verdict is re-keyed or re-read.
+
+What is LEFT FOR A READER is every row of PUNCT, CASE, UNCOVERED, LIKELY-ERROR and UNEXPLAINED, and every Amendment entry a
+note names that was not located: the verdict line counts it, and `--require-zero` exits non-zero on any of it.
+
+THE MARKDOWN IS READ AS IT RENDERS (`words_of_markdown`): character references decoded, an inline tag (`<u>`, `<sub>`) no
+space and a block tag a space, an asterisk emphasis only with its closing run, a figure (`<pre>`, a fence) an HTML block
+where Markdown is not read, and an HTML comment no text. A 2002 page is read in rows whose spans are joined where the page
+sets no space (`PRINTED_GAP`), so a comma set as a span of its own stays on its word.
 
 Each edition's result is committed (docs/rearchitecture/spec-reconciliation/TEXT-LAYER-DIFF-<edition>.json) with the
-SHA-256 of the three inputs it was measured from (the Markdown, the ledger LEDGER-<edition>.json, this script). `--check`
-needs no licensed PDF: it fails (the gate's TEXT LAYER DIFF <edition> audit) when one of them changed since the JSON was
-written, and names the command that re-measures. `--edition` is required: no edition is the default.
+SHA-256 of the inputs it was measured from (the Markdown, the ledger LEDGER-<edition>.json, the readers' verdicts, this
+script and, for 2002, text_layer.py whose rules read the page). `--check` needs no licensed PDF: it fails (the gate's TEXT
+LAYER DIFF <edition> audit) when one of them changed since the JSON was written, and names the command that re-measures.
+`--edition` is required: no edition is the default.
 
     python scripts/spec/text_layer_diff.py --edition 1985                # measure all pages, write the JSON, print the verdict
     python scripts/spec/text_layer_diff.py --edition 1985 --arbitrate    # the committed result: measure, then the second reading
     python scripts/spec/text_layer_diff.py --edition 2002 --pages 30-40  # a range, printed only
     python scripts/spec/text_layer_diff.py --edition 2002 --check        # the gate: the JSON is current; prints the verdict
-    python scripts/spec/text_layer_diff.py --edition 1985 --check --require-zero   # PB6051's close: nothing unexplained
+    python scripts/spec/text_layer_diff.py --edition 1985 --check --require-zero   # PB6051's close: nothing left for a reader
 """
 from __future__ import annotations
 
@@ -98,7 +129,8 @@ import text_layer  # noqa: E402  (the page furniture rule of the converter that 
 
 RECONCILIATION = REPO / "docs" / "rearchitecture" / "spec-reconciliation"
 RESERVED = REPO / "tests" / "version-matrix" / "reserved-words.json"
-CLASSES = ("OCR-NOISE", "OCR-ARBITRATED", "CORRECTION", "AMENDMENT-APPLIED", "TABLE-HEADER", "FOOTNOTE-RENUMBERED", "FIGURE", "PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED")
+CLASSES = ("OCR-NOISE", "OCR-ARBITRATED", "CORRECTION", "AMENDMENT-APPLIED", "TABLE-HEADER", "FOOTNOTE-RENUMBERED", "FIGURE",
+           "LIGATURE", "LEADER", "LINE-END-HYPHEN", "READ-EXPLAINED", "PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -112,10 +144,13 @@ class Run:
                  holds); False reads the layer's words in their stream order, every word kept (1985: an OCR layer of a
                  scan, whose Markdown keeps its folios and running heads as page text);
       removed    the PDF pages whose printed content the transcription deliberately holds elsewhere (1985: the base index,
-                 pages 807 to 819, replaced by Amendment 2's, Errata C337): their text-layer words are CORRECTION."""
+                 pages 807 to 819, replaced by Amendment 2's, Errata C337): their text-layer words are CORRECTION;
+      amendments the PDF pages of the Amendments' change lists (1985: Amendment 1's, pages 831 to 856, and Amendment 2's,
+                 913 to 960), where a `> ⚠ **CORRECTED` note's named change is read (`amendment_entries`)."""
     edition: int
     converted: bool
     removed: range = range(0)
+    amendments: tuple[range, ...] = ()
 
     @property
     def markdown(self) -> pathlib.Path:
@@ -134,6 +169,11 @@ class Run:
         return RECONCILIATION / f"TEXT-LAYER-DIFF-{self.edition}.json"
 
     @property
+    def verdicts(self) -> pathlib.Path:
+        """The readers' verdicts on the rows no rule explains (`read_verdicts`); absent until a reader has judged a row."""
+        return RECONCILIATION / str(self.edition) / "TEXT-LAYER-RESIDUAL-VERDICTS.json"
+
+    @property
     def ocr_cache(self) -> pathlib.Path:
         return REPO / "TestResults" / f"text-layer-ocr-{self.edition}"  # gitignored, per worktree
 
@@ -144,7 +184,7 @@ class Run:
 
 #: THE PER-EDITION TABLE: the editions this diff measures (an edition that keeps its pages and has a PDF text layer).
 RUNS: dict[int, Run] = {
-    1985: Run(1985, converted=False, removed=range(807, 820)),
+    1985: Run(1985, converted=False, removed=range(807, 820), amendments=(range(831, 857), range(913, 961))),
     2002: Run(2002, converted=True),
 }
 
@@ -187,18 +227,27 @@ def lexkey(word: str) -> str:
 # ---------------------------------------------------------------- the Markdown side
 
 def markdown_pages(text: str) -> dict[int, list[tuple[str, bool, int]]]:
-    """page -> [(word, in_figure, line)] with the Markdown markup, box glyphs and the transcription's own notes dropped."""
+    """page -> [(word, in_figure, line)] with the Markdown markup, box glyphs and the transcription's own notes dropped. An
+    HTML comment (`<!-- ... -->`, 1985's blank-page and duplicate-scan notes) renders nothing: its words are no page text."""
     pages: dict[int, list[tuple[str, bool, int]]] = {}
     page = None
     in_pre = False
     in_fence = False
+    in_comment = False
     for no, line in enumerate(text.splitlines(), 1):
         m = PAGE_HEADING.match(line)
-        if m:
+        if m and not in_comment:
             page = int(m.group(1))
             pages[page] = []
             in_pre = False
             continue
+        if in_comment:
+            if "-->" not in line:
+                continue
+            line, in_comment = line.split("-->", 1)[1], False
+        line = COMMENT.sub(" ", line)
+        if "<!--" in line:
+            line, in_comment = line.split("<!--", 1)[0], True
         if page is None:
             continue
         if line.startswith("# Errata"):  # the publisher's errata section follows the last page: not a page of the standard
@@ -214,25 +263,45 @@ def markdown_pages(text: str) -> dict[int, list[tuple[str, bool, int]]]:
         if "</pre>" in line:
             in_pre = False
         figure = was_pre or in_pre or in_fence or "</pre>" in line
-        pages[page].extend((w, figure, no) for w in words_of_markdown(line))
+        pages[page].extend((w, figure, no) for w in words_of_markdown(line, figure))
     return pages
 
 
-def words_of_markdown(line: str) -> list[str]:
-    """A Markdown line's words: every HTML character reference decoded (`&emsp;`, 2002's indent, is a space, not part of
-    the word it stands before; `&#42;` is `*`), a hard line break (a line ending in `\\`) no part of its last word, and a
-    backslash escape the character it escapes (`-2\\*\\*7` is the printed `-2**7`, never `-2 7`: `ESCAPE`)."""
-    line = re.sub(r"(?<!\\)\\\s*$", "", line)
-    line = ESCAPE.sub(lambda m: chr(HOLD + ord(m.group(1))), line)
+def words_of_markdown(line: str, figure: bool = False) -> list[str]:
+    """A Markdown line's words as the page renders them: every HTML character reference decoded (`&emsp;`, 2002's indent,
+    is a space, not part of the word it stands before; `&#42;` is `*`), an inline tag no space (`<u>SECTION</u>.` is
+    `SECTION.`, `>><u>WHEN</u>` is `>>WHEN`) and a block tag (`<br>`, a cell) a space, a hard line break (a line ending in
+    `\\`) no part of its last word, a backslash escape the character it escapes (`-2\\*\\*7` is the printed `-2**7`, never
+    `-2 7`: `ESCAPE`), and an asterisk emphasis only when it has its closing run (`*&gt;The`, a comment marker, is the
+    printed `*>The`: `EMPHASIS`). A line of a figure (`figure`: inside `<pre>` or a fence) is an HTML block, where Markdown
+    is not read: only its tags and character references are, so `>>compiler-instruction` is no block quote and `*` no
+    emphasis there."""
+    if not figure:
+        line = re.sub(r"(?<!\\)\\\s*$", "", line)
+        line = ESCAPE.sub(lambda m: chr(HOLD + ord(m.group(1))), line)
     line = REFERENCE.sub(lambda m: "".join(chr(HOLD + ord(c)) if c in MARKUP else c for c in html.unescape(m.group(0))), line)
-    line = TAG.sub(" ", line)
+    line = TAG.sub(lambda m: "" if INLINE_TAG.match(m.group(0)) else " ", line)
     line = BOX.sub(" ", line)
-    line = re.sub(r"^\s*#{1,6}\s+", "", line)
-    line = re.sub(r"^\s*>\s?", "", line)
-    line = re.sub(r"^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*$", " ", line)  # a table's rule row
-    line = line.replace("|", " ").replace("`", "").replace("*", " ")
+    if not figure:
+        line = re.sub(r"^\s*#{1,6}\s+", "", line)
+        line = re.sub(r"^\s*>\s?", "", line)
+        line = re.sub(r"^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*$", " ", line)  # a table's rule row
+        line = line.replace("|", " ").replace("`", "")
+        while (plain := EMPHASIS.sub(lambda m: m.group(2), line)) != line:  # `**a *b* c**`: the outer pair, then the inner
+            line = plain
     line = HELD.sub(lambda m: chr(ord(m.group(0)) - HOLD), line)
     return [w for w in line.translate(QUOTES).split() if any(c.isalnum() for c in w) or len(w) == 1]
+
+
+#: An HTML comment renders nothing (a multi-line one is followed by `markdown_pages`).
+COMMENT = re.compile(r"<!--.*?-->")
+#: The tags that mark up a run of text inside a line: no space where they stand (`<u>SECTION</u>.` is `SECTION.`,
+#: `operand-1<sub>n</sub>` the printed `operand-1n`, as 2002's layer sets it). Every other tag (`<br>`, `<td>`, `<pre>`)
+#: separates what stands either side of it.
+INLINE_TAG = re.compile(r"</?(?:u|a|b|i|em|strong|sub|sup|span|s|del|ins|small|code|mark)\b[^>]*>", re.I)
+#: Emphasis: a run of one to three asterisks that opens before a non-space and closes, with the same run, after one. An
+#: asterisk with no closing run is the printed asterisk (CommonMark's delimiter rule, which matches the pair).
+EMPHASIS = re.compile(r"(\*{1,3})(?=[^\s*])(.*?[^\s*])\1(?!\*)")
 
 
 #: A backslash escape (`\*\*` for the printed `**`, `\|` in a table cell) is the character it escapes, and no markup: it is
@@ -264,7 +333,9 @@ def pdf_pages(run: Run, pages: list[int]) -> dict[int, list[str]]:
 
 def converted_words(spans: list, width: float, height: float) -> list[str]:
     """A page's words as text_layer.py's converter read them into the Markdown: its words (`read_spans`) in its printed
-    rows (`rows_of`) top to bottom, a two-column page column by column (`two_columns`, `split_columns`), the page furniture
+    rows (`rows_of`) top to bottom, each row's spans joined where the page sets no space between them (`set_apart` at
+    `PRINTED_GAP`: a comma or a colon set as a span of its own is part of its word), a two-column page column by
+    column (`two_columns`, `split_columns`), the page furniture
     dropped by its rule (`is_header`, `footer_of`; the stamp's row is set aside first, as the converter does, so the lowest
     printed row is the page's own). The stream order of the layer would put a general format's words at the page's end."""
     rows = [r for r in text_layer.rows_of(s for s in spans if s.text.strip())
@@ -273,7 +344,13 @@ def converted_words(spans: list, width: float, height: float) -> list[str]:
     body = [s for r in rows if not (text_layer.is_header(r, height) or text_layer.footer_of(r, height, r is lowest))
             for s in r.spans]
     columns = text_layer.split_columns(body, width) if text_layer.two_columns(body, width) else [body]
-    return [s.text for column in columns for r in text_layer.rows_of(column) for s in r.spans]
+    return [w for column in columns for r in text_layer.rows_of(column) for w in text_layer.set_apart(r.spans, PRINTED_GAP).split()]
+
+
+#: The gap, in font sizes, over which the diff reads a space between two spans of a row: finer than the converter's
+#: (`text_layer.WORD_GAP`, 0.15), whose missed spaces (`thatTYPEDEF`: a gap of 0.098 on 2002 p105) must stay differences.
+#: A comma, a colon or `>>` set as a span of its own touches its word (a gap of 0.01 or less: p21, p31, p62).
+PRINTED_GAP = 0.05
 
 
 STAMP = re.compile(r"Copyright by INCITS\..*?Copying and networking prohibited\.")
@@ -417,8 +494,7 @@ Amendment = tuple[list[list[str]], list[list[str]], Change | None, Block | None]
 # the amended text it quotes, the Amendment entry the note names: its page, its page cell and the instruction it quotes; the
 # block of the Markdown the note governs, None when there is none)
 CHANGE = re.compile(r'its change for page (.+?) \(page (\d+), folio [AB]-\d+\)(?:.*?)applied in place(?:: "(.*?)")?')
-SIGNATURE = 5   # words of an entry's instruction that find its start in the Amendment page's text layer
-MATCHED = 8     # words of the quoted instruction that must open exactly one entry of the Amendment page
+MATCHED = 8     # words of a note's quoted instruction that must open its change, when it quotes more
 
 
 def amendment_notes(text: str) -> dict[int, list[Amendment]]:
@@ -462,80 +538,98 @@ def amendment_notes(text: str) -> dict[int, list[Amendment]]:
     return out
 
 
-def amendment_rows(text: str) -> dict[int, list[tuple[str, list[str]]]]:
-    """page -> the rows of its change tables, in order: (the page cell's first word, the instruction cell's words)."""
-    out: dict[int, list[tuple[str, list[str]]]] = {}
+FOLIO = r"(?:[IVXL]+-\d+|[ivxl]+|\([AB]-\d+\)|Preface)(?:\s*\((?:T|[AB]-\d+)\))*"
+#: the page cell of an Amendment's change: the page or pages of the standard it changes (`IV-21`, `I-12 (T)`, `xi (A-1)`,
+#: `III-1 thru III-26`, `Preface`), or, in Amendment 2, the page of Amendment 1 it changes (`(A-27)`)
+PAGE_CELL = re.compile(rf"^{FOLIO}(?:\s+thru\s+{FOLIO})?$")
+#: a change written as a paragraph, its page cell in bold before the instruction (`**IV-21** Paragraph 4.3.8.2.2, ...`)
+BOLD_CELL = re.compile(r"^\*\*(.+?)\*\*\s+\S")
+#: a line of the change list's own furniture: its column header, a table's rule row, a running head or a folio
+FURNITURE = re.compile(r"Page No\.|^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*$|^ANSI X3\.23b-1993$|^[AB]-\d+$")
+AmendmentEntry = tuple[frozenset[int], str, list[str]]  # (the PDF pages it is printed on, its page cell's first word, the
+# words of its instruction and of the text it gives, folded)
+
+
+def _cell(raw: str) -> str:
+    return " ".join(TAG.sub(" ", raw).split())
+
+
+def amendment_entries(text: str, lists: tuple[range, ...]) -> list[AmendmentEntry]:
+    """Every change of the Amendments' change lists (`Run.amendments`, the PDF pages they are printed on), read from the
+    Markdown's own transcription of those pages, which this diff checks against their print like every other page (kb/Work
+    PB6135, decision 2026-12-05). A change opens at its page cell, a table row's first cell or a paragraph's bold lead
+    (`PAGE_CELL`), and runs to the next change's page cell, across a page break when it does (the definitions that page 838
+    opens run on through page 839; the diagram `shown on the next page of this addendum` is page 833). The list's furniture
+    (`FURNITURE`) is no word of a change. The words are the diff's own reading of the page (`words_of_markdown`)."""
+    pages = {p for span in lists for p in span}
+    out: list[tuple[set[int], str, list[str]]] = []
     page = None
+    in_list = False  # a change is open: it runs on until the next page cell or the end of its list
+    bare = False     # it opened on a page cell set on a line of its own, and no word of it is read yet
     for line in text.splitlines():
         m = PAGE_HEADING.match(line)
         if m:
             page = int(m.group(1))
-        elif page and line.startswith("|") and not re.match(r"^\|\s*:?-", line):
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            first = (_keys(re.sub(r"<[^>]+>", " ", cells[0])) or [""])[0]
-            if len(cells) >= 2 and first not in ("", "page"):
-                out.setdefault(page, []).append((first, _keys(re.sub(r"<[^>]+>", " ", " ".join(cells[1:])))))
-    return out
+            in_list = in_list and page in pages and page - 1 in pages  # a change never runs on past its list
+            continue
+        if page not in pages or line.lstrip().startswith("> ⚠") or FURNITURE.search(line.strip()) or not line.strip():
+            continue
+        cell, rest = None, line
+        if line.startswith("|"):
+            cells = line.strip().strip("|").split("|")
+            if PAGE_CELL.match(_cell(cells[0])):
+                cell, rest = _cell(cells[0]), " ".join(cells[1:])
+        elif (b := BOLD_CELL.match(line)) and PAGE_CELL.match(_cell(b.group(1))):
+            cell, rest = _cell(b.group(1)), line[b.end(1) + 2:]
+        elif PAGE_CELL.match(_cell(line)):  # `XVII-93` and `(A-24)` on lines of their own, the instruction below them
+            if bare:
+                continue  # the cell's second line
+            cell, rest = _cell(line), ""
+        if cell is not None:
+            out.append(({page}, (_keys(cell) or [""])[0], []))
+            in_list = True
+        bare = cell is not None and not rest.strip()
+        words = [k for k in (fold(w) for w in words_of_markdown(rest)) if k] if in_list else []
+        if words:
+            out[-1][0].add(page)
+            out[-1][2].extend(words)
+    return [(frozenset(p), c, w) for p, c, w in out]
 
 
-def _find(words: list[str], sig: list[str], start: int) -> int | None:
-    return next((i for i in range(start, len(words) - len(sig) + 1) if words[i:i + len(sig)] == sig), None)
-
-
-def entry_text(rows: list[tuple[str, list[str]]], layer: list[str], change: Change) -> list[str] | None:
-    """The text layer's words of the ONE entry the note names, or None (fail closed). The entry is the row of the Amendment
-    page whose page cell and first words are the note's own, and exactly one row is; its words run in the text layer from the
-    place its first words are found to the place the next row's are found (the end of the page for the last row). A row
-    whose start, or whose successor's, is not found in the layer gives no entry."""
-    _, token, instr = change
+def entry_text(entries: list[AmendmentEntry], change: Change) -> list[str] | None:
+    """The words of the ONE change the note names, or None (fail closed): a change printed on the note's Amendment page,
+    under the note's page cell, whose instruction the note's quoted instruction opens. The note's words must open the
+    instruction for all its length or for MATCHED words at least (a note may quote on past the instruction into the text
+    it gives), and the change opened by more of them than any other is the note's; two opened alike, or a note that quotes
+    no instruction, name no one change."""
+    page, token, instr = change
     if not instr:
         return None
-    n = min(MATCHED, len(instr))
-    hits = [i for i, (tok, ins) in enumerate(rows) if tok == token and ins[:n] == instr[:n]]
-    if len(hits) != 1:
-        return None
-    starts: list[int | None] = []
-    cursor = 0
-    for _, ins in rows:
-        at = _find(layer, ins[:SIGNATURE], cursor) if ins else None
-        starts.append(at)
-        if at is not None:
-            cursor = at + 1
-    h = hits[0]
-    if starts[h] is None or (h + 1 < len(rows) and starts[h + 1] is None):
-        return None
-    if h + 1 == len(rows):
-        return layer[starts[h]:]
-    return layer[starts[h]:_before_cell(layer, starts[h], starts[h + 1], rows[h + 1][0])]
+
+    def opened(words: list[str]) -> int:
+        n = 0
+        while n < min(len(words), len(instr)) and words[n] == instr[n]:
+            n += 1
+        return n
+
+    scored = [(opened(w), w) for pages, cell, w in entries if page in pages and cell == token]
+    scored = [(n, w) for n, w in scored if n >= min(MATCHED, len(instr))]
+    best = max((n for n, _ in scored), default=0)
+    hits = [w for n, w in scored if n == best]
+    return hits[0] if len(hits) == 1 else None
 
 
-CELL_REACH = 3  # words before the next row's instruction in which the layer prints that row's page cell
-
-
-def _before_cell(layer: list[str], start: int, end: int, cell: str) -> int:
-    """Where the entry that runs from `start` to the next row's instruction at `end` ends: before the next row's page cell
-    (and a `page` printed with it) when the layer prints that cell in the last CELL_REACH words, so the cell is never a
-    word of this entry's amended text (kb/Work PB6144)."""
-    cut = next((k for k in range(end - 1, max(start, end - CELL_REACH) - 1, -1) if layer[k] == cell), None)
-    if cut is None:
-        return end
-    return cut - 1 if cut - 1 > start and layer[cut - 1] == "page" else cut
-
-
-def with_cited_text(notes: dict[int, list[Amendment]], layer: dict[int, list[str]],
-                    rows: dict[int, list[tuple[str, list[str]]]]) -> tuple[dict[int, list[Amendment]], int]:
-    """Each note's amended text, extended by the entry of the Amendment page it names (most notes say `the text above` and
-    quote nothing): the Markdown's side of a difference is then checked against the Amendment's own print of THIS change,
-    never the whole page and never the Markdown it was written into. A note whose entry is not located gets no such text
-    (its rows stay unexplained); the count of those notes is returned."""
+def with_cited_text(notes: dict[int, list[Amendment]],
+                    entries: list[AmendmentEntry]) -> tuple[dict[int, list[Amendment]], int]:
+    """Each note's amended text, extended by the change of the Amendment it names (most notes say `the text above` and
+    quote nothing): the Markdown's side of a difference is then checked against the Amendment's own text of THIS change,
+    never the whole page and never the block the note governs. A note whose change is not located gets no such text (its
+    rows stay unexplained); the count of those notes is returned."""
     missing = 0
     out: dict[int, list[Amendment]] = {}
     for pg, ns in notes.items():
         for pr, am, change, governed in ns:
-            entry = None
-            if change is not None:
-                keys = [k for k in (fold(w) for w in layer.get(change[0], [])) if k]
-                entry = entry_text(rows.get(change[0], []), keys, change)
+            entry = entry_text(entries, change) if change is not None else None
             missing += entry is None
             out.setdefault(pg, []).append((pr, am + ([entry] if entry else []), change, governed))
     return out, missing
@@ -753,14 +847,21 @@ def clip(text: str, limit: int = 120) -> str:
     return text if len(text) <= limit else text[:limit] + " ..."
 
 
+#: Where `join_line_end_hyphens` joined a printed line end's hyphen to the next line's word: the join is no letter or digit
+#: (the alignment key never sees it), and `explain_spelling` reads it as the hyphen kept or dropped.
+JOIN = "\U000F0200"
+
+
 def join_line_end_hyphens(words: list[str], keys: set[str]) -> list[str]:
-    """`copy-` `ing` at a line end is the Markdown's `copying`: join the two when the joined word is one the page has."""
+    """`copy-` `ing` at a line end is the Markdown's `copying` (or its `data-name-` `1` the Markdown's `data-name-1`): join
+    the two when the joined word is one the page has, the printed hyphen held as `JOIN`, so the joined word is the
+    Markdown's word with the hyphen dropped (a soft hyphen) or kept (`LINE-END-HYPHEN`), never a hyphen silently lost."""
     out: list[str] = []
     i = 0
     while i < len(words):
         w = words[i]
         if w.endswith("-") and len(w) > 2 and i + 1 < len(words) and lite(w[:-1] + words[i + 1]) in keys:
-            out.append(w[:-1] + words[i + 1])
+            out.append(w[:-1] + JOIN + words[i + 1])
             i += 2
         else:
             out.append(w)
@@ -768,26 +869,133 @@ def join_line_end_hyphens(words: list[str], keys: set[str]) -> list[str]:
     return out
 
 
+def join_leaders(words: list[str]) -> list[str]:
+    """A dot leader whose first dot the layer reads on the word before it (`Function.` `.....`, `Association.` `.` `.`):
+    the leader's words of dots only are joined to that word, so its dots meet the `LEADER` rule there instead of leaving
+    the word with one dot the print sets as no period. A leader after a word that took none of its dots (`Function`
+    `.....`) stays apart: words of no letter or digit are never aligned, and the word is the Markdown's as it stands."""
+    out: list[str] = []
+    for w in words:
+        if out and set(w) == {"."} and out[-1].endswith(".") and any(c.isalnum() for c in out[-1]):
+            out[-1] += w
+        else:
+            out.append(w)
+    return out
+
+
+def printed(word: str) -> str:
+    """A text-layer word as the page prints it: a line-end join shows its hyphen."""
+    return word.replace(JOIN, "-")
+
+
 def _alnum(word: str) -> str:
     return re.sub(r"[^A-Za-z0-9]", "", _plain(word))
 
 
-def exact_differences(pw: list[str], mw: list[str], line: list[int]) -> list[dict]:
-    """The words that align (same letters and digits) and are not spelled the same: punctuation (PUNCT) or letter case (CASE).
-    Consecutive words of one class are one record."""
+#: The Unicode compatibility ligatures (U+FB00 to U+FB06: ff, fi, fl, ffi, ffl, long st, st) a typeset layer prints as one
+#: glyph; their NFKC form is the letters.
+LIGATURE_GLYPHS = re.compile("[ﬀ-ﬆ]")
+#: A page reference an index or contents line ends in (`149`, `149,`).
+PAGE_NUMBER = re.compile(r"^\d+[,.;]?$")
+
+#: The explained spellings, each its own class so a reader can audit it (kb/Work PB6764, PB6135), most specific first: a
+#: word that needs two rules takes the class of the first listed and names both in its reason.
+SPELLING_RULES = {
+    "LINE-END-HYPHEN": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, "
+                       "or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more "
+                       "often than the joined form, or a compound whose joined form the Markdown never spells and whose "
+                       "continuation is a word of its own)",
+    "LEADER": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
+    "LIGATURE": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
+}
+
+
+def explain_spelling(p: str, m: str, lex: Lexicon | None) -> tuple[str, str] | None:
+    """(class, reason) for an aligned pair spelled differently, or None when they are the same word as printed (a soft
+    hyphen the layer joined). The class is one of `SPELLING_RULES` when those rules alone make the PDF word the Markdown's,
+    else PUNCT (punctuation) or CASE (letter case), which no rule explains:
+      LIGATURE         each U+FB00-U+FB06 glyph of the PDF word replaced by its NFKC letters;
+      LINE-END-HYPHEN  the PDF word's line-end join (`JOIN`) read as the hyphen it prints, where the Markdown keeps it and a
+                       soft hyphen cannot stand there (`kept_hyphen`); the join read as no hyphen (a soft hyphen) is the
+                       same word, as before this rule;
+      LEADER           a run of dots on one edge of one side only: two dots or more (`Association..`, 1985's leaders), or
+                       dots before a page number (`.149`, 2002's index: the leader's last dot touches the number)."""
+    rules: list[str] = []
+    q = LIGATURE_GLYPHS.sub(lambda g: unicodedata.normalize("NFKC", g.group(0)), p)
+    if q != p:
+        rules.append("LIGATURE")
+    if JOIN in q:
+        soft, hard = q.replace(JOIN, ""), q.replace(JOIN, "-")
+        if hard == m and hard != soft and lex is not None and kept_hyphen(q, lex):
+            q = hard
+            rules.append("LINE-END-HYPHEN")
+        else:
+            q = soft
+    if q != m and _leader(q, m):
+        q = m
+        rules.append("LEADER")
+    if q == m:
+        if not rules:
+            return None
+        cls = next(c for c in SPELLING_RULES if c in rules)
+        return cls, "; ".join(SPELLING_RULES[c] for c in SPELLING_RULES if c in rules)
+    if _alnum(q) != _alnum(m):
+        return "CASE", "same letters, different case"
+    if JOIN in p and printed(LIGATURE_GLYPHS.sub(lambda g: unicodedata.normalize("NFKC", g.group(0)), p)) == m:
+        return "PUNCT", "a hyphen printed at a line end the Markdown keeps, in a word its vocabulary does not hold"
+    return "PUNCT", "same letters, different punctuation"
+
+
+def kept_hyphen(q: str, lex: Lexicon) -> bool:
+    """A line-end hyphen (`JOIN` in `q`) the Markdown keeps is the printed hyphen, not a soft one, when a soft hyphen cannot
+    stand there (kb/Work PB6764: the 2002 PUNCT/CASE page review's TOOL rows):
+      * a digit on either side of it: a typesetter hyphenates a word of letters only, so `0250-` `02A8,` (a code-point
+        range) and `data-name-` `1` keep their hyphen;
+      * the Markdown spells the hyphenated word at least twice and more often than the joined word (`file-name-1` 248
+        times, the print's own `filename-1` twice);
+      * a compound the Markdown spells once: the joined word never spelled, and the continuation a word of three letters
+        or more the Markdown spells on its own (`general-` `purpose`, `cross-` `reference`). A soft hyphen splits a word
+        whose joined form is a word (`char-` `acter`, `character` spelled 1,425 times), so it never meets this."""
+    before, _, after = q.partition(JOIN)
+    if before[-1:].isdigit() or after[:1].isdigit():
+        return True
+    hard, soft = lexkey(q.replace(JOIN, "-")), lexkey(q.replace(JOIN, ""))
+    if lex.count[hard] >= 2 and lex.count[hard] > lex.count[soft]:
+        return True
+    continuation = lexkey(after).split("-")[0]
+    return lex.count[soft] == 0 and len(continuation) >= 3 and continuation.isalpha() and lex.present(continuation)
+
+
+def _leader(q: str, m: str) -> bool:
+    for x, y in ((q, m), (m, q)):
+        if len(x) <= len(y):
+            continue
+        extra = len(x) - len(y)
+        if x.endswith(y) and set(x[:extra]) == {"."} and (extra >= 2 or PAGE_NUMBER.match(y)):
+            return True
+        if x.startswith(y) and set(x[len(y):]) == {"."} and extra >= 2:
+            return True
+    return False
+
+
+def exact_differences(pw: list[str], mw: list[str], line: list[int], lex: Lexicon | None = None) -> list[dict]:
+    """The words that align (same letters and digits) and are not spelled the same: an explained spelling (`explain_spelling`:
+    LIGATURE, LEADER, LINE-END-HYPHEN), or punctuation (PUNCT) or letter case (CASE) no rule explains. Consecutive words of
+    one class and one reason on one line are one record."""
     rows: list[dict] = []
     for p, m, ln in zip(pw, mw, line):
         if p == m:
             continue
-        a, b = _alnum(p), _alnum(m)
-        cls = "CASE" if a != b else "PUNCT"
-        if rows and rows[-1]["class"] == cls and rows[-1]["line"] == ln:
-            rows[-1]["pdf"] += " " + p
+        explained = explain_spelling(p, m, lex)
+        if explained is None:
+            continue
+        cls, reason = explained
+        if rows and rows[-1]["class"] == cls and rows[-1]["reason"] == reason and rows[-1]["line"] == ln:
+            rows[-1]["pdf"] += " " + printed(p)
             rows[-1]["md"] += " " + m
             rows[-1]["words"] = [rows[-1]["words"][0] + 1, rows[-1]["words"][1] + 1]
         else:
-            rows.append({"class": cls, "reason": "same letters, different case" if cls == "CASE" else "same letters, different punctuation",
-                         "pdf": p, "md": m, "line": ln, "words": [1, 1]})
+            rows.append({"class": cls, "reason": reason, "pdf": printed(p), "md": m, "line": ln, "words": [1, 1]})
     for r in rows:
         r["pdf"], r["md"] = clip(r["pdf"]), clip(r["md"])
     return rows
@@ -808,17 +1016,20 @@ def _longest_run(x: list[str], y: list[str]) -> tuple[int, int, int]:
 
 def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list[Entry], lex: Lexicon,
                   removed: bool = False, amendments: list[Amendment] | None = None,
-                  headers: list[tuple[int, int]] | None = None) -> list[dict]:
+                  headers: list[tuple[int, int]] | None = None, typeset: bool = False) -> list[dict]:
     """The residual differences of one page, each a record {class, reason, pdf, md, line, words}.
 
+    `typeset` is a page whose layer is typeset, not OCR (`Run.converted`): its spacing is the print's, so words the
+    Markdown joins or splits against it (`thatTYPEDEF` for the printed `that TYPEDEF`, 2002 p105) are a difference, never
+    the layer's spacing noise.
     `amendments` is the page's `amendment_notes`: a hunk one of them governs is AMENDMENT-APPLIED.
     `headers` is the page's `table_header_groups`: header words the layer reads in another order are TABLE-HEADER.
     `removed` is a page whose printed content the transcription deliberately holds elsewhere (the base index, PDF pages
     807 to 819, replaced by Amendment 2's: Errata C337): its text-layer words are CORRECTION."""
     import difflib  # noqa: PLC0415
     md_keys = {lite(w) for w, _, _ in md}
-    pdf = join_line_end_hyphens(pdf, md_keys)
-    a = [(w, lite(w)) for w in pdf if lite(w)]
+    joined = [w for w in join_line_end_hyphens(join_leaders(pdf), md_keys) if lite(w)]
+    a = [(w.replace(JOIN, ""), lite(w)) for w in joined]  # a line-end join read as a soft hyphen, except by the spelling rules
     keep = [i for i, (w, _, _) in enumerate(md) if lite(w)]
     b = [(md[i][0], lite(md[i][0])) for i in keep]
     figure = [md[i][1] for i in keep]
@@ -840,7 +1051,7 @@ def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list
     renumbered = _renumbered_hunks(opcodes, a, b, lex)
     for op, (tag, i1, i2, j1, j2) in enumerate(opcodes):
         if tag == "equal":
-            rows.extend(exact_differences([w for w, _ in a[i1:i2]], [w for w, _ in b[j1:j2]], line[j1:j2]))
+            rows.extend(exact_differences(joined[i1:i2], [w for w, _ in b[j1:j2]], line[j1:j2], lex))
             continue
         pa, mb = list(a[i1:i2]), list(b[j1:j2])
         src = ([k for _, k in pa], [k for _, k in mb], [k for _, k in a[max(0, i1 - 2):i1]], [k for _, k in a[i2:i2 + 2]],
@@ -877,7 +1088,7 @@ def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list
         if strays:
             emit("OCR-NOISE", "stray text-layer mark", strays, [], j1)
             left_p = [x for x in left_p if x not in strays]
-        if left_p and left_m and "".join(k for _, k in left_p) == "".join(k for _, k in left_m):
+        if not typeset and left_p and left_m and "".join(k for _, k in left_p) == "".join(k for _, k in left_m):
             emit("OCR-NOISE", "joined or split by the layer's spacing", left_p, left_m, j1)
             continue
         if left_p or left_m:
@@ -1029,6 +1240,79 @@ def arbitrate_rows(rows: list[dict], tess_text: str) -> None:
                 r["tesseract"] = clip(evidence)
 
 
+# ---------------------------------------------------------------- the readers' verdicts (kb/Work PB6135, PB6764)
+
+#: The classes a reader's verdict may explain: the rows no rule of this script explains and `--arbitrate` leaves open (every
+#: `OPEN` class: the punctuation and case rows were read page by page too, kb/Work PB6135, PB6764).
+READ_CLASSES = ("PUNCT", "CASE", "LIKELY-ERROR", "UNEXPLAINED", "UNCOVERED")
+#: The verdicts that explain a row: the print agrees with the Markdown and the difference is the layer's or the reading's.
+EXPLAINING = {
+    "LAYER-ERROR": "the print agrees with the Markdown; the text layer misread it",
+    "ORDER": "the same words, read by the layer in another order",
+    "TABLE/FIGURE": "a table or figure rendered by design; the printed content is the same",
+    "AMENDMENT": "an Amendment or Errata change applied in place under its CORRECTED note",
+    "STRUCTURE": "the transcription's own structure or markup, by design (a part heading, a divider, a general format's "
+                 "or a table's rendering of the printed words)",
+    "SOURCE": "printed content the transcription takes from another recorded source",
+}
+#: A row a reader found to be a Markdown error: repaired in the Markdown, so it must never be measured again.
+REPAIRED = "MD-ERROR"
+
+
+def row_key(row: dict) -> str:
+    """A row's identity for a verdict: a digest of its text-layer words and its Markdown words (the row's own content, as
+    recorded). Never its index on the page or its Markdown line, which every edit above it moves."""
+    return hashlib.sha256(f"{row['pdf']}\x1f{row['md']}".encode("utf-8")).hexdigest()[:16]
+
+
+def read_verdicts(path: pathlib.Path) -> list[dict]:
+    """The verdict records of an edition: each {page, key, pdf, md, rows, verdict, evidence[, c_numbers]}, `key` the
+    `row_key` of the `rows` rows of that page it judges (rows of one content on one page take one verdict). An unknown
+    verdict is fatal: a word the script does not know never explains a row."""
+    if not path.is_file():
+        return []
+    records = json.loads(path.read_text(encoding="utf-8"))["records"]
+    twice = [k for k, n in collections.Counter((r["page"], r["key"]) for r in records).items() if n > 1]
+    if twice:
+        sys.exit(f"FATAL: {path.relative_to(REPO)}: one row content judged by two records: {twice[:5]}")
+    for r in records:
+        if r["verdict"] not in EXPLAINING and r["verdict"] != REPAIRED:
+            sys.exit(f"FATAL: {path.relative_to(REPO)}: p{r['page']} key {r['key']}: unknown verdict {r['verdict']!r}")
+        if r["verdict"] == "AMENDMENT" and not r.get("c_numbers"):
+            sys.exit(f"FATAL: {path.relative_to(REPO)}: p{r['page']} key {r['key']}: an AMENDMENT verdict names no C-number")
+    return records
+
+
+def apply_verdicts(measured: dict[int, list[dict]], records: list[dict]) -> list[str]:
+    """Each verdict on a measured page explains the rows it judged: its `rows` rows of the page in a `READ_CLASSES` class
+    whose `row_key` is its key become READ-EXPLAINED, carrying the verdict, its evidence (and C-numbers) and the class they
+    had (`read_class`). Returned, never dropped: a verdict that matches another number of rows than it judged (a STALE
+    verdict: the row changed, went away or multiplied since it was read), and a repaired Markdown error (`REPAIRED`)
+    whose row is measured again. A page not measured (`--pages`) checks none of its verdicts."""
+    problems: list[str] = []
+    for v in records:
+        rows = measured.get(v["page"])
+        if rows is None:
+            continue
+        hits = [r for r in rows if r["class"] in READ_CLASSES and row_key(r) == v["key"]]
+        if v["verdict"] == REPAIRED:
+            if hits:
+                problems.append(f"p{v['page']} key {v['key']}: a repaired Markdown error is measured again: "
+                                f"pdf=[{v['pdf']}] md=[{v['md']}]")
+            continue
+        if len(hits) != v["rows"]:
+            problems.append(f"p{v['page']} key {v['key']}: STALE verdict {v['verdict']} judged {v['rows']} row(s), the page "
+                            f"now has {len(hits)}: pdf=[{v['pdf']}] md=[{v['md']}]")
+            continue
+        for r in hits:
+            r["read_class"], r["class"] = r["class"], "READ-EXPLAINED"
+            r["reason"] = f"read against the rendered page: {v['verdict']} ({EXPLAINING[v['verdict']]})"
+            r["verdict"], r["evidence"] = v["verdict"], v["evidence"]
+            if v.get("c_numbers"):
+                r["c_numbers"] = v["c_numbers"]
+    return problems
+
+
 def parse_pages(spec: str, total: int) -> list[int]:
     out: list[int] = []
     for part in spec.split(","):
@@ -1044,8 +1328,13 @@ def digest(path: pathlib.Path) -> str:
 
 
 def inputs(run: Run) -> dict[str, str]:
-    return {"markdown_sha256": digest(run.markdown), "ledger_sha256": digest(run.ledger),
-            "script_sha256": digest(pathlib.Path(__file__))}
+    out = {"markdown_sha256": digest(run.markdown), "ledger_sha256": digest(run.ledger),
+           "script_sha256": digest(pathlib.Path(__file__))}
+    if run.converted:  # the page is read by the converter's own rules (text_layer.py): a change there changes the reading
+        out["reader_sha256"] = digest(pathlib.Path(text_layer.__file__))
+    if run.verdicts.is_file():
+        out["verdicts_sha256"] = digest(run.verdicts)
+    return out
 
 
 def stale(run: Run, result: dict) -> list[str]:
@@ -1054,16 +1343,24 @@ def stale(run: Run, result: dict) -> list[str]:
     return [k.removesuffix("_sha256") for k, v in inputs(run).items() if recorded.get(k) != v]
 
 
+#: The classes a reader still owes: the rows neither a rule nor a reader's verdict explains (`--require-zero`).
+OPEN = ("PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED")
+
+
 def verdict(result: dict) -> int:
+    """Print the class counts and the verdict line; return what is left for a reader: every row of an `OPEN` class and
+    every Amendment entry a note names that was not located (its rows have nothing to be checked against)."""
     pages = result["pages"]
     totals = {c: sum(p["counts"].get(c, 0) for p in pages.values()) for c in CLASSES}
-    on = sum(1 for p in pages.values() if p["counts"].get("UNEXPLAINED", 0) or p["counts"].get("LIKELY-ERROR", 0))
+    on = sum(1 for p in pages.values() if any(p["counts"].get(c, 0) for c in OPEN))
     print("  " + "  ".join(f"{c}={totals[c]}" for c in CLASSES))
-    unchecked = totals["PUNCT"] + totals["CASE"]
-    print(f"=== TEXT LAYER DIFF {result['edition']}: {totals['LIKELY-ERROR']} likely error(s) · {totals['UNEXPLAINED']} unexplained on {on} page(s) · "
-          f"{totals['UNCOVERED']} uncovered · {unchecked} punctuation/case (unchecked) · "
-          f"amendment entry not located: {result.get('amendment_entries_not_located', 0)} ===")
-    return totals["UNEXPLAINED"] + totals["LIKELY-ERROR"]
+    not_located = result.get("amendment_entries_not_located", 0)
+    left = sum(totals[c] for c in OPEN) + not_located
+    print(f"=== TEXT LAYER DIFF {result['edition']}: {totals['LIKELY-ERROR']} likely error(s) · {totals['UNEXPLAINED']} "
+          f"unexplained · {totals['UNCOVERED']} uncovered · {totals['PUNCT'] + totals['CASE']} punctuation/case no rule "
+          f"explains · amendment entry not located: {not_located} · {totals['READ-EXPLAINED']} read-explained · "
+          f"left for a reader: {left}, the rows on {on} page(s) ===")
+    return left
 
 
 def main() -> int:
@@ -1071,7 +1368,8 @@ def main() -> int:
     ap.add_argument("--edition", type=int, choices=sorted(RUNS), required=True, help="which edition's transcription to measure")
     ap.add_argument("--pages",help="a range such as 30-40,200: measure these only and print, write nothing")
     ap.add_argument("--check", action="store_true", help="the gate: the committed result is current for its inputs (no PDF needed)")
-    ap.add_argument("--require-zero", action="store_true", help="also exit non-zero when anything is UNEXPLAINED (PB6051's close)")
+    ap.add_argument("--require-zero", action="store_true", help="also exit non-zero when anything is left for a reader (a row of an OPEN class, or an Amendment entry "
+                         "not located): PB6051's close")
     ap.add_argument("--arbitrate", action="store_true",
                     help="second reading of every UNEXPLAINED and UNCOVERED row by tesseract (needs the PDF and tesseract); the committed result is arbitrated")
     ap.add_argument("--ocr-cache", type=pathlib.Path,
@@ -1104,13 +1402,12 @@ def main() -> int:
     pdf = pdf_pages(run, pages)
     ledger, notes, amended = ledger_entries(run.ledger), note_entries(text), amendment_notes(text)
     headers = table_header_groups(text)
-    cited = sorted({ch[0] for ns in amended.values() for _, _, ch, _ in ns if ch} - set(pdf))
-    amended, not_located = with_cited_text(amended, {**pdf, **pdf_pages(run, cited)}, amendment_rows(text))
+    amended, not_located = with_cited_text(amended, amendment_entries(text, run.amendments))
     lex = Lexicon.of([w for words in md.values() for w, _, _ in words], reserved_words())
     result = {"edition": run.edition, "pdf_pages": total, "inputs": inputs(run), "classes": list(CLASSES),
               "amendment_entries_not_located": not_located, "pages": {}}
     measured = {n: classify_page(pdf[n], md[n], ledger.get(n, []) + notes.get(n, []), lex, n in run.removed,
-                                  amended.get(n), headers.get(n)) for n in pages}
+                                  amended.get(n), headers.get(n), run.converted) for n in pages}
     if args.arbitrate:
         exe = tesseract_exe()
         result["inputs"]["tesseract"] = tesseract_version(exe)
@@ -1120,6 +1417,14 @@ def main() -> int:
             texts = dict(zip(todo, pool.map(lambda n: tesseract_text(run.pdf, n, cache, exe), todo)))
         for n in todo:
             arbitrate_rows(measured[n], texts[n])
+        # the readers judged arbitrated rows: their verdicts explain the rows of an arbitrated measure only
+        problems = apply_verdicts(measured, read_verdicts(run.verdicts))
+        if problems:
+            for p in problems:
+                print(f"  {p}")
+            print(f"=== TEXT LAYER DIFF {run.edition}: {len(problems)} verdict(s) of {run.verdicts.relative_to(REPO)} no longer "
+                  "match the rows they judged: re-key or re-read them; nothing written ===")
+            return 1
     for n, rows in measured.items():
         for r in rows:
             r.pop("_src", None)

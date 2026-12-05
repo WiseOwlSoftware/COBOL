@@ -246,7 +246,7 @@ def refused_overlaps(cfg, coord_dir, claim_of):
                'files': sorted(c.files), 'members': c.member_lists()} for g, c in claims]
     return dispatch_ledger.in_flight_overlaps(
         coord_dir, str(cfg['wave']), groups, reports.load_reports(coord.reports_dir(coord_dir), coord_dir),
-        lambda n: status.get(n) in work.TERMINAL_STATUSES)
+        lambda n: status.get(n) in work.TERMINAL_STATUSES, cfg.get('account'))   # the renderer's own claims hold nothing
 
 
 def main(argv=None):

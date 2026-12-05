@@ -428,6 +428,50 @@ def after_rule(lines: list[tuple[int, str]]) -> list[Unit]:
     return [u for u in segment(lines, held=NUMBERED_ITEM) if u.shape == "paragraph"][1:]
 
 
+@dataclasses.dataclass(frozen=True)
+class BlockParagraph:
+    """A paragraph of a rule block that is no numbered rule (kb/Work PB5449 item 3), in every edition's reader: a LEAD-IN,
+    before the block's first rule (`follows` empty), or a paragraph after a rule, inside the text the catalog gives that
+    rule (`follows` names it: 1985's `(9)` or `L2.(3)`, an ISO edition's `SR9` or `GRL2.3`). `order` keys it among the
+    clause's paragraphs after a rule whose digest is equal, as a unit is keyed (`keyed`); `page` is the PDF page its
+    first line is on. The margin-level measurement (`measure_margin_levels.py`) records each paragraph after a rule by
+    `key`, and calibrates on the lead-ins."""
+    clause: str
+    follows: str
+    unit: Unit
+    order: int
+    page: int
+
+    @property
+    def key(self) -> tuple[str, str, int]:
+        """The key the margin-level data records it under: its clause, its text's digest and its order."""
+        return self.clause, self.unit.digest, self.order
+
+
+def lead_paragraphs(clause: str, units: list[Unit], page) -> list[BlockParagraph]:
+    """The LEAD-IN paragraphs of a rule block among `units` (its lead-in's units), keyed, each on the PDF page
+    `page(line)` gives: the margin-level measurement's calibration (a lead-in prints at the block's margin)."""
+    return [BlockParagraph(clause, "", u, order, page(u.line))
+            for u, order in keyed([u for u in units if u.shape == "paragraph"])]
+
+
+def paragraphs_after(clause: str, rules: list[tuple[str, list[tuple[int, str]]]], page) -> list[BlockParagraph]:
+    """THE PARAGRAPHS AFTER A RULE of one clause, every edition's (design point 4): for each of its numbered rules,
+    `(follows, the rule's lines as after_rule takes them)` in text order, every later paragraph its text holds
+    (`after_rule`), keyed among the clause's paragraphs after a rule, each on the PDF page `page(line)` gives."""
+    found = [(follows, u) for follows, rule in rules for u in after_rule(rule)]
+    return [BlockParagraph(clause, follows, u, order, page(u.line))
+            for (follows, _), (u, order) in zip(found, keyed([u for _, u in found]))]
+
+
+def numbered_on(units: list[Unit], margin: list[Unit]) -> list[Unit]:
+    """A clause's units with its MARGIN PARAGRAPHS after a rule (the level-0 paragraphs of `paragraphs_after`) appended,
+    each a unit `p<n>` numbered on after the clause's own paragraphs (decision PB5448 point 2: `n` counts every margin
+    paragraph of the clause), whatever the edition."""
+    p = sum(u.shape == "paragraph" for u in units)
+    return units + [dataclasses.replace(u, label=f"p{p + i}") for i, u in enumerate(margin, start=1)]
+
+
 def _text(body: list[str]) -> str:
     return re.sub(r"\s+", " ", " ".join(body)).strip()
 
@@ -490,6 +534,31 @@ UNITS = "units"
 def entries_of(blocks: dict[str, dict]) -> dict[str, list[dict]]:
     """The disposition entries of a `paragraph-blocks` map, by clause (a `_comment` key documents the map)."""
     return {clause: info.get("units", []) for clause, info in blocks.items() if not clause.startswith("_")}
+
+
+def decided(blocks: dict[str, dict]) -> dict[str, dict[tuple[str, int], dict]]:
+    """The disposition entries of a `paragraph-blocks` map by clause and key (digest, order)."""
+    return {clause: {(e.get("digest"), e.get("order", 0)): e for e in es} for clause, es in entries_of(blocks).items()}
+
+
+def carved_lines(units: dict[str, list[Unit]], margin: list[BlockParagraph], blocks: dict[str, dict],
+                 span) -> frozenset[int]:
+    """THE CARVE, every edition's (decision PB5448 point 4; kb/Work PB5452 for 1985, PB5456 for the ISO editions): the
+    1-based lines of every DECIDED margin paragraph, a unit of `units` that `margin` (the paragraphs after a rule printed
+    at the block's margin) holds and whose disposition in `blocks` (a `paragraph-blocks` map) is not pending. Those lines
+    leave the text of the rule they follow, so the paragraph's words are counted once: in its own row, or nowhere when it
+    is `restates` or `not-a-rule`. A pending one stays in its rule's text. `span(clause, unit)` gives the lines a unit's
+    text lies on, as the edition's reader knows them (1985's `_spans`, which reads past its box sides; an ISO unit's own
+    `lines`)."""
+    entries = decided(blocks)
+    glued = {(p.clause, p.unit.line) for p in margin}
+    out: set[int] = set()
+    for clause, us in units.items():
+        for u, order in keyed(us):
+            e = entries.get(clause, {}).get((u.digest, order))
+            if (clause, u.line) in glued and e is not None and e.get("disposition") != PENDING:
+                out.update(span(clause, u))
+    return frozenset(out)
 
 
 #: The outcome a refuter record must carry for a disposition to stand (kb/Work PB5374's form: the refuter tried to state

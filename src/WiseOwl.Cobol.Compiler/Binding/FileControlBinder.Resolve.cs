@@ -248,7 +248,7 @@ public sealed partial class FileControlBinder
         : DataItem.HasOdoOnOrBeneath(item) ? "a group whose size an OCCURS DEPENDING ON clause varies, not a two-character data item"
         : item.ByteWidth != 2 ? $"{item.ByteWidth} character position{(item.ByteWidth == 1 ? "" : "s")} long, not a two-character data item"
         : item.Section is { } s and not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
-            ? $"defined in the {DataBinder.SectionWords(s)}"
+            ? $"defined in the {s.Words()}"
         : null;
 
     /// <summary>The item, or a group it is subordinate to, carries a BASED clause (§2023:13.18.5 — "subject to").</summary>

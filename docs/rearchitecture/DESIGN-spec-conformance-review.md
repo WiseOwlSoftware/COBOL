@@ -506,8 +506,10 @@ they close nothing.
 6. **Every held edition, one mechanism.** 2002 runs the ISO extractor unchanged; 1985's reader
    (`rule_catalog_1985.py`) takes the same segmentation, dispositions and level data (a 1985 unit also carries its
    `box`). 1985's margin levels need the 1985 PDF measurement before its rule-block margins can be decided at all.
-   A 2002 unit whose words are a 2023 unit's takes the 2023 disposition as its `candidate`, the 2002 manifest's
-   existing field; a candidate is decided like any disposition, refuter record included.
+   A 2002 unit whose shape and words are a 2023 unit's has that unit, with its disposition, as its `candidate`
+   (`lineage.unit_candidates`, `extract_rule_catalog.py --edition 2002 --unit-candidates`); a candidate is decided like any disposition,
+   refuter record included. It is DERIVED when the 2002 dispositions are dispatched, never stored in the 2002
+   manifest, since the 2023 dispositions move while they are adjudicated (decision kb/Work PB6779).
 7. **Existing ids and chains do not move; a carved row inherits nothing.** The 18 PB284 rows are reproduced byte for
    byte (their clauses have no dash list, no table and no ".)" ending; a drift test holds it). A numbered row from
    which a margin paragraph is carved keeps its id and loses the carved text: the carve is ONE mechanical operation of
@@ -648,10 +650,46 @@ stale until it is read again). Pending units: 2023 2,298 before and after, 2002 
 relabelled), 1985 956 to 1,026 (the 15 list units re-segmented into 81 items, §1989:A.2.4's 42 table rows relabelled
 `T1.1` to `T1.42`, and 4 more margin paragraphs at level 0).
 
+**Step 1, its 2002 part (kb/Work PB5449 item 3 for 2002; decision PB6779).** The ISO extraction's rule scan keeps
+each numbered rule's lines (`extract`'s `rule_bodies`), and every edition's reader hands them to the same three functions
+of `text_units` (`paragraphs_after`, `lead_paragraphs`, `numbered_on`, with `BlockParagraph`), so 1985's reader and the
+ISO reader read a rule block's paragraphs one way. `IsoEdition.margins_measured` says whether an edition's paragraphs
+after a rule are measured: for 2002 they are, `extract_rule_catalog.margin_levels_of` reads
+`scripts/spec/data/margin-levels-2002.json`, a level-0 paragraph is a pending unit numbered on after its clause's own
+(still in its rule's text, point 4), and a paragraph the data does not hold fails `--check`. `iso_reading` is the ISO
+reader's one extraction that `units_by_locator` (so cite.py and catalog_prose_holes.py) and `measure_margin_levels.py`
+read. The 2002 PDF's typeset text layer gives each line's position, and its block margin is read from its LAYOUT (the
+left edge of its `1)` rule labels by page parity: 56.7 pt on an even page, 73.7 pt on an odd one; `MARGIN_OF`), never
+from a page's own leftmost edge, which on a page of rule text is the hanging indent (§2002:13.16.38.3 GR13's symbol
+paragraphs, page 339) and on a page with a table's legend lies left of the margin (§2002:12.2.6.3, page 222). The 2002
+transcription indents a continuation three spaces, so of its rules only 40 hold a paragraph after the rule at column 0:
+5 measure at level 0 (§2002:8.8.1.3.1.3 p2, §2002:15.2 p3 to p6), 34 deeper, and 1 ambiguous, read on page 221 as
+continuing its rule (`margin-readings-2002.json`). The 2002 pending units went from 1,766 to 1,771, its `rules` array
+byte-identical, 2023 and 1985 byte-identical. 2023's reader is built (445 paragraphs after a rule); what 2023 still
+owes is the 2023 PDF's measurement, its readings and `margins_measured`.
+
+**The carve, every edition's (kb/Work PB5456).** A DECIDED margin paragraph (a level-0 unit whose disposition is not
+`pending`: a row of its own, or `restates`, or `not-a-rule`) leaves the text of the rule it follows, so its words are
+counted once. Which lines leave is ONE function, `text_units.carved_lines(units, margin, blocks, span)`: the decided
+margin units' lines, each read on the span its edition's reader gives (`span`). The 1985 reader passes its `_spans`
+(which read past a box side and leave a display among the lines in the rule) and parses again without those lines
+(`rule_catalog_1985.carved_lines`, `parse(carved=...)`); the ISO extraction passes a unit's own `lines` (a display among
+them is no unit text and stays) and rewrites the text of each numbered rule that held them from the lines the rule scan
+kept for it (`extract`'s `row_lines`, one `rule_text` for both). The row ids do not move and the units are read before
+the carve, so the carve changes only the parent rules' `text`. The same code carves 2002 now and 2023 once its
+paragraphs after a rule are measured (PB5451's mint builds nothing more). On the committed tree no margin paragraph is
+decided, so every catalog is byte-identical; decided in memory, §2002:8.8.1.3.1.3 p2 leaves `2002-GR-8.8.1.3.1.3-3` and is
+the row `2002-GR-8.8.1.3.1.3-p2`.
+
 **Step 6 as built (kb/Work PB5452, the 1985 mint).** The campaign's records enter the manifest through ONE importer,
 `scripts/spec/import_dispositions.py` (later slices win, an OVERTURNED refuter's correction wins, a `restates` chain
 resolves, and a key no unit has, a unit no record disposes, or a `restates`/`not-a-rule` with no UPHELD record of its own
-slice is refused); the refuter records are committed beside the manifest, `docs/rearchitecture/spec-dispositions-1985/`.
+slice is refused); the refuter records are committed beside the manifest, `docs/rearchitecture/spec-dispositions-<edition>/`.
+The importer reads every edition through one call, `extract_rule_catalog.manifest_units(<edition>, ...)`: the units keyed
+as the edition's manifest keys a clause (1985's `§1985:IV.1` from `units_1985`; an ISO edition's bare `6.2.4` from
+`units_by_locator`), the row id a unit takes, and the content-keyed scan's block digests (1985's only, so `--blocks` is
+1985's; 2002 has no `not-rules` block). Since a unit with no record and no decided entry is refused, an ISO edition,
+whose regeneration makes a decided unit a row at once, imports its whole campaign in its one mint landing (kb/Work PB5456).
 The 1985 reader then mints: a decided margin paragraph's own lines leave its rule's text (`rule_catalog_1985.carved_lines`,
 `parse(carved=...)`; a display among or after them, a `<pre>` figure, code or a format band, stays in the rule), and every
 unit disposed a row kind is a row (`rule_catalog_1985.mint`) placed among its clause's rows in text order (cite.py
@@ -1433,6 +1471,17 @@ kb/Work PB5256), its change records do not yet.
   units, disposed on their own records); and 14 of the 16 were lines of fenced code the measure read as prose although
   the segmentation makes no unit of code (the measure had read `<pre>` but not a fence as a display: 38 fenced lines of
   the region, 24 of them counted covered by a row). 16 became 2, both pending units of VI.6.18.5 (p1, p7), and 0 when the 19 units were disposed on their refuter records (slices 85e-01 to 85e-04: three rows, p1, p7 and T4.1; 5 lead-ins; 11 `restates`).
+  **One measure, one per-edition table** (kb/Work PB6775): `READERS` holds each edition's walk, the field of a row that
+  holds its locator and the no-prose classes its text prints; the row test, the covers, the floor and the lead are one
+  code. 2002's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
+  reading `iso_units` takes: a correction note, page furniture, a heading and a group label are no text), its region
+  `IsoEdition.normative` (clause 6 on, Annexes A to D), its units `iso_units` over the committed catalog's numbered rows,
+  its blocks the 2002 manifest's (a `not-rules` block's record keyed by the clause's label, as the ISO audit keys it).
+  Its own no-prose class is a table's or figure's caption (`text_units.caption_number`, `FIGURE_CAPTION`); an informative
+  NOTE is no class: it is text of the unit it follows, and leaves the count by that unit's disposition. Each counted
+  paragraph names why (`Uncovered.why`: a pending unit, a unit with no entry, a disposition whose record does not stand,
+  a pending block's list, in no unit), and `--classes` counts everything left out by class. The 1985 result is
+  byte-identical through the change.
 - **The scan's own defects.** The scan prints folios X-11 and X-12 twice (PDF pages 527-528); the transcription keeps
   both copies under `citation.SCAN_REPEAT_85`'s comment, and the catalog reads no rule from the repeat.
 - **The scan's missing pages come from another scan** (kb/Work PB4952, PB5789). Our scan lacks printed pages XIII-30,
@@ -1880,8 +1929,10 @@ rule-shaped headings no kind types (§2002:8.8.1.3.1.3 "Rounding rules", §2002:
 "Rules"), which wait for the content-keyed manifest's adjudication.
 
 **Unnumbered text** takes the dispositions of "Phase A, continued" of section 3 of this document (kb/Work PB479, step
-PB5456): a 2002 unit whose words are a 2023 unit's carries that unit's disposition as its `candidate`, decided like any
-disposition (its refuter record included), and its pending units join the lower bound below.
+PB5456): a 2002 unit whose shape and words are a 2023 unit's has that unit and its disposition as its `candidate`,
+derived at dispatch (`extract_rule_catalog.py --edition 2002 --unit-candidates`, decision kb/Work PB6779) and decided like any disposition (its
+refuter record included), and its pending units join the lower bound below. Its paragraphs after a rule are measured on
+the 2002 PDF (`margin-levels-2002.json`, "Step 1, its 2002 part" in section 3).
 
 **The content-keyed manifest** (`spec-unharvested-rule-blocks-2002.json`) measures 92 clauses (395 ordinals). None is word
 for word a clause of the 2023 manifest, so none carried a disposition: every one is `pending`, and its rules are outside
@@ -2077,7 +2128,12 @@ edition's, and a key of no such family (`pointer-1985`, `clause-2023`) is contex
    review R1-2): a read whose `to` differs is refused by name (`targets are not the pairing's`). A rule with NO candidate
    pair (the slices `t-*` and `u-*` read the rules no word-identical twin pairs: their `to` is a nearest-rule POINTER, or
    empty) is never KEPT: its SAME is the work item `own-verdict-from-pointer` (the row is recorded with its own verdict,
-   citing the pointer's witness once it runs at the edition), and the import leaves it OPEN in the run;
+   citing the pointer's witness once it runs at the edition), and the import leaves it OPEN in the run. When such a rule
+   later GAINS a candidate pair (a transcription repair makes it word-identical to its newer rule, kb/Work PB6764), its own
+   verdict no longer stands (LINEAGE READS refuses it by name): a second read superseding the first answers the screen's
+   flags on the pair, its refuter attacks it, and the KEPT record `change-batch --state` writes empties the row's verdict
+   and retires its code-location witnesses. That emptied verdict is no statement loss (`statement_losses` excuses a
+   verdict field when the row after the record is chained): it moved to the chain's newest rule;
 4. the evidence is at the row's own edition and of the KIND the rule needs, at EVERY older edition (review R1-1; kb/Work
    PB5675: one rule, and no schema key names it; owner 2026-11-15: "the same argument for the 2002 rules applies
    equally to the 1985 rules"). `lineage_reads.Witnesses` is the
@@ -2473,7 +2529,11 @@ not parse to its shape, a rule the edition lacks, a citation that does not parse
 hold or does not check, a read with no citation of an anchoring edition (the third acceptance), a code-location of no inventory shape, a held part edited since its import, a digest or pin of the wrong shape, an
 adjudication whose `ref` is no file, and a contradicted record whose `work` is no note; stale, undecided, owed and the reads owed a re-read are
 printed, never red. A note's status at a pin and every location at a pin are read through one `git cat-file --batch`
-process per pin (`code_reads.pins_open`): a process per read cost the audit 33 s of its 47 on a busy host.
+process per pin (`code_reads.pins_open`): a process per read cost the audit 33 s of its 47 on a busy host. The re-read plan
+reads every file and note it will ask about at every pin AHEAD (`code_location.PinnedTrees.read_ahead`: the blob ids from
+`git ls-tree`, the blobs of all the pins in one `git_batch.blobs`), so CI's `filter: blob:none` partial clone fetches the
+pins' absent blobs in ONE request rather than one lazy fetch per blob (kb/Work PB6776: 608 round trips, one of which failed
+and bounced pull request #2412); a pin reader whose `git cat-file` has ended raises, never answers "no such file".
 
 **A read is evidence at its pin; the tree moving is no failure (kb/Work PB5863, 2026-11-16).** A record names compiler members
 (`code-location`), and code moves: a fix renames, moves or removes a member a read named. Until 2026-11-16 the C# battery

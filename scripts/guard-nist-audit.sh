@@ -176,7 +176,7 @@ self_test() {
     # declared exception.
     control() {
         printf '  AA1A: MATCH\n  AA2A: MATCH\n  AA3A: NO BASELINE (0 FAIL*)\n'
-        printf '  AA5A: TERMINATES EC-I-O-LOGIC-ERROR (run exited 1, as corpus.tsv declares)\n'
+        printf '  AA5A: TERMINATES EC-I-O-LOGIC-ERROR (run exited 1 on a 4x I-O status, as corpus.tsv declares)\n'
     }
 
     # $1 = case name, $2 = expected rc (0 pass / 1 fail), $3 = the finding text the case MUST produce.
