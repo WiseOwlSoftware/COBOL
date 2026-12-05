@@ -59,7 +59,8 @@ change them.
 | `JSON GENERATE`, `JSON PARSE`, `XML GENERATE`, `XML PARSE` | COBOL0313 | not supported; generate or parse the text in a .NET host that calls the program |
 | SCREEN SECTION, `ACCEPT` and `DISPLAY` of a screen | COBOL1560, COBOL1707 | not supported (Annex A.4.2 is not claimed); move the screen handling to the host |
 | `EXEC SQL`, `EXEC CICS` and other embedded-language blocks | COBOL5818, once per block, at its `EXEC` | run the vendor's precompiler first and compile the COBOL it writes; the compiler has no precompiler; a block with no `END-EXEC` before the period that ends its sentence is COBOL5842 instead, once, at its `EXEC`. `EXEC` and `END-EXEC` are not reserved words, so a data item may still be named so, and a program that names one is read as COBOL throughout |
-| a class that inherits from more than one class | COBOL0849 | not supported (Annex A.4.10 item 1 is not claimed); an interface may inherit from several |
+| a class that inherits from more than one class, where a superclass other than the first reaches the class BASE or an imported class off the first one's lineage | COBOL8989 | name that superclass first, or give the first superclass the same ancestor |
+| `class-name OF SUPER` selecting a later superclass's method that an earlier superclass's lineage also defines | COBOL8991 | declare the method in the subclass, or name that superclass first in the INHERITS clause |
 
 For example, a program that writes `ENTRY "OTHER"` is refused:
 
