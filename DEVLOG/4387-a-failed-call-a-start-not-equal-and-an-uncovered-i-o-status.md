@@ -1,4 +1,4 @@
-## A failed CALL, a START NOT EQUAL and an uncovered I-O status cite the rule of their edition (PB6760, PB6712)
+## Entry 4387 — 2026-12-04 22:03 PST — A failed CALL, a START NOT EQUAL and an uncovered I-O status cite the rule of their edition (PB6760, PB6712)
 
 PB6712's first half taught the run-time "program not found" message to take its citation from the CALL site
 (`notFoundRule`), because the activation boundary has no edition of its own. The same boundary raises two more failures,
@@ -34,3 +34,4 @@ Self-review: one mechanism for the CALL rules (the call site picks, the boundary
 2023 defaults live once, in `CallSiteRules`, and the emitter leaves out any rule equal to 2023's. RunTimeMessageEditionCitationTests
 checks the defaults at 2023. Targeted tests on the final tree: Conformance 282/282 (RunTimeMessageEditionCitationTests, EditionCitationNet,
 ActivationResources, RecordDelimiterClause, the START and CALL goldens), RepoDrift 283/283, Unit drift 202/202, Characterization snapshots 14/14.
+
