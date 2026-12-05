@@ -1740,9 +1740,9 @@ def self_test() -> int:
             capped = ChildSlots(root / "child-budget-cap")
             capped.directory.mkdir()
             assert capped.cap() == host_processors(), "no cap file: the cap is the host's processors"
-            (capped.directory / CHILD_CAP_FILE).write_text("3", encoding="ascii")
+            (capped.directory / CHILD_CAP_FILE).write_text("3", encoding="ascii", newline="\n")
             assert capped.cap() == 3, "the directory's cap file was not read"
-            (capped.directory / CHILD_CAP_FILE).write_text("many", encoding="ascii")
+            (capped.directory / CHILD_CAP_FILE).write_text("many", encoding="ascii", newline="\n")
             try:
                 capped.cap()
             except ValueError:
