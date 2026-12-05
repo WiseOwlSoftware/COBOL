@@ -456,7 +456,8 @@ public sealed class SocketTransportTests : IDisposable
             using var started = new ManualResetEventSlim(false);
             var connecting = Task.Factory.StartNew(() => Record.Exception(() => { started.Set(); requestor.Connect(Server("KILL", serverRun)); }), TaskCreationOptions.LongRunning);   // a thread of its own: the connect under test must not wait on the pool
             Assert.True(started.Wait(Guard));
-            await Task.Delay(200);
+            var slicesPass = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs / 100);                                   // a few connect slices pass before the kill, so it lands inside the wait
+            await Task.Delay(slicesPass);
             requestor.Abort();
             Assert.Same(connecting, await Task.WhenAny(connecting, Task.Delay(Guard)));
             Assert.IsType<ObjectDisposedException>(await connecting);
