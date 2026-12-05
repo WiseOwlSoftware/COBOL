@@ -189,12 +189,15 @@ class CompileWorker:
             into += chunk
             del into[:-4096]
 
-    def stop(self) -> None:
-        """End the worker: close its input (it ends at end of input) and, if it does not, kill it."""
+    def stop(self, kill: bool = False) -> None:
+        """End the worker: close its input (it ends at end of input) and, if it does not, or `kill`, kill it. A worker that
+        did not answer is killed at once: it is not reading its input."""
         proc, self.proc = self.proc, None
         if proc is None:
             return
         try:
+            if kill:
+                raise OSError
             proc.stdin.close()
             proc.wait(timeout=5)
         except (OSError, subprocess.TimeoutExpired):
@@ -203,12 +206,14 @@ class CompileWorker:
 
     def request(self, args: list[str], cwd: Path, environment: dict[str, str], timeout: float) -> Step:
         try:
+            if self.proc is not None and self.proc.poll() is not None:
+                self.proc = None   # it ended between requests: no request of this one's is to blame; a fresh worker serves it
             if self.proc is None:
                 self._start()
             assert self.proc is not None and self.proc.stdin is not None
             # A Windows `=C:`-style entry is not a variable of a .NET process's environment.
             env = {k: v for k, v in environment.items() if k and not k.startswith("=") and "=" not in k}
-            line = json.dumps({"args": args, "cwd": str(cwd), "env": env}, ensure_ascii=True) + "\n"
+            line = json.dumps({"args": args, "cwd": str(cwd), "env": env, "limit": OUTPUT_LIMIT}, ensure_ascii=True) + "\n"
             self.proc.stdin.write(line.encode("ascii"))
             self.proc.stdin.flush()
         except OSError as e:
@@ -218,15 +223,21 @@ class CompileWorker:
         try:
             answer = self.answers.get(timeout=timeout)
         except queue.Empty:
-            self.stop()
+            self.stop(kill=True)
             return Step(None, timed_out=True)
         if answer is None:
             return Step(None, died=self._died())
         try:
             reply = json.loads(answer)
-            return Step(int(reply["exit"]), base64.b64decode(reply["stdout"]), base64.b64decode(reply["stderr"]))
+            if reply.get("refused"):
+                # Not a compile's verdict: the worker declined to serve the request, so nothing was compiled.
+                return Step(None, died=f"its compile worker refused the request: {reply['refused']}")
+            stdout, stderr = base64.b64decode(reply["stdout"], validate=True), base64.b64decode(reply["stderr"], validate=True)
+            if reply.get("overflowed"):
+                return Step(None, stdout, stderr, overflowed=True)
+            return Step(int(reply["exit"]), stdout, stderr)
         except (ValueError, KeyError, TypeError) as e:
-            self.stop()
+            self.stop(kill=True)
             return Step(None, died=f"its compile worker answered {answer[:80]!r}, which is no answer ({e!r})")
 
     def _died(self) -> str:
@@ -377,7 +388,7 @@ class Run:
         if step.error is not None:
             return f"{what} did not start: {step.error}"
         if step.died is not None:
-            return f"{what} crashed: {step.died}"
+            return f"{what} did not complete: {step.died}"
         if self.crashed(step):
             return f"{what} crashed (exit {step.returncode})"
         return None
@@ -477,17 +488,21 @@ class Run:
     def control_compile(self, edition: str, control: dict[str, Any], work: Path, source: str,
                         program: str) -> tuple[str | None, int | None]:
         """Whether a flagged test's control compiles: (why it cannot be judged, or None; its exit status). Only those two
-        are read of the control's compile, and they depend on the control and the edition alone, so it is compiled ONCE
-        per run however many flagged tests name it (kb/Work PB6808)."""
+        are read of the control's compile, and they depend on the control and the edition alone, so a judged compile is made
+        ONCE per run however many flagged tests name it (kb/Work PB6808)."""
         key = (edition, control["id"])
         with self.control_guard:
             lock = self.control_locks.setdefault(key, threading.Lock())
         with lock:
-            if key not in self.controls:
-                compiled = self.operation("compile", edition, control, work, source, program)
-                self.controls[key] = (self.unjudgeable(compiled, f"the compiler, on its control {control['id']},"),
-                                      compiled.returncode)
-            return self.controls[key]
+            if key in self.controls:
+                return self.controls[key]
+            compiled = self.operation("compile", edition, control, work, source, program)
+            judged = (self.unjudgeable(compiled, f"the compiler, on its control {control['id']},"), compiled.returncode)
+            if judged[0] is None:
+                # Only a JUDGED compile is kept: a crash or a hang ends the one request it was in, so the next test naming this
+                # control compiles it again, as a cold run would.
+                self.controls[key] = judged
+            return judged
 
     def flagged(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str]:
         control = self.tests[edition].get(entry["control"])
@@ -850,7 +865,7 @@ sys.exit(0)
 _SERVER = '''
 import base64, contextlib, io, json, os, runpy, sys
 from pathlib import Path
-log = Path(sys.argv[1])
+log = Path(sys.argv[1] + "." + str(os.getpid()))   # a file per worker: two processes appending to one file can overwrite each other on Windows
 protocol = sys.stdout
 for line in sys.stdin:
     request = json.loads(line)
@@ -860,6 +875,16 @@ for line in sys.stdin:
     text = "".join(Path(cwd, a).read_text(encoding="utf-8") for a in args if a.endswith(".cob") and Path(cwd, a).is_file())
     if "STUB worker-dies" in text:
         os._exit(9)
+    for word, answer in (("worker-refuses", {"exit": 64, "stdout": "", "stderr": "", "refused": "no"}),
+                         ("worker-floods", {"exit": 0, "stdout": "", "stderr": "", "overflowed": True})):
+        if "STUB " + word in text:
+            protocol.write(json.dumps(answer) + "\\n")
+            protocol.flush()
+            break
+    else:
+        answer = None
+    if answer is not None:
+        continue
     # In-process, as the real worker is: the request's directory and environment are set for it, and its output is captured.
     os.chdir(cwd)
     os.environ.clear()
@@ -1143,19 +1168,24 @@ def self_test() -> int:
         servedv = {t["id"]: t["verdict"] for t in doc.get("tests", []) if t["edition"] == "85"}
         check("arm: every verdict through the warm workers is the verdict of a cold process", servedv == verdicts85,
               {i: (v, verdicts85.get(i)) for i, v in servedv.items() if v != verdicts85.get(i)})
-        sent = requests.read_text(encoding="utf-8").splitlines() if requests.is_file() else []
+        sent = [l for f in sorted(root.glob("requests.log.*")) for l in f.read_text(encoding="utf-8").splitlines()]
         check("arm: a flagged test's control is compiled once per run (the control's own test and its flagged tests' one)",
               sum(1 for r in sent if r.startswith("compile control.cob")) == 2
               and sum(1 for r in sent if r.startswith("compile weak-control.cob")) == 2,
               [r for r in sent if "control.cob" in r])
         check("arm: only compile and flag go to a worker (run never does)", not any(" run " in f" {r} " for r in sent), sent[:3])
-        requests.unlink()
+        for f in root.glob("requests.log.*"):
+            f.unlink()
         code, doc = results_of(quiet(["--compiler", "served", "--out", str(out), "--jobs", "4", "--compile-workers", "0"]))
         check("arm: --compile-workers 0 starts no worker and gives the same verdicts",
-              not requests.exists() and {t["id"]: t["verdict"] for t in doc.get("tests", []) if t["edition"] == "85"} == verdicts85)
+              not list(root.glob("requests.log.*")) and {t["id"]: t["verdict"] for t in doc.get("tests", []) if t["edition"] == "85"} == verdicts85)
         (root / "cases" / c / "worker-dies.cob").write_text("      * STUB worker-dies\n", encoding="utf-8", newline="\n")
         (root / "cases" / c / "worker-dies.out").write_text("x\n", encoding="utf-8", newline="\n")
-        dies = [_entry("worker-dies", c), stub_tests["passes"][2], stub_tests["flag-pass"][2], stub_tests["control"][2]]
+        for word in ("worker-refuses", "worker-floods"):
+            (root / "cases" / c / f"{word}.cob").write_text(f"      * STUB {word}\n", encoding="utf-8", newline="\n")
+            (root / "cases" / c / f"{word}.out").write_text("x\n", encoding="utf-8", newline="\n")
+        dies = [_entry("worker-dies", c), _entry("worker-refuses", c), _entry("worker-floods", c), stub_tests["passes"][2],
+                stub_tests["flag-pass"][2], stub_tests["control"][2]]
         (root / "served-suites" / "85").mkdir(parents=True)
         (root / "served-suites" / "85" / "manifest.json").write_text(json.dumps({"edition": "85", "tests": dies}),
                                                                        encoding="utf-8", newline="\n")
@@ -1165,6 +1195,12 @@ def self_test() -> int:
         check("arm: a compile that kills its worker is NO VERDICT, the reason saying so",
               died.get("worker-dies", ("", ""))[0] == NO_VERDICT and "its compile worker ended (exit 9)" in died["worker-dies"][1],
               died.get("worker-dies"))
+        check("arm: a request the worker refuses is NO VERDICT, never read as a compile's exit status",
+              died.get("worker-refuses", ("", ""))[0] == NO_VERDICT and "refused the request: no" in died["worker-refuses"][1],
+              died.get("worker-refuses"))
+        check("arm: a compile whose output passes the limit is NO VERDICT, the reason naming the runaway",
+              died.get("worker-floods", ("", ""))[0] == NO_VERDICT and "wrote more than 64 MiB (a runaway)" in died["worker-floods"][1],
+              died.get("worker-floods"))
         check("arm: the tests after a dead worker get a fresh one and keep their verdicts",
               [died.get(i, ("",))[0] for i in ("passes", "flag-pass", "control")] == [PASS, PASS, PASS], died)
         hangs = [hang_tests["hangs"][2], stub_tests["passes"][2]]

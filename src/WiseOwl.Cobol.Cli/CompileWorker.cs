@@ -49,13 +49,18 @@ internal static class CompileWorker
     internal sealed record Request(
         [property: JsonPropertyName("args")] string[]? Args,
         [property: JsonPropertyName("cwd")] string? Cwd,
-        [property: JsonPropertyName("env")] Dictionary<string, string>? Env);
+        [property: JsonPropertyName("env")] Dictionary<string, string>? Env,
+        [property: JsonPropertyName("limit")] long? Limit = null);
 
-    /// <summary>One answer line.</summary>
+    /// <summary>One answer line. <c>Refused</c> names why the request was NOT served (and <c>Exit</c> is <see cref="UsageExitCode"/>): a refusal is
+    /// not a compile's verdict, so the harness must never read it as one. <c>Overflowed</c> is a request whose output passed its <c>limit</c> and was
+    /// ended there, as the harness ends a cold process that prints without end.</summary>
     internal sealed record Answer(
         [property: JsonPropertyName("exit")] int Exit,
         [property: JsonPropertyName("stdout")] string Stdout,
-        [property: JsonPropertyName("stderr")] string Stderr);
+        [property: JsonPropertyName("stderr")] string Stderr,
+        [property: JsonPropertyName("refused")] string? Refused = null,
+        [property: JsonPropertyName("overflowed")] bool Overflowed = false);
 
     /// <summary>The verb's own command tree (see <see cref="Program.Parse"/>): no argument and no option.</summary>
     internal static RootCommand BuildParser()
@@ -72,10 +77,12 @@ internal static class CompileWorker
     {
         using var reader = new StreamReader(input, Utf8, detectEncodingFromByteOrderMarks: false);
         using var writer = new StreamWriter(output, Utf8) { AutoFlush = true, NewLine = "\n" };
-        // The process's own console writers are put back at the end: a request writes only to its own captures, and the real streams belong
-        // to the protocol alone.
+        // The real standard output belongs to the protocol alone: between requests the console writers go nowhere (a stray write would
+        // corrupt an answer line), during one they are the request's captures, and the process's own are put back at the end.
         var originalOut = Console.Out;
         var originalError = Console.Error;
+        Console.SetOut(TextWriter.Null);
+        Console.SetError(TextWriter.Null);
         var isolation = Isolation.Capture();
         try
         {
@@ -104,36 +111,82 @@ internal static class CompileWorker
         catch (JsonException e) { return Refused($"serve: the request is not a JSON object of args, cwd and env: {e.Message}"); }
         if (request?.Args is not { } args) return Refused("serve: the request has no args");
         if (args.Length > 0 && args[0] == Name) return Refused("serve: a worker does not serve a nested serve");
-        if (args.Contains("--run", StringComparer.Ordinal))
+        // `--run` in every spelling System.CommandLine reads for it (`--run`, `--run=true`, `--run:true`): the compiled program would inherit the
+        // worker's protocol pipes. The option is read from the parse, not from the text, so no spelling slips past.
+        var (compile, resolve) = Program.BuildParser();
+        var asCompile = compile.Parse(args);
+        if (asCompile.Errors.Count == 0 && RunsTheProgram(resolve, asCompile))
             return Refused("serve: --run is not served: the compiled program would inherit the worker's protocol pipes; run it as its own process");
 
-        using var stdout = new MemoryStream();
-        using var stderr = new MemoryStream();
+        long limit = request.Limit ?? DefaultOutputLimit;
+        using var stdout = new CappedStream(limit);
+        using var stderr = new CappedStream(limit);
         using var outWriter = new StreamWriter(stdout, Utf8) { AutoFlush = true };
         using var errWriter = new StreamWriter(stderr, Utf8) { AutoFlush = true };
-        int exit;
+        try { isolation.Enter(request.Cwd, request.Env); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            // The request's own working directory or environment could not be set (a directory that does not exist): that request is refused.
+            isolation.Leave();
+            return Refused($"serve: cannot enter the request's working directory or environment: {e.Message}");
+        }
+        int exit = 0;
         try
         {
-            isolation.Enter(request.Cwd, request.Env);
             Console.SetOut(outWriter);
             Console.SetError(errWriter);
             var configuration = new InvocationConfiguration { EnableDefaultExceptionHandler = false, Output = outWriter, Error = errWriter };
             exit = Program.RunGuarded(args, () => Program.Parse(args).Invoke(configuration), errWriter);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (IOException) when (stdout.Overflowed || stderr.Overflowed)
         {
-            // The request's own working directory or environment could not be set (a directory that does not exist): that request is refused.
-            return Refused($"serve: cannot enter the request's working directory or environment: {e.Message}");
+            // The output passed its limit: the capture refused the write, which ended the compile (a cold process is ended at the same point).
         }
         finally
         {
             isolation.Leave();
+            Console.SetOut(TextWriter.Null);
+            Console.SetError(TextWriter.Null);
         }
-        return new Answer(exit, Convert.ToBase64String(stdout.ToArray()), Convert.ToBase64String(stderr.ToArray()));
+        return new Answer(exit, Convert.ToBase64String(stdout.ToArray()), Convert.ToBase64String(stderr.ToArray()),
+            Overflowed: stdout.Overflowed || stderr.Overflowed);
+    }
+
+    /// <summary>The most a request's output stream may hold when the request names no limit: the harness's own, 64 MiB (run.py <c>OUTPUT_LIMIT</c>).</summary>
+    private const long DefaultOutputLimit = 64L * 1024 * 1024;
+
+    /// <summary>A request's captured output: refuses a write that would pass its limit (an <see cref="IOException"/>, which ends the compile that
+    /// printed without end) and says so.</summary>
+    private sealed class CappedStream(long limit) : MemoryStream
+    {
+        public bool Overflowed { get; private set; }
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (Length + count > limit)
+            {
+                Overflowed = true;
+                throw new IOException($"the output passed {limit} bytes");
+            }
+            base.Write(buffer, offset, count);
+        }
+
+        // MemoryStream's span overload forwards a derived type's writes to the array overload; this one only has to reach it.
+        public override void Write(ReadOnlySpan<byte> buffer) => Write(buffer.ToArray(), 0, buffer.Length);
+
+        public override void WriteByte(byte value) => Write([value], 0, 1);
+    }
+
+    /// <summary>Whether a parse of the compile verb asks to run the program. A parse with no source (<c>--version</c>, help, or another verb's words) compiles
+    /// nothing, so it runs nothing: resolving it throws, which is that answer.</summary>
+    private static bool RunsTheProgram(Func<ParseResult, CliOptions> resolve, ParseResult parse)
+    {
+        try { return resolve(parse).Run; }
+        catch (InvalidOperationException) { return false; }
     }
 
     private static Answer Refused(string message) =>
-        new(UsageExitCode, "", Convert.ToBase64String(Utf8.GetBytes(message + "\n")));
+        new(UsageExitCode, "", Convert.ToBase64String(Utf8.GetBytes(message + "\n")), Refused: message);
 
     /// <summary>The two process-global inputs of a compile, the working directory and the environment: set exactly to a request's, restored to
     /// the worker's own after it (see <see cref="CompileWorker"/>).</summary>
