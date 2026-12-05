@@ -1,4 +1,4 @@
-## The messaging transport no longer waits on the thread pool (PB6789)
+## Entry 4412 — 2026-12-05 06:21 PST — The messaging transport no longer waits on the thread pool (PB6789)
 
 A full gate's Unit host failed `MessagingPeerTests.ARequestAndItsReplyCrossTheSocketsAndTheTagsRouteThem` after 2 m 13 s: the requestor's SEND did not return. It did not reproduce alone or in 8 concurrent
 class runs, and the note's first hypothesis was pool starvation.
@@ -22,3 +22,4 @@ read test became `TheReadThroughADelegateThatTakesOneByteAtATimeAnswersWhatTheSt
 Messaging|Mcs|ServerActivation|Drift 31,292/31,292.
 
 **Residual.** On Linux the runtime's epoll event loop also hands asynchronous socket completions to the pool; the transport no longer issues one, so nothing there waits on it.
+
