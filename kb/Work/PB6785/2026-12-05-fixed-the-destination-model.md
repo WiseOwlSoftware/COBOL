@@ -41,11 +41,11 @@ Each part is fixed in `scripts/hooks/forbidden_commands.py` as part of the model
    review).
 
 **Measured.**
-- `test_forbidden_commands.py` reads 441/441 GREEN on Windows and 441/441 GREEN under WSL Ubuntu, on a fresh copy made with
+- `test_forbidden_commands.py` reads 444/444 GREEN on Windows and 441/441 GREEN under WSL Ubuntu, on a fresh copy made with
   `git init`.
 - Main's hook reads 410/441 on it: every one of the 31 new or changed cases fails.
 - The new cases:
-  - `[destination]` x21: the round-3 hunt's reproductions and the review's round-1 bypasses, run against scratch
+  - `[destination]` x24 (three for the round-2 discard finding): the round-3 hunt's reproductions and the review's round-1 bypasses, run against scratch
     repositories. The URL spellings push from STAMPED, because a clean repository's commits pass the scan correctly.
   - `[destination, PowerShell]` x2.
   - Three passing pushes, after `echo`, `ls`, `pwd` and a discard to null.

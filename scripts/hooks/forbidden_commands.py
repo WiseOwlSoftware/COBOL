@@ -456,8 +456,10 @@ def _tracking_remote(args: tuple[str, ...]) -> str | None:
 #: writes a file (R1-3), so a push follows no git call on its line.
 _PRINTS_ONLY = frozenset({"echo", "ls", "dir", "pwd", "true", "write-output", "write-host", "get-location", "gl",
                           "get-childitem", "gci"})
-#: An output discarded (`2>&1`, `>/dev/null`, `*> $null`, `> nul`): no file is written.
-_DISCARDED = re.compile(r"[0-9&*]*>>?\s*(?:&[0-9]\b|/dev/null\b|\$null\b|nul\b)", re.I)
+#: An output discarded (`2>&1`, `>/dev/null`, `*> $null`, `> nul`): no file is written. The target is the WHOLE word
+#: (the PB6785 branch review R2-1: with `\b`, `>> $null.git/config` read as a discard, and bash expands the unset `$null`
+#: to nothing, so it appended to `.git/config`; `> nul.cfg` wrote a file).
+_DISCARDED = re.compile(r"[0-9&*]*>>?\s*(?:&[0-9]|/dev/null|\$null|nul)(?=\s|$)", re.I)
 #: What makes a step's text more than literal words: a redirection (`>`, joined to its word or not: `'x'>>.git/config`,
 #: R1-1), an expansion or substitution (`$`, a backquote, cmd's `%`), each of which can write or set what git reads.
 _ACTIVE = re.compile(r"[>$`%]")
