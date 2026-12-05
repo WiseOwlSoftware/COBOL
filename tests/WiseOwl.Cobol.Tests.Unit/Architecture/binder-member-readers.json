@@ -711,6 +711,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.MoveBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortMergePhraseBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ValidateBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
@@ -801,7 +802,8 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AcceptDisplayBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.OoBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.SendingValueTemp",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.UdfBinder"
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.UdfBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ValidateBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::UnderStrongTypeDeclaration": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckAlignedClausesPass",

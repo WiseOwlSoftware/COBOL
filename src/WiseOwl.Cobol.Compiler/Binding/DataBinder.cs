@@ -2352,6 +2352,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
+        Core.ValidateDefaultClauseContext? validateDefault = null;          // DEFAULT (§2002:13.16.16; the VALIDATE facility's stage one, kb/Work PB5577)
+        Core.ValidateDestinationClauseContext? validateDestination = null;  // DESTINATION (§2002:13.16.17; its stage two)
 
         // The §2023:13.16.2 Format-1 clause slots this entry WRITES (kb/Work PB487). ⛔ THE operand of every §2023:13.16.3
         // permitted-set rule below — SR12, SR13, SR17, SR18 are all "…in the same data description entry…" rules
@@ -2504,6 +2506,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // entry of every section reaches, so SR1's level screen is made here, once: "only at the 01 level of a record
                     // description entry in the file, linkage, local-storage, or working-storage section" (a 77 is not a record).
                     selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
+                else if (clause.validationClause() is { } vc && (vc.validateDefaultClause() is not null || vc.validateDestinationClause() is not null))
+                {
+                    // DEFAULT and DESTINATION (§2002:13.16.16, §2002:13.16.17; docs/rearchitecture/DESIGN-validate-facility.md S2): captured as
+                    // written, their operands resolved in the procedure phase (ValidateBinder.ScreenClauses). The general format brackets each
+                    // clause once (§2002:13.14.1), so the first one written is the entry's and ClosedFormatPass refuses a second. The other clauses
+                    // of the validation group are still DeclinedFacilityPass's (COBOL1708) until their stages land.
+                    validateDefault ??= vc.validateDefaultClause();
+                    validateDestination ??= vc.validateDestinationClause();
+                }
                 else if (clause.alignedClause() is not null)
                     // ALIGNED (ISO §2023:13.18.1; kb/Work PB487). The COBOL-2002 introduction gate is
                     // VersionConformancePass ParseArm.VisitAlignedClause; §2023:13.18.1.3 SR1 (a bit group item or an
@@ -3062,6 +3073,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // has run. Exactly the placement argument CheckUsageDeclarations records for §2023:13.18.60.3 SR14.
         item.IsAligned = isAligned;
         if (selectWhen is not null) BindSelectWhen(item, selectWhen);
+        if (validateDefault is not null || validateDestination is not null)
+            State.Clauses.RecordValidationClauses(new ValidationClauses(item, validateDefault, validateDestination));
 
         // ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band — the 08xx declaration
         // band is exhausted, the 1521 precedent). Violations clear the flag so the item binds as ordinary storage

@@ -684,7 +684,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         string what = $"the repository entry '{hit.Origin.Path}', class \"{hit.Record.ExternalizedName}\", names";
         if (facts.BaseIdentity is { } baseIdentity)
         {
-            if (table.Names.ImportClass(baseIdentity) is { } baseSymbol) symbol.Base = baseSymbol;
+            if (table.Names.ImportClass(baseIdentity) is { } baseSymbol) symbol.AddSuperclass(baseSymbol);
             else Unanswered($"{what} its superclass", isInterface: false, baseIdentity);
         }
         Implemented(symbol.Implements, facts.Implements);
@@ -698,7 +698,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
                     $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
                     + $"externalized \"{m.ExternalizedName}\" (ISO §2023:8.13)");
             else if (dm.Record.Override)
-                m.OverrideOf = symbol.Base is { } inherited ? MethodRoster.Of(inherited, dm.Record.IsFactory).Find(m.RosterKey) : null;
+                m.OverrideOf = symbol.FindInheritedMethod(m.RosterKey, dm.Record.IsFactory);
         }
 
         void Implemented(List<OoInterfaceSymbol> into, RecordList<string> identities)

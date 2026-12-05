@@ -22,6 +22,24 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="Length">The operand's extent in bytes.</param>
 public readonly record struct StorageExtent(DataItem Area, int Start, int Length)
 {
+    /// <summary>Does a store through <paramref name="stored"/> alter the value of <paramref name="b"/>: does the storage the
+    /// store can reach share a byte with it (kb/Work PB5808)? The layout's extent answers, the same overlap
+    /// <c>ReportSectionBinder.ControlDataReferenceOf</c> asks (§1985:XIII.4.9.3 SR4), the report writer's USE restriction and the VALIDATE statement's GR9/GR10 (kb/Work PB5577) ask, and it covers the item, a group holding it,
+    /// an item beneath it, a REDEFINES and a RENAMES. The storage is the occurrence and window the store names when both are
+    /// literals (<see cref="StorageExtent.OfStore"/>), so a store into a part of a record or REDEFINES that touches no byte of
+    /// the control data item alters nothing. Where the store's extent is a run-time quantity the whole item stands: the Parent
+    /// chain and every occurrence, since the store may reach any of it. An unprovable control extent (a variable-length item)
+    /// is asked by the Parent chain alone.</summary>
+    public static bool SameStorageLine(Place stored, DataItem b)
+    {
+        var bExtent = StorageExtent.OfItem(b);
+        if (bExtent is { } control && StorageExtent.OfStore(stored) is { } exact) return exact.Overlaps(control);
+        var a = stored.Item;
+        for (var x = b; x is not null; x = x.Parent) if (ReferenceEquals(x, a)) return true;
+        for (var x = a.Parent; x is not null; x = x.Parent) if (ReferenceEquals(x, b)) return true;
+        return bExtent is { } whole && StorageExtent.OfEveryOccurrence(a) is { } every && every.Overlaps(whole);
+    }
+
     /// <summary>True when the two extents lie in ONE area and share at least one byte.</summary>
     public bool Overlaps(StorageExtent other) =>
         ReferenceEquals(Area, other.Area) && Start < other.Start + other.Length && other.Start < Start + Length;
