@@ -2,54 +2,65 @@
  "rule-id": "1985-GR-II.3.2.4.2-1",
  "rule-digest": "895984a4bd0e",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-186",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-a",
   "sources": {
-   "reader": "06fab355c0f7982567e6291699a175466a32d112655170fc71a808aaaf14a3a2",
-   "refuter": "afb1f7fd11992ae89d0188327bb15255aba7d6173fe5c95d0310d20f89a1add3"
+   "reader": "01a8493b21c23c81424ac4bdc691e20d2fcceef19773356021c246dc5f5d887b",
+   "refuter": "dcb0c03ecaaf77edd697fc6c5513c6bfa3c9d7cb361ae556cfa8632e9ced90e9"
   },
   "imported": {
-   "reader": "33e2eb4d2eea49db5d00614d62306acf3e6429c1925ef619b3e9bc47c309dbb4",
-   "refuter": "b26eb3a682f7445b9135db5148775ec7afccfa423758f2efc007298ee1a2838f"
+   "reader": "490c94aa06fafac6e1196e2c9cbe8a73ad78227c777c9b0ee92069ce8fa1b5f4",
+   "refuter": "0d95c9d1d1abc7acb1baaba43501379c515fad6c7bdf54c102f4cbbbb5aac933"
   }
  },
  "reader": {
   "rule-id": "1985-GR-II.3.2.4.2-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when GENERATE detects a control break, the control footing report groups of every level from the most minor up to and including the break level are presented (minor first), all controls minor to the break counting as changed whether or not they did; levels with no control footing are skipped; TERMINATE presents them all as for a break at the most major level.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SaveCurrentRestorePriors; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AdvancePage; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+  "requirement": "On a control break sensed by a GENERATE (and at TERMINATE, as a break at the most major level), every control footing from the most minor level up to and including the break level is presented, minor to major, and no footing more major than the break level; levels with no CF defined still count (their minor footings are presented), in paged and unpaged reports alike, including when a footing needs a page advance.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#SaveCurrentRestorePriors; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#InFootingPhase; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentControlFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
-    "switches": "bakes Edition = DialectLevel into the CobolReport construction; the break sequence reads nothing from it",
+    "switches": "bakes Edition = --std into the CobolReport every runtime question below is asked with",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#WithPageGroupControlValues",
-    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues (2002): a page heading/footing reached by a footing's page advance sees the prior control values from 2002, the current values at 85 (§1985:XIII.3.20.4 GR13); which groups are presented, and their order, is unchanged",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#WithPageGroupControlValues",
+    "switches": "ControlFootingPageGroupsSeePriorControlValues (from 2002): at 85 a page heading/footing reached by a footing's page advance sees the CURRENT control values (§1985:XIII.3.20.4 GR13c); does not change which footings are presented",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
-    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (2002) after the detail is presented; not the footing/heading sequence",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "SavedNextGroupForcesPageAdvance (from 2002): placement of a footing after a saved absolute NEXT GROUP; not which footings are presented",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+    "switches": "TerminateDiscardsSavedNextGroup (from 2002): whether TERMINATE's footings meet a saved NEXT GROUP integer; not which footings are presented",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no for the sequence; at 85 a page heading or footing that a footing's page advance reaches sees the current control values (DialectBehavior row 7.54), a different rule (§1985:XIII.3.20.4 GR13)",
-  "witnesses-cover": "part: g85_f01_01 runs one hierarchy; a break at a middle level with an unchanged minor control, sparse levels and a page advance inside the footing sequence are covered by the probes, not the witness",
+  "edition-search": "grep DialectBehavior/Edition/CobolVersion over Runtime/IO/ReportWriter.cs, ReportGroupPresentation.cs, PageAdvance.cs, ReportControlBreaks.cs, SumCounters.cs, ReportLinePlacement.cs; ProcessControlFootings and DetectBreakLevel consult no edition.",
+  "behaviour-differs-by-edition": "no: the set and order of footings presented is edition-independent; the edition arms on the path change only the control values page groups see and saved-NEXT-GROUP placement",
+  "witnesses-cover": "part: g85_f01_01 is unpaged with a CF at every level; not exercised there: a level with no CF, a footing that needs a page advance, the TERMINATE sequence in a paged report (probed in p1brk)",
   "probes": [
    {
-    "class": "c,d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-186/cb1.cob",
-    "printed": "CH-F CH-1 A CH-2 1 CH-3 a DE01 | CF-3 a CH-3 b DE02 | CF-3 b CF-2 1 CH-2 -2 CH-3 b DE03 | CF-3 b CF-2 -2 CF-1 A CH-1 B CH-2 -2 CH-3 b DE04 DE05 | CF-3 b CF-2 -2 CF-1 B CF-F",
-    "expected": "CONTROLS FINAL K1 K2(signed COMP) K3: a K3 break gives CF-3 then CH-3; a K2 break (K3 unchanged) gives CF-3, CF-2, then CH-2, CH-3; a K1 break gives CF-3, CF-2, CF-1, then CH-1, CH-2, CH-3; each CF shows the prior control value; TERMINATE gives every CF through FINAL"
+    "class": "a,c,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-a/p1brk.cob",
+    "printed": "paged, CONTROLS FINAL KA KB KC with no CH/CF for KB: KB break -> 'CFC Aa1 008' only (no CFA/CFFN); KA break -> 'CFC Ab1 004','CFA A 005' (prior values) no CFFN; TERMINATE -> CFC 009, CFA 010, page advance, CFFN 003 on page 3",
+    "expected": "footings minor->break level inclusive; a level without a CF still bounds the sequence; FINAL only at TERMINATE"
    },
    {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-186/cb2.cob",
-    "printed": "page 1: PH 1 / CH-2 1 / DE01 / CF-3 a / DE02 / CF-3 b, FF, page 2: PH 2 / CH-2 -2 / DE03 / CF-3 b / CF-1 A / CH-2 -2, FF, page 3: PH 3 / DE04 / DE05 / CF-3 b / CF-1 B (raw bytes, runs/cb2-003/CB2.RPT)",
-    "expected": "degenerate hierarchy (CONTROLS K1 K2 K3 with CF only at K3 and K1, CH only at K2) and PAGE LIMIT 6: undeclared levels are skipped, the K2 break's CH-2 moves to a new page after CF-3, the K1 break's CF-3, CF-1, CH-2 run in order"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-a/p2sum.cob",
+    "printed": "GENERATE R1 (summary): CHA A, CFA A 010, CHA B, CFA B 005, CHA C, DX C 05, CFA C 005, CFFN 020, RF",
+    "expected": "same break processing under GENERATE report-name"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-a/p3orpage.cob",
+    "printed": "error COBOL0900: ... the OR PAGE phrase of TYPE CONTROL HEADING ... requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "the 2002 OR PAGE phrase refused at 85"
    }
   ],
   "citations": [
@@ -58,11 +69,11 @@
     "check": "OK  §1985:II.3.2.4.2 GR1  (3.2.4.2 Logical Subdivisions of a Report)  the text is in GR1"
    },
    {
-    "cite": "§1985:II.3.2.4.2 GR2",
-    "check": "OK  §1985:II.3.2.4.2 GR2  (3.2.4.2 Logical Subdivisions of a Report)  the text is in GR2"
+    "cite": "§1985:XIII.4.3.4 GR6",
+    "check": "OK  §1985:XIII.4.3.4 GR6  (4.3.4 General Rules)  the text is in GR6"
    }
   ],
-  "notes": "GenerateCore finds the most major changed level (DetectBreakLevel), restores the priors and calls ProcessControlFootings, which walks _controls from the most minor down to the break level presenting each declared CF; the loop has no edition test. Both probes print the footings in the order GR1 requires, each with the prior control value.",
+  "notes": "ProcessControlFootings walks levels Count-1 down to breakLevel, presenting a declared CF per level and resetting sums per level; DetectBreakLevel returns the most major changed level (FINAL skipped) so all minor levels are treated as changed. TERMINATE calls the same sequence with breakLevel 0. Seed sites named ReportWriter.cs members that now live in ReportControlBreaks.cs and ReportGroupPresentation.cs.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -75,8 +86,8 @@
  "refuter": {
   "rule-id": "1985-GR-II.3.2.4.2-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "Probe rw1.cob at --std 85 (run rw1-001), CONTROLS FINAL CMAJ CMID(signed) CMIN. It covers what the reader did not: summary reporting (GENERATE report-name) with breaks, two controls changing at once, and a CF suppressed by SUPPRESS PRINTING in its USE BEFORE REPORTING. G2 (summary; MID and MIN change) printed 'CF MIN 1, CF MID +1, CH MID -1, CH MIN 2': footings minor up to the break level, none above, each with its prior value. G3 (MAJ and MIN change, CF MID suppressed) printed 'CF MIN 2, CF MID -1, CF MAJ A': the footing at the unchanged MID level was processed, and the report file omits only the suppressed line. TERMINATE printed 'CF MIN 3, CF MID +1, CF MAJ B, CF FINAL'. Summary GENERATEs wrote no DE-X line to RW1.TXT (§1985:II.3.3). Code read: ReportWriter.cs#ProcessControlFootings loops _controls.Count-1 down to breakLevel; DetectBreakLevel returns the most major changed level, skipping FINAL; neither has an edition test. cite.py: 'OK  §1985:II.3.2.4.2 GR1 ... the text is in GR1'; 'OK  §1985:II.3.2.4.2 ... the text is in the clause' (quoted 'all controls that are minor to it are considered to have changed'); 'OK  §1985:II.3.3 ... the text is in the clause' (quoted 'has all detail print lines suppressed automatically').",
+  "classes": "b,c,d",
+  "evidence": "Read ReportWriter.cs#GenerateCore, #ProcessControlFootings, #TerminateCore and ReportControlBreaks.cs#DetectBreakLevel, #SaveCurrentRestorePriors at the pin. Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-a/r1brk.cob (run runs/r1brk-002, --std 85): CONTROLS FINAL KI (USAGE INDEX, the 1985 index operand class of XIII.3.7.4 GR3b) KN (S9(3) SIGN LEADING SEPARATE, no CH or CF) KG (group). Moving -0 into KN after +0 gives no break (numeric compare, GR3a). A KG2 change prints 'CFG 1a' only. A KN change (a level with no CF) prints 'CFG 1b': the minor footing is still presented and nothing prints for KN. An index KI change prints 'CFG 1b','CFI' and then the headings. The FINAL footing prints only at TERMINATE ('CFG','CFI','CFFN'). Class c: TYPE CF with no operand, TYPE CF ON KA and TYPE CH FOR KA (2002+ forms) are refused COBOL0900 at 85 (runs r2ca-001, r2cb-001, r2cc-001). cite.py: 'OK  §1985:II.3.2.4.2 GR1  (3.2.4.2 Logical Subdivisions of a Report)  the text is in GR1'; 'OK  §1985:XIII.3.7.4 GR3  (3.7.4 General Rules)  the text is in GR3'; 'OK  §1985:XIII.3.20.3 SR4  (3.20.3 Syntax Rules)  the text is in SR4'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -2,107 +2,83 @@
  "rule-id": "1985-GR-XIII.3.10.7-3",
  "rule-digest": "6e68346aca7f",
  "read": {
-  "pin": "a05cc533dc71b8875b14f48db632f610014f78ec",
-  "slice": "1985-250",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-b",
   "sources": {
-   "reader": "e0eed3f705dfb2a90fe0df9dd236ea3a447256afca7a34f6a550a7cba6a9d917",
-   "refuter": "13b851ab30b0140c836035bcb153c21ff86be64ba419c7a2ad35d678f68935a5"
+   "reader": "97dbd941c6d9721182081c72d30e530b2060391966d52b1aa1e363708a643af3",
+   "refuter": "07f0da399641dac3d6c754da9d845a39e8166abe15c22a58a6d9b2f723daecd4"
   },
   "imported": {
-   "reader": "b5430fdf39243f91570e6b725a84df37a5f42cec04c401b462d51df579cc7f6f",
-   "refuter": "4b406660be54cbf3df94d95c180b7e404341371d6d17006484d3239602e2f5e0"
+   "reader": "02c712fb94edbd5d40ed0c23a53a1d577472c3f5d32d85c7e953a163f895606c",
+   "refuter": "0a3082425d641de7602233e4b846f629d15ba6ca5368bf697f3f06f72444fcf7"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.10.7-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the page heading's first print line goes on (a) its absolute LINE integer; (b) for a relative first line, the report heading's final LINE-COUNTER plus the integer when a report heading was presented on that page, otherwise HEADING integer-2 minus 1 plus the integer; (c) a page heading with no LINE NUMBER clause is not presented; on every page the page heading is presented, including pages after a NEXT GROUP NEXT PAGE report heading.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#Entries",
-    "switches": "row report-present-when-2002: PRESENT WHEN on a report group entry refused below 2002 (COBOL0900), so the 1985 page heading's lines are unconditional",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "the run-time placement path (PresentPageHeading, FirstLineTarget, ReportLinePlacement.FirstLine, ApplyNextGroup, PageFeed) reads no edition: grep Edition|DialectBehavior in ReportWriter.cs hits only lines 654, 751, 981, 1097, 1209, 1505 (sums, group indicate, saved NEXT GROUP, control values), and ReportLinePlacement.cs has none",
-  "behaviour-differs-by-edition": "no: the placement arithmetic is one arm at every edition; only the 2002 PRESENT WHEN phrase is refused at 85",
-  "witnesses-cover": "part: g85_bf36_01 and pb5789 cover rule b after a report heading and rule c; not exercised by witnesses: rule b on a later page with no report heading, a relative report heading before it, a SUPPRESSed report heading (not presented), and a page after a NEXT GROUP NEXT PAGE report heading",
+  "requirement": "At --std 85 a page heading's first print line is its absolute LINE integer (a, rows A R); for a relative first LINE it is the report heading's final LINE-COUNTER + integer when a report heading was presented on the same page, otherwise integer + HEADING integer-2 - 1 (b, rows R) -- on page 1 and on every later page; a page heading with no LINE clause is not presented (c).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOpeningHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#Feed; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#ReportHeadingOnThisPage",
+  "edition-consulted": [],
+  "edition-search": "grep -n 'DialectBehaviors|Edition|DialectLevel|Has(20' over src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs, ReportLinePlacement.cs, PageAdvance.cs, ReportWriter.cs: PresentPageHeading, FirstLineTarget's PageHeading arm (ReportHeadingOnThisPage ? LINE-COUNTER : null), ReportLinePlacement.FirstLine and PageAdvance.Feed read no edition; the runtime edition switches are on body-group (SavedNextGroupForcesPageAdvance), control-value, GROUP INDICATE and TERMINATE paths. The compile-time screen of the same placement (ReportSectionBinder.Cobol85FinalLineCounter, DialectBehavior.ReportGroupVerticalLimits) governs refusal, not the run-time position.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf36_01 (a; b after RH NEXT GROUP 5 / PLUS 1 / none; otherwise after NEXT PAGE and after a nonprintable RH), pb5789 (nonprintable PH; relative PH after RH); not exercised: the otherwise arm on a page reached by an ordinary page advance after a report heading on page 1, the HEADING default, a nonprintable page heading on a later page",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2a.cob",
-    "printed": "page 1: RH line 2, PHA 04 on line 4, PHB line 5 (BEFORE PH LC 03); page 2: PHA 02 on line 2, PHB line 3",
-    "expected": "RH NEXT GROUP 3 leaves LC 3 so PH first line 3 + 1 = 4; page 2 has no RH: HEADING 2 - 1 + 1 = 2"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c4a.cob",
+    "printed": "R1 (RH final LC 3) PH PLUS 1 on 4; R2 (RH final LC 8) PH PLUS 1 on 9; R3 (RH NEXT PAGE, HEADING 3) PH PLUS 1 on page 2 line 3; R5 (RH final LC 3, HEADING 2) PH PLUS 2 on page 1 line 5 and, after a page advance, page 2 line 3",
+    "expected": "b: 3+1, 8+1; otherwise 1+3-1 = 3; b 3+2 = 5; otherwise 2+2-1 = 3"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2b.cob",
-    "printed": "PHA on line 4, PHB line 5 on page 1 and page 2",
-    "expected": "rule a: absolute LINE 4 on every page"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_1.cob",
+    "printed": "PH LINE 7: line 7",
+    "expected": "a"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2c.cob",
-    "printed": "page 1: RH alone on line 3; page 2: PH on line 3 (BEFORE PH LC 00 PC 02), DE on 6",
-    "expected": "RH NEXT GROUP NEXT PAGE is alone on page 1; page 2 has no RH, PH LINE PLUS 2 at HEADING 2 - 1 + 2 = 3"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_3.cob",
+    "printed": "PH LINE 6, LINE PLUS 1: lines 6, 7",
+    "expected": "a (A R)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2d.cob",
-    "printed": "PH USE runs (BEFORE PH LC 03 PC 01) but no PH line printed; BEFORE DE LC 03",
-    "expected": "rule c: a page heading with no LINE NUMBER clause is not presented"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_5.cob",
+    "printed": "no RH, PH LINE PLUS 6, HEADING 2: line 7",
+    "expected": "otherwise: 6 + 2 - 1"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2e.cob",
-    "printed": "RH suppressed; PH on line 3 (BEFORE PH LC 00)",
-    "expected": "no report heading presented on the page: HEADING 2 - 1 + 2 = 3"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_7.cob",
+    "printed": "RH LINE 2 NEXT GROUP 5, PH LINE PLUS 2: line 7",
+    "expected": "b: 5 + 2"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_9.cob",
+    "printed": "RH NEXT GROUP NEXT PAGE, PH LINE PLUS 6: page 2 line 7",
+    "expected": "otherwise: 6 + 2 - 1"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2f.cob",
-    "printed": "RH line 2, PH line 4",
-    "expected": "relative RH at HEADING 2 - 1 + 1 = 2 (final LC 2), PH 2 + 2 = 4"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c8a.cob",
+    "printed": "PH with no LINE clause, three details over two pages: nothing printed for the PH; LC 4 (RH NEXT GROUP 4) before the first DE, DE at FIRST DETAIL 6 on both pages",
+    "expected": "c: not presented, LINE-COUNTER unaffected"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2h.cob",
-    "printed": "COBOL0900: PRESENT WHEN (report group description) requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "the 2002 PRESENT WHEN clause is not in the 1985 report group format"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2g.cob",
-    "printed": "COBOL2284 the NEXT GROUP clause shall not be specified in a page heading or report footing",
-    "expected": "refused, §1985:XIII.3.16.3 SR5 (Table 2 has no NEXT GROUP entry)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2i.cob",
-    "printed": "COBOL2199 the NEXT PAGE phrase may appear only in the description of a body group or a report footing, not a PAGE HEADING",
-    "expected": "refused, §1985:XIII.3.15.3 SR7 (NP is not a Table 2 sequence)"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c8b.cob",
+    "printed": "PH LINE 5 after RH NEXT GROUP 4: page 1 line 5 and page 2 line 5",
+    "expected": "a on every page"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:XIII.3.10.7 GR3a",
-    "check": "OK  §1985:XIII.3.10.7 GR3a  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR3a"
-   },
-   {
-    "cite": "§1985:XIII.3.10.7 GR3b",
-    "check": "OK  §1985:XIII.3.10.7 GR3b  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR3b"
-   },
-   {
-    "cite": "§1985:XIII.3.10.7 GR3c",
-    "check": "OK  §1985:XIII.3.10.7 GR3c  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR3c"
-   },
-   {
-    "cite": "§1985:XIII.3.16.3 SR5",
-    "check": "OK  §1985:XIII.3.16.3 SR5  (3.16.3 Syntax Rules)  the text is in SR5"
+    "cite": "§1985:XIII.3.10.7 GR3",
+    "check": "OK  §1985:XIII.3.10.7 GR3  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR3"
    }
   ],
-  "notes": "The report heading's presence on the page is _rhOnThisPage, set only when the report heading actually presented lines and cleared by PageFeed, so a suppressed or NEXT PAGE report heading correctly leaves the page heading at the HEADING-based position. The refusal diagnostics for NEXT GROUP and NEXT PAGE cite §2023 numbers though the 1985 rules (XIII.3.16.3 SR5, XIII.3.15.3 SR7) say the same. Classes a, d, e, f do not apply to first-line placement.",
+  "notes": "FirstLineTarget hands ReportLinePlacement.FirstLine the live LINE-COUNTER as the preceding setting only while PageAdvance.ReportHeadingOnThisPage is true; PresentHeadingFooting sets it after the report heading prints and before its NEXT GROUP NEXT PAGE feed, and Feed clears it, so a later page or a heading alone on page 1 takes the HEADING + integer-2 - 1 arm. A nonprintable page heading has no present line and BeginGroup returns false. Every probe matches the 1985 arithmetic.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -115,8 +91,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.10.7-3",
   "refutation": "UPHELD",
-  "classes": "b",
-  "evidence": "Read §1985:XIII.3.10.7 GR3a-c. Probed the relative PH on a page reached by page overflow with its lines on 02-level entries (r1c, HEADING 3, LINE PLUS 2 / LINE PLUS 1): PHA on line 4 and PHB on line 5 on page 1 and again on page 2 (HEADING 3 - 1 + 2 = 4), DE resumes on FIRST DETAIL 6. Read the RPT form feeds line by line. r1a: page 2 after an RH NEXT GROUP NEXT PAGE, PH LINE PLUS 2 on line 3 = HEADING 2 - 1 + 2. Both match GR3b's second paragraph. Runs r1a-001, r1c-001. cite.py: 'OK  §1985:XIII.3.10.7 GR3b  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR3b'. Class c is covered by the reader's PRESENT WHEN, NEXT GROUP and NEXT PAGE refusals.",
+  "classes": "b,d",
+  "evidence": "Attacked the 'has been presented' condition with SUPPRESS (a printable report heading that is processed but not presented), at --std 85, E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-b/src/s1.cob: R1 RH LINE 2 NEXT GROUP 5 suppressed, PH LINE PLUS 2, HEADING 2: PH on line 3 = 2 + 2 - 1 (the otherwise arm), not 5 + 2; R2 RH NEXT GROUP NEXT PAGE suppressed: PH on page 1 line 3; R3 RH NEXT GROUP PLUS 3 suppressed, PH PLUS 1: line 2. p1b.cob: an RH with a print line but no printable item counts as presented, so PH PLUS 1 lands on 6 after LC 5. f10.cob PH LINE PLUS 0 after RH LINE 3 refused (on later pages 0 + 2 - 1 = 1 is above HEADING). cite.py: OK §1985:XIII.3.10.7 GR3; OK §1985:XIII.3.20.4 GR9; OK §1985:XIII.4.6.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
  }
