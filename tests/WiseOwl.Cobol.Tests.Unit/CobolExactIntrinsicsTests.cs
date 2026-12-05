@@ -106,12 +106,12 @@ public sealed class CobolExactIntrinsicsTests
     public void ModAndRem_TakeEveryDigit_WithTheirSignRules()
     {
         // §2023:15.64.4 RV1 floors (the divisor's sign), §2023:15.77.4 RV1 truncates (the dividend's): P = 1024 × 975585937499999998048828125000000000 + 999.
-        Assert.Equal(D("999"), CobolIntrinsics.ModExact(Away, Wide(P), Sdidi("1024")));
-        Assert.Equal(D("999"), CobolIntrinsics.RemExact(Away, Wide(P), Sdidi("1024")));
-        Assert.Equal(D("25"), CobolIntrinsics.ModExact(Away, Wide(-P), Sdidi("1024")));
-        Assert.Equal(D("-999"), CobolIntrinsics.RemExact(Away, Wide(-P), Sdidi("1024")));
-        Assert.Equal(D("-25"), CobolIntrinsics.ModExact(Away, Wide(P), Sdidi("-1024")));
-        Assert.Equal((int)(BigInteger.Remainder(P, 7) + 7) % 7, (int)CobolIntrinsics.ModExact(Away, Wide(P), Fixed(7)).Sig);
+        Assert.Equal(D("999"), CobolIntrinsics.ModWhole(Wide(P), Sdidi("1024")).Image);
+        Assert.Equal(D("999"), CobolIntrinsics.RemWhole(Wide(P), Sdidi("1024")).Image);
+        Assert.Equal(D("25"), CobolIntrinsics.ModWhole(Wide(-P), Sdidi("1024")).Image);
+        Assert.Equal(D("-999"), CobolIntrinsics.RemWhole(Wide(-P), Sdidi("1024")).Image);
+        Assert.Equal(D("-25"), CobolIntrinsics.ModWhole(Wide(P), Sdidi("-1024")).Image);
+        Assert.Equal((int)(BigInteger.Remainder(P, 7) + 7) % 7, (int)CobolIntrinsics.ModWhole(Wide(P), Fixed(7)).Image.Sig);
     }
 
     /// <summary>⛔ The WHOLE bodies keep every digit of the value (kb/Work PB4792, review R1-1): 10000 + .9999999999999999999999999999999 is a
@@ -146,10 +146,10 @@ public sealed class CobolExactIntrinsicsTests
         // §2023:15.64.4 RV1 floored, §2023:15.77.4 RV1 truncated: 10^40 mod 300000.
         int mod = (int)BigInteger.Remainder(e40, 300000);
         Assert.Equal(100000, mod);
-        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.ModExact(Away, plus40, Sdidi("30", 4))));
-        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.RemExact(Away, plus40, Sdidi("30", 4))));
-        Assert.Equal(0, CobolDec.Compare(D("200000"), CobolIntrinsics.ModExact(Away, minus40, Sdidi("30", 4))));
-        Assert.Equal(0, CobolDec.Compare(D("-100000"), CobolIntrinsics.RemExact(Away, minus40, Sdidi("30", 4))));
+        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.ModWhole(plus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.RemWhole(plus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("200000"), CobolIntrinsics.ModWhole(minus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("-100000"), CobolIntrinsics.RemWhole(minus40, Sdidi("30", 4)).Image));
         // §2023:15.98.4 RV1: {10^43 + 10^10, 10^43} deviate by ±5·10^9 from the exact mean, so the variance is 2.5·10^19; the 34-digit
         // mean of the images rounds 10^43 + 5·10^9 to 10^43 + 10^10 and answered 5·10^19.
         Assert.Equal(0, CobolDec.Compare(new CobolDec(25, 18),
@@ -198,7 +198,7 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Equal(CobolIntrinsics.SumDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.SumExact(Away, list).Image);
         Assert.Equal(CobolIntrinsics.MeanDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.MeanExact(Away, list).Image);
         Assert.Equal(CobolIntrinsics.VarianceDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.VarianceExact(Away, list).Image);
-        Assert.Equal(CobolIntrinsics.ModDec(DecArithmetic.Sdidi(Away), D("5"), new CobolDec(1, 100)), CobolIntrinsics.ModExact(Away, Fixed(5), huge));
+        Assert.Equal(CobolIntrinsics.ModDec(DecArithmetic.Sdidi(Away), D("5"), new CobolDec(1, 100)), CobolIntrinsics.ModWhole(Fixed(5), huge).Image);
         // A rate of 70 places: the powers of 10^70 leave the wide form at two periods, and the value is formed exactly on the
         // arbitrary-precision form (kb/Work PB4750): 2 / (1 + r) + 3 / (1 + r)^2 = 5 - 8r + ..., rounded away at 34 digits to 5.
         CobolExact rate = CobolExact.From(1, 70);
