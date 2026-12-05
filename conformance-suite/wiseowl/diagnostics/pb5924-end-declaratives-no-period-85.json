@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "cannot parse construct near 'M'"}
+{"refuse-at": ["85"], "expect": "missing token before 'M'"}

@@ -607,13 +607,14 @@ public sealed class FrontendDriver
             bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition)).Tree;
 
         // ISO §1985:IV.7.3.3 / §1985:IV.7.4 — each separator period the reference format shows forgotten before an area-A
-        // opening, reported once at the opening and placed among the parse's reports by position (kb/Work PB6811, PB6011, PB6018).
+        // opening, reported once at the opening, after the foreign run it ends refused by name (kb/Work PB4301), and placed among
+        // the parse's reports by position (kb/Work PB6811, PB6011, PB6018).
         if (parser.MissingPeriods > 0)
         {
             var missingPeriods = new DiagnosticBag();
             var missingListener = new CobolErrorListener(missingPeriods, sourcePath, LineMap, areas, edition);
-            foreach (var (opening, error) in MissingPeriodStream.Violations(tokens.GetTokens()))
-                missingListener.ParseError(parser, opening, error);
+            foreach (var (at, error) in MissingPeriodStream.Violations(tokens, tree, parser.EditionInForce))
+                missingListener.ParseError(parser, at, error);
             diagnostics.AddBeforeEffects(missingPeriods.Diagnostics, parseStart);
         }
 
