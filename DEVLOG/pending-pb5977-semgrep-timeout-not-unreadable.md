@@ -5,3 +5,6 @@ The cause was semgrep's default 5 s per-file timeout under gate load: `unreadabl
 whole-file parse failure, and `scripts/arch/r2_inputs.py` used the same list to excuse a timed-out file's rules from an R2
 review. Every scan now runs with `--timeout 0`, only a parse failure makes a file unreadable, and any other unfinished
 forced parse stops loudly. Filed PB6777: no gate runs `verify.py`.
+
+Filed PB6780 from this branch's gate: the licence-stamp push guard fails open when git takes more than 10 s, so
+`test_forbidden_commands.py` read 397/400 under gate load and 400/400 alone.
