@@ -232,27 +232,50 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             : RuntimeApi.ExternalizedNameInEdition(OperandText.AsString(c.DynamicName!, num),
                 ctx.Data.DialectLevel);   // GR3b — the identifier's value at CALL time (GR3a: read once), formed in the edition's spelling (PB2991)
         return $"{RuntimeApi.Access.ProgramRegistryCallProgram}({nameExpr}, {head}"
-            + $"{(c.IsFunction ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel)}\", asFunction: true" : NotFoundRuleText())}"   // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
+            + $"{(c.IsFunction ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel)}\", asFunction: true" : SiteRulesText())}"   // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
             + $"{site});";
     }
 
-    /// <summary>⛔ THE RULE THE RUN-TIME "PROGRAM NOT FOUND" MESSAGE CITES, AT THE EDITION THE CALL WAS COMPILED UNDER (kb/Work PB4950's
-    /// decision, PB6712): the run time has no edition, so the call site hands it the citation its edition chooses, as
-    /// <c>EditionInfo.CiteRule</c> prints it, and nothing where that is the text the run time already writes (COBOL-2023's). COBOL-85
-    /// has no exception condition by name: its rule is §1985:X.5.2.4 GR3, "the program specified by the CALL statement cannot be made
-    /// available for execution". COBOL-2002 and COBOL-2014 state EC-PROGRAM-NOT-FOUND in the paragraph that closes their CALL GR3 b
-    /// (§2002:14.8.4.3 GR3, §2014:14.9.4.3 GR3: "If the program cannot be located ... the EC-PROGRAM-NOT-FOUND exception condition is
-    /// set to exist"), COBOL-2023 in GR3b itself (§2023:14.9.4.4 GR3b).</summary>
-    private string NotFoundRuleText()
+    /// <summary>⛔ THE RULES A CALL'S FAILED ACTIVATION CITES AT RUN TIME, AT THE EDITION THE CALL WAS COMPILED UNDER (kb/Work PB4950's
+    /// decision; PB6712, PB6760): the activation boundary has no edition of its own, so the call site hands it the citation its
+    /// edition chooses for each failure the boundary detects (the runtime's <c>CallSiteRules</c>), as <c>EditionInfo.CiteRule</c>
+    /// prints it, and nothing where that is the text the run time already writes (COBOL-2023's). COBOL-85 has no exception condition
+    /// by name. Its rule for a program that cannot be located and for one whose resources are not available is one rule,
+    /// §1985:X.5.2.4 GR3, "the program specified by the CALL statement cannot be made available for execution at that time"; for a
+    /// program already active it is §1985:X.5.2.4 GR15, "a called program must not execute a CALL statement that directly or
+    /// indirectly calls the calling program". COBOL-2002 and COBOL-2014 state EC-PROGRAM-NOT-FOUND in the paragraph that closes their
+    /// CALL GR3 b (§2002:14.8.4.3 GR3, §2014:14.9.4.3 GR3: "If the program cannot be located ... the EC-PROGRAM-NOT-FOUND exception
+    /// condition is set to exist"), EC-PROGRAM-RESOURCES in GR3 c and EC-PROGRAM-RECURSIVE-CALL in GR3 e; COBOL-2023 in GR3b, GR3c
+    /// and GR3f (§2023:14.9.4.4).</summary>
+    private string SiteRulesText()
     {
-        string rule = NotFoundRule(Editions.EditionInfo.Of(ctx.Data.DialectLevel));
-        return rule == NotFoundRule(Editions.EditionInfo.Of(2023)) ? "" : $", notFoundRule: {CsLiteral(rule)}";
+        var edition = Editions.EditionInfo.Of(ctx.Data.DialectLevel);
+        var latest = Editions.EditionInfo.Latest;
+        return RuleArgument("notFoundRule", NotFoundRule(edition), NotFoundRule(latest))
+            + RuleArgument("resourcesRule", ResourcesRule(edition), ResourcesRule(latest))
+            + RuleArgument("recursiveCallRule", RecursiveCallRule(edition), RecursiveCallRule(latest));
     }
 
-    /// <summary>The citation <see cref="NotFoundRuleText"/> passes, at <paramref name="edition"/>.</summary>
+    /// <summary>The named argument that passes <paramref name="rule"/>, or nothing where it is COBOL-2023's text, the run time's default.</summary>
+    private static string RuleArgument(string parameter, string rule, string latest) =>
+        rule == latest ? "" : $", {parameter}: {CsLiteral(rule)}";
+
+    /// <summary>The citation for a program that cannot be located (<see cref="SiteRulesText"/>), at <paramref name="edition"/>.</summary>
     private static string NotFoundRule(Editions.EditionInfo edition) =>
         edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND",
             y2002: "§2002:14.8.4.3 GR3 — EC-PROGRAM-NOT-FOUND", y2014: "§2014:14.9.4.3 GR3 — EC-PROGRAM-NOT-FOUND");
+
+    /// <summary>The citation for a located program whose resources are not available (<see cref="SiteRulesText"/>), at
+    /// <paramref name="edition"/>.</summary>
+    private static string ResourcesRule(Editions.EditionInfo edition) =>
+        edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3c — EC-PROGRAM-RESOURCES",
+            y2002: "§2002:14.8.4.3 GR3c — EC-PROGRAM-RESOURCES", y2014: "§2014:14.9.4.3 GR3c — EC-PROGRAM-RESOURCES");
+
+    /// <summary>The citation for a program already active without the RECURSIVE attribute (<see cref="SiteRulesText"/>), at
+    /// <paramref name="edition"/>.</summary>
+    private static string RecursiveCallRule(Editions.EditionInfo edition) =>
+        edition.CiteRule("§1985:X.5.2.4 GR15", "§2023:14.9.4.4 GR3f — EC-PROGRAM-RECURSIVE-CALL",
+            y2002: "§2002:14.8.4.3 GR3e — EC-PROGRAM-RECURSIVE-CALL", y2014: "§2014:14.9.4.3 GR3e — EC-PROGRAM-RECURSIVE-CALL");
 
     /// <summary>The current statement's enabled level-3 names that a <see cref="CobolCallException"/> can
     /// actually carry (empty when none / no wrapper). ONE filter, asked once and split two ways below: an
