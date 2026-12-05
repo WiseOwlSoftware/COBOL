@@ -6,7 +6,7 @@
 # removed member is a schema change (section 6.6): raise CurrentSchemaVersion, then have the test write the file:
 #   WISEOWL_COBOL_WRITE_SCHEMA_PIN=1 dotnet test tests/WiseOwl.Cobol.Tests.Unit --filter "FullyQualifiedName~RepositoryVocabularyDriftTests"
 # The test writes ONLY at a schema version this file does not record, so the vocabulary never changes under one version.
-schema 2
+schema 3
 ObjectReferenceKind.None = 0
 ObjectReferenceKind.Universal = 1
 ObjectReferenceKind.Interface = 2
