@@ -43,7 +43,13 @@ public class BASE : CobolObject
     /// class." Virtual, because BaseInterface's method is not FINAL — a COBOL subclass may override it
     /// (<c>METHOD-ID. FactoryObject OVERRIDE.</c>), and its emitted C# member then overrides this one by name. The name
     /// is one no class-name spells, so a class named FactoryObject can declare that override (kb/Work PB3342).</summary>
-    public virtual CobolObject? __FactoryObject() => __FactoryOfClass;
+    public virtual CobolObject? __FactoryObject() => __SUPER_4_BASE___FactoryObject();
+
+    /// <summary>FactoryObject's body under its SUPER target name (the compiler's <c>NamingConvention.SuperTargetName</c> of BASE and
+    /// <see cref="__FactoryObject"/>), NON-virtual: a SUPER that selects BASE's FactoryObject where a class's derivation reaches an
+    /// override of it first (multiple inheritance, §2023:8.4.3.8.4 GR3/GR4) runs this, as it runs any published class's target
+    /// (kb/Work PB5580; DESIGN-external-repository §6.2, the SUPER contract).</summary>
+    public CobolObject? __SUPER_4_BASE___FactoryObject() => __FactoryOfClass;
 
     /// <summary>The universal-receiver dispatch (D10; §2023:14.9.23.3 SR6/SR7) for BaseInterface: an emitted class's
     /// switch falls through <c>default:</c> to here for a method no COBOL class of the hierarchy declares.</summary>
@@ -95,11 +101,17 @@ public class __FACTORY_BASE : CobolObject
     /// receiving item's type — a cast the binder's §2023:14.8.3.3 conformance check has already proved safe.
     /// <para>VIRTUAL, because §2023:16.2 does not declare New FINAL: a BASE subclass may write <c>METHOD-ID. NEW
     /// OVERRIDE.</c> (§2023:11.7.3 SR3; kb/Work PB1582), whose emitted member overrides this one, and <c>INVOKE SUPER
-    /// "NEW"</c> inside it reaches this body as <c>base.__New()</c>. Its result type is the universal object type
+    /// "NEW"</c> inside it reaches this body (a base call through its class's SUPER entry). Its result type is the universal object type
     /// because that is how §2023:16.2's returning item — <c>object reference active-class</c> — crosses the method ABI
     /// (an ACTIVE-CLASS item crosses as the universal type, OoEmitter.OoFormalCrossingType), so a COBOL override's
     /// emitted signature is this one.</para></summary>
-    public virtual CobolObject? __New()
+    public virtual CobolObject? __New() => __SUPER_4_BASE___New();
+
+    /// <summary>New's body under its SUPER target name (the compiler's <c>NamingConvention.SuperTargetName</c> of BASE and
+    /// <see cref="__New"/>), NON-virtual: a SUPER that selects BASE's New where a class's derivation reaches a NEW OVERRIDE first
+    /// (multiple inheritance, §2023:8.4.3.8.4 GR3/GR4) runs this (kb/Work PB5580; DESIGN-external-repository §6.2, the SUPER
+    /// contract).</summary>
+    public CobolObject? __SUPER_4_BASE___New()
     {
         try
         {

@@ -33,6 +33,16 @@ public enum OoSymbolOrigin
 /// <c>MetadataRepositoryProvider.NamespaceCollision</c> finds two assemblies a compilation needs that share a namespace (REPO-6) — and its
 /// assembly simple name, which is how another assembly's <c>AssemblyRef</c> table names it (<c>ExpansionPlacementPass</c>: an existing expansion
 /// serves a compilation only when it is compiled against the assemblies that compilation's classes live in; ISO §2023:9.3.12).</summary>
+/// <summary>One override of a SUPER entry (<see cref="OoClassSymbol.SuperEntryOverrides"/>; kb/Work PB5580): the entry of
+/// <paramref name="Containing"/> for <paramref name="Key"/> in one half, which in an object of the overriding class reaches
+/// <paramref name="Answer"/> (§2023:8.4.3.8.4 GR3).</summary>
+public sealed record SuperEntryOverride(OoClassSymbol Containing, ExternalizedMethodName Key, bool Factory, OoMethodSymbol Answer)
+{
+    /// <summary>The method the entry reaches as its containing class declares it, whose signature the entry has.</summary>
+    public OoMethodSymbol Declared => Containing.SuperEntryDefault(Key, Factory)
+        ?? throw new InvalidOperationException($"class '{Containing.Name}' has a SUPER entry for '{Key}' that reaches no method");
+}
+
 public sealed record ImportedFrom(string AssemblyFile, Guid Mvid, string ClrNamespace, string AssemblyName);
 
 /// <summary>One class of the pass-1 table: identity, base link, and the method roster (name → symbol,
@@ -65,6 +75,12 @@ public sealed class OoClassSymbol
     /// (kb/Work PB4265): <see cref="DataItem.WordIdentifier"/> of the class-name, an upper-case fold, so never a C#
     /// keyword.</summary>
     public string ClrName { get; }
+
+    /// <summary>The class's object-half type name in its own module, <see cref="ClrName"/>'s last segment: an imported class's
+    /// <see cref="ClrName"/> is qualified by its module's namespace, and the names a module that imports the class must spell
+    /// as the class's module did (<see cref="NamingConvention.SuperTargetName"/>, <see cref="NamingConvention.SuperEntryName"/>;
+    /// kb/Work PB5580) are formed from this.</summary>
+    public string TypeName => ClrName[(ClrName.LastIndexOf('.') + 1)..];
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>). A <see cref="OoSymbolOrigin.Source"/> class is built by
     /// <c>OoClassTableBuilder.Build</c>, which records its CLASS-ID definition and what made it an expansion in the bind session's
     /// <c>SourceMap</c> (kb/Work PB2401: no parse context rides a symbol); the others are built by <see cref="OoStandardClasses"/> and
@@ -192,6 +208,43 @@ public sealed class OoClassSymbol
     {
         if (!_superTargets.Contains((position, method))) _superTargets.Add((position, method));
     }
+
+    /// <summary>⛔ THE SUPER ENTRIES of this class (kb/Work PB5580): one per method-name an UNQUALIFIED SUPER in its method bodies
+    /// searches for, in each half (<see cref="UnqualifiedSuperSearches"/>). §2023:8.4.3.8.4 GR3 bases that search on the
+    /// methods of the RUNTIME class, ignoring this class and its subclasses (<see cref="SuperSearchAnswer"/>), so the call is a
+    /// virtual dispatch through the entry (<see cref="NamingConvention.SuperEntryName"/>), declared where this class's
+    /// definitions are emitted, whose body reaches the method this class's superclass resolves the name to
+    /// (<see cref="SuperEntryDefault"/>), and which each runtime class whose answer differs overrides
+    /// (<see cref="SuperEntryOverrides"/>). A FINAL class has no subclass, so its SUPER reaches its superclass's method
+    /// directly and it declares none.</summary>
+    public IEnumerable<(ExternalizedMethodName Key, bool Factory)> SuperEntries => IsFinal ? [] : _unqualifiedSuperSearches;
+
+    /// <summary>The method a SUPER entry of this class (<see cref="SuperEntries"/>) reaches as declared: the one this class's
+    /// superclass resolves <paramref name="key"/> to in the half (§2023:9.3.6), GR3's answer in an object of this class. An
+    /// unqualified SUPER is legal only under one superclass (§2023:8.4.3.8.3 SR5).</summary>
+    public OoMethodSymbol? SuperEntryDefault(ExternalizedMethodName key, bool factory) =>
+        _superclasses is [var superclass] ? MethodRoster.Of(superclass, factory).Find(key) : null;
+
+    /// <summary>The method the SUPER entry of <paramref name="containing"/> (a class of this class's lineage) reaches in an object of
+    /// this class BEFORE this class's own type overrides it: the answer of the emitted base, as the runtime class, when the entry
+    /// is declared down its derivation, else the entry's declared default, for the entry is declared in a copy this class
+    /// carries (<see cref="CopiedSuperclasses"/>). Every class that overrides the entry overrides it with its own answer, so
+    /// what reaches a class from below is always its emitted base's answer (kb/Work PB5580).</summary>
+    public OoMethodSymbol? SuperEntryBelow(OoClassSymbol containing, ExternalizedMethodName key, bool factory) =>
+        EmittedBase is { } b && b.ConformsTo(containing) ? b.SuperSearchAnswer(containing, key, factory)
+            : containing.SuperEntryDefault(key, factory);
+
+    /// <summary>⛔ THE SUPER ENTRY OVERRIDES of this class's own emitted types (kb/Work PB5580): each SUPER entry of a class of its
+    /// lineage (<see cref="SuperEntries"/>) where this class, as the runtime class, answers the search otherwise than what
+    /// reaches it from below (<see cref="SuperSearchAnswer"/>, <see cref="SuperEntryBelow"/>), with that answer: chiefly a
+    /// diamond's second arm, whose SUPER in an object of the subclass selects the first arm's method. Written once every method
+    /// body has bound, by <c>OoConformance.ResolveSuperSelections</c>, which also makes each answer reachable from this class's
+    /// own type (a base call or a SUPER target).</summary>
+    public IReadOnlyList<SuperEntryOverride> SuperEntryOverrides => _superEntryOverrides;
+    private readonly List<SuperEntryOverride> _superEntryOverrides = [];
+
+    /// <summary>Record one SUPER entry override (see <see cref="SuperEntryOverrides"/>).</summary>
+    internal void RecordSuperEntryOverride(SuperEntryOverride entry) => _superEntryOverrides.Add(entry);
 
     /// <summary>True when an object of a class that does NOT derive from this class's emitted type can still be an object
     /// of this class — because some class of the compilation group carries this class as a copy

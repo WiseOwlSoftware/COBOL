@@ -428,8 +428,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + $"its inheritance chain) does not define a{(host.OoInFactory ? " factory" : "n instance")} "
                     + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
             }
-            var selfForm = isSuper ? InvokeForm.Super : InvokeForm.Self;
-            if (isSuper) cur.RecordSuperSelection(sm, unqualified: superQualifier is null);   // what the SUPER call must reach (OoConformance.ResolveSuperSelections; kb/Work PB5580)
+            // An unqualified SUPER is GR3's search on the runtime class, a qualified one GR4's on object-class-name-1 (§2023:8.4.3.8.4).
+            var selfForm = !isSuper ? InvokeForm.Self : superQualifier is null ? InvokeForm.Super : InvokeForm.SuperOf;
+            if (isSuper) cur.RecordSuperSelection(sm, unqualified: selfForm is InvokeForm.Super);   // what the SUPER call must reach (OoConformance.ResolveSuperSelections; kb/Work PB5580)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
             var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false);
@@ -860,9 +861,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 {
                     InvokeForm.Self => InvokeForm.NewSelf,
                     InvokeForm.Super => InvokeForm.NewSuper,
+                    InvokeForm.SuperOf => InvokeForm.NewSuperOf,
                     _ => InvokeForm.New,
                 },
-                receiverClass?.ClrName, receiver, null, ret),
+                receiverClass?.ClrName, receiver, null, ret, Method: m),
             // FactoryObject is an ordinary instance call on the runtime BASE's virtual member (a COBOL override
             // adopts its ClrName), so the Instance/Self/Super rendering and its GR5 null guard apply unchanged.
             _ => new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName, m),
