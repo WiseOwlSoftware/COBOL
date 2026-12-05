@@ -6,7 +6,8 @@ selected method the emitted derivation does not reach). This branch builds most 
 
 **Re-probe.** On this branch before the change, both shapes refused as the decision recorded. One probe covered the
 qualified SUPER past a shadowing first lineage (`scratch/p/supertgt.cob`). One covered the diamond's second-arm SUPER
-(`diamondsuper.cob`), which the old check also refused without naming the shape. One covered BASE through the second
+(`diamondsuper.cob`), which the old check also refused without naming the shape (it stays refused; see the review finisher
+below). One covered BASE through the second
 superclass only (`basesecond.cob`).
 
 **SUPER targets (COBOL8991 narrowed).** `BoundInvoke` now carries the selected method. `OoConformance.ResolveSuperSelections`
@@ -28,7 +29,8 @@ sees the whole lineage. The new test `ExternalRepositoryClassImportTests.AClassO
 covers this. The REPO-11 message now says "a superclass". The schema pin and 14 characterization snapshots move to 3.
 
 **Goldens.**
-- `8.4.2.8@2002-SELF-AND-SUPER/pb5580_super_reaches_shadowed_method` (accept 2002; 18 lines, matched at 2002 and 2023).
+- `8.4.2.8@2002-SELF-AND-SUPER/pb5580_super_reaches_shadowed_method` (accept 2002; 17 lines: the qualified SUPERs and a
+  diamond's first-arm SUPER).
 - `11.2@2002-CLASS-ID-PARAGRAPH/pb5580_base_through_second_superclass` (accept 2002).
 - A refusal below the edition: `8.4.3.8-SELF-and-SUPER/pb5580-qualified-super-at-85` (COBOL0900 at 85).
 - The two wiseowl refusals, reshaped to the narrowed shapes.
@@ -37,3 +39,15 @@ covers this. The REPO-11 message now says "a superclass". The schema pin and 14 
 **Rows.** 2002-GR-11.2.3-2 and 2002-GR-8.4.2.8.3-4 were re-noted PARTIAL and re-sited by a record_verdicts batch, and the
 `ValidateSuperSelections` witness was retired. The GAP count stays 1010 → 1010. The decision addendum is
 `kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md`. PB6712 was not reached.
+
+**Review R1-1 (the finisher): an unqualified SUPER resolves on the runtime class.** The branch first ran a diamond's
+second-arm SUPER with its static answer (P58DC's `SUPER "M"` ran P58DA's M in a P58DD object). §2023:8.4.3.8.4 GR3 bases the
+search on the runtime class's methods, ignoring only the containing class and its subclasses, so the answer there is
+P58DB's M (docs/conformance/3/D-SUPER-RUNTIME-CLASS.md). Dispatching a SUPER on the runtime class is a repository and runtime
+contract, deferred by `kb/Work/PB5580/2026-12-05-decision-super-runtime-class.md`. `OoConformance.ValidateSuperRuntimeClasses`
+now refuses COBOL8991 every class whose lineage changes an unqualified SUPER's answer (`OoClassSymbol.SuperSearchAnswer`). The
+repository records each class's unqualified SUPER searches (`CobolUnitAttribute.SuperSearches`, `FactorySuperSearches`), so a
+subclass in another module is asked too (`ExternalRepositoryClassImportTests.AnImportedClassesUnqualifiedSuper_IsAskedOfASubclassInAnotherModule`).
+New refusal `wiseowl/cases/8.4.3.8-SELF-and-SUPER/pb5580-super-on-second-arm`; `pb5580-super-through-copy` now uses a
+qualified SUPER, the shape it names. Rows: 2002-GR-8.4.2.8.3-3 recorded PARTIAL (2002 GAP 1010 → 1010), GR-8.4.3.8.4-3 re-noted
+CONFORMS under the claimed optional item A.4.10 1 (2023 GAP 0 → 0).
