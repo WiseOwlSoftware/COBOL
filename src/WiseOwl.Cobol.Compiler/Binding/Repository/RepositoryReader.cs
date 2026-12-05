@@ -200,7 +200,8 @@ internal static class RepositoryReader
             foreach (var (name, value) in SchemaAttributes(md, factory[0].GetCustomAttributes()))
                 if (name == nameof(CobolPropertyAttribute)) propertyRecords.Add(Property(value, isFactory: true));
         }
-        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), unit.Text(nameof(CobolUnitAttribute.BaseIdentity)),
+        return new ClassRecord(unit.Flag(nameof(CobolUnitAttribute.Final)), List(unit.Texts(nameof(CobolUnitAttribute.Superclasses)) ?? []),
+            unit.Flag(nameof(CobolUnitAttribute.Carried)),
             List(unit.Texts(nameof(CobolUnitAttribute.Implements)) ?? []), List(unit.Texts(nameof(CobolUnitAttribute.FactoryImplements)) ?? []),
             factoryType, List(propertyRecords), List(methods), md.GetString(type.Name));
 

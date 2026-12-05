@@ -1128,12 +1128,22 @@ definitions"):
   INHERITS clause writes them, each class once (the diamond's shared class at its first reach). That is the reading of
   §2002:9.3.5 item L2.2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
   as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
-- **Emission.** The C# class derives from the first superclass's C# class, unchanged from single inheritance. Every
-  other class on the lineage that the first superclass's lineage does not hold (`CopiedSuperclasses()`) is re-emitted
+- **Emission.** The C# class derives from its EMITTED BASE (`OoClassSymbol.EmittedBase`): the first superclass, unless the
+  lineage holds a class the compilation has no source for (the standard class BASE, an imported class) off that
+  superclass's lineage; then the first superclass whose lineage holds every such class, in the order the subclass's
+  lineage inspects them, so C# dispatch below the copies follows §2002:9.3.5 item L2.2 (`OoClassTableBuilder.ChooseEmittedBase`).
+  Single-inheritance output is unchanged. Every other class on the lineage (`CopiedSuperclasses()`) is re-emitted
   from its OWN bound unit as a copy type stacked above the base (`__COPY_{k}_<CLASS>`, factory
   `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
-  (§2002:11.2.3 GR4) and its methods; a copy omits a method the first lineage defines (resolution binds that one
-  first), and a method a lower copy defines is a C# `override` in the upper one. A carried class also emits its class
+  (§2002:11.2.3 GR4) and its methods; a copy omits a method an emitted-base lineage class that the lineage inspects
+  before it defines (`CopyRenders`), and a method a base call there reaches is a C# `override` in the copy.
+- **SUPER.** A SUPER call is a C# base call when the derivation reaches the selected method (§2023:8.4.3.8.4 GR3/GR4)
+  below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does not (chiefly `class-name-1 OF SUPER`
+  naming a later superclass whose method an earlier lineage defines, or a SUPER in a copied class whose superclass an
+  earlier lineage shadows), the type that holds the selected method's definition (`DefinitionSite`) renders the method's
+  body under a non-virtual name, a SUPER TARGET (`__SUPER_<n>_<OWNER>_<METHOD>`, `OoClassSymbol.SuperTargets`, recorded by
+  `OoConformance.ResolveSuperSelections`), the method's slot there calls it, and the SUPER call reaches it directly
+  through a cast to that type. A carried class also emits its class
   and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that
   carries it implements; an object reference of a carried class (all but ONLY) is typed by that interface
   (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it.
@@ -1141,14 +1151,14 @@ definitions"):
   prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
   superclasses) is COBOL8990.
-- **Two shapes not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md): a class off the first
-  lineage that the compilation holds no source for (the standard class BASE, or a class imported from the external
-  repository) cannot be copied, COBOL8989 — naming it first, or reaching it through the first superclass, is the
-  same class; and a SUPER whose selected method is not the one the emitted derivation reaches below the calling
-  definition (a qualified SUPER naming a later superclass whose method an earlier lineage also defines), COBOL8991
-  (`OoConformance.ValidateSuperSelections`). The external repository records only a class's first superclass
-  (`ClassRecord.BaseIdentity`), so an importing compilation sees an imported multi-superclass class through its
-  first lineage alone.
+- **The repository.** A class's record lists every superclass in INHERITS order and whether it is carried
+  (`ClassRecord.Superclasses`, `ClassRecord.Carried`; schema version 3), so an importing compilation sees an imported
+  class's whole lineage and types a reference to an imported carried class by its class interfaces.
+- **Two narrow shapes not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md and its addendum
+  kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md): a lineage no one superclass's lineage holds
+  every no-source class of, in the subclass's order (two imported classes on two lineages), COBOL8989; and a SUPER the
+  derivation does not reach whose selected method is BASE's or an imported class's, which has no body this
+  compilation renders as a SUPER target, COBOL8991.
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 
