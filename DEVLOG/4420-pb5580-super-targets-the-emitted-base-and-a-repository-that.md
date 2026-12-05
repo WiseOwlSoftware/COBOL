@@ -1,4 +1,4 @@
-## PB5580: SUPER targets, the emitted base, and a repository that records every superclass
+## Entry 4420 — 2026-12-05 08:37 PST — PB5580: SUPER targets, the emitted base, and a repository that records every superclass
 
 Wave 20262336 group A (fix lane, account 1). PB5580 was `half`. The 2026-12-03 decision left two multiple-inheritance shapes
 refused: COBOL8989 (a class off the first superclass's lineage that the compilation cannot copy) and COBOL8991 (a SUPER whose
@@ -51,3 +51,4 @@ subclass in another module is asked too (`ExternalRepositoryClassImportTests.AnI
 New refusal `wiseowl/cases/8.4.3.8-SELF-and-SUPER/pb5580-super-on-second-arm`; `pb5580-super-through-copy` now uses a
 qualified SUPER, the shape it names. Rows: 2002-GR-8.4.2.8.3-3 recorded PARTIAL (2002 GAP 1010 → 1010), GR-8.4.3.8.4-3 re-noted
 CONFORMS under the claimed optional item A.4.10 1 (2023 GAP 0 → 0).
+
