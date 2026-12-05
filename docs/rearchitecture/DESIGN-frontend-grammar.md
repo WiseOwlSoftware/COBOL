@@ -1445,7 +1445,11 @@ reference formats, and the only place source comments are recognized. Its model:
   span, `MissingPeriodStream.IsVirtual`) before every area-A opening whose previous program-text token is no period, so the
   entry or sentence ends there by the grammar's own rule, and `CobolParserCoreBase.MissingPeriods` counts them into
   `NumberOfSyntaxErrors`. The report is the one COBOL0307 sentence (`MissingPeriodStream.Violations`, built by the one
-  `ParseErrorDiagnoses.BuildMessage`) at the opening, placed among the parse's reports by position; a fault AT a virtual
+  `ParseErrorDiagnoses.BuildMessage`, "missing token before" the opening, since the period is the missing token) at the
+  opening, placed among the parse's reports by position. A foreign run the virtual period ends (the error production's
+  node whose last token precedes it: `01 W-X PIC X FOO` then `05 W-Y`) is refused by name before it, in a report of its
+  own (`ClosedFormats.RefusalOf`, the refusal `ClosedFormatPass` makes, which a unit with the missing period never reaches;
+  kb/Work PB4301), as the parse layer does at an edition without areas. A fault AT a virtual
   period is the missing period itself, so `CobolErrorListener` hears none (a construct that wanted an operand there meets
   the period instead). Two arms, one per division, each told from the tokens (the division is read off its header words:
   `PROCEDURE DIVISION` opens the procedure division's body at the separator period that ends the header, `DATA DIVISION`

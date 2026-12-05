@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -51,12 +54,12 @@ internal static class MissingPeriodStream
         var before = new List<int>();   // the index of each token a virtual period precedes
         var division = Division.Elsewhere;
         IToken? previous = null;
-        for (int i = 0; i < tokens.Count; i++)
+        // The program text as the parse reads it: the default channel, through the one reader of it (TokenSpan, kb/Work PB6241).
+        for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF };
+             token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
-            var token = tokens[i];
-            if (token.Channel != TokenConstants.DefaultChannel || token.Type == TokenConstants.EOF) continue;
-            if (previous is { } p && p.Type != CobolLexer.DOT && openings.Contains(token.TokenIndex) && IsMissingBefore(tokens, i, division))
-                before.Add(i);
+            if (previous is { } p && p.Type != CobolLexer.DOT && openings.Contains(token.TokenIndex) && IsMissingBefore(stream, token, division))
+                before.Add(token.TokenIndex);
             division = Next(division, previous, token);
             previous = token;
         }
@@ -91,23 +94,14 @@ internal static class MissingPeriodStream
         return count;
     }
 
-    private static bool IsMissingBefore(IList<IToken> tokens, int index, Division division)
+    private static bool IsMissingBefore(ITokenStream stream, IToken token, Division division) => division switch
     {
-        var token = tokens[index];
-        switch (division)
-        {
-            case Division.Data:
-                return token.Type == CobolLexer.INTEGERLIT;
-            case Division.ProcedureBody:
-                if (!ParserGrammarFacts.IsProcedureNameToken(token.Type)) return false;
-                for (int j = index + 1; j < tokens.Count; j++)
-                    if (tokens[j].Channel == TokenConstants.DefaultChannel)
-                        return tokens[j].Type is CobolLexer.DOT or CobolLexer.SECTION;
-                return false;
-            default:
-                return false;
-        }
-    }
+        Division.Data => token.Type == CobolLexer.INTEGERLIT,
+        // A header: the separator period or SECTION follows the name, as the parse reads the stream (TokenSpan, kb/Work PB6241).
+        Division.ProcedureBody => ParserGrammarFacts.IsProcedureNameToken(token.Type)
+                                  && TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: CobolLexer.DOT or CobolLexer.SECTION },
+        _ => false,
+    };
 
     private static Division Next(Division division, IToken? previous, IToken token)
     {
@@ -134,13 +128,51 @@ internal static class MissingPeriodStream
         => new CommonToken(opening) { Type = CobolLexer.DOT, Text = ".", StartIndex = opening.StartIndex, StopIndex = opening.StartIndex - 1 };
 
     /// <summary>⛔ THE ONE REPORT OF EACH MISSING PERIOD (kb/Work PB6011, PB6018): at the opening that follows each virtual period
-    /// of <paramref name="tokens"/>, the sentence COBOL0307 has always drawn there, built by the one message construction
-    /// every syntax error uses (<see cref="ParseErrorDiagnoses.BuildMessage"/>).</summary>
-    internal static IEnumerable<(IToken Opening, ParseError Error)> Violations(IList<IToken> tokens)
+    /// of <paramref name="stream"/>, COBOL0307 "missing token before" the opening (the period IS the missing token, so the
+    /// report says so rather than "cannot parse construct"), built by the one message construction every syntax error uses
+    /// (<see cref="ParseErrorDiagnoses.BuildMessage"/>).
+    /// <para>⛔ A FOREIGN RUN THE VIRTUAL PERIOD ENDS IS REFUSED BY NAME FIRST, in a report of its own (kb/Work PB4301, PB6811).
+    /// With the period carried by the stream the entry before it parses whole, its run in the error production
+    /// (<c>01 W-X PIC X FOO</c> then <c>05 W-Y</c> in area A), yet the missing period is a syntax error, so
+    /// <c>ClosedFormatPass</c>, which only a unit that parsed reaches, never names it. The run is no clause whichever way the
+    /// period goes, so it is refused here, as the pass would (<see cref="ClosedFormats.RefusalOf"/>) and as the parse layer
+    /// does at an edition without areas, where the parse dies at the opening (<c>CobolErrorStrategy.Report</c>).</para></summary>
+    internal static IEnumerable<(IToken At, ParseError Error)> Violations(ITokenStream stream, IParseTree tree, EditionInfo edition)
     {
-        for (int i = 0; i + 1 < tokens.Count; i++)
-            if (IsVirtual(tokens[i]))
-                yield return (tokens[i + 1], ParseErrorDiagnoses.BuildMessage(tokens[i + 1], ErrorKind.NoViableAlternative,
-                    [new ParseErrorDiagnoses.DiagnosticHint(DiagnosticDescriptors.COBOL0307, HintRank.LastGuess)]));
+        Dictionary<int, ParserRuleContext>? runsEndingAt = null;   // an error production node, by the index of its last token
+        for (int i = 0; i < stream.Size; i++)
+        {
+            if (!IsVirtual(stream.Get(i)) || TokenSpan.NextDefault(stream, i) is not { } opening) continue;
+            runsEndingAt ??= ErrorProductionsByStop(tree);
+            if (TokenSpan.PreviousDefault(stream, i) is { } last && runsEndingAt.TryGetValue(last.TokenIndex, out var run))
+            {
+                var (diagnostic, message) = ClosedFormats.RefusalOf(run, edition);
+                yield return (run.Start, ParseErrorDiagnoses.BuildMessage(run.Start, ErrorKind.UnwantedToken,
+                    [new ParseErrorDiagnoses.DiagnosticHint(new DiagnosticDescriptor(diagnostic.Code, "{0}"), HintRank.Structural, [message + "."])]));
+            }
+            yield return (opening, ParseErrorDiagnoses.BuildMessage(opening, ErrorKind.MissingToken,
+                [new ParseErrorDiagnoses.DiagnosticHint(DiagnosticDescriptors.COBOL0307, HintRank.LastGuess)]));
+        }
+    }
+
+    /// <summary>Every error production node (<see cref="ClosedFormats.IsErrorProduction"/>) of <paramref name="tree"/>, by the
+    /// index of its last token. The procedure division holds none (every row of <see cref="ClosedFormats.ByContext"/> is in
+    /// another division), so it is not walked.</summary>
+    private static Dictionary<int, ParserRuleContext> ErrorProductionsByStop(IParseTree tree)
+    {
+        var runs = new Dictionary<int, ParserRuleContext>();
+        var pending = new Stack<IParseTree>();
+        pending.Push(tree);
+        while (pending.Count > 0)
+        {
+            if (pending.Pop() is not ParserRuleContext node || node is CobolParserCore.ProcedureDivisionContext) continue;
+            if (ClosedFormats.IsErrorProduction(node.RuleIndex))
+            {
+                if (node.Stop is { } stop) runs[stop.TokenIndex] = node;
+                continue;   // nothing below an error production is another
+            }
+            for (int c = 0; c < node.ChildCount; c++) pending.Push(node.GetChild(c));
+        }
+        return runs;
     }
 }
