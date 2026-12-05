@@ -136,7 +136,7 @@ it, and was retired.
 - `scripts/guard-fast.sh` — THE NIST guard: builds the CLI under test, compiles the population (and, under a `GUARD_TESTS`
   subset, the subset's declared predecessors), runs EVERY PROGRAM AS ITS OWN JOB across the cores and diffs against
   `tests/nist/valid/` (the `divergent` goldens included, since those are exactly what the compiler must reproduce; a
-  `TERMINATES` row must instead end naming its declared exception), then audits every verdict ABSOLUTELY against the manifest
+  `TERMINATES` row must instead end on its declared condition), then audits every verdict ABSOLUTELY against the manifest
   (`guard-nist-audit.sh`) and runs the golden-cleanliness sweep. Every summary line names the compiler: `=== NIST (cobol): … ===`.
 - `scripts/guard-run-group.sh` — the one runner: each named program in its own clean scratch directory after exactly its
   declared predecessors (NistRunner's rule); runs the per-test EVIDENCE RULES that `guard-verdict.sh` holds (§3.10).
@@ -487,11 +487,19 @@ IX999Z  IX     pending        -                                        none     
   That exemption list was retired with the legacy engine (kb/Work PB2109); the one-reader rule stays.
 - ⛔ **A `divergent` row whose note begins `TERMINATES EC-<NAME>` is the other kind** (kb/Work PB1955): its golden
   records a run that continued past a fatal I-O status nothing covers, and WiseOwl COBOL's ISO §2023:9.1.13.1 choice
-  (Annex A.1 item 103) ends the run unit there. The run must exit non-zero naming that whole exception-name
-  (`TERMINATES <EC>`, scored by `guard-verdict.sh#guard_termination_verdict`, called by both runners). The shell
-  reader is `guard-population.sh` (`GUARD_TERMINATES_MARKER`, `guard_terminating`), which the audit also asks; the
-  C# reader is `CorpusRow.ExpectedTermination` (used by `NistDifferentialTests`); `CorpusManifestTests` holds the two
-  grammars equal and refuses a malformed or non-fatal marker.
+  (Annex A.1 item 103) ends the run unit there. The run must exit non-zero on that condition (`TERMINATES <EC>`, scored
+  by `guard-verdict.sh#guard_termination_verdict`, called by both runners). From COBOL-2002 on the report names the whole
+  exception-name. COBOL-85 has no exception conditions, so its report names the I-O status and file alone (kb/Work
+  PB6783), and the run is pinned by the condition's COBOL-85 status class (kb/Work PB6787): the first status digit
+  §2023:9.1.13.1 corresponds to it, among 1985's critical classes 3, 4 and 9 (§1985:VII.1.3.5 p3), so
+  EC-I-O-PERMANENT-ERROR is a 3x and EC-I-O-LOGIC-ERROR a 4x, and the report names no `EC-`. The rule is
+  `CorpusManifest.Cobol85StatusClass`, read by `CorpusManifest.AssertAbnormalEndNames` (the one C# reading of the
+  report); the guard, which always compiles at the NIST edition (85), reads its tabulation `GUARD_TERMINATES_CLASS_85`
+  in `guard-population.sh`, and `CorpusManifestTests.Cobol85StatusClassTable_IsTheCSharpRule` holds the table equal to
+  the rule. The shell reader of the marker is `guard-population.sh` (`GUARD_TERMINATES_MARKER`, `guard_terminating`),
+  which the audit also asks; the C# reader is `CorpusRow.ExpectedTermination` (used by `NistDifferentialTests`);
+  `CorpusManifestTests` holds the two grammars equal and refuses a malformed or non-fatal marker, or one with no
+  COBOL-85 status class.
 - A drift test (`CorpusManifestTests`) asserts: every `tests/nist/programs/*.cob` is listed; every `green` row has a
   `valid/<name>.txt`; every `divergent` row has a non-empty note containing a `§` citation; and
   `GuardScripts_CarryNoHandMaintainedNistNameList` fails on ANY NIST-shaped name list written out by hand in any
