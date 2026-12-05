@@ -36,7 +36,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// that difference moves a value between the two NON-binary64 carriers, which this question does not distinguish).
 /// What it cannot see is a run-time fact (a wide exact intermediate that overflows to the SDIDI, a
 /// data-dependent width): those only move a value between the two NON-binary64 carriers, which this question does not
-/// distinguish.
+/// distinguish. Nor does it ask the wide form's work bound (<see cref="IntrinsicCarrierRules.WideWork"/>): a call the wide form cannot hold is
+/// formed on the run-time-scaled exact form, so it is exact either way (kb/Work PB6749, review R1-1: a prediction from the bound read
+/// argument facts that only the renderer knows for a nested call, and disagreed with it).
 /// This class keeps no function list of its own: the native SDIDI bodies and the selection set are <see cref="IntrinsicCarrierRules"/>'s, asked by name as the renderer asks them (kb/Work PB6311).
 /// <c>FunctionValueLaneDriftTests</c> pins those bodies against the backend's carrier-body table (kb/Work PB6267), and the
 /// <c>pb3268_function_value_lane_matrix</c> golden holds the whole prediction against the renderer's actual answer

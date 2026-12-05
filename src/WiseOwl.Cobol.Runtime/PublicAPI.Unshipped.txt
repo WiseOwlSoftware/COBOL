@@ -319,6 +319,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.IoStatusValuesOutside1985Lists = 30 -> Wis
 WiseOwl.Cobol.Runtime.DialectBehavior.IoStatusValuesOutside2002List = 81 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LinageViolatingOpenLeavesFileOpen = 28 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LineSequentialFileRules = 32 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer = 83 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch = 78 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MoveSignIsTheValuesSign = 29 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NativeArithmeticComparison = 59 -> WiseOwl.Cobol.Runtime.DialectBehavior
