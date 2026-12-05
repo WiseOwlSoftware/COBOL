@@ -58,7 +58,7 @@ public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
     BoundMove? DefaultFromClause = null, BoundInitialize? DefaultInitialize = null, BoundCondition? DefaultApplies = null, IReadOnlyList<BoundMove>? FromActual = null,
     IReadOnlyList<BoundMove>? FromDefault = null) : ValidateStep
 {
-    /// <summary>True when the element takes part in stage two (input distribution, §2002:14.8.46.3 GR6 b).</summary>
+    /// <summary>True when the element takes part in stage two (input distribution, §2002:14.8.46.3 GR6b).</summary>
     public bool Distributes => FromActual is not null;
 
     /// <inheritdoc/>

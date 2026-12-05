@@ -64,7 +64,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             {
                 string count = $"__vn{id}_{counts.Count}";
                 counts[loop] = count;
-                w.Line($"long {count} = {PlaceRenderer.OccurrenceCount(loop.Count)};   // the occurrences every stage processes (§2002:14.8.46.3 GR7 c)");
+                w.Line($"long {count} = {PlaceRenderer.OccurrenceCount(loop.Count)};   // the occurrences every stage processes (§2002:14.8.46.3 GR7c)");
             }
 
         // Stage one — format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order, and the default value of
