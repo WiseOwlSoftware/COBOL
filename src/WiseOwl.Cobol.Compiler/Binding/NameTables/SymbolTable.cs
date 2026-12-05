@@ -328,6 +328,11 @@ public sealed class SymbolTable
         return answer;
     }
 
+    /// <summary>Is <paramref name="name"/> a paragraph-name or section-name of the scope a reference is written in (the method's, else the
+    /// program's)? The procedure-names are a disjoint set of their own, so <see cref="Declarations.NearestDeclaration"/> never answers one
+    /// (kb/Work PB6762). A declaration question that chooses between two messages: no symbol answers.</summary>
+    internal bool DeclaresProcedureName(string name) => Procedures.Declares(name, _data.ActiveScope.Method);
+
     /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive
     /// made of the token (<see cref="FunctionWord.Name"/>; kb/Work PB1372: resolved once, from the token, never from its text a second
     /// time), or of the text for a word inside a token.</summary>
