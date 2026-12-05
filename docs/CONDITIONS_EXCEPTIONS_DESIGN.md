@@ -431,7 +431,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   subscript, an INVOKE argument, all rendered inline — and without a phrase "processing proceeds as specified in
   14.6.13.1.3". So `CobolSizeError` IS a `CobolFatalException` (its EcName the Table 13 level-3 name); the binder's
   ambient tail queries the family for every non-arithmetic statement (`EcBinder.EcWrap`) and `EcEmitter.
-  FatalAmbientGates` carries the four names with no flag (unconditional raise sites, like EC-OO-NULL) — a checked
+  FatalAmbientGates` carries the four names with no flag (unconditional raise sites, like EC-PROGRAM-NOT-FOUND) — a checked
   IF / DISPLAY / MOVE gets the generic guard: status set, the F3 selection (USE F3 / the enclosing PERFORM's WHEN,
   #4/#5), RESUME or the abnormal termination (#7). ARITHMETIC statements are excluded from that guard by the
   structural marker `IArithmeticStatement` (every bound statement carrying a `SizeErrorPhrase`; `EmitArith` owns
@@ -943,6 +943,14 @@ homes, each read mechanically, never from a hand list:
   locale-edited store, the *-ARG-OMITTED condition of the activated element's kind — rides every statement of a
   checking-on region (a guard that never fires is harmless): `EcBinder.AmbientRaises`, one row per name, with the element
   kind and the locale CHARACTER CLASSIFICATION as the only scopes.
+- **The implicit CLOSE of a CANCEL is the CANCEL's** (kb/Work PB5685; `kb/Work/PB5685/2026-11-22-checking-state-of-the-cancels-implicit-close.md`):
+  its EC-REPORT-NOT-TERMINATED (`§2023:14.9.6.4 GR5`) is decided by the CANCEL statement's checking, not the cancelled program's.
+  The emitted `CloseFiles()` notes a close that completed on a file with an active report; `ProgramTable.Cancel` raises the notes
+  through the nonfatal ambient gate `ReportNotTerminatedChecking` once the CANCEL's own effects are complete. An INITIAL
+  program's return runs the same `CloseFiles()` and raises nothing.
+- **An EXIT / GOBACK `RAISING` ACTIVE-CLASS reference with a FACTORY disagreement** is a syntax error from COBOL-2014
+  (`DialectBehavior.ActiveClassRaisingAgreesOnFactory`); in COBOL-2002 it is bound as `EXCEPTION EC-OO-EXCEPTION` instead of the
+  object (`§2002:14.5.12.1.4` item 1; kb/Work PB5716).
 
 `EcBinder.DeclaredRaisableNames(BoundStatement, EcRaiseScope)` is the union (a desugar wrapper — a sequence, a receiver
 bracket, an implicit-statement series, an activation site — is transparent: its members' families add to its own), and

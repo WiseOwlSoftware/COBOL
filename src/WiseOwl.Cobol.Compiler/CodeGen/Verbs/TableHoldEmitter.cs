@@ -18,11 +18,8 @@ namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 /// table. The held enumeration then ranges over the copy exactly as the source's did over the table.</para>
 /// <para>When the held table is a dynamic-capacity table (a source level has no allocated maximum), the walk runs twice: the first
 /// counts the elements and sets the capacity to the count (§2023:14.9.39 Format 14's <c>SET capacity TO</c>), the second stores them.</para></summary>
-internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith)
+internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith, IStatementSink statements)
 {
-    /// <summary>The statement emitter, wired after construction (the copy is any bound statement).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     public void Emit(BoundHoldTableAll hold)
     {
         var w = ctx.Writer;
@@ -43,7 +40,7 @@ internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith)
             EmitWalk(hold, 0, source, () =>
             {
                 w.Line($"{held}[0] = ++{stored};");
-                Statements.EmitStatement(hold.Copy);
+                statements.EmitStatement(hold.Copy);
             });
             if (hold.Count is { } count)
                 arith.StoreArith(count, new NumX(stored, 0), CobolRounding.Truncation);   // the count is a numeric data item, stored through its PICTURE

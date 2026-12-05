@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.8.3-3",
+ "rule-digest": "76721add2db4",
+ "verdict": "PARTIAL",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoPredefinedSearchRoot; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#SuperSearchAnswer; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateSuperRuntimeClasses",
+ "test-ref": "conformance:cases/8.4.3.8-SELF-and-SUPER/l1c28_self_super_invoking_object; conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/pb5580_super_reaches_shadowed_method",
+ "notes": "kb/Work PB5580 (review R1-1). The restricted search ignores the methods of the containing class and of every subclass of it; per §2002:9.3.5 the method bound depends on the class of the object at runtime, so the search runs over the RUNTIME class's lineage (§2023:8.4.3.8.4 GR3 states it in words; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md). The binder selects an unqualified SUPER over the containing class's superclass, which is the runtime-class answer for every runtime class whose lineage reaches no other arm first: single-inheritance chains (l1c28_self_super_invoking_object: SUPER skips the containing class and its subclasses) and a diamond's first arm (pb5580_super_reaches_shadowed_method: P58DB's SUPER M in a P58DD object runs P58DA's M, P58DD's lineage being P58DD P58DB P58DA P58DC depth-first). PARTIAL: a runtime class whose lineage changes the answer (a diamond's second arm) is refused COBOL8991 (OoConformance.ValidateSuperRuntimeClasses; wiseowl/cases/8.4.3.8-SELF-and-SUPER/pb5580-super-on-second-arm), the dispatch on the runtime class being deferred by decision kb/Work/PB5580/2026-12-05-decision-super-runtime-class.md."
+}

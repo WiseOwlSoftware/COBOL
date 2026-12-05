@@ -775,8 +775,8 @@ public sealed class ExceptionEngine
     /// is defined here as termination. The message names the condition so the stop stays diagnosable, and says it was not raised.
     /// <para>Every checking-gated violation helper that must not return when checking is off ends here (the helper RETURNS the stop and
     /// the caller writes the <c>throw</c>, so the compiler's flow analysis sees the path end):
-    /// <see cref="RefModViolation"/>, <see cref="DataPtrNullViolation"/>, <see cref="BoundPtrViolation"/> and
-    /// <see cref="ArgumentFunctionViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
+    /// <see cref="RefModViolation"/>, <see cref="DataPtrNullViolation"/>, <see cref="BoundPtrViolation"/>,
+    /// <see cref="ArgumentFunctionViolation"/>, <see cref="OoNullViolation"/> and <see cref="OoMethodViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
     /// (<see cref="ExceptionState.RaiseNotEnabled"/>); <c>UncheckedAbortNamesNoConditionTests</c> pins that no runtime or emitted site throws a
     /// condition-naming exception except through <see cref="FatalIfEnabled"/> or a listed always-raised condition.</para></summary>
     internal static CobolImplementorFatalException UncheckedAbort(string ec, string detail) =>
@@ -1055,6 +1055,54 @@ public sealed class ExceptionEngine
     /// <see cref="CobolObject.ObjectView{T}"/>).</summary>
     public void OoConformanceError(string detail)
         => FatalIfEnabled(OoConformanceChecking, "EC-OO-CONFORMANCE", detail);
+
+    // ── EC-OO-NULL / EC-OO-METHOD (kb/Work PB6353): checking-gated like every other fatal condition ─────────────────
+    //
+    // §2023:14.9.23.4 GR5 ("If identifier-1 is null, the EC-OO-NULL exception condition is set to exist and execution of the
+    // INVOKE statement is terminated") and GR7b ("If the method is not found or the resources necessary to execute the method
+    // are not available, the EC-OO-METHOD exception condition is set to exist") raise only when checking for the condition is
+    // enabled (§2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled, no exception condition is raised").
+    // Unchecked, the standard names no outcome, and a typed-native INVOKE has no receiver or method to proceed with, so the run
+    // unit terminates with no condition raised (UncheckedAbort, the PB6298 rule): an enclosing or activating guard that enables
+    // the name must not catch a condition that was never raised.
+
+    /// <summary>True while the currently-executing statement has EC-OO-NULL checking enabled (fatal).</summary>
+    public bool OoNullChecking
+    {
+        get => _checking.OoNull;
+        set => _checking.OoNull = value;
+    }
+
+    /// <summary>Raise EC-OO-NULL (§2023:14.9.23.4 GR5; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
+    public void OoNullError(string detail) => FatalIfEnabled(OoNullChecking, "EC-OO-NULL", detail);
+
+    /// <summary>An INVOKE of a null object reference (§2023:14.9.23.4 GR5) — never completes: EC-OO-NULL is raised when checking is
+    /// enabled (<see cref="OoNullError"/>), else the run unit terminates with no condition raised (<see cref="UncheckedAbort"/>).
+    /// Returns the stop to throw.</summary>
+    public CobolImplementorFatalException OoNullViolation(string detail)
+    {
+        OoNullError(detail);
+        return UncheckedAbort("EC-OO-NULL", detail);
+    }
+
+    /// <summary>True while the currently-executing statement has EC-OO-METHOD checking enabled (fatal).</summary>
+    public bool OoMethodChecking
+    {
+        get => _checking.OoMethod;
+        set => _checking.OoMethod = value;
+    }
+
+    /// <summary>Raise EC-OO-METHOD (§2023:14.9.23.4 GR7b; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
+    public void OoMethodError(string detail) => FatalIfEnabled(OoMethodChecking, "EC-OO-METHOD", detail);
+
+    /// <summary>An INVOKE whose method is not found or cannot be activated (§2023:14.9.23.4 GR7b) — never completes: EC-OO-METHOD is
+    /// raised when checking is enabled (<see cref="OoMethodError"/>), else the run unit terminates with no condition raised
+    /// (<see cref="UncheckedAbort"/>). Returns the stop to throw.</summary>
+    public CobolImplementorFatalException OoMethodViolation(string detail)
+    {
+        OoMethodError(detail);
+        return UncheckedAbort("EC-OO-METHOD", detail);
+    }
 
     // ── EC-OO-UNIVERSAL: the ACTIVATOR half of the §2023:14.9.23.4 GR7c "enabled in both" gate ─────────────────────
 
@@ -1396,6 +1444,21 @@ public sealed class ExceptionEngine
     /// line" undefined (§2023:A.2 item 63), and the counter takes the value's integer part (kb/Work PB1305).</summary>
     public void ReportVaryingError(string detail)
         => FatalIfEnabled(ReportVaryingChecking, "EC-REPORT-VARYING", detail);
+
+    /// <summary>True while the currently-executing CANCEL statement has EC-REPORT-NOT-TERMINATED checking enabled (nonfatal; an
+    /// explicit CLOSE decides it at compile time, so this flag is the implicit CLOSE's, kb/Work PB5685).</summary>
+    public bool ReportNotTerminatedChecking
+    {
+        get => _checking.ReportNotTerminated;
+        set => _checking.ReportNotTerminated = value;
+    }
+
+    /// <summary>Raise EC-REPORT-NOT-TERMINATED (§2023:14.9.6.4 GR5 — "the CLOSE statement for that file is completed and the
+    /// EC-REPORT-NOT-TERMINATED exception condition is set to exist"; Table 13 NF) when checking is enabled, running the
+    /// qualifying declarative (§2023:14.6.13.1.4). Raised for the implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9), after the
+    /// CANCEL's own effects are complete (<c>ProgramTable.Cancel</c>), so a RESUME leaves nothing half canceled.</summary>
+    public void ReportNotTerminatedError()
+        => NonfatalIfEnabled(ReportNotTerminatedChecking, "EC-REPORT-NOT-TERMINATED");
 
     /// <summary>True while the currently-executing statement has EC-REPORT-LINE-OVERLAP checking enabled
     /// (nonfatal).</summary>
@@ -2084,6 +2147,32 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.OoConformanceError"/>
     public static void OoConformanceError(string detail) => E.OoConformanceError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.OoNullChecking"/>
+    public static bool OoNullChecking
+    {
+        get => E.OoNullChecking;
+        set => E.OoNullChecking = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.OoNullError"/>
+    public static void OoNullError(string detail) => E.OoNullError(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.OoNullViolation"/>
+    public static CobolImplementorFatalException OoNullViolation(string detail) => E.OoNullViolation(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.OoMethodChecking"/>
+    public static bool OoMethodChecking
+    {
+        get => E.OoMethodChecking;
+        set => E.OoMethodChecking = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.OoMethodError"/>
+    public static void OoMethodError(string detail) => E.OoMethodError(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.OoMethodViolation"/>
+    public static CobolImplementorFatalException OoMethodViolation(string detail) => E.OoMethodViolation(detail);
+
     /// <inheritdoc cref="ExceptionEngine.OoUniversalChecking"/>
     public static bool OoUniversalChecking
     {
@@ -2282,6 +2371,16 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.ReportVaryingError"/>
     public static void ReportVaryingError(string detail) => E.ReportVaryingError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedChecking"/>
+    public static bool ReportNotTerminatedChecking
+    {
+        get => E.ReportNotTerminatedChecking;
+        set => E.ReportNotTerminatedChecking = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedError"/>
+    public static void ReportNotTerminatedError() => E.ReportNotTerminatedError();
+
     /// <inheritdoc cref="ExceptionEngine.ReportLineOverlapChecking"/>
     public static bool ReportLineOverlapChecking
     {
@@ -2407,6 +2506,9 @@ public static class ExceptionState
         get => E.ArgumentFunctionChecking;
         set => E.ArgumentFunctionChecking = value;
     }
+
+    /// <inheritdoc cref="ExceptionEngine.IsCobol85"/>
+    public static bool IsCobol85 => E.IsCobol85;
 
     /// <inheritdoc cref="ExceptionEngine.EditionRule"/>
     public static string EditionRule(string rule1985, string later) => E.EditionRule(rule1985, later);

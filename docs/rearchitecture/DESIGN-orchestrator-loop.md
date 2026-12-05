@@ -110,6 +110,28 @@ every coordination tool, never an assumption:
 - **Coordination state is per account where it belongs to the account**: readings (`account` field), the published
   ledger artifact (`ledger-published.json` `accounts.<name>`, section 14). The STOP files are scoped by fleet, not by
   account (section 4.6). The two sessions pass work through `E:\COBOL-coord\mailbox` with `mailbox.py` (section 15).
+- **Every branch has one owning account** (owner 2026-12-04: each account runs its own branches start to finish; kb/Work
+  PB6759). The account is its lane, `operator` or `mythos` (`mailbox.account_lane`: the config dir `operator-session.json`
+  names is `operator`). `make_dispatch_specs.py` writes the dispatching lane into the dispatch ledger entry and into the
+  spec, the implementer writes it into its report's Status line (`**account:** `<lane>``; a finisher keeps it), and a
+  train's report carries its members' one owner (`train.train_owner` refuses a train of two accounts' branches). The one
+  reader is `scripts/orchestrator/owner.py` (`Accounts.owner`): the report's account field, else a train's members' owner,
+  else the ledger's lane of the report's wave (one lane), else UNKNOWN, which every lane refuses loudly with the remedy and
+  never reads as its own. The branch survey reads another account's branch OTHER ACCOUNT and an unknown one OWNER UNKNOWN
+  (4.9 step 2), and no review, train or landing lane and no planned finisher of this account acts on either (4.9, 4.9.1,
+  9, 17.1, 17.6). The incident: on 2026-12-05 00:12:10Z account 2's train lane built `train-20261205T001210Z` of account
+  1's HELD branch `worktree-wf_37bfdf80-1fa-1` one second after account 1 built its own train of it; both lanes read the
+  one reports directory and neither knew whose branch it was. `enqueue.py land` reads no owner: an account's own hand
+  landing is never blocked.
+- **A note can be claimed before any dispatch** (kb/Work PB6792). `owner.py --claim PB#### --reason "<why>"` records the
+  claim as a dispatch-ledger entry: letter `C` of a wave number of its own, the claimant's lane, `claim: <why>`, written by
+  `dispatch_ledger.record_dispatch`. The other account's planner holds the claimed notes (`held_by_dispatch`, naming the
+  claimant and the reason), and its renderer refuses a group on them (`in_flight_overlaps`). Both readers pass the
+  claimant's own claims by (`is_own_claim`, keyed on the lane), so the claimant plans and renders them. A claim ends as a
+  dispatch does: when its notes are terminal, when it is released (`plan_wave.py --release <N>c`), or when it is stale
+  after `STALE_DAYS`. A note the other account already holds, by its claim or its dispatch, is refused. The progress report
+  reads no claim, because a claim is not a dispatch that never started. `owner.py --claims` lists the live ones. A mailed claim is no claim: on 2026-12-05 account 2's loop
+  dispatched PB6789 eighteen minutes after acknowledging account 1's mailed claim on it.
 
 ## 3. Unit types
 
@@ -607,12 +629,20 @@ the wait ends and no further call starts), and `landing_rules.py --self-test` ho
    DECISION with that evidence: its author rewrites it. `review_findings.py stamp` refuses an unfinished report (the
    rolling wave no longer asks the predicate itself: it reviews nothing and hands every READY or DONE return to the
    landing driver, 4.9.2, kb/Work PB6580).
+   The survey's LAST pass reads each row's owner (`prune_worktrees.assign_owners`, section 2.1, kb/Work PB6759): a row
+   another account owns whose state this account would act on (READY, WAITING FOR REVIEW, WAITING TO LAND, STOPPED,
+   BOUNCED, DECISION) reads **OTHER ACCOUNT**, and one whose owner cannot be read **OWNER UNKNOWN** (⛔, with the remedy),
+   each keeping its own state in `own_state` and its evidence in its why; an IN FLIGHT row keeps its state, and every
+   foreign row carries `foreign`, which the planner holds (section 9). `--abandon` still takes an OWNER UNKNOWN row whose
+   own state is DECISION.
 3. LAUNCHES, unless `HALT`, the loop's `STOP` or its fleet stop `scratch\STOP-loop` (the hard context cap), or the
    owner's global `scratch\STOP` exists, never for `STOP-UNIT` alone (the soft cap's signal to the unit, which a
    landing's own process does not touch: kb/Work PB3402); a running `enqueue.py land` finishes either way, it is
    idempotent: for every WAITING TO LAND row in survey order, every
    branch whose last attempt the lane may retry with its tip still that attempt's end head, and every branch the
-   enqueue unit re-armed at its current tip (a BOUNCED one included), `land_lane.decide` says
+   enqueue unit re-armed at its current tip (a BOUNCED one included), `land_lane.decide` says (never a row another account owns or whose owner is unknown: those are no candidates, a re-arm of one is held with
+   its reason, and each tick says once each such WAITING TO LAND, STOPPED or BOUNCED row it passes over, `owner.passed_over`,
+   kb/Work PB6759)
    whether to start `enqueue.py land <branch> --worktree <wt>`, DETACHED through `scripts/detached.py`, the one
    launch that outlives its caller (a launcher that exits at once, so no tree kill of the tick reaches the runner,
    kb/Work PB3536; its own process group or session, out of the supervisor's job where Windows allows it, and on
@@ -744,7 +774,9 @@ survey (`land_lane.py tick`) before it ticks the review lane. The tick:
 2. Starts nothing under the loop's STOP, its fleet stop or the owner's global stop (`land_lane.loop_stop`, the same
    three the landing lane obeys) or when `budget.py` does not say `go`: the landing costs no tokens and ticks through a
    budget hold; a reviewer or finisher spends the loop's account (`CLAUDE_CONFIG_DIR` is the supervisor's, inherited).
-3. LAUNCHES, at most `-ReviewAgents` alive at once, conflict finishers first, then reviews in survey order. A launch
+3. LAUNCHES, at most `-ReviewAgents` alive at once, conflict finishers first, then reviews in survey order. Only this account's rows are candidates (kb/Work PB6759): an OTHER ACCOUNT or OWNER UNKNOWN row is neither reviewed nor
+   given a conflict finisher, and the tick says once each such WAITING FOR REVIEW, STOPPED or BOUNCED row it passes over
+   (`owner.passed_over`). A launch
    writes `review-lane/runs/<id>.json` and the prompt, and starts `review_lane.py run <record>` DETACHED
    (`scripts/detached.py`), which runs `claude -p --agent cobol-reviewer|cobol-finisher` in the main checkout with the
    prompt on stdin (the role's own definition carries its model, hooks and turn cap) and `COBOL_LOOP_UNIT=review-lane`
@@ -1150,7 +1182,9 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    reason beginning `HELD`, holds it too and is named as a hold with its setter, age and reason, never as an agent,
    `plan_wave.lock_wait`, `prune_worktrees.lock_kind`: hold, agent, dead agent, hand, kb/Work PB6496; a hand-started agent leaves no
    ledger entry), while a touch inside `--min-age` alone holds nothing, because it is how a branch reads for three
-   hours after its agent has just returned. Wave 1056's first plan, with a dispatch recorded for only some of each
+   hours after its agent has just returned. A branch ANOTHER ACCOUNT owns, or whose owner cannot be read, holds its
+   unit too, whatever its state (`prune_worktrees.foreign_rows`, `PlanState.foreign`; each note waits "not this account's
+   to finish", kb/Work PB6759, PB6059): each account plans finishers only for its own branches. Wave 1056's first plan, with a dispatch recorded for only some of each
    wave-1053 branch's notes, made three more finishers that cherry-picked the branches wave 1055's finishers were
    finishing. An unlanded branch's finisher is one group whatever the cap, as a report's is, so the notes past the cap
    are never planned a second time as clusters beside it; a half note on an unlanded branch is that branch's finisher
@@ -2711,7 +2745,10 @@ survey names it `READY`, carried by a train branch that contains it). `train.py 
 report of a branch says READY and its HEAD is the tip, the tip is not on main, and no LIVE train carries it: `train.live_trains`,
 a train whose report, pending or released, names it and whose branch exists unlanded) and the train they make: the first N, oldest
 report first, whatever files they share (kb/Work PB6517: git merges independent edits to one file, so the merge is the
-one test of a real overlap). `build` makes `train-<id>` from origin/main, merges each member with a merge commit, drops a
+one test of a real overlap). Only THIS account's READY branches are offered (kb/Work PB6759, section 2.1): `ready_branches`
+refuses another account's with OTHER ACCOUNT and one whose owner cannot be read with OWNER UNKNOWN, each named, and every
+`Ready` carries its owner; `build` and `train_report` refuse members of two owners (`train_owner`), and the train's report
+carries the owner in its account field. The solo refusal counts only this account's READY branches. `build` makes `train-<id>` from origin/main, merges each member with a merge commit, drops a
 member whose merge conflicts to the next train, and writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` (a `Train:` header, every member named; no reader
 of reports sees a `.pending` file, so nothing reviews or lands a train the gate has not measured, review R1-2). The build-local
 gate runs ONCE in the train's worktree (the train lane starts it, 17.6); `train.py release <id>` publishes the DONE report only when `enqueue.tested_locally`
@@ -2788,7 +2825,8 @@ script, no model and no agent turn, stepped by every landing-lane tick, so by th
 4.9.2: a gate that ends is read back and released within one FAST_S, the released branch reviewed by the same cycle's
 `review` step) (`land_lane.step_trains`, after the tick's stops and HALT,
 before it decides its landings, never fatal: a failed step is said and the landings go on). It runs ONE train cycle at a time
-(`<coord>/train-lane/cycle.json`): **plan** when READY branches no live train carries wait and waiting buys nothing (at least N of
+(`<coord>/train-lane/cycle.json`): **plan** when READY branches no live train carries wait and waiting buys nothing (this account's READY branches only: the lane's `ready()` reads the owners with `owner.Accounts.read`, and says each
+other account's or unknown-owner READY branch it passes over, `train_lane.foreign_skips`, kb/Work PB6759) (at least N of
 them, or a gate slot is free now, `gate_slot.GateSlots.state`, or the oldest READY report has waited `model_rules.json`
 `train.max_wait_min`, 60); **build** (`train.select_train`, `train.build`, `train.record_built`); **gate** the train's worktree ONCE,
 `pwsh scripts/build-local.ps1 -Priority BelowNormal` started detached (scripts/detached.py) as a `landing`-class gate, so it waits for

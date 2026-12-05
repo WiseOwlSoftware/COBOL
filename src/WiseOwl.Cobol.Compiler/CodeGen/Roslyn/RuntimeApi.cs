@@ -968,7 +968,7 @@ internal static class RuntimeApi
     //    writes the runtime type's member names out for itself.
 
     /// <summary>The widest magnitude, in decimal digits, the exact wide form holds (<c>CobolWide.MaxDigits</c>): the bound the
-    /// renderer's digit analysis selects the form against.</summary>
+    /// intrinsic renderer's wide column selects the form against (the arithmetic lanes ask <c>NumericLanes</c>, kb/Work PB6307).</summary>
     public const int WideMaxDigits = CobolWide.MaxDigits;
 
     /// <summary>An <c>Int128</c>-lane value lifted into the exact wide form (same unscaled magnitude; the caller tracks the scale).</summary>
@@ -1555,6 +1555,17 @@ internal static class RuntimeApi
     /// implementor index range raises EC-RANGE-INDEX and returns the index UNCHANGED.</summary>
     public static string IndexAugment(string index, string amount, bool down, string detail) =>
         $"{nameof(CobolIndex)}.{nameof(CobolIndex.Augment)}({index}, {amount}, {(down ? "true" : "false")}, "
+        + $"{EmitText.CsLiteral(detail)})";
+
+    /// <summary>The COBOL-2002 table-range test of SET Format 1 — <c>SetIndexTableRange.WithinTable</c> (§2002:14.8.35.3 GR2a.1, kb/Work PB5674).
+    /// <see langword="false"/> is "the execution of the SET statement is unsuccessful".</summary>
+    public static string IndexWithinTable(string occurrence, long highest, string detail) =>
+        $"{nameof(SetIndexTableRange)}.{nameof(SetIndexTableRange.WithinTable)}({occurrence}, {highest}, {EmitText.CsLiteral(detail)})";
+
+    /// <summary>The COBOL-2002 table-range augment of SET Format 2 — <c>SetIndexTableRange.AugmentWithinTable</c> (§2002:14.8.35.3 GR3b,
+    /// kb/Work PB5674).</summary>
+    public static string IndexAugmentWithinTable(string index, string amount, bool down, long highest, string detail) =>
+        $"{nameof(SetIndexTableRange)}.{nameof(SetIndexTableRange.AugmentWithinTable)}({index}, {amount}, {(down ? "true" : "false")}, {highest}, "
         + $"{EmitText.CsLiteral(detail)})";
 
     // ── More strings / tables ──
@@ -2937,7 +2948,7 @@ internal static class RuntimeApi
 
     /// <summary>The registered RECORD BUILDER of a non-numeric elementary formal (<see cref="WiseOwl.Cobol.Runtime.MoveLanding"/>;
     /// kb/Work PB2587): a static lambda over the sending operand <paramref name="parameter"/> whose body
-    /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MoveEmitter.MovedRecord</c>).</summary>
+    /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MovedRecordBuilder.MovedRecord</c>).</summary>
     public static string MoveLandingNew(string parameter, string record) =>
         $"new {nameof(MoveLanding)}(static {parameter} => {record})";
 
@@ -3206,9 +3217,10 @@ internal static class RuntimeApi
     /// <summary>The checked narrowing of an object reference delivered back across a UNIVERSAL invocation into a
     /// receiving item of CLR type <paramref name="clrType"/> (no trailing <c>?</c>) — see
     /// <see cref="CobolObject.NarrowUniversal{T}"/>.</summary>
-    public static string ObjNarrowUniversal(string clrType, string box, string what) =>
+    public static string ObjNarrowUniversal(string clrType, string box, string what, string rule) =>
         $"{nameof(CobolObject)}.{nameof(CobolObject.NarrowUniversal)}<{clrType}>({box}, "
-        + $"{Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(what, quote: true)})";
+        + $"{Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(what, quote: true)}, "
+        + $"{Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(rule, quote: true)})";
 
     /// <summary>The bound method's half of an ACTIVE-CLASS returning item's conformance for a universal invocation
     /// (ISO §2023:14.8.3.3 rule 2 b) 4. through §2023:14.9.23.4 GR7c; kb/Work PB2985) — see
@@ -3487,6 +3499,7 @@ internal static class RuntimeApi
         internal const string ModDec = nameof(CobolIntrinsics.ModDec);
         internal const string ModExact = nameof(CobolIntrinsics.ModExact);
         internal const string ModScaled = nameof(CobolIntrinsics.ModScaled);
+        internal const string ModWhole = nameof(CobolIntrinsics.ModWhole);
         internal const string ModWide = nameof(CobolIntrinsics.ModWide);
         internal const string NationalOf = nameof(CobolIntrinsics.NationalOf);
         internal const string NumvalCDec = nameof(CobolIntrinsics.NumvalCDec);
@@ -3521,6 +3534,7 @@ internal static class RuntimeApi
         internal const string RealResult = nameof(CobolIntrinsics.RealResult);
         internal const string RemDec = nameof(CobolIntrinsics.RemDec);
         internal const string RemExact = nameof(CobolIntrinsics.RemExact);
+        internal const string RemWhole = nameof(CobolIntrinsics.RemWhole);
         internal const string RemReal = nameof(CobolIntrinsics.RemReal);
         internal const string RemScaled = nameof(CobolIntrinsics.RemScaled);
         internal const string RemWide = nameof(CobolIntrinsics.RemWide);

@@ -81,9 +81,6 @@ public sealed class ReportGroupResolutionDriftTests
                  {
                      Path.Combine("Binding", "Procedure", "UseStatementBinder.cs"),
                      Path.Combine("Binding", "Procedure", "Verbs", "ReportWriterBinder.cs"),
-                     // The DATA-division site: the SUM clause's UPON data-name-2 (ISO §2023:13.18.54.3 SR7),
-                     // resolved in ResolveReports once every report group is described (kb/Work PB482).
-                     Path.Combine("Binding", "ReportSectionBinder.cs"),
                  })
         {
             string text = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), rel));
@@ -92,5 +89,10 @@ public sealed class ReportGroupResolutionDriftTests
                 + "(kb/Work PB365 / PB482 — GENERATE, USE BEFORE REPORTING and SUM … UPON are the funnel's "
                 + "three consumers)");
         }
+        // The DATA-division site: the SUM clause's UPON data-name-2 (ISO §2023:13.18.54.3 SR7), resolved in ResolveReports once
+        // every report group is described (kb/Work PB482), somewhere in the report section's binder (kb/Work PB6669).
+        Assert.True(TestRepo.ReportSectionText().Contains("ReportGroupResolution.Resolve(", StringComparison.Ordinal),
+            "the report section's binder no longer binds SUM ... UPON's report-group reference through ReportGroupResolution.Resolve "
+            + "(kb/Work PB482)");
     }
 }

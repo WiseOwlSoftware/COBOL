@@ -96,7 +96,7 @@ public sealed class OoInterfaceSymbol
     }
 
     /// <summary>The prototypes this interface PRESENTS for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
-    /// by <c>OoConformance.ValidateInterfaceInheritance</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
+    /// by <c>OoClassTable.ResolveInheritedPrototypes</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
     /// keys the choice by method-name and sets this) — each needs a C# member of its own on the emitted interface, because C#
     /// member lookup over two base interfaces that both declare <c>SPEAK()</c> is ambiguous (CS0121) at every call through a
     /// reference to THIS interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name

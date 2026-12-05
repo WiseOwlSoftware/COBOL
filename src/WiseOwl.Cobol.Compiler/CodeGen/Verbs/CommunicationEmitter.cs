@@ -14,14 +14,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// call of <c>WiseOwl.Cobol.Runtime.Communication.MessageControl</c>: the CD's area goes over as its image, through <see cref="OperandText.RecordAreaImage"/>, the one record-area channel, and
 /// the image the call returns comes back through <see cref="SequentialIoEmitter.EmitImageInto"/>, its receiving inverse, verbatim, because other descriptions of the area read the same storage.
 /// </summary>
-internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, SequentialIoEmitter seqIo)
+internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, SequentialIoEmitter seqIo, IStatementSink statements, DebugTriggerEmitter debug)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (RECEIVE's phrases nest statement lists).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
-    /// <summary>The USE FOR DEBUGGING trigger emitter — property-wired by <see cref="UnitEmitters"/> (docs/CONTROL_FLOW_DESIGN.md D20).</summary>
-    internal DebugTriggerEmitter Debug { get; set; } = null!;
-
     private static string FormatOf(CommunicationDescription cd) => RuntimeApi.CommunicationEnum(cd.Format);
 
     /// <summary>The member that holds a CD's state in this program instance (<c>CdActivation</c>): what the program holds about the CD lives and dies with the instance, so a
@@ -123,14 +117,14 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         else seqIo.EmitImageInto(into, $"{receipt}.Into", storesIntoOwnItem: false);
         // §1985:XV.3.2.4 GR8 b: a cd-name's section runs after a RECEIVE "that does not result in the execution of the NO DATA
         // imperative-statement". The WITH DATA statements are inside the RECEIVE (§1985:XIV.3.5.4 GR4), so the section lands after them (kb/Work PB5295).
-        if (n.WithData is null && n.NoData is null) { Debug.LandAfterAction(); return; }
+        if (n.WithData is null && n.NoData is null) { debug.LandAfterAction(); return; }
         using (w.Block($"if ({receipt}.DataAvailable)"))
         {
-            using (Debug.OweAfterAction())
-                if (n.WithData is { } yes) Statements.EmitStatementList(yes);
-            Debug.LandAfterAction();
+            using (debug.OweAfterAction())
+                if (n.WithData is { } yes) statements.EmitStatementList(yes);
+            debug.LandAfterAction();
         }
         using (w.Block("else"))
-            if (n.NoData is { } no) Statements.EmitStatementList(no);
+            if (n.NoData is { } no) statements.EmitStatementList(no);
     }
 }

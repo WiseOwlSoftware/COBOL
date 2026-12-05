@@ -147,13 +147,17 @@ public static class ProgramRegistry
     /// <inheritdoc cref="ProgramTable.CallProgram"/>
     public static void CallProgram(string name, string? callerPath, CobolArg[] args, CobolArg? returning,
         string notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string[]? programSpecifiers = null,
-        bool siteSizeTruncationChecking = false, bool asFunction = false)
+        bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null,
+        string? recursiveCallRule = null)
         => RunUnit.Current.Programs.CallProgram(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking,
-            programSpecifiers, siteSizeTruncationChecking, asFunction);
+            programSpecifiers, siteSizeTruncationChecking, asFunction, notFoundRule, resourcesRule, recursiveCallRule);
 
     /// <inheritdoc cref="ProgramTable.Cancel"/>
     public static void Cancel(string name, string? callerPath, bool refusesEveryActiveProgram)
         => RunUnit.Current.Programs.Cancel(name, callerPath, refusesEveryActiveProgram);
+
+    /// <inheritdoc cref="ProgramTable.NoteReportNotTerminated"/>
+    public static void NoteReportNotTerminated() => RunUnit.Current.Programs.NoteReportNotTerminated();
 
     /// <inheritdoc cref="ProgramTable.EntryOf"/>
     public static ProgramPointer EntryOf(string name, out bool notFound)
@@ -203,7 +207,7 @@ public static class ProgramRegistry
     /// <c>SET … TO ENTRY</c> / <c>ADDRESS OF FUNCTION</c> raise sites build their fatal reason from it, exactly as the
     /// CALL-argument and operand arms above do.</summary>
     public static string AddressNotLocated(string name, bool function)
-        => RunUnit.Current.Programs.AddressNotLocated(name, function);
+        => RunUnit.Current.Programs.Probe.AddressNotLocated(name, function);
 
     /// <inheritdoc cref="ProgramTable.FunctionAddressOf"/>
     public static FunctionPointer FunctionAddressOf(string name, out bool notFound)
@@ -216,9 +220,10 @@ public static class ProgramRegistry
     /// <inheritdoc cref="ProgramTable.CallPointer"/>
     public static void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false, string[]? programSpecifiers = null,
-        bool siteSizeTruncationChecking = false)
+        bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null,
+        string? recursiveCallRule = null, string? pointerNullRule = null)
         => RunUnit.Current.Programs.CallPointer(target, callerPath, args, returning, siteArgMismatchChecking,
-            programSpecifiers, siteSizeTruncationChecking);
+            programSpecifiers, siteSizeTruncationChecking, notFoundRule, resourcesRule, recursiveCallRule, pointerNullRule);
 
     /// <inheritdoc cref="ProgramTable.CallFunctionPointer"/>
     public static void CallFunctionPointer(FunctionPointer target, string callerPath, CobolArg[] args,

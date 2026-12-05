@@ -36,6 +36,8 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult), IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
         (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult), IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
         (nameof(IntrinsicCarrierRules.SelectionFunctions), IntrinsicCarrierRules.SelectionFunctions),
+        (nameof(IntrinsicCarrierRules.StandardValueFixedByRule), IntrinsicCarrierRules.StandardValueFixedByRule),
+        (nameof(IntrinsicCarrierRules.EquivalentExpressionUnaryArms), IntrinsicCarrierRules.EquivalentExpressionUnaryArms),
     ];
 
     /// <summary><paramref name="functionName"/> as a key: the catalog row's name, spelt exactly as the row spells it. Fails when no
@@ -72,8 +74,8 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
     {
         var tables = new (string Table, IEnumerable<string> Keys)[]
         {
-            (nameof(IntrinsicRenderer.EquivalentExpressionUnaryArms), IntrinsicRenderer.EquivalentExpressionUnaryArms),
             (nameof(IntrinsicRenderer.Binary64Bodies), IntrinsicRenderer.Binary64Bodies.Keys),
+            (nameof(IntrinsicCarrierBodies.Rows), IntrinsicCarrierBodies.Rows.Keys),
         };
         foreach (var (table, keys) in tables)
         {
@@ -83,7 +85,7 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         }
 
         int labels = 0;
-        foreach (string file in new[] { "IntrinsicRenderer.cs", "FunctionDeviceText.cs" })
+        foreach (string file in new[] { "IntrinsicRenderer.cs", "IntrinsicCarrierBodies.cs", "FunctionDeviceText.cs" })
         {
             string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", file));
             // A label of an arm keyed on the function: `case "MAX" or "MIN":`, `"SUM" => …`, `case (_, "ABS"):`, `Name is "MOD"`.

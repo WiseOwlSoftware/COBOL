@@ -141,6 +141,8 @@ class HostTools:
     version could not be read just now (it did not answer, could not start, or answered no version: kb/Work PB5616)."""
     cause: str | None
     tools: str
+    #: The manifest the gate measured the host against (toolchain.Expected, kb/Work PB5459); None when it could not be read.
+    expected: toolchain.Expected | None = None
 
     @property
     def matched(self) -> bool:
@@ -343,19 +345,20 @@ class Host:
             return None
 
     def toolchain(self) -> HostTools:
-        """This host's tools against toolchain.env (kb/Work PB4007; scripts/toolchain.py; HostTools). CI runs exactly
-        the manifest's versions, so a gate under any other toolchain, or one it cannot read, measures something CI may
-        not run."""
+        """This host's tools against the manifest the change's MERGED tree carries (`toolchain.expected`, kb/Work PB4007,
+        PB5459; scripts/toolchain.py; HostTools): origin/main's toolchain.env unless the change moves it. The merge group
+        runs exactly that manifest's versions, so a gate under any other toolchain, or one it cannot read, measures
+        something CI may not run."""
         try:
-            manifest = toolchain.load()
+            want = toolchain.expected(self.repo)
         except (OSError, ValueError) as e:
-            return HostTools("toolchain", f"toolchain.env cannot be read: {e}")
-        found = toolchain.compare(manifest, "gate")
+            return HostTools("toolchain", f"the manifest the gate measures under cannot be read: {e}")
+        found = toolchain.compare(want.manifest, "gate")
         if found.bad:
-            return HostTools("toolchain", "; ".join(found.bad + found.unread))
+            return HostTools("toolchain", "; ".join(found.bad + found.unread), want)
         if found.unread:
-            return HostTools("toolchain-unread", "; ".join(found.unread))
-        return HostTools(None, toolchain.summary(manifest, "gate"))
+            return HostTools("toolchain-unread", "; ".join(found.unread), want)
+        return HostTools(None, toolchain.summary(want.manifest, "gate"), want)
 
     def measured_tree(self) -> str | None:
         """THE TREE A GATE MEASURES (kb/Work PB3536): the git tree id of the WORKING TREE — every tracked file as it is on

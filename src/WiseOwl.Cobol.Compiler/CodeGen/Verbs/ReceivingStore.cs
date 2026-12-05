@@ -163,7 +163,7 @@ internal static class ReceivingStore
     /// half of <see cref="StorageArea"/> for every carrier that is not a native numeric cell: the representation decode
     /// of <see cref="DecodedStorage"/>, and for a BOOLEAN item the conversion of those decoded characters to boolean
     /// positions ('1' to one, every other character to zero — determination D-B5, kb/Work PB3666, PB3697). Asked by
-    /// <see cref="StorageArea"/> and by <c>MoveEmitter.GroupRecord</c>, whose receiving record exists only as a value
+    /// <see cref="StorageArea"/> and by <c>MovedRecordBuilder.GroupRecord</c>, whose receiving record exists only as a value
     /// (kb/Work PB2587), so a group move decodes its receiver one way whether the receiver is a place or a record, and a
     /// READ or RETURN into an elementary record area that no other description shares (§2023:14.9.30.4 GR13c); §2023:14.9.34.4
     /// GR3; <see cref="FileModel.AreaHasOneDescription"/>) rides the same store. A shared area (an EXTERNAL file's

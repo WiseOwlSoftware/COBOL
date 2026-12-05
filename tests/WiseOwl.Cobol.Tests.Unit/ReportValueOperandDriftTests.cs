@@ -92,9 +92,9 @@ public sealed class ReportValueOperandDriftTests
         var callers = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => File.ReadAllText(f).Contains("BareReferenceOf", StringComparison.Ordinal))
-            .Select(Path.GetFileName)
-            .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(new[] { "ReportSectionBinder.cs" }, callers);
+        // One place: a file of the report section's binder (kb/Work PB6669).
+        Assert.Single(callers);
+        Assert.Contains(callers[0], TestRepo.ReportSectionSources());
     }
 }

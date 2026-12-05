@@ -4129,7 +4129,7 @@ Every user-defined name explicitly referenced shall be uniquely referenced becau
 
 3\) It is unique within the context of a VARYING clause.
 
-4\) The name is associated with a data description entry that is subordinate to a TYPEDEF clause and the type-name defined by thatTYPEDEF clause is not referenced in aTYPE clause.
+4\) The name is associated with a data description entry that is subordinate to a TYPEDEF clause and the type-name defined by that TYPEDEF clause is not referenced in a TYPE clause.
 
 5\) The name is a data-name referenced in a data description entry clause whose subject is subordinate to the same group item as that data-name. In this case, the names of any group items superordinate to both the data-name and the subject of the data description entry clause are used as implicit qualifiers for the reference, in addition to any explicit qualifiers needed to establish uniqueness within that group.
 
@@ -5378,7 +5378,7 @@ The alignment of the start of a strongly-typed group item relative to the first 
 
 Each data item and each literal has a class and a category.
 
-Both the class and the category of a strongly-typed group item are the type-name specified in theTYPE clause in the data description of the group item.The class and the category of a group item that is not strongly typed are as follows:
+Both the class and the category of a strongly-typed group item are the type-name specified in the TYPE clause in the data description of the group item. The class and the category of a group item that is not strongly typed are as follows:
 
    — an alphanumeric group item has class and category alphanumeric\
    — a bit group item has class and category boolean\
@@ -7613,7 +7613,7 @@ If an interface interface-1 and an interface interface-2 are the same interface,
 
    a) If the parameter in interface-2 is a universal object reference, the corresponding parameter in interface-1 is a universal object reference.
 
-   b) If the parameter in interface-2 is described with an interface-name, the corresponding parameter in interface-1 is described with the same interface- name.
+   b) If the parameter in interface-2 is described with an interface-name, the corresponding parameter in interface-1 is described with the same interface-name.
 
 ## Page 185
 
@@ -7717,7 +7717,7 @@ Class inheritance is a mechanism for using the interface and implementation of o
 
    NOTE This does not mean that the actual source code that describes the data is accessible or that the data items described in that source code can be directly referenced in the subclass. It means that the subclasses are treated as if their source code had a copy of the superclass definitions; in other words, the inherited data items are considered to be defined in the subclass.
 
-The inherited data definitions define data for every instance object of the subclass and for its factory object. Each instance object has its own copy of inherited data, distinct from the copy belonging to an instance object of an inherited class. Each factory object has its own copy of inherited data, distinct from the copy belonging to a factory object of an inherited class. Names and attributes of inherited data items are not visible in the inheriting class. The inherited object data is initialized when an object is created.The inherited factory data is allocated independently from the factory data of the inherited class or classes and is initialized when the factory of the subclass is created. The inherited factory data is accessible only via methods and properties specified in the factory definition of the class that describes the data. The inherited object data is accessible only via methods and properties specified in the object definition of the class that describes the data. The subclass inherits all the file definitions in the same way as the data definitions, subject to the same provisions as data definitions. The subclass may define methods in addition to or in place of the inherited methods and may specify data definitions and file definitions in addition to, but not in place of, the inherited data definitions and file definitions.
+The inherited data definitions define data for every instance object of the subclass and for its factory object. Each instance object has its own copy of inherited data, distinct from the copy belonging to an instance object of an inherited class. Each factory object has its own copy of inherited data, distinct from the copy belonging to a factory object of an inherited class. Names and attributes of inherited data items are not visible in the inheriting class. The inherited object data is initialized when an object is created. The inherited factory data is allocated independently from the factory data of the inherited class or classes and is initialized when the factory of the subclass is created. The inherited factory data is accessible only via methods and properties specified in the factory definition of the class that describes the data. The inherited object data is accessible only via methods and properties specified in the object definition of the class that describes the data. The subclass inherits all the file definitions in the same way as the data definitions, subject to the same provisions as data definitions. The subclass may define methods in addition to or in place of the inherited methods and may specify data definitions and file definitions in addition to, but not in place of, the inherited data definitions and file definitions.
 
 The interface of a subclass shall always conform to the interface of the inherited classes, although the subclass may override some of the methods of the inherited class to provide different implementations.
 
@@ -9078,7 +9078,7 @@ Table 7 — Relationship of alphabet-name to coded character set and collating s
 | code-name-1 | Y | Y |
 | code-name-2 | Y | Y |
 | literal phrase | Y | Y |
-| Legend:<br>Y in the Coded character set column indicates that the alphabet operand in the left column references a coded char-acter set and a space means it does not.<br>Y in the Collating sequence column indicates that the alphabet operand in the left column references a collating sequence and a space means it does not. |  |  |
+| Legend:<br>Y in the Coded character set column indicates that the alphabet operand in the left column references a coded character set and a space means it does not.<br>Y in the Collating sequence column indicates that the alphabet operand in the left column references a collating sequence and a space means it does not. |  |  |
 
 When the ALPHABET clause is specified:
 
@@ -11048,7 +11048,7 @@ FORMAT 1
 
 ## Page 275
 
-4\) If the entry-name clause is specified, either the data-name format or the filler format may be specified and the entry-name clause shall immediately follow the level-number. If no entry-name clause is specified, it is as though the filler format of the entry-name clause were specified. The REDEFINES clause, if specified, shall immediately follow the entry-name clause, if specified; otherwise, the REDEFINES clause shall immediately follow the level-number. If the TYPEDEF clause is specified, the data-name format of the entry-name clause shall also be specified and theTYPEDEF clause shall immediately follow the entry-name clause.The remaining clauses may be written in any order.
+4\) If the entry-name clause is specified, either the data-name format or the filler format may be specified and the entry-name clause shall immediately follow the level-number. If no entry-name clause is specified, it is as though the filler format of the entry-name clause were specified. The REDEFINES clause, if specified, shall immediately follow the entry-name clause, if specified; otherwise, the REDEFINES clause shall immediately follow the level-number. If the TYPEDEF clause is specified, the data-name format of the entry-name clause shall also be specified and the TYPEDEF clause shall immediately follow the entry-name clause. The remaining clauses may be written in any order.
 
 5\) The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES, TYPEDEF, or BASED clause.
 
@@ -14836,7 +14836,7 @@ FORMAT 1
 
 1\) The description of any data item subordinate to type-name-1 shall not contain a SAME AS clause that references the subject of this entry or any group item to which this entry is subordinate.
 
-2\) A data description entry in which aTYPE clause is specified shall not be followed immediately by a subordinate data description entry or a level 88 entry.
+2\) A data description entry in which a TYPE clause is specified shall not be followed immediately by a subordinate data description entry or a level 88 entry.
 
 3\) If type-name-1 is described with the STRONG phrase, the subject of the entry shall not be renamed in whole or in part.
 
@@ -14850,7 +14850,7 @@ FORMAT 1
 
 7\) If the subject of the entry is a level 77 item, type-name-1 shall be an elementary item.
 
-8\) When theTYPE clause is specified in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause.
+8\) When the TYPE clause is specified in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause.
 
 FORMAT 2
 
@@ -15126,9 +15126,9 @@ The USAGE clause specifies the representation of a data item in the computer sto
 
 16\) In a screen description entry, only DISPLAY or NATIONAL may be specified.
 
-17\) If type-name-1 is specified, theTYPEDEF clause shall be specified for the subject of the entry.
+17\) If type-name-1 is specified, the TYPEDEF clause shall be specified for the subject of the entry.
 
-18\) If program-prototype-name-1 is specified, theTYPEDEF clause shall be specified for the subject of the entry.
+18\) If program-prototype-name-1 is specified, the TYPEDEF clause shall be specified for the subject of the entry.
 
 19\) Only the NATIONAL phrase may be specified in a USAGE clause associated with an elementary data item whose explicit or implicit picture character-string contains the symbol 'N'.
 
@@ -15384,7 +15384,7 @@ ALL FORMATS
 
 FORMATS 1, 2, 3, AND 5
 
-6\) If the category of the subject of the entry is boolean, literals in the VALUE clause shall be boolean literals. Boolean literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause. Boolean literals in theVALUE clause of a bit group item shall not exceed the size of the group item.
+6\) If the category of the subject of the entry is boolean, literals in the VALUE clause shall be boolean literals. Boolean literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause. Boolean literals in the VALUE clause of a bit group item shall not exceed the size of the group item.
 
 FORMATS 2, 3, 4, AND 5
 
@@ -16157,7 +16157,7 @@ Locale identification is the process of identifying a specific locale for use in
 
 ##### 14.5.7 Sending and receiving operands
 
-An operand is a sending operand if its contents prior to the execution of a statement may be used by the execution of the statement. An operand is a receiving operand if its contents may be changed by the execution of the statement. Operands may be referenced either explicitly or implicitly by a statement. For some statements, an operand is both a sending operand and a receiving operand.The rules for a statement specify whether operands are sending operands, receiving operands, or both when this is not clear from the context of the statement.
+An operand is a sending operand if its contents prior to the execution of a statement may be used by the execution of the statement. An operand is a receiving operand if its contents may be changed by the execution of the statement. Operands may be referenced either explicitly or implicitly by a statement. For some statements, an operand is both a sending operand and a receiving operand. The rules for a statement specify whether operands are sending operands, receiving operands, or both when this is not clear from the context of the statement.
 
 ##### 14.5.8 Alignment of data within data items
 
@@ -17460,7 +17460,7 @@ ALL FORMATS
 
    3\. If checking for the exception condition is not enabled, subsequent behavior is as specified in 14.5.12.1, Exception conditions.
 
-   h) If the program was successfully called, after control is returned from the called program the ON OVERFLOW or ON EXCEPTION phrase, if specified, is ignored. If an exception condition is propagated from the called program, execution continues as specified in 14.5.12.1, Exception conditions; otherwise, control is transferred to the end of the CALL statement or, if the NOT ON EXCEPTION phrase is specified, to imperative-statement-2. If control is transferred to imperative-statement-2, execution continues according to the rules for each statement specified in imperative- statement-2. If a procedure branching or conditional statement that causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the CALL statement.
+   h) If the program was successfully called, after control is returned from the called program the ON OVERFLOW or ON EXCEPTION phrase, if specified, is ignored. If an exception condition is propagated from the called program, execution continues as specified in 14.5.12.1, Exception conditions; otherwise, control is transferred to the end of the CALL statement or, if the NOT ON EXCEPTION phrase is specified, to imperative-statement-2. If control is transferred to imperative-statement-2, execution continues according to the rules for each statement specified in imperative-statement-2. If a procedure branching or conditional statement that causes explicit transfer of control is executed, control is transferred in accordance with the rules for that statement; otherwise, upon completion of the execution of imperative-statement-2, control is transferred to the end of the CALL statement.
 
 4\) If a RETURNING phrase is specified, the result of the activated program is placed into identifier-3.
 
@@ -20461,7 +20461,7 @@ AT <u>END</u> imperative-statement-1
 
    b) If all record-names associated with file-name-1 and the data item referenced by identifier-1 describe an alphanumeric group item or an elementary item of category alphanumeric or category national.
 
-4\) If identifier-1 is a strongly-typed group item, there shall be exactly one record area subordinate to the SD for file-name-1.This record area shall be a strongly-typed group item of the same type as identifier-1.
+4\) If identifier-1 is a strongly-typed group item, there shall be exactly one record area subordinate to the SD for file-name-1. This record area shall be a strongly-typed group item of the same type as identifier-1.
 
 5\) The AT END phrase and the NOT AT END phrase, when specified, may be written in reversed order.
 
@@ -22924,18 +22924,18 @@ Table 22 — Table of functions (Continued)
 | LOG10 | Num1 | Num | Logarithm to base 10 of Num1 |
 | LOWER-CASE | Alph1 or<br>Anum1 or<br>Nat1 | Depends<br>upon<br>argument\* | A character string with any uppercase letters in the argument set to lowercase |
 | LOWEST-ALGEBRAIC | Anum1 or<br>Int1 or<br>Nat1 or<br>Num1 | Int<br>Num | Lowest algebraic value that may be represented in the argument. |
-| MAX | Alph1 ... or<br>Anum1 ... or Ind1 ... or<br>Int1 . . . or<br>Nat1 ... or<br>Num1 ... | Depends<br>upon<br>arguments\* | Value of maximum argument |
+| MAX | Alph1 ... or<br>Anum1 ... or<br>Ind1 ... or<br>Int1 .... or<br>Nat1 ... or<br>Num1 ... | Depends<br>upon<br>arguments\* | Value of maximum argument |
 | MEAN | Num1 ... | Num | Arithmetic mean of arguments |
 | MEDIAN | Num1 ... | Num | Median of arguments |
 | MIDRANGE | Num1 ... | Num | Mean of minimum and maximum arguments |
-| MIN | Alph1 ... or<br>Anum1 ... or Ind1 ... or<br>Int1 ... or<br>Nat1 ... or<br>Num1 ... | Depends<br>upon<br>arguments\* | Value of minimum argument |
+| MIN | Alph1 ... or<br>Anum1 ... or<br>Ind1 ... or<br>Int1 ... or<br>Nat1 ... or<br>Num1 ... | Depends<br>upon<br>arguments\* | Value of minimum argument |
 | MOD | Int1, Int2 | Int | Int1 modulo Int2 |
 | NATIONAL-OF | Anum1, Nat2 | Nat | Usage national representation of argument Anum1 |
 | NUMVAL | Anum1 or Nat1 | Num | Numeric value of simple numeric string |
 | NUMVAL-C | Anum1 or<br>Nat1, Anum2 or Nat2 or Key2 Loc2, Key3 | Num | Numeric value of numeric string with optional commas and currency sign |
 | NUMVAL-F | Anum1 or Nat1 | Num | Numeric value of numeric string representing a floating-point number |
 | ORD | Alph1 or<br>Anum1 or<br>Nat1 | Int | Ordinal position of the argument in collating sequence |
-| ORD-MAX | Alph1 ... or<br>Anum1 ... or Ind1 . . . or<br>Nat1 ... or<br>Num1 ... | Int | Ordinal position of maximum argument |
+| ORD-MAX | Alph1 ... or<br>Anum1 ... or<br>Ind1 .... or<br>Nat1 ... or<br>Num1 ... | Int | Ordinal position of maximum argument |
 
 ## Page 595
 
@@ -22943,7 +22943,7 @@ Table 22 — Table of functions (Continued)
 
 | Intrinsic-function-name | Arguments | Type | Value returned |
 |---|---|---|---|
-| ORD-MIN | Alph1 ... or<br>Anum1 ... or Ind1 ... or<br>Nat1 ... or<br>Num1 ... | Int | Ordinal position of minimum argument |
+| ORD-MIN | Alph1 ... or<br>Anum1 ... or<br>Ind1 ... or<br>Nat1 ... or<br>Num1 ... | Int | Ordinal position of minimum argument |
 | PI |  | Num | The value of π |
 | PRESENT-VALUE | Num1,<br>Num2 ... | Num | Present value of a series of future period-end amounts, Num2, at a discount rate of Num1 |
 | RANDOM | Int1 | Num | Random number |
@@ -33379,7 +33379,7 @@ Archaic language element flagging 5\
 Archaic language elements 5, 833\
 &emsp;Continuation of COBOL words 833\
 &emsp;Identifier-n (text-n) in a COPY statement 834\
-&emsp;MOVE of nonnumeric figurative constants to nu-meric items 833\
+&emsp;MOVE of nonnumeric figurative constants to numeric items 833\
 &emsp;NEXT SENTENCE phrase 455, 512, 833\
 &emsp;ON OVERFLOW phrase of CALL 834\
 Arguments 19\

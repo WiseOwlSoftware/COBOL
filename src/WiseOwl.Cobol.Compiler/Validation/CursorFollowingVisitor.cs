@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// The ONE mechanism for the parse-tree passes (the version-conformance ParseArm, the migration-flag pass); a new
 /// tree-walking validator derives from this and inherits the positioning.
 /// </summary>
-internal abstract class CursorFollowingVisitor(IDiagnosticSink sink) : CobolParserCoreBaseVisitor<object?>
+internal closed class CursorFollowingVisitor(IDiagnosticSink sink) : CobolParserCoreBaseVisitor<object?>
 {
     /// <summary>The sink whose cursor follows the walk — the same sink the pass reports to.</summary>
     protected IDiagnosticSink Sink { get; } = sink;

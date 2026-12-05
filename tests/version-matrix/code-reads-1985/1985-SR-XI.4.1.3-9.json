@@ -2,59 +2,47 @@
  "rule-id": "1985-SR-XI.4.1.3-9",
  "rule-digest": "65711954e693",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-071",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-a",
   "sources": {
-   "reader": "90a7f18d255b545bee9f7532c2b43d3174e2468167bc66f03ff0fb60ab7004ef",
-   "refuter": "5ff05a7002ed3d0fe9d4c6c14bb6d40fe2625a6767b6221c63700a72659e7bdb"
+   "reader": "73775c0fc94d3cdea2332e11b62218f6646dba374d9b0d9271a45db8099ad2c2",
+   "refuter": "91375d53277b5f59769c893aac8537bbd7bf7fa8912eea01c0101be70cde4e9b"
   },
   "imported": {
-   "reader": "935ba68a2d2e2064fbd96368c1785ceb41acfb4835ab87b0777c9df44d70e2ff",
-   "refuter": "65570b6caa00432120aa3b15c6a694cf91523f1e3b677d77681072532417f150"
+   "reader": "55d53016fd23df4eafc377ab60d46901d42f2104a1091b06e979f36a1d572c78",
+   "refuter": "2ffb77deaa101b3eb0d6710ad70c059b72a36c16f020eafc3cc77a98a1632064"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XI.4.1.3-9",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the MERGE OUTPUT PROCEDURE phrase accepts THRU and THROUGH between procedure-name-1 and procedure-name-2 with identical meaning (the same procedure range).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeOutputProcedurePhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#THRU and THROUGH rows",
-    "switches": "reserved-word status per edition: both reserved at 85, 2002, 2014, 2023",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "the grammar alternative (THRU | THROUGH) is unconditional; SortRange never looks at the token; grep of THRU/THROUGH in Validation and VersionConformancePass found no gate",
+  "requirement": "At 1985 the MERGE statement's OUTPUT PROCEDURE phrase must accept THRU and THROUGH interchangeably between procedure-name-1 and procedure-name-2, with identical meaning (paragraph or section ranges).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeOutputProcedurePhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMergeOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRange",
+  "edition-consulted": [],
+  "edition-search": "the grammar rule mergeOutputProcedurePhrase is (THRU | THROUGH) with no version predicate; SortRange receives only the procedure-name contexts and never looks at the connective; grep -n 'THRU|THROUGH|Merge' in VersionConformancePass.cs finds no gate on the connective (only GateSortMergeProcedures, the 2023 MERGE-in-procedure removal, which is a different rule)",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness l1c18 exercises MERGE key ties, not the THRU/THROUGH spelling",
+  "witnesses-cover": "part: l1c18_merge_key_order_ties runs one MERGE OUTPUT PROCEDURE; the THRU/THROUGH pair side by side over paragraphs and over sections is not exercised by it",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-071/m9thru.cob",
-    "printed": "P1 / R AA111 / R BB222 / R AA999 / R CC333 / P3 / N=4 (P4 not run)",
-    "expected": "range P1..P3 runs, P4 excluded"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-071/m9through.cob",
-    "printed": "identical output to m9thru",
-    "expected": "identical to THRU"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c10-thru.cob",
+    "printed": "PASS 1 [AAAfile1] [AAAfile2] [BBBfile2] [CCCfile1] / PASS 2 (THROUGH) the same four lines / SECTIONS {AAAfile1} {AAAfile2} {BBBfile2} {CCCfile1}",
+    "expected": "OUT-A THRU OUT-B and OUT-A THROUGH OUT-B run the same range with the same output; OUT-S1 THROUGH OUT-S2 over sections runs both sections"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-071/m9bad.cob",
-    "printed": "COBOL5506 syntax error: THRU with no procedure-name-2",
-    "expected": "refused (the format requires procedure-name-2 after THRU)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c10-degen.cob",
+    "printed": "COBOL5506: unexpected '.' ... The separator period ends the MERGE statement where an operand is still due",
+    "expected": "THRU without procedure-name-2 refused (the general format requires procedure-name-2 after THRU/THROUGH)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XI.4.1.3 SR9",
-    "check": "OK  §1985:XI.4.1.3 SR9  (4.1.3 Syntax Rules)  the text is in SR9 [The words THRU and THROUGH are equivalent]"
+    "check": "OK  §1985:XI.4.1.3 SR9  (4.1.3 Syntax Rules)  the text is in SR9"
    }
   ],
-  "notes": "One grammar alternative carries both words, and the binder resolves the two procedure-names alike. The two runs print identical output.",
+  "notes": "THRU and THROUGH are two lexer tokens that the grammar admits as one alternative, and the binder never reads which one was written. The probe ran both spellings over a paragraph range and THROUGH over a section range, with identical results.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +55,8 @@
  "refuter": {
   "rule-id": "1985-SR-XI.4.1.3-9",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "Probe x2 (--std 85): MERGE OUTPUT PROCEDURE IS OA THROUGH OC over SECTIONS prints OA / R AA111 / R BB222 / OC / OC-X4 (OD excluded); a second MERGE with qualified paragraph-names X1 OF OA THRU X3 OF OC prints OA / records / OC (X4 excluded): THROUGH and THRU yield the same range composition, sections and qualified paragraphs alike. Reader's m9thru/m9through identical. No edition gate on the token (grammar alternative unconditional). cite.py: OK  §1985:XI.4.1.3 SR9 [The words THRU and THROUGH are equivalent.]",
+  "classes": "b,c,d,e",
+  "evidence": "Read CobolIO.g4#mergeOutputProcedurePhrase ('OUTPUT PROCEDURE IS? procedureName ((THRU | THROUGH) procedureName)?', no version predicate; THRU and THROUGH are separate CobolLexer.g4 tokens) and SortMergePhraseBinder.cs#SortRange (gets only the procedure-name contexts, never the connective). Probe r5-thru.cob --std 85 (exit 0), aimed at forms the reader did not try: IS omitted, qualified paragraph names 'OUT-A OF OUTS THROUGH OUT-B IN OUTS' -> [Af1a][Bf2b][Cf1c] CNT=3; section range 'OUTS THRU OUTS2' -> the same three records then 'OUTS2 RAN' (both sections executed), CNT=3. Reader covered THRU vs THROUGH over paragraphs, THROUGH over sections, and THRU without procedure-name-2 refused. cite.py: OK  §1985:XI.4.1.3 SR9  (4.1.3 Syntax Rules)  the text is in SR9.",
   "edition-sites-missed": [],
   "corrected": ""
  }

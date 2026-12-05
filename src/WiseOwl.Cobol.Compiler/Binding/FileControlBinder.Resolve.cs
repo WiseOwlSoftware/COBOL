@@ -105,7 +105,7 @@ public sealed partial class FileControlBinder
                 file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _);
                 if (!ScreenClauseOperandOccurrence(file.RelativeKeyItem, file.RelativeKeySubscripts, "RELATIVE KEY", rl, file.RelativeKeyAt))
                     file.RelativeKeyItem = null;
-                // A written operand left with no item was reported by its resolution (kb/Work PB6041); FileControlKeyRules.Screen
+                // A written operand left with no item was reported by its resolution (kb/Work PB6041); FileControlKeyScreen.Screen
                 // below marks the clause refused too when one of its own syntax rules refuses the resolved item.
                 file.RelativeKeyRefused = file.RelativeKeyItem is null;
             }
@@ -119,7 +119,7 @@ public sealed partial class FileControlBinder
             // whatever the procedure division does with it. They used to run from KeyedIoBinder on the first keyed
             // VERB that named the file, so a program that only OPENed and CLOSEd a file whose keys break them
             // compiled clean (kb/Work PB699). One table, one screen: FileControlKeyRules.
-            FileControlKeyRules.Screen(file, Edition);
+            FileControlKeyScreen.Screen(file, Edition);
             // ⛔ The RECORD clause's own size syntax rules (ISO §2023:13.18.43.3 SR3/SR4/SR5/SR9), screened HERE for
             // the same reason and by the same shape: they are rules of the file description ENTRY, and SR3/SR4
             // compare the clause's integers against §2023:13.18.43.4 GR8's byte counts of the record descriptions,

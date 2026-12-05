@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class SocketTransportTests : IDisposable
 {
-    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on the thread pool, so a fixed limit measures the host
+    /// <summary>Only ever the failure of a hang, and one harness unit (kb/Work PB3108): the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
     /// (gate run 000003-20261107T040901Z, on a host also running a Linux gate: 61 s and 91 s, red, for cases that take a fraction of a second, the first two of the class to use a pump).</summary>
     private static readonly TimeSpan Guard = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
 
@@ -182,82 +182,59 @@ public sealed class SocketTransportTests : IDisposable
         Assert.Throws<ObjectDisposedException>(() => server.EnumerateServers("KILL")); // a killed transport takes no further call
     }
 
-    /// <summary>The next event, issuing the transport's pending reads again whenever <see cref="MessagingPeer.RearmInterval"/> passes with none, as
-    /// <see cref="MessagingPeer"/>'s wait does; the failure of a hang, never a measurement.</summary>
-    private static TransportEvent NextRearming(SocketTransport transport, ManualResetEventSlim wake)
-    {
-        for (long waits = Guard.Ticks / MessagingPeer.RearmInterval.Ticks + 1; waits > 0; waits--)
-        {
-            wake.Reset();
-            if (transport.TryTake(out var taken)) return taken;
-            if (!wake.Wait(MessagingPeer.RearmInterval)) transport.RearmReads();
-        }
-        Assert.True(transport.TryTake(out var last), "no event arrived");
-        return last;
-    }
-
     /// <summary>The connection <paramref name="listener"/> accepts; one that never arrives is the failure of the guard, not a hang.</summary>
     internal static Socket Accepted(Socket listener) => listener.AcceptAsync().WaitAsync(Guard).GetAwaiter().GetResult();
 
-    /// <summary>A read the OS leaves pending, as a gate's dump showed one (kb/Work PB6486): it never completes, and only its cancellation ends it.</summary>
-    internal static async ValueTask<int> LeftPending(CancellationToken token)
+    /// <summary>Holds every thread the pool has and as many as it would add for a while, the way a run unit's own blocking work (or a neighbouring test's) can
+    /// (kb/Work PB6789): the transport's accepts and pumps must not wait on the pool. Setting the event releases them; it is never disposed, because a blocker
+    /// that starts late still waits on it, and a set event holds no handle.</summary>
+    internal static ManualResetEventSlim BlockEveryPoolThread()
     {
-        await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
-        throw new InvalidOperationException("an infinite delay ended without its cancellation");
+        var release = new ManualResetEventSlim();
+        int blockers = Environment.ProcessorCount * 8 + 16;
+        for (int i = 0; i < blockers; i++) ThreadPool.UnsafeQueueUserWorkItem(static state => ((ManualResetEventSlim)state!).Wait(), release, preferLocal: false);
+        return release;
     }
 
     [Fact]
-    public void AnEndTheOsLeavesPendingIsSeenOnceTheReadIsRearmed()
+    public void AKilledPartnersEndReachesTheOtherEndWhileEveryThreadPoolThreadIsBlockedElsewhere()
     {
-        // kb/Work PB6486: a gate's dump showed a requestor's receive left STATUS_PENDING for good after its server was killed, the socket polling readable
-        // with nothing available. The seam leaves the link's first read pending the same way: only a cancellation ends it.
+        // kb/Work PB6486, PB6800: the end of a killed partner's link must never wait on a receive the OS can leave pending, nor on a pool thread to complete one.
+        // The pump polls and reads only what the socket holds, on its own thread, so the end is posted with every pool thread held.
         var (server, serverWake, serverRun) = Run();
         var (requestor, requestorWake, _) = Run();
-        using var lost = new ManualResetEventSlim(false);
-        int reads = 0;
-        requestor.ReadStreamAsync = (stream, buffer, token) =>
-        {
-            if (Interlocked.Increment(ref reads) > 1) return stream.ReadAsync(buffer, token);
-            lost.Set();
-            return LeftPending(token);
-        };
-        server.Publish(Server("LOST", serverRun));
-        var link = requestor.Connect(Server("LOST", serverRun)).Link;
+        server.Publish(Server("STARVE", serverRun));
+        var link = requestor.Connect(Server("STARVE", serverRun)).Link;
         Assert.IsType<LinkAccepted>(Next(server, serverWake));
-        Assert.True(lost.Wait(Guard), "the link's first read was never issued");
-        server.Abort();
-        Assert.False(requestor.TryTake(out _));                                      // the read that should report the end is pending: nothing can post it
-        Assert.Equal(link, Assert.IsType<LinkLost>(NextRearming(requestor, requestorWake)).Link);
-        Assert.True(reads >= 2);                                                      // the end came from the read issued again
+        var release = BlockEveryPoolThread();
+        try
+        {
+            server.Abort();
+            Assert.Equal(link, Assert.IsType<LinkLost>(Next(requestor, requestorWake)).Link);
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 
     [Fact]
-    public void ARearmedReadLosesNoByteOfAFrameItWasHalfWayThrough()
+    public void AFrameThatArrivesInPiecesIsOneWholeEvent()
     {
-        // The re-arm cancels a read that transferred nothing and issues the same read again, so a frame split across it arrives whole: here the read is
-        // re-armed once part of the header's five bytes has been taken, then the rest arrives.
+        // The pump reads at most what the socket holds, so a frame whose header and payload arrive in pieces is assembled across reads and posted whole.
         string path = FileOf("s", "RAW", "0123456789abcdef");
         SocketTransport.CreateDirectory(Path.GetDirectoryName(path)!);
         using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         listener.Bind(new UnixDomainSocketEndPoint(path));
         listener.Listen(1);
         var (requestor, requestorWake, _) = Run();
-        using var issued = new SemaphoreSlim(0);
-        requestor.ReadStreamAsync = (stream, buffer, token) =>
-        {
-            issued.Release();
-            return stream.ReadAsync(buffer, token);
-        };
         var link = requestor.Connect(Server("RAW", "0123456789abcdef")).Link;
         using var raw = Accepted(listener);
         byte[] frame = McsFrame.Encode(McsFrameKind.Offer, [7, 8, 9]);
-        Assert.True(issued.Wait(Guard));                                              // the first read is pending
         raw.Send(frame.AsSpan(0, 3));
-        Assert.True(issued.Wait(Guard));                                              // it took the three bytes; the read for the rest is pending
-        requestor.RearmReads();
-        Assert.True(issued.Wait(Guard));                                              // ... and was issued again
-        raw.Send(frame.AsSpan(3));
-        var arrived = Assert.IsType<FrameReceived>(NextRearming(requestor, requestorWake));
+        raw.Send(frame.AsSpan(3, 3));
+        raw.Send(frame.AsSpan(6));
+        var arrived = Assert.IsType<FrameReceived>(Next(requestor, requestorWake));
         Assert.Equal(link, arrived.Link);
         Assert.Equal(McsFrameKind.Offer, arrived.Kind);
         Assert.Equal(new byte[] { 7, 8, 9 }, arrived.Payload);
@@ -333,13 +310,13 @@ public sealed class SocketTransportTests : IDisposable
         Assert.True(File.Exists(FileOf("s", "UNPUB", serverRun)));
     }
 
-    /// <summary>An accept that fails with <paramref name="failure"/> once and then accepts for real.</summary>
-    private static Func<Socket, CancellationToken, ValueTask<Socket>> FailsOnce(SocketError failure, Action failed)
+    /// <summary>An accept that fails with <paramref name="failure"/> once and then is <paramref name="accept"/>, the transport's own (which waits on no pool thread, kb/Work PB6789).</summary>
+    private static Func<Socket, CancellationToken, ValueTask<Socket>> FailsOnce(SocketError failure, Action failed, Func<Socket, CancellationToken, ValueTask<Socket>> accept)
     {
         int calls = 0;
         return (socket, token) =>
         {
-            if (Interlocked.Increment(ref calls) != 1) return socket.AcceptAsync(token);
+            if (Interlocked.Increment(ref calls) != 1) return accept(socket, token);
             failed();
             throw new SocketException((int)failure);
         };
@@ -351,7 +328,7 @@ public sealed class SocketTransportTests : IDisposable
         var (server, serverWake, serverRun) = Run();
         var (requestor, _, _) = Run();
         using var serverFailed = new ManualResetEventSlim(false);
-        server.AcceptSocketAsync = FailsOnce(SocketError.TooManyOpenSockets, serverFailed.Set);
+        server.AcceptSocketAsync = FailsOnce(SocketError.TooManyOpenSockets, serverFailed.Set, server.AcceptSocketAsync);
         server.Publish(Server("FAIL", serverRun));
         Assert.True(serverFailed.Wait(Guard), "the accept never failed");
         Assert.Equal(ConnectOutcome.Connected, requestor.Connect(Server("FAIL", serverRun)).Outcome);
@@ -359,20 +336,22 @@ public sealed class SocketTransportTests : IDisposable
 
         var (bell, bellWake, bellRun) = Run();
         using var bellFailed = new ManualResetEventSlim(false);
-        bell.AcceptSocketAsync = FailsOnce(SocketError.ConnectionAborted, bellFailed.Set);
+        bell.AcceptSocketAsync = FailsOnce(SocketError.ConnectionAborted, bellFailed.Set, bell.AcceptSocketAsync);
         bell.Publish(Bell("RINGS", bellRun));
         Assert.True(bellFailed.Wait(Guard), "the accept never failed");
         requestor.RingBells("RINGS");
         Assert.Equal("RINGS", Assert.IsType<BellRung>(Next(bell, bellWake)).Spelling);
     }
 
-    /// <summary>An accept that delivers a socket nothing can adopt (it is not connected, so a stream over it is an <see cref="IOException"/>) once and then accepts for real.</summary>
-    private static Func<Socket, CancellationToken, ValueTask<Socket>> DeliversAnUnadoptableSocketOnce(Action delivered, Action<Socket>? deliveredSocket = null)
+    /// <summary>An accept that delivers a socket nothing can adopt (it is not connected, so a stream over it is an <see cref="IOException"/>) once and then is
+    /// <paramref name="accept"/>, the transport's own.</summary>
+    private static Func<Socket, CancellationToken, ValueTask<Socket>> DeliversAnUnadoptableSocketOnce(Func<Socket, CancellationToken, ValueTask<Socket>> accept, Action delivered,
+        Action<Socket>? deliveredSocket = null)
     {
         int calls = 0;
         return (socket, token) =>
         {
-            if (Interlocked.Increment(ref calls) != 1) return socket.AcceptAsync(token);
+            if (Interlocked.Increment(ref calls) != 1) return accept(socket, token);
             var unadoptable = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
             deliveredSocket?.Invoke(unadoptable);
             delivered();
@@ -388,7 +367,7 @@ public sealed class SocketTransportTests : IDisposable
         var (server, serverWake, serverRun) = Run();
         var (requestor, _, _) = Run();
         using var serverDelivered = new ManualResetEventSlim(false);
-        server.AcceptSocketAsync = DeliversAnUnadoptableSocketOnce(serverDelivered.Set);
+        server.AcceptSocketAsync = DeliversAnUnadoptableSocketOnce(server.AcceptSocketAsync, serverDelivered.Set);
         server.Publish(Server("ADOPT", serverRun));
         Assert.True(serverDelivered.Wait(Guard), "the accept never delivered");
         Assert.Equal(ConnectOutcome.Connected, requestor.Connect(Server("ADOPT", serverRun)).Outcome);
@@ -397,7 +376,7 @@ public sealed class SocketTransportTests : IDisposable
         var (bell, bellWake, bellRun) = Run();
         using var bellDelivered = new ManualResetEventSlim(false);
         Socket? bellSocket = null;
-        bell.AcceptSocketAsync = DeliversAnUnadoptableSocketOnce(bellDelivered.Set, socket => bellSocket = socket);
+        bell.AcceptSocketAsync = DeliversAnUnadoptableSocketOnce(bell.AcceptSocketAsync, bellDelivered.Set, socket => bellSocket = socket);
         bell.Publish(Bell("ADOPTS", bellRun));
         Assert.True(bellDelivered.Wait(Guard), "the accept never delivered");
         requestor.RingBells("ADOPTS");
@@ -561,19 +540,19 @@ public sealed class SocketTransportTests : IDisposable
     [InlineData(new byte[] { 0, 0, 0, 0, 200 })]                         // a kind no build knows
     [InlineData(new byte[] { 1, 0, 0, 0, 1, 9 })]                        // a Ring with a payload
     [InlineData(new byte[] { 0, 0, 0, 128, 3 })]                         // a length at the 2^31 guard
-    public async Task TheAwaitedReadAnswersWhatTheSynchronousReadAnswers(byte[] bytes)
+    public void TheReadThroughADelegateThatTakesOneByteAtATimeAnswersWhatTheStreamReadAnswers(byte[] bytes)
     {
-        (McsFrameKind Kind, byte[] Payload)? sync = null, awaited = null;
-        Exception? syncFailure = null, awaitedFailure = null;
+        (McsFrameKind Kind, byte[] Payload)? sync = null, split = null;
+        Exception? syncFailure = null, splitFailure = null;
         try { sync = McsFrame.Read(new MemoryStream(bytes)); }
         catch (InvalidDataException e) { syncFailure = e; }
         var stream = new MemoryStream(bytes);
-        try { awaited = await McsFrame.ReadAsync(buffer => stream.ReadAsync(buffer)); }
-        catch (InvalidDataException e) { awaitedFailure = e; }
-        Assert.Equal(syncFailure is null, awaitedFailure is null);
-        Assert.Equal(sync?.Kind, awaited?.Kind);
-        Assert.Equal(sync?.Payload, awaited?.Payload);
-        if (syncFailure is not null) Assert.Equal(syncFailure.Message, awaitedFailure!.Message);
+        try { split = McsFrame.Read(buffer => stream.Read(buffer.Span[..Math.Min(1, buffer.Length)])); }
+        catch (InvalidDataException e) { splitFailure = e; }
+        Assert.Equal(syncFailure is null, splitFailure is null);
+        Assert.Equal(sync?.Kind, split?.Kind);
+        Assert.Equal(sync?.Payload, split?.Payload);
+        if (syncFailure is not null) Assert.Equal(syncFailure.Message, splitFailure!.Message);
     }
 
     [Fact]

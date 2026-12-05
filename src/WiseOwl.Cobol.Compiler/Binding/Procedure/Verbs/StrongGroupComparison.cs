@@ -79,7 +79,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     private bool Walk(PlaceCursor cur, PlaceCursor root, BoundCondition? present,
         List<(Place Leaf, BoundCondition? Present)> leaves, ref string? unbuilt)
     {
-        foreach (var child in StorageChildren(cur.Item))
+        foreach (var child in ComparedChildren(cur.Item))
         {
             if (cur.Child(child) is not { } ccur)
             {
@@ -176,8 +176,8 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// the storage of the entry it redefines, which is already compared at that entry's position (the same
     /// exclusion §2023:8.5.1.12.1 makes for group compatibility, "any subordinate data items that specify the
     /// REDEFINES clause … are ignored", and §2023:14.9.20.4 GR5a.3 for INITIALIZE).</summary>
-    private static List<DataItem> StorageChildren(DataItem group) =>
-        [.. group.Children.Where(c => (c.IsGroup || c.IsElementary) && c.Renames is null && c.RedefinesTargetName is null)];
+    private static List<DataItem> ComparedChildren(DataItem group) =>
+        [.. group.StorageChildren.Where(c => (c.IsGroup || c.IsElementary) && c.Renames is null)];
 
     /// <summary>"Two strongly-typed group operands are determined to be equal if all pairs of corresponding
     /// elementary items are equal." A pair that is absent from both operands is not a pair.</summary>

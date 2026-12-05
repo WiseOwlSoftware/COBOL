@@ -4224,7 +4224,7 @@
     },
     {
      "unit": "p2",
-     "digest": "93559c02c7e0",
+     "digest": "441b5a87a25b",
      "order": 0,
      "disposition": "pending"
     },
@@ -5064,6 +5064,12 @@
     {
      "unit": "p1",
      "digest": "6b4a77a55c9f",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "p2",
+     "digest": "d4e44817af11",
      "order": 0,
      "disposition": "pending"
     }
@@ -11805,6 +11811,30 @@
      "digest": "1d387d0a2083",
      "order": 0,
      "disposition": "pending"
+    },
+    {
+     "unit": "p3",
+     "digest": "4a7744c6ea0c",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "p4",
+     "digest": "a4fb40657d8e",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "p5",
+     "digest": "7e6177027183",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "p6",
+     "digest": "b6676eb8931c",
+     "order": 0,
+     "disposition": "pending"
     }
    ]
   },
@@ -12182,7 +12212,7 @@
     },
     {
      "unit": "T22.42",
-     "digest": "92c2849a3e00",
+     "digest": "7119a3ae5c02",
      "order": 0,
      "disposition": "pending"
     },
@@ -12206,7 +12236,7 @@
     },
     {
      "unit": "T22.46",
-     "digest": "6a3f76efe263",
+     "digest": "9732144bf048",
      "order": 0,
      "disposition": "pending"
     },
@@ -12248,13 +12278,13 @@
     },
     {
      "unit": "T22.53",
-     "digest": "11b99780af4e",
+     "digest": "0469e45654a3",
      "order": 0,
      "disposition": "pending"
     },
     {
      "unit": "T22.54",
-     "digest": "833bb6749382",
+     "digest": "fef9131f96ca",
      "order": 0,
      "disposition": "pending"
     },

@@ -58,7 +58,7 @@ public sealed class OperandActivationDriftTests
         Assert.Contains("InOperandEvaluation", resume);
         Assert.Contains("OperandEvaluationResume(", resume);
         string stmt = CodeGenFile("StatementEmitter.cs");
-        Assert.Contains("_dispatchState.EnterOperandEvaluation()", MethodBody(stmt, "internal bool EmitStatement("));
+        Assert.Contains("_dispatchState.EnterOperandEvaluation()", MethodBody(stmt, "public bool EmitStatement("));
         string ec = CodeGenFile("EcEmitter.cs");
         Assert.DoesNotContain("Func<string, string>? landing", ec);
         foreach (var drain in new[] {
@@ -75,7 +75,7 @@ public sealed class OperandActivationDriftTests
         string cond = CodeGenFile("Emit", "ConditionRenderer.cs");
         Assert.DoesNotContain("ProgramRegistry.CallProgram", cond);
         Assert.DoesNotContain("FunctionActivationText", CodeGenFile("Verbs", "CallEmitter.cs"));
-        Assert.Matches(@"private string PreOpText\(BoundStatement s\) => ctx\.Writer\.CaptureText\(\(\) => Statements\.EmitStatement\(s\)\);", cond);
+        Assert.Matches(@"private string PreOpText\(BoundStatement s\) => ctx\.Writer\.CaptureText\(\(\) => statements\.EmitStatement\(s\)\);", cond);
     }
 
     /// <summary>The emitted shape: a function referenced in a PERFORM UNTIL condition activates inside the

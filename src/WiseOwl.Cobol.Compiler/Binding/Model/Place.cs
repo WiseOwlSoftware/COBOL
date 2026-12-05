@@ -340,10 +340,11 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// here, so a fourth coding cannot silently inherit the wrong half of the assumption.</summary>
     public bool ReadsCharacterImage => Coding is not SlotWindow;   // a DynSlotWindow / VarGroupWindow reads a string (kb/Work PB1026)
 
-    /// <summary>⛔ THE ONE Tier-B window builder (kb/Work PB203). Three sites compose this window — the resolver
+    /// <summary>⛔ THE ONE Tier-B window builder (kb/Work PB203). Three sites once composed this window — the resolver
     /// (<c>PlaceBuilder.PlaceForItem</c>), the INITIALIZE receiver cursor and the MOVE CORRESPONDING leaf
     /// cursor — and before this factory each carried its own copy of the offset law, which is exactly how the BIT
-    /// unit came to be missing from all three at once.
+    /// unit came to be missing from all three at once. Now the resolver's walk and the group cursor reach it through
+    /// <see cref="WindowScope.ViewOf"/> (kb/Work PB6314), and CORRESPONDING walks that cursor (kb/Work PB6327).
     /// <para>The law: a member's window starts at <paramref name="byteOffset"/> characters into the class
     /// backing, or — when the member is a bit item, whose positions §2023:13.18.44.4 GR1 and §2023:8.5.1.6.3 both count in
     /// BITS — at <c>8 × (the caller's RUNTIME byte displacement) + <see cref="DataItem.ClassBitOffset"/> +
@@ -674,7 +675,7 @@ public static class CellComponents
             : new CellGroupShape(group.ByteWidth, parts.Select(p => p.At).ToArray(),
                 parts.Select(p => p.Item.IsDynamicTable ? p.Item.ByteWidth : 0).ToArray(),
                 parts.Select(p => p.Item.SlotMaxSize).ToArray(),
-                parts.Select(p => FileModel.LayoutCodeOf(p.Item)).ToArray(),
+                parts.Select(p => RecordLayout.LayoutCodeOf(p.Item)).ToArray(),
                 parts.Select(p => p.Item.IsDynamicTable && p.Item.IsGroup ? ShapeOf(p.Item, walk) : null).ToArray());
     }
 
@@ -693,7 +694,7 @@ public static class CellComponents
     private static IEnumerable<(DataItem Item, int At, Subscripts Fixed)> Walk(DataItem node, Func<DataItem, int> placed,
                                                                                int shift, Subscripts fixedSubs)
     {
-        foreach (var c in node.Children.Where(c => c.RedefinesTargetName is null))
+        foreach (var c in node.StorageChildren)
             for (int o = 0; o < RecordLayout.Occurrences(c); o++)
             {
                 int s = RecordLayout.OccurrenceAt(shift, o, c.ByteWidth);
@@ -712,7 +713,7 @@ public static class CellComponents
 /// The components are the cell's slots <paramref name="DynBase"/> onward (a typed position, the
 /// first ordinal), with maximum sizes <paramref name="DynMax"/> (a table's in occurrences, a dynamic-length item's in
 /// the image characters of its slot: <c>DataItem.SlotMaxSize</c>, twice its LIMIT for a national item), each laid out in
-/// a record image by its <paramref name="DynStructure"/> (its layout code, <c>FileModel.LayoutCodeOf</c>: the item's
+/// a record image by its <paramref name="DynStructure"/> (its layout code, <c>RecordLayout.LayoutCodeOf</c>: the item's
 /// <c>CobolDynStructure.Code</c> when it names a structure - ISO §2023:12.3.7.4 GR18/GR19; kb/Work PB1094 - else the bare
 /// unit of its data, <c>CobolDynStructure.PlainCode</c>, 0 for one image character a position and 32 for a national
 /// item; whether a code names a structure is asked of <c>CobolDynStructure.FromCode</c>, never <c>code != 0</c>;
@@ -747,7 +748,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
             : new VarGroupWindow(cell, dynBase,
                 parts.Select(p => p.At).ToList(),
                 parts.Select(p => p.Item.SlotMaxSize).ToList(),
-                parts.Select(p => FileModel.LayoutCodeOf(p.Item)).ToList(),
+                parts.Select(p => RecordLayout.LayoutCodeOf(p.Item)).ToList(),
                 parts.Select(p => p.Item.IsDynamicTable ? p.Item.ByteWidth : 0).ToList(),
                 OdoOf(group),
                 parts.Select(p => p.Item.IsDynamicTable ? ElementShapeOf(p.Item) : null).ToList());
@@ -760,7 +761,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
     /// one-element extent a dynamic-capacity table inside the element reserves in the window is not part of the run),
     /// the maximum count and how many components one occurrence holds (<see cref="CellComponents.PerOccurrence"/>).</summary>
     private static OdoTail OdoOf(DataItem group) =>
-        OdoModel.TableUnder(group) is not { } table ? default
+        DataItem.OdoTableBeneath(group) is not { } table ? default
         : CellComponents.PerOccurrence(table) is var comps && comps == 0
             ? OdoModel.FixedImageTail(OdoModel.ImageHolder(group, table), table)
         : new OdoTail(table.ByteWidth - RecordLayout.ItemSize(CellComponents.Of(table).Where(p => p.Item.IsDynamicTable).Aggregate(0L, (sum, p) => RecordLayout.Plus(sum, p.Item.ByteWidth))),

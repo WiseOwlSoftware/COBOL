@@ -316,7 +316,7 @@ GR2/GR3 substitute a *value*, and gating on the substitution would reject `MOVE 
 standard permits at every edition.
 
 **AS BUILT, no kind names a PLACE SHAPE** (kb/Work PB3512): the sketch's `RefModSlice` is gone. The built enum
-is `Group · GroupToElementary · FigurativeToNumericImage · Convert` — the CONVERSION one (sender, receiver) pair
+is `Group · GroupToElementary · FigurativeToNumericImage · FillNumber · Convert` — the CONVERSION one (sender, receiver) pair
 takes — and a reference-modified receiver is classified like any elementary receiver, because ISO §2023:8.4.3.3.4 GR6
 makes the slice "an elementary data item without the JUSTIFIED clause" (`MoveClassifier.ReceivingCategory` reads
 its category through `RefModPlace.Category`, never numeric). A `RefModSlice` kind answered before the sender was
@@ -325,6 +325,17 @@ is only the place the emitter's receiving half writes: `MoveEmitter.SliceStore` 
 splice and §2023:8.3.3.6.4 GR2's whole-slice figurative fill) over the ONE `SendingCharacters`, and
 `ReceivingStore.SliceStorageArea` (GroupToElementary; GR4's unconverted storage bytes). Pinned by
 `RefModMoveClassificationDriftTests`.
+
+**A FILL THAT SENDS A NUMBER IS ITS OWN KIND, `FillNumber`, decided at bind** (kb/Work PB6322). A digit-only `ALL "literal"`,
+or a HIGH-VALUE / LOW-VALUE whose character a PROGRAM COLLATING SEQUENCE makes a digit (kb/Work PB5677), into a numeric or
+numeric-edited receiver sends a NUMBER, converted or edited by the receiver (§2023:14.9.25.4 GR6; the number's width by edition
+is the register row `DialectBehavior.FillNumberSpansReceiverDigits`, VCR 7.138). The digit is a bind-time fact of the operand:
+the one producer of a written figurative, `ExpressionBinder.FigurativeOperand`, records it in the alphanumeric and the national
+sequence (`BoundFigurative.AlphanumericDigit`, `NationalDigit`), and `MoveClassifier.SendsNumber` / `FillDigit` pick the one of
+the receiver's class (§2023:14.9.25.4 GR7 Table 17). `Kind` answers `FillNumber` before `FigurativeToNumericImage`, so
+`MoveBinder.MarkFillImageStorage` never forces such a receiver into image storage and the emitter renders the bound kind
+(`MoveEmitter.ElementaryStore` no longer re-asks the classifier; `AllLiteralNumber` only renders the digits). Pinned by
+`FillNumberKindDriftTests`.
 
 **GR1's zero-length-*item* clause is CONDITIONAL, and §2023:8.5.4 says on what.** `ZeroLengthItemRoute` emits a
 runtime length test only for a sending shape that carries its own length field; a reference-modified or
@@ -965,8 +976,9 @@ A Tier-B window locates its element by this arithmetic, not through `CobolTable.
 the term as its `Bound` (kb/Work PB5762, PB5605): §2023:8.4.2.3.4 GR2's subscript range (EC-BOUND-SUBSCRIPT) against the
 level's highest permissible occurrence number, and §2023:13.18.38.4 GR7's data-name-1 bound test (EC-BOUND-ODO) at an
 occurs-depending level when the group can enable it. `PositionRenderer` renders a bounded term's index through
-`CobolTable.Subscript`, the window's twin of `CobolTable.At`; `PlaceBuilder.WindowScopeOf` and `FixedLevelTerm` are the
-only producers that set it.
+`CobolTable.Subscript`, the window's twin of `CobolTable.At`; `PlaceBuilder.WindowScopeOf` and the ADDRESS OF displacement
+are the only producers that set it (through `PlaceBuilder.BoundOf`); the group cursor's terms carry none, its loop index being
+in range by construction.
 
 `PositionOffset` is the ONE structured form of every address the place model computes from subscripts: an origin plus
 Σ (index − 1) × stride, outermost level first. A Tier-B view's byte offset (`ClassOffset + Σ (index − 1) × level
@@ -976,10 +988,11 @@ this node. The ORIGIN is any position: the static in-class offset or ordinal (a 
 displaced by a BASED pointer (`PositionPointerOffset + c`), or an enclosing window's own offset — so a member window a
 cursor builds from a group window is the group's offset displaced again, `PositionOffset(group offset [+ delta], terms)`.
 A component ordinal in a class laid over storage through its data-address pointer (a BASED item, an AREA formal, kb/Work
-PB2094) has the origin `c + PositionPointerDynBase` (`PlaceBuilder.OrdinalOrigin` over `CellOrdinalBase`), carried
+PB2094) has the origin `c + PositionPointerDynBase` (`WindowScope.OrdinalOf` over `PlaceBuilder.CellOrdinalBase`), carried
 by the window walk's scope and by a whole-table cursor until a dynamic-capacity table's element cell opens its own scope.
-(The first design wrote the origin as a fixed `Displacement` plus a `long Constant`; the cursors' and CORRESPONDING's
-origins — `k + (o) − e`, `L − e + c` — are not of that shape, and a general origin renders every one of them exactly.)
+(The first design wrote the origin as a fixed `Displacement` plus a `long Constant`; the cursor's origins — `k + (o) − e`,
+`L + (c − e)` over a CORRESPONDING anchor local `L` — are not of that shape, and a general origin renders every one of them
+exactly.)
 
 | carrier | field(s) | type |
 |---|---|---|
@@ -1046,11 +1059,15 @@ its item (`T (A + X (- Y) + 1)`, where the tree joins `+ 1` to `X (- Y)`) has no
 given away, and the subscript arm refuses it by name (COBOL2363). The operand lists outside parentheses (CALL and
 INVOKE USING, an inline invocation's argument list) do not yet ask the reader (kb/Work PB5781's report).
 
-The place model's producers build the offsets as nodes: `PlaceBuilder.WindowScopeOf` (the ONE walk of a Tier-B
-reference's levels, its byte, bit and ordinal terms side by side), the ADDRESS OF displacement, the `ViewCursor` that
-INITIALIZE and the strongly-typed group comparison walk (`Base`, `OccursTerms`, `OccursBitTerms`, `EntryOrdinal`,
-`OrdinalTerms`), the CORRESPONDING view access, and the cell walk of `IntrinsicBinder`'s length composer. Every view
-window is built by `RedefViewPlace.For` from a byte `Position`, a runtime displacement `Position?` and the bit terms.
+The place model's producers build the offsets as nodes. ONE per-OCCURS-level step, `WindowScope.Cross` (kb/Work PB6314:
+a fixed level's byte, bit and ordinal terms side by side, `WindowScope.FixedLevelTerm` the byte one; a dynamic-capacity
+level opening its element cell's scope), is folded over a reference's levels by `PlaceBuilder.WindowScopeOf` and applied
+once per occurrence by the `ViewCursor` that INITIALIZE, VALIDATE, the group MOVE and the strongly-typed group comparison
+walk (its `Base` and its `WindowScope`), and CORRESPONDING too: its pair items are that cursor walked from the group's
+anchor, re-based on the statement-start hoisted local (`CorrespondingBinder.CorrOperand`, kb/Work PB6327). The ADDRESS OF
+displacement takes `FixedLevelTerm`; the cell walk of `IntrinsicBinder`'s length composer builds its own origins. Every view window is built by
+`RedefViewPlace.For` from a byte `Position`, a runtime displacement `Position?` and the bit terms (`WindowScope.ViewOf` for
+the walk and the cursor).
 
 #### 3.9.3 The code generator renders positions; identification hoists nodes
 

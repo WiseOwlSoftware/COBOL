@@ -32,7 +32,7 @@ internal sealed record StatementResult(
 }
 
 /// <summary>What <see cref="MessagingProtocol"/> asks its peer to do, in order (docs/rearchitecture/DESIGN-message-control.md design 5.4). The protocol calls nothing itself.</summary>
-internal abstract record ProtocolAction;
+internal closed record ProtocolAction;
 
 /// <summary>Write <paramref name="Frame"/> on <paramref name="Link"/> (<see cref="PeerFrameCodec.Encode"/>, then <see cref="IPeerTransport.Write"/>).</summary>
 internal sealed record Write(PeerLinkId Link, PeerFrame Frame) : ProtocolAction;
@@ -71,7 +71,7 @@ internal sealed record Deliver(Write Ack, StatementResult Result) : ProtocolActi
 internal sealed record Complete(StatementResult Result) : ProtocolAction;
 
 /// <summary>What the peer tells <see cref="MessagingProtocol"/>: a transport event decoded, or the answer to an action (docs/rearchitecture/DESIGN-message-control.md design 5.4).</summary>
-internal abstract record ProtocolEvent;
+internal closed record ProtocolEvent;
 
 /// <summary>A decoded frame arrived on <paramref name="Link"/>.</summary>
 internal sealed record FrameArrived(PeerLinkId Link, PeerFrame Frame) : ProtocolEvent;

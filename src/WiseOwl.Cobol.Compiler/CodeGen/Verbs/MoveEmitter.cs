@@ -141,6 +141,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 EmitGroupToElementaryMove(target, source, senderFirst);
                 break;
             case MoveKind.FigurativeToNumericImage:
+            case MoveKind.FillNumber:
             case MoveKind.Convert:
                 // WHY this store may be a fill decides how an unstorable one is NAMED: the written
                 // figurative is the pre-2023 residue §2023:14.9.25.3 SR5 removed, the substituted one is
@@ -148,7 +149,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 // wrong rule in a loud is the misattribution kb/Work PB393 measured, one verb over — and the
                 // provenance rides the STORE, because it is a bind-time fact and reading m.Source to recover
                 // it is the scalar read this shape exists to remove.
-                ctx.Writer.Line(ElementaryStore(target, source, origin, senderFirst));
+                ctx.Writer.Line(ElementaryStore(target, source, kind, origin, senderFirst));
                 break;
         }
     }
@@ -239,13 +240,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <summary>The ONE-STATEMENT store of an ELEMENTARY move — the <see cref="MoveKind.Convert"/> and
     /// <see cref="MoveKind.FigurativeToNumericImage"/> renderings, RETURNED rather than written so GR1's
     /// zero-length-item test can place BOTH of its arms inside one emitted <c>if/else</c> (kb/Work PB425)
-    /// instead of the emitter growing a second copy of either rendering. The kind is re-asked of THIS sender
-    /// because GR1's two arms differ in it: the substituted figurative into a numeric receiver is the image
-    /// fill, the written sender is the conversion.</summary>
-    private string ElementaryStore(Place target, BoundOperand source, MoveSenderOrigin origin, bool senderFirst) =>
-        // A fill that sends a NUMBER (AllLiteralNumber: at 1985 a figurative whose character is a digit) is the conversion,
-        // not the image fill (kb/Work PB5677).
-        MoveClassifier.Kind(source, target) is MoveKind.FigurativeToNumericImage && AllLiteralNumber(source, target.Item) is null
+    /// instead of the emitter growing a second copy of either rendering. <paramref name="kind"/> is THIS sender's bound
+    /// kind (GR1's two arms differ in it: the substituted figurative into a numeric receiver is the image fill, the written
+    /// sender is the conversion); a fill that sends a number is <see cref="MoveKind.FillNumber"/>, the conversion
+    /// (kb/Work PB5677), decided at bind and never re-asked here (kb/Work PB6322).</summary>
+    private string ElementaryStore(Place target, BoundOperand source, MoveKind kind, MoveSenderOrigin origin, bool senderFirst) =>
+        kind is MoveKind.FigurativeToNumericImage
             ? FigurativeToNumericImageStore(target, source, FillCite(origin))
             : target is RefModPlace slice ? SliceStore(slice, source, senderFirst)
             // An ANY LENGTH receiver stores at the CARRIER's current length (ISO §2023:13.18.2.4 GR1 — the item is n
@@ -308,9 +308,9 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// write; a Tier-B REDEFINES window / NumericImagePlace writes its character image directly. Only a
     /// non-DISPLAY numeric receiver (BINARY / PACKED / COMP-5 / float — no character image in the typed-native
     /// model) remains a NARROW loud guard (§1.4). Eligibility is the NODE's <see cref="MoveKind"/> (classified
-    /// once — figurative ZERO and digit-only ALL classify as Convert, VALUE moves not fills) less a fill that sends a
-    /// number (<see cref="AllLiteralNumber"/>: at 1985 a figurative whose character is a digit, kb/Work PB5677), which
-    /// <see cref="ElementaryStore"/> hands to the conversion instead.</summary>
+    /// once — figurative ZERO classifies as Convert, a VALUE move and not a fill, and a fill that sends a number, a
+    /// digit-only ALL or a figurative whose character is a digit (kb/Work PB5677), as <see cref="MoveKind.FillNumber"/>,
+    /// the conversion: kb/Work PB6322).</summary>
     private string FigurativeToNumericImageStore(Place target, BoundOperand source, string fillCite)
     {
         // The KIND already decided eligibility (MoveClassifier — numeric receiver + S/Q/H/L figurative or
@@ -686,25 +686,17 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// deterministic digit decode (<c>FromAlphanumeric</c>, Int128 — numeric design D1).</summary>
     private NumX? AllLiteralNumber(BoundOperand source, DataItem target)
     {
-        if (target.OperandPic is not { Category: PicCategory.Numeric or PicCategory.NumericEdited } pic) return null;
-        bool level1985 = ctx.Data.DialectLevel < 2002;
-        string? literal = source switch
-        {
-            BoundAllLiteral { IsDigitOnly: true } all => all.Literal,
-            BoundFigurative { Kind: 'H' or 'L' or 'Q' } f when !pic.IsFloat && !pic.IsFloatEdited
-                && FigurativeConstants.FillChar(f.Kind, ctx.Data.Configuration.Collating,
-                    IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(target)),
-                    ctx.Data.Configuration.NationalCollating) is var c and >= '0' and <= '9' => c.ToString(),
-            _ => null,
-        };
-        if (literal is null) return null;
+        // WHETHER the fill sends a number, and its digits, are the bound fact (MoveClassifier.SendsNumber through
+        // FillNumberDigits, kb/Work PB6322); this renders it.
+        if (target.OperandPic is not { } pic || MoveClassifier.FillNumberDigits(source, target) is not { } literal) return null;
+        bool level1985 = !DialectBehaviors.IsActive(DialectBehavior.FillNumberSpansReceiverDigits, ctx.Data.DialectLevel);
         bool edited = pic.Category is PicCategory.NumericEdited;
         // A figurative constant is an unsigned INTEGER at every edition (the 1985 character-position width, the 2002+ digit
         // count: §2002:14.8.24.3 GR4b, §2014:14.9.24.3 GR6d.3.b, kb/Work PB5677), aligned by decimal point; the ALL literal
         // of 2002+ spreads its digits over the receiver's scale (kb/Work PB426, PB5351).
         bool integerSender = level1985 || source is BoundFigurative;
         int width = level1985
-            ? edited ? pic.Length : pic.Digits + (pic.SignKind is "LeadingSeparate" or "TrailingSeparate" && pic.Signed ? 1 : 0)
+            ? edited ? pic.Length : pic.ZonedWidth
             : edited ? pic.DigitPositions : pic.Digits;
         // The ONE receiver-scale rule (PicInfo.ReceiverScale, kb/Work PB2653): a masked edited receiver's is its mask's, a
         // LOCALE or numeric receiver's its PIC scale. An integer sender has scale 0.
@@ -724,85 +716,10 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     {
         BoundNumericLiteral or BoundComputedOperand => true,
         BoundFigurative { Kind: 'Z' } => true,
-        BoundFigurative or BoundAllLiteral => AllLiteralNumber(source, target) is not null,   // a fill whose characters are digits
+        BoundFigurative or BoundAllLiteral => MoveClassifier.SendsNumber(source, target),   // a fill whose characters are digits
         BoundFieldOperand f => f.Place.Item.Pic?.Category is PicCategory.Numeric or PicCategory.NumericEdited,
         _ => false,
     };
-
-    /// <summary>⛔ THE VALUE OF A RECORD THAT EXISTS ONLY AS A VALUE, FILLED BY A MOVE (kb/Work PB2587) — the C# expression
-    /// of a FIXED- or DYNAMIC-length elementary record of <paramref name="record"/>'s description after a MOVE from
-    /// <paramref name="source"/>. ISO §2023:14.2.3 GR9's second regime allocates, for a non-numeric formal, "a data item with
-    /// the same description and the same number of bytes as the formal parameter" and fills it by "otherwise, a MOVE
-    /// statement": the activating element performs that MOVE and the activated element reads the record "as if it were
-    /// the argument and it were passed by reference", so the record never has a place of its own.
-    /// <para>The two arms a MOVE into an elementary receiver takes, chosen by the ONE GR4 sender test
-    /// (<see cref="MoveClassifier.IsGroupSender"/>): a GROUP sender is §2023:14.9.25.4 GR4's move "as if it were an
-    /// alphanumeric to alphanumeric elementary move, except that there is no conversion" — the sender's storage through
-    /// the one representation codec, fitted to the record's bytes and decoded into its characters exactly as
-    /// <see cref="EmitGroupToElementaryMove"/> decodes a receiving place — and every other sender is the elementary
-    /// conversion <see cref="ConvertSource"/>, editing and alignment included (GR6).</para></summary>
-    public string RecordValue(BoundOperand source, DataItem record) =>
-        MoveClassifier.IsGroupSender(source)
-            ? GroupRecord(record, OperandText.NonElementaryMoveSender(source, num, "group MOVE into"))
-            : ConvertSource(source, record);
-
-    /// <summary>⛔ THE SAME RECORD, FILLED AT THE ACTIVATION BOUNDARY (kb/Work PB2587) — the C# expression of
-    /// <see cref="RecordValue"/>'s record over a sending operand known only at run time, <paramref name="sending"/> (a C#
-    /// expression of a <see cref="MoveSending"/>, which the activating element renders from its argument: see
-    /// <c>CallEmitter.MoveSendingText</c>). It is what an activated unit registers for each non-numeric elementary formal
-    /// (<see cref="MoveLanding"/>), so a CALL that could not see the formal — a CALL by data-name or through a
-    /// program-pointer, or a prototype whose details §2023:12.3.8.4 GR10c takes from the external repository — fills the
-    /// record exactly as one that could.
-    /// <para>The receiving half is THIS emitter's, arm for arm: GR4's group move (<see cref="GroupRecord"/>), a figurative
-    /// constant repeated to the record's size (§2023:8.3.3.6.4 GR2, edited by an edited receiver exactly as
-    /// <see cref="ConvertSource"/> edits one), a value edited into a numeric-edited receiver at its own scale, and every
-    /// other sender's characters through <see cref="CharacterStore"/>.</para></summary>
-    public string MovedRecord(DataItem record, string sending)
-    {
-        var pic = record.OperandPic!;
-        string chars = RuntimeApi.MoveSendingCharacters(sending);
-        string fill = RuntimeApi.MoveSendingFill(sending);
-        string wN = $"{pic.Length}";
-        // §2023:8.3.3.6.4 GR2: the fill repeated to the record's character positions — never for a dynamic-length record, which
-        // has no fixed size, so a figurative's one character is its whole content (§2023:8.3.3.6.4 GR3b).
-        string repeated = RuntimeApi.StrStore(RuntimeApi.StrRepeat(chars, wN), wN);
-        string elementary =
-            record.IsDynamicLength ? CharacterStore(record, chars, "")
-            // A numeric-edited record EDITS a value (ZERO included) and takes a fill's characters unedited, as
-            // ConvertSource's figurative and ALL-literal arms store them.
-            : pic.Category is PicCategory.NumericEdited && !pic.IsCharacterEdited
-                ? $"({RuntimeApi.MoveSendingNumeric(sending)} ? {EditedValue(record, sending)} "
-                  + $": {fill} ? {repeated} : {CharacterStore(record, chars, wN)})"
-            : CharacterStore(record, $"({fill} ? {repeated} : {chars})", wN);
-        return $"({RuntimeApi.MoveSendingGroup(sending)} ? {GroupRecord(record, chars)} : {elementary})";
-    }
-
-    /// <summary>A run-time VALUE <paramref name="sending"/> edited into the numeric-edited <paramref name="record"/>
-    /// (§2023:14.9.25.4 GR6 — "any editing specified for … the receiving data item"): aligned at the record's own scale
-    /// (<see cref="MoveSending.AtScale"/>, §2023:14.6.8.2's truncation) for a fixed-point mask or a LOCALE picture, and handed
-    /// over as its exact decimal (<see cref="MoveSending.ExactValue"/>, never binary64) to a floating-point one —the forms <see cref="RuntimeApi.EditFormatFor"/> takes from
-    /// <see cref="ConvertSource"/>'s numeric arm.</summary>
-    private string EditedValue(DataItem record, string sending)
-    {
-        var pic = record.OperandPic!;
-        string cfg = ArithmeticEmitter.BwzFlag(record) + ctx.EditCfg(pic);
-        if (pic.IsFloatEdited)
-            return RuntimeApi.EditFormatFor(pic, new NumX(RuntimeApi.MoveSendingExactValue(sending), 0, Dec: true), "", "", cfg);
-        int scale = pic.ReceiverScale();
-        string aligned = RuntimeApi.MoveSendingAtScale(sending, scale);
-        return RuntimeApi.EditFormatFor(pic, new NumX(aligned, scale), aligned, $"{scale}", cfg);
-    }
-
-    /// <summary>§2023:14.9.25.4 GR4's GROUP MOVE into an elementary RECORD: the sending group's storage image
-    /// <paramref name="sent"/>, fitted "as if it were an alphanumeric to alphanumeric elementary move" (the receiver's
-    /// JUSTIFIED included) to the record's bytes and decoded into its characters by the one storage decode — with no
-    /// conversion and no editing. A dynamic-length record takes the image whole (§2023:8.5.1.10.4), as
-    /// <see cref="EmitGroupToElementaryMove"/> stores a dynamic-length place.</summary>
-    private static string GroupRecord(DataItem record, string sent) =>
-        record.IsDynamicLength
-            ? ReceivingStore.Characters(record, sent, "")
-            : ReceivingStore.StorageCharacters(record, ReceivingStore.Characters(record, sent, $"{record.ByteWidth}"),
-                $"{ReceivingStore.StoragePositions(record)}");
 
     /// <summary>⛔ THE RECEIVING HALF OF AN ELEMENTARY MOVE OF CHARACTERS (kb/Work PB2587) — the store of
     /// <paramref name="chars"/> (a C# string expression holding the sending operand's characters, its operational sign
@@ -823,7 +740,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     ///     of a character that is not a boolean one) and then pads and left-fills with boolean ZEROS (§2023:14.6.8.6;
     ///     JUSTIFIED §2023:13.18.32.4 GR2), so DISPLAY of the item and the boolean operators over it agree.</item>
     /// </list></summary>
-    private string CharacterStore(DataItem target, string chars, string width)
+    internal string CharacterStore(DataItem target, string chars, string width)
     {
         if (target.IsDynamicLength) return ReceivingStore.Characters(target, chars, "");
         var pic = target.OperandPic!;

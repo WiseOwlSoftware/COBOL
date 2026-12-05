@@ -112,7 +112,10 @@ internal static class RepositoryAttributeRenderer
             if (r.Class is { } c)
             {
                 named.Flag(nameof(CobolUnitAttribute.Final), c.Final);
-                named.Text(nameof(CobolUnitAttribute.BaseIdentity), c.BaseIdentity);
+                if (c.Superclasses.Count > 0) named.Texts(nameof(CobolUnitAttribute.Superclasses), c.Superclasses);
+                named.Flag(nameof(CobolUnitAttribute.Carried), c.Carried);
+                if (c.SuperSearches.Count > 0) named.Texts(nameof(CobolUnitAttribute.SuperSearches), c.SuperSearches);
+                if (c.FactorySuperSearches.Count > 0) named.Texts(nameof(CobolUnitAttribute.FactorySuperSearches), c.FactorySuperSearches);
                 if (c.Implements.Count > 0) named.Texts(nameof(CobolUnitAttribute.Implements), c.Implements);
                 if (c.FactoryImplements.Count > 0) named.Texts(nameof(CobolUnitAttribute.FactoryImplements), c.FactoryImplements);
                 named.Text(nameof(CobolUnitAttribute.FactoryType), c.FactoryType);
@@ -357,7 +360,7 @@ internal static class RepositoryAttributeRenderer
         a.Number(nameof(CobolDescriptionFieldsAttribute.Digits), p.Digits);
         a.Number(nameof(CobolDescriptionFieldsAttribute.Scale), p.Scale);
         a.Flag(nameof(CobolDescriptionFieldsAttribute.Signed), p.Signed);
-        a.Text(nameof(CobolDescriptionFieldsAttribute.SignKind), p.SignKind);
+        a.Always(nameof(CobolDescriptionFieldsAttribute.SignKind), Defined(p.SignKind).ToString());
         a.Flag(nameof(CobolDescriptionFieldsAttribute.IsRecovery), p.IsRecovery);
         a.Text(nameof(CobolDescriptionFieldsAttribute.RestrictedTypeName), p.RestrictedTypeName);
         a.Present(nameof(CobolDescriptionFieldsAttribute.RestrictedTypeDeclaration), p.RestrictedTypeDeclaration);

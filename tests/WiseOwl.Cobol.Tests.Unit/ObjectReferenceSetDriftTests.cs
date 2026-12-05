@@ -42,9 +42,9 @@ public sealed class ObjectReferenceSetDriftTests
     {
         string compiler = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Oo", "OoConformance.cs"));
         string runtime = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Control", "ActivationClauses.cs"));
-        // The compiler's pair is OoClassTable.SetOperands — SetOperand per side, a formal side standing for the most
+        // The compiler's pair is ObjectReferenceFacts.SetOperands — SetOperand per side, a formal side standing for the most
         // favourable actual (kb/Work PB2937) — and the table answers it.
-        Assert.Contains("var (s, r) = table.SetOperands(send, recv);", compiler);
+        Assert.Contains("var (s, r) = ObjectReferenceFacts.SetOperands(table, send, recv);", compiler);
         Assert.Contains("ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted)", compiler);
         Assert.Contains("ActivationCategory.Object => ObjectReferenceSet.Refusal(", runtime);
     }

@@ -302,7 +302,17 @@ public sealed record BoundParagraph(string CobolName, IReadOnlyList<IReadOnlyLis
 
 /// <summary>A bound numeric expression — a tree of resolved operands and operators (no parse context).</summary>
 [BoundNode]
-public closed record BoundExpr;
+public closed record BoundExpr
+{
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR THE OPERATION THIS EXPRESSION IS (kb/Work PB5648 review R1-1): under ARITHMETIC IS
+    /// STANDARD, set on the root of an arithmetic expression or numeric or integer function that is an operation of its own
+    /// (<c>NativeArithmeticOperations.IsOwnOperation</c>): true when one of its own operands has a usage of binary-char …
+    /// float-extended (§2002:8.8.1.3), false when none has. Null otherwise: a nested expression is evaluated by the operation
+    /// that covers it, and an expression of another arithmetic by what is in force. The binder bound it under the same
+    /// decision (<c>BinderContext.OperationArithmetic</c>); the numeric and intrinsic renderers push it, so a statement whose
+    /// operations disagree evaluates each by its own arithmetic.</summary>
+    public bool? NativeArithmeticOperation { get; init; }
+}
 
 /// <summary>A numeric literal, kept as raw source text (e.g. <c>"3.5"</c>, <c>"-12"</c>); the backend scales it.
 /// <paramref name="Carrier"/> is set only where the value is a BINARY floating-point carrier value that the text
@@ -842,7 +852,21 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 /// L=LOW-VALUE, Q=QUOTE}; its value is materialized against the receiving / other operand's category and width (a
 /// single occurrence in DISPLAY, the receiver width in MOVE, the other operand's width in a comparison). NULL is
 /// NOT one — it is <see cref="BoundPredefinedNull"/>.</summary>
-public sealed record BoundFigurative(char Kind) : BoundOperand;
+public sealed record BoundFigurative(char Kind) : BoundOperand
+{
+    /// <summary>The DIGIT this figurative's character is in the program's ALPHANUMERIC collating sequence, or null when
+    /// it is no digit — a bind-time fact of the program (kb/Work PB6322), set by the binder's one producer of a written
+    /// figurative (<c>ExpressionBinder.FigurativeOperand</c>). A PROGRAM COLLATING SEQUENCE can make HIGH-VALUE or
+    /// LOW-VALUE a digit (kb/Work PB5677), and such a fill sends a NUMBER to a numeric or numeric-edited receiver of
+    /// alphanumeric class (<see cref="MoveClassifier.SendsNumber"/>). SPACE and QUOTE are never one (their characters are
+    /// fixed), nor ZERO, a category of its own.</summary>
+    public char? AlphanumericDigit { get; init; }
+
+    /// <summary>The same digit in the program's NATIONAL collating sequence (§2023:8.3.3.6.4 GR6/GR7: a receiver of national
+    /// class reads its HIGH-VALUE and LOW-VALUE there), or null — what a USAGE NATIONAL numeric-edited receiver is sent
+    /// (kb/Work PB5677's 2002 case: <c>ALPHABET NAT7 FOR NATIONAL IS N"7"</c> makes LOW-VALUE 777 there).</summary>
+    public char? NationalDigit { get; init; }
+}
 
 /// <summary>The predefined NULL — an IDENTIFIER (ISO §2023:8.4.3.1.2 Format 8 predefined-address, and the NULL arm of
 /// Format 6 predefined-object), never a figurative constant or a literal: "a predefined address of class pointer or
@@ -1168,6 +1192,15 @@ public closed record BoundStatement
     /// <c>StatementBinder.BindStatement</c> only in a program with a debug subject in the declaratives portion (a USE procedure);
     /// 0 otherwise, and for a node the binder synthesised.</summary>
     public int DebugLine { get; internal set; }
+
+    /// <summary>⛔ WHETHER THE STATEMENT IS EVALUATED BY NATIVE ARITHMETIC UNDER ARITHMETIC IS STANDARD (kb/Work PB5648): true when
+    /// it performs an operation of its own and every one has an operand of usage binary-char … float-extended (§2002:8.8.1.3,
+    /// §2014:8.8.1.3; <c>NativeArithmeticOperations.StatementUsesNativeArithmetic</c>), false otherwise, each operation then
+    /// carrying its own decision (<see cref="BoundExpr.NativeArithmeticOperation"/>); null when
+    /// the source element's arithmetic is not STANDARD, and for a node the binder synthesised, which inherits the statement
+    /// that encloses it. Stamped by <c>StatementBinder.BindStatement</c> on the outermost node, which bound the statement under
+    /// the same decision; <c>StatementEmitter.EmitStatement</c> pushes it so the renderers read the arithmetic in force.</summary>
+    public bool? NativeArithmeticOperation { get; internal set; }
 }
 
 /// <summary>⛔ A DEFERRAL, AND NOTHING ELSE: a statement whose construct WiseOwl COBOL HAS NOT BUILT. The backend
@@ -1360,6 +1393,20 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// result of the program activation", and the extension fills it by the MOVE rules.</summary>
     public static readonly ImplicitMovePhrase GobackReturning =
         new("GOBACK RETURNING", "ISO §2023:14.9.18.4 GR2 (implementor extension)");
+
+    /// <summary>The DEFAULT clause's establishment of a default value at the VALIDATE statement's stage one (kb/Work PB5577): §2002:13.16.16.2 SR2,
+    /// "Literal-1 or the data item referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of
+    /// the entry as the receiving operand". The validity is asked once per entry (<c>ValidateBinder.ScreenClauses</c>), so the move each VALIDATE
+    /// binds takes <see cref="ValidityAskedByStatement"/>.</summary>
+    public static readonly ImplicitMovePhrase ValidateDefault =
+        new("a DEFAULT clause", "§2002:13.16.16.2 SR2");
+
+    /// <summary>The DESTINATION clause's implicit MOVE at the VALIDATE statement's stage two (kb/Work PB5577): §2002:13.16.17.2 SR1, "a
+    /// syntactically correct MOVE statement results when that data item is the receiving operand and the subject of the entry … is the sending
+    /// operand", and §2002:13.16.17.3 GR6, the move "according to the rules for the MOVE statement". Screened once per entry, as
+    /// <see cref="ValidateDefault"/>.</summary>
+    public static readonly ImplicitMovePhrase ValidateDestination =
+        new("a DESTINATION clause", "§2002:13.16.17.2 SR1");
 
     /// <summary>ACCEPT format 2's transfer — ISO §2023:14.9.1.4 GR6, "The ACCEPT statement causes the information
     /// requested to be transferred to the data item specified by identifier-2 according to the rules for the MOVE
@@ -2034,14 +2081,24 @@ public sealed record BoundFree(IReadOnlyList<Place> Operands) : BoundStatement;
 [BoundNode]
 public closed record BoundSetTarget;
 /// <summary>An INDEXED BY index-name receiver — its C# <c>long</c> occurrence-number field.</summary>
-public sealed record SetIndexTarget(string IndexField) : BoundSetTarget;
+/// <param name="IndexField">The C# <c>long</c> cell holding the occurrence number.</param>
+/// <param name="Highest">The highest permissible occurrence number of the table the index-name is declared for — the OCCURS
+/// count, or the maximum of an OCCURS DEPENDING ON (§2002:8.4.1.2.3 GR2) — null for an inert reference whose
+/// resolution already failed. The 2002 SET rules test an occurrence number against it
+/// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.SetIndexOutsideTableStored"/>).</param>
+public sealed record SetIndexTarget(string IndexField, int? Highest = null) : BoundSetTarget;
 /// <summary>A data-item receiver: an index data item (USAGE INDEX — receives the value unchanged, §2023:14.9.39.4 GR2b)
 /// or an integer data item (receives the occurrence number via its own PICTURE store, GR2c).</summary>
 public sealed record SetPlaceTarget(Place Place) : BoundSetTarget;
 
 /// <summary><c>SET receivers… TO value</c> (ISO §2023:14.9.39 Format 1): the sender (an occurrence number — in the
 /// §2023:3.5 model an index IS its 1-based occurrence number) is determined ONCE (GR2), then stored per receiver kind.</summary>
-public sealed record BoundSetTo(IReadOnlyList<BoundSetTarget> Targets, BoundExpr Value) : BoundStatement;
+/// <param name="Targets">The receiving operands, in the order written.</param>
+/// <param name="Value">The sending operand.</param>
+/// <param name="ValueIsArithmeticExpression">Whether the sender is arithmetic-expression-1 (§2002:14.8.35.3 GR2a.1), as opposed to
+/// index-name-2 or identifier-2 whose content §2002:14.8.35.3 GR2a.2/GR2a.3 places in the index unchanged: only the first is
+/// "a subscript" tested against the table (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.SetIndexOutsideTableStored"/>).</param>
+public sealed record BoundSetTo(IReadOnlyList<BoundSetTarget> Targets, BoundExpr Value, bool ValueIsArithmeticExpression) : BoundStatement;
 
 /// <summary><c>SET index-name… {UP|DOWN} BY amount</c> (ISO §2023:14.9.39 Format 2): the amount is determined ONCE
 /// (GR3), then each index is incremented/decremented by it (GR4).</summary>

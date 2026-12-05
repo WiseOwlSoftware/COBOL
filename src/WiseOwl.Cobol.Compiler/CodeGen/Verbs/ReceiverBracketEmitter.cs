@@ -33,11 +33,8 @@ namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 /// loudly: a claimed bracket no <see cref="Receive"/> or <see cref="Settle"/> placed means an emitter forgot the call, and
 /// a dropped GET or SET would be a silent wrong answer.</para>
 /// </summary>
-internal sealed class ReceiverBracketEmitter(EmitContext ctx)
+internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink statements)
 {
-    /// <summary>The statement dispatcher — property-wired by <see cref="UnitEmitters"/> (the steps are statements).</summary>
-    internal StatementEmitter Statements { get; set; } = null!;
-
     private sealed class Scope(IReadOnlyList<ReceiverBracket> brackets)
     {
         public IReadOnlyList<ReceiverBracket> Brackets { get; } = brackets;
@@ -58,7 +55,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx)
         bool terminated, completed = false;
         try
         {
-            terminated = Statements.EmitStatement(node.Inner);
+            terminated = statements.EmitStatement(node.Inner);
             completed = true;
         }
         finally { _scopes.Pop(); }
@@ -82,7 +79,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx)
             if (receiver is not null)
                 foreach (var (scope, bracket) in Find(receiver))
                     if (scope.Opened.Add(bracket))
-                        foreach (var step in bracket.Open) Statements.EmitStatement(step);
+                        foreach (var step in bracket.Open) statements.EmitStatement(step);
     }
 
     /// <summary>Emit one receiver's access-and-store (<paramref name="store"/>) with its object-property accessors around
@@ -96,7 +93,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx)
         foreach (var (scope, bracket) in found)
         {
             if (!scope.Opened.Contains(bracket))
-                foreach (var step in bracket.Open) Statements.EmitStatement(step);
+                foreach (var step in bracket.Open) statements.EmitStatement(step);
             scope.Placed.Add(bracket);
         }
         // The brackets nest: the first found opened first, so it closes last.
@@ -105,7 +102,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx)
         if (sizeErrorFlag is null)
         {
             store();
-            foreach (var step in close) Statements.EmitStatement(step);
+            foreach (var step in close) statements.EmitStatement(step);
             return;
         }
         // The flag accumulates over the statement's receivers; this receiver's own outcome needs it clear around its store.
@@ -114,7 +111,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx)
         w.Line($"bool {prior} = {sizeErrorFlag}; {sizeErrorFlag} = false;");
         store();
         using (w.Block($"if (!{sizeErrorFlag})"))
-            foreach (var step in close) Statements.EmitStatement(step);
+            foreach (var step in close) statements.EmitStatement(step);
         w.Line($"{sizeErrorFlag} |= {prior};");
     }
 
@@ -136,7 +133,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx)
             var unsettled = Unsettled(receiver);
             foreach (var (scope, bracket) in unsettled.AsEnumerable().Reverse())
                 if (scope.Placed.Add(bracket))
-                    foreach (var step in bracket.Close) Statements.EmitStatement(step);
+                    foreach (var step in bracket.Close) statements.EmitStatement(step);
         }
     }
 

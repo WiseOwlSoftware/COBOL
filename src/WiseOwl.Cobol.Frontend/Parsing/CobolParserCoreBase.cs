@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Runtime;
 
@@ -12,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// Base class for the ANTLR-generated CobolParserCore.
 /// Provides semantic predicates for paragraph detection.
 /// </summary>
-public abstract class CobolParserCoreBase : Parser
+public closed class CobolParserCoreBase : Parser
 {
     /// <summary>
     /// The targeted edition (rearch P2.7): the SINGLE source of the dialect year the parser's edition reads
@@ -922,9 +923,11 @@ public abstract class CobolParserCoreBase : Parser
 
     /// <summary>The separator period that ends the incomplete bare-verb sentence <paramref name="word"/> begins
     /// (<see cref="IsIncompleteVerbSentence"/>), else null: the token where the statement's missing operand is due, and where
-    /// its fault is reported (kb/Work PB4494).</summary>
+    /// its fault is reported (kb/Work PB4494). A verb written where a computer-name stands (<c>SOURCE-COMPUTER. ENTER.</c>) begins no sentence: it is a reserved
+    /// word used as a system-name, whose report names the word (kb/Work PB6714).</summary>
     internal IToken? PeriodOfAnIncompleteVerbSentence(IToken word)
-        => IsIncompleteVerbSentence(word) ? TokenSpan.NextDefault(TokenStream, word.TokenIndex) : null;
+        => IsIncompleteVerbSentence(word) && ClosedFormats.ComputerNameSlotAt(Context, word) is null
+            ? TokenSpan.NextDefault(TokenStream, word.TokenIndex) : null;
 
     /// <summary>Whether the last construct <paramref name="ctx"/> matched (its last rule child, and that child's, down the
     /// chain) is a procedure division: the parse completed the division just before the fault (kb/Work PB4284).</summary>
@@ -988,6 +991,11 @@ public abstract class CobolParserCoreBase : Parser
             else listener.SyntaxError(ErrorOutput, this, offending, offending.Line, offending.Column, error.Message, e);
         }
     }
+
+    /// <summary>A syntax error that is the consequence of a fault another stage reports (a word that ends in a hyphen, COBOL2773,
+    /// kb/Work PB6714): counted, so the parse still FAILS and the stages that follow a failed parse run (the word screen above all),
+    /// and handed to no listener, so the fault is reported once.</summary>
+    internal void CountUnreportedParseError() => _diagnosedErrors++;
 
     public override void Reset()
     {
