@@ -561,19 +561,19 @@ public sealed class SocketTransportTests : IDisposable
     [InlineData(new byte[] { 0, 0, 0, 0, 200 })]                         // a kind no build knows
     [InlineData(new byte[] { 1, 0, 0, 0, 1, 9 })]                        // a Ring with a payload
     [InlineData(new byte[] { 0, 0, 0, 128, 3 })]                         // a length at the 2^31 guard
-    public async Task TheAwaitedReadAnswersWhatTheSynchronousReadAnswers(byte[] bytes)
+    public void TheReadThroughADelegateThatTakesOneByteAtATimeAnswersWhatTheStreamReadAnswers(byte[] bytes)
     {
-        (McsFrameKind Kind, byte[] Payload)? sync = null, awaited = null;
-        Exception? syncFailure = null, awaitedFailure = null;
+        (McsFrameKind Kind, byte[] Payload)? sync = null, split = null;
+        Exception? syncFailure = null, splitFailure = null;
         try { sync = McsFrame.Read(new MemoryStream(bytes)); }
         catch (InvalidDataException e) { syncFailure = e; }
         var stream = new MemoryStream(bytes);
-        try { awaited = await McsFrame.ReadAsync(buffer => stream.ReadAsync(buffer)); }
-        catch (InvalidDataException e) { awaitedFailure = e; }
-        Assert.Equal(syncFailure is null, awaitedFailure is null);
-        Assert.Equal(sync?.Kind, awaited?.Kind);
-        Assert.Equal(sync?.Payload, awaited?.Payload);
-        if (syncFailure is not null) Assert.Equal(syncFailure.Message, awaitedFailure!.Message);
+        try { split = McsFrame.Read(buffer => stream.Read(buffer.Span[..Math.Min(1, buffer.Length)])); }
+        catch (InvalidDataException e) { splitFailure = e; }
+        Assert.Equal(syncFailure is null, splitFailure is null);
+        Assert.Equal(sync?.Kind, split?.Kind);
+        Assert.Equal(sync?.Payload, split?.Payload);
+        if (syncFailure is not null) Assert.Equal(syncFailure.Message, splitFailure!.Message);
     }
 
     [Fact]
