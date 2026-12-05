@@ -152,5 +152,8 @@ public sealed class RunTimeMessageEditionCitationTests
         Assert.Contains("I-O status 35 on IOF (OPEN); the file has no FILE STATUS clause and no USE procedure", stderr, StringComparison.Ordinal);
         Assert.Contains(expected, stderr, StringComparison.Ordinal);
         if (edition != 2023) Assert.DoesNotContain("§2023", stderr, StringComparison.Ordinal);
+        // COBOL-85 has no exception conditions: the report names no EC- exception-name (kb/Work PB6783); 2023 names the status's condition.
+        if (edition == 85) Assert.DoesNotContain("EC-", stderr, StringComparison.Ordinal);
+        else Assert.Contains("EC-I-O-PERMANENT-ERROR (fatal)", stderr, StringComparison.Ordinal);
     }
 }
