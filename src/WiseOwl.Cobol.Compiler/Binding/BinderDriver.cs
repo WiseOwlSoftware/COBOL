@@ -219,7 +219,7 @@ internal sealed class BinderDriver
         OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
         var ooAdapters = OoConformance.ValidateImplements(table, sources, edition);   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
         foreach (var cls in classes) oo.BindClassBody(cls, units);
-        OoConformance.ResolveSuperSelections(table, sources, edition);   // every SUPER reaches its method: a base call or a SUPER target (kb/Work PB5580)
+        table.ResolveSuperCalls();   // every SUPER reaches its method, an unqualified one the runtime class's (kb/Work PB5580)
         // The method BODIES of a parameterized definition nothing expands bind as themselves too, after every emitted
         // class's (kb/Work PB2937; OO deep-dive D12 determination 6): every rule of their text is asked, and a statement
         // that selects a method through a parameter-name is each expansion's (BoundDeferredToExpansion). Nothing emits
