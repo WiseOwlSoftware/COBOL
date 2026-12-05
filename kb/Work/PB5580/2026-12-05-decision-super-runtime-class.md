@@ -29,8 +29,10 @@ class's searches come from its repository entry (`CobolUnitAttribute.SuperSearch
 so a subclass compiled in a later module is asked the same question. No program runs a SUPER with the static answer where
 GR3 gives another.
 
-**Why refusal and not a guess.** A refusal costs the programmer an override (`object-class-name-1 OF SUPER` names the method
-wanted, GR4), and a wrong method would run silently. Rule 3 makes the refusal debt: it stays recorded here, in the A.4.10
+**Why refusal and not a guess.** A refusal costs the programmer one qualification, and a wrong method would run silently. The
+programmer qualifies the SUPER inside the inherited class's method (`object-class-name-1 OF SUPER`, GR4; allowed under one
+superclass, §2023:8.4.3.8.3 SR6) or names that class first in INHERITS. An override in the subclass does not help, because
+the inherited method's SUPER still runs in the subclass's objects (round-2 review lead, probe `review-w2336a/r2/src/p1_remedy.cob`). Rule 3 makes the refusal debt: it stays recorded here, in the A.4.10
 row (docs/conformance/5/A.4.10.md), and on rows 2002-GR-8.4.2.8.3-3 (PARTIAL) and GR-8.4.3.8.4-3 (CONFORMS under the claimed
 optional item A.4.10 1, as row GR-8.4.3.8.4-4 is). Witnesses: `conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/pb5580_super_reaches_shadowed_method`
 (first arm, B-M then A-M) and `conformance:wiseowl/cases/8.4.3.8-SELF-and-SUPER/pb5580-super-on-second-arm` (COBOL8991).
