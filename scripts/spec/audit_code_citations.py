@@ -49,7 +49,8 @@ THE CHECKS, each narrow on purpose:
               clause the chain names. The ordinal family below used to carry a second reading of the same questions in
               its FORMAT, RULE, SUBITEM and QUOTE-RULE arms, over the 2023 standard alone; kb/Work PB5318 retired them
               (their rewrites made RESOLVE's baseline 1,468 citations shorter), and RESOLVE's quotation floor is
-              `cite.MIN_WORDS` (four real words), not the three QUOTE-RULE read.
+              `cite.MIN_WORDS` (four real words), not the three QUOTE-RULE read; a shorter quotation passes only as
+              the whole text of the one unit its designator names (kb/Work PB6803).
 
   SUBJECT   — the cited clause's catalog subject is a NAMED construct (`MERGE statement`, `HIGHLIGHT clause`,
               `ROUNDED phrase`) whose name appears NOWHERE in the citation's context, while the context DOES name
