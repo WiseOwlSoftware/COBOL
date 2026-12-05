@@ -1,4 +1,4 @@
-## PB6759: every branch has one owning account, and each account's lanes take only their own
+## Entry 4381 — 2026-12-04 19:17 PST — PB6759: every branch has one owning account, and each account's lanes take only their own
 
 The owner's rule of 2026-12-04 is that each account runs its own branches start to finish. Until now only hand-set HELD
 locks kept it, and the train lane does not read those. On 2026-12-05 at 00:12:10Z account 2's train lane built
@@ -25,3 +25,4 @@ How the lanes use it:
 The drift test `scripts/selftests/orchestrator/owner/test_owner.py` plants reports and rows of two accounts. It asserts
 that each account's train lane, survey, landing lane and review lane take only that account's own branches, and that an
 unknown owner is refused loudly.
+
