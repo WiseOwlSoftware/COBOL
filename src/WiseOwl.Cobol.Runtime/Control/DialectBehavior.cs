@@ -774,6 +774,19 @@ public enum DialectBehavior
     /// (GR11b) and closes the file (GR11c). Below 2002 the two cells continue (kb/Work PB6755; VCR row 7.139;
     /// D-SORT-IMPLICIT-TRANSFERS (e)). Both editions are QUOTED. The consumer is <c>SortEmitter.RuleFor</c>.</summary>
     MergeTerminatesOnUnhandledNonfatalTransfer = 83,
+    /// <summary>§2023:13.18.35.4 GR5a — "If in addition the NEXT PAGE phrase is present and the report group is a report footing, the
+    /// first line is printed beginning on a new page" (§2002:13.16.33.3 GR5a and §2014:13.18.35.3 GR5a word for word), whatever the
+    /// current page holds, so the footing always takes a page advance and PAGE-COUNTER grows by one. §1985:XIII.3.10.10 GR3c, the
+    /// report footing's first print line rule for that row of Table 5, states a condition on the page instead: it "directs that the
+    /// report footing report group is presented on a page on which no other report group has been presented", and
+    /// §1985:XIII.3.10.1 makes the tables' rules the interpretation the RWCS gives the LINE NUMBER clause (§1985:XIII.3.15.4 GR5's
+    /// "new page" included), as the body-group counterpart §1985:XIII.3.10.8 GR3c presents an NP body group "on the page to which
+    /// the report is currently positioned" when none is on it. So at <c>--std 85</c> a footing whose current page holds no report
+    /// group (a summary report that presented nothing, §1985:XIII.4.3.4 GR1, or every group SUPPRESSed) is presented on that page
+    /// with no page advance, and PAGE-COUNTER is unchanged (§1985:XIII.3.5.5 GR5); a report heading, page heading, body group or
+    /// page footing already on the page still sends it to a new one (kb/Work PB6778; VCR row 7.140). Both editions are QUOTED.
+    /// The consumer is <c>ReportGroupPresentation.PresentHeadingFooting</c>.</summary>
+    ReportFootingNextPageAlwaysAdvances = 84,
 }
 
 /// <summary>
@@ -1178,6 +1191,11 @@ public static class DialectBehaviors
             "a MERGE whose implicit GIVING WRITE (or USING OPEN) fails with a nonfatal status and no applicable USE procedure "
             + "completes normally is terminated only from COBOL-2002; COBOL-85 terminates nothing, so the MERGE writes the "
             + "remaining records and closes the GIVING file as if by CLOSE"),
+        new(DialectBehavior.ReportFootingNextPageAlwaysAdvances, "report-footing-next-page-always-advances", 2002,
+            "7.140", "13.18.35.4 GR5a", "§1985:XIII.3.10.10 GR3c",
+            "a report footing whose first LINE clause has NEXT PAGE takes a page advance before it whatever the current page holds "
+            + "only from COBOL-2002; COBOL-85 presents it on the page the report is positioned to when no other report group has "
+            + "been presented on that page, so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1"),
     ];
 
     static DialectBehaviors()

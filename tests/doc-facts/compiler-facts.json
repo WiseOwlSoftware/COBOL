@@ -345,6 +345,11 @@
       "changedIn": 2002
     },
     {
+      "id": "report-footing-next-page-always-advances",
+      "vcrRow": "7.140",
+      "changedIn": 2002
+    },
+    {
       "id": "report-group-page-fit-at-compile-time",
       "vcrRow": "7.98",
       "changedIn": 2002
