@@ -67,32 +67,20 @@ internal static class McsFrame
     /// <summary>Reads one frame; null when the stream ends before its first byte (the peer closed between frames).</summary>
     /// <exception cref="InvalidDataException">The stream ends inside a frame, the length reaches <see cref="PayloadLimit"/>, the kind byte names no
     /// <see cref="McsFrameKind"/>, or the kind forbids the payload it carries.</exception>
-    internal static (McsFrameKind Kind, byte[] Payload)? Read(Stream stream)
-    {
-        Span<byte> header = stackalloc byte[HeaderBytes];
-        int got = Fill(stream, header);
-        if (got == 0) return null;
-        if (got < HeaderBytes) throw new InvalidDataException("the stream ended inside a frame header");
-        var (kind, length) = ParseHeader(header);
-        var payload = new byte[length];
-        if (Fill(stream, payload) < payload.Length) throw new InvalidDataException("the stream ended inside a frame payload");
-        return (kind, payload);
-    }
+    internal static (McsFrameKind Kind, byte[] Payload)? Read(Stream stream) => Read(buffer => stream.Read(buffer.Span));
 
-    /// <summary><see cref="Read"/> for a link's read pump, which must not hold a thread while its peer is silent: the same frame rules, awaited.
-    /// <paramref name="readSome"/> is one read of the stream into its buffer (zero at the stream's end), so the caller owns how a read is cancelled or
-    /// issued again (a link's pump re-arms a read that the OS left pending, kb/Work PB6486).</summary>
-    /// <exception cref="InvalidDataException">As <see cref="Read"/>.</exception>
-    internal static async ValueTask<(McsFrameKind Kind, byte[] Payload)?> ReadAsync(Func<Memory<byte>, ValueTask<int>> readSome)
+    /// <summary><see cref="Read(Stream)"/> over <paramref name="readSome"/>, one read of the stream into its buffer (zero at the stream's end), so the caller owns how a
+    /// read is issued, cancelled or issued again (a link's pump re-arms a read that the OS left pending, kb/Work PB6486).</summary>
+    /// <exception cref="InvalidDataException">As <see cref="Read(Stream)"/>.</exception>
+    internal static (McsFrameKind Kind, byte[] Payload)? Read(Func<Memory<byte>, int> readSome)
     {
         var header = new byte[HeaderBytes];
-        int got = await FillAsync(readSome, header).ConfigureAwait(false);
+        int got = Fill(readSome, header);
         if (got == 0) return null;
         if (got < HeaderBytes) throw new InvalidDataException("the stream ended inside a frame header");
         var (kind, length) = ParseHeader(header);
         var payload = new byte[length];
-        if (await FillAsync(readSome, payload).ConfigureAwait(false) < payload.Length)
-            throw new InvalidDataException("the stream ended inside a frame payload");
+        if (Fill(readSome, payload) < payload.Length) throw new InvalidDataException("the stream ended inside a frame payload");
         return (kind, payload);
     }
 
@@ -113,24 +101,12 @@ internal static class McsFrame
     }
 
     /// <summary>Reads until <paramref name="buffer"/> is full or the stream ends; the count read.</summary>
-    private static int Fill(Stream stream, Span<byte> buffer)
+    private static int Fill(Func<Memory<byte>, int> readSome, Memory<byte> buffer)
     {
         int total = 0;
         while (total < buffer.Length)
         {
-            int n = stream.Read(buffer[total..]);
-            if (n == 0) break;
-            total += n;
-        }
-        return total;
-    }
-
-    private static async ValueTask<int> FillAsync(Func<Memory<byte>, ValueTask<int>> readSome, Memory<byte> buffer)
-    {
-        int total = 0;
-        while (total < buffer.Length)
-        {
-            int n = await readSome(buffer[total..]).ConfigureAwait(false);
+            int n = readSome(buffer[total..]);
             if (n == 0) break;
             total += n;
         }

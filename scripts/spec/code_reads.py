@@ -1052,6 +1052,20 @@ class ReRead:
     moved: list[str]
 
 
+def pin_reads(records: Iterable[dict[str, Any]], ctx: Context) -> list[tuple[str, str]]:
+    """Every `(pin, path)` the re-read predicates read at the records' own pins: the file of each entry of the read's
+    `code-location`, as the reader named it and as it is sited now (`moved_since`), and the note it names (`fixed_since`).
+    `PinnedTrees.read_ahead` reads them in one batch (kb/Work PB6776)."""
+    out = []
+    for record in records:
+        pin = record["read"]["pin"]
+        out += [(pin, e.partition("#")[0]) for e in dict.fromkeys(entries_of(record, ctx) + sited_entries(record, ctx))
+                if e.partition("#")[0]]
+        if isinstance(work := record.get("work"), str) and NOTE.match(work):
+            out.append((pin, f"{WORK_DIR}/{work}.md"))
+    return out
+
+
 def reread(ctx: Context, records: dict[str, dict[str, Any]], witnessed: bool = False) -> list[ReRead]:
     """The rows owed a RE-READ, in the catalog's order: each a DECIDED record (confirmed or contradicted: an undecided or
     stale one is in `owed` already) that is `fixed_since` its read (kb/Work PB5854) or `moved_since` it (kb/Work PB5863).
@@ -1059,13 +1073,12 @@ def reread(ctx: Context, records: dict[str, dict[str, Any]], witnessed: bool = F
     its outcome, until the re-read replaces it (`import --replace`)."""
     tree = code_location.working_tree(ctx.root)
     out = []
-    with pins_open(ctx.root):
-        for rid in ctx.rows:
-            record = records.get(rid)
-            if record is None or outcome(record, ctx) not in (CONFIRMED, CONTRADICTED):
-                continue
-            if witnessed and not lineage.own_witness_refs(ctx.rows[rid], ctx.schema):
-                continue
+    asked = {rid: records[rid] for rid in ctx.rows
+             if rid in records and outcome(records[rid], ctx) in (CONFIRMED, CONTRADICTED)
+             and (not witnessed or lineage.own_witness_refs(ctx.rows[rid], ctx.schema))}
+    with pins_open(ctx.root) as pins:
+        pins.read_ahead(pin_reads(asked.values(), ctx))
+        for rid, record in asked.items():
             fixed = record["work"] if fixed_since(record, ctx) else None
             moved = moved_since(record, ctx, tree)
             if fixed or moved:

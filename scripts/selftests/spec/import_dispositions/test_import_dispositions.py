@@ -157,6 +157,30 @@ def case_07_a_restates_is_verified_against_the_catalog_and_this_import(expect):
         "restates 1985-GR-IV.1-p7, which is no row of the catalog" in f for f in out.refusals), out.refusals)
 
 
+def case_07b_an_iso_edition_imports_by_its_bare_clause_and_its_own_ids(expect):
+    # kb/Work PB5456: 2002's manifest keys a clause by its bare number and its mint spells a unit's row with the ISO
+    # edition's `rule_id` (`2002-GR-8.8.1.3.1.3-p2`); the import decides by the same rules, one function for every edition.
+    import extract_rule_catalog as E  # noqa: PLC0415
+    ed = E.ISO[2002]
+
+    def row_id(kind, clause, label):
+        return ed.rule_id(kind, clause, label)
+    tree = {"8.8.1.3.1.3": [("p1", "aaa", 0), ("p2", "bbb", 0)], "6.1": [("p1", "ccc", 0)]}
+    slices = [("02u-01", [_r("8.8.1.3.1.3", "p1", "aaa", "not-a-rule", **{"class": "lead-in"}),
+                          _r("8.8.1.3.1.3", "p2", "bbb", "GR"),
+                          _r("6.1", "p1", "ccc", "restates", rules=["2002-GR-8.8.1.3.1.3-p2", "2002-SR-6.1-3"])],
+               [_ref("8.8.1.3.1.3", "p1", "aaa", "UPHELD"), _ref("6.1", "p1", "ccc", "UPHELD")])]
+    out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, {"2002-SR-6.1-3"})
+    expect.equal("a 2002 slice imports: a row of the same import and a catalog row both stand", out.refusals, [])
+    expect.equal("the refuter records are committed beside the 2002 manifest",
+                 out.entries["6.1"]["ccc", 0]["refuted"], "docs/rearchitecture/spec-dispositions-2002/02u-01-refute.jsonl")
+    slices[0][1][2]["rules"] = ["2002-GR-8.8.1.3.1.3-p1"]
+    out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, {"2002-SR-6.1-3"})
+    expect("a restates of a 2002 unit disposed not-a-rule is refused", any(
+        "restates 2002-GR-8.8.1.3.1.3-p1, whose unit is not-a-rule" in f for f in out.refusals), out.refusals)
+    expect.equal("every edition whose manifest disposes units is importable", M.EDITIONS, (1985, 2002, 2023))
+
+
 def case_08_a_committed_record_states_the_disposition_it_upheld(expect):
     # The branch review of train-1985-d: an UPHELD record that spells only the kind (or none) is committed with the rules
     # or the class of the reader record it judged, so the audit refuses an entry edited after it (text_units).
