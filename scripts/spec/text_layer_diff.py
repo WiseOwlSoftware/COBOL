@@ -220,8 +220,10 @@ def markdown_pages(text: str) -> dict[int, list[tuple[str, bool, int]]]:
 
 def words_of_markdown(line: str) -> list[str]:
     """A Markdown line's words: every HTML character reference decoded (`&emsp;`, 2002's indent, is a space, not part of
-    the word it stands before; `&#42;` is `*`), and a hard line break (a line ending in `\\`) no part of its last word."""
+    the word it stands before; `&#42;` is `*`), a hard line break (a line ending in `\\`) no part of its last word, and a
+    backslash escape the character it escapes (`-2\\*\\*7` is the printed `-2**7`, never `-2 7`: `ESCAPE`)."""
     line = re.sub(r"(?<!\\)\\\s*$", "", line)
+    line = ESCAPE.sub(lambda m: chr(HOLD + ord(m.group(1))), line)
     line = html.unescape(line)
     line = TAG.sub(" ", line)
     line = BOX.sub(" ", line)
@@ -229,8 +231,15 @@ def words_of_markdown(line: str) -> list[str]:
     line = re.sub(r"^\s*>\s?", "", line)
     line = re.sub(r"^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*$", " ", line)  # a table's rule row
     line = line.replace("|", " ").replace("`", "").replace("*", " ")
-    line = re.sub(r"\\([\\`*_{}\[\]()#+.!|<>~-])", r"\1", line)
+    line = HELD.sub(lambda m: chr(ord(m.group(0)) - HOLD), line)
     return [w for w in line.translate(QUOTES).split() if re.search(r"[A-Za-z0-9]", w) or len(w) == 1]
+
+
+#: A backslash escape (`\*\*` for the printed `**`, `\|` in a table cell) is the character it escapes, and no markup: it is
+#: held apart (shifted to a private plane) while the markup is stripped, then given back.
+ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+.!|<>~&-])")
+HOLD = 0xF0000
+HELD = re.compile("[\U000F0000-\U000F00FF]")
 
 
 # ---------------------------------------------------------------- the PDF side
