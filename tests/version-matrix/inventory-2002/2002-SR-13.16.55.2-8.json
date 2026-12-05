@@ -1,8 +1,32 @@
 {
  "rule-id": "2002-SR-13.16.55.2-8",
  "rule-digest": "752277c6c17e",
- "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#TypeObjectReferenceFileSection; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
  "test-ref": "conformance:cases/13.18.57-TYPE/pb545-type-file-objref-nested",
- "notes": "Own verdict from the read lineage-reads-2002/u-17.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-13.18.57.3-8, witnessed at 2002 by the cases test-ref names. The read: Identical words (run-together 'theTYPE' in 2002); USAGE OBJECT REFERENCE exists in 2002 with the same placement rule (13.16.58.2 SR13). File section only: no CD reach. Cited: §2002:13.16.55.2 SR8. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ExpandType (kb/Work PB6468: the TYPE and SAME AS composition moved, text unchanged, from DataBinder.cs to its own type TypeExpansion.cs; the new witness names the same member there)"
+ "notes": "KEPT from the read lineage-reads-2002/v-01.json (superseding u-17): a SAME its refuter UPHELD, every flag of the lineage screen answered. The 2002 spacing repair of kb/Work PB6764 made the rule word-identical to its 2023 rule, which gave it a candidate pair; until then it was recorded as an own verdict from its pointer. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-17, refuter UPHELD), so its verdict and code are its chain newest rule's) retired-witness: src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#TypeObjectReferenceFileSection (kb/Work PB6764: the rule is KEPT into its 2023 pair now (read v-01 superseding u-17, refuter UPHELD), so its verdict and code are its chain newest rule's)",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-13.18.57.3-8"
+  ],
+  "bridge": true,
+  "answers": {
+   "absent-from-2014": {
+    "flag": "its whole text is not in the 2014 transcription",
+    "answer": "The 2014 transcription carries the same converter error the 2002 repair removed: specs/ISO_COBOL_2014.md line 16831 reads '8\\) When theTYPE clause is specified in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause.', the 2002 rule's words with the space missing. So 2014 keeps the rule; the flag is a 2014 transcription error (2014 repairs wait, owner 2026-11-15), and it does not bear on 2002."
+   },
+   "definition-dropped": {
+    "flag": "object reference (newer: 9.3.2); type | for type declaration (newer: 8.5.3)",
+    "answer": "2023 moves both definitions out of clause 4, keeping what they mean. 'object reference' in 2002 is 'An explicitly- or implicitly-defined data item that contains a reference to an object' (§2002:4). 2023 §9.3.2 says the same and adds that 'Explicitly-defined object references are data items defined by a data description entry specifying a USAGE OBJECT REFERENCE clause', the only kind this rule names. 'type (for type declaration)' in 2002 is 'A template that contains all the characteristics of a data item and its subordinates' (§2002:4), which is the first sentence of §2023:8.5.3.1. The set of descriptions the rule refuses is the same."
+   },
+   "pending-clause": {
+    "flag": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)",
+    "answer": "Read §2002:8.5.3 (Types): it defines a type, the TYPE clause's reference to it, strong and weak typing and type equivalence; it states nothing about the file section or object references, so it neither widens nor narrows what SR8 forbids. Its 2023 additions (ALIGNED, DYNAMIC LENGTH, bit positions, the STRONG and EXTERNAL presence in equivalence) concern which types are equivalent, not what a type may contain. Read §2002:8.5.4 (Zero-length items): a zero-length group or record has no bearing on whether the type's description contains a USAGE OBJECT REFERENCE item, which is a property of the description, not of its length at execution. Read §2002:14.5.8 (Alignment of data within data items): positioning of data on a move; SR8 is a syntax rule on a data description and moves nothing."
+   }
+  },
+  "source": "lineage-reads-2002/v-01.json",
+  "digests": {
+   "SR-13.18.57.3-8": "752277c6c17e"
+  }
+ }
 }

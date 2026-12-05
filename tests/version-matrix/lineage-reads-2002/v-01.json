@@ -1,0 +1,309 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice v-01 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "v-01",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-13.16.55.2-8",
+   "2002-SR-14.8.32.2-4"
+  ],
+  "flags": {
+   "2002-SR-13.16.55.2-8": {
+    "absent-from-2014": "its whole text is not in the 2014 transcription",
+    "definition-dropped": "object reference (newer: 9.3.2); type | for type declaration (newer: 8.5.3)",
+    "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)"
+   },
+   "2002-SR-14.8.32.2-4": {
+    "absent-from-2014": "its whole text is not in the 2014 transcription",
+    "definition-dropped": "type | for type declaration (newer: 8.5.3)",
+    "pending-clause": "§2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)"
+   }
+  },
+  "why": "kb/Work PB6764: the 2002 spacing repairs (theTYPE -> the TYPE, file-name-1.This -> file-name-1. This) made both rules word-identical to their 2023 rules, so each now has a candidate pair; their first reads (u-17, u-26) were own verdicts from pointers and answered none of the screen's flags on the pair. This slice reads them again with the screen's flags and supersedes those reads."
+ },
+ "read": {
+  "slice": "v-01",
+  "seed": null,
+  "compiler": "no new probe: the compiler's behaviour for both rules is the first reads' (u-17, u-26), whose witnesses the stored rows name and the gate's suite runs at --std 2002; this read answers the lineage screen's flags on the pairs the 2002 spacing repairs created (kb/Work PB6764). Every citation passed scripts/spec/cite.py --check at branch prp-punct-verdicts-20261205.",
+  "cases": [
+   {
+    "rule-id": "2002-SR-13.16.55.2-8",
+    "supersedes": "u-17",
+    "to": [
+     "SR-13.18.57.3-8"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "13.16.55 TYPE clause, format 1, SR8",
+    "clause-2023": "13.18.57 TYPE clause, SR8",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:13.16.55.2 SR8",
+      "quote": "shall not contain a data item described with a USAGE OBJECT REFERENCE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.57.3 SR8",
+      "quote": "shall not contain a data item described with a USAGE OBJECT REFERENCE clause",
+      "check": "OK"
+     }
+    ],
+    "scope-2002": [
+     "TYPE in the file section whose type holds an object reference (refused)"
+    ],
+    "evidence-2002": {
+     "file-section TYPE with object reference": "covered by pb545-type-file-objref-nested (refused COBOL2960 at --std 2002, first read u-17's twins-2002.txt)"
+    },
+    "reason": "The words are identical now that the transcription's run-together 'theTYPE' is repaired: 'When the TYPE clause is specified in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause.' USAGE OBJECT REFERENCE exists in 2002 and the rule is limited to the file section.",
+    "compiler-at-2002": "correct",
+    "probe": null,
+    "widening": null,
+    "flags-answered": {
+     "absent-from-2014: its whole text is not in the 2014 transcription": "The 2014 transcription carries the same converter error the 2002 repair removed: specs/ISO_COBOL_2014.md line 16831 reads '8\\) When theTYPE clause is specified in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause.', the 2002 rule's words with the space missing. So 2014 keeps the rule; the flag is a 2014 transcription error (2014 repairs wait, owner 2026-11-15), and it does not bear on 2002.",
+     "definition-dropped: object reference (newer: 9.3.2); type | for type declaration (newer: 8.5.3)": "2023 moves both definitions out of clause 4, keeping what they mean. 'object reference' in 2002 is 'An explicitly- or implicitly-defined data item that contains a reference to an object' (§2002:4). 2023 §9.3.2 says the same and adds that 'Explicitly-defined object references are data items defined by a data description entry specifying a USAGE OBJECT REFERENCE clause', the only kind this rule names. 'type (for type declaration)' in 2002 is 'A template that contains all the characteristics of a data item and its subordinates' (§2002:4), which is the first sentence of §2023:8.5.3.1. The set of descriptions the rule refuses is the same.",
+     "pending-clause: §2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)": "Read §2002:8.5.3 (Types): it defines a type, the TYPE clause's reference to it, strong and weak typing and type equivalence; it states nothing about the file section or object references, so it neither widens nor narrows what SR8 forbids. Its 2023 additions (ALIGNED, DYNAMIC LENGTH, bit positions, the STRONG and EXTERNAL presence in equivalence) concern which types are equivalent, not what a type may contain. Read §2002:8.5.4 (Zero-length items): a zero-length group or record has no bearing on whether the type's description contains a USAGE OBJECT REFERENCE item, which is a property of the description, not of its length at execution. Read §2002:14.5.8 (Alignment of data within data items): positioning of data on a move; SR8 is a syntax rule on a data description and moves nothing."
+    },
+    "answer-citations": [
+     {
+      "cite": "§2002:4",
+      "quote": "An explicitly- or implicitly-defined data item that contains a reference to an object",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.2",
+      "quote": "Explicitly-defined object references are data items defined by a data description entry specifying a USAGE OBJECT REFERENCE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:4",
+      "quote": "A template that contains all the characteristics of a data item and its subordinates",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.4",
+      "quote": "A zero-length item is a data item whose minimum length is zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.8",
+      "quote": "The standard rules for positioning data within an elementary item depend on the category of the receiving item",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.8.32.2-4",
+    "supersedes": "u-26",
+    "to": [
+     "SR-14.9.34.3-3"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "14.8.32.2 (RETURN syntax rules) SR4",
+    "clause-2023": "14.9.34.3 SR3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:14.8.32.2 SR4",
+      "quote": "there shall be exactly one record area subordinate to the SD for file-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.9.34.3 SR3",
+      "quote": "there shall be exactly one record area subordinate to the SD for file-name-1",
+      "check": "OK"
+     }
+    ],
+    "scope-2002": [
+     "RETURN ... INTO a strongly-typed group item: exactly one record area under the SD, a strongly-typed group of the same type"
+    ],
+    "evidence-2002": {
+     "more than one record area / not the same type": "covered by pb337-return-into-strong-record-areas (COBOL1995) and pb348-return-into-strong-group (COBOL1533), both refused at --std 2002 (first read u-26's out-*-2002.txt)"
+    },
+    "reason": "The words are identical now that the transcription's run-together 'file-name-1.This' is repaired, and the RETURN general format is the same. A strongly-typed group item (TYPEDEF STRONG) exists in 2002 with the same meaning.",
+    "compiler-at-2002": "correct",
+    "probe": null,
+    "widening": null,
+    "flags-answered": {
+     "absent-from-2014: its whole text is not in the 2014 transcription": "The 2014 transcription carries the same converter error the 2002 repair removed: specs/ISO_COBOL_2014.md line 22874 reads '3\\) If identifier-1 is a strongly-typed group item, there shall be exactly one record area subordinate to the SD for file-name-1.This record area shall be a strongly-typed group item of the same type as identifier-1.', the 2002 rule's words with the space missing. So 2014 keeps the rule; the flag is a 2014 transcription error (2014 repairs wait, owner 2026-11-15), and it does not bear on 2002.",
+     "definition-dropped: type | for type declaration (newer: 8.5.3)": "'type (for type declaration)' in 2002 is 'A template that contains all the characteristics of a data item and its subordinates' (§2002:4); 2023 drops the clause-4 entry and states the same words as the first sentence of §2023:8.5.3.1. The rule's 'strongly-typed group item' and 'of the same type' are defined by §2002:8.5.3 at 2002 (answered under pending-clause).",
+     "pending-clause: §2002:8.5.3 (near), §2002:8.5.4 (changed), §2002:14.5.8 (removed)": "Read §2002:8.5.3 (Types), which defines a strongly-typed group item and 'of the same type': 'Two type declarations are considered equivalent when they have the same type-name' and corresponding elementary items. §2023:8.5.3.1 adds that equivalent declarations have 'the same presence or absence of the EXTERNAL clause and the STRONG phrase', plus ALIGNED, DYNAMIC LENGTH and bit positions, facilities 2002 lacks. None of it changes which 2002 programs the rule refuses: identifier-1 and the record area are both strongly typed, so both declarations carry STRONG; a 2002 type declaration never carries EXTERNAL ('The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES, TYPEDEF, or BASED clause', §2002:13.14.2 SR5). Read §2002:8.5.4 (Zero-length items): the rule counts the SD's record areas and compares their type, not their length; a zero-length record is still a record area. Read §2002:14.5.8 (Alignment of data within data items): the move of RETURN INTO is a general rule; SR4 is a syntax rule and moves nothing."
+    },
+    "answer-citations": [
+     {
+      "cite": "§2002:4",
+      "quote": "A template that contains all the characteristics of a data item and its subordinates",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.3",
+      "quote": "Two type declarations are considered equivalent when they have the same type-name",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1",
+      "quote": "both have the same presence or absence of the EXTERNAL clause and the STRONG phrase",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.14.2 SR5",
+      "quote": "The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES, TYPEDEF, or BASED clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.4",
+      "quote": "A zero-length item is a data item whose minimum length is zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.8",
+      "quote": "The standard rules for positioning data within an elementary item depend on the category of the receiving item",
+      "check": "OK"
+     }
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "v-01",
+  "compiler": "none: spec reading of specs/ISO_COBOL_2002.md, ISO_COBOL_2014.md, ISO_COBOL_2023.md; every citation (the read's 13 and 4 of my own) checked with scripts/spec/cite.py --check in worktree agent-affbef34d0679ec1b, all OK",
+  "disputed-different": [],
+  "cases": [
+   {
+    "rule-id": "2002-SR-13.16.55.2-8",
+    "verdict": "UPHELD",
+    "reason": "I tried to overturn this and could not. Words: specs/ISO_COBOL_2002.md:14853 and specs/ISO_COBOL_2023.md:19613 are byte-identical ('When the TYPE clause is specified in the file section, the description of type-name-1, including its subordinate data items, shall not contain a data item described with a USAGE OBJECT REFERENCE clause.'). absent-from-2014: specs/ISO_COBOL_2014.md:16831 says exactly what the read quotes ('theTYPE' run together, otherwise the same words), so the flag comes from a 2014 transcription error and 2014 does not drop the rule. definition-dropped: §2002:4 4.141 'object reference' and 4.182 'type (for type declaration)' match §2023:9.3.2 and the first sentence of §2023:8.5.3.1. The rule names only the explicit USAGE OBJECT REFERENCE form, which 2023 says is defined by exactly that clause. pending-clause: 2023 adds to the essential characteristics of a type (ALIGNED, DYNAMIC LENGTH, bit positions, STRONG and level-1 EXTERNAL presence), which changes only which types are equivalent. SR8 asks whether the type's description contains an OBJECT REFERENCE item, and equivalence plays no part in that. §2002:8.5.4 (zero-length) and §2002:14.5.8 (alignment on a move) do not govern a syntax rule on a description's contents. I could construct no 2002 program that this rule treats differently from 2023's.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.55.2 SR8",
+      "quote": "shall not contain a data item described with a USAGE OBJECT REFERENCE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.57.3 SR8",
+      "quote": "shall not contain a data item described with a USAGE OBJECT REFERENCE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:4",
+      "quote": "An explicitly- or implicitly-defined data item that contains a reference to an object",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.3.2",
+      "quote": "Explicitly-defined object references are data items defined by a data description entry specifying a USAGE OBJECT REFERENCE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:4",
+      "quote": "A template that contains all the characteristics of a data item and its subordinates",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1",
+      "quote": "the presence or absence of the EXTERNAL clause at level 1 of the type declaration",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.4",
+      "quote": "A zero-length item is a data item whose minimum length is zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.8",
+      "quote": "The standard rules for positioning data within an elementary item depend on the category of the receiving item",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.32.2-4",
+    "verdict": "UPHELD",
+    "reason": "I tried to overturn this and could not. Words: specs/ISO_COBOL_2002.md:20464 and specs/ISO_COBOL_2023.md:26647 are identical. The RETURN general formats (§2002:14.8.32.1 and §2023:14.9.34.2) are identical. The renumbering from SR4 to SR3 comes only from 2002 SR1 (identifier-1 and the record area are not the same storage), which 2023 drops from this list. That rule is separate and does not change this one. absent-from-2014: specs/ISO_COBOL_2014.md:22874 says exactly what the read quotes ('file-name-1.This' run together), so this is a transcription error and not a removal. Hardest attack, on 'of the same type': 2023's equivalence also requires the same presence of EXTERNAL and STRONG and the same ALIGNED and DYNAMIC LENGTH, and it allows bit positions. STRONG: the rule applies only when identifier-1 is strongly typed and requires the record area to be strongly typed too, so both declarations carry STRONG. EXTERNAL: in 2023 the condition is EXTERNAL 'at level 1 of the type declaration', which is the TYPEDEF entry itself, and §2002:13.14.2 SR5 forbids EXTERNAL with TYPEDEF. That prohibition is real at 2002: 2023's §13.16.3 SR5 removed TYPEDEF from the list, so the difference lives in the EXTERNAL rule and not here. ALIGNED, DYNAMIC LENGTH and bit-position items do not exist in 2002 source, so those conditions hold trivially for any two 2002 declarations. Every other equivalence condition (same type-name, same positions and lengths, the clause list, the currency, decimal-point and locale exceptions) is word-for-word the same in §2002:8.5.3 and §2023:8.5.3.1. Both editions say elementary items cannot be strongly typed. Zero-length (§2002:8.5.4) does not affect the count of record areas or type identity, and alignment (§2002:14.5.8) concerns the move, not this syntax rule. I could construct no 2002 program that is accepted or refused differently.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.32.2 SR4",
+      "quote": "there shall be exactly one record area subordinate to the SD for file-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.9.34.3 SR3",
+      "quote": "there shall be exactly one record area subordinate to the SD for file-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.3",
+      "quote": "Two type declarations are considered equivalent when they have the same type-name",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1",
+      "quote": "both have the same presence or absence of the EXTERNAL clause and the STRONG phrase",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1",
+      "quote": "the presence or absence of the EXTERNAL clause at level 1 of the type declaration",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.14.2 SR5",
+      "quote": "The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES, TYPEDEF, or BASED clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.16.3 SR5",
+      "quote": "The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES or BASED clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.3",
+      "quote": "Elementary items cannot be strongly typed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:4",
+      "quote": "A template that contains all the characteristics of a data item and its subordinates",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.4",
+      "quote": "A zero-length item is a data item whose minimum length is zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.8",
+      "quote": "The standard rules for positioning data within an elementary item depend on the category of the receiving item",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ]
+ },
+ "imported": {
+  "asked": "2da3e4bcbe831fe0cf91ad92eaa5efaca0f7b6030ea0b449320aea129e994d4f",
+  "read": "647e5379ab38f38cf82d1e1b9ee6aff7ea73282c985c078e43e7d3a51c51abe9",
+  "refute": "04a629a2081f47f1ebde44013bcf485e468cd34c1b3f7329e3ec1b0b03402d0a"
+ }
+}

@@ -840,6 +840,19 @@ def self_test(schema) -> int:
                {rid85: kept85}, ed85, targets85)))
     verify("writer at 1985: ... and refused on a row with no change record (nothing adjudicated to join)",
            any("needs a row that is already adjudicated" in e for e in errors85({**changed85, "next": {}})))
+    # kb/Work PB6764: an own verdict recorded while the rule had no candidate pair becomes a KEPT row when the pair appears;
+    # the KEPT record empties the verdict (a chained row holds none), which is no statement loss: it moved to the chain.
+    own85 = {"rule-id": rid85, "verdict": "CONFORMS", "test-ref": place, "notes": "own verdict from a pointer"}
+    to_kept = {"rule-id": rid85, "verdict": "", "notes": "KEPT now: its read answers the pair's flags",
+               "next": {**change, "kind": "KEPT", **into}}
+    loss = [e for e in validate([(pathlib.Path("self-test"), 0, to_kept)], schema, {rid85: "GR"}, {rid85: own85}, ed85,
+                                targets85) if "would go from" in e]
+    verify("writer at 1985: an own verdict becoming KEPT gives its verdict to the chain (no statement loss)", not loss,
+           f": {loss}")
+    emptied = {**own85, "verdict": "", "next": {**change, "kind": "CHANGED", **into, "reason": "x"}}
+    verify("the one definition: ... but a verdict emptied on a row that is not chained is still a statement loss",
+           [x.field for x in statement_losses(own85, emptied, schema, None)] == ["verdict"]
+           and not statement_losses(own85, {**own85, "verdict": "", "next": to_kept["next"]}, schema, True))
     # kb/Work PB5822: a KEPT row's derivation OF ITS OWN, written through the one predicate (`lineage.derivation_refusals`)
     # against a planted schema whose derivation reads a fabricated register and catalog.
     from inventory_schema import DerivationRow
