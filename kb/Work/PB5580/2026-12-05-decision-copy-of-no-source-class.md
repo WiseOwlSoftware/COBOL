@@ -35,7 +35,7 @@ lineage from its OWN bound unit (§2002:9.3.9 NOTE). A lineage that no one super
 in the subclass's order (chiefly two imported classes on two lineages), would need a copy of an imported class or of BASE, and
 this compilation has no bound unit for either: an imported class's repository record carries its signatures, not its
 procedure division. Building it needs one of: delegation to an instance of the imported class (whose data would then not be the
-subclass's own, against §2002:11.2.3 GR4), or the repository carrying the bound unit itself (a new schema of procedure bodies,
+subclass's own, against §2002:9.3.9: "Each instance object has its own copy of inherited data"), or the repository carrying the bound unit itself (a new schema of procedure bodies,
 far beyond this note). Neither is a fix to this note's slice. The shape is rare (two imported multi-class lineages joined in a
 third module), the refusal names the remedy (order the superclasses so the first holds the no-source classes, or compile them in
 one group), and it stays debt recorded on row 2002-GR-11.2.3-2 (PARTIAL) and in docs/conformance/5/A.4.10.md.
