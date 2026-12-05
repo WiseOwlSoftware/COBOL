@@ -431,6 +431,10 @@ public sealed class SocketTransportTests : IDisposable
             requestor.ConnectBound = TimeSpan.FromMilliseconds(400);
             var thrown = Assert.Throws<IOException>(() => requestor.Connect(Server("FULL", serverRun)));
             Assert.Contains("did not take the connection", thrown.Message);
+            // kb/Work PB6798 review R1-1: each retry costs at least one 50 ms slice, so a 400 ms bound issues about 8 connects. Linux answers a full AF_UNIX backlog EAGAIN
+            // and then reports the unconnected socket writable at once, and the loop spun (about 190 000 connects a second) until a writable answer that finds no
+            // connection waited out its slice. The ceiling is twice the slice count: a slow host only lowers the count, so this is no time limit.
+            Assert.InRange(requestor.ConnectsIssued, 1, 2 * (400 / 50) + 2);
         }
         finally
         {
