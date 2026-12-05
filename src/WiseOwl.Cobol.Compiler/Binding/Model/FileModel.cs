@@ -900,7 +900,7 @@ public sealed class FileModel
     /// WRITE shorter than integer-4 unsuccessful (<see cref="VaryingRecordInfo.BoundsEnforced"/> false), so the connector writes each record at its own
     /// size down to <see cref="VaryMin"/>. Integer-4 alone admitted a key past a smaller record the run wrote without it (RECORD CONTAINS 30 TO 50 over a
     /// 10-character record, a key at 21..25: WRITE 00, READ by the key 23). Where the integers bound the WRITE (format 2, and format 3 from 2002 under
-    /// §2023:13.18.43.4 GR19, which makes a record "less than integer-4" unsuccessful) no shorter record is ever written, and the stated integer is the answer.</para></summary>
+    /// §2023:13.18.43.4 GR19, which makes a WRITE unsuccessful when the record "is less than integer-4 or greater than integer-5") no shorter record is ever written, and the stated integer is the answer.</para></summary>
     public int SpecifiedMinRecordSize => Varying switch
     {
         { BoundsEnforced: false, Min: { } stated } => Math.Min(stated, VaryMin),
