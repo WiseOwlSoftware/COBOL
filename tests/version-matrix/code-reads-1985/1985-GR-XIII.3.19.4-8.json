@@ -2,72 +2,65 @@
  "rule-id": "1985-GR-XIII.3.19.4-8",
  "rule-digest": "9d5ac59c6e21",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-148",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-e",
   "sources": {
-   "reader": "cd63eeb9ed9709933e7a904755c89e9c66dcc37e523cc5c55ebba2d2eec5793c",
-   "refuter": "81637a99046fc20383bc9651dbe773c4bc246f732873a7dcede1deb6bd379c64"
+   "reader": "efffe29f075ee2bf532b68bca4e6ec0601f554c64521c9ade68b7d9346bbb008",
+   "refuter": "2e08655a29f901b1cc6c5a277c686a1901954b4672eea876a59a6cb932932164"
   },
   "imported": {
-   "reader": "955d29bb6ae26d06f78cae04b182642b7e4a559c1b4535d57cb5f4d140951505",
-   "refuter": "2dbe0436058c2e0baa842c23c82f8d7c8229061cd47720f2dee0a1fb30ed0a6b"
+   "reader": "12b924ab848e91ffe4d42fb902badc87504c5f2bda00fb26a1af697984f6ca85",
+   "refuter": "2ab084e63a2ea21a4d081e6a7c130fba041b6aba8dbffa4b00f08f4bac4825ab"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.19.4-8",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a SUM clause with an UPON phrase subtotals its addends only on a GENERATE of a detail report group named in the phrase (once per appearance of the name), a SUM without UPON subtotals on every GENERATE of the report, a GENERATE report-name of a report with one detail counts as a GENERATE of that detail, and an UPON operand that is not a detail of the same report is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveUponDetail; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddSumTerm; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Fires; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Accumulate",
+  "requirement": "A SUM clause with an UPON phrase subtotals its non-sum-counter addends only when a GENERATE is executed for a detail named in the phrase (as many times as the detail is named, GR10), while a SUM without UPON subtotals on every GENERATE data-name of the report; each SUM phrase of an entry keeps its own UPON selection into the entry's one counter (GR3).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#AccumulateOnGenerate; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Fires; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Accumulate; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#AddTerm; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddSumTerm; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveUponDetail; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+    "switches": "bakes the --std DialectLevel into CobolReport.Edition, the argument of every DialectBehaviors.IsActive question of the engine",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveUponDetail",
-    "switches": "Edition.DialectLevel < 2002 refuses an UPON detail of another report (§1985:XIII.3.19.3 SR2); 2002+ admits the report-name qualifier",
+    "switches": "DialectBehavior.SumUponSameReport (from 2002): at 85 the UPON operand must be a detail of the same report (§1985:XIII.3.19.3 SR2); 2002+ admits another report's detail through the report-name qualifier",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Accumulate",
+    "switches": "DialectBehavior.SumSizeErrorRaisedAtAddition (from 2014): whether a size error raises EC-REPORT-SUM-SIZE at the addition; the 85 arm only sets the indicator; which terms accumulate is not switched",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
-    "switches": "DialectLevel < 2002 refuses GENERATE report-name for more than one detail (SR6); the SummaryDetail that carries UPON subtotalling is chosen the same way at every edition",
+    "switches": "DialectBehavior.GenerateReportNameSingleDetail (from 2002): at 85 GENERATE report-name of a report with more than one detail is refused (§1985:XIII.3.20.3 SR6, COBOL6823); 2023 accepts it",
     "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
-    "switches": "bakes Edition into CobolReport; the SUM accumulation in GenerateCore asks no DialectBehavior",
-    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel/IsActive/Edition in ReportSectionBinder, ReportWriterBinder, ReportGroupResolution (none), ReportWriterEmitter and ReportWriter.cs; the GenerateCore SUM loop and SumTerm.Fires consult nothing",
-  "behaviour-differs-by-edition": "yes: only the refusal half (an UPON detail of another report is refused at 85, accepted at 2002+); the subtotalling itself is the same code",
-  "witnesses-cover": "part: g85_bf09_09 covers UPON on named details and a detail named twice; GENERATE report-name subtotalling for the sole detail, negative addends and the refusals are not exercised there (pb5474 cases cover the other-report refusal)",
+  "edition-search": "grep DialectBehavior|Edition in SumCounters.cs, ReportWriter.cs, ResolveUponDetail, BindGenerate and ReportWriterEmitter.cs; SumTerm.Fires and AccumulateOnGenerate consult none",
+  "behaviour-differs-by-edition": "no: the selection is the same code at every edition; 85 differs only in what the binder admits (UPON of another report's detail refused, SR2) and whether a size error raises at the addition",
+  "witnesses-cover": "part: g85_bf09_09 exercises UPON selection; not a detail named twice, several SUM phrases with different UPON on one entry, or UPON under GENERATE report-name",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/p1upon.cob",
-    "printed": "TA 00003 TB 00007 TALL 00010 TAA 00006 TAB 00010 (same at --std 2023)",
-    "expected": "GENERATE DA(5), DB(7), DA(-2): UPON DA 3, UPON DB 7, no UPON 10, UPON DA DA 6, UPON DA DB 10"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/sum1.cob",
+    "printed": "MATCH sum1.out: S1 UPON DE-A counts only DE-A generates (1, then 4); S2 UPON DE-A DE-A counts twice (2, 8); S3 no UPON counts every GENERATE data-name (3, 4, 8); S6 SUM WS-V SUM WS-W UPON DE-B adds W only on DE-B (13, 4, 18)",
+    "expected": "§1985:XIII.3.19.4 GR8, GR9c, GR10: FI 1 2 3 2 1 13 / FI 4 8 4 2 5 4 / FI 0 0 8 8 5 18"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/p2summ.cob",
-    "printed": "USE DA 1..3; TA 00013 TALL 00013; DA printed once",
-    "expected": "GENERATE RPT twice plus GENERATE DA: UPON DA subtotals all three (GR11 as though GENERATE data-name), detail presented only for GENERATE DA"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/sum1.cob",
+    "printed": "R10 (one detail, SUM UPON DE-C and SUM no UPON) under GENERATE report-name: FC 7 7 then FC 5 5, no detail line; R11 (no detail, SUM no UPON): FD 7 then FD 5",
+    "expected": "§1985:XIII.3.20.4 GR11 (as though GENERATE data-name of the one detail; with no detail, as though it had one): 7 7 / 5 5 and 7 / 5"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/b1upcf.cob",
-    "printed": "error COBOL2046: the UPON operand 'CFG' names a report group of TYPE CONTROL FOOTING",
-    "expected": "refused: data-name-1 must be a detail (SR2)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/b2upsc.cob",
-    "printed": "error COBOL2730: SUM addend 'TA' is data-name-1 ... UPON phrase shall not be specified",
-    "expected": "refused: with UPON the identifiers must not be sum counters (SR1)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/b3upno.cob",
-    "printed": "error COBOL2046: the UPON operand 'NOSUCH' does not name a report group",
-    "expected": "refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/sumrefU.cob",
+    "printed": "UPON naming a control footing: COBOL2046 EXIT 65 at 85 and 2023; sumrefG.cob GENERATE report-name with two details: COBOL6823 EXIT 65 at 85, EXIT 0 at 2023",
+    "expected": "refused per §1985:XIII.3.19.3 SR2 and §1985:XIII.3.20.3 SR6"
    }
   ],
   "citations": [
@@ -76,15 +69,19 @@
     "check": "OK  §1985:XIII.3.19.4 GR8  (3.19.4 General Rules)  the text is in GR8"
    },
    {
-    "cite": "§1985:XIII.3.19.4 GR9c",
-    "check": "OK  §1985:XIII.3.19.4 GR9c  (3.19.4 General Rules)  the text is in GR9c [RECONSTRUCTED: editorial text, not the standard's; kb/Work PB4952]"
+    "cite": "§1985:XIII.3.19.4 GR9",
+    "check": "OK  §1985:XIII.3.19.4 GR9  (3.19.4 General Rules)  the text is in GR9"
    },
    {
-    "cite": "§1985:XIII.3.20.4 GR11a",
-    "check": "OK  §1985:XIII.3.20.4 GR11a  (3.20.4 General Rules)  the text is in GR11a"
+    "cite": "§1985:XIII.3.19.4 GR10",
+    "check": "OK  §1985:XIII.3.19.4 GR10  (3.19.4 General Rules)  the text is in GR10"
+   },
+   {
+    "cite": "§1985:XIII.3.19.3 SR2",
+    "check": "OK  §1985:XIII.3.19.3 SR2  (3.19.3 Syntax Rules)  the text is in SR2"
    }
   ],
-  "notes": "SumTerm.Fires returns 1 for no UPON and the count of matching names otherwise; GenerateCore accumulates after control-break processing and before the detail, and BindGenerate hands the sole detail to GenerateSummary so GENERATE report-name subtotals UPON it. GR9c, which states when UPON subtotalling happens, is on a reconstructed folio (PB4952), so the probe expectations lean on GR7, GR8 and GR11a. The refusal diagnostics cite §2023 rules at --std 85 (cosmetic, not this rule).",
+  "notes": "Each SUM phrase is a SumTerm with its own UPON list; Fires counts the detail's appearances. The COBOL2046 text at --std 85 calls the UPON operand data-name-2 where §1985:XIII.3.19.2 names it data-name-1 (wording only; the citation and refusal are right).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -97,8 +94,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.19.4-8",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Read §1985:XIII.3.19.3 SR1-SR2 and XIII.3.19.4 GR3, GR7, GR8, GR9 (9c reconstructed, PB4952), GR10. Probes at --std 85 (refute-1985-148/runs): r1qual-002 (two reports on one FD, both with a detail DA; UPON DA OF RPT1, UPON DA IN RPT2, and one entry with two SUM clauses 'SUM WS-A UPON DA OF RPT1 SUM WS-B UPON DB') printed T1 00012, T2 00112, T3 00005, as expected (each SUM clause's UPON governs only its own addends; GR3 one counter); r1qual-001 (unqualified UPON DA, DA in two reports) refused COBOL1920 ambiguous reference, correct since SR2 lets data-name-1 be qualified by report-name and qualification rules require uniqueness; r2brk-001 (CONTROLS FINAL WS-KEY, UPON DA / UPON DB, scaled S9(3)V9 addends incl. -0.5 and a truncated 2.25) printed CFK 1.5 2.2 at the A->B break (the breaking GENERATE's addend not included, GR7 'after any control break processing but before processing of the detail'), CFK 4.0 -0.5 and CFF SUM KA 5.5, UPON DB 1.7 at TERMINATE, all as expected; r3xrep-001 (UPON DA OF RPT2 in RPT1's footing) refused COBOL2046 citing §1985:XIII.3.19.3 SR2. cite.py: 'OK  §1985:XIII.3.19.4 GR8  (3.19.4 General Rules)  the text is in GR8'; 'OK  §1985:XIII.3.19.4 GR7  (3.19.4 General Rules)  the text is in GR7'; 'OK  §1985:XIII.3.19.3 SR2  (3.19.3 Syntax Rules)  the text is in SR2'; 'OK  §1985:XIII.3.19.4 GR3  (3.19.4 General Rules)  the text is in GR3'. Grep of DialectLevel in ReportSectionBinder.cs: the other < 2002 arms near the SUM binding (lines 3271, 4178, 4211, 4249) are SR1 addend checks and the GR1 counter size, not the UPON selection.",
+  "classes": "b,c",
+  "evidence": "Probe rfc.cob (runs/rfc-001, --std 85): R1 and R2 both declare a detail DEA; SUM WS-V UPON DEA IN R1 / UPON DEB OF R1 (the report-name qualifier §1985:XIII.3.19.3 SR2 permits) compile; GENERATE DEA IN R1 (1, 8), DEB (2), DEA OF R2 (4, 16): R1's CF prints U1 9, U2 2, U3 (no UPON) 11; R2's W1 UPON DEA IN R2 prints 20, so a same-named detail of the other report never fires R1's counter. Refusal side: gsc.cob GENERATE of a sum counter -> COBOL1757. SumCounters.cs#Fires matches by name inside the report's own counter list; cross-report triggers exist only from 2002 (ReportSectionBinder.cs#ResolveUponDetail). cite.py: OK §1985:XIII.3.19.3 SR2; OK §1985:XIII.3.19.4 GR9.",
   "edition-sites-missed": [],
   "corrected": ""
  }

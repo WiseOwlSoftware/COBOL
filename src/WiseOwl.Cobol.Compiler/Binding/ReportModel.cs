@@ -980,7 +980,7 @@ public closed class ReportEntryFamily
 
     /// <summary>The row-major linear coordinate of <paramref name="coordinates"/> (zero-based, one per
     /// <see cref="Extents"/> level, outermost first) — the order a subscript list is written in (§2023:8.4.2.3.3 SR3,
-    /// "successively less inclusive dimensions"), and the arithmetic the engine's <c>CobolReport.SumOccurrence</c>
+    /// "successively less inclusive dimensions"), and the arithmetic the engine's <c>SumCounters.SumOccurrence</c>
     /// does for a run-time subscript.</summary>
     public int Linear(IReadOnlyList<int> coordinates)
     {
@@ -1127,7 +1127,7 @@ public sealed class ReportSumFamily : ReportEntryFamily
     /// <summary>The id of the occurrence at <paramref name="coordinates"/> (zero-based, outermost first, one per
     /// <see cref="Extents"/> level): <see cref="BaseId"/> + the row-major linear coordinate — the same order a
     /// subscript list is written in (§2023:8.4.2.3.3 SR3, "successively less inclusive dimensions"), and the same
-    /// arithmetic the engine's <c>CobolReport.SumOccurrence</c> does for a run-time subscript.</summary>
+    /// arithmetic the engine's <c>SumCounters.SumOccurrence</c> does for a run-time subscript.</summary>
     public int IdAt(IReadOnlyList<int> coordinates) => BaseId + Linear(coordinates);
 }
 
