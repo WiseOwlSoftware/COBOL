@@ -5066,6 +5066,12 @@
      "digest": "6b4a77a55c9f",
      "order": 0,
      "disposition": "pending"
+    },
+    {
+     "unit": "p2",
+     "digest": "d4e44817af11",
+     "order": 0,
+     "disposition": "pending"
     }
    ]
   },
@@ -11803,6 +11809,30 @@
     {
      "unit": "p2",
      "digest": "1d387d0a2083",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "p3",
+     "digest": "4a7744c6ea0c",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "p4",
+     "digest": "a4fb40657d8e",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "p5",
+     "digest": "7e6177027183",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "p6",
+     "digest": "b6676eb8931c",
      "order": 0,
      "disposition": "pending"
     }

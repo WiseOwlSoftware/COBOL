@@ -679,7 +679,7 @@ def rule_book(edition: int, repo: pathlib.Path = spec_pdf.REPO, catalog: pathlib
     # ran on to the next row's anchor swallowed every later unit with no row (a lead-in disposed `not-a-rule`, a
     # `restates`, a pending unit), so a quotation of one answered "it lies in" the row printed before it.
     unit_lines = {loc: {u.label: tuple(i - 1 for i in u.lines) for u in us}
-                  for loc, us in erc.units_by_locator(edition, lines, rows, repo).items()}
+                  for loc, us in erc.units_by_locator(edition, lines, repo).items()}
     for loc, rs in by_loc.items():
         ids = spans.get(loc, [])
         own = unit_lines.get(loc, {})
