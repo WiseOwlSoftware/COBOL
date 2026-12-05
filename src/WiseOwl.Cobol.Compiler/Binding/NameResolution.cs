@@ -135,6 +135,12 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                 + $"{rule} — qualification shall establish uniqueness; qualify the reference to single one out).";
         else if (nonData is { Kind: DeclarationKind.ConditionName })
             msg = MisqualifiedConditionText(text, name, qualifiers, data.Edition.Edition);
+        // ⛔ A DECLARED MNEMONIC-NAME IS NOT UNDEFINED EITHER (kb/Work PB6711): SPECIAL-NAMES declares it, but it names an
+        // implementor switch, device or feature, never a data item, so `MOVE SW1 TO X` is refused for what SW1 is.
+        else if (qualifiers.Count == 0 && dref.dataReferenceSuffix().Length == 0
+                 && data.Symbols.Identify(dref.cobolWord(), NameClasses.Mnemonic, report: false)?.Symbol is { } mnemonic)
+            msg = $"'{text}' is the mnemonic-name of the {ImplementorNames.KindWord(mnemonic.Kind)} '{mnemonic.Name}' that SPECIAL-NAMES declares, "
+                + $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (nonData is { } declared)
             msg = $"'{text}' {declared.DeclaredAs(text, name, data.Edition.Edition)}, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
