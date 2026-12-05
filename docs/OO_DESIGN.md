@@ -1137,10 +1137,14 @@ definitions"):
   `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
   (§2002:11.2.3 GR4) and its methods; a copy omits a method an emitted-base lineage class that the lineage inspects
   before it defines (`CopyRenders`), and a method a base call there reaches is a C# `override` in the copy.
-- **SUPER.** A SUPER call is a C# base call when the derivation reaches the selected method (§2023:8.4.3.8.4 GR3/GR4)
-  below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does not (chiefly `class-name-1 OF SUPER`
-  naming a later superclass whose method an earlier lineage defines, or a SUPER in a copied class whose superclass an
-  earlier lineage shadows), the type that holds the selected method's definition (`DefinitionSite`) renders the method's
+- **SUPER.** An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing class and its
+  subclasses (§2023:8.4.3.8.4 GR3; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md); the binder selects it statically over the
+  containing class's superclass, which is that answer for every runtime class whose lineage reaches no other arm first.
+  A class of the compilation whose lineage changes the answer of an unqualified SUPER of a class it inherits (a diamond's
+  second arm) is refused COBOL8991 (`OoConformance.ValidateSuperRuntimeClasses`, `OoClassSymbol.SuperSearchAnswer`); an
+  imported class's searches come from its repository entry. A SUPER call is a C# base call when the derivation reaches the
+  selected method (§2023:8.4.3.8.4 GR3/GR4) below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does
+  not (chiefly `class-name-1 OF SUPER` naming a later superclass whose method an earlier lineage defines), the type that holds the selected method's definition (`DefinitionSite`) renders the method's
   body under a non-virtual name, a SUPER TARGET (`__SUPER_<n>_<OWNER>_<METHOD>`, `OoClassSymbol.SuperTargets`, recorded by
   `OoConformance.ResolveSuperSelections`), the method's slot there calls it, and the SUPER call reaches it directly
   through a cast to that type. A carried class also emits its class
@@ -1151,14 +1155,16 @@ definitions"):
   prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
   superclasses) is COBOL8990.
-- **The repository.** A class's record lists every superclass in INHERITS order and whether it is carried
-  (`ClassRecord.Superclasses`, `ClassRecord.Carried`; schema version 3), so an importing compilation sees an imported
-  class's whole lineage and types a reference to an imported carried class by its class interfaces.
-- **Two narrow shapes not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md and its addendum
-  kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md): a lineage no one superclass's lineage holds
-  every no-source class of, in the subclass's order (two imported classes on two lineages), COBOL8989; and a SUPER the
-  derivation does not reach whose selected method is BASE's or an imported class's, which has no body this
-  compilation renders as a SUPER target, COBOL8991.
+- **The repository.** A class's record lists every superclass in INHERITS order, whether it is carried, and the method
+  names its unqualified SUPERs search for (`ClassRecord.Superclasses`, `ClassRecord.Carried`, `ClassRecord.SuperSearches`,
+  `ClassRecord.FactorySuperSearches`; schema version 3), so an importing compilation sees an imported class's whole lineage,
+  types a reference to an imported carried class by its class interfaces, and asks GR3 of a subclass's lineage.
+- **Three narrow shapes not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md, its addendum
+  kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md, and kb/Work/PB5580/2026-12-05-decision-super-runtime-class.md):
+  a lineage no one superclass's lineage holds every no-source class of, in the subclass's order (two imported classes on
+  two lineages), COBOL8989; a SUPER the derivation does not reach whose selected method is BASE's or an imported class's,
+  which has no body this compilation renders as a SUPER target, COBOL8991; and an unqualified SUPER whose answer the
+  runtime class changes, which needs a SUPER that dispatches on the runtime class, COBOL8991.
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 

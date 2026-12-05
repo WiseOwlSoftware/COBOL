@@ -8601,7 +8601,8 @@ public static class DiagnosticCatalog
         "COBOL8991", "super-through-copy-unsupported", EditionSeverity.Error,
         "A class that inherits from more than one class carries some superclasses as copies; a SUPER whose selected method "
         + "that derivation does not reach runs the method's body directly, which a method of the standard class BASE or of an "
-        + "imported class does not have in this compilation.",
+        + "imported class does not have in this compilation. An unqualified SUPER whose selected method the class, as the runtime "
+        + "class, changes would need a SUPER that dispatches on the runtime class, which is not built.",
         "§2023:8.4.3.8.4 GR3 / GR4", No1985Rule: No1985Oo);
 
     /// <summary>COBOL8990 — an unqualified SUPER in a method of a class whose INHERITS clause names more than one class

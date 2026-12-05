@@ -286,6 +286,95 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    [Fact]   // kb/Work PB5580 (review R1-1): an unqualified SUPER searches the RUNTIME class's methods, ignoring only the containing class and
+             // its subclasses (§2023:8.4.3.8.4 GR3). P5581X's SUPER "M" selects P5581A's M in a P5581X object; in an object of P5581R, which
+             // another module compiles beside the root class P5581P, the lineage P5581R P5581P P5581X P5581A reaches P5581P's M first. The
+             // imported class's repository entry records its SUPER searches, so the later module asks GR3 too and refuses P5581R COBOL8991
+             // (decision kb/Work/PB5580/2026-12-05-decision-super-runtime-class.md), never running P5581A's M; a single-arm subclass of
+             // P5581X, whose answer does not change, compiles and runs X-M then A-M.
+    public void AnImportedClassesUnqualifiedSuper_IsAskedOfASubclassInAnotherModule()
+    {
+        WithDirectory("class-super-runtime", dir =>
+        {
+            var lib = Compile(dir, "P5581LIB", """
+                CLASS-ID. P5581A INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "A-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581A.
+                CLASS-ID. P5581X INHERITS FROM P5581A.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "X-M".
+                    INVOKE SUPER "M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581X.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var refused = Compile(dir, "P5581R", """
+                CLASS-ID. P5581P.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "P-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581P.
+                CLASS-ID. P5581R INHERITS FROM P5581P P5581X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581P
+                    CLASS P5581X.
+                END CLASS P5581R.
+                """);
+            Assert.False(refused.Success);
+            Assert.Contains("COBOL8991", Codes(refused), StringComparison.Ordinal);
+            Assert.Contains("'P5581P'.'M'", Codes(refused), StringComparison.Ordinal);
+            var r = Compile(dir, "P5581M", """
+                CLASS-ID. P5581S INHERITS FROM P5581X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581X.
+                END CLASS P5581S.
+                PROGRAM-ID. P5581M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581S.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5581S.
+                PROCEDURE DIVISION.
+                    INVOKE P5581S "NEW" RETURNING O.
+                    INVOKE O "M".
+                    STOP RUN.
+                END PROGRAM P5581M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5581M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "X-M", "A-M"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
     [Fact]   // DESIGN-external-repository §4.5: a module's namespace is its assembly's name, which may spell a C# keyword: every reference the backend writes
              // to a type of that module (a base class, its factory, a typed object reference, an INVOKE's receiver) must escape it, so
              // the chain compiles and runs whatever the assemblies are called; the net kb/Work PB6338's move of that spelling rides on.

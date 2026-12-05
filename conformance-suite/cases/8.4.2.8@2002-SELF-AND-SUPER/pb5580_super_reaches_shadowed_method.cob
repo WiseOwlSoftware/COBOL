@@ -19,15 +19,20 @@
       *> A-M1 / V=1 - SELF "M1" binds P58TA's (9.3.5 item L2.2).
       *> A-FM / B-FM - the same two searches of the factory methods.
       *> P58DD INHERITS FROM P58DB P58DC; both inherit P58DA, and all
-      *> three define M, each P58DB/P58DC M ending INVOKE SUPER "M".
-      *> B-M / A-M - P58DB OF SUPER "M": P58DB's M; its SUPER ignores
-      *>   P58DB and its subclasses (GR3), so P58DA's M.
-      *> C-M / A-M - P58DC OF SUPER "M": P58DC's M, though P58DB's
-      *>   shadows it; its SUPER is P58DA's M, never P58DB's, which is
-      *>   not a superclass of P58DC.
+      *> three define M; P58DB's M ends INVOKE SUPER "M".
+      *> B-M / A-M - P58DB OF SUPER "M": P58DB's M. Its SUPER searches
+      *>   the methods of the runtime class P58DD, ignoring P58DB and
+      *>   its subclass P58DD (GR3; 2023 8.4.3.8.4 GR3 says so in
+      *>   words). P58DD's lineage, depth-first left to right (9.3.5
+      *>   item L2.2), is P58DD P58DB P58DA P58DC, so P58DA's M, not
+      *>   P58DC's (a breadth-first reading would give C-M).
+      *> C-M - P58DC OF SUPER "M": P58DC's M, though P58DB's shadows it.
       *> B-M / A-M - INVOKE O "M" binds P58DB's (9.3.5 item L2.2).
       *> Fails if a qualified SUPER runs the first superclass's method,
-      *> or if a SUPER in an inherited method runs a sibling's.
+      *> or if a SUPER in an inherited method skips the runtime class's
+      *> lineage order. A SUPER in P58DC's M is refused COBOL8991:
+      *> wiseowl/cases/8.4.3.8-SELF-and-SUPER/
+      *> pb5580-super-on-second-arm.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5580S.
        ENVIRONMENT DIVISION.
@@ -201,7 +206,6 @@
        METHOD-ID. M OVERRIDE.
        PROCEDURE DIVISION.
            DISPLAY "C-M".
-           INVOKE SUPER "M".
        END METHOD M.
        END OBJECT.
        END CLASS P58DC.

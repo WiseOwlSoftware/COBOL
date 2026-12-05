@@ -64,6 +64,8 @@ internal static class RepositoryCodec
         var encoder = new Encoder(data.OoClasses);
         RecordList<MethodRecord> methods = List(symbol.Methods.Concat(symbol.FactoryMethods).Select(encoder.Method));
         var facts = new ClassRecord(symbol.IsFinal, List(symbol.Superclasses.Select(c => c.ExternalizedName)), symbol.IsCarried,
+            List(symbol.UnqualifiedSuperSearches.Where(s => !s.Factory).Select(s => s.Key.ToString())),
+            List(symbol.UnqualifiedSuperSearches.Where(s => s.Factory).Select(s => s.Key.ToString())),
             List(symbol.Implements.Select(i => i.ExternalizedName)),
             List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName, PropertiesOf(methods), methods, symbol.ClrName);
         return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Class : RepositoryUnitKind.Expansion, symbol.Name, symbol.ExternalizedName,
@@ -77,7 +79,7 @@ internal static class RepositoryCodec
     {
         var encoder = new Encoder(data.OoClasses);
         RecordList<MethodRecord> methods = List(iface.Prototypes.Select(encoder.Method));
-        var facts = new ClassRecord(Final: false, RecordList<string>.Empty, Carried: false, List(iface.Inherits.Select(i => i.ExternalizedName)),
+        var facts = new ClassRecord(Final: false, RecordList<string>.Empty, Carried: false, RecordList<string>.Empty, RecordList<string>.Empty, List(iface.Inherits.Select(i => i.ExternalizedName)),
             RecordList<string>.Empty, FactoryType: null, PropertiesOf(methods), methods, iface.ClrName);
         return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Interface : RepositoryUnitKind.Expansion, iface.Name, iface.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,

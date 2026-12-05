@@ -76,6 +76,14 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     /// them.</summary>
     public bool Carried { get; set; }
 
+    /// <summary>The method names an unqualified SUPER in the class's object methods searches for (ISO §2023:8.4.3.8.4 GR3: the answer
+    /// depends on the runtime class), so a subclass compiled in another module can ask whether its lineage changes the answer
+    /// (kb/Work PB5580); absent when there is none.</summary>
+    public string[]? SuperSearches { get; set; }
+
+    /// <summary>The same as <see cref="SuperSearches"/> for the class's factory methods.</summary>
+    public string[]? FactorySuperSearches { get; set; }
+
     /// <summary>The externalized names of the interfaces the class's object IMPLEMENTS (ISO §2023:11.8.2), or that an interface
     /// INHERITS (ISO §2023:11.6.2), in the order written.</summary>
     public string[]? Implements { get; set; }
