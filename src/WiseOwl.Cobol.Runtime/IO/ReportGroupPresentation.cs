@@ -283,7 +283,6 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // it (§2023:13.18.37.4 GR4a 3); §2023:13.18.35.4 GR7 for the rest. An absent line leaves the next relative one on LINE-COUNTER.
         bool whole = PresentLines(group, firstTarget);
         _page.FirstBodySinceInitiate = false;
-        _page.FirstBodyOnPage = false;
         if (!whole) return true;   // a raised EC-REPORT-PAGE-LIMIT — resume at the next report group (PresentLine)
         if (reprint) return true;
         if (applyNextGroup) ApplyNextGroup(group);   // §2023:13.18.37.4 GR2 — after the group's last line is printed
@@ -574,18 +573,21 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// (<see cref="FirstLineTarget"/>, or <paramref name="firstTarget"/> when the caller owns that placement), the
     /// rest by GR7. An absent line is skipped as though its entry were omitted (§2023:13.18.41.4 GR2b). False when a
     /// raised EC-REPORT-PAGE-LIMIT abandoned the rest of the group (<see cref="PresentLine"/>): the caller then
-    /// resumes at the next report group, skipping the group's NEXT GROUP clause and its end-of-group reset.</summary>
+    /// resumes at the next report group, skipping the group's NEXT GROUP clause and its end-of-group reset. ⛔ THE ONE
+    /// PLACE the page records that a group of this kind has been presented on it (<see cref="PageAdvance.Presented"/>), after
+    /// the first line's placement has read what the page held before it.</summary>
     private bool PresentLines(ReportGroup group, long? firstTarget = null)
     {
-        bool isFirst = true;
+        bool isFirst = true, whole = true;
         foreach (var l in group.Lines)
         {
             if (!group.IsPresent(l.PresentSlot)) continue;                  // §2023:13.18.41.4 GR2b
             long target = !isFirst ? SubsequentTarget(l) : firstTarget ?? FirstLineTarget(group, l);
             isFirst = false;
-            if (!PresentLine(target, l)) return false;
+            if (!PresentLine(target, l)) { whole = false; break; }
         }
-        return true;
+        _page.Presented(group.Kind);
+        return whole;
     }
 
     /// <summary>Present the page footing (placement ISO §2023:13.18.35.4 GR5b.4: absolute → integer-1; relative →
@@ -596,7 +598,6 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         var pf = _pageFooting!;
         if (!BeginGroup(pf, out _)) return;
         bool whole = PresentLines(pf);                                      // GR5b4 / GR7
-        _page.PageFootingOnThisPage = true;
         if (!whole) return;   // a raised EC-REPORT-PAGE-LIMIT — resume at the next report group
         ApplyNextGroup(pf);   // §2023:13.18.37.4 GR5
         _sums.EndOfGroupSumReset(pf);   // §2023:13.18.54.4 GR2 — a page total restarts with the page footing that printed it
@@ -614,16 +615,22 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// report group about to be printed is a report footing on a page by itself"). Its first line is integer-1
     /// (GR5a); the bare <c>ON NEXT PAGE</c> form, which writes no integer, starts at the upper limit of a report
     /// footing on a page by itself, the HEADING integer (§2023:13.18.57.4 GR7f — ⚠ a determination,
-    /// docs/CONFORMANCE.md).</para></summary>
+    /// docs/CONFORMANCE.md).</para>
+    /// <para>⛔ THE ADVANCE IS THE 2002 AND LATER RULE (<see cref="DialectBehavior.ReportFootingNextPageAlwaysAdvances"/>, kb/Work
+    /// PB6778). §1985:XIII.3.10.10 GR3c presents the footing "on a page on which no other report group has been presented": at
+    /// <c>--std 85</c> the page feed is taken only when some report group (a report heading, page heading, body group or the
+    /// page footing TERMINATE has just presented) is on the current page; a page that holds none IS such a page, and the
+    /// footing is presented on it with PAGE-COUNTER unchanged. Its placement is the same either way.</para></summary>
     private void PresentHeadingFooting(ReportGroup group)
     {
         if (!BeginGroup(group, out int first)) return;
         bool ownPage = _page.Paged && group.Kind == ReportGroupKind.ReportFooting && group.Lines[first].NextPage;
-        if (ownPage) PageFeed();                                                                   // GR5a
+        if (ownPage && (_page.AnyGroupOnThisPage
+                        || DialectBehaviors.IsActive(DialectBehavior.ReportFootingNextPageAlwaysAdvances, _report.Edition)))
+            PageFeed();                                                                            // GR5a; §1985:XIII.3.10.10 GR3c
         // §2023:13.18.35.4 GR5a / GR5b1 / GR5b5 / GR5c, and §2023:13.18.57.4 GR7f for a relative first line on a page by
         // itself: all in ReportLinePlacement.FirstLine.
         bool whole = PresentLines(group);
-        if (group.Kind == ReportGroupKind.ReportHeading) _page.ReportHeadingOnThisPage = true;
         if (!whole) return;   // a raised EC-REPORT-PAGE-LIMIT — resume at the next report group
         ApplyNextGroup(group);   // §2023:13.18.37.4 GR3 (a report footing carries none — §2023:13.18.37.3 SR4)
         _sums.EndOfGroupSumReset(group);   // §2023:13.18.54.4 GR2 — a report footing's own counters (§2023:13.18.54.3 SR4)
