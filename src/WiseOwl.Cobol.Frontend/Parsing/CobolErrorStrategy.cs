@@ -157,7 +157,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         _fault.NamedAReservedWordUse = violation is not null && named == at.Token;
         // A refusal about an earlier token stands at that token (ParseErrorDiagnoses.DiagnosticHint.Subject, kb/Work PB4301).
         var subject = violation is null ? hints.OrderBy(h => h.Rank).FirstOrDefault().Subject : null;
-        if (!repeatedProcedureWord && (subject is null || NoteRunRefused(subject)))
+        // A word that ends in a hyphen is refused once, as a word (COBOL2773, WordCharacterScreen); the parse's death at the token after
+        // its split-off hyphen is that fault's consequence, recovered from as any fault is, counted, and never reported twice (kb/Work PB6714).
+        if (at.FollowsAHyphenEdgeWord) ((CobolParserCoreBase)recognizer).CountUnreportedParseError();
+        else if (!repeatedProcedureWord && (subject is null || NoteRunRefused(subject)))
             Notify(recognizer, subject ?? named,
                 violation is not null ? new ParseError(EditionCodes.ReservedWord, violation)
                     // ⛔ ONE FAULT, ONE WORDING (kb/Work PB4818): which decision met the word after a dangling level-number is the
