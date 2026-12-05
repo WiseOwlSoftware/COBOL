@@ -221,11 +221,17 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // Report-section PRESENT WHEN conditions + VARYING expressions (§2023:13.18.41/§2023:13.18.64) bind through the
         // procedure-phase binders (they resolve ordinary data references) — before statement binding, and even
         // for a PD-less unit (the report emission does not require a PROCEDURE DIVISION).
-        BindDeclaredReportClauses();
-        if (program.procedureDivision() is not { } pd) return new BoundProgram([]);
+        // ⛔ AFTER the procedure-names are collected when there is a PROCEDURE DIVISION: a clause operand that names a
+        // paragraph or section as a counter's qualifier is explained as a procedure-name only once the names exist (kb/Work PB6772).
+        if (program.procedureDivision() is not { } pd)
+        {
+            BindDeclaredReportClauses();
+            return new BoundProgram([]);
+        }
         var raising = Ec.EcCollectPdRaising(pd);   // the PD-header RAISING list (§2023:14.2.1) — consumed by the GOBACK/EXIT SR2 check
         var table = Ctx.Table;
         table.CollectParagraphs(pd);
+        BindDeclaredReportClauses();
 
         var (bound, handlerBase) = BindPcSpace(enterMethod: null);   // a program unit has no method overlay
         return new BoundProgram(bound, table.EntryPc, table.Declaratives, Ctx.EcState.BuildFeatures(),
