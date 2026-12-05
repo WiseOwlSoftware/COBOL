@@ -671,6 +671,9 @@ DESTINATION = [
     "cd " + CLEAN + " && git fetch -q . +HEAD:pb-topic && git push origin pb-topic",                            # R1-3
     "git -C " + OTHER + " -c core.fsmonitor=x status && git -C " + OTHER + " push origin HEAD:pb-topic",
     "HOME+=/x git -C " + OTHER + " push origin HEAD:pb-topic",                                                    # R1-4
+    "cd " + OTHER + " && echo x >> $null.git/config && git push origin HEAD:pb-topic",                             # R2-1
+    "cd " + OTHER + " && echo x > nul.cfg && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && echo x 2>&1x && git push origin HEAD:pb-topic",
     "cd " + OTHER + " && echo $(git remote set-url origin " + THIS_ORIGIN + ") && git push origin HEAD:pb-topic",
 ]
 fails += [(f"[destination] {c}", True) for c in DESTINATION if not blocked(c)]
