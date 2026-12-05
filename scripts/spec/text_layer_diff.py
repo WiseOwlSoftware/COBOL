@@ -232,7 +232,7 @@ def words_of_markdown(line: str) -> list[str]:
     line = re.sub(r"^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*$", " ", line)  # a table's rule row
     line = line.replace("|", " ").replace("`", "").replace("*", " ")
     line = HELD.sub(lambda m: chr(ord(m.group(0)) - HOLD), line)
-    return [w for w in line.translate(QUOTES).split() if re.search(r"[A-Za-z0-9]", w) or len(w) == 1]
+    return [w for w in line.translate(QUOTES).split() if any(c.isalnum() for c in w) or len(w) == 1]
 
 
 #: A backslash escape (`\*\*` for the printed `**`, `\|` in a table cell) is the character it escapes, and no markup: it is
