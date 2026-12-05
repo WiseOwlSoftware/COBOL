@@ -4,34 +4,41 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB5580 (decision 2026-12-03, docs/OO_DESIGN.md): P58SC
-      *> INHERITS FROM P58SA P58SB and both define M1. Method resolution
-      *> binds P58SA's M1 (2002 9.3.5 item 2, left to right), so the
-      *> copy of P58SB that P58SC carries omits its M1, and
-      *> "P58SB OF SUPER" (8.4.2.8.3 GR4: only the methods of P58SB)
-      *> has no emitted method to reach: refused COBOL8991.
+      *> kb/Work PB5580 (decision 2026-12-03 and its 2026-12-05 addendum,
+      *> docs/OO_DESIGN.md): P58SC INHERITS FROM P58SA P58SB, both of
+      *> which inherit BASE, and P58SA overrides FactoryObject. In
+      *> P58SC's ASKC, P58SB OF SUPER "FactoryObject" searches only
+      *> P58SB's methods (2002 8.4.2.8.3 GR4), so it selects BASE's
+      *> FactoryObject, but in a P58SC object the method below P58SC
+      *> is P58SA's override. A SUPER the derivation does not reach
+      *> runs the selected method's body directly, and the runtime's
+      *> BASE has no such body to run: refused COBOL8991.
        IDENTIFICATION DIVISION.
-       CLASS-ID. P58SA.
+       CLASS-ID. P58SA INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. M1.
-       PROCEDURE DIVISION.
-           DISPLAY "A-M1".
-       END METHOD M1.
+       METHOD-ID. FactoryObject OVERRIDE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION RETURNING R.
+           DISPLAY "A-FO".
+           SET R TO NULL.
+       END METHOD FactoryObject.
        END OBJECT.
        END CLASS P58SA.
 
        IDENTIFICATION DIVISION.
-       CLASS-ID. P58SB.
-       IDENTIFICATION DIVISION.
-       OBJECT.
-       PROCEDURE DIVISION.
-       METHOD-ID. M1.
-       PROCEDURE DIVISION.
-           DISPLAY "B-M1".
-       END METHOD M1.
-       END OBJECT.
+       CLASS-ID. P58SB INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
        END CLASS P58SB.
 
        IDENTIFICATION DIVISION.
@@ -44,9 +51,12 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. GO-B.
-       PROCEDURE DIVISION.
-           INVOKE P58SB OF SUPER "M1".
-       END METHOD GO-B.
+       METHOD-ID. ASKC.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION RETURNING R.
+           INVOKE P58SB OF SUPER "FactoryObject" RETURNING R.
+       END METHOD ASKC.
        END OBJECT.
        END CLASS P58SC.

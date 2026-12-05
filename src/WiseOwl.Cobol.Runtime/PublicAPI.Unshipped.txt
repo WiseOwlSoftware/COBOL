@@ -961,8 +961,8 @@ WiseOwl.Cobol.Runtime.Repository.CobolTypeDeclarationAttribute
 WiseOwl.Cobol.Runtime.Repository.CobolTypeDeclarationAttribute.CobolTypeDeclarationAttribute(int declaration, int ordinal, int parent) -> void
 WiseOwl.Cobol.Runtime.Repository.CobolTypeDeclarationAttribute.Declaration.get -> int
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute
-WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.BaseIdentity.get -> string?
-WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.BaseIdentity.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Carried.get -> bool
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Carried.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CobolUnitAttribute(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! name, string! externalizedName) -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CurrencyClass.get -> WiseOwl.Cobol.Runtime.Repository.RepositoryLiteralClass[]?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CurrencyClass.set -> void
@@ -989,6 +989,8 @@ WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.ExpansionParts.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.ExternalizedName.get -> string!
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactoryImplements.get -> string![]?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactoryImplements.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactorySuperSearches.get -> string![]?
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactorySuperSearches.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactoryType.get -> string?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.FactoryType.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Final.get -> bool
@@ -1003,6 +1005,10 @@ WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingIdentity.get -> strin
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingIdentity.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingKind.get -> WiseOwl.Cobol.Runtime.Repository.RepositoryRaisingKind[]?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.RaisingKind.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.SuperSearches.get -> string![]?
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.SuperSearches.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Superclasses.get -> string![]?
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.Superclasses.set -> void
 WiseOwl.Cobol.Runtime.Repository.PassingMode
 WiseOwl.Cobol.Runtime.Repository.PassingMode.Reference = 0 -> WiseOwl.Cobol.Runtime.Repository.PassingMode
 WiseOwl.Cobol.Runtime.Repository.PassingMode.Value = 1 -> WiseOwl.Cobol.Runtime.Repository.PassingMode
@@ -1187,7 +1193,7 @@ const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2002 = "§2002:14.8.35.2" ->
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2014 = "§2014:14.9.35.2" -> string!
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2023 = "§2023:14.9.39.3" -> string!
 const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.ReturningItem = -1 -> int
-const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 2 -> int
+const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 3 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 268435456 -> long
 const WiseOwl.Cobol.Runtime.RunUnit.DebugSwitchVariable = "WISEOWL_COBOL_DEBUG" -> string!
