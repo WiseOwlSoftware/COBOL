@@ -1451,12 +1451,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             what = $"{alias.Described}, which is none of the conditions";
         else if (BareClassWord(vo)?.GetText() is { } classWord)
             what = ctx.Data.SpecialNames.IsAlphabetName(classWord)
-                ? $"alphabet-name '{classWord}', which forms a class condition only after the identifier it tests — "
-                  // COBOL-85's class condition names a class-name only (§1985:VI.6.3.1.2); the alphabet-name form begins later.
-                  + ctx.Edition.Edition.Cite("the class condition is written identifier IS [NOT] class-name, and an alphabet-name is no class-name (§1985:VI.6.3.1.2)",
-                      "\"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2023:8.8.4.4.2)",
-                      y2002: "\"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2002:8.8.4.1.3)",
-                      y2014: "\"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2014:8.8.4.1.3)")
+                ? $"alphabet-name '{classWord}'"
+                  // COBOL-85's class condition names a class-name only (§1985:VI.6.3.1.2), so at 85 an alphabet-name forms no class
+                  // condition at all and the prefix says so; the later editions' class condition does take an alphabet-name (kb/Work PB6761).
+                  + ctx.Edition.Edition.Cite(", which is no class-name, and the class condition is written identifier IS [NOT] class-name (§1985:VI.6.3.1.2)",
+                      ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2023:8.8.4.4.2)",
+                      y2002: ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2002:8.8.4.1.3)",
+                      y2014: ", which forms a class condition only after the identifier it tests — \"identifier-1 IS [NOT] alphabet-name-1\" (ISO §2014:8.8.4.1.3)")
                 : $"class-name '{classWord}', which forms a class condition only after the identifier it tests — "
                   // COBOL-85's class condition format writes "identifier IS [NOT] ... class-name" (§1985:VI.6.3.1.2, a brace figure).
                   + ctx.Edition.Edition.Cite("the class condition is written identifier IS [NOT] class-name (§1985:VI.6.3.1.2)",
