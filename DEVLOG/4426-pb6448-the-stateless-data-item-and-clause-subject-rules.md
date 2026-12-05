@@ -1,4 +1,4 @@
-## PB6448: the stateless data-item and clause-subject rules leave DataBinder
+## Entry 4426 — 2026-12-05 10:48 PST — PB6448: the stateless data-item and clause-subject rules leave DataBinder
 
 **What.** kb/Work PB6448 (R2 finding `data-binding-2--architecture--f1#4`, cluster PB1754) named twelve `DataBinder` members
 that read no binder state yet were asked from passes and sibling binders, so each asker kept a compile-time dependency on the
@@ -40,3 +40,4 @@ DESIGN-architecture-review's §8.3 and §5.1 without naming the document. The ci
 `Passed! - Failed: 0, Passed: 44055`; RepoDrift `Passed! - Failed: 0, Passed: 271`; targeted Conformance
 `Passed! - Failed: 0, Passed: 198`; semgrep PASS. `gate.py --audits-only` is RED only on CODE READ LANDING: the two 1985
 reads named above still need their reader-and-refuter re-read before the branch can land.
+
