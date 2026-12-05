@@ -33,6 +33,14 @@ never noise: they are UNEXPLAINED.
               OF THAT PAGE, accounts for THIS hunk: the Markdown words lie in the entry's `now` text and the PDF words in
               its `was` text (or the note quotes both), as one contiguous run with its neighbouring word (a hunk of three
               words or more, or the whole entry, needs no neighbour). No page-wide bag of words;
+  AMENDMENT-APPLIED  a `> ⚠ **CORRECTED` note says an Amendment's change was applied in place, and the hunk lies in the
+              block it governs: the layer's words are a run of what the note says the standard printed, and the
+              Markdown's words a run of the amended text, which is the note's own quotes and the text of the ONE change it
+              names (`entry_text`), read from the Markdown's transcription of the Amendment's change list
+              (`amendment_entries`, `Run.amendments`). That transcription is a page of this diff like any other, checked
+              against its own print; the OCR layer of those pages is too damaged to find a change in (`rep1ace the
+              def1n1t10n5`: 93 of 300 notes were not located there, kb/Work PB6135). A note whose change is not located
+              is counted (`amendment entry not located`) and left for a reader;
   TABLE-HEADER  a header row's words the layer reads in another order than the Markdown's cells (a header cell that wraps is
               read line by line across the columns, `2ND 3RD ELEMENT STD STD` for `ELEMENT | 2ND STD | 3RD STD`): the
               words left over beside the header row's place are the same words, as a bag, as the header row's words left
@@ -136,10 +144,13 @@ class Run:
                  holds); False reads the layer's words in their stream order, every word kept (1985: an OCR layer of a
                  scan, whose Markdown keeps its folios and running heads as page text);
       removed    the PDF pages whose printed content the transcription deliberately holds elsewhere (1985: the base index,
-                 pages 807 to 819, replaced by Amendment 2's, Errata C337): their text-layer words are CORRECTION."""
+                 pages 807 to 819, replaced by Amendment 2's, Errata C337): their text-layer words are CORRECTION;
+      amendments the PDF pages of the Amendments' change lists (1985: Amendment 1's, pages 831 to 856, and Amendment 2's,
+                 913 to 960), where a `> ⚠ **CORRECTED` note's named change is read (`amendment_entries`)."""
     edition: int
     converted: bool
     removed: range = range(0)
+    amendments: tuple[range, ...] = ()
 
     @property
     def markdown(self) -> pathlib.Path:
@@ -173,7 +184,7 @@ class Run:
 
 #: THE PER-EDITION TABLE: the editions this diff measures (an edition that keeps its pages and has a PDF text layer).
 RUNS: dict[int, Run] = {
-    1985: Run(1985, converted=False, removed=range(807, 820)),
+    1985: Run(1985, converted=False, removed=range(807, 820), amendments=(range(831, 857), range(913, 961))),
     2002: Run(2002, converted=True),
 }
 
@@ -483,8 +494,7 @@ Amendment = tuple[list[list[str]], list[list[str]], Change | None, Block | None]
 # the amended text it quotes, the Amendment entry the note names: its page, its page cell and the instruction it quotes; the
 # block of the Markdown the note governs, None when there is none)
 CHANGE = re.compile(r'its change for page (.+?) \(page (\d+), folio [AB]-\d+\)(?:.*?)applied in place(?:: "(.*?)")?')
-SIGNATURE = 5   # words of an entry's instruction that find its start in the Amendment page's text layer
-MATCHED = 8     # words of the quoted instruction that must open exactly one entry of the Amendment page
+MATCHED = 8     # words of a note's quoted instruction that must open its change, when it quotes more
 
 
 def amendment_notes(text: str) -> dict[int, list[Amendment]]:
@@ -528,80 +538,98 @@ def amendment_notes(text: str) -> dict[int, list[Amendment]]:
     return out
 
 
-def amendment_rows(text: str) -> dict[int, list[tuple[str, list[str]]]]:
-    """page -> the rows of its change tables, in order: (the page cell's first word, the instruction cell's words)."""
-    out: dict[int, list[tuple[str, list[str]]]] = {}
+FOLIO = r"(?:[IVXL]+-\d+|[ivxl]+|\([AB]-\d+\)|Preface)(?:\s*\((?:T|[AB]-\d+)\))*"
+#: the page cell of an Amendment's change: the page or pages of the standard it changes (`IV-21`, `I-12 (T)`, `xi (A-1)`,
+#: `III-1 thru III-26`, `Preface`), or, in Amendment 2, the page of Amendment 1 it changes (`(A-27)`)
+PAGE_CELL = re.compile(rf"^{FOLIO}(?:\s+thru\s+{FOLIO})?$")
+#: a change written as a paragraph, its page cell in bold before the instruction (`**IV-21** Paragraph 4.3.8.2.2, ...`)
+BOLD_CELL = re.compile(r"^\*\*(.+?)\*\*\s+\S")
+#: a line of the change list's own furniture: its column header, a table's rule row, a running head or a folio
+FURNITURE = re.compile(r"Page No\.|^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*$|^ANSI X3\.23b-1993$|^[AB]-\d+$")
+AmendmentEntry = tuple[frozenset[int], str, list[str]]  # (the PDF pages it is printed on, its page cell's first word, the
+# words of its instruction and of the text it gives, folded)
+
+
+def _cell(raw: str) -> str:
+    return " ".join(TAG.sub(" ", raw).split())
+
+
+def amendment_entries(text: str, lists: tuple[range, ...]) -> list[AmendmentEntry]:
+    """Every change of the Amendments' change lists (`Run.amendments`, the PDF pages they are printed on), read from the
+    Markdown's own transcription of those pages, which this diff checks against their print like every other page (kb/Work
+    PB6135, decision 2026-12-05). A change opens at its page cell, a table row's first cell or a paragraph's bold lead
+    (`PAGE_CELL`), and runs to the next change's page cell, across a page break when it does (the definitions that page 838
+    opens run on through page 839; the diagram `shown on the next page of this addendum` is page 833). The list's furniture
+    (`FURNITURE`) is no word of a change. The words are the diff's own reading of the page (`words_of_markdown`)."""
+    pages = {p for span in lists for p in span}
+    out: list[tuple[set[int], str, list[str]]] = []
     page = None
+    in_list = False  # a change is open: it runs on until the next page cell or the end of its list
+    bare = False     # it opened on a page cell set on a line of its own, and no word of it is read yet
     for line in text.splitlines():
         m = PAGE_HEADING.match(line)
         if m:
             page = int(m.group(1))
-        elif page and line.startswith("|") and not re.match(r"^\|\s*:?-", line):
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            first = (_keys(re.sub(r"<[^>]+>", " ", cells[0])) or [""])[0]
-            if len(cells) >= 2 and first not in ("", "page"):
-                out.setdefault(page, []).append((first, _keys(re.sub(r"<[^>]+>", " ", " ".join(cells[1:])))))
-    return out
+            in_list = in_list and page in pages and page - 1 in pages  # a change never runs on past its list
+            continue
+        if page not in pages or line.lstrip().startswith("> ⚠") or FURNITURE.search(line.strip()) or not line.strip():
+            continue
+        cell, rest = None, line
+        if line.startswith("|"):
+            cells = line.strip().strip("|").split("|")
+            if PAGE_CELL.match(_cell(cells[0])):
+                cell, rest = _cell(cells[0]), " ".join(cells[1:])
+        elif (b := BOLD_CELL.match(line)) and PAGE_CELL.match(_cell(b.group(1))):
+            cell, rest = _cell(b.group(1)), line[b.end(1) + 2:]
+        elif PAGE_CELL.match(_cell(line)):  # `XVII-93` and `(A-24)` on lines of their own, the instruction below them
+            if bare:
+                continue  # the cell's second line
+            cell, rest = _cell(line), ""
+        if cell is not None:
+            out.append(({page}, (_keys(cell) or [""])[0], []))
+            in_list = True
+        bare = cell is not None and not rest.strip()
+        words = [k for k in (fold(w) for w in words_of_markdown(rest)) if k] if in_list else []
+        if words:
+            out[-1][0].add(page)
+            out[-1][2].extend(words)
+    return [(frozenset(p), c, w) for p, c, w in out]
 
 
-def _find(words: list[str], sig: list[str], start: int) -> int | None:
-    return next((i for i in range(start, len(words) - len(sig) + 1) if words[i:i + len(sig)] == sig), None)
-
-
-def entry_text(rows: list[tuple[str, list[str]]], layer: list[str], change: Change) -> list[str] | None:
-    """The text layer's words of the ONE entry the note names, or None (fail closed). The entry is the row of the Amendment
-    page whose page cell and first words are the note's own, and exactly one row is; its words run in the text layer from the
-    place its first words are found to the place the next row's are found (the end of the page for the last row). A row
-    whose start, or whose successor's, is not found in the layer gives no entry."""
-    _, token, instr = change
+def entry_text(entries: list[AmendmentEntry], change: Change) -> list[str] | None:
+    """The words of the ONE change the note names, or None (fail closed): a change printed on the note's Amendment page,
+    under the note's page cell, whose instruction the note's quoted instruction opens. The note's words must open the
+    instruction for all its length or for MATCHED words at least (a note may quote on past the instruction into the text
+    it gives), and the change opened by more of them than any other is the note's; two opened alike, or a note that quotes
+    no instruction, name no one change."""
+    page, token, instr = change
     if not instr:
         return None
-    n = min(MATCHED, len(instr))
-    hits = [i for i, (tok, ins) in enumerate(rows) if tok == token and ins[:n] == instr[:n]]
-    if len(hits) != 1:
-        return None
-    starts: list[int | None] = []
-    cursor = 0
-    for _, ins in rows:
-        at = _find(layer, ins[:SIGNATURE], cursor) if ins else None
-        starts.append(at)
-        if at is not None:
-            cursor = at + 1
-    h = hits[0]
-    if starts[h] is None or (h + 1 < len(rows) and starts[h + 1] is None):
-        return None
-    if h + 1 == len(rows):
-        return layer[starts[h]:]
-    return layer[starts[h]:_before_cell(layer, starts[h], starts[h + 1], rows[h + 1][0])]
+
+    def opened(words: list[str]) -> int:
+        n = 0
+        while n < min(len(words), len(instr)) and words[n] == instr[n]:
+            n += 1
+        return n
+
+    scored = [(opened(w), w) for pages, cell, w in entries if page in pages and cell == token]
+    scored = [(n, w) for n, w in scored if n >= min(MATCHED, len(instr))]
+    best = max((n for n, _ in scored), default=0)
+    hits = [w for n, w in scored if n == best]
+    return hits[0] if len(hits) == 1 else None
 
 
-CELL_REACH = 3  # words before the next row's instruction in which the layer prints that row's page cell
-
-
-def _before_cell(layer: list[str], start: int, end: int, cell: str) -> int:
-    """Where the entry that runs from `start` to the next row's instruction at `end` ends: before the next row's page cell
-    (and a `page` printed with it) when the layer prints that cell in the last CELL_REACH words, so the cell is never a
-    word of this entry's amended text (kb/Work PB6144)."""
-    cut = next((k for k in range(end - 1, max(start, end - CELL_REACH) - 1, -1) if layer[k] == cell), None)
-    if cut is None:
-        return end
-    return cut - 1 if cut - 1 > start and layer[cut - 1] == "page" else cut
-
-
-def with_cited_text(notes: dict[int, list[Amendment]], layer: dict[int, list[str]],
-                    rows: dict[int, list[tuple[str, list[str]]]]) -> tuple[dict[int, list[Amendment]], int]:
-    """Each note's amended text, extended by the entry of the Amendment page it names (most notes say `the text above` and
-    quote nothing): the Markdown's side of a difference is then checked against the Amendment's own print of THIS change,
-    never the whole page and never the Markdown it was written into. A note whose entry is not located gets no such text
-    (its rows stay unexplained); the count of those notes is returned."""
+def with_cited_text(notes: dict[int, list[Amendment]],
+                    entries: list[AmendmentEntry]) -> tuple[dict[int, list[Amendment]], int]:
+    """Each note's amended text, extended by the change of the Amendment it names (most notes say `the text above` and
+    quote nothing): the Markdown's side of a difference is then checked against the Amendment's own text of THIS change,
+    never the whole page and never the block the note governs. A note whose change is not located gets no such text (its
+    rows stay unexplained); the count of those notes is returned."""
     missing = 0
     out: dict[int, list[Amendment]] = {}
     for pg, ns in notes.items():
         for pr, am, change, governed in ns:
-            entry = None
-            if change is not None:
-                keys = [k for k in (fold(w) for w in layer.get(change[0], [])) if k]
-                entry = entry_text(rows.get(change[0], []), keys, change)
+            entry = entry_text(entries, change) if change is not None else None
             missing += entry is None
             out.setdefault(pg, []).append((pr, am + ([entry] if entry else []), change, governed))
     return out, missing
@@ -1374,8 +1402,7 @@ def main() -> int:
     pdf = pdf_pages(run, pages)
     ledger, notes, amended = ledger_entries(run.ledger), note_entries(text), amendment_notes(text)
     headers = table_header_groups(text)
-    cited = sorted({ch[0] for ns in amended.values() for _, _, ch, _ in ns if ch} - set(pdf))
-    amended, not_located = with_cited_text(amended, {**pdf, **pdf_pages(run, cited)}, amendment_rows(text))
+    amended, not_located = with_cited_text(amended, amendment_entries(text, run.amendments))
     lex = Lexicon.of([w for words in md.values() for w, _, _ in words], reserved_words())
     result = {"edition": run.edition, "pdf_pages": total, "inputs": inputs(run), "classes": list(CLASSES),
               "amendment_entries_not_located": not_located, "pages": {}}
