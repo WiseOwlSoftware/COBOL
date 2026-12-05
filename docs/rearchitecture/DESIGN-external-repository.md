@@ -856,8 +856,10 @@ internal sealed record RepositoryRecord(
 /// A class's or an interface's own facts (null for a program, a function, a prototype); an interface's Implements is its
 /// INHERITS list. A class's or an interface's record has no formals, returning item or RAISING phrase of its own, and its
 /// tables are the ones its methods' descriptions index (one encoder per record).
-internal sealed record ClassRecord(bool Final, RecordList<string> Superclasses, bool Carried, RecordList<string> Implements, RecordList<string> FactoryImplements,
-    string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods);
+internal sealed record ClassRecord(bool Final, RecordList<string> Superclasses, bool Carried, RecordList<string> SuperSearches,
+    RecordList<string> FactorySuperSearches, RecordList<string> Implements, RecordList<string> FactoryImplements,
+    string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods, string ClrName,
+    string? EmittedBase = null);
 internal sealed record PropertyRecord(string Name, string ExternalizedName, bool IsFactory, bool Get, bool Set);
 internal sealed record MethodRecord(string Name, string ExternalizedName, bool IsFactory, RepositoryAccessor Accessor, string? PropertyName,
     bool Override, bool Final, string EntryConvention, RecordList<RaisingRecord> Raising, RecordList<FormalRecord> Formals,
@@ -1261,6 +1263,20 @@ needs no record and is unaffected (`RegisterModule` compares the runtime major a
 replaced the one `BaseIdentity`) and whether a class of its compilation carries it as a copy (`Carried`), so an
 importer sees a multi-superclass class's whole lineage and types a reference to a carried class by its class
 interfaces. A version-2 module is any other version, as above.
+**Version 3 → 4 (kb/Work PB5580, the SUPER contract).** A class's unit records the superclass its type derives from when
+that is not the first (`EmittedBase`, an externalized name the reader requires to be one of `Superclasses`), so an
+importer knows which classes of an imported class's lineage its module emitted as copies inside that class's type, and
+so where each method's body is. The contract an imported class's module keeps, and an importer relies on without a
+record of it: (1) every type of a published class's derivation (the class's own type and every copy in it) renders,
+for each method it defines, a public non-virtual SUPER TARGET `__SUPER_<n>_<OWNER>_<METHOD>` (`NamingConvention.SuperTargetName`,
+OWNER the module-local type name) that runs the method's body, and the runtime's BASE renders `__SUPER_4_BASE___New` and
+`__SUPER_4_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
+a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`) for each name of
+its `SuperSearches` and `FactorySuperSearches`, whose default body reaches the method its superclass resolves the name
+to, and every unqualified SUPER of the class calls it. What an importer overrides: a subclass in another module, as the
+runtime class, overrides each SUPER entry of an imported lineage class whose §2023:8.4.3.8.4 GR3 answer it changes, and
+reaches that answer by a base call or by a SUPER target cast to the type that holds the body. A version-3 module is any
+other version, as above (the reader implements one).
 
 ---
 

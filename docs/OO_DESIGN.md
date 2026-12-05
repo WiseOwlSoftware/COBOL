@@ -1137,34 +1137,48 @@ definitions"):
   `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
   (§2002:11.2.3 GR4) and its methods; a copy omits a method an emitted-base lineage class that the lineage inspects
   before it defines (`CopyRenders`), and a method a base call there reaches is a C# `override` in the copy.
-- **SUPER.** An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing class and its
-  subclasses (§2023:8.4.3.8.4 GR3; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md); the binder selects it statically over the
-  containing class's superclass, which is that answer for every runtime class whose lineage reaches no other arm first.
-  A class of the compilation whose lineage changes the answer of an unqualified SUPER of a class it inherits (a diamond's
-  second arm) is refused COBOL8991 (`OoConformance.ValidateSuperRuntimeClasses`, `OoClassSymbol.SuperSearchAnswer`); an
-  imported class's searches come from its repository entry. A SUPER call is a C# base call when the derivation reaches the
-  selected method (§2023:8.4.3.8.4 GR3/GR4) below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does
-  not (chiefly `class-name-1 OF SUPER` naming a later superclass whose method an earlier lineage defines), the type that holds the selected method's definition (`DefinitionSite`) renders the method's
-  body under a non-virtual name, a SUPER TARGET (`__SUPER_<n>_<OWNER>_<METHOD>`, `OoClassSymbol.SuperTargets`, recorded by
-  `OoConformance.ResolveSuperSelections`), the method's slot there calls it, and the SUPER call reaches it directly
-  through a cast to that type. A carried class also emits its class
-  and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that
+- **SUPER: the selected method's body.** A SUPER call reaches the method it selected (§2023:8.4.3.8.4 GR3/GR4) by a C# base
+  call when the derivation reaches it below the calling definition (`OoClassSymbol.SuperCallReaches`). Where it does not
+  (chiefly `class-name-1 OF SUPER` naming a later superclass whose method an earlier lineage defines), the type that holds
+  the selected method's definition (`DefinitionSite`) renders the method's body under a non-virtual name, a SUPER TARGET
+  (`__SUPER_<n>_<OWNER>_<METHOD>`, `NamingConvention.SuperTargetName`, formed from the owner's module-local type name
+  `OoClassSymbol.TypeName`), the method's slot there calls it, and the SUPER call reaches it directly through a cast to
+  that type. A class of the compilation renders the targets `OoClassTable.ResolveSuperCalls` records
+  (`OoClassSymbol.SuperTargets`); a class whose module publishes its repository record (every class a module can import)
+  renders EVERY method's target in every type of its derivation, and the runtime's BASE renders New's and FactoryObject's
+  (`__SUPER_4_BASE___New`, `__SUPER_4_BASE___FactoryObject`), so a SUPER selecting a method of BASE or of an imported
+  class, even one an imported class's module emitted in a copy, reaches its body.
+- **SUPER: the runtime class.** An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing
+  class and its subclasses (§2023:8.4.3.8.4 GR3; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md;
+  `OoClassSymbol.SuperSearchAnswer`), where `class-name-1 OF SUPER` (GR4) does not depend on it; the bound tree keeps them
+  apart (`InvokeForm.Super` and `NewSuper`, `InvokeForm.SuperOf` and `NewSuperOf`). Each class that is not FINAL declares a
+  virtual SUPER ENTRY per method-name its unqualified SUPERs search for, in each half (`OoClassSymbol.SuperEntries`,
+  `NamingConvention.SuperEntryName`, `protected virtual __SUPERCALL_<n>_<CLASS>_<METHOD>`), in the type that renders its
+  definitions (its own type, or a copy of it); its body reaches the method its superclass resolves the name to, and the
+  SUPER call is `this.<entry>(…)`. Each class of the compilation, as the runtime class, overrides in its own type each
+  entry of its lineage whose answer it changes from what reaches it from below (`OoClassSymbol.SuperEntryBelow`, the
+  emitted base's answer or the entry's default; `SuperEntryOverrides`), reaching its answer as any SUPER does: a diamond's
+  second arm's SUPER in an object of the subclass selects the first arm's method. A FINAL class has no subclass, so it
+  declares no entry and its SUPER reaches the method directly. An imported class's searches come from its repository
+  entry, so a subclass compiled in a later module overrides the imported class's entries by the same name.
+- **Carried classes.** A carried class also emits its class and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that
   carries it implements; an object reference of a carried class (all but ONLY) is typed by that interface
   (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it.
 - **Rules.** §2023:11.3.3 SR6 (two different same-named inherited methods, one FINAL) and §2002:11.2.2 SR7 (inherited
   prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
   superclasses) is COBOL8990.
-- **The repository.** A class's record lists every superclass in INHERITS order, whether it is carried, and the method
-  names its unqualified SUPERs search for (`ClassRecord.Superclasses`, `ClassRecord.Carried`, `ClassRecord.SuperSearches`,
-  `ClassRecord.FactorySuperSearches`; schema version 3), so an importing compilation sees an imported class's whole lineage,
-  types a reference to an imported carried class by its class interfaces, and asks GR3 of a subclass's lineage.
-- **Three narrow shapes not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md, its addendum
-  kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md, and kb/Work/PB5580/2026-12-05-decision-super-runtime-class.md):
+- **The repository.** A class's record lists every superclass in INHERITS order, the superclass its type derives from when
+  that is not the first, whether it is carried, and the method names its unqualified SUPERs search for
+  (`ClassRecord.Superclasses`, `ClassRecord.EmittedBase`, `ClassRecord.Carried`, `ClassRecord.SuperSearches`,
+  `ClassRecord.FactorySuperSearches`; schema version 4, the SUPER contract of DESIGN-external-repository §6.2), so an
+  importing compilation sees an imported class's whole lineage and where its module emitted each copy, types a reference to
+  an imported carried class by its class interfaces, and overrides the imported class's SUPER entries.
+- **One narrow shape not built** (decision kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md, its addendum
+  kb/Work/PB5580/2026-12-05-addendum-super-targets-and-emitted-base.md, and kb/Work/PB5580/2026-12-05-decision-copy-of-no-source-class.md):
   a lineage no one superclass's lineage holds every no-source class of, in the subclass's order (two imported classes on
-  two lineages), COBOL8989; a SUPER the derivation does not reach whose selected method is BASE's or an imported class's,
-  which has no body this compilation renders as a SUPER target, COBOL8991; and an unqualified SUPER whose answer the
-  runtime class changes, which needs a SUPER that dispatches on the runtime class, COBOL8991.
+  two lineages), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
+  into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes).
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 
