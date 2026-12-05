@@ -1,4 +1,4 @@
-## PB5580: an unqualified SUPER dispatches on the runtime class, and every SUPER into BASE or an imported class runs
+## Entry 4429 — 2026-12-05 12:23 PST — PB5580: an unqualified SUPER dispatches on the runtime class, and every SUPER into BASE or an imported class runs
 
 **The mechanism.** §2023:8.4.3.8.4 GR3 searches the methods of the RUNTIME class and ignores the containing class and its
 subclasses. Under multiple class inheritance the answer depends on the runtime class. Take a diamond's second arm, P58EC, in
@@ -52,3 +52,4 @@ overrides. D-SUPER-RUNTIME-CLASS, A.4.10, OO-OPTIONAL-ITEMS, README and migratin
 - GR-8.4.3.8.4-3 and -4 are re-sited, with their refusal witnesses retired.
 - GR-11.3.4-2, GR-11.3.4-4, SR-11.3.3-7 and SR-8.4.3.8.3-5 are restated.
 - 2002-GR-11.2.3-2 stays PARTIAL because of COBOL8989.
+
