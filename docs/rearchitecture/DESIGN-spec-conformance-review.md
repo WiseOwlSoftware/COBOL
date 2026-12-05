@@ -507,7 +507,7 @@ they close nothing.
    (`rule_catalog_1985.py`) takes the same segmentation, dispositions and level data (a 1985 unit also carries its
    `box`). 1985's margin levels need the 1985 PDF measurement before its rule-block margins can be decided at all.
    A 2002 unit whose shape and words are a 2023 unit's has that unit, with its disposition, as its `candidate`
-   (`lineage.unit_candidates`, `lineage.py --unit-candidates 2002`); a candidate is decided like any disposition,
+   (`lineage.unit_candidates`, `extract_rule_catalog.py --edition 2002 --unit-candidates`); a candidate is decided like any disposition,
    refuter record included. It is DERIVED when the 2002 dispositions are dispatched, never stored in the 2002
    manifest, since the 2023 dispositions move while they are adjudicated (decision kb/Work PB6779).
 7. **Existing ids and chains do not move; a carved row inherits nothing.** The 18 PB284 rows are reproduced byte for
@@ -1914,7 +1914,7 @@ rule-shaped headings no kind types (§2002:8.8.1.3.1.3 "Rounding rules", §2002:
 
 **Unnumbered text** takes the dispositions of "Phase A, continued" of section 3 of this document (kb/Work PB479, step
 PB5456): a 2002 unit whose shape and words are a 2023 unit's has that unit and its disposition as its `candidate`,
-derived at dispatch (`lineage.py --unit-candidates 2002`, decision kb/Work PB6779) and decided like any disposition (its
+derived at dispatch (`extract_rule_catalog.py --edition 2002 --unit-candidates`, decision kb/Work PB6779) and decided like any disposition (its
 refuter record included), and its pending units join the lower bound below. Its paragraphs after a rule are measured on
 the 2002 PDF (`margin-levels-2002.json`, "Step 1, its 2002 part" in section 3).
 
