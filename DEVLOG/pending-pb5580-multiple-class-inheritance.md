@@ -33,3 +33,17 @@ oo-multi-base-inherits is the 85 refusal (COBOL0900).
 **Rows.** 2002: ten closed, two PARTIAL (2002-GR-11.2.3-2, 2002-GR-8.4.2.8.3-4), GAP 1020 → 1011; PB5580 is `half`.
 2023: GR-11.3.4-4, SR-11.3.3-7 and SR-8.4.3.8.3-5 DOCUMENTED-NON-SUPPORT → CONFORMS, notes restated on four more; the
 `oo-optional-items-only` selector keeps item 3 alone. GAP 0 → 0.
+
+**Replay onto main (wave 20262322, group A).** The first branch did not land: its train (20261203T141038Z) went RED at preflight. Its
+commits were cherry-picked onto main (base 8b8025eb9b) and the red was fixed at its root:
+- PB6234 had moved `Build` into `OoClassTableBuilder`, so the superclass links, the multi-superclass cycle cut, the carried-class
+  marking (COBOL8989) and SR7's screen were ported there, and every inventory row naming the old site was re-pointed.
+- The copy model's CLR names (`ClassInterfaceName`, `FactoryInterfaceName`, `CopyClassName`, their prefixes, `OnLastSegment`) are
+  classified neutral on the backend contract (BackendContractDriftTests).
+- The SR5, SR6 and SR7 messages designate their citation through `EditionInfo.Designated` (StandardDesignationDriftTests).
+- The stale `CompilerTemps.ForSelf(string, bool)` entry leaves `string-parameter-members.json`.
+
+Verdicts at the replay head f97c4fe372:
+- RepoDrift `Passed! - Failed: 0, Passed: 280`;
+- Conformance OO filter `Passed! - Failed: 0, Passed: 802`;
+- `=== GATE AUDITS: GREEN`.
