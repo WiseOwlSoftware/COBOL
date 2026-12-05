@@ -416,6 +416,11 @@ PS_CASES = [
 # settings.json timeout) a unit-push case, whose hook asks git for the push's remote, timed out on a host at 100 % CPU
 # inside a gate (run 000001-20261116T025348Z of the PB5764 branch): a RED no change of the hook caused.
 HANG_GUARD = 300
+#: The hook's own git budget for every case (WISEOWL_COBOL_GUARD_BUDGET_S, kb/Work PB6780), below HANG_GUARD: at the
+#: hook's 20 s a gate at 100 % CPU read three expected refusals as passes (397/400, run 000001-20261205T082158Z) and,
+#: once a slow git refuses, would read expected passes as refusals. A case's verdict is its rule's, never the host's load;
+#: the budget itself is pinned by the PB6780 cases, which set it to 0.
+CASE_BUDGET_S = "240"
 
 
 def blocked(cmd: str, unit: bool = False, tool: str = "Bash") -> bool:
@@ -427,12 +432,13 @@ def reason(cmd: str) -> str:
     return hook(cmd).stderr
 
 
-def hook(cmd: str, unit: bool = False, tool: str = "Bash") -> subprocess.CompletedProcess:
+def hook(cmd: str, unit: bool = False, tool: str = "Bash", budget: str = CASE_BUDGET_S) -> subprocess.CompletedProcess:
     # The environment is part of the case: an orchestrator unit has COBOL_COORD_DIR, an attended session never does. Set or
     # removed EXPLICITLY, so the result never depends on who runs this test.
     env = {k: v for k, v in os.environ.items() if k != "COBOL_COORD_DIR"}
     if unit:
         env["COBOL_COORD_DIR"] = "E:/COBOL-coord"
+    env["WISEOWL_COBOL_GUARD_BUDGET_S"] = budget
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps({"tool_name": tool, "tool_input": {"command": cmd},
                                                                         "cwd": SESSION}),
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=HANG_GUARD,
@@ -584,7 +590,18 @@ fails += [(f"[stamp, review] {c}", e) for c, e in LATER_CASES if blocked(c) != e
 _said = reason(LATER_CASES[0][0])
 if "follows `git commit`" not in _said or "as its own command" not in _said:
     fails.append(("[stamp, review] the refusal names the step and says to push in its own command: " + _said, True))
-STAMP_TOTAL = len(STAMP_CASES) + 3 + 1 + 1 + len(LATER_CASES) + 1
+# kb/Work PB6780: a git that does not answer in the guard's budget refuses the push from ANY directory. With the budget
+# spent (0), the clean clone's push, which passes with time to spare, is refused naming the cause; a command that reads
+# no git is never timed; and a budget that does not read as a number falls back to the default instead of failing open.
+_slow = hook("cd " + CLEAN + " && git push origin HEAD:pb-topic", budget="0")
+if _slow.returncode != 2 or "PB6780" not in _slow.stderr or "budget" not in _slow.stderr:
+    fails.append(("[git budget] a push whose git reads find the budget spent is refused, naming PB6780: "
+                  + f"exit {_slow.returncode} {_slow.stderr!r}", True))
+BUDGET_QUIET = ["git status", "echo hello", "git -C " + CLEAN + " log -1"]
+fails += [(f"[git budget] {c}", False) for c in BUDGET_QUIET if hook(c, budget="0").returncode != 0]
+if hook("echo hello", budget="soon").returncode != 0:
+    fails.append(("[git budget] an unreadable budget falls back to the default and the hook still runs", False))
+STAMP_TOTAL = len(STAMP_CASES) + 3 + 1 + 1 + len(LATER_CASES) + 1 + 1 + len(BUDGET_QUIET) + 1
 # the PowerShell tool inside a unit: its environment assignments redirect git the same way (kb/Work PB5269)
 UNIT_PS = [("$env:GIT_DIR = '" + OTHER + "/.git'; git push origin HEAD", True),
            ("$env:GIT_DIR='" + OTHER + "/.git'; git push", True),
