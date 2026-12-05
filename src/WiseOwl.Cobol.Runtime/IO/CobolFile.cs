@@ -192,14 +192,15 @@ public static class CobolFile
     /// <summary>⛔ THE ABNORMAL TERMINATION OF A FATAL I-O STATUS NOTHING COVERS (Annex A.1 item 103, kb/Work PB322 E):
     /// the generated hook calls this only when the file's status is fatal (§2023:9.1.13.1: first digit 3, 4, 7, or a
     /// fatal 9x), the file has no FILE STATUS clause and no USE procedure ran, so the run unit ends
-    /// (§2023:14.6.12 abnormal termination) with a message naming the condition, the statement, the file and the status.
+    /// (§2023:14.6.12 abnormal termination) with a message naming the condition, the statement, the file and the status, and the
+    /// rule in the executing element's edition (<see cref="FileRegistry.UncoveredFatalStatusRule"/>; kb/Work PB6712).
     /// <c>Dispatched</c> is set because nothing remains to dispatch: no enclosing exception-checking guard may
     /// select a handler for a condition that checking never enabled.</summary>
     public static void TerminateOnUncoveredFatalStatus(string name, string statement)
     {
         string status = _reg.Status(name);
         throw new Exceptions.CobolFatalException(_reg.IoConditionName(name) ?? "EC-I-O",
-            $"I-O status {status} on {_reg.SelectNameOf(name)} ({statement}); the file has no FILE STATUS clause and no USE procedure applies (§2023:9.1.13.1)")
+            $"I-O status {status} on {_reg.SelectNameOf(name)} ({statement}); the file has no FILE STATUS clause and no USE procedure applies ({_reg.UncoveredFatalStatusRule(name)})")
         { Dispatched = true };
     }
 
