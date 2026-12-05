@@ -67,7 +67,10 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      survey order, then the branches whose last attempt a script may retry (below) and whose tip is still that
      attempt's end head (a run that committed makes the survey read the branch IN FLIGHT, so a retry is the lane's own
      record, never the survey's), then the branches the enqueue unit re-armed at their current tip (BOUNCED ones
-     included). Each candidate is decided by `decide`:
+     included). A branch another account owns, or whose owner cannot be read, is never a candidate: the survey reads
+     it OTHER ACCOUNT or OWNER UNKNOWN (owner.py, kb/Work PB6759: each account lands its own branches), and the tick
+     says each such row it passes over, once (`owner.passed_over`, kb/Work PB6757). Each candidate is decided by
+     `decide`:
        a run in flight                                             wait
        re-armed by the enqueue unit at this head                   launch (once: the launch consumes the re-arm)
        no attempt, or a NEW HEAD (a finisher's commit, reviewed)  launch
@@ -149,6 +152,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own, kb/Work PB6759)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
                      EXIT_REFUSED, EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, refusing_output)  # noqa: E402  (the landing's contract)
@@ -180,6 +184,9 @@ RETRYABLE = (FREE, ONCE, HALTED)
 #: re-arm included (rearm_hold). prune_worktrees.lifecycle reads NOT QUEUED only for a pull request at the tip, so a
 #: tip past an older pull-request head reads by its report and lands here (kb/Work PB3275, PB3628; review lead R1-2).
 QUEUE_OWNED = ("ENQUEUED", "NOT QUEUED", "LANDED")
+#: The survey states this lane would act on for the branch's owner (a landing, a retry, a re-arm): a row another account
+#: owns, or whose owner cannot be read, that reads one of these for its owner is passed over with a line (kb/Work PB6759).
+LANDS = ("WAITING TO LAND", "STOPPED", "BOUNCED")
 
 Say = Callable[[str], None]
 
@@ -592,6 +599,9 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
     import prune_worktrees  # noqa: PLC0415  (scripts/: the survey's own rule, as survey_rows imports it)
     return [{"name": r.name, "state": r.state, "content": r.content, "tip": r.tip, "worktree": r.worktree,
              "why": r.why, "lead": r.report.lead if r.report else None,
+             # the owning account (kb/Work PB6759): OTHER ACCOUNT or OWNER UNKNOWN rows keep the state they read for
+             # their owner here, which the lanes' passed-over lines name
+             "owner": r.owner, "foreign": r.foreign, "own_state": r.own_state,
              "report": str(r.report.path) if r.report else None,
              "findings_file": prune_worktrees.lane_findings_file(r, cdir),
              # GitHub cannot create the pull request's merge commit (DIRTY), or the queue's simulation finds its head
@@ -1444,8 +1454,8 @@ def candidates(rows: list[dict[str, Any]], order: list[str], branches: dict[str,
         last = atts[-1]
         if branch in seen or r is None or not finished(last) or classify(last) not in RETRYABLE:
             continue
-        if r["state"] in ("STOPPED", "BOUNCED", *QUEUE_OWNED) or r["tip"] != last.get("end_head") \
-                or not r["worktree"]:
+        if r["state"] in ("STOPPED", "BOUNCED", *QUEUE_OWNED, *owner.FOREIGN_STATES) \
+                or r["tip"] != last.get("end_head") or not r["worktree"]:
             continue
         out.append(r)
         seen.add(branch)
@@ -1516,6 +1526,8 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
             say(f"land lane: {why}: no landing starts (a running one finishes)")
             return 0
         step_trains(cdir, repo, trains, say)
+        for line in owner.passed_over(rows, LANDS, "land lane"):
+            say(line)
         pending = drop_stale_rearms(cdir, rows, say)
         failed = 0
         for row in candidates(rows, order, branches, pending):
@@ -1705,6 +1717,9 @@ def rearm_hold(rec: dict[str, Any], row: dict[str, Any] | None) -> str:
     worktree arm)."""
     if row is None:
         return "the branch is not in the last survey; the next tick drops the re-arm"
+    if row.get("state") in owner.FOREIGN_STATES:
+        return (f"the survey reads it {row['state']} (kb/Work PB6759): this account's lane never lands it, so the next "
+                f"tick does NOT land it: {row.get('why')}")
     if row.get("tip") != rec.get("head"):
         return (f"the branch moved to {str(row.get('tip'))[:12]}; the next tick drops the re-arm (a new head goes "
                 "through review)")

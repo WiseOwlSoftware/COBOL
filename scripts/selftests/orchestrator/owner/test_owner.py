@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Cases of owner.py (kb/Work PB6759): a branch's owning account is read from its report's account field, else a train's
+members, else the dispatch ledger's lane of its wave, else it is UNKNOWN and refused loudly; and the drift test of the
+owner's rule (2026-12-04: each account runs its own branches start to finish): reports and survey rows of TWO accounts are
+planted, and each account's train lane (its member selection), branch survey, landing lane and review lane take only that
+account's own, pass over the other's with a line, and never read an unknown owner as their own. The incident it pins:
+account 2's train lane built `train-20261205T001210Z` from account 1's branch `worktree-wf_37bfdf80-1fa-1`.
+Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/owner/test_owner.py"""
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import inspect
+import json
+import os
+import sys
+from pathlib import Path
+
+import selftest_cases
+from scratch_repo import scratch_dir
+from standard_streams import ensure_utf8
+
+ow = selftest_cases.subject(__file__)   # scripts/orchestrator/owner.py
+import coord  # noqa: E402
+import land_lane  # noqa: E402
+import prune_worktrees as pw  # noqa: E402
+import reports  # noqa: E402
+import review_lane  # noqa: E402
+import train  # noqa: E402
+import train_lane  # noqa: E402
+
+OP, MY = "operator", "mythos"
+#: The branch of account 1 (lane `mythos`) that account 2's train lane took on 2026-12-05 00:12:10Z.
+INCIDENT = "worktree-wf_37bfdf80-1fa-1"
+
+
+def _write(d: Path, name: str, status: str, branch: str, head: str, account: str | None, extra: str = "",
+           body: str = "## Rule\nx\n") -> Path:
+    field = f" · **account:** `{account}`" if account else ""
+    p = d / name
+    p.write_text(f"{status}\n# x\n**Status:** {status} · **branch:** `{branch}` · **HEAD:** `{head}`{field}{extra}\n\n{body}",
+                 encoding="utf-8", newline="\n")
+    return p
+
+
+def _ledger(groups: list[dict]) -> list[dict]:
+    return [{"wave": str(w), "letter": letter, "lane": lane, "notes": [], "files": []} for w, letter, lane in groups]
+
+
+def _two_accounts(d: Path) -> dict[str, str]:
+    """Each account's READY reports, one with no readable owner, and the incident's branch: {branch: its tip}."""
+    _write(d, "w20262320a-PB6712-report.md", "READY", "b-op-1", "1" * 12, OP)
+    _write(d, "w20262320b-PB6762-report.md", "READY", "b-op-2", "2" * 12, OP)
+    _write(d, "w20262321c-PB6761-report.md", "READY", INCIDENT, "3" * 12, MY)
+    _write(d, "w20262322a-PB5577-report.md", "READY", "b-my-ledger", "4" * 12, None)   # its wave's ledger lane: mythos
+    _write(d, "w20262390a-PB9-report.md", "READY", "b-nobody", "5" * 12, None)        # no field, no ledger lane
+    return {"b-op-1": "1" * 12, "b-op-2": "2" * 12, INCIDENT: "3" * 12, "b-my-ledger": "4" * 12, "b-nobody": "5" * 12}
+
+
+LEDGER = _ledger([(20262320, "a", OP), (20262320, "b", OP), (20262321, "c", MY), (20262322, "a", MY)])
+
+
+def case_010_the_owner_is_the_field_then_a_trains_members_then_the_ledgers_wave(expect):
+    d = scratch_dir("owner-rules-")
+    _write(d, "w100a-PB1-report.md", "READY", "b-op", "a" * 12, OP)
+    _write(d, "w100b-PB2-report.md", "READY", "b-my", "b" * 12, MY)
+    _write(d, "w101a-PB3-report.md", "DONE", "b-ledger", "c" * 12, None)
+    _write(d, "w102a-PB4-report.md", "DONE", "b-none", "d" * 12, None)
+    _write(d, "w103a-PB5-report.md", "DONE", "b-bad", "e" * 12, "account1")
+    _write(d, "w104a-PB6-report.md", "DONE", "b-both", "f" * 12, None)
+    members = "## Members\n- `b-op` (PB1, report w100a-PB1-report.md, tip `aaaaaaaaaaaa`)\n"
+    _write(d, "w100t1-PB1-report.md", "DONE", "train-T1", "9" * 12, None, " · **Train:** `T1`", members + "\n## Gate\nx\n")
+    mixed = members + "- `b-my` (PB2, report w100b-PB2-report.md, tip `bbbbbbbbbbbb`)\n"
+    _write(d, "w100t2-PB2-report.md", "DONE", "train-T2", "8" * 12, None, " · **Train:** `T2`", mixed + "\n## Gate\nx\n")
+    reps = reports.load_reports(d)
+    by = {r.branch: r for r in reps}
+    acc = ow.Accounts.of(OP, reps, _ledger([(101, "a", MY), (104, "a", OP), (104, "b", MY)]))
+    got = {b: acc.owner(by[b]) for b in ("b-op", "b-my", "b-ledger", "b-none", "b-bad", "b-both", "train-T1", "train-T2")}
+    expect.equal("the report's account field first; a train with none takes its members' owner; else the ledger's lane of its "
+                 "wave; else no owner",
+                 {b: o.lane for b, o in got.items()},
+                 {"b-op": OP, "b-my": MY, "b-ledger": MY, "b-none": None, "b-bad": None, "b-both": None, "train-T1": OP,
+                  "train-T2": None})
+    expect.equal("each unknown says why: no ledger lane, a field naming no lane, a wave both lanes recorded, two accounts' "
+                 "members", ("no dispatch-ledger group of wave 102" in got["b-none"].how,
+                             "`account1`, which is no account lane" in got["b-bad"].how,
+                             "both lanes recorded wave 104" in got["b-both"].how,
+                             "two accounts'" in got["train-T2"].how), (True, True, True, True))
+    expect.equal("the reports' reader reads the field and a train's members (one reader of a report)",
+                 (by["b-op"].account, by["b-none"].account, by["train-T2"].members, by["b-op"].members),
+                 (OP, None, ("b-op", "b-my"), ()))
+    expect.equal("for this account (operator) its own branch is no foreign one; another's is OTHER ACCOUNT; an unknown one is "
+                 "OWNER UNKNOWN, loud, with the remedy, never read as this account's",
+                 (acc.foreign(by["b-op"]), acc.foreign(by["b-my"])[0], acc.foreign(by["b-none"])[0],
+                  acc.foreign(by["b-none"])[1].startswith("⛔") and ow.REMEDY in acc.foreign(by["b-none"])[1]),
+                 (None, ow.OTHER_ACCOUNT, ow.OWNER_UNKNOWN, True))
+    mine_my = ow.Accounts.of(MY, reps, [])
+    expect.equal("the same reports read for the other account (mythos) swap: its own is no foreign one",
+                 (mine_my.foreign(by["b-my"]), mine_my.foreign(by["b-op"])[0]), (None, ow.OTHER_ACCOUNT))
+    try:
+        ow.Accounts("account2", (), {}.get)
+        refused = ""
+    except ValueError as e:
+        refused = str(e)
+    expect.equal("an account that is no lane is refused: a lane's owner is never read for an unknown account",
+                 "no account lane" in refused, True)
+
+
+def case_020_each_accounts_train_lane_takes_only_its_own_members(expect):
+    d = scratch_dir("owner-train-")
+    tips = _two_accounts(d)
+    reps = reports.load_reports(d)
+    for me, want in ((OP, ["b-op-1", "b-op-2"]), (MY, [INCIDENT, "b-my-ledger"])):
+        acc = ow.Accounts.of(me, reps, LEDGER)
+        ready, refused = train.ready_branches(reps, tips.get, lambda b: False, accounts=acc)
+        expect.equal(f"{me}: the READY branches are its own only, each carrying its owner",
+                     ([r.branch for r in ready], {r.owner for r in ready}), (want, {me}))
+        others = sorted(b for b in tips if b not in want and b != "b-nobody")
+        expect.equal(f"{me}: the other account's READY branches are refused OTHER ACCOUNT, the unknown one OWNER UNKNOWN, "
+                     f"never silently dropped",
+                     ({b: refused.get(b, "")[:len(ow.OTHER_ACCOUNT)] for b in others}, refused.get("b-nobody", "")[:13]),
+                     ({b: ow.OTHER_ACCOUNT for b in others}, ow.OWNER_UNKNOWN))
+        expect.equal(f"{me}: the solo refusal counts only its own READY branches (the other's ride the other's train)",
+                     sorted(train.waiting_ready(reps, tips.get, lambda b: False, accounts=acc)), sorted(want))
+    mixed = [train.Ready("b-op-1", reps[0], tips["b-op-1"], OP), train.Ready(INCIDENT, reps[2], tips[INCIDENT], MY)]
+    try:
+        train.train_owner(mixed)
+        why = ""
+    except SystemExit as e:
+        why = str(e)
+    expect.equal("a train of two accounts' branches is never built", "one account's branches" in why and INCIDENT in why, True)
+    try:
+        train.build(mixed, "TX", d / "never", 1, 1, d)
+        built = True
+    except SystemExit:
+        built = False
+    expect.equal("... `build` refuses it before any worktree is made", (built, (d / "never").exists()), (False, False))
+    own = [train.Ready("b-op-1", reps[0], tips["b-op-1"], OP), train.Ready("b-op-2", reps[1], tips["b-op-2"], OP)]
+    name, text = train.train_report("T1", "train-T1", str(d / "wt"), "f" * 40, "e" * 40, 20262320, "PB6712", 1, own, {})
+    released = d / name.removesuffix(train.PENDING)
+    released.write_text(text, encoding="utf-8", newline="\n")
+    rep = reports.parse_report(released)
+    expect.equal("a train's report carries its members' owner in its account field, which the reader reads back",
+                 (rep.account, ow.Accounts.of(MY, reports.load_reports(d), LEDGER).foreign(rep)[0]), (OP, ow.OTHER_ACCOUNT))
+
+
+def case_030_the_loops_train_lane_never_takes_the_other_accounts_ready_branch(expect):
+    # The incident, at the train lane's own member selection (train_lane.real_effects: the reports of the coordination
+    # directory, the account this process runs as): account 2 (operator) never takes account 1's READY branch.
+    cdir = scratch_dir("owner-train-lane-")
+    rdir = coord.reports_dir(str(cdir))
+    rdir.mkdir(parents=True)
+    tips = _two_accounts(rdir)
+    coord.write_json(cdir / coord.DISPATCH_LEDGER, {"groups": LEDGER})
+    (cdir / "operator-session.json").write_text(json.dumps({"config_dir": str(cdir / "acct2")}), encoding="utf-8",
+                                                newline="\n")
+    saved = (train.tip_of, train.landed, os.environ.get("CLAUDE_CONFIG_DIR"))
+    train.tip_of, train.landed = tips.get, (lambda b: False)
+    picked = {}
+    try:
+        for me, config in ((OP, cdir / "acct2"), (MY, cdir / "acct1")):
+            os.environ["CLAUDE_CONFIG_DIR"] = str(config)
+            said: list[str] = []
+            members = [r.branch for r in train_lane.real_effects(cdir, cdir, said.append).ready()]
+            picked[me] = (members, said)
+    finally:
+        train.tip_of, train.landed = saved[0], saved[1]
+        if saved[2] is None:
+            os.environ.pop("CLAUDE_CONFIG_DIR", None)
+        else:
+            os.environ["CLAUDE_CONFIG_DIR"] = saved[2]
+    expect.equal("account 2's train lane (operator) takes only its own READY branches, never account 1's 1fa-1",
+                 picked[OP][0], ["b-op-1", "b-op-2"])
+    expect.equal("account 1's train lane (mythos) takes only its own, 1fa-1 among them",
+                 picked[MY][0], [INCIDENT, "b-my-ledger"])
+    expect.equal("each passes over the other's and the unknown one with a line, once per step, the unknown one loudly",
+                 ([any(INCIDENT in s and ow.OTHER_ACCOUNT in s for s in picked[OP][1]),
+                   any("b-nobody" in s and ow.OWNER_UNKNOWN in s and "⛔" in s for s in picked[OP][1]),
+                   any("b-op-1" in s and ow.OTHER_ACCOUNT in s for s in picked[MY][1])],
+                  sum(INCIDENT in s for s in picked[OP][1])), ([True, True, True], 1))
+
+
+def _rows(d: Path) -> list:
+    """Survey rows of both accounts in every state, one with no readable owner, built on real indexed reports."""
+    idx = {}
+    for acct in (OP, MY):
+        _write(d, f"w5{'1' if acct == OP else '2'}a-PB{'1' if acct == OP else '2'}-report.md", "DONE", f"r-{acct}",
+               "a" * 12, acct)
+    _write(d, "w59a-PB3-report.md", "DONE", "r-nobody", "a" * 12, None)
+    for r in reports.report_index(d, lambda n: False):
+        idx[r.name] = r
+    by_acct = {OP: idx["w51a-PB1-report.md"], MY: idx["w52a-PB2-report.md"], None: idx["w59a-PB3-report.md"]}
+    rows = []
+    states = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "STOPPED", "BOUNCED", "DECISION", "IN FLIGHT", "LANDED")
+    for acct in (OP, MY):
+        for i, st in enumerate(states):
+            rows.append(pw.Row(f"{acct}-{st.replace(' ', '-').lower()}", "CHECK", [], [], 1, str(d / f"wt-{acct}-{i}"),
+                               None, 0, 999.0, "", by_acct[acct], st, f"its own evidence {i}", tip=f"{i}{'a' if acct == OP else 'b'}" * 6))
+    rows.append(pw.Row("nobody-waiting-to-land", "CHECK", [], [], 1, str(d / "wt-nobody"), None, 0, 999.0, "", by_acct[None],
+                       "WAITING TO LAND", "its own evidence", tip="c" * 12))
+    return rows
+
+
+def case_040_the_survey_reads_the_other_accounts_rows_other_account_and_an_unknown_one_loudly(expect):
+    d = scratch_dir("owner-survey-")
+    base = _rows(d)
+    for me, other in ((OP, MY), (MY, OP)):
+        rows = copy.deepcopy(base)
+        pw.assign_owners(rows, ow.Accounts(me, [], {}.get))
+        st = {r.name: (r.state, r.own_state, r.foreign) for r in rows}
+        expect.equal(f"{me}: its own rows keep every state", {n: s[0] for n, s in st.items() if n.startswith(me)},
+                     {r.name: r.state for r in base if r.name.startswith(me)})
+        expect.equal(f"{me}: the other's rows read OTHER ACCOUNT in every state this account would act on, keeping their own "
+                     "state; IN FLIGHT and LANDED keep theirs",
+                     {n.split("-", 1)[1]: s for n, s in st.items() if n.startswith(other)},
+                     {"ready": (ow.OTHER_ACCOUNT, "READY", ow.OTHER_ACCOUNT),
+                      "waiting-for-review": (ow.OTHER_ACCOUNT, "WAITING FOR REVIEW", ow.OTHER_ACCOUNT),
+                      "waiting-to-land": (ow.OTHER_ACCOUNT, "WAITING TO LAND", ow.OTHER_ACCOUNT),
+                      "stopped": (ow.OTHER_ACCOUNT, "STOPPED", ow.OTHER_ACCOUNT),
+                      "bounced": (ow.OTHER_ACCOUNT, "BOUNCED", ow.OTHER_ACCOUNT),
+                      "decision": (ow.OTHER_ACCOUNT, "DECISION", ow.OTHER_ACCOUNT),
+                      "in-flight": ("IN FLIGHT", "", ow.OTHER_ACCOUNT), "landed": ("LANDED", "", "")})
+        nobody = next(r for r in rows if r.name == "nobody-waiting-to-land")
+        expect.equal(f"{me}: a row whose owner cannot be read is OWNER UNKNOWN, loudly, with the remedy, never this account's",
+                     (nobody.state, nobody.own_state, nobody.why.startswith("⛔"), ow.REMEDY in nobody.why,
+                      "its own evidence" in nobody.why), (ow.OWNER_UNKNOWN, "WAITING TO LAND", True, True, True))
+        held = pw.foreign_rows(rows)
+        expect.equal(f"{me}: the planner holds every foreign branch but a landed one, an IN FLIGHT one included (kb/Work PB6059)",
+                     sorted(held), sorted([r.name for r in rows if r.name.startswith(other) and not r.name.endswith("landed")]
+                                          + ["nobody-waiting-to-land"]))
+        expect.equal(f"{me}: the verdict line counts the other's rows and names the unknown one",
+                     ("1 OWNER UNKNOWN" in pw.verdict(rows), "6 another account's" in pw.verdict(rows)), (True, True))
+    params = inspect.signature(pw.survey).parameters
+    expect.equal("the survey takes the account it is read for with no default (like `prs`), and the production survey "
+                 "defaults to this process's own lane",
+                 (params["account"].default is inspect.Parameter.empty,
+                  inspect.signature(pw.live_survey).parameters["account"].default is pw.MINE,
+                  "owner_mod.mine(cdir) if account is MINE" in inspect.getsource(pw.live_survey)), (True, True, True))
+
+
+def case_050_each_accounts_landing_lane_lands_only_its_own(expect):
+    d = scratch_dir("owner-land-")
+    rows = _rows(d)
+    pw.assign_owners(rows, ow.Accounts(OP, [], {}.get))
+    cdir = d / "coord"
+    (cdir / "scratch").mkdir(parents=True)
+    dicts = land_lane.row_dicts(rows, {}, cdir)
+    order = [r["name"] for r in dicts if r.get("own_state") == "WAITING TO LAND" or r["state"] == "WAITING TO LAND"]
+    retry = {r["name"]: [{"rc": land_lane.EXIT_GATE_BUSY, "end_head": r["tip"], "ended": "2026-12-05T00:00:00+00:00"}]
+             for r in dicts}
+    rearmed = {r["name"]: {"head": r["tip"]} for r in dicts}
+    expect.equal("candidates: only its own WAITING TO LAND row, even when the order, a retry or a re-arm names the other's",
+                 sorted({r["name"] for r in land_lane.candidates(dicts, order, retry, rearmed)}
+                        - {r["name"] for r in dicts if r["state"] in ("STOPPED", "BOUNCED", "READY", "WAITING FOR REVIEW",
+                                                                      "DECISION", "IN FLIGHT", "LANDED")}),
+                 ["operator-waiting-to-land"])
+    expect.equal("a re-arm of the other's branch says why the tick does not land it",
+                 ow.OTHER_ACCOUNT in land_lane.rearm_hold(rearmed["mythos-waiting-to-land"],
+                                                          next(r for r in dicts if r["name"] == "mythos-waiting-to-land")),
+                 True)
+    started: list[str] = []
+    said: list[str] = []
+    pids = iter(range(41000, 42000))
+
+    def start(argv, log):
+        started.append(json.loads(Path(argv[-1]).read_text(encoding="utf-8"))["branch"])
+        return next(pids)
+    effects = land_lane.WatchEffects(rerun=lambda *a: (True, ""), requeue=lambda *a: (True, ""), alert=lambda *a: None,
+                                     measure=lambda *a: None, red_facts=lambda *a: land_lane.RedFacts(unobserved="planted"),
+                                     measure_red=lambda *a: None, open_causes=lambda: {}, cause_note=lambda cases: "PB0")
+    land_lane.tick(cdir, d, survey=lambda repo, c: (dicts, order, {}), start=start, alive=lambda a: False,
+                   wait_free=lambda rc, wt: (True, ""), effects=effects, trains=lambda c, r, s: None, say=said.append)
+    expect.equal("the tick lands only this account's WAITING TO LAND branch", started, ["operator-waiting-to-land"])
+    passed = [s for s in said if "passed over" in s]
+    expect.equal("... and says each row it passes over, once, with its owner: the other's WAITING TO LAND, STOPPED and "
+                 "BOUNCED rows and the unknown one",
+                 sorted(s.split(": ")[1] for s in passed),
+                 ["mythos-bounced", "mythos-stopped", "mythos-waiting-to-land", "nobody-waiting-to-land"])
+
+
+def case_060_each_accounts_review_lane_reviews_only_its_own(expect):
+    d = scratch_dir("owner-review-")
+    rows = _rows(d)
+    pw.assign_owners(rows, ow.Accounts(MY, [], {}.get))   # read for account 1 this time
+    cdir = d / "coord"
+    (cdir / "scratch").mkdir(parents=True)
+    (cdir / "logs").mkdir()
+    dicts = land_lane.row_dicts(rows, {}, cdir)
+    for r in dicts:   # both BOUNCED rows are DIRTY: a conflict finisher's, for their own account only
+        if r["name"].endswith("bounced"):
+            r["conflicts"] = True
+    t0 = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    land_lane.lane_dir(cdir).mkdir(parents=True, exist_ok=True)
+    coord.write_json(land_lane.lane_dir(cdir) / land_lane.SURVEY, {"at": t0.isoformat(timespec="seconds"), "rows": dicts,
+                                                                  "landing_order": []})
+    said: list[str] = []
+    pids = iter(range(51000, 52000))
+    review_lane.tick(cdir, d, budget=lambda: "go", start=lambda argv, log: next(pids), alive=lambda r: True,
+                     tip={r["worktree"]: r["tip"] for r in dicts}.get, brief_for=lambda b: f"BRIEF of {b}", now=t0,
+                     say=said.append)
+    started = sorted((r["kind"], r["branch"]) for r in review_lane.runs(cdir))
+    expect.equal("account 1's review lane starts a reviewer and a conflict finisher for its own branches only",
+                 started, [(review_lane.CONFLICT, "mythos-bounced"), (review_lane.REVIEW, "mythos-waiting-for-review")])
+    expect.equal("... and says each of the other's rows it passes over, and the unknown one is not among its candidates",
+                 sorted(s.split(": ")[1] for s in said if "passed over" in s),
+                 ["operator-bounced", "operator-stopped", "operator-waiting-for-review"])
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))
