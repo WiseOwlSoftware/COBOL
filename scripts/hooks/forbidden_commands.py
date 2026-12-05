@@ -81,7 +81,7 @@ def _budget_s() -> float:
     """GUARD_BUDGET_S: 15 s, or WISEOWL_COBOL_GUARD_BUDGET_S when it reads as a number, kept within 0 and 25 s, so the
     watchdog always decides before Claude Code's 30 s kill (a killed hook is not a refusal). Only the self-test, which
     runs the hook outside that kill so that no case's verdict depends on the host's load, raises the ceiling to 600 s
-    (WISEOWL_COBOL_GUARD_SELFTEST=1; a longer timer overflows on Windows, and `inf` would leave no watchdog)."""
+    (WISEOWL_COBOL_GUARD_SELFTEST=1; the ceiling bounds `inf` and any typo, which would leave no useful watchdog)."""
     try:
         budget = float(os.environ.get("WISEOWL_COBOL_GUARD_BUDGET_S") or 15)
     except ValueError:
@@ -225,12 +225,22 @@ for call in GIT_CALLS:
 _HOOK_CWD = pathlib.Path(data.get("cwd") or os.getcwd())
 
 
+def _selftest_stall() -> None:
+    """The self-test's stand-in for a git that does not answer: under WISEOWL_COBOL_GUARD_SELFTEST=1, a git read first
+    sleeps WISEOWL_COBOL_GUARD_STALL_S seconds, so the watchdog's thread is proved to fire on every host however fast its
+    git is (the PB6780 branch review: a 0.1 s budget alone passed on a fast Linux host). A stall can only make the hook
+    refuse, never pass a push."""
+    if os.environ.get("WISEOWL_COBOL_GUARD_SELFTEST") == "1" and (stall := os.environ.get("WISEOWL_COBOL_GUARD_STALL_S")):
+        time.sleep(float(stall))
+
+
 def _git_out(cwd: pathlib.Path, *args: str, config: tuple[str, ...] = ()) -> list[str] | None:
     """The lines git prints for `git -C cwd [-c k=v ...] args`; None when git answers with a failure or prints nothing.
     A git that cannot be started refuses the command, and one that does not answer within GUARD_BUDGET_S is refused by
     the watchdog: neither is ever read as an answer (kb/Work PB6780)."""
     import subprocess  # only a unit's push reaches git: importing it for every tool call cost ~11 ms
     _start_watchdog()
+    _selftest_stall()
     try:
         r = subprocess.run(["git", "-C", str(cwd), *[w for kv in config for w in ("-c", kv)], *args],
                            capture_output=True, text=True, encoding="utf-8", errors="replace")   # bounded by the watchdog

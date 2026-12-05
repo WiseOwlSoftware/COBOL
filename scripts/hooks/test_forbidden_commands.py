@@ -57,10 +57,26 @@ SESSION = same_origin("fc-session-", branch="unit-work")
 # Directories that EXIST, for the cases that push from another repository by a relative path or a path with a space: a
 # push from a directory that does not exist is refused, since its destination cannot be determined (kb/Work PB6780).
 ScratchRepo.init(pathlib.Path(SESSION) / "tools" / "claude-skills").git("remote", "add", "origin", ELSEWHERE)
-SPACED_DIR = scratch_dir("fc-wise owl-")
-ScratchRepo.init(SPACED_DIR).git("remote", "add", "origin", ELSEWHERE)
-SPACED = SPACED_DIR.as_posix()                                                    # E:/…/fc-wise owl-…
-SPACED_MSYS = "/" + SPACED[0].lower() + SPACED[2:]                                # /e/…/fc-wise owl-…, as Git Bash spells it
+# Every other repository a case pushes from is such a scratch repository, never a folder of one host (`/e/claude-skills`):
+# CI's runners have no E: drive, and a push from a folder git cannot read is refused (the PB6780 branch review R1-1).
+
+
+def other_repo(*parts: str) -> str:
+    """A scratch repository at `<scratch>/<parts…>` whose origin is ELSEWHERE; its posix path."""
+    d = scratch_dir("fc-" + parts[0].replace(" ", "-").replace(".", "-") + "-").joinpath(*parts)
+    ScratchRepo.init(d).git("remote", "add", "origin", ELSEWHERE)
+    return d.as_posix()
+
+
+def bash_path(posix: str) -> str:
+    """How Git Bash spells a path: a Windows drive path `E:/x` is `/e/x`; a POSIX path is itself."""
+    return "/" + posix[0].lower() + posix[2:] if len(posix) > 2 and posix[1] == ":" else posix
+
+
+SKILLS = other_repo("claude-skills")                          # the public skills repository's shape
+SITE = other_repo("wiseowlsoftware.com")                      # a site repository
+NESTED_SUB = other_repo("COBOL", "tools", "claude-skills")   # the registered submodule's path, under a folder named COBOL
+SPACED = other_repo("wise owl")                               # a path with a space
 # kb/Work PB6136, rule 2c: scratch repositories whose origin is this repository, each with a commit a push would publish.
 # The planted stamp is built at run time, so this file holds no stamp of its own.
 PLANTED = "Licensed to " + "Jane" + " Doe"
@@ -107,19 +123,19 @@ CASES = [
     ("git push -q origin HEAD:refs/heads/main", True),
     ("git push origin HEAD:worktree-agent-abc123", False),                # a work branch, never main
     ("python scripts/orchestrator/enqueue.py land worktree-agent-abc123", False),   # the landing script itself
-    ("cd /e/claude-skills && git push -q origin main", False),
+    ("cd " + bash_path(SKILLS) + " && git push -q origin main", False),
     ("cd /e/COBOL && git push origin HEAD:main", True),
     ("cd E:/COBOL && git push origin HEAD:main", True),     # the Windows form of this repo's path
     ("cd scripts && git push origin main", True),               # a relative cd never leaves the repo
     ("cd /e/COBOL-private && git push origin main", True),      # a sibling of this repo's name (fail closed)
-    ("cd /e/Sites/wiseowlsoftware.com && git push origin main", False),
-    ("git -C /e/COBOL/tools/claude-skills push -q origin main --follow-tags", False),  # a registered submodule is another repo
+    ("cd " + bash_path(SITE) + " && git push origin main", False),
+    ("git -C " + bash_path(NESTED_SUB) + " push -q origin main --follow-tags", False),  # a registered submodule is another repo
     ("cd tools/claude-skills && git push origin main", False),                         # relative, same submodule
     ("cd /e/COBOL/tools && git push origin main", True),                               # its parent folder is still this repo
     # every location change the shared parser reads (kb/Work PB2599), not only a bare `cd`
-    ("pushd /e/claude-skills && git push -q origin main", False),
-    ('cd "' + SPACED_MSYS + '" && git push origin main', False),                        # a quoted path with a space
-    ("ls; cd /e/claude-skills && git push origin main", False),
+    ("pushd " + bash_path(SKILLS) + " && git push -q origin main", False),
+    ('cd "' + bash_path(SPACED) + '" && git push origin main', False),                        # a quoted path with a space
+    ("ls; cd " + bash_path(SKILLS) + " && git push origin main", False),
     ("pushd /e/COBOL && git push origin main", True),
     ("python - <<'EOF'\nprint('a" + BS + "nb')\nEOF", False),          # one backslash arrives intact (kb/Work PB5234)
     ("python - <<'EOF'\nprint('a" + BS + BS + "nb')\nEOF", True),      # a run of two is halved by the Bash tool
@@ -240,7 +256,7 @@ CASES = [
     # (at c2bdc1b8d the first two passed, a push to this repository's main, and the third was a false block)
     ("cd /e/claude-skills; echo y | ( cd /e/COBOL && git push origin HEAD:main )", True),
     ("cd /e/claude-skills; true | { cd /e/COBOL; git push origin main; }", True),
-    ("echo y | ( cd /e/claude-skills && git push -q origin main )", False),
+    ("echo y | ( cd " + bash_path(SKILLS) + " && git push -q origin main )", False),
     # and the group's stdin reaches each of its commands, a -c payload's and a substitution's
     ("echo 'git stash' | ( cd /e/W; bash )", True),
     ("echo 'git stash list' | ( cd /e/W; bash )", False),
@@ -252,7 +268,7 @@ CASES = [
     ('cmd /c "git stash"', True),
     ('cmd //c "git push origin main"', True),
     ('cmd /c "cd /d E:/COBOL & git push origin main"', True),
-    ('cmd /c "cd /d E:/claude-skills & git push origin main"', False),      # another repository, read as cmd.exe does
+    ('cmd /c "cd /d ' + SKILLS + ' & git push origin main"', False),      # another repository, read as cmd.exe does
     ("echo 'git stash' | bash", True),
     ("printf 'git stash" + BS + "n' | sh", True),
     ("cat <<EOF | bash" + NL + "git stash" + NL + "EOF", True),
@@ -327,8 +343,8 @@ CASES = [
 
 # The PowerShell tool's commands: the same rules, read with PowerShell's location changes (kb/Work PB2599).
 PS_CASES = [
-    ("Set-Location E:/claude-skills; git push -q origin main", False),
-    ("sl E:/claude-skills; git push -q origin main", False),
+    ("Set-Location " + SKILLS + "; git push -q origin main", False),
+    ("sl " + SKILLS + "; git push -q origin main", False),
     ("Push-Location -Path '" + SPACED + "'; git push origin main", False),
     ("Set-Location E:/COBOL; git push origin main", True),
     ("git push origin HEAD:main", True),
@@ -346,7 +362,7 @@ PS_CASES = [
     # R3-1's PowerShell forms: a script block reading the pipeline runs in this runspace, so its Set-Location moves it
     ("Set-Location E:/claude-skills; 'y' | & { Set-Location E:/COBOL; git push origin main }", True),
     ("Set-Location E:/claude-skills; 'y' | ForEach-Object { Set-Location E:/COBOL; git push origin main }", True),
-    ("'y' | & { Set-Location E:/claude-skills; git push origin main }", False),
+    ("'y' | & { Set-Location " + SKILLS + "; git push origin main }", False),
     ("$m = (git log -1 --format=%s)", False),
     ("Write-Output 'git stash'", False),
     ('$r = (dotnet test x.csproj --filter "FullyQualifiedName~Foo" | Select-String Passed)', False),
@@ -439,10 +455,13 @@ def reason(cmd: str) -> str:
     return hook(cmd).stderr
 
 
-def hook(cmd: str, unit: bool = False, tool: str = "Bash", budget: str = CASE_BUDGET_S) -> subprocess.CompletedProcess:
+def hook(cmd: str, unit: bool = False, tool: str = "Bash", budget: str = CASE_BUDGET_S,
+         stall: str | None = None) -> subprocess.CompletedProcess:
     # The environment is part of the case: an orchestrator unit has COBOL_COORD_DIR, an attended session never does. Set or
     # removed EXPLICITLY, so the result never depends on who runs this test.
-    env = {k: v for k, v in os.environ.items() if k != "COBOL_COORD_DIR"}
+    env = {k: v for k, v in os.environ.items() if k not in ("COBOL_COORD_DIR", "WISEOWL_COBOL_GUARD_STALL_S")}
+    if stall is not None:
+        env["WISEOWL_COBOL_GUARD_STALL_S"] = stall
     if unit:
         env["COBOL_COORD_DIR"] = "E:/COBOL-coord"
     env["WISEOWL_COBOL_GUARD_BUDGET_S"] = budget
@@ -551,7 +570,7 @@ fails =[(c, e) for c, e in CASES if blocked(c) != e]
 fails += [(f"[unit] {c}", e) for c, e in UNIT_CASES if blocked(c, unit=True) != e]
 fails += [(f"[PowerShell] {c}", e) for c, e in PS_CASES if blocked(c, tool="PowerShell") != e]
 # The same pushes in an ATTENDED session (no COBOL_COORD_DIR): rule 2 alone decides.
-ATTENDED = [("git push -u origin claude/batch-7", False), ("git -C E:/claude-skills push origin v1.18.0", False),
+ATTENDED = [("git push -u origin claude/batch-7", False), ("git -C " + SKILLS + " push origin v1.18.0", False),
             ("git push -q origin HEAD:main", True)]
 fails += [(f"[attended] {c}", e) for c, e in ATTENDED if blocked(c) != e]
 # kb/Work PB6136, rule 2c: a push to this repository that would publish a licence stamp, attended or in a unit
@@ -609,9 +628,10 @@ BUDGET_QUIET = ["git status", "echo hello", "git -C " + CLEAN + " log -1"]
 fails += [(f"[git budget] {c}", False) for c in BUDGET_QUIET if hook(c, budget="0").returncode != 0]
 if hook("echo hello", budget="soon").returncode != 0:
     fails.append(("[git budget] an unreadable budget falls back to the default and the hook still runs", False))
-# the watchdog's own thread (a budget still left when git is first read): no push's rules finish in 0.1 s here (a git
-# process each, the scan's imports), and either way a spent budget refuses, so this case never passes a push
-_timer = hook("cd " + CLEAN + " && git push origin HEAD:pb-topic", budget="0.1")
+# the watchdog's own thread (a budget still left when git is first read): each git read stalls 120 s, so the timer must
+# fire at 1 s; were it not to, the stall would end and this clean push would PASS, failing the case. No host's speed
+# decides it (the PB6780 branch review: a 0.1 s budget alone passed on a fast Linux host).
+_timer = hook("cd " + CLEAN + " && git push origin HEAD:pb-topic", budget="1", stall="120")
 if _timer.returncode != 2 or "PB6780" not in _timer.stderr:
     fails.append(("[git budget] the watchdog thread refuses a push still being read when the budget runs out: "
                   + f"exit {_timer.returncode} {_timer.stderr!r}", True))
