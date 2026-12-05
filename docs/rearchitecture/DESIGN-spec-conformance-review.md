@@ -367,6 +367,20 @@ they close nothing.
      markups; kb/Work PB6001, §1985:XIII.3.10.7 and 3.10.9). A caption printed right BELOW a table that had none above
      numbers it, as the 1985 text captions its tables ("Table 2: Page Heading Group Presentation Rules Table"), unless
      another table of the clause has that number; a table under another header after it is not its continuation.
+     **What the printed page shows shapes the units** (kb/Work PB5456, the 2002 holds, each read on the rendered page),
+     each through one mechanism of `text_units`: a table number is `citation.TABLE_NUMBER` (`Table 7`, an annex's
+     `Table A.1`), the one grammar the caption, a row's table reference and cite.py's `Table <t>` designator read; a
+     figure's caption (`figure_caption`) is no paragraph; a header's second row (`second_header`: the first row's first
+     cell set and a later one empty, the next row's first cell empty) is the header's, and a NOTE row (`note_row`) is no
+     row; a `<pre>` or fenced display of values with no word in it (`data_display`, §2002:D.2.1's case-mapping pairs) is
+     text of the unit it is printed in, as transcribed. Where the
+     reader passes the page of each line (an ISO edition's, `extract_rule_catalog.iso_units`), a page break shapes two
+     more: an uncaptioned table right after a table, on the next page, under the same header or an empty one
+     (`_continues`) is that table's part, and a first row with an empty first cell after a table whose rows all name
+     their subject is the row the page cut, joined into the last row cell by cell (`_carry_on`, its line kept); and a
+     paragraph that ends no sentence, leads no list and is no list item, followed across a page break by more text, is
+     one paragraph (`cut_paragraph`). The 1985 reader passes no page: the same pass merged §1985:IV.8's two decided
+     tables, so it waits on a decision of its own (kb/Work PB5456's addendum of 2026-12-05).
 2. **The ids.** A margin paragraph's row is `<kind>-<clause>-p<n>` (2023, PB284's form, unchanged) and
    `<year>-<kind>-<locator>-p<n>` (1985, 2002), where `n` is the paragraph's position among ALL the clause's margin
    paragraphs, counted from its heading, whether or not each has a row: the number is the text's, so deciding one
@@ -687,8 +701,14 @@ resolves, and a key no unit has, a unit no record disposes, or a `restates`/`not
 slice is refused); the refuter records are committed beside the manifest, `docs/rearchitecture/spec-dispositions-<edition>/`.
 The importer reads every edition through one call, `extract_rule_catalog.manifest_units(<edition>, ...)`: the units keyed
 as the edition's manifest keys a clause (1985's `§1985:IV.1` from `units_1985`; an ISO edition's bare `6.2.4` from
-`units_by_locator`), the row id a unit takes, and the content-keyed scan's block digests (1985's only, so `--blocks` is
-1985's; 2002 has no `not-rules` block). Since a unit with no record and no decided entry is refused, an ISO edition,
+`units_by_locator`), the row id a unit takes, and the content-keyed scan's block digests, THE BLOCK KEY, every
+edition's (an ISO edition's `unharvested_rule_blocks` digests a clause's whole body, page furniture removed, as 1985's
+scan does; kb/Work PB5456). A block is decided by ONE writer, `import_dispositions.dispose_blocks`, for every edition: a
+slice's reader records of its blocks (`<slice>-blocks.json`: `rules` with a `kind` the extraction types its rows by, one
+kind or an `items` map naming every item, `not-rules`, or `units`) are refuted in the slice's refuter file (`unit` = the
+clause) and corrected as a unit's are, a `not-rules` stands only on an UPHELD record, and every block a record decides
+takes the block key and `refuted`; `--blocks <slice>` is a slice of refuter records of the declared blocks alone (1985's
+85b-01). Since a unit with no record and no decided entry is refused, an ISO edition,
 whose regeneration makes a decided unit a row at once, imports its whole campaign in its one mint landing (kb/Work PB5456).
 The 1985 reader then mints: a decided margin paragraph's own lines leave its rule's text (`rule_catalog_1985.carved_lines`,
 `parse(carved=...)`; a display among or after them, a `<pre>` figure, code or a format band, stays in the rule), and every
@@ -1476,8 +1496,9 @@ kb/Work PB5256), its change records do not yet.
   code. 2002's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
   reading `iso_units` takes: a correction note, page furniture, a heading and a group label are no text), its region
   `IsoEdition.normative` (clause 6 on, Annexes A to D), its units `iso_units` over the committed catalog's numbered rows,
-  its blocks the 2002 manifest's (a `not-rules` block's record keyed by the clause's label, as the ISO audit keys it).
-  Its own no-prose class is a table's or figure's caption (`text_units.caption_number`, `FIGURE_CAPTION`); an informative
+  its blocks the 2002 manifest's (a `not-rules` block's record keyed by the bare clause number, as the manifest and the
+  ISO audit key it, held to the block key: `extract_rule_catalog.manifest_units`, kb/Work PB5456). Its own no-prose class
+  is a table's or figure's caption (`text_units.caption_number`, `text_units.figure_caption`); an informative
   NOTE is no class: it is text of the unit it follows, and leaves the count by that unit's disposition. Each counted
   paragraph names why (`Uncovered.why`: a pending unit, a unit with no entry, a disposition whose record does not stand,
   a pending block's list, in no unit), and `--classes` counts everything left out by class. The 1985 result is
