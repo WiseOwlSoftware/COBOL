@@ -224,7 +224,7 @@ def words_of_markdown(line: str) -> list[str]:
     backslash escape the character it escapes (`-2\\*\\*7` is the printed `-2**7`, never `-2 7`: `ESCAPE`)."""
     line = re.sub(r"(?<!\\)\\\s*$", "", line)
     line = ESCAPE.sub(lambda m: chr(HOLD + ord(m.group(1))), line)
-    line = html.unescape(line)
+    line = REFERENCE.sub(lambda m: "".join(chr(HOLD + ord(c)) if c in MARKUP else c for c in html.unescape(m.group(0))), line)
     line = TAG.sub(" ", line)
     line = BOX.sub(" ", line)
     line = re.sub(r"^\s*#{1,6}\s+", "", line)
@@ -240,6 +240,10 @@ def words_of_markdown(line: str) -> list[str]:
 ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+.!|<>~&-])")
 HOLD = 0xF0000
 HELD = re.compile("[\U000F0000-\U000F00FF]")
+#: An HTML character reference is text the same way: `&lt;U1EA8&gt;` is the printed `<U1EA8>`, never a tag, and `&#42;` a
+#: printed `*`, never emphasis; the markup characters it decodes to are held like an escape's.
+REFERENCE = re.compile(r"&(?:#\d+|#[xX][0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]*);")
+MARKUP = set("<>*|`\\#&")
 
 
 # ---------------------------------------------------------------- the PDF side
