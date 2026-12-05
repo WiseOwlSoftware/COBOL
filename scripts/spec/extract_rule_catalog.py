@@ -1792,6 +1792,20 @@ def units_by_locator(edition: int, lines: list[str], root: pathlib.Path = REPO) 
     return iso_reading(ISO[source], lines, root).units
 
 
+def unit_candidates_of(year: int) -> dict[str, Any]:
+    """`lineage.unit_candidates` of the held edition `year` against its next held edition, as the units
+    (`units_by_locator`) and the newer edition's committed manifest give them now: the candidate of each unit, derived
+    when `year`'s dispositions are dispatched and never stored (decision kb/Work PB6779)."""
+    import lineage  # noqa: PLC0415
+    newer = inventory_schema.edition(year).next_held
+    if newer is None:
+        raise SystemExit(f"--unit-candidates: {year} is the newest held edition; its units carry into no later one")
+
+    def units(y: int) -> dict[str, list]:
+        return units_by_locator(y, spec_pdf.markdown(y).read_text(encoding="utf-8").splitlines())
+    return {"edition": year, "next": newer, **lineage.unit_candidates(units(year), units(newer), manifest_of(ISO[newer])[1])}
+
+
 def main_1985(args: argparse.Namespace) -> int:
     """The 1985 arm (kb/Work PB4886; DESIGN-spec-conformance-review.md §10): the 1985 document's own structure, read by
     rule_catalog_1985.py. `--check` prints the counts and the findings and writes nothing; otherwise the catalog is
@@ -1859,10 +1873,22 @@ def main() -> int:
     ap.add_argument("--held", action="store_true",
                     help="every edition the inventory schema HOLDS (inventory_schema.HELD), oldest first: the gate's "
                          "RULE CATALOGS audit, so a newly held edition needs no new audit line")
+    ap.add_argument("--unit-candidates", action="store_true",
+                    help="write the candidate of each unit of unnumbered text of --edition (unit_candidates_of: the "
+                         "next held edition's unit of the same words and its disposition) to TestResults/, for the "
+                         "dispatch of the edition's dispositions; derived, never committed (decision kb/Work PB6779)")
     spec_pdf.add_edition_argument(ap)
     args = ap.parse_args()
     if args.self_test:
         return self_test()
+    if args.unit_candidates:
+        doc = unit_candidates_of(args.edition)
+        out = REPO / "TestResults" / f"unit-candidates-{args.edition}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"{args.edition} -> {doc['next']}: " + ", ".join(f"{k} {v}" for k, v in doc["counts"].items()))
+        print(f"wrote {out.relative_to(REPO).as_posix()}")
+        return 0
     arms = {year: functools.partial(main_iso, ed) for year, ed in ISO.items()} | {1985: main_1985}
     if not args.held:
         return spec_pdf.edition_data(arms, args.edition, "rule catalog arm")(args)

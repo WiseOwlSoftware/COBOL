@@ -20,6 +20,6 @@ byte-identical. 2023's reader exists (445 paragraphs after a rule) but is not me
 2,091.
 
 A 2002 unit's `candidate` (the 2023 unit with the same words, and its disposition) is now derived at dispatch with
-`lineage.py --unit-candidates 2002` and is never stored. Of 1,772 units, 1,040 have one, and 5 of those are decided.
+`extract_rule_catalog.py --edition 2002 --unit-candidates` and is never stored. Of 1,772 units, 1,040 have one, and 5 of those are decided.
 The ISO carve of a decided margin paragraph belongs to the edition's mint, and until the carve exists such a decision is
 refused. Decisions: kb/Work PB6779. PB5449 narrows to 2023, and PB5456 is blocked by nothing.
