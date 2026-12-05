@@ -16,7 +16,9 @@ train just took is no longer waited on in the same tick.
 
 THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in flight):
   1. PLAN  no train in flight and no hold: the READY branches (`train.ready_branches`, less every branch a live train
-           carries, `train.live_trains`: a train the operator built by hand is respected). A train is built when they
+           carries, `train.live_trains`: a train the operator built by hand is respected), of THIS account only
+           (owner.py, kb/Work PB6759: a READY branch another account owns, or whose owner cannot be read, is never a
+           member, and each one is said, once per step, with its owner or the remedy). A train is built when they
            are at least N (`measured_params.train_n`), or a gate slot is free now (`gate_slot.GateSlots.state`: no
            slot is the bottleneck, so waiting for more buys nothing), or the oldest READY report has waited
            `model_rules.json` `train.max_wait_min`. Otherwise it waits, said each tick.
@@ -73,6 +75,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own, kb/Work PB6759)
 import train  # noqa: E402
 from reports import same_commit  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
@@ -444,6 +447,14 @@ def launch_detached_gate(worktree: str, log: pathlib.Path) -> int:
     return spawn_detached(["pwsh", "-NoProfile", "-NonInteractive", "-Command", command], log, cwd=worktree)
 
 
+def foreign_skips(refused: dict[str, str]) -> list[str]:
+    """One line for each READY report `train.ready_branches` refused because another account owns its branch or its
+    owner cannot be read (owner.py, kb/Work PB6759): said once per step, so no READY branch is passed over unsaid
+    (kb/Work PB6757). Never a member: the train lane trains only its own account's branches."""
+    return [f"train lane: {branch}: passed over, {why}" for branch, why in sorted(refused.items())
+            if why.startswith(owner.FOREIGN_STATES)]
+
+
 def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     import measured_params  # noqa: PLC0415
     import reports as reports_mod  # noqa: PLC0415
@@ -451,8 +462,12 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
 
     def ready() -> list[train.Ready]:
         reps = reports_mod.load_reports(rdir, cdir)
-        return train.ready_branches(reps, train.tip_of, train.landed,
-                                    train.live_trains(rdir, train.tip_of, train.landed))[0]
+        got, refused = train.ready_branches(reps, train.tip_of, train.landed,
+                                            train.live_trains(rdir, train.tip_of, train.landed),
+                                            accounts=owner.Accounts.read(cdir, reps))
+        for line in foreign_skips(refused):
+            say(line)
+        return got
 
     def slot_free() -> tuple[bool, str]:
         import gate_slot  # noqa: PLC0415
