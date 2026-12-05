@@ -1,4 +1,4 @@
-## The report engine is CobolReport over four owned collaborators (PB2316)
+## Entry 4396 — 2026-12-05 01:26 PST — The report engine is CobolReport over four owned collaborators (PB2316)
 
 The Report Writer engine `CobolReport` was one 1,646-line type (census R0-0021) holding four jobs: the CONTROL hierarchy,
 the page model and print device, the presentation of each group, and the SUM counters. The re-probe at the base showed it
@@ -49,3 +49,4 @@ move). All 63 CONFORM; the refuters upheld 61 and marked two DOUBTFUL. `1985-GR-
 determination D-85-TERMINATE-BREAK (kb/Work PB5824). `1985-GR-XIII.3.10.10-3`, a NEXT PAGE report footing when the
 current page holds no report group, rests on a reading no ruling records yet: filed as kb/Work PB6778.
 `code_reads.py --check 1985`: GREEN.
+
