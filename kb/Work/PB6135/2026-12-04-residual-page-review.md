@@ -26,6 +26,9 @@ operator decided them (SOURCE, STRUCTURE) because both are conventions the trans
 2. p837 (A-7) and p853 (A-23): each table carried an invented header `| Entry | ...`. The print has no column header
    there, so the header row is empty now. A sweep for `^| Entry |` finds no other.
 
+**Measured after the repairs** (`text_layer_diff.py --edition 1985 --arbitrate`, merged with main after #2403): against
+main, LIKELY-ERROR 195 -> 194 (p407), UNCOVERED 285 -> 283 (p837, p853), OCR-ARBITRATED 1758 -> 1759; nothing else moved.
+
 **Findings for the tool, not the text:**
 - Blank pages whose Markdown is only an HTML comment (p2, p84, p374, p470, p514, p552, p574, p658) and the scan's
   duplicate folios (p527-528) appear as rows because the diff counts the comment's words. The diff should skip `<!-- -->`.
