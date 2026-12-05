@@ -135,6 +135,7 @@ WiseOwl.Cobol.Runtime.ActivationMatch
 WiseOwl.Cobol.Runtime.ActivationSignature
 WiseOwl.Cobol.Runtime.ArgumentConformance
 WiseOwl.Cobol.Runtime.AsyncMessaging
+WiseOwl.Cobol.Runtime.BASE.__SUPER_4_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
 WiseOwl.Cobol.Runtime.CobolDec.AdjustedExponent.get -> int
@@ -972,6 +973,8 @@ WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CurrencyText.get -> string![
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.CurrencyText.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.DecimalPointIsComma.get -> bool
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.DecimalPointIsComma.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EmittedBase.get -> string?
+WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EmittedBase.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EntryConvention.get -> string?
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.EntryConvention.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolUnitAttribute.ExpandsActuals.get -> string![]?
@@ -1175,6 +1178,7 @@ WiseOwl.Cobol.Runtime.StandardDataPart.StandardDataPart(int offset, int width, W
 WiseOwl.Cobol.Runtime.StorageCell.Received(System.ReadOnlySpan<long> path, long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Received(long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.VarGroupAt(int fixedAt, int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.OdoTail tail, int count, WiseOwl.Cobol.Runtime.CellGroupShape?[]? elems = null, bool byReference = false) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+WiseOwl.Cobol.Runtime.__FACTORY_BASE.__SUPER_4_BASE___New() -> WiseOwl.Cobol.Runtime.CobolObject?
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeBoolean = "figurative-boolean" -> string!
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSpace = "figurative-space" -> string!
 const WiseOwl.Cobol.Runtime.AsyncMessaging.UnboundedCapacity = 2147483647 -> int
@@ -1193,7 +1197,7 @@ const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2002 = "§2002:14.8.35.2" ->
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2014 = "§2014:14.9.35.2" -> string!
 const WiseOwl.Cobol.Runtime.ObjectReferenceSet.Rules2023 = "§2023:14.9.39.3" -> string!
 const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.ReturningItem = -1 -> int
-const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 3 -> int
+const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 4 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 268435456 -> long
 const WiseOwl.Cobol.Runtime.RunUnit.DebugSwitchVariable = "WISEOWL_COBOL_DEBUG" -> string!
