@@ -89,8 +89,8 @@ internal static class IntrinsicCarrierBodies
         ArithmeticDecList,
         /// <summary>The arithmetic mode, the leading SDIDI operand and the SDIDI tail (PRESENT-VALUE's rate, then the amounts).</summary>
         ArithmeticDecLeadTail,
-        /// <summary>The intermediate rounding mode and two exact operands.</summary>
-        ModeExactPair,
+        /// <summary>Two exact operands.</summary>
+        ExactPair,
         /// <summary>The exact operand list.</summary>
         ExactList,
         /// <summary>The intermediate rounding mode and the exact operand list.</summary>
@@ -223,13 +223,13 @@ internal static class IntrinsicCarrierBodies
         // MOD and REM: the exact values under native arithmetic, the SDIDI operands under a standard mode.
         ["MOD"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.ModExact, SdidiIntake.ModeExactPair, SdidiResult.Sdidi),
+            NativeSdidi = new(RuntimeApi.IntrinsicBody.ModWhole, SdidiIntake.ExactPair, SdidiResult.Whole),
             StandardSdidi = new(RuntimeApi.IntrinsicBody.ModDec, SdidiIntake.ArithmeticDecPair, SdidiResult.Sdidi),
             Wide = new(RuntimeApi.IntrinsicBody.ModWide, WideShape.Pair),
         },
         ["REM"] = new()
         {
-            NativeSdidi = new(RuntimeApi.IntrinsicBody.RemExact, SdidiIntake.ModeExactPair, SdidiResult.Sdidi),
+            NativeSdidi = new(RuntimeApi.IntrinsicBody.RemWhole, SdidiIntake.ExactPair, SdidiResult.Whole),
             StandardSdidi = new(RuntimeApi.IntrinsicBody.RemDec, SdidiIntake.ArithmeticDecPair, SdidiResult.Sdidi),
             Wide = new(RuntimeApi.IntrinsicBody.RemWide, WideShape.Pair),
         },
