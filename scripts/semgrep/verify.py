@@ -119,6 +119,31 @@ def scan(args: list[str], cwd: pathlib.Path = REPO) -> subprocess.CompletedProce
     return proc
 
 
+#: A semgrep scan started by a script: Python's argument list (`"semgrep", "scan"`) or a shell's command (`semgrep scan`,
+#: `semgrep --config`, `semgrep ci`); `semgrep --version` (toolchain.py) scans nothing.
+_SCAN_CALL = {".py": re.compile(r"""["']semgrep["']\s*,\s*["'](?:scan|ci|--config)"""),
+              ".ps1": re.compile(r"\bsemgrep(?:\.exe)?\s+(?:scan|ci|--config)\b", re.I),
+              ".sh": re.compile(r"\bsemgrep\s+(?:scan|ci|--config)\b")}
+
+
+def semgrep_runners() -> list[str]:
+    """`<path>:<function>` (or `<path>:<line>` outside a Python function) for every place under scripts/ that starts a
+    semgrep scan, sorted: the drift guard over `scan` being the only one."""
+    found = set()
+    for path in sorted((REPO / "scripts").rglob("*")):
+        pattern = _SCAN_CALL.get(path.suffix)
+        if pattern is None or not path.is_file():
+            continue
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        rel = path.relative_to(REPO).as_posix()
+        for n, line in enumerate(lines):
+            if pattern.search(line):
+                owner = next((m.group(1) for ln in reversed(lines[:n + 1])
+                              if (m := re.match(r"def (\w+)\(", ln))), None) if path.suffix == ".py" else None
+                found.add(f"{rel}:{owner or n + 1}")
+    return sorted(found)
+
+
 def run(config: pathlib.Path, targets: list[str], no_git_ignore: bool = False) -> dict:
     """One `semgrep scan --json`, whole: `results` AND `errors` (PB4462: this used to return `results` alone)."""
     return json.loads(scan(["--config", str(config), *(["--no-git-ignore"] if no_git_ignore else []), *targets]).stdout)
@@ -476,6 +501,9 @@ def self_test() -> int:
     finally:
         subprocess.run = real_run
     expect("a scan past the whole-scan limit exits, naming the limit", outcome, "exit: names the limit")
+    # the drift guard (the PB5977 branch review, round 2 lead R2-1): `scan` stays the ONE place any script runs semgrep,
+    # so no caller can again run it without `--timeout 0` or the whole-scan limit
+    expect("no script but `scan` runs a semgrep scan", semgrep_runners(), ["scripts/semgrep/verify.py:scan"])
 
     expect("the real invariants.yml is all text (check 0 refuses nothing)",
            parser_dependence(CONFIG.read_text(encoding="utf-8")), [])
