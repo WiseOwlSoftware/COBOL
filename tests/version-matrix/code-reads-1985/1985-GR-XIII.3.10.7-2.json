@@ -2,19 +2,126 @@
  "rule-id": "1985-GR-XIII.3.10.7-2",
  "rule-digest": "f718dd5d4992",
  "read": {
-  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
-  "slice": "1985-p6720-a",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-b",
   "sources": {
-   "reader": "99e3beb24679cc08ed66c8c810b7b0a4d48825ca6996c542f5fe661f1fc14ede",
-   "refuter": "600d46afe9f256cc7fe88f4ecf70cf4f2eba7fdf0b74ad99a020470a762b05ac"
+   "reader": "97dbd941c6d9721182081c72d30e530b2060391966d52b1aa1e363708a643af3",
+   "refuter": "07f0da399641dac3d6c754da9d845a39e8166abe15c22a58a6d9b2f723daecd4"
   },
   "imported": {
-   "reader": "51fd6a9344ab0271bd2ed7fcc7cc4175d7d8db8d0a95dfdc8a87f5bd8a762716",
-   "refuter": "671faec91707949303f16d6beeaca1cbd043ceef19f3c4f939cc4cfb67df8d21"
+   "reader": "2ca31801ed54155e100a79b06f32c7204e81ba66031f669f526aba0ff1d76bc0",
+   "refuter": "65f440470256a561d0163b0fa7b27a4f9619d33149af6b000965de92dbc1c518"
   }
  },
  "reader": {
+  "rule-id": "1985-GR-XIII.3.10.7-2",
   "verdict": "CONFORMS",
+  "requirement": "At --std 85 no line of a page heading may be presented below FIRST DETAIL integer-3 minus 1, for every LINE sequence of Table 2 (A R, R) and on every page (after a report heading on page 1, placed from the report heading's final LINE-COUNTER; otherwise from HEADING); since 1985 has no PRESENT WHEN the description fixes the placement, so a page heading that would reach integer-3 is refused at compile time.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#SubsequentLine; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#AfterHeadingOrFootingNextGroup",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: at 85 the relative page heading is walked from the report heading's final LINE-COUNTER (the description fixes it, no PRESENT WHEN); from 2002 it returns null and the walk starts from HEADING",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits: at 85 the page heading's limit is FIRST DETAIL - 1 with the 1985 words (§1985:XIII.3.8.4 GR1c); from 2002 the same limit value with §2023:13.18.39.4 words",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
+    "switches": "DialectBehavior.ReportGroupVerticalLimits selects the report heading's lower limit only; the page heading arm (HEADING, FIRST DETAIL - 1) is the same at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
+    "switches": "Edition.DialectLevel passed to GroupLimits/Cobol85FinalLineCounter/RelativeGroupLowerLimit; Edition.Edition.CiteRule/Cite pick the diagnostic citations",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 85 a relative page heading placed after the report heading's final LINE-COUNTER that reaches FIRST DETAIL is refused (COBOL2199); at --std 2023 the same source compiles (the limit is a run-time matter there)",
+  "witnesses-cover": "part: pb1003-page-heading-on-first-detail-85 and pb1003_page_heading_after_report_heading_85 cover the refusal after a report heading and the legal placement, pb1270 the region boundaries; not exercised here before: the absolute bound at FIRST DETAIL - 1 and FIRST DETAIL, an A R sequence whose relative tail crosses the limit, a page heading after a NEXT GROUP NEXT PAGE report heading",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_1.cob",
+    "printed": "PH LINE 7 (FIRST DETAIL 8): compiles, PH on line 7, DE on 8",
+    "expected": "legal: 7 = integer-3 - 1"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_2.cob",
+    "printed": "PH LINE 8: error COBOL2199 ... LINE 8 of page heading report group 'PH-A' lies below the lower limit 7",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_3.cob",
+    "printed": "PH LINE 6, LINE PLUS 1: compiles, lines 6 and 7",
+    "expected": "legal"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_4.cob",
+    "printed": "PH LINE 6, LINE PLUS 2: error COBOL2199 ... carry its last line to line 8, past the group's lower limit 7 (§1985:XIII.3.8.3 SR9)",
+    "expected": "refused (A R sequence ends on 8)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_5.cob",
+    "printed": "PH LINE PLUS 6 (HEADING 2): compiles, line 7",
+    "expected": "legal: 6 + 2 - 1 = 7"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_6.cob",
+    "printed": "PH LINE PLUS 7: error COBOL2199 ... reach line 8, past line 7, the line before the FIRST DETAIL integer 8",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_7.cob",
+    "printed": "RH LINE 2 NEXT GROUP 5, PH LINE PLUS 2: compiles, PH on 7",
+    "expected": "legal: 5 + 2 = 7"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_8.cob",
+    "printed": "RH NEXT GROUP 5, PH LINE PLUS 3: error COBOL2199 ... reach line 8, placed after the report heading's final LINE-COUNTER setting 5, past line 7",
+    "expected": "refused: 5 + 3 = 8"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_10.cob",
+    "printed": "RH NEXT GROUP 5, PH LINE PLUS 1, LINE PLUS 2: error COBOL2199 ... reach line 8",
+    "expected": "refused: 6, 8"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_9.cob",
+    "printed": "RH NEXT GROUP NEXT PAGE, PH LINE PLUS 6: compiles; RH page 1 line 2, PH page 2 line 7, DE 8",
+    "expected": "legal: walked from HEADING, 2 + 6 - 1 = 7"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c7_8.cob",
+    "printed": "the same source at --std 2023 compiles (run c7_8s23) and prints RH 2, DE 8, LC 8 before DE",
+    "expected": "85 refuses; the 2023 arm is another edition's"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.10.7 GR2",
+    "check": "OK  §1985:XIII.3.10.7 GR2  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:XIII.3.8.3 SR8",
+    "check": "OK  §1985:XIII.3.8.3 SR8  (3.8.3 Syntax Rules)  the text is in SR8"
+   }
+  ],
+  "notes": "ScreenReportGroupLines bounds each absolute page-heading line by GroupLimits (HEADING .. FIRST DETAIL - 1), the relative tail after an absolute line by the same lower limit, and an all-relative page heading by walking it with ReportLinePlacement from the report heading's final LINE-COUNTER (Cobol85FinalLineCounter) or from HEADING. The A R tail refusal cites §1985:XIII.3.8.3 SR9 rather than SR8b / XIII.3.10.7 GR2 (a citation choice; the message names the right limit). At run time no page heading can then pass the limit, since 1985 descriptions fix every line.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -22,118 +129,14 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "rule-id": "1985-GR-XIII.3.10.7-2",
-  "requirement": "At 1985 no line of a page heading may be presented on or below FIRST DETAIL: absolute lines, a relative first line (HEADING + integer - 1, or the report heading's final LINE-COUNTER + integer when the RH shares the page), and trailing relative lines must all end at or before integer-3 - 1, else the description is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#MinimumLastLine; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits",
-    "switches": "DialectBehavior.ReportGroupVerticalLimits: report heading lower limit (FIRST DETAIL - 1 at 85; the page heading's first absolute line from 2002) and report footing upper limit (page footing's final LINE-COUNTER via Cobol85FinalLineCounter at 85; the page footing's last line from 2002); the PH, PF and RF lower limits and the RH and PF upper limits are one arm",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Cobol85FinalLineCounter",
-    "switches": "DialectBehavior.ReportGroupVerticalLimits: at 85 the page heading is walked from the report heading's final LINE-COUNTER and the report footing from the page footing's; null from 2002",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#RelativeGroupLowerLimit",
-    "switches": "DialectBehavior.ReportGroupVerticalLimits: at 85 each heading/footing type gets its printed 1985 lower limit and words; from 2002 the GR8 limit",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupLines",
-    "switches": "DialectBehavior.ReportGroupPageFitAtCompileTime (body groups only, not these group types); Edition.Edition.CiteRule/Cite choose the 1985 or 2023 citation in the message only",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget",
-    "switches": "none: the run-time placement (FirstLineTarget, PresentHeadingFooting, PresentPageFooting, ApplyNextGroup, PageFeed, ReportLinePlacement.FirstLine/AfterHeadingOrFootingNextGroup) consults no edition; the engine's Edition property is read only by other DialectBehaviors (sum size error, saved next group, terminate)",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "yes: at 85 a relative page heading after a report heading is screened from the RH's final LINE-COUNTER (Cobol85FinalLineCounter); from 2002 the walk starts at the region, so ph6 compiles at --std 2023 and the PH is not printed at run time",
-  "witnesses-cover": "part: pb1003-page-heading-on-first-detail-85 and pb1003_page_heading_after_report_heading_85 cover the PH after RH; the absolute LINE = FIRST DETAIL and the trailing-relative-line forms are probe-only",
-  "probes": [
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph1_line_eq_fd.cob",
-    "printed": "COBOL2199 PH LINE 6 below the lower limit 5",
-    "expected": "refused (FD 6)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph3_two_lines_past.cob",
-    "printed": "COBOL2199 PH LINE 4 + PLUS 2 reaches 6, past 5",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph4_rel_eq_fd.cob",
-    "printed": "COBOL2199 PH PLUS 6 reaches line 6, past line 5",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph6_after_rh_ng_past.cob",
-    "printed": "COBOL2199 PH after RH final LC 3 reaches 6",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph9_after_rh_noNG_past.cob",
-    "printed": "COBOL2199 PH after RH final LC 2 (no NEXT GROUP) reaches 6",
-    "expected": "refused"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph2_line_fdm1.cob",
-    "printed": "PH LINE 5 compiles, printed on 5",
-    "expected": "legal boundary"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph5_rel_fdm1.cob",
-    "printed": "PH PLUS 5 printed on 5",
-    "expected": "legal boundary"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph7_after_rh_ng_ok.cob",
-    "printed": "PH PLUS 2 after RH NEXT GROUP 3 printed on 5",
-    "expected": "legal boundary"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/ph8_after_rh_np.cob",
-    "printed": "PH PLUS 5 on page 2 line 5 when RH has NEXT GROUP NEXT PAGE (compiles)",
-    "expected": "RH not on the PH's page: HEADING + 5 - 1 = 5"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-a/src/r05_ph_fd_default.cob",
-    "printed": "COBOL2199 PH LINE 3 with defaulted FD 3",
-    "expected": "refused"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XIII.3.10.7 GR2",
-    "check": "OK  §1985:XIII.3.10.7 GR2  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR2"
-   }
-  ],
-  "notes": "GroupLimits gives a page heading (HEADING, FIRST DETAIL - 1) at every edition; ScreenReportGroupLines bounds absolute lines with it, the trailing relative tail through the SR6d/SR9 walk, and relative-only groups through RelativeGroupLowerLimit seeded by Cobol85FinalLineCounter. Classes a, d (data) and e do not apply."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.10.7-2",
   "refutation": "UPHELD",
-  "classes": "b,c,f",
-  "evidence": "x09_ph_abs_pushed_to_fd (RH LINE 1 + LINE 5, no NEXT GROUP; PH LINE 2 + LINE 3; FIRST DETAIL 6): at --std 85 it compiles (EXIT 0) and prints PH2/PH3 on lines 6 and 7, on and below FIRST DETAIL, with DE pushed to 8 (E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-a/runs/x09_ph_abs_pushed_to_fd-001); at --std 2023 it is refused COBOL2199 (the RH lower limit there is the PH's first absolute line - 1). The description breaks §1985:XIII.3.10.7 GR1 (the PH upper limit is the RH's final LINE-COUNTER 5 + 1 = 6, above the lower limit 5), so §1985:I.1.6 makes its result undefined. It is not a counterexample built from a conforming program. Lead (not a 1985 defect): the compiler refuses the relative-line form of this case (the reader's ph9, COBOL2199 citing the PH limit) and the absolute RF-after-PF form (x07), but not absolute PH lines after an RH on page 1. GroupLimits' PageHeading case returns (HEADING, FIRST DETAIL - 1) and Cobol85FinalLineCounter does not seed it. This is the ground of kb/Work PB5789's landed ruling. x01_ph_abs_above_rh_lc (RH LINE 1,2,3; PH LINE 2; FD 6) compiles at 85, and the PH is printed on line 4, not on its LINE 2 (E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-a/runs/x01_ph_abs_above_rh_lc-001). x02_ph_abs_le_rh_ng (RH LINE 1 NEXT GROUP 4; PH LINE 4; FD 8) compiles, and the PH is printed on line 4, which equals the RH's final LINE-COUNTER (E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-a/runs/x02_ph_abs_le_rh_ng-001). Both programs break §1985:XIII.3.10.7 GR1, so §1985:I.1.6 makes their results undefined. Conforming programs: in x17, PH PLUS 2 after RH NEXT GROUP 3 is printed on 5 (FIRST DETAIL - 1), and the page 2 PH is on 2. In x15, PH is on 2 with FD 4. The reader's requirement ('else the description is refused') says more than the rule does: 1985 requires no diagnosis, and the one form the compiler does not refuse (absolute PH lines after an RH on page 1) always breaks GR1 first. OK  §1985:XIII.3.10.7 GR2  the text is in GR2 ['subtracting one from the value of integer-3 of the FIRST DETAIL phrase']; OK  §1985:XIII.3.10.7 GR1  the text is in GR1 ['one greater than the final LINE-COUNTER setting established by the report heading']; OK  §1985:I.1.6  (1.6 DEFINITION OF A CONFORMING SOURCE PROGRAM)  the text is in the clause ['The results of violating the formats or rules of Standard COBOL are undefined unless otherwise specified in this standard']",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupLimits: the PageHeading case consults no edition, and Cobol85FinalLineCounter does not seed it. So at 85 an absolute PH line is bounded by HEADING, not by the RH's final LINE-COUNTER + 1 (the ReportFooting case is seeded). This is a lead for diagnosing 1985-GR-XIII.3.10.7-1, not a GR2 defect, under §1985:I.1.6."
-  ],
+  "classes": "b,c",
+  "evidence": "The degenerate PAGE clause the reader did not try, at --std 85: with FIRST DETAIL omitted, integer-3 = integer-2 (§1985:XIII.3.8.4 GR2b) and the page heading region is empty: f1.cob PH LINE 2 (HEADING 2) refused COBOL2199 'lies below the lower limit 1'; f2.cob PH LINE PLUS 1 refused COBOL2199 'reach line 2, past line 1, the line before the FIRST DETAIL integer 2'. f6.cob PH LINE 3 ON NEXT PAGE refused (§1985:XIII.3.15.3 SR7). cite.py: OK §1985:XIII.3.10.7 GR2; OK §1985:XIII.3.8.4 GR2.",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

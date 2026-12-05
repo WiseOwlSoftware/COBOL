@@ -2,77 +2,93 @@
  "rule-id": "1985-GR-XIII.3.20.4-2",
  "rule-digest": "40a2b610bcdc",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-149",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-f",
   "sources": {
-   "reader": "ed46fa0c0b72666d3767b4660b6e15018ee067ddab44913e2bda462d8371f739",
-   "refuter": "f03f180a979093537a6da5ab2e53f96581b67495f1a5c03c1e2064781388dd2f"
+   "reader": "131e4081ba748c1789229d71afbc23b40119b371780830cacc2333c2203ff4a2",
+   "refuter": "fb2fb11c03a7a00a498fd8a4607b31beac215fc3b30aeb673a5d4932461320a4"
   },
   "imported": {
-   "reader": "219fe50010d197532991af80125ac044d9cd08d5fa4dd2f25c2fe47d76deb3f7",
-   "refuter": "f4ab1295731099e5a8300085e8275144e631f689a182dfbd9e3035786fe905e3"
+   "reader": "65f8ff1138420df4a7d074cceee2ba8f380137b0891dc091faf6826e43733f7e",
+   "refuter": "be0e8ec8420b4fb23648b417c688e0ce27e01f4de330e10d4b42a0389792b113"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.20.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the report heading group is processed exactly once per report (per INITIATE), as the first report group, during the chronologically first GENERATE of either form (data-name or report-name), never at INITIATE and never by a TERMINATE that follows no GENERATE; with NEXT GROUP NEXT PAGE it stands alone on page 1.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+  "requirement": "The report heading is processed exactly once per report instance, as the first report group, during the chronologically first GENERATE (either form) after INITIATE, and never when TERMINATE follows INITIATE with no GENERATE.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOpeningHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#Initiate",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#WithPageGroupControlValues",
-    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues (2002+): which control values a page heading or footing reached from a footing phase sees; not which groups are processed or where",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+    "switches": "bakes --std into CobolReport.Edition (the argument of every runtime DialectBehaviors question); switches nothing itself",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
+    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (2002+): GROUP INDICATE bookkeeping after a detail; not whether the detail is processed",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
-    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (2002+): whether a saved absolute NEXT GROUP is dropped at TERMINATE; the PF then RF ordering in the same method is edition-free",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportGroupType",
-    "switches": "ConstructRegistry report-control-operand-forms-2002: refuses the OR PAGE phrase and an operand-less CH/CF at --std 85 (compile time)",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (2002+): at 85 TERMINATE keeps a saved NEXT GROUP integer for its control footings' fit test; not whether CF/PF/RF are processed",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior|CobolVersion|DialectLevel in ReportWriter.cs, ReportWriterEmitter.cs, ReportWriterBinder.cs, ReportSectionBinder.cs: the RH arm of GenerateCore (the !_started branch) and PresentHeadingFooting consult no edition",
+  "edition-search": "grep -n DialectBehavior|Edition|CobolVersion over ReportWriter.cs, ReportGroupPresentation.cs, PageAdvance.cs, SumCounters.cs, ReportControlBreaks.cs, ReportLinePlacement.cs and ReportWriterEmitter.cs; grep of the construct id the 85 refusal names to its consumer in VersionConformancePass. The group-ordering members (GenerateCore's first/subsequent arms, PresentOpeningHeadings, PresentControlHeadings, ProcessControlFootings, PresentClosingFootings, AdvancePage, PageFeed, PresentHeadingFooting, BeginGroup, RunBeforeReporting) consult no edition; the probes p1-p4 print byte-identical report files at --std 85 and --std 2023.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf35_05 uses GENERATE data-name only; a GENERATE report-name as the first GENERATE, a suppressed RH with NEXT GROUP NEXT PAGE and a TERMINATE with no GENERATE are exercised by probe ptype1",
+  "witnesses-cover": "part: g85_bf35_05 exercises an RH in a paged report; not the GENERATE report-name first GENERATE, a SUPPRESSed RH, an RH on a page by itself, a no-GENERATE TERMINATE or a second INITIATE",
   "probes": [
    {
+    "class": "b,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p1.cob",
+    "printed": "page1: RH(1) PH 01(2) CHF(4) CHK A(5) DE 1-3(6-8) CFK A 06(9) PF 01(11); FF; page2: PH 02(1) CHK B(4) DE 4-7(5-8) PF 02(11); FF; page3: PH 03(1) DE 8,9(4,5) CFK B 39(6) CFF 45(7) PF 03(11) RF(12). USE order: U-RH U-PH U-CHF U-CHK at GEN 1; at GEN 4 U-CHK then U-PF U-PH",
+    "expected": "RH first, once, on the first GENERATE"
+   },
+   {
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p3.cob",
+    "printed": "unpaged, CONTROLS K1 K2: GENERATE RPT first -> RH, CH1 A, U-CH2 (dummy CH, nothing printed), no detail line; minor break -> CF2 a 03, U-CH2 b; major break -> CF2 b 03, CF1 A 06, CH1 B, U-CH2; TERMINATE -> CF2 b 04, CF1 B 04, RF B (prior K1 per GR13b); INITIATE+TERMINATE with no GENERATE -> no line, no USE; third instance with RH SUPPRESSed -> U-RH shown, no RH line, CH1 C .. RF C",
+    "expected": "RH once at the first GENERATE even of the report-name form; none when no GENERATE; SUPPRESS leaves only the USE"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p2.cob",
+    "printed": "RH NEXT GROUP NEXT PAGE + RF LINE 3 ON NEXT PAGE: page1 = RH alone (no PH, no PF); page2 PH 02 ...; last body page ends PF 04 at 11; page5 = RF alone at line 3 (no PH, no PF)",
+    "expected": "RH alone on page 1 (§1985:XIII.3.10.6 GR4c)"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p7.cob",
+    "printed": "report file OPEN OUTPUT, one report instance, CLOSE; OPEN EXTEND, second instance: each instance prints RH first, CH/DE/CF, RF last (lines 1-6 and 7-16), USE procedures in the same order",
+    "expected": "each INITIATE..TERMINATE instance prints its RH first"
+   },
+   {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-149/runs/g85_bf35_05-001",
-    "printed": "EXPECT: MATCH (witness g85_bf35_05); R1 P1 RH L1, PH L2, DE L3-6, PF L9; P2 PH L1, DE L3-4, PF L9, RF L10; R2 P1 RH alone, P2 PH/DE/PF, P3 RF L2 alone",
-    "expected": "the witness .out, derived from §1985:XIII.3.20.4 GR2/GR3/GR7 and the presentation rules tables"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-149/src/ptype1.cob (run runs/ptype1-002)",
-    "printed": "stdout INITIATED, U-RH1, U-PH1 1, U-CHF1, U-PF1 1, U-PH1 2, R2 SUMMARY, U-RH2, U-D2, R2 DETAIL, U-D2, TERMINATE, U-PF1 2, U-RF1; file 1 page 1: PH 1 on L1, DE 1-3 on L3-5, PF 1 on L9; page 2: no PH, DE 4-5 on L3-4, PF 2 on L9, RF on L10; file 2: RH2 L2, PH2 L3, DE2 L4, PF2 L8, RF2 L9; file 3 empty and U-RH3 never runs",
-    "expected": "RH1 suppressed although it has NEXT GROUP NEXT PAGE: no page advance, PH first at HEADING; nonprintable CH FINAL runs its USE only; suppressed PH on page 2; GENERATE report-name as the first GENERATE processes the RH and the detail's USE but prints no detail (§1985:XIII.4.3.4 GR1); TERMINATE with no GENERATE processes no RH"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-149/src/ptype1.cob first form (run runs/ptype1-001)",
-    "printed": "COBOL0899 GENERATE R2: the report-name form requires a CONTROL clause; COBOL0899 TYPE CH FINAL not an operand of the CONTROL clause",
-    "expected": "§1985:XIII.4.3.3 SR2 a; §1985:XIII.3.20.3 SR2"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-f/src/p1.cob",
+    "printed": "p1, p2, p3, p4 rerun at --std 2023: report files byte-identical to --std 85 (cmp SAME)",
+    "expected": "same at every edition"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.20.4 GR2",
-    "check": "OK  §1985:XIII.3.20.4 GR2  the text is in GR2 (quoted: \"processed during the execution of the chronologically first GENERATE statement for that report\")"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.3.20.4 GR2\" \"processed during the execution of the chronologically first GENERATE statement for that report\" -> OK"
    },
    {
     "cite": "§1985:XIII.4.3.4 GR5",
-    "check": "OK  §1985:XIII.4.3.4 GR5  the text is in GR5 (quoted: \"The report heading report group is processed\")"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.3.4 GR5\" \"The report heading report group is processed.\" -> OK"
+   },
+   {
+    "cite": "§1985:XIII.4.7.4 GR2",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.7.4 GR2\" \"does not cause the report writer control system to produce any report groups\" -> OK"
    },
    {
     "cite": "§1985:XIII.3.10.6 GR4c",
-    "check": "OK  §1985:XIII.3.10.6 GR4c  the text is in GR4c (quoted: \"presented entirely by itself on the first page of the report\")"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.3.10.6 GR4c\" \"presented entirely by itself on the first page of the report\" -> OK"
    }
   ],
-  "notes": "GenerateCore presents the RH only in its !_started branch, which Initiate resets and TerminateCore never enters when no GENERATE ran; GenerateSummary takes the same path. Classes a, e and f do not apply: the rule has no variable-length, file-organization or numeric operand, and a report file is sequential only.",
+  "notes": "GenerateCore's !_started arm (set false by Initiate and TerminateCore) calls PresentOpeningHeadings, which presents the RH before the PH and every body group; TerminateCore presents nothing when _started is false. The members live in ReportWriter.cs and ReportGroupPresentation.cs at this tree (PB2316 split); no edition switch touches this ordering.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -85,8 +101,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.20.4-2",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "Probes run with run_probe.py --std 85 under refute-1985-149/runs. rtype1-001: RH1 LINE 1 NEXT GROUP PLUS 1 printed on L1, U-RH1 ran first (LC=0), and PH (LINE PLUS 1) followed on L3. rtype2-003: RH1 NEXT GROUP 2 (absolute) printed first, U-RH1 before every other USE, PH LINE 3 on L3, and the first GENERATE was a nonprintable detail D0. rtype1 R3: RH NEXT GROUP NEXT PAGE stood alone on page 1. rtype2/rreinit-001: after TERMINATE, a re-INITIATE plus GENERATE processed the RH again, once. rnodet-002: a report with no RH and no detail took GENERATE report-name. Class c: ron-001 and rfor-001 (the 2002 ON/FOR word before a TYPE CH/CF operand) gave COBOL0900 at 85, and rok-001 (TYPE CH FINAL) compiled. cite: OK §1985:XIII.3.20.4 GR2 'processed during the execution of the chronologically first GENERATE statement for that report'; OK §1985:XIII.3.10.6 GR5a 'places the NEXT GROUP integer into LINE-COUNTER'. Side observation, not this rule: after a re-INITIATE the second instance's RH (LINE 1) lands on the next physical line (line 8 of an 8-line page, rreinit-001) with no page eject, and --std 2023 (rreinit-002) does the same. That is a presentation-position question under §1985:XIII.3.10.6 GR3a (OK 'presented on the line number specified by the integer of its LINE NUMBER clause'), downstream of the landed PB1667 arm 2.",
+  "classes": "b,c,e,f",
+  "evidence": "Refusal probes at --std 85 (compile-only, E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-f/runs/c1-001..c9-001): TYPE CF FOR WS-K -> COBOL0900 (word FOR); TYPE CH ON WS-K -> COBOL0900 (word ON); TYPE CONTROL HEADING with no operand -> COBOL0900 + COBOL0899; TYPE CF ALL -> COBOL0001; PH without PAGE clause -> COBOL0899 (§1985:XIII.3.20.3 SR3); second PH -> COBOL2749 (SR2); RH LINE 2 ON NEXT PAGE -> COBOL2199 (§1985:XIII.3.15.3 SR7); RH NEXT GROUP NEXT PAGE WITH RESET -> COBOL0900; RF with NEXT GROUP -> COBOL2284. r3 (E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-f/runs/r3-001): unpaged, no detail group, GENERATE RPT only: RH, CHF, CHK A, CFK A 03, CHK B, then TERMINATE CFK B 07, CFF 10, RF B; USE U-CFK A, U-CFK B, U-RF B (prior value after MOVE Z), AFTER Z. r4 (E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-f/runs/r4-002): two reports on one file, TERMINATE RPT RPT2 then INITIATE/TERMINATE RPT2 with no GENERATE: RH1 alone page1 (NEXT GROUP NEXT PAGE), page2 PH1 02 first, DE, RH2/DE2 of the unpaged RPT2, PF1 02 last; page3 RF1 (LINE 2 ON NEXT PAGE) then RF2; the second RPT2 instance printed nothing. r6 (E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-f/runs/r6-002, class f): PAGE LIMIT 999, RH LINE 1 NEXT GROUP 988, PH PLUS 1 at 989, DE 990-993, PF LINE 998, RF LINE 999: page1 RH(1) PH(989) DE(990-993) PF(998); page2 PH(1) DE(990) PF(998) RF(999). cite.py: OK §1985:XIII.3.20.4 GR2/GR3/GR4/GR5/GR6/GR7/GR8/GR9 (the text is in GRn); OK §1985:XIII.3.20.3 SR3, SR6; OK §1985:XIII.3.15.3 SR7; OK §1985:XIII.4.7.4 GR5; OK §1985:XIII.3.10.10 GR3. Code read: GenerateCore's !_started arm -> PresentOpeningHeadings (RH then PH) at the first GENERATE of either form; TerminateCore gates everything on _started. No probe produced a second RH within one instance or an RH without a GENERATE.",
   "edition-sites-missed": [],
   "corrected": ""
  }
