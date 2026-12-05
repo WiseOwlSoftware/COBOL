@@ -95,6 +95,41 @@ def case_050_the_hold_text_says_member(expect):
     expect.equal("the planner's hold text names a member", dl.COLLISION_WAIT, "same-member collision with in-flight work ")
 
 
+def case_060_a_claim_holds_a_note_from_the_other_account_and_never_from_its_own(expect):
+    # kb/Work PB6792: account 2's loop dispatched PB6789 after acknowledging account 1's MAILED claim; a claim is a
+    # ledger entry both accounts' planners and renderers read
+    import owner  # noqa: PLC0415
+    d = _ledger([])
+    status = {"PB1": "open", "PB2": "open", "PB3": "landed"}
+    e = owner.claim(d, ["PB1", "PB2"], "it blocks my branch", status, "mythos", lambda: "77")
+    expect.equal("the claim is one ledger entry: letter C of its own wave, the claimant's lane and the reason",
+                 {k: e.get(k) for k in ("wave", "letter", "slug", "notes", "lane", "claim")},
+                 {"wave": "77", "letter": "C", "slug": "w77c", "notes": ["PB1", "PB2"], "lane": "mythos",
+                  "claim": "it blocks my branch"})
+    held = lambda lane: dl.held_by_dispatch(d, [], LIVE, lane)   # noqa: E731
+    expect.equal("the OTHER account's planner holds the claimed notes, naming the claimant and the reason; the claimant's "
+                 "own planner holds none", (sorted(held("operator")), "`mythos`'s claim w77c (it blocks my branch)"
+                                            in held("operator").get("PB1", ""), held("mythos")),
+                 (["PB1", "PB2"], True, {}))
+    render = lambda lane: dl.in_flight_overlaps(d, "78", [{"letter": "A", "notes": ["PB2"], "files": ["src/Z.cs"]}], [],   # noqa: E731
+                                                LIVE, lane)
+    expect.equal("the OTHER account's renderer refuses a group on a claimed note; the claimant's own renders it",
+                 (len(render("operator")), render("mythos")), (1, []))
+    expect.equal("a reader that names no lane (a caller that predates claims) is held by every claim, never passed",
+                 sorted(dl.held_by_dispatch(d, [], LIVE)), ["PB1", "PB2"])
+    refused = []
+    for ids, reason in ((["PB3"], "x"), (["PB9"], "x"), (["PB1"], "  ")):
+        try:
+            owner.claim(d, ids, reason, status, "mythos", lambda: "79")
+            refused.append(False)
+        except ValueError:
+            refused.append(True)
+    expect.equal("a terminal note, a note that does not exist and a claim with no reason are refused", refused,
+                 [True, True, True])
+    expect.equal("the claim ends when its notes are terminal, as a dispatch does",
+                 sorted(dl.held_by_dispatch(d, [], lambda i: True, "operator")), [])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
