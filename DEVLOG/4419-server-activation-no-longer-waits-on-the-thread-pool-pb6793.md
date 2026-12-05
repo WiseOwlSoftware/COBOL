@@ -1,4 +1,4 @@
-## Server activation no longer waits on the thread pool (PB6793)
+## Entry 4419 — 2026-12-05 08:36 PST — Server activation no longer waits on the thread pool (PB6793)
 
 PB6789's transport fix left `ServerActivation.Launch` (PB4745) waiting on pool work: `listener.AcceptAsync`, `process.WaitForExitAsync` and two `CopyToAsync` pipe drains. Under a starved pool a SEND that activates a not-yet-running server waited for the pool to grow, as the in-process SEND had.
 
@@ -11,3 +11,4 @@ Sibling sweep: no other `Async`, `Task.Run` or `ContinueWith` pool wait remains 
 Branch review R1: the tests' started command is one C# program compiled once per class with Roslyn and run as `dotnet server.dll <mode>`, where each test had built a file-based `dotnet server.cs` inside the starved-pool window (about 11 s each, and a build cache left under `%TEMP%/dotnet/runfile` per run); the class now runs in under a second. A fourth test pins design 5.4.5's kill: a requestor killed while its server has not notified ends the wait with an interrupted start and the launched command is killed. With the kill check dropped from the wait loop it fails at the guard.
 
 Goldens: none; this is runtime plumbing with no COBOL-visible behaviour. Rows re-verdicted: none.
+
