@@ -1,4 +1,4 @@
-## PB6830: a unit of symbols is keyed on its exact text
+## Entry 4445 — 2026-12-05 23:41 PST — PB6830: a unit of symbols is keyed on its exact text
 
 `text_units.digest` keyed a unit on `cite.norm`, which keeps words only. §2002:13.16.38.5 Table 12 row 4 (`+ | | | | |`)
 took the digest of the empty string (da39a3ee5e6b), so no disposition could name it and `cite.py` refused every quotation of
@@ -17,3 +17,4 @@ PB5456 closes on the same landing. Its two pending units are decided as slice 02
 §2002:9.2.3 p3 `restates` GRL2.1..L2.4, which `2002-GR-9.2.3-4` no longer absorbs, and Table 12 row 4 SR, the new row
 `2002-SR-13.16.38.5-T12.4`. The 2002 catalog has 4872 rows and no pending text. kb/Work PB6831 files the NOTE-after-table
 hole: 9 NOTEs in no unit.
+
