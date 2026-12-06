@@ -1,6 +1,6 @@
 {
  "edition": 1985,
- "source": "Workflow wf_6f4fa5b9-da5 (8 Opus readers, 1 Opus refuter), rows of TEXT-LAYER-DIFF-1985.json at 8b8025eb9b in classes LIKELY-ERROR, UNEXPLAINED, UNCOVERED; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows of TEXT-LAYER-DIFF-1985.json at 5fef99efc3; 30 AMENDMENT records retired 2026-12-05 (kb/Work PB6135) when the Amendment entry each note names was located in the Markdown's transcription of the change list and the diff itself explained their rows (AMENDMENT-APPLIED)",
+ "source": "Workflow wf_6f4fa5b9-da5 (8 Opus readers, 1 Opus refuter), rows of TEXT-LAYER-DIFF-1985.json at 8b8025eb9b in classes LIKELY-ERROR, UNEXPLAINED, UNCOVERED; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows of TEXT-LAYER-DIFF-1985.json at 5fef99efc3; 30 AMENDMENT records retired 2026-12-05 (kb/Work PB6135) when the Amendment entry each note names was located in the Markdown's transcription of the change list and the diff itself explained their rows (AMENDMENT-APPLIED); 9 records retired 2026-12-05 (kb/Work PB6209) when a rule of the diff explained their rows whole: 2 AMENDMENT records of a renumbered rule marker (p329, p332) that the cross-page marker series proves (FOOTNOTE-RENUMBERED), and 7 TABLE/FIGURE records of p617's header, whose header rows the Markdown now marks <th> and whose reading the printed layout proves (TABLE-HEADER); 11 INDENT records 2026-12-05 (kb/Work PB6135, PB6809): the table-row indent check's rows, read on the rendered pages 74 and 741 (10 AMENDMENT C64, 1 LAYER-ERROR); its third row-set, page 734's RECORD, REPORT and VALUE OF clause rows, was a Markdown error and is repaired",
  "keyed": "each record judges the `rows` rows of its page in a class of text_layer_diff.READ_CLASSES whose row_key (a digest of the row's text-layer and Markdown words) is its `key`; MD-ERROR records were repaired and must match no row",
  "records": [
   {
@@ -2108,6 +2108,34 @@
   },
   {
    "page": 74,
+   "key": "03066d961b54b32b",
+   "pdf": "column 3: Combined condition 2",
+   "md": "column 2: Combined condition 2",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
+   ]
+  },
+  {
+   "page": 74,
+   "key": "16a6bea971358571",
+   "pdf": "column 2: Complex condition 2",
+   "md": "column 1: Complex condition 2",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
+   ]
+  },
+  {
+   "page": 74,
    "key": "3a9ade382750aa4c",
    "pdf": "",
    "md": "1 NUC",
@@ -2126,6 +2154,62 @@
    "verdict": "ORDER",
    "evidence": [
     "Printed I-54 carries the element names and MODULE cells the Markdown has, row for row (e.g. 'CALL statement .... 1 IPC', 'Literal .... 1 IPC', 'Identifier .... 2 IPC', 'USING phrase .... 1 IPC', 'BY REFERENCE phrase .... 2 IPC', ... 'CANCEL statement / Literal / Identifier .... 2 IPC'). The text layer reads the names and the MODULE column as separate runs (and misreads 'NUC' as 'Nut')."
+   ]
+  },
+  {
+   "page": 74,
+   "key": "44d0cf5689f5e5ef",
+   "pdf": "column 2: Arithmetic operands limited",
+   "md": "column 1: Arithmetic operands limited",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
+   ]
+  },
+  {
+   "page": 74,
+   "key": "4cf887edee10953b",
+   "pdf": "column 1: Abbreviated combined relation",
+   "md": "column 0: Abbreviated combined relation",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
+   ]
+  },
+  {
+   "page": 74,
+   "key": "5b6cfbba761b6f59",
+   "pdf": "column 1: Conditional expression (continued)",
+   "md": "column 0: Conditional expression (continued)",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
+   ]
+  },
+  {
+   "page": 74,
+   "key": "74a6aa1350a85861",
+   "pdf": "column 3: Parenthesized conditions 1",
+   "md": "column 2: Parenthesized conditions 1",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
    ]
   },
   {
@@ -2151,6 +2235,62 @@
    "verdict": "ORDER",
    "evidence": [
     "Printed I-54 carries the element names and MODULE cells the Markdown has, row for row (e.g. 'CALL statement .... 1 IPC', 'Literal .... 1 IPC', 'Identifier .... 2 IPC', 'USING phrase .... 1 IPC', 'BY REFERENCE phrase .... 2 IPC', ... 'CANCEL statement / Literal / Identifier .... 2 IPC'). The text layer reads the names and the MODULE column as separate runs (and misreads 'NUC' as 'Nut')."
+   ]
+  },
+  {
+   "page": 74,
+   "key": "adb1b551aed73e3e",
+   "pdf": "column 3: Negated condition 2",
+   "md": "column 2: Negated condition 2",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
+   ]
+  },
+  {
+   "page": 74,
+   "key": "b09f1b238e0b43b5",
+   "pdf": "column 3: Logical operators AND",
+   "md": "column 2: Logical operators AND",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
+   ]
+  },
+  {
+   "page": 74,
+   "key": "b43b4dccb6bf81f2",
+   "pdf": "column 1: Arithmetic statements 1",
+   "md": "column 0: Arithmetic statements 1",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
+   ]
+  },
+  {
+   "page": 74,
+   "key": "b8a1170ffdf08043",
+   "pdf": "column 2: Composite of operands",
+   "md": "column 1: Composite of operands",
+   "rows": 1,
+   "verdict": "AMENDMENT",
+   "evidence": [
+    "Page 74 (I-54) prints Conditional expression (continued) at the ELEMENT column, Complex condition one column in and its four subordinate rows two in, Abbreviated combined relation conditions and Arithmetic statements at the ELEMENT column and their two rows one in: the Markdown's indents. The rows from ACCEPT statement down carry one more column than print by Amendment 1's instruction (Errata C64, applied in place), so the table's fitted column grid follows them and these rows, which the instruction does not move, measure one column short."
+   ],
+   "c_numbers": [
+    "C64"
    ]
   },
   {
@@ -9048,20 +9188,6 @@
    ]
   },
   {
-   "page": 329,
-   "key": "e261d6fa26bd5cbb",
-   "pdf": "(7)",
-   "md": "(8)",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print: \"(7) The comparison operation defined in general rule 6 is restricted by the BEFORE and AFTER phrase as follows:\". The Markdown's \"(8) ... general rule 7\" applies Amendment 2's renumbering (CORRECTED note C226: old rule 7 is new rule 8) and C239."
-   ],
-   "c_numbers": [
-    "C226"
-   ]
-  },
-  {
    "page": 330,
    "key": "091916763af117b9",
    "pdf": "(8)",
@@ -9118,20 +9244,6 @@
    "verdict": "LAYER-ERROR",
    "evidence": [
     "Printed 6.18.5 Example 1: \"CHARACTERS BY \"Z\"\" - an ordinary opening double quote (a speck sits inside it). Markdown 'CHARACTERS BY \"Z\"' matches."
-   ]
-  },
-  {
-   "page": 332,
-   "key": "a8da897da7290cc6",
-   "pdf": "(17)",
-   "md": "(19)",
-   "rows": 1,
-   "verdict": "AMENDMENT",
-   "evidence": [
-    "Print shows '(17) If identifier-4, identifier-6, or identifier-7 occupies the same storage area...'; the Markdown numbers it (19) per the CORRECTED note C229 (Amendment 2 renumbers old 17 as 19)."
-   ],
-   "c_numbers": [
-    "C229"
    ]
   },
   {
@@ -15781,29 +15893,6 @@
   },
   {
    "page": 617,
-   "key": "19d2b734a24d89e5",
-   "pdf": "",
-   "md": "Limit",
-   "rows": 2,
-   "verdict": "TABLE/FIGURE",
-   "evidence": [
-    "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: Markdown 'Limit' (second line of 'Upper Limit').",
-    "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: Markdown 'Limit' (second line of 'Lower Limit')."
-   ]
-  },
-  {
-   "page": 617,
-   "key": "489baae1443ce83d",
-   "pdf": "Final",
-   "md": "",
-   "rows": 1,
-   "verdict": "TABLE/FIGURE",
-   "evidence": [
-    "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: text layer 'Final' (top line of 'Final LINE-COUNTER Setting') read before the other header cells."
-   ]
-  },
-  {
-   "page": 617,
    "key": "6ca343286d04c585",
    "pdf": "AR i----",
    "md": "A R",
@@ -15811,61 +15900,6 @@
    "verdict": "TABLE/FIGURE",
    "evidence": [
     "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: text layer 'AR i----' (cell plus a ruled border read as characters) vs Markdown 'A R' (body row 3, column 1); the print shows 'A R'."
-   ]
-  },
-  {
-   "page": 617,
-   "key": "aa2775350543601c",
-   "pdf": "",
-   "md": "clauses*",
-   "rows": 1,
-   "verdict": "TABLE/FIGURE",
-   "evidence": [
-    "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: Markdown 'clauses' (third line of 'Sequence of LINE NUMBER clauses*') carried in its whole header cell."
-   ]
-  },
-  {
-   "page": 617,
-   "key": "b45587cc908ac54d",
-   "pdf": "",
-   "md": "Next",
-   "rows": 1,
-   "verdict": "TABLE/FIGURE",
-   "evidence": [
-    "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: Markdown 'Next' of the header cell 'Next Group'."
-   ]
-  },
-  {
-   "page": 617,
-   "key": "baceaea053ae95a6",
-   "pdf": "",
-   "md": "Final LINE-COUNTER",
-   "rows": 1,
-   "verdict": "TABLE/FIGURE",
-   "evidence": [
-    "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: Markdown 'Final LINE-COUNTER' of the header cell 'Final LINE-COUNTER Setting'."
-   ]
-  },
-  {
-   "page": 617,
-   "key": "c4fd19208a9c0c86",
-   "pdf": "",
-   "md": "clause",
-   "rows": 1,
-   "verdict": "TABLE/FIGURE",
-   "evidence": [
-    "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: Markdown 'clause' (second line of 'NEXT GROUP clause')."
-   ]
-  },
-  {
-   "page": 617,
-   "key": "cacfc46316d1180d",
-   "pdf": "Next LINE-COUNTER clauses* clause Limit Limit",
-   "md": "",
-   "rows": 1,
-   "verdict": "TABLE/FIGURE",
-   "evidence": [
-    "Table 4 'Page Footing Presentation Rules Table' (folio XIII-37) prints stacked header cells 'Sequence of / LINE NUMBER / clauses*', 'NEXT GROUP / clause', 'Upper / Limit', 'Lower / Limit', 'First Print / Line Position', 'Next / Group', 'Final / LINE-COUNTER / Setting' and body cells 'A R'. The text layer reads the header line by line across the table and joins 'A R' to 'AR'; the Markdown renders the table as an HTML table by rows with whole header cells (lines 23282-23303). Same printed content. This row: text layer 'Next LINE-COUNTER clauses* clause Limit Limit' (fragments of the second and third header lines read across) which the Markdown carries inside whole header cells."
    ]
   },
   {
@@ -18892,6 +18926,17 @@
    "verdict": "LAYER-ERROR",
    "evidence": [
     "Print 'DISPLAY statement ... 1 NUC 1 NUC', 'Only one transfer of data ... 1 NUC 1 NUC'; '1NUc' is a misread of '1 NUC'. Markdown matches."
+   ]
+  },
+  {
+   "page": 741,
+   "key": "a8ed659f87cd9816",
+   "pdf": "column 5: INVALID KEY phrase",
+   "md": "column 1: INVALID KEY phrase",
+   "rows": 1,
+   "verdict": "LAYER-ERROR",
+   "evidence": [
+    "Page 741 (XVII-33) prints INVALID KEY phrase one column in from DELETE statement, as the Markdown has it; the layer word the diff aligned with the row's first word is another INVALID of the page."
    ]
   },
   {
