@@ -45,7 +45,8 @@ whole run (never one narrowed by `--test`) replaces it, and an `--editions` run 
 ran and keeps every other edition's.
 
 Exit status: 0 GREEN (or a baseline recorded), 1 RED, 2 a usage or configuration error.
-Standard library only (§5): Windows, Linux and z/OS.
+Standard library only (§5), with this repository's scripts/standard_streams.py and scripts/gate_slot.py (the host-wide child
+budget, kb/Work PB6807): Windows, Linux and z/OS.
 """
 from __future__ import annotations
 
@@ -74,6 +75,7 @@ import config  # noqa: E402  (this directory's: the adapter, profile and baselin
 from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, VERDICTS, Step, StepContext  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import gate_slot  # noqa: E402  (scripts/: the host-wide child budget, kb/Work PB6807)
 
 VERDICT = "=== CONFORMANCE RUN: "
 #: The default hang guard per process, in seconds: generous, a guard against a hang and never a time expectation.
@@ -113,12 +115,36 @@ def _feed(stream, data: bytes) -> None:
         pass
 
 
+_child_slots: gate_slot.ChildSlots | None = None
+_child_slots_guard = threading.Lock()
+
+
+def child_slots() -> gate_slot.ChildSlots:
+    """THE HOST-WIDE CHILD BUDGET this process draws from (kb/Work PB6807), made once: `--jobs` bounds this run's threads, the
+    pool bounds every child process of every run, test host and gate on the machine."""
+    global _child_slots
+    with _child_slots_guard:
+        if _child_slots is None:
+            _child_slots = gate_slot.ChildSlots.from_environment()
+        return _child_slots
+
+
 def execute(argv: tuple[str, ...], work: Path, environment: dict[str, str], timeout: float,
             stdin: bytes | None = None) -> Step:
     """Run one process in `work` under the hang guard, with `stdin` as its standard input (a test's declared input, §3.1),
     or, with none, standard input closed (end of file). Each of its two output streams is kept up to OUTPUT_LIMIT
     bytes: a program that prints without end (a runaway loop of the compiler under test) is ended there and reported
-    as `overflowed`, because its output would otherwise fill this process's memory long before the hang guard fires."""
+    as `overflowed`, because its output would otherwise fill this process's memory long before the hang guard fires.
+
+    ⛔ The process holds ONE slot of the host-wide child budget for its life (`child_slots`, kb/Work PB6807), and its hang guard
+    starts when it holds the slot: a wait for a slot is never charged to the program, so one program's hang costs another
+    program nothing. Only this leaf holds a slot; the run itself holds none, or the runs would starve their own children."""
+    with child_slots().acquire(f"run.py {Path(argv[0]).name} (pid {os.getpid()})"):
+        return _execute_holding_slot(argv, work, environment, timeout, stdin)
+
+
+def _execute_holding_slot(argv: tuple[str, ...], work: Path, environment: dict[str, str], timeout: float,
+                          stdin: bytes | None) -> Step:
     try:
         proc = subprocess.Popen(list(argv), cwd=work, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE)
@@ -813,6 +839,8 @@ def self_test() -> int:
     }
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
+        # The arms draw their stub processes' slots from a pool of their own, never the host's (kb/Work PB6807).
+        os.environ[gate_slot.CHILD_DIR_ENV] = str(root / "child-slots")
         stub = root / "stubcc.py"
         stub.write_text(_STUB, encoding="utf-8", newline="\n")
         for test_id, (directives, out, _) in {**stub_tests, **hang_tests}.items():

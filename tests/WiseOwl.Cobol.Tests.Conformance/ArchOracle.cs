@@ -375,6 +375,7 @@ public static class ArchOracle
     {
         string? verb = args.Length > 0 ? args[0] : null;
         string? outDir = null, only = null;
+        // child-budget-exempt: the oracle compiles in-process on its own threads (a CLI, started by hand or by arch/*.py), no child process.
         int jobs = Environment.ProcessorCount;
         for (int i = 1; i < args.Length; i++)
         {
@@ -382,6 +383,7 @@ public static class ArchOracle
             {
                 case "--out" when i + 1 < args.Length: outDir = args[++i]; break;
                 case "--only" when i + 1 < args.Length && verb is "digests" or "parse": only = args[++i]; break;
+                // child-budget-exempt: the oracle's own thread count, see `jobs` above.
                 case "--jobs" when i + 1 < args.Length && int.TryParse(args[i + 1], out int j) && j > 0: jobs = j; i++; break;
                 default: return Usage(stderr, $"unrecognized argument '{args[i]}'");
             }
