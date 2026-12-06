@@ -144,6 +144,19 @@ def case_05_the_blocks_take_their_records(expect):
                      ({"clause": "7.9", "disposition": "rules", "kind": "GR"}, "no block of the manifest")):
         _b, _c, refused = M.dispose_blocks(declared, measured, slices[:1] + [("02u-02", [bad], [])], path_of)
         expect(f"refused: {why}", any(why in f for f in refused), refused)
+    # A several-list block takes a `sublists` map naming each list; an `items` map numbered on across its lists (the
+    # reader record of §2002:8.3.1.1.1, five lists) would type only the first list's rules (kb/Work PB5456).
+    listed = {"7.3": {"disposition": "pending", "ordinals": 4, "lists": 2}}
+    for kind, why in (({"items": {"1": "GR", "2": "GR", "3": "SR", "4": "SR"}}, "an items map of a block of 2 lists"),
+                      ({"sublists": {"1": "GR"}}, "not the block's 2 lists"),
+                      ({"sublists": {"1": "GR", "2": "SR", "3": "SR"}}, "not the block's 2 lists")):
+        _b, _c, refused = M.dispose_blocks(listed, measured, [("02u-02", [{"clause": "7.3", "disposition": "rules",
+                                                                           "kind": kind}], [])], path_of)
+        expect(f"refused: {why}", any(why in f for f in refused), refused)
+    ok, _c, refused = M.dispose_blocks(listed, measured, [("02u-02", [{"clause": "7.3", "disposition": "rules", "kind": {
+        "sublists": {"1": "GR", "2": {"items": {"1": "SR", "2": "GR"}}}}}], [])], path_of)
+    expect.equal("a sublists map naming each list, one of them by item, stands", (refused, ok["7.3"]["disposition"]),
+                 ([], "rules"))
     _b, _c, refused = M.dispose_blocks(declared, {}, slices, path_of)
     expect("a block the scan does not measure is refused", any("does not measure" in f for f in refused), refused)
     _b, _c, refused = M.dispose_blocks(declared, measured, slices[1:], path_of)
@@ -287,6 +300,25 @@ def case_10_a_restates_may_name_an_item_of_a_rules_block(expect):
     out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, ids)
     expect("an item past the list's ordinals is refused", any(
         "restates 2002-GR-7.1-4, which is no row of the catalog" in f for f in out.refusals), out.refusals)
+
+
+def case_11_an_entry_a_rules_block_absorbs_leaves_only_by_a_skip(expect):
+    # kb/Work PB5456, the 2002 mint's second pass: §2002:8.8.2 Table 5, decided row by row while its block was pending,
+    # is printed in rule 5 of the block the same import admits, so the tree has no unit of it. Its entry leaves the
+    # manifest when a --skip key names it, and an entry no unit has and no skip names fails the write loudly.
+    listed = [{"unit": "p1", "digest": "aaa"}, {"unit": "T5.1", "digest": "ttt"}, {"unit": "p2", "digest": "bbb"}]
+    decided = {("aaa", 0): {"unit": "p1", "digest": "aaa", "disposition": "GR"},
+               ("bbb", 0): {"unit": "p2", "digest": "bbb", "disposition": "SR"}}
+    skip = [{"clause": "8.8.2", "unit": "T5.1", "digest": "ttt", "order": 0, "file": "02u-41.json"}]
+    expect.equal("the decided entries in the manifest's order, the skipped one gone",
+                 M.clause_entries("8.8.2", listed, decided, skip), [decided["aaa", 0], decided["bbb", 0]])
+    for other in ([], [dict(skip[0], clause="8.8.1.1")], [dict(skip[0], order=1)]):
+        try:
+            M.clause_entries("8.8.2", listed, decided, other)
+            expect("an entry no unit has and no skip of its clause and key names is refused", False, other)
+        except SystemExit as e:
+            expect("an entry no unit has and no skip of its clause and key names is refused",
+                   "8.8.2 T5.1" in str(e) and "no --skip key names" in str(e), str(e))
 
 
 if __name__ == "__main__":

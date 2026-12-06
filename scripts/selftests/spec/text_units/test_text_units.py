@@ -112,8 +112,15 @@ def case_03_a_note_stays_and_a_format_goes(expect):
 def case_04_a_broken_sentence_joins(expect):
     u = _seg("the item is moved to\n\nwhere length is the length of\n\nor the literal.\n\nA new one.")
     expect.equal("lowercase openings join an unterminated unit", [x.label for x in u], ["p1", "p2"])
-    u = _seg("A sentence that stops short\n\nBut a capital continuation word joins it.\n\nThis one does not join.")
-    expect.equal("a continuation word joins, any other capital does not", [x.label for x in u], ["p1", "p2"])
+    u = _seg("A sentence that stops short\n\nbut a continuation word joins it.\n\nThis one does not join.")
+    expect.equal("a lowercase continuation word joins, a capital does not", [x.label for x in u], ["p1", "p2"])
+    u = _seg("reference modification\n\nUnless otherwise specified, item identification is done first.")
+    expect.equal("a capital opens a sentence, a continuation word's too (kb/Work PB5456, §2002:14.5.4)",
+                 [x.label for x in u], ["p1", "p2"])
+    expect.equal("so a paragraph after a rule's unterminated item is a candidate for the margin measurement",
+                 [x.text for x in U.after_rule([(1, "reference modification"), (2, ""),
+                                                (3, "Unless otherwise specified, item identification is done first.")])],
+                 ["Unless otherwise specified, item identification is done first."])
     joins = json.loads(JOINS.read_text(encoding="utf-8"))["joins"]
     split = [j for j in joins if len(_seg(f"{j['tail']}\n\n{j['head']}")) != 1]
     expect("every one of the 2023 text's 42 blank-line breaks stays one unit", len(joins) == 42 and not split,
