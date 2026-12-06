@@ -1,4 +1,4 @@
-## PB5456: the 2002 mint, the campaign imported and every new row open
+## Entry 4442 — 2026-12-05 21:58 PST — PB5456: the 2002 mint, the campaign imported and every new row open
 
 The 2002 campaign of units of unnumbered text (slices 02u-01..02u-44) entered the 2002 manifest through
 `import_dispositions.py`, and the 2002 catalog and its derived views were regenerated in one landing. No verdict was
@@ -37,3 +37,4 @@ Table 12 row 4 normalizes to an empty string; that is filed as kb/Work PB6830. T
 117ec363036c) in 284.3s ===`. The self-tests for import_dispositions, text_units, audit_catalog_coverage and
 measure_margin_levels are GREEN, and `cite.py --self-test` and `extract_rule_catalog.py --self-test` PASS. Details are in
 kb/Work PB5456 `2026-12-05-mint.md`.
+
