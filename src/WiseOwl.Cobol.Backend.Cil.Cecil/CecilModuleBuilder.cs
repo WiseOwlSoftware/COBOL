@@ -14,7 +14,7 @@ using CecilTypeAttributes = Mono.Cecil.TypeAttributes;
 namespace WiseOwl.Cobol.Backend.Cil.Cecil;
 
 /// <summary>
-/// ONE <see cref="IlModule"/> AS A MONO.CECIL <see cref="ModuleDefinition"/> (kb/Work PB6834; DESIGN-backend-abstraction
+/// ONE <see cref="IlFinishedModule"/> AS A MONO.CECIL <see cref="ModuleDefinition"/> (kb/Work PB6834; DESIGN-backend-abstraction
 /// section 3.5). Every seam object maps to one Cecil object, cached by reference, so one seam reference is one Cecil
 /// reference and one metadata row. References are built by hand (a <see cref="TypeReference"/> bound to its
 /// <see cref="AssemblyNameReference"/>); nothing is imported from a <see cref="System.Type"/> and nothing is resolved.
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Cecil;
 /// </summary>
 internal sealed class CecilModuleBuilder
 {
-    private readonly IlModule _source;
+    private readonly IlFinishedModule _source;
     private readonly ModuleDefinition _module;
     private readonly Dictionary<IlAssemblyRef, AssemblyNameReference> _assemblies = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<IlType, TypeReference> _types = new(ReferenceEqualityComparer.Instance);
@@ -39,7 +39,7 @@ internal sealed class CecilModuleBuilder
     /// per distinct (parent, imports), and every root shares this object.</summary>
     private readonly ImportDebugInformation _rootImport = new();
 
-    private CecilModuleBuilder(IlModule source)
+    private CecilModuleBuilder(IlFinishedModule source)
     {
         _source = source;
         var name = new AssemblyNameDefinition(source.AssemblyName, source.AssemblyVersion)
@@ -69,7 +69,7 @@ internal sealed class CecilModuleBuilder
 
     /// <summary>The Cecil module for <paramref name="source"/>, and the methods whose bodies the writer checks after
     /// writing (<see cref="CecilWriter"/>).</summary>
-    public static (ModuleDefinition Module, IReadOnlyList<(IlMethodDef Seam, MethodDefinition Cecil)> Bodies) Build(IlModule source)
+    public static (ModuleDefinition Module, IReadOnlyList<(IlMethodDef Seam, MethodDefinition Cecil)> Bodies) Build(IlFinishedModule source)
     {
         var builder = new CecilModuleBuilder(source);
         builder.BuildAll();
@@ -211,8 +211,8 @@ internal sealed class CecilModuleBuilder
         if (!_primitiveTokens.TryGetValue(kind, out TypeReference? reference))
         {
             IlAssemblyRef coreLibrary = _source.CoreLibrary!;
-            bool isValueType = kind is not (IlPrimitive.String or IlPrimitive.Object);
-            reference = new TypeReference("System", kind.ToString(), _module, Assembly(coreLibrary), isValueType);
+            IlPrimitiveType primitive = IlPrimitiveType.Of(kind);
+            reference = new TypeReference(IlPrimitiveType.ClrNamespace, primitive.ClrName, _module, Assembly(coreLibrary), primitive.IsValueType);
             _primitiveTokens.Add(kind, reference);
         }
         return reference;

@@ -18,10 +18,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 /// </summary>
 public sealed class CilWriterRefusalTests
 {
-    /// <summary>A case: the module, the fragment the refusal's message must contain (it names the datum refused, so a case
-    /// cannot pass on an incidental defect the validator happens to meet first), and the PDB name the write states (the
-    /// default is the module's own; a null name and no PDB stream when <paramref name="WithPdb"/> is false).</summary>
-    public sealed record Refusal(string Name, string Expect, Func<IlModule> Build, string? PdbName = "", bool WithPdb = true)
+    /// <summary>A case: the module, and the fragment the refusal's message must contain (it names the datum refused, so a
+    /// case cannot pass on an incidental defect the validator happens to meet first).</summary>
+    public sealed record Refusal(string Name, string Expect, Func<IlModule> Build)
     {
         public override string ToString() => Name;
     }
@@ -81,9 +80,56 @@ public sealed class CilWriterRefusalTests
 
     public static IEnumerable<Refusal> Cases =>
     [
-        // ---- the writer's own preconditions (SrmWriter.Write) ----
-        new("a PDB stream with no PDB name", "together or not at all", Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), PdbName: null),
-        new("a PDB name that is a path", "which is not a file name", Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), PdbName: "dir/Fixture.Refused.pdb"),
+        // ---- generic parameters and generic methods (kb/Work PB6834 type-design review, items 1 and 2) ----
+        new("a generic parameter in a defined field", "nothing binds there", Module((_, _, t) =>
+            t.DefineField("F", FieldAttributes.Public | FieldAttributes.Static, IlGenericParameterType.OfType(0)))),
+        new("a generic parameter in a defined method's signature", "nothing binds there", Module((_, _, t) =>
+            IlFixtures.Method(t, "Run", IlFixtures.Static(I4, IlGenericParameterType.OfMethod(0)), ["x"], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }))),
+        new("a generic parameter in a local", "nothing binds there", Raw((_, _) =>
+            RawBody([Zero, Ret], locals: [new IlLocal(0, IlGenericParameterType.OfType(0), false, null)]))),
+        new("a type parameter of a reference whose parent is no instance", "nothing binds there", Module((m, bcl, t) =>
+        {
+            IlMethodRef open = m.MethodRef(bcl.Type("System", "Console"), "WriteLine", IlFixtures.Static(Void, IlGenericParameterType.OfType(0)));
+            IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldnull); b.Emit(IlOp.Call, open); b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); });
+        })),
+        new("a type parameter beyond its parent instance's arity", "is beyond the 1 bound there", Module((m, bcl, t) =>
+        {
+            IlGenericInstanceType list = m.Generic(bcl.Type("System.Collections.Generic", "List`1"), I4);
+            IlMethodRef add = m.MethodRef(list, "Add", new IlMethodSignature(true, Void, [IlGenericParameterType.OfType(1)]));
+            IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldnull); b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Call, add); b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); });
+        })),
+        new("a method parameter beyond the method's arity", "is beyond the 1 bound there", Module((m, bcl, t) =>
+        {
+            IlMethodRef empty = m.MethodRef(bcl.Type("System", "Array"), "Empty", new IlMethodSignature(false, m.ArrayOf(IlGenericParameterType.OfMethod(1)), [], 1));
+            IlMethodInstance call = m.MethodInstance(empty, I4);
+            IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Call, call); b.Emit(IlOp.Pop); b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); });
+        })),
+        new("a call of a generic method with no type arguments", "without its type arguments", Module((m, bcl, t) =>
+        {
+            IlMethodRef empty = m.MethodRef(bcl.Type("System", "Array"), "Empty", new IlMethodSignature(false, m.ArrayOf(IlGenericParameterType.OfMethod(0)), [], 1));
+            IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Call, empty); b.Emit(IlOp.Pop); b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); });
+        })),
+        new("an instance of a method that is not generic", "is not a generic method", Module((m, bcl, t) =>
+            m.MethodInstance(m.MethodRef(bcl.Type("System", "Console"), "Beep", IlFixtures.Static(Void)), I4))),
+        new("an instance with too many type arguments", "takes 1 type arguments", Module((m, bcl, t) =>
+            m.MethodInstance(m.MethodRef(bcl.Type("System", "Array"), "Empty", new IlMethodSignature(false, m.ArrayOf(IlGenericParameterType.OfMethod(0)), [], 1)), I4, I4))),
+
+        // ---- base types and value-ness (item 3) ----
+        new("a class with no base type", "only an interface has none", Module((m, _, t) =>
+            m.DefineType("Fixtures", "Baseless", TypeAttributes.Public | TypeAttributes.Class, null))),
+        new("an interface with a base type", "an interface has none", Module((m, bcl, t) =>
+            m.DefineType("Fixtures", "IBased", TypeAttributes.Public | TypeAttributes.Interface | TypeAttributes.Abstract, bcl.Object))),
+        new("a value type whose System.ValueType is not the core library's", "not the core library's own", Module((m, bcl, t) =>
+        {
+            IlAssemblyRef other = bcl.Ref("System.Collections");
+            m.DefineType("Fixtures", "Fake", TypeAttributes.Public | TypeAttributes.Sealed, m.TypeRef(other, "System", "ValueType", false), isValueType: true);
+        })),
+
+        // ---- built-in types (item 5) ----
+        new("a built-in type spelled as a TypeRef into the core library", "spells a built-in type as a TypeRef", Module((m, bcl, t) =>
+            t.DefineField("F", FieldAttributes.Public | FieldAttributes.Static, bcl.Type("System", "Int32", isValueType: true)))),
+
+        // ---- the module ----
         new("a console application with no entry point", "has no entry point", Module((_, _, t) => IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), IlModuleKind.ConsoleApplication)),
         new("a library with an entry point", "has an entry point", Module((m, _, t) => m.EntryPoint = IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }))),
         new("a body on a method whose flags state none", "its flags state it has none", Module((_, _, t) =>
@@ -225,31 +271,80 @@ public sealed class CilWriterRefusalTests
         })),
     ];
 
-    public static TheoryData<string, string> CasesByWriter
+    public static TheoryData<string> CaseNames => [.. Cases.Select(static c => c.Name)];
+
+    /// <summary>Building or finishing the case's module throws <see cref="IlModelException"/> naming its datum: never
+    /// another exception, and never an <see cref="IlFinishedModule"/>, so no writer (each accepts only a finished module)
+    /// can be handed it. The refusal is the module's, so it is one for both writers by construction.</summary>
+    [Theory]
+    [MemberData(nameof(CaseNames))]
+    public void TheModule_IsRefused(string refusal)
     {
-        get
+        Refusal r = Cases.Single(c => c.Name == refusal);
+        Exception? thrown = Record.Exception(() => r.Build().Finish());
+        Assert.True(thrown is IlModelException, $"'{refusal}': {(thrown is null ? "finished" : thrown.GetType().Name + ": " + thrown.Message)}");
+        Assert.Contains(r.Expect, thrown!.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>A finished module and what it defines refuse every change (kb/Work PB6834 item 7): what a writer reads is
+    /// what <see cref="IlModule.Finish"/> checked.</summary>
+    [Fact]
+    public void AFinishedModule_RefusesEveryChange()
+    {
+        IlModule m = Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); })();
+        IlTypeDef t = m.Types[0];
+        IlMethodDef run = t.Methods[0];
+        IlFieldDef f = t.DefineField("F", FieldAttributes.Public | FieldAttributes.Static, I4);
+        IlTypeRef list = m.TypeRef(m.CoreLibrary!, "System.Collections.Generic", "List`1", false);
+        IlFinishedModule finished = m.Finish();
+        Assert.Same(finished, m.Finish());
+        IlAttribute attribute = new(run, [], []);
+        Action[] changes =
+        [
+            () => m.CoreLibrary = null,
+            () => m.EntryPoint = run,
+            () => m.DefineType("N", "Late", TypeAttributes.Public, IlPrimitiveType.Of(IlPrimitive.Object)),
+            () => m.AddAssemblyAttribute(attribute),
+            () => m.Document("late.cbl"),
+            () => m.AssemblyRef("Late", new Version(1, 0), []),
+            () => m.ArrayOf(I4),
+            () => m.ByRef(I4),
+            () => m.Generic(list, I4),
+            () => m.TypeRef(m.CoreLibrary!, "System", "Late", false),
+            () => m.Modified(I4, list, required: true),
+            () => m.MethodInstance(run, I4),
+            () => m.MethodRef(IlPrimitiveType.Of(IlPrimitive.Object), "M", IlFixtures.Static(Void)),
+            () => m.FieldRef(IlPrimitiveType.Of(IlPrimitive.Object), "F", I4),
+            () => t.AddInterface(I4),
+            () => t.AddAttribute(attribute),
+            () => t.DefineField("G", FieldAttributes.Public | FieldAttributes.Static, I4),
+            () => t.DefineMethod("M", MethodAttributes.Public | MethodAttributes.Static, IlFixtures.Static(Void), []),
+            () => t.DefineNestedType("Inner", TypeAttributes.NestedPublic, IlPrimitiveType.Of(IlPrimitive.Object)),
+            () => t.AddOverride(run, run),
+            () => f.AddAttribute(attribute),
+            () => run.AddAttribute(attribute),
+            () => run.Body = RawBody([Zero, Ret]),
+        ];
+        for (int i = 0; i < changes.Length; i++)
         {
-            var data = new TheoryData<string, string>();
-            foreach (Refusal r in Cases)
-                foreach (string w in (string[])["srm", "cecil"]) data.Add(r.Name, w);
-            return data;
+            Exception? thrown = Record.Exception(changes[i]);
+            Assert.True(thrown is IlModelException { Message: var message } && message.Contains("is finished", StringComparison.Ordinal),
+                $"change {i}: {(thrown is null ? "accepted" : thrown.GetType().Name + ": " + thrown.Message)}");
         }
     }
 
-    /// <summary>The writer throws <see cref="IlModelException"/> naming the case's datum: never another exception, and
-    /// never an image.</summary>
-    [Theory]
-    [MemberData(nameof(CasesByWriter))]
-    public void TheWriter_Refuses(string refusal, string writer)
+    /// <summary>The body header form is the model's (kb/Work PB6834 item 4; ECMA-335 II.25.4.2): tiny exactly when the code
+    /// is under 64 bytes, the max stack at most 8, and there is no local and no clause.</summary>
+    [Fact]
+    public void TheHeaderForm_IsTheModels()
     {
-        Refusal r = Cases.Single(c => c.Name == refusal);
-        IlModule module = r.Build();
-        using var pe = new MemoryStream();
-        using var pdb = new MemoryStream();
-        string? pdbName = r.PdbName == "" ? module.AssemblyName + ".pdb" : r.PdbName;
-        Exception? thrown = Record.Exception(() => Writers.Of(writer).Write(module, pe, r.WithPdb ? pdb : null, new IlWriteOptions(pdbName)));
-        Assert.True(thrown is IlModelException, $"{writer} on '{refusal}': {(thrown is null ? "wrote an image" : thrown.GetType().Name + ": " + thrown.Message)}");
-        Assert.Contains(r.Expect, thrown!.Message, StringComparison.Ordinal);
+        Assert.True(RawBody([Zero, Ret], maxStack: 8).TinyHeader);
+        Assert.False(RawBody([Zero, Ret], maxStack: 9).TinyHeader);
+        Assert.False(RawBody([Zero, Ret], locals: [new IlLocal(0, I4, false, null)]).TinyHeader);
+        Assert.False(RawBody([Zero, Ret], regions: [new IlExceptionRegion(IlRegionKind.Finally, 0, 1, 1, 2, 0, null)]).TinyHeader);
+        IlInstruction nop = new(IlOp.Nop, 0, null);
+        Assert.True(RawBody([.. Enumerable.Repeat(nop, 61), Zero, Ret]).TinyHeader);    // 63 bytes of code
+        Assert.False(RawBody([.. Enumerable.Repeat(nop, 62), Zero, Ret]).TinyHeader);   // 64 bytes of code
     }
 
     /// <summary>Every case's name is unique (the theory finds a case by it).</summary>

@@ -12,12 +12,12 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 /// <summary>An assembly and its PDB as a writer wrote them.</summary>
 internal sealed record Emitted(byte[] Pe, byte[] Pdb)
 {
-    /// <summary>Write <paramref name="module"/> with <paramref name="writer"/>, the PDB named as the seam names it.</summary>
+    /// <summary>Finish <paramref name="module"/> and write it with <paramref name="writer"/>, with its PDB.</summary>
     public static Emitted Write(IIlWriter writer, IlModule module)
     {
         using var pe = new MemoryStream();
         using var pdb = new MemoryStream();
-        writer.Write(module, pe, pdb, new IlWriteOptions(module.AssemblyName + ".pdb"));
+        writer.Write(module.Finish(), pe, pdb);
         return new Emitted(pe.ToArray(), pdb.ToArray());
     }
 
@@ -195,7 +195,7 @@ public sealed class CilWriterDifferentialTests
         });
         Assert.Equal(4, run.Body!.MaxStack);
 
-        var (cecil, bodies) = CecilModuleBuilder.Build(module);
+        var (cecil, bodies) = CecilModuleBuilder.Build(module.Finish());
         using (cecil)
         {
             using var image = new MemoryStream();
@@ -246,7 +246,7 @@ public sealed class CilWriterDifferentialTests
         foreach (string writer in (string[])["srm", "cecil"])
         {
             using var pe = new MemoryStream();
-            Writers.Of(writer).Write(module, pe, null, new IlWriteOptions(null));
+            Writers.Of(writer).Write(module.Finish(), pe, null);
             byte[] image = pe.ToArray();
             string view = IlDecodedView.Decode(image, null);
             Assert.DoesNotContain("debug CodeView", view);

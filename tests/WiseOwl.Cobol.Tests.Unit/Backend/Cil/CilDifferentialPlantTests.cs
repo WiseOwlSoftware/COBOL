@@ -36,11 +36,11 @@ public enum WriterPlant
 /// </summary>
 internal sealed class PlantedWriter(IIlWriter inner, WriterPlant plant) : IIlWriter
 {
-    public void Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options)
+    public void Write(IlFinishedModule module, Stream pe, Stream? pdb)
     {
         using var innerPe = new MemoryStream();
         using var innerPdb = new MemoryStream();
-        inner.Write(module, innerPe, pdb is null ? null : innerPdb, options);
+        inner.Write(module, innerPe, pdb is null ? null : innerPdb);
         byte[] peBytes = innerPe.ToArray(), pdbBytes = innerPdb.ToArray();
         switch (plant)
         {

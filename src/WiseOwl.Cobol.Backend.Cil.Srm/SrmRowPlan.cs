@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 /// THE ROW-ORDER PLANNING PASS (kb/Work PB6834). System.Reflection.Metadata's builder is append-only and a TypeDef row
 /// names the first rows of its field and method lists (ECMA-335 II.22.37), so every definition's row is assigned before
 /// anything is written, from the seam's order alone: row 1 is <c>&lt;Module&gt;</c>, then each top-level type in
-/// <see cref="IlModule.Types"/> order followed by the types nested in it, depth first (a type, then its nested types, in
+/// <see cref="IlFinishedModule.Types"/> order followed by the types nested in it, depth first (a type, then its nested types, in
 /// declaration order); fields, methods and parameters follow their types' rows in declaration order. Nothing is reordered,
 /// and every definition the module names is one of its own (<see cref="IlModuleValidator"/>).
 /// </summary>
@@ -22,7 +22,7 @@ internal sealed class SrmRowPlan
     private readonly List<IlTypeDef> _types = [];
 
     /// <summary>Plans the rows of <paramref name="module"/>.</summary>
-    public SrmRowPlan(IlModule module)
+    public SrmRowPlan(IlFinishedModule module)
     {
         foreach (IlTypeDef type in module.Types) Visit(type);
         int field = 1, method = 1, parameter = 1;

@@ -23,7 +23,7 @@ internal sealed class SrmPdbEncoder
     private int _nextLocalVariable = 1;
 
     /// <summary>The debug tables, with every document of <paramref name="module"/> in its order.</summary>
-    public SrmPdbEncoder(IlModule module)
+    public SrmPdbEncoder(IlFinishedModule module)
     {
         Builder = new MetadataBuilder();
         GuidHandle language = Builder.GetOrAddGuid(IlDocument.CobolLanguage);
