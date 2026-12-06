@@ -60,6 +60,7 @@ internal static class LexicalLine
             // try, else, finally and do alone on their line head a block: the first statement inside it carries the point.
             if (word is "try" or "else" or "finally" or "do") return rest.IsWhiteSpace();
             if (word is "if" or "while" or "switch" or "lock" or "using") return ReadHeader(text, start, wordEnd, out point);
+            if (word is "for") return ReadFor(text, start, wordEnd, out point);
             if (word is "return" or "throw" or "goto" or "break" or "continue") return ReadJump(text, start, out point);
             return false;
         }
@@ -80,6 +81,26 @@ internal static class LexicalLine
         // A while on the constant `true` carries no point of its own (the loop's first statement's is the line's): the parser decides.
         if (text.AsSpan(start, wordEnd - start) is "while" && condition is "true") return false;
         point = new CodeWriter.LinePoint(start, close + 1, null);
+        return true;
+    }
+
+    // A for statement: the point is its declaration or first initializer, which runs from the parenthesis to the first semicolon.
+    private static bool ReadFor(string text, int start, int wordEnd, out CodeWriter.LinePoint? point)
+    {
+        point = null;
+        int open = wordEnd;
+        while (open < text.Length && text[open] == ' ') open++;
+        if (open == text.Length || text[open] != '(') return false;
+        int close = MatchClose(text, open);
+        if (close < 0 || LambdaIn(text, start, close + 1)) return false;
+        int first = open + 1;
+        while (first < close && text[first] == ' ') first++;
+        int semicolon = FindStatementEnd(text, first, out bool comma);
+        if (semicolon < 0 || semicolon > close || comma) return false;
+        int end = semicolon - 1;
+        while (end > first && text[end - 1] == ' ') end--;
+        if (end <= first) return false;   // no initializer: the condition or the body carries the point, which the parser decides
+        point = new CodeWriter.LinePoint(first, end, null);
         return true;
     }
 
