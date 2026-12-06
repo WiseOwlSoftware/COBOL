@@ -380,10 +380,9 @@ internal sealed class ProgramLowering
         il.EmitArgument(IlOp.Ldarg, ExitPc);
         il.Emit(IlOp.Ceq);
         il.Emit(IlOp.Stloc, atExit);   // read before the paragraph changes the program counter
-        var cases = ImmutableArray.CreateBuilder<IlLabel>(count);
-        for (int i = 0; i < count; i++) cases.Add(il.DefineLabel());
+        ImmutableArray<IlLabel> cases = [.. Enumerable.Range(0, count).Select(_ => il.DefineLabel())];
         il.Emit(IlOp.Ldloc, pc);
-        il.Switch(cases.MoveToImmutable());
+        il.Switch(cases);
         il.Branch(IlOp.Br, afterSwitch);   // unreachable: the loop admits only a paragraph's number
         for (int i = 0; i < count; i++)
         {
