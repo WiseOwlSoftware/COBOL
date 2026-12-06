@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection.Metadata;
-using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
+using WiseOwl.Cobol.Runtime.Repository;
 
 namespace WiseOwl.Cobol.Compiler.CodeGen;
 
@@ -129,30 +128,25 @@ public static class AssemblyPackager
 
     /// <summary>Whether <paramref name="dest"/> already is this compiler's runtime image: the same length, which tells the
     /// ReadyToRun image from the portable assembly of one build, and the same module version id, which tells one build
-    /// from the next. Read from the two files' metadata, never a hash of their bytes, so the question costs microseconds.</summary>
+    /// from the next. Read from the two files' metadata through the repository's one build-identity reader
+    /// (<see cref="RepositoryIndex.BuildOf"/>, DESIGN-external-repository §17.3), never a hash of their bytes, so the question
+    /// costs microseconds.</summary>
     private static bool IsDeployed(string dest)
     {
         try
         {
             var existing = new FileInfo(dest);   // not a compilation input: this compile's own output, asked only whether to rewrite it
             return existing.Exists && existing.Length == new FileInfo(RuntimePath).Length   // not a compilation input: the runtime is part of the compiler's own deployment
-                && ModuleVersionId(dest) == s_runtimeMvid.Value;
+                && RepositoryIndex.BuildOf(dest) is { } build && build == s_runtimeBuild.Value;   // not a compilation input: this compile's own output copy of the runtime
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or BadImageFormatException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return false;   // not a runtime image this process can read: it is replaced, which is what the caller does next
+            return false;   // not a file this process can read: it is replaced, which is what the caller does next
         }
     }
 
-    private static readonly Lazy<Guid> s_runtimeMvid = new(() => ModuleVersionId(RuntimePath), LazyThreadSafetyMode.ExecutionAndPublication);
-
-    private static Guid ModuleVersionId(string assemblyPath)
-    {
-        using var stream = new FileStream(assemblyPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);   // not a compilation input: the runtime image and this compile's own output copy of it
-        using var pe = new PEReader(stream);
-        MetadataReader metadata = pe.GetMetadataReader();
-        return metadata.GetGuid(metadata.GetModuleDefinition().Mvid);
-    }
+    /// <summary>The compiler's own runtime image's build; null (never equal to a deployed copy's) if it is not a managed assembly.</summary>
+    private static readonly Lazy<Guid?> s_runtimeBuild = new(() => RepositoryIndex.BuildOf(RuntimePath), LazyThreadSafetyMode.ExecutionAndPublication);   // not a compilation input: the runtime is part of the compiler's own deployment
 
     /// <summary>
     /// Write the <c>.runtimeconfig.json</c> next to the emitted assembly so it is launchable via

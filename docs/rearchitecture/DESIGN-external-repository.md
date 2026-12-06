@@ -2480,7 +2480,12 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 - Every `repositoryEntry` alternative has a `RepositoryResolver.Resolve*` arm.
 - Repository metadata is read only through the two halves of §7.4 (a Roslyn-analysis test): `RepositoryIndex` (whose
   callers are `RepositoryLocator`, `RepositoryReader` and §10.5's `AssemblyRef` scan) and `RepositoryReader` (whose
-  callers are `RepositoryResolver` and the §9.2 check); nothing else names `PEReader` or `MetadataReader`. Slice 4 lands
+  callers are `RepositoryResolver` and the §9.2 check); nothing else names `PEReader` or `MetadataReader`. The index's
+  `BuildOf(path)` is the one reader of a file's build identity (its module version id, `Mvid`) when the file need hold no
+  repository record: the compiler's `AssemblyPackager.DeployRuntime` asks it whether the runtime beside a program is
+  already this compiler's own build (kb/Work PB6825), so that question reads metadata through this half too. (The source
+  listing's object-code map reads an assembly the compilation itself wrote, and no repository attribute, through its own
+  three readers, DESIGN-listing.md section 6.9; the test names them beside the two halves.) Slice 4 lands
   the test with the halves it has; slices 5 and 7 add their callers to it. Every specifier of a bound group is resolved
   before any body binds (slice 7).
 - `PrototypeSignatures.Same` and `ProgramPrototype.Signature` have no nullable path (slice 7).

@@ -1675,6 +1675,7 @@ static WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(string! containerPath, s
 static WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(string! externalizedName) -> string!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility.SchemaSkew(int schemaVersion) -> string?
 static WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility.Skew(int schemaVersion, string! runtimeVersion, int callAbi) -> string?
+static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.BuildOf(string! path) -> System.Guid?
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.DecodeSchemaAttribute(System.Reflection.Metadata.CustomAttribute attribute) -> System.Reflection.Metadata.CustomAttributeValue<string!>
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.EncodeUnit(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind kind, string! externalizedName, string! word) -> string!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.Open(System.IO.Stream! stream) -> WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome

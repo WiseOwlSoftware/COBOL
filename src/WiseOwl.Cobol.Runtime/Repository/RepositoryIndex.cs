@@ -121,6 +121,29 @@ public sealed class RepositoryIndex : IDisposable
     /// <summary>The assembly's own simple name (what an <c>AssemblyRef</c> of another assembly names it by).</summary>
     public string AssemblyName { get; private init; } = "";
 
+    /// <summary>The module version id of the assembly at <paramref name="path"/> (the build identity <see cref="Mvid"/> names), or
+    /// null when the file is not a managed assembly. It needs no repository record: the compiler asks it whether the runtime it
+    /// deployed beside a program is this compiler's own build (<c>AssemblyPackager.DeployRuntime</c>, kb/Work PB6825), so the
+    /// one question "which build is this file" has one reader whatever the file holds (DESIGN-external-repository §17.3).</summary>
+    /// <param name="path">The assembly file, opened shared for read, write and delete (§7.5) and closed before the call returns.</param>
+    /// <exception cref="IOException">The file cannot be opened.</exception>
+    /// <exception cref="UnauthorizedAccessException">The file cannot be opened.</exception>
+    public static Guid? BuildOf(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        try
+        {
+            using var image = new PEReader(stream, PEStreamOptions.LeaveOpen);
+            if (!image.HasMetadata) return null;
+            MetadataReader md = image.GetMetadataReader();
+            return md.GetGuid(md.GetModuleDefinition().Mvid);
+        }
+        catch (BadImageFormatException)
+        {
+            return null;   // not a PE image, or one whose metadata does not decode: no build of anything
+        }
+    }
+
     /// <summary>Open the repository entry at <paramref name="path"/>: the file is read into memory and closed.</summary>
     /// <param name="path">The assembly file.</param>
     public static RepositoryIndexOutcome Open(string path)
