@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
 using WiseOwl.Cobol.Backend.Cil.Cecil;
+using WiseOwl.Cobol.Backend.Cil.Families;
 using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
@@ -113,6 +114,10 @@ internal sealed record CilWitnessProgram(string Name, int Edition, string Source
 {
     /// <summary>The source's reference format: fixed, as the lead's probes are written.</summary>
     public InitialReferenceFormat Format { get; init; } = InitialReferenceFormat.Fixed;
+
+    /// <summary>For a refusal witness, every refusal the CIL back ends must answer with, in the order the lowering meets
+    /// them: the family and the shape (null when the whole family is refused). Empty for an accepted witness.</summary>
+    public IReadOnlyList<(CilFamily Family, string? Shape)> Refusals { get; init; } = [];
 
     /// <summary>The standard error the run must write; empty unless the program displays upon the error device.</summary>
     public string Stderr { get; init; } = "";
