@@ -88,8 +88,8 @@ source.cob
        → BoundProgram (same tree type)
   → Backend   (CodeGenBackend, handed to CompilerDriver.Compile by the host; reached ONLY on a clean tree):
        ├─ C# (built, WiseOwl.Cobol.Backend.CSharp): decomposed emitter → idiomatic C# (.g.cs) → CSharpCompilation → assembly + PDB
-       ├─ CIL via System.Reflection.Metadata (NOT YET BUILT, Backend.Cil.Srm) ┐ two writers under ONE CIL lowering
-       └─ CIL via Mono.Cecil (NOT YET BUILT, Backend.Cil.Cecil)               ┘ (Backend.Cil): bound tree → typed-native CIL → assembly
+       ├─ CIL via System.Reflection.Metadata (built, Backend.Cil.Srm) ┐ two writers under ONE CIL lowering
+       └─ CIL via Mono.Cecil (built, Backend.Cil.Cecil)               ┘ (Backend.Cil): bound tree → typed-native CIL → assembly
 ```
 
 **Edition conformance is a single dedicated pass** (`docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).
@@ -122,16 +122,16 @@ kb/Work PB6832).** The bound semantic tree is the single model every back end co
 **`CodeGenBackend`** abstract class (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`). The compiler references no back
 end and no Roslyn, Cecil or writer package. The host composes the one a compilation uses and passes it in:
 `CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
-(a direct `switch`, no reflection). `BackendId` is `CSharp`, `CilSrm`, `CilCecil`. The command line does not yet take
-`--backend`: one back end ships. Each back end is a DLL of its own, separate from the compiler and from the others:
+(a direct `switch`, no reflection). `BackendId` is `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with
+`--backend csharp|srm|cecil` (default `csharp`). Each back end is a DLL of its own, separate from the compiler and from the others:
 - **RoslynBackend (built, primary; `WiseOwl.Cobol.Backend.CSharp`):** maps the bound tree's COBOL structure ~1:1 to idiomatic, readable **C# source**
   (`IF`→`if/else`, `EVALUATE`→if-chain, inline `PERFORM`→loops, the PC-dispatcher→`while(true)switch`), then compiles
   it with Roslyn. This is the "best native .NET implementation" output and the v1 deliverable.
-- **The CIL back ends (NOT YET BUILT):** emit **typed-native CIL** directly — for callers who want no C#-compile step / no
+- **The CIL back ends (built; each refuses by name the construct families it does not lower yet, CIL0001, exit 69):** emit **typed-native CIL** directly — for callers who want no C#-compile step / no
   Roslyn dependency / direct IL (AOT, faster compile). Two writers share one lowering: `WiseOwl.Cobol.Backend.Cil` lowers
   the structured constructs to branches once and speaks a writer-neutral IL vocabulary, and `WiseOwl.Cobol.Backend.Cil.Srm`
   (System.Reflection.Metadata) and `WiseOwl.Cobol.Backend.Cil.Cecil` (Mono.Cecil) are the two writers, each a `CodeGenBackend`.
-  Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3.
+  The lowering reads the bound tree and hands a writer one `IlModule` (a data model, not a call protocol). Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3.
 
 **There is NO lowered IR shared with the C# back end.** The legacy basic-block IR existed only because its sole target was CIL; here the
 backend-neutral bound tree replaces it, and each back end lowers only as far as its target needs (C#: none —
@@ -1889,7 +1889,7 @@ follows §16.*
 | P1 | **`WiseOwl.Cobol.Frontend`** | library | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` | Preprocessor + ANTLR lexer/parser + parse-tree + diagnostics. The single front-end. |
 | P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` | Bind → lower, the back-end contract (`CodeGenBackend`, `Compiler/Backend/`) and the driver. The compiler proper, minus the CLI shell and every back end; it references no Roslyn, Cecil or writer package (kb/Work PB6832). |
 | P2a | **`WiseOwl.Cobol.Backend.CSharp`** | library | `WiseOwl.Cobol.Backend.CSharp` | `WiseOwl.Cobol.Backend.CSharp` | The C# back end: the emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`), `RoslynBackend : CodeGenBackend` and the Roslyn compile. References Compiler and Microsoft.CodeAnalysis; reads the compiler's internals by `InternalsVisibleTo`. |
-| P2b | *(not yet built)* **`WiseOwl.Cobol.Backend.Cil`**, **`.Cil.Srm`**, **`.Cil.Cecil`** | libraries | same as the project name | same as the project name | The two CIL back ends: the shared CIL lowering and its writer seam, then one writer each (System.Reflection.Metadata, Mono.Cecil), each a `CodeGenBackend`. Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3. |
+| P2b | **`WiseOwl.Cobol.Backend.Cil`**, **`.Cil.Srm`**, **`.Cil.Cecil`** | libraries | same as the project name | same as the project name | The two CIL back ends: the shared CIL lowering and its writer seam, then one writer each (System.Reflection.Metadata, Mono.Cecil), each a `CodeGenBackend`. Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3. |
 | P3 | **`WiseOwl.Cobol.Cli`** | exe | `WiseOwl.Cobol.Cli` | **`cobol`** | Thin command-line driver and the host that composes a back end (`Backends.Create(BackendId)`) (`Main`, arg parsing, file orchestration). Produces **`cobol.exe`**. |
 | P4 | **`WiseOwl.Cobol.Runtime`** | library | `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` | The typed-native runtime the *generated* programs call (`CobolNum`, `CobolString`, `NumProfile`, `ManagedPointer`, file/format helpers). |
 | T1 | **`WiseOwl.Cobol.Tests.Unit`** | xUnit | `WiseOwl.Cobol.Tests.Unit` | — | Unit tests for the new compiler + runtime. |
@@ -2314,6 +2314,5 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     back end; the host composes one (`Backends.Create(BackendId)`) and passes it to `CompilerDriver.Compile`.
     `WiseOwl.Cobol.Backend.CSharp` (idiomatic C# source compiled by Roslyn, the v1 deliverable) is built;
     `WiseOwl.Cobol.Backend.Cil.Srm` and `WiseOwl.Cobol.Backend.Cil.Cecil` (typed-native CIL written with
-    System.Reflection.Metadata and Mono.Cecil, over the shared lowering `WiseOwl.Cobol.Backend.Cil`) are designed and
-    NOT YET BUILT. The structure→branch lowering is shared by the two CIL writers only; there is no lowered IR shared
+    System.Reflection.Metadata and Mono.Cecil, over the shared lowering `WiseOwl.Cobol.Backend.Cil`) are built. The structure→branch lowering is shared by the two CIL writers only; there is no lowered IR shared
     with the C# back end (§1.1). The back ends can cross-check each other in the differential harness.
