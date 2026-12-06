@@ -66,6 +66,18 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
 
     public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.OnEveryRule(OnRule);
 
+    /// <summary>The every-rule handler. It does not descend into a PROCEDURE DIVISION: the error production (either form) is reachable only from the
+    /// identification division, the environment division and the data division (every row of
+    /// <see cref="ClosedFormats.ByContext"/> is in one of those three), so the largest part of a real compilation
+    /// unit carries none. ⚠ The same verification <see cref="DeclinedFacilityPass"/> records applies and is what
+    /// makes the skip safe rather than a silent hole: a nested program's divisions are SIBLINGS of
+    /// <c>procedureDivision</c> in <c>programUnit</c>, a method's <c>dataDivision?</c> is a sibling of its
+    /// <c>procedureDivision?</c> inside <c>methodDefinition</c>, and the FACTORY / OBJECT paragraphs spell their
+    /// method list with literal tokens rather than the <c>procedureDivision</c> rule.
+    /// <para>⛔ THE OTHER HALF OF A CLOSED FORMAT — an element the figure prints ONCE, written twice (kb/Work
+    /// PB917). Every rule node's clause children are screened against <see cref="ClauseCardinalities"/>: the
+    /// parse-tree walk reaches every written entry (level-88 and level-66 entries, which return from
+    /// <c>BindEntry</c> early, included), and a new clause list is one table row.</para></summary>
     private bool OnRule(ParserRuleContext node)
     {
         switch (node)
@@ -80,20 +92,6 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
             ScreenParagraphPeriods(node, periods);
         return true;
     }
-
-    /// <summary>Do not descend into a PROCEDURE DIVISION: the error production (either form) is reachable only from the
-    /// identification division, the environment division and the data division (every row of
-    /// <see cref="ClosedFormats.ByContext"/> is in one of those three), so the largest part of a real compilation
-    /// unit carries none. ⚠ The same verification <see cref="DeclinedFacilityPass"/> records applies and is what
-    /// makes the skip safe rather than a silent hole: a nested program's divisions are SIBLINGS of
-    /// <c>procedureDivision</c> in <c>programUnit</c>, a method's <c>dataDivision?</c> is a sibling of its
-    /// <c>procedureDivision?</c> inside <c>methodDefinition</c>, and the FACTORY / OBJECT paragraphs spell their
-    /// method list with literal tokens rather than the <c>procedureDivision</c> rule.</summary>
-
-    /// <summary>⛔ THE OTHER HALF OF A CLOSED FORMAT — an element the figure prints ONCE, written twice (kb/Work
-    /// PB917). Every rule node's clause children are screened against <see cref="ClauseCardinalities"/>: the
-    /// parse-tree walk reaches every written entry (level-88 and level-66 entries, which return from
-    /// <c>BindEntry</c> early, included), and a new clause list is one table row.</summary>
 
     /// <summary>⛔ THE PUNCTUATION HALF OF A CLOSED FORMAT (kb/Work PB2727). ISO §2023:12.4.6.2, §2023:12.3.7.2 and §2023:12.3.8.2
     /// print ONE separator period after the paragraph's entries — §2023:12.4.6.2 a second only around the APPLY COMMIT
