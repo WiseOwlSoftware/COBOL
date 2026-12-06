@@ -73,8 +73,7 @@ public sealed class PerformVaryingOperandWindowDriftTests
             var diags = new DiagnosticBag();
             var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
-            return emitter.EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2002)), "DRIFTPROBE");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2002)), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

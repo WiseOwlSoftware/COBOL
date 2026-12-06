@@ -3,6 +3,7 @@
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;

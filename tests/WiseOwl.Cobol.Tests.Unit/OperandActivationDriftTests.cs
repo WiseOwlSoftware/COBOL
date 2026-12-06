@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using WiseOwl.Cobol.Backend.CSharp.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -221,9 +221,8 @@ public sealed class OperandActivationDriftTests
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             // The >>TURN events ride frontend.Directives — without them every assertion passes for the wrong reason.
-            return emitter.EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Backend.CSharp.Roslyn;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;

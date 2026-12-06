@@ -64,8 +64,8 @@ public sealed class IoStatusClassDriftTests
             _ when cond == $"st[0] == '2'" => st[0] == '2',
             _ => throw new InvalidOperationException("unexpected rendering: " + cond),
         };
-        Assert.Equal(ok, Eval(WiseOwl.Cobol.Backend.CSharp.Verbs.IoStatusClass.Successful("st"), status));
-        Assert.Equal(atEnd, Eval(WiseOwl.Cobol.Backend.CSharp.Verbs.IoStatusClass.AtEnd("st"), status));
-        Assert.Equal(invalid, Eval(WiseOwl.Cobol.Backend.CSharp.Verbs.IoStatusClass.InvalidKey("st"), status));
+        Assert.Equal(ok, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.Successful("st"), status));
+        Assert.Equal(atEnd, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.AtEnd("st"), status));
+        Assert.Equal(invalid, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.InvalidKey("st"), status));
     }
 }

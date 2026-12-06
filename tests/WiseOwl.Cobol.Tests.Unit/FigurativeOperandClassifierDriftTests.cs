@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Backend.CSharp.Roslyn;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Compiler.Binding;
 
 namespace WiseOwl.Cobol.Tests.Unit;
