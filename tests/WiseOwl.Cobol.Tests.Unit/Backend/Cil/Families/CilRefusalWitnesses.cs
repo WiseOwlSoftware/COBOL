@@ -37,6 +37,22 @@ internal static class CilRefusalWitnesses
 
     private const string NotZoned = "an elementary item that is not numeric with usage DISPLAY";
 
+    /// <summary>A program the external repository publishes, for a witness that names it.</summary>
+    private static readonly string PublishedProgram = CilWitnesses.Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PUBPROG.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            GOBACK.
+        """);
+
+    /// <summary>A class the external repository publishes, for a witness that names it.</summary>
+    private static readonly string PublishedClass = CilWitnesses.Fixed("""
+        IDENTIFICATION DIVISION.
+        CLASS-ID. PUBCLASS.
+        END CLASS PUBCLASS.
+        """);
+
     /// <summary>Every refusal witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
     [
@@ -56,6 +72,13 @@ internal static class CilRefusalWitnesses
             (Move, "a receiving operand that is not an elementary numeric DISPLAY integer item")),
         R("rmovesend", 2023, Program("RMOVESEND", "", "    MOVE 1.5 TO N."), "MOVE of a literal with a fraction",
             (Move, "a sending operand that is neither an integer numeric literal nor an elementary numeric DISPLAY integer item")),
+        R("rmovesendval", 2023, Program("RMOVESENDVAL", "01 A PIC 9(3) VALUE 5.\n01 B PIC 9(3) VALUE 1.\n01 C PIC 9(3) VALUE 1.",
+            "    MOVE A TO B C."), "MOVE of an item to several receivers (the binder stores the sender once, before the moves)",
+            // The sending value's temporary is a data description of no section, at no level 01 or 77; the activation
+            // site wraps the binder's statement sequence, so its family is the sequence's (control flow), not MOVE's.
+            (OtherData, "a data description outside the WORKING-STORAGE section"),
+            (OtherData, "an item that is not a level 01 or 77 WORKING-STORAGE entry (__SENDVAL-4)"),
+            (ControlFlow, "a statement with an operand evaluated before it (a sending item moved to several receivers, a function or inline invocation)")),
         R("raddsize", 2023, Program("RADDSIZE", "", "    ADD 1 TO N ON SIZE ERROR DISPLAY \"E\" END-ADD."), "ADD ON SIZE ERROR",
             (Arithmetic, "an ON SIZE ERROR or NOT ON SIZE ERROR phrase")),
         R("radd85", 85, Program("RADD85", "", "    ADD 1 TO N."), "ADD under COBOL-85",
@@ -279,6 +302,32 @@ internal static class CilRefusalWitnesses
             CLASS-ID. RCLASS.
             END CLASS RCLASS.
             """), "a CLASS-ID", (ObjectOrientedUnits, null), (ProgramShell, "a compilation group that defines no program")),
+        R("rprogspec", 2023, CilWitnesses.Fixed("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RPROGSPEC.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                PROGRAM PUBPROG.
+            PROCEDURE DIVISION.
+            MAIN-PARA.
+                STOP RUN.
+            """), "a program specifier naming a program of the external repository",
+            (InterProgramCommunication, "program specifiers")) with { Repository = PublishedProgram },
+        R("rrepoclass", 2023, CilWitnesses.Fixed("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RREPOCLASS.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS PUBCLASS.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O USAGE OBJECT REFERENCE PUBCLASS.
+            PROCEDURE DIVISION.
+            MAIN-PARA.
+                STOP RUN.
+            """), "a class of the external repository", (Repository, null)) with { Repository = PublishedClass },
         R("rdigits", 2023, Program("RDIGITS", "", ""), "--numeric-display digits",
             (Display, "the digit-image form of a numeric item (--numeric-display digits)")) with { NumericDisplay = NumericDisplayForm.Digits },
     ];

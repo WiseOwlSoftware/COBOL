@@ -62,6 +62,17 @@ internal static class CilWitness
     public static CilCompilation Compile(CilWitnessProgram witness, BackendId backend)
     {
         string dir = ScratchDirectory.Create($"cil-{witness.Name}-{BackendNames.Of(backend)}-");
+        if (witness.Repository is { } repository)
+        {
+            // The external repository the witness reads (DESIGN-external-repository section 9.3: the output directory by
+            // default): a module the C# back end publishes into the same directory first.
+            string published = Path.Combine(dir, "repository.cob");
+            File.WriteAllText(published, repository);
+            CompilerDriver.Result made = CompilerDriver.Compile(new CompilerDriver.Options(published, EditionInfo.Of(witness.Edition),
+                Path.Combine(dir, "repository.dll"), SourceFormat: witness.Format), new RoslynBackend());
+            if (!made.Success)
+                throw new InvalidOperationException($"{witness}: its repository module does not compile: {string.Join(" | ", made.Errors)}");
+        }
         string source = Path.Combine(dir, witness.SourceFile);
         File.WriteAllText(source, witness.Source);
         var options = new CompilerDriver.Options(source, EditionInfo.Of(witness.Edition), Path.Combine(dir, witness.AssemblyFile),
@@ -118,6 +129,10 @@ internal sealed record CilWitnessProgram(string Name, int Edition, string Source
     /// <summary>For a refusal witness, every refusal the CIL back ends must answer with, in the order the lowering meets
     /// them: the family and the shape (null when the whole family is refused). Empty for an accepted witness.</summary>
     public IReadOnlyList<(CilFamily Family, string? Shape)> Refusals { get; init; } = [];
+
+    /// <summary>A program the C# back end compiles into the witness's directory before the witness, so the witness's
+    /// external repository holds its module; null for none.</summary>
+    public string? Repository { get; init; }
 
     /// <summary>The standard error the run must write; empty unless the program displays upon the error device.</summary>
     public string Stderr { get; init; } = "";
