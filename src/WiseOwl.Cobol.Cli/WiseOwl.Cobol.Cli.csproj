@@ -12,6 +12,17 @@
     <RootNamespace>WiseOwl.Cobol.Cli</RootNamespace>
   </PropertyGroup>
 
+  <!-- THE WiseOwl.COBOL TOOL PACKAGE (kb/Work PB5532; DESIGN-USER-DOCUMENTATION §6): the CLI packs as the .NET tool whose command
+       is `cobol`. PackAsTool publishes this project and packs the publish output, so the package carries every assembly the
+       command loads (the compiler, the C# back end WiseOwl.Cobol.Backend.CSharp, Roslyn, ANTLR, the runtime) once, in its tool
+       directory, and depends on no other package. RuntimeIdentifiers (below) makes the SDK pack one RID-specific tool package
+       per platform, each published ReadyToRun for its platform, beside the RID-agnostic package that names them. -->
+  <PropertyGroup>
+    <PackAsTool>true</PackAsTool>
+    <PackageId>WiseOwl.COBOL</PackageId>
+    <ToolCommandName>cobol</ToolCommandName>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
     <!-- The back end this host ships and composes (Backends.cs; kb/Work PB6832). -->
