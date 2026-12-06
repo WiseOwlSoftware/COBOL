@@ -1,4 +1,4 @@
-## Facility passes are entered only by units that have the facility (PB6817)
+## Entry 4436 — 2026-12-05 18:45 PST — Facility passes are entered only by units that have the facility (PB6817)
 
 Every program entered 14 per-unit bind passes and the OO conformance checks whose loops visit nothing when the facility is absent, and the JIT compiled each body on its first call. Each `IBindPass` and `GroupBindPass` now declares `Serves`, a single `PassFacility` (or `Always`), and `DataBinder.BindResolve` enters a pass only when `FacilityPresence.Serves` says the unit holds it.
 
@@ -11,3 +11,4 @@ Item facts are scanned once, at the first gated pass, which is after ExpandTypes
 Behavior-neutrality: `cobol check-batch` over all 11,609 `.cob` files under conformance-suite at 85, 2002, 2014 and 2023, base against branch, sorted PASS/FAIL lines identical in all four runs. `PassFacilityDriftTests` pins that every pass declares exactly one facility and which passes are gated, and proves the gate sound: under a `FacilityWitness` (installed on the test's flow only) `DataBinder.BindResolve` enters every pass the gate skips, records the diagnostics it reports and its fact-set appends (`AppendGate.Appends`), and the test requires none of either and the same emitted C# and diagnostics as the gated compile, over a corpus whose programs together leave all 14 gated passes skipped (review R1-2). A rule later added to a gated pass whose subject is not the facility fails there instead of vanishing.
 
 Measured CPU (Debug, 5 runs each, seconds): g85_f34_03.cob base 4.33 4.39 4.47 4.67 4.58 (median 4.47), branch 4.17 4.38 4.41 4.58 4.61 (4.41); IX113A.cob base median 13.12, branch 12.23. The saving is within run noise in Debug; the whole-method JIT of the skipped bodies is small beside the rest of the compile (the cold cost is PB6808's).
+
