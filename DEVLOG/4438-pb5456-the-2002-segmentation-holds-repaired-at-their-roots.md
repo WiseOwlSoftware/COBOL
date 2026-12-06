@@ -1,4 +1,4 @@
-## PB5456: the 2002 segmentation holds repaired at their roots, every edition's block key, one block-disposition writer
+## Entry 4438 — 2026-12-05 19:37 PST — PB5456: the 2002 segmentation holds repaired at their roots, every edition's block key, one block-disposition writer
 
 **What.** The PB5456 campaign read all forty 2002 slices (1771 units). It held about a dozen groups of units because
 the segmentation had misread what the printed page shows:
@@ -58,3 +58,4 @@ The E.1 repair moved two text-layer rows. They are recorded as READ-EXPLAINED re
 
 **Deferred.** The 1985 reader still passes no page. Giving it one merged §1985:IV.8's two decided tables, so the change
 waits on a 1985 hold that needs it. The kb/Work PB5456 addendum records the choice.
+
