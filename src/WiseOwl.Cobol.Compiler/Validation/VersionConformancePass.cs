@@ -3766,9 +3766,11 @@ internal sealed class VersionConformancePass
             // ⚠ The ladder was also WRONG in two slots: it exempted ENTRY-CONVENTION's entry-convention-name-1 and the
             // LOCALE clause's external-locale-name-1, which are SYSTEM-NAMES (§2023:8.3.2.3.1) — and §2023:8.3.2.1 SR1 forbids
             // a reserved word as a system-name exactly as it does as a user-defined word. They reach the funnel now.
-            // What remains below is not position-keyed: a DECLINED construct is refused whole, by the pass that owns it.
-            if (DeclinedFacilityPass.EnclosingDeclinedConstruct(ctx) is not null)
-                return base.VisitChildren(ctx);
+            // What remains below is not position-keyed. A DECLINED construct is refused whole by the pass that owns it, and THIS walk never
+            // enters one: VisitValidationClause and VisitValidateValidPhrase above return without descending, so a word inside a declined
+            // construct cannot reach this funnel and the per-word ancestor walk to the root that asked (kb/Work PB6819) had no answer to give.
+            // DeclinedFacilityPass.EnclosingDeclinedConstruct stays the one answer for a caller that is handed a word from OUTSIDE a walk
+            // (FormatWordDriftTests); RecursiveIteratorDriftTests.ParseArm_DoesNotDescendIntoDeclinedConstructs pins this arm's side of the contract.
             // EXCEPTION-OBJECT ANYWHERE INSIDE A STATEMENT is a reference to the PREDEFINED OBJECT REFERENCE
             // (§2023:8.4.3.6), never a user-defined word: §2023:8.4.3.6.3 SR2 declares the name ("implicitly described as
             // class object and category object reference, as an external data item, and as a universal object
