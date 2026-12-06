@@ -29,6 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// named in <see cref="ImageTakers"/> with the reason its value cannot depend on digits past the SDIDI's 34. A new exact arm is then
 /// a red here until it decides, never a function that quietly answers from a round-to-odd image.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ExactWideSettlementDriftTests
 {
     private static readonly string[] OptInSites =

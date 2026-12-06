@@ -14,6 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// themselves — at the PICTURE's one position (§2023:13.18.19.3 SR1). This pins the structure, not a case: an emitter
 /// under the back end's <c>Verbs</c> that builds either store directly is a new private copy of the rule.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ReceivingStoreDriftTests
 {
     /// <summary>The one file allowed to spell the two stores. Deliberately NO other entry: <c>OoEmitter</c>'s BY

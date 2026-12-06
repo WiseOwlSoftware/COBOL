@@ -21,6 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// array (<c>RuntimeApi.GroupAtomsNew</c>) is reached from the table and the one static description renderer only, and
 /// a generated module holds no <c>new GroupAtom[]</c> outside <c>__GroupAtoms</c>.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class GroupAtomTableDriftTests : WiseOwlCobolTestBase
 {
     [Fact]

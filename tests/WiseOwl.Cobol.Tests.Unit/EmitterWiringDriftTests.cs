@@ -17,6 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// no property of the C# back end that another type can set is initialized to <c>null!</c>, and none holds an emitter, a renderer or
 /// the statement seam.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class EmitterWiringDriftTests
 {
     private static IEnumerable<(string Path, PropertyDeclarationSyntax Property)> CodeGenProperties()
