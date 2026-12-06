@@ -38,9 +38,10 @@ internal sealed class RefusalLog
 
 /// <summary>
 /// THE CIL LOWERING'S ENTRY (kb/Work PB6834; DESIGN-backend-abstraction section 3): the bound compilation to one
-/// writer-neutral <see cref="IlModule"/>. It refuses at the place that cannot lower, gathers every refusal of the
-/// compilation, and returns a module only when there is none, so a refused construct can never be skipped into a
-/// program that runs.
+/// writer-neutral <see cref="IlModule"/>. It refuses at the place that cannot lower and returns a module only when
+/// nothing was refused, so a refused construct can never be skipped into a program that runs. The refusals come in two
+/// tiers: <see cref="Admit"/> gathers every one the compilation and its one unit draw; only a unit it admits is lowered,
+/// so the refusals of data items and statements are reported for an admitted unit alone.
 /// <para>⛔ ADMISSION IS A WHITELIST. A program is lowered only when every fact of it that the C# back end reads to
 /// decide what to emit is one this lowering states a rule for: <see cref="Admit"/> names each fact of the compilation and
 /// of the unit, <see cref="ProgramLowering"/> each fact of a data item, and <see cref="StatementLowering"/> each fact of a
@@ -82,7 +83,8 @@ internal static class CilLowering
             refusals.Refuse(CilFamily.ContainedAndAttributedPrograms);
         if (program.Units.Count == 0) refusals.Refuse(CilFamily.ProgramShell, "a compilation group that defines no program");
         else if (program.Units.Count > 1) refusals.Refuse(CilFamily.ProgramShell, "a compilation group of more than one program");
-        if (refusals.Any || program.Units is not [var unit]) return null;
+        // The unit's own facts are read even when the compilation is already refused: the user is told every reason at once.
+        if (program.Units is not [var unit]) return null;
         if (program.EntryUnits is not [var entry] || !ReferenceEquals(entry, unit) || !ReferenceEquals(program.MainUnit, unit))
         {
             refusals.Refuse(CilFamily.ProgramShell, "a program that is not the compilation group's one host entry and main program");
