@@ -41,6 +41,7 @@ public sealed class CodeWriter
             _atLineStart = true;
             return;
         }
+        _deferred?.Open();
         if (_atLineStart && _capturing == 0 && _mapsStatements && MapLine(text, ClosingPoint(text)) is { } rest)
         {
             // The line holds code after the statement's sequence point: that code is hidden, on a line of its own.
@@ -65,6 +66,65 @@ public sealed class CodeWriter
         Line("{");
         Indent();
         return new BlockScope(this);
+    }
+
+    private DeferredBlock? _deferred;   // the innermost block whose header waits for the first line of code inside it
+
+    /// <summary>⛔ A BLOCK WHOSE HEADER IS WRITTEN ONLY IF SOMETHING IS WRITTEN INSIDE IT (kb/Work PB6821): like <see cref="Block"/>, but the
+    /// header and its brace wait for the first line of code written while the block is not <see cref="DeferredBlock.Suspend"/>ed. A caller
+    /// that wraps a body in a guard the body may not need (the outer try of a COBOL-85 arithmetic statement whose every evaluation sits
+    /// inside its receivers' own tries) learns from <see cref="DeferredBlock.Opened"/> whether the guard exists, and the text it would
+    /// have written for nothing is never produced. Dispose closes the brace when the header was written.</summary>
+    public DeferredBlock DeferBlock(string header) => _deferred = new DeferredBlock(this, header, _deferred);
+
+    /// <summary>The header of a <see cref="DeferBlock"/>, written when its first line of code arrives.</summary>
+    public sealed class DeferredBlock : IDisposable
+    {
+        private readonly CodeWriter _writer;
+        private readonly string _header;
+        private readonly DeferredBlock? _parent;
+        private int _suspended;
+
+        internal DeferredBlock(CodeWriter writer, string header, DeferredBlock? parent) => (_writer, _header, _parent) = (writer, header, parent);
+
+        /// <summary>The header and its opening brace have been written, so a line of code stands inside the block.</summary>
+        public bool Opened { get; private set; }
+
+        /// <summary>Lines written until the returned scope ends do not open the block: they are inside a guard of their own.</summary>
+        public SuspendScope Suspend()
+        {
+            _suspended++;
+            return new SuspendScope(this);
+        }
+
+        internal void Open()
+        {
+            _parent?.Open();
+            if (Opened || _suspended > 0) return;
+            Opened = true;
+            // The header's own lines must not open it again: the writer is detached while they are written.
+            var innermost = _writer._deferred;
+            _writer._deferred = null;
+            _writer.Block(_header);
+            _writer._deferred = innermost;
+        }
+
+        /// <summary>End the block: it closes its brace when it opened, and the enclosing deferred block is the writer's again.</summary>
+        public void Dispose()
+        {
+            _writer._deferred = _parent;
+            if (Opened) _writer.CloseBrace();
+        }
+
+        /// <summary>A <see cref="Suspend"/>ed stretch of lines.</summary>
+        public readonly struct SuspendScope(DeferredBlock? block) : IDisposable
+        {
+            /// <summary>Ends the stretch; the default scope, suspending nothing, ends nothing.</summary>
+            public void Dispose()
+            {
+                if (block is not null) block._suspended--;
+            }
+        }
     }
 
     /// <summary>Outdent and write a closing brace.</summary>

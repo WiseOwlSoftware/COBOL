@@ -115,5 +115,6 @@ public sealed class BindPassBoundaryDriftTests
     {
         public PassPhase Requires => PassPhase.None;
         public PassPhase Produces => PassPhase.None;
+        public PassFacility Serves => PassFacility.Always;
     }
 }
