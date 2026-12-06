@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 // that implement them, and its properties [CobolProperty] on the type of their accessors.
 // Every attribute applied here obeys §6's rules: sealed, not inherited, the identity in ONE constructor, every other fact a
 // named property of a primitive, string, one-dimensional array or int-backed enum type, none a System.Type, so a reader
-// decodes them from metadata without loading the assembly; a named argument is present only when the renderer wrote it
+// decodes them from metadata without loading the assembly; a named argument is present only when the writer wrote it
 // (§2023:6.2 rule 2: nullability is presence), and a structured value is flattened into prefixed named arguments (rule 3). The
-// writer is the compiler's RepositoryAttributeRenderer and the reader its RepositoryReader; the compiler's codec
+// writer is the compiler's RepositoryAttributes (spelled as C# by the C# back end's RepositoryAttributeRenderer) and the reader its RepositoryReader; the compiler's codec
 // (RepositoryRecord) is what both transcribe. The two abstract classes are never applied: CobolDescriptionFieldsAttribute
 // states the description fields once for the three sealed attributes that carry a description, CobolFormalFieldsAttribute
 // a formal's for the two that carry a formal.
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 /// <summary>The fields of one data description entry (§2023:6.1 <c>DescriptionRecord</c> and its <c>PicRecord</c>), stated
 /// ONCE for every attribute that carries a description: <see cref="CobolDescriptionAttribute"/> (a formal's or the
 /// returning item's tree), <see cref="CobolTypeDeclarationAttribute"/> and <see cref="CobolPrototypeDescriptionAttribute"/>.
-/// A non-nullable field the renderer does not write reads as its default; a nullable field of the record is written exactly
+/// A non-nullable field the writer does not write reads as its default; a nullable field of the record is written exactly
 /// when the record has a value (<see cref="Occurs"/>, <see cref="OccursDependingEntry"/>, <see cref="DynStructure"/>, <see cref="TypeDeclaration"/>,
 /// <see cref="DigitPositions"/>, <see cref="CurrencyClass"/>, every nullable string); and a structured member exists exactly
 /// when its PRESENCE MARKER is written: <see cref="Category"/> for the elementary entry's PICTURE / USAGE profile,

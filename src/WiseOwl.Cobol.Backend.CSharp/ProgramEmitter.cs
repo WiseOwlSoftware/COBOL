@@ -113,7 +113,7 @@ internal sealed class ProgramEmitter
         // (CS0234 / CS0118 on legal source otherwise). The assembly attribute precedes the namespace (C# requires it).
         var ns = CsNames.ModuleNamespaceOf(assemblySimpleName);
         w.Line(RepositoryAttributeRenderer.ModuleRecord(ns.RegistrarClrName,
-            RepositoryAttributeRenderer.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition,
+            RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition,
             hasSignatures: comp.PublishesSignatures));
         w.Line($"namespace {CsNames.CSharpNamespace(ns)};");
         w.Line();

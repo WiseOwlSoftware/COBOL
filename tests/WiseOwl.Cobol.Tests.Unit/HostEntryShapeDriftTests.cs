@@ -444,7 +444,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                 var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, repositoryUpdate: false, conformanceChecking: c.ConformanceChecking);
                 string generated = new WiseOwl.Cobol.Backend.CSharp.CSharpEmitter().EmitBound(comp, "corpus");
                 var entries = comp.EntryUnits.ToList();
-                var expected = WiseOwl.Cobol.Backend.CSharp.RepositoryAttributeRenderer.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
+                var expected = WiseOwl.Cobol.Compiler.Backend.RepositoryAttributes.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
                     .Select(r => $"{r.Kind}|{SymbolDisplay.FormatLiteral(r.Word, quote: true)}|{SymbolDisplay.FormatLiteral(r.ExternalizedName, quote: true)}").ToList();
                 var lines = generated.Split('\n');
                 var emitted = new List<string>();
@@ -463,7 +463,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                     failures.Add($"{at}: the module's [CobolUnit]s are [{string.Join(", ", emitted)}], its units [{string.Join(", ", expected)}]");
                 var index = IndexRows.Match(generated);
                 string rows = index.Success ? index.Groups[1].Value : "";
-                string expectedRows = string.Join(", ", WiseOwl.Cobol.Backend.CSharp.RepositoryAttributeRenderer.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
+                string expectedRows = string.Join(", ", WiseOwl.Cobol.Compiler.Backend.RepositoryAttributes.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
                     .Select(r => SymbolDisplay.FormatLiteral(WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.EncodeUnit(r.Kind, r.ExternalizedName, r.Word), quote: true)));
                 if (rows != expectedRows) failures.Add($"{at}: the Units index is [{rows}], the units [{expectedRows}]");
                 Interlocked.Add(ref units, emitted.Count);

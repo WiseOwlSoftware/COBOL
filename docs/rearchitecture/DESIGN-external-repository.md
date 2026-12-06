@@ -356,8 +356,7 @@ Current LTS (`net10.0` until .NET 12 LTS), moving within the next LTS's first su
 release, no multi-targeting (no user base; the compiler deploys its own runtime).
 
 ### 3.9 The emission axis
-Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributeRenderer` is
-the one place attribute syntax is written). A direct backend emits the same types and the same `RepositoryRecord`
+Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributes` is the one place what an attribute states is decided, and `RepositoryAttributeRenderer` the one C# spelling of it). A direct backend emits the same types and the same `RepositoryRecord`
 through `MetadataBuilder` (§17.4 proves equal decoding). The repository requires no direct emission; adopting one for
 other reasons costs that backend's slices, not these.
 
@@ -819,8 +818,8 @@ a definition publish the same record shape from one `RepositoryRecord.Of(BoundUn
    interface-name as declared), with every `:` and `\` inside either name written `\:` and `\\` so the three fields
    split unambiguously. The word field is what §7.4's word rows read and what `FunctionByWord` (§8.3, D-R3 step 2)
    answers from without opening a unit's attributes; it equals `[CobolUnit]`'s `name` argument, and §17.4's test
-   asserts that too. `RepositoryIndex` is the one reader of this encoding and `RepositoryAttributeRenderer` its one
-   writer.
+   asserts that too. `RepositoryIndex` is the one reader of this encoding and `RepositoryAttributes` its one
+   writer (`RepositoryAttributeRenderer` spells it as C#).
 4. Data-names and the publishing unit's words: recorded for diagnostics, for the host surface and for `RepositoryScope`
    decoding; no comparator reads them (§6.3).
 5. An expansion's triple, key and placement; a skeleton's source, resolutions and compile state (§10.5).
@@ -1016,8 +1015,7 @@ prototype's formals and entries are joined by the prototype's index and the form
 
 **Encoding — what an attribute argument can hold.** ECMA-335 §II.23.3 custom-attribute arguments are primitives,
 strings, `System.Type`, enums and one-dimensional arrays of those; a named argument is present only when the renderer
-writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttributeRenderer` (the ONE place attribute syntax
-is written) and the reader (the ONE decoder) are their two halves:
+writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttributes` (the ONE place an attribute is decided; `RepositoryAttributeRenderer` is its one C# spelling) and the reader (the ONE decoder) are their two halves:
 1. **Enums are the runtime's own persisted vocabulary.** The compiler's model enums (`PicCategory`, `Usage`,
    `GroupUsage` in `PicInfo.cs`; `ObjectRefKind`, `DynamicLengthPrefix`, `NumericDisplayForm` in the compiler;
    `LiteralClass` in the Frontend) cannot type a property of an attribute in the runtime, which references neither. The
@@ -2535,12 +2533,12 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 
 ### 17.4 Backend-independence
 Slice 4, **landed (kb/Work PB2100, `RepositoryBackendIndependenceTests`)**. A fixture record set (the encoding fixtures,
-the codec's program group, a class, an interface and their program) rendered (a) by `RepositoryAttributeRenderer` through
+the codec's program group, a class, an interface and their program) written (a) by `RepositoryAttributes` and spelled by `RepositoryAttributeRenderer` through
 Roslyn and (b) by `MetadataBuilder` + the ECMA-335 custom-attribute encoders decodes equal; `Units` equals the record set.
-What makes (b) a second backend rather than a second statement of the encoding: the renderer has two layers. Its
-`…Attribute` / `…Attributes` members turn a record into `AttributeApplication` values (type, constructor arguments, named
-arguments in order) and hold every rule of §6.2; its `…Record` members spell those values as C# (`CSharp`), and the
-metadata writer encodes the same values. A `CilBackend` takes the first layer as it is.
+What makes (b) a second backend rather than a second statement of the encoding: the writer has two layers, two classes. `RepositoryAttributes` (the compiler's, `Compiler/Backend`) has the
+`…Attribute` / `…Attributes` members, which turn a record into `AttributeApplication` values (type, constructor arguments, named
+arguments in order) and hold every rule of §6.2; the C# back end's `RepositoryAttributeRenderer` has the `…Record` members, which spell those values as C# (`CSharp`), and the
+metadata writer encodes the same values. A `CilBackend` takes the first class as it is.
 
 ### 17.5 Trim and AOT tests
 `WiseOwl.Cobol.Runtime` builds analyzer-clean. A caller is published trimmed with the probe switch ON and
