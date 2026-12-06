@@ -35,8 +35,13 @@ encodes the same values as blobs. `BoundCompilation.MainUnit` replaced a private
   Cecil writer overwrites the header with the seam's value, in one place, with a test pinning Cecil's count (PB6835).
 - Cecil wrote an ImportScope row only through a local scope; the rule is now one root row when any body has a scope,
   and every scope points at it.
-- Fourteen malformed modules that the System.Reflection.Metadata writer refused, Cecil wrote. Refusal is now one
-  validator in the seam that both writers call first.
+- Fourteen malformed modules that the System.Reflection.Metadata writer refused, Cecil wrote. Refusal is now the
+  seam's by type: `IlModule.Finish()` validates once and returns the frozen module, the only thing a writer accepts.
+- A type-design review found seven more holes in the seam (a generic parameter in a definition, generic arity unchecked
+  at a call, a class with no base type, the header form decided inside each library, the built-in type names spelled by
+  each writer, a PDB name only one writer could state, validation by convention). All seven are closed.
+- A comment review found `MOVE A TO B C` refused under "CALL and CANCEL": the binder wraps it in an operand-evaluation
+  node that was filed in the wrong family. It is now refused under MOVE, by its shape.
 - Four citations in the lowering, inherited from the plan, named the wrong general rule (DISPLAY GR5 and GR7 for GR6,
   GR9 and GR10; STOP RUN GR3 for GR6). Each citation is now checked against a quotation.
 
