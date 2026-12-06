@@ -30,7 +30,7 @@ internal sealed record Emitted(byte[] Pe, byte[] Pdb)
         try
         {
             using var pe = new MemoryStream(Pe);
-            using var pdb = new MemoryStream(Pdb);
+            using var pdb = Pdb.Length == 0 ? null : new MemoryStream(Pdb);   // a write with no PDB loads without one
             use(context.LoadFromStream(pe, pdb));
         }
         finally
@@ -151,6 +151,128 @@ public sealed class CilWriterDifferentialTests
             Assert.False(facts.Tiny, $"{writer}: Run has a local, so its header is fat and states its max stack");
             Assert.Equal(3, facts.MaxStack);
         }
+    }
+
+    /// <summary>The two writers state one max stack and one header form for EVERY body (the view holds it too; this
+    /// names the body when they differ).</summary>
+    [Theory]
+    [MemberData(nameof(Fixtures))]
+    public void BothWriters_StateOneMaxStackPerBody(string fixture)
+    {
+        IlModule module = IlFixtures.Named(fixture).Build();
+        IReadOnlyDictionary<string, IlDecodedView.BodyFacts> srm = IlDecodedView.Bodies(Emitted.Write(new SrmWriter(), module).Pe);
+        IReadOnlyDictionary<string, IlDecodedView.BodyFacts> cecil = IlDecodedView.Bodies(Emitted.Write(new CecilWriter(), module).Pe);
+        Assert.Equal(srm.Keys.Order(StringComparer.Ordinal), cecil.Keys.Order(StringComparer.Ordinal));
+        foreach (var (key, facts) in srm)
+            Assert.True((facts.MaxStack, facts.Tiny) == (cecil[key].MaxStack, cecil[key].Tiny),
+                $"{key}: srm states max stack {facts.MaxStack} ({(facts.Tiny ? "tiny" : "fat")}), cecil {cecil[key].MaxStack} ({(cecil[key].Tiny ? "tiny" : "fat")})");
+    }
+
+    /// <summary>
+    /// PIN (kb/Work PB6835): Mono.Cecil 0.11.6's own max-stack computation counts a call to a method whose return is
+    /// <c>modreq(IsExternalInit) void</c> as pushing a value, so it states one more than ECMA-335 III.1.7.4 gives; the
+    /// Cecil writer therefore states the seam's value over Cecil's. The body below is the seam's 4 (three constants over
+    /// the object the setter left), which Cecil counts as 5. A Cecil release that fixes the count turns this test red:
+    /// then the Cecil writer's override and this pin can go.
+    /// </summary>
+    [Fact]
+    public void Cecil_CountsAModreqVoidReturnAsAPush()
+    {
+        IlModule module = IlFixtures.NewModule("CecilPin");
+        var bcl = new IlFixtures.Bcl(module);
+        IlTypeRef options = module.TypeRef(bcl.Ref("System.Text.Json"), "System.Text.Json.Schema", "JsonSchemaExporterOptions", false);
+        IlMethodRef ctor = module.MethodRef(options, ".ctor", IlFixtures.Instance(IlFixtures.Void));
+        IlMethodRef setter = module.MethodRef(options, "set_TreatNullObliviousAsNonNullable",
+            IlFixtures.Instance(module.Modified(IlFixtures.Void, bcl.Type("System.Runtime.CompilerServices", "IsExternalInit"), required: true), IlFixtures.Bool));
+        IlTypeDef t = module.DefineType("Fixtures", "CecilPin", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed, bcl.Object);
+        IlMethodDef run = IlFixtures.Method(t, "Run", IlFixtures.Static(IlFixtures.I4), [], b =>
+        {
+            IlLocal o = b.DeclareLocal(options);
+            b.Emit(IlOp.Newobj, ctor); b.Emit(IlOp.Dup); b.Emit(IlOp.Ldc_I4, 1); b.Emit(IlOp.Callvirt, setter);   // [o]
+            b.Emit(IlOp.Ldc_I4, 1); b.Emit(IlOp.Ldc_I4, 2); b.Emit(IlOp.Ldc_I4, 3);                                // [o, 1, 2, 3]
+            b.Emit(IlOp.Add); b.Emit(IlOp.Add); b.Emit(IlOp.Pop); b.Emit(IlOp.Stloc, o);
+            b.Emit(IlOp.Ldc_I4, 6); b.Emit(IlOp.Ret);
+        });
+        Assert.Equal(4, run.Body!.MaxStack);
+
+        var (cecil, bodies) = CecilModuleBuilder.Build(module);
+        using (cecil)
+        {
+            using var image = new MemoryStream();
+            cecil.Write(image, new Mono.Cecil.WriterParameters { DeterministicMvid = true });
+            Assert.Equal(run.Body.MaxStack + 1, bodies.Single(b => ReferenceEquals(b.Seam, run)).Cecil.Body.MaxStackSize);
+        }
+        // The Cecil writer states the seam's value regardless.
+        Assert.Equal(4, IlDecodedView.Bodies(Emitted.Write(new CecilWriter(), module).Pe)["Fixtures.CecilPin::Run"].MaxStack);
+    }
+
+    /// <summary>Every image is an IL-only executable image, a Dll exactly when the module is a library, with neither
+    /// 32BITREQUIRED nor 32BITPREFERRED (ECMA-335 II.25.2.2.1, II.25.3.3.1); the bits the view masks
+    /// (<see cref="IlDecodedView.WriterChosenCharacteristics"/>) are the only header bits left to the writer.</summary>
+    [Theory]
+    [MemberData(nameof(FixturesByWriter))]
+    public void TheImageKind_IsStated(string fixture, string writer)
+    {
+        IlModule module = IlFixtures.Named(fixture).Build();
+        using var reader = new System.Reflection.PortableExecutable.PEReader(new MemoryStream(Emitted.Write(Writers.Of(writer), module).Pe));
+        var headers = reader.PEHeaders;
+        Assert.True(headers.CoffHeader.Characteristics.HasFlag(System.Reflection.PortableExecutable.Characteristics.ExecutableImage));
+        Assert.Equal(module.Kind == IlModuleKind.Library, headers.CoffHeader.Characteristics.HasFlag(System.Reflection.PortableExecutable.Characteristics.Dll));
+        var flags = headers.CorHeader!.Flags;
+        Assert.True(flags.HasFlag(System.Reflection.PortableExecutable.CorFlags.ILOnly));
+        Assert.False(flags.HasFlag(System.Reflection.PortableExecutable.CorFlags.Requires32Bit));
+        Assert.False(flags.HasFlag(System.Reflection.PortableExecutable.CorFlags.Prefers32Bit));
+        Assert.Equal(module.EntryPoint is not null, headers.CorHeader.EntryPointTokenOrRelativeVirtualAddress != 0);
+    }
+
+    /// <summary>The recorded debug-directory difference (<see cref="IlDecodedView.WriterChosenDebugEntry"/>): the SRM
+    /// writer writes a Reproducible entry and the Cecil writer does not. Either side changing turns this red.</summary>
+    [Theory]
+    [MemberData(nameof(FixturesByWriter))]
+    public void TheReproducibleEntry_IsTheSrmWritersAlone(string fixture, string writer)
+    {
+        using var reader = new System.Reflection.PortableExecutable.PEReader(new MemoryStream(Emitted.Write(Writers.Of(writer), IlFixtures.Named(fixture).Build()).Pe));
+        Assert.Equal(writer == "srm", reader.ReadDebugDirectory().Any(d => d.Type == IlDecodedView.WriterChosenDebugEntry));
+    }
+
+    /// <summary>A write with no PDB: no CodeView entry, the two views equal, and the assembly runs.</summary>
+    [Theory]
+    [MemberData(nameof(Fixtures))]
+    public void AWriteWithNoPdb_AgreesAndRuns(string fixture)
+    {
+        IlFixture f = IlFixtures.Named(fixture);
+        IlModule module = f.Build();
+        var views = new List<string>();
+        foreach (string writer in (string[])["srm", "cecil"])
+        {
+            using var pe = new MemoryStream();
+            Writers.Of(writer).Write(module, pe, null, new IlWriteOptions(null));
+            byte[] image = pe.ToArray();
+            string view = IlDecodedView.Decode(image, null);
+            Assert.DoesNotContain("debug CodeView", view);
+            views.Add(view);
+            new Emitted(image, []).Run(f.Verify);
+        }
+        Assert.True(views[0] == views[1], $"{fixture} with no PDB: the writers disagree\n{IlDecodedView.Difference(views[0], views[1])}");
+    }
+
+    /// <summary>The MVID is a function of the module: two writes give one MVID, and another module another.</summary>
+    [Theory]
+    [MemberData(nameof(WriterNames))]
+    public void TheMvid_IsStableAcrossWrites(string writer)
+    {
+        static Guid Mvid(byte[] pe)
+        {
+            using var reader = new System.Reflection.PortableExecutable.PEReader(new MemoryStream(pe));
+            var md = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(reader);
+            return md.GetGuid(md.GetModuleDefinition().Mvid);
+        }
+        IlModule module = IlFixtures.Named("Shapes").Build();
+        Guid first = Mvid(Emitted.Write(Writers.Of(writer), module).Pe);
+        Assert.NotEqual(Guid.Empty, first);
+        Assert.Equal(first, Mvid(Emitted.Write(Writers.Of(writer), module).Pe));
+        Assert.Equal(first, Mvid(Emitted.Write(Writers.Of(writer), IlFixtures.Named("Shapes").Build()).Pe));
+        Assert.NotEqual(first, Mvid(Emitted.Write(Writers.Of(writer), IlFixtures.Named("Generics").Build()).Pe));
     }
 
     /// <summary>One module written twice by one writer gives the same bytes (the contract's determinism).</summary>

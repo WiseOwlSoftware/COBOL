@@ -50,7 +50,7 @@ internal sealed class PlantedWriter(IIlWriter inner, WriterPlant plant) : IIlWri
             case WriterPlant.BranchDisplacementOffByOne: PatchBranch(peBytes, "Over127"); break;
             case WriterPlant.ClausesSwapped: SwapFirstClauses(peBytes, "Run"); break;
             case WriterPlant.AttributeValueChanged: PatchLastAssemblyAttributeByte(peBytes, "MarkAttribute"); break;
-            case WriterPlant.SequencePointMoved: PatchFirstSequencePointLine(pdbBytes); break;
+            case WriterPlant.SequencePointMoved: PatchFirstSequencePointLine(pdbBytes, peBytes, "Main"); break;
         }
         pe.Write(peBytes);
         pdb?.Write(pdbBytes);
@@ -123,12 +123,16 @@ internal sealed class PlantedWriter(IIlWriter inner, WriterPlant plant) : IIlWri
     }
 
     /// <summary>The first non-hidden sequence point's start line is a compressed integer (II.23.2, Portable PDB
-    /// "Sequence Points Blob"): add one to it where it is a one-byte value under 0x7F.</summary>
-    private static void PatchFirstSequencePointLine(byte[] pdb)
+    /// "Sequence Points Blob"): add one to it where it is a one-byte value under 0x7F. The method is found by name in the
+    /// image (a MethodDebugInformation row is its MethodDef's row) and must begin with a visible point.</summary>
+    private static void PatchFirstSequencePointLine(byte[] pdb, byte[] image, string method)
     {
+        using var reader = new PEReader(ImmutableArray.Create(image));
+        MetadataReader md = reader.GetMetadataReader();
+        MethodDefinitionHandle target = md.MethodDefinitions.Single(h => md.GetString(md.GetMethodDefinition(h).Name) == method);
         using MetadataReaderProvider provider = MetadataReaderProvider.FromPortablePdbImage(ImmutableArray.Create(pdb));
         MetadataReader p = provider.GetMetadataReader();
-        MethodDebugInformation info = p.MethodDebugInformation.Select(p.GetMethodDebugInformation).First(i => !i.SequencePointsBlob.IsNil);
+        MethodDebugInformation info = p.GetMethodDebugInformation(target);
         BlobReader blob = p.GetBlobReader(info.SequencePointsBlob);
         blob.ReadCompressedInteger();                                   // LocalSignature
         if (info.Document.IsNil) blob.ReadCompressedInteger();          // InitialDocument

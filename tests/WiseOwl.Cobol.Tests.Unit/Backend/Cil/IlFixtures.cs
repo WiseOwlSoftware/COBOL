@@ -42,12 +42,21 @@ internal static class IlFixtures
     public static IEnumerable<IlFixture> All =>
     [
         new("Branches", Branches, VerifyBranches),
-        new("Exceptions", Exceptions, a => Assert.Equal(123456, Call(a, "Fixtures.Exceptions", "Run"))),
+        new("Exceptions", Exceptions, a =>
+        {
+            Assert.Equal(123456, Call(a, "Fixtures.Exceptions", "Run"));
+            Assert.Equal(5, Call(a, "Fixtures.Exceptions", "Fat"));
+        }),
+        new("Locals", Locals, a => Assert.Equal(42, Call(a, "Fixtures.Locals", "Run"))),
         new("Generics", Generics, a => Assert.Equal(1249, Call(a, "Fixtures.Generics", "Run"))),
         new("Modifiers", Modifiers, a => Assert.Equal(42, Call(a, "Fixtures.Modifiers", "Run"))),
         new("Attributes", Attributes, VerifyAttributes),
         new("Shapes", Shapes, a => Assert.Equal(39, Call(a, "Fixtures.Shapes", "Run"))),
-        new("Debug", Debug, a => Assert.Equal(17, a.EntryPoint!.Invoke(null, [Array.Empty<string>()]))),
+        new("Debug", Debug, a =>
+        {
+            Assert.Equal(17, a.EntryPoint!.Invoke(null, [Array.Empty<string>()]));
+            Assert.Equal(7, Call(a, "Fixtures.Program", "Seven"));
+        }),
     ];
 
     public static IlFixture Named(string name) => All.Single(f => f.Name == name);
@@ -268,6 +277,44 @@ internal static class IlFixtures
             b.AddFilter(t2, f2, f2, h2, after2);
             b.AddFault(t3, h3, h3, after3);
         });
+
+        // Fat(): a try block of 301 bytes, past the 255 a small clause's TryLength holds (ECMA-335 II.25.4.6), so the
+        // section is written in the fat format. The finally runs and returns nothing; Fat returns 5.
+        Method(t, "Fat", Static(I4), [], b =>
+        {
+            IlLocal r = b.DeclareLocal(I4);
+            IlLabel tryStart = b.MarkNewLabel(), handler = b.DefineLabel(), end = b.DefineLabel();
+            for (int k = 0; k < 300; k++) b.Emit(IlOp.Nop);
+            b.Branch(IlOp.Leave, end);
+            b.MarkLabel(handler); b.Emit(IlOp.Ldc_I4, 5); b.Emit(IlOp.Stloc, r); b.Emit(IlOp.Endfinally);
+            b.MarkLabel(end); b.Emit(IlOp.Ldloc, r); b.Emit(IlOp.Ret);
+            b.AddFinally(tryStart, handler, handler, end);
+        });
+        return m;
+    }
+
+    // ---- Locals ---------------------------------------------------------------------------------------------------
+
+    private static IlModule Locals()
+    {
+        IlModule m = NewModule("Locals");
+        var bcl = new Bcl(m);
+        IlTypeDef t = m.DefineType("Fixtures", "Locals", StaticClass, bcl.Object);
+
+        // A managed-pointer local and a pinned one (ECMA-335 II.23.2.6, II.7.1.2): V = 21; R = &V; P = &V (pinned);
+        // *R + *P = 42; P is cleared to unpin.
+        Method(t, "Run", Static(I4), [], b =>
+        {
+            IlLocal v = b.DeclareLocal(I4, "V"), r = b.DeclareLocal(m.ByRef(I4), "R"), p = b.DeclareLocal(m.ByRef(I4), "P", pinned: true);
+            b.Emit(IlOp.Ldc_I4, 21); b.Emit(IlOp.Stloc, v);
+            b.Emit(IlOp.Ldloca, v); b.Emit(IlOp.Stloc, r);
+            b.Emit(IlOp.Ldloca, v); b.Emit(IlOp.Stloc, p);
+            b.Emit(IlOp.Ldloc, r); b.Emit(IlOp.Ldind_I4);
+            b.Emit(IlOp.Ldloc, p); b.Emit(IlOp.Ldind_I4);
+            b.Emit(IlOp.Add);
+            b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Conv_U); b.Emit(IlOp.Stloc, p);
+            b.Emit(IlOp.Ret);
+        });
         return m;
     }
 
@@ -447,8 +494,15 @@ internal static class IlFixtures
             b.Emit(IlOp.Call, sign); b.Emit(IlOp.Ret);
         }, MethodAttributes.Private | MethodAttributes.Final | MethodAttributes.Virtual | MethodAttributes.HideBySig | MethodAttributes.NewSlot);
         point.AddOverride(impl, compareTo);
+        // A second interface, defined by this module after Point, so Point's InterfaceImpl rows hold a TypeSpec and a
+        // TypeDef: the table's sort by (Class, Interface) has two rows of one class to order (ECMA-335 II.22.23).
+        IlTypeDef marker = m.DefineType("Fixtures", "IMarker", TypeAttributes.Public | TypeAttributes.Interface | TypeAttributes.Abstract, null);
+        point.AddInterface(marker);
 
         IlTypeDef shapes = m.DefineType("Fixtures", "Shapes", StaticClass, bcl.Object);
+        // Nested types two deep and two wide: TypeDef rows in pre-order and NestedClass rows sorted (II.22.32).
+        IlTypeDef other = shapes.DefineNestedType("Other", TypeAttributes.NestedPublic | TypeAttributes.Abstract | TypeAttributes.Sealed, bcl.Object);
+        other.DefineNestedType("Deep", TypeAttributes.NestedPublic | TypeAttributes.Abstract | TypeAttributes.Sealed, bcl.Object);
         IlTypeDef counter = shapes.DefineNestedType("Counter", TypeAttributes.NestedPublic | TypeAttributes.Abstract | TypeAttributes.Sealed, bcl.Object);
         IlFieldDef total = counter.DefineField("Count", FieldAttributes.Public | FieldAttributes.Static, I4);
         Method(counter, ".cctor", Static(Void), [], b => { b.Emit(IlOp.Ldc_I4, 40); b.Emit(IlOp.Stsfld, total); b.Emit(IlOp.Ret); },
@@ -478,6 +532,17 @@ internal static class IlFixtures
         var bcl = new Bcl(m);
         IlDocument source = m.Document("fixtures/debug.cob"), copybook = m.Document("fixtures/copy/book.cpy");
         IlTypeDef program = m.DefineType("Fixtures", "Program", StaticClass, bcl.Object);
+
+        // Seven(): its FIRST point is hidden (a portable PDB whose first record is hidden still names its document), then
+        // a visible one in the copybook.
+        Method(program, "Seven", Static(I4), [], b =>
+        {
+            b.MarkHiddenSequencePoint(source);
+            b.Emit(IlOp.Nop);
+            b.MarkSequencePoint(copybook, 9, 8, 9, 20);
+            b.Emit(IlOp.Ldc_I4, 7);
+            b.Emit(IlOp.Ret);
+        });
 
         // TOTAL = 5; for I in 0..2: TOTAL += I (8); J = TOTAL * 2; TOTAL = J (16); K = TOTAL + 1 (17); return K.
         m.EntryPoint = Method(program, "Main", Static(I4, m.ArrayOf(Str)), ["args"], b =>

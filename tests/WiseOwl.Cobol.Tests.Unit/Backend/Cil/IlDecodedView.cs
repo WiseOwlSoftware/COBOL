@@ -104,16 +104,30 @@ internal static class IlDecodedView
         }
     }
 
+    /// <summary>THE RECORDED WRITER DIFFERENCE IN THE COFF HEADER (the lead's ruling, kb/Work PB6834): Mono.Cecil sets
+    /// <see cref="Characteristics.Bit32Machine"/> and System.Reflection.Metadata does not, and either may set
+    /// <see cref="Characteristics.LargeAddressAware"/>. The loader ignores both bits for an IL-only image (its bitness is
+    /// CorFlags', ECMA-335 II.25.3.3.1), so the view masks exactly these two; <c>TheImageKind_IsStated</c> asserts the bits
+    /// that do matter (ExecutableImage, Dll, ILONLY without 32BITREQUIRED or 32BITPREFERRED) for each writer.</summary>
+    public const Characteristics WriterChosenCharacteristics = Characteristics.LargeAddressAware | Characteristics.Bit32Machine;
+
+    /// <summary>THE RECORDED WRITER DIFFERENCE IN THE DEBUG DIRECTORY (the lead's ruling, kb/Work PB6834): the
+    /// System.Reflection.Metadata writer adds a Reproducible entry (its deterministic content id) and Mono.Cecil does
+    /// not. The view leaves it out; <c>TheReproducibleEntry_IsTheSrmWritersAlone</c> asserts it present for one and
+    /// absent for the other, so a change on either side is seen.</summary>
+    public const DebugDirectoryEntryType WriterChosenDebugEntry = DebugDirectoryEntryType.Reproducible;
+
     private static void RenderHeaders(StringBuilder w, PEReader pe, MetadataReader md, Names names)
     {
         PEHeaders h = pe.PEHeaders;
-        w.Append(CultureInfo.InvariantCulture, $"pe machine={h.CoffHeader.Machine} characteristics=[{h.CoffHeader.Characteristics}] magic={h.PEHeader!.Magic} subsystem={h.PEHeader.Subsystem}\n");
+        w.Append(CultureInfo.InvariantCulture, $"pe machine={h.CoffHeader.Machine} characteristics=[{h.CoffHeader.Characteristics & ~WriterChosenCharacteristics}] magic={h.PEHeader!.Magic} subsystem={h.PEHeader.Subsystem}\n");
         w.Append(CultureInfo.InvariantCulture, $"cor flags=[{h.CorHeader!.Flags}] runtime={h.CorHeader.MajorRuntimeVersion}.{h.CorHeader.MinorRuntimeVersion}");
         int entry = h.CorHeader.EntryPointTokenOrRelativeVirtualAddress;
         w.Append(" entrypoint=").Append(entry == 0 ? "none" : names.Token(MetadataTokens.EntityHandle(entry))).Append('\n');
         w.Append(CultureInfo.InvariantCulture, $"metadata version={md.MetadataVersion}\n");
         foreach (DebugDirectoryEntry d in pe.ReadDebugDirectory())
         {
+            if (d.Type == WriterChosenDebugEntry) continue;
             w.Append(CultureInfo.InvariantCulture, $"debug {d.Type} version={d.MajorVersion}.{d.MinorVersion}");
             if (d.Type == DebugDirectoryEntryType.CodeView)
             {
@@ -149,8 +163,11 @@ internal static class IlDecodedView
             if (!layout.IsDefault) w.Append(CultureInfo.InvariantCulture, $" layout pack={layout.PackingSize} size={layout.Size}");
             w.Append('\n');
             RenderAttributes(w, md, names, t.GetCustomAttributes(), "  ");
-            foreach (InterfaceImplementationHandle ih in t.GetInterfaceImplementations())
-                w.Append("  implements ").Append(names.Type(md.GetInterfaceImplementation(ih).Interface)).Append('\n');
+            // InterfaceImpl rows are sorted by Class, then by the Interface coded index (II.22.23), whose value depends on
+            // the row numbers a writer gave its references: the rows of one class are rendered sorted by name.
+            foreach (string line in t.GetInterfaceImplementations()
+                .Select(ih => "  implements " + names.Type(md.GetInterfaceImplementation(ih).Interface)).Order(StringComparer.Ordinal))
+                w.Append(line).Append('\n');
             foreach (FieldDefinitionHandle fh in t.GetFields())
             {
                 FieldDefinition f = md.GetFieldDefinition(fh);
@@ -187,8 +204,9 @@ internal static class IlDecodedView
     }
 
     /// <summary>The rows of the tables ECMA-335 II.22 requires sorted that are out of order in <paramref name="pe"/>:
-    /// MethodImpl by Class (II.22.27) and CustomAttribute by Parent (II.22.10), the two the seam's writers fill with
-    /// more than one parent. The reader binary-searches both, so an unsorted table hides rows rather than failing.</summary>
+    /// MethodImpl by Class (II.22.27), CustomAttribute by Parent (II.22.10), NestedClass by NestedClass (II.22.32) and
+    /// InterfaceImpl by Class then Interface (II.22.23): the sorted tables the seam's writers fill. A reader
+    /// binary-searches them, so an unsorted table hides rows rather than failing, and ILVerify does not check the order.</summary>
     public static IReadOnlyList<string> SortedTableViolations(byte[] pe)
     {
         using var peReader = new PEReader(ImmutableArray.Create(pe));
@@ -207,6 +225,31 @@ internal static class IlDecodedView
             long parent = HasCustomAttributeCodedIndex(md.GetCustomAttribute(MetadataTokens.CustomAttributeHandle(row)).Parent);
             if (parent < previousParent) violations.Add($"CustomAttribute row {row}: Parent {parent} after {previousParent}");
             previousParent = parent;
+        }
+        // NestedClass (II.22.32: sorted by NestedClass) and InterfaceImpl (II.22.23: by Class, then Interface) have no
+        // row accessor in the reader, so their key columns are read from the table's bytes (II.24.2.6: a TypeDef index is
+        // 2 bytes unless TypeDef has more than 0xFFFF rows; the Interface coded index takes the rest of the row).
+        int typeDefIndex = md.GetTableRowCount(TableIndex.TypeDef) > 0xFFFF ? 4 : 2;
+        int metadata = peReader.PEHeaders.MetadataStartOffset;
+        long Column(TableIndex table, int row, int at, int size)
+        {
+            int offset = metadata + md.GetTableMetadataOffset(table) + (row - 1) * md.GetTableRowSize(table) + at;
+            return size == 2 ? BitConverter.ToUInt16(pe, offset) : BitConverter.ToUInt32(pe, offset);
+        }
+        long previousNested = 0;
+        for (int row = 1; row <= md.GetTableRowCount(TableIndex.NestedClass); row++)
+        {
+            long nested = Column(TableIndex.NestedClass, row, 0, typeDefIndex);
+            if (nested <= previousNested) violations.Add($"NestedClass row {row}: NestedClass {nested} after {previousNested}");
+            previousNested = nested;
+        }
+        int interfaceSize = md.GetTableRowSize(TableIndex.InterfaceImpl) - typeDefIndex;
+        (long Class, long Interface) previousImpl = (0, 0);
+        for (int row = 1; row <= md.GetTableRowCount(TableIndex.InterfaceImpl); row++)
+        {
+            (long Class, long Interface) impl = (Column(TableIndex.InterfaceImpl, row, 0, typeDefIndex), Column(TableIndex.InterfaceImpl, row, typeDefIndex, interfaceSize));
+            if (impl.CompareTo(previousImpl) < 0) violations.Add($"InterfaceImpl row {row}: (Class, Interface) {impl} after {previousImpl}");
+            previousImpl = impl;
         }
         return violations;
     }
