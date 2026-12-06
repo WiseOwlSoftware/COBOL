@@ -5,6 +5,7 @@ adapter, and reports a verdict per test (DESIGN-conformance-suite.md §5).
     python conformance-suite/harness/run.py --compiler wiseowl --set cobol=<path to cobol>
     python conformance-suite/harness/run.py --compiler gnucobol [--editions 85,2014] [--test ID ...] [--jobs N]
         [--hang-guard SECONDS] [--out DIR] [--keep] [--record-baseline]
+    python conformance-suite/harness/run.py --compiler <name> --adapters <dir>   # the adapter (and its hook) from <dir>
     python conformance-suite/harness/run.py --self-test
 
 It executes `suites/<edition>/manifest.json`, which `generate.py` writes (run it first); it never reads a test's
@@ -721,6 +722,9 @@ class UsageError(Exception):
 def main(argv: list[str], root: Path = SUITE) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--compiler", help="the adapter: adapters/<compiler>.json")
+    ap.add_argument("--adapters", type=Path, metavar="DIR",
+                    help="the directory holding the adapter (and the hook it names) instead of conformance-suite/adapters: "
+                         "a run that replays recorded observations through an adapter's hook (kb/Work PB6829)")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
                     help="override one of the adapter's variables (repeatable)")
     ap.add_argument("--editions", help="comma-separated editions to run (default: every suite the generator wrote)")
@@ -749,7 +753,7 @@ def main(argv: list[str], root: Path = SUITE) -> int:
 def _run(args: argparse.Namespace, root: Path) -> int:
     if not args.compiler:
         raise UsageError("--compiler names the adapter (adapters/<compiler>.json)")
-    adapter, problems = config.load_adapter(root / "adapters" / f"{args.compiler}.json")
+    adapter, problems = config.load_adapter((args.adapters or root / "adapters") / f"{args.compiler}.json")
     if adapter is None:
         raise UsageError("; ".join(problems))
     profile, problems = config.load_profile(root / "profiles" / f"{adapter.profile}.json")
@@ -1114,6 +1118,14 @@ def self_test() -> int:
                   (verdicts85.get(test_id), next((t["reason"] for t in doc.get("tests", [])
                                                   if t["id"] == test_id and t["edition"] == "85"), None)))
         reasons = {t["id"]: t["reason"] for t in doc.get("tests", []) if t["edition"] == "85"}
+        # --adapters: the adapter read from another directory is the same adapter (kb/Work PB6829: the replay adapter and its hook live in a test's scratch).
+        elsewhere = root / "elsewhere"
+        elsewhere.mkdir()
+        shutil.copyfile(root / "adapters" / "stub.json", elsewhere / "stub.json")
+        code2 = quiet(["--compiler", "stub", "--adapters", str(elsewhere), "--out", str(out / "e"), "--jobs", "4"])
+        doc2 = json.loads((out / "e" / "results.json").read_text(encoding="utf-8")) if (out / "e" / "results.json").is_file() else {}
+        check("arm: --adapters DIR reads the adapter from DIR and gives every test the same verdict",
+              {(t["edition"], t["id"]): t["verdict"] for t in doc2.get("tests", [])} == got and code2 == code, code2)
         check("arm: a FAIL names the line that differs", "at line 1: expected 'GOODBYE', got 'HELLO'"
               in reasons.get("differs", ""), reasons.get("differs"))
         check("arm: a run that floods its output is ended at the limit, the reason naming it",
