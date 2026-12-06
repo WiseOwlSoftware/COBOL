@@ -84,12 +84,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
    "digest": "b368fee1afbba6a930373f7707a5f51a12402d1cbc6ad1bd02799e2fa75a2fd7"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReserveRegistration",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitReserveRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitReserveRegistration",
    "digest": "b27141b0f117e85a1708fb43043767d859e50852daba99553da45f2cc4a0d480"
   }
  ]

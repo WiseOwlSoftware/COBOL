@@ -93,7 +93,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
    "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
   }
  ]

@@ -57,17 +57,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#ChainSelects",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#ChainSelects",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ChainSelects",
    "digest": "9119116e76b1abab998d43258a1299375e732ab8bef014854c42dda97868394e"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
    "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSelectors",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitSelectors",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitSelectors",
    "digest": "5769477ca0945c1efa50d0bbd35a4e548b17869005b90d9fc6a65b1fd5c4c175"
   },
   {
