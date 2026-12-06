@@ -36,6 +36,7 @@ from differential_fuzz import Observation
 
 fp = selftest_cases.subject(__file__)   # scripts/fuzz_pair.py
 PAIR = fp.PairMode("csharp", "cecil")
+_Parser = argparse.ArgumentParser         # the flags under test are differential_fuzz.py's, rebuilt here: this file is no CLI
 
 
 def _refuses(fn) -> str:
@@ -158,9 +159,9 @@ def case_04_a_replay_judges_each_program_once_and_resumes(expect):
     try:
         df.observe_fresh = fresh
         with contextlib.redirect_stdout(io.StringIO()):
-            rc = fp.replay(args, argparse.ArgumentParser(), PAIR, out)
+            rc = fp.replay(args, _Parser(), PAIR, out)
             first = len(seen)
-            fp.replay(args, argparse.ArgumentParser(), PAIR, out)
+            fp.replay(args, _Parser(), PAIR, out)
     finally:
         df.observe_fresh = saved
     rows = [json.loads(line) for line in (out / "results.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -245,7 +246,7 @@ def case_07_a_cil_refusal_is_a_gap_and_everything_else_a_lead(expect):
 
 
 def _parse(*argv: str):
-    ap = argparse.ArgumentParser()
+    ap = _Parser()
     for flag, kw in (("--model", {}), ("--writer", {"default": "ollama"}), ("--count", {"type": int}), ("--hours", {"type": float}),
                      ("--bake-off", {}), ("--report", {}), ("--limit", {"type": int}), ("--families", {}), ("--pair", {}),
                      ("--jobs", {"type": int, "default": 2}), ("--clauses", {"default": "14.9"}), ("--temperature", {"type": float, "default": 0.3}),
