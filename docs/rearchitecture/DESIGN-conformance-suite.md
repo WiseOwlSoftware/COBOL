@@ -750,7 +750,8 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014}`, base names of at most 31 characters. Its flag command enables every mechanism
   the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
-  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations. Shipped: WiseOwl and
+  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
+  returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
   GnuCOBOL; IBM Enterprise COBOL and Rocket Visual COBOL documented. `harness/config.py` is the one loader and validator
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
 - **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence. WiseOwl's are
@@ -1075,7 +1076,23 @@ windows, labels, sections, drivers, flags and `wiseowl/` lines) run as one audit
 gate's and CI's audits before the build, so a refused test is red in seconds. Beyond them:
 
 - Every suite `test-ref` resolves; no merge driver governs a suite path.
-- Both runners report the same verdict for every test; both normalizations agree on the fixture.
+- Both runners report the same verdict for every test; both normalizations agree on the fixture. The verdict comparison is a REPLAY
+  (kb/Work PB6829): `run.py` judges what the in-process runner observed of each test (its compiles as the command prints them and
+  exits, a compiler fault as the command reports one, exit 70, its program's output and output file) through the REAL adapter's
+  templates, answered by a hook, so no program runs twice, and the in-process judgement of a test is made once per test host, shared
+  with the suite test. One compile is not replayed: at 85 the command writes the default source listing (§1985:IV.7.1), which the
+  in-process compile omits (a listing reads the compile clock, so a compile that writes one is never cached, and the listing would make
+  every 85 compile of every gate cold); the hook declines each such compile and the real command makes it through the adapter's warm
+  compile server, so the command's listing path is compiled and judged for every 85 test. What a replay cannot see is held beside it:
+  the command line, standard input and staged files `run.py` builds for each operation equal what the in-process runner used (the
+  command's own parser and `Program.ToDriverOptions` read the command line, every public option compared, so an option added later is
+  compared with no edit; the default listing is the one difference, accepted only for the compiles the command made); the WHOLE
+  environment, both ways: every variable `run.py` sets, changes or removes of the environment it inherited equals what the in-process
+  runner changes of its own (a run's locale and MCS pins, `CutRunner.ProgramPins`), with one stated exception: `run.py` gives a compile
+  the adapter's one environment, pins included, which the in-process compile inside the test host cannot carry and does not read; and
+  real `cobol` and program runs on a sample that walks every stratum (edition by kind, in windows sized by the stratum and picked by the
+  commit's first-parent count, never a clock or a random draw), so every in-suite test runs through both real processes within 64
+  consecutive commits, equal the in-process verdicts.
 - No test shows INTERFERENCE on WiseOwl: any a run sees is RED (§5). Nightly, and in the authoring validator for the
   files a lane writes, every test also runs solo, which catches a grouped PASS whose solo run FAILs; this compiles every
   test twice, so it stays out of the gate.
