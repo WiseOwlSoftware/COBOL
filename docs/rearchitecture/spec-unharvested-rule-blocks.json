@@ -5118,14 +5118,14 @@
     },
     {
      "unit": "T2.1",
-     "digest": "8fb230fcb908",
+     "digest": "e1e919720291",
      "order": 0,
      "disposition": "pending"
     },
     {
      "unit": "T2.2",
-     "digest": "8fb230fcb908",
-     "order": 1,
+     "digest": "0688b68c55e8",
+     "order": 0,
      "disposition": "pending"
     }
    ]
@@ -9125,7 +9125,7 @@
     },
     {
      "unit": "T11.4",
-     "digest": "da39a3ee5e6b",
+     "digest": "f76b857c6c69",
      "order": 0,
      "disposition": "pending"
     },
