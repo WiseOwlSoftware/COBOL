@@ -121,8 +121,8 @@ def main() -> int:
         (r2 / "programs" / "fz00008.cob").write_bytes(b"D\n")
         (r2 / "programs" / "fz00009.cob").write_bytes(b"E\n")
         (r2 / "results.jsonl").write_text(json.dumps({"id": "fz00009", "source": "programs/fz00009.cob", "clause": "8.8", "verdict": "BOTH_REJECT"}) + "\n",
-                                          encoding="utf-8")
-        (r1 / "results.jsonl").write_text(json.dumps({"id": "fz00000", "source": "programs/fz00000.cob", "clause": "14.9.25"}) + "\n", encoding="utf-8")
+                                          encoding="utf-8", newline="\n")
+        (r1 / "results.jsonl").write_text(json.dumps({"id": "fz00000", "source": "programs/fz00000.cob", "clause": "14.9.25"}) + "\n", encoding="utf-8", newline="\n")
         found, dupes = fp.stored_programs([r1, r2])
         expect("REPLAY: four distinct programs, one duplicate; the round file and the work copy are not programs; a record's verdict is kept",
                [p.path.name for p in found] == ["fz00000.cob", "fz00001.cob", "fz00008.cob", "fz00009.cob"] and dupes == 1
@@ -141,7 +141,7 @@ def main() -> int:
 
         # ── REPLAY: end to end over stub observations (no compiler, no model)
         cobol = Path(d) / "cobol.exe"
-        cobol.write_text("", encoding="utf-8")
+        cobol.write_text("", encoding="utf-8", newline="\n")
         seen: list[str] = []
 
         def fresh(run, entry, name):
@@ -223,10 +223,20 @@ def main() -> int:
            and fp.tree_families("cobol", Path("x.cob"), runner(dump, 1)) == set())
 
     # ── REPORT
-    gap = {"verdict": "THEY_REJECT", "they": {"codes": ["CIL0001"]}}
-    front = {"verdict": "THEY_REJECT", "they": {"codes": ["CIL0001", "COBOL3146"]}}
+    gap = {"verdict": "THEY_REJECT", "they": {"error_codes": ["CIL0001"]}}
+    front = {"verdict": "THEY_REJECT", "they": {"error_codes": ["CIL0001", "COBOL3146"]}}
     expect("REPORT: a THEY_REJECT whose codes are all CIL is a gap; one with a front-end code too, or with none, is a lead",
            fp.is_admission_gap(gap) and not fp.is_admission_gap(front) and not fp.is_admission_gap({"verdict": "THEY_REJECT", "they": {}}))
+    both_sides = ("a.cob(6,1): warning COBOL1662: ORDER TABLE\nerror: the selected back end does not compile this program:\n"
+                  "  error CIL0001: the cecil back end does not compile the DISPLAY statement: an operand (WS-A) yet; compile with --backend csharp\n"
+                  "  error CIL0001: the cecil back end does not compile the control-flow statements yet; compile with --backend csharp")
+    note = types.SimpleNamespace(crashed=False, diagnostics=both_sides)
+    annotated: dict = {"they": {}}
+    pair.annotate(annotated, note)  # type: ignore[arg-type]
+    expect("REPORT: a warning's code is not a refusal's; the reasons lose the item names and the 'yet; ...' tail",
+           annotated["they"]["error_codes"] == ["CIL0001"] and annotated["pair"] == "csharp,cecil"
+           and annotated["they"]["refusals"] == ["the cecil back end does not compile the DISPLAY statement",
+                                                 "the cecil back end does not compile the control-flow statements"], annotated)
     expect("REPORT: THEY_CRASH is a lead class and AGREE is not", fp.THEY_CRASH in fp.LEADS and "AGREE" not in fp.LEADS)
 
     # ── FLAGS
