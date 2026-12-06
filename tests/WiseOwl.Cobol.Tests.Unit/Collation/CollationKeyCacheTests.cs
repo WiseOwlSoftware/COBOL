@@ -230,6 +230,7 @@ public sealed class CollationKeyCacheTests
         // while a pass is still in flight — the shape that fails. Against the pre-fix cache this failed 23 of 30
         // rounds; six rounds put a regression past 99.9% certain to be caught.
         const int max = 512;
+        // child-budget-exempt: in-process threads of a cache stress test, no child process.
         int threads = Math.Max(16, Environment.ProcessorCount * 2);
         string[] texts = [.. Enumerable.Range(0, 1600).Select(i => $"pb377-{i}")];
         for (int round = 0; round < 6; round++)
