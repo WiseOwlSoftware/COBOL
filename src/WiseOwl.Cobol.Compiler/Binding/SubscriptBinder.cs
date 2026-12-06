@@ -1219,7 +1219,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <c>CobolPosition&lt;use&gt;.Read(x, in NumProfile)</c> — which takes
     /// <c>long | string | Int128 | ulong | UInt128</c> at every scale (the profile carries the scale); a
     /// NON-numeric <c>--permissive</c> operand renders <c>CobolPosition.Digits(x)</c>, which takes <c>long | string</c>.
-    /// The remaining carriers <see cref="DataItem.ElementType"/> can produce — <c>double</c>/<c>float</c> (a COMP-1/COMP-2
+    /// The remaining carriers <see cref="DataItem.Carrier"/> can produce — <c>double</c>/<c>float</c> (a COMP-1/COMP-2
     /// leaf), <c>ManagedPointer</c>/<c>ProgramPointer</c>, an object reference, and a GROUP's <c>record struct</c>
     /// name — have none, and the emitted text was therefore not C# that compiles.
     /// ⚠ The FLOAT exclusion is a RULE, not a missing overload: a <c>double</c> operand can be
@@ -1245,7 +1245,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// sending check, the wide tier, and a group's §2023:8.5.2.1 alphanumeric IMAGE, which is exactly the digit decode
     /// the <c>--permissive</c> message promises and the fast path never performed).</para>
     /// <para>⚠ Returning FALSE is always sound and never a verdict: the segment reroutes to D18, whose loud
-    /// posture on failure is the caller's pre-existing one. The pre-promotion reading of <c>ElementType</c> is
+    /// posture on failure is the caller's pre-existing one. The pre-promotion reading of <c>DataItem.Carrier</c> is
     /// likewise safe in the one direction it can be wrong — promotion only ever moves a leaf TO
     /// <c>CharImage</c>/<c>string</c>, which is in the set, so a leaf admitted here stays admitted.</para></summary>
     private static bool HasPositionOverload(DataItem item, bool numeric)

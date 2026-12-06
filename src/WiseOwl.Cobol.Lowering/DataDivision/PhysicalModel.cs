@@ -162,7 +162,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
             int elemWidth = c.IsGroup ? PhysicalImageWidth(c) : c.ByteWidth;
             int occurs = RecordLayout.DeclaredOccurrences(c);
             int width = RecordLayout.ItemSize(RecordLayout.Times(elemWidth, c));
-            // A NATIVE fixed-point numeric field (the ElementType test excludes the string-stored shapes —
+            // A NATIVE fixed-point numeric field (the Carrier test excludes the string-stored shapes —
             // StoreAsImage leaves, edited items — and floats): its slice of the group image is its BYTE FORM
             // (zoned digits, radix-2, BCD — PicInfo.HasImageByteForm, THE ONE image predicate; kb/Work PB164
             // admitted COMP-5/BINARY-CHAR..DOUBLE, whose drifted exclusion here was the second copy of the
