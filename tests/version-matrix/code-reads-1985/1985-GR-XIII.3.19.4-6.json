@@ -2,41 +2,57 @@
  "rule-id": "1985-GR-XIII.3.19.4-6",
  "rule-digest": "2f5a259c3f22",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-037",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-d",
   "sources": {
-   "reader": "b62b5a29f334b4cc7737cb6d24ba106b59ab3c44c67679e762a0c676560b5a88",
-   "refuter": "272dd08d3af3f39cc0aad5dc2dba225ff9d01969a506827e1881cb8e459e276d"
+   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
+   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
   },
   "imported": {
-   "reader": "08892311f2612cf48dcaba9214105d25e76c1b43519548d0ad4eb6e4589d1a54",
-   "refuter": "1db8f0952551c1f46d152095ac04eec66d76aafab21ad55bd4949811a96f4d9c"
+   "reader": "9bfff7d4d79b7b5ac10b2c7eb259fdf023e269ddaf68b036ed389144aee64010",
+   "refuter": "abed01fcfe41450eb7b673fe117e6e5733f2db253f48b26640f4233f2220b9f0"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.19.4-6",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 Procedure Division statements (MOVE, ADD, SUBTRACT, COMPUTE, ...) may store into a sum counter, and the stored value is what the RWCS then accumulates into and presents.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ReportSumCounterPlace; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SetSumImage",
-  "edition-consulted": [],
-  "edition-search": "grep DialectLevel/CobolVersion/DialectBehavior in Place.cs ReportSumCounterPlace, RuntimeApi.cs SetSumImage, ReportWriter.SetSumImage, CounterResolver.cs: none on the store path; CobolReport.Edition (ReportWriterEmitter.cs:593) feeds DialectBehaviors for sum size-error printing, group indicate, NEXT GROUP save and CF page groups, none of which is the store",
+  "requirement": "A sum counter named by the data-name of its SUM entry (§1985:XIII.3.19.4 GR5) may be the receiving (and sending) operand of any Procedure Division statement, in the main procedure or a USE BEFORE REPORTING declarative, and the altered value is what later summing, rolling forward and presentation start from.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#SumCounterPlaceOf; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#SumCounterReportOf; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#PlaceForItem; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ReportSumCounterPlace; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#Write; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SetSumImage",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Edition",
+    "switches": "DialectBehavior GroupIndicateConsumedByIssuedGenerate and TerminateDiscardsSavedNextGroup only; neither touches a sum counter's storage or its alteration",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|Has( in DataBinder.SumCounter*, PlaceRenderer's ReportSumCounterPlace arms and ReportWriter: the counter's place and store path consult no edition",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb882 alters by MOVE only; ADD/SUBTRACT/COMPUTE, a negative value and an alteration after accumulation are not exercised (probed here)",
+  "witnesses-cover": "part: the witness alters one counter with MOVE after INITIATE; the probes add COMPUTE, ADD and SUBTRACT between GENERATEs, a counter that is rolled forward into another, and ADD in a USE BEFORE REPORTING declarative",
   "probes": [
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/sum_name.cob",
-    "printed": "AFTER-ADD CF-E=+010.00; CF-X=+01235 after COMPUTE CF-X = CF-X + 1234 and GENERATE; CF-N=-00003 after SUBTRACT 7; MOVE -99.99 TO CF-E after GENERATE, footing printed ' 99.99-'",
-    "expected": "each alteration is stored in the counter and is what is accumulated into (+1.5 per GENERATE) and printed at the control footing; negative values kept"
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/s1.cob",
+    "printed": "after G1 S1=+0001 / after G2 S1=+0012 / after G3 S1=+0005 S2=+0012; report lines D 01, D 02, CK 0012, D 05, CK 0004, FN 0116",
+    "expected": "COMPUTE S1 = S1*10 gives 10, +2 at GENERATE = 12 printed and rolled to S2; after the break S1 = 5, SUBTRACT 1 gives 4 printed; S2 = 12 + 100 (ADD) + 4 = 116"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/s2.cob",
+    "printed": "03 / CK 1003 / 04 / CK 1004",
+    "expected": "ADD 1000 TO S1 in USE BEFORE REPORTING CFK takes effect before the footing is presented"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.19.4 GR6",
     "check": "OK  §1985:XIII.3.19.4 GR6  (3.19.4 General Rules)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:XIII.3.19.4 GR5",
+    "check": "OK  §1985:XIII.3.19.4 GR5  (3.19.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "MOVE, ADD, SUBTRACT and COMPUTE all write the counter through SetSumImage and the RWCS reads the altered value; the path is edition-independent.",
+  "notes": "The counter's data-name resolves to a ReportSumCounterPlace whose read and write go to the report engine's sum register, so procedure statements alter the same value the engine adds into, rolls forward and presents. DISPLAY of a counter shows a sign (+0001), an implementor display choice outside this rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -44,16 +60,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "location-remarks": {
-   "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs": "SetSumImage spelling, line 2534"
-  }
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.19.4-6",
   "refutation": "UPHELD",
   "classes": "d,f",
-  "evidence": "gr6_decl-001 (--std 85): ADD 100 TO CF-K inside USE BEFORE REPORTING CFK printed +112 and +110 (the alteration made at §1985:XIII.3.20.4 GR10c is what step e presents), while the FINAL counter rolled forward at step b before it got +0022 (12+10, not 222), i.e. the 1985 step order is kept. gr6_verbs-001: MULTIPLY 4 BY CF-A -> 12, DIVIDE 5 INTO CF-A -> 2 (truncated), ADD 997 -> 999 with NOT ON SIZE ERROR, SUBTRACT 1000 -> -1, ADD 1 to an 18-digit counter at 999999999999999999 -> ON SIZE ERROR and value kept, INITIALIZE CF-A -> 0, DIVIDE ... GIVING CF-E REMAINDER, COMPUTE CF-E ROUNDED = 10/3 -> 3.33; the TERMINATE footing printed '+000', the 18 nines and '  3.33 '. cite.py: 'OK  §1985:XIII.3.19.4 GR6  (3.19.4 General Rules)  the text is in GR6'; 'OK  §1985:XIII.3.20.4 GR10c  (3.20.4 General Rules)  the text is in GR10c'.",
+  "evidence": "src/sb.cob (runs/sb-002): sum counters on a numeric-edited item (-ZZ9.99) and an alphanumeric X(4) item; MOVE -7.555 to S1 (truncated to its 2 decimals per GR1b), MOVE 12345 to S3 (integer size 4 -> 2345), MULTIPLY -1 BY S1 before TERMINATE, S1 rolled into a FINAL counter. Report: 'CK -  5.05 2347' (-7.55+2.50; 2345+2), 'CK -  0.01 0000', 'FN -  5.06' (rolled values include the altered ones). OK  §1985:XIII.3.19.4 GR6; OK  §1985:XIII.3.19.4 GR1b.",
   "edition-sites-missed": [],
   "corrected": ""
  }
