@@ -138,11 +138,11 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
 
     /// <summary>Emit the published record struct of <paramref name="group"/>, named <paramref name="name"/>, as a nested
     /// type at the writer's position.</summary>
-    internal void Emit(DataItem group, string name, CSharpRecorder w) => Emit(group, group, name, w);
+    internal void Emit(DataItem group, string name, CodeWriter w) => Emit(group, group, name, w);
 
     /// <summary>Emit the record struct of <paramref name="group"/>, a subordinate (or the whole) of the published record
     /// <paramref name="root"/>, whose DEPENDING ON items it places.</summary>
-    private void Emit(DataItem root, DataItem group, string name, CSharpRecorder w)
+    private void Emit(DataItem root, DataItem group, string name, CodeWriter w)
     {
         var scope = CsNameScope.RecordStruct();
         scope.Reserve([name]);   // a member never spells its enclosing type (CS0542)
@@ -260,7 +260,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// element cells included, because a reference is no part of the carrier. Reading is the inverse walk: the cell's
     /// carrier (<c>StorageCell.VarGroupAt</c>) decoded as the carrier-only record decodes it, with each reference read from
     /// its slot (<c>__TryGet</c>'s <c>__c</c>).</para></summary>
-    private static void EmitArea(DataItem group, string name, bool variable, int width, CSharpRecorder w)
+    private static void EmitArea(DataItem group, string name, bool variable, int width, CodeWriter w)
     {
         if (!variable)
         {
@@ -300,7 +300,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// <summary>One member's initial value in the parameterless constructor; <paramref name="counts"/> gives each DEPENDING
     /// ON item the record holds the count its table starts with (its fewest occurrences), and that table as many
     /// entries.</summary>
-    private static void EmitInitial(Member m, IReadOnlyDictionary<DataItem, int> counts, CSharpRecorder w)
+    private static void EmitInitial(Member m, IReadOnlyDictionary<DataItem, int> counts, CodeWriter w)
     {
         bool text = m.Type.Kind is HostTypeKind.Text;
         if (m.IsTable)
@@ -359,7 +359,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// <c>__TryGet</c>; every record that holds components has <c>__PutDyn</c> and <c>__TryGetDyn</c> over its
     /// sub-range of its scope's components.</summary>
     private void EmitVar(DataItem group, string name, List<Member> members, List<(DataItem Item, int At)> components,
-        bool scopeRoot, int width, CSharpRecorder w)
+        bool scopeRoot, int width, CodeWriter w)
     {
         using (w.Block("internal readonly void __PutDyn(string[] __d, CobolVarGroup[]?[]? __e, int __dyn, string __parameter, string __path)"))
             foreach (var m in members.Where(m => m.Holds)) EmitPutDyn(m, w);
@@ -401,7 +401,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
 
     /// <summary>One member's components into the carrier's lists (<c>__d</c>, and <c>__e</c> for a table of
     /// variable-length elements) at its ordinals from <c>__dyn</c>.</summary>
-    private void EmitPutDyn(Member m, CSharpRecorder w)
+    private void EmitPutDyn(Member m, CodeWriter w)
     {
         string path = $"__path + {CsLiteral(m.Name)}";
         string at = $"__dyn + {m.Ordinal}";
@@ -452,7 +452,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// <summary>One member's components decoded from the carrier <c>__v</c> at its ordinals from <c>__dyn</c>: a
     /// dynamic-length item its content, a dynamic-capacity table one entry per occurrence it carries (§2023:14.6.9.2 recreates
     /// a receiving table at the sender's capacity), each decoded as a member of the element's description.</summary>
-    private void EmitGetDyn(Member m, CSharpRecorder w)
+    private void EmitGetDyn(Member m, CodeWriter w)
     {
         string name = $"__name + {CsLiteral(m.Name)}";
         string at = $"__dyn + {m.Ordinal}";
@@ -499,7 +499,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// member into its managed slot (<c>CobolPtr.SlotWrite</c>, the store every description of the area reads through), a
     /// data pointer's .NET null as the NULL address, as for an elementary formal; a nested record's through its own.
     /// The image walk (<c>__Put</c>) has already required every table to have its occurrences.</summary>
-    private static void EmitPutSlots(DataItem group, Member m, CSharpRecorder w)
+    private static void EmitPutSlots(DataItem group, Member m, CodeWriter w)
     {
         string Value(string value, string cell, string at) => RuntimeApi.PtrSlotWrite(cell, $"({at}) / 8", m.Item.Pic!.ClrType,
             m.Item.Pic.Category is PicCategory.Pointer ? $"{value} ?? {RuntimeApi.Access.ManagedPointerNull}" : value) + ";";
@@ -528,7 +528,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
                 + Put($"{m.Name}[__i]", Position(group, m, true), $" + __i * {CellComponents.PerOccurrence(m.Item)}"));
     }
 
-    private void EmitPut(DataItem root, DataItem group, Member m, CSharpRecorder w)
+    private void EmitPut(DataItem root, DataItem group, Member m, CodeWriter w)
     {
         if (m.IsComponent) return;   // a component has no image: it lands in the carrier (EmitVar)
         // A reference has no image: it lands in its slot (__PutSlots), and a table of them is held to its occurrences here.
@@ -600,7 +600,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         }
     }
 
-    private void EmitGet(DataItem root, DataItem group, Member m, CSharpRecorder w)
+    private void EmitGet(DataItem root, DataItem group, Member m, CodeWriter w)
     {
         if (m.IsComponent) return;   // a component has no image: it is decoded from the carrier (EmitVar)
         string name = $"__name + {CsLiteral(m.Name)}";

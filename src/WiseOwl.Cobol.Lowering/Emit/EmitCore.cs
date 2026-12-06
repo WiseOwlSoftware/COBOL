@@ -17,11 +17,11 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// receiver a numeric render is computed for now travels BY PARAMETER (<see cref="ReceiverContext"/>), killing
 /// the H1 staleness class by construction.
 /// </summary>
-internal sealed class EmitContext(CSharpRecorder writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
+internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
     Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations)
 {
     /// <summary>The C# output writer.</summary>
-    public CSharpRecorder Writer { get; } = writer;
+    public CodeWriter Writer { get; } = writer;
 
     /// <summary>The COMPILATION-scoped WHEN-COMPILED stamp (§2023:15.99.3 RV2) — captured ONCE per
     /// <see cref="ProgramEmitter"/> (one compilation of one run unit), so every unit of the run unit — the

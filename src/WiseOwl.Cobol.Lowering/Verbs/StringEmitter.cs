@@ -218,7 +218,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // 2002+ rule's alone (kb/Work PB5816, DialectBehavior.UnstringZeroLengthSenderTerminates); at 85 a statement with no
         // POINTER phrase from a sender of size 0 is no overflow and its first transfer happens (kb/Work PB5858, below).
         using var zeroLengthSender = DialectBehaviors.IsActive(DialectBehavior.UnstringZeroLengthSenderTerminates, ctx.Data.DialectLevel)
-            ? (CSharpRecorder.BlockScope?)w.Block($"if ({src}.Length != 0)") : null;
+            ? (CodeWriter.BlockScope?)w.Block($"if ({src}.Length != 0)") : null;
         if (s.Delimiters.Count > 0)
         {
             // GR10: applied in statement order (the kernel's earliest-match-then-first-listed scan); a figurative
@@ -251,7 +251,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         if (s.Pointer is not null)
             using (w.Block($"if ({ptr} < 1 || {ptr} > {src}.Length)"))
                 w.Line($"{ovf} = true;");                                             // GR15a; GR16a terminates — no transfer
-        using (s.Pointer is not null ? (CSharpRecorder.BlockScope?)w.Block("else") : null)
+        using (s.Pointer is not null ? (CodeWriter.BlockScope?)w.Block("else") : null)
         {
             // GR11 b)'s examination size is read only when it can govern: with no DELIMITED phrase, or when every
             // delimiter is an IDENTIFIER — GR9: "When neither literal-1 nor literal-2 is specified and all data items

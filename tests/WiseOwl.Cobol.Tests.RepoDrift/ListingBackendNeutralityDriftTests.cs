@@ -64,7 +64,7 @@ public sealed class ListingBackendNeutralityDriftTests
         {
             string roslyn = Path.Combine(dir, "Roslyn.cs"), backend = Path.Combine(dir, "Backend.cs"), generated = Path.Combine(dir, "Generated.cs");
             File.WriteAllText(roslyn, $"namespace {BuilderNamespace};\ninternal static class PlantedA {{ public static object Of(string s) => Microsoft.CodeAnalysis.CSharp.SyntaxFactory.ParseStatement(s); }}\n");
-            File.WriteAllText(backend, $"namespace {BuilderNamespace};\ninternal static class PlantedB {{ public static object Of() => new WiseOwl.Cobol.Backend.CSharp.CodeWriter(); }}\n");
+            File.WriteAllText(backend, $"namespace {BuilderNamespace};\ninternal static class PlantedB {{ public static object Of() => new WiseOwl.Cobol.Backend.CSharp.CSharpDirectiveWriter(); }}\n");
             File.WriteAllText(generated, $"namespace {BuilderNamespace};\ninternal static class PlantedC {{ public const string Path = \"out/prog.g.cs\"; }}\n");
             var offences = Offences([roslyn, backend, generated]);
             Assert.Contains(offences, o => o.Contains("Roslyn.cs", StringComparison.Ordinal) && o.Contains("Microsoft.CodeAnalysis", StringComparison.Ordinal));

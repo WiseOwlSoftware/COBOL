@@ -643,7 +643,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// explicit COMPUTE lands a PROHIBITED resultant with checking off: an arithmetic statement's receiver
     /// (<see cref="KeepsOnProhibitedInexact"/>) and a report printable item's §2023:13.18.53.4 GR2 / §2023:13.18.54.4 GR4
     /// implicit COMPUTE (<c>ReportWriterEmitter.FieldImage</c>, kb/Work PB3990 review finding R1-1).</summary>
-    internal static void EmitProhibitedInexactKeep(CSharpRecorder w, NameAllocator names, Action emit)
+    internal static void EmitProhibitedInexactKeep(CodeWriter w, NameAllocator names, Action emit)
     {
         using (w.Block("try")) emit();
         w.Line(RuntimeApi.ProhibitedInexactKeepCatch($"__cse{names.NextEc()}"));
@@ -741,7 +741,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         // ⛔ A STATEMENT NOTHING READS THE OUTCOME OF DECLARES NO FLAG (kb/Work PB6821). A COBOL-85 statement without the phrase takes every raise and goes on (above), so its flag
         // is read only where a store consults it: a REMAINDER store (<paramref name="readsFlag"/>), an object-property accessor's SET that a size error skips, or a debugging section for a
         // receiver's item. Without one the flag was an unread local per statement (CS0219) and its writes dead; the statement is then the receivers' own try and catches alone, and
-        // its outer try (the INITIAL evaluation's raises, below) is written only when something is evaluated outside a receiver's try (CSharpRecorder.DeferBlock).
+        // its outer try (the INITIAL evaluation's raises, below) is written only when something is evaluated outside a receiver's try (CodeWriter.DeferBlock).
         bool flagless = catchesEveryCondition && !readsFlag && !debug.StoreFlags.Any() && !brackets.ClosesAfterStore;
         if (flagless)
         {

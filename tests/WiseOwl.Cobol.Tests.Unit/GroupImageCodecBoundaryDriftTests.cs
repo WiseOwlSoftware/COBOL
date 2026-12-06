@@ -77,9 +77,9 @@ public sealed class GroupImageCodecBoundaryDriftTests
     [Fact]
     public void TheInitializer_EmitsNoMember()
     {
-        var offenders = Offenders(typeof(ImageInitializer), typeof(CSharpRecorder));
+        var offenders = Offenders(typeof(ImageInitializer), typeof(CodeWriter));
         Assert.True(offenders.Count == 0,
-            "ImageInitializer takes a CSharpRecorder — it composes initial-value EXPRESSIONS; the members a record struct "
+            "ImageInitializer takes a CodeWriter — it composes initial-value EXPRESSIONS; the members a record struct "
             + "carries are emitted by GroupImageCodec and BitImageCodec:\n  " + string.Join("\n  ", offenders));
     }
 

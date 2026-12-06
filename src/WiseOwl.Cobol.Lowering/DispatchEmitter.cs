@@ -24,7 +24,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <summary>Emit the single program-counter dispatcher for a program class: the <c>__Activate</c> entry
     /// (file registration at first activation — the IC114A lesson), the USE machinery when declared, and the
     /// instance <c>__Dispatch</c> over the full paragraph range.</summary>
-    public void EmitDispatcher(BoundProgram bound, CSharpRecorder w)
+    public void EmitDispatcher(BoundProgram bound, CodeWriter w)
     {
         int n = bound.Paragraphs.Count;
         // Hooks are needed for the program's OWN declaratives (GR4a) — or, with none, for the outward GR4b walk
@@ -173,7 +173,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// source element, past which the §2023:14.6.3 implicit GOBACK executes (<paramref name="inMethod"/> picks the
     /// method's return signal); [<paramref name="handlerFromPc"/>..<paramref name="handlerToPc"/>] is the element's
     /// appended Format-3 handler pc-range, empty by default.</summary>
-    public void EmitDispatchMethod(BoundProgram bound, CSharpRecorder w, string header, int fromPc, int toPc,
+    public void EmitDispatchMethod(BoundProgram bound, CodeWriter w, string header, int fromPc, int toPc,
         bool inMethod, int handlerFromPc = 0, int handlerToPc = -1)
     {
         void EmitCase(int i)
@@ -288,7 +288,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
     /// <see cref="EmitterState.EmitDebugCause"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does (kb/Work
     /// PB5292). Emitted ONLY for a debug-active program.</summary>
-    private static void EmitDebugRunner(CSharpRecorder w)
+    private static void EmitDebugRunner(CodeWriter w)
     {
         using (w.Block("private void __RunDebug(string __nm, int __subjLine, int __ds, int __de, int __ss = 0, int __se = -1)"))
         {
@@ -344,7 +344,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <paramref name="f3Handlers"/> is the handler slot count above the declarative slots — the unit's own
     /// appended handlers for a program, the CLASS total for a method (the ONE <c>HandlerUseId</c> formula).</para></summary>
     public void EmitUseMachinery(IReadOnlyList<BoundDeclarative> decls, int f3Handlers, bool hasIoChecked,
-        bool hasF3Perform, CSharpRecorder w, bool asLocal)
+        bool hasF3Perform, CodeWriter w, bool asLocal)
     {
         string mod = EcEmitter.MemberMod(asLocal);
         // The exception-checking (Format-3) PERFORM handler bodies (imp-2/3/4) are appended pc-ranges invoked by the
@@ -429,7 +429,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// are the exception-checking PERFORM's imp-2/3/4 handler ranges, which share this array and this invoker but
     /// are selected by §2023:14.9.28.4 GR17 — they are not USE procedures and GR2 does not reach them. An OO method's
     /// method-local <c>__RunUse</c> is ALL handlers (DeclCount 0), so it emits the bare guard unchanged.</para></summary>
-    internal void EmitRunUseBody(CSharpRecorder w, bool ecModel, bool inMethod)
+    internal void EmitRunUseBody(CodeWriter w, bool ecModel, bool inMethod)
     {
         string ret = ecModel ? $" {RuntimeApi.Access.DispatchResultNormal}" : "";
         // The void form belongs to an EC-FREE group (EmitUseMachinery picks it on !ecState.Active), and enabling

@@ -389,7 +389,7 @@ internal sealed class DispatchState
     /// <paramref name="causingLine"/> is the source line of the CAUSING (transferring) statement — the X3.23-1985
     /// DEBUG-LINE (VCR 7.17). A non-positive line is omitted (e.g. START PROGRAM, whose DEBUG-LINE is the subject's
     /// own first statement, applied in __RunDebug).</summary>
-    public void EmitDebugCause(CSharpRecorder w, string cause, int causingLine = 0, PcRange? performed = null)
+    public void EmitDebugCause(CodeWriter w, string cause, int causingLine = 0, PcRange? performed = null)
     {
         if (!DebugActive) return;
         // §1985:XV.3.2.4 GR1: "Automatic execution of a debugging section is not caused by a statement appearing in a debugging section." The
@@ -575,9 +575,9 @@ internal sealed class EcState
     public string? SizeErrEcVar { get; set; }
 
     /// <summary>The statement's outer size-error try while its header still waits for a line of code outside a receiver's own try
-    /// (kb/Work PB6821, <see cref="CSharpRecorder.DeferBlock"/>), else null: a receiver's guarded store suspends it, so a COBOL-85 statement whose
+    /// (kb/Work PB6821, <see cref="CodeWriter.DeferBlock"/>), else null: a receiver's guarded store suspends it, so a COBOL-85 statement whose
     /// every evaluation sits inside its receivers' tries writes no outer one.</summary>
-    public CSharpRecorder.DeferredBlock? SizeErrOuterTry { get; set; }
+    public CodeWriter.DeferredBlock? SizeErrOuterTry { get; set; }
 }
 
 /// <summary>The inter-program emission state of the unit being emitted (INTERPROGRAM_DESIGN D1–D5).</summary>

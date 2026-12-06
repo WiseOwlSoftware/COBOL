@@ -30,7 +30,7 @@ internal static class ModuleRegistrarEmitter
     /// <c>Main</c>). <c>Main</c> runs the first program as main and performs the §2023:14.6.11 implicit CLOSE at run-unit
     /// termination; STOP RUN unwinds to here (§2023:14.9.42.4 GR1); a main-program GOBACK already returned normally through its
     /// activation entry.</summary>
-    internal static void EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, CSharpRecorder w, bool anyFiles, ModuleNamespace ns,
+    internal static void EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, CodeWriter w, bool anyFiles, ModuleNamespace ns,
         CallEmitter? call)
     {
         EmitModuleRegistrar(units, w, ns, call);
@@ -47,7 +47,7 @@ internal static class ModuleRegistrarEmitter
     /// sibling-assembly probe (the implementor-defined §2023:14.9.4.4 GR3b locate step; §2023:14.6.1: a run unit contains one or
     /// more runtime modules), and a host composing a run unit — so no path registers a module twice. The private
     /// <c>Register()</c> registers every program unit, containers before containees.</summary>
-    internal static void EmitModuleRegistrar(IReadOnlyList<BoundUnit> units, CSharpRecorder w, ModuleNamespace ns, CallEmitter? call)
+    internal static void EmitModuleRegistrar(IReadOnlyList<BoundUnit> units, CodeWriter w, ModuleNamespace ns, CallEmitter? call)
     {
         using (w.Block($"public static class {ModuleNamespace.RegistrarClass}"))
         {
@@ -121,7 +121,7 @@ internal static class ModuleRegistrarEmitter
 
     /// <summary>Emit the run-unit entry, <c>Program.Main</c>: begin the run unit, register this module through its one
     /// registration member, and run the main program — nothing for a library (<paramref name="mainUnit"/> null).</summary>
-    private static void EmitMain(BoundUnit? mainUnit, CSharpRecorder w, bool anyFiles)
+    private static void EmitMain(BoundUnit? mainUnit, CodeWriter w, bool anyFiles)
     {
         if (mainUnit is null) return;   // a library: no Main (§2023:7.2)
         using (w.Block("internal static class Program"))

@@ -52,7 +52,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     /// namespace's type scope (<paramref name="moduleTypes"/> — the names the module already declares there). A group item
     /// <see cref="PublishedRecordEmitter.Renders"/> refuses is an internal compiler error in <c>EmitEntry</c>, never a missing
     /// entry (the binder admits no such shape since kb/Work PB3273: COBOL0853, COBOL0854).</summary>
-    internal void Emit(IReadOnlyList<BoundUnit> entryUnits, IEnumerable<string> moduleTypes, CSharpRecorder w)
+    internal void Emit(IReadOnlyList<BoundUnit> entryUnits, IEnumerable<string> moduleTypes, CodeWriter w)
     {
         var scope = CsNameScope.ModuleTypes(moduleTypes);
         foreach (var unit in entryUnits)
@@ -69,7 +69,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     private sealed record Item(DataItem Description, ActivationDescription? Activation, HostType Type, string CsType, string Name,
         string Cell, string? Profile, bool ByValue, bool Optional, string? Seed = null);
 
-    private void EmitEntry(BoundUnit unit, string className, CSharpRecorder w)
+    private void EmitEntry(BoundUnit unit, string className, CodeWriter w)
     {
         // ONE scope for the records and the Call parameters, claimed in source order: the Call body names each record
         // type by its simple name, so a parameter spelled like one would shadow it (§2023:4.3 "Names"; review w1093b R1-1).
@@ -136,7 +136,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             .ToList();
         Item? returning = unit.Data.Linkage.Returning is { } r ? Describe(r, unit.ReturningDescription, "__hr", false, false) : null;
         // The records render first, so every member profile they name is declared with the formals' own.
-        var recordText = new CSharpRecorder();
+        var recordText = new CodeWriter();
         var published = new PublishedRecordEmitter(MemberProfile);
         foreach (var (group, name) in records)
         {
@@ -194,7 +194,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         t.Kind is HostTypeKind.Group or HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec or HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.MessageTag
         || t is { Kind: HostTypeKind.Pointer, CsType: "ProgramPointer" or "FunctionPointer" };
 
-    private void EmitCallBody(BoundUnit unit, List<Item> formals, Item? returning, CSharpRecorder w)
+    private void EmitCallBody(BoundUnit unit, List<Item> formals, Item? returning, CodeWriter w)
     {
         if (!unit.IsPrototype)
             w.Line($"{ModuleNamespace.RegistrarClass}.EnsureRegistered();   // this assembly's programs, once per run unit (DESIGN-external-repository §11.2)");
